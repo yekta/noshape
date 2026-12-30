@@ -894,6 +894,54 @@ bool face_has_depth(BRepClass3d_SolidClassifier& in, const TopoDS_Face& f, doubl
   return false;
 }
 
+std::vector<std::vector<double>> outline_crossings(const TopoDS_Face& f, double v0, double v1, int rows, double step);
+constexpr double ROW_AT = 0.4731; // (of a row's height: a symmetric face has corners right at the middles)
+
+// Whether a cavity opens at a removed face the sample above found nothing behind: a strip aslant in its (u, v) box passes
+// between all 49 points. Looked for between the outlines, a wall behind the face and a wall away from every kept one.
+bool opens_between_its_outlines(BRepClass3d_SolidClassifier& in, const TopoDS_Face& f, const std::vector<std::pair<TopoDS_Shape, Bnd_Box>>& kept,
+                                double t, double tol)
+{
+  BRepAdaptor_Surface sa(f);
+  double              u0, u1, v0, v1;
+  BRepTools::UVBounds(f, u0, u1, v0, v1);
+  const auto opens_at = [&](const gp_Pnt2d& uv) {
+    gp_Pnt p;
+    gp_Vec du, dv;
+    sa.D1(uv.X(), uv.Y(), p, du, dv);
+    gp_Vec nrm = du.Crossed(dv);
+    if (nrm.Magnitude() < 1e-12)
+      return false;
+    nrm.Normalize();
+    if (f.Orientation() == TopAbs_REVERSED)
+      nrm.Reverse();
+    for (int k = 1; k <= 4; ++k)
+    {
+      in.Perform(p.Translated(nrm * (-t * k / 4.0)), tol);
+      if (in.State() != TopAbs_IN)
+        return false;
+    }
+    const gp_Pnt        c = p.Translated(nrm * -t);
+    const TopoDS_Vertex v = BRepBuilderAPI_MakeVertex(c).Vertex();
+    Bnd_Box             b;
+    b.Set(c);
+    return std::none_of(kept.begin(), kept.end(), [&](const std::pair<TopoDS_Shape, Bnd_Box>& k) {
+      if (k.second.Distance(b) > t)
+        return false;
+      const BRepExtrema_DistShapeShape d(v, k.first);
+      return !d.IsDone() || d.Value() <= t * (1 + 1e-7); // (walls that just touch leave nothing between them)
+    });
+  };
+  const int                              n    = 7;
+  const std::vector<std::vector<double>> rows = outline_crossings(f, v0, v1, n, t);
+  for (int b = 0; b < n; ++b)
+    for (size_t i = 0; rows[b].size() % 2 == 0 && i < rows[b].size(); i += 2)
+      for (const double at : {0.5, 0.001, 0.999, 0.2, 0.8, 0.1, 0.9, 0.35, 0.65})
+        if (opens_at({rows[b][i] + (rows[b][i + 1] - rows[b][i]) * at, v0 + (v1 - v0) * (b + ROW_AT) / n}))
+          return true;
+  return false;
+}
+
 // The removed faces with nothing a wall's depth behind them. Parasolid fails when none opens (live 1794); beside one
 // that opens such a face opens too, the cavity running on to it (shell corpus 1b21da33's lip, live 49 faces).
 std::vector<bool> shallow_openings(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t)
@@ -905,6 +953,19 @@ std::vector<bool> shallow_openings(const TopoDS_Shape& solid, const std::vector<
   std::vector<bool> shallow;
   for (const TopoDS_Shape& rf : removed)
     shallow.push_back(!face_has_depth(in, TopoDS::Face(rf), t, tol));
+  if (std::find(shallow.begin(), shallow.end(), false) != shallow.end())
+    return shallow;
+  std::vector<std::pair<TopoDS_Shape, Bnd_Box>> kept;
+  for (TopExp_Explorer x(solid, TopAbs_FACE); x.More(); x.Next())
+  {
+    const TopoDS_Shape& k = x.Current();
+    if (std::any_of(removed.begin(), removed.end(), [&](const TopoDS_Shape& r) { return r.IsSame(k); }))
+      continue;
+    kept.push_back({k, {}});
+    BRepBndLib::Add(k, kept.back().second);
+  }
+  for (size_t i = 0; i < removed.size(); ++i)
+    shallow[i] = !opens_between_its_outlines(in, TopoDS::Face(removed[i]), kept, t, tol);
   return shallow;
 }
 
@@ -999,7 +1060,6 @@ private:
   }
 };
 
-constexpr double ROW_AT = 0.4731; // (of a row's height: a symmetric face has corners right at the middles)
 // Where each of `rows` rows of face f's (u, v) crosses its outline, in order: between the first and second of them the face is, and so on.
 std::vector<std::vector<double>> outline_crossings(const TopoDS_Face& f, double v0, double v1, int rows, double step)
 {
@@ -1107,7 +1167,10 @@ public:
       if (s.GetType() > GeomAbs_Torus)
         return {};
       Bnd_Box box;
-      BRepBndLib::AddOptimal(f, box, false, false);
+      if (s.GetType() == GeomAbs_Torus)
+        BRepBndLib::Add(f, box, false); // (the tightest box of a torus is searched for, 30 ms a face)
+      else
+        BRepBndLib::AddOptimal(f, box, false, false);
       if (box.IsVoid())
         return {};
       const double gap = box.GetGap();
@@ -1136,6 +1199,17 @@ public:
     double least = 1e100;                         // (no face is nearer)
     int    way   = 0;                             // (outside 1, inside -1, 0 where it can't tell)
   };
+  std::pair<gp_XYZ, gp_XYZ> box() const
+  {
+    gp_XYZ lo(1e100, 1e100, 1e100), hi(-1e100, -1e100, -1e100);
+    for (const Face& f : faces_)
+      for (int k = 1; k <= 3; ++k)
+      {
+        lo.SetCoord(k, std::min(lo.Coord(k), f.lo.Coord(k)));
+        hi.SetCoord(k, std::max(hi.Coord(k), f.hi.Coord(k)));
+      }
+    return {lo, hi};
+  }
   // (None where a face's outline is too long for points `step` apart.)
   std::optional<Near> at(const gp_XYZ& c, size_t& work)
   {
@@ -1525,9 +1599,7 @@ std::optional<bool> exact_walls_fill_part(const TopoDS_Shape& solid, const Shape
   std::optional<ExactFaces> faces = ExactFaces::of(solid, removed, t / 6);
   if (!faces)
     return {};
-  Bnd_Box box;
-  BRepBndLib::AddOptimal(solid, box, false, false);
-  const gp_XYZ lo = box.CornerMin().XYZ(), hi = box.CornerMax().XYZ();
+  const auto [lo, hi] = faces->box();
   // (A hair less than a wall, so that walls that only touch don't count.)
   const double wall = t * (1 - 1e-5);
   struct Box
@@ -3497,8 +3569,9 @@ constexpr uint64_t SLAB_WORK = 4500000;
 constexpr uint64_t OFFSET_WORK      = 400000;   // OCCT's offset: 0.14 M
 constexpr uint64_t OFFSET_EXACT     = 15000;    // its exact searches where an edge meets a face: 1,410 (up to 0.3 ms each)
 constexpr uint64_t POCKET_WORK      = 1500000;  // the pocket cut a slab at a time: 0.1 M
-constexpr uint64_t POCKET_GROWN     = 3000000;  // the pocket grown from the openings: none of them builds so
+constexpr uint64_t POCKET_GROWN     = 250000;   // the pocket grown from the openings: none of them builds so
 constexpr uint64_t OUTER_SLABS_WORK = 14000000; // the slabs outward, their fuse and all after it: 9.1 M
+constexpr uint64_t SLABS_AFTER_OFFSET = 2000000; // the same once the offset ran out of its steps: none of them builds so
 
 void say_work(const char* what, const ScopedWork& work)
 {
@@ -3511,9 +3584,12 @@ void say_work(const char* what, const ScopedWork& work)
 constexpr uint64_t SHEET_WORK = 4000000;
 // All of a large part's at last, where the ones that may bound the cavity made no body.
 constexpr uint64_t LARGE_SHEET_WORK = 150000;
-// Theirs before the slabs, for an outward wall past its opening: those that build take up to 211,000 steps (a box with
+// Theirs before the slabs, for an outward wall past its opening: those that build take up to 219,000 steps (a box with
 // filleted edges and holes); a sprocket's teeth, twice this and more, end in no body.
-constexpr uint64_t RIM_WORK = 450000;
+constexpr uint64_t RIM_WORK = 240000;
+// Making the sheets alone, before they are joined, outward or for a large part: those that build take up to 5,000 of these
+// steps.
+constexpr uint64_t SHEETS_MAKING = 15000;
 
 // While one lives a time budget running on this thread waits `more` seconds longer, and what the work took isn't on it.
 struct OwnTime
@@ -15269,6 +15345,18 @@ ShapeList walls_past(const ShapeList& tools, const TopoDS_Shape& solid, const st
   return out;
 }
 
+// Whether `r` is in more pieces than `part`.
+bool more_solids(const TopoDS_Shape& r, const TopoDS_Shape& part)
+{
+  const auto count = [](const TopoDS_Shape& s) {
+    int n = 0;
+    for (TopExp_Explorer x(s, TopAbs_SOLID); x.More(); x.Next())
+      ++n;
+    return n;
+  };
+  return count(r) > std::max(1, count(part));
+}
+
 // An outward Shell's slabs `tools` that don't stand on the part past a flat opening's plane (walls_past) cut off there,
 // where some do; those openings in `ended`. False where a slab can't be cut.
 bool trimmed_past_openings(ShapeList& tools, const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, std::vector<TopoDS_Shape>& ended,
@@ -16132,7 +16220,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     const double       sliver = 1e-2 * t * t * t;
     std::vector<Piece> cavity(1, Piece{solid, Bnd_Box(), rough_volume_of(solid) * (1 - 1e-2)});
     BRepBndLib::Add(solid, cavity[0].box);
-    bool ok = true;
+    bool ok = true, shut = false;
     // A slab whose cut ours declines as non-manifold (the cavity left touching itself along an edge, which every
     // later cut then shares: 69 of shell-hang Shell 5's cuts after our Shell 3, 7.5 s in OCCT's) waits for a later
     // round, the slabs after it cutting that edge away; OCCT's cuts what is left once a round frees none (three
@@ -16288,7 +16376,8 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
             ch->Merge(oh);
         }
         cavity = std::move(next);
-        ok = ok && !cavity.empty();
+        shut   = ok && cavity.empty();
+        ok     = ok && !shut;
       }
       // (None freed: the rest in OCCT's.)
       if (waiting.size() == pending.size())
@@ -16342,7 +16431,10 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       hu = ch;
     }
     if (dbg)
-      std::fprintf(stderr, "slabs: pocket one slab at a time: %s\n", r.IsNull() ? "failed" : "ok");
+      std::fprintf(stderr, "slabs: pocket one slab at a time: %s\n", shut ? "nothing left open" : r.IsNull() ? "failed" : "ok");
+    // (More slabs leave no more open: the pocket grown from the openings would only find that again.)
+    if (shut)
+      return false;
   }
   // A slab turned inside out (a wall thinner than the shell, its offset folded through: crash957's Shell 2, 20 mm on
   // 0.5 mm walls, a -254 mm³ slab among 85) spoils their fuse: OCCT's took 30 s to fail. Failed at once.
@@ -16394,7 +16486,10 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       }
       lap("pocket fuse");
       if (dbg)
+      {
+        say_work("pocket grown", work);
         std::fprintf(stderr, "slabs: pocket union %.6g, %d solids, valid %d\n", volume_of(u), solid_count(u), (int)BRepCheck_Analyzer(u).IsValid());
+      }
       ShapeList a1, a2;
       a1.Append(solid);
       a2.Append(u);
@@ -16477,6 +16572,28 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     hs     = kept->hs;
     if (dbg)
       std::fprintf(stderr, "slabs: OCCT's Boolean failed: our Boolean's result kept\n");
+    return true;
+  };
+  // `r`, broken by unify, healed and unified again: taken where that is valid with the volume there was before (unify
+  // can break the common's own edges in place, so `split` no longer tells it).
+  double     before_unify = 0;
+  const auto healed_again = [&] {
+    if (hs.IsNull())
+      return false;
+    ShapeFix_Shape fix(r);
+    fix.Perform();
+    ShapeUpgrade_UnifySameDomain again(fix.Shape(), true, true, false);
+    again.SetLinearTolerance(1e-7);
+    again.SetAngularTolerance(1e-10);
+    again.Build();
+    const TopoDS_Shape healed = single_solid(again.Shape());
+    const double       v0     = before_unify;
+    if (!valid_solid(healed) || std::abs(volume_of(healed) - v0) > 1e-5 * std::abs(v0))
+      return false;
+    if (!fix.Context().IsNull() && !fix.Context()->History().IsNull())
+      hs->Merge(fix.Context()->History());
+    hs->Merge(again.History());
+    r = healed;
     return true;
   };
   // (The union's tolerances before a widened vertex was put back: restored where the common needs them.)
@@ -16871,11 +16988,12 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
           std::fprintf(stderr, "slabs: the cut lost a wall%s\n", cut_off ? " behind an opening's plane" : ": again in a turned frame");
         cut = false;
         // (A small turn first: the faces' boxes stay thin. A body that isn't valid is taken where no other frame's is.)
+        // (Nor where nothing is left of the wall, or less: that union is broken in every frame.)
         const double                                  left = volume_of(cu_out);
         std::optional<std::pair<TopoDS_Shape, HHist>> spare;
         for (const double turn : {0.01, 0.1, 0.2})
         {
-          if (cut_off)
+          if (cut_off || left <= 0)
             break;
           ScaledInputs turned(1);
           turned.S.SetRotation(gp_Ax1(gp_Pnt(0, 0, 0), gp_Dir(1, 2, 3)), turn);
@@ -16938,6 +17056,13 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     lap("common");
     if (dbg)
       std::fprintf(stderr, "slabs: common volume %.6g valid %d\n", volume_of(r), (int)valid_solid(r));
+    // (Outward and in more pieces than the part: the feature refuses that body, so its faces needn't be merged.)
+    if (!pocket && sign > 0 && more_solids(r, solid) && valid_solid(r))
+    {
+      out.result  = r;
+      out.history = shell_history(solid, r, {hb}, {hu, hb}, sources, removed);
+      return true;
+    }
     // Merge the faces split up by the slab construction. (Planes 1e-10 rad apart too: pieces of one wall our Boolean
     // left 4.5e-12 apart stayed two faces at OCCT's 1e-12, shell-hang Shell 5's after our Shell 3.)
     // (Before unify, which can turn the common's own edges into seams in place: `split` is checked after it.)
@@ -16945,6 +17070,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       which == QuickWhich::Either && !pocket && rust_boolean_on() && opposite_axis_cylinders(r) && valid_solid(r);
     HHist framed;
     const TopoDS_Shape unframed = r;
+    before_unify = volume_of(r);
     r = cylinders_on_one_frame(r, solid, framed);
     ShapeUpgrade_UnifySameDomain usd(r, true, true, false);
     usd.SetLinearTolerance(1e-7);
@@ -16971,6 +17097,20 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     if (unframe)
     {
       const TopoDS_Shape on_frames = r;
+      // (A copy of the framed result: the unframed unify breaks the edges they share in place.)
+      TopoDS_Shape first;
+      HHist        first_history;
+      if (!threw && which == QuickWhich::Either && !pocket && rust_boolean_on())
+      {
+        BRepBuilderAPI_Copy copy(usd.Shape(), false);
+        NCollection_List<TopoDS_Shape> from;
+        from.Append(usd.Shape());
+        first         = copy.Shape();
+        first_history = new BRepTools_History();
+        first_history->Merge(framed);
+        first_history->Merge(usd.History());
+        first_history->Merge(new BRepTools_History(from, copy));
+      }
       usd.Initialize(unframed, true, true, false);
       try
       {
@@ -16993,6 +17133,20 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       {
         if (dbg)
           std::fprintf(stderr, "slabs: unify broke the unframed cylinders too: framed\n");
+        // (Healed first: OCCT's Boolean takes several times as long, SHELL-COMPAT-PATTERN-SLOWER.)
+        if (!first.IsNull())
+        {
+          r  = first;
+          hs = first_history;
+          if (healed_again() && !unmerged_neighbours(r))
+          {
+            split = r;
+            if (dbg)
+              std::fprintf(stderr, "slabs: the framed one healed and unified again\n");
+            break;
+          }
+          r = on_frames;
+        }
         usd.Initialize(on_frames, true, true, false);
         usd.Build();
       }
@@ -17035,23 +17189,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
   // macOS and Windows builds' unify left a seam edge in three faces, SHELL-DISC-BOSS-CI-MAC-WIN), else the split one.
   if (!valid_solid(r) && valid_solid(split))
   {
-    ShapeFix_Shape fix(r);
-    fix.Perform();
-    ShapeUpgrade_UnifySameDomain again(fix.Shape(), true, true, false);
-    again.SetLinearTolerance(1e-7);
-    again.SetAngularTolerance(1e-10);
-    again.Build();
-    const TopoDS_Shape healed = single_solid(again.Shape());
-    const double       v0     = volume_of(split);
-    const HHist        fh     = fix.Context().IsNull() ? HHist() : fix.Context()->History();
-    if (!hs.IsNull() && valid_solid(healed) && std::abs(volume_of(healed) - v0) <= 1e-5 * std::abs(v0))
-    {
-      if (!fh.IsNull())
-        hs->Merge(fh);
-      hs->Merge(again.History());
-      r = healed;
-    }
-    else
+    if (!healed_again())
     {
       r  = split;
       hs = HHist();
@@ -17663,15 +17801,17 @@ void fill_touch_pockets(const TopoDS_Shape& solid, Built& b)
 {
   const bool dbg = std::getenv("NOSHAPE_SHELL_DEBUG") != nullptr;
   BRepAlgoAPI_Cut cut;
-  build_stoppable(cut, solid, b.result);
+  // (Of a copy: what the walls share with the solid leaves the wall itself among the pieces.)
+  build_stoppable(cut, solid, BRepBuilderAPI_Copy(b.result).Shape());
   if (cut.HasErrors() || !cut.IsDone())
     return;
   std::vector<std::pair<double, TopoDS_Shape>> pieces;
+  double                                       left = volume_of(solid) - volume_of(b.result);
   for (TopExp_Explorer x(cut.Shape(), TopAbs_SOLID); x.More(); x.Next())
-    pieces.emplace_back(volume_of(x.Current()), x.Current());
+    pieces.emplace_back(volume_of(x.Current()), x.Current()), left -= pieces.back().first;
   if (dbg)
     std::fprintf(stderr, "shell: touch: %d cavity pieces\n", (int)pieces.size());
-  if (pieces.size() < 2)
+  if (pieces.size() < 2 || std::abs(left) > 1e-6 * volume_of(solid))
     return;
   std::sort(pieces.begin(), pieces.end(), [](const auto& a, const auto& c) { return a.first > c.first; });
   ShapeIMap big_edges;
@@ -18165,7 +18305,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   Pinches                         pinches;
   base = joined_pinches(base, removed, joined, pinches);
   through(joined);
-  bool from_unjoined = false, from_sheets = false;
+  bool from_unjoined = false;
   const double sign = outward ? 1.0 : -1.0;
   if (!outward && in_onshape_mitre_band(base, removed, thickness))
     fail_op("shell failed (Parasolid can't build this wall: live G51)");
@@ -18266,7 +18406,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     {
       if (dbg)
         std::fprintf(stderr, "shell: %s left a kept face without its wall\n", what);
-      ok = from_sheets = from_unjoined = false;
+      ok = from_unjoined = false;
       no_wall                          = true;
       b                                = Built();
       tolerances.put_back();
@@ -18276,7 +18416,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     {
       if (dbg)
         std::fprintf(stderr, "shell: %s left a wall that sticks out\n", what);
-      ok = from_sheets = from_unjoined = false;
+      ok = from_unjoined = false;
       b                                = Built();
       tolerances.put_back();
     }
@@ -18287,7 +18427,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     {
       if (dbg)
         std::fprintf(stderr, "shell: %s opened none of the removed faces and hollowed nothing\n", what);
-      ok = from_sheets = from_unjoined = false;
+      ok = from_unjoined = false;
       b                                = Built();
       tolerances.put_back();
       // (By the slabs of a simple part, exact there: no other way finds more, rust-mirror-min's 0.1 mm walls at 1 mm.)
@@ -18305,19 +18445,24 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   // (The faces' offset sheets: where an offset folds or a tube is free-form before the ways that lose
   // such a face, else after them all; without the sheets that bound no cavity as soon as that may help.)
   SheetTries sheets_left;
+  bool offset_spent = false;
   // (Outward only by a face its neighbour runs into smoothly, a filleted edge's: the wall ends in a flat rim from that edge
   // out, past the opening (live: a box's bottom edges filleted, 7001.2182 mm3), where the slabs cut it off. Before them,
   // and once: where the sheets can't, the slabs' body stays.)
   bool       rims_tried   = false;
   const bool past_opening = outward && method == 0 && !removed.empty() && opens_smoothly(base, removed);
+  // (And by a sharp corner where a hollow wall runs on bent: a waisted turned block's lacked 42 of 1137 mm3 by the slabs.)
+  const bool bent_corner = outward && method == 0 && !removed.empty() && !past_opening && corner_runs_on_bent(base, removed, thickness);
   const auto by_sheets = [&](SheetTry which) {
-    if (outward && method != 5 && (!past_opening || which != SheetTry::Late || std::exchange(rims_tried, true)))
+    if (outward && method != 5 && (!(past_opening || bent_corner) || which != SheetTry::Late || std::exchange(rims_tried, true)))
       return false;
     std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>> from;
     std::string                                        why;
     // (Bounded by its steps, the same on any machine: a free-form tube's Shell takes 11 s on a Mac, over the budget's 30
     // on a slow one, main's CI on Windows; its time is its own, 300 s only a hang guard.)
     const ScopedWork work(outward && method != 5 ? RIM_WORK : sheets_left.large ? LARGE_SHEET_WORK : SHEET_WORK);
+    if ((outward && method != 5) || sheets_left.large)
+      sheets_left.making = SHEETS_MAKING;
     const OwnTime    own(300);
     // (Outward the walls inward of the space around the part.)
     std::vector<TopoDS_Shape> open = removed;
@@ -18334,10 +18479,12 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
     {
       if (dbg)
         std::fprintf(stderr, "sheets: %s\n", why.c_str());
+      if (!work.w.hit && sheets_left.nothing)
+        fail_op("shell failed (the walls fill the part: nothing left to hollow)");
       return false;
     }
     from_unjoined = false;
-    return from_sheets = true;
+    return true;
   };
   const bool done = (method == 0 && removed.empty() && !outward && timed("inversion", [&] { return by_inversion(base, thickness, b); })) ||
                     (method == 0 && timed("regions", [&] { return by_regions(base, removed, thickness, sign, b); })) ||
@@ -18347,6 +18494,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                     // free-form sharp edges, a twisted hexagon vase, 1.4-2.4 s against 3.7); where it can't, it says so in
                     // 0-7 ms.)
                     (method == 0 && !std::getenv("NOSHAPE_SHELL_NO_QUADRICS") && timed("quadrics", [&] { return quadrics_tried = true, by_quadrics(base, removed, thickness, sign, b); })) ||
+                    (method == 0 && simple && !opens_smoothly(base, deep, true) && nothing_left(7000000)) || // (before the sheets' fuse; it ends at the first point a wall away)
                     (method == 0 && timed("sheets", [&] { return by_sheets(SheetTry::Folding); })) ||
                     (past_opening && timed("sheets", [&] { return by_sheets(SheetTry::Late); })) ||
                     (!simple && nothing_left(3500000)) ||
@@ -18355,6 +18503,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                        work.w.exact_limit = OFFSET_EXACT;
                        const bool       ok = by_offset(base, removed, thickness, sign, b);
                        say_work("offset", work);
+                       offset_spent = work.w.hit;
                        return ok && !work.w.hit;
                      })) ||
                     ((method == 0 || method == 3) && !std::getenv("NOSHAPE_SHELL_NO_PLANES") && timed("planes", [&] {
@@ -18371,12 +18520,13 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                      })) ||
                     nothing_left(simple ? 7000000 : 3500000) ||
                     (method == 0 && outward && !std::getenv("NOSHAPE_SHELL_NO_SMOOTH") && timed("smooth", [&] { return by_smooth(base, removed, thickness, sign, b); })) ||
+                    (bent_corner && timed("sheets", [&] { return by_sheets(SheetTry::Late); })) ||
                     ((method == 0 || method == 2) && timed("slabs", [&] {
                        t_slab_lines = t_slab_straight = no_wall = false;
                        from_unjoined = !joined.IsNull();
                        std::optional<ScopedWork> work;
                        if (outward)
-                         work.emplace(OUTER_SLABS_WORK, true);
+                         work.emplace(offset_spent ? SLABS_AFTER_OFFSET : OUTER_SLABS_WORK, true);
                        const bool ok = by_slabs_retried(from_unjoined ? unjoined : base, from_unjoined ? removed_unjoined : removed, thickness, sign, b);
                        if (work)
                          say_work("slabs", *work);
@@ -18393,8 +18543,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   t_slab_lines = false;
   if (!done)
     fail_op("shell failed");
-  // (Not the offset sheets': they decide each cell of the cavity themselves.)
-  if (gap <= 1e-8 && !from_sheets)
+  if (gap <= 1e-8)
     fill_touch_pockets(from_unjoined ? unjoined : base, b);
   if (!joined.IsNull() && !from_unjoined)
   {

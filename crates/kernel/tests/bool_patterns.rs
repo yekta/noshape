@@ -2194,6 +2194,45 @@ fn a_plate_split_by_a_curved_face_as_occts_splitter() {
     assert_eq!(rel(&ours), rel(&occt));
 }
 
+/// A plate split by a much larger wavy sheet of thousands of B-spline spans (a housing's chamfer splits
+/// so): the sections are looked for on the spans near the plate alone, the split is ours, its halves as OCCT's.
+#[test]
+fn a_plate_split_by_a_large_wavy_sheet_as_occts_splitter() {
+    let _ = k::set_working_scale(1000.0);
+    let opts = k::BooleanOptions::default();
+    let plate = k::make_box_corners(DVec3::ZERO, DVec3::new(0.04, 0.02, 0.006)).unwrap();
+    let hole = |x: f64| k::make_cylinder(&z_frame(DVec3::new(x, 0.01, -0.001)), 0.003, 0.008, TAU).unwrap();
+    let plate = k::boolean(k::BooleanOp::Cut, &[plate], &[hole(0.01), hole(0.03)], &opts).unwrap().shape;
+    let (n, step) = (81, 0.0025);
+    let heights: Vec<f64> = (0..n * n)
+        .map(|i| ((i / n) as f64 * step, (i % n) as f64 * step))
+        .map(|(x, y)| 0.003 + 0.0008 * (x * 150.0).sin() * (y * 170.0).cos())
+        .collect();
+    let tool = k::bspline_surface_from_grid(&z_frame(DVec3::ZERO), -0.08, step, -0.09, step, &heights, n, n, 3, 1e-9).unwrap();
+    let data = tool.face_bspline().unwrap();
+    assert!(data.nu.min(data.nv) >= 40, "{} by {} poles", data.nu, data.nv);
+    k::set_rust_boolean_only(true);
+    let ours = k::split(std::slice::from_ref(&plate), std::slice::from_ref(&tool), &opts);
+    let why = k::last_rust_decline();
+    k::set_rust_boolean_only(false);
+    let ours = ours.unwrap_or_else(|e| panic!("{e}: {why}"));
+    k::set_rust_boolean(Some(false));
+    let occt = k::split(std::slice::from_ref(&plate), std::slice::from_ref(&tool), &opts).unwrap();
+    k::set_rust_boolean(None);
+    assert!(ours.shape.is_valid());
+    let vols = |s: &k::Shape| {
+        let mut v: Vec<f64> = s.sub_shapes(k::ShapeType::Solid).iter().map(|x| x.volume().unwrap()).collect();
+        v.sort_by(f64::total_cmp);
+        v
+    };
+    let (a, b) = (vols(&ours.shape), vols(&occt.shape));
+    assert_eq!((a.len(), b.len()), (2, 2));
+    for (x, y) in a.iter().zip(&b) {
+        assert!((x - y).abs() <= 1e-6 * y, "volume {x} against OCCT's {y}");
+    }
+    assert_eq!(ours.shape.count(k::ShapeType::Face), occt.shape.count(k::ShapeType::Face), "the cut faces shared as OCCT's");
+}
+
 /// c2-sm-louver's Mirror 2 (from skasm): the mirrored half's bend-end cutter is inside out (its volume below zero, a
 /// mirror's image not turned back). Ours declines it first ("an inside-out tool", no section computed), not after
 /// 0.35 s of work ("no clean ray"); OCCT then cuts it as it is.
@@ -4432,5 +4471,57 @@ fn a_piece_its_neighbour_settles_is_taken_on_any_number_of_threads() {
         assert_eq!((r.shape.count(k::ShapeType::Face), r.shape.count(k::ShapeType::Edge)), (18, 43), "{threads} threads, backwards {backwards}");
         let v = r.shape.volume().unwrap();
         assert!((v - c.summary.volume).abs() <= 1e-6 * c.summary.volume, "{threads} threads: volume {v} against OCCT's {}", c.summary.volume);
+    }
+}
+
+/// A bar with uprights split across by a curved face: the half-space is swept whichever way its walls miss the solid
+/// (a housing's shells split so), the side of its surface's normal first either way; walled in on both sides, OCCT's.
+#[test]
+fn a_curved_split_sweeps_the_way_that_misses_the_solid() {
+    let _ = k::set_working_scale(1000.0);
+    let opts = k::BooleanOptions::default();
+    let bx = |x0: f64, x1: f64, z: f64| k::make_box_corners(DVec3::new(x0, 0.0, 0.0), DVec3::new(x1, 0.02, z)).unwrap();
+    let bar = bx(0.0, 0.06, 0.006);
+    let joined = |a: &k::Shape, b: &k::Shape| k::fuse(a, b).unwrap().shape.solids().pop().expect("one solid");
+    let hook = joined(&bar, &bx(0.05, 0.06, 0.03));
+    let cup = joined(&hook, &bx(0.0, 0.01, 0.03));
+    // (A strip of a 0.1 m cylinder along y, bulging to x = 30 mm at the bar's middle.)
+    let a = 0.075f64;
+    let frame = k::Plane::new(DVec3::new(-0.07, -0.005, 0.003), DVec3::Y, DVec3::new(a.cos(), 0.0, a.sin()));
+    let cyl = k::make_cylinder(&frame, 0.1, 0.03, 2.0 * a).unwrap();
+    let tool = (0..cyl.count(k::ShapeType::Face))
+        .map(|i| cyl.sub_shape(k::ShapeType::Face, i).unwrap())
+        .max_by(|a, b| a.centroid().unwrap().x.total_cmp(&b.centroid().unwrap().x))
+        .expect("the strip's curved face");
+    let back = tool.reversed().unwrap();
+    // The bar left of the strip: 20 mm wide, the strip's sagitta taken over its 6 mm.
+    let sagitta = 0.1 - (0.1f64 * 0.1 - 0.003 * 0.003).sqrt();
+    let left = 0.02 * (0.006 * (0.03 - 0.1) + 0.003 * (0.1 - sagitta) + 0.1 * 0.1 * 0.03f64.asin());
+    for (solid, whole, more) in [(&bar, 7.2e-6, 0.0), (&hook, 12.0e-6, 0.0), (&cup, 16.8e-6, 4.8e-6)] {
+        for sheet in [&tool, &back] {
+            k::set_rust_boolean_only(true);
+            let ours = k::split(std::slice::from_ref(solid), std::slice::from_ref(sheet), &opts);
+            let why = k::last_rust_decline();
+            k::set_rust_boolean_only(false);
+            assert_eq!(ours.is_ok(), more == 0.0, "whole {whole}: {why}");
+            if ours.is_err() {
+                assert!(why.contains("both ways"), "{why}");
+            }
+            let r = k::split(std::slice::from_ref(solid), std::slice::from_ref(sheet), &opts).unwrap().shape;
+            let why = k::last_rust_decline();
+            assert_eq!(why.is_empty(), more == 0.0, "whole {whole}: {why}");
+            assert!(r.is_valid());
+            let mut halves = r.solids();
+            assert_eq!(halves.len(), 2);
+            if more == 0.0 {
+                let at: Vec<f64> = halves.iter().map(|h| h.centroid().unwrap().x).collect();
+                assert!(at[0] > at[1], "whole {whole}, turned {}: the surface's normal's side comes first, {at:?}", std::ptr::eq(sheet, &back));
+            }
+            halves.sort_by(|a, b| a.centroid().unwrap().x.total_cmp(&b.centroid().unwrap().x));
+            for (half, v) in halves.iter().zip([left + more, whole - left - more]) {
+                let got = half.volume().unwrap();
+                assert!((got - v).abs() <= 1e-7 * v, "whole {whole}: {got} for {v}");
+            }
+        }
     }
 }
