@@ -61,6 +61,16 @@ pub fn display_deflection(shape: &noshape_kernel::Shape, quality: f64, preview: 
     (diag * quality, auto * quality)
 }
 
+/// How far free-form faces and edges may be off in [`display_deflection`]'s angle-based meshes, of the body's size: half a
+/// pixel on a body 2000 across.
+const FREE_OFF: f64 = 1.0 / 4000.0;
+
+/// `shape` meshed at [`display_deflection`]'s `lin` and `ang`.
+fn display_mesh(shape: &noshape_kernel::Shape, lin: f64, ang: f64) -> noshape_kernel::Result<noshape_kernel::Tessellation> {
+    let free_deflection = if angle_display_mesh() { FREE_OFF * lin } else { 0.0 };
+    noshape_kernel::tessellate_with(shape, &noshape_kernel::MeshOptions { linear_deflection: lin, angular_deflection: ang, free_deflection, ..Default::default() })
+}
+
 /// 0: not decided yet, 1: chord based, 2: angle based.
 static DISPLAY_MESH: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
@@ -105,7 +115,7 @@ pub fn keep_shown<T>(items: impl IntoIterator<Item = T>, shown: &[bool]) -> Vec<
 /// best available tessellation".
 pub fn tessellate_shape(shape: &noshape_kernel::Shape, quality: f64) -> Option<MeshBuffers> {
     let (lin, ang) = display_deflection(shape, quality, false);
-    let t = noshape_kernel::tessellate(shape, lin, ang, true).ok()?;
+    let t = display_mesh(shape, lin, ang).ok()?;
     Some(
         MeshBuffers {
             face_ranges: t.faces.iter().map(|f| (f.first_index, f.index_count)).collect(),
@@ -178,7 +188,7 @@ fn tessellate_body(shape: &noshape_kernel::Shape, name: &str, quality: f64, opts
             let (lin, ang) = display_deflection(shape, quality, opts.preview_meshes);
             let tt = std::time::Instant::now();
             // (Under the run's cancel: a newer edit stops a dense face's mesh within its polls.)
-            let mesh = || noshape_kernel::tessellate(shape, lin, ang, true);
+            let mesh = || display_mesh(shape, lin, ang);
             (opts.cancel.as_ref().map_or_else(mesh, |c| c.scope(mesh)), lin, ang, tt.elapsed())
         },
         || shown_vertices(shape),

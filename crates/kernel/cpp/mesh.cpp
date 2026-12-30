@@ -1361,7 +1361,7 @@ struct EdgeCache
 
 struct MeshSet
 {
-  double lin = 0, ang = 0;
+  double lin = 0, ang = 0, free = 0;
   NCollection_DataMap<TopoDS_Shape, occ::handle<Poly_Triangulation>, TopTools_ShapeMapHasher> faces;
   NCollection_DataMap<TopoDS_Shape, RustFace, TopTools_ShapeMapHasher>                     rust; // noshape's mesher's
   EdgeCache                                                                                   edges;
@@ -1449,7 +1449,7 @@ std::deque<MeshSet>& mesh_sets()
   return sets;
 }
 
-MeshSet* mesh_set(double lin, double ang)
+MeshSet* mesh_set(double lin, double ang, double free)
 {
   static const bool off = [] {
     const char* v = std::getenv("NOSHAPE_MESH_CACHE");
@@ -1459,14 +1459,14 @@ MeshSet* mesh_set(double lin, double ang)
     return nullptr;
   std::deque<MeshSet>& sets = mesh_sets();
   for (MeshSet& m : sets)
-    if (m.ang == ang && std::abs(m.lin - lin) <= 0.01 * lin)
+    if (m.ang == ang && std::abs(m.lin - lin) <= 0.01 * lin && std::abs(m.free - free) <= 0.01 * free)
     {
       if (m.nodes > 20000000)
-        m = MeshSet{lin, ang, {}, {}, {}, 0, 0};
+        m = MeshSet{lin, ang, free, {}, {}, {}, 0, 0};
       drop_unreferenced(sets, m);
       return &m;
     }
-  sets.push_front(MeshSet{lin, ang, {}, {}, {}, 0, 0});
+  sets.push_front(MeshSet{lin, ang, free, {}, {}, {}, 0, 0});
   while (sets.size() > 3)
     sets.pop_back();
   return &sets.front();
@@ -1528,7 +1528,7 @@ struct OcMeshFaces
 // `exact`: BRepMesh alone (an export at Onshape's facet tolerances: its counts follow the settings as
 // Parasolid's do; noshape's display mesher doesn't take faces).
 std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, bool relative,
-                                     bool parallel, bool exact, double min_size)
+                                     bool parallel, bool exact, double min_size, double free_lin)
 {
   require_non_null(s.shape, "shape");
   if (!(lin > 0) || !std::isfinite(lin))
@@ -1584,7 +1584,7 @@ std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, b
     bool mesh_faces = false;
     for (int i = 1; i <= m->faces.Extent() && !mesh_faces; ++i)
       mesh_faces = is_mesh_face(TopoDS::Face(m->faces(i)));
-    MeshSet*          set = relative || mesh_faces ? nullptr : mesh_set(lin, ang);
+    MeshSet*          set = relative || mesh_faces ? nullptr : mesh_set(lin, ang, free_lin);
     std::vector<char> fresh((size_t)m->faces.Extent() + 1, 1);
     int               nfresh = m->faces.Extent();
     if (set != nullptr)
@@ -1646,10 +1646,10 @@ std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, b
       lock.lock();
       // The same set, or a new one if it went meanwhile.
       if (set != nullptr)
-        set = mesh_set(lin, ang);
+        set = mesh_set(lin, ang, free_lin);
     };
     const auto rust_t0 = std::chrono::steady_clock::now();
-    const int ntaken = !exact && !relative && !mesh_faces && rust_mesh_on() ? rust_mesh_faces(m->faces, m->edges, m->vertices, fresh, lin, ang, parallel, taken, rust_meshes, rust_polys, locked ? std::function<void(bool)>() : unlocked) : 0;
+    const int ntaken = !exact && !relative && !mesh_faces && rust_mesh_on() ? rust_mesh_faces(m->faces, m->edges, m->vertices, fresh, lin, ang, free_lin, parallel, taken, rust_meshes, rust_polys, locked ? std::function<void(bool)>() : unlocked) : 0;
     m->rust_faces            = (size_t)ntaken;
     if (std::getenv("NOSHAPE_MESH_DEBUG"))
       std::fprintf(stderr, "mesh: noshape's mesher took %d of %d faces in %.1f ms\n", ntaken, nfresh, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - rust_t0).count());
@@ -1771,7 +1771,7 @@ std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, b
         lock.lock();
         // The same set, or a new one if it went meanwhile.
         if (set != nullptr)
-          set = mesh_set(lin, ang);
+          set = mesh_set(lin, ang, free_lin);
       }
     }
     // A face's or edge's own shape BRepMesh meshed (the copy's).

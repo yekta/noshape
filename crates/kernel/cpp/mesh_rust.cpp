@@ -380,7 +380,7 @@ bool rust_mesh_on()
   return on && brep_mesh_on();
 }
 
-int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeIMap& vertices, const std::vector<char>& fresh, double lin, double ang,
+int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeIMap& vertices, const std::vector<char>& fresh, double lin, double ang, double free_lin,
                     bool parallel, std::vector<char>& taken, std::vector<RustFace>& meshes, std::vector<std::vector<std::array<float, 3>>>& polys,
                     const std::function<void(bool)>& unlocked)
 {
@@ -684,7 +684,7 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
   auto u32s = [](const std::vector<uint32_t>& v) { return rust::Slice<const uint32_t>(v.data(), v.size()); };
   if (unlocked)
     unlocked(true);
-  const bool meshed = brep_mesh(f64s(in.vertices), u32s(in.edges), f64s(in.curves), f64s(in.surfaces), f64s(in.nurbs), u32s(in.face_loops), u32s(in.loop_uses), u32s(in.uses), f64s(in.pcurves), in.linear, in.angular, *out);
+  const bool meshed = brep_mesh(f64s(in.vertices), u32s(in.edges), f64s(in.curves), f64s(in.surfaces), f64s(in.nurbs), u32s(in.face_loops), u32s(in.loop_uses), u32s(in.uses), f64s(in.pcurves), in.linear, in.angular, free_lin, *out);
   if (unlocked)
     unlocked(false);
   // (Cancelled: its faces declined, not left to BRepMesh.)

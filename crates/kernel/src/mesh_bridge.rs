@@ -50,11 +50,11 @@ struct MeshIn<'a> {
 
 /// Meshes the faces noshape's mesher takes into `out`; false when the input is malformed.
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn brep_mesh(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], nurbs: &[f64], face_loops: &[u32], loop_uses: &[u32], uses: &[u32], pcurves: &[f64], linear: f64, angular: f64, out: &mut MeshOut) -> bool {
+pub(crate) fn brep_mesh(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], nurbs: &[f64], face_loops: &[u32], loop_uses: &[u32], uses: &[u32], pcurves: &[f64], linear: f64, angular: f64, free: f64, out: &mut MeshOut) -> bool {
     // A panic here would abort the process (it can't cross the bridge): declined instead, BRepMesh meshes every face
     // (MESH-EMPTY-LOOP-PANIC hung the app on open).
     let mut made = MeshOut::default();
-    let ok = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| mesh_into(vertices, edges, curves, surfaces, nurbs, face_loops, loop_uses, uses, pcurves, linear, angular, &mut made))).unwrap_or_else(|_| {
+    let ok = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| mesh_into(vertices, edges, curves, surfaces, nurbs, face_loops, loop_uses, uses, pcurves, linear, angular, free, &mut made))).unwrap_or_else(|_| {
         log::error!("noshape's mesher panicked: the body goes to BRepMesh");
         false
     });
@@ -65,7 +65,7 @@ pub(crate) fn brep_mesh(vertices: &[f64], edges: &[u32], curves: &[f64], surface
 }
 
 #[allow(clippy::too_many_arguments)]
-fn mesh_into(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], nurbs: &[f64], face_loops: &[u32], loop_uses: &[u32], uses: &[u32], pcurves: &[f64], linear: f64, angular: f64, out: &mut MeshOut) -> bool {
+fn mesh_into(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], nurbs: &[f64], face_loops: &[u32], loop_uses: &[u32], uses: &[u32], pcurves: &[f64], linear: f64, angular: f64, free: f64, out: &mut MeshOut) -> bool {
     let t = std::time::Instant::now();
     let input = &MeshIn { vertices, edges, curves, surfaces, face_loops, loop_uses, uses, linear, angular };
     let vertices: Vec<DVec3> = input.vertices.as_chunks::<3>().0.iter().map(|c| DVec3::new(c[0], c[1], c[2])).collect();
@@ -158,7 +158,7 @@ fn mesh_into(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], 
     let note = |name: &str, d: std::time::Duration| crate::ffi::ffi::kernel_profile_note(name, d.as_secs_f64() * 1e3);
     note("mesh.rust.mesh.in", t.elapsed());
     let copies: Vec<u32> = ends.iter().map(|e| e[2]).collect();
-    let nurbs = MeshNurbs { curves: &nurbs_curves, surfaces: &nurbs_surfaces, face_pcurves: &face_pcurves, copies: &copies };
+    let nurbs = MeshNurbs { curves: &nurbs_curves, surfaces: &nurbs_surfaces, face_pcurves: &face_pcurves, copies: &copies, linear: free };
     let m = mesh_body_with(&vertices, &edges, &faces, Deflection { linear: input.linear, angular: input.angular }, nurbs);
     note("mesh.rust.mesh.edges", m.took[0]);
     note("mesh.rust.mesh.faces", m.took[1]);

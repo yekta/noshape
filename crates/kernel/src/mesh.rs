@@ -144,11 +144,15 @@ pub struct MeshOptions {
     /// The shortest edge segment (model units; 0: none): an STL's Minimum facet width.
     #[serde(default)]
     pub min_size: f64,
+    /// `linear_deflection` of the free-form faces and edges (a B-spline's; 0: as the others). The display draws a circle
+    /// by the angle alone, at any size; a large gentle bend would show its facets.
+    #[serde(default)]
+    pub free_deflection: f64,
 }
 
 impl Default for MeshOptions {
     fn default() -> Self {
-        MeshOptions { linear_deflection: 0.1, angular_deflection: 0.5, relative: false, parallel: true, exact: false, min_size: 0.0 }
+        MeshOptions { linear_deflection: 0.1, angular_deflection: 0.5, relative: false, parallel: true, exact: false, min_size: 0.0, free_deflection: 0.0 }
     }
 }
 
@@ -169,7 +173,7 @@ pub fn mesh_cache_faces(linear_deflection: f64, angular_deflection: f64) -> usiz
 pub fn tessellate(shape: &Shape, linear_deflection: f64, angular_deflection: f64, parallel: bool) -> Result<Tessellation> {
     tessellate_with(
         shape,
-        &MeshOptions { linear_deflection, angular_deflection, relative: false, parallel, exact: false, min_size: 0.0 },
+        &MeshOptions { linear_deflection, angular_deflection, relative: false, parallel, exact: false, min_size: 0.0, free_deflection: 0.0 },
     )
 }
 
@@ -185,7 +189,7 @@ pub fn tessellate_with(shape: &Shape, o: &MeshOptions) -> Result<Tessellation> {
 /// without area, opening its edges: lead 11-08 P1, c2-hunting-knife, learning-center-michael); the faces a mesher
 /// folded re-triangulated (a pole's pinched triangles dropped first), then a triangle wound against its neighbours turned.
 pub fn tessellate_closed(shape: &Shape, linear_deflection: f64, angular_deflection: f64) -> Result<Tessellation> {
-    let mut t = tessellate_raw(shape, &MeshOptions { linear_deflection, angular_deflection, relative: false, parallel: true, exact: false, min_size: 0.0 })?;
+    let mut t = tessellate_raw(shape, &MeshOptions { linear_deflection, angular_deflection, relative: false, parallel: true, exact: false, min_size: 0.0, free_deflection: 0.0 })?;
     let weld = crate::mesh_repair::weld(&t);
     crate::mesh_repair::drop_pinched_triangles(&mut t, &weld);
     crate::mesh_repair::drop_pairs_by(&mut t, &weld);
@@ -200,7 +204,7 @@ pub fn tessellate_closed(shape: &Shape, linear_deflection: f64, angular_deflecti
 pub fn tessellate_export(shape: &Shape, linear_deflection: f64, angular_deflection: f64, min_size: f64) -> Result<Tessellation> {
     const UP: f64 = 1000.0;
     let big = shape.transformed(&crate::Transform::Scale { center: glam::DVec3::ZERO, factor: UP })?;
-    let mut t = tessellate_raw(&big, &MeshOptions { linear_deflection: linear_deflection * UP, angular_deflection, relative: false, parallel: true, exact: true, min_size: min_size * UP })?;
+    let mut t = tessellate_raw(&big, &MeshOptions { linear_deflection: linear_deflection * UP, angular_deflection, relative: false, parallel: true, exact: true, min_size: min_size * UP, free_deflection: 0.0 })?;
     // (`linear_deflection` is twice the chord tolerance asked for.)
     // (Whether any was cut: the nodes are others then.)
     let within = |shape: &Shape, t: &mut Tessellation, up: f64, these: Option<&[usize]>| crate::mesh_repair::cut_strays(shape, t, linear_deflection / 2.0 * up, these) > 0;
@@ -261,7 +265,7 @@ fn tessellate_raw(shape: &Shape, o: &MeshOptions) -> Result<Tessellation> {
     if shape.is_null() {
         return Err(KernelError::invalid("cannot tessellate a null shape"));
     }
-    let m = ck(ffi::mesh_prepare(shape.raw(), o.linear_deflection, o.angular_deflection, o.relative, o.parallel, o.exact, o.min_size))?;
+    let m = ck(ffi::mesh_prepare(shape.raw(), o.linear_deflection, o.angular_deflection, o.relative, o.parallel, o.exact, o.min_size, o.free_deflection))?;
     let mr = m.as_ref().ok_or_else(|| KernelError::Occt("mesh_prepare returned null".into()))?;
     let c = ck(ffi::mesh_counts(mr))?;
     let mut t = Tessellation {

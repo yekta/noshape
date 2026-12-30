@@ -57,6 +57,8 @@ pub struct MeshNurbs<'a> {
     /// Per edge the first of its copies (a pattern's: one face's mesh serves them all, so their steps are the same); empty:
     /// each its own.
     pub copies: &'a [u32],
+    /// How far its free-form edges and faces may be off (0: as the others).
+    pub linear: f64,
 }
 
 /// An edge: its curve (`None`: one not meshed here) between vertices `v[0]` (at parameter `t0`) and `v[1]`
@@ -752,10 +754,14 @@ pub fn mesh_body_with(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace]
     let own_seam = |e: usize| owner[e].is_some_and(|(i, twice)| twice && i != usize::MAX);
     let closed: Vec<bool> = faces.iter().map(|f| f.loops.iter().flatten().all(|u| own_seam(u.edge as usize))).collect();
     let seam = |e: usize| own_seam(e) && owner[e].is_some_and(|(i, _)| closed[i]);
-    let seam_defl = Deflection { linear: 2.0 * defl.linear, angular: 2.0 * defl.angular };
+    let free = Deflection { linear: if nurbs.linear > 0.0 { nurbs.linear } else { defl.linear }, ..defl };
+    let edge_defl = |e: usize| {
+        let d = if matches!(edges[e].curve, Some(Curve::Nurbs { .. })) { free } else { defl };
+        if seam(e) { Deflection { linear: 2.0 * d.linear, angular: 2.0 * d.angular } } else { d }
+    };
     // In parallel only for many (a small part's edges sample in microseconds, less than starting threads).
     let run = if used.len() < 512 { used.len().max(1) } else { 64 };
-    for (e, n) in in_parallel(used.len(), run, |k| edge_nodes_with(vertices, &edges[used[k]], if seam(used[k]) { seam_defl } else { defl }, nurbs)) {
+    for (e, n) in in_parallel(used.len(), run, |k| edge_nodes_with(vertices, &edges[used[k]], edge_defl(used[k]), nurbs)) {
         out.edges[used[e]] = n;
     }
     for (e, n) in moved.iter().flat_map(|m| &m.arcs) {
@@ -800,7 +806,7 @@ pub fn mesh_body_with(vertices: &[DVec3], edges: &[MeshEdge], faces: &[MeshFace]
         let taken = || kept[i].lock().unwrap_or_else(|e| e.into_inner());
         let asks = |m: &FaceMesh, before: bool| coarse_steps(&bends, &faces[i], m, nodes, defl, before);
         let mut outline = Outline { last, steps: taken().take(), asks: (!last).then_some(&asks), ..Default::default() };
-        let m = mesh_face(edges, &faces[i], nodes, defl, nurbs, nurbs.face_pcurves.get(i).map(|v| v.as_slice()), &mut outline);
+        let m = mesh_face(edges, &faces[i], nodes, (defl, free), nurbs, nurbs.face_pcurves.get(i).map(|v| v.as_slice()), &mut outline);
         let rough = !outline.asked.is_empty();
         let coarse = match &m {
             Some(_) if rough => std::mem::take(&mut outline.asked),
@@ -1818,17 +1824,18 @@ fn window_min(grid: &[(f64, f64)], w: usize, h: usize, out_w: usize, out_h: usiz
 }
 
 /// One face, its edges' nodes from `nodes`.
-fn mesh_face(edges: &[MeshEdge], face: &MeshFace, nodes: &[Option<EdgeNodes>], defl: Deflection, nurbs: MeshNurbs, pcurves: Option<&[Vec<Option<u32>>]>, outline: &mut Outline) -> Option<FaceMesh> {
+/// `defl` and, for a free-form face's steps, `free` ([`MeshNurbs::linear`]).
+fn mesh_face(edges: &[MeshEdge], face: &MeshFace, nodes: &[Option<EdgeNodes>], (defl, free): (Deflection, Deflection), nurbs: MeshNurbs, pcurves: Option<&[Vec<Option<u32>>]>, outline: &mut Outline) -> Option<FaceMesh> {
     match face.surface {
         MeshSurface::Nurbs { index } => {
             let s = nurbs.surfaces.get(index as usize)?;
             let pc = pcurves.map(|p| (p, nurbs.curves));
-            mesh_ruled(edges, face, s, nodes, pc).or_else(|| mesh_grid(edges, face, &GridNurbs::new(s, s.closed_in_u()), nodes, defl, pc, outline))
+            mesh_ruled(edges, face, s, nodes, pc).or_else(|| mesh_grid(edges, face, &GridNurbs::new(s, s.closed_in_u()), nodes, (defl, free), pc, outline))
         }
         MeshSurface::Offset { index, by } => {
             let s = nurbs.surfaces.get(index as usize)?;
             let base = GridNurbs::new(s, s.closed_in_u());
-            mesh_grid(edges, face, &GridOffset { base, by }, nodes, defl, pcurves.map(|p| (p, nurbs.curves)), outline)
+            mesh_grid(edges, face, &GridOffset { base, by }, nodes, (defl, free), pcurves.map(|p| (p, nurbs.curves)), outline)
         }
         MeshSurface::Plane { origin, normal, xdir } => mesh_plane(edges, face, origin, normal, xdir, nodes, outline),
         // A strip's rows, else (a piece bounded by other curves: a knurl's lands) a grid as a B-spline's.
@@ -1841,7 +1848,7 @@ fn mesh_face(edges: &[MeshEdge], face: &MeshFace, nodes: &[Option<EdgeNodes>], d
         MeshSurface::Sphere { .. } => None,
         MeshSurface::Revolution { curve, origin, axis, by } => {
             let s = Revolution::new(nurbs.curves.get(curve as usize)?, origin, axis, by)?;
-            mesh_grid(edges, face, &s, nodes, defl, pcurves.map(|p| (p, nurbs.curves)), outline)
+            mesh_grid(edges, face, &s, nodes, (defl, free), pcurves.map(|p| (p, nurbs.curves)), outline)
         }
         MeshSurface::Other => None,
     }
@@ -2061,7 +2068,7 @@ fn mesh_ruled(edges: &[MeshEdge], face: &MeshFace, s: &NurbsSurface, nodes: &[Op
 }
 
 fn mesh_revolved(edges: &[MeshEdge], face: &MeshFace, s: &Revolved, nodes: &[Option<EdgeNodes>], defl: Deflection, outline: &mut Outline) -> Option<FaceMesh> {
-    mesh_strip(edges, face, s, nodes, defl).or_else(|| mesh_grid(edges, face, s, nodes, defl, None, outline))
+    mesh_strip(edges, face, s, nodes, defl).or_else(|| mesh_grid(edges, face, s, nodes, (defl, defl), None, outline))
 }
 
 /// A cylinder (`angle` 0), cone or torus (`minor` > 0, `radius` the major one; a sphere's 0) in OCCT's
@@ -2535,9 +2542,10 @@ const OVER: f64 = 0.5;
 const OVER_AREA: f64 = 0.002;
 
 /// The sides inside a triangulated face that span more of the surface's bend than the quality's angle (a
-/// narrow face, too narrow for the cells' corners, spanned from edge to edge), or that cut across a narrow face's own turn.
-fn too_bent(s: &impl GridSurface, nodes: &[DVec2], d1: &[[DVec3; 3]], normals: &[DVec3], triangles: &[[u32; 3]], angular: f64) -> Vec<(u32, u32)> {
-    let most = (1.25 * angular).min(std::f64::consts::PI).cos();
+/// narrow face, too narrow for the cells' corners, spanned from edge to edge) or run further from it than its distance, or
+/// that cut across a narrow face's own turn.
+fn too_bent(s: &impl GridSurface, nodes: &[DVec2], d1: &[[DVec3; 3]], normals: &[DVec3], triangles: &[[u32; 3]], defl: Deflection) -> Vec<(u32, u32)> {
+    let most = (1.25 * defl.angular).min(std::f64::consts::PI).cos();
     let at = |k: u32| d1[k as usize][0];
     let doubled = |t: &[u32; 3]| (at(t[1]) - at(t[0])).cross(at(t[2]) - at(t[0])).length();
     let least = OVER_AREA * triangles.iter().map(doubled).sum::<f64>() / 2.0;
@@ -2555,11 +2563,13 @@ fn too_bent(s: &impl GridSurface, nodes: &[DVec2], d1: &[[DVec3; 3]], normals: &
         for (a, b) in of(t) {
             let bent = normals[a as usize].dot(normals[b as usize]) < most;
             let long = at(a).distance(at(b));
+            // (An arc's sag, by how far its ends' normals lean apart along it.)
+            let sagged = (normals[b as usize] - normals[a as usize]).dot(at(b) - at(a)).abs() > 1.5 * 8.0 * defl.linear;
             let over = || {
                 let off = aside(a, b, (at(b) - at(a)) / long);
                 off * long > OVER * doubled && off * long * 2.0 / 3.0 > least
             };
-            if bent || long > 0.0 && over() {
+            if bent || sagged || long > 0.0 && over() {
                 sides.push((a.min(b), a.max(b)));
             }
         }
@@ -3016,8 +3026,8 @@ fn without(triangles: &[[u32; 3]], gone: &[u32], at: &dyn Fn(usize) -> cdt::Pt) 
 /// A face's edges' curves on it (per loop, per use) and the curves they index.
 type FaceCurves<'a> = (&'a [Vec<Option<u32>>], &'a [NurbsCurve]);
 
-fn mesh_grid(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, nodes: &[Option<EdgeNodes>], defl: Deflection, pcurves: Option<FaceCurves>, outline: &mut Outline) -> Option<FaceMesh> {
-    let r = mesh_grid_why(edges, face, s, nodes, defl, pcurves, outline);
+fn mesh_grid(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, nodes: &[Option<EdgeNodes>], (defl, steps): (Deflection, Deflection), pcurves: Option<FaceCurves>, outline: &mut Outline) -> Option<FaceMesh> {
+    let r = mesh_grid_why(edges, face, s, nodes, (defl, steps), pcurves, outline);
     if let Err(why) = &r
         && std::env::var_os("NOSHAPE_MESH_DEBUG").is_some()
     {
@@ -3571,7 +3581,7 @@ fn steps_over(s: &impl GridSurface, lo: DVec2, hi: DVec2, defl: Deflection) -> R
     Ok(Steps { lo, hi, su, sv, nu, nv, stretch, field })
 }
 
-fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, nodes: &[Option<EdgeNodes>], defl: Deflection, pcurves: Option<FaceCurves>, outline: &mut Outline) -> Result<FaceMesh, &'static str> {
+fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, nodes: &[Option<EdgeNodes>], (defl, steps): (Deflection, Deflection), pcurves: Option<FaceCurves>, outline: &mut Outline) -> Result<FaceMesh, &'static str> {
     let mut seen = HashSet::default();
     if !s.closed() && !face.loops.iter().flatten().all(|u| seen.insert(u.edge)) {
         return Err("a seam");
@@ -3855,7 +3865,7 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
     }
     let nb_points = points.len();
     if !outline.steps.as_ref().is_some_and(|k| k.serves(lo, hi)) {
-        outline.steps = Some(steps_over(s, lo, hi, defl)?);
+        outline.steps = Some(steps_over(s, lo, hi, steps)?);
     }
     let Some(&Steps { lo: from, hi: to, su, sv, nu, nv, stretch, ref field }) = outline.steps.as_ref() else { return Err("no steps") };
     // (A narrow round's rows sag as its rims do only with their nodes across from the rims'.)
@@ -4050,7 +4060,7 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
     // (A narrow round's nodes stand across from its rims' and near enough already: one between two of them stands up.)
     for _ in 0..if refine && band.is_none() { BENT_ROUNDS } else { 0 } {
         let angular = if too_flat(&d1, &normals, &triangles, defl.angular) { SMALL_TURN * defl.angular } else { defl.angular };
-        let more = too_bent(s, &nodes, &d1, &normals, &triangles, angular);
+        let more = too_bent(s, &nodes, &d1, &normals, &triangles, Deflection { angular, ..steps });
         if more.is_empty() {
             break;
         }

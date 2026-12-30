@@ -228,7 +228,7 @@ struct RustFace
 // face index), and their edges' polylines go to `polys` (per edge index, the FORWARD edge's way). Returns how
 // many. `unlocked(true)` before the meshing itself (on its own copies of the faces' geometry) and
 // `unlocked(false)` after, when given: the caller's lock released meanwhile.
-int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeIMap& vertices, const std::vector<char>& fresh, double lin, double ang,
+int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeIMap& vertices, const std::vector<char>& fresh, double lin, double ang, double free_lin,
                     bool parallel, std::vector<char>& taken, std::vector<RustFace>& meshes, std::vector<std::vector<std::array<float, 3>>>& polys,
                     const std::function<void(bool)>& unlocked = {});
 // Notes why it wasn't tried (false; the replay's strict mode fails).

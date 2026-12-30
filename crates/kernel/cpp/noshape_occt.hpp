@@ -1282,7 +1282,7 @@ std::unique_ptr<OcShape> project_normal(const OcShape& curves, const OcShape& ta
 
 // ---- tessellation (mesh.cpp)
 std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, bool relative,
-                                     bool parallel, bool exact, double min_size);
+                                     bool parallel, bool exact, double min_size, double free_lin);
 MeshCounts              mesh_counts(const OcMesh& m);
 // The display mesh cache's faces at deflections (lin, ang) (tests).
 size_t                  mesh_cache_faces(double lin, double ang);
