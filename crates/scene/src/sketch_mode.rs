@@ -8868,7 +8868,7 @@ impl SketchEditor {
                 let on_sibling = sibling_at_origin && in_point(pos, r_point).is_some();
                 let origin = (!sk.entity(id).is_some_and(|e| e.external) && !on_sibling).then_some((noshape_sketch::ORIGIN, DVec2::ZERO));
                 let lone = sk.users_of_point(id).is_empty() && sk.constraints_on(id).is_empty();
-                arc_end
+                let levels: Vec<(f64, EntityId, DVec2, bool)> = arc_end
                     .and_then(|o| Some((o, sk.point(o)?)))
                     .filter(|_| beside.is_empty())
                     .into_iter()
@@ -8894,8 +8894,13 @@ impl SketchEditor {
                         let pointer_level = |h: bool| other != noshape_sketch::ORIGIN || self.cursor.is_none_or(|c| within(c, h));
                         [(off(pos, true), DVec2::new(pos.x, q.y), true), (off(pos, false), DVec2::new(q.x, pos.y), false)].into_iter().filter(|(_, _, h)| within(pos, *h) && pointer_level(*h) && (if other == noshape_sketch::ORIGIN { !stood(*h) } else { !level_before(*h) }) && level_partner(sk, id, other, *h).is_some()).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
                     })
-                    .min_by(|a, b| a.0.total_cmp(&b.0))
-                    .map(|(_, other, at, h)| (other, at, Drop::Level(h)))
+                    .collect();
+                // Among points it was over that stand close together, plumb with the rightmost, not the nearest (live2
+                // hm1230-sk-threepts, -threeptsr, -threeptsm: nine drops, up to 8 px off).
+                let passed_over = |l: &&(f64, EntityId, DVec2, bool)| !l.3 && l.1 != noshape_sketch::ORIGIN && Some(l.1) != arc_end;
+                let nearest = levels.iter().min_by(|a, b| a.0.total_cmp(&b.0))?;
+                let pick = if passed_over(&nearest) { levels.iter().filter(passed_over).max_by(|a, b| a.2.x.total_cmp(&b.2.x))? } else { nearest };
+                Some((pick.1, pick.2, Drop::Level(pick.3)))
             })
     }
 
@@ -27314,6 +27319,31 @@ mod tests {
             let at = d.sketch.point(end).unwrap();
             let vertical = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { a, b: Some(b) } if (a, b) == (end, t)));
             assert_eq!((vertical, (at.x - 100.0 * PX).abs() < 1e-9), (snap_first, snap_first), "snapped onto it first: {snap_first}, end at {at}");
+        }
+    }
+
+    /// Live2 hm1230-sk-threepts, -threeptsr, -threeptsm: a point dragged over three that stand 2 and 3 px apart on one
+    /// level, let go beyond them, is plumb with the rightmost of those within 8 px, whichever is nearest or was made first.
+    #[test]
+    fn a_point_dropped_beyond_three_close_ones_is_plumb_with_the_rightmost_as_live() {
+        let xs = [100.0, 103.0, 105.0];
+        for order in [[0, 1, 2], [2, 1, 0]] {
+            for let_go in [98.5, 102.8, 107.0] {
+                let (mut ed, mut d) = editor(Tool::Select);
+                let mut made = [None; 3];
+                for i in order {
+                    made[i] = Some(d.sketch.add_point(v(xs[i] * PX, 100.0 * PX)));
+                }
+                let pt = d.sketch.add_point(v(140.0 * PX, 20.0 * PX));
+                ed.tool_down(&mut d, v(140.0 * PX, 20.0 * PX), Some(pt), false, false);
+                for (x, y) in [(120.0, 60.0), (105.0, 100.0), (103.0, 100.0), (100.0, 100.0), (let_go, 130.0), (let_go, 155.0)] {
+                    ed.tool_drag(&mut d, v(x * PX, y * PX));
+                }
+                ed.tool_up(&mut d, v(let_go * PX, 155.0 * PX));
+                let with: Vec<_> = d.sketch.constraints().filter_map(|c| match c.kind { ConstraintKind::Vertical { a, b: Some(b) } if a == pt => Some(b), _ => None }).collect();
+                assert_eq!(with, [made[2].unwrap()], "made {order:?}, let go at {let_go}: {with:?} of {made:?}");
+                assert!((d.sketch.point(pt).unwrap().x - 105.0 * PX).abs() < 1e-9);
+            }
         }
     }
 
