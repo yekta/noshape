@@ -6288,8 +6288,10 @@ fn a_leaning_corner_as_round_as_the_edge_is_a_sphere() {
 /// where it is lower than they are.
 #[test]
 fn a_round_wider_than_the_steps_under_its_face_takes_them_whole() {
+    /// (Of the two cylinders and the round, which live doesn't count.)
+    const SEAMS: usize = 3;
     let mut bad = Vec::new();
-    for (r, volume_after, faces, edges) in [("0.15 mm", 1743.1161, 17, 35), ("1 mm", 1745.8770, 6, 5), ("1.5 mm", 1748.3304, 6, 5)] {
+    for (r, volume_after, faces, edges) in [("0.15 mm", 1743.1161, 17, 35), ("1 mm", 1745.8770, 6, 5 + SEAMS), ("1.5 mm", 1748.3304, 6, 5 + SEAMS)] {
         for (propagation, overflow) in [(false, true), (true, false)] {
             let mut t = T::new();
             let (_, disc) = t.sketch(&[], &[((0.0, 0.0), 5.0)]);
