@@ -303,8 +303,7 @@ impl Player {
         }
         match what {
             "wait" => self.wait(cx, s["ms"].as_u64().unwrap_or(300)),
-            // (live2's own scripts for a value a slot or an Offset just made: a double-click on the newest one's label.)
-            "js" if live["state"]["focus"]["tag"] == "input" && s["file"].as_str().is_some_and(|f| f.ends_with("/slotdbl.js") || f.ends_with("/ofsdbl.js")) => {
+            "js" if live["state"]["focus"]["tag"] == "input" && opens_new_value(s) => {
                 use noshape_sketch::ConstraintKind as K;
                 let slot = s["file"].as_str().is_some_and(|f| f.ends_with("/slotdbl.js"));
                 let data = self.view.read_with(cx, |v, cx| v.sketch_data(cx)).ok_or("no sketch")?;
@@ -491,11 +490,16 @@ impl Player {
     }
 }
 
+/// live2's own scripts for a value a slot or an Offset just made: a double-click on the newest one's label.
+fn opens_new_value(s: &Value) -> bool {
+    s["file"].as_str().is_some_and(|f| f.ends_with("/slotdbl.js") || f.ends_with("/ofsdbl.js"))
+}
+
 /// What the player leaves out of a step it plays: such a take is played partly, its states are no proof for that step.
 /// (Views come from live's camera, and a take's `js` only reads.)
 fn left_out(s: &Value) -> Option<&'static str> {
     let has = |k: &str| !s[k].is_null();
-    if ["ours", "ours_on", "ours_from"].into_iter().any(has) {
+    if !opens_new_value(s) && ["ours", "ours_on", "ours_from"].into_iter().any(has) {
         return Some("our own place or text for it");
     }
     match s["do"].as_str()? {
