@@ -933,3 +933,6 @@ full 1 mm and 3 mm sets). No cheap check tells the right first bodies from the w
 bodies through. So four picks whose body was right before may be slower, by name, in the release the cures first ship in: split edges
 (-10.0544...) 0.10 -> 0.26 s and (-7.5324...) 0.18 -> 0.30 s, twist-scale face (39.9775...) 0.07 -> 0.20 s, loft-continuity edge (60, 15, 0)
 0.26 -> 0.36 s. Any other pick over the bar still comes to the lead. No parallel OCCT work for this.
+
+**DARK-MODE-NOT-BETA (lead, 12-30).** The New look's account menu says "View in dark mode", without "beta": its dark colours are our own and finished,
+so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-against-Classic runs.
