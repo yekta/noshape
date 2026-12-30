@@ -1049,7 +1049,7 @@ impl DrawingEditor {
         };
         // A hole callout's (live drw-hcallout-fit 16 / 20): the Precision combo reads the value as shown, greyed; the
         // Tolerance list is live's icon, 1.500 between +0.01 and −0.01.
-        let tol_icon = v_flex().items_center().line_height(noshape_ui::text_line(7.)).child(div().text_size(noshape_ui::picture_text(6.)).text_color(noshape_ui::role::text_rounding()).child("+0.01")).child(div().text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(10.)).text_color(ink).child("1.500")).child(div().text_size(noshape_ui::picture_text(6.)).text_color(noshape_ui::role::text_rounding()).child("−0.01")).into_any_element();
+        let tol_icon = v_flex().items_center().line_height(noshape_ui::text_line(7.)).child(div().text_size(noshape_ui::picture_text(6.)).text_color(noshape_ui::role::text_rounding()).child("+0.01")).child(div().text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(10.)).text_color(ink).debug_selector(|| "dp-htol-text".into()).child("1.500")).child(div().text_size(noshape_ui::picture_text(6.)).text_color(noshape_ui::role::text_rounding()).child("−0.01")).into_any_element();
         let hole_prec = if hole_value.is_empty() { small(prec_label.clone()) } else { div().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_hint()).child(hole_value.clone()).into_any_element() };
         let (fit_lists, fit_vis, fit_stack) = if show_tol && fit { let (l, v, s) = fit_parts(); (l, Some(v), Some(s)) } else { (Vec::new(), None, None) };
         let (row_fits, fit_row) = if hole {
@@ -1063,7 +1063,7 @@ impl DrawingEditor {
             .pt(noshape_ui::nudge(3.))
             .when(hole, |e| {
                 e.child(crate::ui_script::wrap(menu("dp-hprec", hole_prec, 106., prec_items), || "dropdown:Precision".into()))
-                    .child(crate::ui_script::wrap(div().id("dp-htol-tip").tooltip(crate::ui::tooltip("Tolerance")).child(menu("dp-htol", tol_icon, 44., tol_items)).into_any_element(), || "dropdown:Tolerance".into()))
+                    .child(crate::ui_script::wrap(div().id("dp-htol-tip").debug_selector(|| "dp-htol-tip".into()).tooltip(crate::ui::tooltip("Tolerance")).child(menu("dp-htol", tol_icon, noshape_ui::padded_side(44., 60.), tol_items)).into_any_element(), || "dropdown:Tolerance".into()))
                     .children(row_fits)
             })
             .when(matches!(tol, "Symmetrical" | "Deviation" | "Limits"), |e| e.child(crate::ui_script::wrap(field(&d.tol_a, Some(70.), tall(26.)).into_any_element(), || "field:Tolerance".into())))

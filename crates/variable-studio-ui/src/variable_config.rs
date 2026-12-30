@@ -836,7 +836,7 @@ fn var_prefill(kind: VariableKind, units: &noshape_units::UnitPrefs) -> [String;
 }
 
 impl VariableStudioView {
-    fn open_input_dialog(&mut self, variable: bool, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn open_input_dialog(&mut self, variable: bool, window: &mut Window, cx: &mut Context<Self>) {
         let units = self.doc.read(cx).session.doc.settings.units;
         let pre = var_prefill(VariableKind::Length, &units);
         let name = cx.new(|cx| InputState::new(window, cx).placeholder("Name"));
@@ -897,7 +897,7 @@ impl VariableStudioView {
                 .id(id)
                 .h(px(noshape_ui::setting_row(28.)))
                 .px(noshape_ui::inset(5.))
-                .child(div().w(noshape_ui::text_width(64.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
+                .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(64.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(div().flex().child(div().debug_selector(move || format!("{id}-name")).child(label))))
                 .child(gpui_kit::base::input::input_frame(div().flex_1().min_w_0().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::setting_box).child(Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)))))
         };
         let mut body = v_flex().child(row("vci-name", "Name", &d.name));
@@ -919,6 +919,7 @@ impl VariableStudioView {
                         .when(on, |d| d.font_weight(noshape_ui::medium()).text_color(blue).border_b_2().border_color(blue))
                         .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(noshape_ui::role::border_subtle()))
                         .map(|d| noshape_ui::pane_tab(d, on))
+                        .when(noshape_ui::floating(), |d| d.flex_auto())
                         .child(*label)
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             // Live: the kind tab takes the click, the field loses the keyboard.
@@ -966,7 +967,7 @@ impl VariableStudioView {
                 .child(
                     noshape_ui::narrow_header()
                         // Red until it has a name (live vs-913).
-                        .child(div().flex_1().when(!ok, |d| d.text_color(noshape_ui::role::text_invalid())).child(title))
+                        .child(div().flex_1().debug_selector(|| "vci-title".into()).when(!ok, |d| d.text_color(noshape_ui::role::text_invalid())).child(title))
                         .child(div().id("vci-ok").map(|d| crate::ui_script::mark(d, || "button:ok".into())).map(|d| noshape_ui::accept_box(d, !ok, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., noshape_ui::role::text_on_accent()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             // Closed, the keyboard goes back to the page (live vs-cfg-checkbox-dialog: focus none).
                             window.focus(&this.focus, cx);

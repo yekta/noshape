@@ -291,7 +291,7 @@ impl DrawingEditor {
         // "(Sheet)" once the sheet has had a view (documents from before the
         // flag have views without it).
         let (sheet_scale, scale_shown) = (self.drawing_sheet().scale, self.drawing_sheet().scale_shown || !self.drawing_sheet().views.is_empty());
-        let label = |text: &'static str| div().w(noshape_ui::text_width(105.)).mr(noshape_ui::name_gap()).flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(text);
+        let label = |text: &'static str| div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(105.)).mr(noshape_ui::name_gap()).flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text).debug_selector(move || format!("dr-name-{text}")).child(text);
         // Items from `user_from` on are user content (parts, named views,
         // positions, display states): never translated.
         let select = |id: &'static str, current: String, items: Vec<(String, bool, Act)>, user_from: usize| {
@@ -465,7 +465,7 @@ impl DrawingEditor {
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
                     noshape_ui::drawing_bar(28., 6.)
-                        .child(noshape_ui::drawing_title("Insert view"))
+                        .child(noshape_ui::drawing_title(div().debug_selector(|| "dr-title".into()).child("Insert view")))
                         .child(Button::new("div-close").ghost().child(crate::drawing_chrome::cancel_x(cx)).w(px(noshape_ui::setting_height(28.))).h(px(noshape_ui::setting_height(28.))).map(noshape_ui::pane_button).p_0().on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.insert.chooser = None;
                             this.cancel(cx);

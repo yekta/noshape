@@ -349,6 +349,7 @@ impl PerformancePanel {
             .map(|d| if noshape_ui::floating() { d.flex_none() } else { d.items_start() })
             .when_some(key, |d, k| {
                 d.map(|d| noshape_ui::fold_title(d, noshape_ui::spaced(10.)))
+                    .min_h(noshape_ui::md(26.))
                     .cursor_pointer()
                     .child(div().size(noshape_ui::length::glyph_xl()).p(noshape_ui::spaced(4.)).child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text))))
                     .on_click(cx.listener(move |this, _, _, cx| {

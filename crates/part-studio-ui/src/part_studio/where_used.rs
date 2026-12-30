@@ -124,6 +124,7 @@ impl PartStudioView {
         let current = versions.iter().position(|v| *v == version).unwrap_or(0);
         body = body.child(
             h_flex()
+                .pl(noshape_ui::text_inset())
                 .gap(noshape_ui::between(8.))
                 .child(crate::assets::icon("part", 16., cx))
                 .child(div().flex_1().truncate().text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::medium()).child(part.clone()))

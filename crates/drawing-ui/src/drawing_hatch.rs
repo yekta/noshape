@@ -740,7 +740,7 @@ impl DrawingEditor {
                             })),
                     ),
             )
-            .when(section_mode, |e| e.pt(noshape_ui::spaced(6.)))
+            .when(section_mode && !noshape_ui::floating(), |e| e.pt(noshape_ui::spaced(6.)))
             .child(if noshape_ui::floating() { div().id("hatch-settings").debug_selector(|| "hatch-settings".into()).min_h_0().overflow_y_scroll().child(settings.flex_none()).into_any_element() } else { settings.into_any_element() });
         Some(noshape_ui::picker_held(card, left).into_any_element())
     }

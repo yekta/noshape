@@ -512,13 +512,13 @@ impl AssemblyView {
             let id = SharedString::from(format!("std-param-{}", p.label));
             let el = if p.checkbox {
                 let on = value == standard::CHECKED;
-                crate::os_ui::checkbox(id, "", on)
-                    .pl(px(0.))
+                let check = crate::os_ui::checkbox(id, "", on)
+                    .when(!noshape_ui::switches(), |d| d.pl(px(0.)))
                     .when(locked, |d| d.opacity(noshape_ui::greyed(0.5)))
                     .when(!locked, |d| d.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.std_edit_spec(cx, |s| {
                         s.params.insert(label.clone(), if on { standard::UNCHECKED } else { standard::CHECKED }.into());
-                    }))))
-                    .into_any_element()
+                    }))));
+                noshape_ui::at_row_end(check)
             } else {
                 Self::std_select(id, 146., value, c.param_options(p, spec.size_row()).to_vec(), locked, move |t, v, cx| t.std_edit_spec(cx, |s| {
                     s.params.insert(label.clone(), v.to_string());
