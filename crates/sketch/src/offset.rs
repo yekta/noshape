@@ -14,7 +14,7 @@ use crate::tools::EditResult;
 use glam::DVec2;
 use indexmap::IndexMap;
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::f64::consts::TAU;
 
 /// Two ends closer than this (m) are one joint.
@@ -1120,6 +1120,15 @@ impl Sketch {
             _ => None,
         });
         std::iter::once(first).chain(others).collect()
+    }
+
+    /// The points of the Offset tool's splines between their ends.
+    pub(crate) fn inside_offset_copies(&self) -> HashSet<EntityId> {
+        let copies = self.constraints().filter_map(|c| if let ConstraintKind::OffsetPair { copy, .. } = c.kind { self.entity(copy) } else { None });
+        copies.flat_map(|e| match &e.geometry {
+            Geometry::BSpline { control: p, .. } | Geometry::FitSpline { points: p, .. } if p.len() > 2 => p[1..p.len() - 1].to_vec(),
+            _ => Vec::new(),
+        }).collect()
     }
 
     /// Whether `a` and `b` are copies one use of the Offset tool made of one curve.
