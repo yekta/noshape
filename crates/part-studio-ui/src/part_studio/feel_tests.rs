@@ -3871,15 +3871,13 @@ fn dimension_beside_the_origin_keeps_a_sketch_point_lying_on_it(cx: &mut TestApp
     look_at_the_round_corner(cx, window, &view, &pointer, 3.255, false, DVec2::new(0.5, 0.25));
     let px_at = |mm: DVec2| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(mm.x * 1e-3, mm.y * 1e-3, 0.0)).unwrap());
     let (origin, across, outside, middle) = (px_at(DVec2::ZERO), px_at(DVec2::new(20.0, 60.0)), px_at(DVec2::splat(-20.0)), px_at(DVec2::splat(8.0 - 8.0 / 2f64.sqrt())));
-    let from_middle = dimension_click(cx, window, &view, &pointer, middle, origin, "quick").0;
-    let taken: Vec<_> = [(outside, "slow"), (outside, "quick"), (across, "slow"), (across, "quick")]
+    let taken: Vec<_> = [(outside, "slow"), (outside, "quick"), (across, "slow"), (across, "quick"), (middle, "slow"), (middle, "quick")]
         .map(|(from, way)| dimension_click(cx, window, &view, &pointer, from, origin, way))
         .into_iter()
         .map(|(picks, lit, _)| (picks, lit))
         .collect();
     assert!(matches!(taken[0].0.as_slice(), [Some(q)] if q.length() < 0.01), "{:?}", taken[0]);
     assert!(taken.iter().all(|t| *t == taken[0]), "{taken:#?}");
-    assert_eq!(from_middle, taken[0].0);
 }
 
 /// qa's case of the same ticket: a circle about (40, -20) dimensioned to the Origin, the text below them. It was 40.879 mm
