@@ -275,6 +275,7 @@ impl PartStudioView {
                 .pl(noshape_ui::bar_side(14.))
                 .gap(noshape_ui::check_gap(4.))
                 .cursor_pointer()
+                .map(noshape_ui::check_field)
                 .child(
                     div()
                         .size(noshape_ui::length::glyph_sm())

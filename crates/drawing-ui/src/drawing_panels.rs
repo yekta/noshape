@@ -188,7 +188,7 @@ impl DrawingEditor {
                 .border_y_1()
                 .border_color(rule)
                 .text_size(noshape_ui::text_step(16.))
-                .map(noshape_ui::pane_fold)
+                .map(noshape_ui::pane_fold_row)
                 .cursor_pointer()
                 .child(crate::ui::fold_arrow(!closed, crate::ui::glyph(if closed { "expander-right" } else { "expander-down" }, 12., ink)))
                 .child(div().font_weight(noshape_ui::bold()).text_color(ink).child(label))

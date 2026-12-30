@@ -38,6 +38,7 @@ Change the shape and size of the cutout at one sheet metal corner.	シートメ�
 Change the shape and size of the cutout at the end of one bend.	1 つの曲げの端にある切り欠きの形状とサイズを変更します。
 Change the value in the dialog if needed.	必要ならダイアログで値を変更します。
 Check their results before you rely on them.	結果は、確認してから使用してください。
+Classic	クラシック
 Click a spline or a Bezier's control lines to add another point to shape it with.	スプラインやベジェ曲線の制御線をクリックして、形を調整する点を追加します。
 Click and drag to set the image's size and position.	クリックしてドラッグし、画像のサイズと位置を決めます。
 Click both ends of the arc, then a point it passes through.	円弧の両端をクリックしてから、通過する点をクリックします。
@@ -212,6 +213,8 @@ Let a pin turn and slide along a slot. Select the pin first, then the slot.	ピ�
 Let searches for published FeatureScript find this version's custom features and tables.	公開済みの FeatureScript の検索で、このバージョンのカスタムフィーチャーとカスタムテーブルが見つかるようにします。
 Lets every Part Studio and Assembly in this workspace use these variables, including new ones. You don't have to insert them one by one.	このワークスペースのすべての Part Studio とアセンブリで、新しいものも含めて、これらの変数を使えるようにします。1 つずつ挿入する必要はありません。
 Lets you release the part number again with another type	部品番号を別の種類で再びリリースできるようになります
+Light or dark	ライトまたはダーク
+Light or dark, as your computer is set.	コンピューターの設定に合わせてライトまたはダークになります。
 Light text on a dark background.	暗い背景に明るい文字。
 Lights up when the design has changed since the last update. Click it to update the views and properties on every sheet.	前回の更新後に設計が変わると点灯します。クリックすると、すべてのシートのビューとプロパティを更新します。
 Link a turning mate to a sliding one, like a gear that rolls along a rack.	ラックに沿って転がる歯車のように、回転する合致とスライドする合致を連動させます。
@@ -221,6 +224,7 @@ List the frame segments with their lengths and properties in a table. You can ch
 Lock drawing properties	図面のプロパティをロック
 Lock parts together so they move as one.	パーツをまとめて固定し、一体で動くようにします。
 Lock sketch geometry in place.	スケッチのジオメトリをその位置に固定します。
+Look	外観
 Make a curve at a set distance from edges, along the faces next to them. It can also split those faces.	隣接する面に沿って、エッジから指定の距離に曲線を作成します。その面を分割することもできます。
 Make a curve meet a line or plane at a right angle.	曲線を線や平面に直角に交わらせます。
 Make a cylindrical mate move like a screw: turning it also slides it.	円筒合致をねじのように動かします。回転させるとスライドもします。
@@ -271,10 +275,12 @@ Noshape can be used from a terminal and by coding agents through its MCP server 
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape は、これらの ID で入力 __inputName__ とその行を識別します。
 Noshape finds the input __inputName__ by this ID.	Noshape は、この ID で入力 __inputName__ を識別します。
 Noshape frame profiles	Noshape フレーム輪郭
+Noshape was started with NOSHAPE_THEME, which decides the look until the next start without it.	Noshape は NOSHAPE_THEME を指定して起動されました。指定なしで起動するまで、外観はこの設定で決まります。
 Not now	後で
 Nothing matches this search. Try other words, or use the arrow in the search box to search more exactly.	この検索に一致するものはありません。別の言葉を試すか、検索ボックスの矢印で条件を絞り込んでください。
 Only its properties have changed since its last revision.	前回のリビジョン以降、プロパティのみが変更されています。
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	前回のリビジョン以降、プロパティのみが変更されています。会社のポリシーにより新しいリビジョンが必要です。
+Open the folder for your own themes	自分のテーマのフォルダーを開く
 Or take a part from what is already selected.	または、すでに選択しているパーツを使います。
 Other shortcuts already use this combination. If you confirm, they stop working.	この組み合わせは既に他のショートカットで使用されています。確定すると、それらは使えなくなります。
 Part numbers also go into all of the version's workspaces.	パーツ番号は、バージョンのすべてのワークスペースにも適用されます。
@@ -317,6 +323,8 @@ Places the cut list table of a composite part.	複合パーツのカットリス
 Press Enter to stop placing dimensions.	Enter キーを押すと寸法の配置を終了します。
 Press Escape to stop.	Esc キーを押すと終了します。
 Print failed: __reason__	印刷できませんでした: __reason__
+Print failed: there isn't enough free disk space.	印刷できませんでした: ディスクの空き容量が足りません。
+Print failed: you don't have permission to write there.	印刷できませんでした: 書き込む権限がありません。
 Project a curve onto faces, or make the 3D curve that matches two sketches seen from different sides.	曲線を面に投影するか、異なる方向から見た 2 つのスケッチに一致する 3D 曲線を作成します。
 Pull a sketch or a flat face straight out to add or remove material. Lines and curves make surfaces or thin walls.	スケッチや平らな面をまっすぐ押し出して、材料を追加または除去します。線や曲線からはサーフェスや薄い壁ができます。
 Pull an assembly apart step by step to show how its parts fit together.	アセンブリを段階的に分解して、パーツの組み合わさり方を示します。
@@ -327,6 +335,7 @@ Put the name in quotation marks for an exact match: 	完全に一致させるに
 Puts the part at the far end of what is already in the holes of the flat face you selected.	選択した平らな面の穴に既にあるものの、いちばん外側の端にパーツを配置します。
 Puts the part right against the flat face you selected. What is already in the hole moves onto it.	選択した平らな面に接するようにパーツを配置します。穴に既にあるものは、その上に移動します。
 Puts the parts of each Part Studio into one composite part.	各 Part Studio のパーツを 1 つの複合部品にまとめます。
+Quieter colours and rounder shapes, with panels that float over the model.	落ち着いた色と丸みのある形で、パネルがモデルの上に浮かびます。
 References to __partStudioName__ break wherever a row of __inputName__ with a changed ID is used.	ID を変更した __inputName__ の行を使用している場所では、__partStudioName__ への参照が壊れます。
 Remove faces from a part. The gap can be healed, capped or left open. Handy for imported parts.	パーツから面を削除します。できた隙間は修復する、ふたをする、または開いたままにできます。インポートしたパーツに便利です。
 Remove the piece of a line or curve you click, up to where it meets others. If it meets none, all of it goes.	線や曲線のクリックした部分を、ほかと交わる位置まで削除します。どこにも交わらない場合は全体が削除されます。
@@ -346,6 +355,7 @@ Round or bevel the corners of a sheet metal part. Best done last, after all flan
 Round the corner between two lines or curves. Select them or their corner point, then set the radius.	2 本の線または曲線の間の角を丸めます。それらまたは角の点を選択してから、半径を設定します。
 Round the edges of a part. The radius can stay the same or change along the edge, and a full round replaces a whole face.	パーツのエッジを丸めます。半径は一定にもエッジに沿って変化させることもでき、完全丸めでは面全体を置き換えます。
 Round the space between two sets of faces, even where they share no edge.	エッジを共有していない場合でも、2 組の面の間を丸めます。
+Same as system	システムと同じ
 Save where the parts of the assembly stand under a name, so you can go back to that position at any time.	アセンブリのパーツの位置に名前を付けて保存し、いつでもその位置に戻せます。
 Save which parts, subassemblies and mates are shown or hidden, and switch between these views by name.	パーツ、サブアセンブリ、合致の表示と非表示の状態を保存し、名前で表示を切り替えます。
 Search CAD files	CAD ファイルを検索
@@ -422,6 +432,7 @@ Stamp a shape from the library, such as a louver or a dimple, into sheet metal.	
 Step a sheet metal wall to the side with two opposite bends along a line.	線に沿った逆向きの 2 つの曲げで、シートメタルの壁に段差を付けます。
 Swap parts or subassemblies in this assembly for another one.	このアセンブリ内のパーツやサブアセンブリを別のものに入れ替えます。
 Taper a whole part so it comes out of a mold. Select its edges, its faces or the part itself.	金型から抜けるようにパーツ全体にテーパーを付けます。エッジ、面、またはパーツ自体を選択します。
+The look Noshape began with.	Noshape の最初からの外観です。
 The Release candidate is discarded. Its items go back to the state they had before.	リリース候補は破棄されます。含まれるアイテムは以前の状態に戻ります。
 The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.	ファイルに付く名前です。${propertyName} と書くとプロパティが入ります。青は有効、赤は存在しないかアクティブではありません。
 The noshape command runs every operation of the app from a terminal, and its MCP server (noshape mcp) for coding agents.	noshape コマンドを使うと、アプリのすべての操作をターミナルから実行でき、コーディングエージェント用の MCP サーバー（noshape mcp）も起動できます。
@@ -433,6 +444,10 @@ The table lists every datum and datum target in the drawing by name.	テーブ�
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	テーブルには、検査項目にした寸法と注記が番号順に並びます。
 The table shows which of the document's MBD requirements are in the drawing.	テーブルには、ドキュメントの MBD 要件のうち図面にあるものが表示されます。
 The tabs you are moving use other tabs of this workspace. Those tabs move with them.	移動するタブは、このワークスペースの他のタブを使用しています。それらのタブも一緒に移動します。
+The themes folder can't be opened: __reason__	テーマのフォルダーを開けませんでした: __reason__
+The themes folder can't be opened: there isn't enough free disk space.	テーマのフォルダーを開けませんでした: ディスクの空き容量が足りません。
+The themes folder can't be opened: you don't have permission to write there.	テーマのフォルダーを開けませんでした: 書き込む権限がありません。
+There is a mistake in the theme	テーマに誤りがあります:
 There is nothing to export.	エクスポートするものがありません。
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	これらの ID は、FeatureScript で入力 __inputName__ を表します。カスタムフィーチャーで __partStudioName__ を使用する場合にのみ変更してください。
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	この ID は、FeatureScript で入力 __inputName__ を表します。カスタムフィーチャーで __partStudioName__ を使用する場合にのみ変更してください。
@@ -461,6 +476,10 @@ Wrap a sketch or a face around a cylinder or cone. It can add or remove material
 You created this release, so you can reject it now without waiting for the other approvers.	このリリースの作成者なので、他の承認者を待たずに今すぐ拒否できます。
 Your company requires approvers. As an administrator you can release without them.	会社の設定では承認者が必要です。管理者は承認者なしでリリースできます。
 __file__ could not be exported: __reason__	__file__ をエクスポートできませんでした: __reason__
+__file__ could not be exported: the folder no longer exists.	__file__ をエクスポートできませんでした: フォルダーが存在しません。
+__file__ could not be exported: you don't have permission to write there.	__file__ をエクスポートできませんでした: 書き込む権限がありません。
+__file__ could not be exported: there isn't enough free disk space.	__file__ をエクスポートできませんでした: ディスクの空き容量が足りません。
+__file__ could not be exported: the file is open in another program.	__file__ をエクスポートできませんでした: ファイルが別のプログラムで開かれています。
 __file__ was exported successfully.	__file__ をエクスポートしました。
 __file__ was exported, but the mesh of __part__ has gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ をエクスポートしましたが、__part__ のメッシュにすき間があり、スライサーがファイルを受け付けない場合があります。別の解像度で閉じることがあります。
 __file__ was exported, but the meshes of __parts__ and __part__ have gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ をエクスポートしましたが、__parts__ と __part__ のメッシュにすき間があり、スライサーがファイルを受け付けない場合があります。別の解像度で閉じることがあります。

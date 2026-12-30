@@ -1,6 +1,6 @@
 //! Measures what a screen draws against the design system's five item sizes (docs/DESIGN.md).
 
-use gpui::{AnyWindowHandle, AppContext as _, Bounds, Corners, Hsla, Modifiers, MouseButton, PaintedItem, Pixels, Quad, ScaledPixels, ScrollDelta, ScrollWheelEvent, Size, TestAppContext, VisualTestContext, point, px, size};
+use gpui::{AnyWindowHandle, AppContext as _, Bounds, Corners, CursorStyle, Hsla, Modifiers, MouseButton, PaintedItem, Pixels, Point, Quad, ScaledPixels, ScrollDelta, ScrollWheelEvent, Size, TestAppContext, Underline, VisualTestContext, point, px, size};
 use gpui_base::input::TextBoxLook;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -34,6 +34,8 @@ pub struct Ruler {
     sources: BTreeSet<String>,
     /// Switches that end elsewhere than the fields of their card.
     switches: BTreeSet<String>,
+    /// Icon buttons with a fill and square corners, in no joined row.
+    square: BTreeSet<String>,
     /// Boxes whose corner isn't the one of what goes from side to side in them, and the room between.
     corners: BTreeSet<String>,
     /// Items that touch the one beside or under them, or share a line with one of another size or height on it.
@@ -58,13 +60,25 @@ pub struct Ruler {
     page: bool,
     /// How a dialog's main button is filled, and those that scroll away.
     main: Vec<Hsla>,
+    standing: Vec<Hsla>,
     away: BTreeSet<String>,
     /// How a field is filled, and what measures otherwise than the same thing in the other dialogs, by rule.
     field_fills: Vec<Hsla>,
+    label: Option<Hsla>,
+    labels: Vec<Bounds<Pixels>>,
     uneven: BTreeMap<&'static str, BTreeSet<String>>,
+    /// What shows the hand and stays as it is under the pointer, and where that was first seen.
+    unlit: BTreeMap<String, String>,
+    /// Checkboxes that don't stand in the middle of their label's first line.
+    checks: BTreeSet<String>,
+    /// What takes a click and is drawn narrower or lower than the smallest item, and where that was first seen.
+    tiny: BTreeMap<String, String>,
 }
 
 mod even;
+
+/// What takes a click and may be smaller than an item, by the start of its id: lines one drags, and marks in a row that is one click.
+const MAY_BE_TINY: [&str; 5] = ["sm-splitter", "rel-col-split", "rel-split", "props-resize-", "rel-resize-"];
 
 /// The tallest window `measure_whole` makes; what is longer is scrolled through.
 const TALLEST: Pixels = px(6000.);
@@ -158,6 +172,39 @@ fn dialogs(cx: &mut TestAppContext, window: AnyWindowHandle) -> Vec<Bounds<Pixel
     shadows.iter().filter(|s| s.inset == 0).map(|s| s.element_bounds.map(|v| px(v.0 / scale))).collect()
 }
 
+/// Where the item that takes the pointer in `area` draws its shape: a tab's area reaches over the gaps beside it, and a
+/// row in a card stands in from the card's sides.
+#[cfg(debug_assertions)]
+fn drawn_shape(cx: &mut TestAppContext, window: AnyWindowHandle, area: Bounds<Pixels>) -> Bounds<Pixels> {
+    let wide = |b: &Bounds<Pixels>| f32::from(b.size.width) * f32::from(b.size.height);
+    let within = |b: &Bounds<Pixels>| {
+        let room = area.dilate(px(0.5));
+        room.contains(&b.origin) && room.contains(&b.bottom_right()) && b.contains(&area.center())
+    };
+    let items = cx.update_window(window, |_, w, _| w.pressed_items()).unwrap();
+    let shapes = items.into_iter().filter(|(item, seen)| within(&item.drawn.intersect(seen)));
+    let own = shapes.max_by(|(a, _), (b, _)| wide(&a.drawn).total_cmp(&wide(&b.drawn)));
+    own.map_or(area, |(item, _)| Bounds::from_corners(item.drawn.origin + item.inset, item.drawn.bottom_right() - item.inset))
+}
+
+/// The whole item that takes a click in the middle of `area`: a name with a hint of its own is a part of its field.
+#[cfg(debug_assertions)]
+fn click_target(cx: &mut TestAppContext, window: AnyWindowHandle, area: Bounds<Pixels>) -> Bounds<Pixels> {
+    let items = cx.update_window(window, |_, w, _| w.pressed_items()).unwrap();
+    let top = items.into_iter().rev().find(|(item, seen)| item.clicks && item.drawn.intersect(seen).contains(&area.center()));
+    top.map_or(area, |(item, seen)| item.drawn.intersect(&seen))
+}
+
+#[cfg(not(debug_assertions))]
+fn click_target(_: &mut TestAppContext, _: AnyWindowHandle, area: Bounds<Pixels>) -> Bounds<Pixels> {
+    area
+}
+
+#[cfg(not(debug_assertions))]
+fn drawn_shape(_: &mut TestAppContext, _: AnyWindowHandle, area: Bounds<Pixels>) -> Bounds<Pixels> {
+    area
+}
+
 /// The cards of a page but the largest, its sheet. (A card is listed once for each layer of its shadow.)
 fn over_the_sheet(mut cards: Vec<Bounds<Pixels>>) -> Vec<Bounds<Pixels>> {
     let area = |b: &Bounds<Pixels>| f32::from(b.size.width) * f32::from(b.size.height);
@@ -196,9 +243,29 @@ fn same_colour(a: Hsla, b: Hsla) -> bool {
     [a.r - b.r, a.g - b.g, a.b - b.b, a.a - b.a].iter().all(|d| d.abs() < 0.002)
 }
 
+/// The side of a checkbox (crates/ui, modal.rs), and how far its label begins from it at most.
+const CHECK: f32 = 13.;
+const CHECK_ROOM: f32 = 16.;
+
+/// What is drawn round `at` and under the words of `area`: each shape's place and colours.
+fn drawn_at(cx: &mut TestAppContext, window: AnyWindowHandle, area: Bounds<Pixels>) -> Vec<String> {
+    let (scale, quads, lines) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads(), w.painted_underlines())).unwrap();
+    shapes_at(&quads, &lines, scale, area)
+}
+
+fn shapes_at(quads: &[Quad], lines: &[Underline], scale: f32, area: Bounds<Pixels>) -> Vec<String> {
+    let seen = |b: Bounds<ScaledPixels>, mask: Bounds<ScaledPixels>| b.intersect(&mask).map(|v| px(v.0 / scale));
+    let shapes = quads.iter().filter(|q| seen(q.bounds, q.content_mask.bounds).contains(&area.center()));
+    let lines = lines.iter().filter(|l| seen(l.bounds, l.content_mask.bounds).intersects(&area));
+    shapes.map(|q| format!("{:?} {:?} {:?}", q.bounds, q.background, q.border_color)).chain(lines.map(|l| format!("{:?} {:?}", l.bounds, l.color))).collect()
+}
+
 impl Ruler {
     pub fn new(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
-        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), corners: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), smallest: SMALLEST, tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new(), main: Vec::new(), away: BTreeSet::new(), page: false, field_fills: Vec::new(), uneven: BTreeMap::new() }
+        Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), corners: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), smallest: SMALLEST, tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new(), main: Vec::new(), away: BTreeSet::new(), page: false, field_fills: Vec::new(), label: None, labels: Vec::new(), uneven: BTreeMap::new() }
+        Self { steps, gap, room, typed, square: BTreeSet::new(), text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), corners: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), smallest: SMALLEST, tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new(), main: Vec::new(), away: BTreeSet::new(), page: false, unlit: BTreeMap::new(), checks: BTreeSet::new(), standing: Vec::new(), tiny: BTreeMap::new() }
+
+mod even;
     }
 
     /// From now on every measuring also notes what is as wide as the list in `column` (its rows, search field, dividers
@@ -445,7 +512,7 @@ impl Ruler {
                     if !drawn || bounds.size.width < px(16.) || !(px(17.5)..=px(58.)).contains(&bounds.size.height) {
                         continue;
                     }
-                    (bounds, q.content_mask.bounds.map(|v| px(v.0 / scale)), SHAPE_ROOM, Some(q.background), String::from("a shape"))
+                    (bounds, q.content_mask.bounds.map(|v| px(v.0 / scale)), SHAPE_ROOM, Some(q.background), format!("a shape {:.0} high at {:.0}", f32::from(bounds.size.height), f32::from(bounds.top())))
                 }
                 PaintedItem::Text { text, bounds, seen } => (*bounds, *seen, TEXT_ROOM, None, format!("{text:?}")),
             };
@@ -799,6 +866,31 @@ impl Ruler {
         }
     }
 
+    /// Notes every icon button that has a fill with four square corners. (One in a joined row has the others right beside it.)
+    #[cfg(debug_assertions)]
+    fn measure_square(&mut self, pressed: &[(gpui::PressedItem, Bounds<Pixels>)], quads: &[Quad], scale: f32, what: &str) {
+        let near = |a: Pixels, b: Pixels| (a - b).abs() < px(0.6);
+        let filled: Vec<_> = quads.iter().filter(|q| !q.background.is_transparent()).map(|q| (q.bounds.map(|v| px(v.0 / scale)), q.corner_radii)).collect();
+        for (item, seen) in pressed.iter().filter(|(i, _)| i.clicks) {
+            let shape = Bounds::new(item.drawn.origin + item.inset, size(item.drawn.size.width - item.inset.x * 2., item.drawn.size.height - item.inset.y * 2.));
+            let [width, height] = [shape.size.width, shape.size.height].map(f32::from);
+            if shape.intersect(seen) != shape || !(17.5..=48.5).contains(&height) || (width - height).abs() > 8. {
+                continue;
+            }
+            let own = |b: &Bounds<Pixels>| near(b.left(), shape.left()) && near(b.right(), shape.right()) && near(b.top(), shape.top()) && near(b.bottom(), shape.bottom());
+            let square = |c: &Corners<ScaledPixels>| [c.top_left, c.top_right, c.bottom_right, c.bottom_left].iter().all(|r| r.0 == 0.);
+            let joined = |b: &Bounds<Pixels>| near(b.top(), shape.top()) && near(b.bottom(), shape.bottom()) && (near(b.right(), shape.left()) || near(b.left(), shape.right()));
+            if !filled.iter().any(|(b, c)| own(b) && square(c)) || filled.iter().any(|(b, _)| joined(b)) {
+                continue;
+            }
+            let made = item.made.map(|m| format!(" ({}:{})", m.file(), m.line())).unwrap_or_default();
+            let line = format!(": {:?}{made}, {width:.0} by {height:.0}", item.id);
+            if !self.square.iter().any(|n| n.ends_with(&line)) {
+                self.square.insert(format!("{what}{line}"));
+            }
+        }
+    }
+
     /// Notes every filled or outlined box of an item's height whose height isn't one of the five, or whose rounding isn't its
     /// height's. (A 17 px check mark and the 2 px ring around what has the keyboard are no items.)
     pub fn measure(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str) {
@@ -828,6 +920,7 @@ impl Ruler {
         cx.run_until_parked();
         let (scale, mut quads) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
         self.measure_sides(&quads, scale, what);
+        self.measure_tiny(cx, window, what);
         let names = VisualTestContext::from_window(window, cx).named_areas();
         self.measure_corners(&quads, scale, &names, what);
         // A list's box is as round as a card but no card: its texts and switches are in line with those around it.
@@ -852,13 +945,20 @@ impl Ruler {
         });
         self.measure_neighbours(&quads, scale, &names, what);
         #[cfg(debug_assertions)]
-        self.measure_beside_fields(&cx.update_window(window, |_, w, _| w.pressed_items()).unwrap(), &quads, scale, what);
+        {
+            let pressed = cx.update_window(window, |_, w, _| w.pressed_items()).unwrap();
+            self.measure_beside_fields(&pressed, &quads, scale, what);
+            self.measure_square(&pressed, &quads, scale, what);
+        }
         let mut items = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
         items.iter_mut().filter_map(|i| if let PaintedItem::Quad(q) = i { Some(q) } else { None }).for_each(as_a_group);
         self.measure_switches(&quads, scale, &names, what);
         self.measure_edges(&items, scale, &names, what);
+        self.measure_checks(&items, scale, what);
         self.measure_flush(&items, scale, &names, what);
         let pointer = VisualTestContext::from_window(window, cx).pointer_areas();
+        let inks = cx.update_window(window, |_, w, _| w.painted_inks()).unwrap();
+        self.note_labels(inks);
         self.measure_even(&items, scale, &names, &pointer, what);
         let around = cx.update_window(window, |_, w, _| w.viewport_size()).unwrap();
         self.measure_ends(&items, scale, [around.width, around.height].map(f32::from), &names, &hidden, what);
@@ -984,6 +1084,12 @@ impl Ruler {
     /// How the app fills a dialog's main button, for [`Self::measure_main_buttons`].
     pub fn main_buttons(mut self, fills: Vec<Hsla>) -> Self {
         self.main = fills;
+        self
+    }
+
+    /// The fills and lines of what is chosen or takes the next pick, for [`Self::note_unlit`]: it stands lit already.
+    pub fn standing(mut self, fills: Vec<Hsla>) -> Self {
+        self.standing = fills;
         self
     }
 
@@ -1121,10 +1227,109 @@ impl Ruler {
         let mut areas = VisualTestContext::from_window(window, cx).pointer_areas();
         areas.retain(|a| (17. ..=58.).contains(&f32::from(a.size.height)) && a.size.width > px(16.) && within.is_none_or(|w| w.contains(&a.center())));
         areas.dedup();
-        for a in areas {
+        VisualTestContext::from_window(window, cx).simulate_mouse_move(point(px(-9.), px(-9.)), None, Modifiers::default());
+        draw(cx, window);
+        let targets: Vec<_> = areas.iter().map(|a| click_target(cx, window, *a)).collect();
+        let at_rest: Vec<_> = targets.into_iter().map(|t| (t, drawn_at(cx, window, t))).collect();
+        for (a, (target, at_rest)) in areas.into_iter().zip(at_rest) {
             VisualTestContext::from_window(window, cx).simulate_mouse_move(a.center(), None, Modifiers::default());
             draw(cx, window);
+            self.note_unlit(cx, window, target, &at_rest, what);
             if within.is_some() { self.measure_drawn(cx, window, what) } else { self.measure(cx, window, what) }
+        }
+    }
+
+    /// Notes what the pointer is on when it shows the hand and what is drawn there is the same as `at_rest`.
+    fn note_unlit(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, area: Bounds<Pixels>, at_rest: &[String], what: &str) {
+        let hand = cx.update_window(window, |_, w, _| w.hovered_cursor_style() == Some(CursorStyle::PointingHand)).unwrap();
+        if !hand || drawn_at(cx, window, area) != at_rest || self.stands_lit(cx, window, area) {
+            return;
+        }
+        let names = VisualTestContext::from_window(window, cx).named_areas();
+        let wide = |b: &Bounds<Pixels>| f32::from(b.size.width) * f32::from(b.size.height);
+        let near = names.iter().filter(|(_, b)| b.contains(&area.center())).min_by(|(_, a), (_, b)| wide(a).total_cmp(&wide(b))).map_or("", |(n, _)| n);
+        let text = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap().into_iter().find_map(|i| match i {
+            PaintedItem::Text { text, bounds, .. } if bounds.intersects(&area) => Some(text),
+            _ => None,
+        });
+        let item = self.pressed_at(cx, window, area.center());
+        let seen = format!("{near} \"{}\", {:.0} × {:.0}{item}", text.unwrap_or_default(), f32::from(area.size.width), f32::from(area.size.height));
+        self.unlit.entry(seen).or_insert_with(|| format!("{what}, at {:.0},{:.0}", f32::from(area.origin.x), f32::from(area.origin.y)));
+    }
+
+    /// The id of what takes a click at `at`, and the line that made it.
+    #[cfg(debug_assertions)]
+    fn pressed_at(&self, cx: &mut TestAppContext, window: AnyWindowHandle, at: Point<Pixels>) -> String {
+        let items = cx.update_window(window, |_, w, _| w.pressed_items()).unwrap();
+        let top = items.into_iter().rev().find(|(item, seen)| item.clicks && item.drawn.contains(&at) && seen.contains(&at));
+        top.map(|(item, _)| {
+            let made = item.made.map(|at| format!("{}:{}", at.file(), at.line())).unwrap_or_default();
+            format!(", {} {made}", item.id.map(|id| id.to_string()).unwrap_or_default())
+        })
+        .unwrap_or_default()
+    }
+
+    #[cfg(not(debug_assertions))]
+    fn pressed_at(&self, _: &mut TestAppContext, _: AnyWindowHandle, _: Point<Pixels>) -> String {
+        String::new()
+    }
+
+    /// Whether the item that takes the pointer in `area` is drawn as chosen: a quad of its size, or the box under its
+    /// name, with one of the `standing` fills or lines.
+    fn stands_lit(&self, cx: &mut TestAppContext, window: AnyWindowHandle, area: Bounds<Pixels>) -> bool {
+        let (scale, items) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_in_order())).unwrap();
+        let area = drawn_shape(cx, window, area);
+        let chosen = |c: Hsla| self.standing.iter().any(|s| same_colour(c, *s));
+        items.iter().any(|i| {
+            let PaintedItem::Quad(q) = i else { return false };
+            let b = q.bounds.map(|v| px(v.0 / scale));
+            let same_width = (b.size.width - area.size.width).abs() < px(4.);
+            let same_height = (b.size.height - area.size.height).abs() < px(4.);
+            let under_a_name = (b.bottom() - area.bottom()).abs() < px(4.) && b.size.height >= px(self.steps[2].0);
+            let lined = q.border_widths.top.0 > 0. && chosen(q.border_color);
+            same_width && (same_height || under_a_name) && b.contains(&area.center()) && (lined || q.background.as_solid().is_some_and(chosen))
+        })
+    }
+
+    /// Notes what takes a click and is drawn smaller than the smallest item.
+    #[cfg(debug_assertions)]
+    fn measure_tiny(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, what: &str) {
+        let least = px(self.steps[0].0 - 0.1);
+        for (item, seen) in cx.update_window(window, |_, w, _| w.pressed_items()).unwrap() {
+            let Size { width, height } = item.drawn.size;
+            if !item.clicks || (width >= least && height >= least) || !item.drawn.intersects(&seen) {
+                continue;
+            }
+            let id = item.id.map(|id| id.to_string()).unwrap_or_default();
+            if MAY_BE_TINY.iter().any(|name| id.starts_with(name)) {
+                continue;
+            }
+            let made = item.made.map(|at| format!("{}:{}", at.file(), at.line())).unwrap_or_default();
+            self.tiny.entry(format!("{id}, {:.1} × {:.1}, {made}", f32::from(width), f32::from(height))).or_insert_with(|| what.into());
+        }
+    }
+
+    #[cfg(not(debug_assertions))]
+    fn measure_tiny(&mut self, _: &mut TestAppContext, _: AnyWindowHandle, _: &str) {}
+
+    /// Notes every checkbox whose middle isn't that of the line beside it.
+    fn measure_checks(&mut self, items: &[PaintedItem], scale: f32, what: &str) {
+        let boxes = items.iter().filter_map(|i| match i {
+            PaintedItem::Quad(q) if q.border_widths.top.0 > 0. && q.border_color.a > 0. => Some(q.bounds.map(|v| px(v.0 / scale))),
+            _ => None,
+        });
+        for b in boxes.filter(|b| [b.size.width, b.size.height].iter().all(|side| (f32::from(*side) - CHECK).abs() < 0.3)) {
+            let off = items.iter().filter_map(|i| match i {
+                PaintedItem::Text { text, bounds, seen } if seen.contains(&b.center()) => {
+                    let (after, down) = (f32::from(bounds.left() - b.right()), f32::from(bounds.center().y - b.center().y));
+                    ((2. ..=CHECK_ROOM).contains(&after) && down.abs() < 20.).then_some((down, text))
+                }
+                _ => None,
+            });
+            let Some((down, text)) = off.min_by(|(a, _), (b, _)| a.abs().total_cmp(&b.abs())) else { continue };
+            if down.abs() > 1.6 {
+                self.checks.insert(format!("{what}: \"{text}\" {down:+.1}"));
+            }
         }
     }
 
@@ -1197,13 +1402,14 @@ impl Ruler {
         let off = self.off.into_iter().map(|((h, r, w), at)| format!("OFF h {} r {} w {}: {}", h as f32 / 10., r as f32 / 10., w as f32 / 10., at.join(" | "))).collect();
         let text = format!("typed text that doesn't begin {} px in, with the box's line", f32::from(self.typed[0]) + 1.);
         let uneven = self.uneven.into_iter().map(|(rule, at)| (rule.to_string(), at.into_iter().collect()));
-        let faults: [(String, Vec<String>); 18] = [
+        let faults: [(String, Vec<String>); 22] = [
             ("lines that touch their card".into(), self.lines.into_iter().take(40).collect()),
             ("closer to their card's side than its room".into(), self.edges.into_iter().take(60).collect()),
             ("bare texts in line with their card's fields and buttons, not further in, or not in line with its switches' texts".into(), self.flush.into_iter().take(60).collect()),
             ("lines of a dialog with a document switch, not as wide as it or without their room".into(), self.sources.into_iter().take(40).collect()),
             ("switches that end elsewhere than their card's fields".into(), self.switches.into_iter().take(40).collect()),
             ("a box whose corner isn't that of what lies in it and the room between".into(), self.corners.into_iter().take(40).collect()),
+            ("an icon button with square corners".into(), self.square.into_iter().take(40).collect()),
             ("items that touch, or share a line with one of another size".into(), self.neighbours.into_iter().take(40).collect()),
             ("fields, buttons and names that begin or end a little apart".into(), self.ends.into_iter().take(60).collect()),
             ("a name right under the field before it, or a line right by a box".into(), self.tight.into_iter().take(60).collect()),
@@ -1212,6 +1418,9 @@ impl Ruler {
             ("under the tabs in a window of 900 × 560".into(), self.under.into_iter().take(40).collect()),
             ("lists with less than two rows in a window of 900 × 560".into(), self.low.into_iter().take(40).collect()),
             ("a main button that scrolls away".into(), self.away.into_iter().take(40).collect()),
+            ("clickable, but nothing changes under the pointer".into(), self.unlit.into_iter().take(120).map(|(item, what)| format!("{what}: {item}")).collect()),
+            ("takes a click and is less than 20 px wide or high".into(), self.tiny.into_iter().take(120).map(|(item, what)| format!("{what}: {item}")).collect()),
+            ("a checkbox beside the middle of its label's first line".into(), self.checks.into_iter().take(40).collect()),
             ("off the scale".into(), off),
             ("not as wide as their list (left and right)".into(), self.beside.into_iter().collect()),
             (format!("fields not {NAME_GAP} px under their names"), self.apart.into_iter().collect()),

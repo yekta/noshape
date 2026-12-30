@@ -103,7 +103,12 @@ pub fn button(id: impl Into<ElementId>, label: impl Into<SharedString>, kind: Ki
 pub fn quiet_button(button: Button) -> Button {
     let look = &t().button;
     let (fill, text) = (paint(look.off.over(t().surface.panel)), paint(look.off_text));
-    button.custom(ButtonCustomVariant::solid(fill, text, fill, fill, (fill, text)))
+    button.custom(ButtonCustomVariant::solid(fill, text, fill, fill, (fill, text))).cursor_default()
+}
+
+/// The look of a button that is only its mark, `own` in Classic: in the new look a fill shows under the pointer.
+pub fn plain_look(own: ButtonCustomVariant) -> ButtonCustomVariant {
+    if crate::floating() { own.hover(paint(t().state.hover)).active(paint(t().state.pressed)) } else { own }
 }
 
 /// A button that has nothing to do while `off`: greyed with a label that can be read, dimmed by `classic` there.
@@ -207,7 +212,7 @@ pub fn tool_caret(id: impl Into<ElementId>, arrow: impl IntoElement, state: Stat
     // The arrow keeps its group's fill under the pointer; Classic's lays its own over it.
     let hover = if crate::floating() { fills(Kind::Ghost).idle } else { t.tool.arrow };
     sunken_while_on(filled(id, Kind::Ghost, state, t.tool.on_hover, Fills { hover, pressed: t.tool.arrow, ..fills(Kind::Ghost) }), state)
-        .w(px(t.size.icon))
+        .w(px(if crate::floating() { t.size.xs.height } else { t.size.icon }))
         .rounded(px(0.))
         .rounded_r(px(t.tool.radius))
         .child(icon_of(arrow, state))

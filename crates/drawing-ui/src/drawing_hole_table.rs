@@ -543,7 +543,7 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(if active { pal.accent } else { line })
                 .when(active, |e| e.bg(blue_bg))
-                .map(|d| noshape_ui::pane_picks(d, active))
+                .map(|d| noshape_ui::answering(noshape_ui::pane_picks(d, active), active))
                 .cursor_pointer()
                 .when_some(caption, |e, c| e.child(div().pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(11.)).text_color(muted).child(c)))
                 .child(h_flex().justify_between().text_size(noshape_ui::text_step(13.)).text_color(if filled { ink } else { muted }).child(text).when(filled && caption.is_some(), |e| e.child(div().text_color(faint).map(noshape_ui::take_sign))))
@@ -556,6 +556,8 @@ impl DrawingEditor {
             .px(noshape_ui::spaced(4.))
             .joined()
             .gap(noshape_ui::between(2.))
+            .rounded(noshape_ui::sm_corner(0.))
+            .map(|d| noshape_ui::answering(d, editing))
             .child(chevron)
             .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(ink).child(name))
             .child(div().id("hole-table-view-x").px(noshape_ui::spaced(4.)).text_color(faint).map(|d| noshape_ui::take_out(d, px(0.))).when(!editing, |e| {

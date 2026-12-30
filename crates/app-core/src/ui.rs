@@ -49,7 +49,9 @@ pub fn bar_icon() -> f32 {
     noshape_ui::t().size.icon_tool
 }
 /// The dropdown caret cell of a split tool (§3.2, measured 18 px live).
-pub const TOOL_CARET_W: f32 = 18.;
+pub fn tool_caret_w() -> f32 {
+    if noshape_ui::floating() { noshape_ui::t().size.xs.height } else { 18. }
+}
 /// Feature-list icons (17 px at 0.8 opacity, §3.4).
 pub const LIST_ICON: f32 = 17.;
 /// Left panel default width (§3.4).
@@ -897,7 +899,7 @@ pub fn tool_caret_blue(id: impl Into<ElementId>, _: &App) -> Button {
 }
 
 fn caret_cell(id: impl Into<ElementId>, arrow: impl IntoElement) -> Button {
-    noshape_ui::tool_caret(id, arrow, noshape_ui::State::Idle).w(px(TOOL_CARET_W)).h(px(TOOL_CELL))
+    noshape_ui::tool_caret(id, arrow, noshape_ui::State::Idle).w(px(tool_caret_w())).h(px(TOOL_CELL))
 }
 
 /// The 18 px dropdown caret cell next to a split tool (§3.2).
@@ -1533,6 +1535,8 @@ pub fn empty_words(gap: f32, (size, line): (f32, f32), words: &'static str, link
         .font_weight(noshape_ui::bold())
         .text_color(noshape_ui::role::text_action())
         .underline()
+        .map(noshape_ui::underlined_words)
+        .map(noshape_ui::word_room)
         .cursor_pointer()
         .child(link)
         .on_click(move |_, _, cx| crate::help::open(page, cx));

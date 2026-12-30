@@ -409,6 +409,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                 .text_size(noshape_ui::text_step(13.))
                 .text_color(pal.text)
                 .map(|d| noshape_ui::off_label(d, refused, 0.5))
+                .map(|d| noshape_ui::answering(d, refused))
                 .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
                 .child(crate::assets::icon(strategy_icon(eff, r), 24., cx))
                 .child(div().flex_1().truncate().child(strategy_label(eff, &plan)))
@@ -481,7 +482,8 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .font_weight(noshape_ui::semibold())
             .text_color(pal.text)
             .when(n_same > 0, |d| {
-                d.cursor_pointer()
+                noshape_ui::fold_title(d, px(0.))
+                    .cursor_pointer()
                     .child(crate::ui::fold_arrow(unchanged_open, crate::ui::glyph(if unchanged_open { "ui-caret-down" } else { "ui-caret-right" }, 10., pal.text)))
                     .on_click(move |_, window, _| {
                         let mut st = toggle.borrow_mut();

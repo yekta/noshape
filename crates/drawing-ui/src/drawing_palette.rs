@@ -701,7 +701,7 @@ impl DrawingEditor {
                 .border_color(noshape_ui::role::border_field())
                 .when(on, |e| e.bg(noshape_ui::role::surface_tool_on()))
                 .cursor_pointer()
-                .map(|e| noshape_ui::pane_switch(e, on))
+                .map(|e| noshape_ui::pane_toggle(e, on))
                 .child(content)
                 .tooltip(crate::ui::tooltip(tip))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.edit_palette(f, cx)))
@@ -769,7 +769,7 @@ impl DrawingEditor {
                 for (ri, (text, k)) in runs.into_iter().enumerate() {
                     let mut run = div().id(SharedString::from(format!("dp-hv-{li}-{ri}"))).child(text);
                     if let (Some(k), Some(s)) = (k, sel) {
-                        run = run.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.select_hole_value(k, window, cx)));
+                        run = run.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.select_hole_value(k, window, cx))).map(|d| noshape_ui::answering(d, k == s));
                         if k == s {
                             run = run.bg(noshape_ui::chosen(noshape_ui::role::drawing_found())).text_color(noshape_ui::role::text_primary());
                         }
@@ -859,7 +859,7 @@ impl DrawingEditor {
                 .border_color(noshape_ui::role::border_field())
                 .when(shown, |e| e.bg(noshape_ui::role::surface_tool_on()))
                 .cursor_pointer()
-                .map(|e| noshape_ui::pane_switch(e, shown))
+                .map(|e| noshape_ui::pane_toggle(e, shown))
                 .child(crate::ui::glyph("eye", 16., ink))
                 .tooltip(crate::ui::tooltip("Show/hide units"))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.edit_palette(move |d| d.cur.format.dual_fmt.show_unit = Some(!shown), cx)));
@@ -898,7 +898,7 @@ impl DrawingEditor {
             let oval = div().px(noshape_ui::spaced(3.)).rounded(noshape_ui::round()).border_1().border_color(blue).text_size(noshape_ui::text_step(11.)).text_color(ink).child("XX").into_any_element();
             // Live 460: the dimension palette's stacked [XX] over x.xx, 45 px.
             let dual = v_flex().items_center().line_height(noshape_ui::text_line(11.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(blue).child("[XX]")).child(div().text_size(noshape_ui::picture_text(8.)).text_color(ink).child("x.xx")).into_any_element();
-            toggles = toggles.child(icon_toggle("dp-insp", oval, "Inspection dimension", fmt.inspection_frame, |d| d.cur.format.inspection_frame = !d.cur.format.inspection_frame, cx)).child(crate::ui_script::mark(div().id("dp-dual-tip"), || "dropdown:Dual dimension".into()).tooltip(crate::ui::tooltip("Dual dimension")).child(pbutton("dp-dual", dual, 45., dual_items, false)));
+            toggles = toggles.child(icon_toggle("dp-insp", oval, "Inspection dimension", fmt.inspection_frame, |d| d.cur.format.inspection_frame = !d.cur.format.inspection_frame, cx)).child(crate::ui_script::mark(div().id("dp-dual-tip"), || "dropdown:Dual dimension".into()).tooltip(crate::ui::tooltip("Dual dimension")).child(pbutton("dp-dual", dual, noshape_ui::padded_side(45., 52.), dual_items, false)));
             hole_override = Some(
                 div().pl(noshape_ui::spaced(8.)).child(crate::drawing_chrome::DrCheckbox::new("dp-override").inline().label("Override precision/tolerance").checked(opts.override_tol).tooltip("Click to override the precision and tolerance from the hole feature").on_click(cx.listener(|this, v: &bool, _, cx| {
                     let v = *v;
@@ -1016,7 +1016,7 @@ impl DrawingEditor {
                     .cursor_pointer()
                     .text_size(noshape_ui::text_step(12.))
                     .text_color(ink)
-                    .map(|e| noshape_ui::pane_switch(e, shown))
+                    .map(|e| noshape_ui::pane_toggle(e, shown))
                     .child(if hole {
                         v_flex().items_center().line_height(noshape_ui::text_line(9.)).child(div().text_size(noshape_ui::text_step(10.)).underline().child("XX")).child(div().text_size(noshape_ui::picture_text(8.)).child("xx")).into_any_element()
                     } else {

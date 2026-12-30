@@ -618,6 +618,7 @@ impl PartStudioView {
                         .border_1()
                         .border_color(noshape_ui::role::border_subtle())
                         .map(noshape_ui::input_box)
+                        .map(|d| noshape_ui::answering(d, false))
                         .cursor_pointer()
                         // Live's select box is also "Select box activate" (mp410-material s5: a click opens the list, the
                         // search keeps the keyboard).

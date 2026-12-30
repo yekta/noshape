@@ -580,7 +580,7 @@ impl Render for CreateDrawingDialog {
                 .bg(if on { noshape_ui::role::surface_chip() } else { pal.panel })
                 .when(on, |d| d.border_b_2().border_color(pal.accent).font_weight(noshape_ui::semibold()).text_color(pal.emphasis))
                 .when(!on, |d| d.border_1().border_color(noshape_ui::role::border_field()))
-                .map(|d| noshape_ui::page_tile(d, on))
+                .map(|d| if enabled { noshape_ui::page_tile(d, on) } else { noshape_ui::still_tile(d, on) })
                 .when(!enabled, |d| d.opacity(noshape_ui::greyed(0.5)))
                 // Live drawing/01: the 55x40 tile art is drawn at 1.2x (66 px), centred on a square canvas.
                 // Live dom/dialog-create-drawing: the 55x40 art at 1.15 px/unit (65x46 box).

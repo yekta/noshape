@@ -4953,23 +4953,23 @@ impl PartStudioView {
     /// which they are left out.
     fn toolbar_collapse_from(order: &[usize], removed: &[String], custom: usize, linked: bool, add_split: bool, search_hidden: bool, viewport_w: f32) -> (usize, usize) {
         let is_removed = |id: &str| removed.iter().any(|r| r == id);
-        let gap = noshape_ui::toolbar_set_gap();
+        let (gap, split) = (noshape_ui::toolbar_set_gap(), 34. + crate::ui::tool_caret_w());
         let widths: Vec<(f32, f32)> = order
             .iter()
             .map(|&gi| {
                 if gi == ADD_CUSTOM_SET {
                     // ⊞ is a split tool once custom features are added to it.
-                    let w = if is_removed(ADD_CUSTOM[0]) { 0. } else if add_split { gap + 34. + crate::ui::TOOL_CARET_W } else { gap + 34. } + if custom > 0 { gap + 52. } else { 0. } + if linked && noshape_ui::floating() { gap + 52. } else { 0. };
+                    let w = if is_removed(ADD_CUSTOM[0]) { 0. } else if add_split { gap + split } else { gap + 34. } + if custom > 0 { gap + split } else { 0. } + if linked && noshape_ui::floating() { gap + split } else { 0. };
                     return (w, w);
                 }
                 let items: Vec<Vec<&str>> = TOOLBAR[gi].iter().map(|it| it.iter().copied().filter(|id| !is_removed(id)).collect::<Vec<_>>()).filter(|v| !v.is_empty()).collect();
                 if items.is_empty() {
                     return (0., 0.);
                 }
-                let expanded = gap + items.iter().map(|it| if it[0] == "sketch" { 85. } else if it.len() > 1 { 52. } else { 34. }).sum::<f32>();
+                let expanded = gap + items.iter().map(|it| if it[0] == "sketch" { 85. } else if it.len() > 1 { split } else { 34. }).sum::<f32>();
                 let tools: usize = items.iter().map(Vec::len).sum();
                 // The first set never collapses (the new look counts it so).
-                let shut = if gi == 0 && noshape_ui::floating() { expanded } else { gap + if tools > 1 { 52. } else { 34. } };
+                let shut = if gi == 0 && noshape_ui::floating() { expanded } else { gap + if tools > 1 { split } else { 34. } };
                 (expanded, shut)
             })
             .collect();
@@ -5412,7 +5412,7 @@ impl PartStudioView {
             .flex_none()
             .child(
                 crate::ui::tool_button("tb-custom-features", "custom-feature", false, cx)
-                    .w(px(crate::ui::TOOL_CELL + crate::ui::TOOL_CARET_W))
+                    .w(px(crate::ui::TOOL_CELL + crate::ui::tool_caret_w()))
                     .child(crate::ui::menu_arrow("tool-caret", 10., p().text))
                     .child(canvas(move |b, _, _| b2.set(b), |_, _, _, _| {}).absolute().size_full())
                     .tooltip("Custom features in this workspace")
@@ -6162,7 +6162,7 @@ impl PartStudioView {
                             .mr(noshape_ui::spaced(9.))
                             .flex_none()
                             // Its middle and the title in the rows' columns.
-                            .when(noshape_ui::floating(), |d| d.ml(px(-noshape_ui::t().space.xxs)).mr(px(noshape_ui::t().space.xs + noshape_ui::t().space.xxs)))
+                            .map(|d| noshape_ui::quiet_sign(d, noshape_ui::glyph_step(17.), -noshape_ui::t().space.xxs, noshape_ui::t().space.xs + noshape_ui::t().space.xxs))
                             .cursor_pointer()
                             .child(crate::assets::icon("regen-error", f32::from(noshape_ui::glyph_step(17.)), cx))
                             .tip(crate::i18n::template("__errorCount__ feature(s) failed to regenerate", &[("errorCount", &errors.to_string())]), crate::ui::TipSide::Right)
@@ -7270,6 +7270,7 @@ impl PartStudioView {
                 div()
                     .id(SharedString::from(format!("folder-chev-{id}")))
                     .flex_none()
+                    .when(noshape_ui::floating(), |d| d.h_full().flex().items_center())
                     .child(crate::ui::caret(!collapsed))
                     .map(|d| crate::ui_script::mark(d, || format!("expander:{}", fd.name)))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

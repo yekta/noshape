@@ -873,6 +873,7 @@ pub fn type_cell(id: impl Into<ElementId>, options: Vec<String>, current: usize,
                 .flex()
                 .items_center()
                 .cursor_pointer()
+                .map(|d| noshape_ui::answering(d, false))
                 .pl(noshape_ui::field_side(7.))
                 .pt(noshape_ui::nudge(2.))
                 .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(label))
@@ -1097,6 +1098,7 @@ impl VariableStudioView {
                                     .cursor_pointer()
                                     .font_weight(noshape_ui::semibold())
                                     .underline()
+                                    .map(noshape_ui::underlined_words)
                                     .child("Learn more about Variable Studios")
                                     .on_click(|_, _, cx| noshape_app_core::help::open("Variable Studios", cx)),
                             ),
@@ -1152,7 +1154,7 @@ impl VariableStudioView {
         let eval = noshape_model::variables::studio_evaluation(&self.doc.read(cx).session.doc, self.tab);
         let view = cx.entity();
         let n = studio.variables.len();
-        let plain = ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).foreground(pal.text.into()).hover(gpui_kit::transparent_white()).active(gpui_kit::transparent_white()).shadow(false);
+        let plain = noshape_ui::plain_look(ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).foreground(pal.text.into()).hover(gpui_kit::transparent_white()).active(gpui_kit::transparent_white()).shadow(false));
         let mut rows: Vec<AnyElement> = Vec::new();
         // In a panel, a reference to single variables shows only those.
         let host_refs = self.host_refs(cx);
@@ -1632,7 +1634,10 @@ impl VariableStudioView {
                             .gap(px(noshape_ui::icon_gap(3.)))
                             .cursor_pointer()
                             // The fold glyph (the title beside it is its name's field).
-                            .child(div().map(|d| crate::ui_script::mark(d, || collapse_mark)).child(crate::ui::fold_arrow(!collapsed, crate::os_ui::glyph(if collapsed { crate::os_ui::GLYPH_COLLAPSED } else { crate::os_ui::GLYPH_EXPANDED }, 10., pal.text))))
+                            .child(div().id("vs-fold").map(|d| crate::ui_script::mark(d, || collapse_mark)).map(|d| {
+                                let arrow = crate::ui::fold_arrow(!collapsed, crate::os_ui::glyph(if collapsed { crate::os_ui::GLYPH_COLLAPSED } else { crate::os_ui::GLYPH_EXPANDED }, 10., pal.text));
+                                if noshape_ui::floating() { noshape_ui::title_fold(d, px(0.), px(0.), arrow) } else { d.child(arrow) }
+                            }))
                             // An inserted studio's title starts with the studio icon (live
                             // part-studio/160); one there only through "Insert into all…" with
                             // the automatic-reference icon (live dom assembly-panel-variable-table).

@@ -462,7 +462,7 @@ impl PartStudioView {
                         .collect(),
                 );
                 controls = controls
-                    .child(Checkbox::new("cb-dim").label("Dim color scale").checked(dim).on_click(cx.listener(|this, v: &bool, _, cx| {
+                    .child(Checkbox::new("cb-dim").label("Dim color scale").map(noshape_ui::check_room).checked(dim).on_click(cx.listener(|this, v: &bool, _, cx| {
                         let v = *v;
                         this.set_thickness(cx, |t| t.dim = v);
                     })))
@@ -489,7 +489,7 @@ impl PartStudioView {
                 controls = controls.child(h_flex().gap(noshape_ui::between(3.5)).child(div().text_color(pal.text_muted).child("Curvature")).child(kind_menu));
             }
             Bar::Deviation => {
-                controls = controls.child(Checkbox::new("cb-dim").label("Dim color scale").checked(dim).on_click(cx.listener(|this, v: &bool, _, cx| {
+                controls = controls.child(Checkbox::new("cb-dim").label("Dim color scale").map(noshape_ui::check_room).checked(dim).on_click(cx.listener(|this, v: &bool, _, cx| {
                     if let Some(t) = &mut this.ui.analysis_tool {
                         t.dim = *v;
                     }
@@ -551,6 +551,8 @@ impl PartStudioView {
                         .id(SharedString::from(format!("cb-bound-{i}")))
                         .text_color(noshape_ui::role::color_scale_bound())
                         .underline()
+                        .map(noshape_ui::underlined_words)
+                        .map(noshape_ui::word_room)
                         .cursor_pointer()
                         .child(format!("{}{}", fmt_value(value), if user[i] { "*" } else { "" }))
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.edit_bound(bar, i, window, cx))),

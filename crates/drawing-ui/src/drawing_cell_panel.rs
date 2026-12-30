@@ -357,6 +357,7 @@ impl DrawingEditor {
             .cursor_pointer()
             .text_size(noshape_ui::text_step(13.33))
             .text_color(noshape_ui::role::text_label())
+            .map(|d| noshape_ui::answering(d, false))
             .tooltip(crate::ui::tooltip("Font"))
             .child(div().flex_1().whitespace_nowrap().child(family.clone()))
             .child(crate::ui::menu_arrow("ui-caret-down", 9.6, noshape_ui::role::text_label()));

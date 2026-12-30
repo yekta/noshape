@@ -236,6 +236,8 @@ impl DrawingEditor {
                         .pt(noshape_ui::spaced(4.))
                         .text_size(noshape_ui::typed_size(12.))
                         .text_color(noshape_ui::role::accent_fill())
+                        .when(noshape_ui::floating(), |d| d.mx(noshape_ui::spaced(10.)).mt(noshape_ui::spaced(4.)))
+                        .map(noshape_ui::word_button)
                         .cursor_pointer()
                         .child("↺ Revert to drawing properties")
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

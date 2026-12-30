@@ -518,6 +518,7 @@ impl DrawingEditor {
                     .text_size(noshape_ui::text_step(11.))
                     .text_color(if d.reorder { pal.accent } else { pal.text_muted })
                     .cursor_pointer()
+                    .map(noshape_ui::word_button)
                     .child(if d.reorder { "DONE" } else { "⇅" })
                     .when(!d.reorder, |e| e.tooltip(crate::ui::tooltip("Reorder items")))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

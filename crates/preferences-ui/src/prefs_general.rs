@@ -3,6 +3,7 @@
 //! account › Preferences" and "ui2 10-22 05:00: Preferences"), plus the page's
 //! message bubble (live: top centre, "Theme updated.").
 
+use crate::export_store::{SHOWN_SECS, failed_text, file_name, written_text};
 use crate::os_ui as os;
 use crate::preferences_window::{ListPrefs, PreferencesView};
 use crate::theme::p;
@@ -13,6 +14,8 @@ use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use serde::{Deserialize, Serialize};
+use std::path::Path;
+use std::rc::Rc;
 use std::time::Duration;
 
 pub(crate) fn tr(s: &str) -> SharedString {
@@ -21,49 +24,91 @@ pub(crate) fn tr(s: &str) -> SharedString {
 
 // ----------------------------------------------------------------- toast
 
-/// The Preferences page's success bubble and its generation.
+/// A message at the top of the page; `link`: a button after its text.
+#[derive(Clone)]
+struct Message {
+    kind: os::BubbleKind,
+    text: String,
+    link: Option<(&'static str, Rc<dyn Fn(&mut App)>)>,
+}
+
+/// The message Preferences and the company settings show and its generation.
 #[derive(Default)]
-struct PrefsToast(Option<String>, u64);
+struct PrefsToast(Option<Message>, u64);
 
 impl Global for PrefsToast {}
 
 /// Show `text` in the page's success bubble for a few seconds.
 pub fn toast(text: impl Into<String>, cx: &mut App) {
+    show(Message { kind: os::BubbleKind::Success, text: text.into(), link: None }, Some(Duration::from_secs(5)), cx);
+}
+
+/// Show why something could not be done, in red, as long as [`toast`].
+pub(crate) fn toast_error(text: impl Into<String>, cx: &mut App) {
+    show(Message { kind: os::BubbleKind::Error, text: text.into(), link: None }, Some(Duration::from_secs(5)), cx);
+}
+
+/// The banner of a file these pages wrote, as an export's from a document: a button shows it in its folder, or why it
+/// was not written.
+pub fn say_written(path: &Path, done: std::io::Result<()>, cx: &mut App) {
+    let file = file_name(path);
+    if let Err(why) = done {
+        return show(Message { kind: os::BubbleKind::Error, text: failed_text(&file, &why.to_string()), link: None }, None, cx);
+    }
+    let path = path.to_path_buf();
+    let reveal: Rc<dyn Fn(&mut App)> = Rc::new(move |cx| cx.reveal_path(&crate::file_dialogs::os_path(&path)));
+    let link = Some((crate::file_dialogs::show_in_folder_label(), reveal));
+    show(Message { kind: os::BubbleKind::Success, text: written_text(&file), link }, Some(Duration::from_secs(SHOWN_SECS)), cx);
+}
+
+/// Puts `message` up until its × or for as long as it `stays`.
+fn show(message: Message, stays: Option<Duration>, cx: &mut App) {
     let generation = cx.try_global::<PrefsToast>().map_or(0, |t| t.1) + 1;
-    cx.set_global(PrefsToast(Some(text.into()), generation));
+    cx.set_global(PrefsToast(Some(message), generation));
     cx.refresh_windows();
+    let Some(stays) = stays else { return };
     cx.spawn(async move |cx| {
-        cx.background_executor().timer(Duration::from_secs(5)).await;
+        cx.background_executor().timer(stays).await;
         cx.update(|cx| {
             if cx.try_global::<PrefsToast>().is_some_and(|t| t.1 == generation) {
-                cx.set_global(PrefsToast(None, generation));
-                cx.refresh_windows();
+                close(cx);
             }
         });
     })
     .detach();
 }
 
-/// The bubble's text while it shows (the ui-parity state's `message`).
+fn close(cx: &mut App) {
+    cx.default_global::<PrefsToast>().0 = None;
+    cx.refresh_windows();
+}
+
+/// What the message says while it shows, with its button's words (the ui-parity state's `message`).
 pub fn shown_toast(cx: &App) -> Option<String> {
-    cx.try_global::<PrefsToast>()?.0.clone()
+    let Message { text, link, .. } = cx.try_global::<PrefsToast>()?.0.as_ref()?;
+    Some(link.as_ref().map_or_else(|| text.clone(), |(label, _)| format!("{text} {label}")))
 }
 
 /// The bubble, top centre (live: 8 px down), if one is showing.
 pub fn toast_overlay(cx: &App) -> Option<AnyElement> {
-    let text = cx.try_global::<PrefsToast>()?.0.clone()?;
-    let said = text.clone();
-    Some(
-        crate::ui_script::mark_message(div(), || said)
-            .absolute()
-            .top(noshape_ui::spaced(8.))
-            .left_0()
-            .right_0()
-            .flex()
-            .justify_center()
-            .child(os::message_bubble("prefs-toast", os::BubbleKind::Success, text, |_, _, cx| cx.set_global(PrefsToast::default()), cx))
-            .into_any_element(),
-    )
+    let said = shown_toast(cx)?;
+    let Message { kind, text, link } = cx.try_global::<PrefsToast>()?.0.clone()?;
+    let bubble = match link {
+        Some((label, run)) => os::message_bubble_with_link(
+            "prefs-toast",
+            kind,
+            text,
+            label,
+            move |_, _, cx| {
+                run(cx);
+                close(cx);
+            },
+            |_, _, cx| close(cx),
+            cx,
+        ),
+        None => os::message_bubble("prefs-toast", kind, text, |_, _, cx| close(cx), cx),
+    };
+    Some(crate::ui_script::mark_message(div(), || said).absolute().top(noshape_ui::spaced(8.)).left_0().right_0().flex().justify_center().child(bubble).into_any_element())
 }
 
 // ----------------------------------------------------------------- common

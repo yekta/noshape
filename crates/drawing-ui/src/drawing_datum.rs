@@ -603,6 +603,8 @@ impl DrawingEditor {
                         .h(noshape_ui::md(26.))
                         .joined()
                         .gap(noshape_ui::between(4.))
+                        .when(noshape_ui::floating(), |d| d.pl(noshape_ui::text_inset()))
+                        .map(|d| noshape_ui::fold_title(d, noshape_ui::text_inset()))
                         .cursor_pointer()
                         .child(crate::ui::caret(open))
                         .child(div().flex_1().text_size(noshape_ui::text_step(13.)).child(crate::ui::user_text(name.clone())))

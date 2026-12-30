@@ -2306,7 +2306,7 @@ impl DrawingEditor {
                     .map(|d| noshape_ui::line_over_fields(d, noshape_ui::role::border_frame()))
                     .map(noshape_ui::list_header)
                     .child(noshape_ui::header_name(div(), 0., 13., noshape_ui::medium()).child("Rename"))
-                    .child(div().id("row-rename-ok").w(noshape_ui::length::slot_lg()).h(noshape_ui::md(27.)).flex().items_center().justify_center().bg(noshape_ui::role::drawing_rename_ok()).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_row_rename(true, cx))))
+                    .child(div().id("row-rename-ok").map(|d| if noshape_ui::floating() { noshape_ui::drawing_apply(d, false) } else { d.w(noshape_ui::length::slot_lg()).h(noshape_ui::md(27.)).flex().items_center().justify_center().bg(noshape_ui::role::drawing_rename_ok()) }).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_row_rename(true, cx))))
                     .child(div().id("row-rename-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_row_rename(false, cx)))),
             )
             .child(div().p(noshape_ui::spaced(4.)).child(Input::new(st).small().map(noshape_ui::kit_field)));

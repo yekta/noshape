@@ -296,7 +296,7 @@ impl GraphicsPrefsDialog {
                             .border_1()
                             .border_color(noshape_ui::role::border_control())
                             .bg(rgb(hex))
-                            .map(|d| noshape_ui::page_swatch(d, hex))
+                            .map(|d| noshape_ui::swatch_button(d, hex))
                             .cursor_pointer()
                             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                 this.picker = if this.picker == Some(key) { None } else { Some(key) };
@@ -337,7 +337,7 @@ impl GraphicsPrefsDialog {
                 .border_1()
                 .border_color(if hex == current { pal.accent } else { noshape_ui::role::border_control() })
                 .bg(rgb(hex))
-                .map(|d| noshape_ui::page_swatch(d, hex))
+                .map(|d| noshape_ui::swatch_button(d, hex))
                 .cursor_pointer()
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.update(|g| (c.set)(g, hex), cx)))
         });
@@ -366,7 +366,7 @@ impl Render for GraphicsPrefsDialog {
         let current = graphics_prefs::get(cx);
         let changed = current != self.opened;
         let groups: &[(&str, &[Row])] = if self.sketch_tab { SKETCH } else { GENERAL };
-        let mut body = v_flex().pb(noshape_ui::spaced(4.));
+        let mut body = v_flex().px(px(noshape_ui::side_room(0.))).pb(noshape_ui::spaced(4.));
         for (name, rows) in groups {
             let open = !self.collapsed.contains(name);
             let name: &'static str = name;
@@ -375,6 +375,7 @@ impl Render for GraphicsPrefsDialog {
                     .id(SharedString::from(format!("gp-group-{name}")))
                     .h(noshape_ui::item_height(32.))
                     .gap(noshape_ui::between(4.))
+                    .map(|d| noshape_ui::fold_title(d, noshape_ui::text_inset()))
                     .cursor_pointer()
                     .child(div().w(noshape_ui::length::slot_sm()).flex().justify_center().child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 14., noshape_ui::role::text_primary()))))
                     .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(name))
@@ -386,7 +387,7 @@ impl Render for GraphicsPrefsDialog {
                     })),
             );
             if open {
-                let mut group = v_flex().relative().pl(noshape_ui::spaced(24.)).child(div().absolute().left(noshape_ui::spaced(10.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(pal.border));
+                let mut group = v_flex().relative().pt(noshape_ui::apart(noshape_ui::t().size.item_gap / 2.)).pl(noshape_ui::spaced(24.)).child(div().absolute().left(noshape_ui::spaced(10.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(pal.border));
                 for row in rows.iter().filter(|r| r.shown()) {
                     let key = match row {
                         Row::Num(n) => n.key,
@@ -426,7 +427,7 @@ impl Render for GraphicsPrefsDialog {
             .id("graphics-prefs")
             .occlude()
             .track_focus(&self.focus)
-            .w(noshape_ui::text_width(330.))
+            .w(noshape_ui::text_width(330. + 2. * noshape_ui::side_room(0.)))
             .max_h(noshape_ui::page_dialog_height(720., window))
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)

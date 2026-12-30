@@ -2176,6 +2176,8 @@ impl SelectItemPanel {
                 .flex_none()
                 .when(main_on && main_pickable, |r| r.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
                 .when(main_pickable, |r| r.cursor_pointer())
+                .map(noshape_ui::list_item)
+                .map(|r| noshape_ui::answering(r, main_on || !main_pickable))
                 .child(node(true, true, n == 0))
                 .child(div().flex_1().text_size(noshape_ui::text_step(14.)).when(!main_pickable, |d| d.italic().text_color(noshape_ui::role::text_hint())).child("Main"))
                 .tooltip(crate::ui::tooltip("Main"))
@@ -2686,6 +2688,7 @@ impl Render for SelectItemPanel {
                                     .justify_center()
                                     .font_weight(noshape_ui::semibold())
                                     .underline()
+                                    .map(noshape_ui::underlined_words)
                                     .cursor_pointer()
                                     .child(link)
                                     .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| cx.emit(SelectItemEvent::CreateVersion(target.clone())))),
@@ -2838,7 +2841,7 @@ impl Render for SelectItemPanel {
                         .px(px(noshape_ui::padded_side(4., 6.)))
                         .border_t_1()
                         .border_color(noshape_ui::seam(line))
-                        .child(div().id("sel-learn-fs").ml(noshape_ui::text_inset()).map(|d| crate::ui_script::mark(d, || "button:Learn about FeatureScript".into())).flex_1().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_action()).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom features", cx)))
+                        .child(div().id("sel-learn-fs").ml(noshape_ui::text_inset()).map(|d| crate::ui_script::mark(d, || "button:Learn about FeatureScript".into())).flex_1().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_action()).map(noshape_ui::link_words).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom features", cx)))
                         .child(div().id("sel-learn-help").map(|d| crate::ui_script::mark(d, || "button:?".into())).cursor_pointer().map(noshape_ui::quiet_icon).child(crate::ui::glyph("help-dot", 12., noshape_ui::role::icon_help_faint())).on_click(|_, _, cx| noshape_app_core::help::open("Custom features", cx))),
                 )
             })

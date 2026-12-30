@@ -286,7 +286,7 @@ impl Render for ImportPanel {
                 .border_color(noshape_ui::role::border_control())
                 .cursor_pointer()
                 .when(on, |d| d.bg(noshape_ui::role::surface_band()))
-                .map(|d| noshape_ui::pane_switch(d, on))
+                .map(|d| noshape_ui::pane_toggle(d, on))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(crate::assets::icon(icon, 20., cx))
         };

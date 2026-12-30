@@ -289,7 +289,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
                 let mut rules = saved_rules();
                 if (ExportRules { rules: rules.clone() }).conflicts(scope, &format, editing) {
                     // Live er-919: the dialog closes with an error toast; nothing is saved.
-                    crate::prefs_general::toast(crate::i18n::tr("Unable to save export rule. Another export rule already exists for that combination of company, object type, category, and file format."), cx);
+                    crate::prefs_general::toast_error(crate::i18n::tr("Unable to save export rule. Another export rule already exists for that combination of company, object type, category, and file format."), cx);
                     return true;
                 }
                 let rule = ExportRule { element: scope, format, template: convention.clone() };

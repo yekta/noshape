@@ -148,6 +148,15 @@ pub fn viewer_list<E: Styled>(list: E) -> E {
     list.ml(px(left)).border(px(0.)).bg(paint(t.surface.panel)).rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel))
 }
 
+/// The frame round a page in a [`viewer_list`]: one that isn't shown lights up with the pointer on the `group` of page and number.
+pub fn viewer_page(frame: Div, group: &'static str, on: bool) -> Div {
+    if !floating() {
+        return frame;
+    }
+    let hover = paint(t().state.hover);
+    frame.rounded(px(t().size.xs.radius)).when(!on, |d| d.group_hover(group, move |d| d.bg(hover)))
+}
+
 /// Whether the toolbar runs over the [`rail`] and its [`side_panel`] too, which then start below it.
 pub fn set_toolbar_over_rail(over: bool) {
     OVER_RAIL.with(|c| c.set(over && floating()));

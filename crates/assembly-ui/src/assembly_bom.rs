@@ -641,7 +641,7 @@ impl AssemblyView {
                     }
                     (true, CellEdit::Check) => {
                         let on = matches!(content, BomCell::Check(true));
-                        el.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        noshape_ui::answering(el, false).cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.ui.bom_selected = Some((r, c2));
                             this.set_bom_cell(&line2, c2, (!on).to_string(), cx);
                         }))

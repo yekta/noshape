@@ -487,7 +487,7 @@ impl AssemblyView {
         // Live: 106 px of rows in the 105 px group, so it scrolls a little
         // and shows its scrollbar.
         hierarchy = hierarchy.child(div().h(room(4.)).flex_none());
-        let mut body = v_flex().child(div().relative().child(hierarchy).child(Self::std_scrollbar("std-hier-sb", &self.ui.std.hier_scroll, rows_high(105., 4.), cx))).child(rule());
+        let mut body = v_flex().child(Self::std_scrolled(div().relative().child(hierarchy), "std-hier-sb", &self.ui.std.hier_scroll, rows_high(105., 4.), cx)).child(rule());
         let Some(c) = standard::component(&spec) else { return (body.into_any_element(), None) };
         // Group 2 (114 px, scrolls): the component's parameters, 146 px selects.
         let mut params: Vec<AnyElement> = Vec::new();
@@ -561,7 +561,7 @@ impl AssemblyView {
         params.push(row("Finish", 27., Self::std_select("std-finish", 146., spec.finish().to_string(), finishes, locked, |t, v, cx| t.std_edit_spec(cx, |s| s.finish = Some(v.to_string())), cx)));
         let params_high = rows_high(114., (params.len() as f32).min(4.5));
         let params = v_flex().id("std-params").h(px(params_high)).flex_none().overflow_y_scroll().track_scroll(&self.ui.std.param_scroll).on_scroll_wheel(cx.listener(|_, _: &ScrollWheelEvent, _, cx| cx.notify())).children(params);
-        body = body.child(div().relative().child(params).child(Self::std_scrollbar("std-param-sb", &self.ui.std.param_scroll, params_high, cx))).child(div().mt(room(5.)).child(rule()));
+        body = body.child(Self::std_scrolled(div().relative().child(params), "std-param-sb", &self.ui.std.param_scroll, params_high, cx)).child(div().mt(room(5.)).child(rule()));
         // Part number / Description: read-only, 161 px, #eee on a #ccc underline.
         let readonly = |text: String| {
             let field = if newer { noshape_ui::read_field(None).flex_1().min_w_0() } else { div().w(noshape_ui::text_width(161.)).h(noshape_ui::item_height(26.)).flex_none().flex().items_center().px(noshape_ui::spaced(2.)).bg(noshape_ui::role::surface_well()).border_b_1().border_color(noshape_ui::role::border_field()).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).overflow_hidden().whitespace_nowrap() };
@@ -669,6 +669,12 @@ impl AssemblyView {
         (body.child(buttons.pb(noshape_ui::spaced(5.))).into_any_element(), None)
     }
 
+    /// A group with its scroll bar: Classic's is live's, the new look has the thin bar of every list.
+    fn std_scrolled(group: Div, id: &'static str, handle: &ScrollHandle, h: f32, cx: &mut Context<Self>) -> Div {
+        use gpui_kit::component::scroll::ScrollableElement as _;
+        if noshape_ui::floating() { group.vertical_scrollbar(handle) } else { group.child(Self::std_scrollbar(id, handle, h, cx)) }
+    }
+
     /// Live's always-visible thin scrollbar at a group's right (x 535 of the
     /// 300 px panel): ▲, a grey rounded thumb, ▼; nothing while the group
     /// doesn't scroll. Painted from the handle after layout (this frame's
@@ -715,10 +721,8 @@ impl AssemblyView {
                                 window.paint_path(path, grey);
                             }
                         };
-                        if !noshape_ui::floating() {
-                            tri(window, 3.5, true);
-                            tri(window, h - 7.5, false);
-                        }
+                        tri(window, 3.5, true);
+                        tri(window, h - 7.5, false);
                         let track = h - 2.0 * ARROW;
                         let thumb = (track * h / (h + max)).max(16.0);
                         let offset = -f32::from(paint.offset().y);

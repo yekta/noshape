@@ -868,7 +868,7 @@ impl PartStudioView {
                 })
                 .into_any_element()
         }).collect();
-        let add_own = noshape_ui::appearance_add().id("ap-own-add").debug_selector(|| "ap-own-add".into()).cursor_pointer().child(crate::ui::written_sign("+", noshape_ui::appearance_add_ink())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+        let add_own = noshape_ui::answering(noshape_ui::appearance_add().id("ap-own-add"), false).debug_selector(|| "ap-own-add".into()).cursor_pointer().child(crate::ui::written_sign("+", noshape_ui::appearance_add_ink())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
             let Some(e) = &this.ui.appearance_edit else { return };
             crate::custom_colors::add(e.rgb);
             cx.notify();
@@ -891,19 +891,20 @@ impl PartStudioView {
                 }))
         };
         let body: AnyElement = if mixer {
+            let (side, strip) = noshape_ui::MIXER;
             div()
-                .h(noshape_ui::text_line(162.))
-                .w(noshape_ui::text_width(218.))
+                .h(noshape_ui::text_line(noshape_ui::swatch_room(162., 8)))
+                .w(noshape_ui::text_width(noshape_ui::swatch_room(218., 11)))
                 .p(noshape_ui::spaced(5.))
                 .rounded(noshape_ui::corner(5.))
                 .bg(noshape_ui::appearance_frame())
-                .child(crate::color_mixer::mixer(&mix, |v: &mut Self| v.ui.appearance_edit.as_mut().map(|e| &mut e.mix), |v: &mut Self, c, w, cx| v.set_edit_color(c, w, cx), cx))
+                .child(crate::color_mixer::mixer(&mix, (noshape_ui::swatch_room(side, 8), noshape_ui::swatch_room(strip, 3)), |v: &mut Self| v.ui.appearance_edit.as_mut().map(|e| &mut e.mix), |v: &mut Self, c, w, cx| v.set_edit_color(c, w, cx), cx))
                 .into_any_element()
         } else {
             v_flex()
-                .h(noshape_ui::text_line(162.))
-                .child(h_flex().h(noshape_ui::md(27.)).child(h_flex().w(px(noshape_ui::padded_side(64., 66.))).pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(5.)).children(PALETTE_TOP_A.iter().map(|h| swatch(*h, cx)))).child(h_flex().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(5.)).children(PALETTE_TOP_B.iter().map(|h| swatch(*h, cx)))))
-                .child(h_flex().items_start().child(div().w(px(noshape_ui::padded_side(65., 66.))).pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(5.)).child(grid(&PALETTE_GREYS, 3, cx))).child(div().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(5.)).child(grid(&PALETTE_GRID, 8, cx))))
+                .h(noshape_ui::text_line(noshape_ui::swatch_room(162., 8)))
+                .child(h_flex().h(noshape_ui::md(27.)).child(h_flex().w(px(noshape_ui::swatch_room(noshape_ui::padded_side(64., 66.), 3))).pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(5.)).children(PALETTE_TOP_A.iter().map(|h| swatch(*h, cx)))).child(h_flex().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(5.)).children(PALETTE_TOP_B.iter().map(|h| swatch(*h, cx)))))
+                .child(h_flex().items_start().child(div().w(px(noshape_ui::swatch_room(noshape_ui::padded_side(65., 66.), 3))).pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(5.)).child(grid(&PALETTE_GREYS, 3, cx))).child(div().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(5.)).child(grid(&PALETTE_GRID, 8, cx))))
                 .into_any_element()
         };
         // Live: a 12 px `#666` label 5 px in, a 13 px black value over a
@@ -928,6 +929,7 @@ impl PartStudioView {
         let frac = |x: Pixels, b: Bounds<Pixels>| (f32::from(x - b.left()) / f32::from(b.size.width).max(1.)).clamp(0., 1.);
         let slider = div()
             .id("ap-alpha")
+            .group("ap-alpha")
             .relative()
             .ml(noshape_ui::spaced(7.))
             .w(noshape_ui::text_width(84.))
@@ -937,7 +939,7 @@ impl PartStudioView {
             .child(canvas(move |b, _, _| t1.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
             .child(noshape_ui::appearance_track(div().absolute().left_0().right_0().top(noshape_ui::spaced(9.))))
             .child(
-                noshape_ui::appearance_knob(div().absolute().top(noshape_ui::spaced(5.)).left(relative(alpha)).ml(noshape_ui::spaced(-6.))),
+                noshape_ui::appearance_knob("ap-alpha", div().absolute().top(noshape_ui::spaced(5.)).left(relative(alpha)).ml(noshape_ui::spaced(-6.))),
             )
             .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, w, cx| {
                 if let Some(e) = &mut this.ui.appearance_edit {
@@ -1005,7 +1007,7 @@ impl PartStudioView {
                     }
                     (false, false) => noshape_ui::appearance_place(d),
                 })
-                .map(|d| noshape_ui::padded(d, 220., 5.))
+                .map(|d| noshape_ui::padded(d, noshape_ui::swatch_room(220., 11), 5.))
                 .map(|d| noshape_ui::appearance_tall(d, if faces.is_some() { 372. } else { 371. }))
                 .bg(noshape_ui::appearance_ground())
                 .map(noshape_ui::form_edge)

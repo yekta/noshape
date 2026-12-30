@@ -396,7 +396,7 @@ impl DrawingEditor {
                 .id("st-color")
                 .size(noshape_ui::sm(26.))
                 .bg(gpui_kit::rgb(((c[0] as u32) << 16) | ((c[1] as u32) << 8) | c[2] as u32))
-                .map(|d| noshape_ui::page_swatch(d, crate::drawing_color::rgb_hex(c)))
+                .map(|d| noshape_ui::swatch_button(d, crate::drawing_color::rgb_hex(c)))
                 .cursor_pointer()
                 .on_click(move |e, w, cx| open_tool_menu(&colors, &ed, e, w, cx))
                 .into_any_element()

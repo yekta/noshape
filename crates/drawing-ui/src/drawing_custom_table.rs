@@ -641,7 +641,7 @@ impl DrawingEditor {
                     .gap(noshape_ui::between(4.))
                     .child(crate::assets::icon(icon, 18., cx))
                     .child(value().truncate().text_color(noshape_ui::role::accent_fill()).child(text))
-                    .when_some(tab, |l, tab| l.cursor_pointer().tooltip(crate::ui::tooltip(format!("Switch to the tab: {tip}"))).on_click(move |_, w, cx| crate::actions::request_activate_tab(tab, w, cx)))
+                    .when_some(tab, |l, tab| l.cursor_pointer().map(noshape_ui::link_words).tooltip(crate::ui::tooltip(format!("Switch to the tab: {tip}"))).on_click(move |_, w, cx| crate::actions::request_activate_tab(tab, w, cx)))
                     .into_any_element()
             };
             let chosen = d.chosen.clone();

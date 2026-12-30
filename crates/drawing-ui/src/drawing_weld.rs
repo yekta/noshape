@@ -297,6 +297,7 @@ impl DrawingEditor {
                 .h(noshape_ui::item_height(20.))
                 .gap(noshape_ui::check_gap(9.))
                 .cursor_pointer()
+                .map(noshape_ui::check_item)
                 .child(noshape_ui::page_radio(on, div))
                 .child(name)
                 .on_click(move |_, w, cx| pick(&true, w, cx))

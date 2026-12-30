@@ -85,7 +85,7 @@ fn link_row(link: Stateful<Div>, arrow: impl IntoElement, text: impl IntoElement
     }
     let edge = noshape_ui::hairline();
     let words = h_flex().relative().top(-edge).h(px(line_h())).min_w_0().gap(gap).child(arrow).child(text);
-    link.items_start().mt(edge).h(px(line_h()) - edge).child(words)
+    noshape_ui::link_words(link.flex_none().items_start().mt(edge).h(px(line_h())).mb(-edge)).child(words)
 }
 
 /// Where a version's row has its dot, from its top: at the middle of its name in the new look.
@@ -1758,7 +1758,7 @@ impl Render for HistoryPanel {
                             .when(changes > 0, |d| {
                                 let arrow = crate::ui::fold_arrow(open_changes, crate::ui::glyph(if open_changes { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text_muted));
                                 // Open, the link counts them (live history-feel-1117: "⌄ 15 changes").
-                                let text = div().truncate().when(open_changes, |d| d.hover(|d| d.underline())).child(if !open_changes { "Show changes…".to_string() } else if changes == 1 { "1 change".to_string() } else { format!("{changes} changes") });
+                                let text = div().truncate().when(open_changes && !noshape_ui::floating(), |d| d.hover(|d| d.underline())).child(if !open_changes { "Show changes…".to_string() } else if changes == 1 { "1 change".to_string() } else { format!("{changes} changes") });
                                 d.child(
                                     h_flex()
                                         .id(SharedString::from(format!("chg-{key}")))
@@ -1986,6 +1986,7 @@ impl Render for HistoryPanel {
                                     .underline()
                                     .text_color(noshape_ui::role::text_action())
                                     .cursor_pointer()
+                                    .map(noshape_ui::underlined_words)
                                     .child(crate::ui::user_text(link))
                                     .on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
                                         t.branch_filter = BranchFilter::All;

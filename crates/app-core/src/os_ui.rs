@@ -629,7 +629,7 @@ pub fn result_box(id: impl Into<ElementId>, label: impl Into<SharedString>, acti
 
 fn named_box(id: impl Into<ElementId>, label: SharedString, tip: SharedString) -> Stateful<Div> {
     let name = div().id("query-label").tooltip(crate::ui::tooltip(tip)).child(noshape_ui::form_label().child(label));
-    gpui_kit::component::v_flex().id(id).cursor_pointer().gap(px(noshape_ui::label_gap())).child(name)
+    gpui_kit::component::v_flex().id(id).group(noshape_ui::PICKS).cursor_pointer().gap(px(noshape_ui::label_gap())).child(name)
 }
 
 fn plain_box(id: impl Into<ElementId>, label: SharedString, tip: SharedString, active: bool, rows: Vec<AnyElement>) -> Stateful<Div> {

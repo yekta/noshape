@@ -1026,6 +1026,8 @@ impl PreferencesView {
                     .h(noshape_ui::item_height(26.))
                     .pl(noshape_ui::room(6.))
                     .gap(px(noshape_ui::icon_gap(10.)))
+                    .rounded(noshape_ui::sm_corner(0.))
+                    .map(|d| noshape_ui::answering(d, false))
                     .cursor_pointer()
                     .child(Self::checkbox_box(on))
                     .child(crate::assets::icon(icon, 20., cx))

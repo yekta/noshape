@@ -21,11 +21,23 @@ pub fn appearance_corner() -> Pixels {
     px(a().swatch_radius)
 }
 
+/// A colour mixer's square, which is as high as its strip, and the strip's width.
+pub const MIXER: (f32, f32) = (152., 50.);
+
+/// The side of `count` colours beside each other or of what stands around them, `own` in Classic, whose are 2 px smaller.
+pub fn swatch_room(own: f32, count: u8) -> f32 {
+    if floating() { own + 2. * f32::from(count) } else { own }
+}
+
 /// One colour to choose, in its frame.
 pub fn appearance_swatch(cell: Stateful<Div>, hex: u32, taken: Option<impl IntoElement>) -> Stateful<Div> {
     let a = a();
-    let fill = div().size(px(16.)).flex().items_center().justify_center().bg(paint(swatch_colour(hex))).rounded((px(a.swatch_radius - 1.)).max(px(0.)));
-    cell.size(px(18.)).p(px(1.)).bg(paint(a.frame)).child(fill.when_some(taken, |d, mark| d.shadow(vec![glow()]).child(mark)))
+    let side = swatch_room(18., 1);
+    let fill = div().size(px(side - 2.)).flex().items_center().justify_center().bg(paint(swatch_colour(hex))).rounded((px(a.swatch_radius - 1.)).max(px(0.)));
+    let cell = cell.size(px(side)).p(px(1.)).bg(paint(a.frame));
+    let ring = paint(t().text.primary);
+    let cell = if floating() { cell.rounded(px(a.swatch_radius)).hover(move |d| d.bg(ring)) } else { cell };
+    cell.child(fill.when_some(taken, |d, mark| d.shadow(vec![glow()]).child(mark)))
 }
 
 /// The colour the part gets. Classic dark shows some in a colour of its own, as it always has.
@@ -129,7 +141,7 @@ pub fn appearance_field_gap() -> Pixels {
 
 /// The code's own field in [`appearance_code_row`].
 pub fn appearance_code_width(own: f32) -> f32 {
-    if floating() { 72. } else { own }
+    if floating() { 76. } else { own }
 }
 
 /// The opacity's field, wide enough for "1.00" and its room.
@@ -139,7 +151,7 @@ pub fn appearance_alpha_width(own: f32) -> f32 {
 
 /// The field of one of the three colours, wide enough for "255" and its room.
 pub fn appearance_channel_width(own: f32) -> f32 {
-    if floating() { 43. } else { own }
+    if floating() { 48. } else { own }
 }
 
 /// A field with its name before it: Classic's hang from the row's top, else both stand on its middle.
@@ -179,14 +191,17 @@ pub fn appearance_choice<E: Styled>(field: E) -> E {
     field.rounded(px(if t().field.style == FieldStyle::Filled { t().radius.control } else { 0. })).border_0().border_b_1().border_color(paint(a().line))
 }
 
-/// The slider's line and its knob.
+/// The slider's line.
 pub fn appearance_track<E: Styled>(line: E) -> E {
     line.h(px(2.)).bg(paint(a().track))
 }
 
-pub fn appearance_knob<E: Styled>(knob: E) -> E {
+/// The slider's knob, its line stronger while the pointer is on the slider, the `group`.
+pub fn appearance_knob(group: &'static str, knob: Div) -> Div {
     let shade = gpui_kit::BoxShadow { color: gpui_kit::hsla(0., 0., 0., 0.6), offset: gpui_kit::point(px(0.), px(0.)), blur_radius: px(3.), spread_radius: px(0.), inset: false };
-    knob.size(px(11.)).rounded_full().bg(paint(a().knob)).border_1().border_color(paint(a().knob_line)).shadow(vec![shade])
+    let knob = knob.size(px(11.)).rounded_full().bg(paint(a().knob)).border_1().border_color(paint(a().knob_line)).shadow(vec![shade]);
+    let line = paint(t().text.primary);
+    if floating() { knob.group_hover(group, move |d| d.border_color(line)) } else { knob }
 }
 
 /// The button that keeps a colour.

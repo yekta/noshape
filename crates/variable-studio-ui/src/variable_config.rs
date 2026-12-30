@@ -20,6 +20,7 @@ use noshape_units::ExprValue;
 const PANEL_W: f32 = 572.;
 const NAME_W: f32 = 140.;
 const COL_W: f32 = 140.;
+const BOX_ROW: &str = "vcfg-box-row";
 fn row_h() -> f32 {
     f32::from(noshape_ui::md(31.))
 }
@@ -529,6 +530,7 @@ impl VariableStudioView {
                     .map(|d| crate::ui_script::mark(d, || format!("config_row:{}", if label.is_empty() { key } else { label })))
                     .relative()
                     .cursor_pointer()
+                    .map(|d| noshape_ui::answering(d, row_focus.is_focused(window)))
                     .when(on, |d| d.child(noshape_ui::row_in_use(3., blue)))
                     .child(name)
                     // A click only selects the cell (live vs-cfg-list-rows: the shown configuration stays); the row
@@ -1004,9 +1006,10 @@ impl VariableStudioView {
                     let (opts, v) = (options.clone(), view.clone());
                     h_flex()
                         .id(SharedString::from(format!("vcfg-box-{iid}")))
+                        .group(BOX_ROW)
                         .h(px(noshape_ui::setting_row(27.)))
                         .child(label(input.name.clone()))
-                        .child(h_flex().flex_1().when(noshape_ui::floating(), |d| d.min_w(noshape_ui::text_width(90.))).h(px(noshape_ui::setting_height(24.))).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::choice_box).cursor_pointer().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(div().flex_1().truncate().child(shown)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
+                        .child(h_flex().flex_1().when(noshape_ui::floating(), |d| d.min_w(noshape_ui::text_width(90.))).h(px(noshape_ui::setting_height(24.))).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::choice_box).id("list").map(|d| noshape_ui::answering_with(d, BOX_ROW, false)).cursor_pointer().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(div().flex_1().truncate().child(shown)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
                         .on_click(move |e: &ClickEvent, window, cx| {
                             let (opts, v, iid, chosen) = (opts.clone(), v.clone(), iid.clone(), chosen.clone());
                             let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
@@ -1055,6 +1058,7 @@ impl VariableStudioView {
             .border_color(noshape_ui::role::border_control())
             .cursor_pointer()
             .map(noshape_ui::split_box)
+            .map(|d| noshape_ui::answering(d, self.config_open))
             .child(div().px(noshape_ui::spaced(4.)).child(crate::assets::icon("configuration", 18., cx)))
             .child(div().w(noshape_ui::length::caret_sm()).h_full().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::role::border_control()).map(noshape_ui::split_arrow).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

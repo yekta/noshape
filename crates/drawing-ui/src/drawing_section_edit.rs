@@ -483,7 +483,7 @@ impl DrawingEditor {
                             .text_size(noshape_ui::text_step(12.))
                             .border_1()
                             .border_color(if picking { pal.accent } else { noshape_ui::role::border_frame() })
-                            .when(picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::pane_picks(d, picking))
+                            .when(picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::answering(noshape_ui::pane_picks(d, picking), picking))
                             .cursor_pointer()
                             .child(if has_ref { "Point" } else { "Depth of section cut" })
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -573,7 +573,7 @@ impl DrawingEditor {
                             .gap(noshape_ui::between(3.))
                             .border_1()
                             .border_color(if exclude_picking { pal.accent } else { noshape_ui::role::border_frame() })
-                            .when(exclude_picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::pane_picks(d, exclude_picking))
+                            .when(exclude_picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::answering(noshape_ui::pane_picks(d, exclude_picking), exclude_picking))
                             .cursor_pointer()
                             .tooltip(crate::ui::tooltip("Select parts to exclude from cut"))
                             .child(noshape_ui::picks_hint(div()).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Excluded parts"))

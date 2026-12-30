@@ -382,7 +382,7 @@ impl DrawingEditor {
             .flex()
             .flex_none()
             .items_center()
-            .child(chooser_chevron(open))
+            .map(|d| noshape_ui::row_fold(d, chooser_chevron(open)))
             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 cx.stop_propagation();
                 if let Some(i) = this.chooser.open.iter().position(|t| *t == id) {

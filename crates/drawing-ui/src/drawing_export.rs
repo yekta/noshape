@@ -60,7 +60,7 @@ impl DrawingEditor {
                 shown.borrow_mut().push(serde_json::json!({ "label": label, "kind": "checkbox", "value": on }));
                 let st = st.clone();
                 // Live 1358-dk-export-default: Chrome's own 13 px box at the fields' left edge, 7 px from its 14 px #333 label.
-                let row = gpui_kit::component::h_flex().debug_selector(move || id.to_string()).id(id).h(noshape_ui::md(27.)).gap(noshape_ui::check_gap(7.)).cursor_pointer().child(crate::os_ui::checkbox_box(on)).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(label));
+                let row = gpui_kit::component::h_flex().debug_selector(move || id.to_string()).id(id).h(noshape_ui::md(27.)).gap(noshape_ui::check_gap(7.)).cursor_pointer().map(noshape_ui::check_item).child(crate::os_ui::checkbox_box(on)).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(label));
                 crate::ui_script::mark(row, || format!("checkbox:{label}")).on_click(move |_, w, _| {
                     set(&mut st.borrow_mut(), !on);
                     w.refresh();
@@ -192,7 +192,7 @@ impl DrawingEditor {
         let name = self.doc.read(cx).session.doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_else(|| "Drawing".into());
         let dir = std::env::temp_dir().join("noshape-print");
         if let Err(e) = std::fs::create_dir_all(&dir) {
-            self.status = Some(format!("Print failed: {e}").into());
+            self.status = Some(format!("Print failed: {}", crate::export_store::reason(&e.to_string())).into());
             cx.notify();
             return;
         }
@@ -291,7 +291,7 @@ impl DrawingEditor {
                             }
                             None
                         }
-                        Err(e) => Some(format!("Print failed: {e}").into()),
+                        Err(e) => Some(format!("Print failed: {}", crate::export_store::reason(&e)).into()),
                     };
                     cx.notify();
                     return;
@@ -299,7 +299,7 @@ impl DrawingEditor {
                 // Live: the result goes to the Notifications bell (EX11).
                 match &done {
                     Ok(_) => crate::notifications::push(cx, "Export completed", format!("{file_name} was exported successfully."), false),
-                    Err(e) => crate::notifications::push(cx, "Export failed", format!("{file_name} could not be exported: {e}"), true),
+                    Err(e) => crate::notifications::push(cx, "Export failed", format!("{file_name} could not be exported: {}", crate::export_store::reason(e)), true),
                 }
                 exporting.end(&shown, done, cx);
             })

@@ -1240,6 +1240,7 @@ impl PartStudioView {
                 .border_1()
                 .border_color(if active { pal.accent } else { noshape_ui::role::border_subtle() })
                 .when(active, |d| d.bg(crate::theme::p().query_active))
+                .map(|d| noshape_ui::answering(d, active))
                 .cursor_pointer()
                 .child(div().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(6.)).pb(px(if empty { 5. } else { 2. })).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33)).text_color(if active { noshape_ui::role::text_label() } else { noshape_ui::role::text_secondary() }).child(caption))
                 .children(rows)

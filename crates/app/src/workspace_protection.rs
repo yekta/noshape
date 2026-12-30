@@ -119,6 +119,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                                     .mt(noshape_ui::spaced(14.))
                                     .font_weight(noshape_ui::bold())
                                     .underline()
+                                    .map(noshape_ui::underlined_words)
                                     .cursor_pointer()
                                     .child("Learn more about workspace protection")
                                     // Live: help (cshid=protections).

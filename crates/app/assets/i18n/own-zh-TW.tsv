@@ -38,6 +38,7 @@ Change the shape and size of the cutout at one sheet metal corner.	變更一個�
 Change the shape and size of the cutout at the end of one bend.	變更一處彎折末端切口的形狀和大小。
 Change the value in the dialog if needed.	如有需要，在對話方塊中變更數值。
 Check their results before you rely on them.	使用其結果前，請先檢查。
+Classic	經典
 Click a spline or a Bezier's control lines to add another point to shape it with.	按一下樣條曲線或貝茲曲線的控制線，即可再新增一個塑形用的點。
 Click and drag to set the image's size and position.	按一下並拖曳以設定影像的大小和位置。
 Click both ends of the arc, then a point it passes through.	按一下圓弧的兩個端點，再按一下它通過的一點。
@@ -212,6 +213,8 @@ Let a pin turn and slide along a slot. Select the pin first, then the slot.	讓�
 Let searches for published FeatureScript find this version's custom features and tables.	讓已發佈 FeatureScript 的搜尋可以找到此版本的自訂特徵和表格。
 Lets every Part Studio and Assembly in this workspace use these variables, including new ones. You don't have to insert them one by one.	讓此工作區中的每個 Part Studio 和組合件（包括新建的）都能使用這些變數，無需逐一插入。
 Lets you release the part number again with another type	允許以另一種類型重新發行該零件編號
+Light or dark	淺色或深色
+Light or dark, as your computer is set.	依電腦的設定顯示淺色或深色。
 Light text on a dark background.	深色背景上的淺色文字。
 Lights up when the design has changed since the last update. Click it to update the views and properties on every sheet.	設計在上次更新後有變更時會亮起。按一下即可更新每張圖頁上的視圖和屬性。
 Link a turning mate to a sliding one, like a gear that rolls along a rack.	將轉動結合與滑動結合連動，就像齒輪沿齒條滾動。
@@ -221,6 +224,7 @@ List the frame segments with their lengths and properties in a table. You can ch
 Lock drawing properties	鎖定工程圖屬性
 Lock parts together so they move as one.	將零件鎖在一起，使它們一起移動。
 Lock sketch geometry in place.	將草圖幾何固定在原位。
+Look	外觀
 Make a curve at a set distance from edges, along the faces next to them. It can also split those faces.	沿相鄰的面，在距邊線設定距離處建立曲線。也可用它分割這些面。
 Make a curve meet a line or plane at a right angle.	讓曲線與直線或基準面垂直相交。
 Make a cylindrical mate move like a screw: turning it also slides it.	讓圓柱結合像螺絲一樣運動：轉動時同時滑動。
@@ -271,10 +275,12 @@ Noshape can be used from a terminal and by coding agents through its MCP server 
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape 透過這些 ID 尋找輸入 __inputName__ 及其列。
 Noshape finds the input __inputName__ by this ID.	Noshape 透過此 ID 尋找輸入 __inputName__。
 Noshape frame profiles	Noshape 框架輪廓
+Noshape was started with NOSHAPE_THEME, which decides the look until the next start without it.	Noshape 啟動時使用了 NOSHAPE_THEME，外觀由它決定，直到下次不帶該設定啟動。
 Not now	暫時不要
 Nothing matches this search. Try other words, or use the arrow in the search box to search more exactly.	沒有與此搜尋相符的內容。請嘗試其他字詞，或使用搜尋方塊中的箭頭進行更精確的搜尋。
 Only its properties have changed since its last revision.	自上次修訂以來只有屬性發生變更。
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	自上次修訂以來只有屬性發生變更。公司原則要求新的修訂。
+Open the folder for your own themes	開啟自訂主題資料夾
 Or take a part from what is already selected.	或使用已選取的零件。
 Other shortcuts already use this combination. If you confirm, they stop working.	其他快速鍵已使用此組合。如果確認，它們將失效。
 Part numbers also go into all of the version's workspaces.	零件編號也會套用於該版本的所有工作區。
@@ -317,6 +323,8 @@ Places the cut list table of a composite part.	放置複合零件的切割清單
 Press Enter to stop placing dimensions.	按 Enter 鍵停止放置尺寸。
 Press Escape to stop.	按 Esc 鍵停止。
 Print failed: __reason__	列印失敗：__reason__
+Print failed: there isn't enough free disk space.	列印失敗：磁碟可用空間不足。
+Print failed: you don't have permission to write there.	列印失敗：您沒有寫入權限。
 Project a curve onto faces, or make the 3D curve that matches two sketches seen from different sides.	將曲線投影到面上，或依據從不同方向看到的兩個草圖建立對應的 3D 曲線。
 Pull a sketch or a flat face straight out to add or remove material. Lines and curves make surfaces or thin walls.	將草圖或平面筆直拉出，以增加或移除材料。直線和曲線會產生曲面或薄壁。
 Pull an assembly apart step by step to show how its parts fit together.	將組合件逐步拆開，展示其零件如何組合在一起。
@@ -327,6 +335,7 @@ Put the name in quotation marks for an exact match: 	將名稱放在引號中可
 Puts the part at the far end of what is already in the holes of the flat face you selected.	將零件放在所選平面的孔中已有零件的最外端。
 Puts the part right against the flat face you selected. What is already in the hole moves onto it.	將零件緊貼所選平面放置。孔中已有的零件會移到它上面。
 Puts the parts of each Part Studio into one composite part.	將每個 Part Studio 的零件合併為一個複合零件。
+Quieter colours and rounder shapes, with panels that float over the model.	色彩更柔和，形狀更圓潤，面板浮在模型上方。
 References to __partStudioName__ break wherever a row of __inputName__ with a changed ID is used.	凡是使用 __inputName__ 中 ID 已變更之列的位置，對 __partStudioName__ 的參考都會中斷。
 Remove faces from a part. The gap can be healed, capped or left open. Handy for imported parts.	從零件上移除面。缺口可以修復、封蓋或保持開口。適合處理匯入的零件。
 Remove the piece of a line or curve you click, up to where it meets others. If it meets none, all of it goes.	移除您按下的那段直線或曲線，直到與其他線相交處。若沒有相交，則整條移除。
@@ -346,6 +355,7 @@ Round or bevel the corners of a sheet metal part. Best done last, after all flan
 Round the corner between two lines or curves. Select them or their corner point, then set the radius.	將兩條直線或曲線之間的角導圓角。選取兩條線或其角點，再設定半徑。
 Round the edges of a part. The radius can stay the same or change along the edge, and a full round replaces a whole face.	將零件的邊線導圓角。半徑可固定或沿邊線變化，全周圓角則取代整個面。
 Round the space between two sets of faces, even where they share no edge.	在兩組面之間建立圓弧過渡，即使它們沒有共用邊線。
+Same as system	與系統相同
 Save where the parts of the assembly stand under a name, so you can go back to that position at any time.	用名稱儲存組合件中零件所在的位置，以便隨時返回該位置。
 Save which parts, subassemblies and mates are shown or hidden, and switch between these views by name.	儲存零件、次組合件和結合的顯示或隱藏狀態，並依名稱切換這些視圖。
 Search CAD files	搜尋 CAD 檔案
@@ -420,6 +430,7 @@ Stamp a shape from the library, such as a louver or a dimple, into sheet metal.	
 Step a sheet metal wall to the side with two opposite bends along a line.	沿一條直線做兩個反向彎折，讓鈑金壁向旁邊錯開。
 Swap parts or subassemblies in this assembly for another one.	將此組合件中的零件或次組合件換成另一個。
 Taper a whole part so it comes out of a mold. Select its edges, its faces or the part itself.	讓整個零件帶有斜度，以便脫模。可選取它的邊線、面或零件本身。
+The look Noshape began with.	Noshape 最初的外觀。
 The Release candidate is discarded. Its items go back to the state they had before.	發行候選將被捨棄。其中的項目會恢復到之前的狀態。
 The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.	檔案將獲得的名稱。寫入 ${propertyName} 可加入屬性。藍色表示有效；紅色表示不存在或未啟用。
 The noshape command runs every operation of the app from a terminal, and its MCP server (noshape mcp) for coding agents.	noshape 指令可在終端機中執行應用程式的所有操作，也可執行供程式設計代理使用的 MCP 伺服器（noshape mcp）。
@@ -431,6 +442,10 @@ The table lists every datum and datum target in the drawing by name.	表格按�
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	表格按編號列出您標記為檢查項目的尺寸和註解。
 The table shows which of the document's MBD requirements are in the drawing.	表格顯示文件的哪些 MBD 要求已在工程圖中。
 The tabs you are moving use other tabs of this workspace. Those tabs move with them.	您要移動的分頁使用了此工作區中的其他分頁。那些分頁會一起移動。
+The themes folder can't be opened: __reason__	無法開啟主題資料夾：__reason__
+The themes folder can't be opened: there isn't enough free disk space.	無法開啟主題資料夾：磁碟可用空間不足。
+The themes folder can't be opened: you don't have permission to write there.	無法開啟主題資料夾：您沒有寫入權限。
+There is a mistake in the theme	主題中有錯誤：
 There is nothing to export.	沒有可匯出的內容。
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	這些 ID 在 FeatureScript 中表示輸入 __inputName__。僅當自訂特徵使用 __partStudioName__ 時才變更。
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	此 ID 在 FeatureScript 中表示輸入 __inputName__。僅當自訂特徵使用 __partStudioName__ 時才變更。
@@ -459,6 +474,10 @@ Wrap a sketch or a face around a cylinder or cone. It can add or remove material
 You created this release, so you can reject it now without waiting for the other approvers.	此發行由您建立，因此您可以立即拒絕它，無需等待其他核准者。
 Your company requires approvers. As an administrator you can release without them.	您的公司要求有核准者。身為管理員，您可以不經核准直接發行。
 __file__ could not be exported: __reason__	無法匯出 __file__：__reason__
+__file__ could not be exported: the folder no longer exists.	無法匯出 __file__：該資料夾已不存在。
+__file__ could not be exported: you don't have permission to write there.	無法匯出 __file__：您沒有寫入權限。
+__file__ could not be exported: there isn't enough free disk space.	無法匯出 __file__：磁碟可用空間不足。
+__file__ could not be exported: the file is open in another program.	無法匯出 __file__：該檔案已在其他程式中開啟。
 __file__ was exported successfully.	已匯出 __file__。
 __file__ was exported, but the mesh of __part__ has gaps, so a slicer may refuse the file. Another resolution may close them.	已匯出 __file__，但 __part__ 的網格有縫隙，切片軟體可能會拒絕該檔案。換一種解析度可能會消除縫隙。
 __file__ was exported, but the meshes of __parts__ and __part__ have gaps, so a slicer may refuse the file. Another resolution may close them.	已匯出 __file__，但 __parts__ 和 __part__ 的網格有縫隙，切片軟體可能會拒絕該檔案。換一種解析度可能會消除縫隙。

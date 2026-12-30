@@ -62,10 +62,16 @@ fn begins_in([from, over, to, under]: Box4, text: Box4) -> bool {
 }
 
 impl Ruler {
-    /// The fills of the fields, to know a field from a button.
-    pub fn fields(mut self, fills: Vec<Hsla>) -> Self {
-        self.field_fills = fills;
+    /// The fills of the fields, to know a field from a button, and the grey of their names.
+    pub fn fields(mut self, fills: Vec<Hsla>, label: Hsla) -> Self {
+        (self.field_fills, self.label) = (fills, Some(label));
         self
+    }
+
+    /// Where the frame's texts in a label's grey stand.
+    pub(super) fn note_labels(&mut self, inks: Vec<(String, Bounds<Pixels>, Hsla)>) {
+        let label = self.label;
+        self.labels = inks.into_iter().filter(|(_, _, ink)| label.is_some_and(|l| same_colour(l, *ink))).map(|(_, at, _)| at).collect();
     }
 
     fn note(&mut self, rule: &'static str, what: &str, at: String) {
@@ -230,6 +236,9 @@ impl Ruler {
             let own = field.place;
             let inside = texts.iter().filter(|t| t.at > field.at && begins_in(own, t.place) && t.text.chars().any(char::is_alphanumeric) && card(t.at, t.place).is_none_or(|(on, _)| on < field.at)).min_by(|a, b| a.place[0].total_cmp(&b.place[0]));
             if let Some(t) = inside {
+                if self.labels.iter().any(|b| [b.left(), b.top(), b.right(), b.bottom()].map(f32::from).iter().zip(t.place).all(|(a, b)| (a - b).abs() < 0.1)) {
+                    self.note("a value in its field in the grey of a label", what, format!("{:?} at {:.0},{:.0}", t.text, own[0], own[1]));
+                }
                 let from = t.place[0] - own[0];
                 let centred = (from - (own[2] - t.place[2])).abs() < 2.;
                 // Classed by its line's start: a chosen part's chip stands in the field with a corner of its own.

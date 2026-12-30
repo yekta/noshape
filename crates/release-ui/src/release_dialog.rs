@@ -310,7 +310,7 @@ impl AddItemsDialog {
                         .border_1()
                         .border_color(if on { pal.accent } else { noshape_ui::role::border_field() })
                         .when(on, |d| d.bg(pal.accent))
-                        .map(|d| noshape_ui::check_frame(d, on))
+                        .map(|d| noshape_ui::check_button(d, on))
                         .cursor_pointer()
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.pending.entry(tab).or_default().0.insert(iid.clone(), (!on).to_string());
@@ -1781,6 +1781,7 @@ impl ReleaseDialog {
                     .rounded(px(noshape_ui::t().radius.control))
                     .border_color(noshape_ui::role::border_field())
                     .map(noshape_ui::input_box)
+                    .when(!read_only, |d| noshape_ui::answering(d, self.people_menu == Some(approvers)))
                     .children(chips)
                     .when(!read_only, |d| d.child(div().px(noshape_ui::outside_field(4.)).text_size(noshape_ui::text_step(13.)).italic().text_color(pal.text_muted).child("Search users or teams")))
                     .when(!read_only, |d| {

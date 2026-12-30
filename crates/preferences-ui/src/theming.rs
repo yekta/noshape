@@ -2,7 +2,8 @@
 //! how a choice reaches every open window at once.
 
 use crate::preferences_window::{ListPrefs, PreferencesView};
-use crate::prefs_general::{help, section, toast, tr};
+use crate::export_store::reason;
+use crate::prefs_general::{help, section, toast, toast_error, tr};
 use crate::theme::{Look, Shade, p};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -299,7 +300,7 @@ fn open_folder(cx: &mut App) {
             .await;
         cx.update(|cx| match made {
             Ok(folder) => cx.open_with_system(&folder),
-            Err(e) => crate::notifications::push(cx, tr("The themes folder can't be opened"), e.to_string(), true),
+            Err(e) => toast_error(crate::i18n::tr(&format!("The themes folder can't be opened: {}", reason(&e.to_string()))), cx),
         });
     })
     .detach();
@@ -379,10 +380,12 @@ impl Render for ThemingPrefsView {
         let folder = h_flex().child(
             div()
                 .id("pref-themes-folder")
+                .debug_selector(|| "pref-themes-folder".into())
                 .text_size(noshape_ui::text_step(13.33))
                 .text_color(p().link)
                 .map(noshape_ui::page_link)
                 .map(noshape_ui::bare_text)
+                .map(noshape_ui::link_words)
                 .cursor_pointer()
                 .child(tr("Open the folder for your own themes"))
                 .on_click(|_, _, cx| open_folder(cx)),

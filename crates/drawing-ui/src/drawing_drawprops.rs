@@ -959,7 +959,7 @@ impl DrawingEditor {
                 .flex_none()
                 .cursor_pointer()
                 .bg(gpui_kit::rgb_static(crate::drawing_color::rgb_hex(c)))
-                .map(|d| noshape_ui::page_swatch(d, crate::drawing_color::rgb_hex(c)))
+                .map(|d| noshape_ui::swatch_button(d, crate::drawing_color::rgb_hex(c)))
                 .on_click(move |_, w, cx| {
                     let set = set.clone();
                     ed.update(cx, |t, cx| t.open_color_dialog(cur, set, w, cx))
@@ -1079,7 +1079,7 @@ impl DrawingEditor {
             });
             div()
                 .relative()
-                .child(h_flex().id(id).h(noshape_ui::md(26.)).gap(noshape_ui::between(2.)).cursor_pointer().child(arrowhead_glyph(cur)).child(crate::os_ui::glyph(select_caret(false), 8., noshape_ui::role::drawing_arrow_caret())).on_click(toggle))
+                .child(h_flex().id(id).h(noshape_ui::md(26.)).gap(noshape_ui::between(2.)).when(noshape_ui::floating(), |d| d.px(noshape_ui::spaced(6.)).bg(noshape_ui::role::surface_panel()).border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box)).cursor_pointer().child(arrowhead_glyph(cur)).child(crate::os_ui::glyph(select_caret(false), 8., noshape_ui::role::drawing_arrow_caret())).on_click(toggle))
                 .children(menu)
                 .into_any_element()
         };
@@ -1908,7 +1908,7 @@ impl DrawingEditor {
                 .items_center()
                 .justify_center()
                 .bg(if on { noshape_ui::role::surface_switched() } else { noshape_ui::role::surface_quiet() })
-                .map(|d| noshape_ui::page_toggle(d, on))
+                .map(|d| noshape_ui::answering(noshape_ui::page_toggle(d, on), on || shx))
                 .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().top(noshape_ui::hairline()).left(noshape_ui::hairline()).right(noshape_ui::hairline()).bottom(noshape_ui::hairline()).border_1().border_color(noshape_ui::role::border_pane_active())))
                 .child(div().text_size(noshape_ui::letter_size(22.)).font_weight(noshape_ui::bold()).when(italic, |d| d.italic()).text_color(noshape_ui::role::text_primary()).child(glyph))
                 .when(shx, |d| d.opacity(noshape_ui::faded(0.4)))
@@ -1943,7 +1943,7 @@ impl DrawingEditor {
                 .justify_center()
                 .cursor_pointer()
                 .bg(if on { noshape_ui::role::surface_switched() } else { noshape_ui::role::surface_quiet() })
-                .map(|d| noshape_ui::page_toggle(d, on))
+                .map(|d| noshape_ui::answering(noshape_ui::page_toggle(d, on), on))
                 .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().top(noshape_ui::hairline()).left(noshape_ui::hairline()).right(noshape_ui::hairline()).bottom(noshape_ui::hairline()).border_1().border_color(noshape_ui::role::border_pane_active())))
                 .child(div().text_size(noshape_ui::letter_size(22.)).font_weight(noshape_ui::bold()).when(italic, |d| d.italic()).text_color(noshape_ui::role::text_primary()).child(glyph))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

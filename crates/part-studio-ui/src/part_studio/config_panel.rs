@@ -1930,6 +1930,8 @@ impl PartStudioView {
                                 .cursor_pointer()
                                 .pl(noshape_ui::field_side(6.))
                                 .when(matches!(input.kind, ConfigInputKind::Checkbox { .. }), |d| d.bg(noshape_ui::role::part_studio_config_check()))
+                                .id("cfg-row-name")
+                                .map(|d| noshape_ui::answering(d, !matches!(input.kind, ConfigInputKind::Checkbox { .. })))
                                 .when(active, |d| d.text_color(pal.accent).font_weight(noshape_ui::medium()).child(noshape_ui::row_in_use(3., pal.accent)))
                                 .child(name_el),
                         )
@@ -2115,6 +2117,7 @@ impl PartStudioView {
             .pl(noshape_ui::spaced(4.))
             .map(|d| noshape_ui::cell_editor(d, framed.is_some(), p().accent))
             .map(noshape_ui::cell_fill)
+            .map(|d| noshape_ui::answering(d, framed.is_some()))
             .when_some(framed, |d, f| {
                 d.key_context("Input").track_focus(&f).on_key_down(cx.listener(move |this, e: &KeyDownEvent, window, cx| {
                     let k = &e.keystroke;
@@ -2240,11 +2243,12 @@ impl PartStudioView {
         }
         div()
             .id(SharedString::from(format!("cfgtxt-{key}")))
-            .min_w_0()
-            .truncate()
+            .debug_selector(|| format!("cfgtxt-{key}"))
+            .min_w(noshape_ui::xs(0.))
+            .map(noshape_ui::word_room)
             .text_size(size)
             .font_weight(weight)
-            .child(text)
+            .child(div().min_w_0().truncate().child(text))
             .on_click(cx.listener(move |this, e: &ClickEvent, _, cx| {
                 if e.click_count() >= 2 {
                     this.ui.cfg_editing = Some(key.clone());
@@ -2368,6 +2372,7 @@ impl PartStudioView {
         let (c1, c2, c3) = (cell.clone(), cell.clone(), cell.clone());
         div()
             .id(SharedString::from(format!("cpv-{cell}")))
+            .debug_selector(|| format!("cpv-{cell}"))
             .flex_1()
             .min_w_0()
             .h_full()
@@ -2455,6 +2460,7 @@ impl PartStudioView {
                 .items_center()
                 .joined()
                 .gap(noshape_ui::between(2.))
+                .map(noshape_ui::word_button)
                 .cursor_pointer()
                 .text_color(noshape_ui::role::part_studio_config_name())
                 .child(part_name.clone())
@@ -2703,6 +2709,7 @@ impl PartStudioView {
                         cell()
                             .id(SharedString::from(format!("cp-cell-{ri}-{prop}")))
                             .gap(noshape_ui::between(6.))
+                            .map(|d| noshape_ui::answering(d, false))
                             .cursor_pointer()
                             .children(swatch)
                             .child(div().min_w_0().truncate().child(if value.is_empty() { "Default".to_string() } else { value.clone() }))
@@ -2712,6 +2719,7 @@ impl PartStudioView {
                         let part2 = part.clone();
                         cell()
                             .id(SharedString::from(format!("cp-cell-{ri}-{prop}")))
+                            .map(|d| noshape_ui::answering(d, false))
                             .cursor_pointer()
                             .child(div().min_w_0().truncate().child(if value.is_empty() { "- None -".to_string() } else { value.clone() }))
                             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -3003,7 +3011,7 @@ impl PartStudioView {
                     let b = crate::ui::os_checkbox(SharedString::from(format!("cfgbox-cb-{}", input.id)), "", on)
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.set_config_value(&iid, (!on).to_string(), window, cx)));
                     // The runner's config_param: the box itself (README config_param).
-                    crate::ui_script::mark(div().child(b), || format!("config_param:{name}")).into_any_element()
+                    crate::ui_script::mark(div().when(noshape_ui::switches(), |d| d.flex()).child(b), || format!("config_param:{name}")).into_any_element()
                 }
                 // Variables and texts are typed in the box, a variable's value right-aligned; one out of range or not a
                 // value turns pink with a red underline, no message (live errors-1118).
@@ -3412,12 +3420,11 @@ impl PartStudioView {
         let v = cx.entity();
         let dim_caret = div()
             .id("insp-dim-more")
-            .w(noshape_ui::text_width(14.))
             .h(noshape_ui::md(30.))
             .flex()
             .items_center()
             .justify_center()
-            .map(noshape_ui::quiet_box)
+            .map(|d| noshape_ui::quiet_arrow(d, 14.))
             .cursor_pointer()
             .child(crate::ui::glyph("ui-chevron-down", 10., pal.text))
             .on_click(move |e: &ClickEvent, window, cx| {

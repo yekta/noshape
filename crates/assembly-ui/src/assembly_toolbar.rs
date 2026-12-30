@@ -40,7 +40,7 @@ pub(super) fn collapse_from(sets: &[(usize, Vec<&'static str>)], search_hidden: 
             let tool = |id: &str| if id == "tb-insert" { 78. } else { 34. };
             // ("Insert" keeps its name on a collapsed set; the new look counts it.)
             let face = if noshape_ui::floating() { ids.first().map_or(0., |id| tool(id)) } else { 34. };
-            (gap + ids.iter().map(|id| tool(id)).sum::<f32>(), gap + face + if ids.len() > 1 { 18. } else { 0. })
+            (gap + ids.iter().map(|id| tool(id)).sum::<f32>(), gap + face + if ids.len() > 1 { crate::ui::tool_caret_w() } else { 0. })
         })
         .collect();
     let fixed = 70. + if search_hidden { 0. } else { crate::ui::search_tools_w() } + 7.;

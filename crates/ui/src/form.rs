@@ -151,6 +151,19 @@ pub fn padded_side(own: f32, pad: f32) -> f32 {
     if floating() { pad } else { own }
 }
 
+/// A row with a picture in a [`padded`] dialog whose rows keep `own` px beside themselves in Classic: with `pick` the whole
+/// row is one click.
+pub fn picture_row(row: Stateful<Div>, own: f32, pick: bool) -> Stateful<Div> {
+    if !floating() {
+        return row;
+    }
+    let row = row.h(px(t().size.xl.height));
+    if !pick {
+        return row;
+    }
+    crate::answering(crate::list_row(row), false).mx(px(own)).px(px(t().space.xs)).cursor_pointer()
+}
+
 /// The last row of a group in a [`padded`] dialog: its line ends in line with the settings, not at the dialog's edge.
 pub fn padded_last(row: Div, own: f32) -> Div {
     if floating() { row.mx(px(own)) } else { row.px(px(own)) }
@@ -806,7 +819,15 @@ pub fn input_box<E: Styled>(mut field: E) -> E {
     let field = if tinted { field } else { field.bg(paint(field_fill())) };
     let field = if tight { field.pl(px(t.space.xs)) } else { field };
     let field = if tight_end { field.pr(px(t.space.xs)) } else { field };
+    let field = value_ink(field);
     field.border(px(t.size.border)).border_color(line.unwrap_or_else(gpui_kit::transparent_black))
+}
+
+/// What is typed or picked in a field has the colour of text, never a label's grey: that is a placeholder's.
+fn value_ink<E: Styled>(mut field: E) -> E {
+    let t = t();
+    let own = field.style().text.color;
+    if own.is_none_or(|own| own == paint(t.text.secondary)) { field.text_color(paint(t.text.primary)) } else { field }
 }
 
 /// One of a number field's two arrows: the upper or the lower half of its right end. What it stands in is as high as the field.
@@ -1284,6 +1305,9 @@ pub enum Picking {
     Error,
 }
 
+/// The group of a [`picks_box`] and the name over it: one click target, so the box lights up for both.
+pub const PICKS: &str = "picks-field";
+
 /// The box of a selection field in a theme whose names stand above, the picks in it as chips.
 pub fn picks_box(id: impl Into<ElementId>, picking: Picking, picks: Vec<AnyElement>) -> Stateful<Div> {
     let t = t();
@@ -1296,6 +1320,7 @@ pub fn picks_box(id: impl Into<ElementId>, picking: Picking, picks: Vec<AnyEleme
         .overflow_y_scroll()
         .cursor_pointer()
         .when(!empty, |d| d.items_start().p(inner).child(div().flex().flex_wrap().joined().w_full().min_w_0().gap(px(t.space.xs)).children(picks)))
+        .map(|d| crate::answering_with(d, PICKS, picking == Picking::Active))
 }
 
 /// Beside a pick's name, so that it starts where the text of every other field does.
