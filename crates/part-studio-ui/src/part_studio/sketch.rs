@@ -938,6 +938,11 @@ impl PartStudioView {
         // Every sketch edit regenerates through here: record it for Ctrl+Z. (An edit before the opening's solve came
         // in: the draft is what the user works on.)
         self.draft_checkpoint(cx);
+        // The refusal stays through picks, tools and Escape until an edit goes in (live2 hm1228-sk-ofsarcheld t1 s83:
+        // the Offset accepted; hm1224-fixplane s87: a Fix).
+        if self.message.as_ref().is_some_and(|(_, m)| m == crate::sketch_mode::CONSTRAINT_NEEDS_SKETCH) {
+            self.message = None;
+        }
         if let Some(ed) = self.sketch.as_mut() {
             ed.draft_solved = true;
         }
@@ -4185,7 +4190,7 @@ impl PartStudioView {
             self.regen_sync(window, cx);
             // Live 2270: a constraint added takes the last refusal's banner away; "Sketch could not be solved." stays
             // while the sketch still doesn't solve (live sketch-hover-over-d s38: Fix in an over-defined sketch).
-            if self.message.as_ref().is_some_and(|(k, m)| m == crate::sketch_mode::CONSTRAINT_NEEDS_SKETCH || *k == noshape_model::display::FeatureStatus::Warning && m != crate::sketch_mode::SKETCH_NOT_SOLVED) {
+            if self.message.as_ref().is_some_and(|(k, m)| *k == noshape_model::display::FeatureStatus::Warning && m != crate::sketch_mode::SKETCH_NOT_SOLVED) {
                 self.message = None;
             }
         }

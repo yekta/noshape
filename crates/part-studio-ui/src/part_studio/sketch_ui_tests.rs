@@ -16924,6 +16924,35 @@ fn fix_with_a_plane_or_a_model_edge_picked_too_adds_nothing(cx: &mut TestAppCont
     assert_eq!(fix(cx, vec![], vec![face]), (2, 0, None), "a face");
 }
 
+/// Live2 hm1228-sk-ofsarcheld t1 s37-s83: the refusal of a constraint stays through Escape, a pick and the Offset tool, and
+/// goes as Enter accepts the Offset.
+#[gpui::test]
+fn a_constraints_refusal_stays_until_the_sketch_changes(cx: &mut TestAppContext) {
+    let (window, view, _, _, _, _) = sketch_on_top_face(cx, "sketch-refusal-stays", Tool::Select);
+    let line = cx.update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, d| d.sketch.add_line(DVec2::new(-0.07, -0.04), DVec2::new(-0.04, -0.05))).unwrap()));
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.selection = vec![Reference::Plane(DatumPlane::Front)];
+            v.sketch.as_mut().unwrap().selection = vec![line];
+            v.constraint(ConstraintTool::Fix, w, cx);
+        })
+    })
+    .unwrap();
+    let press = |cx: &mut TestAppContext, key: &str| {
+        keys(cx, window, &[key]);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        cx.update(|cx| {
+            let v = view.read(cx);
+            (v.sketch_data(cx).unwrap().sketch.entities().filter(|e| e.kind() == noshape_sketch::EntityKind::Line).count(), v.message.as_ref().map(|m| m.1.clone()))
+        })
+    };
+    let refusal = Some("A constraint must involve something from the sketch.".to_string());
+    assert_eq!(press(cx, "escape"), (1, refusal.clone()));
+    cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![line]));
+    assert_eq!(press(cx, "o"), (1, refusal));
+    assert_eq!(press(cx, "enter"), (2, None));
+}
+
 /// Live2 hm1224-fixplane s45 (t1 = t2): two line ends picked, then Shift and a click on Front's row: the plane joins the
 /// picks, and a second click takes it out again.
 #[gpui::test]
