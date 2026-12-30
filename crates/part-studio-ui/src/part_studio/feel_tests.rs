@@ -3872,7 +3872,11 @@ fn dimension_beside_the_origin_keeps_a_sketch_point_lying_on_it(cx: &mut TestApp
     let px_at = |mm: DVec2| cx.update(|cx| view.read(cx).viewport.read(cx).project(glam::DVec3::new(mm.x * 1e-3, mm.y * 1e-3, 0.0)).unwrap());
     let (origin, across, outside, middle) = (px_at(DVec2::ZERO), px_at(DVec2::new(20.0, 60.0)), px_at(DVec2::splat(-20.0)), px_at(DVec2::splat(8.0 - 8.0 / 2f64.sqrt())));
     let taken: Vec<_> = [(outside, "slow"), (outside, "quick"), (across, "slow"), (across, "quick"), (middle, "slow"), (middle, "quick")]
-        .map(|(from, way)| dimension_click(cx, window, &view, &pointer, from, origin, way))
+        .map(|(from, way)| {
+            // What Escape let go of stays dark until something else is under the pointer.
+            pointer.move_to(cx, &view, outside);
+            dimension_click(cx, window, &view, &pointer, from, origin, way)
+        })
         .into_iter()
         .map(|(picks, lit, _)| (picks, lit))
         .collect();
