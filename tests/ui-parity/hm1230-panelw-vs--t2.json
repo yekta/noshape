@@ -1,0 +1,123 @@
+{
+ "name": "hm1230-panelw-vs--t2",
+ "about": "a Variable Studio's Configuration panel: can its left edge be dragged. Synthetic.",
+ "source": "live2 (psui 12-30 03:20, ASM-PANEL-STRIP-DRAGGED)",
+ "area": "variable-studio",
+ "start": "vs-vars",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Variable Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 5000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/read.js",
+   "label": "before"
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/read.js",
+   "label": "config"
+  },
+  {
+   "do": "shot",
+   "name": "config"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/edge.js",
+   "label": "config-edge"
+  },
+  {
+   "do": "shot",
+   "name": "config-edge"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/narrow.js",
+   "label": "narrow"
+  },
+  {
+   "do": "shot",
+   "name": "narrow"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/to400.js",
+   "label": "to400"
+  },
+  {
+   "do": "shot",
+   "name": "to400"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/to1000.js",
+   "label": "to1000"
+  },
+  {
+   "do": "shot",
+   "name": "to1000"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/widest.js",
+   "label": "widest"
+  },
+  {
+   "do": "shot",
+   "name": "widest"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/win1200.js",
+   "label": "win1200"
+  },
+  {
+   "do": "shot",
+   "name": "win1200"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/win900.js",
+   "label": "win900"
+  },
+  {
+   "do": "shot",
+   "name": "win900"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/winback.js",
+   "label": "winback"
+  },
+  {
+   "do": "shot",
+   "name": "winback"
+  }
+ ]
+}

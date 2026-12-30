@@ -1,0 +1,273 @@
+{
+ "name": "hm1230-panelw-ps--t2",
+ "about": "a sheet metal Part Studio: how far the Configuration panel and the Sheet metal table panel can be dragged, and in a narrow window. Synthetic.",
+ "source": "live2 (psui 12-30 03:20, ASM-PANEL-STRIP-DRAGGED)",
+ "area": "part-studio",
+ "start": "sm-box",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/read.js",
+   "label": "before"
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/read.js",
+   "label": "read"
+  },
+  {
+   "do": "shot",
+   "name": "read"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/narrow.js",
+   "label": "narrow"
+  },
+  {
+   "do": "shot",
+   "name": "narrow"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/to400.js",
+   "label": "to400"
+  },
+  {
+   "do": "shot",
+   "name": "to400"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/to1000.js",
+   "label": "to1000"
+  },
+  {
+   "do": "shot",
+   "name": "to1000"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/widest.js",
+   "label": "widest"
+  },
+  {
+   "do": "shot",
+   "name": "widest"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/list-wider.js",
+   "label": "list-wider"
+  },
+  {
+   "do": "shot",
+   "name": "list-wider"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/win1200.js",
+   "label": "win1200"
+  },
+  {
+   "do": "shot",
+   "name": "win1200"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/win900.js",
+   "label": "win900"
+  },
+  {
+   "do": "shot",
+   "name": "win900"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/read.js",
+   "label": "closed-900"
+  },
+  {
+   "do": "shot",
+   "name": "closed-900"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/read.js",
+   "label": "reopened-900"
+  },
+  {
+   "do": "shot",
+   "name": "reopened-900"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/win1920.js",
+   "label": "win1920"
+  },
+  {
+   "do": "shot",
+   "name": "win1920"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Sheet metal table and flat view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/read.js",
+   "label": "smtable"
+  },
+  {
+   "do": "shot",
+   "name": "smtable"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/narrow.js",
+   "label": "sm-narrow"
+  },
+  {
+   "do": "shot",
+   "name": "sm-narrow"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/to400.js",
+   "label": "sm-to400"
+  },
+  {
+   "do": "shot",
+   "name": "sm-to400"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/to1000.js",
+   "label": "sm-to1000"
+  },
+  {
+   "do": "shot",
+   "name": "sm-to1000"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/widest.js",
+   "label": "sm-widest"
+  },
+  {
+   "do": "shot",
+   "name": "sm-widest"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/list-wider.js",
+   "label": "sm-list-wider"
+  },
+  {
+   "do": "shot",
+   "name": "sm-list-wider"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/win1200.js",
+   "label": "sm-win1200"
+  },
+  {
+   "do": "shot",
+   "name": "sm-win1200"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/win900.js",
+   "label": "sm-win900"
+  },
+  {
+   "do": "shot",
+   "name": "sm-win900"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/win1920.js",
+   "label": "sm-win1920"
+  },
+  {
+   "do": "shot",
+   "name": "sm-win1920"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/winback.js",
+   "label": "sm-winback"
+  },
+  {
+   "do": "shot",
+   "name": "sm-winback"
+  }
+ ]
+}

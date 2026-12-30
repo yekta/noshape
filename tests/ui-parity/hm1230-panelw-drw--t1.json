@@ -1,0 +1,321 @@
+{
+ "name": "hm1230-panelw-drw--t1",
+ "about": "a drawing's right-hand panels: can their left edge be dragged. Synthetic.",
+ "source": "live2 (psui 12-30 03:20, ASM-PANEL-STRIP-DRAGGED)",
+ "area": "drawing",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/read.js",
+   "label": "before"
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dwprops.js",
+   "label": "dwprops"
+  },
+  {
+   "do": "shot",
+   "name": "dwprops"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dread.js",
+   "label": "dwprops-open"
+  },
+  {
+   "do": "shot",
+   "name": "dwprops-open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dedge.js",
+   "label": "dwprops-edge"
+  },
+  {
+   "do": "shot",
+   "name": "dwprops-edge"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/win1200.js",
+   "label": "dwprops-win1200"
+  },
+  {
+   "do": "shot",
+   "name": "dwprops-win1200"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dread.js",
+   "label": "dwprops-r1200"
+  },
+  {
+   "do": "shot",
+   "name": "dwprops-r1200"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dmax.js",
+   "label": "dwprops-max1200"
+  },
+  {
+   "do": "shot",
+   "name": "dwprops-max1200"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/win900.js",
+   "label": "dwprops-win900"
+  },
+  {
+   "do": "shot",
+   "name": "dwprops-win900"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dread.js",
+   "label": "dwprops-r900"
+  },
+  {
+   "do": "shot",
+   "name": "dwprops-r900"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/winback.js",
+   "label": "dwprops-winback"
+  },
+  {
+   "do": "shot",
+   "name": "dwprops-winback"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dread.js",
+   "label": "dwprops-rback"
+  },
+  {
+   "do": "shot",
+   "name": "dwprops-rback"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dwprops.js",
+   "label": "dwprops-again"
+  },
+  {
+   "do": "shot",
+   "name": "dwprops-again"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dwstyles.js",
+   "label": "dwstyles"
+  },
+  {
+   "do": "shot",
+   "name": "dwstyles"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dread.js",
+   "label": "dwstyles-open"
+  },
+  {
+   "do": "shot",
+   "name": "dwstyles-open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dedge.js",
+   "label": "dwstyles-edge"
+  },
+  {
+   "do": "shot",
+   "name": "dwstyles-edge"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/win1200.js",
+   "label": "dwstyles-win1200"
+  },
+  {
+   "do": "shot",
+   "name": "dwstyles-win1200"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dread.js",
+   "label": "dwstyles-r1200"
+  },
+  {
+   "do": "shot",
+   "name": "dwstyles-r1200"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dmax.js",
+   "label": "dwstyles-max1200"
+  },
+  {
+   "do": "shot",
+   "name": "dwstyles-max1200"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/win900.js",
+   "label": "dwstyles-win900"
+  },
+  {
+   "do": "shot",
+   "name": "dwstyles-win900"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dread.js",
+   "label": "dwstyles-r900"
+  },
+  {
+   "do": "shot",
+   "name": "dwstyles-r900"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/winback.js",
+   "label": "dwstyles-winback"
+  },
+  {
+   "do": "shot",
+   "name": "dwstyles-winback"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dread.js",
+   "label": "dwstyles-rback"
+  },
+  {
+   "do": "shot",
+   "name": "dwstyles-rback"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dwstyles.js",
+   "label": "dwstyles-again"
+  },
+  {
+   "do": "shot",
+   "name": "dwstyles-again"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dwinsp.js",
+   "label": "dwinsp"
+  },
+  {
+   "do": "shot",
+   "name": "dwinsp"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dread.js",
+   "label": "dwinsp-open"
+  },
+  {
+   "do": "shot",
+   "name": "dwinsp-open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dedge.js",
+   "label": "dwinsp-edge"
+  },
+  {
+   "do": "shot",
+   "name": "dwinsp-edge"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/win1200.js",
+   "label": "dwinsp-win1200"
+  },
+  {
+   "do": "shot",
+   "name": "dwinsp-win1200"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dread.js",
+   "label": "dwinsp-r1200"
+  },
+  {
+   "do": "shot",
+   "name": "dwinsp-r1200"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dmax.js",
+   "label": "dwinsp-max1200"
+  },
+  {
+   "do": "shot",
+   "name": "dwinsp-max1200"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/win900.js",
+   "label": "dwinsp-win900"
+  },
+  {
+   "do": "shot",
+   "name": "dwinsp-win900"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dread.js",
+   "label": "dwinsp-r900"
+  },
+  {
+   "do": "shot",
+   "name": "dwinsp-r900"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/winback.js",
+   "label": "dwinsp-winback"
+  },
+  {
+   "do": "shot",
+   "name": "dwinsp-winback"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dread.js",
+   "label": "dwinsp-rback"
+  },
+  {
+   "do": "shot",
+   "name": "dwinsp-rback"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/dwinsp.js",
+   "label": "dwinsp-again"
+  },
+  {
+   "do": "shot",
+   "name": "dwinsp-again"
+  }
+ ]
+}

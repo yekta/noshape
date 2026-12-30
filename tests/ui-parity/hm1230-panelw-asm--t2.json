@@ -1,0 +1,440 @@
+{
+ "name": "hm1230-panelw-asm--t2",
+ "about": "an assembly's right-hand panels: how far the BOM panel can be dragged, what gives way, a narrow window, Configuration panel after it, Measure, Interference detection and an exploded view beside it. Synthetic.",
+ "source": "live2 (psui 12-30 03:20, ASM-PANEL-STRIP-DRAGGED)",
+ "area": "assembly",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/read.js",
+   "label": "before"
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/read.js",
+   "label": "read"
+  },
+  {
+   "do": "shot",
+   "name": "read"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/narrow.js",
+   "label": "narrow"
+  },
+  {
+   "do": "shot",
+   "name": "narrow"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/to400.js",
+   "label": "to400"
+  },
+  {
+   "do": "shot",
+   "name": "to400"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/to1000.js",
+   "label": "to1000"
+  },
+  {
+   "do": "shot",
+   "name": "to1000"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/widest.js",
+   "label": "widest"
+  },
+  {
+   "do": "shot",
+   "name": "widest"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/list-wider.js",
+   "label": "list-wider"
+  },
+  {
+   "do": "shot",
+   "name": "list-wider"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/win1200.js",
+   "label": "win1200"
+  },
+  {
+   "do": "shot",
+   "name": "win1200"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/win900.js",
+   "label": "win900"
+  },
+  {
+   "do": "shot",
+   "name": "win900"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/read.js",
+   "label": "closed-900"
+  },
+  {
+   "do": "shot",
+   "name": "closed-900"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/read.js",
+   "label": "reopened-900"
+  },
+  {
+   "do": "shot",
+   "name": "reopened-900"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/win1920.js",
+   "label": "win1920"
+  },
+  {
+   "do": "shot",
+   "name": "win1920"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/read.js",
+   "label": "reopened"
+  },
+  {
+   "do": "shot",
+   "name": "reopened"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/read.js",
+   "label": "config"
+  },
+  {
+   "do": "shot",
+   "name": "config"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/to712.js",
+   "label": "to712"
+  },
+  {
+   "do": "shot",
+   "name": "to712"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mbtn.js",
+   "label": "measure"
+  },
+  {
+   "do": "shot",
+   "name": "measure"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/follow.js",
+   "label": "measure-follow"
+  },
+  {
+   "do": "shot",
+   "name": "measure-follow"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mbtn.js",
+   "label": "measure-closed"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Show analysis tools"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Interference detection\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/read.js",
+   "label": "interf"
+  },
+  {
+   "do": "shot",
+   "name": "interf"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/follow.js",
+   "label": "interf-follow"
+  },
+  {
+   "do": "shot",
+   "name": "interf-follow"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/interfx.js",
+   "label": "interf-closed"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Exploded views"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Add exploded view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "drag",
+   "from": {
+    "world": [
+     70,
+     10,
+     14
+    ]
+   },
+   "to": {
+    "rel_px": [
+     0,
+     -80
+    ]
+   },
+   "moves": 20
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/read.js",
+   "label": "exploded"
+  },
+  {
+   "do": "shot",
+   "name": "exploded"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/follow.js",
+   "label": "exploded-follow"
+  },
+  {
+   "do": "shot",
+   "name": "exploded-follow"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/winback.js",
+   "label": "winback"
+  },
+  {
+   "do": "shot",
+   "name": "winback"
+  }
+ ]
+}

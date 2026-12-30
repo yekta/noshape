@@ -1,0 +1,6833 @@
+{
+ "scenario": "hm1230-panelw-vs--t2",
+ "recorded": "2026-12-30T04:08:47.628Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "b76c8238717d20a9de877f8d",
+  "workspace": "9abb33540a112d7efa6216bf",
+  "element": "28117e826eafaa053f9294a7",
+  "start": "vs-vars",
+  "startElement": "28117e826eafaa053f9294a7",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Extrude 1"
+  },
+  "parts": [
+   "Part 1"
+  ],
+  "partsHeading": "Parts (1)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null,
+  "document": {
+   "workspace": "Main",
+   "history": null,
+   "compare": null,
+   "tabs": [
+    {
+     "name": "Part Studio 1",
+     "kind": "partstudio",
+     "active": true
+    },
+    {
+     "name": "Assembly 1",
+     "kind": "assembly",
+     "active": false
+    },
+    {
+     "name": "Variable Studio 1",
+     "kind": "variablestudio",
+     "active": false
+    }
+   ],
+   "folder": null,
+   "renaming": null,
+   "panel": null,
+   "switcher": null
+  },
+  "variables": null,
+  "featurestudio": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "doc_tab": "Variable Studio 1"
+    }
+   },
+   "ok": true,
+   "ti": 31982,
+   "tmove": 32025,
+   "moves": 2,
+   "mt": [
+    32025,
+    32033,
+    32044,
+    32072,
+    32086,
+    32106,
+    32133,
+    32168,
+    32190,
+    32201,
+    32212,
+    32225,
+    32246,
+    32260,
+    32278,
+    32298,
+    32309,
+    32330,
+    32342,
+    32358,
+    32384,
+    32395,
+    32410,
+    32424,
+    32441,
+    32458,
+    32475,
+    32491,
+    32508,
+    32525,
+    32541,
+    32561,
+    32574,
+    32591,
+    32608,
+    32624,
+    32641,
+    32658,
+    32676,
+    32691,
+    32715,
+    32724,
+    32741,
+    32758,
+    32774,
+    32792,
+    32807,
+    32824,
+    32842,
+    32909,
+    32925,
+    32935,
+    32944,
+    32957,
+    32981,
+    32993,
+    33007,
+    33031,
+    33046,
+    33063,
+    33075,
+    33092,
+    33114,
+    33131,
+    33141,
+    33158,
+    33178,
+    33195,
+    33209,
+    33226,
+    33243,
+    33259,
+    33275,
+    33298,
+    33311,
+    33324,
+    33353,
+    33361,
+    33379,
+    33394,
+    33417,
+    33431,
+    33441,
+    33461,
+    33495,
+    33505,
+    33516,
+    33529,
+    33546,
+    33558,
+    33575,
+    33593,
+    33610,
+    33627,
+    33647,
+    33663,
+    33688,
+    33715,
+    33730,
+    33751,
+    33769,
+    33784,
+    33799,
+    33814,
+    33829,
+    33860,
+    34126
+   ],
+   "tdown": 34126,
+   "at": [
+    543,
+    975
+   ],
+   "atExact": [
+    543,
+    975
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": true,
+     "configuration_panel": false,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 53805,
+   "te": 53806,
+   "shot": "hm1230-panelw-vs--t2-s01.png"
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 5000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 54373,
+   "state": null,
+   "quick": true,
+   "t": 59379,
+   "te": 59379
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/read.js",
+    "label": "before"
+   },
+   "ok": true,
+   "ti": 59379,
+   "js": {
+    "win": [
+     1919,
+     992
+    ],
+    "spl": [
+     {
+      "c": "document-and-user-splitter-container os-column-splitter-container",
+      "r": [
+       40,
+       40,
+       1879,
+       952
+      ],
+      "cur": "auto"
+     },
+     {
+      "c": "element-splitter-container os-row-splitter-container",
+      "r": [
+       40,
+       40,
+       1879,
+       952
+      ],
+      "cur": "auto"
+     },
+     {
+      "c": "element-content-splitter-container os-column-splitter-container",
+      "r": [
+       40,
+       76,
+       1879,
+       886
+      ],
+      "cur": "auto"
+     }
+    ],
+    "cv": [],
+    "els": [
+     {
+      "c": "btn btn-secondary explore-onshape-btn",
+      "r": [
+       1386.2,
+       5,
+       134.7,
+       30
+      ]
+     },
+     {
+      "c": "tables-container-wrapper",
+      "r": [
+       699,
+       116,
+       561,
+       806
+      ]
+     },
+     {
+      "c": "tables-container variable-tables-container variable-tables",
+      "r": [
+       699,
+       118,
+       561,
+       804
+      ]
+     },
+     {
+      "c": "single-table-container single-variable-table-container disable-select",
+      "r": [
+       699,
+       118,
+       561,
+       242
+      ]
+     },
+     {
+      "c": "os-table-header os-no-shrink os-justify-between os-table-description",
+      "r": [
+       699,
+       118,
+       561,
+       35
+      ]
+     },
+     {
+      "c": "os-table-header-responsive-first-row",
+      "r": [
+       706,
+       122,
+       522,
+       27
+      ]
+     },
+     {
+      "c": "os-table add-row-input-margin supports-drag-and-drop",
+      "r": [
+       699,
+       153,
+       561,
+       207
+      ]
+     },
+     {
+      "c": "os-th table-cell--header",
+      "r": [
+       840,
+       153,
+       140,
+       34
+      ]
+     },
+     {
+      "c": "table-text-overflow",
+      "r": [
+       865.2,
+       156,
+       88.5,
+       26
+      ]
+     },
+     {
+      "c": "os-th table-cell--header",
+      "r": [
+       980,
+       153,
+       140,
+       34
+      ]
+     },
+     {
+      "c": "table-text-overflow",
+      "r": [
+       1030.5,
+       156,
+       38,
+       26
+      ]
+     },
+     {
+      "c": "os-th table-cell--header",
+      "r": [
+       1120,
+       153,
+       140,
+       34
+      ]
+     },
+     {
+      "c": "table-text-overflow",
+      "r": [
+       1151,
+       156,
+       77,
+       26
+      ]
+     },
+     {
+      "c": "os-td os-table-cell-block-content ns-left-aligned",
+      "r": [
+       840,
+       187,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-window",
+      "r": [
+       959,
+       187,
+       20,
+       34
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       840,
+       187,
+       139,
+       34
+      ]
+     },
+     {
+      "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+      "r": [
+       980,
+       187,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       983,
+       190.5,
+       133,
+       26
+      ]
+     },
+     {
+      "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+      "r": [
+       1120,
+       187,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       1123,
+       190.5,
+       133,
+       26
+      ]
+     },
+     {
+      "c": "os-td os-table-cell-block-content ns-left-aligned",
+      "r": [
+       840,
+       222,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-window",
+      "r": [
+       959,
+       222,
+       20,
+       34
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       840,
+       222,
+       139,
+       34
+      ]
+     },
+     {
+      "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+      "r": [
+       980,
+       222,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       983,
+       225.5,
+       133,
+       26
+      ]
+     },
+     {
+      "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+      "r": [
+       1120,
+       222,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       1123,
+       225.5,
+       133,
+       26
+      ]
+     },
+     {
+      "c": "os-td os-table-cell-block-content ns-left-aligned",
+      "r": [
+       840,
+       257,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-window",
+      "r": [
+       959,
+       257,
+       20,
+       34
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       840,
+       257,
+       139,
+       34
+      ]
+     },
+     {
+      "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+      "r": [
+       980,
+       257,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       983,
+       260.5,
+       133,
+       26
+      ]
+     },
+     {
+      "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+      "r": [
+       1120,
+       257,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       1123,
+       260.5,
+       133,
+       26
+      ]
+     }
+    ],
+    "bt": [],
+    "strip": [
+     [
+      "right-split-toggle-container split-toggle-container",
+      1887,
+      494.5,
+      32,
+      33,
+      true
+     ],
+     [
+      "btn btn-secondary split-toggle-button",
+      1887,
+      493.5,
+      33,
+      34,
+      true
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": true,
+     "configuration_panel": false,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 71877,
+   "te": 71877,
+   "shot": "hm1230-panelw-vs--t2-s03.png"
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "shot",
+    "name": "before"
+   },
+   "ok": true,
+   "ti": 72097,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-panelw-vs--t2-before.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": null,
+     "insert_into_all": true,
+     "configuration_panel": false,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 84734,
+   "te": 84734
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Configuration panel"
+    }
+   },
+   "ok": true,
+   "ti": 84734,
+   "tmove": 84810,
+   "moves": 2,
+   "mt": [
+    84810,
+    84819,
+    84829,
+    84853,
+    84869,
+    84889,
+    84898,
+    84908,
+    84931,
+    84944,
+    84956,
+    84972,
+    84989,
+    85006,
+    85024,
+    85038,
+    85062,
+    85079,
+    85090,
+    85106,
+    85123,
+    85140,
+    85161,
+    85177,
+    85192,
+    85215,
+    85227,
+    85247,
+    85269,
+    85283,
+    85295,
+    85308,
+    85329,
+    85340,
+    85359,
+    85374,
+    85396,
+    85410,
+    85423,
+    85441,
+    85503,
+    85517,
+    85558,
+    85577,
+    85590,
+    85606,
+    85623,
+    85640,
+    85656,
+    85676,
+    85689,
+    85705,
+    85722,
+    85739,
+    85756,
+    85773,
+    85789,
+    85805,
+    85823,
+    85839,
+    85856,
+    85882,
+    85891,
+    85913,
+    85926,
+    85946,
+    85960,
+    85972,
+    85988,
+    86006,
+    86023,
+    86044,
+    86056,
+    86077,
+    86093,
+    86110,
+    86134,
+    86146,
+    86159,
+    86173,
+    86191,
+    86205,
+    86229,
+    86240,
+    86259,
+    86272,
+    86290,
+    86309,
+    86328,
+    86346,
+    86378,
+    86396,
+    86407,
+    86420,
+    86429,
+    86440,
+    86458,
+    86479,
+    86491,
+    86506,
+    86524,
+    86540,
+    86556,
+    86572,
+    86589,
+    86616,
+    86636,
+    86646,
+    86663,
+    86679,
+    86690,
+    86708,
+    86733,
+    86748,
+    86765,
+    86785,
+    86795,
+    86809,
+    86824,
+    86869,
+    86880,
+    86894,
+    86906,
+    86924,
+    86942,
+    86956,
+    86974,
+    86992,
+    87006,
+    87022,
+    87038,
+    87055,
+    87074,
+    87089,
+    87114,
+    87129,
+    87143,
+    87160,
+    87174,
+    87189,
+    87206,
+    87223,
+    87241,
+    87270,
+    87554
+   ],
+   "tdown": 87554,
+   "at": [
+    1903,
+    510
+   ],
+   "atExact": [
+    1903,
+    510
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 100271,
+   "te": 100271,
+   "shot": "hm1230-panelw-vs--t2-s05.png"
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 100778,
+   "state": null,
+   "quick": true,
+   "t": 103293,
+   "te": 103293
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/read.js",
+    "label": "config"
+   },
+   "ok": true,
+   "ti": 103293,
+   "js": {
+    "win": [
+     1919,
+     992
+    ],
+    "spl": [
+     {
+      "c": "document-and-user-splitter-container os-column-splitter-container",
+      "r": [
+       40,
+       40,
+       1879,
+       952
+      ],
+      "cur": "auto"
+     },
+     {
+      "c": "element-splitter-container os-row-splitter-container",
+      "r": [
+       40,
+       40,
+       1879,
+       952
+      ],
+      "cur": "auto"
+     },
+     {
+      "c": "element-content-splitter-container os-column-splitter-container",
+      "r": [
+       40,
+       76,
+       1879,
+       886
+      ],
+      "cur": "auto"
+     },
+     {
+      "c": "os-splitter",
+      "r": [
+       1201,
+       76,
+       1,
+       886
+      ],
+      "cur": "col-resize"
+     }
+    ],
+    "cv": [],
+    "els": [
+     {
+      "c": "btn btn-secondary explore-onshape-btn",
+      "r": [
+       1386.2,
+       5,
+       134.7,
+       30
+      ]
+     },
+     {
+      "c": "tables-container-wrapper",
+      "r": [
+       340,
+       116,
+       561,
+       806
+      ]
+     },
+     {
+      "c": "tables-container variable-tables-container variable-tables",
+      "r": [
+       340,
+       118,
+       561,
+       804
+      ]
+     },
+     {
+      "c": "single-table-container single-variable-table-container disable-select",
+      "r": [
+       340,
+       118,
+       561,
+       242
+      ]
+     },
+     {
+      "c": "os-table-header os-no-shrink os-justify-between os-table-description",
+      "r": [
+       340,
+       118,
+       561,
+       35
+      ]
+     },
+     {
+      "c": "os-table-header-responsive-first-row",
+      "r": [
+       347,
+       122,
+       522,
+       27
+      ]
+     },
+     {
+      "c": "os-table add-row-input-margin supports-drag-and-drop",
+      "r": [
+       340,
+       153,
+       561,
+       207
+      ]
+     },
+     {
+      "c": "os-th table-cell--header",
+      "r": [
+       761,
+       153,
+       140,
+       34
+      ]
+     },
+     {
+      "c": "table-text-overflow",
+      "r": [
+       792,
+       156,
+       77,
+       26
+      ]
+     },
+     {
+      "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+      "r": [
+       761,
+       187,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       764,
+       190.5,
+       133,
+       26
+      ]
+     },
+     {
+      "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+      "r": [
+       761,
+       222,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       764,
+       225.5,
+       133,
+       26
+      ]
+     },
+     {
+      "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+      "r": [
+       761,
+       257,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       764,
+       260.5,
+       133,
+       26
+      ]
+     },
+     {
+      "c": "right-content-pane-folder content-pane-folder panel-content-pane",
+      "r": [
+       1202,
+       76,
+       717,
+       886
+      ]
+     },
+     {
+      "c": "configuration-tables-pane panel-content-pane",
+      "r": [
+       1207,
+       77,
+       712,
+       884
+      ]
+     }
+    ],
+    "bt": [],
+    "strip": [
+     [
+      "right-split-toggle-container split-toggle-container",
+      1169,
+      494.5,
+      32,
+      33,
+      true
+     ],
+     [
+      "btn btn-secondary split-toggle-button split-toggle-button-ac",
+      1169,
+      493.5,
+      33,
+      34,
+      true
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 115936,
+   "te": 115936,
+   "shot": "hm1230-panelw-vs--t2-s07.png"
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "shot",
+    "name": "config"
+   },
+   "ok": true,
+   "ti": 116462,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-panelw-vs--t2-config.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 129417,
+   "te": 129417
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/edge.js",
+    "label": "config-edge"
+   },
+   "ok": true,
+   "ti": 129417,
+   "tmove": 129452,
+   "moves": 9,
+   "mt": [
+    129452,
+    129464,
+    129475,
+    129492,
+    129507,
+    129526,
+    129541,
+    129554,
+    129571,
+    129589,
+    129607,
+    129625,
+    129642,
+    129659,
+    129673,
+    129702,
+    129724,
+    129737,
+    129750,
+    129761,
+    129772,
+    129790,
+    129807,
+    129824,
+    129847,
+    129857,
+    129875,
+    129891,
+    129913,
+    129923,
+    129939,
+    129954,
+    129971,
+    129990,
+    130006,
+    130023,
+    130039,
+    130078,
+    130118,
+    130130,
+    130152,
+    130169,
+    130180,
+    130189,
+    130205,
+    130225,
+    130237,
+    130256,
+    130278,
+    130296,
+    130311,
+    130322,
+    130340,
+    130355,
+    130370,
+    130387,
+    130404,
+    130429,
+    130439,
+    130453,
+    130478,
+    130488,
+    130504,
+    130519,
+    130537,
+    130557,
+    130577,
+    130592,
+    130604,
+    130629,
+    130640,
+    130661,
+    130995,
+    131311,
+    131625,
+    131935,
+    132266,
+    132278,
+    132290,
+    132315,
+    132324,
+    132338,
+    132355,
+    132371,
+    132387,
+    132404,
+    132424,
+    132437,
+    132455,
+    132472,
+    132489,
+    132508,
+    132522,
+    132538,
+    132553,
+    132573,
+    132590,
+    132605,
+    132622,
+    132639,
+    132657,
+    132672,
+    132688,
+    133429,
+    133625,
+    133920,
+    134152,
+    134339,
+    134530,
+    134737,
+    134876,
+    135002,
+    135183,
+    135357,
+    135554,
+    137236,
+    137253,
+    137270,
+    137282,
+    137293,
+    137305,
+    137321,
+    137340,
+    137410,
+    137433,
+    137448,
+    137469,
+    137483,
+    137493,
+    137504,
+    137525,
+    137541,
+    137556,
+    137575,
+    137591,
+    137606,
+    137621,
+    137638,
+    137663,
+    137680,
+    137689,
+    137705,
+    137729,
+    137743,
+    138441,
+    138496,
+    138523,
+    138547,
+    138565,
+    138580,
+    138601,
+    138627,
+    138647,
+    138666,
+    138697,
+    138754
+   ],
+   "tdown": 133230,
+   "tup": 139305,
+   "js": {
+    "p": {
+     "c": "right-content-pane-folder content-pane-folder panel-content-pane",
+     "r": [
+      1202,
+      76,
+      717,
+      886
+     ]
+    },
+    "o": [
+     [
+      -3,
+      "col-resize"
+     ],
+     [
+      -1,
+      "col-resize"
+     ],
+     [
+      0,
+      "col-resize"
+     ],
+     [
+      1,
+      "col-resize"
+     ],
+     [
+      3,
+      "col-resize"
+     ]
+    ],
+    "a": [
+     {
+      "y": 341.8,
+      "cursor": [
+       "col-resize",
+       "os-splitter"
+      ]
+     },
+     {
+      "to": 1102,
+      "held": {
+       "win": [
+        1919,
+        992
+       ],
+       "spl": [
+        {
+         "c": "document-and-user-splitter-container os-column-splitter-container",
+         "r": [
+          40,
+          40,
+          1879,
+          952
+         ],
+         "cur": "auto"
+        },
+        {
+         "c": "element-splitter-container os-row-splitter-container",
+         "r": [
+          40,
+          40,
+          1879,
+          952
+         ],
+         "cur": "auto"
+        },
+        {
+         "c": "element-content-splitter-container os-column-splitter-container",
+         "r": [
+          40,
+          76,
+          1879,
+          886
+         ],
+         "cur": "auto"
+        },
+        {
+         "c": "os-splitter",
+         "r": [
+          1101,
+          76,
+          1,
+          886
+         ],
+         "cur": "col-resize"
+        }
+       ],
+       "cv": [],
+       "els": [
+        {
+         "c": "btn btn-secondary explore-onshape-btn",
+         "r": [
+          1386.2,
+          5,
+          134.7,
+          30
+         ]
+        },
+        {
+         "c": "right-content-pane-folder content-pane-folder panel-content-pane",
+         "r": [
+          1102,
+          76,
+          817,
+          886
+         ]
+        },
+        {
+         "c": "configuration-tables-pane panel-content-pane",
+         "r": [
+          1107,
+          77,
+          812,
+          884
+         ]
+        }
+       ],
+       "bt": [],
+       "strip": [
+        [
+         "right-split-toggle-container split-toggle-container",
+         1069,
+         494.5,
+         32,
+         33,
+         true
+        ],
+        [
+         "btn btn-secondary split-toggle-button split-toggle-button-ac",
+         1069,
+         493.5,
+         33,
+         34,
+         true
+        ]
+       ]
+      }
+     },
+     {
+      "released": {
+       "win": [
+        1919,
+        992
+       ],
+       "spl": [
+        {
+         "c": "document-and-user-splitter-container os-column-splitter-container",
+         "r": [
+          40,
+          40,
+          1879,
+          952
+         ],
+         "cur": "auto"
+        },
+        {
+         "c": "element-splitter-container os-row-splitter-container",
+         "r": [
+          40,
+          40,
+          1879,
+          952
+         ],
+         "cur": "auto"
+        },
+        {
+         "c": "element-content-splitter-container os-column-splitter-container",
+         "r": [
+          40,
+          76,
+          1879,
+          886
+         ],
+         "cur": "auto"
+        },
+        {
+         "c": "os-splitter",
+         "r": [
+          1101,
+          76,
+          1,
+          886
+         ],
+         "cur": "col-resize"
+        }
+       ],
+       "cv": [],
+       "els": [
+        {
+         "c": "btn btn-secondary explore-onshape-btn",
+         "r": [
+          1386.2,
+          5,
+          134.7,
+          30
+         ]
+        },
+        {
+         "c": "right-content-pane-folder content-pane-folder panel-content-pane",
+         "r": [
+          1102,
+          76,
+          817,
+          886
+         ]
+        },
+        {
+         "c": "configuration-tables-pane panel-content-pane",
+         "r": [
+          1107,
+          77,
+          812,
+          884
+         ]
+        }
+       ],
+       "bt": [],
+       "strip": [
+        [
+         "right-split-toggle-container split-toggle-container",
+         1069,
+         494.5,
+         32,
+         33,
+         true
+        ],
+        [
+         "btn btn-secondary split-toggle-button split-toggle-button-ac",
+         1069,
+         493.5,
+         33,
+         34,
+         true
+        ]
+       ]
+      }
+     }
+    ],
+    "b": [
+     {
+      "y": 607.6,
+      "cursor": [
+       "auto",
+       "configuration-tables-pane panel-content-pane"
+      ]
+     },
+     {
+      "to": 1302,
+      "held": {
+       "win": [
+        1919,
+        992
+       ],
+       "spl": [
+        {
+         "c": "document-and-user-splitter-container os-column-splitter-container",
+         "r": [
+          40,
+          40,
+          1879,
+          952
+         ],
+         "cur": "auto"
+        },
+        {
+         "c": "element-splitter-container os-row-splitter-container",
+         "r": [
+          40,
+          40,
+          1879,
+          952
+         ],
+         "cur": "auto"
+        },
+        {
+         "c": "element-content-splitter-container os-column-splitter-container",
+         "r": [
+          40,
+          76,
+          1879,
+          886
+         ],
+         "cur": "auto"
+        },
+        {
+         "c": "os-splitter",
+         "r": [
+          1101,
+          76,
+          1,
+          886
+         ],
+         "cur": "col-resize"
+        }
+       ],
+       "cv": [],
+       "els": [
+        {
+         "c": "btn btn-secondary explore-onshape-btn",
+         "r": [
+          1386.2,
+          5,
+          134.7,
+          30
+         ]
+        },
+        {
+         "c": "right-content-pane-folder content-pane-folder panel-content-pane",
+         "r": [
+          1102,
+          76,
+          817,
+          886
+         ]
+        },
+        {
+         "c": "configuration-tables-pane panel-content-pane",
+         "r": [
+          1107,
+          77,
+          812,
+          884
+         ]
+        }
+       ],
+       "bt": [],
+       "strip": [
+        [
+         "right-split-toggle-container split-toggle-container",
+         1069,
+         494.5,
+         32,
+         33,
+         true
+        ],
+        [
+         "btn btn-secondary split-toggle-button split-toggle-button-ac",
+         1069,
+         493.5,
+         33,
+         34,
+         true
+        ]
+       ]
+      }
+     },
+     {
+      "released": {
+       "win": [
+        1919,
+        992
+       ],
+       "spl": [
+        {
+         "c": "document-and-user-splitter-container os-column-splitter-container",
+         "r": [
+          40,
+          40,
+          1879,
+          952
+         ],
+         "cur": "auto"
+        },
+        {
+         "c": "element-splitter-container os-row-splitter-container",
+         "r": [
+          40,
+          40,
+          1879,
+          952
+         ],
+         "cur": "auto"
+        },
+        {
+         "c": "element-content-splitter-container os-column-splitter-container",
+         "r": [
+          40,
+          76,
+          1879,
+          886
+         ],
+         "cur": "auto"
+        },
+        {
+         "c": "os-splitter",
+         "r": [
+          1101,
+          76,
+          1,
+          886
+         ],
+         "cur": "col-resize"
+        }
+       ],
+       "cv": [],
+       "els": [
+        {
+         "c": "btn btn-secondary explore-onshape-btn",
+         "r": [
+          1386.2,
+          5,
+          134.7,
+          30
+         ]
+        },
+        {
+         "c": "right-content-pane-folder content-pane-folder panel-content-pane",
+         "r": [
+          1102,
+          76,
+          817,
+          886
+         ]
+        },
+        {
+         "c": "configuration-tables-pane panel-content-pane",
+         "r": [
+          1107,
+          77,
+          812,
+          884
+         ]
+        }
+       ],
+       "bt": [],
+       "strip": [
+        [
+         "right-split-toggle-container split-toggle-container",
+         1069,
+         494.5,
+         32,
+         33,
+         true
+        ],
+        [
+         "btn btn-secondary split-toggle-button split-toggle-button-ac",
+         1069,
+         493.5,
+         33,
+         34,
+         true
+        ]
+       ]
+      }
+     }
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 152779,
+   "te": 152779,
+   "shot": "hm1230-panelw-vs--t2-s09.png"
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "shot",
+    "name": "config-edge"
+   },
+   "ok": true,
+   "ti": 153274,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-panelw-vs--t2-config-edge.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 166390,
+   "te": 166390
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/narrow.js",
+    "label": "narrow"
+   },
+   "ok": true,
+   "ti": 166390,
+   "tmove": 166459,
+   "moves": 4,
+   "mt": [
+    166459,
+    166476,
+    166488,
+    166516,
+    166531,
+    166552,
+    166579,
+    166600,
+    166624,
+    166664,
+    166677,
+    166687,
+    166707,
+    166723,
+    166740,
+    166761,
+    166772,
+    166790,
+    166809,
+    166819,
+    166840,
+    166855,
+    166874,
+    166887,
+    166904,
+    166921,
+    166937,
+    166955,
+    166970,
+    166986,
+    167003,
+    167022,
+    167039,
+    167059,
+    167917,
+    168196,
+    168516,
+    169003,
+    169246,
+    169521,
+    169723,
+    169882,
+    170129,
+    170500,
+    170790,
+    171187,
+    172006,
+    172072,
+    172193,
+    172427,
+    172711,
+    172867,
+    173013,
+    173159,
+    173264,
+    173372,
+    173574,
+    173739,
+    174323,
+    174361,
+    174387,
+    174537,
+    174613,
+    174689,
+    174717,
+    174749,
+    174785,
+    174851,
+    175003,
+    175204
+   ],
+   "tdown": 167604,
+   "tup": 175901,
+   "js": [
+    {
+     "y": 341.8,
+     "cursor": [
+      "col-resize",
+      "os-splitter"
+     ]
+    },
+    {
+     "to": 1700,
+     "held": {
+      "win": [
+       1919,
+       992
+      ],
+      "spl": [
+       {
+        "c": "document-and-user-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-splitter-container os-row-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-content-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         76,
+         1879,
+         886
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "os-splitter",
+        "r": [
+         1683,
+         76,
+         1,
+         886
+        ],
+        "cur": "col-resize"
+       }
+      ],
+      "cv": [],
+      "els": [
+       {
+        "c": "btn btn-secondary explore-onshape-btn",
+        "r": [
+         1386.2,
+         5,
+         134.7,
+         30
+        ]
+       },
+       {
+        "c": "tables-container-wrapper",
+        "r": [
+         581,
+         116,
+         561,
+         806
+        ]
+       },
+       {
+        "c": "tables-container variable-tables-container variable-tables",
+        "r": [
+         581,
+         118,
+         561,
+         804
+        ]
+       },
+       {
+        "c": "single-table-container single-variable-table-container disable-select",
+        "r": [
+         581,
+         118,
+         561,
+         242
+        ]
+       },
+       {
+        "c": "os-table-header os-no-shrink os-justify-between os-table-description",
+        "r": [
+         581,
+         118,
+         561,
+         35
+        ]
+       },
+       {
+        "c": "os-table-header-responsive-first-row",
+        "r": [
+         588,
+         122,
+         522,
+         27
+        ]
+       },
+       {
+        "c": "os-table add-row-input-margin supports-drag-and-drop",
+        "r": [
+         581,
+         153,
+         561,
+         207
+        ]
+       },
+       {
+        "c": "os-th table-cell--header",
+        "r": [
+         862,
+         153,
+         140,
+         34
+        ]
+       },
+       {
+        "c": "table-text-overflow",
+        "r": [
+         912.5,
+         156,
+         38,
+         26
+        ]
+       },
+       {
+        "c": "os-th table-cell--header",
+        "r": [
+         1002,
+         153,
+         140,
+         34
+        ]
+       },
+       {
+        "c": "table-text-overflow",
+        "r": [
+         1033,
+         156,
+         77,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         862,
+         187,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         865,
+         190.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         1002,
+         187,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         1005,
+         190.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         862,
+         222,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         865,
+         225.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         1002,
+         222,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         1005,
+         225.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         862,
+         257,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         865,
+         260.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         1002,
+         257,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         1005,
+         260.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "right-content-pane-folder content-pane-folder panel-content-pane",
+        "r": [
+         1684,
+         76,
+         235,
+         886
+        ]
+       },
+       {
+        "c": "configuration-tables-pane panel-content-pane",
+        "r": [
+         1689,
+         77,
+         230,
+         884
+        ]
+       }
+      ],
+      "bt": [],
+      "strip": [
+       [
+        "right-split-toggle-container split-toggle-container",
+        1651,
+        494.5,
+        32,
+        33,
+        true
+       ],
+       [
+        "btn btn-secondary split-toggle-button split-toggle-button-ac",
+        1651,
+        493.5,
+        33,
+        34,
+        true
+       ]
+      ]
+     }
+    },
+    {
+     "to": 1850,
+     "held": {
+      "win": [
+       1919,
+       992
+      ],
+      "spl": [
+       {
+        "c": "document-and-user-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-splitter-container os-row-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-content-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         76,
+         1879,
+         886
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "os-splitter",
+        "r": [
+         1683,
+         76,
+         1,
+         886
+        ],
+        "cur": "col-resize"
+       }
+      ],
+      "cv": [],
+      "els": [
+       {
+        "c": "btn btn-secondary explore-onshape-btn",
+        "r": [
+         1386.2,
+         5,
+         134.7,
+         30
+        ]
+       },
+       {
+        "c": "tables-container-wrapper",
+        "r": [
+         581,
+         116,
+         561,
+         806
+        ]
+       },
+       {
+        "c": "tables-container variable-tables-container variable-tables",
+        "r": [
+         581,
+         118,
+         561,
+         804
+        ]
+       },
+       {
+        "c": "single-table-container single-variable-table-container disable-select",
+        "r": [
+         581,
+         118,
+         561,
+         242
+        ]
+       },
+       {
+        "c": "os-table-header os-no-shrink os-justify-between os-table-description",
+        "r": [
+         581,
+         118,
+         561,
+         35
+        ]
+       },
+       {
+        "c": "os-table-header-responsive-first-row",
+        "r": [
+         588,
+         122,
+         522,
+         27
+        ]
+       },
+       {
+        "c": "os-table add-row-input-margin supports-drag-and-drop",
+        "r": [
+         581,
+         153,
+         561,
+         207
+        ]
+       },
+       {
+        "c": "os-th table-cell--header",
+        "r": [
+         862,
+         153,
+         140,
+         34
+        ]
+       },
+       {
+        "c": "table-text-overflow",
+        "r": [
+         912.5,
+         156,
+         38,
+         26
+        ]
+       },
+       {
+        "c": "os-th table-cell--header",
+        "r": [
+         1002,
+         153,
+         140,
+         34
+        ]
+       },
+       {
+        "c": "table-text-overflow",
+        "r": [
+         1033,
+         156,
+         77,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         862,
+         187,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         865,
+         190.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         1002,
+         187,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         1005,
+         190.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         862,
+         222,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         865,
+         225.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         1002,
+         222,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         1005,
+         225.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         862,
+         257,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         865,
+         260.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         1002,
+         257,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         1005,
+         260.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "right-content-pane-folder content-pane-folder panel-content-pane",
+        "r": [
+         1684,
+         76,
+         235,
+         886
+        ]
+       },
+       {
+        "c": "configuration-tables-pane panel-content-pane",
+        "r": [
+         1689,
+         77,
+         230,
+         884
+        ]
+       }
+      ],
+      "bt": [],
+      "strip": [
+       [
+        "right-split-toggle-container split-toggle-container",
+        1651,
+        494.5,
+        32,
+        33,
+        true
+       ],
+       [
+        "btn btn-secondary split-toggle-button split-toggle-button-ac",
+        1651,
+        493.5,
+        33,
+        34,
+        true
+       ]
+      ]
+     }
+    },
+    {
+     "to": 1910,
+     "held": {
+      "win": [
+       1919,
+       992
+      ],
+      "spl": [
+       {
+        "c": "document-and-user-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-splitter-container os-row-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-content-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         76,
+         1879,
+         886
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "os-splitter",
+        "r": [
+         1683,
+         76,
+         1,
+         886
+        ],
+        "cur": "col-resize"
+       }
+      ],
+      "cv": [],
+      "els": [
+       {
+        "c": "btn btn-secondary explore-onshape-btn",
+        "r": [
+         1386.2,
+         5,
+         134.7,
+         30
+        ]
+       },
+       {
+        "c": "tables-container-wrapper",
+        "r": [
+         581,
+         116,
+         561,
+         806
+        ]
+       },
+       {
+        "c": "tables-container variable-tables-container variable-tables",
+        "r": [
+         581,
+         118,
+         561,
+         804
+        ]
+       },
+       {
+        "c": "single-table-container single-variable-table-container disable-select",
+        "r": [
+         581,
+         118,
+         561,
+         242
+        ]
+       },
+       {
+        "c": "os-table-header os-no-shrink os-justify-between os-table-description",
+        "r": [
+         581,
+         118,
+         561,
+         35
+        ]
+       },
+       {
+        "c": "os-table-header-responsive-first-row",
+        "r": [
+         588,
+         122,
+         522,
+         27
+        ]
+       },
+       {
+        "c": "os-table add-row-input-margin supports-drag-and-drop",
+        "r": [
+         581,
+         153,
+         561,
+         207
+        ]
+       },
+       {
+        "c": "os-th table-cell--header",
+        "r": [
+         862,
+         153,
+         140,
+         34
+        ]
+       },
+       {
+        "c": "table-text-overflow",
+        "r": [
+         912.5,
+         156,
+         38,
+         26
+        ]
+       },
+       {
+        "c": "os-th table-cell--header",
+        "r": [
+         1002,
+         153,
+         140,
+         34
+        ]
+       },
+       {
+        "c": "table-text-overflow",
+        "r": [
+         1033,
+         156,
+         77,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         862,
+         187,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         865,
+         190.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         1002,
+         187,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         1005,
+         190.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         862,
+         222,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         865,
+         225.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         1002,
+         222,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         1005,
+         225.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         862,
+         257,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         865,
+         260.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         1002,
+         257,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         1005,
+         260.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "right-content-pane-folder content-pane-folder panel-content-pane",
+        "r": [
+         1684,
+         76,
+         235,
+         886
+        ]
+       },
+       {
+        "c": "configuration-tables-pane panel-content-pane",
+        "r": [
+         1689,
+         77,
+         230,
+         884
+        ]
+       }
+      ],
+      "bt": [],
+      "strip": [
+       [
+        "right-split-toggle-container split-toggle-container",
+        1651,
+        494.5,
+        32,
+        33,
+        true
+       ],
+       [
+        "btn btn-secondary split-toggle-button split-toggle-button-ac",
+        1651,
+        493.5,
+        33,
+        34,
+        true
+       ]
+      ]
+     }
+    },
+    {
+     "released": {
+      "win": [
+       1919,
+       992
+      ],
+      "spl": [
+       {
+        "c": "document-and-user-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-splitter-container os-row-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-content-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         76,
+         1879,
+         886
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "os-splitter",
+        "r": [
+         1683,
+         76,
+         1,
+         886
+        ],
+        "cur": "col-resize"
+       }
+      ],
+      "cv": [],
+      "els": [
+       {
+        "c": "btn btn-secondary explore-onshape-btn",
+        "r": [
+         1386.2,
+         5,
+         134.7,
+         30
+        ]
+       },
+       {
+        "c": "tables-container-wrapper",
+        "r": [
+         581,
+         116,
+         561,
+         806
+        ]
+       },
+       {
+        "c": "tables-container variable-tables-container variable-tables",
+        "r": [
+         581,
+         118,
+         561,
+         804
+        ]
+       },
+       {
+        "c": "single-table-container single-variable-table-container disable-select",
+        "r": [
+         581,
+         118,
+         561,
+         242
+        ]
+       },
+       {
+        "c": "os-table-header os-no-shrink os-justify-between os-table-description",
+        "r": [
+         581,
+         118,
+         561,
+         35
+        ]
+       },
+       {
+        "c": "os-table-header-responsive-first-row",
+        "r": [
+         588,
+         122,
+         522,
+         27
+        ]
+       },
+       {
+        "c": "os-table add-row-input-margin supports-drag-and-drop",
+        "r": [
+         581,
+         153,
+         561,
+         207
+        ]
+       },
+       {
+        "c": "os-th table-cell--header",
+        "r": [
+         862,
+         153,
+         140,
+         34
+        ]
+       },
+       {
+        "c": "table-text-overflow",
+        "r": [
+         912.5,
+         156,
+         38,
+         26
+        ]
+       },
+       {
+        "c": "os-th table-cell--header",
+        "r": [
+         1002,
+         153,
+         140,
+         34
+        ]
+       },
+       {
+        "c": "table-text-overflow",
+        "r": [
+         1033,
+         156,
+         77,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         862,
+         187,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         865,
+         190.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         1002,
+         187,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         1005,
+         190.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         862,
+         222,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         865,
+         225.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         1002,
+         222,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         1005,
+         225.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         862,
+         257,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         865,
+         260.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         1002,
+         257,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         1005,
+         260.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "right-content-pane-folder content-pane-folder panel-content-pane",
+        "r": [
+         1684,
+         76,
+         235,
+         886
+        ]
+       },
+       {
+        "c": "configuration-tables-pane panel-content-pane",
+        "r": [
+         1689,
+         77,
+         230,
+         884
+        ]
+       }
+      ],
+      "bt": [],
+      "strip": [
+       [
+        "right-split-toggle-container split-toggle-container",
+        1651,
+        494.5,
+        32,
+        33,
+        true
+       ],
+       [
+        "btn btn-secondary split-toggle-button split-toggle-button-ac",
+        1651,
+        493.5,
+        33,
+        34,
+        true
+       ]
+      ]
+     }
+    }
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 189390,
+   "te": 189390,
+   "shot": "hm1230-panelw-vs--t2-s11.png"
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "shot",
+    "name": "narrow"
+   },
+   "ok": true,
+   "ti": 189912,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-panelw-vs--t2-narrow.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 202790,
+   "te": 202790
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/to400.js",
+    "label": "to400"
+   },
+   "ok": true,
+   "ti": 202790,
+   "tmove": 202835,
+   "moves": 2,
+   "mt": [
+    202835,
+    202845,
+    202860,
+    202873,
+    202887,
+    202901,
+    202920,
+    202938,
+    202957,
+    202971,
+    202986,
+    203003,
+    203019,
+    203035,
+    203053,
+    203069,
+    203084,
+    203100,
+    203119,
+    203136,
+    203184,
+    203193,
+    203203,
+    204028,
+    204357,
+    204674,
+    205147,
+    205495,
+    205821,
+    206105,
+    206466,
+    206737,
+    207079,
+    207414,
+    207720
+   ],
+   "tdown": 203736,
+   "tup": 208561,
+   "js": [
+    {
+     "y": 341.8,
+     "cursor": [
+      "col-resize",
+      "os-splitter"
+     ]
+    },
+    {
+     "to": 1520,
+     "held": {
+      "win": [
+       1919,
+       992
+      ],
+      "spl": [
+       {
+        "c": "document-and-user-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-splitter-container os-row-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-content-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         76,
+         1879,
+         886
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "os-splitter",
+        "r": [
+         1519,
+         76,
+         1,
+         886
+        ],
+        "cur": "col-resize"
+       }
+      ],
+      "cv": [],
+      "els": [
+       {
+        "c": "btn btn-secondary explore-onshape-btn",
+        "r": [
+         1386.2,
+         5,
+         134.7,
+         30
+        ]
+       },
+       {
+        "c": "tables-container-wrapper",
+        "r": [
+         499,
+         116,
+         561,
+         806
+        ]
+       },
+       {
+        "c": "tables-container variable-tables-container variable-tables",
+        "r": [
+         499,
+         118,
+         561,
+         804
+        ]
+       },
+       {
+        "c": "single-table-container single-variable-table-container disable-select",
+        "r": [
+         499,
+         118,
+         561,
+         242
+        ]
+       },
+       {
+        "c": "os-table-header os-no-shrink os-justify-between os-table-description",
+        "r": [
+         499,
+         118,
+         561,
+         35
+        ]
+       },
+       {
+        "c": "os-table-header-responsive-first-row",
+        "r": [
+         506,
+         122,
+         522,
+         27
+        ]
+       },
+       {
+        "c": "os-table add-row-input-margin supports-drag-and-drop",
+        "r": [
+         499,
+         153,
+         561,
+         207
+        ]
+       },
+       {
+        "c": "os-th table-cell--header",
+        "r": [
+         780,
+         153,
+         140,
+         34
+        ]
+       },
+       {
+        "c": "table-text-overflow",
+        "r": [
+         830.5,
+         156,
+         38,
+         26
+        ]
+       },
+       {
+        "c": "os-th table-cell--header",
+        "r": [
+         920,
+         153,
+         140,
+         34
+        ]
+       },
+       {
+        "c": "table-text-overflow",
+        "r": [
+         951,
+         156,
+         77,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         780,
+         187,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         783,
+         190.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         920,
+         187,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         923,
+         190.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         780,
+         222,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         783,
+         225.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         920,
+         222,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         923,
+         225.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         780,
+         257,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         783,
+         260.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         920,
+         257,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         923,
+         260.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "right-content-pane-folder content-pane-folder panel-content-pane",
+        "r": [
+         1520,
+         76,
+         399,
+         886
+        ]
+       },
+       {
+        "c": "configuration-tables-pane panel-content-pane",
+        "r": [
+         1525,
+         77,
+         394,
+         884
+        ]
+       }
+      ],
+      "bt": [],
+      "strip": [
+       [
+        "right-split-toggle-container split-toggle-container",
+        1487,
+        494.5,
+        32,
+        33,
+        true
+       ],
+       [
+        "btn btn-secondary split-toggle-button split-toggle-button-ac",
+        1487,
+        493.5,
+        33,
+        34,
+        true
+       ]
+      ]
+     }
+    },
+    {
+     "released": {
+      "win": [
+       1919,
+       992
+      ],
+      "spl": [
+       {
+        "c": "document-and-user-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-splitter-container os-row-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-content-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         76,
+         1879,
+         886
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "os-splitter",
+        "r": [
+         1519,
+         76,
+         1,
+         886
+        ],
+        "cur": "col-resize"
+       }
+      ],
+      "cv": [],
+      "els": [
+       {
+        "c": "btn btn-secondary explore-onshape-btn",
+        "r": [
+         1386.2,
+         5,
+         134.7,
+         30
+        ]
+       },
+       {
+        "c": "tables-container-wrapper",
+        "r": [
+         499,
+         116,
+         561,
+         806
+        ]
+       },
+       {
+        "c": "tables-container variable-tables-container variable-tables",
+        "r": [
+         499,
+         118,
+         561,
+         804
+        ]
+       },
+       {
+        "c": "single-table-container single-variable-table-container disable-select",
+        "r": [
+         499,
+         118,
+         561,
+         242
+        ]
+       },
+       {
+        "c": "os-table-header os-no-shrink os-justify-between os-table-description",
+        "r": [
+         499,
+         118,
+         561,
+         35
+        ]
+       },
+       {
+        "c": "os-table-header-responsive-first-row",
+        "r": [
+         506,
+         122,
+         522,
+         27
+        ]
+       },
+       {
+        "c": "os-table add-row-input-margin supports-drag-and-drop",
+        "r": [
+         499,
+         153,
+         561,
+         207
+        ]
+       },
+       {
+        "c": "os-th table-cell--header",
+        "r": [
+         780,
+         153,
+         140,
+         34
+        ]
+       },
+       {
+        "c": "table-text-overflow",
+        "r": [
+         830.5,
+         156,
+         38,
+         26
+        ]
+       },
+       {
+        "c": "os-th table-cell--header",
+        "r": [
+         920,
+         153,
+         140,
+         34
+        ]
+       },
+       {
+        "c": "table-text-overflow",
+        "r": [
+         951,
+         156,
+         77,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         780,
+         187,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         783,
+         190.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         920,
+         187,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         923,
+         190.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         780,
+         222,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         783,
+         225.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         920,
+         222,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         923,
+         225.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         780,
+         257,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         783,
+         260.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        "r": [
+         920,
+         257,
+         140,
+         35
+        ]
+       },
+       {
+        "c": "os-table-cell-parameter",
+        "r": [
+         923,
+         260.5,
+         133,
+         26
+        ]
+       },
+       {
+        "c": "right-content-pane-folder content-pane-folder panel-content-pane",
+        "r": [
+         1520,
+         76,
+         399,
+         886
+        ]
+       },
+       {
+        "c": "configuration-tables-pane panel-content-pane",
+        "r": [
+         1525,
+         77,
+         394,
+         884
+        ]
+       }
+      ],
+      "bt": [],
+      "strip": [
+       [
+        "right-split-toggle-container split-toggle-container",
+        1487,
+        494.5,
+        32,
+        33,
+        true
+       ],
+       [
+        "btn btn-secondary split-toggle-button split-toggle-button-ac",
+        1487,
+        493.5,
+        33,
+        34,
+        true
+       ]
+      ]
+     }
+    }
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 222018,
+   "te": 222018,
+   "shot": "hm1230-panelw-vs--t2-s13.png"
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "shot",
+    "name": "to400"
+   },
+   "ok": true,
+   "ti": 222542,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-panelw-vs--t2-to400.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 235381,
+   "te": 235381
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/to1000.js",
+    "label": "to1000"
+   },
+   "ok": true,
+   "ti": 235381,
+   "tmove": 235415,
+   "moves": 2,
+   "mt": [
+    235415,
+    236162,
+    236297,
+    236466,
+    236766,
+    237041,
+    237448,
+    237784,
+    238053,
+    238379,
+    238684,
+    239002,
+    239256
+   ],
+   "tdown": 235926,
+   "tup": 240051,
+   "js": [
+    {
+     "y": 341.8,
+     "cursor": [
+      "col-resize",
+      "os-splitter"
+     ]
+    },
+    {
+     "to": 920,
+     "held": {
+      "win": [
+       1919,
+       992
+      ],
+      "spl": [
+       {
+        "c": "document-and-user-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-splitter-container os-row-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-content-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         76,
+         1879,
+         886
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "os-splitter",
+        "r": [
+         919,
+         76,
+         1,
+         886
+        ],
+        "cur": "col-resize"
+       }
+      ],
+      "cv": [],
+      "els": [
+       {
+        "c": "btn btn-secondary explore-onshape-btn",
+        "r": [
+         1386.2,
+         5,
+         134.7,
+         30
+        ]
+       },
+       {
+        "c": "right-content-pane-folder content-pane-folder panel-content-pane",
+        "r": [
+         920,
+         76,
+         999,
+         886
+        ]
+       },
+       {
+        "c": "configuration-tables-pane panel-content-pane",
+        "r": [
+         925,
+         77,
+         994,
+         884
+        ]
+       }
+      ],
+      "bt": [],
+      "strip": [
+       [
+        "right-split-toggle-container split-toggle-container",
+        887,
+        494.5,
+        32,
+        33,
+        true
+       ],
+       [
+        "btn btn-secondary split-toggle-button split-toggle-button-ac",
+        887,
+        493.5,
+        33,
+        34,
+        true
+       ]
+      ]
+     }
+    },
+    {
+     "released": {
+      "win": [
+       1919,
+       992
+      ],
+      "spl": [
+       {
+        "c": "document-and-user-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-splitter-container os-row-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-content-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         76,
+         1879,
+         886
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "os-splitter",
+        "r": [
+         919,
+         76,
+         1,
+         886
+        ],
+        "cur": "col-resize"
+       }
+      ],
+      "cv": [],
+      "els": [
+       {
+        "c": "btn btn-secondary explore-onshape-btn",
+        "r": [
+         1386.2,
+         5,
+         134.7,
+         30
+        ]
+       },
+       {
+        "c": "right-content-pane-folder content-pane-folder panel-content-pane",
+        "r": [
+         920,
+         76,
+         999,
+         886
+        ]
+       },
+       {
+        "c": "configuration-tables-pane panel-content-pane",
+        "r": [
+         925,
+         77,
+         994,
+         884
+        ]
+       }
+      ],
+      "bt": [],
+      "strip": [
+       [
+        "right-split-toggle-container split-toggle-container",
+        887,
+        494.5,
+        32,
+        33,
+        true
+       ],
+       [
+        "btn btn-secondary split-toggle-button split-toggle-button-ac",
+        887,
+        493.5,
+        33,
+        34,
+        true
+       ]
+      ]
+     }
+    }
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 253433,
+   "te": 253433,
+   "shot": "hm1230-panelw-vs--t2-s15.png"
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "shot",
+    "name": "to1000"
+   },
+   "ok": true,
+   "ti": 253927,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-panelw-vs--t2-to1000.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 266646,
+   "te": 266646
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/widest.js",
+    "label": "widest"
+   },
+   "ok": true,
+   "ti": 266646,
+   "tmove": 266678,
+   "moves": 5,
+   "mt": [
+    266678,
+    267446,
+    267635,
+    267818,
+    268086,
+    268273,
+    268475,
+    268665,
+    268828,
+    269037,
+    269191,
+    269440,
+    269582,
+    270230,
+    270307,
+    270556,
+    270721,
+    270899,
+    271076,
+    271268,
+    271476,
+    271672,
+    271821,
+    271954,
+    272177,
+    272869,
+    273029,
+    273198,
+    273357,
+    273549,
+    273729,
+    273875,
+    274134,
+    274338,
+    274554,
+    274628,
+    274720,
+    275304,
+    275372,
+    275460,
+    275576,
+    275685,
+    275704,
+    275738,
+    275772,
+    275859,
+    275935,
+    276080,
+    276177
+   ],
+   "tdown": 267193,
+   "tup": 276809,
+   "js": [
+    {
+     "y": 341.8,
+     "cursor": [
+      "col-resize",
+      "os-splitter"
+     ]
+    },
+    {
+     "to": 600,
+     "held": {
+      "win": [
+       1919,
+       992
+      ],
+      "spl": [
+       {
+        "c": "document-and-user-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-splitter-container os-row-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-content-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         76,
+         1879,
+         886
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "os-splitter",
+        "r": [
+         599,
+         76,
+         1,
+         886
+        ],
+        "cur": "col-resize"
+       }
+      ],
+      "cv": [],
+      "els": [
+       {
+        "c": "btn btn-secondary explore-onshape-btn",
+        "r": [
+         1386.2,
+         5,
+         134.7,
+         30
+        ]
+       },
+       {
+        "c": "right-content-pane-folder content-pane-folder panel-content-pane",
+        "r": [
+         600,
+         76,
+         1319,
+         886
+        ]
+       },
+       {
+        "c": "configuration-tables-pane panel-content-pane",
+        "r": [
+         605,
+         77,
+         1314,
+         884
+        ]
+       }
+      ],
+      "bt": [],
+      "strip": [
+       [
+        "right-split-toggle-container split-toggle-container",
+        567,
+        494.5,
+        32,
+        33,
+        true
+       ],
+       [
+        "btn btn-secondary split-toggle-button split-toggle-button-ac",
+        567,
+        493.5,
+        33,
+        34,
+        true
+       ],
+       [
+        "dropdown os-table-more-button-container",
+        569,
+        125,
+        25,
+        22.5,
+        true
+       ],
+       [
+        "os-table-more-button-control",
+        574,
+        126,
+        20,
+        19,
+        true
+       ]
+      ]
+     }
+    },
+    {
+     "to": 420,
+     "held": {
+      "win": [
+       1919,
+       992
+      ],
+      "spl": [
+       {
+        "c": "document-and-user-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-splitter-container os-row-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-content-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         76,
+         1879,
+         886
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "os-splitter",
+        "r": [
+         419,
+         76,
+         1,
+         886
+        ],
+        "cur": "col-resize"
+       }
+      ],
+      "cv": [],
+      "els": [
+       {
+        "c": "btn btn-secondary explore-onshape-btn",
+        "r": [
+         1386.2,
+         5,
+         134.7,
+         30
+        ]
+       },
+       {
+        "c": "right-content-pane-folder content-pane-folder panel-content-pane",
+        "r": [
+         420,
+         76,
+         1499,
+         886
+        ]
+       },
+       {
+        "c": "configuration-tables-pane panel-content-pane",
+        "r": [
+         425,
+         77,
+         1494,
+         884
+        ]
+       }
+      ],
+      "bt": [],
+      "strip": []
+     }
+    },
+    {
+     "to": 250,
+     "held": {
+      "win": [
+       1919,
+       992
+      ],
+      "spl": [
+       {
+        "c": "document-and-user-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-splitter-container os-row-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-content-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         76,
+         1879,
+         886
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "os-splitter",
+        "r": [
+         249,
+         76,
+         1,
+         886
+        ],
+        "cur": "col-resize"
+       }
+      ],
+      "cv": [],
+      "els": [
+       {
+        "c": "btn btn-secondary explore-onshape-btn",
+        "r": [
+         1386.2,
+         5,
+         134.7,
+         30
+        ]
+       }
+      ],
+      "bt": [],
+      "strip": []
+     }
+    },
+    {
+     "to": 60,
+     "held": {
+      "win": [
+       1919,
+       992
+      ],
+      "spl": [
+       {
+        "c": "document-and-user-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-splitter-container os-row-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-content-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         76,
+         1879,
+         886
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "os-splitter",
+        "r": [
+         200,
+         76,
+         1,
+         886
+        ],
+        "cur": "col-resize"
+       }
+      ],
+      "cv": [],
+      "els": [
+       {
+        "c": "btn btn-secondary explore-onshape-btn",
+        "r": [
+         1386.2,
+         5,
+         134.7,
+         30
+        ]
+       }
+      ],
+      "bt": [],
+      "strip": []
+     }
+    },
+    {
+     "released": {
+      "win": [
+       1919,
+       992
+      ],
+      "spl": [
+       {
+        "c": "document-and-user-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-splitter-container os-row-splitter-container",
+        "r": [
+         40,
+         40,
+         1879,
+         952
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "element-content-splitter-container os-column-splitter-container",
+        "r": [
+         40,
+         76,
+         1879,
+         886
+        ],
+        "cur": "auto"
+       },
+       {
+        "c": "os-splitter",
+        "r": [
+         200,
+         76,
+         1,
+         886
+        ],
+        "cur": "col-resize"
+       }
+      ],
+      "cv": [],
+      "els": [
+       {
+        "c": "btn btn-secondary explore-onshape-btn",
+        "r": [
+         1386.2,
+         5,
+         134.7,
+         30
+        ]
+       }
+      ],
+      "bt": [],
+      "strip": []
+     }
+    }
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 290120,
+   "te": 290120,
+   "shot": "hm1230-panelw-vs--t2-s17.png"
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "shot",
+    "name": "widest"
+   },
+   "ok": true,
+   "ti": 290394,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-panelw-vs--t2-widest.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 302977,
+   "te": 302977
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/win1200.js",
+    "label": "win1200"
+   },
+   "ok": true,
+   "ti": 302977,
+   "js": {
+    "win": [
+     1200,
+     992
+    ],
+    "spl": [
+     {
+      "c": "document-and-user-splitter-container os-column-splitter-container",
+      "r": [
+       40,
+       40,
+       1160,
+       952
+      ],
+      "cur": "auto"
+     },
+     {
+      "c": "element-splitter-container os-row-splitter-container",
+      "r": [
+       40,
+       40,
+       1160,
+       952
+      ],
+      "cur": "auto"
+     },
+     {
+      "c": "element-content-splitter-container os-column-splitter-container",
+      "r": [
+       40,
+       76,
+       1160,
+       886
+      ],
+      "cur": "auto"
+     },
+     {
+      "c": "os-splitter",
+      "r": [
+       200,
+       76,
+       1,
+       886
+      ],
+      "cur": "col-resize"
+     }
+    ],
+    "cv": [],
+    "els": [
+     {
+      "c": "btn btn-secondary explore-onshape-btn",
+      "r": [
+       667.2,
+       5,
+       134.7,
+       30
+      ]
+     },
+     {
+      "c": "os-th table-cell--header",
+      "r": [
+       461,
+       153,
+       140,
+       34
+      ]
+     },
+     {
+      "c": "table-text-overflow",
+      "r": [
+       492,
+       156,
+       77,
+       26
+      ]
+     },
+     {
+      "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+      "r": [
+       461,
+       187,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       464,
+       190.5,
+       133,
+       26
+      ]
+     },
+     {
+      "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+      "r": [
+       461,
+       222,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       464,
+       225.5,
+       133,
+       26
+      ]
+     },
+     {
+      "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+      "r": [
+       461,
+       257,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       464,
+       260.5,
+       133,
+       26
+      ]
+     }
+    ],
+    "bt": [],
+    "strip": []
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 318144,
+   "te": 318144,
+   "shot": "hm1230-panelw-vs--t2-s19.png"
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "shot",
+    "name": "win1200"
+   },
+   "ok": true,
+   "ti": 318367,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-panelw-vs--t2-win1200.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 331072,
+   "te": 331072
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/win900.js",
+    "label": "win900"
+   },
+   "ok": true,
+   "ti": 331072,
+   "js": {
+    "win": [
+     900,
+     992
+    ],
+    "spl": [
+     {
+      "c": "document-and-user-splitter-container os-column-splitter-container",
+      "r": [
+       40,
+       40,
+       860,
+       952
+      ],
+      "cur": "auto"
+     },
+     {
+      "c": "element-splitter-container os-row-splitter-container",
+      "r": [
+       40,
+       40,
+       860,
+       952
+      ],
+      "cur": "auto"
+     },
+     {
+      "c": "element-content-splitter-container os-column-splitter-container",
+      "r": [
+       40,
+       76,
+       860,
+       886
+      ],
+      "cur": "auto"
+     },
+     {
+      "c": "os-splitter",
+      "r": [
+       200,
+       76,
+       1,
+       886
+      ],
+      "cur": "col-resize"
+     }
+    ],
+    "cv": [],
+    "els": [
+     {
+      "c": "btn btn-secondary explore-onshape-btn",
+      "r": [
+       463.3,
+       5,
+       134.7,
+       30
+      ]
+     },
+     {
+      "c": "table-text-overflow",
+      "r": [
+       371.5,
+       156,
+       38,
+       26
+      ]
+     },
+     {
+      "c": "os-th table-cell--header",
+      "r": [
+       461,
+       153,
+       140,
+       34
+      ]
+     },
+     {
+      "c": "table-text-overflow",
+      "r": [
+       492,
+       156,
+       77,
+       26
+      ]
+     },
+     {
+      "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+      "r": [
+       461,
+       187,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       464,
+       190.5,
+       133,
+       26
+      ]
+     },
+     {
+      "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+      "r": [
+       461,
+       222,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       464,
+       225.5,
+       133,
+       26
+      ]
+     },
+     {
+      "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+      "r": [
+       461,
+       257,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       464,
+       260.5,
+       133,
+       26
+      ]
+     }
+    ],
+    "bt": [],
+    "strip": []
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 346602,
+   "te": 346602,
+   "shot": "hm1230-panelw-vs--t2-s21.png"
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "shot",
+    "name": "win900"
+   },
+   "ok": true,
+   "ti": 347101,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-panelw-vs--t2-win900.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 360181,
+   "te": 360181
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/winback.js",
+    "label": "winback"
+   },
+   "ok": true,
+   "ti": 360182,
+   "js": {
+    "win": [
+     1919,
+     992
+    ],
+    "spl": [
+     {
+      "c": "document-and-user-splitter-container os-column-splitter-container",
+      "r": [
+       40,
+       40,
+       1879,
+       952
+      ],
+      "cur": "auto"
+     },
+     {
+      "c": "element-splitter-container os-row-splitter-container",
+      "r": [
+       40,
+       40,
+       1879,
+       952
+      ],
+      "cur": "auto"
+     },
+     {
+      "c": "element-content-splitter-container os-column-splitter-container",
+      "r": [
+       40,
+       76,
+       1879,
+       886
+      ],
+      "cur": "auto"
+     },
+     {
+      "c": "os-splitter",
+      "r": [
+       1219,
+       76,
+       1,
+       886
+      ],
+      "cur": "col-resize"
+     }
+    ],
+    "cv": [],
+    "els": [
+     {
+      "c": "btn btn-secondary explore-onshape-btn",
+      "r": [
+       1386.2,
+       5,
+       134.7,
+       30
+      ]
+     },
+     {
+      "c": "tables-container-wrapper",
+      "r": [
+       349,
+       116,
+       561,
+       806
+      ]
+     },
+     {
+      "c": "tables-container variable-tables-container variable-tables",
+      "r": [
+       349,
+       118,
+       561,
+       804
+      ]
+     },
+     {
+      "c": "single-table-container single-variable-table-container disable-select",
+      "r": [
+       349,
+       118,
+       561,
+       242
+      ]
+     },
+     {
+      "c": "os-table-header os-no-shrink os-justify-between os-table-description",
+      "r": [
+       349,
+       118,
+       561,
+       35
+      ]
+     },
+     {
+      "c": "os-table-header-responsive-first-row",
+      "r": [
+       356,
+       122,
+       522,
+       27
+      ]
+     },
+     {
+      "c": "os-table add-row-input-margin supports-drag-and-drop",
+      "r": [
+       349,
+       153,
+       561,
+       207
+      ]
+     },
+     {
+      "c": "os-th table-cell--header",
+      "r": [
+       770,
+       153,
+       140,
+       34
+      ]
+     },
+     {
+      "c": "table-text-overflow",
+      "r": [
+       801,
+       156,
+       77,
+       26
+      ]
+     },
+     {
+      "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+      "r": [
+       770,
+       187,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       773,
+       190.5,
+       133,
+       26
+      ]
+     },
+     {
+      "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+      "r": [
+       770,
+       222,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       773,
+       225.5,
+       133,
+       26
+      ]
+     },
+     {
+      "c": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+      "r": [
+       770,
+       257,
+       140,
+       35
+      ]
+     },
+     {
+      "c": "os-table-cell-parameter",
+      "r": [
+       773,
+       260.5,
+       133,
+       26
+      ]
+     },
+     {
+      "c": "right-content-pane-folder content-pane-folder panel-content-pane",
+      "r": [
+       1220,
+       76,
+       699,
+       886
+      ]
+     },
+     {
+      "c": "configuration-tables-pane panel-content-pane",
+      "r": [
+       1225,
+       77,
+       694,
+       884
+      ]
+     }
+    ],
+    "bt": [],
+    "strip": [
+     [
+      "right-split-toggle-container split-toggle-container",
+      1187,
+      494.5,
+      32,
+      33,
+      true
+     ],
+     [
+      "btn btn-secondary split-toggle-button split-toggle-button-ac",
+      1187,
+      493.5,
+      33,
+      34,
+      true
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 375798,
+   "te": 375798,
+   "shot": "hm1230-panelw-vs--t2-s23.png"
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "shot",
+    "name": "winback"
+   },
+   "ok": true,
+   "ti": 376315,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-panelw-vs--t2-winback.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": null,
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "This Variable Studio is automatically referenced in this workspace To add configurations, first disable the \"Insert into all Part Studios and Assemblies\" option. This may affect regeneration.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": false
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      },
+      {
+       "name": "Variable Studio 1",
+       "kind": "variablestudio",
+       "active": true
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": {
+     "tables": [
+      {
+       "title": "Variable Studio 1",
+       "collapsed": false,
+       "rows": [
+        {
+         "name": "width",
+         "type": "Length",
+         "value": "40 mm",
+         "description": ""
+        },
+        {
+         "name": "height",
+         "type": "Length",
+         "value": "30 mm",
+         "description": ""
+        },
+        {
+         "name": "count",
+         "type": "Number",
+         "value": "4",
+         "description": ""
+        }
+       ]
+      }
+     ],
+     "configuration": [],
+     "insert_into_all": true,
+     "configuration_panel": true,
+     "help": false
+    },
+    "featurestudio": null
+   },
+   "t": 389203,
+   "te": 389203
+  }
+ ],
+ "t0_epoch_ms": 1798603695833,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

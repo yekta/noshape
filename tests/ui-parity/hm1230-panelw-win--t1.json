@@ -1,0 +1,306 @@
+{
+ "name": "hm1230-panelw-win--t1",
+ "about": "An assembly with its Configuration panel open: list and panel widths as the window is made narrower and wider, at the opening width, at 400 wide and with a wider list; the list's narrowest. Synthetic.",
+ "source": "live2 (psui 12-30 03:20, ASM-PANEL-STRIP-DRAGGED)",
+ "area": "assembly",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/br.js",
+   "label": "before"
+  },
+  {
+   "do": "shot",
+   "name": "before"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/w-1920.js",
+   "label": "emu"
+  },
+  {
+   "do": "shot",
+   "name": "emu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/br.js",
+   "label": "opened"
+  },
+  {
+   "do": "shot",
+   "name": "opened"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/w-down.js",
+   "label": "default-windows"
+  },
+  {
+   "do": "shot",
+   "name": "default-windows"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/br.js",
+   "label": "closed"
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/w-1200.js",
+   "label": "closed-1200"
+  },
+  {
+   "do": "shot",
+   "name": "closed-1200"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/br.js",
+   "label": "opened-1200"
+  },
+  {
+   "do": "shot",
+   "name": "opened-1200"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/w-900.js",
+   "label": "opened-1200-to-900"
+  },
+  {
+   "do": "shot",
+   "name": "opened-1200-to-900"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/w-1920.js",
+   "label": "opened-1200-to-1920"
+  },
+  {
+   "do": "shot",
+   "name": "opened-1200-to-1920"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/w-1920.js",
+   "label": "closed-1920"
+  },
+  {
+   "do": "shot",
+   "name": "closed-1920"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/br.js",
+   "label": "opened-1920"
+  },
+  {
+   "do": "shot",
+   "name": "opened-1920"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/d400.js",
+   "label": "dragged-400"
+  },
+  {
+   "do": "shot",
+   "name": "dragged-400"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/w-down.js",
+   "label": "400-windows"
+  },
+  {
+   "do": "shot",
+   "name": "400-windows"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/br.js",
+   "label": "closed-2"
+  },
+  {
+   "do": "shot",
+   "name": "closed-2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/br.js",
+   "label": "opened-2"
+  },
+  {
+   "do": "shot",
+   "name": "opened-2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/listmin.js",
+   "label": "list-min"
+  },
+  {
+   "do": "shot",
+   "name": "list-min"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/br.js",
+   "label": "opened-3"
+  },
+  {
+   "do": "shot",
+   "name": "opened-3"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/w-down.js",
+   "label": "list-290-windows"
+  },
+  {
+   "do": "shot",
+   "name": "list-290-windows"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/w-back.js",
+   "label": "back"
+  },
+  {
+   "do": "shot",
+   "name": "back"
+  }
+ ]
+}
