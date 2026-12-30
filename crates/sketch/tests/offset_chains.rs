@@ -1641,3 +1641,19 @@ fn a_free_circle_past_its_radius_grows() {
         }
     }
 }
+
+/// Live (hm1228-sk-ofsarcline, -ofsagainst): the DISTANCE is on the curve picked first, whichever way the chain runs.
+#[test]
+fn the_distance_is_on_the_curve_picked_first() {
+    for line_first in [true, false] {
+        let mut sk = Sketch::new();
+        let ids = chain(&mut sk, &[(-79.8559, 20.2393), (-44.8845, 20.2393), (-29.7394, 35.1091)], &[Draw::Line, Draw::Arc { centre: (-44.8845, 35.387), clockwise: false }]);
+        let picked = if line_first { [ids[0], ids[1]] } else { [ids[1], ids[0]] };
+        let made = sk.offset(&picked, 3.0 * MM).unwrap();
+        let on = |c: &ConstraintId| match sk.constraint(*c).unwrap().kind {
+            ConstraintKind::Distance { a, .. } => Some(a),
+            _ => None,
+        };
+        assert_eq!(made.constraints_added.iter().find_map(on), Some(picked[0]), "line first: {line_first}");
+    }
+}
