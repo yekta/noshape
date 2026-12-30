@@ -24,12 +24,14 @@ pub(crate) fn tr(s: &str) -> SharedString {
 
 // ----------------------------------------------------------------- toast
 
+type Act = Rc<dyn Fn(&mut App)>;
+
 /// A message at the top of the page; `link`: a button after its text.
 #[derive(Clone)]
 struct Message {
     kind: os::BubbleKind,
     text: String,
-    link: Option<(&'static str, Rc<dyn Fn(&mut App)>)>,
+    link: Option<(&'static str, Act)>,
 }
 
 /// The message Preferences and the company settings show and its generation.
@@ -56,7 +58,7 @@ pub fn say_written(path: &Path, done: std::io::Result<()>, cx: &mut App) {
         return show(Message { kind: os::BubbleKind::Error, text: failed_text(&file, &why.to_string()), link: None }, None, cx);
     }
     let path = path.to_path_buf();
-    let reveal: Rc<dyn Fn(&mut App)> = Rc::new(move |cx| cx.reveal_path(&crate::file_dialogs::os_path(&path)));
+    let reveal: Act = Rc::new(move |cx| cx.reveal_path(&crate::file_dialogs::os_path(&path)));
     let link = Some((crate::file_dialogs::show_in_folder_label(), reveal));
     show(Message { kind: os::BubbleKind::Success, text: written_text(&file), link }, Some(Duration::from_secs(SHOWN_SECS)), cx);
 }
