@@ -612,6 +612,8 @@ pub struct AsmUi {
     /// into view.
     pub bom_scroll: gpui_kit::ScrollHandle,
     pub bom_seen: Vec<InstanceId>,
+    /// "BOM type:" is cut at the panel's width: hovering it shows all of it.
+    pub bom_caption_cut: std::rc::Rc<std::cell::Cell<bool>>,
     /// Configurations: the current configuration (box above the instance
     /// list), the Configure assembly features mode, the "… added to
     /// Configuration" toast, the typed table cell, folded inputs, and the
