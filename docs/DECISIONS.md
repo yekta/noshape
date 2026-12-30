@@ -956,3 +956,10 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
   distance gives the old copy. Live instead enlarges a free original arc and lets a spline's copy end off its distance,
   and doesn't come back exactly: that is a fault of live's, not a target. A distance with no room is refused and the
   sketch stays as it was.
+- **SHELL-STACK-OUT-OF-0.4.124 (lead, 12-30 10:55 UTC):** the Shell stack (c2c706c3c5) is reverted on main itself, not
+  only in a release copy: its outward Shells can leave a notch at the part's outer corners that goes down to the hollow
+  (wall 0 instead of 1 or 2 mm) and say Ok; 20 known picks, all refused before the stack. A refusal is better than a wrong
+  body. 9505bc590d (Shell's threads) stays. 0.4.124 is cut from main after the revert; all time and Ok -> Error
+  permissions given to the stack and its cures for 0.4.124 lapse and are asked for again when the stack comes back.
+  The stack, its cures and the notch's mend come back as one change, for 0.4.125 at the earliest, once the gate measures
+  the wall by points over every built body, corners and edges included, both ways, and has been shown to catch these 20.
