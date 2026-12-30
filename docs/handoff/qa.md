@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-30 19:25)
+# QA handoff (agent qa; current state only, updated 2026-12-30 20:10)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,14 +7,17 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (12-30 19:25 UTC)
+## START HERE (12-30 20:10 UTC)
 
-- **GO sent for 0.4.124 = 5b319c775d at 16:59**, tagged as 161be6942b, release run 52797399588 (Linux and Windows done, macOS building). Everything about it: /root/qa-scratch/compat/verdict-0.4.124.md (newest last).
-- **When it is published, before everything else:** unit qa-relnext (update 0.4.123 to 0.4.124 and install on three systems; compat/rel-0.4.124-install.log, evidence in compat/rel-0.4.124-evidence) and unit qa-macinst
-  (ymini2, compat/rel-0.4.124-mac.log) start by themselves; read both, report to the lead with evidence. Then save copies of the seven unmeasured documents with 0.4.124 (cf-ansi-washers, cf-curve-pattern-normal,
-  cf-curved-text, cf-socket-head-cap-screw-creator, cf-straight-spline, cf-thread-creator, cf-torus-dome-and-sphere).
-- **What follows the GO:** compat/after-go-0.4.124.md. Done: Measure card (both looks right). Under way: the drawing clicks, app 5cbd0b75 (units qa-drwagain, qa-wrplay, qa-wrprobe; compat/drw125-5cbd0b75*.txt).
-  Four tickets from them on main (DRW-INSERT-VIEW-OPENS-EMPTY, DRW-SHEETS-ROWS-ORDER, DRW-VIEW-ROW-NO-NAME, START-CFGASM-WRONG-PART). Classic after resizing: declined by the user, not measured, by no other route.
+- **0.4.124 is published** (19:54, tag 161be6942b, app 5b319c775d). Install and in-app update: GO on macOS, Windows and Linux, from 0.4.122 and 0.4.123, plus a clean install, each with a film (compat/verdict-0.4.124.md,
+  newest last; evidence in compat/rel-0.4.124-evidence). Still running: qa-macinst (ymini2, waits for the Mac's one slot; compat/rel-0.4.124-mac.log; tell the lead only if it fails).
+- **Seven documents** (cf-ansi-washers, cf-curve-pattern-normal, cf-curved-text, cf-socket-head-cap-screw-creator, cf-straight-spline, cf-thread-creator, cf-torus-dome-and-sphere): the parity test skips them (unscored.json), so
+  no saved copy existed. Unit qa-seven2 builds v0.4.124's test on spark with that list emptied in the qa-speed124 worktree only (never land that) and saves them to spark ~/keep/qa/seven; log compat/seven-0.4.124.log.
+  Then copy them to the saved sets (spark, vibe2, /root/keep/qa/pubdocs) and open them with 0.4.124's CLI as the baseline.
+- **What follows the GO:** compat/after-go-0.4.124.md. Under way: the drawing clicks on app 5cbd0b75 (bin/wround.py makes copies of the takes with rows by pixel, bin/wrplay.sh plays them; compat/drw125-5cbd0b75-wr.txt).
+  hm1230-drw-rowmulti agrees in all 18 steps. In the Insert view chooser and in Change configuration an assembly's row and a tick box have no name for the player, so those clicks go by pixel. Four tickets on main:
+  DRW-INSERT-VIEW-OPENS-EMPTY, DRW-SHEETS-ROWS-ORDER, DRW-VIEW-ROW-NO-NAME, START-CFGASM-WRONG-PART. Then live2's 22 new recordings (unit qa-new125, compat/new-34043a2a.txt).
+  Classic after resizing: declined by the user, not measured, by no other route.
 - **On spark** (the lead holds the order in ~/lead/order1230.txt): qa-steady (skasm's 22 value sets, 4b5419df19 beside 5b319c77; result compat/pos/steady-rep.txt, then tell skasm which still change), qa-whole2 (New look).
 - **One check at a time on this machine, 4 GB:** `bash bin/one.sh <command>`; no output means not measured. vibe2: private documents only inside my slot ticket, one at a time.
 - **The lead wants messages only for** a decision, a blocker, a finding that touches the release, or a finished table; progress goes here.
