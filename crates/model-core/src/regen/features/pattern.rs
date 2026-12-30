@@ -1274,7 +1274,7 @@ fn feature_pattern(ev: &mut EvalCtx, instances: &[Instance]) -> FResult<()> {
     if instances.iter().any(|i| i.t.matrix().abs_diff_eq(DMat4::IDENTITY, 1e-9)) {
         return err(NONE_RAN);
     }
-    let made = match geometric_feature_pattern(ev, &feats, instances) {
+    let made = match geometric_feature_pattern(ev, &feats, !sketches.is_empty(), instances) {
         Ok(()) => Ok(()),
         // Onshape's own failure (live G45): no re-apply.
         // Live L40: every instance off the part fails too.
@@ -1356,20 +1356,21 @@ fn copy_sketches(ev: &mut EvalCtx, sketches: &[FeatureId], instances: &[Instance
 }
 
 /// Feature pattern through geometry (face / part patterns of what each
-/// feature created).
-fn geometric_feature_pattern(ev: &mut EvalCtx, feats: &[FeatureId], instances: &[Instance]) -> FResult<()> {
+/// feature created). `with_sketch`: a sketch among the picks was copied already.
+fn geometric_feature_pattern(ev: &mut EvalCtx, feats: &[FeatureId], with_sketch: bool, instances: &[Instance]) -> FResult<()> {
     // Re-applied by an outer pattern (its instance in `xform`): the seeds' geometry is where they made it, so each copy
     // goes on by the outer instance too (asm-pattern-std 36b90f's Linear pattern 6 re-applies Linear pattern 5).
     let moved: Vec<Instance> = ev.xform.map(|x| instances.iter().map(|i| Instance { code: i.code, t: k::Transform::Matrix(i.t.matrix() * x) }).collect()).unwrap_or_default();
     let instances = if ev.xform.is_some() { &moved[..] } else { instances };
     let touching = touching_features(ev, feats);
     let mut patterned: Vec<FeatureId> = Vec::new();
+    let (mut stayed, mut made) = (false, false);
     for &f in feats {
         let mut found = false;
         // Bodies created by the feature: copied as new parts.
         let created: Vec<usize> = (0..ev.ctx.bodies.len()).filter(|i| ev.ctx.bodies[*i].id.feature == f).collect();
         if !created.is_empty() {
-            found = true;
+            (found, made) = (true, true);
             let copies = copy_bodies(ev, &created, instances)?;
             let nb = created.len();
             for (ii, bj, kind, ns) in copies {
@@ -1406,12 +1407,11 @@ fn geometric_feature_pattern(ev: &mut EvalCtx, feats: &[FeatureId], instances: &
         if ev.tool_only {
             continue;
         }
-        if let [inst] = instances
-            && !groups.is_empty()
-            && groups.iter().all(|(id, fs)| index_of_body(ev, id).is_some_and(|bi| cap_stays_in_its_plane(&ev.ctx.bodies[bi], fs, inst)))
-        {
+        if !groups.is_empty() && groups.iter().all(|(id, fs)| index_of_body(ev, id).is_some_and(|bi| cap_stays_in_its_plane(&ev.ctx.bodies[bi], fs, instances))) {
+            stayed = true;
             continue;
         }
+        made = true;
         let targets: Vec<usize> = groups.iter().filter_map(|(id, _)| index_of_body(ev, id)).collect();
         // Each seed re-run once (a mirror of mirrors re-runs the inner ones, each its own seeds).
         let seeds: Vec<(FeatureId, Shape)> = if groups.is_empty() { Vec::new() } else { group.iter().filter_map(|&g| seed_tool(ev, g).map(|t| (g, t))).collect() };
@@ -1456,6 +1456,10 @@ fn geometric_feature_pattern(ev: &mut EvalCtx, feats: &[FeatureId], instances: &
         if !found {
             return crate::regen::eval::err_at(&["instanceFunction"], NO_GEOMETRY_FROM_FEATURES);
         }
+    }
+    // (patternUtils.fs fails only where the whole pattern made nothing: a sketch's copy is something.)
+    if stayed && !made && !with_sketch {
+        return err_at(&["fullFeaturePattern"], SWITCH_TO_PER_INSTANCE);
     }
     // The patterned Hole features' holes at each instance, still theirs (live: the ×4 pattern's callout "4X Ø6 THRU").
     let seeds: Vec<crate::regen::context::HoleRecord> = ev.ctx.holes.iter().filter(|h| feats.contains(&h.feature)).cloned().collect();
@@ -1646,15 +1650,18 @@ fn flush_caps_step(body: &Body, faces: &[usize], instances: &[Instance]) -> Opti
     step
 }
 
-/// Whether a feature left one planar face alone on a part (a cut of a whole side) and the copy moves it within its plane:
-/// Ok, with nothing to change (live ue470-split-front: along an edge beside the face, 25 and 10 mm).
-fn cap_stays_in_its_plane(body: &Body, faces: &[usize], inst: &Instance) -> bool {
-    let m = inst.t.matrix();
-    let v = m.w_axis.truncate();
-    let ([face], true) = (faces, glam::DMat3::from_mat4(m).abs_diff_eq(glam::DMat3::IDENTITY, 1e-9)) else { return false };
+/// Whether a feature left one planar face alone on a part (a cut of a whole side) and every copy moves it within its
+/// plane: nothing to change (live ue470-split-front, face-cut-pattern-1229: 10 to 60 mm along an edge beside the face).
+fn cap_stays_in_its_plane(body: &Body, faces: &[usize], instances: &[Instance]) -> bool {
+    let [face] = faces else { return false };
     let Ok(f) = body.shape.sub_shape(ShapeType::Face, *face) else { return false };
     let normal = || f.normal_at_point(f.centroid().ok()?).ok()?.try_normalize();
-    f.is_planar() && v.length() > 0.0 && normal().is_some_and(|n| n.dot(v).abs() <= 1e-9 * v.length())
+    let along = |inst: &Instance, n: DVec3| {
+        let m = inst.t.matrix();
+        let v = m.w_axis.truncate();
+        glam::DMat3::from_mat4(m).abs_diff_eq(glam::DMat3::IDENTITY, 1e-9) && v.length() > 0.0 && n.dot(v).abs() <= 1e-9 * v.length()
+    };
+    f.is_planar() && normal().is_some_and(|n| instances.iter().all(|inst| along(inst, n)))
 }
 
 /// Onshape's PATTERN_SWITCH_TO_PER_INSTANCE: a feature pattern whose face

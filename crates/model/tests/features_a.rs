@@ -4305,6 +4305,7 @@ fn feature_pattern_of_a_cut_of_the_whole_top() {
 
 /// Live ue470-split-front (and four more alike): two upright edges rounded after a cut of a block's whole top, then that cut
 /// and its sketch patterned along the top's edge beside a round, 25 and 10 mm: Ok without Reapply features and with it.
+/// The cut alone is an Error either way (live face-cut-pattern-1229), the part as it was.
 #[test]
 fn feature_pattern_of_a_cut_of_the_whole_top_along_it() {
     let mut t = T::new();
@@ -4321,14 +4322,20 @@ fn feature_pattern_of_a_cut_of_the_whole_top_along_it() {
     let (faces, volume) = (r.context.bodies[0].shape.faces().len(), total_volume(&r.context));
     let beside = edge_near(&r.context.bodies[0], DVec3::new(0.06, 0.0175, 0.01));
     let p = t.add("linearPattern", &[("patternType", en("FEATURE")), ("instanceFunction", q(vec![Reference::Feature(sketch), Reference::Feature(cut)])), ("directionOne", q(vec![beside])), ("instanceCount", e("2"))]);
-    for (distance, flip, reapply) in [("25 mm", false, false), ("10 mm", false, false), ("10 mm", true, false), ("10 mm", false, true)] {
-        t.set(p, "distance", e(distance));
-        t.set(p, "oppositeDirection", b(flip));
-        t.set(p, "fullFeaturePattern", b(reapply));
-        let r = t.regen();
-        let state = r.display.features.last().unwrap();
-        assert!(!matches!(state.status, FeatureStatus::Error), "{distance} flip {flip} reapply {reapply}: {:?}", state.message);
-        assert!((total_volume(&r.context) - volume).abs() < 1e-15 && r.context.bodies[0].shape.faces().len() == faces);
+    for alone in [false, true] {
+        if alone {
+            t.set(p, "instanceFunction", q(vec![Reference::Feature(cut)]));
+        }
+        for (count, distance, flip, reapply) in [("2", "25 mm", false, false), ("2", "10 mm", false, false), ("2", "60 mm", false, false), ("3", "10 mm", false, false), ("2", "10 mm", true, false), ("2", "10 mm", false, true)] {
+            t.set(p, "instanceCount", e(count));
+            t.set(p, "distance", e(distance));
+            t.set(p, "oppositeDirection", b(flip));
+            t.set(p, "fullFeaturePattern", b(reapply));
+            let r = t.regen();
+            let state = r.display.features.last().unwrap();
+            assert_eq!(matches!(state.status, FeatureStatus::Error), alone, "{count} at {distance} flip {flip} reapply {reapply}, cut alone {alone}: {:?}", state.message);
+            assert!((total_volume(&r.context) - volume).abs() < 1e-15 && r.context.bodies[0].shape.faces().len() == faces);
+        }
     }
 }
 
