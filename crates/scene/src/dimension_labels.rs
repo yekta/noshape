@@ -5,7 +5,7 @@ use glam::{DMat2, DVec2};
 use noshape_model::sketch_feature::SketchData;
 use noshape_sketch::{ConstraintId, ConstraintKind, Curve2, DistanceMode, EntityId, EntityKind, Sketch};
 
-use crate::sketch_mode::{line_of, rep_point};
+use crate::sketch_mode::{line_of, offset_gap, rep_point};
 
 /// What a label is placed by: it sits at `at` + `axes` × its own two numbers, which stay as the geometry changes, then
 /// as much further from `at` as `reach` has grown.
@@ -39,6 +39,9 @@ impl Frame {
                 Some(Self::linear(q, noshape_sketch::reflect(q, l0, l1) - q, (l1 - l0).try_normalize()?))
             }
             ConstraintKind::Distance { a, b, mode, .. } => {
+                if let Some((p, q, along)) = offset_gap(sk, a, b) {
+                    return Some(Self::linear(p, q - p, along));
+                }
                 let (mut at, mut span) = between(sk, a, b)?;
                 let across = match line_of(sk, a).or_else(|| line_of(sk, b)) {
                     Some((l0, l1)) => {
