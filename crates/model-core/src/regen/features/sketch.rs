@@ -264,6 +264,7 @@ pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
         // One new value (a variable, a configuration): placed as live's
         // regeneration does (least change), not as an edit in the editor.
         [one] => {
+            sk.scale_slot_for_variable(*one);
             let opts = noshape_sketch::SolveOptions { constructive: true, ..sk.dimension_edit_options(*one) };
             sk.solve_with(&opts)
         }
