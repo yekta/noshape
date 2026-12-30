@@ -1057,13 +1057,13 @@ impl Sketch {
                     }
                 }
                 let opts = SolveOptions { light, still: still.into_iter().collect(), analyze: false, constructive: false, ..Default::default() };
-                let solved = sub.solve_trial(&opts);
+                let mut solved = sub.solve_trial(&opts);
                 // A sized line whose moved end passed its other end comes along whole, it doesn't turn round (a
                 // rectangle's side, its bottom moved up by more than its height: live2 hm1230-sk-dimsignvar).
-                if solved && shape < 3 && !slide && !pair && (chained.is_some() || self.own_length(u))
-                    && let Some(whole) = self.moved_whole(&orig, &sub, u, &opts)
+                if shape < 3 && !slide && !pair && (chained.is_some() || self.own_length(u))
+                    && let Some(whole) = self.moved_whole(&orig, &sub, u, solved, &opts)
                 {
-                    sub = whole;
+                    (sub, solved) = (whole, true);
                 }
                 // With its neighbours let go: only when each of them can
                 // follow, stretching along itself or carried by a neighbour
@@ -2186,18 +2186,22 @@ impl Sketch {
         out
     }
 
-    /// Line `u`, turned round in `sub` about the end that others moved, moved along with that end instead.
-    fn moved_whole(&self, orig: &Sketch, sub: &Sketch, u: EntityId, opts: &SolveOptions) -> Option<Sketch> {
+    /// Line `u`, turned round in `sub` about the end that others moved, moved along with that end instead. (Not solved, it
+    /// would have had to turn: a dimension to the line itself, its side counted along the line, refuses that.)
+    fn moved_whole(&self, orig: &Sketch, sub: &Sketch, u: EntityId, solved: bool, opts: &SolveOptions) -> Option<Sketch> {
         let (s0, s1) = self.endpoints(u)?;
         let was = orig.point(s1)? - orig.point(s0)?;
         let turned = |s: &Sketch| s.point(s0).zip(s.point(s1)).is_none_or(|(a, b)| (b - a).dot(was) < 0.0);
-        if !turned(sub) {
+        if solved && !turned(sub) {
             return None;
         }
-        let by = [s0, s1].into_iter().find_map(|q| {
+        let (by, out) = [(s0, -1.0), (s1, 1.0)].into_iter().find_map(|(q, out)| {
             let (now, at) = (sub.point(q)?, self.point(q)?);
-            (now.distance(at) < 1e-9).then_some(now - orig.point(q)?)
+            (now.distance(at) < 1e-9).then_some((now - orig.point(q)?, out))
         })?;
+        if !solved && (was + by * out).dot(was) >= 0.0 {
+            return None;
+        }
         let mut whole = sub.clone();
         for q in [s0, s1] {
             whole.set_point(q, orig.point(q)? + by).ok()?;
