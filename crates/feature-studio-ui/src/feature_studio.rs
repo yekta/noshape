@@ -473,6 +473,21 @@ fn gutter_icon(severity: gpui_kit::base::input::DiagnosticSeverity) -> &'static 
     }
 }
 
+/// The gutter of a code field; in the new look cut by its card's round corners. The number of the line one types in is
+/// lit as live's (dom/dark-drawing-fs-vs.json).
+pub fn code_gutter() -> gpui_kit::base::input::CodeGutterMetrics {
+    let look = noshape_ui::t();
+    gpui_kit::base::input::CodeGutterMetrics {
+        min_digits: 1,
+        number_inset: noshape_ui::spaced(15.) + noshape_ui::code_side(),
+        right_margin: px(0.),
+        fold_width: noshape_ui::length::glyph_md(),
+        text_gap: noshape_ui::spaced(4.),
+        active_background: Some(noshape_ui::paint(look.typing.line_number)),
+        band_corner: noshape_ui::floating().then(|| px(look.radius.panel)),
+    }
+}
+
 /// Ace's gutter marker (live document/fs-gutter-*): the notice icon, 13 px,
 /// with the messages it stands for as Ace's tooltip.
 pub fn gutter_marker(index: usize, severity: gpui_kit::base::input::DiagnosticSeverity, notes: &[(gpui_kit::base::input::DiagnosticSeverity, SharedString)], cx: &App) -> AnyElement {

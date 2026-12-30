@@ -1677,6 +1677,7 @@ impl Workspace {
         let cell = |id: &'static str, cx: &App| {
             let hover = noshape_ui::paint(noshape_ui::t().shell.tab.cell_hover);
             Button::new(id)
+                .debug_selector(move || id.into())
                 .custom(gpui_kit::component::button::ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).hover(hover).active(hover).shadow(false))
                 .h(px(crate::ui::tab_bar_h()))
                 .p_0()
@@ -2234,7 +2235,7 @@ impl Workspace {
                 .on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, _, cx| this.scroll_tabs(left, false, cx)))
                 .on_mouse_down(MouseButton::Right, cx.listener(move |this, _: &MouseDownEvent, _, cx| this.scroll_tabs(left, true, cx)))
         };
-        Some(h_flex().flex_none().child(button(true, !at_first, cx)).child(button(false, !at_last, cx)).into_any_element())
+        Some(h_flex().map(noshape_ui::tab_line).flex_none().child(button(true, !at_first, cx)).child(button(false, !at_last, cx)).into_any_element())
     }
 
     /// A frame of a tab drag's scroll at an end of the strip; false once the drag is over.
@@ -2750,7 +2751,7 @@ impl Render for Workspace {
                             div()
                                 .flex_1()
                                 .min_h_0()
-                                .mb(px(noshape_ui::t().shell.side))
+                                .mb(px(noshape_ui::above_tabs()))
                                 .relative()
                                 // First, so a view in it is laid out by this frame's place.
                                 .child(canvas(|b, window, cx| noshape_app_core::picture_area::set_picture_area(window, b, cx), |_, _, _, _| {}).absolute().inset_0())
@@ -2774,7 +2775,7 @@ impl Render for Workspace {
                                 .child(tabs)
                                 // Live (wf40 s8): a menu opened above the tab bar doesn't run over it (the Part 1 row's opens
                                 // above the row).
-                                .child(canvas(|b, window, cx| crate::os_menu::set_menu_floor(window, Some(b.top() - px(noshape_ui::t().shell.side)), cx), |_, _, _, _| {}).absolute().inset_0()),
+                                .child(canvas(|b, window, cx| crate::os_menu::set_menu_floor(window, Some(b.top() - px(noshape_ui::above_tabs())), cx), |_, _, _, _| {}).absolute().inset_0()),
                         )
                         // Live document/75: the notices panel sits under the tab bar,
                         // right of the left rail (the rail runs the full height).
