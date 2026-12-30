@@ -1,24 +1,25 @@
-# design: current state (2026-12-30 03:41 UTC)
+# design: current state (2026-12-30 07:13 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 1. Landed 29 Dec: the 44 px toolbar set, look pick, text inset, Measure over the small buttons (3f02304313), the scratch-file guard (b4eec71682)
-- Panels: `cover`, `unless_covered` in crates/ui/src/cover.rs; `hung` in hung.rs. LOOK-PICK-NOT-RECORDED is checked and ticked by qa.
-- Guard: git ignores *.tmp.*; land.sh refuses a change with a commit that adds a *.tmp.* file or a new file at the repo's root unless named in LAND_NEW_FILES.
+## 0. Now (before anything below)
+Order: the gap above the tabs, then the six points (both queued by 13:00 UTC for 0.4.124), then the click targets.
+- **Gap above the tabs** (lead's brief /root/lead-scratch/relay/bottom-gap-1230, private picture): worktree design-foot, branch agent/design-foot,
+  d4092c6900. Clean merge with main and psui's strip. Pictures sent to the lead (one/pfoot), waits for the lead's yes. Open: Classic comparison in
+  spark 1338521 (~/tmp/one/cls-{1,2}-foot.log), last tests + file tab + Feature Studio pictures in 2321384 (footlast.out), red proof on ymini2
+  (chk-red.tmp.sh). Then land.sh alone; tell psui the sha and the name `above_tabs`.
+- **Six points**: worktree design-even, branch agent/design-rows, d7916287f6. Classic proven unchanged (1120820). Last tests + pictures in 1581192
+  (pics65.out, nib/shots65). Green: land.sh without asking, send the count (59 through shared parts, 103 with a change in their screen, 65 on purpose),
+  then the pictures at 200 %.
+- **Click targets, the ten look faults, qa's three additions**: worktree design-next, branch agent/design-lit-3, 845ac2dcb1; written, nothing compiled
+  yet. Ticket 2945982 set aside by the lead; 3173471, 3173489, 3173515 wait too. Any new ticket: pid to the lead.
+- Asked the lead: DRAWING-DIALOGS-ENGLISH after the click targets, or later?
+
+## 1. Landed 29 and 30 Dec
+3f02304313, b4eec71682 (scratch-file guard), 41888bdf3b, 7e1e1bc5, e6a67c8e, 78719eb8, 542eb0bd16; the third change (section 5) too.
 - Never `flex_none` + a negative margin along the main axis in an auto-sized box: taffy makes it empty.
-
-## 2. NO-TINY-ICON-BUTTONS and even sizes: LANDED 07:00 as 41888bdf3b; goes out in 0.4.123 (0.4.122 was cut before it)
-
-## 3. The 0.4.123 stack: LANDED as 7e1e1bc5 and e6a67c8e, tickets ticked, look and qa told
-
-## 4. The second change: LANDED 15:59 as 78719eb8, its six tickets ticked, qa told
-- Classic compared pixel by pixel with main: 1,777 pictures, 119 differ, 78 of them only against ours; all 78 looked at, all timing (text cursors, clock,
-  unsmoothed 3D lines). No Classic fault, no ticket. Kept on spark until the third change has landed: ~/tmp/one/cls33-keep (only33.txt is the list).
-- Three takes hit the script's own 90 s limit, on main too (tc114-helix-help, rel-obsolete, sketch-used-box-select-crossing): last49.sh plays them
-  whole at the end of 3831579.
-
-## 4b. Loading disc, export banner, list button on the rail: LANDED 01:07 as 542eb0bd16
+- Three Classic takes hit the script's own time limit on main too: tc114-helix-help, rel-obsolete, sketch-used-box-select-crossing.
 
 ## 5. The third change: agent/design-third-2 (worktree design-even), e1b036236f, 26 commits, land.sh running since 03:42
 - Holds HATCH-PREVIEW-DARK, HATCH-COLOR-SQUEEZED, HATCH-UNDER-TAB-BAR, BOM-TABLE-NAME-CUT (Classic too), DXF-LIST-NO-ROOM, TABS-LIST-LOW-WINDOW,
