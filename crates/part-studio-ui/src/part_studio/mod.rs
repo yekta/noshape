@@ -6626,11 +6626,11 @@ impl PartStudioView {
             // the revision in parentheses (if set), each ellipsised on its own; the eye stays at the right end.
             .when(show_props, |d| {
                 let props = self.studio(cx).and_then(|s| s.part_properties.get(&b.id)).cloned().unwrap_or_default();
-                let pill = |text: String, fill: Rgba, right: f32, h: f32| {
-                    div().ml(noshape_ui::spaced(4.)).h(px(h)).pl(noshape_ui::spaced(4.)).pr(noshape_ui::spaced(right)).min_w_0().flex_shrink(1.).flex().items_center().rounded(noshape_ui::corner(3.)).bg(fill).text_color(noshape_ui::role::text_primary()).map(noshape_ui::tag).child(div().truncate().child(crate::ui::user_text(text)))
+                let pill = |text: String, fill: Rgba, right: f32| {
+                    div().ml(noshape_ui::spaced(4.)).h(noshape_ui::xs(20.)).pl(noshape_ui::spaced(4.)).pr(noshape_ui::spaced(right)).min_w_0().flex_shrink(1.).flex().items_center().rounded(noshape_ui::corner(3.)).bg(fill).text_color(noshape_ui::role::text_primary()).map(noshape_ui::tag).child(div().truncate().child(crate::ui::user_text(text)))
                 };
-                d.when_some(props.part_number.filter(|t| !t.is_empty()), |d, t| d.child(pill(t, noshape_ui::role::row_number(), 4., 20.)))
-                    .child(pill(props.meta.state.clone().filter(|t| !t.is_empty()).unwrap_or_else(|| "In progress".into()), noshape_ui::role::surface_well(), 3., 20.).debug_selector({
+                d.when_some(props.part_number.filter(|t| !t.is_empty()), |d, t| d.child(pill(t, noshape_ui::role::row_number(), 4.)))
+                    .child(pill(props.meta.state.clone().filter(|t| !t.is_empty()).unwrap_or_else(|| "In progress".into()), noshape_ui::role::surface_well(), 3.).debug_selector({
                         let id = b.id.clone();
                         move || format!("part-state-{id}")
                     }))
