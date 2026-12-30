@@ -1,15 +1,35 @@
  shows only the inputs that affect Extrude 1.	 は、Extrude 1 に影響する入力だけを表示します。
  shows the inputs that affect Extrude 1, and also those for Extrude 10, Extrude 11 and so on.	 は、Extrude 1 に影響する入力と、Extrude 10、Extrude 11 などの入力も表示します。
+(Drawing)	（図面）
+(Parent)	（親）
+(Sheet)	（シート）
 1 Character	1 文字
 2 Characters	2 文字
 2 point centerline	2 点の中心線
 3 Characters	3 文字
 4 Characters	4 文字
+45 degree content	45 度の内容
+45 degree style	45 度のスタイル
 5 Characters	5 文字
 A cutting line can have jogs.	切断線には折り曲げを付けられます。
 A part number belongs to one type of object. Resetting that type:	部品番号は 1 種類のオブジェクトに属します。その種類をリセットすると:
 A profile keeps the display settings for this computer. The one you select is used at once.	プロファイルはこのコンピューターの表示設定を保存します。選択したものがすぐに使われます。
 A protected workspace can't be edited directly. Changes come in from another workspace by merging:	保護されたワークスペースは直接編集できません。変更は別のワークスペースからマージします:
+A section view can only move together with its parent view	断面ビューは親ビューと一緒にのみ移動できます
+AEC 8 x 16 Block elev	AEC ブロック 8 x 16
+AEC 8 x 8 Block elev	AEC ブロック 8 x 8
+AEC Herringbone	AEC ヘリンボーン
+AEC Parquet	AEC 寄木
+AEC Roof shingle	AEC 屋根材
+AEC Roof wood shake	AEC 木製屋根材
+ANSI (Drawing)	ANSI (図面)
+ANSI31 general	ANSI31 一般
+ANSI32 steel	ANSI32 鋼
+ANSI33 bronze/ brass/ copper	ANSI33 青銅/真鍮/銅
+ANSI34 rubber/ plastic	ANSI34 ゴム/プラスチック
+ANSI37 lead/ alloys	ANSI37 鉛/合金
+ANSI38 aluminium	ANSI38 アルミニウム
+Absolute	絶対
 Add a flat tab to a sheet metal wall, or join two walls with one.	シートメタルの壁に平らなタブを追加するか、2 つの壁をタブでつなぎます。
 Add a plane to sketch on or measure from, placed by the geometry you select.	スケッチや計測に使う平面を追加します。位置は選択したジオメトリで決まります。
 Add a point with a direction to a part or surface. Assemblies use it to line parts up.	パーツやサーフェスに向きを持つ点を追加します。アセンブリでパーツの位置合わせに使います。
@@ -17,30 +37,175 @@ Add a point with a direction to a part, surface or sketch. Mates use it to line 
 Add a point.	点を追加します。
 Add a wall with a bend along each sheet metal edge you select.	選択したシートメタルの各エッジに、曲げ付きの壁を追加します。
 Add corner plates that strengthen the joint between two frame segments. Select the edge where they meet.	2 つのフレームセグメントの接合部を補強するコーナープレートを追加します。交わるエッジを選択してください。
+Add datums or datum targets to build an inspection table	データムまたはデータムターゲットを追加して検査テーブルを作成
+Add dimensions and annotations to build an MBD status table.	寸法と注釈を追加して MBD ステータステーブルを作成します。
+Add drawing annotations and dimensions to build an inspection table	図面の注釈と寸法を追加して検査テーブルを作成
+Add instances from BOM	部品表からインスタンスを追加
+Add jog	折り曲げを追加
+Add leader	引出線を追加
 Add mirrored copies of parts or subassemblies across a plane. You choose how each one is mirrored.	平面の反対側にパーツやサブアセンブリのミラーコピーを追加します。それぞれのミラー方法を選べます。
+Add node	ノードを追加
 Add parts, assemblies, sketches or surfaces from this document or another one, or standard parts such as screws.	このドキュメントや別のドキュメントのパーツ、アセンブリ、スケッチ、サーフェス、またはねじなどの標準パーツを追加します。
+Add revision callout	リビジョンコールアウトを追加
+Add row	行を追加
+Add sheet	シートを追加
+Add stacked callouts	積み重ねコールアウトを追加
+Add stacked callouts...	積み重ねコールアウトを追加...
 Add the drawing in a DXF or DWG file to this sketch.	DXF または DWG ファイルの図面をこのスケッチに追加します。
 Add the line where a face or surface crosses the sketch plane.	面やサーフェスがスケッチ平面と交差する位置に線を追加します。
 Add to ordinate dimension group	累進寸法グループに追加
+Add to ordinate group	累進寸法グループに追加
 Add, change or remove materials in the file, then save it.	ファイルで材料を追加、変更、または削除して保存します。
 Adds a dimension to any kind of curve.	あらゆる種類のカーブに寸法を追加します。
+Adjust linestyle	線のスタイルを調整
+Adjust linestyle...	線のスタイルを調整...
+Align centermark	中心マークを整列
+Align centermark cancelled: select a straight edge	中心マークの整列をキャンセルしました: 直線エッジを選択してください
+Align centermark: select a line or edge	中心マークを整列: 線またはエッジを選択
+Align horizontally	水平に整列
+Align vertically	垂直に整列
+Align views	ビューを整列
+Align views cancelled	ビューの整列をキャンセルしました
+Align views: select the view to align with	ビューを整列: 揃える基準のビューを選択
+Align with dimension line	寸法線に揃える
+Aligned dimension	平行寸法
+Aligned section failed	整列断面に失敗しました
+Aligned section failed: __reason__	整列断面に失敗しました: __reason__
+All MBD requirements are visible in the drawing.	すべての MBD 要件が図面に表示されています。
+All annotations	すべての注釈
+All around	全周
+All bend lines	すべての曲げ線
+All dimensions	すべての寸法
 All earlier revisions become obsolete and can be released again. You can still see their history.	以前のリビジョンはすべて廃止され、再びリリースできるようになります。履歴は引き続き表示できます。
+All lowercase	すべて小文字
+All over	全面
+All tables	すべてのテーブル
+All targets	すべてのターゲット
+All uppercase	すべて大文字
+All views	すべてのビュー
+All views in a hole table must be of a common singular part	穴テーブルのビューはすべて同じ 1 つのパーツのものでなければなりません
+Aluminium	アルミニウム
 An angular section needs two points for its cutting line.	角度付きの断面では、切断線に 2 点が必要です。
 An assembly file doesn't hold its parts. Put it in a zip together with every file it uses, then import the zip.	アセンブリファイルには部品が含まれていません。使用しているすべてのファイルと一緒に zip にまとめ、その zip をインポートしてください。
+Anchor:	アンカー:
+Angle (°)	角度 (°)
+Angle precision	角度の精度
+Angle x Length	角度 x 長さ
+Angle:	角度:
+Angular	角度
+Angular cut line	角度付き切断線
+Angular dimension	角度寸法
+Angular precision	角度の精度
+Angular section views can't be created from views with breaks	破断のあるビューから角度付き断面ビューは作成できません
+Angular tolerance precision	角度許容差の精度
+Angularity	傾斜度
+Annotations	注釈
+Annotations cannot be replicated to the source view	複製元のビューには注釈を複製できません
+Annotations from the model have been disabled on this view.	このビューではモデルの注釈が無効になっています。
+Apply parent view section cut	親ビューの断面カットを適用
+April	4 月
+Arc condition	円弧の条件
+Arc condition (end __n__)	円弧の条件 (端 __n__)
+Area size:	領域のサイズ:
+Arrow style	矢印のスタイル
+Arrowhead	矢尻
+Assign number	番号を割り当て
+August	8 月
+Auto centerlines (Parts)	自動中心線 (パーツ)
+Auto centermarks (Parts)	自動中心マーク (パーツ)
+Automatic inspection items	自動検査項目
+Auxiliary	補助
+Auxiliary views	補助ビュー
+Auxiliary views can't be created from detail or break views	詳細ビューまたは破断ビューから補助ビューは作成できません
+BOM : __name__	部品表: __name__
+BOM data	部品表のデータ
 BOM table	部品表テーブル
+BOM table properties	部品表テーブルのプロパティ
+BOM table properties...	部品表テーブルのプロパティ...
+BOM table property	部品表テーブルのプロパティ
+BOM table reference	部品表テーブルの参照
+BOM tables	部品表テーブル
+Balloon	バルーン
+Bead joint	ビード溶接
 Bend a sheet metal part along a line.	シートメタルパーツを線に沿って曲げます。
+Bend lines	曲げ線
+Bend lines (Parts)	曲げ線 (パーツ)
+Bend notes	曲げ注記
+Bend notes (Parts)	曲げ注記 (パーツ)
+Bend tangent edges	曲げの接線エッジ
+Best performance	パフォーマンス優先
+Best quality	品質優先
+Bevel flare groove	レ形フレア開先
+Bevel groove	レ形開先
+Bolt circle	ボルトサークル
+Border color	枠の色
+Border frame	境界の枠
+Border shape	枠の形状
+Border size	枠のサイズ
+Border zone	境界のゾーン
+Border zones	境界のゾーン
+Bottom left	左下
+Bottom to top	下から上
+Box	ボックス
+Break dimension	寸法線を分割
+Break dimension by default	既定で寸法線を分割
+Break line	破断線
+Break line type	破断線のタイプ
+Break lines	破断線
+Break views	破断ビュー
+Break views can't be created from detail views	詳細ビューから破断ビューは作成できません
+Break views can't be created on views with angular section lines	角度のある断面線を持つビューに破断ビューは作成できません
 Bring points and curves together so they touch.	点や曲線を接するように一致させます。
+Bring to front	最前面へ移動
 Brings a DXF or DWG file's contents into the drawing as drawing entities.	DXF または DWG ファイルの内容を、図面の図形として図面に取り込みます。
+Broken-out section failed: __reason__	部分断面に失敗しました: __reason__
+Broken-out sections can't be created from section, detail or aligned section views	断面、詳細、整列断面ビューから部分断面は作成できません
 Build a frame by running a profile, such as a tube or a beam, along lines and edges. Choose how the corners join and where the ends are trimmed.	チューブや梁などのプロファイルを線やエッジに沿って通し、フレームを作成します。角のつなぎ方と端のトリム位置を選べます。
+Bullets	行頭文字
+C Length	C 長さ
+Callouts	コールアウト
+Cell	セル
 Center a part between two faces, such as a tab in a slot. Select the part's two faces first, then the slot's.	スロット内のタブのように、パーツを 2 つの面の中央に配置します。先にパーツの 2 面、次にスロットの 2 面を選択してください。
+Centerlines	中心線
+Centermark circle	中心マークと円
+Centermarks	中心マーク
+Centimeters	センチメートル
+Chamfer dimensions	面取り寸法
+Change configuration...	コンフィギュレーションを変更...
 Change the radius of rounded edges, or remove the rounding. Handy for imported parts.	丸めたエッジの半径を変更するか、丸みを除去します。インポートしたパーツに便利です。
 Change the shape and size of the cutout at one sheet metal corner.	シートメタルの 1 つのコーナーにある切り欠きの形状とサイズを変更します。
 Change the shape and size of the cutout at the end of one bend.	1 つの曲げの端にある切り欠きの形状とサイズを変更します。
 Change the value in the dialog if needed.	必要ならダイアログで値を変更します。
+Change to version	バージョンに変更
+Change to version : __name__	バージョンを変更: __name__
+Characteristics	特性
+Characters	文字
 Check their results before you rely on them.	結果は、確認してから使用してください。
+Chipping	はつり
+Choose another sheet	別のシートを選択してください
+Circle centerline	円の中心線
+Circle-Circle	円-円
+Circle/ellipse/arc __n__	円/楕円/円弧 __n__
+Circular centermark	円形中心マーク
+Circular runout	円周振れ
+Click a closed sketch region for the detail profile	詳細プロファイルにする閉じたスケッチ領域をクリック
+Click a corner	角をクリック
+Click a curve or point to trim it	曲線または点をクリックしてトリム
+Click a dimension, an edge, a point or a face for the leader, or click to place the geometric tolerance	引出線の寸法、エッジ、点、面のいずれかをクリックするか、クリックして幾何公差を配置
+Click a line end to start the tangent arc	線の端をクリックして接線円弧を開始
+Click a point for the leader, or click to place the note	引出線の点をクリックするか、クリックして注記を配置
+Click a point on the leg revolved into the view plane	ビュー平面へ回転する側の線上の点をクリック
+Click a point on the leg the view looks at	ビューが正面から見る側の線上の点をクリック
 Click a spline or a Bezier's control lines to add another point to shape it with.	スプラインやベジェ曲線の制御線をクリックして、形を調整する点を追加します。
+Click a spline to add a point	スプラインをクリックして点を追加
+Click an edge or an extension line the symbol sits on, or a face for a leader	記号を載せるエッジまたは寸法補助線をクリックするか、引出線にする面をクリック
+Click and drag to place the image	クリックしてドラッグし、画像を配置
 Click and drag to set the image's size and position.	クリックしてドラッグし、画像のサイズと位置を決めます。
 Click both ends of the arc, then a point it passes through.	円弧の両端をクリックしてから、通過する点をクリックします。
+Click in a view to place the cutting line	ビュー内をクリックして切断線を配置
+Click in space to add a target	空白部分をクリックしてターゲットを追加
+Click in the drawing to place the table	図面内をクリックしてテーブルを配置
+Click in the view to place the two break lines	ビュー内をクリックして2本の破断線を配置
 Click on the sheet to place the BOM.	シートをクリックして部品表を配置します。
 Click on the sheet to place the custom table.	シートをクリックしてカスタムテーブルを配置します。
 Click on the sheet to place the cut list.	シートをクリックしてカットリストを配置します。
@@ -50,60 +215,222 @@ Click on the sheet to place the view.	シートをクリックしてビューを
 Click one corner of the rectangle, then the opposite one.	長方形の 1 つの角をクリックしてから、対角の角をクリックします。
 Click one corner.	1 つの角をクリックします。
 Click points to set where the cutting line runs.	点をクリックして切断線の位置を決めます。
+Click points; double-click or Esc ends the spline	点をクリック、ダブルクリックまたは Esc でスプラインを終了
+Click the center	中心をクリック
 Click the center of the arc, then its start and its end.	円弧の中心をクリックしてから、始点と終点をクリックします。
 Click the center of the circle, then a point on it.	円の中心をクリックしてから、円周上の点をクリックします。
+Click the center of the crop circle in a view	ビュー内でトリミングする円の中心をクリック
+Click the center of the cutting line (e.g. a hole center)	切断線の中心をクリック (穴の中心など)
+Click the center of the detail circle (Esc: pick a closed region)	詳細円の中心をクリック (Esc: 閉じた領域を選択)
 Click the center of the ellipse, then set its length and its width.	楕円の中心をクリックしてから、長さと幅を設定します。
 Click the center of the rectangle, then a corner.	長方形の中心をクリックしてから、角をクリックします。
 Click the center point.	中心点をクリックします。
 Click the check to keep the note.	チェックマークをクリックして注記を確定します。
+Click the diagonal corner	対角の角をクリック
+Click the edge or point the datum is attached to	データムを付けるエッジまたは点をクリック
+Click the edge or point the leader points to	引出線が指すエッジまたは点をクリック
+Click the end of a line or arc	線または円弧の端をクリック
+Click the end of the arc	円弧の終点をクリック
 Click the end point.	終点をクリックします。
+Click the first break line in a view	ビュー内で 1 本目の破断線の位置をクリック
+Click the first corner of the crop rectangle in a view	ビュー内でトリミングする矩形の最初の角をクリック
+Click the first corner of the rectangle (Esc: pick a closed region)	矩形の最初の角をクリック (Esc: 閉じた領域を選択)
+Click the first point of the cutting line in a view	ビュー内で切断線の最初の点をクリック
+Click the first profile point (Esc: pick a closed region)	プロファイルの最初の点をクリック (Esc: 閉じた領域を選択)
+Click the next point; click the first point or double-click to close	次の点をクリック。最初の点をクリックするかダブルクリックすると閉じます
+Click the opposite corner	反対側の角をクリック
 Click the opposite corner.	反対側の角をクリックします。
+Click the points of the closed profile in a view; click the first point (or Enter, double-click) to close it	ビュー内で閉じたプロファイルの点をクリック。最初の点をクリック (または Enter、ダブルクリック) すると閉じます
+Click the points of the crop boundary in a view, then the first point again to close it	ビュー内でトリミング境界の点をクリックし、最後に最初の点をもう一度クリックして閉じる
+Click the points of the cutting line (orthogonal jogs); Enter or double-click to finish	切断線の点をクリック (直角の折り曲げ)。Enter またはダブルクリックで終了
+Click the second break line	2 本目の破断線の位置をクリック
+Click the second point of the cutting line	切断線の 2 番目の点をクリック
 Click the start point.	始点をクリックします。
+Click the target point	ターゲット点をクリック
+Click three points on the circle	円上の 3 点をクリック
+Click to add a segment; Esc ends the line	クリックで線分を追加、Esc で終了
+Click to override the precision and tolerance from the hole feature	クリックして穴フィーチャーの精度と許容差を上書き
+Click to place a sketch point	クリックしてスケッチ点を配置
+Click to place the auxiliary view	クリックして補助ビューを配置
+Click to place the callout	クリックしてコールアウトを配置
+Click to place the datum box	クリックしてデータムの枠を配置
 Click to place the datum.	クリックしてデータムを配置します。
+Click to place the detail view	クリックして詳細ビューを配置
+Click to place the dimension	クリックして寸法を配置
+Click to place the dimension, or select a second entity	クリックして寸法を配置するか、2 つ目のエンティティを選択
+Click to place the geometric tolerance	クリックして幾何公差を配置
+Click to place the note text	クリックして注記の文字を配置
+Click to place the opposite corner	クリックして反対側の角を配置
+Click to place the revision callout	クリックしてリビジョンコールアウトを配置
 Click to place the section view.	クリックして断面ビューを配置します。
+Click to place the surface finish symbol	クリックして表面仕上げ記号を配置
+Click to place the symbol	クリックして記号を配置
 Click to place the symbol.	クリックして記号を配置します。
+Click to place the table	クリックしてテーブルを配置
+Click to place the table (top-left corner)	クリックしてテーブルを配置 (左上の角)
+Click to place the table (top-right corner)	クリックしてテーブルを配置 (右上の角)
 Click to place the table.	クリックしてテーブルを配置します。
+Click to place the target callout	クリックしてターゲットコールアウトを配置
+Click to place the view	クリックしてビューを配置
 Click to set the circle's radius.	クリックして円の半径を決めます。
+Click to set the crop radius	クリックしてトリミングの半径を設定
+Click to set the detail radius	クリックして詳細円の半径を設定
+Click to set the radius	クリックして半径を指定
+Click to start the line	クリックして線を開始
+Click two opposite corners to place the image	対角の 2 点をクリックして画像を配置
 Click where the callout goes.	コールアウトを置く位置をクリックします。
 Click where the point goes.	点を置く位置をクリックします。
 Click where the text goes.	テキストを置く位置をクリックします。
+Clip border to geometry	境界をジオメトリでクリップ
+Clipboard is empty.	クリップボードは空です。
 Close a gap with a surface. Select the edges or curves around it and how smoothly the surface meets each one.	サーフェスで隙間をふさぎます。周囲のエッジや曲線と、それぞれにサーフェスを接続する滑らかさを選択します。
 Close the open ends of frame segments with a plate, inside or outside the tube. Set its thickness, size and corners.	フレームのセグメントの開いた端を、チューブの内側または外側のプレートでふさぎます。厚さ、サイズ、角を設定できます。
 Closed profiles	閉じた輪郭
+Collapse tags	タグをまとめる
 Collapse the Instances list	インスタンスのリストを非表示にする
+Column Left	左に列
+Column Right	右に列
+Column width	列の幅
+Columns Equally	列を均等に
+Comma	カンマ
 Company settings	会社の設定
+Concentricity	同心度
+Concrete	コンクリート
 Connect Claude Code	Claude Code を接続
 Connect Claude Desktop	Claude Desktop を接続
 Connect Codex CLI	Codex CLI を接続
 Connect to coding agents	コーディングエージェントに接続
 Connect to coding agents…	コーディングエージェントに接続…
 Connect two points with a smooth curve. You choose how smoothly it joins at each end.	2 つの点を滑らかな曲線でつなぎます。両端のつながり方の滑らかさを選べます。
+Connected	接続
 Connected agents can use Noshape through its MCP server (noshape mcp): ask them to model a part, edit a drawing or export files.	接続したエージェントは、MCP サーバー（noshape mcp）を通じて Noshape を使用できます。パーツのモデリング、図面の編集、ファイルのエクスポートなどを依頼してください。
+Connecting lines	接続線
+Construction geometry	作図ジオメトリ
+Content row text	内容行の文字
+Copied 1 cell	1 個のセルをコピーしました
+Copied __n__ cells	__n__ 個のセルをコピーしました
+Copper	銅
 Copy a face or surface at a set distance. A distance of 0 makes an exact copy.	面やサーフェスを指定の距離にコピーします。距離を 0 にすると、そのままのコピーになります。
 Copy a mated part, such as a screw, to every other place with the same geometry.	ねじなど合致済みのパーツを、同じジオメトリを持つほかのすべての場所にコピーします。
 Copy lines and curves at a set distance from the originals.	線や曲線を、元から指定の距離にコピーします。
 Copy parts, faces or features to the other side of a plane.	パーツ、面、フィーチャーを平面の反対側にコピーします。
 Copy sketch geometry to the other side of a line or plane.	スケッチのジオメトリを線または平面の反対側にコピーします。
 Copy the edges of a part, face or other sketch into this sketch. They stay linked to the original.	パーツ、面、ほかのスケッチのエッジをこのスケッチにコピーします。コピーは元とリンクされたままになります。
+Copy view	ビューをコピー
+Copy view label	ビューラベルをコピー
+Cosmetic threads	簡易ねじ山
+Could not open __name__: __reason__	__name__ を開けませんでした: __reason__
+Could not open the document: __reason__	ドキュメントを開けませんでした: __reason__
+Count by face	面ごとに数える
+Count by face (Excluding patterns)	面ごとに数える（パターンを除く）
+Count by part	パーツごとに数える
+Count by pattern	パターンごとに数える
+Count by view	ビューごとに数える
+Count type: __label__	カウントの種類: __label__
+Counterbore/Countersink down	座ぐり/皿穴（下）
+Counterbore/Countersink up	座ぐり/皿穴（上）
+Create Drawing:	図面を作成:
+Create a version in __name__.	__name__ にバージョンを作成します。
+Create circle	円を作成
+Create closed polygon	閉じた多角形を作成
+Create closed profile	閉じたプロファイルを作成
+Create closed profile for detail view boundary	詳細ビューの境界となる閉じたプロファイルを作成
+Create rectangle	矩形を作成
+Created in drawing	図面で作成
+Crop view (polygon)	部分ビュー（多角形）
+Crop view (spline)	部分ビュー（スプライン）
+Crop views can't be created from detail, break or flat pattern views	詳細、破断、展開ビューから部分ビューは作成できません
 Crops a view on the sheet to a closed profile.	シート上のビューを閉じた輪郭でトリミングします。
+Cross	十字
+Cross circle	十字と円
+Current state	現在の状態
+Custom table properties	カスタムテーブルのプロパティ
+Custom table properties...	カスタムテーブルのプロパティ...
+Custom table:	カスタムテーブル:
 Custom tables show information from this Part Studio, worked out in FeatureScript. A table you add here is there in all your documents.	カスタムテーブルは、FeatureScript で求めたこの Part Studio の情報を表示します。ここで追加したテーブルは、すべてのドキュメントで使えます。
 Cut a curve into pieces. An open curve needs one point, a closed one needs two.	曲線を分割します。開いた曲線には 1 点、閉じた曲線には 2 点が必要です。
 Cut a flat bevel along edges. Set it by one distance, two distances, or a distance and an angle.	エッジを平らに面取りします。1 つの距離、2 つの距離、または距離と角度で指定します。
 Cut a part, surface or face into pieces with a plane, face, surface or curve.	平面、面、サーフェス、曲線を使って、パーツ、サーフェス、面を分割します。
 Cut a standard thread into a cylinder, starting from the edge you select. You can add a chamfer or an undercut.	選択したエッジから、円柱に規格ねじを切ります。面取りやアンダーカットを追加できます。
+Cut angle	切断角度
+Cut from section	断面からのカット
+Cut list : __name__	カットリスト: __name__
+Cut list table properties	カットリストテーブルのプロパティ
+Cut list table properties...	カットリストテーブルのプロパティ...
+Cut list table property	カットリストテーブルのプロパティ
+Cut list table reference	カットリストテーブルの参照
+Cut list tables	カットリストテーブル
+Cut list:	カットリスト:
 Cut off the corner between two lines. Select the lines or the corner point.	2 本の線の間の角を切り落とします。線または角の点を選択します。
 Cuts a closed profile out of a view on the sheet, down to a set depth.	シート上のビューから、閉じた輪郭を設定した深さまで切り取ります。
+Cutting line label	切断線のラベル
+Cutting lines	切断線
+Cylindricity	円筒度
 Dark mode is on for now. To keep it, set it in your preferences.	ダークモードは一時的に有効です。維持するには、設定で選択してください。
 Dark mode isn't finished yet. A drawing's sheet stays light.	ダークモードはまだ完成していません。図面のシートは明るいままです。
 Dark text on a light background.	明るい背景に暗い文字。
+Dash lines	破線
+Dashed	破線
+Dashes	破線の線分
+Datum size	データムのサイズ
+Datum style	データムのスタイル
+Datum target	データムターゲット
+Datum target area	データムターゲット領域
+December	12 月
+Decimal	小数
+Delete break	破断を削除
+Delete hatch	ハッチングを削除
+Delete hatch __n__	ハッチング __n__ を削除
+Delete image	画像を削除
+Delete leader	引出線を削除
+Delete note	注記を削除
 Delete parts or surfaces. A composite part can also be split back into its pieces.	パーツやサーフェスを削除します。複合部品を元の要素に分割し直すこともできます。
+Delete sheet	シートを削除
+Delete sheets	シートを削除
+Delete table	テーブルを削除
+Delete view	ビューを削除
 Deleting the origin deletes the whole group.	原点を削除すると、グループ全体が削除されます。
+Depth of section cut	断面カットの深さ
+Depth: up to the selected point	深さ: 選択した点まで
 Describe your document here, or leave notes for others. You can use Markdown.	ここにドキュメントの説明や、他の人へのメモを書きます。Markdown を使用できます。
 Design a new part inside this assembly, with the parts around it as a reference.	周囲のパーツを参照しながら、このアセンブリ内で新しいパーツを設計します。
+Detail	詳細
+Detail __label__	詳細 __label__
+Detail profile label	詳細プロファイルのラベル
+Detail profile lines	詳細プロファイルの線
+Detail profile style	詳細プロファイルのスタイル
+Detail views	詳細ビュー
+Detail views can't be created from detail views	詳細ビューから詳細ビューは作成できません
+Diameter and radial dimensions	直径寸法と半径寸法
+Diameter distance:	直径の距離:
+Diameter size	直径のサイズ
+Diamond	ひし形
+Dimension location	寸法の位置
+Dimension palette	寸法パレット
+Dimension style	寸法のスタイル
+Dimension units	寸法の単位
+Dimensions	寸法
+Direction lay	筋目の方向
+Display as foreshorten diameter	短縮直径として表示
+Display as regular diameter	通常の直径として表示
+Display state	表示状態
 Distance measures straight from one entity to another. Length adds up the lengths of the entities you select.	「距離」は 2 つのエンティティ間の直線距離を測定します。「長さ」は選択したエンティティの長さを合計します。
+Distance:	距離:
+Dots	点
+Dotted	点線
+Double Circle	二重円
+Double J groove	両面 J 形開先
+Double U groove	両面 U 形開先
+Double V groove	両面 V 形開先
+Double bevel groove	両面レ形開先
+Double circle	二重円
+Double flare V	両面 V 形フレア
+Double flare bevel	両面レ形フレア
 Double-click a cell to change its note.	セルをダブルクリックして注記を変更します。
 Double-click to finish at a point.	ダブルクリックするとその点で終了します。
 Double-click to finish the spline.	ダブルクリックしてスプラインを終了します。
+Down	下
+Down bend lines	下向きの曲げ線
 Draft	抜き勾配
 Drag a box and type. You can choose the font and style.	ドラッグして枠を作り、文字を入力します。フォントとスタイルを選べます。
 Drag a part onto another one to join them. They snap together at their mate connectors with the mate type you choose.	パーツを別のパーツにドラッグして結合します。選んだ種類の合致で、合致コネクタどうしがスナップします。
@@ -113,6 +440,8 @@ Drag the callout into place.	コールアウトをドラッグして配置しま
 Drag the grips at its ends to change the centerline's length.	両端のグリップをドラッグして中心線の長さを変更します。
 Drag the point to move it.	点をドラッグして移動します。
 Drag the view into place.	ビューをドラッグして配置します。
+Drag to place the callout and click	ドラッグしてコールアウトの位置を決め、クリック
+Drag to the side to view from and click to place	見る側へドラッグし、クリックして配置
 Drag, then click where the origin's text goes.	ドラッグし、原点のテキストを置く位置をクリックします。
 Draw a circle through three points.	3 つの点を通る円を描きます。
 Draw a curve where surfaces or faces cross.	サーフェスや面が交差する位置に曲線を描きます。
@@ -135,8 +464,20 @@ Draw in 2D on a plane, a flat face or a mate connector. Most parts start with a 
 Draw one side at any angle, then set how wide the rectangle is.	1 辺を任意の角度で描いてから、長方形の幅を設定します。
 Draw part of an ellipse. Set its center, length and width, then where the arc starts and ends.	楕円の一部を描きます。中心、長さ、幅を設定してから、円弧の始点と終点を指定します。
 Draw the profile inside the view you want to detail.	詳細を示すビューの中に輪郭を描きます。
+Drawing approved by	図面の承認者
+Drawing approved date	図面の承認日
+Drawing date drawn	図面の作図日
+Drawing description	図面の説明
+Drawing drawn by	図面の作図者
+Drawing last changed by	図面の最終変更者
+Drawing last changed date	図面の最終変更日
+Drawing name	図面名
+Drawing part number	図面のパーツ番号
 Drawing properties	図面のプロパティ
 Drawing properties...	図面のプロパティ...
+Drawing revision	図面のリビジョン
+Drawing state	図面の状態
+Drawing units	図面の単位
 Draws a centerline between two points.	2 点の間に中心線を描きます。
 Draws a centerline from two edges.	2 つのエッジから中心線を描きます。
 Draws a circle from two clicks.	2 回のクリックで円を描きます。
@@ -144,65 +485,274 @@ Draws a circular centerline from two points.	2 点から円形の中心線を描
 Draws a circular centerline through a bolt circle.	ボルト穴の配置円を通る円形の中心線を描きます。
 Draws a rectangle from two corner clicks.	2 つの角をクリックして長方形を描きます。
 Draws a spline through several points.	複数の点を通るスプラインを描きます。
+Dual	デュアル
+Dual dimension	デュアル寸法
+Dual unit	デュアル単位
+Dual unit (Drawing)	デュアル単位 (図面)
+Duplicate cells	セルを複製
+Duplicate sheet	シートを複製
+Edge condition	エッジの状態
+Edge condition symbols	エッジ状態記号
+Edge extension	エッジの延長
+Edit aligned section	整列断面を編集
+Edit aligned section...	整列断面を編集...
+Edit annotation	注釈を編集
+Edit auxiliary view	補助ビューを編集
+Edit auxiliary view...	補助ビューを編集...
+Edit callout	コールアウトを編集
+Edit cell	セルを編集
+Edit closed profile	閉じたプロファイルを編集
+Edit crop	トリミングを編集
+Edit crop...	トリミングを編集...
+Edit cutting line	切断線を編集
+Edit datum target	データムターゲットを編集
+Edit detail view	詳細ビューを編集
+Edit detail...	詳細を編集...
+Edit dimension	寸法を編集
+Edit edge condition symbol	エッジ状態記号を編集
+Edit geometric tolerance	幾何公差を編集
 Edit hatch	ハッチングを編集
 Edit hatch region...	ハッチング領域を編集...
 Edit hatch section...	断面のハッチングを編集...
+Edit hole callout	穴コールアウトを編集
+Edit inspection item	検査項目を編集
+Edit note	注記を編集
+Edit note...	注記を編集...
+Edit revision table	リビジョンテーブルを編集
+Edit section	断面を編集
+Edit section...	断面を編集...
+Edit surface finish	表面仕上げを編集
+Edit title block	表題欄を編集
+Edit view reference indicator	ビュー参照インジケータを編集
+Edit weld symbol	溶接記号を編集
+Edit...	編集...
+Electric	電気
+Enter new inspection item identifier and then select the item to renumber	新しい検査項目の識別子を入力し、番号を付け直す項目を選択
+Enter the depth in the panel, or click a point that sets the depth (up to entity)	パネルに深さを入力するか、深さを決める点をクリック (エンティティまで)
+Entities to include	含めるエンティティ
 Environment maps	環境マップ
+Error	エラー
 Every Part Studio and Assembly in this workspace can use these variables. New ones can too.	このワークスペースのすべての Part Studio とアセンブリでこれらの変数を使えます。新しく作るものでも使えます。
 Every part and assembly becomes a document of its own. A large assembly can give you more documents than you can keep track of.	各パーツと各アセンブリがそれぞれ 1 つのドキュメントになります。大きなアセンブリでは、管理しきれない数になることがあります。
 Everything that uses __partStudioName__ will go back to the default value of __inputName__, "__valueOfDefault__".	__partStudioName__ を使用するすべての場所で、__inputName__ が既定値「__valueOfDefault__」に戻ります。
+Exclude callouts	コールアウトを除外
+Exclude from cut	カットから除外
+Excluded parts	除外したパーツ
+Explode note	注記を分解
+Explode/Position	分解/位置
+Exploded lines	分解線
+Exploded view	分解ビュー
+Export completed	エクスポートが完了しました
+Export drawing	図面をエクスポート
+Export failed	エクスポートに失敗しました
+Export inspection list	検査リストをエクスポート
+Extended lines	延長線
+Extension past line	線からの延長
+Failed to resolve display state.	表示状態が見つかりませんでした。
+Failed to resolve exploded view.	分解ビューが見つかりませんでした。
+Failed to resolve image target tab	画像のタブが見つかりませんでした
+Failed to resolve part.	パーツを解決できませんでした。
+Faulty parts	不良パーツ
+Feature Studio:	Feature Studio:
+February	2 月
+Feet	フィート
+Feet and inches	フィートとインチ
 Fill in the control frames in the dialog.	ダイアログで公差記入枠に入力します。
 Fill in the edge condition in the dialog.	ダイアログでエッジ状態を入力します。
 Fill in the surface finish in the dialog.	ダイアログで表面粗さを入力します。
 Fill in the weld symbol in the dialog.	ダイアログで溶接記号を入力します。
 Fill the space closed off by faces, surfaces and parts to make a solid.	面、サーフェス、パーツで囲まれた空間を埋めてソリッドを作成します。
+Filled	塗りつぶし
+Filled dot	塗りつぶし点
+Fillet joint	すみ肉溶接
 Fills closed areas with a hatch.	閉じた領域をハッチングで塗りつぶします。
 Finish the flexible PCB so you can go on with other features. You can also show it unfolded.	フレキシブル PCB を仕上げて、ほかのフィーチャーに進めるようにします。展開して表示することもできます。
 Finish the sheet metal so you can go on with other features. What you add afterwards doesn't show in the flat pattern or the table.	シートメタルを仕上げて、ほかのフィーチャーに進めるようにします。これ以降に追加したものは、フラットパターンや表に表示されません。
+Fit (Tolerance only)	はめあい (許容差のみ)
 Fit a smooth surface to points or a mesh, within a tolerance you set.	指定した許容差内で、点やメッシュに滑らかなサーフェスを合わせます。
+Fit class tolerance precision	はめあい許容差の精度
+Fit standard	はめあい規格
+Fit to content	内容に合わせる
+Fit tolerance precision	はめあい許容差の精度
 Fits the size to a hole. Turn it on, then select the hole's edge or its round face.	サイズを穴に合わせます。オンにしてから、穴のエッジまたは円筒面を選択します。
 Fix two parts together so they can't move against each other.	2 つのパーツが互いに動かないように固定します。
+Fixed corner	固定する角
+Flag	フラグ
+Flag note	フラグ注記
+Flag notes	フラグ注記
+Flat pattern of __name__	__name__ のフラットパターン
+Flat pattern views	フラットパターンビュー
+Flatness	平面度
+Flip X direction	X 方向を反転
+Flip Y direction	Y 方向を反転
+Flip arrows	矢印を反転
+Flip identification line	識別線を反転
+Flip measurement from reference line	参照線からの計測を反転
+Flip symbol	記号を反転
 Fold over the edge of a sheet metal part to make it stiffer and safe to touch.	シートメタルパーツの縁を折り返して、剛性を高め、安全に触れられるようにします。
+Follow assembly	アセンブリに従う
+Follow parent	親ビューに従う
+Font	フォント
 For a datum target, set its origin, its X and Y directions and its distance.	データムターゲットでは、原点、X 方向と Y 方向、距離を設定します。
 For a leader, select an edge or other geometry to anchor it.	引出線を付けるには、固定先のエッジなどの形状を選択します。
 For a note without a leader, click an empty spot.	引出線なしの注記では、何もない位置をクリックします。
 For an exact name, use quotation marks: :part "Part 1 <1>". Filters combine: :part :hidden finds hidden parts.	名前を正確に検索するには引用符を使用します: :part "Part 1 <1>"。フィルターは組み合わせられます: :part :hidden は非表示のパーツを検索します。
 For example, 	例: 
+Foreshorten	短縮
+Foreshortened diameter	短縮直径
+Foreshortened diameter dimension	短縮直径寸法
+Foreshortened radial dimension	短縮半径寸法
+Form centermarks	フォームの中心マーク
+Form down	フォーム下向き
+Form tear	フォームの切れ目
+Form up	フォーム上向き
+Format cells	セルの書式設定
+Format painter: select the destinations, then the checkmark	書式のコピー: 適用先を選択し、チェックマークをクリック
+Format painter: select the dimension or annotation to copy from	書式のコピー: コピー元の寸法または注釈を選択
+Formats	形式
+Gap distance	ギャップの距離
+Gap size	ギャップのサイズ
+Gaps and extensions	ギャップと延長
+Geometric tolerances	幾何公差
+Geometry gap	ジオメトリのギャップ
 Give a selection a name so other features in this Part Studio can use it.	選択に名前を付けて、この Part Studio のほかのフィーチャーで使えるようにします。
 Give a surface or a face thickness to make it solid.	サーフェスや面に厚みを付けてソリッドにします。
 Give a value a name. Type # and the name in any number field to use it.	値に名前を付けます。数値フィールドに # と名前を入力すると使えます。
 Give circles and arcs the same center, or put a point at the center.	円や円弧の中心を揃えるか、中心に点を置きます。
+Glass	ガラス
+Grated area	格子領域
+Gray	グレー
+Grinding	研削
+Group annotation	注釈をグループ化
 Group parts, surfaces, curves, points or meshes so they act as one part. A closed group hides its pieces, an open one keeps them usable.	パーツ、サーフェス、曲線、点、メッシュをまとめて 1 つのパーツとして扱います。閉じたグループは中の要素を隠し、開いたグループは引き続き使用できます。
+Hammering	ハンマー仕上げ
+Hatch __n__	ハッチング __n__
+Hatch pattern	ハッチパターン
 Hatches	ハッチング
+Header row	ヘッダー行
+Header row text	ヘッダー行の文字
+Hex	Hex
+Hexagon	六角形
+Hidden	非表示
+Hidden edges	隠れたエッジ
+Hidden line removal failed: __reason__	隠線処理に失敗しました: __reason__
+Hidden lines	隠線
+Hidden parts	非表示のパーツ
+Hide auto centermarks	自動中心マークを非表示
+Hide bend lines	曲げ線を非表示
+Hide bend notes	曲げ注記を非表示
+Hide centerlines	中心線を非表示
+Hide dimension	寸法を非表示
+Hide faulty parts	不良パーツを非表示
+Hide hidden lines	隠線を非表示
+Hide offset cut lines	オフセット切断線を非表示
+Hide part intersections	パーツの交差を非表示
+Hide property background	プロパティの背景を非表示
+Hide property placeholder	プロパティのプレースホルダーを非表示
+Hide revision callouts	リビジョンコールアウトを非表示
+Hide revision callouts no longer shown in the table	テーブルに表示されなくなったリビジョンコールアウトを非表示
+Hide shaded view	シェーディングビューを非表示
+Hide sketch points	スケッチの点を非表示
+Hide sketches	スケッチを非表示
+Hide threads	ねじ山を非表示
 Hides the drawing's inspection items.	図面の検査アイテムを非表示にします。
+Hole table properties	穴テーブルのプロパティ
+Hole table properties...	穴テーブルのプロパティ...
+Hole tables	穴テーブル
+Hole/thread callout location	穴/ねじ山コールアウトの位置
+Hole/thread callouts	穴/ねじのコールアウト
+Holes to exclude	除外する穴
+Holes to exclude: __n__	除外する穴: __n__
 Hollow out a part. Select the faces to open and set the wall thickness.	パーツの中を空洞にします。開く面を選択し、壁の厚さを設定します。
+Honeycomb	ハニカム
+Horizontal alignment	水平方向の配置
+Horizontal cut line	水平切断線
+Horizontal padding	水平方向の余白
+Horizontal to...	水平に揃える基準...
+Horizontally	水平方向
+Houndstooth	千鳥格子
 Hover an annotation and click to place its inspection item. Or pick Automatic and a scope, and click to place them all.	注釈にポインターを合わせてクリックすると、検査アイテムを配置します。または「自動」と範囲を選び、クリックしてすべて配置します。
 Hover over a part or select it to see its mates.	パーツにカーソルを合わせるか選択すると、その合致が表示されます。
+ISO (Drawing)	ISO (図面)
+ISO Basic	ISO 基本
+ISO material removal prohibited	ISO 除去加工は禁止
+ISO material removal required	ISO 除去加工が必要
 If you want, set a Template, Type, Order or Fixed corner.	必要なら、テンプレート、タイプ、順序、固定する角を設定します。
+Image properties	画像のプロパティ
+Image properties...	画像のプロパティ...
+Import and export	インポートとエクスポート
 Import the DXF or DWG file into a document.	DXF または DWG ファイルをドキュメントにインポートします。
+Import...	インポート...
+In line	一直線上
 In the dialog, select the file to bring in.	ダイアログで、取り込むファイルを選択します。
 In the file, dimensions may be out of scale in views whose scale isn't the sheet's.	ファイルでは、シートと縮尺が異なるビューの寸法の縮尺が合わないことがあります。
 In the section dialog, pick horizontal, vertical or angular.	断面のダイアログで、水平、垂直、角度付きのいずれかを選びます。
 In the table dialog set the rows and columns, and a title row and header row if you want them.	テーブルのダイアログで行と列を設定し、必要ならタイトル行とヘッダー行も設定します。
+Inches	インチ
+Inches (Drawing)	インチ (図面)
+Inches fractional	インチ（分数）
+Include border	境界を含める
+Indicator	インジケータ
+Indicator arrowhead	インジケータの矢尻
+Indicator lines	インジケータの線
+Indicator style	インジケータのスタイル
+Insert BOM for __name__ ...	__name__ の部品表を挿入…
+Insert DXF or DWG failed: __reason__	DXF または DWG の挿入に失敗しました: __reason__
+Insert column left	左に列を挿入
+Insert column right	右に列を挿入
+Insert custom table of __name__ ...	__name__ のカスタムテーブルを挿入…
+Insert image failed: __reason__	画像を挿入できませんでした: __reason__
+Insert row above	上に行を挿入
+Insert row below	下に行を挿入
+Insert sheet	シートを挿入
+Insert symbol	記号を挿入
+Insert view defaults	ビュー挿入の既定値
+Inserted __n__ entities and __m__ notes from __file__	__file__ から __n__ 個のエンティティと __m__ 個のノートを挿入しました
 Inspection	検査
+Inspection dimension	検査寸法
+Inspection items	検査項目
 Install command line tool	コマンドラインツールをインストール
 Install command line tool…	コマンドラインツールをインストール…
 Install the noshape command	noshape コマンドをインストール
+Instance count:	インスタンス数:
+Instance property	インスタンスのプロパティ
+Insulation	断熱材
+Invalid angle	無効な角度
+Invalid depth	無効な深さ
+Invalid origin selected. Angle datum target origin must be an arc or circle center.	無効な原点が選択されました。角度付きデータムターゲットの原点は、円弧または円の中心でなければなりません。
+Iron	鉄
 Item No.	アイテム番号
+Item parsing	項目の解析
+J groove	J 形開先
+January	1 月
+Jogged section view	段付き断面ビュー
 Join a spline or conic to its neighbor so the curve bends equally on both sides.	スプラインや円錐曲線を隣の曲線につなぎ、両側の曲がり方が等しくなるようにします。
 Join a spline or conic to its neighbor with the smoothest transition. The curvature also changes at the same rate on both sides.	スプラインや円錐曲線を隣の曲線に最も滑らかにつなぎます。曲率の変化の割合も両側で等しくなります。
 Join connected edges, sketch lines and curves into one curve.	つながったエッジ、スケッチの線、曲線を 1 本の曲線に結合します。
 Join parts or surfaces, cut one from another, or keep only where they overlap.	パーツやサーフェスを結合する、一方で他方を切り取る、または重なる部分だけを残します。
+Joint spacer	継手スペーサー
+July	7 月
+June	6 月
 Keep a part flat on a plane, where it can slide and turn. The first part you select moves, the second stays.	パーツを平面上に保ったまま、スライドと回転ができるようにします。最初に選択したパーツが動き、2 つ目は固定されます。
 Keep clicking to chain more lines.	続けてクリックすると線がつながります。
 Keep two parts parallel. They can still slide in any direction and turn while parallel.	2 つのパーツを平行に保ちます。平行のまま、どの方向にもスライドや回転ができます。
 Keep two parts touching at the faces, edges or points you select.	選択した面、エッジ、点で 2 つのパーツが接した状態を保ちます。
 Keeps models upright when they come from a program where Y points up, such as SOLIDWORKS, Creo or Inventor.	SOLIDWORKS、Creo、Inventor など、Y 軸が上を向くプログラムで作成したモデルの向きを保ちます。
+Label	ラベル
 Labels a hole or thread with a dimensional callout.	穴やねじに寸法のコールアウトを付けます。
+Leader	引出線
+Leading and trailing zeros	先頭と末尾のゼロ
+Length leading zeros	長さの先頭のゼロ
 Length of the first dash in construction lines.	作図線の最初の線分の長さです。
 Length of the first gap in construction lines.	作図線の最初の間隔の長さです。
 Length of the second dash in construction lines.	作図線の 2 番目の線分の長さです。
 Length of the second gap in construction lines.	作図線の 2 番目の間隔の長さです。
+Length precision	長さの精度
+Length tolerance leading zeros	長さ許容差の先頭のゼロ
+Length tolerance trailing zeros	長さ許容差の末尾のゼロ
+Length trailing zeros	長さの末尾のゼロ
+Length x Angle	長さ x 角度
+Length x Length	長さ x 長さ
 Lengthen a line or curve until it meets the next one. If there is none, it ends where you let go.	線や曲線を次の線や曲線に当たるまで延長します。当たるものがない場合は、ボタンを離した位置が端になります。
 Let a part slide along one axis without turning. The first part you select moves, the second stays.	パーツが回転せずに 1 つの軸に沿ってスライドできるようにします。最初に選択したパーツが動き、2 つ目は固定されます。
 Let a part turn around an axis and slide along it. The first part you select moves, the second stays.	パーツが軸の周りに回転し、軸に沿ってスライドできるようにします。最初に選択したパーツが動き、2 つ目は固定されます。
@@ -212,15 +762,34 @@ Let a pin turn and slide along a slot. Select the pin first, then the slot.	ピ�
 Let searches for published FeatureScript find this version's custom features and tables.	公開済みの FeatureScript の検索で、このバージョンのカスタムフィーチャーとカスタムテーブルが見つかるようにします。
 Lets every Part Studio and Assembly in this workspace use these variables, including new ones. You don't have to insert them one by one.	このワークスペースのすべての Part Studio とアセンブリで、新しいものも含めて、これらの変数を使えるようにします。1 つずつ挿入する必要はありません。
 Lets you release the part number again with another type	部品番号を別の種類で再びリリースできるようになります
+Letter (8.50 x 11.00 Inches)	レター (8.50 x 11.00 インチ)
 Light text on a dark background.	暗い背景に明るい文字。
 Lights up when the design has changed since the last update. Click it to update the views and properties on every sheet.	前回の更新後に設計が変わると点灯します。クリックすると、すべてのシートのビューとプロパティを更新します。
+Line spacing	行間
+Line style	線のスタイル
+Line thickness	線の太さ
+Line to line dimension	線と線の間の寸法
+Line-Circle	線-円
+Line-Line	線-線
+Linear centermark	直線中心マーク
+Linear dimension	直線寸法
+Linestyle	線のスタイル
 Link a turning mate to a sliding one, like a gear that rolls along a rack.	ラックに沿って転がる歯車のように、回転する合致とスライドする合致を連動させます。
 Link two sliding mates: when one slides, the other slides at a set ratio.	スライドする 2 つの合致を連動させます。一方がスライドすると、もう一方が設定した比率でスライドします。
 Link two turning mates like gears: when one turns, the other turns at a set ratio.	回転する 2 つの合致を歯車のように連動させます。一方が回ると、もう一方が設定した比率で回ります。
+Linked	リンク済み
 List the frame segments with their lengths and properties in a table. You can change the properties of any segment.	フレームのセグメントを長さやプロパティとともに表に一覧表示します。どのセグメントのプロパティも変更できます。
+Location precision	位置の精度
+Lock	ロック
 Lock drawing properties	図面のプロパティをロック
 Lock parts together so they move as one.	パーツをまとめて固定し、一体で動くようにします。
 Lock sketch geometry in place.	スケッチのジオメトリをその位置に固定します。
+Lock the angle of all jogged dimensions to 45 degrees	折り曲げた寸法の角度をすべて 45 度に固定
+Lower limit	下限
+Lower weld type	下側の溶接タイプ
+Lowercase letters	小文字
+MBD status	MBD の状態
+Machining	切削
 Make a curve at a set distance from edges, along the faces next to them. It can also split those faces.	隣接する面に沿って、エッジから指定の距離に曲線を作成します。その面を分割することもできます。
 Make a curve meet a line or plane at a right angle.	曲線を線や平面に直角に交わらせます。
 Make a cylindrical mate move like a screw: turning it also slides it.	円筒合致をねじのように動かします。回転させるとスライドもします。
@@ -248,38 +817,138 @@ Makes a horizontal, vertical or angular section of a view on the sheet.	シー�
 Makes a view normal to, in line with or aligned to an axis along a selected edge.	選択したエッジに垂直、エッジの延長方向、またはエッジに沿った軸に合わせたビューを作成します。
 Makes all earlier revisions with the old type obsolete	古い種類の以前のリビジョンがすべて廃止されます
 Makes an aligned section of a view on the sheet.	シート上のビューの回転断面を作成します。
+Manual	手動
+March	3 月
 Mark a part as a frame profile, a form tool, a PCB hole or standard content, and give it properties.	パーツをフレームプロファイル、フォームツール、PCB の穴、標準コンテンツとして指定し、プロパティを付けます。
+Mark size	マークのサイズ
+Material removal prohibited	除去加工は禁止
+Material removal required	除去加工が必要
+Maximum / minimum dimension	最大 / 最小寸法
+Maximum or minimum dimension	最大または最小寸法
+May	5 月
+Measurements (Projected geometry)	計測値 (投影ジオメトリ)
+Merge cells	セルを結合
+Meters	メートル
+Midpoints and quad points off	中点と四分点: オフ
+Midpoints and quad points on	中点と四分点: オン
+Millimeters	ミリメートル
+Millimeters (Drawing)	ミリメートル (図面)
+Model:	モデル:
 Move a profile along a path to add or remove material. The profile can twist or change size on the way.	プロファイルをパスに沿って動かし、材料を追加または除去します。途中でプロファイルをねじったりサイズを変えたりできます。
+Move annotation	注釈を移動
+Move away from the parent view and click to place (Esc to finish)	親ビューから離れた位置でクリックして配置 (Esc で終了)
+Move break	破断を移動
+Move by grip	グリップで移動
+Move cutting line	切断線を移動
+Move detail circle	詳細円を移動
 Move from cell to cell with Tab and the other navigation keys.	Tab キーなどの移動キーでセル間を移動します。
+Move image	画像を移動
+Move inspection item	検査項目を移動
+Move jog	折り曲げを移動
+Move sheet	シートを移動
+Move sketch	スケッチを移動
+Move table	テーブルを移動
 Move the pointer and click where the dimension goes.	ポインターを動かし、寸法を置く位置をクリックします。
 Move the pointer out of the view to see a preview.	ポインターをビューの外に動かすとプレビューが表示されます。
+Move to	移動先
+Move to sheet	シートへ移動
+Move to sheet...	シートへ移動...
+Move up/down (x values) or sideways (y values) and click to place the zero	上下 (X 値) または左右 (Y 値) に動かし、クリックしてゼロを配置
+Move view	ビューを移動
+Move view label	ビューラベルを移動
 Move, turn or offset faces of a part. Handy for imported parts.	パーツの面を移動、回転、またはオフセットします。インポートしたパーツに便利です。
 Move, turn or scale sketch geometry with handles.	ハンドルを使ってスケッチのジオメトリを移動、回転、拡大縮小します。
 Move, turn, copy or scale parts.	パーツを移動、回転、コピー、拡大縮小します。
+Moveable horizontal inside	水平移動可、内側
+Moveable horizontal outside	水平移動可、外側
+Moveable rotational inside	回転移動可、内側
+Moveable rotational outside	回転移動可、外側
+Moved to __name__	__name__ に移動しました
+Mud/ Sand	泥/砂
+Multi-sheet	複数シート
+MultiDirectional	多方向
+Multiple views selected.	複数のビューが選択されています。
+Must be a number	数値を入力してください
 Name exported files automatically. A rule makes the name from the object's properties.	エクスポートしたファイルに自動で名前を付けます。ルールはオブジェクトのプロパティから名前を作ります。
+Named view	名前付きビュー
+Netting	網目
 No CAD files available.	使用できる CAD ファイルはありません。
 No CSV files available.	使用できる CSV ファイルはありません。
 No DXF or DWG files available.	使用できる DXF または DWG ファイルはありません。
 No JSON files available.	使用できる JSON ファイルはありません。
 No Part Studios available.	使用できる Part Studio はありません。
+No Part Studios in this document.	このドキュメントに Part Studio はありません。
 No Variable Studios available.	使用できる Variable Studio はありません。
+No annotation is available for copy	コピーできる注釈がありません
+No annotations replicated	注釈は複製されませんでした
+No assemblies in this document.	このドキュメントにアセンブリはありません。
+No closed profile selected	閉じたプロファイルが選択されていません
+No closed profile selected.	閉じたプロファイルが選択されていません。
 No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…	コーディングエージェント（Claude Code、Codex CLI、Claude Desktop）が見つかりません。インストールしてから、ヘルプ › コーディングエージェントに接続…を使用してください。
+No direction lay	筋目の方向なし
 No features found.	フィーチャーが見つかりません。
 No image files available.	使用できる画像ファイルはありません。
+No parts or sketches match current search.	現在の検索に一致するパーツまたはスケッチはありません。
+No released assemblies.	リリース済みのアセンブリはありません。
+No released parts.	リリース済みのパーツはありません。
+No sheets to export	エクスポートするシートがありません
+No templates for this standard.	この規格のテンプレートはありません。
+No templates. Export a drawing as DWT (Store file in a new tab) to make one.	テンプレートがありません。図面を DWT としてエクスポート (ファイルを新しいタブに保存) すると作成できます。
 No text files available.	使用できるテキスト ファイルはありません。
+Nominal value	呼び値
+Non 45 degree content	45 度以外の内容
+Non 45 degree style	45 度以外のスタイル
+Noshape Default revision table	Noshape 既定のリビジョンテーブル
 Noshape can be used from a terminal and by coding agents through its MCP server (noshape mcp).	Noshape は、ターミナルからも、MCP サーバー（noshape mcp）を通じてコーディングエージェントからも使用できます。
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape は、これらの ID で入力 __inputName__ とその行を識別します。
 Noshape finds the input __inputName__ by this ID.	Noshape は、この ID で入力 __inputName__ を識別します。
 Noshape frame profiles	Noshape フレーム輪郭
 Not now	後で
+Note color	注記の色
+Notes	注記
 Nothing matches this search. Try other words, or use the arrow in the search box to search more exactly.	この検索に一致するものはありません。別の言葉を試すか、検索ボックスの矢印で条件を絞り込んでください。
+Nothing to copy	コピーするものがありません
+Noto Sans ( Note )	Noto Sans（注記）
+November	11 月
+Number:	番号:
+Numbers	数字
+Oblique	斜線
+Octagon	八角形
+October	10 月
+Offset cut lines	オフセット切断線
 Only its properties have changed since its last revision.	前回のリビジョン以降、プロパティのみが変更されています。
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	前回のリビジョン以降、プロパティのみが変更されています。会社のポリシーにより新しいリビジョンが必要です。
+Open Feature Studio in linked document	リンクされたドキュメントで Feature Studio を開く
 Or take a part from what is already selected.	または、すでに選択しているパーツを使います。
+Orange	オレンジ
+Order	順序
+Ordinate dimension group	累進寸法グループ
+Ordinate dimensions	累進寸法
 Other shortcuts already use this combination. If you confirm, they stop working.	この組み合わせは既に他のショートカットで使用されています。確定すると、それらは使えなくなります。
+Oval	長円
+Override precision/tolerance	精度/許容差を上書き
+Palette	パレット
+Parallel lines	平行線
+Parallelism	平行度
+Parent	親
+Parentheses	かっこ
+Part Studio sketches	Part Studio のスケッチ
+Part intersections	パーツの交差
 Part numbers also go into all of the version's workspaces.	パーツ番号は、バージョンのすべてのワークスペースにも適用されます。
 Part numbers also go into the version's workspace, if it has only one.	バージョンのワークスペースが 1 つだけの場合は、パーツ番号はそのワークスペースにも適用されます。
 Part numbers go only into the version being released.	パーツ番号は、リリースするバージョンにのみ適用されます。
+Part property	パーツのプロパティ
+Paste as table	テーブルとして貼り付け
+Paste content	内容を貼り付け
+Paste sheet	シートを貼り付け
+Paste style	スタイルを貼り付け
+Paste tolerance and precision	許容差と精度を貼り付け
+Paste views	ビューを貼り付け
+Pattern centermark	パターンの中心マーク
+Period	ピリオド
+Perpendicular lines	直交する線
+Perpendicularity	直角度
+Phantom	想像線
 Pick a hatch pattern.	ハッチングのパターンを選びます。
 Pick a horizontal or a vertical break.	水平または垂直の破断を選びます。
 Pick a part, sheet metal flat pattern, sketch or assembly from this workspace, from a version or from another document.	このワークスペース、バージョン、または別のドキュメントから、パーツ、板金の展開図、スケッチ、アセンブリを選びます。
@@ -293,7 +962,9 @@ Pick the fixed corner.	固定する角を選びます。
 Pick the order rows are shown in.	行の表示順を選びます。
 Pick the profile's shape: circle, rectangle, closed spline or closed polygon.	輪郭の形を選びます: 円、長方形、閉じたスプライン、閉じた多角形。
 Pick the view's scale.	ビューの尺度を選びます。
+Pitch scale	ピッチの尺度
 Place an image on a flat or cylindrical face, with the position, size and angle you want.	平面または円筒面に、好みの位置、サイズ、角度で画像を配置します。
+Place rectangle	矩形を配置
 Place the break lines in the view.	ビューに破断線を配置します。
 Places a callout on its own or attached to geometry.	コールアウトを単独で、または形状に付けて配置します。
 Places a centermark, or a pattern of them, at the center of an arc or circle.	円弧や円の中心に、中心マークまたはそのパターンを配置します。
@@ -314,12 +985,31 @@ Places an edge condition symbol (ISO 13715).	エッジ状態記号 (ISO 13715) �
 Places an image in the drawing.	図面に画像を配置します。
 Places the Bill of Materials of an assembly as a table.	アセンブリの部品表をテーブルとして配置します。
 Places the cut list table of a composite part.	複合パーツのカットリストのテーブルを配置します。
+Plastic	プラスチック
+Plug or Slot joint	プラグまたはスロット溶接
+Point (dot)	点 (ドット)
+Point to line dimension	点と線の間の寸法
+Point-Circle	点-円
+Point-Line	点-線
+Point-Point	点-点
+Polygon	多角形
+Precision: __label__	精度: __label__
 Press Enter to stop placing dimensions.	Enter キーを押すと寸法の配置を終了します。
 Press Escape to stop.	Esc キーを押すと終了します。
 Print failed: __reason__	印刷できませんでした: __reason__
+Profile (Line)	線の輪郭度
+Profile (Surface)	面の輪郭度
+Profile created	プロファイルを作成しました
+Profile selected	プロファイルを選択しました
+Profile style	プロファイルのスタイル
 Project a curve onto faces, or make the 3D curve that matches two sketches seen from different sides.	曲線を面に投影するか、異なる方向から見た 2 つのスケッチに一致する 3D 曲線を作成します。
+Projected views can't be created from detail views	詳細ビューから投影ビューは作成できません
+Projection angle	投影角
+Properties...	プロパティ...
+Protuberant	突起状
 Pull a sketch or a flat face straight out to add or remove material. Lines and curves make surfaces or thin walls.	スケッチや平らな面をまっすぐ押し出して、材料を追加または除去します。線や曲線からはサーフェスや薄い壁ができます。
 Pull an assembly apart step by step to show how its parts fit together.	アセンブリを段階的に分解して、パーツの組み合わさり方を示します。
+Purple	紫
 Put a point in the middle of a line or arc.	線や円弧の中点に点を置きます。
 Put a point where a curve from outside the sketch passes through the sketch plane.	スケッチ外の曲線がスケッチ平面を貫く位置に点を置きます。
 Put an image in the sketch to draw over.	下絵にする画像をスケッチに配置します。
@@ -327,9 +1017,38 @@ Put the name in quotation marks for an exact match: 	完全に一致させるに
 Puts the part at the far end of what is already in the holes of the flat face you selected.	選択した平らな面の穴に既にあるものの、いちばん外側の端にパーツを配置します。
 Puts the part right against the flat face you selected. What is already in the hole moves onto it.	選択した平らな面に接するようにパーツを配置します。穴に既にあるものは、その上に移動します。
 Puts the parts of each Part Studio into one composite part.	各 Part Studio のパーツを 1 つの複合部品にまとめます。
+Radial	放射状
+Radial lines	放射状の線
+Ratio to part	パーツに対する比率
+Ratio to studio	Studio に対する比率
+Re-attach centerline	中心線を再接続
+Re-attach dimension	寸法を再接続
+Reference center	参照中心
+Reference line	参照線
+Reference:	参照:
 References to __partStudioName__ break wherever a row of __inputName__ with a changed ID is used.	ID を変更した __inputName__ の行を使用している場所では、__partStudioName__ への参照が壊れます。
+Region...	領域...
+Relation: __name__	関係: __name__
+Remove all inspection items	検査項目をすべて削除
+Remove columns	列を削除
+Remove crop	トリミングを解除
 Remove faces from a part. The gap can be healed, capped or left open. Handy for imported parts.	パーツから面を削除します。できた隙間は修復する、ふたをする、または開いたままにできます。インポートしたパーツに便利です。
+Remove foreshorten	短縮を解除
+Remove from group	グループから削除
+Remove from grouped annotation	グループ化した注釈から削除
+Remove inspection item	検査項目を削除
+Remove jog	折り曲げを削除
+Remove leaders	引出線を削除
+Remove node	ノードを削除
+Remove rows	行を削除
+Remove section	断面を削除
 Remove the piece of a line or curve you click, up to where it meets others. If it meets none, all of it goes.	線や曲線のクリックした部分を、ほかと交わる位置まで削除します。どこにも交わらない場合は全体が削除されます。
+Rename sheet	シートの名前を変更
+Rename view	ビューの名前を変更
+Rename...	名前を変更...
+Reorder inspection items	検査項目を並べ替え
+Reorder inspection items...	検査項目を並べ替え...
+Reorder inspection items: click the items in their new order	検査項目の並べ替え: 新しい順序で項目をクリック
 Repeat parts or subassemblies around an axis. Set the angle and the number of copies.	パーツやサブアセンブリを軸の周りに繰り返します。角度とコピー数を設定します。
 Repeat parts or subassemblies in up to three straight directions. Set the distance and the number of copies.	パーツやサブアセンブリを最大 3 方向の直線上に繰り返します。距離とコピー数を設定します。
 Repeat parts, faces or features along a curve. You can skip single copies.	パーツ、面、フィーチャーを曲線に沿って繰り返します。個別のコピーを省くこともできます。
@@ -337,68 +1056,195 @@ Repeat parts, faces or features around an axis. You can skip single copies.	パ�
 Repeat parts, faces or features in one or two straight directions. You can skip single copies.	パーツ、面、フィーチャーを 1 方向または 2 方向の直線上に繰り返します。個別のコピーを省くこともできます。
 Repeat sketch geometry around a point. Set the angle and the number of copies.	スケッチのジオメトリを点の周りに繰り返します。角度とコピー数を設定します。
 Repeat sketch geometry in one or two straight directions. Set the distance and the number of copies.	スケッチのジオメトリを 1 方向または 2 方向の直線上に繰り返します。距離とコピー数を設定します。
+Replace	置き換え
+Replace...	置き換え...
+Replicate annotations	注釈を複製
+Replicate region	領域を複製
+Reset ordinate	累進寸法をリセット
+Reset text position	文字の位置をリセット
 Reshape a curve: simplify it, move its control points, raise its degree or flatten it onto a plane.	曲線の形を変えます。単純化、制御点の移動、次数の引き上げ、平面への投影ができます。
+Resize	サイズを変更
+Resize cell	セルのサイズを変更
+Resize cells	セルのサイズを変更
+Resize centerline	中心線のサイズを変更
+Resize centermark	中心マークのサイズを変更
+Resize note	注記のサイズを変更
+Resize table	テーブルのサイズを変更
+Resize...	サイズを変更...
 Reuse geometry from another Part Studio: parts, surfaces, sketches, curves, planes or mate connectors. It updates when the original changes.	別の Part Studio からパーツ、スケッチ、サーフェス、曲線、平面、合致コネクタを取り込みます。元が変更されると更新されます。
+Reverse	反転
+Revert to drawing properties	図面のプロパティに戻す
+Revision callout	リビジョンコールアウト
+Revision callouts	リビジョンコールアウト
+Revision table properties	リビジョンテーブルのプロパティ
+Revision table properties...	リビジョンテーブルのプロパティ...
+Revision tables	リビジョンテーブル
+Revolved plane location	回転平面の位置
 Right-click a dimension, a feature or one of its parameters to configure it.	寸法、フィーチャー、またはそのパラメーターを右クリックして構成します。
 Right-click the tab again, choose Update and pick your file.	もう一度タブを右クリックし、[更新] を選んでファイルを指定します。
 Right-click the tab and choose Export to get a CSV file, or download a sample.	タブを右クリックして [エクスポート] を選ぶと CSV ファイルを取得できます。サンプルをダウンロードすることもできます。
+Rolling	圧延
+Rotate angle measurement	角度の計測を回転
+Rotate note	注記を回転
+Rotate view	ビューを回転
+Rotate view cancelled: select a straight edge of the view	ビューの回転をキャンセルしました: ビューの直線エッジを選択してください
+Rotate view horizontally	ビューを水平に回転
+Rotate view vertically	ビューを垂直に回転
 Round or bevel the corners of a sheet metal part. Best done last, after all flanges and joints.	シートメタルパーツの角を丸めるか面取りします。すべてのフランジとジョイントの後に行うのが最適です。
 Round the corner between two lines or curves. Select them or their corner point, then set the radius.	2 本の線または曲線の間の角を丸めます。それらまたは角の点を選択してから、半径を設定します。
 Round the edges of a part. The radius can stay the same or change along the edge, and a full round replaces a whole face.	パーツのエッジを丸めます。半径は一定にもエッジに沿って変化させることもでき、完全丸めでは面全体を置き換えます。
 Round the space between two sets of faces, even where they share no edge.	エッジを共有していない場合でも、2 組の面の間を丸めます。
+Roundness	真円度
+Row Above	上に行
+Row Below	下に行
+Row height	行の高さ
+Rows	行
+Rows Equally	行を均等に
 Save where the parts of the assembly stand under a name, so you can go back to that position at any time.	アセンブリのパーツの位置に名前を付けて保存し、いつでもその位置に戻せます。
 Save which parts, subassemblies and mates are shown or hidden, and switch between these views by name.	パーツ、サブアセンブリ、合致の表示と非表示の状態を保存し、名前で表示を切り替えます。
+Scale label	尺度ラベル
+Scope:	範囲:
+Seam centered joint	シーム溶接（中央）
+Seam joint	シーム溶接
 Search CAD files	CAD ファイルを検索
 Search CSV files	CSV ファイルを検索
 Search DXF or DWG files	DXF または DWG ファイルを検索
 Search JSON files	JSON ファイルを検索
+Search Part Studios	Part Studio を検索
 Search Variable Studios	Variable Studio を検索
+Search composite parts	複合部品を検索
 Search entities or features	エンティティまたはフィーチャーを検索
 Search features	フィーチャーを検索
 Search image files	画像ファイルを検索
+Search parts or sketches	パーツまたはスケッチを検索
+Search results	検索結果
 Search text files	テキスト ファイルを検索
+Section	断面
+Section __label__	断面 __label__
+Section cut failed: __reason__	断面の作成に失敗しました: __reason__
+Section depth	断面の深さ
+Section views	断面ビュー
+See sheet 1	シート 1 を参照
+Select BOM instances	部品表のインスタンスを選択
 Select CAD file	CAD ファイルを選択
 Select CSV file	CSV ファイルを選択
 Select JSON file	JSON ファイルを選択
 Select Part Studio	Part Studio を選択
 Select Variable Studio	Variable Studio を選択
+Select a BOM	部品表を選択
+Select a DWT	DWT を選択
+Select a DWT failed: __reason__	DWT の選択に失敗しました: __reason__
+Select a DXF or DWG file	DXF または DWG ファイルを選択
+Select a Part Studio	Part Studio を選択
 Select a Part Studio.	Part Studio を選択します。
+Select a circle of a hole or thread	穴またはねじ山の円を選択
+Select a circle or arc	円または円弧を選択
+Select a circle or arc: click its near side for a minimum, its far side for a maximum	円または円弧を選択: 近い側をクリックすると最小、遠い側をクリックすると最大
 Select a circle that belongs to a hole or thread feature.	穴またはねじのフィーチャーに属する円を選択します。
+Select a circle, arc, edge or point to measure from the axis	軸から計測する円、円弧、エッジ、点のいずれかを選択
+Select a circle, arc, line, circle center or point	円、円弧、線、円の中心、点のいずれかを選択
+Select a composite part	複合部品を選択
+Select a custom table	カスタムテーブルを選択
+Select a dimension or annotation or hatch region to change its style	スタイルを変更する寸法、注釈、ハッチング領域のいずれかを選択
+Select a hole axis	穴の軸を選択
+Select a line, or two points	線または 2 点を選択
+Select a linear edge	直線エッジを選択
+Select a model point for the depth of the section cut	断面カットの深さを決めるモデルの点を選択
+Select a part or assembly	パーツまたはアセンブリを選択
+Select a point and a line	点と線を選択
 Select a point on a view's edge to start a leader, or a spot away from edges to place the frame on its own.	ビューのエッジ上の点を選択して引出線を始めるか、エッジから離れた位置を選択して枠だけを配置します。
+Select a point on each side of the angle	角度の両辺でそれぞれ点を選択
+Select a point on the circle	円上の点を選択
 Select a point on the circle.	円上の点を選択します。
+Select a point or another circle	点または別の円を選択
 Select a point that places the cutting line's part on the revolved plane.	切断線のうち、回転した平面上にある部分の点を選択します。
 Select a point that places the cutting line's part on the viewing plane.	切断線のうち、ビュー平面上にある部分の点を選択します。
+Select a second entity	2 つ目のエンティティを選択
+Select a sketch line or centerline	スケッチの線または中心線を選択
+Select a straight edge	直線エッジを選択
+Select a straight edge of a view	ビューの直線エッジを選択
+Select a straight edge to fold about	折り返しの基準となる直線エッジを選択
 Select a straight edge, a point on a curved edge or a spot on the sheet for the symbol to belong to.	記号を付ける直線エッジ、曲線エッジ上の点、またはシート上の位置を選択します。
 Select a straight edge, an isometric circle or fillet edge, a centerline or a sketch line.	直線エッジ、等角図の円またはフィレットのエッジ、中心線、またはスケッチの線を選択します。
+Select a vertex or circle center for the section depth	断面の深さを決める頂点または円の中心を選択
+Select a view for the scope	範囲とするビューを選択
+Select a view to section	断面にするビューを選択
+Select an annotation or dimension to apply style, tolerance/precision, and content	スタイル、許容差/精度、内容を適用する注釈または寸法を選択
 Select an annotation to take its style, tolerance and precision, and content, then select the annotations to give them to.	注釈を選択してスタイル、公差、精度、内容を取り込み、次にそれを適用する注釈を選択します。
+Select an arc	円弧を選択
+Select an edge	エッジを選択
+Select an edge in the same view	同じビューのエッジを選択
+Select an edge to define the X direction for this datum target	このデータムターゲットの X 方向を定義するエッジを選択
+Select an edge to define the Y direction for this datum target	このデータムターゲットの Y 方向を定義するエッジを選択
 Select an edge, a corner, a sketch entity or a spot on the sheet.	エッジ、角、スケッチ図形、またはシート上の位置を選択します。
+Select an entity to associate the symbol	記号を関連付けるエンティティを選択
+Select an image	画像を選択
 Select an image from this workspace, or browse documents for another.	このワークスペースの画像を選択するか、ほかのドキュメントから探します。
+Select an origin location for datum target	データムターゲットの原点の位置を選択
 Select arcs or circles, one at a time or as a pattern.	円弧または円を、1 つずつ、またはパターンとして選択します。
+Select closed profile	閉じたプロファイルを選択
+Select edges in a view to change linestyle	線のスタイルを変更するエッジをビュー内で選択
+Select edges in a view to show/hide	ビュー内で表示/非表示にするエッジを選択
+Select fixed corner	固定する角を選択
+Select for replication	複製対象として選択
 Select geometry, or a spot on the sheet.	形状またはシート上の位置を選択します。
 Select holes, or flat faces with holes, and click Insert to fasten a part in each hole. Or click Insert first and drag the part into place.	穴、または穴のある平らな面を選択して [挿入] をクリックすると、各穴にパーツが固定されます。先に [挿入] をクリックして、パーツをドラッグして配置することもできます。
 Select image	画像を選択
 Select more points for the spline to pass through.	スプラインが通る点をさらに選択します。
 Select more points to add them to the group.	さらに点を選択してグループに追加します。
 Select one or more cells to change their properties.	1 つ以上のセルを選択してプロパティを変更します。
+Select or create closed profile for hatch region	ハッチング領域の閉じたプロファイルを選択または作成
+Select parts	パーツを選択
 Select parts in the view or in the list, then move or turn them with the triad.	ビューまたはリストでパーツを選択し、トライアドで移動または回転します。
+Select parts to exclude from cut	カットから除外するパーツを選択
+Select points to dimension (Esc to finish)	寸法を付ける点を選択 (Esc で終了)
+Select required edges to change their style	スタイルを変更するエッジを選択
 Select sketch	スケッチを選択
+Select target location for datum target	データムターゲットの位置を選択
 Select text file	テキスト ファイルを選択
 Select the BOM to insert.	挿入する部品表を選択します。
+Select the adjacent edge	隣接するエッジを選択
+Select the axis: a centerline (or automatic centerline) or a straight edge	軸を選択: 中心線 (または自動中心線) または直線エッジ
+Select the center of the circle	円の中心を選択
 Select the center point of the cutting line.	切断線の中心点を選択します。
 Select the center point.	中心点を選択します。
 Select the centers of three circle or arc edges.	円または円弧のエッジ 3 つの中心を選択します。
+Select the chamfer edge	面取りエッジを選択
 Select the custom table to insert.	挿入するカスタムテーブルを選択します。
 Select the cut list to insert.	挿入するカットリストを選択します。
+Select the datum (zero) point	データム (ゼロ) 点を選択
 Select the edge or other geometry the datum belongs to.	データムを付けるエッジなどの形状を選択します。
 Select the edge or other geometry the symbol belongs to.	記号を付けるエッジなどの形状を選択します。
 Select the existing view.	既存のビューを選択します。
+Select the first entity (sketch geometry or a view edge)	最初のエンティティを選択 (スケッチジオメトリまたはビューのエッジ)
+Select the first point	最初の点を選択
+Select the first straight edge	1 つ目の直線エッジを選択
+Select the origin (a vertex or circle center)	原点を選択 (頂点または円の中心)
+Select the origin in the target's view	ターゲットのビューで原点を選択
 Select the origin point: it gets the zero dimension.	原点を選択します。ここが寸法 0 になります。
+Select the point the callout points to (in an assembly view: a part, for its BOM item)	コールアウトが指す点を選択 (アセンブリビューでは、部品表の項目を示すパーツ)
+Select the second edge	2 つ目のエッジを選択
+Select the second entity	2 つ目のエンティティを選択
+Select the second point	2 番目の点を選択
+Select the second straight edge	2 つ目の直線エッジを選択
 Select the start point.	始点を選択します。
 Select the two points.	2 つの点を選択します。
 Select the two straight edges.	2 本の直線エッジを選択します。
+Select the vertex of the angle	角度の頂点を選択
+Select the view the table is for	テーブルの対象となるビューを選択
+Select the view to project from	投影元のビューを選択
 Select the views the table covers and, if you want, an origin within a view.	テーブルの対象にするビューを選択し、必要ならビュー内の原点も選択します。
+Select three points on the circle (hole centers, end, mid or quad points)	円上の 3 点を選択 (穴の中心、端点、中点、四分点)
+Select two lines or two concentric arcs	2 本の線または 2 つの同心円弧を選択
 Select two lines, or two concentric arcs.	2 本の線、または 2 つの同心の円弧を選択します。
+Select two parallel lines	2 本の平行線を選択
+Select two points	2 点を選択
 Select two points or edges, or an arc or circle.	2 つの点またはエッジ、あるいは円弧か円を選択します。
+Select two straight edges	2 つの直線エッジを選択
+Select views of a common singular part	同じ 1 つのパーツのビューを選択
+Send to back	最背面へ移動
+Sentence case	文の先頭のみ大文字
+September	9 月
 Set a length, distance, angle or radius.	長さ、距離、角度、半径を設定します。
 Set a view depth if you want one.	必要ならビューの奥行きを設定します。
 Set the depth.	深さを設定します。
@@ -407,24 +1253,154 @@ Set the properties here that differ between configurations. For one value in all
 Set the text's properties from the menu.	メニューでテキストのプロパティを設定します。
 Set up	セットアップ
 Set up Noshape	Noshape のセットアップ
+Shaded view	シェーディングビュー
+Sheet border	シートの境界
+Sheet name	シート名
+Sheet number	シート番号
+Sheet properties	シートのプロパティ
+Sheet properties...	シートのプロパティ...
+Sheet reference	シートの参照
+Sheet reference : __name__	シートの参照: __name__
+Sheet scale	シートの尺度
+Sheet size	シートのサイズ
+Sheet zones	シートのゾーン
 Shorten or extend a curve by a distance, or up to other geometry.	曲線を指定の距離だけ、またはほかのジオメトリまで短縮または延長します。
 Shortens a view on the sheet by taking out a part of it with a regular break.	シート上のビューの一部を破断で取り除き、短くします。
+Show Noshape drawing templates	Noshape の図面テンプレートを表示
+Show annotations from model	モデルの注釈を表示
+Show as diameter	直径として表示
+Show as radius	半径として表示
+Show auto centermarks	自動中心マークを表示
+Show bend lines	曲げ線を表示
+Show bend notes	曲げ注記を表示
+Show centerlines	中心線を表示
+Show cut geometry only	切断したジオメトリのみ表示
+Show detail view profile	詳細ビューのプロファイルを表示
+Show dimension line	寸法線を表示
+Show dimension lines by default	既定で寸法線を表示
+Show dual dimensions	デュアル寸法を表示
+Show dual unit	デュアル単位を表示
+Show faulty parts	不良パーツを表示
+Show first extension line	1 本目の寸法補助線を表示
+Show hidden lines	隠線を表示
 Show in Explorer	エクスプローラーで表示
 Show in Finder	Finder で表示
 Show in folder	フォルダで表示
+Show inspection items	検査項目を表示
+Show location data	位置データを表示
+Show offset cut lines	オフセット切断線を表示
+Show part intersections	パーツの交差を表示
+Show revision callouts	リビジョンコールアウトを表示
+Show second extension line	2 本目の寸法補助線を表示
+Show shaded view	シェーディングビューを表示
+Show sketch appearances	スケッチの外観を表示
+Show sketch points	スケッチの点を表示
+Show sketches	スケッチを表示
 Show the Instances list	インスタンスのリストを表示する
+Show threads	ねじ山を表示
+Show view reference indicator	ビュー参照インジケータを表示
+Show/hide	表示/非表示
+Show/hide edges	エッジの表示/非表示
+Show/hide edges...	エッジの表示/非表示...
+Show/hide parts	パーツの表示/非表示
+Show/hide parts...	パーツの表示/非表示...
+Show/hide sketches	スケッチの表示/非表示
+Show/hide sketches...	スケッチの表示/非表示...
+Show/hide units	単位の表示/非表示
+Shown	表示
 Shows the tolerances, dimensions and annotations of a part. Add them in sketches and features, or with the tools above.	パーツの公差、寸法、注釈を表示します。スケッチやフィーチャー、または上のツールで追加します。
+Simplification threshold: Features below this value will be simplified	簡略化のしきい値: この値より小さいフィーチャーは簡略化されます
+Single bevel butt broad root	レ形開先（広いルート面）
+Single unit	単一単位
+Single unit (Drawing)	単一単位 (図面)
+Size columns equally	列の幅を揃える
+Size rows equally	行の高さを揃える
 Sketch a closed profile, or select one.	閉じた輪郭をスケッチするか、選択します。
+Sketch driven dimensions color	スケッチの従動寸法の色
+Sketch geometry	スケッチジオメトリ
+Small zig zag	小さいジグザグ
+Solid fill	塗りつぶし
+Solid lines	実線
 Sort by constraint	拘束順
 Sort by entity	要素順
+Sort by reference	参照で並べ替え
+Sort by sheet	シートで並べ替え
+Source tab name	ソースタブ名
 Spin a sketch or a flat face around an axis to add or remove material. Lines and curves make surfaces or thin walls.	スケッチや平らな面を軸の周りに回転して、材料を追加または除去します。線や曲線からはサーフェスや薄い壁ができます。
+Spline point	スプライン点
+Split BOM table below	部品表テーブルを下で分割
+Split Circle	分割円
+Split Hole table below	穴テーブルを下で分割
+Split custom table below	カスタムテーブルを下で分割
+Split cut list table below	カットリストテーブルを下で分割
+Split table	テーブルを分割
+Split table below	テーブルを下で分割
+Spot centered joint	スポット溶接（中央）
+Spot joint	スポット溶接
+Square Circle	四角と円
+Square circle	四角と円
+Square groove	I 形開先
+Squares	四角形
+Stack direction	積み重ねの方向
+Stack gap size	積み重ねのギャップサイズ
+Stacked callouts	積み重ねコールアウト
+Stacked diagonally	斜めに積み重ね
+Stacked instances	積み重ねインスタンス
+Stacked with line	積み重ね（線あり）
+Stacked without line	積み重ね（線なし）
+Stagger	千鳥
 Stamp a shape from the library, such as a louver or a dimple, into sheet metal.	ルーバーやディンプルなど、ライブラリの形状をシートメタルに打ち出します。
+Stars	星形
+Start from bottom right	右下から開始
+Start from top left	左上から開始
+Steel	鋼
 Step a sheet metal wall to the side with two opposite bends along a line.	線に沿った逆向きの 2 つの曲げで、シートメタルの壁に段差を付けます。
+Straightness	真直度
+Strikethrough	取り消し線
+Structured - Multi level	構造化 - マルチレベル
+Structured - Top level	構造化 - トップレベル
+Style:	スタイル:
+Styles	スタイル
+Subassembly BOM behavior	サブアセンブリの部品表での扱い
+Suppress alignment with parent	親ビューとの整列を抑制
+Surface finish	表面仕上げ
+Surface finish symbols	表面粗さ記号
 Swap parts or subassemblies in this assembly for another one.	このアセンブリ内のパーツやサブアセンブリを別のものに入れ替えます。
+Switch sheet	シートを切り替え
+Switch to BOM	部品表に切り替え
+Switch to Custom tables : __name__	カスタムテーブルに切り替え: __name__
+Switch to reference	参照に切り替え
+Switch to the tab containing __name__	__name__ を含むタブに切り替え
+Switch to the tab: __name__	タブに切り替え: __name__
+Symmetry	対称度
+Synchronize breaks from parent	親ビューの破断を同期
+Tab stop alignment: __label__	タブ位置の揃え: __label__
+Table creation failed. For details, open the FeatureScript notices pane and view the table in the Part Studio side pane.	テーブルを作成できませんでした。詳細については、FeatureScript 通知ペインを開き、Part Studio のサイドペインでテーブルを確認してください。
+Table fixed corner	テーブルの固定する角
+Table properties	テーブルのプロパティ
+Table properties...	テーブルのプロパティ...
+Table: Item No.	テーブル: アイテム番号
+Tags	タグ
 Taper a whole part so it comes out of a mold. Select its edges, its faces or the part itself.	金型から抜けるようにパーツ全体にテーパーを付けます。エッジ、面、またはパーツ自体を選択します。
+Target area	ターゲット領域
+Target area:	ターゲット領域:
+Target hatch pattern	ターゲットのハッチパターン
+Target location	ターゲットの位置
+Text above	上の文字
+Text alignment	文字の配置
+Text below	下の文字
+Text gap	文字のギャップ
+Text height	文字の高さ
+Text justification	文字揃え
 The Release candidate is discarded. Its items go back to the state they had before.	リリース候補は破棄されます。含まれるアイテムは以前の状態に戻ります。
+The document version defining this table could not be opened	このテーブルを定義するドキュメントのバージョンを開けませんでした
+The edges are parallel	エッジが平行です
+The file can't be read	ファイルを読み取れません
+The linked document could not be opened: __reason__	リンクされたドキュメントを開けませんでした: __reason__
 The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.	ファイルに付く名前です。${propertyName} と書くとプロパティが入ります。青は有効、赤は存在しないかアクティブではありません。
 The noshape command runs every operation of the app from a terminal, and its MCP server (noshape mcp) for coding agents.	noshape コマンドを使うと、アプリのすべての操作をターミナルから実行でき、コーディングエージェント用の MCP サーバー（noshape mcp）も起動できます。
+The parent section is not available	親の断面を利用できません
+The profile is not on a view	プロファイルがビュー上にありません
 The projection follows the drawing's standard: third angle projection in ANSI, first angle projection in ISO.	投影は図面の規格に従います。ANSI は第三角法、ISO は第一角法です。
 The rule is used for exports in this file format.	ルールはこのファイル形式でのエクスポートに使われます。
 The rule is used for objects of this type.	ルールはこの種類のオブジェクトに使われます。
@@ -433,38 +1409,160 @@ The table lists every datum and datum target in the drawing by name.	テーブ�
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	テーブルには、検査項目にした寸法と注記が番号順に並びます。
 The table shows which of the document's MBD requirements are in the drawing.	テーブルには、ドキュメントの MBD 要件のうち図面にあるものが表示されます。
 The tabs you are moving use other tabs of this workspace. Those tabs move with them.	移動するタブは、このワークスペースの他のタブを使用しています。それらのタブも一緒に移動します。
+The view cannot be computed	ビューを計算できません
+The view has no source	ビューにソースがありません
+The view's source is not available	ビューのソースを利用できません
 There is nothing to export.	エクスポートするものがありません。
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	これらの ID は、FeatureScript で入力 __inputName__ を表します。カスタムフィーチャーで __partStudioName__ を使用する場合にのみ変更してください。
+These properties are set per item for now (select a dimension, note or table).	これらのプロパティは現在、項目ごとに設定します (寸法、注記、テーブルのいずれかを選択してください)。
+Third angle	第三角法
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	この ID は、FeatureScript で入力 __inputName__ を表します。カスタムフィーチャーで __partStudioName__ を使用する場合にのみ変更してください。
+This field cannot be empty	このフィールドは必須です
+This target	このターゲット
+This template has no Noshape sheet format	このテンプレートには Noshape のシート形式がありません
+This template has no drawing properties	このテンプレートには図面プロパティがありません
+This template has no sheet	このテンプレートにはシートがありません
+Thread style	ねじ山のスタイル
+Threads	ねじ山
+Threads (Parts)	ねじ山 (パーツ)
+Threshold	しきい値
 Tight Fit	文字に合わせる
 Tilt faces by an angle, measured from a plane or a parting line, so the part comes out of a mold.	パーツが金型から抜けるように、平面またはパーティングラインを基準に面を角度で傾けます。
+Titanium	チタン
+Title block	表題欄
+Title block (fields like {part.name}, {sheet.scale} allowed)	表題欄（{part.name}、{sheet.scale} などのフィールドを使用可）
+Title case	各単語の先頭を大文字
+Title row	タイトル行
+Title row text	タイトル行の文字
 To add configurations, first turn off "Insert into all Part Studios and Assemblies". Models that use these variables may change.	コンフィギュレーションを追加するには、まず「すべての Part Studio とアセンブリに挿入」をオフにします。これらの変数を使うモデルが変わることがあります。
 To change a group later, right-click any of its ordinates and pick Add to ordinate dimension group.	後でグループを変更するには、いずれかの累進寸法を右クリックして「累進寸法グループに追加」を選びます。
 To change its note later, double-click the callout.	後で注記を変更するには、コールアウトをダブルクリックします。
 To change its text later, double-click the note.	後でテキストを変更するには、注記をダブルクリックします。
 To find them, use Published FeatureScript in the advanced search.	見つけるには、詳細検索で「公開済みの FeatureScript」を使用します。
+Today's date	今日の日付
+Toggle Radius/Diameter dimension	半径寸法/直径寸法を切り替え
+Toggle hole class visibility	穴クラスの表示を切り替え
+Toggle stacked visibility	積み重ね表示を切り替え
+Tolerance precision	許容差の精度
+Tolerance: __label__	許容差: __label__
+Top right	右上
+Top to bottom	上から下
+Total runout	全振れ
+Total sheets	シートの総数
 Trim frame segments where they meet. Earlier groups cut the later ones, or a face cuts them all and the longest piece stays.	フレームのセグメントが交わる部分をトリムします。前のグループが後のグループを切るか、面ですべてを切って最も長い部分を残します。
 Trim two crossing surfaces against each other. You can merge them into one.	交差する 2 つのサーフェスを互いにトリムします。1 つに結合することもできます。
 Turn sketch lines into thin walls that strengthen a part. They reach out until they meet it.	スケッチの線を、パーツを補強する薄い壁にします。壁はパーツに当たるまで伸びます。
 Turn the edge between two sheet metal walls into a bend or an open seam.	シートメタルの 2 つの壁の間のエッジを、曲げまたは開いた継ぎ目にします。
 Type and style text in the cell that is active.	アクティブなセルにテキストを入力し、書式を設定します。
+U groove	U 形開先
+Unbreak dimension	寸法線の分割を解除
+Undefined	未定義
+Underline	下線
+Underline overridden dimensions	上書きした寸法に下線を付ける
+Unfilled	塗りつぶしなし
+Units and precision	単位と精度
+Unlocked	ロック解除
+Unmerge	結合を解除
+Unmerge cells	セルの結合を解除
+Unmodified	変更なし
+Unspecified	指定なし
+Unsplit cut list table	カットリストテーブルの分割を解除
+Unsplit hole table	穴テーブルの分割を解除
+Unsplit table	テーブルの分割を解除
+Unsuppress alignment with parent	親ビューとの整列の抑制を解除
+Up bend lines	上向きの曲げ線
+Up to geometry	ジオメトリまで
 Update every linked part to its latest version or revision. Pinned ones stay as they are.	リンクされたすべてのパーツを最新のバージョンまたはリビジョンに更新します。固定されたものは変わりません。
 Update from this workspace	このワークスペースから更新
+Update linked document...	リンクされたドキュメントを更新...
 Update properties from a template...	テンプレートからプロパティを更新...
+Updating	更新中
+Updating drawing…	図面を更新しています…
+Upper limit	上限
+Upper weld type	上側の溶接タイプ
+Uppercase letters	大文字
+Use existing	既存のものを使用
+Use existing Part Studio	既存の Part Studio を使用
+Use existing custom table	既存のカスタムテーブルを使用
+Use view geometry	ビューのジオメトリを使用
+User name	ユーザー名
+V flare groove	V 形フレア開先
+V groove	V 形開先
 Variables hold values that sketches and features can share.	変数は、スケッチとフィーチャーで共有できる値を保持します。
+Vertical alignment	垂直方向の配置
+Vertical cut line	垂直切断線
+Vertical padding	垂直方向の余白
+Vertical to...	垂直に揃える基準...
+Vertically	垂直方向
+View and region hatches	ビューと領域のハッチング
+View configuration	ビューのコンフィギュレーション
+View label	ビューラベル
+View label prefix	ビューラベルの接頭辞
+View label style	ビューラベルのスタイル
+View label suffix	ビューラベルの接尾辞
+View labels	ビューラベル
+View not found	ビューが見つかりません
+View orientation	ビューの向き
+View properties	ビューのプロパティ
+View properties...	ビューのプロパティ...
+View reference format	ビュー参照の形式
+View render mode	ビューの表示モード
+View rotation	ビューの回転
+View scale	ビューの尺度
+View simplification	ビューの簡略化
+View:	ビュー:
+Viewing line label	ビュー線のラベル
+Viewing lines	ビュー線
+Viewing plane location	ビュー平面の位置
+Views	ビュー
+Views could not be copied between documents.	ドキュメント間でビューをコピーできませんでした。
+Views could not be copied between workspaces.	ワークスペース間でビューをコピーできませんでした。
+Virtual sharps	仮想交点
+Visible edges	表示されているエッジ
+Visible rows	表示する行
+Weld symbols	溶接記号
 When the model's geometry changes, the broken view follows.	モデルの形状が変わると、破断ビューも変わります。
 When the model's geometry changes, the detail view follows.	モデルの形状が変わると、詳細ビューも変わります。
 Whoever creates a Release candidate chooses its approvers and its observers. Observers are told about each step and are optional; the settings decide whether approvers are.	リリース候補の作成者が承認者とオブザーバーを選びます。オブザーバーには各段階が通知され、指定は任意です。承認者が必須かどうかは設定で決まります。
 Whole guide	ガイド全体
+Width × height	幅 × 高さ
+Wood	木材
 Working…	処理中…
+Workspace:	ワークスペース:
 Wrap a sketch or a face around a cylinder or cone. It can add or remove material, make a surface or split the face.	スケッチや面を円柱または円錐に巻き付けます。材料の追加や除去、サーフェスの作成、面の分割ができます。
+X direction	X 方向
+X position	X 位置
+Y direction	Y 方向
+Y position	Y 位置
+Yards	ヤード
 You created this release, so you can reject it now without waiting for the other approvers.	このリリースの作成者なので、他の承認者を待たずに今すぐ拒否できます。
 Your company requires approvers. As an administrator you can release without them.	会社の設定では承認者が必要です。管理者は承認者なしでリリースできます。
+Zig zag	ジグザグ
+Zigzag	ジグザグ
+Zinc	亜鉛
+Zones	ゾーン
+Zoom to sheet	シートに合わせてズーム
+__count__ dangling annotation(s)	参照のない注釈 __count__ 件
+__fileName__ could not be exported: __reason__	__fileName__ をエクスポートできませんでした: __reason__
+__fileName__ was exported successfully.	__fileName__ をエクスポートしました。
 __file__ could not be exported: __reason__	__file__ をエクスポートできませんでした: __reason__
 __file__ was exported successfully.	__file__ をエクスポートしました。
 __file__ was exported, but the mesh of __part__ has gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ をエクスポートしましたが、__part__ のメッシュにすき間があり、スライサーがファイルを受け付けない場合があります。別の解像度で閉じることがあります。
 __file__ was exported, but the meshes of __parts__ and __part__ have gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ をエクスポートしましたが、__parts__ と __part__ のメッシュにすき間があり、スライサーがファイルを受け付けない場合があります。別の解像度で閉じることがあります。
+__label__ (Drawing)	__label__（図面）
+__label__ (drawing)	__label__（図面）
+__label__ patterns	__label__ のパターン
+__label__: This field cannot be empty	__label__: このフィールドは必須です
+__n__ change since the last version.	最後のバージョン以降の変更: __n__ 件
+__n__ changes since the last version.	最後のバージョン以降の変更: __n__ 件
+__n__ content comes from the model	__n__ の内容はモデルから取得されます
+__n__ inspection items added	検査項目を __n__ 件追加しました
+__n__ of __m__ MBD requirements are not yet visible in any drawing view.	MBD 要件 __m__ 件のうち __n__ 件が、まだどの図面ビューにも表示されていません。
+__name__ (Parent)	__name__（親）
+__name__ (Sheet)	__name__（シート）
+__name__ (all parts)	__name__ (すべてのパーツ)
 checking…	確認中…
+computing views…	ビューを計算中…
 connected	接続済み
 connecting…	接続中…
 installing…	インストール中…

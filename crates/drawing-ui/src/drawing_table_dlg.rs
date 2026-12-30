@@ -463,14 +463,18 @@ impl DrawingEditor {
             // takes its own width.
             let as_select = id != "table-dlg-template";
             let shown = label.clone();
+            // The sources are tabs, views and assemblies: names, never translated.
+            let names = id == "table-dlg-source" && d.bom_data.is_none();
             // Properties open with their first select focused (live b-ok-panel, drw-cut-list-table-properties 10: a blue line).
             // Inserting a BOM: its source (live workflows-1123 10 s1).
             let focused = if editing { id == if bom { "table-dlg-template" } else { "table-dlg-order" } } else { bom && id == "table-dlg-source" };
-            let value = div().debug_selector(|| format!("{id}-name")).map(noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).child(label.clone());
+            let value = div().debug_selector(|| format!("{id}-name")).map(noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).map(|v| if names { v.child(crate::ui::user_text(label.clone())) } else { v.child(label.clone()) });
             Button::new(id).debug_selector(|| id.into()).accessibility_label(label).child(value).ghost().small().w(px(w)).when(noshape_ui::floating(), |b| b.w_full()).h(noshape_ui::md(25.)).dropdown_caret(true).text_color(noshape_ui::role::text_primary()).rounded_none().map(|b| if focused { b.border_b_2().border_color(pal.accent) } else { b.border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())) }).map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), as_select, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
-                    m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| {
+                    let item = crate::os_menu::OsMenuItem::new(l.clone());
+                    let item = if id == "table-dlg-source" { item.user() } else { item };
+                    m = m.item(item.checked(*on).on_click(move |_, _, cx| {
                         e.update(cx, |t, cx| {
                             if let Some(d) = &mut t.table_dlg {
                                 f(d);
@@ -645,7 +649,7 @@ impl DrawingEditor {
                 // Live 2132: Document:, Workspace:, Reference: "BOM : <assembly>" with its "In progress" badge.
                 .when(editing, |v| {
                     v.child(div().h(noshape_ui::spaced(4.))).child(row("Document:", value().child(crate::ui::user_text(doc_name.clone())).into_any_element()))
-                        .child(row("Workspace:", value().child(ws_name.clone()).into_any_element()))
+                        .child(row("Workspace:", value().child(crate::ui::user_text(ws_name.clone())).into_any_element()))
                         // The source's icon and link, its "In progress" pill on the line below.
                         .child(row(
                             ref_label,
@@ -657,14 +661,14 @@ impl DrawingEditor {
                                         .id("table-dlg-ref")
                                         .text_color(noshape_ui::role::accent_fill())
                                         .cursor_pointer()
-                                        .child(ref_text.clone())
+                                        .child(crate::ui::user_text(ref_text.clone()))
                                         .when_some(source_tab, |l, tab| l.on_click(move |_, w, cx| crate::actions::request_activate_tab(tab, w, cx))),
                                 )
                                 .into_any_element(),
                         ))
                         .child(h_flex().pl(px(noshape_ui::side_room(9.) + noshape_ui::padded_side(74., names))).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(4.)).child(div().h(noshape_ui::sm(22.)).px(noshape_ui::spaced(3.)).flex().items_center().rounded(noshape_ui::corner(2.)).bg(noshape_ui::role::surface_chip()).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_badge).child("In progress")))
                 })
-                .when_some(config_line, |v, text| v.child(row("Configurations", value().text_color(ink).child(text).into_any_element())))
+                .when_some(config_line, |v, text| v.child(row("Configurations", value().text_color(ink).child(crate::ui::user_text(text)).into_any_element())))
                 // A cut list: Insert opens Select a composite part (live2 2278).
                 .when(!editing && !bom, |v| {
                     let picked = d.cut_source.is_some().then(|| source_label.clone());
@@ -750,12 +754,12 @@ impl DrawingEditor {
                     let name = names.get(cur).cloned().unwrap_or_default();
                     // One sheet: its name as text (live b-ok-panel "Sheet1").
                     if names.len() == 1 {
-                        return v.child(row("Sheet", value().child(name).into_any_element()));
+                        return v.child(row("Sheet", value().child(crate::ui::user_text(name)).into_any_element()));
                     }
-                    let sheet = Button::new("table-dlg-sheet").accessibility_label(name.clone()).child(div().map(noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).child(name)).ghost().small().w(noshape_ui::text_width(208.)).when(noshape_ui::floating(), |b| b.w_full()).h(noshape_ui::md(25.)).text_color(noshape_ui::role::text_primary()).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu("table-dlg-sheet-dd", true, move |mut m, _, _| {
+                    let sheet = Button::new("table-dlg-sheet").accessibility_label(name.clone()).child(div().map(noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).child(crate::ui::user_text(name))).ghost().small().w(noshape_ui::text_width(208.)).when(noshape_ui::floating(), |b| b.w_full()).h(noshape_ui::md(25.)).text_color(noshape_ui::role::text_primary()).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu("table-dlg-sheet-dd", true, move |mut m, _, _| {
                         for (i, n) in names.iter().enumerate() {
                             let e = ed.clone();
-                            m = m.item(crate::os_menu::OsMenuItem::new(n.clone()).checked(i == cur).on_click(move |_, _, cx| {
+                            m = m.item(crate::os_menu::OsMenuItem::new(n.clone()).user().checked(i == cur).on_click(move |_, _, cx| {
                                 e.update(cx, |t, cx| {
                                     if i != cur {
                                         t.close_table_dlg(true, cx);

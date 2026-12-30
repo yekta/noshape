@@ -4955,12 +4955,40 @@ fn in_the_new_look_the_measure_button_stands_beside_an_open_right_panel(cx: &mut
     assert_eq!(at(cx, "dr-measure"), Some(alone), "back in the corner once the panel is closed");
 }
 
+/// The texts painted from here on, in a process of its own: each is looked up as in another language and stays English.
+fn note_painted_texts() {
+    gpui_kit::set_text_translator(Some(|_| None));
+    gpui_kit::set_translated_text_log(Some(|text, _, looked_up| {
+        if looked_up {
+            PAINTED.lock().unwrap().insert(text.to_string());
+        }
+    }));
+}
+
+static PAINTED: std::sync::Mutex<std::collections::BTreeSet<String>> = std::sync::Mutex::new(std::collections::BTreeSet::new());
+
+/// Each painted text with a word in it is translated in every language. (The tables leave out a text that is spelled
+/// alike in a language, as "Standard" in German; that can't be in the four that have their own letters.)
+fn assert_painted_texts_are_translated() {
+    const OWN_LETTERS: [&str; 4] = ["ja", "ko", "zh-CN", "zh-TW"];
+    const PROPER_NAMES: [&str; 3] = ["ANSI", "ISO", "Noto Sans"];
+    let words = |text: &str| text.split_whitespace().filter(|w| w.chars().filter(|c| c.is_alphabetic()).count() > 2).count();
+    let painted = PAINTED.lock().unwrap();
+    assert!(painted.len() > 100, "{} texts painted", painted.len());
+    let english: Vec<String> = painted.iter().filter(|text| words(text) > 0 && !PROPER_NAMES.contains(&text.as_str())).filter_map(|text| {
+        let missing = crate::i18n::missing(text);
+        missing.iter().any(|code| OWN_LETTERS.contains(code)).then(|| format!("{text:?}: {}", missing.join(" ")))
+    }).collect();
+    assert!(english.is_empty(), "no translation:\n{}", english.join("\n"));
+}
+
 /// Every item of the drawing's window, and of what its tools open, has one of the five sizes (docs/DESIGN.md).
 #[gpui::test]
 fn every_box_of_the_drawing_stands_on_the_scale(cx: &mut TestAppContext) {
     if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_drawing_stands_on_the_scale", crate::theme::set_dark).is_some() {
         return;
     }
+    note_painted_texts();
     let (window, editor) = drawing(cx, "new-look-scale");
     // The app gives the library's menus our look at its start.
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
@@ -4985,6 +5013,7 @@ fn every_box_of_the_drawing_stands_on_the_scale(cx: &mut TestAppContext) {
     draw(cx, window);
     ruler.measure_sources(cx, window, "the Part Studio picker", draw);
     ruler.assert_on_scale();
+    assert_painted_texts_are_translated();
 }
 
 /// DRW-VERSION-EDITS-SHOWN: a version is view only, so an edit there leaves the sheet as it was; back in the
@@ -5026,6 +5055,7 @@ fn every_box_of_the_drawings_filled_dialogs_stands_on_the_scale(cx: &mut TestApp
         return;
     }
     SUGGESTED.set(true);
+    note_painted_texts();
     let (window, editor) = drawing(cx, "new-look-filled");
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
     let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).above_tabs(px(noshape_ui::page_end()));
@@ -5192,6 +5222,7 @@ fn every_box_of_the_drawings_filled_dialogs_stands_on_the_scale(cx: &mut TestApp
         cx.update(|cx| editor.update(cx, |e, cx| e.close_section_edit(false, cx)));
     }
     ruler.assert_on_scale();
+    assert_painted_texts_are_translated();
 }
 
 /// Ink beside the paper is drawn light only where the ground round it is dark: in the new look's dark theme.

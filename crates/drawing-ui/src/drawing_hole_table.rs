@@ -349,11 +349,11 @@ impl DrawingEditor {
             let name = names.get(cur).cloned().unwrap_or_default();
             if names.len() < 2 {
                 // Live: one sheet is its name, no list.
-                div().w(noshape_ui::text_width(148.)).pl(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).child(name).into_any_element()
+                div().w(noshape_ui::text_width(148.)).pl(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).child(crate::ui::user_text(name)).into_any_element()
             } else {
             Button::new("hole-table-sheet")
                 .accessibility_label(name.clone())
-                .child(div().map(noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).child(name))
+                .child(div().map(noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).child(crate::ui::user_text(name)))
                 .ghost()
                 .xsmall()
                 .w(noshape_ui::text_width(148.))
@@ -367,7 +367,7 @@ impl DrawingEditor {
                 .os_dropdown_menu("hole-table-sheet-dd", true, move |mut m, _, _| {
                     for (i, n) in names.iter().enumerate() {
                         let e = ed.clone();
-                        m = m.item(crate::os_menu::OsMenuItem::new(n.clone()).checked(i == cur).disabled(table.is_none() && i != cur).on_click(move |_, _, cx| {
+                        m = m.item(crate::os_menu::OsMenuItem::new(n.clone()).user().checked(i == cur).disabled(table.is_none() && i != cur).on_click(move |_, _, cx| {
                             e.update(cx, |t, cx| {
                                 if let (Some(id), true) = (table, i != cur) {
                                     t.close_hole_table_props(true, cx);

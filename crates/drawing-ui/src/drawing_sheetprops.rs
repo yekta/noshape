@@ -211,8 +211,11 @@ impl DrawingEditor {
             let ed = ed.clone();
             // (Found by the shown value, as live's runner names a select: `dropdown: A`, drw-sheet-properties-custom-zones.)
             let shown = current.clone();
-            Button::new(id)
-                .label(current)
+            // The reference is a tab's name, never translated.
+            let named = move |label: &str| id == "sp-ref" && label != "Unassigned";
+            let button = Button::new(id);
+            let button = if named(&current) { button.accessibility_label(current.clone()).child(div().min_w_0().whitespace_nowrap().text_ellipsis().child(crate::ui::user_text(current))) } else { button.label(current) };
+            button
                 .map(move |b| crate::ui_script::mark(b, move || format!("dropdown:{shown}")))
                 .ghost()
                 .small()
@@ -226,7 +229,9 @@ impl DrawingEditor {
                 .os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut menu, _, _| {
                     for (label, checked, f) in &items {
                         let (e, f) = (ed.clone(), f.clone());
-                        menu = menu.item(crate::os_menu::OsMenuItem::new(label.clone()).checked(*checked).on_click(move |_, w, cx| e.update(cx, |this, cx| f(this, w, cx))));
+                        let item = crate::os_menu::OsMenuItem::new(label.clone());
+                        let item = if named(label) { item.user() } else { item };
+                        menu = menu.item(item.checked(*checked).on_click(move |_, w, cx| e.update(cx, |this, cx| f(this, w, cx))));
                     }
                     menu
                 })
@@ -496,7 +501,7 @@ impl DrawingEditor {
                 .when(!sheet.imported.as_ref().is_some_and(|m| m.model), |d| {
                     let fields = v_flex()
                         .p(noshape_ui::spaced(3.))
-                        .child(row("Scale", scale_field, None))
+                        .child(row(crate::i18n::word("drawing", "Scale"), scale_field, None))
                         // (Live2 drw-sheet-properties-custom-zones s4: the Format list's tooltip.)
                         .child(row("Format", div().id("sp-format-tip").tooltip(crate::ui::tooltip("Select a DWT")).child(dropdown("sp-format", format_label, format_items)).into_any_element(), Some(dwt)))
                         // A DWT fixes the size (live z2 (1)): no Size row.

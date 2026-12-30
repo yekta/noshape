@@ -293,7 +293,7 @@ impl DrawingEditor {
         }
         // Tangent edges ▸ Hidden / Solid / Phantom, the current one greyed, not checked (live drw-view-tangent-edges-menu).
         let tm = TangentMode::of(&v);
-        let tangent = [TangentMode::Hidden, TangentMode::Solid, TangentMode::Phantom].into_iter().map(|m| MenuEntry::item(m.label(), move |t, _, cx| t.edit_view("Tangent edges", id, cx, |v| m.apply(v))).disabled(m == tm)).collect();
+        let tangent = [TangentMode::Hidden, TangentMode::Solid, TangentMode::Phantom].into_iter().map(|m| MenuEntry::item(crate::i18n::word("line", m.label()), move |t, _, cx| t.edit_view("Tangent edges", id, cx, |v| m.apply(v))).disabled(m == tm)).collect();
         out.push(MenuEntry::Submenu("Tangent edges".into(), tangent));
         out.push(MenuEntry::item("Adjust linestyle...", move |t, w, cx| t.open_linestyle(id, w, cx)));
         // View-type entries (Onshape: Edit / Flip direction / Remove crop ...),
@@ -935,7 +935,8 @@ impl DrawingEditor {
         let info_row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(noshape_ui::item_height(25.)).child(label(76., t)).child(div().flex_1().min_w_0().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(body)).into_any_element();
         let row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(px(noshape_ui::line_row(26.))).pt(px(noshape_ui::row_gap(0.) / 2.)).child(label(136., t)).child(crate::ui_script::mark(div().map(|d| if noshape_ui::floating() { d.flex_1().min_w_0() } else { d.w(noshape_ui::length::field_lg()).flex_none() }).mt(noshape_ui::inset(1.)), || format!("field:{t}")).child(body)).into_any_element();
         let text = |s: String| div().truncate().child(s).into_any_element();
-        let value = |s: String| div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(s).into_any_element();
+        let named = |s: String| div().truncate().child(crate::ui::user_text(s)).into_any_element();
+        let value = |s: AnyElement| div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(s).into_any_element();
         let view = cx.entity();
         // Onshape's select: white, 120 x 25, a #ddd bottom line, ▾ at the right.
         // The first select, View orientation, focused when the dialog opens (live drawing/1047).
@@ -943,8 +944,9 @@ impl DrawingEditor {
         let select = |id: &'static str, current: String, items: Vec<(String, bool, PropsAct)>, enabled: bool| {
             let view = view.clone();
             let shown = current.clone();
+            let names = id == "vp-sheet";
             // The value at 13.33 px, clipped without an ellipsis (live 1448: "Best performan"); a label would take the button's 11 px.
-            let b = Button::new(id).debug_selector(move || id.into()).accessibility_label(current.clone()).child(div().map(noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).child(current)).ghost().xsmall().w_full().h(noshape_ui::md(25.)).rounded_none().border_b_1().border_color(line).text_color(field_ink).dropdown_caret(true);
+            let b = Button::new(id).debug_selector(move || id.into()).accessibility_label(current.clone()).child(div().map(noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).map(|d| if names { d.child(crate::ui::user_text(current)) } else { d.child(current) })).ghost().xsmall().w_full().h(noshape_ui::md(25.)).rounded_none().border_b_1().border_color(line).text_color(field_ink).dropdown_caret(true);
             let b = if lit && id == "vp-orient" { b.border_b_2().border_color(noshape_ui::role::drawing_focus()) } else { b };
             let b = noshape_ui::input_box(b.when(noshape_ui::floating(), |b| b.pl(noshape_ui::field_side(0.))));
             if !enabled {
@@ -953,7 +955,9 @@ impl DrawingEditor {
             b.os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut menu, _, _| {
                 for (label, checked, f) in &items {
                     let (v, f) = (view.clone(), f.clone());
-                    menu = menu.item(crate::os_menu::OsMenuItem::new(label.clone()).checked(*checked).on_click(move |_, _, cx| {
+                    let item = crate::os_menu::OsMenuItem::new(label.clone());
+                    let item = if names { item.user() } else { item };
+                    menu = menu.item(item.checked(*checked).on_click(move |_, _, cx| {
                         v.update(cx, |this, cx| {
                             if let Some(p) = &mut this.view_props {
                                 f(p);
@@ -982,7 +986,7 @@ impl DrawingEditor {
         let reference = h_flex()
             .gap(noshape_ui::between(3.))
             .child(crate::assets::icon(if is_asm { "assembly" } else { "part" }, 20., cx))
-            .child(div().id("vp-ref-link").text_color(noshape_ui::role::drawing_link()).cursor_pointer().tooltip(crate::ui::tooltip(format!("Switch to the tab containing {source_name}"))).child(source_name.clone()).on_click(move |_, w, cx| {
+            .child(div().id("vp-ref-link").text_color(noshape_ui::role::drawing_link()).cursor_pointer().tooltip(crate::ui::tooltip(format!("Switch to the tab containing {source_name}"))).child(crate::ui::user_text(source_name.clone())).on_click(move |_, w, cx| {
                 if from_link {
                     editor.update(cx, |t, cx| t.open_linked_document(shown, cx));
                 } else if let Some(tab) = source_tab {
@@ -1004,10 +1008,10 @@ impl DrawingEditor {
             vec![div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_mark()).child("Multiple views selected.").into_any_element()]
         } else {
             vec![
-                info_row("Document", text(doc_name.clone())),
+                info_row("Document", named(doc_name.clone())),
                 // Live (dom asb-d-view-properties): a version of a drawing that
                 // was out of date when the version was made says so.
-                info_row(state, text(workspace.clone())),
+                info_row(state, named(workspace.clone())),
                 info_row("Type", text(if is_asm { "Assembly".into() } else { "Part".into() })),
                 info_row("Reference", reference),
                 h_flex().child(badge).into_any_element(),
@@ -1016,7 +1020,7 @@ impl DrawingEditor {
         // A named view's base view: its name, read-only (live drawing/1104).
         if let Some(n) = v.named_view.as_ref().filter(|_| multi.is_none()) {
             rows.push(div().h(noshape_ui::spaced(4.)).into_any_element());
-            rows.push(info_row("Named view", text(n.clone())));
+            rows.push(info_row("Named view", named(n.clone())));
         }
         rows.push(div().h(noshape_ui::spaced(6.)).into_any_element());
         // View orientation (base views choose it; derived views show theirs).
@@ -1051,7 +1055,7 @@ impl DrawingEditor {
             rows.push(row("View orientation", div().track_focus(&self.first_field).child(orient).into_any_element()));
         } else if multi.is_none() && !v.auto_label() {
             // (A section or detail view has no orientation row: live workflows-1123 08 s16, 09 s11.)
-            rows.push(row("View orientation", value(default_view_name(&self.drawing, sheet, &v))));
+            rows.push(row("View orientation", value(default_view_name(&self.drawing, sheet, &v).into_any_element())));
         }
         // Assemblies: Explode/Position and Display state (live drawing/1110,
         // 1111, 1115). Child views add "Follow parent" (sections and details
@@ -1148,7 +1152,7 @@ impl DrawingEditor {
                 menu
             })
         };
-        rows.push(row("Scale", h_flex().h(noshape_ui::md(26.)).border_b_1().border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(&props.scale_input).appearance(false).xsmall().px(noshape_ui::typed_side(4.)).text_size(noshape_ui::text_step(13.33)))).child(scale_menu).into_any_element()));
+        rows.push(row(crate::i18n::word("drawing", "Scale"), h_flex().h(noshape_ui::md(26.)).border_b_1().border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(&props.scale_input).appearance(false).xsmall().px(noshape_ui::typed_side(4.)).text_size(noshape_ui::text_step(13.33)))).child(scale_menu).into_any_element()));
         let check = |id: &'static str, t: &'static str, on: bool, f: fn(&mut ViewProps, bool), cx: &mut Context<Self>| {
             // A rotated view can't be re-aligned with its parent (help H:views).
             let locked = id == "vp-unaligned" && on && (apart || v.rotation.abs() > 1e-9);
@@ -1212,12 +1216,12 @@ impl DrawingEditor {
                     p.tangent = m;
                     p.tangent_pick = true;
                 });
-                (m.label().to_string(), m == props.tangent, f)
+                (crate::i18n::word("line", m.label()).to_string(), m == props.tangent, f)
             })
             .collect();
         let tangent_label = match &multi {
             Some(mi) if mi.tangent.is_none() && !props.tangent_pick => "Multiple values".to_string(),
-            _ => props.tangent.label().to_string(),
+            _ => crate::i18n::word("line", props.tangent.label()).to_string(),
         };
         rows.push(row("Tangent edges", select("vp-tangent", tangent_label, tangent_items, true)));
         // View render mode (live drawing/1104, dom asbv-view-properties-projected): Best performance (default) / Best quality.
@@ -1272,7 +1276,7 @@ impl DrawingEditor {
                 .collect();
             rows.push(row("Sheet", select("vp-sheet", sheet_name, sheet_items, true)));
         } else {
-            rows.push(row("Sheet", value(sheet_name)));
+            rows.push(row("Sheet", value(crate::ui::user_text(sheet_name).into_any_element())));
         }
         if multi.is_none() {
             rows.push(row("Name", field(&props.name)));

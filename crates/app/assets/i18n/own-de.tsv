@@ -1,15 +1,35 @@
  shows only the inputs that affect Extrude 1.	 zeigt nur die Eingaben, die Extrude 1 beeinflussen.
  shows the inputs that affect Extrude 1, and also those for Extrude 10, Extrude 11 and so on.	 zeigt die Eingaben, die Extrude 1 beeinflussen, und auch die für Extrude 10, Extrude 11 usw.
+(Drawing)	(Zeichnung)
+(Parent)	(Übergeordnet)
+(Sheet)	(Blatt)
 1 Character	1 Zeichen
 2 Characters	2 Zeichen
 2 point centerline	2-Punkt-Mittellinie
 3 Characters	3 Zeichen
 4 Characters	4 Zeichen
+45 degree content	Inhalt bei 45 Grad
+45 degree style	45-Grad-Stil
 5 Characters	5 Zeichen
 A cutting line can have jogs.	Eine Schnittlinie kann Stufen haben.
 A part number belongs to one type of object. Resetting that type:	Eine Teilenummer gehört zu einem Objekttyp. Das Zurücksetzen dieses Typs:
 A profile keeps the display settings for this computer. The one you select is used at once.	Ein Profil speichert die Anzeigeeinstellungen für diesen Computer. Das ausgewählte gilt sofort.
 A protected workspace can't be edited directly. Changes come in from another workspace by merging:	Ein geschützter Arbeitsbereich kann nicht direkt bearbeitet werden. Änderungen kommen durch Zusammenführen aus einem anderen Arbeitsbereich:
+A section view can only move together with its parent view	Eine Schnittansicht lässt sich nur mit ihrer übergeordneten Ansicht verschieben
+AEC 8 x 16 Block elev	AEC Mauersteine 8 x 16
+AEC 8 x 8 Block elev	AEC Mauersteine 8 x 8
+AEC Herringbone	AEC Fischgrät
+AEC Parquet	AEC Parkett
+AEC Roof shingle	AEC Dachschindeln
+AEC Roof wood shake	AEC Holzschindeln
+ANSI (Drawing)	ANSI (Zeichnung)
+ANSI31 general	ANSI31 allgemein
+ANSI32 steel	ANSI32 Stahl
+ANSI33 bronze/ brass/ copper	ANSI33 Bronze/Messing/Kupfer
+ANSI34 rubber/ plastic	ANSI34 Gummi/Kunststoff
+ANSI37 lead/ alloys	ANSI37 Blei/Legierungen
+ANSI38 aluminium	ANSI38 Aluminium
+Absolute	Absolut
 Add a flat tab to a sheet metal wall, or join two walls with one.	Fügen Sie einer Blechwand eine flache Lasche hinzu oder verbinden Sie damit zwei Wände.
 Add a plane to sketch on or measure from, placed by the geometry you select.	Fügen Sie eine Ebene zum Skizzieren oder Messen hinzu, platziert anhand der gewählten Geometrie.
 Add a point with a direction to a part or surface. Assemblies use it to line parts up.	Fügen Sie einem Bauteil oder einer Oberfläche einen Punkt mit Richtung hinzu. Baugruppen richten damit Bauteile aus.
@@ -17,30 +37,176 @@ Add a point with a direction to a part, surface or sketch. Mates use it to line 
 Add a point.	Fügen Sie einen Punkt hinzu.
 Add a wall with a bend along each sheet metal edge you select.	Fügen Sie an jeder gewählten Blechkante eine Wand mit Biegung an.
 Add corner plates that strengthen the joint between two frame segments. Select the edge where they meet.	Fügen Sie Eckbleche ein, die die Verbindung zweier Rahmensegmente verstärken. Wählen Sie die Kante, an der sie sich treffen.
+Add datums or datum targets to build an inspection table	Bezugspunkte oder Bezugsstellen hinzufügen, um eine Prüftabelle zu erstellen
+Add dimensions and annotations to build an MBD status table.	Bemaßungen und Anmerkungen hinzufügen, um eine MBD-Statustabelle zu erstellen.
+Add drawing annotations and dimensions to build an inspection table	Zeichnungsanmerkungen und Bemaßungen hinzufügen, um eine Prüftabelle zu erstellen
+Add instances from BOM	Instanzen aus der Stückliste hinzufügen
+Add jog	Knick hinzufügen
+Add leader	Führungslinie hinzufügen
 Add mirrored copies of parts or subassemblies across a plane. You choose how each one is mirrored.	Fügen Sie an einer Ebene gespiegelte Kopien von Bauteilen oder Unterbaugruppen hinzu. Die Spiegelart wählen Sie je Teil.
+Add node	Knoten hinzufügen
 Add parts, assemblies, sketches or surfaces from this document or another one, or standard parts such as screws.	Fügen Sie Bauteile, Baugruppen, Skizzen oder Oberflächen aus diesem oder einem anderen Dokument ein, oder Normteile wie Schrauben.
+Add revision callout	Revisionsbeschreibung hinzufügen
+Add row	Zeile hinzufügen
+Add sheet	Blatt hinzufügen
+Add stacked callouts	Gestapelte Beschreibungen hinzufügen
+Add stacked callouts...	Gestapelte Beschreibungen hinzufügen …
 Add the drawing in a DXF or DWG file to this sketch.	Fügen Sie die Zeichnung einer DXF- oder DWG-Datei in diese Skizze ein.
 Add the line where a face or surface crosses the sketch plane.	Fügen Sie die Linie hinzu, in der eine Fläche oder Oberfläche die Skizzenebene schneidet.
 Add to ordinate dimension group	Zur Ordinatenbemaßungsgruppe hinzufügen
+Add to ordinate group	Zur Ordinatengruppe hinzufügen
 Add, change or remove materials in the file, then save it.	Fügen Sie in der Datei Materialien hinzu, ändern oder entfernen Sie sie und speichern Sie die Datei.
 Adds a dimension to any kind of curve.	Bemaßt jede Art von Kurve.
+Adjust linestyle	Linienstil anpassen
+Adjust linestyle...	Linienstil anpassen …
+Align centermark	Zentrumskreuz ausrichten
+Align centermark cancelled: select a straight edge	Ausrichten des Zentrumskreuzes abgebrochen: gerade Kante auswählen
+Align centermark: select a line or edge	Zentrumskreuz ausrichten: Linie oder Kante auswählen
+Align horizontally	Horizontal ausrichten
+Align vertically	Vertikal ausrichten
+Align views	Ansichten ausrichten
+Align views cancelled	Ausrichten der Ansichten abgebrochen
+Align views: select the view to align with	Ansichten ausrichten: Ansicht auswählen, an der ausgerichtet wird
+Align with dimension line	An Maßlinie ausrichten
+Aligned dimension	Ausgerichtete Bemaßung
+Aligned section failed	Ausgerichteter Schnitt fehlgeschlagen
+Aligned section failed: __reason__	Ausgerichteter Schnitt fehlgeschlagen: __reason__
+All MBD requirements are visible in the drawing.	Alle MBD-Anforderungen sind in der Zeichnung sichtbar.
+All annotations	Alle Anmerkungen
+All around	Umlaufend
+All bend lines	Alle Biegelinien
+All dimensions	Alle Bemaßungen
 All earlier revisions become obsolete and can be released again. You can still see their history.	Alle früheren Revisionen werden obsolet und können erneut freigegeben werden. Ihre Historie bleibt sichtbar.
+All lowercase	Alles in Kleinbuchstaben
+All over	Allseitig
+All tables	Alle Tabellen
+All targets	Alle Bezugsstellen
+All uppercase	Alles in Großbuchstaben
+All views	Alle Ansichten
+All views in a hole table must be of a common singular part	Alle Ansichten einer Bohrungstabelle müssen dasselbe einzelne Bauteil zeigen
+Aluminium	Aluminium
 An angular section needs two points for its cutting line.	Ein abgewinkelter Schnitt braucht zwei Punkte für seine Schnittlinie.
 An assembly file doesn't hold its parts. Put it in a zip together with every file it uses, then import the zip.	Eine Baugruppendatei enthält ihre Teile nicht. Legen Sie sie mit allen Dateien, die sie verwendet, in ein Zip und importieren Sie das Zip.
+Anchor:	Anker:
+Angle (°)	Winkel (°)
+Angle precision	Winkelgenauigkeit
+Angle x Length	Winkel x Länge
+Angle:	Winkel:
+Angular	Winklig
+Angular cut line	Winklige Schnittlinie
+Angular dimension	Winkelbemaßung
+Angular precision	Winkelgenauigkeit
+Angular section views can't be created from views with breaks	Winklige Schnittansichten können nicht aus Ansichten mit Brüchen erstellt werden
+Angular tolerance precision	Genauigkeit der Winkeltoleranz
+Angularity	Neigung
+Annotations	Anmerkungen
+Annotations cannot be replicated to the source view	Anmerkungen können nicht in die Quellansicht repliziert werden
+Annotations from the model have been disabled on this view.	Anmerkungen aus dem Modell wurden in dieser Ansicht deaktiviert.
+Apply parent view section cut	Schnitt der übergeordneten Ansicht anwenden
+April	April
+Arc condition	Bogenbedingung
+Arc condition (end __n__)	Bogenbedingung (Ende __n__)
+Area size:	Bereichsgröße:
+Arrow style	Pfeilstil
+Arrowhead	Pfeilspitze
+Assign number	Nummer zuweisen
+August	August
+Auto	Automatisch
+Auto centerlines (Parts)	Automatische Mittellinien (Bauteile)
+Auto centermarks (Parts)	Automatische Zentrumskreuze (Bauteile)
+Automatic inspection items	Automatische Prüfelemente
+Auxiliary	Hilfsansicht
+Auxiliary views	Hilfsansichten
+Auxiliary views can't be created from detail or break views	Hilfsansichten können nicht aus Detail- oder Bruchansichten erstellt werden
+BOM : __name__	Stückliste: __name__
+BOM data	Stücklistendaten
 BOM table	Stücklistentabelle
+BOM table properties	Eigenschaften der Stücklistentabelle
+BOM table properties...	Eigenschaften der Stücklistentabelle …
+BOM table property	Eigenschaft der Stücklistentabelle
+BOM table reference	Referenz der Stücklistentabelle
+BOM tables	Stücklistentabellen
+Balloon	Positionsnummer
+Bead joint	Auftragnaht
 Bend a sheet metal part along a line.	Biegen Sie ein Blechbauteil entlang einer Linie.
+Bend lines	Biegelinien
+Bend lines (Parts)	Biegelinien (Bauteile)
+Bend notes	Biegenotizen
+Bend notes (Parts)	Biegenotizen (Bauteile)
+Bend tangent edges	Tangentialkanten der Biegung
+Best performance	Beste Leistung
+Best quality	Beste Qualität
+Bevel flare groove	Aufgeweitete HV-Naht
+Bevel groove	HV-Naht
+Bolt circle	Lochkreis
+Border color	Rahmenfarbe
+Border frame	Begrenzungsrahmen
+Border shape	Form des Rahmens
+Border size	Größe des Rahmens
+Border zone	Begrenzungszone
+Border zones	Begrenzungszonen
+Bottom left	Unten links
+Bottom to top	Von unten nach oben
+Box	Kasten
+Break dimension	Maßlinie unterbrechen
+Break dimension by default	Maßlinie standardmäßig unterbrechen
+Break line	Bruchlinie
+Break line type	Bruchlinientyp
+Break lines	Bruchlinien
+Break views	Bruchansichten
+Break views can't be created from detail views	Aus Detailansichten lassen sich keine Bruchansichten erstellen
+Break views can't be created on views with angular section lines	Bei Ansichten mit abgewinkelten Schnittlinien lassen sich keine Bruchansichten erstellen
 Bring points and curves together so they touch.	Bringen Sie Punkte und Kurven zusammen, sodass sie sich berühren.
+Bring to front	In den Vordergrund
 Brings a DXF or DWG file's contents into the drawing as drawing entities.	Übernimmt den Inhalt einer DXF- oder DWG-Datei als Zeichnungselemente in die Zeichnung.
+Broken-out section failed: __reason__	Ausgebrochener Schnitt fehlgeschlagen: __reason__
+Broken-out sections can't be created from section, detail or aligned section views	Aus Schnitt-, Detail- oder ausgerichteten Schnittansichten lassen sich keine ausgebrochenen Schnitte erstellen
 Build a frame by running a profile, such as a tube or a beam, along lines and edges. Choose how the corners join and where the ends are trimmed.	Bauen Sie einen Rahmen, indem ein Profil wie Rohr oder Träger entlang von Linien und Kanten läuft. Eckverbindungen und Endzuschnitt sind wählbar.
+Bullets	Aufzählungszeichen
+C Length	C-Länge
+Callouts	Beschreibungen
+Cell	Zelle
 Center a part between two faces, such as a tab in a slot. Select the part's two faces first, then the slot's.	Zentrieren Sie ein Bauteil zwischen zwei Flächen, etwa eine Lasche im Schlitz. Wählen Sie erst die zwei Flächen des Bauteils, dann die des Schlitzes.
+Centerlines	Mittellinien
+Centermark circle	Zentrumskreuz im Kreis
+Centermarks	Zentrumskreuze
+Centimeters	Zentimeter
+Chamfer dimensions	Fasenbemaßungen
+Change configuration...	Konfiguration ändern …
 Change the radius of rounded edges, or remove the rounding. Handy for imported parts.	Ändern Sie den Radius gerundeter Kanten oder entfernen Sie die Rundung. Praktisch bei importierten Bauteilen.
 Change the shape and size of the cutout at one sheet metal corner.	Ändern Sie Form und Größe des Ausschnitts an einer Blechecke.
 Change the shape and size of the cutout at the end of one bend.	Ändern Sie Form und Größe des Ausschnitts am Ende einer Biegung.
 Change the value in the dialog if needed.	Ändern Sie bei Bedarf den Wert im Dialogfeld.
+Change to version	Zu Version wechseln
+Change to version : __name__	Wechseln zu Version: __name__
+Characteristics	Merkmale
+Characters	Zeichen
 Check their results before you rely on them.	Prüfen Sie ihre Ergebnisse, bevor Sie sich darauf verlassen.
+Chipping	Meißeln
+Choose another sheet	Anderes Blatt wählen
+Circle centerline	Mittellinie des Kreises
+Circle-Circle	Kreis-Kreis
+Circle/ellipse/arc __n__	Kreis/Ellipse/Bogen __n__
+Circular centermark	Kreisförmiges Zentrumskreuz
+Circular runout	Rundlauf
+Click a closed sketch region for the detail profile	Geschlossenen Skizzenbereich für das Detailprofil anklicken
+Click a corner	Eine Ecke anklicken
+Click a curve or point to trim it	Kurve oder Punkt anklicken, um zu trimmen
+Click a dimension, an edge, a point or a face for the leader, or click to place the geometric tolerance	Bemaßung, Kante, Punkt oder Fläche für die Führungslinie anklicken oder klicken, um die geometrische Toleranz zu platzieren
+Click a line end to start the tangent arc	Linienende anklicken, um den Tangentialbogen zu beginnen
+Click a point for the leader, or click to place the note	Punkt für die Führungslinie anklicken oder klicken, um die Notiz zu platzieren
+Click a point on the leg revolved into the view plane	Punkt auf dem Schenkel anklicken, der in die Ansichtsebene gedreht wird
+Click a point on the leg the view looks at	Punkt auf dem Schenkel anklicken, auf den die Ansicht blickt
 Click a spline or a Bezier's control lines to add another point to shape it with.	Klicken Sie auf einen Spline oder die Steuerlinien einer Bézierkurve, um einen weiteren Formpunkt hinzuzufügen.
+Click a spline to add a point	Spline anklicken, um einen Punkt hinzuzufügen
+Click an edge or an extension line the symbol sits on, or a face for a leader	Kante oder Hilfslinie anklicken, auf der das Symbol sitzt, oder eine Fläche für eine Führungslinie
+Click and drag to place the image	Klicken und ziehen, um das Bild zu platzieren
 Click and drag to set the image's size and position.	Klicken und ziehen Sie, um Größe und Position des Bilds festzulegen.
 Click both ends of the arc, then a point it passes through.	Klicken Sie auf beide Bogenenden und dann auf einen Punkt, durch den er verläuft.
+Click in a view to place the cutting line	In eine Ansicht klicken, um die Schnittlinie zu platzieren
+Click in space to add a target	In den freien Raum klicken, um eine Bezugsstelle hinzuzufügen
+Click in the drawing to place the table	In die Zeichnung klicken, um die Tabelle zu platzieren
+Click in the view to place the two break lines	In die Ansicht klicken, um die beiden Bruchlinien zu platzieren
 Click on the sheet to place the BOM.	Klicken Sie auf das Blatt, um die Stückliste zu platzieren.
 Click on the sheet to place the custom table.	Klicken Sie auf das Blatt, um die benutzerdefinierte Tabelle zu platzieren.
 Click on the sheet to place the cut list.	Klicken Sie auf das Blatt, um die Schnittliste zu platzieren.
@@ -50,60 +216,222 @@ Click on the sheet to place the view.	Klicken Sie auf das Blatt, um die Ansicht 
 Click one corner of the rectangle, then the opposite one.	Klicken Sie auf eine Ecke des Rechtecks und dann auf die gegenüberliegende.
 Click one corner.	Klicken Sie auf eine Ecke.
 Click points to set where the cutting line runs.	Klicken Sie auf Punkte, um den Verlauf der Schnittlinie festzulegen.
+Click points; double-click or Esc ends the spline	Punkte anklicken; Doppelklick oder Esc beendet den Spline
+Click the center	Mittelpunkt anklicken
 Click the center of the arc, then its start and its end.	Klicken Sie auf den Bogenmittelpunkt, dann auf Anfang und Ende.
 Click the center of the circle, then a point on it.	Klicken Sie auf den Kreismittelpunkt und dann auf einen Punkt des Kreises.
+Click the center of the crop circle in a view	Mittelpunkt des Freistellungskreises in einer Ansicht anklicken
+Click the center of the cutting line (e.g. a hole center)	Mittelpunkt der Schnittlinie anklicken (z. B. einen Bohrungsmittelpunkt)
+Click the center of the detail circle (Esc: pick a closed region)	Mittelpunkt des Detailkreises anklicken (Esc: geschlossenen Bereich auswählen)
 Click the center of the ellipse, then set its length and its width.	Klicken Sie auf die Mitte der Ellipse und legen Sie dann Länge und Breite fest.
 Click the center of the rectangle, then a corner.	Klicken Sie auf die Mitte des Rechtecks und dann auf eine Ecke.
 Click the center point.	Klicken Sie auf den Mittelpunkt.
 Click the check to keep the note.	Klicken Sie auf das Häkchen, um die Notiz zu behalten.
+Click the diagonal corner	Gegenüberliegende Ecke anklicken
+Click the edge or point the datum is attached to	Kante oder Punkt anklicken, an die bzw. den der Bezugspunkt angehängt wird
+Click the edge or point the leader points to	Kante oder Punkt anklicken, auf die bzw. den die Führungslinie zeigt
+Click the end of a line or arc	Ende einer Linie oder eines Bogens anklicken
+Click the end of the arc	Ende des Bogens anklicken
 Click the end point.	Klicken Sie auf den Endpunkt.
+Click the first break line in a view	Erste Bruchlinie in einer Ansicht anklicken
+Click the first corner of the crop rectangle in a view	Erste Ecke des Freistellungsrechtecks in einer Ansicht anklicken
+Click the first corner of the rectangle (Esc: pick a closed region)	Erste Ecke des Rechtecks anklicken (Esc: geschlossenen Bereich auswählen)
+Click the first point of the cutting line in a view	Ersten Punkt der Schnittlinie in einer Ansicht anklicken
+Click the first profile point (Esc: pick a closed region)	Ersten Profilpunkt anklicken (Esc: geschlossenen Bereich auswählen)
+Click the next point; click the first point or double-click to close	Nächsten Punkt anklicken; zum Schließen den ersten Punkt anklicken oder doppelklicken
+Click the opposite corner	Gegenüberliegende Ecke anklicken
 Click the opposite corner.	Klicken Sie auf die gegenüberliegende Ecke.
+Click the points of the closed profile in a view; click the first point (or Enter, double-click) to close it	Punkte des geschlossenen Profils in einer Ansicht anklicken; zum Schließen den ersten Punkt anklicken (oder Eingabetaste, Doppelklick)
+Click the points of the crop boundary in a view, then the first point again to close it	Punkte der Freistellungsgrenze in einer Ansicht anklicken, dann zum Schließen erneut den ersten Punkt
+Click the points of the cutting line (orthogonal jogs); Enter or double-click to finish	Punkte der Schnittlinie anklicken (rechtwinklige Knicke); mit Eingabetaste oder Doppelklick beenden
+Click the second break line	Zweite Bruchlinie anklicken
+Click the second point of the cutting line	Zweiten Punkt der Schnittlinie anklicken
 Click the start point.	Klicken Sie auf den Startpunkt.
+Click the target point	Zielpunkt anklicken
+Click three points on the circle	Drei Punkte auf dem Kreis anklicken
+Click to add a segment; Esc ends the line	Klicken fügt ein Segment hinzu; Esc beendet die Linie
+Click to override the precision and tolerance from the hole feature	Klicken, um Genauigkeit und Toleranz des Bohrungs-Features zu überschreiben
+Click to place a sketch point	Klicken, um einen Skizzenpunkt zu setzen
+Click to place the auxiliary view	Klicken, um die Hilfsansicht zu platzieren
+Click to place the callout	Klicken, um die Beschreibung zu platzieren
+Click to place the datum box	Klicken, um den Bezugsrahmen zu platzieren
 Click to place the datum.	Klicken Sie, um den Bezugspunkt zu platzieren.
+Click to place the detail view	Klicken, um die Detailansicht zu platzieren
+Click to place the dimension	Klicken, um die Bemaßung zu platzieren
+Click to place the dimension, or select a second entity	Klicken, um die Bemaßung zu platzieren, oder ein zweites Element auswählen
+Click to place the geometric tolerance	Klicken, um die geometrische Toleranz zu platzieren
+Click to place the note text	Klicken, um den Notiztext zu platzieren
+Click to place the opposite corner	Klicken, um die gegenüberliegende Ecke zu platzieren
+Click to place the revision callout	Klicken, um die Revisionsbeschreibung zu platzieren
 Click to place the section view.	Klicken Sie, um die Schnittansicht zu platzieren.
+Click to place the surface finish symbol	Klicken, um das Oberflächensymbol zu platzieren
+Click to place the symbol	Klicken, um das Symbol zu platzieren
 Click to place the symbol.	Klicken Sie, um das Symbol zu platzieren.
+Click to place the table	Klicken, um die Tabelle zu platzieren
+Click to place the table (top-left corner)	Klicken, um die Tabelle zu platzieren (Ecke oben links)
+Click to place the table (top-right corner)	Klicken, um die Tabelle zu platzieren (Ecke oben rechts)
 Click to place the table.	Klicken Sie, um die Tabelle zu platzieren.
+Click to place the target callout	Klicken, um die Bezugsstellenbeschreibung zu platzieren
+Click to place the view	Klicken, um die Ansicht zu platzieren
 Click to set the circle's radius.	Klicken Sie, um den Radius des Kreises festzulegen.
+Click to set the crop radius	Klicken, um den Freistellungsradius festzulegen
+Click to set the detail radius	Klicken, um den Detailradius festzulegen
+Click to set the radius	Klicken, um den Radius festzulegen
+Click to start the line	Klicken, um die Linie zu beginnen
+Click two opposite corners to place the image	Zwei gegenüberliegende Ecken anklicken, um das Bild zu platzieren
 Click where the callout goes.	Klicken Sie dort, wo die Beschreibung stehen soll.
 Click where the point goes.	Klicken Sie dort, wo der Punkt liegen soll.
 Click where the text goes.	Klicken Sie dort, wo der Text stehen soll.
+Clip border to geometry	Rahmen an Geometrie zuschneiden
+Clipboard is empty.	Die Zwischenablage ist leer.
 Close a gap with a surface. Select the edges or curves around it and how smoothly the surface meets each one.	Schließen Sie eine Lücke mit einer Oberfläche. Wählen Sie die umgebenden Kanten oder Kurven und wie glatt die Oberfläche anschließt.
 Close the open ends of frame segments with a plate, inside or outside the tube. Set its thickness, size and corners.	Verschließen Sie offene Enden von Rahmensegmenten mit einer Platte, innerhalb oder außerhalb des Rohrs. Dicke, Größe und Ecken sind einstellbar.
 Closed profiles	Geschlossene Profile
+Collapse tags	Kennzeichnungen zusammenfassen
 Collapse the Instances list	Die Liste „Instanzen“ ausblenden
+Column Left	Spalte links
+Column Right	Spalte rechts
+Column width	Spaltenbreite
+Columns Equally	Spalten gleich breit
+Comma	Komma
 Company settings	Unternehmenseinstellungen
+Concentricity	Konzentrizität
+Concrete	Beton
 Connect Claude Code	Claude Code verbinden
 Connect Claude Desktop	Claude Desktop verbinden
 Connect Codex CLI	Codex CLI verbinden
 Connect to coding agents	Mit Coding-Agenten verbinden
 Connect to coding agents…	Mit Coding-Agenten verbinden …
 Connect two points with a smooth curve. You choose how smoothly it joins at each end.	Verbinden Sie zwei Punkte mit einer glatten Kurve. Sie wählen, wie glatt der Übergang an jedem Ende ist.
+Connected	Verbunden
 Connected agents can use Noshape through its MCP server (noshape mcp): ask them to model a part, edit a drawing or export files.	Verbundene Agenten nutzen Noshape über den MCP-Server (noshape mcp): Lassen Sie sie ein Bauteil modellieren, eine Zeichnung bearbeiten oder Dateien exportieren.
+Connecting lines	Verbindungslinien
+Construction geometry	Konstruktionsgeometrie
+Content row text	Text der Inhaltszeilen
+Copied 1 cell	1 Zelle kopiert
+Copied __n__ cells	__n__ Zellen kopiert
+Copper	Kupfer
 Copy a face or surface at a set distance. A distance of 0 makes an exact copy.	Kopieren Sie eine Fläche oder Oberfläche in festem Abstand. Abstand 0 ergibt eine exakte Kopie.
 Copy a mated part, such as a screw, to every other place with the same geometry.	Kopieren Sie ein verknüpftes Bauteil, etwa eine Schraube, an alle anderen Stellen mit gleicher Geometrie.
 Copy lines and curves at a set distance from the originals.	Kopieren Sie Linien und Kurven in festem Abstand zu den Originalen.
 Copy parts, faces or features to the other side of a plane.	Kopieren Sie Bauteile, Flächen oder Features auf die andere Seite einer Ebene.
 Copy sketch geometry to the other side of a line or plane.	Kopieren Sie Skizzengeometrie auf die andere Seite einer Linie oder Ebene.
 Copy the edges of a part, face or other sketch into this sketch. They stay linked to the original.	Kopieren Sie Kanten eines Bauteils, einer Fläche oder einer anderen Skizze in diese Skizze. Sie bleiben mit dem Original verknüpft.
+Copy view	Ansicht kopieren
+Copy view label	Ansichtsbeschriftung kopieren
+Cosmetic threads	Gewindedarstellungen
+Could not open __name__: __reason__	__name__ konnte nicht geöffnet werden: __reason__
+Could not open the document: __reason__	Das Dokument konnte nicht geöffnet werden: __reason__
+Count by face	Nach Fläche zählen
+Count by face (Excluding patterns)	Nach Fläche zählen (ohne Muster)
+Count by part	Nach Bauteil zählen
+Count by pattern	Nach Muster zählen
+Count by view	Nach Ansicht zählen
+Count type: __label__	Zählart: __label__
+Counterbore/Countersink down	Stirn-/Formsenkung unten
+Counterbore/Countersink up	Stirn-/Formsenkung oben
+Create Drawing:	Zeichnung erstellen:
+Create a version in __name__.	Version in __name__ erstellen.
+Create circle	Kreis erstellen
+Create closed polygon	Geschlossenes Polygon erstellen
+Create closed profile	Geschlossenes Profil erstellen
+Create closed profile for detail view boundary	Geschlossenes Profil für die Begrenzung der Detailansicht erstellen
+Create rectangle	Rechteck erstellen
+Created in drawing	In der Zeichnung erstellt
+Crop view (polygon)	Freistellungsansicht (Polygon)
+Crop view (spline)	Freistellungsansicht (Spline)
+Crop views can't be created from detail, break or flat pattern views	Aus Detail-, Bruch- oder Abwicklungsansichten lassen sich keine Freistellungsansichten erstellen
 Crops a view on the sheet to a closed profile.	Beschneidet eine Ansicht auf dem Blatt auf ein geschlossenes Profil.
+Cross	Kreuz
+Cross circle	Kreuz im Kreis
+Current state	Aktueller Zustand
+Custom table properties	Eigenschaften der benutzerdefinierten Tabelle
+Custom table properties...	Eigenschaften der benutzerdefinierten Tabelle …
+Custom table:	Benutzerdefinierte Tabelle:
 Custom tables show information from this Part Studio, worked out in FeatureScript. A table you add here is there in all your documents.	Benutzerdefinierte Tabellen zeigen Informationen aus diesem Part Studio, berechnet in FeatureScript. Eine hier hinzugefügte Tabelle steht in allen Ihren Dokumenten bereit.
 Cut a curve into pieces. An open curve needs one point, a closed one needs two.	Schneiden Sie eine Kurve in Stücke. Eine offene Kurve braucht einen Punkt, eine geschlossene zwei.
 Cut a flat bevel along edges. Set it by one distance, two distances, or a distance and an angle.	Schrägen Sie Kanten flach ab. Legen Sie einen Abstand, zwei Abstände oder Abstand und Winkel fest.
 Cut a part, surface or face into pieces with a plane, face, surface or curve.	Teilen Sie Bauteil, Oberfläche oder Fläche mit Ebene, Fläche, Oberfläche oder Kurve.
 Cut a standard thread into a cylinder, starting from the edge you select. You can add a chamfer or an undercut.	Schneiden Sie ab der gewählten Kante ein Normgewinde in einen Zylinder. Eine Fase oder ein Hinterschnitt ist möglich.
+Cut angle	Schnittwinkel
+Cut from section	Schnitt aus Schnittansicht
+Cut list : __name__	Schnittliste: __name__
+Cut list table properties	Eigenschaften der Schnittlistentabelle
+Cut list table properties...	Eigenschaften der Schnittlistentabelle …
+Cut list table property	Eigenschaft der Schnittlistentabelle
+Cut list table reference	Referenz der Schnittlistentabelle
+Cut list tables	Schnittlistentabellen
+Cut list:	Schnittliste:
 Cut off the corner between two lines. Select the lines or the corner point.	Schneiden Sie die Ecke zwischen zwei Linien ab. Wählen Sie die Linien oder den Eckpunkt.
 Cuts a closed profile out of a view on the sheet, down to a set depth.	Schneidet ein geschlossenes Profil bis zu einer festgelegten Tiefe aus einer Ansicht auf dem Blatt aus.
+Cutting line label	Beschriftung der Schnittlinie
+Cutting lines	Schnittlinien
+Cylindricity	Zylindrizität
 Dark mode is on for now. To keep it, set it in your preferences.	Der Dunkelmodus ist vorerst an. Um ihn zu behalten, stellen Sie ihn in Ihren Voreinstellungen ein.
 Dark mode isn't finished yet. A drawing's sheet stays light.	Der Dunkelmodus ist noch nicht fertig. Das Blatt einer Zeichnung bleibt hell.
 Dark text on a light background.	Dunkler Text auf hellem Hintergrund.
+Dash lines	Strichlinien
+Dashed	Gestrichelt
+Dashes	Striche
+Datum size	Bezugspunktgröße
+Datum style	Bezugsstil
+Datum target	Bezugsstelle
+Datum target area	Bezugsstellenbereich
+December	Dezember
+Decimal	Dezimal
+Delete break	Bruch löschen
+Delete hatch	Schraffur löschen
+Delete hatch __n__	Schraffur __n__ löschen
+Delete image	Bild löschen
+Delete leader	Führungslinie löschen
+Delete note	Notiz löschen
 Delete parts or surfaces. A composite part can also be split back into its pieces.	Löschen Sie Bauteile oder Oberflächen. Ein zusammengesetztes Bauteil lässt sich auch wieder in seine Teile zerlegen.
+Delete sheet	Blatt löschen
+Delete sheets	Blätter löschen
+Delete table	Tabelle löschen
+Delete view	Ansicht löschen
 Deleting the origin deletes the whole group.	Wird der Ursprung gelöscht, wird die ganze Gruppe gelöscht.
+Depth of section cut	Tiefe des Schnitts
+Depth: up to the selected point	Tiefe: bis zum ausgewählten Punkt
 Describe your document here, or leave notes for others. You can use Markdown.	Beschreiben Sie hier Ihr Dokument oder hinterlassen Sie Notizen für andere. Sie können Markdown verwenden.
 Design a new part inside this assembly, with the parts around it as a reference.	Konstruieren Sie ein neues Bauteil in dieser Baugruppe, mit den umliegenden Bauteilen als Referenz.
+Detail	Detail
+Detail __label__	Detail __label__
+Detail profile label	Beschriftung des Detailprofils
+Detail profile lines	Detailprofillinien
+Detail profile style	Stil des Detailprofils
+Detail views	Detailansichten
+Detail views can't be created from detail views	Detailansichten können nicht aus Detailansichten erstellt werden
+Diameter and radial dimensions	Durchmesser- und Radiusbemaßungen
+Diameter distance:	Durchmesserabstand:
+Diameter size	Durchmessergröße
+Diamond	Raute
+Dimension location	Position der Bemaßung
+Dimension palette	Bemaßungspalette
+Dimension style	Bemaßungsstil
+Dimension units	Bemaßungseinheiten
+Dimensions	Bemaßungen
+Direction lay	Rillenrichtung
+Display as foreshorten diameter	Als verkürzten Durchmesser anzeigen
+Display as regular diameter	Als normalen Durchmesser anzeigen
+Display state	Anzeigestatus
 Distance measures straight from one entity to another. Length adds up the lengths of the entities you select.	Abstand misst gerade von einem Objekt zum anderen. Länge addiert die Längen der ausgewählten Objekte.
+Distance:	Abstand:
+Dots	Punkte
+Dotted	Gepunktet
+Double Circle	Doppelkreis
+Double J groove	DJ-Naht
+Double U groove	DU-Naht
+Double V groove	DV-Naht (X-Naht)
+Double bevel groove	DHV-Naht (K-Naht)
+Double circle	Doppelkreis
+Double flare V	Doppelte aufgeweitete V-Naht
+Double flare bevel	Doppelte aufgeweitete HV-Naht
 Double-click a cell to change its note.	Doppelklicken Sie auf eine Zelle, um ihre Notiz zu ändern.
 Double-click to finish at a point.	Doppelklicken Sie, um an einem Punkt aufzuhören.
 Double-click to finish the spline.	Doppelklicken Sie, um den Spline abzuschließen.
+Down	Nach unten
+Down bend lines	Biegelinien nach unten
 Draft	Formschräge
 Drag a box and type. You can choose the font and style.	Ziehen Sie ein Feld auf und tippen Sie. Schriftart und Stil sind wählbar.
 Drag a part onto another one to join them. They snap together at their mate connectors with the mate type you choose.	Ziehen Sie ein Bauteil auf ein anderes, um sie zu verbinden. Sie rasten an ihren Verknüpfungsverbindungen mit der gewählten Verknüpfungsart ein.
@@ -113,6 +441,8 @@ Drag the callout into place.	Ziehen Sie die Beschreibung an ihren Platz.
 Drag the grips at its ends to change the centerline's length.	Ziehen Sie die Griffe an den Enden, um die Länge der Mittellinie zu ändern.
 Drag the point to move it.	Ziehen Sie den Punkt, um ihn zu verschieben.
 Drag the view into place.	Ziehen Sie die Ansicht an ihren Platz.
+Drag to place the callout and click	Beschreibung an die gewünschte Stelle ziehen und klicken
+Drag to the side to view from and click to place	Zur Blickseite ziehen und zum Platzieren klicken
 Drag, then click where the origin's text goes.	Ziehen Sie und klicken Sie dort, wo der Text des Ursprungs stehen soll.
 Draw a circle through three points.	Zeichnen Sie einen Kreis durch drei Punkte.
 Draw a curve where surfaces or faces cross.	Zeichnen Sie eine Kurve, wo sich Oberflächen oder Flächen schneiden.
@@ -135,8 +465,20 @@ Draw in 2D on a plane, a flat face or a mate connector. Most parts start with a 
 Draw one side at any angle, then set how wide the rectangle is.	Zeichnen Sie eine Seite in beliebigem Winkel und legen Sie dann die Breite des Rechtecks fest.
 Draw part of an ellipse. Set its center, length and width, then where the arc starts and ends.	Zeichnen Sie einen Teil einer Ellipse. Legen Sie Mitte, Länge und Breite fest, dann Anfang und Ende des Bogens.
 Draw the profile inside the view you want to detail.	Zeichnen Sie das Profil in die Ansicht, die Sie im Detail zeigen möchten.
+Drawing approved by	Zeichnung genehmigt von
+Drawing approved date	Genehmigungsdatum der Zeichnung
+Drawing date drawn	Zeichnungsdatum
+Drawing description	Zeichnungsbeschreibung
+Drawing drawn by	Zeichnung gezeichnet von
+Drawing last changed by	Zeichnung zuletzt geändert von
+Drawing last changed date	Datum der letzten Zeichnungsänderung
+Drawing name	Zeichnungsname
+Drawing part number	Teilenummer der Zeichnung
 Drawing properties	Zeichnungseigenschaften
 Drawing properties...	Zeichnungseigenschaften...
+Drawing revision	Zeichnungsrevision
+Drawing state	Zeichnungsstatus
+Drawing units	Zeichnungseinheiten
 Draws a centerline between two points.	Zeichnet eine Mittellinie zwischen zwei Punkten.
 Draws a centerline from two edges.	Zeichnet eine Mittellinie aus zwei Kanten.
 Draws a circle from two clicks.	Zeichnet einen Kreis mit zwei Klicks.
@@ -144,66 +486,276 @@ Draws a circular centerline from two points.	Zeichnet eine kreisförmige Mittell
 Draws a circular centerline through a bolt circle.	Zeichnet eine kreisförmige Mittellinie durch einen Lochkreis.
 Draws a rectangle from two corner clicks.	Zeichnet ein Rechteck mit zwei Klicks auf die Ecken.
 Draws a spline through several points.	Zeichnet einen Spline durch mehrere Punkte.
+Dual	Dual
+Dual dimension	Doppelte Bemaßung
+Dual unit	Zwei Einheiten
+Dual unit (Drawing)	Zwei Einheiten (Zeichnung)
+Duplicate cells	Zellen duplizieren
+Duplicate sheet	Blatt duplizieren
+Edge condition	Kantenzustand
+Edge condition symbols	Symbole für Kantenbedingungen
+Edge extension	Kantenverlängerung
+Edit aligned section	Ausgerichteten Schnitt bearbeiten
+Edit aligned section...	Ausgerichteten Schnitt bearbeiten …
+Edit annotation	Anmerkung bearbeiten
+Edit auxiliary view	Hilfsansicht bearbeiten
+Edit auxiliary view...	Hilfsansicht bearbeiten …
+Edit callout	Beschreibung bearbeiten
+Edit cell	Zelle bearbeiten
+Edit closed profile	Geschlossenes Profil bearbeiten
+Edit crop	Freistellung bearbeiten
+Edit crop...	Freistellung bearbeiten …
+Edit cutting line	Schnittlinie bearbeiten
+Edit datum target	Bezugsstelle bearbeiten
+Edit detail view	Detailansicht bearbeiten
+Edit detail...	Detail bearbeiten …
+Edit dimension	Bemaßung bearbeiten
+Edit edge condition symbol	Kantenzustandssymbol bearbeiten
+Edit geometric tolerance	Geometrische Toleranz bearbeiten
 Edit hatch	Schraffur bearbeiten
 Edit hatch region...	Schraffurbereich bearbeiten...
 Edit hatch section...	Schraffur des Schnitts bearbeiten...
+Edit hole callout	Bohrungsbeschreibung bearbeiten
+Edit inspection item	Prüfelement bearbeiten
+Edit note	Notiz bearbeiten
+Edit note...	Notiz bearbeiten …
+Edit revision table	Revisionstabelle bearbeiten
+Edit section	Schnitt bearbeiten
+Edit section...	Schnitt bearbeiten …
+Edit surface finish	Oberflächengüte bearbeiten
+Edit title block	Schriftfeld bearbeiten
+Edit view reference indicator	Ansichtsreferenzanzeige bearbeiten
+Edit weld symbol	Schweißsymbol bearbeiten
+Edit...	Bearbeiten …
+Electric	Elektrisch
+Enter new inspection item identifier and then select the item to renumber	Neue Kennung für das Prüfelement eingeben und dann das neu zu nummerierende Element auswählen
+Enter the depth in the panel, or click a point that sets the depth (up to entity)	Tiefe im Bereich eingeben oder einen Punkt anklicken, der die Tiefe festlegt (bis Element)
+Entities to include	Einzuschließende Elemente
 Environment maps	Umgebungsbilder
+Error	Fehler
 Every Part Studio and Assembly in this workspace can use these variables. New ones can too.	Jedes Part Studio und jede Baugruppe in diesem Arbeitsbereich kann diese Variablen verwenden, auch neue.
 Every part and assembly becomes a document of its own. A large assembly can give you more documents than you can keep track of.	Jedes Bauteil und jede Baugruppe wird ein eigenes Dokument. Eine große Baugruppe kann unüberschaubar viele Dokumente ergeben.
 Everything that uses __partStudioName__ will go back to the default value of __inputName__, "__valueOfDefault__".	Alles, was __partStudioName__ verwendet, wird auf den Standardwert von __inputName__ zurückgesetzt: „__valueOfDefault__“.
+Exclude callouts	Beschreibungen ausschließen
+Exclude from cut	Vom Schnitt ausschließen
+Excluded parts	Ausgeschlossene Bauteile
+Explode note	Notiz auflösen
+Explode/Position	Explosion/Position
+Exploded lines	Explosionslinien
+Exploded view	Explosionsansicht
+Export completed	Export abgeschlossen
+Export drawing	Zeichnung exportieren
+Export failed	Export fehlgeschlagen
+Export inspection list	Prüfliste exportieren
+Extended lines	Verlängerte Linien
+Extension past line	Überstand über Maßlinie
+Failed to resolve display state.	Der Anzeigestatus wurde nicht gefunden.
+Failed to resolve exploded view.	Die Explosionsansicht wurde nicht gefunden.
+Failed to resolve image target tab	Die Registerkarte des Bildes wurde nicht gefunden
+Failed to resolve part.	Bauteil konnte nicht aufgelöst werden.
+Faulty parts	Fehlerhafte Bauteile
+Feature Studio:	Feature Studio:
+February	Februar
+Feet	Fuß
+Feet and inches	Fuß und Zoll
 Fill in the control frames in the dialog.	Füllen Sie die Toleranzrahmen im Dialogfeld aus.
 Fill in the edge condition in the dialog.	Füllen Sie die Kantenbedingung im Dialogfeld aus.
 Fill in the surface finish in the dialog.	Füllen Sie die Oberflächenbeschaffenheit im Dialogfeld aus.
 Fill in the weld symbol in the dialog.	Füllen Sie das Schweißsymbol im Dialogfeld aus.
 Fill the space closed off by faces, surfaces and parts to make a solid.	Füllen Sie den von Flächen, Oberflächen und Bauteilen umschlossenen Raum zu einem Volumenkörper.
+Filled	Gefüllt
+Filled dot	Gefüllter Punkt
+Fillet joint	Kehlnaht
 Fills closed areas with a hatch.	Füllt geschlossene Bereiche mit einer Schraffur.
 Finish the flexible PCB so you can go on with other features. You can also show it unfolded.	Schließen Sie die flexible Leiterplatte ab, um mit anderen Features weiterzuarbeiten. Sie können sie auch abgewickelt anzeigen.
 Finish the sheet metal so you can go on with other features. What you add afterwards doesn't show in the flat pattern or the table.	Schließen Sie das Blech ab, um mit anderen Features weiterzuarbeiten. Späteres erscheint weder in der flachen Ansicht noch in der Tabelle.
+Fit (Tolerance only)	Passung (nur Toleranz)
 Fit a smooth surface to points or a mesh, within a tolerance you set.	Passen Sie eine glatte Oberfläche an Punkte oder ein Netz an, innerhalb Ihrer Toleranz.
+Fit class tolerance precision	Genauigkeit der Passungstoleranz
+Fit standard	Passungsnorm
+Fit to content	An Inhalt anpassen
+Fit tolerance precision	Genauigkeit der Passungstoleranz
 Fits the size to a hole. Turn it on, then select the hole's edge or its round face.	Passt die Größe an eine Bohrung an. Schalten Sie es ein und wählen Sie dann die Kante oder die runde Fläche der Bohrung aus.
 Fix two parts together so they can't move against each other.	Fixieren Sie zwei Bauteile aneinander, sodass sie sich nicht gegeneinander bewegen.
+Fixed corner	Feste Ecke
+Flag	Fahne
+Flag note	Hinweissymbol
+Flag notes	Hinweissymbole
+Flat pattern of __name__	Abwicklung von __name__
+Flat pattern views	Abwicklungsansichten
+Flatness	Ebenheit
+Flip X direction	X-Richtung umkehren
+Flip Y direction	Y-Richtung umkehren
+Flip arrows	Pfeile umkehren
+Flip identification line	Kennlinie umkehren
+Flip measurement from reference line	Messung von der Referenzlinie umkehren
+Flip symbol	Symbol umkehren
 Fold over the edge of a sheet metal part to make it stiffer and safe to touch.	Schlagen Sie die Kante eines Blechbauteils um, damit sie steifer und gefahrlos berührbar wird.
+Follow assembly	Baugruppe folgen
+Follow parent	Übergeordneter Ansicht folgen
+Font	Schriftart
 For a datum target, set its origin, its X and Y directions and its distance.	Legen Sie bei einer Bezugsstelle Ursprung, X- und Y-Richtung und Abstand fest.
 For a leader, select an edge or other geometry to anchor it.	Wählen Sie für eine Hinweislinie eine Kante oder andere Geometrie als Anker aus.
 For a note without a leader, click an empty spot.	Klicken Sie für eine Notiz ohne Hinweislinie auf eine leere Stelle.
 For an exact name, use quotation marks: :part "Part 1 <1>". Filters combine: :part :hidden finds hidden parts.	Für einen genauen Namen verwenden Sie Anführungszeichen: :part "Part 1 <1>". Filter lassen sich kombinieren: :part :hidden findet ausgeblendete Bauteile.
 For example, 	Zum Beispiel: 
+Foreshorten	Verkürzen
+Foreshortened diameter	Verkürzter Durchmesser
+Foreshortened diameter dimension	Gekürzte Durchmesserbemaßung
+Foreshortened radial dimension	Gekürzte Radienbemaßung
+Form centermarks	Zentrumskreuze für Umformungen
+Form down	Umformung nach unten
+Form tear	Umformung, Riss
+Form up	Umformung nach oben
+Format	Format
+Format cells	Zellen formatieren
+Format painter: select the destinations, then the checkmark	Format übertragen: Ziele auswählen, dann auf das Häkchen klicken
+Format painter: select the dimension or annotation to copy from	Format übertragen: Bemaßung oder Anmerkung auswählen, von der kopiert wird
+Formats	Formate
+Gap distance	Spaltabstand
+Gap size	Abstandsgröße
+Gaps and extensions	Abstände und Verlängerungen
+Geometric tolerances	Form- und Lagetoleranzen
+Geometry gap	Geometrieabstand
 Give a selection a name so other features in this Part Studio can use it.	Geben Sie einer Auswahl einen Namen, damit andere Features in diesem Part Studio sie nutzen können.
 Give a surface or a face thickness to make it solid.	Geben Sie einer Oberfläche oder Fläche Dicke, sodass ein Volumenkörper entsteht.
 Give a value a name. Type # and the name in any number field to use it.	Geben Sie einem Wert einen Namen. Geben Sie # und den Namen in ein beliebiges Zahlenfeld ein, um ihn zu nutzen.
 Give circles and arcs the same center, or put a point at the center.	Geben Sie Kreisen und Bögen denselben Mittelpunkt oder setzen Sie einen Punkt ins Zentrum.
+Glass	Glas
+Grated area	Gitterfläche
+Gray	Grau
+Grinding	Schleifen
+Group annotation	Anmerkung gruppieren
 Group parts, surfaces, curves, points or meshes so they act as one part. A closed group hides its pieces, an open one keeps them usable.	Fassen Sie Bauteile, Oberflächen, Kurven, Punkte oder Netze zu einem Bauteil zusammen. Eine geschlossene Gruppe blendet die Teile aus, eine offene lässt sie nutzbar.
+Hammering	Hämmern
+Hatch __n__	Schraffur __n__
+Hatch pattern	Schraffurmuster
 Hatches	Schraffuren
+Header row	Kopfzeile
+Header row text	Text der Kopfzeile
+Hex	Hex
+Hexagon	Sechseck
+Hidden	Ausgeblendet
+Hidden edges	Verdeckte Kanten
+Hidden line removal failed: __reason__	Ausblenden verdeckter Kanten fehlgeschlagen: __reason__
+Hidden lines	Verdeckte Linien
+Hidden parts	Ausgeblendete Bauteile
+Hide auto centermarks	Automatische Zentrumskreuze ausblenden
+Hide bend lines	Biegelinien ausblenden
+Hide bend notes	Biegenotizen ausblenden
+Hide centerlines	Mittellinien ausblenden
+Hide dimension	Bemaßung ausblenden
+Hide faulty parts	Fehlerhafte Bauteile ausblenden
+Hide hidden lines	Verdeckte Linien ausblenden
+Hide offset cut lines	Versetzte Schnittlinien ausblenden
+Hide part intersections	Bauteilschnittkanten ausblenden
+Hide property background	Hintergrund der Eigenschaft ausblenden
+Hide property placeholder	Platzhalter für Eigenschaft ausblenden
+Hide revision callouts	Revisionsbeschreibungen ausblenden
+Hide revision callouts no longer shown in the table	Revisionsbeschreibungen ausblenden, die nicht mehr in der Tabelle stehen
+Hide shaded view	Schattierte Ansicht ausblenden
+Hide sketch points	Skizzenpunkte ausblenden
+Hide sketches	Skizzen ausblenden
+Hide threads	Gewinde ausblenden
 Hides the drawing's inspection items.	Blendet die Prüfobjekte der Zeichnung aus.
+Hole table properties	Eigenschaften der Bohrungstabelle
+Hole table properties...	Eigenschaften der Bohrungstabelle …
+Hole tables	Bohrungstabellen
+Hole/thread callout location	Position der Bohrungs-/Gewindebeschreibung
+Hole/thread callouts	Bohrungs-/Gewindebeschreibungen
+Holes to exclude	Auszuschließende Bohrungen
+Holes to exclude: __n__	Auszuschließende Bohrungen: __n__
 Hollow out a part. Select the faces to open and set the wall thickness.	Höhlen Sie ein Bauteil aus. Wählen Sie die zu öffnenden Flächen und legen Sie die Wandstärke fest.
+Honeycomb	Waben
 Horizontal	Horizontal
+Horizontal alignment	Horizontale Ausrichtung
+Horizontal cut line	Horizontale Schnittlinie
+Horizontal padding	Horizontaler Innenabstand
+Horizontal to...	Horizontal zu …
+Horizontally	Horizontal
+Houndstooth	Hahnentritt
 Hover an annotation and click to place its inspection item. Or pick Automatic and a scope, and click to place them all.	Zeigen Sie auf eine Beschriftung und klicken Sie, um ihr Prüfobjekt zu platzieren. Oder wählen Sie Automatisch und einen Bereich und klicken Sie, um alle zu platzieren.
 Hover over a part or select it to see its mates.	Zeigen Sie auf ein Bauteil oder wählen Sie es, um seine Verknüpfungen zu sehen.
+ISO (Drawing)	ISO (Zeichnung)
+ISO Basic	ISO, einfach
+ISO material removal prohibited	ISO, Materialabtrag unzulässig
+ISO material removal required	ISO, Materialabtrag erforderlich
 If you want, set a Template, Type, Order or Fixed corner.	Legen Sie bei Bedarf Vorlage, Typ, Reihenfolge oder feste Ecke fest.
+Image properties	Bildeigenschaften
+Image properties...	Bildeigenschaften …
+Import and export	Import und Export
 Import the DXF or DWG file into a document.	Importieren Sie die DXF- oder DWG-Datei in ein Dokument.
+Import...	Importieren …
+In line	In einer Linie
 In the dialog, select the file to bring in.	Wählen Sie im Dialogfeld die gewünschte Datei aus.
 In the file, dimensions may be out of scale in views whose scale isn't the sheet's.	In der Datei können Bemaßungen in Ansichten, deren Maßstab von dem des Blatts abweicht, falsch skaliert sein.
 In the section dialog, pick horizontal, vertical or angular.	Wählen Sie im Schnittdialog horizontal, vertikal oder abgewinkelt.
 In the table dialog set the rows and columns, and a title row and header row if you want them.	Legen Sie im Tabellendialog Zeilen und Spalten fest, bei Bedarf auch eine Titelzeile und eine Kopfzeile.
+Inches	Zoll
+Inches (Drawing)	Zoll (Zeichnung)
+Inches fractional	Zoll als Bruch
+Include border	Begrenzung einschließen
+Indicator	Anzeige
+Indicator arrowhead	Pfeilspitze der Anzeige
+Indicator lines	Anzeigelinien
+Indicator style	Anzeigestil
+Insert BOM for __name__ ...	Stückliste für __name__ einfügen …
+Insert DXF or DWG failed: __reason__	DXF oder DWG konnte nicht eingefügt werden: __reason__
+Insert column left	Spalte links einfügen
+Insert column right	Spalte rechts einfügen
+Insert custom table of __name__ ...	Benutzerdefinierte Tabelle von __name__ einfügen …
+Insert image failed: __reason__	Bild konnte nicht eingefügt werden: __reason__
+Insert row above	Zeile oberhalb einfügen
+Insert row below	Zeile unterhalb einfügen
+Insert sheet	Blatt einfügen
+Insert symbol	Symbol einfügen
+Insert view defaults	Standardwerte für das Einfügen von Ansichten
+Inserted __n__ entities and __m__ notes from __file__	__n__ Elemente und __m__ Notizen aus __file__ eingefügt
 Inspection	Prüfung
+Inspection dimension	Prüfmaß
+Inspection items	Prüfelemente
 Install command line tool	Befehlszeilentool installieren
 Install command line tool…	Befehlszeilentool installieren …
 Install the noshape command	Den Befehl noshape installieren
+Instance count:	Anzahl der Instanzen:
+Instance property	Instanzeigenschaft
+Insulation	Isolierung
+Invalid angle	Ungültiger Winkel
+Invalid depth	Ungültige Tiefe
+Invalid origin selected. Angle datum target origin must be an arc or circle center.	Ungültiger Ursprung ausgewählt. Der Ursprung einer Bezugsstelle mit Winkel muss der Mittelpunkt eines Bogens oder Kreises sein.
+Iron	Eisen
 Item No.	Objektnr.
+Item parsing	Aufteilung der Elemente
+J groove	J-Naht
+January	Januar
+Jogged section view	Schnittansicht mit Versatz
 Join a spline or conic to its neighbor so the curve bends equally on both sides.	Verbinden Sie Spline oder Kegelschnitt so mit der Nachbarkurve, dass die Krümmung auf beiden Seiten gleich ist.
 Join a spline or conic to its neighbor with the smoothest transition. The curvature also changes at the same rate on both sides.	Verbinden Sie Spline oder Kegelschnitt mit dem glattesten Übergang zur Nachbarkurve. Auch die Krümmung ändert sich beidseitig gleich schnell.
 Join connected edges, sketch lines and curves into one curve.	Fügen Sie verbundene Kanten, Skizzenlinien und Kurven zu einer Kurve zusammen.
 Join parts or surfaces, cut one from another, or keep only where they overlap.	Vereinigen Sie Bauteile oder Oberflächen, ziehen Sie eines vom anderen ab oder behalten Sie nur die Überschneidung.
+Joint spacer	Abstandhalter der Verbindung
+July	Juli
+June	Juni
 Keep a part flat on a plane, where it can slide and turn. The first part you select moves, the second stays.	Halten Sie ein Bauteil flach auf einer Ebene, wo es gleiten und drehen kann. Das zuerst gewählte bewegt sich, das zweite bleibt.
 Keep clicking to chain more lines.	Klicken Sie weiter, um weitere Linien anzuhängen.
 Keep two parts parallel. They can still slide in any direction and turn while parallel.	Halten Sie zwei Bauteile parallel. Sie können dabei in jede Richtung gleiten und sich drehen.
 Keep two parts touching at the faces, edges or points you select.	Halten Sie zwei Bauteile an gewählten Flächen, Kanten oder Punkten in Berührung.
 Keeps models upright when they come from a program where Y points up, such as SOLIDWORKS, Creo or Inventor.	Hält Modelle aufrecht, die aus einem Programm stammen, in dem Y nach oben zeigt, etwa SOLIDWORKS, Creo oder Inventor.
+Label	Beschriftung
 Labels a hole or thread with a dimensional callout.	Beschriftet eine Bohrung oder ein Gewinde mit den Maßen.
+Leader	Führungslinie
+Leading and trailing zeros	Führende und nachgestellte Nullen
+Length leading zeros	Führende Nullen bei Längen
 Length of the first dash in construction lines.	Länge des ersten Strichs in Konstruktionslinien.
 Length of the first gap in construction lines.	Länge der ersten Lücke in Konstruktionslinien.
 Length of the second dash in construction lines.	Länge des zweiten Strichs in Konstruktionslinien.
 Length of the second gap in construction lines.	Länge der zweiten Lücke in Konstruktionslinien.
+Length precision	Längengenauigkeit
+Length tolerance leading zeros	Führende Nullen bei Längentoleranzen
+Length tolerance trailing zeros	Nachgestellte Nullen bei Längentoleranzen
+Length trailing zeros	Nachgestellte Nullen bei Längen
+Length x Angle	Länge x Winkel
+Length x Length	Länge x Länge
 Lengthen a line or curve until it meets the next one. If there is none, it ends where you let go.	Verlängern Sie eine Linie oder Kurve bis zur nächsten. Gibt es keine, endet sie dort, wo Sie loslassen.
 Let a part slide along one axis without turning. The first part you select moves, the second stays.	Lassen Sie ein Bauteil ohne Drehung entlang einer Achse gleiten. Das zuerst gewählte bewegt sich, das zweite bleibt.
 Let a part turn around an axis and slide along it. The first part you select moves, the second stays.	Lassen Sie ein Bauteil um eine Achse drehen und daran entlanggleiten. Das zuerst gewählte bewegt sich, das zweite bleibt.
@@ -213,15 +765,34 @@ Let a pin turn and slide along a slot. Select the pin first, then the slot.	Lass
 Let searches for published FeatureScript find this version's custom features and tables.	Die Suche nach veröffentlichtem FeatureScript findet dann die benutzerdefinierten Features und Tabellen dieser Version.
 Lets every Part Studio and Assembly in this workspace use these variables, including new ones. You don't have to insert them one by one.	Damit kann jedes Part Studio und jede Baugruppe in diesem Arbeitsbereich diese Variablen verwenden, auch neue. Sie müssen sie nicht einzeln einfügen.
 Lets you release the part number again with another type	Ermöglicht es, die Teilenummer mit einem anderen Typ erneut freizugeben
+Letter (8.50 x 11.00 Inches)	Letter (8,50 x 11,00 Zoll)
 Light text on a dark background.	Heller Text auf dunklem Hintergrund.
 Lights up when the design has changed since the last update. Click it to update the views and properties on every sheet.	Leuchtet, wenn sich die Konstruktion seit der letzten Aktualisierung geändert hat. Klicken Sie darauf, um Ansichten und Eigenschaften auf allen Blättern zu aktualisieren.
+Line spacing	Zeilenabstand
+Line style	Linienstil
+Line thickness	Linienstärke
+Line to line dimension	Bemaßung Linie zu Linie
+Line-Circle	Linie-Kreis
+Line-Line	Linie-Linie
+Linear centermark	Lineares Zentrumskreuz
+Linear dimension	Lineare Bemaßung
+Linestyle	Linienstil
 Link a turning mate to a sliding one, like a gear that rolls along a rack.	Koppeln Sie eine Drehverknüpfung mit einer Gleitverknüpfung, wie ein Zahnrad, das auf einer Zahnstange abrollt.
 Link two sliding mates: when one slides, the other slides at a set ratio.	Koppeln Sie zwei Gleitverknüpfungen: Gleitet eine, gleitet die andere in festem Verhältnis.
 Link two turning mates like gears: when one turns, the other turns at a set ratio.	Koppeln Sie zwei Drehverknüpfungen wie Zahnräder: Dreht sich eine, dreht sich die andere in festem Verhältnis.
+Linked	Verknüpft
 List the frame segments with their lengths and properties in a table. You can change the properties of any segment.	Listen Sie die Rahmensegmente mit Längen und Eigenschaften in einer Tabelle auf. Die Eigenschaften jedes Segments sind änderbar.
+Location precision	Positionsgenauigkeit
+Lock	Sperren
 Lock drawing properties	Zeichnungseigenschaften sperren
 Lock parts together so they move as one.	Sperren Sie Bauteile zusammen, sodass sie sich als eines bewegen.
 Lock sketch geometry in place.	Fixieren Sie Skizzengeometrie an ihrem Platz.
+Lock the angle of all jogged dimensions to 45 degrees	Winkel aller geknickten Bemaßungen auf 45 Grad festlegen
+Lower limit	Untergrenze
+Lower weld type	Unterer Schweißnahttyp
+Lowercase letters	Kleinbuchstaben
+MBD status	MBD-Status
+Machining	Zerspanen
 Make a curve at a set distance from edges, along the faces next to them. It can also split those faces.	Erzeugen Sie eine Kurve mit festem Abstand zu Kanten, entlang der angrenzenden Flächen. Sie kann diese Flächen auch teilen.
 Make a curve meet a line or plane at a right angle.	Lassen Sie eine Kurve rechtwinklig auf eine Linie oder Ebene treffen.
 Make a cylindrical mate move like a screw: turning it also slides it.	Lassen Sie eine zylindrische Verknüpfung wie eine Schraube wirken: Beim Drehen gleitet sie auch.
@@ -249,38 +820,140 @@ Makes a horizontal, vertical or angular section of a view on the sheet.	Erstellt
 Makes a view normal to, in line with or aligned to an axis along a selected edge.	Erstellt eine Ansicht senkrecht zu, in Linie mit oder ausgerichtet an einer Achse entlang der gewählten Kante.
 Makes all earlier revisions with the old type obsolete	Macht alle früheren Revisionen mit dem alten Typ obsolet
 Makes an aligned section of a view on the sheet.	Erstellt einen ausgerichteten Schnitt einer Ansicht auf dem Blatt.
+Manual	Manuell
+March	März
 Mark a part as a frame profile, a form tool, a PCB hole or standard content, and give it properties.	Kennzeichnen Sie ein Bauteil als Rahmenprofil, Formwerkzeug, PCB-Bohrung oder Standardinhalt und geben Sie ihm Eigenschaften.
+Mark size	Kreuzgröße
+Material removal prohibited	Materialabtrag unzulässig
+Material removal required	Materialabtrag erforderlich
+Maximum / minimum dimension	Größt-/Kleinstmaß
+Maximum or minimum dimension	Größt- oder Kleinstmaß
+May	Mai
+Measurements (Projected geometry)	Messwerte (projizierte Geometrie)
+Merge cells	Zellen verbinden
+Meters	Meter
+Midpoints and quad points off	Mittel- und Quadrantenpunkte aus
+Midpoints and quad points on	Mittel- und Quadrantenpunkte ein
+Millimeters	Millimeter
+Millimeters (Drawing)	Millimeter (Zeichnung)
+Model:	Modell:
 Move a profile along a path to add or remove material. The profile can twist or change size on the way.	Führen Sie ein Profil entlang eines Pfads, um Material hinzuzufügen oder zu entfernen. Unterwegs kann es sich verdrehen oder die Größe ändern.
+Move annotation	Anmerkung verschieben
+Move away from the parent view and click to place (Esc to finish)	Von der übergeordneten Ansicht wegbewegen und zum Platzieren klicken (Esc zum Beenden)
+Move break	Bruch verschieben
+Move by grip	Mit Griff verschieben
+Move cutting line	Schnittlinie verschieben
+Move detail circle	Detailkreis verschieben
 Move from cell to cell with Tab and the other navigation keys.	Wechseln Sie mit der Tabulatortaste und den anderen Navigationstasten von Zelle zu Zelle.
+Move image	Bild verschieben
+Move inspection item	Prüfelement verschieben
+Move jog	Knick verschieben
+Move sheet	Blatt verschieben
+Move sketch	Skizze verschieben
+Move table	Tabelle verschieben
 Move the pointer and click where the dimension goes.	Bewegen Sie den Zeiger und klicken Sie dort, wo die Bemaßung stehen soll.
 Move the pointer out of the view to see a preview.	Bewegen Sie den Zeiger aus der Ansicht, um eine Vorschau zu sehen.
+Move to	Verschieben nach
+Move to sheet	Auf Blatt verschieben
+Move to sheet...	Auf Blatt verschieben …
+Move up/down (x values) or sideways (y values) and click to place the zero	Nach oben/unten (X-Werte) oder seitlich (Y-Werte) bewegen und klicken, um die Null zu platzieren
+Move view	Ansicht verschieben
+Move view label	Ansichtsbeschriftung verschieben
 Move, turn or offset faces of a part. Handy for imported parts.	Verschieben, drehen oder versetzen Sie Flächen eines Bauteils. Praktisch bei importierten Bauteilen.
 Move, turn or scale sketch geometry with handles.	Verschieben, drehen oder skalieren Sie Skizzengeometrie mit Ziehpunkten.
 Move, turn, copy or scale parts.	Verschieben, drehen, kopieren oder skalieren Sie Bauteile.
+Moveable horizontal inside	Horizontal beweglich, innen
+Moveable horizontal outside	Horizontal beweglich, außen
+Moveable rotational inside	Drehbeweglich, innen
+Moveable rotational outside	Drehbeweglich, außen
+Moved to __name__	Nach __name__ verschoben
+Mud/ Sand	Lehm/Sand
+Multi-sheet	Mehrere Blätter
+MultiDirectional	Mehrere Richtungen
+Multiple views selected.	Mehrere Ansichten ausgewählt.
+Must be a number	Muss eine Zahl sein
 Name exported files automatically. A rule makes the name from the object's properties.	Benennen Sie exportierte Dateien automatisch. Eine Regel bildet den Namen aus den Eigenschaften des Objekts.
+Named view	Benannte Ansicht
+Netting	Netz
 No CAD files available.	Keine CAD-Dateien verfügbar.
 No CSV files available.	Keine CSV-Dateien verfügbar.
 No DXF or DWG files available.	Keine DXF- oder DWG-Dateien verfügbar.
 No JSON files available.	Keine JSON-Dateien verfügbar.
 No Part Studios available.	Keine Part Studios verfügbar.
+No Part Studios in this document.	Keine Part Studios in diesem Dokument.
 No Variable Studios available.	Keine Variable Studios verfügbar.
+No annotation is available for copy	Keine Anmerkung zum Kopieren verfügbar
+No annotations replicated	Keine Anmerkungen repliziert
+No assemblies in this document.	Keine Baugruppen in diesem Dokument.
+No closed profile selected	Kein geschlossenes Profil ausgewählt
+No closed profile selected.	Kein geschlossenes Profil ausgewählt.
 No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…	Kein Coding-Agent gefunden (Claude Code, Codex CLI, Claude Desktop). Installieren Sie einen und wählen Sie dann Hilfe › Mit Coding-Agenten verbinden …
+No direction lay	Keine Rillenrichtung
 No features found.	Keine Features gefunden.
 No image files available.	Keine Bilddateien verfügbar.
+No parts or sketches match current search.	Keine Bauteile oder Skizzen entsprechen der aktuellen Suche.
+No released assemblies.	Keine freigegebenen Baugruppen.
+No released parts.	Keine freigegebenen Bauteile.
+No sheets to export	Keine Blätter zum Exportieren
+No templates for this standard.	Keine Vorlagen für diese Norm.
+No templates. Export a drawing as DWT (Store file in a new tab) to make one.	Keine Vorlagen. Exportieren Sie eine Zeichnung als DWT (Datei in neuer Registerkarte speichern), um eine zu erstellen.
 No text files available.	Keine Textdateien verfügbar.
+Nominal value	Nennwert
+Non 45 degree content	Inhalt bei anderen Winkeln als 45 Grad
+Non 45 degree style	Stil bei anderen Winkeln als 45 Grad
+Noshape Default revision table	Noshape-Standard-Revisionstabelle
 Noshape can be used from a terminal and by coding agents through its MCP server (noshape mcp).	Noshape lässt sich im Terminal und über den MCP-Server (noshape mcp) von Coding-Agenten nutzen.
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape findet die Eingabe __inputName__ und ihre Zeilen über diese IDs.
 Noshape finds the input __inputName__ by this ID.	Noshape findet die Eingabe __inputName__ über diese ID.
 Noshape frame profiles	Noshape-Rahmenprofile
 Not now	Nicht jetzt
+Note color	Notizfarbe
+Notes	Notizen
 Nothing matches this search. Try other words, or use the arrow in the search box to search more exactly.	Nichts entspricht dieser Suche. Versuchen Sie andere Wörter oder suchen Sie mit dem Pfeil im Suchfeld genauer.
+Nothing to copy	Nichts zu kopieren
+Noto Sans ( Note )	Noto Sans (Notiz)
+November	November
+Number:	Nummer:
+Numbers	Zahlen
+Oblique	Schrägstrich
+Octagon	Achteck
+October	Oktober
+Offset cut lines	Versetzte Schnittlinien
 Only its properties have changed since its last revision.	Seit der letzten Revision haben sich nur die Eigenschaften geändert.
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	Seit der letzten Revision haben sich nur die Eigenschaften geändert. Die Richtlinie Ihres Unternehmens verlangt eine neue Revision.
+Open Feature Studio in linked document	Feature Studio im verknüpften Dokument öffnen
 Or take a part from what is already selected.	Oder übernehmen Sie ein Bauteil aus der aktuellen Auswahl.
+Orange	Orange
+Order	Reihenfolge
+Ordinate dimension group	Gruppe von Ordinatenbemaßungen
+Ordinate dimensions	Ordinatenbemaßungen
 Other shortcuts already use this combination. If you confirm, they stop working.	Andere Tastenkürzel verwenden diese Kombination bereits. Wenn Sie bestätigen, funktionieren sie nicht mehr.
+Oval	Oval
+Override precision/tolerance	Genauigkeit/Toleranz überschreiben
+Palette	Palette
+Parallel	Parallel
+Parallel lines	Parallele Linien
+Parallelism	Parallelität
+Parent	Übergeordnet
+Parentheses	Klammern
+Part Studio sketches	Part Studio-Skizzen
+Part Studios	Part Studios
+Part intersections	Bauteilschnittkanten
 Part numbers also go into all of the version's workspaces.	Bauteilnummern werden auch in allen Arbeitsbereichen der Version eingetragen.
 Part numbers also go into the version's workspace, if it has only one.	Bauteilnummern werden auch im Arbeitsbereich der Version eingetragen, wenn sie nur einen hat.
 Part numbers go only into the version being released.	Bauteilnummern werden nur in der freigegebenen Version eingetragen.
+Part property	Bauteileigenschaft
+Paste as table	Als Tabelle einfügen
+Paste content	Inhalt einfügen
+Paste sheet	Blatt einfügen
+Paste style	Stil einfügen
+Paste tolerance and precision	Toleranz und Genauigkeit einfügen
+Paste views	Ansichten einfügen
+Pattern centermark	Zentrumskreuz für Muster
+Period	Punkt
+Perpendicular lines	Senkrechte Linien
+Perpendicularity	Rechtwinkligkeit
+Phantom	Phantom
 Pick a hatch pattern.	Wählen Sie ein Schraffurmuster.
 Pick a horizontal or a vertical break.	Wählen Sie einen horizontalen oder vertikalen Bruch.
 Pick a part, sheet metal flat pattern, sketch or assembly from this workspace, from a version or from another document.	Wählen Sie ein Bauteil, eine Blechabwicklung, eine Skizze oder eine Baugruppe aus diesem Arbeitsbereich, einer Version oder einem anderen Dokument.
@@ -294,7 +967,9 @@ Pick the fixed corner.	Wählen Sie die feste Ecke.
 Pick the order rows are shown in.	Wählen Sie die Reihenfolge der Zeilen.
 Pick the profile's shape: circle, rectangle, closed spline or closed polygon.	Wählen Sie die Form des Profils: Kreis, Rechteck, geschlossener Spline oder geschlossenes Polygon.
 Pick the view's scale.	Wählen Sie den Maßstab der Ansicht.
+Pitch scale	Maßstab der Steigung
 Place an image on a flat or cylindrical face, with the position, size and angle you want.	Platzieren Sie ein Bild auf einer ebenen oder zylindrischen Fläche, mit gewünschter Position, Größe und Drehung.
+Place rectangle	Rechteck platzieren
 Place the break lines in the view.	Platzieren Sie die Bruchlinien in der Ansicht.
 Places a callout on its own or attached to geometry.	Platziert eine Beschreibung frei oder an Geometrie.
 Places a centermark, or a pattern of them, at the center of an arc or circle.	Platziert ein Zentrumskreuz oder ein Muster davon in der Mitte eines Bogens oder Kreises.
@@ -315,12 +990,32 @@ Places an edge condition symbol (ISO 13715).	Platziert ein Symbol für die Kante
 Places an image in the drawing.	Platziert ein Bild in der Zeichnung.
 Places the Bill of Materials of an assembly as a table.	Platziert die Stückliste einer Baugruppe als Tabelle.
 Places the cut list table of a composite part.	Platziert die Schnittliste eines zusammengesetzten Bauteils als Tabelle.
+Plastic	Kunststoff
+Plug or Slot joint	Lochnaht
+Point (dot)	Punkt
+Point to line dimension	Bemaßung Punkt zu Linie
+Point-Circle	Punkt-Kreis
+Point-Line	Punkt-Linie
+Point-Point	Punkt-Punkt
+Polygon	Polygon
+Position	Position
+Precision: __label__	Genauigkeit: __label__
 Press Enter to stop placing dimensions.	Drücken Sie die Eingabetaste, um keine weiteren Bemaßungen zu platzieren.
 Press Escape to stop.	Drücken Sie die Esc-Taste, um aufzuhören.
 Print failed: __reason__	Drucken fehlgeschlagen: __reason__
+Profile (Line)	Profil (Linie)
+Profile (Surface)	Profil (Fläche)
+Profile created	Profil erstellt
+Profile selected	Profil ausgewählt
+Profile style	Profilstil
 Project a curve onto faces, or make the 3D curve that matches two sketches seen from different sides.	Projizieren Sie eine Kurve auf Flächen oder erzeugen Sie die 3D-Kurve zu zwei Skizzen aus verschiedenen Blickrichtungen.
+Projected views can't be created from detail views	Projektionsansichten können nicht aus Detailansichten erstellt werden
+Projection angle	Projektionswinkel
+Properties...	Eigenschaften …
+Protuberant	Erhaben
 Pull a sketch or a flat face straight out to add or remove material. Lines and curves make surfaces or thin walls.	Ziehen Sie eine Skizze oder ebene Fläche gerade aus, um Material hinzuzufügen oder zu entfernen. Linien und Kurven ergeben Oberflächen oder dünne Wände.
 Pull an assembly apart step by step to show how its parts fit together.	Ziehen Sie eine Baugruppe Schritt für Schritt auseinander, um zu zeigen, wie ihre Bauteile zusammenpassen.
+Purple	Violett
 Put a point in the middle of a line or arc.	Setzen Sie einen Punkt in die Mitte einer Linie oder eines Bogens.
 Put a point where a curve from outside the sketch passes through the sketch plane.	Setzen Sie einen Punkt, wo eine Kurve außerhalb der Skizze die Skizzenebene durchstößt.
 Put an image in the sketch to draw over.	Legen Sie ein Bild in die Skizze, um darüber zu zeichnen.
@@ -328,9 +1023,38 @@ Put the name in quotation marks for an exact match: 	Setzen Sie den Namen für e
 Puts the part at the far end of what is already in the holes of the flat face you selected.	Setzt das Teil ans äußere Ende dessen, was schon in den Bohrungen der ausgewählten ebenen Fläche sitzt.
 Puts the part right against the flat face you selected. What is already in the hole moves onto it.	Setzt das Teil direkt an die ausgewählte ebene Fläche. Was schon in der Bohrung sitzt, rückt darauf.
 Puts the parts of each Part Studio into one composite part.	Fasst die Bauteile jedes Part Studios zu einem zusammengesetzten Bauteil zusammen.
+Radial	Radial
+Radial lines	Radiale Linien
+Ratio to part	Verhältnis zum Bauteil
+Ratio to studio	Verhältnis zum Studio
+Re-attach centerline	Mittellinie neu anhängen
+Re-attach dimension	Bemaßung neu anhängen
+Reference center	Referenzmittelpunkt
+Reference line	Referenzlinie
+Reference:	Referenz:
 References to __partStudioName__ break wherever a row of __inputName__ with a changed ID is used.	Verweise auf __partStudioName__ gehen überall verloren, wo eine Zeile von __inputName__ mit geänderter ID verwendet wird.
+Region...	Bereich …
+Relation: __name__	Beziehung: __name__
+Remove all inspection items	Alle Prüfelemente entfernen
+Remove columns	Spalten entfernen
+Remove crop	Freistellung entfernen
 Remove faces from a part. The gap can be healed, capped or left open. Handy for imported parts.	Entfernen Sie Flächen von einem Bauteil. Die Lücke kann geschlossen, abgedeckt oder offen gelassen werden. Praktisch bei importierten Bauteilen.
+Remove foreshorten	Verkürzung entfernen
+Remove from group	Aus Gruppe entfernen
+Remove from grouped annotation	Aus gruppierter Anmerkung entfernen
+Remove inspection item	Prüfelement entfernen
+Remove jog	Knick entfernen
+Remove leaders	Führungslinien entfernen
+Remove node	Knoten entfernen
+Remove rows	Zeilen entfernen
+Remove section	Schnitt entfernen
 Remove the piece of a line or curve you click, up to where it meets others. If it meets none, all of it goes.	Entfernen Sie das angeklickte Stück einer Linie oder Kurve bis zu den Schnittpunkten mit anderen. Ohne Schnittpunkte verschwindet alles.
+Rename sheet	Blatt umbenennen
+Rename view	Ansicht umbenennen
+Rename...	Umbenennen …
+Reorder inspection items	Prüfelemente neu anordnen
+Reorder inspection items...	Prüfelemente neu anordnen …
+Reorder inspection items: click the items in their new order	Prüfelemente neu anordnen: Elemente in der neuen Reihenfolge anklicken
 Repeat parts or subassemblies around an axis. Set the angle and the number of copies.	Wiederholen Sie Bauteile oder Unterbaugruppen um eine Achse. Legen Sie Winkel und Anzahl der Kopien fest.
 Repeat parts or subassemblies in up to three straight directions. Set the distance and the number of copies.	Wiederholen Sie Bauteile oder Unterbaugruppen in bis zu drei geraden Richtungen. Legen Sie Abstand und Anzahl der Kopien fest.
 Repeat parts, faces or features along a curve. You can skip single copies.	Wiederholen Sie Bauteile, Flächen oder Features entlang einer Kurve. Einzelne Kopien können ausgelassen werden.
@@ -338,68 +1062,195 @@ Repeat parts, faces or features around an axis. You can skip single copies.	Wied
 Repeat parts, faces or features in one or two straight directions. You can skip single copies.	Wiederholen Sie Bauteile, Flächen oder Features in ein oder zwei geraden Richtungen. Einzelne Kopien können ausgelassen werden.
 Repeat sketch geometry around a point. Set the angle and the number of copies.	Wiederholen Sie Skizzengeometrie um einen Punkt. Legen Sie Winkel und Anzahl der Kopien fest.
 Repeat sketch geometry in one or two straight directions. Set the distance and the number of copies.	Wiederholen Sie Skizzengeometrie in ein oder zwei geraden Richtungen. Legen Sie Abstand und Anzahl der Kopien fest.
+Replace	Ersetzen
+Replace...	Ersetzen …
+Replicate annotations	Anmerkungen replizieren
+Replicate region	Bereich replizieren
+Reset ordinate	Ordinate zurücksetzen
+Reset text position	Textposition zurücksetzen
 Reshape a curve: simplify it, move its control points, raise its degree or flatten it onto a plane.	Formen Sie eine Kurve um: vereinfachen, Steuerpunkte verschieben, Grad erhöhen oder auf eine Ebene abflachen.
+Resize	Größe ändern
+Resize cell	Zellengröße ändern
+Resize cells	Zellengröße ändern
+Resize centerline	Mittellinienlänge ändern
+Resize centermark	Zentrumskreuzgröße ändern
+Resize note	Notizgröße ändern
+Resize table	Tabellengröße ändern
+Resize...	Größe ändern …
 Reuse geometry from another Part Studio: parts, surfaces, sketches, curves, planes or mate connectors. It updates when the original changes.	Holen Sie Bauteile, Skizzen, Oberflächen, Kurven, Ebenen oder Verknüpfungsverbindungen aus einem anderen Part Studio. Sie folgen Änderungen am Original.
+Reverse	Umkehren
+Revert to drawing properties	Auf Zeichnungseigenschaften zurücksetzen
+Revision callout	Revisionsbeschreibung
+Revision callouts	Revisionsbeschreibungen
+Revision table properties	Eigenschaften der Revisionstabelle
+Revision table properties...	Eigenschaften der Revisionstabelle …
+Revision tables	Revisionstabellen
+Revolved plane location	Position der gedrehten Ebene
 Right-click a dimension, a feature or one of its parameters to configure it.	Klicken Sie mit der rechten Maustaste auf eine Bemaßung, ein Feature oder einen seiner Parameter, um es zu konfigurieren.
 Right-click the tab again, choose Update and pick your file.	Klicken Sie erneut mit der rechten Maustaste auf die Registerkarte, wählen Sie Aktualisieren und dann Ihre Datei.
 Right-click the tab and choose Export to get a CSV file, or download a sample.	Klicken Sie mit der rechten Maustaste auf die Registerkarte und wählen Sie Exportieren, um eine CSV-Datei zu erhalten, oder laden Sie ein Beispiel herunter.
+Rolling	Walzen
+Rotate angle measurement	Winkelmessung drehen
+Rotate note	Notiz drehen
+Rotate view	Ansicht drehen
+Rotate view cancelled: select a straight edge of the view	Drehen der Ansicht abgebrochen: gerade Kante der Ansicht auswählen
+Rotate view horizontally	Ansicht horizontal drehen
+Rotate view vertically	Ansicht vertikal drehen
 Round or bevel the corners of a sheet metal part. Best done last, after all flanges and joints.	Runden Sie die Ecken eines Blechbauteils ab oder fasen Sie sie an. Am besten zuletzt, nach allen Flanschen und Verbindungen.
 Round the corner between two lines or curves. Select them or their corner point, then set the radius.	Runden Sie die Ecke zwischen zwei Linien oder Kurven. Wählen Sie diese oder den Eckpunkt und legen Sie den Radius fest.
 Round the edges of a part. The radius can stay the same or change along the edge, and a full round replaces a whole face.	Runden Sie die Kanten eines Bauteils. Der Radius ist konstant oder variabel, und eine volle Rundung ersetzt eine ganze Fläche.
 Round the space between two sets of faces, even where they share no edge.	Runden Sie den Raum zwischen zwei Flächensätzen aus, auch wenn diese keine gemeinsame Kante haben.
+Roundness	Rundheit
+Row Above	Zeile oberhalb
+Row Below	Zeile unterhalb
+Row height	Zeilenhöhe
+Rows	Zeilen
+Rows Equally	Zeilen gleich hoch
 Save where the parts of the assembly stand under a name, so you can go back to that position at any time.	Speichern Sie die Lage der Bauteile in der Baugruppe unter einem Namen, um jederzeit dorthin zurückzukehren.
 Save which parts, subassemblies and mates are shown or hidden, and switch between these views by name.	Speichern Sie, welche Bauteile, Unterbaugruppen und Verknüpfungen ein- oder ausgeblendet sind, und wechseln Sie per Name zwischen den Ansichten.
+Scale label	Maßstabsbeschriftung
+Scope:	Bereich:
+Seam centered joint	Liniennaht, mittig
+Seam joint	Liniennaht
 Search CAD files	CAD-Dateien suchen
 Search CSV files	CSV-Dateien suchen
 Search DXF or DWG files	DXF- oder DWG-Dateien suchen
 Search JSON files	JSON-Dateien suchen
+Search Part Studios	Part Studios suchen
 Search Variable Studios	Variable Studios suchen
+Search composite parts	Zusammengesetzte Bauteile suchen
 Search entities or features	Objekte oder Features suchen
 Search features	Features suchen
 Search image files	Bilddateien suchen
+Search parts or sketches	Bauteile oder Skizzen suchen
+Search results	Suchergebnisse
 Search text files	Textdateien suchen
+Section	Schnitt
+Section __label__	Schnitt __label__
+Section cut failed: __reason__	Schnitt fehlgeschlagen: __reason__
+Section depth	Schnitttiefe
+Section views	Schnittansichten
+See sheet 1	Siehe Blatt 1
+Select BOM instances	Stücklisteninstanzen auswählen
 Select CAD file	CAD-Datei auswählen
 Select CSV file	CSV-Datei auswählen
 Select JSON file	JSON-Datei auswählen
 Select Part Studio	Part Studio auswählen
 Select Variable Studio	Variable Studio auswählen
+Select a BOM	Stückliste auswählen
+Select a DWT	DWT auswählen
+Select a DWT failed: __reason__	DWT-Auswahl fehlgeschlagen: __reason__
+Select a DXF or DWG file	DXF- oder DWG-Datei auswählen
+Select a Part Studio	Part Studio auswählen
 Select a Part Studio.	Wählen Sie ein Part Studio aus.
+Select a circle of a hole or thread	Kreis einer Bohrung oder eines Gewindes auswählen
+Select a circle or arc	Kreis oder Bogen auswählen
+Select a circle or arc: click its near side for a minimum, its far side for a maximum	Kreis oder Bogen auswählen: nahe Seite anklicken für das Minimum, ferne Seite für das Maximum
 Select a circle that belongs to a hole or thread feature.	Wählen Sie einen Kreis aus, der zu einer Bohrung oder einem Gewinde gehört.
+Select a circle, arc, edge or point to measure from the axis	Kreis, Bogen, Kante oder Punkt auswählen, um von der Achse aus zu messen
+Select a circle, arc, line, circle center or point	Kreis, Bogen, Linie, Kreismittelpunkt oder Punkt auswählen
+Select a composite part	Zusammengesetztes Bauteil auswählen
+Select a custom table	Benutzerdefinierte Tabelle auswählen
+Select a dimension or annotation or hatch region to change its style	Bemaßung, Anmerkung oder Schraffurbereich auswählen, um den Stil zu ändern
+Select a hole axis	Bohrungsachse auswählen
+Select a line, or two points	Linie oder zwei Punkte auswählen
+Select a linear edge	Lineare Kante auswählen
+Select a model point for the depth of the section cut	Modellpunkt für die Tiefe des Schnitts auswählen
+Select a part or assembly	Bauteil oder Baugruppe auswählen
+Select a point and a line	Punkt und Linie auswählen
 Select a point on a view's edge to start a leader, or a spot away from edges to place the frame on its own.	Wählen Sie einen Punkt auf der Kante einer Ansicht für eine Hinweislinie aus oder eine Stelle abseits der Kanten, um den Rahmen frei zu platzieren.
+Select a point on each side of the angle	Auf jedem Schenkel des Winkels einen Punkt auswählen
+Select a point on the circle	Punkt auf dem Kreis auswählen
 Select a point on the circle.	Wählen Sie einen Punkt auf dem Kreis aus.
+Select a point or another circle	Punkt oder weiteren Kreis auswählen
 Select a point that places the cutting line's part on the revolved plane.	Wählen Sie einen Punkt für den Teil der Schnittlinie auf der gedrehten Ebene aus.
 Select a point that places the cutting line's part on the viewing plane.	Wählen Sie einen Punkt für den Teil der Schnittlinie auf der Ansichtsebene aus.
+Select a second entity	Zweites Element auswählen
+Select a sketch line or centerline	Skizzenlinie oder Mittellinie auswählen
+Select a straight edge	Gerade Kante auswählen
+Select a straight edge of a view	Gerade Kante einer Ansicht auswählen
+Select a straight edge to fold about	Gerade Kante auswählen, um die geklappt wird
 Select a straight edge, a point on a curved edge or a spot on the sheet for the symbol to belong to.	Wählen Sie eine gerade Kante, einen Punkt auf einer gekrümmten Kante oder eine Stelle auf dem Blatt aus, zu der das Symbol gehört.
 Select a straight edge, an isometric circle or fillet edge, a centerline or a sketch line.	Wählen Sie eine gerade Kante, einen isometrischen Kreis oder eine Verrundungskante, eine Mittellinie oder eine Skizzenlinie aus.
+Select a vertex or circle center for the section depth	Scheitelpunkt oder Kreismittelpunkt für die Schnitttiefe auswählen
+Select a view for the scope	Ansicht für den Bereich auswählen
+Select a view to section	Zu schneidende Ansicht auswählen
+Select an annotation or dimension to apply style, tolerance/precision, and content	Anmerkung oder Bemaßung auswählen, auf die Stil, Toleranz/Genauigkeit und Inhalt angewendet werden
 Select an annotation to take its style, tolerance and precision, and content, then select the annotations to give them to.	Wählen Sie eine Beschriftung aus, um Stil, Toleranz, Genauigkeit und Inhalt zu übernehmen, und dann die Beschriftungen, die sie erhalten sollen.
+Select an arc	Bogen auswählen
+Select an edge	Kante auswählen
+Select an edge in the same view	Kante in derselben Ansicht auswählen
+Select an edge to define the X direction for this datum target	Kante auswählen, um die X-Richtung dieser Bezugsstelle festzulegen
+Select an edge to define the Y direction for this datum target	Kante auswählen, um die Y-Richtung dieser Bezugsstelle festzulegen
 Select an edge, a corner, a sketch entity or a spot on the sheet.	Wählen Sie eine Kante, eine Ecke, ein Skizzenelement oder eine Stelle auf dem Blatt aus.
+Select an entity to associate the symbol	Element auswählen, dem das Symbol zugeordnet wird
+Select an image	Bild auswählen
 Select an image from this workspace, or browse documents for another.	Wählen Sie ein Bild aus diesem Arbeitsbereich oder suchen Sie in anderen Dokumenten danach.
+Select an origin location for datum target	Ursprungsposition für die Bezugsstelle auswählen
 Select arcs or circles, one at a time or as a pattern.	Wählen Sie Bögen oder Kreise einzeln oder als Muster aus.
+Select closed profile	Geschlossenes Profil auswählen
+Select edges in a view to change linestyle	Kanten in einer Ansicht auswählen, um den Linienstil zu ändern
+Select edges in a view to show/hide	Kanten in einer Ansicht zum Anzeigen/Ausblenden auswählen
+Select fixed corner	Feste Ecke auswählen
+Select for replication	Zum Replizieren auswählen
 Select geometry, or a spot on the sheet.	Wählen Sie Geometrie oder eine Stelle auf dem Blatt aus.
 Select holes, or flat faces with holes, and click Insert to fasten a part in each hole. Or click Insert first and drag the part into place.	Wählen Sie Bohrungen oder ebene Flächen mit Bohrungen aus und klicken Sie auf Einfügen, um in jeder ein Teil zu befestigen. Oder klicken Sie zuerst auf Einfügen und ziehen Sie das Teil an seinen Platz.
 Select image	Bild auswählen
 Select more points for the spline to pass through.	Wählen Sie weitere Punkte aus, durch die der Spline verlaufen soll.
 Select more points to add them to the group.	Wählen Sie weitere Punkte aus, um sie der Gruppe hinzuzufügen.
 Select one or more cells to change their properties.	Wählen Sie eine oder mehrere Zellen aus, um ihre Eigenschaften zu ändern.
+Select or create closed profile for hatch region	Geschlossenes Profil für den Schraffurbereich auswählen oder erstellen
+Select parts	Bauteile auswählen
 Select parts in the view or in the list, then move or turn them with the triad.	Wählen Sie Bauteile in der Ansicht oder in der Liste aus und verschieben oder drehen Sie sie mit der Triade.
+Select parts to exclude from cut	Bauteile auswählen, die vom Schnitt ausgeschlossen werden
+Select points to dimension (Esc to finish)	Zu bemaßende Punkte auswählen (Esc zum Beenden)
+Select required edges to change their style	Kanten auswählen, deren Stil geändert werden soll
 Select sketch	Skizze auswählen
+Select target location for datum target	Position der Bezugsstelle auswählen
 Select text file	Textdatei auswählen
 Select the BOM to insert.	Wählen Sie die Stückliste aus, die Sie einfügen möchten.
+Select the adjacent edge	Angrenzende Kante auswählen
+Select the axis: a centerline (or automatic centerline) or a straight edge	Achse auswählen: eine Mittellinie (auch automatisch) oder eine gerade Kante
+Select the center of the circle	Kreismittelpunkt auswählen
 Select the center point of the cutting line.	Wählen Sie den Mittelpunkt der Schnittlinie aus.
 Select the center point.	Wählen Sie den Mittelpunkt aus.
 Select the centers of three circle or arc edges.	Wählen Sie die Mittelpunkte von drei Kreis- oder Bogenkanten aus.
+Select the chamfer edge	Fasenkante auswählen
 Select the custom table to insert.	Wählen Sie die benutzerdefinierte Tabelle aus, die Sie einfügen möchten.
 Select the cut list to insert.	Wählen Sie die Schnittliste aus, die Sie einfügen möchten.
+Select the datum (zero) point	Bezugspunkt (Nullpunkt) auswählen
 Select the edge or other geometry the datum belongs to.	Wählen Sie die Kante oder andere Geometrie aus, zu der der Bezugspunkt gehört.
 Select the edge or other geometry the symbol belongs to.	Wählen Sie die Kante oder andere Geometrie aus, zu der das Symbol gehört.
 Select the existing view.	Wählen Sie die vorhandene Ansicht aus.
+Select the first entity (sketch geometry or a view edge)	Erstes Element auswählen (Skizzengeometrie oder Ansichtskante)
+Select the first point	Ersten Punkt auswählen
+Select the first straight edge	Erste gerade Kante auswählen
+Select the origin (a vertex or circle center)	Ursprung auswählen (Scheitelpunkt oder Kreismittelpunkt)
+Select the origin in the target's view	Ursprung in der Ansicht der Bezugsstelle auswählen
 Select the origin point: it gets the zero dimension.	Wählen Sie den Ursprungspunkt aus: Er erhält die Bemaßung null.
+Select the point the callout points to (in an assembly view: a part, for its BOM item)	Punkt auswählen, auf den die Beschreibung zeigt (in einer Baugruppenansicht: ein Bauteil für seine Stücklistenposition)
+Select the second edge	Zweite Kante auswählen
+Select the second entity	Zweites Element auswählen
+Select the second point	Zweiten Punkt auswählen
+Select the second straight edge	Zweite gerade Kante auswählen
 Select the start point.	Wählen Sie den Startpunkt aus.
 Select the two points.	Wählen Sie die beiden Punkte aus.
 Select the two straight edges.	Wählen Sie die beiden geraden Kanten aus.
+Select the vertex of the angle	Scheitelpunkt des Winkels auswählen
+Select the view the table is for	Ansicht auswählen, für die die Tabelle gilt
+Select the view to project from	Ansicht auswählen, von der projiziert wird
 Select the views the table covers and, if you want, an origin within a view.	Wählen Sie die Ansichten für die Tabelle aus und bei Bedarf einen Ursprung in einer Ansicht.
+Select three points on the circle (hole centers, end, mid or quad points)	Drei Punkte auf dem Kreis auswählen (Bohrungsmittelpunkte, End-, Mittel- oder Quadrantenpunkte)
+Select two lines or two concentric arcs	Zwei Linien oder zwei konzentrische Bögen auswählen
 Select two lines, or two concentric arcs.	Wählen Sie zwei Linien oder zwei konzentrische Bögen aus.
+Select two parallel lines	Zwei parallele Linien auswählen
+Select two points	Zwei Punkte auswählen
 Select two points or edges, or an arc or circle.	Wählen Sie zwei Punkte oder Kanten oder einen Bogen oder Kreis aus.
+Select two straight edges	Zwei gerade Kanten auswählen
+Select views of a common singular part	Ansichten desselben einzelnen Bauteils auswählen
+Send to back	In den Hintergrund
+Sentence case	Satzanfang groß
+September	September
 Set a length, distance, angle or radius.	Legen Sie Länge, Abstand, Winkel oder Radius fest.
 Set a view depth if you want one.	Legen Sie bei Bedarf eine Ansichtstiefe fest.
 Set the depth.	Legen Sie die Tiefe fest.
@@ -408,25 +1259,157 @@ Set the properties here that differ between configurations. For one value in all
 Set the text's properties from the menu.	Legen Sie die Eigenschaften des Texts im Menü fest.
 Set up	Einrichten
 Set up Noshape	Noshape einrichten
+Shaded view	Schattierte Ansicht
+Sheet border	Blattbegrenzung
+Sheet name	Blattname
+Sheet number	Blattnummer
+Sheet properties	Blatteigenschaften
+Sheet properties...	Blatteigenschaften …
+Sheet reference	Blattreferenz
+Sheet reference : __name__	Blattreferenz: __name__
+Sheet scale	Blattmaßstab
+Sheet size	Blattgröße
+Sheet zones	Blattzonen
 Shorten or extend a curve by a distance, or up to other geometry.	Verkürzen oder verlängern Sie eine Kurve um eine Länge oder bis zu anderer Geometrie.
 Shortens a view on the sheet by taking out a part of it with a regular break.	Verkürzt eine Ansicht auf dem Blatt, indem ein Teil mit einem regelmäßigen Bruch herausgenommen wird.
+Show Noshape drawing templates	Noshape-Zeichnungsvorlagen anzeigen
+Show annotations from model	Anmerkungen aus dem Modell anzeigen
+Show as diameter	Als Durchmesser anzeigen
+Show as radius	Als Radius anzeigen
+Show auto centermarks	Automatische Zentrumskreuze anzeigen
+Show bend lines	Biegelinien anzeigen
+Show bend notes	Biegenotizen anzeigen
+Show centerlines	Mittellinien anzeigen
+Show cut geometry only	Nur geschnittene Geometrie anzeigen
+Show detail view profile	Profil der Detailansicht anzeigen
+Show dimension line	Maßlinie anzeigen
+Show dimension lines by default	Maßlinien standardmäßig anzeigen
+Show dual dimensions	Doppelte Bemaßungen anzeigen
+Show dual unit	Zweite Einheit anzeigen
+Show faulty parts	Fehlerhafte Bauteile anzeigen
+Show first extension line	Erste Hilfslinie anzeigen
+Show hidden lines	Verdeckte Linien anzeigen
 Show in Explorer	Im Explorer anzeigen
 Show in Finder	Im Finder anzeigen
 Show in folder	Im Ordner anzeigen
+Show inspection items	Prüfelemente anzeigen
+Show location data	Positionsdaten anzeigen
+Show offset cut lines	Versetzte Schnittlinien anzeigen
+Show part intersections	Bauteilschnittkanten anzeigen
+Show revision callouts	Revisionsbeschreibungen anzeigen
+Show second extension line	Zweite Hilfslinie anzeigen
+Show shaded view	Schattierte Ansicht anzeigen
+Show sketch appearances	Skizzendarstellungen anzeigen
+Show sketch points	Skizzenpunkte anzeigen
+Show sketches	Skizzen anzeigen
 Show the Instances list	Die Liste „Instanzen“ einblenden
+Show threads	Gewinde anzeigen
+Show view reference indicator	Ansichtsreferenzanzeige anzeigen
+Show/hide	Anzeigen/Ausblenden
+Show/hide edges	Kanten anzeigen/ausblenden
+Show/hide edges...	Kanten anzeigen/ausblenden …
+Show/hide parts	Bauteile anzeigen/ausblenden
+Show/hide parts...	Bauteile anzeigen/ausblenden …
+Show/hide sketches	Skizzen anzeigen/ausblenden
+Show/hide sketches...	Skizzen anzeigen/ausblenden …
+Show/hide units	Einheiten anzeigen/ausblenden
+Shown	Angezeigt
 Shows the tolerances, dimensions and annotations of a part. Add them in sketches and features, or with the tools above.	Zeigt die Toleranzen, Bemaßungen und Beschriftungen eines Bauteils. Fügen Sie sie in Skizzen und Features oder mit den Werkzeugen oben hinzu.
+Simplification threshold: Features below this value will be simplified	Schwellenwert für die Vereinfachung: Features unter diesem Wert werden vereinfacht
+Single bevel butt broad root	HY-Naht
+Single unit	Eine Einheit
+Single unit (Drawing)	Eine Einheit (Zeichnung)
+Size columns equally	Spalten gleich breit
+Size rows equally	Zeilen gleich hoch
 Sketch a closed profile, or select one.	Skizzieren Sie ein geschlossenes Profil oder wählen Sie eines aus.
+Sketch driven dimensions color	Farbe gesteuerter Skizzenbemaßungen
+Sketch geometry	Skizzengeometrie
+Small zig zag	Kleiner Zickzack
+Solid fill	Vollständige Füllung
+Solid lines	Durchgezogene Linien
 Sort by constraint	Nach Bedingung
 Sort by entity	Nach Element
+Sort by reference	Nach Referenz sortieren
+Sort by sheet	Nach Blatt sortieren
+Source tab name	Name des Quelltabs
 Spin a sketch or a flat face around an axis to add or remove material. Lines and curves make surfaces or thin walls.	Drehen Sie eine Skizze oder ebene Fläche um eine Achse, um Material hinzuzufügen oder zu entfernen. Linien und Kurven ergeben Oberflächen oder dünne Wände.
 Spline	Spline
+Spline point	Spline-Punkt
+Split BOM table below	Stücklistentabelle unterhalb teilen
+Split Circle	Geteilter Kreis
+Split Hole table below	Bohrungstabelle unterhalb teilen
+Split custom table below	Benutzerdefinierte Tabelle unterhalb teilen
+Split cut list table below	Schnittlisten-Tabelle unterhalb teilen
+Split table	Tabelle teilen
+Split table below	Tabelle unterhalb teilen
+Spot centered joint	Punktnaht, mittig
+Spot joint	Punktnaht
+Square Circle	Kreis im Quadrat
+Square circle	Kreis im Quadrat
+Square groove	I-Naht
+Squares	Quadrate
+Stack direction	Stapelrichtung
+Stack gap size	Stapelabstand
+Stacked callouts	Gestapelte Beschreibungen
+Stacked diagonally	Diagonal gestapelt
+Stacked instances	Gestapelte Instanzen
+Stacked with line	Gestapelt mit Linie
+Stacked without line	Gestapelt ohne Linie
+Stagger	Versetzt
 Stamp a shape from the library, such as a louver or a dimple, into sheet metal.	Prägen Sie eine Form aus der Bibliothek, etwa eine Lüftungskieme oder Noppe, in ein Blech.
+Stars	Sterne
+Start from bottom right	Unten rechts beginnen
+Start from top left	Oben links beginnen
+Steel	Stahl
 Step a sheet metal wall to the side with two opposite bends along a line.	Versetzen Sie eine Blechwand seitlich durch zwei gegenläufige Biegungen entlang einer Linie.
+Straightness	Geradheit
+Strikethrough	Durchgestrichen
+Structured - Multi level	Strukturiert – Mehrere Ebenen
+Structured - Top level	Strukturiert – Oberste Ebene
+Style:	Stil:
+Styles	Stile
+Subassembly BOM behavior	Stücklistenverhalten der Unterbaugruppe
+Suffix	Suffix
+Suppress alignment with parent	Ausrichtung an übergeordneter Ansicht unterdrücken
+Surface finish	Oberflächengüte
+Surface finish symbols	Symbole für Oberflächenbeschaffenheit
 Swap parts or subassemblies in this assembly for another one.	Tauschen Sie Bauteile oder Unterbaugruppen in dieser Baugruppe gegen andere aus.
+Switch sheet	Blatt wechseln
+Switch to BOM	Zur Stückliste wechseln
+Switch to Custom tables : __name__	Zu benutzerdefinierten Tabellen wechseln: __name__
+Switch to reference	Zu Referenz wechseln
+Switch to the tab containing __name__	Zum Tab mit __name__ wechseln
+Switch to the tab: __name__	Zur Registerkarte wechseln: __name__
+Symmetry	Symmetrie
+Synchronize breaks from parent	Brüche der übergeordneten Ansicht synchronisieren
+Tab stop alignment: __label__	Tabstoppausrichtung: __label__
+Table creation failed. For details, open the FeatureScript notices pane and view the table in the Part Studio side pane.	Die Tabelle konnte nicht erstellt werden. Öffnen Sie für Details den Bereich mit den FeatureScript-Hinweisen und die Tabelle im Seitenbereich des Part Studios.
+Table fixed corner	Feste Ecke der Tabelle
+Table properties	Tabelleneigenschaften
+Table properties...	Tabelleneigenschaften …
+Table: Item No.	Tabelle: Objektnr.
+Tags	Kennzeichnungen
 Taper a whole part so it comes out of a mold. Select its edges, its faces or the part itself.	Schrägen Sie ein ganzes Bauteil an, damit es sich entformen lässt. Wählen Sie seine Kanten, Flächen oder das Bauteil selbst.
+Target area	Zielbereich
+Target area:	Zielbereich:
+Target hatch pattern	Schraffurmuster des Ziels
+Target location	Position der Bezugsstelle
+Text	Text
+Text above	Text oberhalb
+Text alignment	Textausrichtung
+Text below	Text unterhalb
+Text gap	Textabstand
+Text height	Texthöhe
+Text justification	Textausrichtung
 The Release candidate is discarded. Its items go back to the state they had before.	Der Freigabe-Kandidat wird verworfen. Seine Elemente erhalten wieder den Status, den sie vorher hatten.
+The document version defining this table could not be opened	Die Dokumentversion, die diese Tabelle definiert, konnte nicht geöffnet werden
+The edges are parallel	Die Kanten sind parallel
+The file can't be read	Die Datei kann nicht gelesen werden
+The linked document could not be opened: __reason__	Das verknüpfte Dokument konnte nicht geöffnet werden: __reason__
 The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.	Der Name, den die Datei bekommt. Mit ${propertyName} setzen Sie eine Eigenschaft ein. Blaue funktionieren; rote gibt es nicht oder sie sind nicht aktiv.
 The noshape command runs every operation of the app from a terminal, and its MCP server (noshape mcp) for coding agents.	Der Befehl noshape führt jede Funktion der App im Terminal aus und startet den MCP-Server (noshape mcp) für Coding-Agenten.
+The parent section is not available	Der übergeordnete Schnitt ist nicht verfügbar
+The profile is not on a view	Das Profil liegt nicht auf einer Ansicht
 The projection follows the drawing's standard: third angle projection in ANSI, first angle projection in ISO.	Die Projektion folgt der Norm der Zeichnung: Projektionsmethode 3 bei ANSI, Projektionsmethode 1 bei ISO.
 The rule is used for exports in this file format.	Die Regel gilt für Exporte in diesem Dateiformat.
 The rule is used for objects of this type.	Die Regel gilt für Objekte dieses Typs.
@@ -435,39 +1418,162 @@ The table lists every datum and datum target in the drawing by name.	Die Tabelle
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	Die Tabelle listet die als Prüfpunkte markierten Bemaßungen und Beschriftungen nach ihren Nummern auf.
 The table shows which of the document's MBD requirements are in the drawing.	Die Tabelle zeigt, welche MBD-Anforderungen des Dokuments in der Zeichnung enthalten sind.
 The tabs you are moving use other tabs of this workspace. Those tabs move with them.	Die Registerkarten, die Sie verschieben, verwenden andere Registerkarten dieses Arbeitsbereichs. Diese werden mit verschoben.
+The view cannot be computed	Die Ansicht kann nicht berechnet werden
+The view has no source	Die Ansicht hat keine Quelle
+The view's source is not available	Die Quelle der Ansicht ist nicht verfügbar
 There is nothing to export.	Es gibt nichts zu exportieren.
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	Diese IDs bezeichnen die Eingabe __inputName__ in FeatureScript. Ändern Sie sie nur, wenn ein benutzerdefiniertes Feature __partStudioName__ verwendet.
+These properties are set per item for now (select a dimension, note or table).	Diese Eigenschaften werden derzeit je Element festgelegt (Bemaßung, Notiz oder Tabelle auswählen).
+Third angle	Dritter Winkel
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	Diese ID bezeichnet die Eingabe __inputName__ in FeatureScript. Ändern Sie sie nur, wenn ein benutzerdefiniertes Feature __partStudioName__ verwendet.
+This field cannot be empty	Dieses Feld darf nicht leer sein
+This target	Diese Bezugsstelle
+This template has no Noshape sheet format	Diese Vorlage hat kein Noshape-Blattformat
+This template has no drawing properties	Diese Vorlage enthält keine Zeichnungseigenschaften
+This template has no sheet	Diese Vorlage hat kein Blatt
+Thread style	Gewindestil
+Threads	Gewinde
+Threads (Parts)	Gewinde (Bauteile)
+Threshold	Schwellenwert
 Tight Fit	Eng anliegend
 Tilt faces by an angle, measured from a plane or a parting line, so the part comes out of a mold.	Neigen Sie Flächen um einen Winkel zu einer Ebene oder Trennlinie, damit sich das Bauteil entformen lässt.
+Titanium	Titan
+Title block	Schriftfeld
+Title block (fields like {part.name}, {sheet.scale} allowed)	Schriftfeld (Felder wie {part.name}, {sheet.scale} möglich)
+Title case	Jedes Wort groß
+Title row	Titelzeile
+Title row text	Text der Titelzeile
 To add configurations, first turn off "Insert into all Part Studios and Assemblies". Models that use these variables may change.	Um Konfigurationen hinzuzufügen, schalten Sie zuerst „Einfügen in alle Part Studios und Baugruppen“ aus. Modelle, die diese Variablen verwenden, können sich ändern.
 To change a group later, right-click any of its ordinates and pick Add to ordinate dimension group.	Um eine Gruppe später zu ändern, klicken Sie mit der rechten Maustaste auf eine ihrer Ordinaten und wählen Sie „Zur Ordinatenbemaßungsgruppe hinzufügen“.
 To change its note later, double-click the callout.	Um die Notiz später zu ändern, doppelklicken Sie auf die Beschreibung.
 To change its text later, double-click the note.	Um den Text später zu ändern, doppelklicken Sie auf die Notiz.
 To find them, use Published FeatureScript in the advanced search.	Sie finden sie in der erweiterten Suche über „Veröffentlichtes FeatureScript“.
+Today's date	Heutiges Datum
+Toggle Radius/Diameter dimension	Zwischen Radius- und Durchmesserbemaßung wechseln
+Toggle hole class visibility	Anzeige der Bohrungsklasse ein-/ausschalten
+Toggle stacked visibility	Gestapelte Anzeige ein-/ausschalten
+Tolerance precision	Toleranzgenauigkeit
+Tolerance: __label__	Toleranz: __label__
+Top right	Oben rechts
+Top to bottom	Von oben nach unten
+Total runout	Gesamtlauf
+Total sheets	Blätter insgesamt
 Trim frame segments where they meet. Earlier groups cut the later ones, or a face cuts them all and the longest piece stays.	Trimmen Sie Rahmensegmente an Treffpunkten. Frühere Gruppen schneiden spätere, oder eine Fläche schneidet alle und das längste Stück bleibt.
 Trim two crossing surfaces against each other. You can merge them into one.	Trimmen Sie zwei sich kreuzende Oberflächen gegeneinander. Sie können sie zu einer vereinen.
 Turn sketch lines into thin walls that strengthen a part. They reach out until they meet it.	Machen Sie aus Skizzenlinien dünne Wände, die ein Bauteil versteifen. Sie reichen bis an das Bauteil.
 Turn the edge between two sheet metal walls into a bend or an open seam.	Wandeln Sie die Kante zwischen zwei Blechwänden in eine Biegung oder offene Naht um.
 Type and style text in the cell that is active.	Geben Sie Text in die aktive Zelle ein und gestalten Sie ihn.
+U groove	U-Naht
+Unbreak dimension	Maßlinie wieder verbinden
+Undefined	Nicht definiert
+Underline	Unterstrichen
+Underline overridden dimensions	Überschriebene Bemaßungen unterstreichen
+Unfilled	Ungefüllt
+Units and precision	Einheiten und Genauigkeit
+Unlocked	Entsperrt
+Unmerge	Verbund aufheben
+Unmerge cells	Zellverbund aufheben
+Unmodified	Unverändert
+Unspecified	Nicht angegeben
+Unsplit cut list table	Teilung der Schnittlisten-Tabelle aufheben
+Unsplit hole table	Teilung der Bohrungstabelle aufheben
+Unsplit table	Tabellenteilung aufheben
+Unsuppress alignment with parent	Unterdrückung der Ausrichtung an übergeordneter Ansicht aufheben
+Up bend lines	Biegelinien nach oben
+Up to geometry	Bis zur Geometrie
 Update every linked part to its latest version or revision. Pinned ones stay as they are.	Aktualisieren Sie alle verknüpften Bauteile auf die neueste Version oder Revision. Angeheftete bleiben unverändert.
 Update from this workspace	Aus diesem Arbeitsbereich aktualisieren
+Update linked document...	Verknüpftes Dokument aktualisieren …
 Update properties from a template...	Eigenschaften aus einer Vorlage aktualisieren …
 Update to latest	Auf neueste aktualisieren
+Updating	Wird aktualisiert
+Updating drawing…	Zeichnung wird aktualisiert …
+Upper limit	Obergrenze
+Upper weld type	Oberer Schweißnahttyp
+Uppercase letters	Großbuchstaben
+Use existing	Vorhandene verwenden
+Use existing Part Studio	Vorhandenes Part Studio verwenden
+Use existing custom table	Vorhandene benutzerdefinierte Tabelle verwenden
+Use view geometry	Ansichtsgeometrie verwenden
+User name	Benutzername
+V flare groove	Aufgeweitete V-Naht
+V groove	V-Naht
 Variables hold values that sketches and features can share.	Variablen enthalten Werte, die Skizzen und Features gemeinsam verwenden können.
+Version	Version
+Vertical alignment	Vertikale Ausrichtung
+Vertical cut line	Vertikale Schnittlinie
+Vertical padding	Vertikaler Innenabstand
+Vertical to...	Vertikal zu …
+Vertically	Vertikal
+View and region hatches	Ansichts- und Bereichsschraffuren
+View configuration	Konfiguration der Ansicht
+View label	Ansichtsbeschriftung
+View label prefix	Präfix der Ansichtsbeschriftung
+View label style	Stil der Ansichtsbeschriftung
+View label suffix	Suffix der Ansichtsbeschriftung
+View labels	Ansichtsbeschriftungen
+View not found	Ansicht nicht gefunden
+View orientation	Ansichtsausrichtung
+View properties	Ansichtseigenschaften
+View properties...	Ansichtseigenschaften …
+View reference format	Format der Ansichtsreferenz
+View render mode	Darstellungsmodus der Ansicht
+View rotation	Ansichtsdrehung
+View scale	Ansichtsmaßstab
+View simplification	Ansichtsvereinfachung
+View:	Ansicht:
+Viewing line label	Beschriftung der Blicklinie
+Viewing lines	Blicklinien
+Viewing plane location	Position der Ansichtsebene
+Views	Ansichten
+Views could not be copied between documents.	Ansichten konnten nicht zwischen Dokumenten kopiert werden.
+Views could not be copied between workspaces.	Ansichten konnten nicht zwischen Arbeitsbereichen kopiert werden.
+Virtual sharps	Virtuelle Eckpunkte
+Visible edges	Sichtbare Kanten
+Visible rows	Sichtbare Zeilen
+Weld symbols	Schweißsymbole
 When the model's geometry changes, the broken view follows.	Ändert sich die Geometrie des Modells, folgt die Bruchansicht.
 When the model's geometry changes, the detail view follows.	Ändert sich die Geometrie des Modells, folgt die Detailansicht.
 Whoever creates a Release candidate chooses its approvers and its observers. Observers are told about each step and are optional; the settings decide whether approvers are.	Wer einen Freigabe-Kandidaten erstellt, wählt dessen Genehmigende und Beobachter. Beobachter werden über jeden Schritt informiert und sind optional; ob Genehmigende es sind, legen die Einstellungen fest.
 Whole guide	Ganze Anleitung
+Width × height	Breite × Höhe
+Wood	Holz
 Working…	Wird ausgeführt …
+Workspace:	Arbeitsbereich:
 Wrap a sketch or a face around a cylinder or cone. It can add or remove material, make a surface or split the face.	Wickeln Sie Skizze oder Fläche um Zylinder oder Kegel: Material hinzufügen oder entfernen, Oberfläche erzeugen oder Fläche teilen.
+X direction	X-Richtung
+X position	X-Position
+Y direction	Y-Richtung
+Y position	Y-Position
+Yards	Yard
 You created this release, so you can reject it now without waiting for the other approvers.	Sie haben diese Freigabe erstellt und können sie jetzt ablehnen, ohne auf die anderen Genehmigenden zu warten.
 Your company requires approvers. As an administrator you can release without them.	Ihr Unternehmen verlangt Genehmiger. Als Administrator können Sie auch ohne sie freigeben.
+Zig zag	Zickzack
+Zigzag	Zickzack
+Zinc	Zink
+Zones	Zonen
+Zoom to sheet	Auf Blatt zoomen
+__count__ dangling annotation(s)	__count__ Anmerkung(en) ohne Bezug
+__fileName__ could not be exported: __reason__	__fileName__ konnte nicht exportiert werden: __reason__
+__fileName__ was exported successfully.	__fileName__ wurde exportiert.
 __file__ could not be exported: __reason__	__file__ konnte nicht exportiert werden: __reason__
 __file__ was exported successfully.	__file__ wurde exportiert.
 __file__ was exported, but the mesh of __part__ has gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ wurde exportiert, aber das Netz von __part__ hat Lücken. Ein Slicer könnte die Datei ablehnen. Eine andere Auflösung kann sie schließen.
 __file__ was exported, but the meshes of __parts__ and __part__ have gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ wurde exportiert, aber die Netze von __parts__ und __part__ haben Lücken. Ein Slicer könnte die Datei ablehnen. Eine andere Auflösung kann sie schließen.
+__label__ (Drawing)	__label__ (Zeichnung)
+__label__ (drawing)	__label__ (Zeichnung)
+__label__ patterns	__label__-Muster
+__label__: This field cannot be empty	__label__: Dieses Feld darf nicht leer sein
+__n__ change since the last version.	__n__ Änderung seit der letzten Version.
+__n__ changes since the last version.	__n__ Änderungen seit der letzten Version.
+__n__ content comes from the model	Inhalt von __n__ stammt aus dem Modell
+__n__ inspection items added	__n__ Prüfelemente hinzugefügt
+__n__ of __m__ MBD requirements are not yet visible in any drawing view.	__n__ von __m__ MBD-Anforderungen sind noch in keiner Zeichnungsansicht sichtbar.
+__name__ (Parent)	__name__ (Übergeordnet)
+__name__ (Sheet)	__name__ (Blatt)
+__name__ (all parts)	__name__ (alle Bauteile)
 checking…	wird geprüft …
+computing views…	Ansichten werden berechnet…
 connected	verbunden
 connecting…	wird verbunden …
 installing…	wird installiert …

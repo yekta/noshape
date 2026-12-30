@@ -266,7 +266,7 @@ impl DrawingEditor {
             .into_iter()
             .map(|m| {
                 let ids = ids.clone();
-                MenuEntry::item(m.label(), move |t, _, cx| t.edit_views("Tangent edges", &ids, cx, |v| m.apply(v))).disabled(m == tm)
+                MenuEntry::item(crate::i18n::word("line", m.label()), move |t, _, cx| t.edit_views("Tangent edges", &ids, cx, |v| m.apply(v))).disabled(m == tm)
             })
             .collect();
         let props_ids = ids.clone();
@@ -348,11 +348,11 @@ impl DrawingEditor {
         let (shown, value) = (cur.clone(), cur.clone());
         let moves = d.sheet != d.from;
         // Live 284: 120 px, the value at 13.33 px; ✓ pale until another sheet is picked.
-        let sheet = Button::new("ms-sheet").accessibility_label(cur.clone()).child(div().map(noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).child(cur)).ghost().xsmall().w(noshape_ui::length::field_lg()).h(noshape_ui::md(25.)).text_color(noshape_ui::role::text_label()).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box);
+        let sheet = Button::new("ms-sheet").accessibility_label(cur.clone()).child(div().map(noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).child(crate::ui::user_text(cur))).ghost().xsmall().w(noshape_ui::length::field_lg()).h(noshape_ui::md(25.)).text_color(noshape_ui::role::text_label()).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box);
         let sheet = self.first_lit_underline(sheet).os_dropdown_menu("ms-sheet-dd", true, move |mut m, _, _| {
             for (i, n) in names.iter().enumerate() {
                 let e = ed.clone();
-                m = m.item(crate::os_menu::OsMenuItem::new(n.clone()).on_click(move |_, _, cx| {
+                m = m.item(crate::os_menu::OsMenuItem::new(n.clone()).user().on_click(move |_, _, cx| {
                     e.update(cx, |t, cx| {
                         t.pick_move_sheet(i, cx);
                         cx.notify();

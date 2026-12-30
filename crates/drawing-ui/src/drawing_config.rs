@@ -377,9 +377,9 @@ impl DrawingEditor {
                         )
                         .child(div().id("change-config-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_change_config(false, cx)))),
                 )
-                .child(div().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).child(document))
-                .child(h_flex().px(noshape_ui::spaced(10.)).gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(11.)).text_color(grey).child(crate::ui::glyph("branch", 12., grey)).child(branch))
-                .child(h_flex().h(noshape_ui::md(36.)).mt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(10.)).border_t_1().border_color(noshape_ui::seam(noshape_ui::role::drawing_pair_rule())).child(div().flex_1().text_color(grey).child(studio)).child(pair))
+                .child(div().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).child(crate::ui::user_text(document)))
+                .child(h_flex().px(noshape_ui::spaced(10.)).gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(11.)).text_color(grey).child(crate::ui::glyph("branch", 12., grey)).child(crate::ui::user_text(branch)))
+                .child(h_flex().h(noshape_ui::md(36.)).mt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(10.)).border_t_1().border_color(noshape_ui::seam(noshape_ui::role::drawing_pair_rule())).child(div().flex_1().text_color(grey).child(crate::ui::user_text(studio))).child(pair))
                 .children(rows)
                 .child(
                     v_flex()
@@ -388,7 +388,7 @@ impl DrawingEditor {
                         .w(noshape_ui::text_width(96.))
                         .items_center()
                         .child(div().size(noshape_ui::length::picture_part()).border_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::page_frame).bg(pal.panel).child(crate::ui::glyph(if assembly { "assembly" } else { "part" }, 40., grey)).flex().items_center().justify_center())
-                        .child(div().pt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(11.)).child(part)),
+                        .child(div().pt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(11.)).child(crate::ui::user_text(part))),
                 )
                 .into_any_element(),
         )

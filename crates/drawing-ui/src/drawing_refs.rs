@@ -362,7 +362,7 @@ impl DrawingEditor {
                             .min_w_0()
                             .pl(noshape_ui::spaced(4.))
                             .child(div().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(ink).truncate().child(crate::ui::user_text(d.name.clone())))
-                            .child(div().text_size(noshape_ui::text_step(12.)).opacity(noshape_ui::muted(0.5)).text_color(ink).truncate().child(format!("{} ⇨ {to}", d.current))),
+                            .child(div().text_size(noshape_ui::text_step(12.)).opacity(noshape_ui::muted(0.5)).text_color(ink).truncate().child(crate::ui::user_text(format!("{} ⇨ {to}", d.current)))),
                     )
                     .children(d.mark().map(|m| m.render(i, cx)))
                     .when(tab == 1, |r| {

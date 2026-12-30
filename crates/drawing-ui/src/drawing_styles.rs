@@ -157,7 +157,7 @@ impl DrawingEditor {
             .into_iter()
             .filter_map(|i| {
                 let p = hatch_pat::pattern(std, i)?;
-                Some((p.name.to_string(), i == h.pattern, std::rc::Rc::new(move |x: &mut HatchRegion| x.pattern = i) as HatchEdit, Some(hatch_pat::icon_name(std, i))))
+                Some((crate::i18n::word("hatch", p.name).to_string(), i == h.pattern, std::rc::Rc::new(move |x: &mut HatchRegion| x.pattern = i) as HatchEdit, Some(hatch_pat::icon_name(std, i))))
             })
             .collect();
         let scales: Vec<(String, bool, HatchEdit, Option<String>)> = std::iter::once(("Auto".to_string(), 1.0))
@@ -183,7 +183,7 @@ impl DrawingEditor {
                 (n.to_string(), h.color == c, std::rc::Rc::new(move |x: &mut HatchRegion| x.color = c) as HatchEdit, None)
             })
             .collect();
-        let pat_label = hatch_pat::pattern(h.standard, h.pattern).map(|p| p.name.to_string()).unwrap_or_default();
+        let pat_label = hatch_pat::pattern(h.standard, h.pattern).map(|p| crate::i18n::word("hatch", p.name).to_string()).unwrap_or_default();
         let scale_label = if (h.scale - 1.0).abs() < 1e-9 { "Auto".to_string() } else { format!("{:.1}", h.scale) };
         let angle_label = if h.angle.abs() < 1e-9 { "Auto".to_string() } else { format!("{:.1}°", h.angle + base) };
         let color_label = crate::drawing_drawprops::COLORS.iter().find(|x| x.1 == h.color).map(|x| x.0.to_string()).unwrap_or_else(|| "Custom".into());
@@ -203,7 +203,7 @@ impl DrawingEditor {
         let rows = v_flex()
             .child(row("Hatch pattern", select("st-h-group", GROUPS[h.standard.min(2)].0.to_string(), false, groups)))
             .child(row("", select("st-h-pattern", pat_label, true, patterns)))
-            .when(!general, |e| e.child(row("Scale", select("st-h-scale", scale_label, false, scales))).child(row("Angle", select("st-h-angle", angle_label, false, angles))))
+            .when(!general, |e| e.child(row(crate::i18n::word("drawing", "Scale"), select("st-h-scale", scale_label, false, scales))).child(row("Angle", select("st-h-angle", angle_label, false, angles))))
             .child(row("Color", select("st-h-color", color_label, false, colors)));
         Self::styles_with_footer(rows.into_any_element(), "st-h-revert", revert, cx)
     }
@@ -228,7 +228,7 @@ impl DrawingEditor {
             .into_any_element()
         };
         let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(noshape_ui::spaced(12.)).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(label)).child(body).into_any_element();
-        let lines: Vec<(String, bool, SkEdit)> = SketchLine::ALL.iter().map(|&l| (l.name().to_string(), cur.line == l, std::rc::Rc::new(move |x: &mut SketchStyle| x.line = l) as SkEdit)).collect();
+        let lines: Vec<(String, bool, SkEdit)> = SketchLine::ALL.iter().map(|&l| (crate::i18n::word("line", l.name()).to_string(), cur.line == l, std::rc::Rc::new(move |x: &mut SketchStyle| x.line = l) as SkEdit)).collect();
         let colors: Vec<(String, bool, SkEdit)> = crate::drawing_drawprops::COLORS
             .iter()
             .map(|(n, c)| {
@@ -259,7 +259,7 @@ impl DrawingEditor {
         let p_label = format!("{:.2}", cur.pitch.unwrap_or(1.0));
         let solid = cur.line == SketchLine::Solid;
         let rows = v_flex()
-            .child(row("Linestyle", select("st-sk-line", cur.line.name().to_string(), lines)))
+            .child(row("Linestyle", select("st-sk-line", crate::i18n::word("line", cur.line.name()).to_string(), lines)))
             .when(!solid, |e| e.child(row("Pitch scale", select("st-sk-pitch", p_label, pitches))))
             .child(row("Thickness", select("st-sk-width", w_label, thicknesses)))
             .child(row("Color", select("st-sk-color", color_label, colors)));
