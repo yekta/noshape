@@ -10462,6 +10462,7 @@ impl Render for PartStudioView {
                             .child(self.viewport.clone())
                             // Under the dialogs and the list toggle, as live.
                             .when(!self.ui.list_collapsed, |d| d.child(crate::ui::left_splitter()))
+                            .when(self.right_panel_open(), |d| d.child(crate::ui::right_splitter_outside()))
                             .map(|d| {
                                 let marks = slices.underlay.clone().cached(StyleRefinement::default().absolute().top_0().left_0().size_full());
                                 if noshape_ui::floating() { d.child(noshape_ui::view_marks(marks)) } else { d.child(marks) }

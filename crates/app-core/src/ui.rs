@@ -2094,12 +2094,12 @@ pub fn right_resizable<E: InteractiveElement + ParentElement + Styled>(panel: E,
     right_grip(panel, inset, 0., RIGHT_GRIP)
 }
 
-/// How far left of a drawing's right panel its splitter can still be grabbed (live hm1230-panelw-drw).
-const DRAWING_GRIP_OUTSIDE: f32 = 3.;
+/// How far left of a right panel its splitter can still be grabbed (live hm1230-panelw-drw, -vs).
+const RIGHT_GRIP_OUTSIDE: f32 = 3.;
 
 /// A drawing's right panel with its splitter, which can be grabbed a little left of the panel too.
 pub fn right_drawing_resizable<E: InteractiveElement + ParentElement + Styled>(panel: E) -> E {
-    right_grip(panel, 0., DRAWING_GRIP_OUTSIDE, RIGHT_GRIP + px(DRAWING_GRIP_OUTSIDE))
+    right_grip(panel, 0., RIGHT_GRIP_OUTSIDE, RIGHT_GRIP + px(RIGHT_GRIP_OUTSIDE))
 }
 
 /// An assembly's right panel with its splitter in the gutter beside it (live asm43-explode-step: 6 px).
@@ -2107,19 +2107,25 @@ pub fn right_docked_resizable<E: InteractiveElement + ParentElement + Styled>(pa
     right_grip(panel, RIGHT_GUTTER, RIGHT_GUTTER, px(RIGHT_GUTTER))
 }
 
+/// The splitter's reach left of an open [`right_resizable`] panel. Place it in the graphics area, under the strip of
+/// buttons at the panel's edge: those stay buttons to their end.
+pub fn right_splitter_outside() -> Stateful<Div> {
+    splitter_zone("right-splitter-outside", RIGHT_GUTTER).right_0().w(px(RIGHT_GRIP_OUTSIDE))
+}
+
 fn right_grip<E: InteractiveElement + ParentElement + Styled>(panel: E, inset: f32, outside: f32, width: Pixels) -> E {
-    noshape_ui::pane_round(panel).child(
-        div()
-            .id("right-splitter")
-            .absolute()
-            .top_0()
-            .bottom_0()
-            .left(px(-outside))
-            .w(width)
-            .occlude()
-            .cursor(CursorStyle::ResizeColumn)
-            .on_drag(RightSplitDrag { inset }, |d, _, _, cx| cx.new(|_| d.clone())),
-    )
+    noshape_ui::pane_round(panel).child(splitter_zone("right-splitter", inset).left(px(-outside)).w(width))
+}
+
+fn splitter_zone(id: &'static str, inset: f32) -> Stateful<Div> {
+    div()
+        .id(id)
+        .absolute()
+        .top_0()
+        .bottom_0()
+        .occlude()
+        .cursor(CursorStyle::ResizeColumn)
+        .on_drag(RightSplitDrag { inset }, |d, _, _, cx| cx.new(|_| d.clone()))
 }
 
 /// Follows a right panel's splitter over `e.bounds`, the row the panel ends `margin` px before its right end: the panel
