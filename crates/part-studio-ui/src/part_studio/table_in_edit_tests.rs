@@ -613,3 +613,69 @@ fn a_sketch_cancelled_after_some_undo_keeps_the_variables_not_undone(cx: &mut Te
     edit(cx, window, &view, "Sketch 1");
     assert_eq!(lines(cx, &view), opened, "the lines are gone");
 }
+
+/// Each tab has its own Redo (live2 hm1218-vars-a s118): an edit undone in a Variable Studio can be redone there whatever
+/// was done in a sketch of a Part Studio since, and however the sketch was closed.
+#[gpui::test]
+fn closing_a_sketch_leaves_the_redo_of_other_tabs(cx: &mut TestAppContext) {
+    use noshape_model::document::TabContent;
+    let (window, view) = table_open(cx, "vte-other-redo");
+    let (doc, own) = cx.update(|cx| (view.read(cx).doc.clone(), view.read(cx).tab));
+    let mut studio = None;
+    cx.update(|cx| {
+        doc.update(cx, |d, cx| {
+            d.edit_document_not_undoable("Insert tab", cx, |doc| {
+                let len = noshape_model::variables::VariableDef {
+                    name: "len".into(),
+                    expr: noshape_units::ExprValue::new("20 mm"),
+                    kind: Some(noshape_model::variables::VarKind::Length),
+                    description: String::new(),
+                    description_expr: false,
+                    import: None,
+                    other_values: Default::default(),
+                };
+                let vs = noshape_model::variables::VariableStudio { variables: vec![len], insert_into_all: true, ..Default::default() };
+                studio = Some(doc.add_tab("Variable Studio 1", TabContent::VariableStudio(vs)));
+            })
+        })
+    });
+    let studio = studio.unwrap();
+    let len = |cx: &mut TestAppContext| cx.update(|cx| match &doc.read(cx).session.doc.tab(studio).unwrap().content {
+        TabContent::VariableStudio(vs) => vs.variables[0].expr.text.clone(),
+        _ => unreachable!(),
+    });
+    let go_to = |cx: &mut TestAppContext, tab| cx.update(|cx| doc.update(cx, |d, _| d.session.active_tab = Some(tab)));
+    let mut lost = Vec::new();
+    for (i, done) in ["nothing", "a line", "a variable", "a variable undone"].into_iter().enumerate() {
+        for ok in [false, true] {
+            go_to(cx, studio);
+            let typed = format!("{} mm", 30 + 2 * i + usize::from(ok));
+            cx.update(|cx| doc.update(cx, |d, cx| d.edit_tab(studio, "Edit variable", cx, |c| {
+                let TabContent::VariableStudio(vs) = c else { return };
+                vs.variables[0].expr = noshape_units::ExprValue::new(&typed);
+            })));
+            doc_undo(cx, window, &view, false);
+            assert_ne!(len(cx), typed, "undone in the Variable Studio");
+            go_to(cx, own);
+            edit(cx, window, &view, "Sketch 1");
+            if done == "a line" {
+                draw_line(cx, window, &view, (300., 200.), &[]);
+            }
+            if done.starts_with("a variable") {
+                let name = format!("gap_{i}{}", usize::from(ok));
+                add_row(cx, window, &view, &name);
+                set_value(cx, window, &view, &name, "4 mm");
+            }
+            if done.ends_with("undone") {
+                draft_undo(cx, window, &view, false);
+            }
+            if ok { accept(cx, window, &view) } else { cancel(cx, window, &view) }
+            go_to(cx, studio);
+            doc_undo(cx, window, &view, true);
+            if len(cx) != typed {
+                lost.push(format!("{done}, {}", if ok { "ok" } else { "cancel" }));
+            }
+        }
+    }
+    assert!(lost.is_empty(), "the Variable Studio's Redo is gone after: {lost:?}");
+}
