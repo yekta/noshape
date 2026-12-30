@@ -1,4 +1,4 @@
-# design: current state (2026-12-30 13:06 UTC)
+# design: current state (2026-12-30 13:29 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -6,15 +6,15 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 ## 0. Now (before anything below)
 The lead wants messages only for blockers, pictures where something visible changed, and "queued". No reply needed otherwise.
 - **Tab strip back to 0.4.123's**: queued as 714e2c90. If it goes red, that fix comes first.
-- **Switches at their rows' ends** (own change): worktree design-strip, branch agent/design-switch-end (WIPs on 9ac731d702). Run on spark: ~/tmp/design/sw6.sh,
-  output sw.out, logs sw/; then new pictures by a slot ticket (swp/swtick2.sh, tick2.out, pics2). Look at 200 %, send the lead the Configurations panel's
-  picture, queue after its OK with green tests: squash, rebase --onto origin/main 9ac731d702 (the strip must be on main).
-  The first pictures' faults, corrected: Configurations' names 4 px out of line, split button 4 px short, white scroll bar in dark; Note's "Flag notes"
-  ran under its field (own row now); Weld's arrow ended on a switch; the note ruler's letter was invisible in dark.
-- **Click targets**: worktree design-next, branch agent/design-lit-3, cca67c4edc. Runs on spark after the switches (lit4.sh, lit3.out, logs lit3/). Two
-  temporary eprintln! in ui-test-support/src/ruler.rs ("UNLIT", "BESIDE") must go. Then pictures, squash after d7916287f6 (one/msg-lit.txt), rebase --onto
-  origin/main d7916287f6, land. Tell look and qa (names "Edges", "Select a DWT").
-- **DRAWING-DIALOGS-ENGLISH**: worktree design-dialogs, branch agent/design-dialogs: 460 tests and clippy green, being queued (parked/design-dialogs).
+- **Switches at their rows' ends** (own change): worktree design-strip, branch agent/design-switch-end, 278c7bc305 (WIPs on 9ac731d702). On spark, waiting in
+  the build queue: sw7.sh (app, assembly-ui; sw7.out, logs sw7/), then sw8.sh (part-studio-ui, the new_look tests, clippy; sw8.out). The last run: all green but two
+  part-studio-ui tests, by reading the size test's own fault (a field scrolled out behind the list's filter), corrected in ruler.rs with a test, not run yet.
+  Once "APP-COPIED": ticket for swp/swtick3.sh (tick3.out, pics3), its pid to the lead; look at 200 %, send the Configurations panel light + dark; after the
+  lead's OK and green tests squash (one/msg-sw.txt), rebase --onto origin/main 9ac731d702 (the strip must be on main), land.
+- **Click targets**: worktree design-next, branch agent/design-lit-3, bac5bff6ca, being type-checked on ymini2 (chk4.tmp.sh), then on spark after the switches
+  (a new copy of lit4.sh; it syncs into the build folder the switches use). One temporary eprintln! ("UNLIT") in ui-test-support/src/ruler.rs must go. Then
+  pictures, squash after d7916287f6 (one/msg-lit.txt), rebase --onto origin/main d7916287f6, land. Tell look and qa (names "Edges", "Select a DWT").
+- **DRAWING-DIALOGS-ENGLISH**: queued as 7f4aca87.
 - **After the click targets are on main**: rsync main to spark ~/agents/design-next/src-main, then two tickets, both pids to the lead:
   one/main/base41.sh (all UI tests with New as the default, pics38's and scenes50's screens) and one/main/aud40.sh (New against Classic for speed).
 
