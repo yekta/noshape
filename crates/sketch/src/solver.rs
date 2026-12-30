@@ -2652,12 +2652,15 @@ impl Sketch {
         // collapse a line to a point (Vertical on a Horizontal line) don't
         // solve: the line stays, its constraints are the conflicting ones
         // ("Sketch could not be solved.", red).
-        let collapsed = self.collapsed_beyond(&snapshot, opts);
-        if collapsed.is_empty() {
+        let mut refused = self.collapsed_beyond(&snapshot, opts);
+        if rep.is_solved() {
+            refused.extend(self.sized_path_moved_by_width(&snapshot));
+        }
+        if refused.is_empty() {
             return rep;
         }
         *self = snapshot;
-        self.collapse_report(rep, &collapsed)
+        self.collapse_report(rep, &refused)
     }
 
     /// Live (skasm/pierce 11-17): a free curve Pierced through an external point slides the shortest way onto it,
