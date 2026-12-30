@@ -14,6 +14,8 @@
 #include <csignal>
 #include <cstdlib>
 
+#include <BOPAlgo_Alerts.hxx>
+#include <BOPAlgo_PaveFiller.hxx>
 #include <BRepAlgoAPI_Common.hxx>
 #include <NCollection_DataMap.hxx>
 #include <BRepAlgoAPI_Cut.hxx>
@@ -6983,6 +6985,159 @@ static std::optional<std::vector<IntTools_Curve>> sections_past_seam(const TopoD
 
 static std::vector<IntTools_Curve> off_shared_edges(const TopoDS_Face& fa, const TopoDS_Face& fb, const std::vector<IntTools_Curve>& lines);
 
+// The knot spans of B-spline face `f` (within its parameter box) whose poles' box meets another face's: a face of
+// 390 x 256 poles is walked whole for 0.3-2.4 s where a few of its spans come near the other. Any other face is its
+// own box, whole.
+struct NearSpans
+{
+  TopoDS_Face                      face;
+  occ::handle<Geom_BSplineSurface> s;
+  Bnd_Box                          own;
+  std::vector<double>              ku, kv;
+  std::vector<Bnd_Box>             boxes;
+  double                           r[4]{};
+  int                              i0 = 0, i1 = -1, j0 = 0, j1 = -1;
+
+  static constexpr int LEAST_SPANS = 1000;
+
+  explicit NearSpans(const TopoDS_Face& f) : face(f)
+  {
+    const double tol = BRep_Tool::Tolerance(f) + 1e-6;
+    s                = occ::down_cast<Geom_BSplineSurface>(BRep_Tool::Surface(f));
+    if (!s.IsNull() && (s->IsUPeriodic() || s->IsVPeriodic() || (s->NbUKnots() - 1) * (s->NbVKnots() - 1) < LEAST_SPANS))
+      s.Nullify();
+    if (s.IsNull())
+    {
+      BRepBndLib::Add(f, own, false);
+      own.Enlarge(tol);
+      return;
+    }
+    BRepTools::UVBounds(f, r[0], r[1], r[2], r[3]);
+    std::vector<int> pu, pv;
+    for (int i = 1, p = 0; i <= s->NbUKnots(); ++i)
+      ku.push_back(s->UKnot(i)), pu.push_back(p += s->UMultiplicity(i));
+    for (int j = 1, p = 0; j <= s->NbVKnots(); ++j)
+      kv.push_back(s->VKnot(j)), pv.push_back(p += s->VMultiplicity(j));
+    const int nu = static_cast<int>(ku.size()) - 1, nv = static_cast<int>(kv.size()) - 1;
+    boxes.resize(static_cast<size_t>(nu) * static_cast<size_t>(nv));
+    i0 = 0, i1 = nu - 1, j0 = 0, j1 = nv - 1;
+    while (i0 < i1 && ku[i0 + 1] <= r[0])
+      ++i0;
+    while (i1 > i0 && ku[i1] >= r[1])
+      --i1;
+    while (j0 < j1 && kv[j0 + 1] <= r[2])
+      ++j0;
+    while (j1 > j0 && kv[j1] >= r[3])
+      --j1;
+    for (int i = i0; i <= i1; ++i)
+      for (int j = j0; j <= j1; ++j)
+      {
+        Bnd_Box& b = at(i, j);
+        for (int a = pu[i] - s->UDegree(); a <= pu[i]; ++a)
+          for (int c = pv[j] - s->VDegree(); c <= pv[j]; ++c)
+            b.Add(s->Pole(a, c));
+        b.Enlarge(tol);
+      }
+  }
+
+  Bnd_Box& at(int i, int j) { return boxes[static_cast<size_t>(i) * (kv.size() - 1) + static_cast<size_t>(j)]; }
+
+  Bnd_Box box()
+  {
+    if (s.IsNull())
+      return own;
+    Bnd_Box all;
+    for (int i = i0; i <= i1; ++i)
+      for (int j = j0; j <= j1; ++j)
+        all.Add(at(i, j));
+    return all;
+  }
+
+  // Keeps the spans that meet `other`; false where none does.
+  bool keep(const Bnd_Box& other)
+  {
+    if (s.IsNull())
+      return !own.IsOut(other);
+    int a0 = i1 + 1, a1 = -1, c0 = j1 + 1, c1 = -1;
+    for (int i = i0; i <= i1; ++i)
+      for (int j = j0; j <= j1; ++j)
+        if (!at(i, j).IsOut(other))
+          a0 = std::min(a0, i), a1 = std::max(a1, i), c0 = std::min(c0, j), c1 = std::max(c1, j);
+    if (a1 < 0)
+      return false;
+    i0 = a0, i1 = a1, j0 = c0, j1 = c1;
+    return true;
+  }
+
+  // The kept spans and one more each way, as a face of the same surface.
+  TopoDS_Face part() const
+  {
+    if (s.IsNull())
+      return face;
+    const int    nu = static_cast<int>(ku.size()) - 1, nv = static_cast<int>(kv.size()) - 1;
+    const double u0 = std::max(r[0], ku[std::max(0, i0 - 1)]), u1 = std::min(r[1], ku[std::min(nu, i1 + 2)]);
+    const double v0 = std::max(r[2], kv[std::max(0, j0 - 1)]), v1 = std::min(r[3], kv[std::min(nv, j1 + 2)]);
+    if (u0 <= r[0] && u1 >= r[1] && v0 <= r[2] && v1 >= r[3])
+      return face;
+    BRepBuilderAPI_MakeFace mk(s, u0, u1, v0, v1, Precision::Confusion());
+    if (!mk.IsDone())
+      return face;
+    TopoDS_Face o = mk.Face();
+    BRep_Builder().UpdateFace(o, BRep_Tool::Tolerance(face));
+    return o;
+  }
+};
+
+// Whether a section's parameter runs evenly enough to be used: OCCT joins the pieces of a long one by their speeds, and
+// one on cut faces ran 14,000 times faster at its start than on the whole (13 mm in 1e-5 of its range).
+static bool even_speed(const IntTools_Curve& ic)
+{
+  const occ::handle<Geom_BSplineCurve> c = occ::down_cast<Geom_BSplineCurve>(ic.Curve());
+  if (c.IsNull())
+    return true;
+  double fastest = 0, all = 0;
+  gp_Pnt was = c->Value(c->FirstParameter());
+  for (int i = 1; i < c->NbKnots(); ++i)
+  {
+    const gp_Pnt x = c->Value(c->Knot(i + 1));
+    const double d = x.Distance(was);
+    all += d;
+    fastest = std::max(fastest, d / (c->Knot(i + 1) - c->Knot(i)));
+    was     = x;
+  }
+  return fastest * (c->LastParameter() - c->FirstParameter()) <= 100 * all;
+}
+
+// OCCT's section of two faces, as it has it: over the parameters where a large B-spline face comes near the other (none
+// where its poles show the two apart); over the whole faces where that fails or its curve runs unevenly. Nullopt where
+// OCCT doesn't finish.
+static std::optional<std::vector<IntTools_Curve>> occt_section(const TopoDS_Face& fa, const TopoDS_Face& fb)
+{
+  auto made = [](const TopoDS_Face& a, const TopoDS_Face& b) -> std::optional<std::vector<IntTools_Curve>> {
+    IntTools_FaceFace ff;
+    ff.SetParameters(true, true, true, 1e-7);
+    ff.Perform(a, b);
+    if (!ff.IsDone())
+      return std::nullopt;
+    std::vector<IntTools_Curve> out;
+    for (const IntTools_Curve& ic : ff.Lines())
+      out.push_back(ic);
+    return out;
+  };
+  NearSpans a(fa), b(fb);
+  if (a.s.IsNull() && b.s.IsNull())
+    return made(fa, fb);
+  for (int k = 0; k < 4; ++k)
+    if (!a.keep(b.box()) || !b.keep(a.box()))
+      return std::vector<IntTools_Curve>();
+  const TopoDS_Face pa = a.part(), pb = b.part();
+  if (pa.IsSame(fa) && pb.IsSame(fb))
+    return made(fa, fb);
+  if (auto lines = made(pa, pb); lines && std::all_of(lines->begin(), lines->end(), even_speed))
+    return lines;
+  return made(fa, fb);
+}
+
 static void occt_ahead(rust::Slice<const uint32_t> pairs)
 {
   if (t_free == nullptr || t_free->srcs == nullptr)
@@ -7028,12 +7183,10 @@ static void occt_ahead(rust::Slice<const uint32_t> pairs)
         jobs[k].done  = true;
         return;
       }
-      IntTools_FaceFace ff;
-      ff.SetParameters(true, true, true, 1e-7);
-      ff.Perform(jobs[k].fa, jobs[k].fb);
-      if (!ff.IsDone())
+      const std::optional<std::vector<IntTools_Curve>> made = occt_section(jobs[k].fa, jobs[k].fb);
+      if (!made)
         return;
-      for (const IntTools_Curve& ic : ff.Lines())
+      for (const IntTools_Curve& ic : *made)
         jobs[k].lines.push_back(refined_section(ic, jobs[k].fa, jobs[k].fb));
       if (std::optional<std::vector<IntTools_Curve>> past = sections_past_seam(jobs[k].fa, jobs[k].fb, jobs[k].lines))
         jobs[k].lines = std::move(*past);
@@ -7069,12 +7222,9 @@ std::unique_ptr<OcShape> face_pair_sections(const OcShape& a, const OcShape& b)
     else
     {
       lines.clear();
-      IntTools_FaceFace ff;
-      ff.SetParameters(true, true, true, 1e-7);
-      ff.Perform(fa, fb);
-      if (ff.IsDone())
+      if (const std::optional<std::vector<IntTools_Curve>> made = occt_section(fa, fb))
       {
-        for (const IntTools_Curve& ic : ff.Lines())
+        for (const IntTools_Curve& ic : *made)
           lines.push_back(refined_section(ic, fa, fb));
         if (std::optional<std::vector<IntTools_Curve>> past = sections_past_seam(fa, fb, lines))
           lines = std::move(*past);
@@ -7499,20 +7649,19 @@ static rust::String occt_sections(uint32_t a_arg, uint32_t a_face, uint32_t b_ar
   else
   {
     lines.clear();
-    IntTools_FaceFace ff;
-    ff.SetParameters(true, true, true, 1e-7);
+    std::optional<std::vector<IntTools_Curve>> made;
     // (Called from Rust: an OCCT exception, a cancelled run's break hook's, must not get out.)
     try
     {
-      ff.Perform(fa, fb);
+      made = occt_section(fa, fb);
     }
     catch (const Standard_Failure&)
     {
       return rust::String("OCCT's section failed");
     }
-    if (!ff.IsDone())
+    if (!made)
       return rust::String("OCCT's section failed");
-    for (const IntTools_Curve& ic : ff.Lines())
+    for (const IntTools_Curve& ic : *made)
       lines.push_back(refined_section(ic, fa, fb));
     try
     {
@@ -9134,6 +9283,21 @@ namespace noshape {
 
 namespace {
 thread_local bool t_quick_ours = false;
+
+// OCCT's intersection of a Shell's slabs, given up once their edges are cut by one another, before the faces are (most of
+// the time), where edges run along one another: pieces too small to be edges, no valid range on them. No such union was
+// whole (housing-draft's 60 slabs: 46 s, now 11), and none of the 19 Shells looked at that build has both warnings.
+struct SlabFiller : BOPAlgo_PaveFiller
+{
+protected:
+  void PerformVF(const Message_ProgressRange& range) override
+  {
+    if (HasWarning(STANDARD_TYPE(BOPAlgo_AlertBadPositioning)) && HasWarning(STANDARD_TYPE(BOPAlgo_AlertTooSmallEdge)))
+      AddError(new BOPAlgo_AlertIntersectionFailed);
+    else
+      BOPAlgo_PaveFiller::PerformVF(range);
+  }
+};
 }
 
 bool quick_boolean_ours() { return t_quick_ours; }
@@ -9197,8 +9361,25 @@ bool quick_boolean(uint8_t op, const ShapeList& args, const ShapeList& tools, bo
       for (const TopoDS_Shape& x : tools)
         stools.Append(sc->scale(x));
     }
+    SlabFiller                                    slabs;
     std::unique_ptr<BRepAlgoAPI_BooleanOperation> b;
-    if (op == 0)
+    if (op == 0 && slab_union && which == QuickWhich::Occt)
+    {
+      ShapeList both = sargs;
+      for (const TopoDS_Shape& x : stools)
+        both.Append(x);
+      slabs.SetArguments(both);
+      slabs.SetRunParallel(parallel);
+      slabs.Perform(new_cancel_indicator()->Start());
+      if (slabs.HasErrors())
+      {
+        if (std::getenv("NOSHAPE_SHELL_DEBUG"))
+          std::fprintf(stderr, "slabs: OCCT's intersection of %d gave up\n", both.Extent());
+        return false;
+      }
+      b = std::make_unique<BRepAlgoAPI_Fuse>(slabs);
+    }
+    else if (op == 0)
       b = std::make_unique<BRepAlgoAPI_Fuse>();
     else if (op == 1)
       b = std::make_unique<BRepAlgoAPI_Cut>();
