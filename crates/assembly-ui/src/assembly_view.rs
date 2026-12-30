@@ -8820,7 +8820,7 @@ impl Render for AssemblyView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
         let (docked, list) = (self.pane_docked(), (!self.ui.list_collapsed).then_some(self.tab));
-        crate::ui::fit_right_panel(&mut self.right_fit, docked, list, noshape_ui::pane_margin(), window);
+        crate::ui::fit_right_panel(&mut self.right_fit, docked, list, noshape_ui::pane_margin(), true, window);
         // What GPUI still draws that follows the camera (perf: otherwise
         // camera moves are only presented): mate values and their edit
         // boxes, the center of mass marker, the manipulator value box.

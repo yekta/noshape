@@ -20606,7 +20606,8 @@ fn the_strip_follows_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
 }
 
 /// The Features list dragged against the narrowest graphics pushes the right panel narrower, the panel's splitter pushes
-/// the list, and both stay so; a narrower window takes from the panel before the list (live hm1230-panelw-list).
+/// the list, and both stay so; a narrower window takes from the panel before the list, a wider one gives both their share
+/// (live hm1230-panelw-list, -ps).
 #[gpui::test]
 fn the_list_and_the_right_panel_push_each_other(cx: &mut TestAppContext) {
     use gpui_kit::{Modifiers, MouseButton, point, size};
@@ -20650,9 +20651,14 @@ fn the_list_and_the_right_panel_push_each_other(cx: &mut TestAppContext) {
     drag(&mut cx, panel_edge + 2., 3.);
     let [list, graphics, panel] = widths(&mut cx);
     assert!(near(graphics, least) && near(list, narrowest) && panel > 1000., "the panel pushes: {list} {graphics} {panel}");
-    for (room, wide) in [(1200., 1200.), (900., 900.), (1919., 900.)] {
+    let mut narrow = [0.; 3];
+    for room in [1200., 900.] {
         cx.simulate_resize(size(px(room), px(800.)));
-        let now = widths(&mut cx);
-        assert!(near(now[0], narrowest) && near(now[1], least + room - wide), "{room}: {now:?}");
+        narrow = widths(&mut cx);
+        assert!(near(narrow[0], narrowest) && near(narrow[1], least), "{room}: {narrow:?}");
     }
+    cx.simulate_resize(size(px(1919.), px(800.)));
+    let wide = widths(&mut cx);
+    let over = |[_, graphics, panel]: [f32; 3]| (panel + 6. - 395.) / (graphics - least + 160.);
+    assert!(near(wide[0], narrowest) && wide[2] > narrow[2] && (over(wide) - over(narrow)).abs() < 0.03, "shared as in live: {narrow:?} {wide:?}");
 }

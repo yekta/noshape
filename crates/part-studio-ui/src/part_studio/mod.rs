@@ -9836,7 +9836,7 @@ impl Render for PartStudioView {
         let pal = p();
         let list = (!self.ui.list_collapsed).then_some(self.tab);
         let open = self.right_panel_open();
-        crate::ui::fit_right_panel(&mut self.right_fit, open, list, noshape_ui::pane_margin(), window);
+        crate::ui::fit_right_panel(&mut self.right_fit, open, list, noshape_ui::pane_margin(), true, window);
         // The Repair panel's graphics, following the main camera while synchronized.
         if crate::repair_mode::is_open(&self.doc, cx) {
             let gpu = self.gpu.clone();
