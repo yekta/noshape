@@ -809,7 +809,7 @@ fn finish(drawing: &Drawing, table: &Table, mut data: TableData) -> TableData {
         data.min_col = 25.4;
     }
     // Hole tables (behaviours "dx 1735" D4, holetable-indicator-ansi.dxf, drw-hole-table-properties.dxf): no title
-    // row; rows as a BOM's, columns at least 1.0 in in mm drawings too.
+    // row; the header as a BOM's, columns at least 1.0 in in mm drawings too.
     if matches!(table.kind, TableKind::Hole { .. }) {
         data.text_sized = true;
         data.min_col = 25.4;
@@ -1038,11 +1038,18 @@ fn fixed_widths(table: &Table, data: &TableData, auto: Vec<f64>) -> Vec<f64> {
     auto.into_iter().enumerate().map(|(i, w)| data.width_factors.get(i).copied().flatten().map_or(w, |k| (k * h).max(25.4))).collect()
 }
 
+/// A hole table's body row, each further line of its text, and its columns' room beside the text, in text heights (live
+/// holetable-indicator-ansi, drw2-asbu-aux, oht-ht: rows 0.336 in, 0.4923 with two lines; "⌴⌀.551 ↧.197" 1.4404 wide).
+const HOLE_ROW: f64 = 1.8;
+const HOLE_LINE: f64 = 1.3022;
+const HOLE_ROOM: f64 = 0.4226;
+
 /// Live 2232's BOM columns: each as wide as its widest text (in its own weight) plus a third of its height and the
 /// padding on both sides, at least `min_col`.
 fn text_widths(table: &Table, data: &TableData) -> Vec<f64> {
     let mut w = vec![data.min_col; data.columns()];
     let pad = data.padding[0] * 2.0;
+    let room = if matches!(table.kind, TableKind::Hole { .. }) { HOLE_ROOM } else { 1.0 / 3.0 };
     let rows = data.all_rows();
     for (ri, row) in rows.iter().enumerate() {
         for (ci, c) in row.iter().enumerate().take(w.len()) {
@@ -1050,7 +1057,7 @@ fn text_widths(table: &Table, data: &TableData) -> Vec<f64> {
             let f = table.cell_formats.iter().find(|s| s.row == ri && s.col == ci).map(|s| s.format.clone()).unwrap_or_else(|| data.default_format(ri, ci, rows.len()));
             let family = f.font.as_deref().unwrap_or(font::DEFAULT_FAMILY);
             let text = c.lines().map(|l| font::text_width_font(l, h, family, f.bold, f.italic)).fold(0.0, f64::max);
-            w[ci] = w[ci].max(text + h / 3.0 + pad);
+            w[ci] = w[ci].max(text + h * room + pad);
         }
     }
     w
@@ -1099,9 +1106,10 @@ pub fn row_need(table: &Table, data: &TableData, ri: usize, row: &[String], vpad
     let th = data.row_text_height(table, ri);
     // Live 2232's BOM rows: 5/3 of the text height (26/15 in a bold header) and the padding.
     let rows = data.all_rows().len();
+    let hole = matches!(table.kind, TableKind::Hole { .. });
     let line = |h: f64| match data.row_factors {
         Some(f) => h * if data.is_header(ri, rows) { f[1] } else { f[2] },
-        None if data.text_sized => h * if data.default_format(ri, 0, rows).bold { 26.0 / 15.0 } else { 5.0 / 3.0 },
+        None if data.text_sized => h * if data.default_format(ri, 0, rows).bold { 26.0 / 15.0 } else if hole { HOLE_ROW } else { 5.0 / 3.0 },
         None => h,
     };
     let floor = if data.text_sized || data.row_factors.is_some() { 0.0 } else { table.row_height };
@@ -1111,7 +1119,7 @@ pub fn row_need(table: &Table, data: &TableData, ri: usize, row: &[String], vpad
             continue;
         }
         let h = cell_height(table, data, ri, ci);
-        let more = (cell_lines(table, data, ri, ci, c, widths.get(ci).copied()).len().max(1) - 1) as f64 * h * 1.5;
+        let more = (cell_lines(table, data, ri, ci, c, widths.get(ci).copied()).len().max(1) - 1) as f64 * h * if hole { HOLE_LINE } else { 1.5 };
         // A general table's written or formatted cell takes a BOM row's room; an untouched one keeps the table's row
         // height (live cell217-height-1, -mm, -expr, cell139-*: 7 mm, then 5/3 of the text height and the padding).
         if matches!(table.kind, TableKind::General { .. }) && (!c.is_empty() || has_format(table, ri, ci)) {
@@ -1431,6 +1439,41 @@ mod tests {
         assert!(near(&w, &[25.4, 25.4, 1.2252 * 25.4, 1.1150 * 25.4], 0.02), "{w:?}");
         assert!(near(&h, &[0.328 * 25.4, 0.32 * 25.4, 0.32 * 25.4], 1e-4), "{h:?}");
         assert_eq!(data.style.as_ref().map(|s| (s.line, s.lineweight)), Some((0.13, Some(0.13))));
+    }
+
+    /// Live oht-ht.dxf (ANSI inch) and holetable-indicator-ansi.dxf (mm on ANSI): a hole table's rows are taller than a
+    /// BOM's, a counterbore's two lines closer, and its Size column a little wider.
+    #[test]
+    fn hole_table_rows_and_size_column_as_live() {
+        let hole = TableKind::Hole {
+            view: super::super::ViewId(1),
+            origin: [0.0, 0.0],
+            origin_ref: None,
+            precision: None,
+            flip_x: false,
+            flip_y: false,
+            show_location: true,
+            collapse_tags: false,
+            bottom_to_top: false,
+            exclude: Vec::new(),
+            x_dir: None,
+            more: Vec::new(),
+        };
+        let t = Table::new(1, hole, [400.0, 280.0]);
+        let mut ansi = Drawing { units_mm: false, ..Default::default() };
+        (ansi.props.ann_text_height, ansi.props.table_h_padding, ansi.props.table_v_padding) = (3.048, 1.524, 1.524);
+        let sizes = |rows: [[&str; 5]; 2]| {
+            let header = ["TAG", "X LOC", "Y LOC", "SIZE", "QTY"].map(String::from).to_vec();
+            let rows = rows.iter().map(|r| r.map(String::from).to_vec()).collect();
+            let l = layout(&t, &finish(&ansi, &t, TableData { header: Some(header), rows, ..Default::default() }));
+            (l.ys.windows(2).map(|y| y[0] - y[1]).collect::<Vec<_>>(), l.xs.windows(2).map(|x| x[1] - x[0]).collect::<Vec<_>>())
+        };
+        let near = |a: &[f64], b: &[f64], tol: f64| a.len() == b.len() && a.iter().zip(b).all(|(a, b)| (a - b).abs() < tol);
+        let (rows, cols) = sizes([["A1", "0.787", "2.165", "⌀.394 THRU", "1"], ["B1", "0.787", "0.591", "⌀.315 THRU\n⌴⌀.551 ↧.197", "1"]]);
+        assert!(near(&rows, &[8.3312, 8.5344, 12.5036], 1e-3), "{rows:?}");
+        assert!(near(&cols, &[25.4, 25.4, 25.4, 36.586, 25.4], 0.06), "{cols:?}");
+        let (_, cols) = sizes([["A1", "10.00", "10.00", "⌀5 THRU\n⌴⌀10 ↧5", "2"], ["A2", "30.00", "10.00", "", ""]]);
+        assert!(near(&cols, &[25.4, 25.4, 25.4, 26.979, 25.4], 0.06), "{cols:?}");
     }
 
     /// Live2 tables_live2_1013 (dw4-resized): a BOM column dragged narrower than its header wraps it inside the word
