@@ -1932,11 +1932,11 @@ impl RightPane {
         }
     }
 
-    /// What its widest leaves of the row beside it (live's drawing: 1471 of 1879 px).
-    fn row_keep(self) -> f32 {
+    /// Its widest in a row `row` px wide (live's drawing: 1471 of 1879 px, 896 of 1160, 656 of 860).
+    fn widest(self, row: f32) -> f32 {
         match self {
-            RightPane::Model => GRAPHICS_KEEP,
-            RightPane::Drawing => 408.,
+            RightPane::Model => row - GRAPHICS_KEEP,
+            RightPane::Drawing => 0.8 * (row - 40.),
         }
     }
 
@@ -2038,10 +2038,11 @@ pub fn fit_right_panel(fit: &mut RightFit, open: bool, list: Option<noshape_mode
     }
 }
 
-/// Sets the width of a drawing's right panel in `window` before it is drawn: a narrower window takes from the sheet.
+/// Sets the width of a drawing's right panel in `window` before it is drawn: a narrower window takes from the sheet,
+/// and from a panel wider than its widest there.
 pub fn fit_drawing_panel(window: &Window) {
-    let room = noshape_ui::studio_room(f32::from(window.viewport_size().width)) - noshape_ui::pane_margin() - GRAPHICS_KEEP;
-    FITTED_DRAWING_W.set(RightPane::Drawing.dragged_width().unwrap_or(0.).min(room));
+    let room = noshape_ui::studio_room(f32::from(window.viewport_size().width)) - noshape_ui::pane_margin();
+    FITTED_DRAWING_W.set(RightPane::Drawing.dragged_width().unwrap_or(0.).min(RightPane::Drawing.widest(room).round()));
 }
 
 /// The graphics area in its row: what the panels leave, narrower than [`GRAPHICS_KEEP`] only beside a right panel that
@@ -2120,7 +2121,7 @@ fn right_grip<E: InteractiveElement + ParentElement + Styled>(panel: E, inset: f
 /// `list` gets narrower and keeps that width.
 pub fn drag_right_panel(e: &DragMoveEvent<RightSplitDrag>, pane: RightPane, margin: f32, list: Option<noshape_model::document::TabId>, window: &mut Window, cx: &App) {
     let beside = e.drag(cx).inset + margin;
-    let room = f32::from(e.bounds.size.width) - pane.row_keep() - beside;
+    let room = pane.widest(f32::from(e.bounds.size.width) - beside);
     let max = (room - if list.is_some() { left_panel_min_w() } else { 0. }).max(pane.min_width());
     let w = (f32::from(e.bounds.right() - e.event.position.x) - beside).round().clamp(pane.min_width(), max);
     if pane.width() == w {

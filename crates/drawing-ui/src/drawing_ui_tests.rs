@@ -5412,7 +5412,7 @@ fn a_sheet_is_never_stretched_into_another_size(cx: &mut TestAppContext) {
     }
 }
 
-/// A drawing's right panel is dragged between its opening width and all but 408 px of the row, one width for every
+/// A drawing's right panel is dragged between its opening width and 0.8 x (the drawing's width - 40 px), one width for every
 /// panel, kept closed and in every window (live hm1230-panelw-drw); the strip follows its edge.
 #[gpui::test]
 fn a_drawings_right_panel_is_dragged_wider(cx: &mut TestAppContext) {
@@ -5444,7 +5444,8 @@ fn a_drawings_right_panel_is_dragged_wider(cx: &mut TestAppContext) {
     cx.simulate_resize(size(px(1919.), px(900.)));
     draw(&mut cx, window);
     let narrowest = if noshape_ui::floating() { 384. } else { 370. };
-    let widest = 1919. - 2. * gap - 408.;
+    let widest_in = |window: f32| 0.8 * (noshape_ui::studio_room(window) - gap - 40.);
+    let widest = widest_in(1919.);
     for (id, panel) in PANELS {
         press(&mut cx, id);
         for (grab, x, width) in [(-2., 1000., 1919. - gap - 1000.), (2., 3., widest), (2., 1900., narrowest)] {
@@ -5477,5 +5478,11 @@ fn a_drawings_right_panel_is_dragged_wider(cx: &mut TestAppContext) {
     for room in [size(px(1200.), px(800.)), noshape_ui::length::least_window(), size(px(1919.), px(900.))] {
         cx.simulate_resize(room);
         assert!(near(beside(&mut cx, "dr-right-panel", &format!("{room:?}")), 471.), "{room:?} takes from the sheet");
+    }
+    crate::ui::RightPane::Drawing.set_width(1400.);
+    for w in [1200., 900.] {
+        cx.simulate_resize(size(px(w), px(800.)));
+        let (is, most) = (beside(&mut cx, "dr-right-panel", &format!("wide at {w}")), widest_in(w));
+        assert!(near(is, most), "in a window {w} wide the widest is {most}, not {is}");
     }
 }
