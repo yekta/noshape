@@ -33,6 +33,19 @@ pub(crate) struct DragGraph {
     loose_lines: Vec<(EntityId, [EntityId; 2])>,
 }
 
+/// See [`Sketch::rim_along_lines`]: the arc pulled, what stays about its centre, and its ends that slide along a line.
+pub(crate) struct RimPull {
+    arc: EntityId,
+    held: Vec<(DragHandle, glam::DVec2)>,
+    slides: Vec<(DragHandle, glam::DVec2)>,
+}
+
+impl RimPull {
+    pub(crate) fn all(&self) -> Vec<(DragHandle, glam::DVec2)> {
+        self.held.iter().chain(&self.slides).copied().collect()
+    }
+}
+
 /// See [`Sketch::level_middles`]: the level pair, held along `axis`, and where the line's ends are along it.
 pub(crate) struct LevelMiddle {
     held: [EntityId; 2],
@@ -232,7 +245,7 @@ impl Sketch {
     /// stays and that end slides along the line, which keeps its place (live2 hm1224-ses-arcprofile s169: the half circle
     /// closing a profile, r24.9 -> 32, its top end 21 mm along the top side). None where no end does, or the circle doesn't
     /// reach the line.
-    pub(crate) fn rim_along_lines(&self, handles: &[(DragHandle, glam::DVec2)]) -> Option<Vec<(DragHandle, glam::DVec2)>> {
+    pub(crate) fn rim_along_lines(&self, handles: &[(DragHandle, glam::DVec2)]) -> Option<RimPull> {
         let [(DragHandle::Entity { id, .. }, to)] = *handles else { return None };
         let Geometry::Arc { center, start, end } = self.entity(id)?.geometry else { return None };
         if self.radius_dimensioned(id) {
@@ -255,8 +268,7 @@ impl Sketch {
             let tangent = |l: &EntityId| self.constraints().any(|k| matches!(k.kind, ConstraintKind::Tangent { .. }) && [id, *l].iter().all(|e| k.kind.entities().contains(e)));
             self.users_of_point(p).into_iter().chain(tied).find(|l| level(l) && !tangent(l))
         };
-        let mut slides = false;
-        let mut held = vec![(DragHandle::Point(center), c)];
+        let (mut held, mut slides) = (vec![(DragHandle::Point(center), c)], Vec::new());
         for p in [start, end] {
             let q = self.point(p)?;
             let Some(line) = on_line(p) else {
@@ -276,10 +288,47 @@ impl Sketch {
             let middle = (a + b) * 0.5;
             // At the line's own height above the centre both are as near: the one on the line's side.
             let first = if (nearer(one) - nearer(two)).abs() < 1e-3 * r { one.distance(middle) < two.distance(middle) } else { nearer(one) < nearer(two) };
-            held.push((DragHandle::Point(p), if first { one } else { two }));
-            slides = true;
+            slides.push((DragHandle::Point(p), if first { one } else { two }));
         }
-        slides.then_some(held)
+        (!slides.is_empty()).then_some(RimPull { arc: id, held, slides })
+    }
+
+    /// The pull of [`Self::rim_along_lines`] once more, a free arc it moved at one end keeping its other end and its
+    /// radius, or the least one that still reaches (live2 hm1224-ses-arcprofile s170 and s200). `slid`: the pull without.
+    pub(crate) fn rim_keeping_free_arc(&self, pull: &RimPull, slid: &Sketch) -> Option<(Sketch, SolveReport)> {
+        let near = |a: glam::DVec2, b: glam::DVec2| a.distance(b) < 1e-7;
+        let mut free = self.entities().filter(|e| e.id != pull.arc && !e.external).filter_map(|e| {
+            let Geometry::Arc { center, start, end } = e.geometry else { return None };
+            let copied = self.constraints().any(|k| matches!(k.kind, ConstraintKind::Symmetric { .. }) && k.kind.entities().contains(&e.id));
+            if copied || self.radius_dimensioned(e.id) || near(self.point(center)?, slid.point(center)?) {
+                return None;
+            }
+            let went = |p: EntityId| Some(self.point(p)?.distance(slid.point(p)?));
+            let (stays, goes) = if went(start)? < went(end)? { (start, end) } else { (end, start) };
+            Some((e.id, center, stays, goes))
+        });
+        let (arc, center, stays, goes) = free.next().filter(|_| free.next().is_none())?;
+        // (Cut back by a fillet, the arc still runs through the corner.)
+        let was = self.point(goes)?;
+        let corner = self.constraints().filter_map(|k| match k.kind {
+            ConstraintKind::Coincident { a, b } if a == arc => Some(b),
+            ConstraintKind::Coincident { a, b } if b == arc => Some(a),
+            _ => None,
+        }).filter(|p| self.kind(*p) == Some(EntityKind::Point) && self.point(*p).zip(self.point(stays)).is_some_and(|(p, s)| p.distance(was) < p.distance(s)));
+        let through = slid.point(corner.min_by(|a, b| {
+            let far = |p: &EntityId| self.point(*p).map_or(f64::INFINITY, |p| p.distance(was));
+            far(a).total_cmp(&far(b))
+        }).unwrap_or(goes))?;
+        let (at, before) = (self.point(stays)?, self.point(center)?);
+        let half = (through - at) * 0.5;
+        let r = self.radius_of(arc)?.max(half.length());
+        let side = (was - at).perp_dot(before - at).signum();
+        let c = at + half + half.perp().normalize_or_zero() * side * (r * r - half.length_squared()).max(0.0).sqrt();
+        let mut kept = self.clone();
+        let keep: Vec<_> = pull.held.iter().copied().chain([(DragHandle::Point(stays), at), (DragHandle::Point(center), c)]).collect();
+        let report = kept.drag_leaving_lines(&keep);
+        let there = |p: EntityId, to: glam::DVec2| kept.point(p).is_some_and(|q| q.distance(to) < 1e-3 * r);
+        (report.is_solved() && report.drag_solved && there(stays, at) && there(center, c)).then_some((kept, report))
     }
 
     /// Where the ends of a Parallel pair and of a line joined to it go when one is pulled and the end that gives way
