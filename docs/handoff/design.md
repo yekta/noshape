@@ -1,4 +1,4 @@
-# design: current state (2026-12-30 00:25 UTC)
+# design: current state (2026-12-30 02:20 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -18,30 +18,22 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 - Three takes hit the script's own 90 s limit, on main too (tc114-helix-help, rel-obsolete, sketch-used-box-select-crossing): last3.sh plays them whole on
   the third change's app, 300 s each; last3q.sh queues it after the pictures; ~/tmp/one/last3.out ("LAST3 exit"). Then look at their last steps.
 
-## 4b. FIRST IN LINE: agent/design-banner-2 (worktree design-noclassic), b7eecb4556, queued 00:22 UTC (30 Dec), wanted on main by 02:30
-- Loading disc, export banner (EXPORT-DONE-BANNER), list button on the rail (LIST-BUTTON-IN-THE-RAIL), Classic's Sheets button; one landing. Briefs:
-  /root/lead-scratch/relay/export-banner-1229 and list-button-rail-1229. The first try (bc54f1b3) was red on my own test, which clicked through a slow
-  assembly's loading state: fixed. The queue was held (~/land/hold, not mine) from 00:21; the lead is told.
-- Red again and the cure takes over 20 minutes: take the list button out and land the banner alone (or the other way round); the banner matters most.
-- When landed, to the lead: the sha, /root/design-scratch/one/notes-banner.txt, the pictures (/root/lead-scratch/design/next-15/banner-1229, disc-200.png);
-  to qa: a fast export's replay shows the green banner. Then rebase sections 5 and 6 onto main (both already stand on b7eecb4556).
+## 4b. Loading disc, export banner, list button on the rail: LANDED 01:07 as 542eb0bd16
 
-## 5. The third change: agent/design-third-2 (worktree design-even), 061a3afafc, on b7eecb4556
+## 5. The third change: agent/design-third-2 (worktree design-even), ed3a8b3f19, 23 commits on main 03263b59bd
 - Holds HATCH-PREVIEW-DARK, HATCH-COLOR-SQUEEZED, HATCH-UNDER-TAB-BAR, BOM-TABLE-NAME-CUT (Classic too), DXF-LIST-NO-ROOM, TABS-LIST-LOW-WINDOW,
-  HISTORY-FILTER-ARROW-TAKES-FOCUS, INSERT-STANDARD-BUTTON-OUT-OF-SIGHT, HISTORY-ROW-MIDDLE-IS-LINK, ASM-IMAGE-SEARCH-TALL (`stiff_field`; look at it in New
-  first) and DRW-FILE-PICKER-UNDER-TABS: tick all eleven in docs/TICKETS.md when it has landed. The lead's eight points are in it too.
-- Test 3081643: clippy, ops and the app's tests green, four size tests red; fixed (low windows: dialogs' fields scroll) and queued again as 3690884
-  (size41.sh, ~/tmp/design/size41.out: CLIPPY-41, SIZE-41). Then pictures 3082261 (pics35.out) and the three takes 2902736 (~/tmp/one/last35.out).
-- Re-test green: rebase and land at once. Red: fix, run only that part again.
-- Pictures: ~/tmp/design/nib/shots34/{light,dark,de-light}; `python3 meas34.py shots34 -v` in ~/tmp/design/nib; every one looked at in 200 %, Mass,
-  Measure and the eight points too; then the folder and one line on anything unsure to the lead, who has them reviewed before the user sees any.
-- With the landing's sha the lead wants release-note sentences: draft /root/design-scratch/one/notes-third.txt.
+  HISTORY-FILTER-ARROW-TAKES-FOCUS, INSERT-STANDARD-BUTTON-OUT-OF-SIGHT, HISTORY-ROW-MIDDLE-IS-LINK, ASM-IMAGE-SEARCH-TALL and
+  DRW-FILE-PICKER-UNDER-TABS, the lead's eight points, and 15 buttons beside fields as high as the field (`measure_beside_fields` in ruler.rs).
+- Two spark tickets, nothing more goes in: 2968974 (~/tmp/design/size47.out: clippy clean, tests running), then 3049615 (size48.out, size48.log: clippy
+  and tests of the crates touched last, app, proof that the size test fails without the fix (PROOF-48 must not be 0), pictures nib/shots48).
+- Both green: look at shots48 at 200 %, rebase on main (it touches no list button or banner file so far), land, then to the lead: queued sha, pictures
+  (one/p43 and shots48), one/notes-third.txt. Landed: `bash one/tick11.sh <sha>`, ASM-IMAGE-SEARCH-TALL with one/tick.py, `bash one/tland.sh "<msg>"`.
 - Queued on spark by the lead's order, after qa's release recordings, each at most 40 minutes (in ~/tmp/design/nib, sources in
   /root/design-scratch/one): 3173471 base39.sh, the app's tests with New as the base (step 5, 13; base39.out, base39.log): two lists for the lead, real
   faults in New and tests that only expect Classic's sizes or colours, change nothing yet. 3173489 pics38.sh, compare, hole callout, print, PDF
   (shots38), then the optimised app. 3173515 aud38.sh, New against Classic by turns, five rounds or more, processor time (step 5, 14; aud38.out).
 
-## 6. The next branch: agent/design-lit-2 (worktree design-next), 70d73ad1ed, on design-third-2, lands after the third change as its own change
+## 6. The next branch: agent/design-lit-2 (worktree design-next), HEAD of the branch, on design-third-2, lands after the third change as its own change
 - What takes a click lights up as a whole in New (`answering`, `answering_with`, `check_button`, `swatch_button`, `pane_toggle`, `underlined_words` in
   crates/ui); the size tests' ruler refuses a clickable row or word that doesn't (`note_unlit`; `standing` = what is chosen already). Classic unchanged.
 - When it lands tell look (79032dce): look then lights its own rows and links with `fold_title`, `word_button`, `link_words`.
@@ -74,3 +66,10 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 ## For others
 - psui: INSERT-RESULTS-AS-LIST-DEAD (P2), APPEARANCE-CUSTOM-COLOR-DEAD (P3), PLAYER-EMPTY-PIXEL-NEW-LOOK. look: the magenta line at
   analysis_tools.rs:1720, Preferences' Tab focus, icon `instances-newer-version` missing in icons/dark, the folder tab's icon outlined.
+
+## 30 Dec 02:20, section 6 now
+- Also in it: the sample revision list's banner, an export rule's message in red, export errors' texts with tests in every language (export_store.rs),
+  the test nothing_beside_an_open_dialog_answers_the_pointer (fails: ticket, check v0.4.122, tell the lead at once if a click gets through too).
+- ymini2 checks it now (chk.tmp.sh: 15 crates, then ui and the size test's own tests; ../chk-lit.log, ../lit-small.log). Then the tests, one ticket at a time.
+- Its "WIP design:" commits need proper messages before landing; drop the commits it shares with the third change when rebasing.
+- Theme export: there is none anywhere in the app. DRAWING-DIALOGS-ENGLISH (P2) filed: about 800 drawing texts have no translation.
