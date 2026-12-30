@@ -3178,7 +3178,7 @@ impl PartStudioView {
             .pt(noshape_ui::spaced(4.))
             .child(self.add_custom_tables_button(cx))
             // Live (part-studio/77): the illustration's ink from y 252.
-            .child(div().mt(px(noshape_ui::empty_top(98.))).child(self.panel_empty_state(
+            .child(div().w_full().mt(px(noshape_ui::empty_top(98.))).child(self.panel_empty_state(
                 ("custom-tables-illustration", 160., 15.),
                 "Custom tables show information from this Part Studio, worked out in FeatureScript. A table you add here is there in all your documents.",
                 ("Learn more about custom tables.", "Custom tables"),
