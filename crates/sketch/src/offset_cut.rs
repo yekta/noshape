@@ -10,6 +10,7 @@ use crate::ids::EntityId;
 use crate::intersect::intersect;
 use crate::offset::{From, JOINT, Link, Near, NothingLeft, Piece, Run, offset_runs};
 use crate::offset_chain::ChainCopies;
+use crate::offset_corner::{End, NewCorner};
 use crate::sketch::Sketch;
 use crate::Curve2;
 
@@ -22,18 +23,21 @@ struct Moved {
     now: Option<Piece>,
 }
 
-fn moved_pieces(was: Vec<Run>, now: Vec<Run>) -> Vec<Moved> {
+/// The pieces of `was`, each with the one of `now` it becomes, and those of `now` that are new.
+fn moved_pieces(was: Vec<Run>, now: Vec<Run>) -> (Vec<Moved>, Vec<Piece>) {
     let mut now: Vec<Piece> = now.into_iter().flat_map(|r| r.pieces).collect();
     let was: Vec<Piece> = was.into_iter().flat_map(|r| r.pieces).collect();
     let count = |of: &[Piece], from: From| of.iter().filter(|p| p.from == from).count();
     let same: Vec<bool> = was.iter().map(|p| count(&was, p.from) == count(&now, p.from)).collect();
-    was.into_iter()
+    let moved = was
+        .into_iter()
         .zip(same)
         .map(|(was, same)| {
             let at = now.iter().position(|p| same && p.from == was.from && p.forward == was.forward);
             Moved { now: at.map(|k| now.remove(k)), was }
         })
-        .collect()
+        .collect();
+    (moved, now)
 }
 
 fn signed_distance(source: &Curve2, copy: &Curve2, d: f64) -> f64 {
@@ -77,8 +81,8 @@ impl Sketch {
                 continue;
             }
             let after = offset_runs(&g.chain, g.round, now);
-            let pieces = moved_pieces(runs, after);
-            self.shift_pieces(&g, &on, &pieces, [was, now])?;
+            let (pieces, new) = moved_pieces(runs, after);
+            self.shift_pieces(&g, &on, (&pieces, &new), [was, now])?;
             any = true;
         }
         Ok(any)
@@ -95,25 +99,31 @@ impl Sketch {
         own.iter().copied().chain(new).collect()
     }
 
-    fn shift_pieces(&mut self, g: &ChainCopies, on: &[(EntityId, usize)], pieces: &[Moved], ds: [f64; 2]) -> Result<(), NothingLeft> {
-        let mut to: HashMap<EntityId, DVec2> = HashMap::new();
+    fn shift_pieces(&mut self, g: &ChainCopies, on: &[(EntityId, usize)], (pieces, new): (&[Moved], &[Piece]), ds: [f64; 2]) -> Result<(), NothingLeft> {
+        let mut ends: Vec<End> = Vec::new();
         let mut shapes: Vec<(EntityId, Curve2)> = Vec::new();
-        for &(id, k) in on {
+        let goes = |k: usize| pieces[k].now.is_none() && matches!(pieces[k].was.from, From::Corner(_));
+        for &(id, k) in on.iter().filter(|o| !goes(o.1)) {
             let Moved { was, now: Some(now) } = &pieces[k] else { return Err(NothingLeft) };
             let (Some((s, e)), Some(c)) = (self.endpoints(id), self.curve(id)) else { continue };
-            for p in [s, e] {
-                let Some(at) = self.point(p) else { continue };
-                let new = self.shifted(at, was, now, &g.chain, ds);
-                let new = self.along_its_cutter(p, on, now, new).unwrap_or(new);
-                if to.get(&p).is_some_and(|q| q.distance(new) > ON) {
-                    return Err(NothingLeft);
-                }
-                to.entry(p).or_insert(new);
+            let mut own = [DVec2::ZERO; 2];
+            for (p, own) in [s, e].into_iter().zip(&mut own) {
+                let Some(at) = self.point(p) else { return Err(NothingLeft) };
+                let to = self.shifted(at, was, now, &g.chain, ds);
+                *own = self.along_its_cutter(p, on, now, to).unwrap_or(to);
+                ends.push(End { curve: id, point: p, of: was.from, to: *own });
             }
-            let piece = part_between(&now.curve, to[&s], to[&e], &c).ok_or(NothingLeft)?;
-            shapes.push((id, piece));
+            shapes.push((id, part_between(&now.curve, own[0], own[1], &c).ok_or(NothingLeft)?));
         }
-        if !self.stay_on_trimmed(&to, on, pieces) {
+        let came = self.corners_to_come(g, &ends, new);
+        let gone = on.iter().filter(|o| goes(o.1)).map(|&(id, k)| self.corner_to_go(g, id, &pieces[k].was, &ends)).collect::<Result<Vec<_>, _>>()?;
+        let mut to: HashMap<EntityId, DVec2> = HashMap::new();
+        for e in ends.iter().filter(|e| !came.iter().any(|c| c.parts(e))) {
+            if to.entry(e.point).or_insert(e.to).distance(e.to) > ON {
+                return Err(NothingLeft);
+            }
+        }
+        if !self.stay_on_trimmed(&to, on, pieces, &came) {
             return Err(NothingLeft);
         }
         self.keep_halfway(&mut to, on);
@@ -127,14 +137,15 @@ impl Sketch {
             let _ = self.set_point(p, at);
         }
         self.drop_copies(&[], spare);
+        self.turn_corners(came, gone);
         self.set_chain_sides(g.distance, g.master);
         self.touch();
         Ok(())
     }
 
     /// Whether the corners a trim left on the line or arc it cut are still on it, run on: past a tight bend the two no longer meet.
-    fn stay_on_trimmed(&self, to: &HashMap<EntityId, DVec2>, on: &[(EntityId, usize)], pieces: &[Moved]) -> bool {
-        self.constraints().filter(|c| c.driving).all(|c| {
+    fn stay_on_trimmed(&self, to: &HashMap<EntityId, DVec2>, on: &[(EntityId, usize)], pieces: &[Moved], came: &[NewCorner]) -> bool {
+        self.constraints().filter(|c| c.driving && !came.iter().any(|n| n.unties(c.id))).all(|c| {
             let ConstraintKind::Coincident { a, b } = c.kind else { return true };
             let Some((at, curve)) = to.get(&a).map(|at| (at, b)).or_else(|| to.get(&b).map(|at| (at, a))) else { return true };
             let Some(Moved { now: Some(now), .. }) = on.iter().find(|o| o.0 == curve).map(|o| &pieces[o.1]) else { return true };
@@ -251,6 +262,10 @@ fn part_between(curve: &Curve2, s: DVec2, e: DVec2, was: &Curve2) -> Option<Curv
             (from.2 < ON && to.2 < ON && from.0 < to.0).then(|| Curve2::Nurbs(n.sub_curve(from.0, to.0)))
         }
         (_, Curve2::Line { a, b }) => ((e - s).dot(*b - *a) > 0.0).then_some(Curve2::Line { a: s, b: e }),
+        (Curve2::Arc { center, .. }, Curve2::Arc { .. }) => {
+            let sweep = |from: DVec2, to: DVec2| (from - *center).angle_to(to - *center).rem_euclid(std::f64::consts::TAU);
+            (sweep(s, e) - sweep(was.start_point(), was.end_point()) < std::f64::consts::PI).then(|| curve.clone())
+        }
         _ => Some(curve.clone()),
     }
 }

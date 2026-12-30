@@ -1222,8 +1222,11 @@ fn beside_or_past(copies: &[Curve2], whole: &[Curve2], sources: &[Curve2], d: f6
     copies.iter().flat_map(|c| samples(c, 40)).map(off).fold(0.0, f64::max)
 }
 
-/// Distances at which the uncut copy folds over itself: its cut pieces may be refused, the original where it was.
-const FOLDS: [(&str, f64, f64); 2] = [("line, spline at 150", 1.0, 3.9), ("spline, arc", -1.0, 3.9)];
+/// The arcs round the original's corners among `copies`: they come and go with the distance.
+fn corners(copies: &[Curve2], sources: &[Curve2], d: f64) -> usize {
+    let joints: Vec<DVec2> = sources.iter().flat_map(|s| [s.start_point(), s.end_point()]).collect();
+    copies.iter().filter(|c| matches!(c, Curve2::Arc { center, radius, .. } if (radius - d).abs() < 1e-8 && joints.iter().any(|j| j.distance(*center) < 1e-8))).count()
+}
 
 #[derive(Clone, Copy, Debug)]
 enum Cut {
@@ -1276,6 +1279,10 @@ fn cut(sk: &mut Sketch, copy: EntityId, how: Cut) -> Option<Vec<EntityId>> {
     }
 }
 
+/// Nothing is left of a piece there: the spline's copy crosses the line's before the cut, or the cut lies on the arc's copy past the corner.
+/// Refused, and the sketch stays as it is.
+const FOLDS: [(&str, f64, f64, std::ops::Range<usize>); 2] = [("line, spline at 150", 1.0, 3.9, 0..2), ("spline, arc", -1.0, 3.9, 1..2)];
+
 /// A copy cut by Split, Trim, Fillet or Chamfer takes a new distance whole, every piece of it, and the original stays (qa 12-30: the
 /// piece at the corner shrank to nothing, Ok). `as_edited`: typed in the sketch, else through a variable.
 fn cut_copies_follow(cuts: &[Cut], as_edited: bool) {
@@ -1303,8 +1310,8 @@ fn cut_copies_follow(cuts: &[Cut], as_edited: bool) {
             let Some(others) = cut(&mut sk, copy, how) else { continue };
             tried += 1;
             ids.extend(&others);
-            let pieces = copies(&sk, &ids).len();
             let was = copies(&sk, &ids);
+            let pieces = was.len() - corners(&was, &sources, 3.0 * MM);
             let still = sk.solve().is_solved();
             let went = moved(&sk, &before).max(beside(&copies(&sk, &ids), &was));
             if !still || went > 1e-7 {
@@ -1318,21 +1325,22 @@ fn cut_copies_follow(cuts: &[Cut], as_edited: bool) {
                     sk.solve_with(&noshape_sketch::SolveOptions { constructive: true, ..sk.dimension_edit_options(dim) }).is_solved()
                 };
                 retype(&mut whole, dim, to);
+                if !solved && FOLDS.iter().any(|f| (f.0, f.1, f.2) == (name, side, to) && f.3.contains(&which)) && moved(&sk, &before) < 1e-8 {
+                    continue;
+                }
                 let now = copies(&sk, &ids);
                 let sources: Vec<Curve2> = originals.iter().map(|id| sk.curve(*id).unwrap()).collect();
                 let off = if straight { off_by(&now, &sources, to * MM) } else { beside_or_past(&now, &copies(&whole, &originals), &sources, to * MM) };
                 let short = now.iter().map(|c| samples(c, 20).windows(2).map(|w| w[0].distance(w[1])).sum::<f64>()).fold(f64::INFINITY, f64::min);
                 let went = moved(&sk, &before);
+                let left = now.len() - corners(&now, &sources, to * MM);
                 let back = if to == 3.0 { ends_apart(&now, &was) } else { 0.0 };
                 // At a smooth joint the solver leaves an end up to 0.22 um along; it doesn't add up over repeated edits.
                 if back > 5e-7 {
                     bad.push(format!("{name}, copy {which} {how:?}, {side}: back at 3 a copy's end is {back:.1e} from where it was"));
                 }
-                if FOLDS.contains(&(name, side, to)) && !solved && went < 1e-8 {
-                    continue;
-                }
-                if !solved || off > 2e-7 || went > 1e-8 || short < 0.1 * MM || now.len() != pieces {
-                    bad.push(format!("{name}, copy {which} {how:?}, {side} x {to}: solved {solved}, {off:.1e} off, the original moved {went:.1e}, shortest {short:.1e}, {} of {pieces} pieces", now.len()));
+                if !solved || off > 2e-7 || went > 1e-8 || short < 0.1 * MM || left != pieces {
+                    bad.push(format!("{name}, copy {which} {how:?}, {side} x {to}: solved {solved}, {off:.1e} off, the original moved {went:.1e}, shortest {short:.1e}, {left} of {pieces} pieces"));
                 }
             }
         }
@@ -1386,6 +1394,90 @@ fn a_filleted_copy_takes_big_steps() {
             assert!(retype(&mut sk, dim, to), "{side} x {to}");
             let went = moved(&sk, &before);
             assert!(went < 1e-8, "{side} x {to}: the original moved {went:.1e}");
+        }
+    }
+}
+
+/// A spline's copy, run on straight, meets the arc's at 3 and 3.3 mm and passes it by 0.04 mm at 3.9: an arc round the corner joins them
+/// then, and goes at 3 again, the arc's copy cut or whole (v0.4.122 left them 0.008 mm out).
+#[test]
+fn a_cut_corner_opens_and_closes_with_the_distance() {
+    let hows = ["trimmed", "split", "whole end, split spline"];
+    for (how, held) in hows.iter().flat_map(|how| ["free", "sized", "spline fixed", "arc fixed", "both fixed", "live's"].map(|held| (*how, held))) {
+        let mut sk = Sketch::new();
+        // (Live's own shape: hm1230-sk-ofstrim39.)
+        let live = held == "live's";
+        let r = if live { 20.0667 } else { 20.0 };
+        let ids = if live {
+            let through = vec![(-29.948852956295013, 12.059688568115234), (-14.89787083119154, 10.09148359298706)];
+            chain(&mut sk, &[(-49.97823387384415, 0.0), (0.0, 0.0), (r, r)], &[Draw::Spline(through), Draw::Arc { centre: (r, 0.0), clockwise: true }])
+        } else {
+            SHAPES.iter().find(|s| s.0 == "spline, arc").unwrap().1(&mut sk)
+        };
+        let (ends, fix) = (sk.curve(ids[0]).map(|c| c.start_point().distance(c.end_point())).unwrap(), |k: usize| ConstraintKind::Fix { entity: ids[k] });
+        let holds = match held {
+            "free" | "live's" => vec![],
+            "sized" => {
+                let (a, b) = sk.endpoints(ids[0]).unwrap();
+                vec![ConstraintKind::Radius { curve: ids[1], value: r * MM }, ConstraintKind::Distance { a, b, value: ends, mode: noshape_sketch::DistanceMode::Minimum }]
+            }
+            "spline fixed" => vec![fix(0)],
+            "arc fixed" => vec![fix(1)],
+            _ => vec![fix(0), fix(1)],
+        };
+        for hold in holds {
+            sk.add_constraint(hold).unwrap();
+        }
+        let before: Vec<(EntityId, Curve2)> = ids.iter().map(|id| (*id, sk.curve(*id).unwrap())).collect();
+        let sources: Vec<Curve2> = before.iter().map(|b| b.1.clone()).collect();
+        let dim = [3.0, -3.0]
+            .into_iter()
+            .find_map(|d| {
+                let mut with = sk.clone();
+                let made = with.offset(&ids, d * MM).unwrap();
+                let inside = copies(&with, &ids).iter().any(|c| matches!(c, Curve2::Arc { radius, .. } if (radius - (r - 3.0) * MM).abs() < 1e-9));
+                inside.then(|| (sk = with, distance_of(&sk, &made)).1)
+            })
+            .unwrap();
+        let mut whole = sk.clone();
+        let copy = |arc: bool| sk.entities().find(|e| !ids.contains(&e.id) && e.handle_of.is_none() && sk.curve(e.id).is_some_and(|c| matches!(c, Curve2::Arc { .. }) == arc)).unwrap().id;
+        let (arc, spline) = (copy(true), copy(false));
+        let round = |by: f64, deg: f64| (DVec2::new(r, 0.0) + (r - by) * DVec2::from_angle(f64::to_radians(deg))) * MM;
+        let mut others = ids.clone();
+        match how {
+            "trimmed" => {
+                others.push(sk.add_line(round(4.3, 153.0), round(1.7, 153.0)));
+                sk.trim(arc, round(3.0, 168.0)).unwrap();
+            }
+            "split" => drop(sk.split(arc, round(3.0, 140.0)).unwrap()),
+            _ => {
+                let c = sk.curve(spline).unwrap();
+                let (a, b) = c.domain();
+                sk.split(spline, c.point((a + b) / 2.0)).unwrap();
+            }
+        }
+        assert!(sk.solve().is_solved(), "{how}, {held}");
+        let (was, free) = (copies(&sk, &others), sk.solve().dof);
+        for (to, joins) in [(3.3, 0), (3.9, 1), (4.5, 1), (3.0, 0), (6.0, 1), (3.3, 0), (3.0, 0)] {
+            assert!(retype(&mut sk, dim, to) && retype(&mut whole, dim, to), "{how}, {held} x {to}");
+            let report = sk.solve();
+            let spare = report.redundant.iter().filter_map(|c| sk.constraint(*c)).find(|c| c.kind.is_dimension());
+            assert!(report.is_solved() && spare.is_none(), "{how}, {held} x {to}: over-defined by {spare:?}");
+            assert!(joins == 1 || report.dof == free, "{how}, {held} x {to}: free {free:?}, now {:?}", report.dof);
+            let now = copies(&sk, &others);
+            let off = beside_or_past(&now, &copies(&whole, &ids), &sources, to * MM);
+            let went = moved(&sk, &before);
+            assert!(off < 1e-7 && went < 1e-9, "{how}, {held} x {to}: {off:.1e} off, the original moved {went:.1e}");
+            assert_eq!((corners(&now, &sources, to * MM), now.len()), (joins, was.len() + joins), "{how}, {held} x {to}");
+            if to == 3.0 {
+                let back = ends_apart(&now, &was);
+                assert!(back < 5e-7, "{how}, {held}: back at 3 a copy's end is {back:.1e} from where it was");
+            }
+        }
+        for to in [21.0, 25.0] {
+            let mut far = sk.clone();
+            let solved = retype(&mut far, dim, to);
+            assert!(!solved && moved(&far, &before) < 1e-9 && copies(&far, &others) == copies(&sk, &others), "{how}, {held} x {to}: solved {solved}");
         }
     }
 }

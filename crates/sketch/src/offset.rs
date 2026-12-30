@@ -59,7 +59,7 @@ pub(crate) struct Piece {
 }
 
 impl Piece {
-    fn ends(&self) -> (DVec2, DVec2) {
+    pub(crate) fn ends(&self) -> (DVec2, DVec2) {
         let (a, b) = (self.curve.start_point(), self.curve.end_point());
         if self.forward { (a, b) } else { (b, a) }
     }
