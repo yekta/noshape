@@ -8791,6 +8791,11 @@ impl SketchEditor {
         // A point held off the pointer (a horizontal line's end) takes a curve by the pointer too, landing on its
         // extension (live cd458-line-end-onto-end).
         let pointer = self.cursor.filter(|c| seen(*c - pos) > r);
+        // (Nor a curve the drag brought there: an arc's end never lands on the side of its own slot, live2 hm1228-sk-slotuser3
+        // s121; in live's takes a dropped end is only ever tied to a curve that stayed, 31 of 31.)
+        let brought = |e: EntityId, q: DVec2| {
+            self.drag_origin.as_ref().and_then(|o| o.curve(e)).is_some_and(|was| seen(was.closest(q).1 - q) > self.world_per_px * 0.05)
+        };
         curves()
             .filter_map(|e| {
                 let c = sk.curve(e.id)?;
@@ -8810,7 +8815,7 @@ impl SketchEditor {
                     };
                     on.then_some((e.id, q, d))
                 };
-                near(pos).or_else(|| near(pointer?))
+                near(pos).or_else(|| near(pointer?)).filter(|(_, q, _)| !brought(e.id, *q))
             })
             .min_by(|a, b| a.2.total_cmp(&b.2))
             .map(|(e, q, _)| self.on_rim_by_centre(sk, e, pos).unwrap_or((e, q, Drop::OnCurve)))
@@ -25524,6 +25529,46 @@ mod tests {
         let (qa, qb) = (d.sketch.point(a).unwrap() * 1e3, d.sketch.point(b).unwrap() * 1e3);
         assert_eq!(d.sketch.constraints().count(), before, "no COINCIDENT: {qa} {qb}");
         assert!(qa.distance(v(31.291, 50.4305)) < 0.01 && qb.distance(v(32.0553, 51.466)) < 0.1, "live 31.291, 50.4305 and 32.0553, 51.466: {qa} {qb}");
+    }
+
+    /// Live2 hm1228-sk-slotuser3 s121: two arcs with a 0.8 mm slot over them, the lower one's free end dragged round by 207
+    /// degrees. Its slot's sides, a pixel and a half from it, come along; the end isn't tied to them.
+    #[test]
+    fn an_arcs_end_isnt_tied_to_the_side_of_its_own_slot() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let wpp = 0.2748e-3;
+        let (mut ed, mut d) = editor(Tool::Select);
+        ed.world_per_px = wpp;
+        ed.screen_map = Some((DVec2::ZERO, v(wpp, 0.0), v(0.0, -wpp)));
+        let upper = d.sketch.add_arc(mm(0.0, 0.0), mm(30.0, 0.0), mm(-30.0, 0.0));
+        let lower = d.sketch.add_arc(mm(-2.5, 0.0), mm(3.15, -32.01), mm(30.0, 0.0));
+        let (centre, joint) = (d.sketch.entity(upper).unwrap().center().unwrap(), d.sketch.endpoints(upper).unwrap().0);
+        let (end, other) = d.sketch.endpoints(lower).unwrap();
+        for kind in [
+            ConstraintKind::Fix { entity: centre },
+            ConstraintKind::Horizontal { a: centre, b: Some(joint) },
+            ConstraintKind::Coincident { a: other, b: joint },
+            ConstraintKind::Tangent { a: upper, b: lower },
+            ConstraintKind::Radius { curve: upper, value: 0.03 },
+            ConstraintKind::Radius { curve: lower, value: 0.0325 },
+        ] {
+            d.sketch.add_constraint(kind).unwrap();
+        }
+        d.sketch.slot_chains(&[upper, lower], 0.8e-3).unwrap();
+        assert!(d.sketch.solve().is_solved());
+        let before = d.sketch.constraints().count();
+        let (from, to) = (d.sketch.point(end).unwrap(), mm(-31.458, 14.755));
+        ed.pointer_move(&mut d, from, false, false);
+        ed.hover = Some(end);
+        ed.tool_down(&mut d, from, Some(end), false, false);
+        for k in 1..=30 {
+            ed.tool_drag(&mut d, from.lerp(to, k as f64 / 30.0));
+        }
+        ed.tool_up(&mut d, to);
+        assert_eq!(d.sketch.constraints().count(), before, "no COINCIDENT with its own slot");
+        assert!(d.sketch.solve().is_solved());
+        let at = d.sketch.point(end).unwrap() * 1e3;
+        assert!(at.distance(v(-31.3412, 14.9812)) < 0.02, "live -31.3412, 14.9812: {at}");
     }
 
     /// Live2 hm1223-feel-zoom s133-s137: a half round's free end dropped plumb with the Origin: the arc grows to it, the
