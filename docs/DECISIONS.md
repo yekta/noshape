@@ -920,6 +920,7 @@ holds the change that made it so.
 Classic costs (-7 % to +7 %); it takes more time only because its picture is larger (39 % more pixels, 12 % more of the model to see). With a
 graphics card the average frame is the same. Without one, zoomed in 2.5 times, a large document takes 495 -> 610 ms once, when it comes to rest:
 accepted, by name. The 5 % goal is dropped for computers without a graphics card; no smaller or coarser picture there. The slowest
-frame with a graphics card (four runs each, New against Classic): small document 24.5 against 30.9 ms, large 34.7 against 29.3 ms (+18 %, within the
-20 % limit; three more rounds in turns to confirm, both documents). From here on New may not get
+frame of a turn with a graphics card (seven rounds per look, median, New against Classic): small document 24.5 against 26.5 ms, large 28.8
+against 23.1 ms (+25 %). Over the 20 %, accepted: it is one frame, 6 ms longer, in Classic too, and either way one missed screen refresh at 60 Hz.
+Its cause is still looked for (look); it does not hold the default. From here on New may not get
 slower than New of the release before (20 % and 0.1 s, as for everything else).
