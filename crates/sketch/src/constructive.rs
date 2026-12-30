@@ -1058,6 +1058,13 @@ impl Sketch {
                 }
                 let opts = SolveOptions { light, still: still.into_iter().collect(), analyze: false, constructive: false, ..Default::default() };
                 let solved = sub.solve_trial(&opts);
+                // A sized line whose moved end passed its other end comes along whole, it doesn't turn round (a
+                // rectangle's side, its bottom moved up by more than its height: live2 hm1230-sk-dimsignvar).
+                if solved && shape < 3 && !slide && !pair && (chained.is_some() || self.own_length(u))
+                    && let Some(whole) = self.moved_whole(&orig, &sub, u, &opts)
+                {
+                    sub = whole;
+                }
                 // With its neighbours let go: only when each of them can
                 // follow, stretching along itself or carried by a neighbour
                 // that can (live fuzz s5: a rectangle's right side moves out
@@ -2177,6 +2184,30 @@ impl Sketch {
             }
         }
         out
+    }
+
+    /// Line `u`, turned round in `sub` about the end that others moved, moved along with that end instead.
+    fn moved_whole(&self, orig: &Sketch, sub: &Sketch, u: EntityId, opts: &SolveOptions) -> Option<Sketch> {
+        let (s0, s1) = self.endpoints(u)?;
+        let was = orig.point(s1)? - orig.point(s0)?;
+        let turned = |s: &Sketch| s.point(s0).zip(s.point(s1)).is_none_or(|(a, b)| (b - a).dot(was) < 0.0);
+        if !turned(sub) {
+            return None;
+        }
+        let by = [s0, s1].into_iter().find_map(|q| {
+            let (now, at) = (sub.point(q)?, self.point(q)?);
+            (now.distance(at) < 1e-9).then_some(now - orig.point(q)?)
+        })?;
+        let mut whole = sub.clone();
+        for q in [s0, s1] {
+            whole.set_point(q, orig.point(q)? + by).ok()?;
+        }
+        (whole.solve_trial(opts) && !turned(&whole)).then_some(whole)
+    }
+
+    /// Whether line `u` has a driving Length of its own.
+    fn own_length(&self, u: EntityId) -> bool {
+        self.constraints().any(|c| c.driving && matches!(c.kind, ConstraintKind::Length { curve, .. } if curve == u))
     }
 
     /// The size `u` takes from a dimension on a curve it is Equal to
