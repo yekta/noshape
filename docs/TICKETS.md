@@ -13778,3 +13778,7 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   app is already new. No old copy keeps running under a new version: Windows doesn't replace a running program. To do: the portable swap waits for the closed copies
   to end and tries again for a few seconds, closing new ones each time; a test on GitHub's Windows runner with a copy started during the swap.
   psui 12-29: done so (`the_portable_swap_closes_a_copy_started_meanwhile`, Windows only). GitHub's Windows runner passed it in four runs, and the old code failed it.
+- [ ] P2 **ASM-CONFIG-VARIABLE-NOT-TYPED (psui)** (design 12-30, seen in pictures and in the code; side: ours, live to be checked first) An assembly with a configuration
+  variable (Configure Assembly ▾ > Configuration variable, "Height", 40 mm): the Configurations box above the instance list shows "Height 40 mm" as plain text, so another
+  value can't be typed there; the Part Studio's box has a field for the same input. `assembly_config.rs`, `ConfigInputKind::Variable` / `Text` in the box's rows. Main has it
+  too, New and Classic. If live's box has a field, ours gets the Part Studio's one.
