@@ -262,6 +262,13 @@ pub fn text_width_font(text: &str, height: f64, family: &str, bold: bool, italic
     noshape_sketch::text::layout_drawing_text(text, family, bold, italic).width / fill_cap(family, bold, italic) * height
 }
 
+/// How far the letters of a line reach past a capital "A", above and below together, in text heights ("A2" 0.01, "C1" 0.02).
+pub fn text_overshoot(text: &str, family: &str, bold: bool, italic: bool) -> f64 {
+    let ys = noshape_sketch::text::layout_drawing_text(text, family, bold, italic).polylines(4);
+    let (low, high) = ys.iter().flatten().fold((0.0f64, 0.0f64), |(a, b), p| (a.min(p.y), b.max(p.y)));
+    ((high - low) / fill_cap(family, bold, italic) - 1.0).max(0.0)
+}
+
 /// Offset of the text origin (left end of the baseline) from the anchor
 /// point, in the text's local frame.
 fn anchor_offset(anchor: Anchor, width: f64, height: f64) -> [f64; 2] {

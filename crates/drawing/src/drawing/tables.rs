@@ -1126,7 +1126,15 @@ pub fn row_need(table: &Table, data: &TableData, ri: usize, row: &[String], vpad
             need = need.max(h * 5.0 / 3.0 + 2.0 * vpad + more);
             continue;
         }
-        need = need.max(line(h) + 2.0 * vpad + more);
+        // Live's hole tables: a round letter in the tag makes its row as much higher as it reaches past an "A" (A2 0.03 mm, A3
+        // 0.07); the other columns' letters don't (dr454, asbv-layouts, oht-ht).
+        let tag = if hole && ci == 0 && !data.is_header(ri, rows) {
+            let f = data.default_format(ri, ci, rows);
+            h * font::text_overshoot(c, f.font.as_deref().unwrap_or(font::DEFAULT_FAMILY), f.bold, f.italic)
+        } else {
+            0.0
+        };
+        need = need.max(line(h) + 2.0 * vpad + more + tag);
         if !data.text_sized && data.row_factors.is_none() {
             need = need.max(table.row_height - th + h + more);
         }
@@ -1472,6 +1480,9 @@ mod tests {
         let (rows, cols) = sizes([["A1", "0.787", "2.165", "⌀.394 THRU", "1"], ["B1", "0.787", "0.591", "⌀.315 THRU\n⌴⌀.551 ↧.197", "1"]]);
         assert!(near(&rows, &[8.3312, 8.5344, 12.5036], 1e-3), "{rows:?}");
         assert!(near(&cols, &[25.4, 25.4, 25.4, 36.586, 25.4], 0.06), "{cols:?}");
+        // dr454-hole-table's export (0.12 in letters): the rows of A2 and A3.
+        let (rows, _) = sizes([["A2", "1.181", "0.394", "", ""], ["A3", "1.969", "0.394", "", ""]]);
+        assert!(near(&rows, &[8.3312, 8.5657, 8.6072], 3e-3), "{rows:?}");
         let (_, cols) = sizes([["A1", "10.00", "10.00", "⌀5 THRU\n⌴⌀10 ↧5", "2"], ["A2", "30.00", "10.00", "", ""]]);
         assert!(near(&cols, &[25.4, 25.4, 25.4, 26.979, 25.4], 0.06), "{cols:?}");
     }
