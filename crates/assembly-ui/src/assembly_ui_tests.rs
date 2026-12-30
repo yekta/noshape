@@ -3156,6 +3156,30 @@ fn a_balls_opposite_direction_turns_the_part_over(cx: &mut TestAppContext) {
     edited_again(cx);
     cx.update(|cx| view.read(cx).mate.as_ref().unwrap().dialog.clone()).update(cx, |d, cx| d.tick_limits(cx));
     assert!(frames(cx).0.angle_between(over) < 1e-6, "back in line, still turned over");
+    // The check mark keeps the straight pose (ballreorientc s55), also with the axis turned there and back (balledit2 s38);
+    // one Undo brings the hand turn back.
+    let accepted = |cx: &mut TestAppContext, pose: glam::DQuat, what: &str| {
+        settle(cx);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_mate(w, cx))).unwrap();
+        assert!(frames(cx).0.angle_between(pose) < 1e-6, "{what}: kept at the check mark");
+        cx.update(|cx| view.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx)));
+        assert!(frames(cx).0.angle_between(turned) < 1e-6, "{what}: Undo brings the hand turn back");
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let id = v.assembly(cx).unwrap().mates.last().unwrap().id;
+            v.edit_mate(id, w, cx);
+        }))
+        .unwrap();
+        settle(cx);
+    };
+    accepted(cx, over, "limits");
+    reorient(cx);
+    accepted(cx, quarter * over, "Reorient");
+    flip(cx);
+    accepted(cx, first, "Opposite direction");
+    flip(cx);
+    settle(cx);
+    flip(cx);
+    accepted(cx, over, "there and back");
 }
 
 /// Live hinge-drag-anchor-1130 and rev-drag-1127 (ASM-DRAG-REVOLUTE-ANGLE): a part on a Revolute or a
