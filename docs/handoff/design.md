@@ -1,22 +1,28 @@
-# design: current state (2026-12-30 17:16 UTC)
+# design: current state (2026-12-30 17:57 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
 ## 0. Now (before anything below)
 The lead wants messages only for blockers, pictures where something visible changed, and "queued". No reply needed otherwise.
-- **Click targets, first: must be on main before the 05:00 UTC release of 31 Dec.** Worktree design-next, branch agent/design-lit-3, eleven commits up
-  to 286f35ba8c on 34343a9f34 (tag before the squash: design-pfin-pre-squash). The lead's five corrections are in; no conflict with main 0f27eac187.
-  1. Rerun on ymini2, unit design-cfgw1 (clippy on six crates, then prefs, sup, core, vs, drw, ps) -> /root/design-scratch/one/cfg4/run.log,
-     "RUN-ENDED". The first run's faults: a height field 5 px short, a long Graphics label over its field (both fixed); the ruler counted a list's own
-     text and a hidden name as faults (proven in its own tests), the vs test looked for a replaced name. Open: prefs'
-     nothing_beside_an_open_dialog_answers_the_pointer in light at (587,1275): read the printed difference first.
-  2. Green: spark ticket ~/tmp/design/pfin/pfin.sh (all tests, app, 36 scenes light and dark -> pfin/shots). 286f35ba8c is synced to
-     ~/agents/design-rows/src-lit with its commit.sums; sync both again after any fix. Its pid to the lead in one line; the lead puts it first.
+- **Click targets, first: must be on main before the 05:00 UTC release of 31 Dec.** Worktree design-next, branch agent/design-lit-3, thirteen commits up
+  to 3663d65f55 on 34343a9f34 (tag before the squash: design-pfin-pre-squash). The lead's five corrections are in.
+  1. All UI crates green on the Mac but one Preferences test (it took a fading scroll bar for a change; it now waits 2.5 s of stillness). Its rerun runs
+     first inside unit design-gap0 -> /root/design-scratch/one/gap/gap0.log, "PREFY-DONE".
+  2. Green: spark ticket ~/tmp/design/pfin/pfin.sh (all tests, app, 36 scenes light and dark -> pfin/shots). 3663d65f55 and its commit.sums are on
+     spark; sync both again after any fix. Its pid to the lead in one line; the lead puts it first.
   3. Pictures at 200 % against the lead's list; both runs green on the final code: rebase, guard, land.sh; sha and pictures to the lead at the same
      time, with: no hidden button in the Features row, so its icons are at the end; live's Configurations box is 80 px high in assemblies too (ticket
      ASM-CONFIG-BOX-GROWS, psui); live2 has answered on the Height box, ours matches.
   After landing: tell look (fold_title, word_button, link_words; files of theirs that changed). qa knows its two new names already.
+- **Names beside fields, right after it** (user: "Text is too close to the dropdown button. Have proper gaps"; lead: at least 12 px, one token, both
+  Configurations panels and every other place, a check in the size tests, own commit). Worktree design-gap, branch agent/design-labelgap, one commit on top
+  of the click targets: token form.name-gap, name_beside / setting_name / setting_field / config_box_row in crates/ui, the ruler's `measure_names`, a
+  test for each of the three boxes, the rule in DESIGN.md. Not type-checked yet.
+  1. unit design-gap0 (after the Preferences test): the check on the code before the fix, the proof that it fails -> gap/gap0.log, "GAP0-DONE".
+  2. unit design-prefy1: clippy and tests of the new code -> one/cfg5/prefy.log, "GAP1-DONE" (its script was swapped for gap1.tmp.sh on the Mac).
+  3. Then a spark ticket like pfin.sh with the scenes in one/gap/scenes (sw-cfg and sw-acfg have long names); pictures of the whole window, light and
+     dark, both Configurations panels, one with a long label, at 200 % by me first, then to the lead; land right after the click targets.
 - **Tickets to tick when landed**: ASM-CONFIG-VARIABLE-NOT-TYPED, DEFAULT-TOLERANCES-SEARCH-LIST, IMPORT-DIALOG-CHECKBOXES-HIGH,
   ADJUST-LINESTYLE-HINT-OVER-EDGE, INSERT-IMAGE-DONE-ON-PICTURE (check at 900x560).
 - **DEFAULT-TOLERANCES-TABS-EMPTY** (P3), apart from the click targets and after them: worktree design-dialogs, branch agent/design-dtoltabs, 80a659b05e:
