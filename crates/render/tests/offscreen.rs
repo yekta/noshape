@@ -3094,6 +3094,41 @@ fn what_shows_round_the_cards_is_the_picture_drawn_whole() {
     }
 }
 
+/// The folds between a hollow's flat strips, 9° each as a display mesh has them, are no corners: ambient occlusion
+/// leaves them alone (it drew a dark line along each).
+#[test]
+fn ambient_occlusion_leaves_the_folds_of_a_smooth_hollow_alone() {
+    let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
+    let (strips, radius, half) = (9u32, 0.05f32, 0.04f32);
+    let mut mesh = MeshData::default();
+    for i in 0..=strips {
+        let (s, c) = (9.0 * (i as f32 - strips as f32 / 2.0)).to_radians().sin_cos();
+        for y in [-half, half] {
+            mesh.positions.push([radius * s, y, radius * (1.0 - c)]);
+            mesh.normals.push([-s, 0.0, c]);
+            mesh.pick_ids.push(1);
+        }
+        if i < strips {
+            let a = 2 * i;
+            mesh.indices.extend([a, a + 2, a + 1, a + 1, a + 2, a + 3]);
+        }
+    }
+    let hollow = r.upload_mesh(&mesh);
+    let scene = Scene { instances: vec![Instance::new(Drawable::Mesh(hollow)).with_color([0.6, 0.6, 0.6, 1.0])], ..Default::default() };
+    let mut cam = Camera { rotation: Camera::rotation_for(StandardView::Top), ..Default::default() };
+    cam.fit_box(glam::DVec3::new(-0.03, -0.03, 0.0), glam::DVec3::new(0.03, 0.03, 0.01), 1.0);
+    let n = 400u32;
+    let mut frame = |ao: f32| {
+        let style = Style { ambient_occlusion: ao, ..Style::default() };
+        r.render(RenderParams { scene: &scene, camera: &cam, width: n, height: n, device_pixel_ratio: 1.0, style: &style, pick: false }).unwrap().bgra
+    };
+    let (off, on) = (frame(0.0), frame(0.375));
+    let row = |f: &[u8]| (n / 5..n * 4 / 5).map(|x| i32::from(f[((n / 2 * n + x) * 4) as usize])).collect::<Vec<_>>();
+    assert!(row(&off).iter().any(|c| *c > 0), "the hollow is in the picture");
+    assert_eq!(row(&on), row(&off));
+}
+
 /// A point on a face leaves no shade round it in the new look, in the face's own ink too; as Onshape's it does.
 #[test]
 fn a_point_shades_nothing_round_it_in_the_new_look() {

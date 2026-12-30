@@ -23,6 +23,9 @@ const INTENSITY: f32 = 1.0;
 const BIAS: f32 = 0.1;
 const SCALE: f32 = 24.0;
 const MIN_RESOLUTION: f32 = 2e-4;
+// The sines of the slopes a shade comes in over: below the first, the folds between one smooth face's triangles (up to
+// 10° in a display mesh) shade nothing; from the second on, corners are shaded as Onshape's.
+const FOLD: vec2<f32> = vec2(0.17, 0.35);
 
 fn depth_at(px: vec2<i32>) -> f32 {
     let c = clamp(px, vec2<i32>(0, 0), vec2<i32>(i32(u.p.x) - 1, i32(u.p.y) - 1));
@@ -54,7 +57,8 @@ fn occlusion_from(px: vec2<i32>, c: vec3<f32>, n: vec3<f32>) -> f32 {
     let len = length(diff);
     if (len < 1e-12) { return 0.0; }
     let dist = SCALE * len / u.q.y;
-    return INTENSITY * max(0.0, (dot(n, diff) - MIN_RESOLUTION * u.q.y) / len - BIAS) / (1.0 + dist * dist);
+    let rise = (dot(n, diff) - MIN_RESOLUTION * u.q.y) / len;
+    return INTENSITY * max(0.0, rise - BIAS) * smoothstep(FOLD.x, FOLD.y, rise) / (1.0 + dist * dist);
 }
 
 // The cosine and sine of a fifth of a turn, and of half that backwards.
