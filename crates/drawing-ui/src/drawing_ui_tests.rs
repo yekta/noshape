@@ -5426,8 +5426,7 @@ fn a_sheet_is_never_stretched_into_another_size(cx: &mut TestAppContext) {
 fn a_drawings_right_panel_is_dragged_wider(cx: &mut TestAppContext) {
     use gpui_kit::{Modifiers, MouseButton, point, size};
     const TEST: &str = "a_drawings_right_panel_is_dragged_wider";
-    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
-        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
         return;
     }
     const PANELS: [(&str, &str); 4] = [("drp-insp", "dr-right-panel"), ("drp-styles", "dr-right-panel"), ("drp-props", "dr-drawing-props"), ("drp-mbd", "dr-right-panel")];

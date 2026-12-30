@@ -1535,7 +1535,9 @@ pub fn empty_art(name: &str, classic: impl IntoElement) -> AnyElement {
 pub fn empty_words(gap: f32, (size, line): (f32, f32), words: &'static str, link: &'static str, page: &'static str) -> Div {
     let text = v_flex()
         .mt(px(noshape_ui::empty_gap(gap)))
-        .w(noshape_ui::text_width(400.))
+        .w(noshape_ui::text_width(400.) + px(noshape_ui::side_room(0.)) * 2.)
+        .max_w_full()
+        .px(px(noshape_ui::side_room(0.)))
         .items_center()
         .text_size(noshape_ui::text_step(size))
         .line_height(noshape_ui::text_line(if noshape_ui::floating() { 21. } else { line }))
