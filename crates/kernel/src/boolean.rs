@@ -792,14 +792,22 @@ pub fn common(a: &Shape, b: &Shape) -> Result<OpResult> {
     boolean(BooleanOp::Common, std::slice::from_ref(a), std::slice::from_ref(b), &BooleanOptions::default())
 }
 
-/// `a ∩ b`, an error instead of an empty result the kernel isn't sure of (a tolerance of one of them wide enough to
-/// hide an overlap).
-pub fn common_sure(a: &Shape, b: &Shape) -> Result<OpResult> {
-    let r = common(a, b)?;
-    if last_boolean_path() == "occt_doubtful" {
-        return Err(crate::KernelError::OperationFailed("the parts' edges or corners are too inexact to tell whether they overlap".into()));
-    }
-    Ok(r)
+/// The material `a` and `b` share, for measuring: an error instead of an empty result the kernel isn't sure of (a
+/// tolerance of one of them wide enough to hide an overlap), or of one that lacks a piece. What the plain Boolean can't
+/// compute is computed box by box, its solids then cut at the boxes' planes.
+pub fn common_sure(a: &Shape, b: &Shape) -> Result<Shape> {
+    let failed = |why: &str| crate::KernelError::OperationFailed(why.into());
+    let lost = match common(a, b) {
+        Ok(r) => match last_boolean_path().as_str() {
+            "occt_doubtful" => return Err(failed("the parts' edges or corners are too inexact to tell whether they overlap")),
+            "occt_lost" => failed("the parts overlap, but the material they share couldn't be computed"),
+            "occt_part" => failed("the parts overlap, but not all the material they share could be computed"),
+            _ => return Ok(r.shape),
+        },
+        Err(e @ (crate::KernelError::OperationFailed(_) | crate::KernelError::Occt(_))) if !thread_cancelled() => e,
+        Err(e) => return Err(e),
+    };
+    Shape::from_res(ffi::common_in_boxes(a.raw(), b.raw())).map_err(|_| lost)
 }
 
 /// Fuse all shapes together (first is the object, the rest are tools).
@@ -1015,5 +1023,38 @@ pub fn project_curves(curves: &Shape, target: &Shape, direction: Option<DVec3>) 
     match direction {
         Some(d) => Shape::from_res(ffi::project_along(curves.raw(), target.raw(), p3(d))),
         None => Shape::from_res(ffi::project_normal(curves.raw(), target.raw())),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{make_box_corners, make_cylinder, make_sphere, make_torus, mass_properties};
+
+    fn boxed(a: &Shape, b: &Shape) -> Result<f64> {
+        Ok(mass_properties(&Shape::from_res(ffi::common_in_boxes(a.raw(), b.raw()))?)?.mass)
+    }
+
+    /// Box by box two solids share as much as in one go (where OCCT's one go is right).
+    #[test]
+    fn a_common_in_boxes_is_the_whole_common() {
+        let turn = std::f64::consts::TAU;
+        let at = |x: f64, y: f64, z: f64| Plane::new(DVec3::new(x, y, z) * 1e-3, DVec3::Z, DVec3::X);
+        let slab = make_box_corners(DVec3::new(0.0, -0.03, -0.002), DVec3::new(0.05, 0.03, 0.006)).unwrap();
+        let ring = make_torus(&at(0.0, 0.0, 0.0), 0.02, 0.005, turn).unwrap();
+        let ball = make_sphere(&at(21.0, 3.0, 1.0), 0.006, turn).unwrap();
+        let post = make_cylinder(&at(18.0, 0.0, -10.0), 0.003, 0.02, turn).unwrap();
+        for (a, b) in [(&slab, &ring), (&ring, &ball), (&ring, &post), (&ball, &post)] {
+            let whole = mass_properties(&common(a, b).unwrap().shape).unwrap().mass;
+            let boxes = boxed(a, b).unwrap();
+            assert!(whole > 1e-9 && (boxes - whole).abs() < 1e-4 * whole, "{whole} {boxes}");
+        }
+    }
+
+    /// Solids that only touch share nothing, which is no answer to a pair said to overlap.
+    #[test]
+    fn a_common_in_boxes_of_solids_that_touch_is_an_error() {
+        let b = |lo: f64, hi: f64| make_box_corners(DVec3::new(lo, 0.0, 0.0), DVec3::new(hi, 0.01, 0.01)).unwrap();
+        assert!(boxed(&b(0.0, 0.01), &b(0.01, 0.02)).is_err());
     }
 }

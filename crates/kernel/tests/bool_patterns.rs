@@ -4525,3 +4525,26 @@ fn a_curved_split_sweeps_the_way_that_misses_the_solid() {
         }
     }
 }
+
+/// A block whose corner is loose by 5 um, cut by a plane 0.3 um beside that corner: the cut runs through the corner,
+/// and widens a copy of it. The block, which the feature before still holds, stays as it was; its corner, edges and
+/// faces are found again in the result.
+#[test]
+fn a_cut_leaves_the_corners_of_the_part_it_cuts_as_they_were() {
+    let text = String::from_utf8(k::make_box_corners(DVec3::ZERO, DVec3::new(0.02, 0.02, 0.01)).unwrap().to_brep_bytes().unwrap()).unwrap();
+    let loose = text.replacen("Ve\n1e-07\n0 0 0.01\n", "Ve\n5e-06\n0 0 0.01\n", 1);
+    assert_ne!(loose, text, "no corner at 0 0 10 mm");
+    let block = k::Shape::from_brep_bytes(loose.as_bytes()).unwrap();
+    let before = block.to_brep_bytes().unwrap();
+    let n = DVec3::new(-0.7, 0.7, 1.0).normalize();
+    let x = (DVec3::X - n * n.x).normalize();
+    for beside in [3e-7, -3e-7] {
+        let p = DVec3::new(0.0, 0.0, 0.01) + n * beside;
+        let tool = k::make_box(&k::Plane::new(p - 0.1 * x - 0.1 * n.cross(x), n, x), 0.2, 0.2, 0.2).unwrap();
+        let r = k::cut(&block, &tool).unwrap();
+        assert_eq!(k::last_boolean_path(), "rust", "declined: {}", k::last_rust_decline());
+        assert!(block.to_brep_bytes().unwrap() == before, "the block changed ({beside})");
+        let v = r.shape.volume().unwrap() * 1e9;
+        assert!(r.shape.is_valid() && (v - 3088.435).abs() < 0.2, "{v:.4} mm3");
+    }
+}

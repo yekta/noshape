@@ -920,6 +920,8 @@ pub(crate) mod ffi {
         fn op_transform(s: &OcShape, m: &[f64], copy: bool) -> Result<OpOut>;
         fn op_gtransform(s: &OcShape, m: &[f64]) -> Result<OpOut>;
         fn op_section(a: &OcShape, b: &OcShape) -> Result<OpOut>;
+        /// What two solids share, box by box: solids cut at the boxes' planes, checked by points and lines.
+        fn common_in_boxes(a: &OcShape, t: &OcShape) -> Result<UniquePtr<OcShape>>;
         fn section_plane(s: &OcShape, plane: &PlaneF) -> Result<UniquePtr<OcShape>>;
         fn face_pair_sections(a: &OcShape, b: &OcShape) -> Result<UniquePtr<OcShape>>;
         fn section_caps(s: &OcShape, plane: &PlaneF) -> Result<UniquePtr<OcShape>>;
