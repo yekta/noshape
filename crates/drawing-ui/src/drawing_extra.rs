@@ -613,6 +613,17 @@ impl DrawingEditor {
     }
 
     pub(crate) fn view_row_menu(&self, id: ViewId) -> Vec<MenuEntry> {
+        let rows: Vec<ViewId> = self.selection.iter().filter_map(|s| if let Sel::View(v) = s { Some(*v) } else { None }).collect();
+        // Several rows: no Replace..., and Delete is one step for all of them (live hm1230-drw-rowmulti).
+        if rows.len() > 1 && rows.contains(&id) {
+            return vec![
+                MenuEntry::item("Properties...", move |t, w, cx| t.open_view_props_multi(rows.clone(), w, cx)),
+                MenuEntry::item("Delete", |t, _, cx| {
+                    t.selection.retain(|s| matches!(s, Sel::View(_)));
+                    t.delete_selection(cx);
+                }),
+            ];
+        }
         let mut out = vec![MenuEntry::item("Properties...", move |t, w, cx| t.open_view_props(id, w, cx))];
         if self.current_sheet().view(id).is_some_and(|v| matches!(v.kind, ViewKind::Base { .. })) {
             out.push(MenuEntry::item("Replace...", move |t, _, cx| t.open_view_replace_chooser(id, cx)));
@@ -674,6 +685,11 @@ impl DrawingEditor {
                     // A row of another sheet: its menu acts on that sheet.
                     if this.sheet != sheet_i {
                         this.switch_sheet(sheet_i, cx);
+                    }
+                    // It joins the rows already selected (live hm1230-drw-rowmulti).
+                    if !this.selection.contains(&Sel::View(id)) {
+                        this.selection.push(Sel::View(id));
+                        this.redraw(cx);
                     }
                     let entries = this.view_row_menu(id);
                     let ed = cx.entity();
