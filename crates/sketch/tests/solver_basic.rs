@@ -875,7 +875,7 @@ fn a_line_grows_at_the_end_nothing_is_dimensioned_from() {
         assert!(sk.solve().is_solved());
         for (value, left) in [(60.0, -79.862), (40.0, -59.862)] {
             sk.set_dimension_value(size, value * mm).unwrap();
-            assert!(sk.solve().is_solved());
+            assert!(sk.solve_with(&SolveOptions { analyze: false, constructive: true, ..Default::default() }).is_solved());
             for (p, x, y) in [(far, left, 40.138), (near, -19.862, 40.138), (c, 20.332, 60.373), (d, 45.435, 80.511)] {
                 let q = sk.point(p).unwrap() / mm;
                 assert!((q - v(x, y)).length() < 1e-6, "{value} mm, drawn from {from}: {q:?} for ({x}, {y})");
