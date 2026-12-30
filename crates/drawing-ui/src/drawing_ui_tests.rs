@@ -3859,10 +3859,17 @@ fn a_views_change_configuration_goes_to_its_family(cx: &mut TestAppContext) {
         let labels: Vec<String> = rows.iter().filter_map(|m| if let MenuEntry::Item { label, .. } = m { Some(label.to_string()) } else { None }).collect();
         let at = labels.iter().position(|l| l == "Change configuration...").unwrap_or_else(|| panic!("{labels:?}"));
         assert!(labels[at + 1].starts_with("Switch to "), "{labels:?}");
-        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_view_change_config(view, w, cx))).unwrap();
+        // Live hm1230-drw-replview: the right click selects the view, the dialog clears it, OK leaves nothing selected.
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| {
+            e.selection = vec![Sel::View(view)];
+            e.open_view_change_config(view, w, cx);
+        }))
+        .unwrap();
         draw(cx, window);
+        assert_eq!(cx.update(|cx| editor.read(cx).selection.clone()), [], "the dialog is open");
         pick(cx, window, "change-config-dd-0", "Large");
         press(cx, window, "change-config-ok");
+        assert_eq!(cx.update(|cx| editor.read(cx).selection.clone()), [], "after OK");
     };
     change(cx, projected);
     assert_eq!(shown(cx), [large, large, small], "from the projected view");

@@ -420,6 +420,10 @@ fn control_name(t: &Value) -> Option<String> {
     if let (Some(c), Some(i)) = (t.get("checkbox").and_then(Value::as_str), t.get("index").and_then(Value::as_u64)) {
         return Some(if i == 0 { format!("checkbox:{c}") } else { format!("checkbox:{c}#{i}") });
     }
+    // The n-th of the Sheets panel's rows that read the same (`"nth"` from 0, live hm1228-drw-cfgasm5).
+    if let (Some((k, name)), Some(i @ 1..)) = (["sheet_ref", "sheet_view"].iter().find_map(|k| Some((k, t.get(*k)?.as_str()?))), t.get("nth").and_then(Value::as_u64)) {
+        return Some(format!("{k}:{name}#{i}"));
+    }
     // Live2's recorder from 12-10 names Mass properties' three Overrides by their group (massprops-boxes-measure-fields).
     if let Some(c) = t.get("checkbox").and_then(Value::as_str) {
         match c {
@@ -2396,6 +2400,8 @@ mod tests {
         assert_eq!(n(json!({"checkbox": "Override", "index": 1})).as_deref(), Some("checkbox:Override#1"));
         assert_eq!(n(json!({"checkbox": "Show calculation variance"})).as_deref(), Some("checkbox:Show calculation variance"));
         assert_eq!(n(json!({"checkbox": "Bold", "set": false})).as_deref(), Some("button:Bold"));
+        assert_eq!(n(json!({"sheet_ref": "Part 1", "nth": 0})).as_deref(), Some("sheet_ref:Part 1"));
+        assert_eq!(n(json!({"sheet_ref": "Part 1", "nth": 1})).as_deref(), Some("sheet_ref:Part 1#1"));
     }
 
     /// A menu row named by part of its text, never by the start of a longer row, unless what follows is its shortcut

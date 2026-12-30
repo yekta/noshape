@@ -13961,12 +13961,13 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   Also (qa 12-30, main 5cbd0b75, takes hm1228-drw-cfgasm3 to 5, hm1230-drw-cfgasm6): (a) while Change configuration is open the state's dialog is still "Sheet1 (1)" of the
   Sheets panel, whose note is drawn after it (live reports the open dialog, kind "feature"); (b) its tick box and its list have no `checkbox:` / `dropdown:` name (the list only has
   `config_param:<input>`); (c) two rows of the same reference carry one `sheet_ref:` name, so the last one wins and `"nth"` is not read: the take's first row is played on the second.
-- [ ] P3 **DRW-VIEW-CONFIG-KEEPS-SELECTED (psui)** (qa 12-30, main 5cbd0b75; side: ours) Right-click a drawing view, Change configuration...: live clears the view's selection as the
+  All done: a view's row is `sheet_view:<its text>`, the chooser and Change configuration are read over the panel, its list is `dropdown:<value>`, its box `checkbox:<input>`, equal
+  rows are `<name>`, `<name>#1` and `"nth"` is read (test `rows_that_read_the_same_are_numbered`); to be played once in a build with it.
+- [x] P3 **DRW-VIEW-CONFIG-KEEPS-SELECTED (psui)** (qa 12-30, main 5cbd0b75; side: ours) Right-click a drawing view, Change configuration...: live clears the view's selection as the
   dialog opens, and nothing is selected after OK (selection 0 at every state read with the dialog open and after OK, in hm1228-drw-cfgasm4, -cfgasm5, -varviews, hm1230-drw-cfgasm6
   and -replview). Ours keeps the view selected through the dialog and after OK (hm1228-drw-cfgasm3 t1 and t2 s22, -cfgasm5 t1 s26). View properties... keeps it selected while open
-  in live, so only this dialog differs. The change itself is right: the view gets its own reference row as in live.
-  write them as clicks. The open Replace… chooser is also reported as `drawing-panel` where live's reads `feature` with its tabs (hm1227-drw-replace-p2 s15 to s21, which else agree). The row is
-  `sheet_view:<its text>` now, and the chooser is read over the panel; to be played once in a build with it.
+  in live, so only this dialog differs. The change itself is right: the view gets its own reference row as in live. Test
+  `a_views_change_configuration_goes_to_its_family`.
 - [ ] P3 **START-CFGASM-WRONG-PART (live2)** (qa 12-30; side: the start document) `cfgasm-drawing` and `rigid-sub` in tests/ui-parity/starts.json insert Part 1 (the block); live's assembly
   holds Part 2 (the peg, 16 x 15 mm; the recordings read "Part 2 <1>"). So hm1228-drw-cfgasm3 starts at scale 1:1 in ours and 3:1 in live. With Part 2 the start agrees.
 - [x] (skasm 12-31, on main 1c804d1603, for 0.4.126: TANGENT at a quarter arc's right end and at the bottom drawn counter-clockwise; hm1230-sk-arccentre2 t2 matches) P3 **SKETCH-LINE-FROM-ARC-END-LEVEL-FOR-TANGENT (skasm)** (qa 12-31; side: ours; known difference of 0.4.125, no HOLD: lead) hm1230-sk-arccentre2 t2, played twice on c81955d70b, same both times. A line drawn

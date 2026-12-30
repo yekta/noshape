@@ -667,7 +667,7 @@ impl DrawingEditor {
         let popup = (current && self.row_rename.as_ref().map(|r| r.0) == Some(RowRename::View(id))).then(|| self.row_rename_popup(cx));
         let mark = label.clone();
         sheets_row(format!("dr-view-{sheet_i}-{}", v.id.0), SheetsFill { level: 2 + depth as usize, selected, tinted: false, whole_hover: false, menu_open: false })
-            .map(|d| crate::ui_script::mark(d, || format!("sheet_view:{mark}")))
+            .map(|d| crate::ui_script::mark_numbered(d, || format!("sheet_view:{mark}")))
             .pl(noshape_ui::list_indent(indent + 20. * depth as f32))
             .text_color(noshape_ui::role::text_secondary())
             .child(sheets_icon(icon, cx))
@@ -927,7 +927,7 @@ impl DrawingEditor {
             let click_key = key.clone();
             sheets_row(key, SheetsFill { level, selected, tinted, whole_hover: true, menu_open })
                 .when(tinted && !selected && !noshape_ui::floating(), |d| d.child(div().absolute().left(noshape_ui::spaced(2.) + noshape_ui::spaced(20.) * level as f32).right(noshape_ui::hairline()).bottom_0().h(noshape_ui::hairline()).bg(noshape_ui::role::drawing_sheet_line())))
-                .map(|d| crate::ui_script::mark(d, || format!("sheet_ref:{mark}")))
+                .map(|d| crate::ui_script::mark_numbered(d, || format!("sheet_ref:{mark}")))
                 .cursor_pointer()
                 .when_some(card, |d, card| d.child(div().absolute().right(noshape_ui::hairline()).top_0().w(px(0.)).child(deferred(anchored().child(card)).with_priority(1))))
                 .on_hover(cx.listener(move |this, on: &bool, window, cx| {
@@ -1102,8 +1102,8 @@ impl DrawingEditor {
             // (Not over an open Reference manager or Note editor: live reads that one then.)
             if self.ref_manager.is_none() && !matches!(self.panel, Some(Panel::Note { .. })) {
                 let read = || serde_json::json!({ "kind": "drawing-panel", "title": text.first(), "text": text });
-                // Replace…'s chooser is read over it (live hm1227-drw-replace-p2).
-                match self.insert.chooser.is_some() && self.insert.replace.is_some() {
+                // Replace…'s chooser is read over it (live hm1227-drw-replace-p2), as is Change configuration.
+                match self.change_config.is_some() || self.insert.chooser.is_some() && self.insert.replace.is_some() {
                     true => crate::ui_script::note_dialog(read),
                     false => crate::ui_script::note_dialog_pinned(read),
                 }

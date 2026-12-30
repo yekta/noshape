@@ -87,16 +87,29 @@ pub fn page_state(window: &mut Window, cx: &mut App) -> Option<serde_json::Value
 
 /// `el` recording its bounds under `name` each time it is painted.
 pub fn mark<E: ParentElement>(el: E, name: impl FnOnce() -> String) -> E {
-    mark_with(el, name, false)
+    mark_with(el, name, Taken::Replace)
 }
 
 /// [`mark`] where the first element drawn with the name keeps it (live's runner takes the first match: a panel's
 /// first ⋯).
 pub fn mark_first<E: ParentElement>(el: E, name: impl FnOnce() -> String) -> E {
-    mark_with(el, name, true)
+    mark_with(el, name, Taken::Keep)
 }
 
-fn mark_with<E: ParentElement>(el: E, name: impl FnOnce() -> String, first: bool) -> E {
+/// [`mark`] for rows that can read the same: the first drawn has the name, the next ones "<name>#1", "<name>#2".
+pub fn mark_numbered<E: ParentElement>(el: E, name: impl FnOnce() -> String) -> E {
+    mark_with(el, name, Taken::Number)
+}
+
+/// What an element does whose name another one drawn before it has.
+#[derive(Clone, Copy, PartialEq)]
+enum Taken {
+    Replace,
+    Keep,
+    Number,
+}
+
+fn mark_with<E: ParentElement>(el: E, name: impl FnOnce() -> String, taken: Taken) -> E {
     if !active() {
         return el;
     }
@@ -104,9 +117,12 @@ fn mark_with<E: ParentElement>(el: E, name: impl FnOnce() -> String, first: bool
     el.child(
         canvas(
             move |b, window, _| {
+                let mut name = name;
                 if let Ok(mut m) = bounds().lock() {
-                    if first && m.contains_key(&name) {
-                        return;
+                    match taken {
+                        Taken::Keep if m.contains_key(&name) => return,
+                        Taken::Number => name = numbered(name, |n| m.contains_key(n)),
+                        _ => {}
                     }
                     m.insert(name.clone(), (window.window_handle().window_id(), b));
                 }
@@ -119,6 +135,14 @@ fn mark_with<E: ParentElement>(el: E, name: impl FnOnce() -> String, first: bool
         .absolute()
         .inset_0(),
     )
+}
+
+/// `name`, or the first of "<name>#1", "<name>#2" … that isn't `taken`.
+fn numbered(name: String, taken: impl Fn(&str) -> bool) -> String {
+    if !taken(&name) {
+        return name;
+    }
+    (1..).map(|i| format!("{name}#{i}")).find(|n| !taken(n)).unwrap_or(name)
 }
 
 /// `el` in a box recording its bounds under `name` (for elements that take no
@@ -543,8 +567,19 @@ pub fn field_focus(label: &str, st: &gpui_kit::component::input::InputState) -> 
 
 #[cfg(test)]
 mod tests {
-    use super::empty_above;
+    use super::{empty_above, numbered};
     use gpui_kit::{Bounds, point, px, size};
+
+    /// Live hm1228-drw-cfgasm5: two rows of one part in the Sheets panel, `"nth"` 0 and 1.
+    #[test]
+    fn rows_that_read_the_same_are_numbered() {
+        let mut drawn: Vec<String> = Vec::new();
+        for row in ["sheet_ref:Part 1", "sheet_ref:Part 2", "sheet_ref:Part 1", "sheet_ref:Part 1"] {
+            let name = numbered(row.into(), |n| drawn.iter().any(|d| d == n));
+            drawn.push(name);
+        }
+        assert_eq!(drawn, ["sheet_ref:Part 1", "sheet_ref:Part 2", "sheet_ref:Part 1#1", "sheet_ref:Part 1#2"]);
+    }
 
     /// qa 12-28: in the new look the taller tab bar lay on live's pixel, and the 3D view got no click.
     #[test]
