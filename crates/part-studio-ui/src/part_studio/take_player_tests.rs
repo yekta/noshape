@@ -56,6 +56,11 @@ impl Player {
         self.settle(cx);
     }
 
+    /// The keys held from here on, as a press or release of Shift, Ctrl or Alt says.
+    fn modifiers(&self, cx: &mut TestAppContext, modifiers: Modifiers) {
+        self.send(cx, gpui_kit::PlatformInput::ModifiersChanged(gpui_kit::ModifiersChangedEvent { modifiers, capslock: Default::default() }));
+    }
+
     /// A frame, and with graphics what the pointer is over, as picked in it.
     fn settle(&self, cx: &mut TestAppContext) {
         draw(cx, self.window);
@@ -398,9 +403,10 @@ impl Player {
         let (mut at, to) = self.sketch_pixel(cx, from)?;
         self.glide(cx, at, to, Some(6), &[16.0; 6], Modifiers::default());
         self.wait(cx, 600);
-        self.button(cx, at, gpui_kit::MouseButton::Left, true, 1, shift);
+        self.button(cx, at, gpui_kit::MouseButton::Left, true, 1, Modifiers::default());
         self.held = Some(at);
         self.wait(cx, 200);
+        self.modifiers(cx, shift);
         for (p, moves, rest) in stops {
             let (end, to) = self.sketch_pixel(cx, *p)?;
             self.glide(cx, end, to, Some(*moves), &vec![16.0; *moves], shift);
@@ -409,6 +415,7 @@ impl Player {
         }
         self.button(cx, at, gpui_kit::MouseButton::Left, false, 1, shift);
         self.held = None;
+        self.modifiers(cx, Modifiers::default());
         self.wait(cx, 900);
         Ok(())
     }
@@ -553,9 +560,8 @@ impl Player {
                     return Ok(());
                 }
                 self.wait(cx, s["rest_ms"].as_u64().unwrap_or(500));
-                let mods = |modifiers| gpui_kit::PlatformInput::ModifiersChanged(gpui_kit::ModifiersChangedEvent { modifiers, capslock: Default::default() });
                 if m != Modifiers::default() {
-                    self.send(cx, mods(m));
+                    self.modifiers(cx, m);
                     self.wait(cx, 150);
                 }
                 let button = if what == "rclick" { gpui_kit::MouseButton::Right } else { gpui_kit::MouseButton::Left };
@@ -564,7 +570,7 @@ impl Player {
                     self.button(cx, at, button, false, n, m);
                 }
                 if m != Modifiers::default() {
-                    self.send(cx, mods(Modifiers::default()));
+                    self.modifiers(cx, Modifiers::default());
                 }
                 self.wait(cx, 100);
             }
