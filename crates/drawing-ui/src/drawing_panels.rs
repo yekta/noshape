@@ -543,7 +543,7 @@ impl DrawingEditor {
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .map(crate::ui::right_drawing_resizable)
+                .map(|d| crate::ui::right_drawing_resizable(d, cx.listener(Self::pointer_off_sheet)))
                 // Live dom/drawing-panel-*.txt, drawing/95: a 37 px header, the
                 // title centred (18.67 px / 500, #1b5faa) over a 2 px #1b5faa
                 // underline; no close button (the strip icon closes it).
