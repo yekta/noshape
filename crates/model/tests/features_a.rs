@@ -6503,6 +6503,37 @@ fn a_foot_round_rolls_on_round_the_plates_edge_beside_a_wall_that_stands_out() {
     }
 }
 
+/// A block's side with its foot on a plate: the foot's round rolls on round both corners and along the next sides (as
+/// live: -53.2385 mm³, 17 faces). Beside a rib too thin for that, nothing comes out behind the rib, nor past the plate
+/// where it ends with the rib.
+#[test]
+fn a_foot_round_rolls_on_past_a_blocks_corners_but_not_out_behind_a_thin_rib() {
+    for (thickness, back) in [(20.0f64, 40.0f64), (3.25, 40.0), (6.0, 6.0)] {
+        let mut t = T::new();
+        t.block(-0.04, -0.04, 0.04, back * 1e-3, "10 mm");
+        let id = t.sketch(Reference::Plane(DatumPlane::Top), rect(-0.012, 0.0, 0.012, thickness * 1e-3));
+        let region = t.regions(id)[0].clone();
+        t.extrude(region, "30 mm", "ADD");
+        let body = t.ok().context.bodies[0].clone();
+        let at = DVec3::new(0.0, 0.0, 0.02);
+        let side = body.shape.faces().iter().position(|f| f.contains_point(at, 1e-7).unwrap_or(false)).unwrap();
+        let side = Reference::Face((*body.faces[side]).clone());
+        t.add("fillet", &[("entities", q(vec![side])), ("radius", e("3 mm")), ("tangentPropagation", b(false))]);
+        if thickness < 8.0 && t.regen().display.features.last().unwrap().status == FeatureStatus::Error {
+            continue;
+        }
+        let b = t.ok().context.bodies[0].clone();
+        assert!(b.shape.is_valid());
+        let change = (b.shape.volume().unwrap() - body.shape.volume().unwrap()) * 1e9;
+        if thickness > 8.0 {
+            assert!((change + 53.2598).abs() < 2e-3 && b.shape.faces().len() == 17, "{change} mm³, {} faces", b.shape.faces().len());
+            continue;
+        }
+        let behind = b.shape.vertices().iter().filter_map(|v| v.vertex_point().ok()).filter(|p| p.y > thickness * 1e-3 + 1e-5 && (p.y - back * 1e-3).abs() > 1e-6).count();
+        assert_eq!(behind, 0, "corners behind the {thickness} mm rib on a plate to {back} mm");
+    }
+}
+
 /// One edge of a groove's rim where it crosses a chamfered hole, picked alone: as live (rail-edge-fillet-1224), its round
 /// runs on along the groove past the hole's wall and the rim's other edge, one face down to the underside.
 #[test]
