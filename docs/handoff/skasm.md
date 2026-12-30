@@ -1,30 +1,40 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-29 23:47
+## State 12-30 05:44
 
-**Order from the lead (23:46):** nothing of 4 and 7 goes into the queue before the lead says the 04:57 release's commit is fixed (about 03:00 on 12-30). 1 to 3 have to be on main by 02:30: red and mine is the first job, queued again from the same worktree. Then: agent/skasm-arm; the slot rule alone; SKETCH-SECOND-LINE-VERTICAL-TWICE (agent/skasm-desk) and SKETCH-UNSOLVABLE-LINE-STRETCHED (waits for live2's four short cases).
+On main: the user's P0 (a sketch open while a variable changes), reference dimensions after reopening, an angle's label beside its corner, sizes typed beside a slot.
 
-**1. P0, the user's clip: a sketch open while a variable changes** (SKETCH-OPEN-VARIABLE-LEFT-BEHIND): agent/skasm-dimbehind, d3529154, in the land queue. On main: the sha to the lead and psui, one line to qa. Red: before everything else.
+**Order from the lead:** second angle, slot path and offset label go to the queue as soon as each is green, by 13:00 UTC for 0.4.124; the rest is for 0.4.125. Queue when green without asking; ask only when something that is right on main would get worse. Runs on the Macs, one after the other (units skasm-NAME, logs /root/tmp/skasm/NAME.txt, each ends NAMEDONE):
 
-**2. Reference dimensions after reopening** (SKETCH-DRIVEN-OLD-ON-OPENING): agent/skasm-driven, stands on the P0's commit, checks green (part-studio-ui, sketch, clippy; opening as fast as before with 100 and 600 lines); in the land queue since 23:45 as b2d3a99fe4.
+| Branch (agent/skasm-…) | What | Check | Then |
+|---|---|---|---|
+| oppangle, 8e9be4caac | SKETCH-SECOND-ANGLE-DRIVES | ymini2: opp3 | lands alone, first; core's offset cases green |
+| ofslabel, not committed | SKETCH-OFFSET-LABEL-LEAVES-GAP | ymini2: ofl2 | commit, queue |
+| ofsradius, not committed, old base | radius of an offset chain's arc | ymini2: ofr | commit, rebase, replay sk-ofstwice, slotbreak1 to 3 |
+| slotends, not committed, on arcsize | SKETCH-SLOT-ENDS-OVERLAP | ymini2: ends | after arcsize |
+| dropmoved, not committed, on slotrule | SLOT-SIZED-ARC-DRAG-UNSOLVED: a dragged end isn't tied to a curve the drag brought along | ymini2: drm | after slotrule |
+| arclevel, not committed | a line on from an arc's level end | ymini: arl | commit, replay arclevel, arcs, arcprofile, ofschain, hooksnap |
+| slotrule, b5611c5cea | SKETCH-SLOT-FREE-PATH-MOVES, -CLOSED-PATH | ymini: sr5 (recheck; green on the older base) | queue |
+| refusal, not committed | SKETCH-REFUSAL-MESSAGE-STAYS | ymini: ref | commit, queue |
+| arcsize, d87e2becf4, on an older slotrule | sizes beside a sized arc and a free arc | ymini: acs | rebase after slotrule |
+| rim, not committed | SKETCH-ARC-PROFILE-DRAG, the rim | ymini: rim | scene, part-studio-ui, replays of ses-arcprofile and arcrim |
+| player, a9f5bad9eb, on slotrule | the take player plays the scripted drags (slotpin2, slotwide2) | ymini: ply | after slotrule |
 
-**3. An angle's label beside its corner** (SKETCH-ANGLE-LABEL-BESIDE-CORNER): agent/skasm-anglelabel, c1ec06ad, in the land queue. One line to qa when landed.
+Not compiled before their run: rim, slotends, player, dropmoved.
 
-**4. agent/skasm-arm** (worktree skasm-next: SKETCH-DIM-CURVE-OWN-POINT, PLAYER-PLANE-UNDO) and **agent/skasm-desk** (one commit on top: a line's end isn't woken by a rest on its other end) stand on 1 to 3. Checked together on ymini: unit skasm-stack, /root/tmp/skasm/stack.txt, ends STACKDONE. Green and 1 to 3 on main: rebase, remove the tmp files, queue arm, then desk.
+**Small worktrees:** tools/tiers/small-worktree.sh (commit e883e3c241 on agent/skasm-tickets) lands once a full part-studio-ui run in a small tree is green (sr5, ref or arl).
 
-**5. SKETCH-VALUE-BESIDE-LINE:** old (v0.4.122 the same); P2 if live picks the line, asked in REQUESTS.md.
+**Only on the lead's word:** agent/skasm-arm (SKETCH-DIM-CURVE-OWN-POINT, PLAYER-PLANE-UNDO), agent/skasm-desk, SKETCH-SECOND-LINE-VERTICAL-TWICE, SKETCH-UNSOLVABLE-LINE-STRETCHED.
 
-**6. Infento 1dc32b:** a fresh ticket once the P0s are on main; a ticket for each difference left, before code.
+**After the release:** a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
 
-**7. agent/skasm-slotrule** (7d603153e3, the open slot path rule) lands alone; live2's second takes agree in every number. Checked on ymini2: unit skasm-sr, /root/tmp/skasm/sr.txt, ends SRDONE.
+**Known leftovers:** slotbreak3 s72, slotorder s198 and slotbreak2 t2 s170 (arcsize should fix them), slotbreak5 s246 and s260 (P3 SKETCH-SLOT-UPRIGHT-ARC-LINE-SHIFTS), slot steps at 11 and 12 mm (P3). sk-slotlevel (a free level path stays) agrees with the slot path rule by reading; sr5 replays it.
 
-**8. Next on the P0's subject:** two arcs meeting at a cusp (SKETCH-ARCS-AT-A-CUSP-REACH: live's t1 read: the common end to about 9 px along, then the large arc, drawn first or second, once with the small one 2 px nearer; hm1229-sk-arcscusp is in both checks to compare ours), the angle's extension under 60 degrees, drag and box selection in the clip. psui's parked/psui-varsketch touches the same files: whoever is green first lands, the other rebases.
+**Asked of live2:** slot picks swapped, a nearly closed path of lines, a hook ending at its own middle; second takes of arcscusp, closedstay, beadslot2, tilerows. cs-deviation: no code before the REST poles of 12-30.
 
-**9. Waiting:** live2: arcscusp t2, closedstay t2, beadslot2 t2, arcrim, overd4, tilerows t2, dropgrid, slotside. hm1229-dim-behinddrag t1 stopped halfway in its last drag: use t2; cs-deviation (no code before the REST poles of 12-30); qa: plumbcorner2 s102 on vibe2 (no trace before its result).
+**spark:** one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
 
-**10. spark:** one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
-
-**11. Parked:** ses-arcprofile s170 and s185, a variable's width on an unsized closed path, SKETCH-UNSOLVABLE-LINE-STRETCHED, SKETCH-HORIZONTAL-FOLDS-OUTLINE, the sheet metal tickets. SHELL tickets are bool's. SKETCH-OFFSET-CURVES is core's.
+**Parked:** a variable's width on an unsized closed path, SKETCH-HORIZONTAL-FOLDS-OUTLINE, the sheet metal tickets. SHELL tickets are bool's. SKETCH-OFFSET-CURVES is core's.
 
 ## Orders in force (the lead)
 - One ticket per Mac; my builds run on the Macs; what is private only on vibe2 (one heavy run at a time there). Never wait in a loop for ymini2.
