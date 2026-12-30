@@ -16,8 +16,6 @@ use noshape_model::variables::{VsConfiguration, VsField};
 use noshape_ops::vs_config as vsc;
 use noshape_units::ExprValue;
 
-/// The panel's width (live vs-914: x 1347–1919).
-const PANEL_W: f32 = 572.;
 const NAME_W: f32 = 140.;
 const COL_W: f32 = 140.;
 const BOX_ROW: &str = "vcfg-box-row";
@@ -796,11 +794,9 @@ impl VariableStudioView {
             .children(add)
             .child(div().flex_1())
             .child(crate::ui::help_mark("Configurations", noshape_ui::role::icon_help()));
-        v_flex()
-            .debug_selector(|| "vs-config-panel".into())
-            .w(px(PANEL_W))
+        crate::ui::right_resizable(v_flex().relative().debug_selector(|| "vs-config-panel".into()), crate::ui::RIGHT_GUTTER)
+            .map(|d| crate::ui::right_share(d, crate::ui::RIGHT_GUTTER))
             .h_full()
-            .flex_none()
             .bg(crate::theme::p().panel)
             .map(|d| noshape_ui::line_beside(d, false, noshape_ui::role::border_field()))
             .child(header)
@@ -987,6 +983,11 @@ impl VariableStudioView {
     }
 }
 
+/// How wide the Configurations box left of the table is.
+pub(super) fn config_box_w() -> Pixels {
+    noshape_ui::text_width(205.)
+}
+
 impl VariableStudioView {
     /// Once configured, the "Configurations" box left of the table (live
     /// vs-905, 914): "Configurations [▦▾]", then per input its selector —
@@ -1071,7 +1072,7 @@ impl VariableStudioView {
             }));
         Some(
             v_flex()
-                .w(noshape_ui::text_width(205.))
+                .w(config_box_w())
                 .h_full()
                 .flex_none()
                 .bg(crate::theme::p().panel)

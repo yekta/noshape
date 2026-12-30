@@ -452,11 +452,14 @@ impl PartStudioView {
         cx.notify();
     }
 
+    pub(super) fn right_panel_open(&self) -> bool {
+        self.right_panel.is_some() || self.ui.show_code.is_some()
+    }
+
     fn render_code_panel(&self, view: Option<AnyView>, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         crate::ui::right_resizable(v_flex().relative().debug_selector(|| "right-panel".into()), 6.)
             .map(|d| crate::ui::right_share(d, crate::ui::RIGHT_GUTTER))
-            .max_w(relative(0.5))
             .h_full()
             .bg(noshape_ui::role::surface_panel())
             .border_l_1()
@@ -529,7 +532,6 @@ impl PartStudioView {
             return Some(
                 crate::ui::right_resizable(v_flex().relative().debug_selector(|| "right-panel".into()), 6.)
                     .map(|d| crate::ui::right_share(d, crate::ui::RIGHT_GUTTER))
-                    .max_w(relative(0.5))
                     .h_full()
                     .bg(pal.panel)
                     .border_l_1()
@@ -550,7 +552,6 @@ impl PartStudioView {
         Some(
             crate::ui::right_resizable(v_flex().relative().debug_selector(|| "right-panel".into()), 6.)
                 .map(|d| crate::ui::right_share(d, crate::ui::RIGHT_GUTTER))
-                .max_w(relative(0.5))
                 .h_full()
                 .bg(pal.panel)
                 .border_l_1()

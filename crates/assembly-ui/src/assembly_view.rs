@@ -646,6 +646,7 @@ pub struct AssemblyView {
     drag: Option<DragState>,
     anim: Option<AnimState>,
     panel: Option<SidePanel>,
+    right_fit: crate::ui::RightFit,
     explode: Option<usize>,
     isolate: Option<noshape_model::assembly::OccurrenceSet>,
     show_mates: bool,
@@ -937,6 +938,7 @@ impl AssemblyView {
             drag: None,
             anim: None,
             panel: None,
+            right_fit: Default::default(),
             explode: None,
             isolate: None,
             show_mates: false,
@@ -8819,6 +8821,8 @@ impl AssemblyView {
 impl Render for AssemblyView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
+        let (docked, list) = (self.pane_docked(), (!self.ui.list_collapsed).then_some(self.tab));
+        crate::ui::fit_right_panel(&mut self.right_fit, docked, list, noshape_ui::pane_margin(), window);
         // What GPUI still draws that follows the camera (perf: otherwise
         // camera moves are only presented): mate values and their edit
         // boxes, the center of mass marker, the manipulator value box.
@@ -8875,9 +8879,14 @@ impl Render for AssemblyView {
                     .min_h_0()
                     .relative()
                     .on_drag_move(cx.listener(|this, e: &DragMoveEvent<crate::ui::LeftSplitDrag>, _, cx| {
-                        if crate::ui::drag_left_panel(e, this.tab) {
+                        let beside = this.pane_docked();
+                        if crate::ui::drag_left_panel(e, this.tab, beside) {
                             cx.notify();
                         }
+                    }))
+                    .on_drag_move(cx.listener(|this, e: &DragMoveEvent<crate::ui::RightSplitDrag>, window, cx| {
+                        let list = (!this.ui.list_collapsed).then_some(this.tab);
+                        crate::ui::drag_right_panel(e, crate::ui::RightPane::Model, noshape_ui::pane_margin(), list, window, cx);
                     }))
                     .when(!self.ui.list_collapsed, |d| {
                         d.child(

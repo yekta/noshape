@@ -2827,6 +2827,7 @@ impl DrawingEditor {
 impl Render for DrawingEditor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.drop_left_reference_card(window, cx);
+        noshape_app_core::ui::fit_drawing_panel(window);
         // Live (dk-950): in dark mode only the shell is dark; the drawing's
         // toolbar, canvas, sheet and panels stay in the light theme.
         // In the new look only the paper stays light, with what is written on it (docs/DESIGN.md).
@@ -3203,7 +3204,10 @@ impl DrawingEditor {
                 // The open Sheets panel lies over the canvas (live2 shortcuts-1118: Ctrl+S leaves the sheet where it
                 // is); the closed one's sheet chips are on the canvas.
                 let canvas_el = canvas_el.h_full().min_w_0().when(!noshape_ui::floating(), |d| d.border_t_1().border_color(pal.border));
-                gpui_kit::component::h_flex().flex_1().min_h_0().relative().children(noshape_ui::corner_shade().map(|d| noshape_ui::beside_panel(d, self.right_panel_width()))).child(canvas_el).children(sheet_bar)
+                let resize = |e: &DragMoveEvent<crate::ui::RightSplitDrag>, window: &mut Window, cx: &mut App| {
+                    crate::ui::drag_right_panel(e, crate::ui::RightPane::Drawing, noshape_ui::pane_margin(), None, window, cx);
+                };
+                gpui_kit::component::h_flex().flex_1().min_h_0().relative().on_drag_move(resize).children(noshape_ui::corner_shade().map(|d| noshape_ui::beside_panel(d, self.right_panel_width()))).child(canvas_el).children(sheet_bar)
             })
             .children(self.render_tool_help())
             .into_any_element()

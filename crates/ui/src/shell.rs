@@ -40,10 +40,10 @@ fn side_panel_open() -> bool {
 pub fn side_panel(panel: impl IntoElement, width: f32) -> Div {
     let t = t();
     let border = px(t.size.border);
+    PANEL_WIDTH.with(|c| c.set(width));
     if !floating() {
         return div().w(px(width)).h_full().flex_none().border_r(border).border_color(paint(t.border.subtle)).child(panel);
     }
-    PANEL_WIDTH.with(|c| c.set(width));
     let card = side_body(div()).w(px(width)).h_full().overflow_hidden().pl(border).shadow(shadow(|s| &s.panel));
     div().h_full().flex_none().mr(px(t.shell.gap)).pt(px(rail_top())).pb(px(page_end())).child(card.child(panel).child(crate::pane::card_side()))
 }
@@ -101,7 +101,21 @@ pub fn studio_sheet<E: Styled>(sheet: E) -> E {
     }
     let t = t();
     let left = if side_panel_open() { 0. } else { t.shell.gap };
-    sheet.ml(px(left)).mr(px(t.shell.side)).p(px(t.space.xs)).bg(paint(t.surface.panel)).rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel))
+    sheet.ml(px(left)).mr(px(t.shell.side)).p(px(sheet_pad())).bg(paint(t.surface.panel)).rounded(px(t.radius.panel)).shadow(shadow(|s| &s.panel))
+}
+
+/// The room inside a [`studio_sheet`]'s edge.
+pub fn sheet_pad() -> f32 {
+    if floating() { t().space.xs } else { 0. }
+}
+
+/// What a [`studio_sheet`] keeps of the studio's width.
+pub fn sheet_sides() -> f32 {
+    if !floating() {
+        return 0.;
+    }
+    let left = if side_panel_open() { 0. } else { t().shell.gap };
+    left + t().shell.side + 2. * sheet_pad()
 }
 
 /// The [`studio_sheet`] of a code editor, which fills it from side to side: what it shows stands [`code_side`] in.
@@ -215,6 +229,13 @@ pub fn toolbar_room(window: f32) -> f32 {
 pub fn toolbar_set_gap() -> f32 {
     let tool = &t().tool;
     if floating() { tool.line_width + 2. * tool.line_margin + t().size.item_gap } else { 4. }
+}
+
+/// How wide the studio is in a window `window` wide: beside the [`rail`] and an open [`side_panel`].
+pub fn studio_room(window: f32) -> f32 {
+    let shell = &t().shell;
+    let gap = if floating() { shell.gap } else { 0. };
+    window - shell.rail - if side_panel_open() { PANEL_WIDTH.with(Cell::get) + gap } else { 0. }
 }
 
 /// How many tool sets, all collapsed to the widths in `shut`, stand whole beside the `fixed` part of a toolbar with
