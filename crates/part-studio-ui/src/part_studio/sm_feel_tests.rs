@@ -292,8 +292,8 @@ fn rows() -> Vec<Row> {
         Row { id: "flat view / a click on a bend zone", live: "selects that bend in both views and its row in the Bends table", gap: false, check: |s, cx| {
             s.escape_all(cx);
             let fv = cx.update(|cx| s.view.read(cx).flat_view.clone()).ok_or("no flat view")?;
-            // Inside the first bend's zone, off its centre line (a click there selects the line): 40 % of the way to its edge.
-            let at = cx.update(|cx| fv.read(cx).bend_zone_point(0, 0.4, cx)).ok_or("no bend zone")?;
+            // Inside the first bend's zone, further than 5 px from its centre line (a click there selects the line).
+            let at = cx.update(|cx| fv.read(cx).bend_zone_point(0, 0.8, cx)).ok_or("no bend zone")?;
             let vp = cx.update(|cx| fv.read(cx).viewport.clone());
             cx.update(|cx| vp.update(cx, |_, cx| cx.emit(ViewportEvent::Click { pick: None, position: at, modifiers: NONE })));
             s.frames(cx);
