@@ -9273,3 +9273,89 @@ fn parts_from_a_studio_in_context_go_in_while_the_assembly_is_evaluated(cx: &mut
     assert!(evaluation.join().unwrap(), "the parts go in before the evaluation ends");
     cx.update(|cx| assert_eq!(view.read(cx).assembly(cx).unwrap().instances.last().unwrap().name, "Lid <1>"));
 }
+
+/// The strip of buttons, the graphics and the bar at its bottom end at the open panel's edge while its splitter is
+/// dragged, at every width and in every window (live 386, 1293, 2553); each button opens its panel and closes it again.
+#[gpui::test]
+fn the_strip_follows_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
+    use super::SidePanel;
+    use gpui_kit::Modifiers;
+    const TEST: &str = "the_strip_follows_the_edge_of_the_open_panel";
+    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
+        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+        return;
+    }
+    const PANELS: [(&str, SidePanel); 5] = [
+        ("rail-bom", SidePanel::Bom),
+        ("rail-config", SidePanel::Configurations),
+        ("rail-explode", SidePanel::Explode),
+        ("rail-named", SidePanel::Positions),
+        ("rail-variables", SidePanel::Variables),
+    ];
+    let path = pattern_document(cx, "strip-at-panel");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let tab = cx.update(|cx| view.read(cx).tab);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let gap = if noshape_ui::floating() { noshape_ui::t().shell.side } else { 0. };
+    let near = |a: f32, b: f32| (a - b).abs() <= 1.5;
+    // The panel's width, once the strip, the graphics and the bar end where it begins.
+    let beside = |cx: &mut gpui_kit::VisualTestContext, at: &str| {
+        draw(cx, window);
+        let [pane, strip, bar] = ["docked-pane", "asm-rail", "asm-eval-tools"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("{at}: {id}")));
+        let list = crate::ui::left_panel_w(tab);
+        let graphics = list + cx.update(|_, cx| view.read(cx).viewport.read(cx).size().x as f32);
+        assert!(near(f32::from(pane.left() - strip.right()), gap), "{at}: {strip:?} at {pane:?}");
+        assert!(strip.left() >= px(list), "{at}: {strip:?} over the list, {list} px wide");
+        assert!(near(graphics, f32::from(pane.left()) - 5.) && bar.right() <= pane.left(), "{at}: the graphics end at {graphics}, {bar:?}, beside {pane:?}");
+        f32::from(pane.size.width)
+    };
+    let toggle_each = |cx: &mut gpui_kit::VisualTestContext, at: &str| {
+        for (id, panel) in PANELS {
+            let at = format!("{at}, {id}");
+            for open in [true, false] {
+                let button = cx.debug_bounds(id).unwrap_or_else(|| panic!("{at}"));
+                cx.simulate_click(button.center(), Modifiers::default());
+                assert_eq!(cx.update(|_, cx| view.read(cx).panel), open.then_some(panel), "{at}: its button, open {open}");
+                if open {
+                    beside(cx, &at);
+                }
+                draw(cx, window);
+            }
+        }
+    };
+    cx.simulate_resize(size(px(1600.), px(900.)));
+    draw(&mut cx, window);
+    cx.simulate_click(cx.debug_bounds("rail-bom").expect("the strip").center(), Modifiers::default());
+    beside(&mut cx, "opened");
+    // Far past the narrowest, 400, 1000, far past the widest.
+    for (x, width) in [(1590., Some(235.)), (1600. - gap - 400., Some(400.)), (1600. - gap - 1000., Some(1000.)), (3., None)] {
+        let from = cx.debug_bounds("docked-pane").expect("the panel");
+        let (grip, y) = (f32::from(from.left()) + 2.5, f32::from(from.center().y));
+        cx.simulate_mouse_move(gpui_kit::point(px(grip), px(y)), None, Modifiers::default());
+        cx.simulate_mouse_down(gpui_kit::point(px(grip), px(y)), gpui_kit::MouseButton::Left, Modifiers::default());
+        let mut last = 0.;
+        for step in 1..=4 {
+            let to = gpui_kit::point(px(grip + (x - grip) * step as f32 / 4.), px(y));
+            cx.simulate_mouse_move(to, Some(gpui_kit::MouseButton::Left), Modifiers::default());
+            last = beside(&mut cx, &format!("dragged to {to:?}"));
+        }
+        cx.simulate_mouse_up(gpui_kit::point(px(x), px(y)), gpui_kit::MouseButton::Left, Modifiers::default());
+        assert!(width.is_none_or(|w| near(last, w)), "dragged to {x}: {last} px wide, not {width:?}");
+        assert!(width.is_some() || last > 1000., "the widest: {last}");
+        cx.simulate_click(cx.debug_bounds("rail-bom").expect("the strip").center(), Modifiers::default());
+        draw(&mut cx, window);
+        toggle_each(&mut cx, &format!("{last} px"));
+        cx.simulate_click(cx.debug_bounds("rail-bom").expect("the strip").center(), Modifiers::default());
+        draw(&mut cx, window);
+    }
+    cx.simulate_click(cx.debug_bounds("rail-bom").expect("the strip").center(), Modifiers::default());
+    // The widest panel in smaller windows, then beside the widest list.
+    let least = noshape_ui::length::least_window();
+    for (room, list) in [(size(px(1200.), px(800.)), None), (least, None), (least, Some(f32::from(least.width) - 160.)), (size(px(1600.), px(900.)), None)] {
+        crate::ui::remember_left_panel_w(tab, list.unwrap_or(0.));
+        cx.simulate_resize(room);
+        cx.update(|window, _| window.refresh());
+        draw(&mut cx, window);
+        toggle_each(&mut cx, &format!("{room:?}, the list {list:?}"));
+    }
+}

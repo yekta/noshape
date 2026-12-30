@@ -685,8 +685,6 @@ pub struct AsmUi {
     /// would drop on (live 820: the nearest boundary, a blue line).
     pub explode_rb_drop: Option<(usize, usize)>,
     pub explode_open: HashSet<usize>,
-    /// Width of the docked right pane (with its strip), set each render.
-    pub dock_w: f32,
     /// The info notice whose fade-out is scheduled.
     pub msg_fading: Option<(String, u64)>,
     /// Interference detection dialog.

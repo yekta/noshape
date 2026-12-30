@@ -10303,7 +10303,7 @@ impl Render for PartStudioView {
                         div()
                             .id("viewport-area")
                             .debug_selector(|| "viewport-area".into())
-                            .flex_1()
+                            .map(crate::ui::graphics_share)
                             .h_full()
                             .relative()
                             // The new look clips the marks alone: a dialog's shadow runs out over the strip beside it.

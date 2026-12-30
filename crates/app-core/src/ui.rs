@@ -1839,7 +1839,9 @@ pub fn nudged_panel(panel: impl IntoElement, offset: Point<Pixels>) -> AnyElemen
 /// The splitter at their left edge (`div.os-splitter`, `col-resize`, a 4 px
 /// hit zone) narrows them to 235 px or widens them; the width persists.
 pub const RIGHT_PANEL_W: f32 = 712.;
-const RIGHT_PANEL_MIN: f32 = 235.;
+pub const RIGHT_PANEL_MIN: f32 = 235.;
+/// What the graphics area keeps beside a panel (live: the list's splitter stops there too).
+const GRAPHICS_KEEP: f32 = 160.;
 
 thread_local! {
     static RIGHT_W: std::cell::Cell<f32> = std::cell::Cell::new(
@@ -1854,6 +1856,33 @@ pub fn right_panel_w() -> f32 {
 /// The right panels' width for this run (the splitter also saves it).
 pub fn set_right_panel_w(w: f32) {
     RIGHT_W.with(|c| c.set(w.max(RIGHT_PANEL_MIN)));
+}
+
+/// The graphics area in its row: what the panels leave, narrower than [`GRAPHICS_KEEP`] only beside a right panel that
+/// can't get narrower, and never too narrow for the strip of buttons at the panel's edge.
+pub fn graphics_share<E: Styled>(area: E) -> E {
+    area.flex_grow(1.).flex_shrink(1.).flex_basis(px(GRAPHICS_KEEP)).min_w(px(noshape_ui::strip_room()))
+}
+
+/// A right panel in the row of its [`graphics_share`], `beside` px wider than its content: it gives way first.
+pub fn right_share<E: Styled>(panel: E, beside: f32) -> E {
+    panel.w(px(right_panel_w() + beside)).min_w(px(RIGHT_PANEL_MIN + beside)).flex_shrink(100_000.)
+}
+
+/// What a docked right panel draws left of its content: the splitter's gutter.
+pub const RIGHT_GUTTER: f32 = 6.;
+
+/// One layer of a view with a right panel over its area: `graphics` in what the panel leaves, `panel` in its place.
+/// Every layer divides the area alike, so what stands beside the panel follows its edge.
+pub fn beside_right_panel(open: bool, graphics: Option<AnyElement>, panel: Option<AnyElement>) -> Div {
+    div()
+        .absolute()
+        .top_0()
+        .left_0()
+        .size_full()
+        .flex()
+        .child(graphics_share(div()).relative().h_full().children(graphics))
+        .when(open, |d| d.child(right_share(div(), RIGHT_GUTTER + noshape_ui::pane_margin()).relative().h_full().children(panel)))
 }
 
 /// Dragging a right panel's splitter.

@@ -723,10 +723,7 @@ impl AssemblyView {
         self.ui.bom_seen = self.selected.clone();
 
         crate::ui::right_resizable(v_flex().id("bom-pane").relative(), 0.)
-            .w(px(crate::ui::right_panel_w()))
-            // Within its dock (at most half the graphics area): a fixed 712 px
-            // ran under the panel strip and off the window ("Add columns" cut).
-            .max_w_full()
+            .w_full()
             .h_full()
             .occlude()
             .bg(noshape_ui::role::surface_panel())
