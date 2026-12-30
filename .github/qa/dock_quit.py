@@ -8,6 +8,10 @@ Two rounds. In the first the app is started as from the Finder and has been stil
 script's child (its exit status shows how it ended) and an edit comes right before Quit, the model still being worked out.
 The Dock's own menu is used through System Events; where the Dock can't be reached the app gets the quit event the Dock
 sends, and the report says so.
+
+Not checked here: a quit that has to wait ("Saving…"). ✓ stores an edit at once, however heavy the model; Quit waits only
+for a value that was still being worked out at ✓ (an arrow just let go), and no click on a runner hits that moment every
+time. crates/app/src/quit_tests.rs and workspace_tests.rs (a_waiting_quit_says_so) hold it still and check it.
 """
 import argparse
 import glob
