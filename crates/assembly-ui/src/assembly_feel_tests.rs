@@ -4730,6 +4730,7 @@ fn a_bom_item_click_selects_its_parts_and_a_header_sorts(cx: &mut TestAppContext
         call(ctx, "assembly_bom_settings", json!({ "tab": "Assembly 1", "type": "flattened", "columns": ["Item", "Quantity", "Part number", "Name"], "show_top_level": true }));
     });
     let (window, view) = open_from_top_on(cx, &path, true, |v| v.result.occurrences.len() == 5);
+    crate::ui::RightPane::Model.set_width(712.); // room for every column
     cx.update(|cx| view.update(cx, |v, cx| {
         v.clear_selection();
         v.panel = Some(SidePanel::Bom);

@@ -640,8 +640,7 @@ fn names_in_the_configurations_box_keep_their_room_to_the_fields(cx: &mut TestAp
 fn the_configuration_panel_is_dragged(cx: &mut TestAppContext) {
     use gpui_kit::{Modifiers, MouseButton, point, size};
     const TEST: &str = "the_configuration_panel_is_dragged";
-    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
-        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
         return;
     }
     let (window, _view) = studio(cx, "config-panel-dragged");
