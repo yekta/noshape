@@ -3627,8 +3627,13 @@ fn a_variable_studios_default_tolerances_are_edited(cx: &mut TestAppContext) {
     let tops = [0, 2, 1].map(|id| l.bounds(cx, &format!("dtol-rule-{id}")).unwrap_or_else(|| panic!("no rule {id}")).top());
     assert!(tops.is_sorted(), "the menu's order, not the order they were added in: {tops:?}");
     click(cx, "dtol-remove-2");
+    assert!(l.bounds(cx, "dtol-rule-2").is_none(), "its × takes a type out");
+    let (list, kind) = (l.bounds(cx, "dtol-rules").unwrap(), l.bounds(cx, "dtol-kind-1-0").unwrap());
+    assert!(kind.top() >= list.top() && kind.bottom() <= list.bottom(), "the class left is in sight: {kind:?} in {list:?}");
     click(cx, "dtol-kind-1-0");
+    assert!(l.bounds(cx, "dtol-kind-1-0").is_none(), "the class has its rule");
     click(cx, "dtol-save");
+    assert!(l.bounds(cx, "dtol-editor").is_none(), "saved and closed");
     let titles: Vec<String> = rules(cx).iter().map(|r| r.title().into_owned()).collect();
     assert_eq!(titles, ["Linear tolerances", "Press fit"]);
 }

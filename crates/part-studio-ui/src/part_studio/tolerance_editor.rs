@@ -489,7 +489,7 @@ impl PartStudioView {
             Some(_) => {
                 let single = row.lines.len() < 2;
                 let rows = row.lines.iter().enumerate().map(|(i, l)| {
-                    let remove = x_cell(format!("dtol-range-{id}-{i}"), noshape_ui::md(24.)).map(|d| if noshape_ui::floating() { crate::os_ui::row_x(d) } else { d.child("×") }).tooltip(crate::ui::tooltip("Remove")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    let remove = x_cell(format!("dtol-range-{id}-{i}"), noshape_ui::md(24.)).map(noshape_ui::quiet_box).map(|d| if noshape_ui::floating() { d.child(crate::ui::glyph("ui-clear", 8., p().icon_tertiary)) } else { d.child("×") }).tooltip(crate::ui::tooltip("Remove")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(row) = this.ui.insp.editor.as_mut().and_then(|e| e.row(id)).filter(|r| i < r.lines.len()) {
                             row.lines.remove(i);
                         }
