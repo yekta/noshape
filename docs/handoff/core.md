@@ -1,31 +1,34 @@
 # core: state
 
-(13:38 12-30 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47.)
+(19:30 12-30 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
 
 ## Landed since 12-28
-- The fillet cures (up to 50a37d31a2), for 0.4.124. Every body they change, with old, new and mesh volume: ticket FILLET-BODIES-CHANGED-0124. Six picks slower with them are allowed in 0.4.124 only (DECISIONS).
-- Sketch Offset (up to fa42a06e8d): a cut, split or filleted copy takes a new distance and the original stays (OFFSET-EDIT-KEEPS-THE-ORIGINAL), also with a line tied to a point inside it; a circle's offset never folds through its centre.
+- The fillet cures for 0.4.124, last the fins' mend (5b319c775d, the release commit). Every body they change: ticket FILLET-BODIES-CHANGED-0124. The slower picks allowed in 0.4.124 only are named in DECISIONS.
+- Sketch Offset: a cut, split or filleted copy takes a new distance and the original stays (OFFSET-EDIT-KEEPS-THE-ORIGINAL), and the sketch keeps its freedom count after it (b7b83c55).
 - The Shell stack is reverted (a2efa1b6dd); back in 0.4.125 at the earliest.
 
-## In flight, in landing order
-1. **866aa8fa0e** (branch core-ofsold): copies cut in an older version's sketch. Queued. Not on main by 14:30 UTC means 0.4.125. Revert ready: branch core-revert-0120, remade on main with /root/core-scratch/off/revert.sh.
-2. **core-ofsdof2** d1cd7ab435 (worktree core-ofslone): the freedom count is lost in the session after such an offset (SKETCH-OFFSET-TIED-COPY-NO-FREEDOM). Sketch crate green, red without the fix; the offset sets and the app test are running. Queued as soon as the sets are green, then qa gets the commit.
-3. **core-ofsreach** 20981ab7ba: Offset's click past a line's end and a polygon's own sides. Green; qa replays it. For 0.4.125.
-4. **core-ofspick** 4e26b43596: live's whole rule for a click between a line and a circle. Green; needs qa's replays, lands after 3.
-5. **core-ofsfree** 19b7dc8c62: a free sharp chain keeps its level line and moves its originals, as live. Still to run: generated set, slot tests, offset recordings.
-6. **core-impeller** (worktree core-shal): P1 FILLET-IMPELLER-TWICE-AS-SLOW. Cause: free-form faces that are the same as before fail the cheap comparison, because OCCT's nearest point finds nothing on the matching edge, and are then measured exactly. The cure compares the two edges at five points. Its timing run waits on ymini; debug lines are still in it.
-7. **core-foot3** (worktree core-arcc): FILLET-LOST-SINCE-113, -SHALLOW-EDGE-IGNORED, -VARIABLE-CLOSED-LOOP, -FOOT-ONE-SIDE, INFENTO-1DC32B-PARTS, BLEND-SCALED-NOT-CHECKED. 31 of 164 picks were slower; the cures for that and the refusal of a round that swallows its collar's flats aren't compiled yet (run ft6 on ymini2).
-8. **core-ps** cf957e6c9d (branch only): patterns, Move face, thin walls, a round that ends at a countersink (P1 FILLET-ROUND-OVER-SMALL-TOP, live builds every case). Never compiled.
-9. **core-ofil5** c36b93ae69 (worktree core-ofsplit): fillets of open bodies, joints and corners. Its run on ymini is under way.
+## In flight for 0.4.125: one stack of fillet work, in landing order (nothing queued yet)
+1. **core-second** a02e234657 (worktree core-second): FILLET-IMPELLER-TWICE-AS-SLOW, FILLET-SECOND-BUILD-COSTS, the pick of FILLET-ROUND-WITH-A-STRETCH-MISSING that failed on x86, FILLET-STUB-PAST-INNER-FACE, FILLET-BALL-ON-THE-AXIS-MINUTES. Tests and clippy green on the Mac. Of the named slow picks, one edge and one face (with and without propagation) are still over the bar; the cure is written, not committed, and run sec4 (ymini) measures it. Then: x86 build and checks (run x86b waits for vibe2's slot), the fin check and the 76 picks, the sha to bool, bool's gate.
+2. **core-crease** b6f965bcde: a crease that dies out, thin rounds, a variable round's radius at a vertex of a tangent chain and along splines (FILLET-VARIABLE-END-RADIUS-RUNS-ON). One test red (the crease at 1 mm); its fix is in core-ofspick, uncommitted. The last commit (one spline edge alone) hasn't been compiled on the Rust side.
+3. **core-foot5** (worktree core-arcc, was core-foot4 5df7b50d28: all green): FILLET-LOST-SINCE-113, -SHALLOW-EDGE-IGNORED, -VARIABLE-CLOSED-LOOP, -FOOT-ONE-SIDE, INFENTO-1DC32B-PARTS, BLEND-SCALED-NOT-CHECKED.
+4. **core-ps3** (worktree core-cand): patterns, Move face, thin walls, a round that ends at a countersink (FILLET-ROUND-OVER-SMALL-TOP). 969 model tests pass, 2 fail: the crease above, and a test's own tolerance, mended in a `fixup!` commit (squash it with --autosquash before landing).
+5. **core-ofil7** (worktree core-ofspick): fillets of open bodies, joints, corners, and a round behind a thin rib. Seven tests were red in its last run; fixes for six are written, run of7 (ymini2) tests them and measures the work limit the seventh (RAIL-EDGE-FILLET-SMALL) needs. It has temporary code (TMPROLL) that must go before any commit.
+
+Plan: one replay of all picks on the stack's tip instead of one per change.
+
+## In flight for 0.4.125: the sketch line
+- **core-free2** 19322e4115 (worktree core-ofsreach): Offset's click past a line's end, live's rule for a click between a line and a circle, a free sharp chain's new distance, dragging a line by its body, and two tests. Sketch crate green. Runs free1 (ymini2) and free3 (ymini): generated set, scene tests, the app's sketch tests and the 252 recordings. The clicks land only after qa's replay; the app test alone may land before.
+
+## Known differences from live
+- In a split copy whose middle piece is deleted, live moves only the piece that holds the dimension; ours moves every piece. On an open spline live's original moves a little too, ours never does (DECISIONS).
+- A new distance on a free closed chain: live's side changes from edit to edit, ours keeps the original (P3 SKETCH-OFFSET-EDIT-FREE-SIDES).
+- Two rounds over a square end wall: live refuses above the wall's width, ours builds them where the body is right.
 
 ## Waiting for live2
-- fadecrease-1230: does live round a shallow inner crease that dies out? If yes, FILLET-ROUND-WITH-A-STRETCH-MISSING becomes a P1 for 0.4.125.
-- slotend-1230 (if live refuses it, so must we), ofsextr, ofscross, and the last cases of SPLIT-FREEFORM.
-- Known difference: in a split copy whose middle piece is deleted, live moves only the piece that holds the dimension. Ours moves every piece.
+- ofsextr (EXTRUDE-SPLIT-COPY-ONE-LOOP).
 
 ## After 0.4.124
-- PATTERN-RIB-LOSES-ROUNDS: add the time of dock's Halka Rib Dizisi (0.80 to 2.26 s) as P2. Then FILLET-SECOND-BUILD-COSTS, FILLET-VARIABLE-RUN-LOOSE-END.
-- INFENTO-MORE-ERRORS, SPEED-ASM-OPEN, SPEED-IMPELLER; Offset's P2s and P3s; EXTRUDE-SPLIT-COPY-ONE-LOOP once live2's ofsextr is there.
+- PATTERN-RIB-LOSES-ROUNDS: add the time of dock's Halka Rib Dizisi (0.80 to 2.26 s) as P2. FILLET-VARIABLE-RUN-LOOSE-END, INFENTO-MORE-ERRORS, SPEED-ASM-OPEN, SPEED-IMPELLER; Offset's P3s. Delete the branches core-cand124, core-revert-tied and core-revert-0120.
 
 ## Rules learnt
 - Work limits of a fillet's tries, counted on all threads: ThirdUnpicked 260k, ThirdUnpickedSquare 125k, ROLL_OFF 20k, ROLLED_OFF 75k.
@@ -36,6 +39,8 @@
 - A sparse worktree leaves tests/ui-parity out: `an_extrude_of_a_circle_through_the_ui_parity_stl_box_touches_it` then fails on every host. Write the file from git first.
 - OCCT's round in metres makes one corner of two a strip's width apart on a lofted part's rim; at the working scale it is one clean face.
 - On spark a `timeout` around the cargo wrapper counts its wait: `~/bin/slot ~/bin/capped nice -n 10 timeout 1140 cargo …`.
+- OCCT keeps a variable round's law by length but reads it at the parameter of the B-spline it joins the edges to: with a spline edge the radii move (`laws_at_spine_parameter`).
+- Macs and x86 give slightly different fillets for some picks: judge bool's gate lines on x86.
 - Compare a fillet's volume change with its mesh's change: a shape's own volume can be wrong by 100 cm3. On walls that curve the mesh's own error is up to 30 mm3.
 - A round comes through a thin wall when its radius is above 3.414 times the thickness; live refuses it there. live refuses a collar's round only when nothing of the top is left and the collar touches the flats.
 
