@@ -17,6 +17,7 @@
 #include <map>
 #include <unordered_map>
 #include <memory>
+#include <mutex>
 #include <numeric>
 #include <set>
 #include <vector>
@@ -3435,12 +3436,44 @@ bool traced(const TopoDS_Face& sheet, BOPAlgo_Builder& gf, NCollection_List<Topo
   return !out.IsEmpty();
 }
 
+// Whether points lie on a face, asked by several threads at once: OCCT's own test keeps the outline it last read, so each takes one.
+class OnFace
+{
+public:
+  explicit OnFace(const TopoDS_Face& f)
+      : face(f)
+  {
+    idle.push_back(std::make_unique<BRepTopAdaptor_FClass2d>(f, 1e-9));
+  }
+
+  TopAbs_State Perform(const gp_Pnt2d& q) const
+  {
+    std::unique_ptr<BRepTopAdaptor_FClass2d> one;
+    {
+      const std::lock_guard<std::mutex> hold(lock);
+      if (!idle.empty())
+        one = std::move(idle.back()), idle.pop_back();
+    }
+    if (!one)
+      one = std::make_unique<BRepTopAdaptor_FClass2d>(face, 1e-9);
+    const TopAbs_State                at = one->Perform(q);
+    const std::lock_guard<std::mutex> hold(lock);
+    idle.push_back(std::move(one));
+    return at;
+  }
+
+private:
+  TopoDS_Face                                                   face;
+  mutable std::mutex                                            lock;
+  mutable std::vector<std::unique_ptr<BRepTopAdaptor_FClass2d>> idle;
+};
+
 // Points all over a freeform face: where a distance to it starts from (OCCT's own search passes over the nearest spot).
 struct Spread
 {
   TopoDS_Face                              face;
   BRepAdaptor_Surface                      on;
-  std::unique_ptr<BRepTopAdaptor_FClass2d> in;
+  std::unique_ptr<OnFace>                  in;
   std::vector<std::pair<gp_Pnt, gp_Pnt2d>> at;
 
   explicit Spread(const TopoDS_Face& f)
@@ -3451,7 +3484,7 @@ struct Spread
     if (on.GetType() != GeomAbs_BSplineSurface && on.GetType() != GeomAbs_BezierSurface && on.GetType() != GeomAbs_OffsetSurface && on.GetType() != GeomAbs_OtherSurface
         && on.GetType() != GeomAbs_SurfaceOfExtrusion && on.GetType() != GeomAbs_SurfaceOfRevolution)
       return;
-    in = std::make_unique<BRepTopAdaptor_FClass2d>(f, 1e-9);
+    in = std::make_unique<OnFace>(f);
     double u0, u1, v0, v1;
     BRepTools::UVBounds(f, u0, u1, v0, v1);
     constexpr int N = 48;
