@@ -126,6 +126,31 @@ impl Sketch {
         Some(sk)
     }
 
+    /// The circles a new distance has taken through their centre, each with the one it is measured from.
+    pub(crate) fn circles_through(&self, distances: &[ConstraintId]) -> Vec<(EntityId, EntityId)> {
+        let through = |id| matches!(self.curve(id), Some(Curve2::Circle { radius, .. }) if radius < 1e-9);
+        let pairs = distances.iter().filter_map(|d| match self.constraint(*d)?.kind {
+            ConstraintKind::Distance { a, b, .. } if self.kind(a) == Some(EntityKind::Circle) => Some((a, b)),
+            _ => None,
+        });
+        pairs.filter_map(|(a, b)| if through(b) { Some((a, b)) } else { through(a).then_some((b, a)) }).collect()
+    }
+
+    /// `solved`'s circles that went through their centre as they are here, their sources grown by what is missing (live2 ofsarcin).
+    pub(crate) fn circles_grown(&self, solved: &Sketch, through: &[(EntityId, EntityId)]) -> Option<Sketch> {
+        let radius = |sk: &Sketch, id| match sk.curve(id)? {
+            Curve2::Circle { radius, .. } => Some(radius),
+            _ => None,
+        };
+        let mut sk = self.clone();
+        for &(source, copy) in through {
+            let grown = radius(self, copy)? + radius(solved, source)? - radius(solved, copy)?;
+            let Geometry::Circle { radius, .. } = &mut sk.entity_mut(source)?.geometry else { return None };
+            *radius = grown;
+        }
+        Some(sk)
+    }
+
     /// An arc's ends as they are in `from`, at `radius` from its centre, less than nothing for the other side.
     fn set_arc_radius(&mut self, from: &Sketch, arc: EntityId, radius: f64) -> Option<()> {
         let Geometry::Arc { center, start, end } = self.entity(arc)?.geometry.clone() else { return None };
