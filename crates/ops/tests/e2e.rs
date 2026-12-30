@@ -8751,7 +8751,11 @@ fn thickness_and_curvature_analysis() {
     let c = call(&mut ctx, "analysis_curvature_map", json!({ "kind": "min_radius", "points": 1 }));
     let p = &c["parts"][0];
     assert!((num(&p["min"]) - 5.0).abs() < 0.5, "{c}");
-    assert!(num(&p["flat_share"]) > 0.5, "mostly flat: {c}");
+    // Of 11 671 mm² of surface the hole's wall is 628, however finely each is meshed.
+    assert!((num(&p["flat_share"]) - 0.946).abs() < 0.002, "{c}");
+    // 20 mm or less behind it: top and bottom (6243 mm²), the sides in front of the hole (400) and 300 of the hole's wall.
+    let t = call(&mut ctx, "analysis_thickness", json!({ "method": "ray", "below": "20.5 mm" }));
+    assert!((num(&t["parts"][0]["below_share"]) - 0.595).abs() < 0.02, "{t}");
 }
 
 /// The Configurations panel's inputs between Part Studios: copy / paste,

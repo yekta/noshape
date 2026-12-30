@@ -310,9 +310,11 @@ fn thickness(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             let (min, max) = vals.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), (_, v)| (lo.min(*v), hi.max(*v)));
             j["min"] = json!(min);
             j["max"] = json!(max);
-            j["mean"] = json!(vals.iter().map(|(_, v)| v).sum::<f64>() / vals.len() as f64);
+            let areas = areas(mesh.positions.len(), |i| mesh.positions[i], &mesh.indices);
+            let all: f64 = vals.iter().map(|(i, _)| areas[*i]).sum::<f64>().max(f64::MIN_POSITIVE);
+            j["mean"] = json!(vals.iter().map(|(i, v)| v * areas[*i]).sum::<f64>() / all);
             if let Some(t) = below {
-                j["below_share"] = json!(vals.iter().filter(|(_, v)| *v < t).count() as f64 / vals.len() as f64);
+                j["below_share"] = json!(vals.iter().filter(|(_, v)| *v < t).map(|(i, _)| areas[*i]).sum::<f64>() / all);
             }
             let mut thin = vals.clone();
             thin.sort_by(|x, y| x.1.total_cmp(&y.1));
@@ -321,6 +323,19 @@ fn thickness(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         out.push(j);
     }
     Ok(json!({ "units": units_json(&units), "method": a.opt_str("method")?.unwrap_or("rolling_ball"), "values": if method.is_gradient() { "percent" } else { "length" }, "parts": out }).into())
+}
+
+/// The area each of `count` samples stands for: a third of every triangle around it. (Means and shares go by it: how
+/// many samples a face has depends on its mesh.)
+fn areas(count: usize, at: impl Fn(usize) -> glam::DVec3, indices: &[u32]) -> Vec<f64> {
+    let mut areas = vec![0.0; count];
+    for t in indices.as_chunks::<3>().0 {
+        let t = t.map(|i| i as usize);
+        let [a, b, c] = t.map(&at);
+        let third = (b - a).cross(c - a).length() / 6.0;
+        t.iter().for_each(|&i| areas[i] += third);
+    }
+    areas
 }
 
 /// Shown parts by id or name (`parts`), else all shown solid parts.
@@ -360,7 +375,10 @@ fn curvature_map(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         let size = b.bounds.map(|(lo, hi)| (hi - lo).length()).unwrap_or(0.1);
         let values = curvature_values(&b.mesh, size, kind, 1.0 / k);
         let curved: Vec<(usize, f64)> = values.iter().enumerate().filter_map(|(i, v)| v.map(|x| (i, x))).collect();
-        let mut j = json!({ "id": refs::body_id(&b.id), "name": b.name, "samples": values.len(), "flat_share": if values.is_empty() { 0.0 } else { 1.0 - curved.len() as f64 / values.len() as f64 } });
+        let areas = areas(values.len(), |i| glam::Vec3::from(b.mesh.positions[i]).as_dvec3(), &b.mesh.indices);
+        let all: f64 = areas.iter().sum();
+        let flat = if all > 0.0 { 1.0 - curved.iter().map(|(i, _)| areas[*i]).sum::<f64>() / all } else { 0.0 };
+        let mut j = json!({ "id": refs::body_id(&b.id), "name": b.name, "samples": values.len(), "flat_share": flat });
         if !curved.is_empty() {
             let (min, max) = curved.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), (_, v)| (lo.min(*v), hi.max(*v)));
             j["min"] = json!(min);
