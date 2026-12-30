@@ -56,6 +56,7 @@ pub struct ToleranceEditor {
     rows: Vec<Row>,
     next: usize,
     had_rules: bool,
+    scroll: ScrollHandle,
 }
 
 impl Field {
@@ -234,7 +235,7 @@ impl PartStudioView {
             rows.push(row);
         }
         self.close_default_tolerances_picker(cx);
-        self.ui.insp.editor = Some(ToleranceEditor { tab, next: rows.len(), had_rules: !rows.is_empty(), rows });
+        self.ui.insp.editor = Some(ToleranceEditor { tab, next: rows.len(), had_rules: !rows.is_empty(), scroll: ScrollHandle::new(), rows });
         cx.notify();
     }
 
@@ -261,6 +262,7 @@ impl PartStudioView {
             e.next += 1;
             let at = e.rows.partition_point(|r| r.kind <= kind);
             e.rows.insert(at, row);
+            e.scroll.scroll_to_item(at);
         }
         cx.notify();
     }
@@ -270,6 +272,9 @@ impl PartStudioView {
         let units = self.doc.read(cx).session.doc.settings.units;
         let Some(row) = self.ui.insp.editor.as_mut().and_then(|e| e.row(id)).filter(|r| r.choice.is_none()) else { return };
         row.show(&first_rule(choice), units, window, cx);
+        if let Some(e) = &self.ui.insp.editor {
+            e.rows.iter().position(|r| r.id == id).into_iter().for_each(|at| e.scroll.scroll_to_item(at));
+        }
         cx.notify();
     }
 
@@ -354,8 +359,12 @@ impl PartStudioView {
             noshape_ui::form_field(Some(name.into_any_element()), None, noshape_ui::param_value(div().w_full()).child(crate::os_ui::input_h(input, 25.)), Vec::new())
         };
         let hint = "The value of the 'schemaClass' in the map passed to setDimensionedEntities in a custom feature";
-        let reset = crate::os_ui::dimmed(crate::os_ui::secondary_button(SharedString::from(format!("dtol-class-reset-{id}")), "Reset", cx), class.typed(cx).is_none());
-        let update = crate::os_ui::dimmed(crate::os_ui::secondary_button(SharedString::from(format!("dtol-class-update-{id}")), "Update", cx), class.next(cx).is_none());
+        let small = |name: String, label: &'static str, off: bool| {
+            let button = noshape_ui::outlined_word_off(Button::new(SharedString::from(name)).label(label), off);
+            crate::ui_script::mark(button, || format!("button:{label}"))
+        };
+        let reset = small(format!("dtol-class-reset-{id}"), "Reset", class.typed(cx).is_none());
+        let update = small(format!("dtol-class-update-{id}"), "Update", class.next(cx).is_none());
         v_flex()
             .debug_selector(move || format!("dtol-class-{id}"))
             .w_full()
@@ -375,10 +384,7 @@ impl PartStudioView {
     fn render_rule_row(&self, row: &Row, units: &UnitPrefs, cx: &mut Context<Self>) -> AnyElement {
         let id = row.id;
         let text = |d: Div| d.text_size(noshape_ui::text_step(13.33));
-        let take_out = |name: String, tip: &'static str| {
-            let cell = div().id(SharedString::from(name.clone())).debug_selector(move || name).size(noshape_ui::sm(24.)).flex_none().flex().items_center().justify_center().cursor_pointer().text_color(noshape_ui::role::text_secondary());
-            noshape_ui::take_out(cell, px(0.)).tooltip(crate::ui::tooltip(tip))
-        };
+        let x_cell = |name: String, size: Pixels| div().id(SharedString::from(name.clone())).debug_selector(move || name).size(size).flex_none().flex().items_center().justify_center().cursor_pointer().text_color(noshape_ui::role::text_secondary());
         let open = !row.folded;
         let own_arrow = crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., noshape_ui::role::text_secondary());
         let fold = h_flex()
@@ -386,8 +392,10 @@ impl PartStudioView {
             .debug_selector(move || format!("dtol-fold-{id}"))
             .flex_1()
             .min_w_0()
+            .h(noshape_ui::sm(24.))
+            .pl(noshape_ui::text_inset())
             .gap(noshape_ui::between(4.))
-            .map(|d| noshape_ui::fold_title(d, px(0.)))
+            .map(|d| noshape_ui::fold_title(d, noshape_ui::text_inset()))
             .cursor_pointer()
             .child(crate::ui::fold_arrow(open, own_arrow))
             .child(text(div()).min_w_0().truncate().font_weight(noshape_ui::semibold()).child(title_text(row.title())))
@@ -406,7 +414,7 @@ impl PartStudioView {
                 cx.notify();
             }))
         });
-        let head = h_flex().w_full().gap(noshape_ui::between(4.)).child(fold).children(pencil).child(take_out(format!("dtol-remove-{id}"), "Remove tolerance type").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+        let head = h_flex().w_full().gap(noshape_ui::between(4.)).child(fold).children(pencil).child(noshape_ui::take_out(x_cell(format!("dtol-remove-{id}"), noshape_ui::sm(24.)), px(0.)).tooltip(crate::ui::tooltip("Remove tolerance type")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
             if let Some(e) = &mut this.ui.insp.editor {
                 e.rows.retain(|r| r.id != id);
             }
@@ -446,7 +454,7 @@ impl PartStudioView {
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.toggle_symmetrical(id, i, window, cx)))
         };
         let line = || h_flex().w_full().gap(noshape_ui::between(8.));
-        let spare = || div().size(noshape_ui::sm(24.)).flex_none();
+        let spare = || div().size(noshape_ui::md(24.)).flex_none();
         let table_head = |last: bool| {
             let name = |t: &'static str| cell(div()).child(div().ml(noshape_ui::text_inset()).child(t));
             let head = line().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary());
@@ -481,7 +489,7 @@ impl PartStudioView {
             Some(_) => {
                 let single = row.lines.len() < 2;
                 let rows = row.lines.iter().enumerate().map(|(i, l)| {
-                    let remove = take_out(format!("dtol-range-{id}-{i}"), "Remove").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    let remove = x_cell(format!("dtol-range-{id}-{i}"), noshape_ui::md(24.)).map(|d| if noshape_ui::floating() { crate::os_ui::row_x(d) } else { d.child("×") }).tooltip(crate::ui::tooltip("Remove")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(row) = this.ui.insp.editor.as_mut().and_then(|e| e.row(id)).filter(|r| i < r.lines.len()) {
                             row.lines.remove(i);
                         }
@@ -495,7 +503,7 @@ impl PartStudioView {
                     line().children(sizes).child(toggle(i, l)).child(cell(div()).child(l.upper.input.clone())).child(cell(div()).child(lower(l))).child(end).into_any_element()
                 });
                 let view = cx.entity();
-                let add = Button::new(SharedString::from(format!("dtol-add-range-{id}"))).label("Add range").dropdown_caret(true).map(noshape_ui::outlined_word);
+                let add = Button::new(SharedString::from(format!("dtol-add-range-{id}"))).label("Add range").dropdown_caret(true).map(noshape_ui::outlined_pick);
                 let add = crate::os_ui::choice_button(add, move |m, _, _| {
                     [Sizes::UpTo(0.), Sizes::Over(0.)].into_iter().fold(m, |m, sizes| {
                         let view = view.clone();
@@ -528,8 +536,8 @@ impl PartStudioView {
         let incomplete = editor.rules(cx).is_none();
         let rows: Vec<AnyElement> = editor.rows.iter().map(|r| self.render_rule_row(r, &units, cx)).collect();
         let taken: Vec<RuleType> = editor.rows.iter().map(|r| r.kind).collect();
-        let empty = editor.rows.is_empty().then(|| div().debug_selector(|| "dtol-empty".into()).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child("No tolerances here yet. Add a tolerance type to begin."));
-        let add = crate::os_ui::choice_button(Button::new("dtol-add").label("Add tolerance type").dropdown_caret(true).map(noshape_ui::outlined_word), move |mut m, window, cx| {
+        let empty = editor.rows.is_empty().then(|| div().debug_selector(|| "dtol-empty".into()).ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child("No tolerances here yet. Add a tolerance type to begin."));
+        let add = crate::os_ui::choice_button(Button::new("dtol-add").label("Add tolerance type").dropdown_caret(true).map(noshape_ui::outlined_pick), move |mut m, window, cx| {
             let item = |label: &'static str, kind: RuleType| {
                 let view = view.clone();
                 OsMenuItem::new(label).on_click(move |_, window, cx| view.update(cx, |this, cx| this.add_tolerance_type(kind, window, cx)))
@@ -543,10 +551,12 @@ impl PartStudioView {
         let last = rows.len().saturating_sub(1);
         let rules = v_flex()
             .id("dtol-rules")
+            .debug_selector(|| "dtol-rules".into())
             .w(noshape_ui::length::panel_wide())
             .flex_none()
             .h_full()
             .overflow_y_scroll()
+            .track_scroll(&editor.scroll)
             .p(px(side))
             .gap(noshape_ui::between(12.))
             .children(empty)
@@ -557,7 +567,8 @@ impl PartStudioView {
             .min_w_0()
             .h_full()
             .overflow_y_scroll()
-            .p(px(side))
+            .py(px(side))
+            .px(px(side) + noshape_ui::text_inset())
             .gap(noshape_ui::between(12.))
             .border_l_1()
             .border_color(line)

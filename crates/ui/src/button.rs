@@ -120,6 +120,17 @@ pub fn off_button(button: Button, off: bool, classic: f32) -> Button {
     }
 }
 
+/// An [`crate::outlined_word`] that waits while `off`: it keeps its fill, its word turns grey.
+pub fn outlined_word_off(button: Button, off: bool) -> Button {
+    let button = crate::outlined_word(button);
+    if !off || !crate::floating() {
+        return button.disabled(off);
+    }
+    let (fill, text) = (crate::field_fill(), t().button.off_text);
+    let (fill, text) = (paint(fill), paint(text));
+    button.custom(ButtonCustomVariant::solid(fill, text, fill, fill, (fill, text))).cursor_default()
+}
+
 /// A line of text, or a button a screen draws itself, that has nothing to do while `off` (see [`off_button`]).
 pub fn off_label<E: Styled>(label: E, off: bool, classic: f32) -> E {
     match (off, crate::floating()) {

@@ -439,12 +439,13 @@ impl PartStudioView {
     pub(super) fn render_default_tolerances_section(&self, cx: &App) -> Option<AnyElement> {
         let applied = self.applied_tolerances(cx)?;
         if applied.is_empty() {
-            let line = match applied {
-                AppliedTolerances::Missing => "The Variable Studio with these tolerances was deleted",
-                _ => "This Variable Studio has no default tolerances yet",
-            };
-            let line = div().debug_selector(|| "dtol-none".into()).mt(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child(line);
-            return Some(noshape_ui::pane_error(line).into_any_element());
+            let line = div().debug_selector(|| "dtol-none".into()).mt(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(14.));
+            if let AppliedTolerances::Missing = applied {
+                let line = line.text_color(noshape_ui::role::text_invalid()).child("The Variable Studio with these tolerances was deleted");
+                return Some(noshape_ui::pane_error(line).into_any_element());
+            }
+            let line = line.ml(noshape_ui::text_inset()).text_color(noshape_ui::role::text_secondary()).child("This Variable Studio has no default tolerances yet");
+            return Some(line.into_any_element());
         }
         Some(Self::tolerance_groups(applied.groups(&self.doc.read(cx).session.doc.settings.units)))
     }

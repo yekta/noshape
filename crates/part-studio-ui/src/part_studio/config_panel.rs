@@ -3317,7 +3317,7 @@ impl PartStudioView {
                 .border_color(noshape_ui::role::border_field())
                 .map(noshape_ui::table_name)
                 .child(crate::ui::glyph("ui-chevron-down", 10., pal.text))
-                .child(div().text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(pal.text).child(title))
+                .child(noshape_ui::name_beside(div(), noshape_ui::between(4.)).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(pal.text).child(title))
         };
         let cell = |t: String, bold: bool| div().w(noshape_ui::length::column()).h(noshape_ui::md(34.)).flex_none().flex().items_center().justify_center().border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.)).text_color(pal.text).when(bold, |d| d.font_weight(noshape_ui::bold()).bg(crate::theme::p().table_header)).child(t);
         let n = letters.len();

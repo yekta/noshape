@@ -1018,6 +1018,12 @@ pub fn outlined_word(button: Button) -> Button {
     if floating() { button.px(px(t().space.md)) } else { button }
 }
 
+/// An [`outlined`] button that opens a list: its word begins where a dropdown's value does.
+pub fn outlined_pick(button: Button) -> Button {
+    let button = outlined(button);
+    if floating() { button.pl(px(t().select.left)).pr(px(t().select.right)) } else { button }
+}
+
 /// A button of the kit's as high as a field, whose own corner is a lower button's.
 pub fn tall_button(button: Button) -> Button {
     if floating() { button.rounded(px(t().radius.control)) } else { button }

@@ -3616,14 +3616,16 @@ fn a_variable_studios_default_tolerances_are_edited(cx: &mut TestAppContext) {
 
     click(cx, "dtol-edit");
     add(cx, RuleType::CustomLinear);
-    add(cx, RuleType::Angular);
-    let tops = [0, 2, 1].map(|id| l.bounds(cx, &format!("dtol-rule-{id}")).unwrap_or_else(|| panic!("no rule {id}")).top());
-    assert!(tops.is_sorted(), "the menu's order, not the order they were added in: {tops:?}");
     assert!(l.bounds(cx, "dtol-class-1").is_some(), "a new class asks for its name");
+    let (list, update) = (l.bounds(cx, "dtol-rules").unwrap(), l.bounds(cx, "dtol-class-update-1").unwrap());
+    assert!(update.top() >= list.top() && update.bottom() <= list.bottom(), "a new type is in sight: {update:?} in {list:?}");
     gpui_kit::VisualTestContext::from_window(l.window, cx).simulate_input("Press fit");
     draw(cx, l.window);
     click(cx, "dtol-class-update-1");
     assert!(l.bounds(cx, "dtol-class-1").is_none());
+    add(cx, RuleType::Angular);
+    let tops = [0, 2, 1].map(|id| l.bounds(cx, &format!("dtol-rule-{id}")).unwrap_or_else(|| panic!("no rule {id}")).top());
+    assert!(tops.is_sorted(), "the menu's order, not the order they were added in: {tops:?}");
     click(cx, "dtol-remove-2");
     click(cx, "dtol-kind-1-0");
     click(cx, "dtol-save");
