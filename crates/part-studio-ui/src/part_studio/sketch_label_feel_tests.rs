@@ -687,10 +687,13 @@ fn a_dimensions_value_gives_way_to_a_line_past_its_plate(cx: &mut TestAppContext
         if (hover.is_some() && hover == taken, value) != (wins, !wins) {
             wrong.push(format!("a line from {a:?} to {b:?}, the pointer at {off:?}: hover {hover:?}, the value lit {value} (live the {})", if wins { "line" } else { "value" }));
         }
-        let pressed = cx.update(|cx| {
+        let [pressed, twice] = [1, 2].map(|clicks| cx.update(|cx| {
             let v = view.read(cx);
-            v.dim_label_yields(crate::part_studio::sketch::dim_label_hit(cid), middle + off, true, v.viewport.read(cx), cx)
-        });
+            v.dim_label_yields(crate::part_studio::sketch::dim_label_hit(cid), middle + off, clicks, v.viewport.read(cx), cx)
+        }));
+        if twice {
+            wrong.push(format!("a line from {a:?} to {b:?}, double-clicked at {off:?}: the value gives way"));
+        }
         if pressed != takes_press {
             wrong.push(format!("a line from {a:?} to {b:?}, pressed at {off:?}: the value gives way {pressed}"));
         }
@@ -918,4 +921,47 @@ fn a_splines_clicks_over_the_sketchs_own_face_all_count(cx: &mut TestAppContext)
         })
     });
     assert_eq!(points, Some(3), "a spline through the three clicks");
+}
+
+/// Live2 hm1228-sk-ofsstep s96: a double-click in a value's box opens it though the first click took the line past its
+/// plate (189 double-clicks of 189 in live's takes).
+#[gpui::test]
+fn a_double_click_beside_a_line_opens_the_value(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "value-double", Tool::Line);
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (700., 400.));
+    keys(cx, window, &["escape", "escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Dimension, w, cx))).unwrap();
+    draw(cx, window);
+    click(cx, window, &view, (570., 400.));
+    click(cx, window, &view, (600., 500.));
+    keys(cx, window, &["enter", "escape", "escape"]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Line, w, cx))).unwrap();
+    draw(cx, window);
+    let middle = label_at(cx, &view).expect("the length's value");
+    let cid = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.constraints().find(|c| c.kind.is_dimension()).map(|c| c.id)).expect("the length");
+    click(cx, window, &view, (middle.x - 60., middle.y + 18.));
+    click(cx, window, &view, (middle.x + 60., middle.y + 18.));
+    keys(cx, window, &["escape", "escape"]);
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let pointer = Pointer::new(cx, window, &view);
+    let at = middle + DVec2::new(0., 15.);
+    pointer.move_to(cx, &view, at);
+    assert!(cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().hover).is_some(), "the line lights there");
+    let p = pointer.window_point(cx, at);
+    for count in [1, 2] {
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        vcx.simulate_event(gpui_kit::MouseDownEvent { position: p, modifiers: Modifiers::default(), button: gpui_kit::MouseButton::Left, click_count: count, first_mouse: false });
+        vcx.simulate_event(gpui_kit::MouseUpEvent { position: p, modifiers: Modifiers::default(), button: gpui_kit::MouseButton::Left, click_count: count });
+        draw(cx, window);
+        let open = cx.update(|cx| view.read(cx).dim_input.as_ref().map(|(c, _, _)| *c));
+        assert_eq!(open, (count == 2).then_some(cid), "after click {count}");
+    }
 }
