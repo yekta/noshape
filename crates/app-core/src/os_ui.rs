@@ -252,7 +252,7 @@ fn search_row(sign: &'static str, input: gpui_kit::component::input::Input, end:
 fn search_typed(sign: &'static str, input: gpui_kit::component::input::Input, cx: &App) -> [Div; 2] {
     let t = noshape_ui::t();
     let input = input.appearance(false).small().text_size(px(t.font.size.body)).px(px(0.));
-    [noshape_ui::tree_sign(div()).child(crate::assets::icon(sign, t.size.icon_small, cx)), div().flex_1().min_w_0().child(input)]
+    [noshape_ui::tree_sign(div()).debug_selector(|| "field-sign".into()).child(crate::assets::icon(sign, t.size.icon_small, cx)), div().flex_1().min_w_0().child(input)]
 }
 
 /// The arrow in a [`search_field_more`] that opens more to search by, `on` while some of it is set.
@@ -612,7 +612,7 @@ pub fn query_field(id: impl Into<ElementId>, label: impl Into<SharedString>, tip
     let label: SharedString = label.into();
     let tip = tip.unwrap_or_else(|| label.clone());
     if noshape_ui::floating() {
-        return named_box(id, label, tip).child(noshape_ui::picks_box("picks", picking, rows));
+        return named_box(id, label, tip, picking != Picking::Active).child(noshape_ui::picks_box("picks", picking, rows));
     }
     let pal = p();
     plain_box(id, label, tip, picking == Picking::Active, rows).when(picking == Picking::Error, |d| d.bg(pal.error_fill).border_color(pal.error))
@@ -622,14 +622,15 @@ pub fn query_field(id: impl Into<ElementId>, label: impl Into<SharedString>, tip
 pub fn result_box(id: impl Into<ElementId>, label: impl Into<SharedString>, active: bool, rows: Vec<AnyElement>) -> Stateful<Div> {
     let label: SharedString = label.into();
     if noshape_ui::floating() {
-        return named_box(id, label.clone(), label).child(noshape_ui::found_box(rows));
+        return named_box(id, label.clone(), label, false).child(noshape_ui::found_box(rows));
     }
     plain_box(id, label.clone(), label, active, rows)
 }
 
-fn named_box(id: impl Into<ElementId>, label: SharedString, tip: SharedString) -> Stateful<Div> {
+/// A field under its name; `takes`: a click on either does something.
+fn named_box(id: impl Into<ElementId>, label: SharedString, tip: SharedString, takes: bool) -> Stateful<Div> {
     let name = div().id("query-label").tooltip(crate::ui::tooltip(tip)).child(noshape_ui::form_label().child(label));
-    gpui_kit::component::v_flex().id(id).group(noshape_ui::PICKS).cursor_pointer().gap(px(noshape_ui::label_gap())).child(name)
+    gpui_kit::component::v_flex().id(id).group(noshape_ui::PICKS).when(takes, |d| d.cursor_pointer()).gap(px(noshape_ui::label_gap())).child(name)
 }
 
 fn plain_box(id: impl Into<ElementId>, label: SharedString, tip: SharedString, active: bool, rows: Vec<AnyElement>) -> Stateful<Div> {

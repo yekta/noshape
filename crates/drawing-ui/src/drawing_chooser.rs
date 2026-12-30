@@ -1579,6 +1579,7 @@ impl DrawingEditor {
             let header = h_flex()
                 .px(px(noshape_ui::side_room(6.)))
                 .py(noshape_ui::spaced(4.))
+                .when(noshape_ui::floating(), |d| d.pt(noshape_ui::line_room(0.)))
                 .joined()
                 .gap(noshape_ui::between(4.))
                 .child(v_flex().flex_1().min_w_0().pl(noshape_ui::text_inset()).child(div().truncate().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(18.)).font_weight(noshape_ui::semibold()).child(crate::ui::user_text(doc_name))).child(h_flex().h(noshape_ui::text_line(12.)).gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_hint()).child(crate::assets::icon("branch", 12., cx)).child(crate::ui::user_text(place))))

@@ -172,6 +172,7 @@ impl AssemblyView {
                         .border_color(if picking { pal.accent } else { noshape_ui::role::border_subtle() })
                         .when(picking, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_soft())))
                         .map(noshape_ui::line_box).map(noshape_ui::choice_box)
+                        .map(|d| noshape_ui::answering(d, picking))
                         .cursor_pointer()
                         .child(crate::assets::icon("image", 16., cx))
                         .child(div().flex_1().truncate().text_size(noshape_ui::text_step(13.33)).text_color(if s.image.is_some() { noshape_ui::role::text_label() } else { noshape_ui::role::text_hint() }).child(s.image.as_ref().map_or("Select image…".to_string(), |i| i.name().to_string())))

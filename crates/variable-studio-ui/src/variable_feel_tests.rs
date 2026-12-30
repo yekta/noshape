@@ -564,3 +564,21 @@ fn in_the_new_look_an_inputs_names_stand_in_line_with_its_title(cx: &mut TestApp
         }
     }
 }
+
+/// The panel's title stands 8 px inside the message box under it.
+#[gpui::test]
+fn in_the_new_look_the_configurations_title_stands_inside_the_message(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_configurations_title_stands_inside_the_message", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, _) = studio(cx, "config-title");
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    draw(&mut cx, window);
+    if cx.debug_bounds("vs-config-panel").is_none() {
+        let button = cx.debug_bounds("vs-config-tab").expect("the button");
+        cx.simulate_click(button.center(), gpui_kit::Modifiers::default());
+        draw(&mut cx, window);
+    }
+    let (title, message) = (cx.debug_bounds("vs-config-title").expect("the title"), cx.debug_bounds("vs-config-message").expect("the message"));
+    assert_eq!(title.left() - message.left(), px(noshape_ui::t().space.sm), "{title:?} over {message:?}");
+}

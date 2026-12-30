@@ -546,7 +546,7 @@ impl DrawingEditor {
                 .map(|d| noshape_ui::answering(noshape_ui::pane_picks(d, active), active))
                 .cursor_pointer()
                 .when_some(caption, |e, c| e.child(div().pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(11.)).text_color(muted).child(c)))
-                .child(h_flex().justify_between().text_size(noshape_ui::text_step(13.)).text_color(if filled { ink } else { muted }).child(text).when(filled && caption.is_some(), |e| e.child(div().text_color(faint).map(noshape_ui::take_sign))))
+                .child(h_flex().justify_between().text_size(noshape_ui::text_step(13.)).text_color(match (filled, noshape_ui::floating()) { (true, _) => ink, (false, true) => noshape_ui::role::text_hint(), (false, false) => muted }).child(text).when(filled && caption.is_some(), |e| e.child(div().text_color(faint).map(noshape_ui::take_sign))))
         };
         let chevron = crate::ui::fold_arrow(!editing, crate::ui::glyph(if editing { "chevron-right" } else { "chevron-down" }, 14., ink));
         let view_row = h_flex()
@@ -554,6 +554,7 @@ impl DrawingEditor {
             .tooltip(crate::ui::tooltip(tip))
             .h(noshape_ui::sm(26.))
             .px(noshape_ui::spaced(4.))
+            .when(noshape_ui::floating(), |d| d.px_0().ml(px(noshape_ui::t().space.xs)).mr(noshape_ui::spaced(6.)).mb(px(noshape_ui::t().space.xxs)))
             .joined()
             .gap(noshape_ui::between(2.))
             .rounded(noshape_ui::sm_corner(0.))

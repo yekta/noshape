@@ -487,7 +487,7 @@ impl AssemblyView {
         // Live: 106 px of rows in the 105 px group, so it scrolls a little
         // and shows its scrollbar.
         hierarchy = hierarchy.child(div().h(room(4.)).flex_none());
-        let mut body = v_flex().child(Self::std_scrolled(div().relative().child(hierarchy), "std-hier-sb", &self.ui.std.hier_scroll, rows_high(105., 4.), cx)).child(rule());
+        let mut body = v_flex().when(newer && !editing, |d| d.pt(px(noshape_ui::t().space.xs))).child(Self::std_scrolled(div().relative().child(hierarchy), "std-hier-sb", &self.ui.std.hier_scroll, rows_high(105., 4.), cx)).child(rule());
         let Some(c) = standard::component(&spec) else { return (body.into_any_element(), None) };
         // Group 2 (114 px, scrolls): the component's parameters, 146 px selects.
         let mut params: Vec<AnyElement> = Vec::new();
@@ -570,7 +570,7 @@ impl AssemblyView {
         let small_button = |id: &'static str| {
             let button = div().id(id);
             if newer {
-                return noshape_ui::icon_tool(button.h(noshape_ui::md(24.)).ml(noshape_ui::spaced(3.)), true, false, [noshape_ui::role::surface_well(); 2]);
+                return noshape_ui::icon_tool(button.h(noshape_ui::md(24.)).rounded(px(noshape_ui::t().radius.control)).ml(noshape_ui::spaced(3.)), true, false, [noshape_ui::role::surface_well(); 2]);
             }
             button
                 .w(noshape_ui::text_width(32.))

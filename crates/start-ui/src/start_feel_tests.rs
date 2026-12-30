@@ -707,6 +707,7 @@ fn in_the_new_look_both_groups_tiles_are_as_far_under_their_headings(cx: &mut Te
     assert_eq!(gap("recent-caption", "recent-tile:0"), gap("folders-caption", "folder-tile:Parts"));
     if noshape_ui::floating() {
         assert_eq!(bounds(cx, w, "recent-chevron").center().x, bounds(cx, w, "folders-chevron").center().x, "the two arrows under each other");
+        assert_eq!(bounds(cx, w, "recent-name").left(), bounds(cx, w, "folders-name").left(), "the two names under each other");
     }
 }
 
@@ -777,6 +778,12 @@ fn every_box_of_the_documents_page_stands_on_the_scale(cx: &mut TestAppContext) 
         // The labels' search field is as wide as the picture over it.
         if panel == DocPanel::Details {
             ruler.list(Some(bounds(cx, window, "details-picture")));
+            if noshape_ui::floating() {
+                let middle = bounds(cx, window, "field-sign").center().x;
+                for icon in ["details-labels-arrow", "label-create-icon"] {
+                    assert_eq!(bounds(cx, window, icon).center().x, middle, "{icon} under the search field's icon");
+                }
+            }
         } else {
             ruler.list(None);
         }

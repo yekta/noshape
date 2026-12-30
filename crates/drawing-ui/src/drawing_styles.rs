@@ -84,7 +84,7 @@ impl DrawingEditor {
             .children(input.map(|g| crate::ui_script::mark(div(), move || format!("field:{}", ["Text gap", "Geometry gap", "Extension past line"][k.min(2)])).flex_1().child(Input::new(&g).appearance(false).small())));
         if floating {
             // The arrows stand over the field's right end, which nothing is typed in.
-            return div().relative().child(field.pr(noshape_ui::length::slot_sm())).children(arrows).into_any_element();
+            return div().relative().child(field.pr(noshape_ui::field_arrows_room())).children(arrows).into_any_element();
         }
         field
             .child(v_flex().children(arrows))

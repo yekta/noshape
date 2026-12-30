@@ -4283,7 +4283,7 @@ impl AssemblyView {
             .collect();
         // Live dom dialog-animate: the chip box, 5 px, then 26 px rows.
         // Clicking it (or the mate's row) opens "Select degree of freedom".
-        let dof_box = os::query_box("anim-dof", "Mate DOF to animate", true, chip_rows).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_dof_chooser(cx)));
+        let dof_box = os::query_box("anim-dof", "Mate DOF to animate", true, chip_rows).cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_dof_chooser(cx)));
         let mut body = v_flex().px(noshape_ui::inset(3.)).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(2.)).child(dof_box).child(div().h(noshape_ui::spaced(5.)));
         if chooser_open && dofs.len() > 1 {
             // Live (dom/animate-dof-chooser-cylindrical.txt): `div.mate-dof-chooser`,
@@ -4326,7 +4326,7 @@ impl AssemblyView {
             .small()
             .w(noshape_ui::text_width(110.))
             .px(px(0.))
-            .when(noshape_ui::floating(), |b| b.w_full().h_full().rounded(px(noshape_ui::t().radius.control)))
+            .when(noshape_ui::floating(), |b| b.w_full().h(noshape_ui::md(0.) - 2. * noshape_ui::hairline()).rounded(px(noshape_ui::t().radius.control)))
             .child(h_flex().w_full().pl(noshape_ui::typed_side(6.)).pr(noshape_ui::spaced(6.)).child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(pb_label)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary())))
             .os_dropdown_menu("anim-playback-dd", true, move |mut menu, _, _| {
                 for (label, v) in [("Single", Playback::Single), ("Reciprocate", Playback::Reciprocate), ("Loop", Playback::Loop)] {
@@ -4926,6 +4926,7 @@ impl AssemblyView {
                     .when(k % 2 == 1 && !noshape_ui::floating(), |d| d.bg(noshape_ui::role::assembly_stripe()))
                     .when(k == ix && noshape_ui::floating(), |d| d.bg(noshape_ui::role::assembly_stripe()))
                     .map(noshape_ui::list_item)
+                    .when(k == ix, |d| noshape_ui::answering(d, false))
                     .child(div().truncate().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).when(k == ix, |d| d.font_weight(noshape_ui::bold())).child(labels[k].clone()))
                     // Hovering a row pre-highlights its entity or instance.
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
@@ -5438,7 +5439,10 @@ impl AssemblyView {
         }
         for (id, ix, lo, hi) in hits {
             let editing = self.ui.value_edit.as_ref().filter(|(m, d, ..)| *m == id && *d == ix).map(|(_, _, st, _)| st.clone());
-            let hit = div().id(SharedString::from(format!("mv-{}-{ix}", id.0))).absolute().left(px(lo.x as f32 - 3.)).top(px(lo.y as f32 - 3.)).w(px((hi.x - lo.x) as f32 + 6.)).h(px((hi.y - lo.y) as f32 + 6.));
+            let (wide, high) = ((hi.x - lo.x) as f32, (hi.y - lo.y) as f32);
+            let beside = |length: f32| if noshape_ui::floating() { ((noshape_ui::t().size.xs.height - length) / 2.).max(3.) } else { 3. };
+            let (side, over) = (beside(wide), beside(high));
+            let hit = div().id(SharedString::from(format!("mv-{}-{ix}", id.0))).absolute().left(px(lo.x as f32 - side)).top(px(lo.y as f32 - over)).w(px(wide + 2. * side)).h(px(high + 2. * over));
             out.push(
                 match editing {
                     Some(st) => hit.child(div().w(noshape_ui::length::field_sm()).bg(noshape_ui::role::surface_panel()).child(Input::new(&st).xsmall().map(noshape_ui::name_field))),

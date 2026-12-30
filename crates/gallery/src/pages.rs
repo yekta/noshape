@@ -247,7 +247,7 @@ fn dialogs() -> Vec<Div> {
     let typed = |value: &'static str| setting_box(div().h_flex().px(typed_side(0.))).child(value);
     let number = div()
         .relative()
-        .child(typed("1.5 mm").pr(length::slot_sm()))
+        .child(typed("1.5 mm").pr(field_arrows_room()))
         .children([true, false].map(|up| field_arrow(div().id(named(if up { "up" } else { "down" })), up, caret(up))));
     let header = |name: &'static str, blocked: bool| {
         let nothing = || div().into_any_element();

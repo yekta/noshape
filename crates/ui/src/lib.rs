@@ -25,6 +25,8 @@ mod icon;
 #[cfg(test)]
 mod focus_tests;
 #[cfg(test)]
+mod room_tests;
+#[cfg(test)]
 mod inset_tests;
 #[cfg(test)]
 mod joined_tests;

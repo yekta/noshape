@@ -125,7 +125,7 @@ impl DrawingEditor {
         let bottom = h_flex()
             .gap(noshape_ui::room(7.))
             .child(Button::new("dr-sf-lay").label(lay.map(|l| l.glyph()).unwrap_or(" ")).small().map(noshape_ui::outlined).dropdown_caret(true).tooltip("Direction lay").os_dropdown_menu("dr-sf-lay-dd", false, move |m, w, cx| fill_os_menu(m, &lays, &ed2, w, cx)))
-            .child(Button::new("dr-sf-add").label("+").small().map(noshape_ui::outlined).tooltip("Add row").on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+            .child(Button::new("dr-sf-add").label("+").small().when(noshape_ui::floating(), |b| b.w(noshape_ui::md(0.))).map(noshape_ui::outlined).tooltip("Add row").on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                 let e = this.input("", window, cx);
                 if let Some(Panel::SurfaceFinish { right, .. }) = &mut this.panel {
                     right.push(e);

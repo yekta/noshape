@@ -2093,14 +2093,14 @@ impl StartView {
             .id("label-create")
             .h(noshape_ui::md(31.))
             .gap(px(noshape_ui::icon_gap(6.)))
-            .pl(side(20.))
+            .pl(if noshape_ui::floating() { side(15.) + px(noshape_ui::t().search.left) } else { side(20.) })
             .cursor_pointer()
-            .child(os::label_add_icon(20., pal.text, cx))
+            .child(div().debug_selector(|| "label-create-icon".into()).child(os::label_add_icon(20., pal.text, cx)))
             .child(div().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(pal.text).child("Create new label"))
             .on_click(move |_, window, cx| v.update(cx, |t, cx| t.create_label(Some(p2.clone()), window, cx)));
         // In the new look the row lights up under the line, not with it.
         let create = if noshape_ui::floating() {
-            noshape_ui::start_panel_section(div().pt(px(noshape_ui::t().space.xs))).child(noshape_ui::fold_title(create, side(20.))).into_any_element()
+            noshape_ui::start_panel_section(div().pt(px(noshape_ui::t().space.xs))).child(noshape_ui::fold_title(create, side(15.) + noshape_ui::text_inset())).into_any_element()
         } else {
             noshape_ui::start_panel_section(create).into_any_element()
         };
@@ -2348,10 +2348,12 @@ impl StartView {
                                 .id("details-labels-toggle")
                                 .gap(px(noshape_ui::icon_gap(6.)))
                                 .cursor_pointer()
+                                // In line with the icon in the search field under it.
+                                .when(noshape_ui::floating(), |d| d.pl(px(noshape_ui::t().search.left)))
                                 .map(noshape_ui::start_panel_heading)
                                 .map(|d| noshape_ui::fold_title(d, noshape_ui::text_inset()))
                                 .when(noshape_ui::floating(), |d| d.h(noshape_ui::xs(20.)).rounded(px(noshape_ui::t().size.xs.radius)))
-                                .child(crate::ui::fold_arrow(self.details_labels_open, os::glyph(if self.details_labels_open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text)))
+                                .child(noshape_ui::tree_sign(div()).debug_selector(|| "details-labels-arrow".into()).child(crate::ui::fold_arrow(self.details_labels_open, os::glyph(if self.details_labels_open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text))))
                                 .child("Document labels")
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.details_labels_open = !this.details_labels_open;
@@ -3416,7 +3418,7 @@ impl StartView {
                                         // Only the chevron folds it (live: a click on the word does nothing).
                                         .child(div().id("folders-chevron").debug_selector(|| "folders-chevron".into()).cursor_pointer().map(|d| noshape_ui::row_fold(d, crate::ui::fold_arrow(expanded, os::glyph(if expanded { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text)))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_folders(cx))))
                                         .child(os::page_icon(os::GLYPH_FOLDER, 20., pal.text, cx))
-                                        .child(div().when(!noshape_ui::floating(), |d| d.ml(noshape_ui::spaced(1.))).child(caption)),
+                                        .child(div().debug_selector(|| "folders-name".into()).when(!noshape_ui::floating(), |d| d.ml(noshape_ui::spaced(1.))).child(caption)),
                                 )
                                 .child(div().flex_1())
                                 .when(expanded, |d| d.child(self.render_view_toggles(cx))),
@@ -3615,7 +3617,7 @@ impl StartView {
                         .map(|d| noshape_ui::fold_title(d, noshape_ui::caption_side(23.)))
                         .child(div().debug_selector(|| "recent-chevron".into()).when(noshape_ui::floating(), |d| d.w(noshape_ui::xs(0.)).flex().flex_none().justify_center()).child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text))))
                         .child(os::page_icon(os::GLYPH_RECENT, 20., pal.text, cx))
-                        .child(div().when(!noshape_ui::floating(), |d| d.ml(noshape_ui::spaced(1.))).child("Last opened by me"))
+                        .child(div().debug_selector(|| "recent-name".into()).when(!noshape_ui::floating(), |d| d.ml(noshape_ui::spaced(1.))).child("Last opened by me"))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.recent_open = !this.recent_open;
                             cx.notify();

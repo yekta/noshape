@@ -322,7 +322,7 @@ fn table_tick(id: impl Into<gpui_kit::ElementId>, label: &'static str, on: bool)
         return crate::ui::os_checkbox(id, label, on);
     }
     let named = (!label.is_empty()).then(|| div().child(label));
-    h_flex().id(id).h_full().flex_none().gap(noshape_ui::between(6.)).cursor_pointer().child(crate::os_ui::checkbox_box(on)).children(named).map(noshape_ui::check_item)
+    h_flex().id(id).map(|d| if noshape_ui::floating() { d.h(noshape_ui::sm(36.)) } else { d.h_full() }).flex_none().gap(noshape_ui::between(6.)).cursor_pointer().child(crate::os_ui::checkbox_box(on)).children(named).map(noshape_ui::check_item)
 }
 
 /// The end of a column's name, for its [`table_tick`]: as high as the name's cell where the tick is a line that lights up.

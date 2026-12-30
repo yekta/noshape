@@ -180,7 +180,7 @@ pub fn appearance_named(row: Div, name: &'static str, field: Div) -> Div {
         return row.child(appearance_label(div().w(px(12.)).flex_none().pl(px(2.)).pt(px(6.)).h(px(21.)).child(name))).child(field);
     }
     let sign = div().absolute().left(px(t().space.sm - t().size.border)).top_0().bottom_0().flex().items_center();
-    row.child(field.child(appearance_label(sign.child(name)).text_color(paint(t().text.secondary))))
+    row.child(field.child(appearance_label(sign.child(name)).text_color(paint(t().text.primary))))
 }
 
 /// How far in a value begins behind its name in the field.
@@ -202,7 +202,11 @@ pub fn appearance_label<E: Styled>(name: E) -> E {
 
 /// The line under the setting with a list.
 pub fn appearance_choice<E: Styled>(field: E) -> E {
-    field.rounded(px(if t().field.style == FieldStyle::Filled { t().radius.control } else { 0. })).border_0().border_b_1().border_color(paint(a().line))
+    let line = paint(a().line);
+    match t().field.style {
+        FieldStyle::Underlined => field.rounded(px(0.)).border_0().border_b_1().border_color(line),
+        FieldStyle::Filled => field.rounded(px(t().radius.control)).border_1().border_color(line),
+    }
 }
 
 /// The slider's line, stronger while the pointer is on the slider, the `group`.

@@ -4346,6 +4346,7 @@ impl AssemblyView {
             .border_color(if missing { red } else { pal.border })
             .map(noshape_ui::choice_box)
             .when(missing, |d| d.bg(noshape_ui::wrong(noshape_ui::role::danger_soft())))
+            .map(|d| noshape_ui::answering(d, s.picking))
             .cursor_pointer()
             .child(div().opacity(if replacement.is_some() { 1.0 } else { 0.4 }).child(crate::assets::icon("part", noshape_ui::field_sign(20.), cx)))
             .child(match replacement {
@@ -5251,6 +5252,7 @@ impl AssemblyView {
             .border_b_1()
             .border_color(pal.border)
             .map(noshape_ui::choice_box)
+            .map(|d| noshape_ui::answering(d, false))
             .cursor_pointer()
             // Live (explode-step-dialog-edit).
             .tooltip(crate::ui::tooltip("Explode step type"))

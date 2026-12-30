@@ -204,7 +204,7 @@ impl AssemblyView {
             .collect();
         // Live (the Part Studio's component, behaviours 419 / analysis 81):
         // a finished check without overlaps reads "No interferences".
-        let none = d.nothing_found().then(|| crate::os_ui::result_row("aintf-none", "No interferences").text_color(noshape_ui::role::text_secondary()).into_any_element());
+        let none = d.nothing_found().then(|| crate::os_ui::result_row("aintf-none", "No interferences").text_color(if noshape_ui::floating() { noshape_ui::role::text_primary() } else { noshape_ui::role::text_secondary() }).into_any_element());
         let rows: Vec<AnyElement> = none
             .into_iter()
             .chain(self.interference_rows(d, cx).into_iter()            .map(|(k, label, size)| {
