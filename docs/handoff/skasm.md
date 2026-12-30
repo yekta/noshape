@@ -4,20 +4,20 @@
 
 On main for 0.4.125: the same value gives the same sketch every run; a slotted path's end (three tickets, last commit 58ac6a2b36).
 
-**1. The offset stack** is on main, a0a798b1ce (33 commits, 23:12); its tickets are ticked. Named exceptions, right on main before and not now: feel-hook t1/t2 s240, edgecoin t1/t2 s213, edgemid2 t1/t2 s495 (PLAYER-PLANE-UNDO, the headless player), planeedge2 t1/t2 s88, linetwice t1 s45, ofstrim39 s63.
+**1. The offset stack** is on main, a0a798b1ce (33 commits, 23:12); its tickets are ticked. No recording is known to have got worse with it. (Corrected 23:20: the replay I had called main's was agent/skasm-planekept's, base 9b98649263 plus its five commits, which main never had.) Still wrong, cured only on planekept: planeedge2 t1/t2 s88 (029d30142f), linetwice t1 s45 (d4df1f1a90), feel-hook t1/t2 s240 (8a7153f14c, the app, SKETCH-DIM-CURVE-OWN-POINT), edgecoin t1/t2 s213 and edgemid2 t1/t2 s495 (8e2c7bd676, the player). ofstrim39 s63 is core's SKETCH-OFFSET-SPLINE-CORNER-RUNS-ON.
 - To remove by exact name: the skasm-ppat worktree and its Mac copies; its target on ymini is the target of every check below, so that one last.
 
 **2. Hole table rows** (HOLE-TABLE-ROWS-LOW): green, queued 22:37 as e665f19f (worktree skasm-holes). Once landed: tick it and DEPTH-2021-SKETCH-DRAWING.
 
 **3. agent/skasm-line** = stack5 and thirteen commits (agent/skasm-line2 has one more, a point dragged past three close ones), to land as one: spline value, double-click, plumb with the rightmost, slot of lines cut to its outside, closed path's radii, caps that just touch, arc's end on the Origin's column, clockwise arc's width end, overlapping tiles, the outline's line on the Origin placed first (WILD-VALUES), a tile on a value, a negative offset of a counter-clockwise arc, the player's double-click.
 - The slot cut's own test fails without the caps commit (the loop at 6 mm), so the two land together, in that order.
-- Checks, each in its own worktree at the commit before the reordering (the same code at the end): arc rules green (arc4); ymini one after the other: skasm-wilda, -valt, -caps, -ofsn; ymini2: skasm-wildb green (all 880 takes: 548 as live to the end, main's last run 485; worse only the exceptions above), then skasm-pts (the three points, every take with a drag). Logs /root/tmp/skasm/NAME.txt.
+- Checks, each in its own worktree at the commit before the reordering (the same code at the end): arc rules green (arc4); ymini one after the other: skasm-wilda, -valt, -caps, -ofsn; ymini2: skasm-wildb green (all 880 takes: 548 of 880 as live to the end; the 485 was of 650 takes on agent/skasm-planekept, neither main nor the same list. On the 578 takes I could pair by name: 482 there, 477 here, the nine takes above lost and four gained. Against the offset stack at f9b2fd801e: nothing lost), then skasm-pts (the three points, every take with a drag). Logs /root/tmp/skasm/NAME.txt.
 - Then: rebase, the sketch, scene and part-studio-ui tests and the slot takes on the result, land.sh. Clippy of scene, model-core and model hasn't run yet: land.sh's does.
 - feel-flange s216 is not cured by the overlapping tiles: skasm-ofsn ends with a probe of the tiles under that click. SKETCH-SLOT-END-TILE-ORDER stays open until it's read.
 
 **Live2's answers:** the hooks show no rule; Parallel on two lines is in SKETCH-PARALLEL-WHICH-TURNS (the click order doesn't matter; drawn first, flatter or lower isn't settled): no code before hm1230-sk-par3a, -par3b are read.
 
-**Only on the lead's word:** agent/skasm-arm (SKETCH-DIM-CURVE-OWN-POINT, PLAYER-PLANE-UNDO), agent/skasm-desk, agent/skasm-planekept, SKETCH-SECOND-LINE-VERTICAL-TWICE, SKETCH-UNSOLVABLE-LINE-STRETCHED.
+**Next stack, after skasm-line (the lead, 12-30):** agent/skasm-planekept's five commits, which hold agent/skasm-arm and agent/skasm-desk: 8e2c7bd676, 8a7153f14c, d4df1f1a90, b4e7ab1dae, 029d30142f. One replay of the sketch takes for all, against a build of real main, its commit written here. Before b4e7ab1dae lands: show that the player still fails a take whose double-click doesn't open the value; then tell qa that results before and after it don't compare for takes with that step. SKETCH-UNSOLVABLE-LINE-STRETCHED waits for live2's four cases, nothing coded.
 
 **After the release:** a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
 
