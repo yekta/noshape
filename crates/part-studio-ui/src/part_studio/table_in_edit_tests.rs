@@ -366,6 +366,40 @@ fn a_click_in_the_empty_row_takes_the_selected_variables_light_away(cx: &mut Tes
     assert_eq!(list(cx, &view).matches('#').count(), 3, "pitch, gap and w");
 }
 
+/// Live hm1229-var-insketch-b s126: the pointer moving over the 3D view takes the light away, though the cell keeps the
+/// keyboard; back over the table it stays away until the next value.
+#[gpui::test]
+fn the_pointer_over_the_view_takes_the_selected_variables_light_away(cx: &mut TestAppContext) {
+    for open in [None, Some("Sketch 1"), Some("Extrude 1")] {
+        let (window, view) = table_open(cx, "vte-unlit-view");
+        if let Some(open) = open {
+            edit(cx, window, &view, open);
+        }
+        add_row(cx, window, &view, "gap");
+        set_value(cx, window, &view, "gap", "4 mm");
+        let gap = row(cx, &view, "gap");
+        let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).related_features(cx).contains(&gap));
+        let cell = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.pvar_cell.clone());
+        let selected = cell(cx);
+        assert!(lit(cx) && selected.is_some(), "{open:?}: lit after Enter in its Value");
+        let bounds = cx.update(|cx| view.read(cx).viewport.read(cx).view_bounds());
+        let table = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("pvar-new").expect("the empty row").center();
+        let go = |cx: &mut TestAppContext, to| {
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(to, None, Modifiers::default());
+            draw(cx, window);
+        };
+        go(cx, table);
+        assert!(lit(cx), "{open:?}: still lit with the pointer over the table");
+        go(cx, bounds.center());
+        assert!(!lit(cx), "{open:?}: unlit by the pointer over the view");
+        assert_eq!(cell(cx), selected, "{open:?}: the cell stays selected");
+        go(cx, table);
+        assert!(!lit(cx), "{open:?}: unlit back over the table");
+        set_value(cx, window, &view, "gap", "5 mm");
+        assert!(lit(cx), "{open:?}: lit by the next value");
+    }
+}
+
 const ROW_BY_ROW: [(Option<f64>, Option<f64>); 4] = [(Some(4.), Some(0.)), (Some(4.), None), (Some(0.), None), (None, None)];
 
 /// Live hm1229-var-insketch: after ✓ the first Undo is the sketch's, then each row's value and the row itself.
