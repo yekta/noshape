@@ -308,6 +308,18 @@ impl Player {
                 let (a, b) = (at("a")?, at("b")?);
                 self.click_sketch(cx, ((a.0 + b.0) / 2.0, a.1.max(b.1) + 4.0))?;
             }
+            "dimopen.js" if js["error"].is_null() => {
+                let live_value = js["value"].as_f64().ok_or("a script without its value")?;
+                let data = self.view.read_with(cx, |v, cx| v.sketch_data(cx)).ok_or("no sketch")?;
+                let shown = |c: &&noshape_sketch::Constraint| c.value().is_some_and(|v| (v.abs() * c.kind.display_scale() - live_value.abs()).abs() < 1e-5);
+                let id = data.sketch.constraints().filter(shown).last().ok_or(format!("no dimension of {live_value}"))?.id;
+                if live["state"]["focus"]["tag"] == "input" {
+                    self.edit_value(cx, id);
+                } else {
+                    self.click_value(cx, id, if s["act"] == "click" { 1 } else { 2 })?;
+                }
+                self.wait(cx, 900);
+            }
             "slotundo.js" => {
                 for _ in 0..js["undos"].as_u64().unwrap_or_default() {
                     keys(cx, self.window, &["secondary-z"]);
@@ -335,6 +347,33 @@ impl Player {
             _ => return Ok(false),
         }
         Ok(true)
+    }
+
+    fn edit_value(&mut self, cx: &mut TestAppContext, id: noshape_sketch::ConstraintId) {
+        let view = self.view.clone();
+        cx.update_window(self.window, |_, w, cx| view.update(cx, |v, cx| v.dim_menu_action(id, "edit", w, cx))).unwrap();
+        draw(cx, self.window);
+    }
+
+    /// Clicks a dimension's text, wherever it stands in ours.
+    fn click_value(&mut self, cx: &mut TestAppContext, id: noshape_sketch::ConstraintId, clicks: usize) -> Result<(), String> {
+        let (x, y) = cx.update(|cx| {
+            let v = self.view.read(cx);
+            let (x, y) = v.dimension_text_at(id, cx).ok_or("a dimension that isn't shown")?;
+            let o = v.viewport.read(cx).origin();
+            Ok::<_, String>((f64::from(x + f32::from(o.x)) - self.shift.0, f64::from(y + f32::from(o.y)) - self.shift.1))
+        })?;
+        let at = (x.floor(), y.floor());
+        self.glide(cx, (at.0 - 12.0, at.1 - 12.0), (x - 12.0, y - 12.0), Some(4), &[16.0; 4], Modifiers::default());
+        self.wait(cx, 200);
+        self.glide(cx, at, (x, y), Some(3), &[16.0; 3], Modifiers::default());
+        self.wait(cx, 450);
+        for n in 1..=clicks {
+            for down in [true, false] {
+                self.button(cx, at, gpui_kit::MouseButton::Left, down, n, Modifiers::default());
+            }
+        }
+        Ok(())
     }
 
     /// The whole and the exact pixel of a place in the open sketch, in mm.
@@ -390,15 +429,11 @@ impl Player {
         match what {
             "wait" => self.wait(cx, s["ms"].as_u64().unwrap_or(300)),
             // (live2's own scripts for a value a slot or an Offset just made: a double-click on the newest one's label.)
-            "js" if live["state"]["focus"]["tag"] == "input" && s["file"].as_str().is_some_and(|f| f.ends_with("/slotdbl.js") || f.ends_with("/ofsdbl.js")) => {
-                use noshape_sketch::ConstraintKind as K;
-                let slot = s["file"].as_str().is_some_and(|f| f.ends_with("/slotdbl.js"));
+            "js" if live["state"]["focus"]["tag"] == "input" && opens_value(s).is_some() => {
+                let opened = opens_value(s).ok_or("a script that opens no value")?;
                 let data = self.view.read_with(cx, |v, cx| v.sketch_data(cx)).ok_or("no sketch")?;
-                let value = data.sketch.constraints().filter(|c| if slot { matches!(c.kind, K::Diameter { .. }) } else { matches!(c.kind, K::Distance { .. }) }).last();
-                let id = value.ok_or("a double-click on a value that isn't there")?.id;
-                let view = self.view.clone();
-                cx.update_window(self.window, |_, w, cx| view.update(cx, |v, cx| v.dim_menu_action(id, "edit", w, cx))).unwrap();
-                draw(cx, self.window);
+                let value = data.sketch.constraints().filter(|c| opened(&c.kind)).last();
+                self.edit_value(cx, value.ok_or("a double-click on a value that isn't there")?.id);
             }
             "js" if self.scripted(cx, s, live)? => {}
             "shot" | "js" => {}
@@ -589,6 +624,18 @@ fn left_out(s: &Value) -> Option<&'static str> {
         "drag" if s["burst"].as_bool() != Some(true) && ["hold_ms", "lead_ms", "move_ms", "then_click"].into_iter().any(has) => Some("its times and the click after it"),
         "hover" if ["mods", "modifiers", "modifier"].into_iter().any(has) => Some("the keys held with it"),
         "key" if has("hold") => Some("the key held on"),
+        _ => None,
+    }
+}
+
+/// Which of the sketch's values a script of live2's double-clicks: a slot's diameter, an Offset's distance, a closed slot's
+/// width.
+fn opens_value(s: &Value) -> Option<fn(&noshape_sketch::ConstraintKind) -> bool> {
+    use noshape_sketch::ConstraintKind as K;
+    match s["file"].as_str()?.rsplit('/').next()? {
+        "slotdbl.js" => Some(|k| matches!(k, K::Diameter { .. })),
+        "ofsdbl.js" | "slotdbl2.js" => Some(|k| matches!(k, K::Distance { .. })),
+        "slotdbl3.js" => Some(|k| matches!(k, K::Distance { .. } | K::Diameter { .. })),
         _ => None,
     }
 }
