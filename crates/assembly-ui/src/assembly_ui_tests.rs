@@ -6351,10 +6351,12 @@ fn another_documents_assembly_shows_and_saves_its_versions_properties(cx: &mut T
     };
     let form = open(cx, "Assembly 1 <1>");
     assert_eq!(cx.update(|cx| form.read(cx).values(cx)).name, "Assembly 1");
-    for (field, text) in [("Name", "Other"), ("Description", "Gearbox"), ("Part number", "GB-1")] {
+    for (field, text) in [("Description", "Gearbox"), ("Part number", "GB-1")] {
         cx.update_window(window, |_, w, cx| form.update(cx, |f, cx| f.focus_field(field, w, cx))).unwrap();
         gpui_kit::VisualTestContext::from_window(window, cx).simulate_input(text);
     }
+    let typed = cx.update(|cx| form.read(cx).values(cx));
+    assert_eq!((typed.description.as_str(), typed.part_number.as_str()), ("Gearbox", "GB-1"), "typed into the form");
     cx.update_window(window, |_, w, cx| form.update(cx, |f, cx| f.press_save(true, w, cx))).unwrap();
     let saved = |v: &AssemblyView| v.result.node(&[v.result.occurrences.iter().find(|o| o.path.len() > 1).unwrap().path[0]]).and_then(|n| n.linked.as_ref()).is_some_and(|l| l.1.properties.part_number.as_deref() == Some("GB-1"));
     super::feel_tests::wait_until(cx, window, &view, |v, _| saved(v));
