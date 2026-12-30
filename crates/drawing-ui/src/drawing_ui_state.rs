@@ -819,9 +819,11 @@ impl DrawingEditor {
                 selection.push(("EDGE+".into(), self.ui_view_name(v)));
             }
         }
-        // A break line under the pointer reads as an edge of its view (live hm1226-drw-breakhover s20-s48).
-        if let Some(Sel::Break(v, _)) = self.hover.and_then(|h| self.sel_of_pick(h)) {
-            let edge = ("EDGE".into(), self.ui_view_name(v));
+        // A break line under the pointer or selected reads as an edge of its view (live hm1226-drw-breakhover s20-s48,
+        // hm1225-drw-breakdrag s79).
+        for s in self.hover.and_then(|h| self.sel_of_pick(h)).iter().chain(&self.selection) {
+            let Sel::Break(v, _) = s else { continue };
+            let edge = ("EDGE".into(), self.ui_view_name(*v));
             if !selection.contains(&edge) {
                 selection.push(edge);
             }
