@@ -1487,6 +1487,44 @@ fn parasolid_spun_spline_to_the_axis() {
     assert!((v - want).abs() < 1e-6 * want, "{v} vs {want}");
 }
 
+/// Parts turned from a spline that ends on the axis, a dimple in a disc and a dome on one, come back from their own
+/// STEP file (STEP-REIMPORT-DIMPLE: the reader's modifier read an empty face at the pole and the import failed).
+#[test]
+fn a_step_part_turned_from_a_spline_to_the_axis_reads_back() {
+    let mm = |r: f64, z: f64| DVec3::new(r, 0.0, z) * 1e-3;
+    let path = std::env::temp_dir().join(format!("noshape-step-dimple-{}.step", std::process::id()));
+    let mut wrong = Vec::new();
+    // (Which way the spline runs and the part is turned decides whether the reader meets the pole before the seam.)
+    for (name, [a, b, c, d], outward, axis) in [("dimple", [3.0, 3.02, 3.3, 4.0]), ("dome", [6.0, 5.98, 5.2, 4.0])]
+        .into_iter()
+        .flat_map(|(name, heights)| [(true, DVec3::Z), (true, -DVec3::Z), (false, DVec3::Z), (false, -DVec3::Z)].map(|(outward, axis)| (name, heights, outward, axis)))
+    {
+        let mut poles = [mm(0.0, a), mm(2.2, b), mm(5.1, c), mm(7.5, d)];
+        if !outward {
+            poles.reverse();
+        }
+        let turned = make_bspline(&poles, None, &[0.0, 1.0], &[4, 4], 3, false).unwrap();
+        let line = |a, b| make_line(a, b).unwrap();
+        let sides = [line(mm(0.0, 1.0), mm(9.0, 1.0)), line(mm(9.0, 1.0), mm(9.0, 4.0)), line(mm(9.0, 4.0), mm(7.5, 4.0)), turned, line(mm(0.0, a), mm(0.0, 1.0))];
+        let part = revolve(&make_face_from_wire(&make_wire(&sides).unwrap(), true).unwrap(), DVec3::ZERO, axis, std::f64::consts::TAU).unwrap().shape;
+        let (faces, want) = (part.count(ShapeType::Face), volume_properties(&part).unwrap().mass);
+        write_step(&path, &[ExportShape { shape: part, name: Some(name.into()), color: None }], LengthUnit::Meter).unwrap();
+        let back = read_step(&path, LengthUnit::Meter);
+        let _ = std::fs::remove_file(&path);
+        let good = match &back {
+            Ok(parts) if parts.len() == 1 => {
+                let shape = &parts[0].shape;
+                shape.is_valid() && shape.count(ShapeType::Solid) == 1 && shape.count(ShapeType::Face) == faces && (volume_properties(shape).unwrap().mass - want).abs() < 1e-6 * want
+            }
+            _ => false,
+        };
+        if !good {
+            wrong.push(format!("{name}, outward {outward}, about {axis}: {:?}", back.map(|parts| parts.len())));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// A Parasolid assembly (live's export of the NIST MTC CRADA assembly,
 /// tests/perf): the top assembly's name, its 8 distinct bodies and their 36
 /// placed instances, as live imports it (behaviours "dx speed: … NIST import").

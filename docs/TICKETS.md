@@ -549,6 +549,10 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   NOSHAPE_MESH_RUST=0 and 1 (lead, ef43fad10b), so it is most likely a face our mesher leaves to BRepMesh. jn.py counts them (70 s a file).
   qa 12-27 09:45, main 3a34ae01 (has 1deefa29ef): the export now says so and names the part (Part 1 at Fine 857 and Coarse 66 open edges, Part 2 at Fine 6), and
   says nothing for the closed mesh (Part 2, Coarse, 0). The gaps are the same as before, so the ticket stays open for the mesh.
+- [x] P2 **STEP-REIMPORT-DIMPLE (look 12-30: comes back in, with its volume)** (look 12-30; side: ours) A part turned from a spline that ends
+  on the axis (a disc with a dimple, a lens, a cup) exported to STEP and didn't come back: "… uploaded but failed to translate." The file
+  is right. Cause: turning revolved faces into plain ones, OCCT asks about the edge at the pole with an empty face, and our reader
+  read that face; the Parasolid writer had the same guard already. Test a_step_part_turned_from_a_spline_to_the_axis_reads_back.
 - [ ] P1 **MESH-THIN-TORUS-COARSE (look)** (core 12-28 20:50, v0.4.120's build; side: ours) A thin round's quarter torus stays flat in the STL at every
   resolution: 0.098 mm off at Fine and at Custom 0.03 mm / 2.5°, 0.08 mm at Custom 0.006 mm / 2° (one chord over its quarter circle would be 0.116 off).
   Private dock (this machine and vibe2 only), tab "B - Cakil Tasi", after feature "USB Pencere R", part "B Govde": six torus faces, major radius

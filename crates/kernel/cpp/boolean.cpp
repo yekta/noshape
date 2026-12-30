@@ -15106,7 +15106,8 @@ public:
       Tol = BRep_Tool::Tolerance(E);
       return true;
     }
-    if (revolution(BRep_Tool::Surface(F)))
+    // (No new face: OCCT only asks whether the curve changes, and the base class would read the face. A copy: it does.)
+    if (!NewF.IsNull() && revolution(BRep_Tool::Surface(F)))
       return ShapeCustom_SweptToElementary::NewCurve2d(E, F, NewE, NewF, C, Tol);
     if (E.IsSame(NewE))
       return false;
