@@ -542,6 +542,8 @@ fn the_configuration_button_stands_at_the_panels_edge(cx: &mut TestAppContext) {
             assert_eq!(panel.is_some(), open, "in {room:?}");
             let Some(panel) = panel else { continue };
             assert!((f32::from(panel.left() - button.right())).abs() <= 1.5 && button.left() > px(0.) && panel.right() <= room.width, "{button:?} at {panel:?} in {room:?}");
+            let [page, foot] = ["vs-foot", "vs-config-foot"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("{id}")));
+            assert_eq!((foot.top(), foot.bottom()), (page.top(), page.bottom()), "the two bars stand in one line in {room:?}");
         }
     }
 }
