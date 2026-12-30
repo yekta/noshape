@@ -325,6 +325,27 @@ impl Player {
                 }
                 self.wait(cx, 900);
             }
+            // (A double-click opens the distance, Escape closes it, one click then selects it.)
+            "ofslabclk.js" if js["error"].is_null() => {
+                let data = self.view.read_with(cx, |v, cx| v.sketch_data(cx)).ok_or("no sketch")?;
+                let distance = |c: &&noshape_sketch::Constraint| matches!(c.kind, noshape_sketch::ConstraintKind::Distance { .. });
+                let id = data.sketch.constraints().filter(distance).last().ok_or("no Offset distance")?.id;
+                self.click_value(cx, id, 2)?;
+                self.wait(cx, 700);
+                keys(cx, self.window, &["escape"]);
+                self.wait(cx, 700);
+                self.click_value(cx, id, 1)?;
+                self.wait(cx, 500);
+            }
+            "ofsarrow.js" => {
+                let at = at("hit")?;
+                self.glide(cx, (at.0.floor(), at.1.floor()), at, Some(3), &[16.0; 3], Modifiers::default());
+                self.wait(cx, 180);
+                self.button(cx, at, gpui_kit::MouseButton::Left, true, 1, Modifiers::default());
+                self.button(cx, at, gpui_kit::MouseButton::Left, false, 1, Modifiers::default());
+                self.wait(cx, 700);
+            }
+            "ofsarrow_s3.js" | "ofsarrow_s3p9.js" => self.drag_offset_arrow(cx, at("hit")?, js)?,
             "slotundo.js" => {
                 for _ in 0..js["undos"].as_u64().unwrap_or_default() {
                     keys(cx, self.window, &["secondary-z"]);
@@ -394,6 +415,27 @@ impl Player {
             self.button(cx, at, gpui_kit::MouseButton::Left, down, 1, Modifiers::default());
         }
         self.wait(cx, 100);
+        Ok(())
+    }
+
+    /// Drags the Offset's arrow along itself as many pixels as live did, one or two at a time.
+    fn drag_offset_arrow(&mut self, cx: &mut TestAppContext, hit: (f64, f64), js: &Value) -> Result<(), String> {
+        let arrow = &js["held"]["m"][0];
+        let dir = pair(&arrow["dir"]).ok_or("an arrow without its direction")?;
+        let reached = arrow["offset"].as_f64().ok_or("an arrow without its offset")?;
+        let first = js["tr"].as_array().into_iter().flatten().find_map(|t| t[1].as_f64()).ok_or("a drag that read no offset")?;
+        let px = js["k"].as_f64().ok_or("a drag without its length")? * (reached - first).signum() / dir.0.hypot(dir.1);
+        let end = (hit.0 + dir.0 * px, hit.1 - dir.1 * px);
+        self.glide(cx, (hit.0.floor(), hit.1.floor()), hit, Some(3), &[16.0; 3], Modifiers::default());
+        self.wait(cx, 180);
+        self.button(cx, hit, gpui_kit::MouseButton::Left, true, 1, Modifiers::default());
+        self.held = Some(hit);
+        self.wait(cx, 200);
+        let moves = js["tr"].as_array().map_or(1, Vec::len).max(6);
+        self.glide(cx, (end.0.floor(), end.1.floor()), end, Some(moves), &vec![60.0; moves], Modifiers::default());
+        self.button(cx, end, gpui_kit::MouseButton::Left, false, 1, Modifiers::default());
+        self.held = None;
+        self.wait(cx, 900);
         Ok(())
     }
 
