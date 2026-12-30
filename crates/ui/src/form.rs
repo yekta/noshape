@@ -860,6 +860,11 @@ pub fn field_side(own: f32) -> Pixels {
     px(if floating() { t().select.left } else { own })
 }
 
+/// Before a value that can only be read, in a column of fields: it starts where the fields' values do.
+pub fn value_side(own: f32) -> Pixels {
+    if floating() { field_side(own) + px(t().size.border) } else { px(own) }
+}
+
 /// A column's title in a table whose cells' text starts at [`field_side`]: over that text, in the middle in Classic.
 pub fn column_title<E: Styled>(cell: E) -> E {
     if floating() { cell.justify_start().px(field_side(0.)) } else { cell.justify_center() }

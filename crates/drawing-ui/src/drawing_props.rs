@@ -935,7 +935,7 @@ impl DrawingEditor {
         let info_row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(noshape_ui::item_height(25.)).child(label(76., t)).child(div().flex_1().min_w_0().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(body)).into_any_element();
         let row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(px(noshape_ui::line_row(26.))).pt(px(noshape_ui::row_gap(0.) / 2.)).child(label(136., t)).child(crate::ui_script::mark(div().map(|d| if noshape_ui::floating() { d.flex_1().min_w_0() } else { d.w(noshape_ui::length::field_lg()).flex_none() }).mt(noshape_ui::inset(1.)), || format!("field:{t}")).child(body)).into_any_element();
         let text = |s: String| div().truncate().child(s).into_any_element();
-        let value = |s: String| div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(s).into_any_element();
+        let value = |s: String| div().pl(noshape_ui::value_side(5.)).pt(noshape_ui::spaced(if noshape_ui::floating() { 7. } else { 6. })).text_size(noshape_ui::text_step(12.)).text_color(ink).child(s).into_any_element();
         let view = cx.entity();
         // Onshape's select: white, 120 x 25, a #ddd bottom line, ▾ at the right.
         // The first select, View orientation, focused when the dialog opens (live drawing/1047).
