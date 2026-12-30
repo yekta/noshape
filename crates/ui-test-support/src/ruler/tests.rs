@@ -181,7 +181,7 @@ fn a_list_open_over_a_field_is_not_a_box_around_it() {
 
 #[test]
 fn a_name_under_an_open_list_is_not_measured() {
-    let place = at([12., 60., 100., 16.]);
+    let place = at([12., 60., 60., 16.]);
     let name = || text("Depth", [12., 60., 60., 16.]);
     let list = |alpha: f32| {
         let mut list = shape(1, [8., 40., 284., 120.], 8.);
@@ -189,6 +189,7 @@ fn a_name_under_an_open_list_is_not_measured() {
         PaintedItem::Quad(list)
     };
     assert!(lies_under(&on_card(vec![name(), list(1.)]), 1., place), "the list painted over it");
+    assert!(lies_under(&on_card(vec![name(), list(1.), text("ISO 2768-m", [20., 54., 60., 16.])]), 1., place), "a row's text in its place");
     assert!(!lies_under(&on_card(vec![list(1.), name()]), 1., place), "a name in the list");
     assert!(!lies_under(&on_card(vec![name(), list(0.5)]), 1., place), "seen through what lies over it");
     assert!(!lies_under(&on_card(vec![name()]), 1., place), "nothing over it");

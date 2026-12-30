@@ -1446,7 +1446,9 @@ impl Ruler {
 fn lies_under(items: &[PaintedItem], scale: f32, place: Bounds<Pixels>) -> bool {
     let inside = |own: &Bounds<Pixels>, b: &Bounds<Pixels>| own.left() >= b.left() && own.top() >= b.top() && own.right() <= b.right() && own.bottom() <= b.bottom();
     let covers = |item: &PaintedItem| matches!(item, PaintedItem::Quad(q) if q.background.as_solid().is_some_and(|c| c.a >= 1.) && inside(&place, &q.bounds.map(|v| px(v.0 / scale))));
-    let texts = items.iter().enumerate().filter(|(_, i)| matches!(i, PaintedItem::Text { bounds, .. } if place.contains(&bounds.center())));
+    // (The list's own texts lie there too: the name ends where its place does, at the place's middle.)
+    let its_own = |b: &Bounds<Pixels>| b.left() >= place.left() && (b.right() - place.right()).abs() < px(1.5) && (b.center().y - place.center().y).abs() < px(1.);
+    let texts = items.iter().enumerate().filter(|(_, i)| matches!(i, PaintedItem::Text { bounds, .. } if its_own(bounds)));
     let mut under = texts.map(|(at, _)| items[at + 1..].iter().any(covers)).peekable();
     under.peek().is_some() && under.all(|u| u)
 }
