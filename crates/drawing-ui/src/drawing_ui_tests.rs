@@ -5391,7 +5391,7 @@ fn a_sheet_is_never_stretched_into_another_size(cx: &mut TestAppContext) {
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
     // The sheet's picture, the one picture shown that large: how much wider and higher than its own size it is painted.
     let stretch = |cx: &mut gpui_kit::VisualTestContext| {
-        let all = cx.update(|w, _| w.painted_pictures());
+        let all = cx.update(|w, _| w.pictures_with_masks());
         let large: Vec<_> = all.iter().filter(|p| p.2.width.0 > 400 && p.2.height.0 > 400).collect();
         assert_eq!(large.len(), 1, "the sheet's picture: {all:?}");
         let (at, own) = (large[0].0.size, large[0].2);
