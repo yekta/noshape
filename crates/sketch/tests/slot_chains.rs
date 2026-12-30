@@ -1239,3 +1239,48 @@ fn a_free_open_path_moves_with_the_slots_width_as_live() {
         }
     }
 }
+
+/// Live2 hm1228-sk-slotorder and -slotbreak2 (a radius typed on an arc joined to one of 30: the typed arc's centre stays,
+/// the other moves along whole), -slotbreak3 (a length typed on an upright standing free on an arc: the arc stays; a radius
+/// typed on an arc beside a vertical line: the line stays).
+#[test]
+fn a_size_typed_beside_an_arc_moves_what_live_moves() {
+    let arc = |c: (f64, f64), a: (f64, f64), b: (f64, f64)| Piece::Arc { centre: v(c.0, c.1), a: v(a.0, a.1), b: v(b.0, b.1), clockwise: false };
+    let sized = arc((75.1747, -4.8189), (105.1747, -4.8189), (45.1747, -4.8189));
+    let below = arc((72.7742, -4.8189), (78.2037, -36.7612), (105.1747, -4.8189));
+    let upright = |x: f64, low: f64| Piece::Line(v(x, low), v(x, 15.0074));
+    // The pieces, whether the first has a radius of 30, the piece a size is typed on, the size, the points after it.
+    type Case = (&'static str, Vec<Piece>, bool, usize, f64, Vec<(f64, f64)>);
+    let cases: Vec<Case> = vec![
+        ("slotorder", vec![sized, below], true, 1, 32.5, vec![(105.2742, -4.8189), (45.2742, -4.8189), (78.2204, -36.8593), (105.2742, -4.8189)]),
+        ("slotbreak2", vec![sized, arc((72.7441, -4.8189), (105.1747, -4.8189), (43.7831, 9.7755))], true, 1, 32.5,
+            vec![(105.2441, -4.8189), (45.2441, -4.8189), (105.2441, -4.8189), (43.721, 9.8067)]),
+        ("slotbreak3, the line", vec![upright(-39.9279, -4.8189), arc((-55.0756, 15.0074), (-39.9279, 15.0074), (-54.7977, 30.1525))], false, 0, 20.0,
+            vec![(-39.9279, -4.9926), (-39.9279, 15.0074), (-39.9279, 15.0074), (-54.7977, 30.1525)]),
+        ("slotbreak3, the arc", vec![upright(75.1747, -4.8189), arc((60.0296, 15.0074), (75.1747, 15.0074), (60.0296, 30.1525))], false, 1, 15.0,
+            vec![(75.1747, -4.8189), (75.1747, 15.0074), (75.1747, 15.0074), (60.1747, 30.0074)]),
+    ];
+    for (what, mut pieces, first_sized, typed, size, want) in cases {
+        let own = pieces.len();
+        pieces.push(Piece::Line(v(-34.8697, 88.2545), v(5.1303, 88.2545)));
+        let (mut sk, ids) = draw(&pieces, true);
+        sk.add_constraint(ConstraintKind::Length { curve: ids[own], value: 40.0 * MM }).unwrap();
+        if first_sized {
+            sk.add_constraint(ConstraintKind::Radius { curve: ids[0], value: 30.0 * MM }).unwrap();
+        } else {
+            sk.add_constraint(ConstraintKind::Vertical { a: ids[0], b: None }).unwrap();
+        }
+        let kind = match pieces[typed] {
+            Piece::Line(a, b) => ConstraintKind::Length { curve: ids[typed], value: (b - a).length() * MM },
+            Piece::Arc { centre, a, .. } => ConstraintKind::Radius { curve: ids[typed], value: (a - centre).length() * MM },
+        };
+        let d = sk.add_constraint(kind).unwrap();
+        assert!(sk.solve().is_solved(), "{what}");
+        sk.set_dimension_value(d, size * MM).unwrap();
+        assert!(sk.solve_with(&sk.dimension_edit_options(d)).is_solved(), "{what}");
+        let at: Vec<DVec2> = ids[..own].iter().flat_map(|c| <[EntityId; 2]>::from(sk.endpoints(*c).unwrap())).map(|p| sk.point(p).unwrap() / MM).collect();
+        for (p, w) in at.iter().zip(&want) {
+            assert!((*p - v(w.0, w.1)).length() < 1e-3, "{what}: {at:.4?}, live {want:?}");
+        }
+    }
+}
