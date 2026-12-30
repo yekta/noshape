@@ -4667,6 +4667,82 @@ fn an_open_under_defined_sketch_has_the_rows_badge(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| view.read(cx).display.feature_state(id).map(|s| s.underdefined)), Some(true), "closed");
 }
 
+/// qa 12-30 (SKETCH-OFFSET-TIED-COPY-NO-FREEDOM): a line's end made level with an inner point of a trimmed offset copy.
+/// The row stays marked as not fully defined and a fixed line stays black, with the sketch open and once it's closed.
+#[gpui::test]
+fn a_line_tied_to_a_cut_offset_copy_keeps_the_rows_badge_and_colours(cx: &mut TestAppContext) {
+    use noshape_model::display::{FeatureStatus, SketchEntityState};
+    use noshape_sketch::{ConstraintKind, Curve2, Geometry};
+    let (window, view) = sketch_with(cx, "tied-cut-copy", Tool::Select);
+    let (feature, held, start, inner) = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let (held, start, inner) = v
+                .with_sketch(cx, |_, data| {
+                    let sk = &mut data.sketch;
+                    let mm = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+                    let r = 20.0667;
+                    let [a, b, c, d] = [mm(-49.97823, 0.0), mm(-29.94885, 12.05969), mm(-14.89787, 10.09148), mm(0.0, 0.0)].map(|p| sk.add_point(p));
+                    let (centre, end) = (sk.add_point(mm(r, 0.0)), sk.add_point(mm(r, r)));
+                    let spline = sk.add_entity(Geometry::FitSpline { points: vec![a, b, c, d], handles: None }, false, false).unwrap();
+                    let arc = sk.add_arc_between(centre, end, d).unwrap();
+                    let inside = |sk: &noshape_sketch::Sketch| sk.entities().find(|e| matches!(sk.curve(e.id), Some(Curve2::Arc { radius, .. }) if (radius - (r - 3.0) * 1e-3).abs() < 1e-6)).map(|e| e.id);
+                    let (offset, cut) = [3e-3, -3e-3]
+                        .into_iter()
+                        .find_map(|by| {
+                            let mut with = sk.clone();
+                            with.offset(&[spline, arc], by).unwrap();
+                            inside(&with).map(|cut| (with, cut))
+                        })
+                        .unwrap();
+                    *sk = offset;
+                    let copy = sk.entities().find(|e| e.id != spline && matches!(e.geometry, Geometry::FitSpline { .. } | Geometry::BSpline { .. })).unwrap();
+                    let inner = match &copy.geometry {
+                        Geometry::FitSpline { points: p, .. } | Geometry::BSpline { control: p, .. } => p[p.len() / 2],
+                        _ => unreachable!(),
+                    };
+                    sk.trim(cut, mm(3.3715, 3.5345)).unwrap();
+                    let line = sk.add_line(mm(6.06, 7.4), mm(3.74, 8.1));
+                    let held = sk.add_line(mm(10.0, -20.0), mm(40.0, -20.0));
+                    sk.add_constraint(ConstraintKind::Fix { entity: held }).unwrap();
+                    assert!(sk.solve().is_solved());
+                    (held, sk.endpoints(line).unwrap().0, inner)
+                })
+                .unwrap();
+            (v.sketch.as_ref().unwrap().feature, held, start, inner)
+        })
+    });
+    let settle = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    };
+    let shown = |cx: &mut TestAppContext| cx.update(|cx| {
+        let d = &view.read(cx).display;
+        let state = d.sketches.iter().find(|s| s.feature == feature).and_then(|s| s.curves.iter().find(|c| c.entity == held.0)).map(|c| c.state);
+        (d.feature_state(feature).map(|s| (s.status, s.underdefined)), state)
+    });
+    let right = (Some((FeatureStatus::Ok, true)), Some(SketchEntityState::Full));
+    settle(cx);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.sketch.as_mut().unwrap().selection = vec![start, inner];
+            v.constraint(ConstraintTool::Horizontal, w, cx);
+        })
+    })
+    .unwrap();
+    settle(cx);
+    let tied = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Horizontal { a, b: Some(b) } if [a, b] == [start, inner] || [b, a] == [start, inner])));
+    assert!(tied, "the line's end tied to the copy's inner point");
+    assert_eq!(shown(cx), right, "the open sketch");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.finish_sketch(w, cx))).unwrap();
+    wait_until(cx, window, |cx| {
+        let v = view.read(cx);
+        v.edit.is_none() && !v.ui_busy() && v.display.feature_state(feature).is_some_and(|s| s.status != FeatureStatus::RolledBack)
+    });
+    draw(cx, window);
+    assert_eq!(shown(cx), right, "the closed sketch");
+    assert!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("underdefined-badge").is_some(), "the badge on its row");
+}
+
 /// Live cn163-sym-lines s44 (hover-pick-1120: a line's end takes over 8 px before it, the line back at 9): a click on a
 /// line 9.4 px from its start takes the line; 7 px from its end, the end. A level line: the end's pick square is 8 px
 /// per axis (tarc581), so on a slanted line 9.4 px is still inside it.
