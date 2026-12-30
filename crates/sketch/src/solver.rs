@@ -15,7 +15,7 @@
 //!   RCM ordering, so cost stays near-linear for large sparse sketches.
 
 use crate::constraints::ConstraintKind;
-use crate::drag_hold::LevelMiddle;
+use crate::drag_hold::{LevelMiddle, RimPull};
 use crate::dof::{analyze_component, SparseRow};
 use crate::entities::{Entity, EntityKind, Geometry};
 use crate::equations::{Builder, Eq, EqKind, Lookup, SlotJoints};
@@ -3000,10 +3000,15 @@ impl Sketch {
             return SolveReport { drag_solved: true, ..report };
         }
         let handles = &self.chamfers_by_corner(handles);
-        if let Some(held) = self.slide_on_joined_line(handles).or_else(|| self.rim_along_lines(handles)) {
+        let rim = self.rim_along_lines(handles);
+        if let Some(held) = self.slide_on_joined_line(handles).or_else(|| rim.as_ref().map(RimPull::all)) {
             let mut slid = self.clone();
             let report = slid.drag_leaving_lines(&held);
             if report.is_solved() && report.drag_solved {
+                if let Some((kept, report)) = rim.and_then(|pull| self.rim_keeping_free_arc(&pull, &slid)) {
+                    *self = kept;
+                    return report;
+                }
                 *self = slid;
                 return report;
             }
@@ -3029,7 +3034,7 @@ impl Sketch {
     }
 
     /// The drag, with the lines it only turns by the way left where they were.
-    fn drag_leaving_lines(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
+    pub(crate) fn drag_leaving_lines(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
         let lines = self.lines_only_turned(handles);
         let giving: Vec<EntityId> = self.parallel_partners(handles).into_iter().filter_map(|(_, gives)| gives).collect();
         let before = (!lines.is_empty()).then(|| self.clone());
