@@ -1,0 +1,173 @@
+{
+ "name": "hm1228-ctxfilter--t2",
+ "about": "psui 12-28 04:49 item 1: Hide/show instances' filter and its Show search results as list",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "part-studio",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Origin"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Create Part Studio in context\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "caret": "Insert and go to assembly"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide/show instances"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/ctxrows.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/ctxfocus.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "Part 2"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "typed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/ctxrows.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/ctxbtn.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "list-on"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/ctxrows.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/ctxbtn.js"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "list-off"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/ctxrows.js"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/ctxfocus.js"
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Backspace"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "cleared"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/ctxrows.js"
+  }
+ ]
+}

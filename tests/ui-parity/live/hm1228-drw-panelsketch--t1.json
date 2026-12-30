@@ -1,0 +1,3911 @@
+{
+ "scenario": "hm1228-drw-panelsketch--t1",
+ "recorded": "2026-12-28T00:44:14.720Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "645c5cab46018552175b9aa6",
+  "element": "61e3716401b27e3d5d32b510",
+  "start": "block-drawing",
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "other",
+   "tag": "iframe"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": {
+   "tab": "Part 1 Drawing 1 (5)",
+   "sheet": "Sheet1",
+   "sheets": [
+    "Sheet1"
+   ],
+   "tool": null,
+   "views": [
+    {
+     "name": "Front",
+     "kind": "base",
+     "position": [
+      81,
+      81
+     ],
+     "parent": null,
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Isometric",
+     "kind": "isometric",
+     "position": [
+      198.4,
+      160.8
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Right",
+     "kind": "projected",
+     "position": [
+      198.4,
+      81
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Top",
+     "kind": "projected",
+     "position": [
+      81,
+      160.8
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    }
+   ],
+   "annotations": [],
+   "selection": [],
+   "viewport": {
+    "sheet_px": [
+     432,
+     110,
+     1526,
+     955
+    ],
+    "sheet_mm": [
+     279.4,
+     215.9
+    ],
+    "mmPerPixel": 0.25539
+   }
+  }
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "key",
+    "key": "ctrl+s",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 228736,
+   "tdown": 228737,
+   "state": null,
+   "quick": true,
+   "t": 228777,
+   "te": 228777
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 228778,
+   "state": null,
+   "quick": true,
+   "t": 230284,
+   "te": 230284
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "shot",
+    "name": "base"
+   },
+   "ok": true,
+   "ti": 230284,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-panelsketch--t1-base.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 245636,
+   "te": 245636
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "base",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 245637,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "oa4ymnz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 245652,
+   "te": 245652
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Hatch region"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 245652,
+   "tmove": 245752,
+   "moves": 2,
+   "mt": [
+    245752,
+    245772,
+    245788,
+    245804,
+    245821,
+    245838,
+    245862,
+    245871,
+    245889,
+    245907,
+    245922,
+    245938,
+    245954,
+    245972,
+    245988,
+    246005,
+    246023,
+    246038,
+    246055,
+    246072,
+    246089,
+    246106,
+    246123,
+    246139,
+    246155,
+    246172,
+    246198,
+    246223,
+    246239,
+    246260,
+    246275,
+    246352,
+    246375,
+    246391,
+    246498,
+    246524,
+    246539,
+    246609,
+    246623,
+    246640,
+    246722,
+    246808,
+    246822,
+    246875,
+    246891,
+    246955,
+    247047,
+    247060,
+    247152,
+    247424
+   ],
+   "tdown": 247424,
+   "at": [
+    1479,
+    59
+   ],
+   "atExact": [
+    1479,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 247465,
+   "te": 247465
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 247465,
+   "state": null,
+   "quick": true,
+   "t": 248669,
+   "te": 248669
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 248670,
+   "state": null,
+   "quick": true,
+   "t": 249876,
+   "te": 249876
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "shot",
+    "name": "hatch-line-empty-first"
+   },
+   "ok": true,
+   "ti": 249876,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-panelsketch--t1-hatch-line-empty-first.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Hatch region",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 265838,
+   "te": 265838
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "hatch-line-empty-first",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 265838,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "oa4ymnz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "oa4ymyo",
+      "title": [
+       "Hatch region",
+       "Closed profiles",
+       "ANSI",
+       "ISO"
+      ],
+      "box": [
+       252,
+       36,
+       268,
+       382
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Hatch region"
+    ],
+    "edit": [
+     [
+      [
+       319,
+       207,
+       171,
+       24
+      ],
+      "Auto",
+      false
+     ],
+     [
+      [
+       319,
+       241,
+       171,
+       24
+      ],
+      "Auto",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 265861,
+   "te": 265861
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Line"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 265861,
+   "tmove": 266029,
+   "moves": 2,
+   "mt": [
+    266029,
+    266039,
+    266060,
+    266078,
+    266163,
+    266203,
+    266224,
+    266236,
+    266368,
+    266501,
+    266637,
+    266647,
+    266776,
+    266810,
+    266828,
+    266840,
+    266913,
+    266992,
+    267008,
+    267023,
+    267098,
+    267122,
+    267167,
+    267191,
+    267456
+   ],
+   "tdown": 267456,
+   "at": [
+    1242,
+    59
+   ],
+   "atExact": [
+    1242,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 267498,
+   "te": 267498
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 267499,
+   "state": null,
+   "quick": true,
+   "t": 268712,
+   "te": 268712
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "shot",
+    "name": "hatch-line-empty-then"
+   },
+   "ok": true,
+   "ti": 268712,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-panelsketch--t1-hatch-line-empty-then.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Line",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 283434,
+   "te": 283434
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "hatch-line-empty-then",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 283435,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "oa4ymnz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Line (l)"
+    ],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 283451,
+   "te": 283451
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 283452,
+   "tdown": 283452,
+   "state": null,
+   "quick": true,
+   "t": 284971,
+   "te": 284971
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 284971,
+   "state": null,
+   "quick": true,
+   "t": 285677,
+   "te": 285677
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 285677,
+   "tdown": 285678,
+   "state": null,
+   "quick": true,
+   "t": 287196,
+   "te": 287196
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 287196,
+   "state": null,
+   "quick": true,
+   "t": 287901,
+   "te": 287901
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 287901,
+   "tdown": 287901,
+   "state": null,
+   "quick": true,
+   "t": 289416,
+   "te": 289416
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 289416,
+   "state": null,
+   "quick": true,
+   "t": 290120,
+   "te": 290120
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 290121,
+   "state": null,
+   "quick": true,
+   "t": 291326,
+   "te": 291326
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "shot",
+    "name": "hatch-line-empty-clear"
+   },
+   "ok": true,
+   "ti": 291326,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-panelsketch--t1-hatch-line-empty-clear.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 306854,
+   "te": 306854
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "hatch-line-empty-clear",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 306855,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "oa4ymnz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 306869,
+   "te": 306869
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Hatch region"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 306869,
+   "tmove": 306933,
+   "moves": 2,
+   "mt": [
+    306933,
+    306954,
+    306973,
+    306988,
+    307056,
+    307087,
+    307098,
+    307116,
+    307184,
+    307194,
+    307205,
+    307255,
+    307271,
+    307331,
+    307354,
+    307431,
+    307455,
+    307524,
+    307538,
+    307554,
+    307632,
+    307730,
+    307818,
+    307837,
+    308103
+   ],
+   "tdown": 308103,
+   "at": [
+    1479,
+    59
+   ],
+   "atExact": [
+    1479,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 308139,
+   "te": 308139
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 308139,
+   "state": null,
+   "quick": true,
+   "t": 309345,
+   "te": 309345
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "click",
+    "on": {
+     "view_point": {
+      "view": "Front",
+      "at": [
+       20,
+       0,
+       5
+      ]
+     }
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 309345,
+   "tmove": 310330,
+   "moves": 2,
+   "mt": [
+    310330,
+    310355,
+    310371,
+    310391,
+    310406,
+    310421,
+    310462,
+    310500,
+    310521,
+    310562,
+    310598,
+    310626,
+    310677,
+    310714,
+    310750,
+    310787,
+    310830,
+    310860,
+    310919,
+    310933,
+    310984,
+    311014,
+    311062,
+    311102,
+    311151,
+    311187,
+    311257,
+    311311,
+    311338,
+    311386,
+    311425,
+    311466,
+    311520,
+    311552,
+    311592,
+    311633,
+    311662,
+    311710,
+    311749,
+    311781,
+    311827,
+    311867,
+    311904,
+    311937,
+    311979,
+    312010,
+    312053,
+    312097,
+    312134,
+    312170,
+    312216,
+    312275,
+    312317,
+    312368,
+    312424,
+    312453,
+    312507,
+    312536,
+    312573,
+    312610,
+    312644,
+    312682,
+    312734,
+    312766,
+    312832,
+    312867,
+    312919,
+    312951,
+    313001,
+    313033,
+    313067,
+    313122,
+    313169,
+    313216,
+    313258,
+    313299,
+    313329,
+    313368,
+    313402,
+    313439,
+    313481,
+    313513,
+    313562,
+    313619,
+    313652,
+    313705,
+    313766,
+    313813,
+    313855,
+    313900,
+    313948,
+    314011,
+    314060,
+    314108,
+    314395
+   ],
+   "tdown": 314395,
+   "at": [
+    749,
+    638
+   ],
+   "atExact": [
+    749.26,
+    638.1832
+   ],
+   "state": null,
+   "quick": true,
+   "t": 314434,
+   "te": 314434
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 314434,
+   "state": null,
+   "quick": true,
+   "t": 315726,
+   "te": 315726
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 315726,
+   "state": null,
+   "quick": true,
+   "t": 316930,
+   "te": 316930
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "shot",
+    "name": "hatch-line-picked-first"
+   },
+   "ok": true,
+   "ti": 316930,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-panelsketch--t1-hatch-line-picked-first.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Hatch region",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 332067,
+   "te": 332067
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "hatch-line-picked-first",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 332067,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "oa4ymnz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "oa4yn91",
+      "title": [
+       "Hatch region",
+       "Closed profiles",
+       "Hatch 1",
+       "\u00d7"
+      ],
+      "box": [
+       252,
+       36,
+       268,
+       403
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Hatch region"
+    ],
+    "edit": [
+     [
+      [
+       319,
+       228,
+       171,
+       24
+      ],
+      "Auto",
+      false
+     ],
+     [
+      [
+       319,
+       262,
+       171,
+       24
+      ],
+      "Auto",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 332098,
+   "te": 332098
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Line"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 332098,
+   "tmove": 332221,
+   "moves": 2,
+   "mt": [
+    332221,
+    332240,
+    332263,
+    332297,
+    332345,
+    332420,
+    332479,
+    332537,
+    332576,
+    332644,
+    332700,
+    332760,
+    332825,
+    332892,
+    332936,
+    333005,
+    333065,
+    333130,
+    333185,
+    333239,
+    333302,
+    333354,
+    333414,
+    333494,
+    333551,
+    333620,
+    333661,
+    333723,
+    333803,
+    333869,
+    333933,
+    333977,
+    334026,
+    334096,
+    334195,
+    334267,
+    334327,
+    334460,
+    334528,
+    334593,
+    334655,
+    334726,
+    334786,
+    334853,
+    334912,
+    335002,
+    335040,
+    335124,
+    335226,
+    335302,
+    335542,
+    335581,
+    335609,
+    335680,
+    335767,
+    335854,
+    336200,
+    336235,
+    336257,
+    336314,
+    336371,
+    336449,
+    336525,
+    336564,
+    336627,
+    336692,
+    336742,
+    336800,
+    336851,
+    336919,
+    336972,
+    337067,
+    337129,
+    337209,
+    337292,
+    337368,
+    337452,
+    337774
+   ],
+   "tdown": 337774,
+   "at": [
+    1242,
+    59
+   ],
+   "atExact": [
+    1242,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 337864,
+   "te": 337864
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 337864,
+   "state": null,
+   "quick": true,
+   "t": 339072,
+   "te": 339072
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "shot",
+    "name": "hatch-line-picked-then"
+   },
+   "ok": true,
+   "ti": 339073,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-panelsketch--t1-hatch-line-picked-then.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Line",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "hatch",
+       "text": null,
+       "position": [
+        81,
+        81
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 354690,
+   "te": 354690
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "hatch-line-picked-then",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 354690,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "oa4ymnz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Line (l)"
+    ],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 354705,
+   "te": 354705
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 354705,
+   "tdown": 354705,
+   "state": null,
+   "quick": true,
+   "t": 356230,
+   "te": 356230
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 356230,
+   "state": null,
+   "quick": true,
+   "t": 356936,
+   "te": 356936
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 356936,
+   "tdown": 356936,
+   "state": null,
+   "quick": true,
+   "t": 358460,
+   "te": 358460
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 358461,
+   "state": null,
+   "quick": true,
+   "t": 359170,
+   "te": 359170
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 359170,
+   "tdown": 359170,
+   "state": null,
+   "quick": true,
+   "t": 360698,
+   "te": 360698
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 360699,
+   "state": null,
+   "quick": true,
+   "t": 361410,
+   "te": 361410
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 361410,
+   "state": null,
+   "quick": true,
+   "t": 362616,
+   "te": 362616
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "shot",
+    "name": "hatch-line-picked-clear"
+   },
+   "ok": true,
+   "ti": 362617,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-panelsketch--t1-hatch-line-picked-clear.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "hatch",
+       "text": null,
+       "position": [
+        81,
+        81
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 378395,
+   "te": 378395
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "hatch-line-picked-clear",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 378396,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "oa4ymnz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 378418,
+   "te": 378418
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Hatch region"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 378419,
+   "tmove": 378538,
+   "moves": 2,
+   "mt": [
+    378538,
+    378553,
+    378570,
+    378588,
+    378743,
+    378780,
+    378807,
+    378819,
+    378890,
+    378903,
+    378961,
+    378985,
+    379114,
+    379135,
+    379161,
+    379316,
+    379335,
+    379433,
+    379454,
+    379469,
+    379567,
+    379656,
+    379667,
+    379759,
+    380036
+   ],
+   "tdown": 380036,
+   "at": [
+    1479,
+    59
+   ],
+   "atExact": [
+    1479,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 380070,
+   "te": 380070
+  },
+  {
+   "step": 44,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 380070,
+   "state": null,
+   "quick": true,
+   "t": 381283,
+   "te": 381283
+  },
+  {
+   "step": 45,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 381284,
+   "state": null,
+   "quick": true,
+   "t": 382496,
+   "te": 382496
+  },
+  {
+   "step": 46,
+   "do": {
+    "do": "shot",
+    "name": "hatch-rect-empty-first"
+   },
+   "ok": true,
+   "ti": 382496,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-panelsketch--t1-hatch-rect-empty-first.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Hatch region",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "hatch",
+       "text": null,
+       "position": [
+        81,
+        81
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 398316,
+   "te": 398316
+  },
+  {
+   "step": 47,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "hatch-rect-empty-first",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 398316,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "oa4ymnz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "oa4ynjt",
+      "title": [
+       "Hatch region",
+       "Closed profiles",
+       "ANSI",
+       "ISO"
+      ],
+      "box": [
+       252,
+       36,
+       268,
+       382
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Hatch region"
+    ],
+    "edit": [
+     [
+      [
+       319,
+       207,
+       171,
+       24
+      ],
+      "Auto",
+      false
+     ],
+     [
+      [
+       319,
+       241,
+       171,
+       24
+      ],
+      "Auto",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 398334,
+   "te": 398334
+  },
+  {
+   "step": 48,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Corner rectangle"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 398334,
+   "tmove": 398421,
+   "moves": 2,
+   "mt": [
+    398421,
+    398433,
+    398453,
+    398467,
+    398590,
+    398630,
+    398645,
+    398673,
+    398776,
+    398855,
+    398868,
+    398953,
+    399117,
+    399491
+   ],
+   "tdown": 399491,
+   "at": [
+    1354,
+    60
+   ],
+   "atExact": [
+    1354,
+    60
+   ],
+   "state": null,
+   "quick": true,
+   "t": 399538,
+   "te": 399538
+  },
+  {
+   "step": 49,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 399538,
+   "state": null,
+   "quick": true,
+   "t": 400743,
+   "te": 400743
+  },
+  {
+   "step": 50,
+   "do": {
+    "do": "shot",
+    "name": "hatch-rect-empty-then"
+   },
+   "ok": true,
+   "ti": 400743,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-panelsketch--t1-hatch-rect-empty-then.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Corner rectangle",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "hatch",
+       "text": null,
+       "position": [
+        81,
+        81
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 416490,
+   "te": 416490
+  },
+  {
+   "step": 51,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "hatch-rect-empty-then",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 416490,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "oa4ymnz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Corner rectangle (g)"
+    ],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 416505,
+   "te": 416505
+  },
+  {
+   "step": 52,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 416506,
+   "tdown": 416506,
+   "state": null,
+   "quick": true,
+   "t": 418020,
+   "te": 418020
+  },
+  {
+   "step": 53,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 418020,
+   "state": null,
+   "quick": true,
+   "t": 418726,
+   "te": 418726
+  },
+  {
+   "step": 54,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 418726,
+   "tdown": 418726,
+   "state": null,
+   "quick": true,
+   "t": 420240,
+   "te": 420240
+  },
+  {
+   "step": 55,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 420240,
+   "state": null,
+   "quick": true,
+   "t": 420947,
+   "te": 420947
+  },
+  {
+   "step": 56,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 420947,
+   "tdown": 420947,
+   "state": null,
+   "quick": true,
+   "t": 422500,
+   "te": 422500
+  },
+  {
+   "step": 57,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 422501,
+   "state": null,
+   "quick": true,
+   "t": 423207,
+   "te": 423207
+  },
+  {
+   "step": 58,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 423207,
+   "state": null,
+   "quick": true,
+   "t": 424411,
+   "te": 424411
+  },
+  {
+   "step": 59,
+   "do": {
+    "do": "shot",
+    "name": "hatch-rect-empty-clear"
+   },
+   "ok": true,
+   "ti": 424411,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-panelsketch--t1-hatch-rect-empty-clear.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "hatch",
+       "text": null,
+       "position": [
+        81,
+        81
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 439310,
+   "te": 439310
+  },
+  {
+   "step": 60,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "hatch-rect-empty-clear",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 439310,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "oa4ymnz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 439324,
+   "te": 439324
+  },
+  {
+   "step": 61,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Hatch region"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 439324,
+   "tmove": 439428,
+   "moves": 2,
+   "mt": [
+    439428,
+    439449,
+    439469,
+    439485,
+    439597,
+    439703,
+    439719,
+    439883,
+    439900,
+    440005,
+    440123,
+    440218,
+    440233,
+    440500
+   ],
+   "tdown": 440500,
+   "at": [
+    1479,
+    59
+   ],
+   "atExact": [
+    1479,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 440537,
+   "te": 440537
+  },
+  {
+   "step": 62,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 440537,
+   "state": null,
+   "quick": true,
+   "t": 441743,
+   "te": 441743
+  },
+  {
+   "step": 63,
+   "do": {
+    "do": "click",
+    "on": {
+     "view_point": {
+      "view": "Front",
+      "at": [
+       20,
+       0,
+       5
+      ]
+     }
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 441743,
+   "tmove": 443278,
+   "moves": 2,
+   "mt": [
+    443278,
+    443304,
+    443330,
+    443376,
+    443425,
+    443594,
+    443640,
+    443749,
+    443855,
+    443943,
+    444362,
+    444396,
+    444524,
+    444643,
+    444711,
+    445058,
+    445104,
+    445164,
+    445181,
+    445275,
+    445420,
+    445495,
+    445841,
+    445885,
+    446021,
+    446121,
+    446266,
+    446379,
+    446506,
+    446604,
+    446719,
+    446839,
+    446901,
+    447012,
+    447110,
+    447193,
+    447274,
+    447544,
+    447577,
+    447655,
+    447725,
+    447829,
+    447903,
+    448112,
+    448139,
+    448215,
+    448301,
+    448554,
+    448573,
+    448644,
+    448723,
+    448850,
+    448941,
+    449331,
+    449367,
+    449468,
+    449558,
+    449649,
+    449710,
+    449782,
+    449848,
+    449936,
+    450028,
+    450104,
+    450189,
+    450289,
+    450384,
+    450451,
+    450752,
+    450774,
+    450853,
+    450955,
+    451051,
+    451308,
+    451375,
+    451516,
+    451601,
+    451694,
+    451842,
+    451960,
+    452066,
+    452182,
+    452311,
+    452449,
+    452524,
+    452613,
+    452704,
+    452759,
+    452839,
+    452888,
+    452964,
+    453027,
+    453092,
+    453162,
+    453468
+   ],
+   "tdown": 453468,
+   "at": [
+    749,
+    638
+   ],
+   "atExact": [
+    749.26,
+    638.1832
+   ],
+   "state": null,
+   "quick": true,
+   "t": 453537,
+   "te": 453537
+  },
+  {
+   "step": 64,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 453537,
+   "state": null,
+   "quick": true,
+   "t": 454750,
+   "te": 454750
+  },
+  {
+   "step": 65,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 454750,
+   "state": null,
+   "quick": true,
+   "t": 455965,
+   "te": 455965
+  },
+  {
+   "step": 66,
+   "do": {
+    "do": "shot",
+    "name": "hatch-rect-picked-first"
+   },
+   "ok": true,
+   "ti": 455965,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-panelsketch--t1-hatch-rect-picked-first.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Hatch region",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "hatch",
+       "text": null,
+       "position": [
+        81,
+        81
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 472349,
+   "te": 472349
+  },
+  {
+   "step": 67,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "hatch-rect-picked-first",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 472349,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "oa4ymnz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "oa4ynu6",
+      "title": [
+       "Hatch region",
+       "Closed profiles",
+       "ANSI",
+       "ISO"
+      ],
+      "box": [
+       252,
+       36,
+       268,
+       382
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Hatch region"
+    ],
+    "edit": [
+     [
+      [
+       319,
+       207,
+       171,
+       24
+      ],
+      "Auto",
+      false
+     ],
+     [
+      [
+       319,
+       241,
+       171,
+       24
+      ],
+      "Auto",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 472383,
+   "te": 472383
+  },
+  {
+   "step": 68,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Corner rectangle"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 472384,
+   "tmove": 472510,
+   "moves": 2,
+   "mt": [
+    472510,
+    472536,
+    472562,
+    472628,
+    472671,
+    472691,
+    472734,
+    472778,
+    472840,
+    472886,
+    472927,
+    472986,
+    473025,
+    473090,
+    473127,
+    473172,
+    473215,
+    473252,
+    473332,
+    473365,
+    473421,
+    473473,
+    473534,
+    473610,
+    473661,
+    473738,
+    473815,
+    473896,
+    473945,
+    473992,
+    474030,
+    474086,
+    474136,
+    474226,
+    474302,
+    474379,
+    474466,
+    474515,
+    474571,
+    474624,
+    474686,
+    474750,
+    474807,
+    474845,
+    474897,
+    474938,
+    474989,
+    475028,
+    475116,
+    475199,
+    475242,
+    475314,
+    475404,
+    475482,
+    475533,
+    475580,
+    475654,
+    475699,
+    475767,
+    475830,
+    475875,
+    475949,
+    476001,
+    476056,
+    476134,
+    476380,
+    476469,
+    476547,
+    476593,
+    476655,
+    476747,
+    476824,
+    476872,
+    476941,
+    476980,
+    477059,
+    477109,
+    477165,
+    477219,
+    477284,
+    477379,
+    477450,
+    477520,
+    477617,
+    477924
+   ],
+   "tdown": 477924,
+   "at": [
+    1354,
+    60
+   ],
+   "atExact": [
+    1354,
+    60
+   ],
+   "state": null,
+   "quick": true,
+   "t": 478033,
+   "te": 478033
+  },
+  {
+   "step": 69,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 478033,
+   "state": null,
+   "quick": true,
+   "t": 479242,
+   "te": 479242
+  },
+  {
+   "step": 70,
+   "do": {
+    "do": "shot",
+    "name": "hatch-rect-picked-then"
+   },
+   "ok": true,
+   "ti": 479242,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-panelsketch--t1-hatch-rect-picked-then.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Corner rectangle",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "hatch",
+       "text": null,
+       "position": [
+        81,
+        81
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 496165,
+   "te": 496165
+  },
+  {
+   "step": 71,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "hatch-rect-picked-then",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 496165,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "oa4ymnz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Corner rectangle (g)"
+    ],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 496184,
+   "te": 496184
+  },
+  {
+   "step": 72,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 496184,
+   "tdown": 496184,
+   "state": null,
+   "quick": true,
+   "t": 497702,
+   "te": 497702
+  },
+  {
+   "step": 73,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 497703,
+   "state": null,
+   "quick": true,
+   "t": 498423,
+   "te": 498423
+  },
+  {
+   "step": 74,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 498424,
+   "tdown": 498424,
+   "state": null,
+   "quick": true,
+   "t": 499961,
+   "te": 499961
+  },
+  {
+   "step": 75,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 499961,
+   "state": null,
+   "quick": true,
+   "t": 500674,
+   "te": 500674
+  },
+  {
+   "step": 76,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 500675,
+   "tdown": 500675,
+   "state": null,
+   "quick": true,
+   "t": 502200,
+   "te": 502200
+  },
+  {
+   "step": 77,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 502200,
+   "state": null,
+   "quick": true,
+   "t": 502906,
+   "te": 502906
+  },
+  {
+   "step": 78,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 502906,
+   "state": null,
+   "quick": true,
+   "t": 504112,
+   "te": 504112
+  },
+  {
+   "step": 79,
+   "do": {
+    "do": "shot",
+    "name": "hatch-rect-picked-clear"
+   },
+   "ok": true,
+   "ti": 504112,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-panelsketch--t1-hatch-rect-picked-clear.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "hatch",
+       "text": null,
+       "position": [
+        81,
+        81
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 518969,
+   "te": 518969
+  },
+  {
+   "step": 80,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "hatch-rect-picked-clear",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 518969,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "oa4ymnz",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 518984,
+   "te": 518984
+  }
+ ],
+ "t0_epoch_ms": 1798418440104,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

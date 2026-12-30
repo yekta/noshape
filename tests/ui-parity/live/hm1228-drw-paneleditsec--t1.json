@@ -1,0 +1,3034 @@
+{
+ "scenario": "hm1228-drw-paneleditsec--t1",
+ "recorded": "2026-12-28T02:05:30.202Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "645c5cab46018552175b9aa6",
+  "element": "bd9a1cddae1bd760efd2cfec",
+  "start": "block-drawing",
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "other",
+   "tag": "iframe"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": {
+   "tab": "Part 1 Drawing 1 (5)",
+   "sheet": "Sheet1",
+   "sheets": [
+    "Sheet1"
+   ],
+   "tool": null,
+   "views": [
+    {
+     "name": "Front",
+     "kind": "base",
+     "position": [
+      81,
+      81
+     ],
+     "parent": null,
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Isometric",
+     "kind": "isometric",
+     "position": [
+      198.4,
+      160.8
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Right",
+     "kind": "projected",
+     "position": [
+      198.4,
+      81
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Top",
+     "kind": "projected",
+     "position": [
+      81,
+      160.8
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    }
+   ],
+   "annotations": [],
+   "selection": [],
+   "viewport": {
+    "sheet_px": [
+     432,
+     110,
+     1526,
+     955
+    ],
+    "sheet_mm": [
+     279.4,
+     215.9
+    ],
+    "mmPerPixel": 0.25539
+   }
+  }
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "key",
+    "key": "ctrl+s",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 244230,
+   "tdown": 244231,
+   "state": null,
+   "quick": true,
+   "t": 244312,
+   "te": 244312
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 244313,
+   "state": null,
+   "quick": true,
+   "t": 245831,
+   "te": 245831
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "shot",
+    "name": "base"
+   },
+   "ok": true,
+   "ti": 245835,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-paneleditsec--t1-base.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 262444,
+   "te": 262444
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "base",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 262444,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "oiwjt92",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 262503,
+   "te": 262503
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Section view"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 262503,
+   "tmove": 262708,
+   "moves": 2,
+   "mt": [
+    262708,
+    262727,
+    262747,
+    262763,
+    262778,
+    262795,
+    262812,
+    262832,
+    262849,
+    262860,
+    262879,
+    262892,
+    262913,
+    262928,
+    262942,
+    262962,
+    262977,
+    263003,
+    263032,
+    263067,
+    263093,
+    263118,
+    263145,
+    263220,
+    263277,
+    263341,
+    263372,
+    263412,
+    263528,
+    263598,
+    263666,
+    263700,
+    263714,
+    263734,
+    263762,
+    263779,
+    263795,
+    263812,
+    263850,
+    263868,
+    263903,
+    263945,
+    263984,
+    264009,
+    264035,
+    264585,
+    264627,
+    264658,
+    265157,
+    265241,
+    265283,
+    265356,
+    265869,
+    266368,
+    266797,
+    267163,
+    267490,
+    267515,
+    267535,
+    267764,
+    267780,
+    268023,
+    268053,
+    268336,
+    268389,
+    268408,
+    268447,
+    268792,
+    269042,
+    269061,
+    269301,
+    269341,
+    269619
+   ],
+   "tdown": 269619,
+   "at": [
+    283,
+    59
+   ],
+   "atExact": [
+    283,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 269840,
+   "te": 269840
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 269841,
+   "state": null,
+   "quick": true,
+   "t": 270850,
+   "te": 270850
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "tab": "Horizontal"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 270854,
+   "tmove": 271119,
+   "moves": 2,
+   "mt": [
+    271120,
+    271293,
+    271528,
+    271570,
+    271745,
+    272118,
+    272383,
+    272418,
+    272452,
+    272467,
+    272494,
+    272512,
+    272540,
+    272839
+   ],
+   "tdown": 272839,
+   "at": [
+    392,
+    119
+   ],
+   "atExact": [
+    391.953125,
+    118.5
+   ],
+   "state": null,
+   "quick": true,
+   "t": 272894,
+   "te": 272894
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 272895,
+   "state": null,
+   "quick": true,
+   "t": 273505,
+   "te": 273505
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "click",
+    "on": {
+     "view_edge": {
+      "view": "Top",
+      "at": [
+       0,
+       15,
+       10
+      ]
+     }
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 273505,
+   "tmove": 275600,
+   "moves": 2,
+   "mt": [
+    275600,
+    275626,
+    275645,
+    275664,
+    275682,
+    275736,
+    275814,
+    275885,
+    275951,
+    276022,
+    276099,
+    276180,
+    276238,
+    276314,
+    276369,
+    276518,
+    276609,
+    276822,
+    276943,
+    277309,
+    277345,
+    277461,
+    277619,
+    277700,
+    277779,
+    277898,
+    278079,
+    278167,
+    278356,
+    278491,
+    278689,
+    279005,
+    279204,
+    279381,
+    279527,
+    279987
+   ],
+   "tdown": 279987,
+   "at": [
+    671,
+    326
+   ],
+   "atExact": [
+    670.9493342877595,
+    325.7368000000002
+   ],
+   "state": null,
+   "quick": true,
+   "t": 280037,
+   "te": 280037
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 280037,
+   "state": null,
+   "quick": true,
+   "t": 280854,
+   "te": 280854
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "click",
+    "on": {
+     "sheet_point": [
+      81,
+      125
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 280855,
+   "tmove": 282789,
+   "moves": 2,
+   "mt": [
+    282789,
+    282821,
+    282862,
+    283002,
+    283185,
+    283246,
+    283730,
+    283836,
+    283902,
+    284271,
+    284302,
+    284575,
+    284630,
+    284665,
+    284804,
+    284918,
+    285073,
+    285449
+   ],
+   "tdown": 285449,
+   "at": [
+    749,
+    466
+   ],
+   "atExact": [
+    749.1581961345742,
+    465.92197566213315
+   ],
+   "state": null,
+   "quick": true,
+   "t": 285507,
+   "te": 285507
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 8000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 285507,
+   "state": null,
+   "quick": true,
+   "t": 293518,
+   "te": 293518
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "shot",
+    "name": "section-placed"
+   },
+   "ok": true,
+   "ti": 293518,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-paneleditsec--t1-section-placed.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        125.3
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        113.6
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 309615,
+   "te": 309615
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 309616,
+   "tdown": 309616,
+   "state": null,
+   "quick": true,
+   "t": 311150,
+   "te": 311150
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 311150,
+   "state": null,
+   "quick": true,
+   "t": 311864,
+   "te": 311864
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 311865,
+   "tdown": 311865,
+   "state": null,
+   "quick": true,
+   "t": 313391,
+   "te": 313391
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 313391,
+   "state": null,
+   "quick": true,
+   "t": 314111,
+   "te": 314111
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 314111,
+   "tdown": 314112,
+   "state": null,
+   "quick": true,
+   "t": 315664,
+   "te": 315664
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 315665,
+   "state": null,
+   "quick": true,
+   "t": 316377,
+   "te": 316377
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "view": "Section"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 316378,
+   "tmove": 318079,
+   "moves": 2,
+   "mt": [
+    318079,
+    318097,
+    318143,
+    318438
+   ],
+   "tdown": 318438,
+   "at": [
+    749,
+    465
+   ],
+   "atExact": [
+    749.26,
+    464.7126821244796
+   ],
+   "state": null,
+   "quick": true,
+   "t": 318521,
+   "te": 318521
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 318521,
+   "state": null,
+   "quick": true,
+   "t": 319735,
+   "te": 319735
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Edit section..."
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 319735,
+   "tmove": 319987,
+   "moves": 3,
+   "mt": [
+    319987,
+    320014,
+    320027,
+    320189,
+    320246,
+    320274,
+    320292,
+    320345,
+    320378,
+    320473,
+    320567,
+    320601,
+    320730,
+    320772,
+    320800,
+    321004,
+    321034,
+    321081,
+    321147,
+    321176,
+    321193,
+    321240,
+    321285,
+    321331,
+    321352,
+    321370,
+    321458,
+    321509,
+    322001,
+    322036,
+    322110,
+    322152,
+    322898
+   ],
+   "tdown": 322898,
+   "at": [
+    875,
+    710
+   ],
+   "atExact": [
+    875,
+    709.7109375
+   ],
+   "state": null,
+   "quick": true,
+   "t": 323015,
+   "te": 323015
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 323015,
+   "state": null,
+   "quick": true,
+   "t": 325541,
+   "te": 325541
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "section opened",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 325544,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       200,
+       147
+      ],
+      "text": [
+       "Section view",
+       "Show cut geometry only",
+       "Section depth"
+      ],
+      "fields": [
+       {
+        "type": "text",
+        "val": "A",
+        "dis": false,
+        "near": "Show cut geometry only\nSection depth",
+        "box": [
+         256,
+         68,
+         192,
+         26
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": false,
+        "near": "Show cut geometry only",
+        "box": [
+         259,
+         135,
+         13,
+         13
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": false,
+        "near": "Section depth",
+        "box": [
+         259,
+         161,
+         13,
+         13
+        ]
+       }
+      ],
+      "disabled": []
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 325601,
+   "te": 325601
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Show cut geometry only"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 325601,
+   "tmove": 326259,
+   "moves": 2,
+   "mt": [
+    326259,
+    326337,
+    326462,
+    326575,
+    327229,
+    327316,
+    327372,
+    327540,
+    327670,
+    327850,
+    328042,
+    328328,
+    328605,
+    328969,
+    329214,
+    329426,
+    329634,
+    329825,
+    330036,
+    330245,
+    330422,
+    330671,
+    330865,
+    331093,
+    331334,
+    331525,
+    331761,
+    332012,
+    332274,
+    332484,
+    332690,
+    332883,
+    333036,
+    333194,
+    333313,
+    333486,
+    333621,
+    333766,
+    333953,
+    334151,
+    334316,
+    334465,
+    334607,
+    334822,
+    334985,
+    335167,
+    335301,
+    335434,
+    335578,
+    335704,
+    335827,
+    335954,
+    336056,
+    336162,
+    336285,
+    336365,
+    336612,
+    336650,
+    336673,
+    336754,
+    336823,
+    336903,
+    337249,
+    337279,
+    337315,
+    337414,
+    337478,
+    337579,
+    337746,
+    337903,
+    338043,
+    338221,
+    338339,
+    338604
+   ],
+   "tdown": 338604,
+   "at": [
+    384,
+    182
+   ],
+   "atExact": [
+    383.6171875,
+    181.5
+   ],
+   "state": null,
+   "quick": true,
+   "t": 338663,
+   "te": 338663
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 338663,
+   "state": null,
+   "quick": true,
+   "t": 340175,
+   "te": 340175
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "section changed",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 340175,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       200,
+       121
+      ],
+      "text": [
+       "Section view",
+       "Show cut geometry only"
+      ],
+      "fields": [
+       {
+        "type": "text",
+        "val": "A",
+        "dis": false,
+        "near": "Show cut geometry only",
+        "box": [
+         256,
+         68,
+         192,
+         26
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": true,
+        "dis": false,
+        "near": "Show cut geometry only",
+        "box": [
+         259,
+         135,
+         13,
+         13
+        ]
+       }
+      ],
+      "disabled": []
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 340209,
+   "te": 340209
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Callout"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 340209,
+   "tmove": 340353,
+   "moves": 2,
+   "mt": [
+    340353,
+    340389,
+    340414,
+    340431,
+    340458,
+    340480,
+    340494,
+    340509,
+    340524,
+    340541,
+    340560,
+    340608,
+    340633,
+    340675,
+    340826,
+    340973,
+    341097,
+    341316,
+    341488,
+    341573,
+    341681,
+    341881,
+    341991,
+    342170,
+    342339,
+    342503,
+    342718,
+    342945,
+    343106,
+    343271,
+    343439,
+    343580,
+    343727,
+    343921,
+    344096,
+    344257,
+    344386,
+    344499,
+    344604,
+    344690,
+    345052,
+    345077,
+    345105,
+    345163,
+    345222,
+    345352,
+    345628
+   ],
+   "tdown": 345628,
+   "at": [
+    826,
+    59
+   ],
+   "atExact": [
+    826,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 345664,
+   "te": 345664
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 345664,
+   "state": null,
+   "quick": true,
+   "t": 348187,
+   "te": 348187
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "section callout",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 348187,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "oiwjt92",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "oiwju4d",
+      "title": [
+       "Callout",
+       "None",
+       "Circle",
+       "Diamond"
+      ],
+      "box": [
+       252,
+       36,
+       364,
+       222
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Callout"
+    ],
+    "edit": [
+     [
+      [
+       256,
+       98,
+       356,
+       26
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       256,
+       128,
+       83,
+       66
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       349,
+       128,
+       170,
+       66
+      ],
+      "\n",
+      true
+     ],
+     [
+      [
+       529,
+       128,
+       83,
+       66
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       256,
+       198,
+       356,
+       26
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       303,
+       227,
+       75,
+       26
+      ],
+      "0.1200",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 348226,
+   "te": 348226
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 348226,
+   "tdown": 348226,
+   "state": null,
+   "quick": true,
+   "t": 349865,
+   "te": 349865
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 349865,
+   "state": null,
+   "quick": true,
+   "t": 350679,
+   "te": 350679
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 350679,
+   "tdown": 350679,
+   "state": null,
+   "quick": true,
+   "t": 352203,
+   "te": 352203
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 352203,
+   "state": null,
+   "quick": true,
+   "t": 353018,
+   "te": 353018
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 353019,
+   "tdown": 353019,
+   "state": null,
+   "quick": true,
+   "t": 354553,
+   "te": 354553
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 354554,
+   "state": null,
+   "quick": true,
+   "t": 355366,
+   "te": 355366
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "view": "Section"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 355366,
+   "tmove": 356692,
+   "moves": 2,
+   "mt": [
+    356692,
+    356711,
+    356752,
+    356793,
+    357144,
+    357207,
+    357293,
+    357385,
+    357733,
+    357869,
+    357965,
+    358383,
+    358440,
+    358582,
+    358657,
+    358760,
+    358845,
+    358923,
+    358997,
+    359062,
+    359137,
+    359221,
+    359304,
+    359397,
+    359723,
+    359748,
+    359849,
+    359943,
+    360024,
+    360135,
+    360425,
+    360552,
+    360718,
+    360844,
+    360956,
+    361119,
+    361221,
+    361584,
+    361611,
+    362033,
+    362055,
+    362137,
+    362629
+   ],
+   "tdown": 362629,
+   "at": [
+    749,
+    465
+   ],
+   "atExact": [
+    749.26,
+    464.7126821244796
+   ],
+   "state": null,
+   "quick": true,
+   "t": 362692,
+   "te": 362692
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 362693,
+   "state": null,
+   "quick": true,
+   "t": 363908,
+   "te": 363908
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Edit section..."
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 363908,
+   "tmove": 364036,
+   "moves": 3,
+   "mt": [
+    364036,
+    364069,
+    364091,
+    364152,
+    364181,
+    364208,
+    364231,
+    364253,
+    364276,
+    364321,
+    364360,
+    364376,
+    364433,
+    364459,
+    364473,
+    364523,
+    364540,
+    364561,
+    364602,
+    364625,
+    364648,
+    364667,
+    364701,
+    364727,
+    364747,
+    364789,
+    364807,
+    364825,
+    365170,
+    365196,
+    365205,
+    365225,
+    365945
+   ],
+   "tdown": 365945,
+   "at": [
+    875,
+    710
+   ],
+   "atExact": [
+    875,
+    709.7109375
+   ],
+   "state": null,
+   "quick": true,
+   "t": 365997,
+   "te": 365997
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 365999,
+   "state": null,
+   "quick": true,
+   "t": 368510,
+   "te": 368510
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "section after Callout",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 368511,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       200,
+       121
+      ],
+      "text": [
+       "Section view",
+       "Show cut geometry only"
+      ],
+      "fields": [
+       {
+        "type": "text",
+        "val": "A",
+        "dis": false,
+        "near": "Show cut geometry only",
+        "box": [
+         256,
+         68,
+         192,
+         26
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": true,
+        "dis": false,
+        "near": "Show cut geometry only",
+        "box": [
+         259,
+         135,
+         13,
+         13
+        ]
+       }
+      ],
+      "disabled": []
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 368547,
+   "te": 368547
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "Show cut geometry only"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 368547,
+   "tmove": 368722,
+   "moves": 2,
+   "mt": [
+    368722,
+    368744,
+    368762,
+    368781,
+    368909,
+    369052,
+    369242,
+    369381,
+    369518,
+    369589,
+    369992,
+    370035,
+    370114,
+    370186,
+    370304,
+    370371,
+    370877,
+    370933,
+    371016,
+    371038,
+    371142,
+    371231,
+    371470,
+    371537,
+    371634,
+    371737,
+    371900,
+    372064,
+    372269,
+    372418,
+    372540,
+    372677,
+    372821,
+    372947,
+    373056,
+    373175,
+    373290,
+    373366,
+    373446,
+    373534,
+    373620,
+    374063,
+    374107,
+    374168,
+    374225,
+    374299,
+    374377,
+    374724,
+    374757,
+    374784,
+    374863,
+    374931,
+    374993,
+    375327,
+    375345,
+    375372,
+    375440,
+    375515,
+    375582,
+    375907,
+    375934,
+    375968,
+    376035,
+    376097,
+    376166,
+    376524,
+    376545,
+    376613,
+    376683,
+    376798,
+    376873,
+    377227,
+    377256,
+    377544
+   ],
+   "tdown": 377544,
+   "at": [
+    384,
+    182
+   ],
+   "atExact": [
+    383.6171875,
+    181.5
+   ],
+   "state": null,
+   "quick": true,
+   "t": 377579,
+   "te": 377579
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 377580,
+   "state": null,
+   "quick": true,
+   "t": 379091,
+   "te": 379091
+  },
+  {
+   "step": 44,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "section changed again",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 379091,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       200,
+       147
+      ],
+      "text": [
+       "Section view",
+       "Show cut geometry only",
+       "Section depth"
+      ],
+      "fields": [
+       {
+        "type": "text",
+        "val": "A",
+        "dis": false,
+        "near": "Show cut geometry only\nSection depth",
+        "box": [
+         256,
+         68,
+         192,
+         26
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": false,
+        "near": "Show cut geometry only",
+        "box": [
+         259,
+         135,
+         13,
+         13
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": false,
+        "near": "Section depth",
+        "box": [
+         259,
+         161,
+         13,
+         13
+        ]
+       }
+      ],
+      "disabled": []
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 379125,
+   "te": 379125
+  },
+  {
+   "step": 45,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 379125,
+   "tdown": 379125,
+   "state": null,
+   "quick": true,
+   "t": 380646,
+   "te": 380646
+  },
+  {
+   "step": 46,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 380646,
+   "state": null,
+   "quick": true,
+   "t": 381865,
+   "te": 381865
+  },
+  {
+   "step": 47,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "section escaped 1",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 381866,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       200,
+       147
+      ],
+      "text": [
+       "Section view",
+       "Show cut geometry only",
+       "Section depth"
+      ],
+      "fields": [
+       {
+        "type": "text",
+        "val": "A",
+        "dis": false,
+        "near": "Show cut geometry only\nSection depth",
+        "box": [
+         256,
+         68,
+         192,
+         26
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": false,
+        "near": "Show cut geometry only",
+        "box": [
+         259,
+         135,
+         13,
+         13
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": false,
+        "near": "Section depth",
+        "box": [
+         259,
+         161,
+         13,
+         13
+        ]
+       }
+      ],
+      "disabled": []
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 381937,
+   "te": 381937
+  },
+  {
+   "step": 48,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 381938,
+   "tdown": 381938,
+   "state": null,
+   "quick": true,
+   "t": 383477,
+   "te": 383477
+  },
+  {
+   "step": 49,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 383477,
+   "state": null,
+   "quick": true,
+   "t": 384688,
+   "te": 384688
+  },
+  {
+   "step": 50,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "section escaped 2",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 384688,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       200,
+       147
+      ],
+      "text": [
+       "Section view",
+       "Show cut geometry only",
+       "Section depth"
+      ],
+      "fields": [
+       {
+        "type": "text",
+        "val": "A",
+        "dis": false,
+        "near": "Show cut geometry only\nSection depth",
+        "box": [
+         256,
+         68,
+         192,
+         26
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": false,
+        "near": "Show cut geometry only",
+        "box": [
+         259,
+         135,
+         13,
+         13
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": false,
+        "near": "Section depth",
+        "box": [
+         259,
+         161,
+         13,
+         13
+        ]
+       }
+      ],
+      "disabled": []
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 384750,
+   "te": 384750
+  },
+  {
+   "step": 51,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 384751,
+   "tdown": 384751,
+   "state": null,
+   "quick": true,
+   "t": 386281,
+   "te": 386281
+  },
+  {
+   "step": 52,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 386281,
+   "state": null,
+   "quick": true,
+   "t": 387490,
+   "te": 387490
+  },
+  {
+   "step": 53,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "section escaped 3",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 387490,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       200,
+       147
+      ],
+      "text": [
+       "Section view",
+       "Show cut geometry only",
+       "Section depth"
+      ],
+      "fields": [
+       {
+        "type": "text",
+        "val": "A",
+        "dis": false,
+        "near": "Show cut geometry only\nSection depth",
+        "box": [
+         256,
+         68,
+         192,
+         26
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": false,
+        "near": "Show cut geometry only",
+        "box": [
+         259,
+         135,
+         13,
+         13
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": false,
+        "near": "Section depth",
+        "box": [
+         259,
+         161,
+         13,
+         13
+        ]
+       }
+      ],
+      "disabled": []
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 387526,
+   "te": 387526
+  },
+  {
+   "step": 54,
+   "do": {
+    "do": "click",
+    "on": {
+     "sheet_point": [
+      230,
+      60
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 387526,
+   "tmove": 388825,
+   "moves": 2,
+   "mt": [
+    388825,
+    388840,
+    388868,
+    388897,
+    388924,
+    388950,
+    388981,
+    389008,
+    389034,
+    389065,
+    389097,
+    389283,
+    389305,
+    389479,
+    389616,
+    389798,
+    389948,
+    390148,
+    390319,
+    390457,
+    390625,
+    390792,
+    391024,
+    391194,
+    391327,
+    391505,
+    391672,
+    391914,
+    392143,
+    392346,
+    392545,
+    392699,
+    392864,
+    393030,
+    393180,
+    393316,
+    393426,
+    393564,
+    393695,
+    393850,
+    393985,
+    394187,
+    394319,
+    394493,
+    394661,
+    394898,
+    395072,
+    395242,
+    395370,
+    395495,
+    395628,
+    395759,
+    395916,
+    396067,
+    396252,
+    396379,
+    396523,
+    396678,
+    397039,
+    397091,
+    397180,
+    397232,
+    397339,
+    397502,
+    397616,
+    397759,
+    397913,
+    398148,
+    398392,
+    398556,
+    398721,
+    398894,
+    399039,
+    399212,
+    399340,
+    399462,
+    399609,
+    399694,
+    399917,
+    400044,
+    400127,
+    400413,
+    400446,
+    400533,
+    400624,
+    400878,
+    400920,
+    401016,
+    401108,
+    401191,
+    401273,
+    401356,
+    401701,
+    401739,
+    401781,
+    401843,
+    401943,
+    402021,
+    402377,
+    402408,
+    402468,
+    402501,
+    402577,
+    402648,
+    402933,
+    402965,
+    402998,
+    403058,
+    403138,
+    403215,
+    403761
+   ],
+   "tdown": 403761,
+   "at": [
+    1333,
+    720
+   ],
+   "atExact": [
+    1332.572655690766,
+    720.4316392269147
+   ],
+   "state": null,
+   "quick": true,
+   "t": 403883,
+   "te": 403883
+  },
+  {
+   "step": 55,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 403884,
+   "state": null,
+   "quick": true,
+   "t": 405089,
+   "te": 405090
+  },
+  {
+   "step": 56,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "section sheet clicked",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 405090,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       200,
+       147
+      ],
+      "text": [
+       "Section view",
+       "Show cut geometry only",
+       "Section depth"
+      ],
+      "fields": [
+       {
+        "type": "text",
+        "val": "A",
+        "dis": false,
+        "near": "Show cut geometry only\nSection depth",
+        "box": [
+         256,
+         68,
+         192,
+         26
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": false,
+        "near": "Show cut geometry only",
+        "box": [
+         259,
+         135,
+         13,
+         13
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": false,
+        "near": "Section depth",
+        "box": [
+         259,
+         161,
+         13,
+         13
+        ]
+       }
+      ],
+      "disabled": []
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 405113,
+   "te": 405113
+  },
+  {
+   "step": 57,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 405113,
+   "tdown": 405113,
+   "state": null,
+   "quick": true,
+   "t": 406636,
+   "te": 406636
+  },
+  {
+   "step": 58,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 406636,
+   "state": null,
+   "quick": true,
+   "t": 407841,
+   "te": 407841
+  },
+  {
+   "step": 59,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "section sheet clicked, Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 407841,
+   "js": {
+    "page": [],
+    "drawing": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 407867,
+   "te": 407867
+  },
+  {
+   "step": 60,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "view": "Section"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 407867,
+   "tmove": 409096,
+   "moves": 2,
+   "mt": [
+    409096,
+    409123,
+    409139,
+    409159,
+    409197,
+    409285,
+    409348,
+    409431,
+    409472,
+    409531,
+    409583,
+    409639,
+    409722,
+    409816,
+    409959,
+    410054,
+    410338,
+    410362,
+    410409,
+    410464,
+    410532,
+    410595,
+    410660,
+    410738,
+    410804,
+    410870,
+    410945,
+    411002,
+    411054,
+    411122,
+    411182,
+    411255,
+    411310,
+    411363,
+    411429,
+    411485,
+    411539,
+    411603,
+    411681,
+    411739,
+    411810,
+    411879,
+    411947,
+    412006,
+    412070,
+    412146,
+    412212,
+    412264,
+    412327,
+    412393,
+    412469,
+    412535,
+    412614,
+    412674,
+    412735,
+    412797,
+    412884,
+    412954,
+    413035,
+    413122,
+    413211,
+    413299,
+    413371,
+    413442,
+    413763
+   ],
+   "tdown": 413763,
+   "at": [
+    749,
+    465
+   ],
+   "atExact": [
+    749.26,
+    464.7126821244796
+   ],
+   "state": null,
+   "quick": true,
+   "t": 413887,
+   "te": 413887
+  },
+  {
+   "step": 61,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 413887,
+   "state": null,
+   "quick": true,
+   "t": 415100,
+   "te": 415100
+  },
+  {
+   "step": 62,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Edit section..."
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 415100,
+   "tmove": 415218,
+   "moves": 3,
+   "mt": [
+    415218,
+    415241,
+    415254,
+    415294,
+    415316,
+    415334,
+    415360,
+    415373,
+    415394,
+    415426,
+    415449,
+    415461,
+    415523,
+    415541,
+    415554,
+    415586,
+    415606,
+    415629,
+    415648,
+    415671,
+    415692,
+    415712,
+    415742,
+    415754,
+    415772,
+    415804,
+    415823,
+    415836,
+    416159,
+    416170,
+    416185,
+    416201,
+    416920
+   ],
+   "tdown": 416920,
+   "at": [
+    875,
+    710
+   ],
+   "atExact": [
+    875,
+    709.7109375
+   ],
+   "state": null,
+   "quick": true,
+   "t": 416956,
+   "te": 416956
+  },
+  {
+   "step": 63,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 416956,
+   "state": null,
+   "quick": true,
+   "t": 419463,
+   "te": 419463
+  },
+  {
+   "step": 64,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "section after Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 419464,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       200,
+       121
+      ],
+      "text": [
+       "Section view",
+       "Show cut geometry only"
+      ],
+      "fields": [
+       {
+        "type": "text",
+        "val": "A",
+        "dis": false,
+        "near": "Show cut geometry only",
+        "box": [
+         256,
+         68,
+         192,
+         26
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": true,
+        "dis": false,
+        "near": "Show cut geometry only",
+        "box": [
+         259,
+         135,
+         13,
+         13
+        ]
+       }
+      ],
+      "disabled": []
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 419493,
+   "te": 419493
+  },
+  {
+   "step": 65,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 419494,
+   "tdown": 419494,
+   "state": null,
+   "quick": true,
+   "t": 421019,
+   "te": 421019
+  },
+  {
+   "step": 66,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 421019,
+   "state": null,
+   "quick": true,
+   "t": 421824,
+   "te": 421824
+  },
+  {
+   "step": 67,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 421824,
+   "tdown": 421825,
+   "state": null,
+   "quick": true,
+   "t": 423341,
+   "te": 423341
+  },
+  {
+   "step": 68,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 423341,
+   "state": null,
+   "quick": true,
+   "t": 424149,
+   "te": 424149
+  },
+  {
+   "step": 69,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 424150,
+   "tdown": 424150,
+   "state": null,
+   "quick": true,
+   "t": 425671,
+   "te": 425671
+  },
+  {
+   "step": 70,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 425671,
+   "state": null,
+   "quick": true,
+   "t": 426480,
+   "te": 426480
+  },
+  {
+   "step": 71,
+   "do": {
+    "do": "shot",
+    "name": "section-end"
+   },
+   "ok": true,
+   "ti": 426480,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-paneleditsec--t1-section-end.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        125.3
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        113.6
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 443273,
+   "te": 443273
+  }
+ ],
+ "t0_epoch_ms": 1798423300456,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

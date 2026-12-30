@@ -1,0 +1,3899 @@
+{
+ "scenario": "hm1228-drw-paneledit4--t2",
+ "recorded": "2026-12-30T20:49:22.958Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "645c5cab46018552175b9aa6",
+  "element": "55845e65792c46a13c0d4b6b",
+  "start": "block-drawing",
+  "startElement": "d0643b8ab31b96fd21acb45e",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "other",
+   "tag": "iframe"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": {
+   "tab": "Part 1 Drawing 1 (5)",
+   "sheet": "Sheet1",
+   "sheets": [
+    "Sheet1"
+   ],
+   "tool": null,
+   "views": [
+    {
+     "name": "Front",
+     "kind": "base",
+     "position": [
+      81,
+      81
+     ],
+     "parent": null,
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Isometric",
+     "kind": "isometric",
+     "position": [
+      198.4,
+      160.8
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Right",
+     "kind": "projected",
+     "position": [
+      198.4,
+      81
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Top",
+     "kind": "projected",
+     "position": [
+      81,
+      160.8
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    }
+   ],
+   "annotations": [],
+   "selection": [],
+   "viewport": {
+    "sheet_px": [
+     432,
+     110,
+     1526,
+     955
+    ],
+    "sheet_mm": [
+     279.4,
+     215.9
+    ],
+    "mmPerPixel": 0.25539
+   }
+  }
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "key",
+    "key": "ctrl+s",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 231344,
+   "tdown": 231345,
+   "state": null,
+   "quick": true,
+   "t": 231385,
+   "te": 231385
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 231385,
+   "state": null,
+   "quick": true,
+   "t": 232890,
+   "te": 232890
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "shot",
+    "name": "base"
+   },
+   "ok": true,
+   "ti": 232890,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-paneledit4--t2-base.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 248439,
+   "te": 248439
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "base",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 248440,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "ow7zkcx",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [],
+    "edit": [],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 248461,
+   "te": 248461
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Weld symbol"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 248461,
+   "tmove": 248558,
+   "moves": 2,
+   "mt": [
+    248558,
+    248566,
+    248584,
+    248600,
+    248616,
+    248633,
+    248650,
+    248667,
+    248683,
+    248700,
+    248716,
+    248732,
+    248750,
+    248766,
+    248782,
+    248811,
+    248834,
+    248851,
+    248869,
+    248885,
+    248940,
+    248952,
+    249003,
+    249017,
+    249035,
+    249094,
+    249181,
+    249200,
+    249219,
+    249484
+   ],
+   "tdown": 249484,
+   "at": [
+    714,
+    59
+   ],
+   "atExact": [
+    714,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 249538,
+   "te": 249538
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 249538,
+   "state": null,
+   "quick": true,
+   "t": 250543,
+   "te": 250543
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "view_edge": {
+      "view": "Front",
+      "at": [
+       20,
+       0,
+       10
+      ]
+     }
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 250543,
+   "tmove": 251659,
+   "moves": 2,
+   "mt": [
+    251659,
+    251686,
+    251716,
+    251735,
+    251774,
+    251807,
+    251827,
+    251876,
+    251906,
+    251922,
+    251936,
+    251951,
+    251967,
+    251983,
+    252001,
+    252017,
+    252039,
+    252051,
+    252068,
+    252084,
+    252101,
+    252118,
+    252134,
+    252151,
+    252169,
+    252185,
+    252202,
+    252218,
+    252238,
+    252253,
+    252270,
+    252297,
+    252328,
+    252369,
+    252399,
+    252433,
+    252474,
+    252506,
+    252553,
+    252586,
+    252655,
+    252689,
+    252790,
+    252844,
+    252933,
+    253129,
+    253145,
+    253171,
+    253196,
+    253215,
+    253252,
+    253309,
+    253353,
+    253386,
+    253419,
+    253447,
+    253490,
+    253778
+   ],
+   "tdown": 253778,
+   "at": [
+    749,
+    618
+   ],
+   "atExact": [
+    749,
+    618
+   ],
+   "state": null,
+   "quick": true,
+   "t": 253836,
+   "te": 253836
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 253836,
+   "state": null,
+   "quick": true,
+   "t": 254440,
+   "te": 254440
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "click",
+    "on": {
+     "view_point": {
+      "view": "Front",
+      "at": [
+       30,
+       0,
+       22
+      ]
+     }
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 254440,
+   "tmove": 255478,
+   "moves": 2,
+   "mt": [
+    255478,
+    255504,
+    255525,
+    255538,
+    255692,
+    255763,
+    255917,
+    256191
+   ],
+   "tdown": 256191,
+   "at": [
+    788,
+    571
+   ],
+   "atExact": [
+    788,
+    571
+   ],
+   "state": null,
+   "quick": true,
+   "t": 256217,
+   "te": 256217
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 256217,
+   "state": null,
+   "quick": true,
+   "t": 257724,
+   "te": 257724
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "weld placed",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 257724,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       537,
+       250
+      ],
+      "text": [
+       "Weld symbol",
+       "Flip symbol",
+       "Joint spacer",
+       "Stagger",
+       "Symmetric",
+       "Reference",
+       "All around"
+      ],
+      "fields": [
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": true,
+        "near": "Flip symbol",
+        "box": [
+         257,
+         72,
+         13,
+         13
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": true,
+        "near": "Stagger",
+        "box": [
+         257,
+         102,
+         13,
+         13
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": true,
+        "near": "Symmetric",
+        "box": [
+         407,
+         106,
+         13,
+         13
+        ]
+       },
+       {
+        "type": "textarea",
+        "val": "",
+        "dis": false,
+        "near": "Reference",
+        "box": [
+         263,
+         166,
+         100,
+         60
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": true,
+        "near": "Reference",
+        "box": [
+         267,
+         233,
+         13,
+         13
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": false,
+        "near": "All around",
+        "box": [
+         702,
+         188,
+         13,
+         13
+        ]
+       }
+      ],
+      "disabled": [
+       "Flip symbol",
+       "Flip symbol",
+       "Flip symbol",
+       "Stagger",
+       "Stagger",
+       "Stagger",
+       "Symmetric",
+       "Symmetric",
+       "Symmetric",
+       "Reference",
+       "Reference",
+       "Reference"
+      ]
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 257756,
+   "te": 257756
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "click",
+    "on": {
+     "checkbox": "All around"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 257756,
+   "tmove": 257887,
+   "moves": 2,
+   "mt": [
+    257887,
+    257903,
+    257920,
+    257950,
+    257995,
+    258054,
+    258103,
+    258173,
+    258220,
+    258336,
+    258410,
+    258467,
+    258523,
+    258568,
+    258611,
+    258656,
+    258707,
+    258761,
+    258817,
+    258868,
+    258916,
+    258966,
+    259012,
+    259077,
+    259117,
+    259177,
+    259208,
+    259248,
+    259294,
+    259320,
+    259335,
+    259350,
+    259367,
+    259386,
+    259654
+   ],
+   "tdown": 259654,
+   "at": [
+    790,
+    234
+   ],
+   "atExact": [
+    790,
+    234
+   ],
+   "state": null,
+   "quick": true,
+   "t": 259693,
+   "te": 259693
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 259693,
+   "state": null,
+   "quick": true,
+   "t": 261198,
+   "te": 261198
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "weld placed, ticked",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 261198,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       537,
+       250
+      ],
+      "text": [
+       "Weld symbol",
+       "Flip symbol",
+       "Joint spacer",
+       "Stagger",
+       "Symmetric",
+       "Reference",
+       "All around"
+      ],
+      "fields": [
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": true,
+        "near": "Flip symbol",
+        "box": [
+         257,
+         72,
+         13,
+         13
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": true,
+        "near": "Stagger",
+        "box": [
+         257,
+         102,
+         13,
+         13
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": true,
+        "near": "Symmetric",
+        "box": [
+         407,
+         106,
+         13,
+         13
+        ]
+       },
+       {
+        "type": "textarea",
+        "val": "",
+        "dis": false,
+        "near": "Reference",
+        "box": [
+         263,
+         166,
+         100,
+         60
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": true,
+        "near": "Reference",
+        "box": [
+         267,
+         233,
+         13,
+         13
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": true,
+        "dis": false,
+        "near": "All around",
+        "box": [
+         702,
+         188,
+         13,
+         13
+        ]
+       }
+      ],
+      "disabled": [
+       "Flip symbol",
+       "Flip symbol",
+       "Flip symbol",
+       "Stagger",
+       "Stagger",
+       "Stagger",
+       "Symmetric",
+       "Symmetric",
+       "Symmetric",
+       "Reference",
+       "Reference",
+       "Reference"
+      ]
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 261222,
+   "te": 261222
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Callout"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 261222,
+   "tmove": 261340,
+   "moves": 2,
+   "mt": [
+    261340,
+    261353,
+    261368,
+    261383,
+    261401,
+    261417,
+    261433,
+    261450,
+    261468,
+    261484,
+    261502,
+    261517,
+    261534,
+    261551,
+    261568,
+    261587,
+    261607,
+    261619,
+    261886
+   ],
+   "tdown": 261886,
+   "at": [
+    826,
+    59
+   ],
+   "atExact": [
+    826,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 261948,
+   "te": 261948
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 261948,
+   "state": null,
+   "quick": true,
+   "t": 264461,
+   "te": 264461
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "weld placed callout",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 264461,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "ow7zkcx",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "ow7zlky",
+      "title": [
+       "Callout",
+       "None",
+       "Circle",
+       "Diamond"
+      ],
+      "box": [
+       252,
+       36,
+       364,
+       222
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Callout"
+    ],
+    "edit": [
+     [
+      [
+       256,
+       98,
+       356,
+       26
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       256,
+       128,
+       83,
+       66
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       349,
+       128,
+       170,
+       66
+      ],
+      "\n",
+      true
+     ],
+     [
+      [
+       529,
+       128,
+       83,
+       66
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       256,
+       198,
+       356,
+       26
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       303,
+       227,
+       75,
+       26
+      ],
+      "0.1200",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 264516,
+   "te": 264516
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 264517,
+   "tdown": 264517,
+   "state": null,
+   "quick": true,
+   "t": 266142,
+   "te": 266142
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 266142,
+   "state": null,
+   "quick": true,
+   "t": 266859,
+   "te": 266859
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 266859,
+   "tdown": 266859,
+   "state": null,
+   "quick": true,
+   "t": 268374,
+   "te": 268374
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 268374,
+   "state": null,
+   "quick": true,
+   "t": 269079,
+   "te": 269079
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 269080,
+   "tdown": 269080,
+   "state": null,
+   "quick": true,
+   "t": 270592,
+   "te": 270592
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 270592,
+   "state": null,
+   "quick": true,
+   "t": 271302,
+   "te": 271302
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "shot",
+    "name": "weld-placed-end"
+   },
+   "ok": true,
+   "ti": 271303,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-paneledit4--t2-weld-placed-end.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "weldsymbol",
+       "text": null,
+       "position": [
+        95.3,
+        98.2
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 287470,
+   "te": 287470
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "dblclick",
+    "on": {
+     "px": [
+      806,
+      570
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 287470,
+   "tmove": 287576,
+   "moves": 3,
+   "mt": [
+    287576,
+    287596,
+    287621,
+    287636,
+    287770,
+    287822,
+    287909,
+    287964,
+    288028,
+    288079,
+    288115,
+    288220,
+    288321,
+    288467,
+    288540,
+    288601,
+    288692,
+    288776,
+    288840,
+    288972,
+    288992,
+    289089,
+    289133,
+    289216,
+    289297,
+    289684,
+    289750,
+    289781,
+    289808,
+    289855,
+    289941,
+    290007,
+    290080,
+    290164,
+    290243,
+    290339,
+    290405,
+    290511,
+    290583,
+    290660,
+    290737,
+    290811,
+    290897,
+    290985,
+    291094,
+    291151,
+    291247,
+    291362,
+    291473,
+    291588,
+    291714,
+    291785,
+    292358,
+    292366
+   ],
+   "tdown": 292358,
+   "at": [
+    806,
+    570
+   ],
+   "atExact": [
+    806,
+    570
+   ],
+   "state": null,
+   "quick": true,
+   "t": 292556,
+   "te": 292556
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 292556,
+   "state": null,
+   "quick": true,
+   "t": 295065,
+   "te": 295065
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "weld placed after Callout",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 295066,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       537,
+       250
+      ],
+      "text": [
+       "Weld symbol",
+       "Flip symbol",
+       "Joint spacer",
+       "Stagger",
+       "Symmetric",
+       "Reference",
+       "All around"
+      ],
+      "fields": [
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": true,
+        "near": "Flip symbol",
+        "box": [
+         257,
+         72,
+         13,
+         13
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": true,
+        "near": "Stagger",
+        "box": [
+         257,
+         102,
+         13,
+         13
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": true,
+        "near": "Symmetric",
+        "box": [
+         407,
+         106,
+         13,
+         13
+        ]
+       },
+       {
+        "type": "textarea",
+        "val": "",
+        "dis": false,
+        "near": "Reference",
+        "box": [
+         263,
+         166,
+         100,
+         60
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": true,
+        "near": "Reference",
+        "box": [
+         267,
+         233,
+         13,
+         13
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": false,
+        "dis": false,
+        "near": "All around",
+        "box": [
+         702,
+         188,
+         13,
+         13
+        ]
+       }
+      ],
+      "disabled": [
+       "Flip symbol",
+       "Flip symbol",
+       "Flip symbol",
+       "Stagger",
+       "Stagger",
+       "Stagger",
+       "Symmetric",
+       "Symmetric",
+       "Symmetric",
+       "Reference",
+       "Reference",
+       "Reference"
+      ]
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 295102,
+   "te": 295102
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 295102,
+   "tdown": 295102,
+   "state": null,
+   "quick": true,
+   "t": 296619,
+   "te": 296619
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 296619,
+   "state": null,
+   "quick": true,
+   "t": 297325,
+   "te": 297325
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 297325,
+   "tdown": 297325,
+   "state": null,
+   "quick": true,
+   "t": 298841,
+   "te": 298841
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 298841,
+   "state": null,
+   "quick": true,
+   "t": 299546,
+   "te": 299546
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 299546,
+   "tdown": 299546,
+   "state": null,
+   "quick": true,
+   "t": 301069,
+   "te": 301069
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 301069,
+   "state": null,
+   "quick": true,
+   "t": 301788,
+   "te": 301788
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Section view"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 301788,
+   "tmove": 301993,
+   "moves": 2,
+   "mt": [
+    301993,
+    302024,
+    302064,
+    302096,
+    302178,
+    302251,
+    302326,
+    302411,
+    302480,
+    302522,
+    302566,
+    302613,
+    302667,
+    302720,
+    302771,
+    302811,
+    302852,
+    302895,
+    302919,
+    303012,
+    303050,
+    303093,
+    303152,
+    303201,
+    303252,
+    303370,
+    303461,
+    303526,
+    303756,
+    303772,
+    303808,
+    303846,
+    303881,
+    303924,
+    303974,
+    304043,
+    304125,
+    304208,
+    304300,
+    304333,
+    304409,
+    304462,
+    304499,
+    304536,
+    304573,
+    304647,
+    304690,
+    304749,
+    304812,
+    304854,
+    304952,
+    305006,
+    305060,
+    305088,
+    305134,
+    305166,
+    305194,
+    305238,
+    305271,
+    305315,
+    305347,
+    305390,
+    305423,
+    305475,
+    305520,
+    305560,
+    305609,
+    305644,
+    305679,
+    305764,
+    305824,
+    305854,
+    305930,
+    305978,
+    306294
+   ],
+   "tdown": 306294,
+   "at": [
+    283,
+    59
+   ],
+   "atExact": [
+    283,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 306335,
+   "te": 306335
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 306335,
+   "state": null,
+   "quick": true,
+   "t": 307340,
+   "te": 307340
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "click",
+    "on": {
+     "tab": "Horizontal"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 307341,
+   "tmove": 307455,
+   "moves": 2,
+   "mt": [
+    307455,
+    307465,
+    307482,
+    307499,
+    307516,
+    307616,
+    307697,
+    307715,
+    307737,
+    307754,
+    307765,
+    307782,
+    307804,
+    308066
+   ],
+   "tdown": 308066,
+   "at": [
+    391,
+    118
+   ],
+   "atExact": [
+    391,
+    118
+   ],
+   "state": null,
+   "quick": true,
+   "t": 308103,
+   "te": 308103
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 308104,
+   "state": null,
+   "quick": true,
+   "t": 308716,
+   "te": 308716
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "click",
+    "on": {
+     "view_edge": {
+      "view": "Top",
+      "at": [
+       0,
+       15,
+       10
+      ]
+     }
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 308716,
+   "tmove": 309685,
+   "moves": 2,
+   "mt": [
+    309685,
+    309698,
+    309721,
+    309732,
+    309751,
+    309768,
+    309788,
+    309800,
+    309825,
+    309843,
+    309857,
+    309903,
+    309925,
+    309949,
+    309974,
+    309992,
+    310028,
+    310113,
+    310376,
+    310426,
+    310540,
+    310621,
+    310699,
+    311016,
+    311045,
+    311073,
+    311137,
+    311236,
+    311342,
+    311691,
+    311748,
+    311794,
+    311882,
+    312253,
+    312306,
+    312600
+   ],
+   "tdown": 312600,
+   "at": [
+    670,
+    325
+   ],
+   "atExact": [
+    670,
+    325
+   ],
+   "state": null,
+   "quick": true,
+   "t": 312663,
+   "te": 312663
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 312663,
+   "state": null,
+   "quick": true,
+   "t": 313486,
+   "te": 313486
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "click",
+    "on": {
+     "sheet_point": [
+      81,
+      125
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 313486,
+   "tmove": 314809,
+   "moves": 2,
+   "mt": [
+    314809,
+    314840,
+    314871,
+    314932,
+    314992,
+    315015,
+    315104,
+    315375,
+    315421,
+    315457,
+    315521,
+    315595,
+    315673,
+    315995,
+    316017,
+    316048,
+    316126,
+    316473
+   ],
+   "tdown": 316473,
+   "at": [
+    749,
+    465
+   ],
+   "atExact": [
+    749,
+    465
+   ],
+   "state": null,
+   "quick": true,
+   "t": 316585,
+   "te": 316585
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 8000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 316585,
+   "state": null,
+   "quick": true,
+   "t": 324596,
+   "te": 324596
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "shot",
+    "name": "section-placed"
+   },
+   "ok": true,
+   "ti": 324596,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-paneledit4--t2-section-placed.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        125.3
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        113.6
+       ]
+      },
+      {
+       "kind": "weldsymbol",
+       "text": null,
+       "position": [
+        95.3,
+        98.2
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 339842,
+   "te": 339842
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 339842,
+   "tdown": 339842,
+   "state": null,
+   "quick": true,
+   "t": 341363,
+   "te": 341363
+  },
+  {
+   "step": 44,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 341363,
+   "state": null,
+   "quick": true,
+   "t": 342086,
+   "te": 342086
+  },
+  {
+   "step": 45,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 342086,
+   "tdown": 342086,
+   "state": null,
+   "quick": true,
+   "t": 343606,
+   "te": 343606
+  },
+  {
+   "step": 46,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 343606,
+   "state": null,
+   "quick": true,
+   "t": 344310,
+   "te": 344310
+  },
+  {
+   "step": 47,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 344310,
+   "tdown": 344310,
+   "state": null,
+   "quick": true,
+   "t": 345823,
+   "te": 345823
+  },
+  {
+   "step": 48,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 345824,
+   "state": null,
+   "quick": true,
+   "t": 346528,
+   "te": 346528
+  },
+  {
+   "step": 49,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "view": "Section"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 346528,
+   "tmove": 347599,
+   "moves": 2,
+   "mt": [
+    347599,
+    347623,
+    347650,
+    347923
+   ],
+   "tdown": 347923,
+   "at": [
+    749,
+    464
+   ],
+   "atExact": [
+    749,
+    464
+   ],
+   "state": null,
+   "quick": true,
+   "t": 347966,
+   "te": 347966
+  },
+  {
+   "step": 50,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 347966,
+   "state": null,
+   "quick": true,
+   "t": 349172,
+   "te": 349172
+  },
+  {
+   "step": 51,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Edit hatch section..."
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 349172,
+   "tmove": 349244,
+   "moves": 3,
+   "mt": [
+    349244,
+    349267,
+    349283,
+    349304,
+    349314,
+    349330,
+    349350,
+    349363,
+    349383,
+    349400,
+    349416,
+    349432,
+    349449,
+    349468,
+    349496,
+    349526,
+    349548,
+    349569,
+    349580,
+    349597,
+    349614,
+    349631,
+    349650,
+    349663,
+    349680,
+    349699,
+    349715,
+    349733,
+    349746,
+    349763,
+    350102,
+    350114,
+    350129,
+    350145,
+    350863
+   ],
+   "tdown": 350863,
+   "at": [
+    875,
+    733
+   ],
+   "atExact": [
+    875,
+    733
+   ],
+   "state": null,
+   "quick": true,
+   "t": 350901,
+   "te": 350901
+  },
+  {
+   "step": 52,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 350901,
+   "state": null,
+   "quick": true,
+   "t": 353415,
+   "te": 353415
+  },
+  {
+   "step": 53,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "sechatch opened",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 353415,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       268,
+       87
+      ],
+      "text": [
+       "Edit hatch",
+       "Hatches"
+      ],
+      "fields": [],
+      "disabled": []
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 353438,
+   "te": 353438
+  },
+  {
+   "step": 54,
+   "do": {
+    "do": "click",
+    "on": {
+     "view": "Section"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 353438,
+   "tmove": 354364,
+   "moves": 2,
+   "mt": [
+    354364,
+    354383,
+    354401,
+    354418,
+    354436,
+    354469,
+    354528,
+    354543,
+    354577,
+    354613,
+    354649,
+    354704,
+    354737,
+    354768,
+    354837,
+    354869,
+    354919,
+    354987,
+    355075,
+    355111,
+    355195,
+    355296,
+    355405,
+    355497,
+    355569,
+    355633,
+    355692,
+    355728,
+    355826,
+    355865,
+    356153
+   ],
+   "tdown": 356153,
+   "at": [
+    749,
+    464
+   ],
+   "atExact": [
+    749,
+    464
+   ],
+   "state": null,
+   "quick": true,
+   "t": 356172,
+   "te": 356172
+  },
+  {
+   "step": 55,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 356172,
+   "state": null,
+   "quick": true,
+   "t": 357676,
+   "te": 357676
+  },
+  {
+   "step": 56,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "sechatch picked",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 357677,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       268,
+       349
+      ],
+      "text": [
+       "Edit hatch",
+       "Hatches",
+       "Section A - A",
+       "\u00d7",
+       "ANSI",
+       "ISO",
+       "General",
+       "Pattern",
+       "ANSI31 general (drawing)",
+       "Scale",
+       "Angle",
+       "Color",
+       "Drawing properties"
+      ],
+      "fields": [
+       {
+        "type": "text",
+        "val": "Auto",
+        "dis": false,
+        "near": "",
+        "box": [
+         319,
+         189,
+         171,
+         24
+        ]
+       },
+       {
+        "type": "text",
+        "val": "Auto",
+        "dis": false,
+        "near": "",
+        "box": [
+         319,
+         217,
+         171,
+         24
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": true,
+        "dis": false,
+        "near": "Drawing properties",
+        "box": [
+         348,
+         255,
+         13,
+         13
+        ]
+       }
+      ],
+      "disabled": []
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 357703,
+   "te": 357703
+  },
+  {
+   "step": 57,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/clickauto.js",
+    "label": "sechatch auto",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 357703,
+   "tdown": 357857,
+   "tmove": 357857,
+   "moves": 1,
+   "mt": [
+    357857,
+    357882,
+    357898,
+    357916,
+    357962,
+    357998,
+    358037,
+    358071,
+    358103,
+    358137,
+    358185,
+    358222,
+    358263,
+    358294,
+    358346,
+    358378,
+    358422,
+    358453,
+    358489,
+    358522,
+    358566,
+    358607,
+    358657,
+    358696,
+    358732,
+    358772,
+    358811,
+    358853,
+    358870,
+    358898,
+    358914,
+    358936,
+    358957,
+    359012,
+    359033,
+    359047,
+    359066,
+    359082,
+    359096,
+    359121,
+    359135
+   ],
+   "js": {
+    "clicked": "Auto",
+    "box": {
+     "x": 359,
+     "y": 229,
+     "width": 171,
+     "height": 24
+    }
+   },
+   "state": null,
+   "quick": true,
+   "t": 359178,
+   "te": 359178
+  },
+  {
+   "step": 58,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 359178,
+   "state": null,
+   "quick": true,
+   "t": 359682,
+   "te": 359682
+  },
+  {
+   "step": 59,
+   "do": {
+    "do": "type",
+    "text": "3",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 359682,
+   "tdown": 359682,
+   "state": null,
+   "quick": true,
+   "t": 359804,
+   "te": 359804
+  },
+  {
+   "step": 60,
+   "do": {
+    "do": "key",
+    "key": "Tab",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 359804,
+   "tdown": 359804,
+   "state": null,
+   "quick": true,
+   "t": 359838,
+   "te": 359838
+  },
+  {
+   "step": 61,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 359838,
+   "state": null,
+   "quick": true,
+   "t": 361345,
+   "te": 361345
+  },
+  {
+   "step": 62,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "sechatch changed",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 361345,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       268,
+       349
+      ],
+      "text": [
+       "Edit hatch",
+       "Hatches",
+       "Section A - A",
+       "\u00d7",
+       "ANSI",
+       "ISO",
+       "General",
+       "Pattern",
+       "ANSI31 general (drawing)",
+       "Scale",
+       "Angle",
+       "Color",
+       "Drawing properties"
+      ],
+      "fields": [
+       {
+        "type": "text",
+        "val": "3.0",
+        "dis": false,
+        "near": "",
+        "box": [
+         319,
+         189,
+         171,
+         24
+        ]
+       },
+       {
+        "type": "text",
+        "val": "Auto",
+        "dis": false,
+        "near": "",
+        "box": [
+         319,
+         217,
+         171,
+         24
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": true,
+        "dis": false,
+        "near": "Drawing properties",
+        "box": [
+         348,
+         255,
+         13,
+         13
+        ]
+       }
+      ],
+      "disabled": []
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 361378,
+   "te": 361378
+  },
+  {
+   "step": 63,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Callout"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 361378,
+   "tmove": 361492,
+   "moves": 2,
+   "mt": [
+    361492,
+    361523,
+    361548,
+    361573,
+    361640,
+    361664,
+    361683,
+    361698,
+    361714,
+    361730,
+    361751,
+    361783,
+    361799,
+    361824,
+    361852,
+    361863,
+    361883,
+    361912,
+    361982,
+    362048,
+    362116,
+    362149,
+    362197,
+    362239,
+    362273,
+    362306,
+    362344,
+    362386,
+    362427,
+    362461,
+    362498,
+    362536,
+    362573,
+    362620,
+    362662,
+    362703,
+    362740,
+    362810,
+    362851,
+    362944,
+    363009,
+    363090,
+    363142,
+    363175,
+    363227,
+    363560
+   ],
+   "tdown": 363560,
+   "at": [
+    826,
+    59
+   ],
+   "atExact": [
+    826,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 363591,
+   "te": 363591
+  },
+  {
+   "step": 64,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 363591,
+   "state": null,
+   "quick": true,
+   "t": 366097,
+   "te": 366097
+  },
+  {
+   "step": 65,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwpanels.js",
+    "label": "sechatch callout",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 366097,
+   "js": {
+    "panels": [
+     {
+      "cls": "Wt-stack XeDialogContentRowItem content flyoutContent",
+      "id": "ow7zkcx",
+      "title": [
+       "Sheets (1)",
+       "Sort by sheet",
+       "Sort by reference",
+       "Sheet1 (1)"
+      ],
+      "box": [
+       0,
+       36,
+       260,
+       886
+      ],
+      "z": "auto",
+      "headOnTop": true
+     },
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "id": "ow7zmwi",
+      "title": [
+       "Callout",
+       "None",
+       "Circle",
+       "Diamond"
+      ],
+      "box": [
+       252,
+       36,
+       364,
+       222
+      ],
+      "z": "44000",
+      "headOnTop": true
+     }
+    ],
+    "pressed": [
+     "Callout"
+    ],
+    "edit": [
+     [
+      [
+       256,
+       98,
+       356,
+       26
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       256,
+       128,
+       83,
+       66
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       349,
+       128,
+       170,
+       66
+      ],
+      "\n",
+      true
+     ],
+     [
+      [
+       529,
+       128,
+       83,
+       66
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       256,
+       198,
+       356,
+       26
+      ],
+      "\n",
+      false
+     ],
+     [
+      [
+       303,
+       227,
+       75,
+       26
+      ],
+      "0.1200",
+      false
+     ]
+    ],
+    "hint": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 366113,
+   "te": 366113
+  },
+  {
+   "step": 66,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 366114,
+   "tdown": 366114,
+   "state": null,
+   "quick": true,
+   "t": 367705,
+   "te": 367705
+  },
+  {
+   "step": 67,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 367706,
+   "state": null,
+   "quick": true,
+   "t": 368412,
+   "te": 368412
+  },
+  {
+   "step": 68,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 368412,
+   "tdown": 368412,
+   "state": null,
+   "quick": true,
+   "t": 369925,
+   "te": 369925
+  },
+  {
+   "step": 69,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 369925,
+   "state": null,
+   "quick": true,
+   "t": 370629,
+   "te": 370629
+  },
+  {
+   "step": 70,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 370629,
+   "tdown": 370629,
+   "state": null,
+   "quick": true,
+   "t": 372142,
+   "te": 372142
+  },
+  {
+   "step": 71,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 372143,
+   "state": null,
+   "quick": true,
+   "t": 372855,
+   "te": 372855
+  },
+  {
+   "step": 72,
+   "do": {
+    "do": "shot",
+    "name": "sechatch-callout-end"
+   },
+   "ok": true,
+   "ti": 372855,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-paneledit4--t2-sechatch-callout-end.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        125.3
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        113.6
+       ]
+      },
+      {
+       "kind": "weldsymbol",
+       "text": null,
+       "position": [
+        95.3,
+        98.2
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 389557,
+   "te": 389557
+  },
+  {
+   "step": 73,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "view": "Section"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 389558,
+   "tmove": 390570,
+   "moves": 2,
+   "mt": [
+    390570,
+    390579,
+    390601,
+    390615,
+    390632,
+    390739,
+    390782,
+    390801,
+    390849,
+    390888,
+    390970,
+    391030,
+    391322,
+    391347,
+    391382,
+    391411,
+    391451,
+    391504,
+    391616,
+    391696,
+    391827,
+    391869,
+    391919,
+    391982,
+    392067,
+    392142,
+    392181,
+    392237,
+    392330,
+    392365,
+    392458,
+    392502,
+    392557,
+    392591,
+    392647,
+    392699,
+    392757,
+    392858,
+    392939,
+    393017,
+    393081,
+    393107,
+    393420
+   ],
+   "tdown": 393420,
+   "at": [
+    749,
+    464
+   ],
+   "atExact": [
+    749,
+    464
+   ],
+   "state": null,
+   "quick": true,
+   "t": 393488,
+   "te": 393488
+  },
+  {
+   "step": 74,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 393488,
+   "state": null,
+   "quick": true,
+   "t": 394693,
+   "te": 394693
+  },
+  {
+   "step": 75,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Edit hatch section..."
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 394693,
+   "tmove": 394758,
+   "moves": 3,
+   "mt": [
+    394758,
+    394782,
+    394797,
+    394828,
+    394851,
+    394862,
+    394887,
+    394912,
+    394934,
+    394944,
+    394968,
+    394978,
+    394999,
+    395016,
+    395032,
+    395051,
+    395063,
+    395083,
+    395095,
+    395114,
+    395129,
+    395146,
+    395165,
+    395179,
+    395196,
+    395216,
+    395229,
+    395248,
+    395261,
+    395279,
+    395593,
+    395611,
+    395628,
+    395644,
+    396361
+   ],
+   "tdown": 396361,
+   "at": [
+    875,
+    733
+   ],
+   "atExact": [
+    875,
+    733
+   ],
+   "state": null,
+   "quick": true,
+   "t": 396389,
+   "te": 396389
+  },
+  {
+   "step": 76,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 396389,
+   "state": null,
+   "quick": true,
+   "t": 398894,
+   "te": 398894
+  },
+  {
+   "step": 77,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "sechatch reopened",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 398894,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       268,
+       87
+      ],
+      "text": [
+       "Edit hatch",
+       "Hatches"
+      ],
+      "fields": [],
+      "disabled": []
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 398914,
+   "te": 398914
+  },
+  {
+   "step": 78,
+   "do": {
+    "do": "click",
+    "on": {
+     "view": "Section"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 398914,
+   "tmove": 400116,
+   "moves": 2,
+   "mt": [
+    400116,
+    400135,
+    400147,
+    400164,
+    400200,
+    400234,
+    400281,
+    400330,
+    400368,
+    400422,
+    400479,
+    400519,
+    400579,
+    400631,
+    400700,
+    400764,
+    400829,
+    401090,
+    401118,
+    401193,
+    401271,
+    401340,
+    401391,
+    401464,
+    401744,
+    401836,
+    402255,
+    402275,
+    402291,
+    402338,
+    402633
+   ],
+   "tdown": 402633,
+   "at": [
+    749,
+    464
+   ],
+   "atExact": [
+    749,
+    464
+   ],
+   "state": null,
+   "quick": true,
+   "t": 402654,
+   "te": 402654
+  },
+  {
+   "step": 79,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 402654,
+   "state": null,
+   "quick": true,
+   "t": 404159,
+   "te": 404159
+  },
+  {
+   "step": 80,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwdlg.js",
+    "label": "sechatch after Callout",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 404159,
+   "js": {
+    "page": [],
+    "drawing": [
+     {
+      "cls": "Wt-popup XeDialog modal",
+      "box": [
+       252,
+       36,
+       268,
+       349
+      ],
+      "text": [
+       "Edit hatch",
+       "Hatches",
+       "Section A - A",
+       "\u00d7",
+       "ANSI",
+       "ISO",
+       "General",
+       "Pattern",
+       "ANSI31 general (drawing)",
+       "Scale",
+       "Angle",
+       "Color",
+       "Drawing properties"
+      ],
+      "fields": [
+       {
+        "type": "text",
+        "val": "3.0",
+        "dis": false,
+        "near": "",
+        "box": [
+         319,
+         189,
+         171,
+         24
+        ]
+       },
+       {
+        "type": "text",
+        "val": "Auto",
+        "dis": false,
+        "near": "",
+        "box": [
+         319,
+         217,
+         171,
+         24
+        ]
+       },
+       {
+        "type": "checkbox",
+        "val": true,
+        "dis": false,
+        "near": "Drawing properties",
+        "box": [
+         348,
+         255,
+         13,
+         13
+        ]
+       }
+      ],
+      "disabled": []
+     }
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 404180,
+   "te": 404180
+  },
+  {
+   "step": 81,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 404180,
+   "tdown": 404180,
+   "state": null,
+   "quick": true,
+   "t": 405699,
+   "te": 405699
+  },
+  {
+   "step": 82,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 405700,
+   "state": null,
+   "quick": true,
+   "t": 406414,
+   "te": 406414
+  },
+  {
+   "step": 83,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 406414,
+   "tdown": 406414,
+   "state": null,
+   "quick": true,
+   "t": 407949,
+   "te": 407949
+  },
+  {
+   "step": 84,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 407949,
+   "state": null,
+   "quick": true,
+   "t": 408654,
+   "te": 408654
+  },
+  {
+   "step": 85,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 408654,
+   "tdown": 408654,
+   "state": null,
+   "quick": true,
+   "t": 410165,
+   "te": 410165
+  },
+  {
+   "step": 86,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 410166,
+   "state": null,
+   "quick": true,
+   "t": 410872,
+   "te": 410872
+  },
+  {
+   "step": 87,
+   "do": {
+    "do": "click",
+    "on": {
+     "sheet_point": [
+      230,
+      60
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 410872,
+   "tmove": 411947,
+   "moves": 2,
+   "mt": [
+    411947,
+    411964,
+    411980,
+    412000,
+    412038,
+    412096,
+    412147,
+    412199,
+    412247,
+    412290,
+    412353,
+    412433,
+    412472,
+    412514,
+    412549,
+    412609,
+    412652,
+    412693,
+    412732,
+    412770,
+    412821,
+    412903,
+    412948,
+    412995,
+    413039,
+    413093,
+    413142,
+    413193,
+    413240,
+    413299,
+    413393,
+    413449,
+    413516,
+    413866,
+    413908,
+    413974,
+    413999,
+    414074,
+    414127,
+    414186,
+    414257,
+    414355,
+    414398,
+    414486,
+    414591,
+    414607,
+    414660,
+    414715,
+    414783,
+    414881,
+    414951,
+    415047,
+    415119,
+    415463,
+    415511,
+    415580,
+    415668,
+    415735,
+    415811,
+    415892,
+    415958,
+    416011,
+    416080,
+    416122,
+    416477
+   ],
+   "tdown": 416477,
+   "at": [
+    1332,
+    720
+   ],
+   "atExact": [
+    1332,
+    720
+   ],
+   "state": null,
+   "quick": true,
+   "t": 416509,
+   "te": 416509
+  },
+  {
+   "step": 88,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 416509,
+   "state": null,
+   "quick": true,
+   "t": 417514,
+   "te": 417514
+  },
+  {
+   "step": 89,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 417514,
+   "tdown": 417514,
+   "state": null,
+   "quick": true,
+   "t": 419034,
+   "te": 419034
+  },
+  {
+   "step": 90,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 419034,
+   "state": null,
+   "quick": true,
+   "t": 420042,
+   "te": 420042
+  },
+  {
+   "step": 91,
+   "do": {
+    "do": "shot",
+    "name": "end"
+   },
+   "ok": true,
+   "ti": 420042,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-paneledit4--t2-end.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": {
+     "kind": "drawing-panel",
+     "title": "Sheet1 (1)",
+     "text": [
+      "Sheet1 (1)",
+      "In progress",
+      "Part 1",
+      "Front",
+      "Right",
+      "Top",
+      "Section A - A",
+      "Isometric"
+     ]
+    },
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Section",
+       "kind": "section",
+       "position": [
+        81,
+        125.3
+       ],
+       "parent": "Top",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [
+      {
+       "kind": "note",
+       "text": "SECTION A - A",
+       "position": [
+        81,
+        113.6
+       ]
+      },
+      {
+       "kind": "weldsymbol",
+       "text": null,
+       "position": [
+        95.3,
+        98.2
+       ]
+      }
+     ],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    }
+   },
+   "t": 435616,
+   "te": 435616
+  }
+ ],
+ "t0_epoch_ms": 1798663544521,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

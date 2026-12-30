@@ -1,0 +1,4367 @@
+{
+ "scenario": "hm1228-ctxfilter--t2",
+ "recorded": "2026-12-30T20:55:27.991Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "645c5cab46018552175b9aa6",
+  "element": "00fb19b7a53122067af25dc1",
+  "start": "two-blocks",
+  "startElement": "1f16e3dd45213f2ab11c30e1",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "start two-blocks asm",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Origin",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Part 1 <1>",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Part 2 <1>",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Mate features (0)",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-folder"
+    }
+   ],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "assembly": {
+   "instances": [
+    {
+     "name": "Part 2 <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Part 1 <1>",
+     "fixed": true,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "mates": []
+  },
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    36.83,
+    25.49,
+    6.34
+   ],
+   "eye_mm": [
+    63.812,
+    -21.243,
+    37.495
+   ],
+   "width_mm": 108.335,
+   "height_mm": 57.373,
+   "mmPerPixel": 0.064755,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "instance": "Origin"
+    }
+   },
+   "ok": true,
+   "ti": 35605,
+   "tmove": 35988,
+   "moves": 2,
+   "mt": [
+    35988,
+    35998,
+    36007,
+    36026,
+    36041,
+    36060,
+    36074,
+    36093,
+    36106,
+    36128,
+    36139,
+    36156,
+    36198,
+    36215,
+    36235,
+    36280,
+    36317,
+    36354,
+    36394,
+    36429,
+    36472,
+    36508,
+    36547,
+    36571,
+    36590,
+    36618,
+    36651,
+    36671,
+    36704,
+    36741,
+    36754,
+    36796,
+    36835,
+    36870,
+    36892,
+    36909,
+    36925,
+    36941,
+    36958,
+    36975,
+    36992,
+    37008,
+    37024,
+    37041,
+    37057,
+    37074,
+    37091,
+    37107,
+    37124,
+    37140,
+    37157,
+    37174,
+    37191,
+    37208,
+    37224,
+    37241,
+    37258,
+    37274,
+    37292,
+    37307,
+    37324,
+    37340,
+    37357,
+    37375,
+    37391,
+    37408,
+    37424,
+    37441,
+    37459,
+    37475,
+    37494,
+    37507,
+    37527,
+    37542,
+    37558,
+    37574,
+    37592,
+    37624,
+    37651,
+    37691,
+    37708,
+    37737,
+    37747,
+    37775,
+    37800,
+    37828,
+    37863,
+    37914,
+    37935,
+    37955,
+    38034,
+    38066,
+    38364,
+    38626
+   ],
+   "tdown": 38626,
+   "at": [
+    90,
+    183
+   ],
+   "atExact": [
+    90,
+    183
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Create Part Studio in context\u2026",
+      "Hide",
+      "Add comment",
+      "Create empty subassembly"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 40820,
+   "te": 40820,
+   "shot": "hm1228-ctxfilter--t2-s01.png"
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 41235,
+   "state": null,
+   "quick": true,
+   "t": 43749,
+   "te": 43749
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Create Part Studio in context\u2026"
+    }
+   },
+   "ok": true,
+   "ti": 43750,
+   "tmove": 43830,
+   "moves": 3,
+   "mt": [
+    43830,
+    43842,
+    43857,
+    43875,
+    43893,
+    43907,
+    43931,
+    43949,
+    43982,
+    44025,
+    44035,
+    44043,
+    44313,
+    44322,
+    44339,
+    44365,
+    45077
+   ],
+   "tdown": 45077,
+   "at": [
+    203,
+    207
+   ],
+   "atExact": [
+    203,
+    207
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Origin of new Part Studio",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Select origin/mate connector",
+       "kind": "query",
+       "items": [
+        "Origin"
+       ],
+       "active": true,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Origin of new Part Studio",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Select origin/mate connector",
+        "kind": "query",
+        "items": [
+         "Origin"
+        ],
+        "active": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": null,
+       "id": "Origin"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected"
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 47216,
+   "te": 47216,
+   "shot": "hm1228-ctxfilter--t2-s03.png"
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 47463,
+   "state": null,
+   "quick": true,
+   "t": 49969,
+   "te": 49969
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 49969,
+   "tmove": 50068,
+   "moves": 2,
+   "mt": [
+    50068,
+    50098,
+    50125,
+    50164,
+    50186,
+    50235,
+    50330,
+    50373,
+    50411,
+    50457,
+    50630,
+    50656,
+    50835,
+    50898,
+    50923,
+    50966,
+    51009,
+    51200,
+    51265,
+    51386,
+    51407,
+    51447,
+    51513,
+    51582,
+    51702,
+    51969
+   ],
+   "tdown": 51969,
+   "at": [
+    424,
+    93
+   ],
+   "atExact": [
+    424,
+    93
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 69600,
+   "te": 69600,
+   "shot": "hm1228-ctxfilter--t2-s05.png"
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 69912,
+   "state": null,
+   "quick": true,
+   "t": 72417,
+   "te": 72417
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "caret": "Insert and go to assembly"
+    }
+   },
+   "ok": true,
+   "ti": 72417,
+   "tmove": 72476,
+   "moves": 2,
+   "mt": [
+    72476,
+    72486,
+    72574,
+    72799,
+    72841,
+    72873,
+    72907,
+    72937,
+    72962,
+    72986,
+    73014,
+    73040,
+    73064,
+    73114,
+    73140,
+    73165,
+    73189,
+    73212,
+    73238,
+    73262,
+    73286,
+    73311,
+    73335,
+    73360,
+    73382,
+    73432,
+    73461,
+    73489,
+    73531,
+    73557,
+    73716,
+    73822,
+    73843,
+    73866,
+    73888,
+    73910,
+    73931,
+    73970,
+    74000,
+    74026,
+    74043,
+    74072,
+    74177,
+    74205,
+    74214,
+    74223,
+    74246,
+    74258,
+    74273,
+    74289,
+    74305,
+    74321,
+    74338,
+    74361,
+    74372,
+    74388,
+    74404,
+    74422,
+    74438,
+    74454,
+    74472,
+    74488,
+    74505,
+    74522,
+    74553,
+    74578,
+    74655,
+    74672,
+    74688,
+    74705,
+    74736,
+    74758,
+    74811,
+    74831,
+    74857,
+    74892,
+    74917,
+    74951,
+    74969,
+    74981,
+    74989,
+    75005,
+    75022,
+    75039,
+    75056,
+    75072,
+    75088,
+    75367
+   ],
+   "tdown": 75367,
+   "at": [
+    1293,
+    90
+   ],
+   "atExact": [
+    1293,
+    90
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "menu",
+     "rows": [
+      "Insert and go to assembly",
+      "Go to assembly",
+      "Hide/show instances"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 87891,
+   "te": 87891,
+   "shot": "hm1228-ctxfilter--t2-s07.png"
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 88183,
+   "state": null,
+   "quick": true,
+   "t": 90689,
+   "te": 90689
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Hide/show instances"
+    }
+   },
+   "ok": true,
+   "ti": 90689,
+   "tmove": 90777,
+   "moves": 3,
+   "mt": [
+    90777,
+    90802,
+    90826,
+    90858,
+    90886,
+    90897,
+    90911,
+    90938,
+    90957,
+    90978,
+    90990,
+    91005,
+    91044,
+    91316,
+    91324,
+    91338,
+    91363,
+    92072
+   ],
+   "tdown": 92072,
+   "at": [
+    1203,
+    175
+   ],
+   "atExact": [
+    1203,
+    175
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Hide/show context instances",
+     "text": [
+      "(Filter by name)",
+      "start two-blocks asm",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)",
+      "Restore context view state"
+     ],
+     "fields": [
+      {
+       "label": "Filter by name",
+       "kind": "input",
+       "value": ""
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "reference-visibility-dialog",
+      "title": "Hide/show context instances",
+      "text": "Hide/show context instances / start two-blocks asm / Part 1 <1> / Part 2 <1> / Mate features (0) / Restore context view state",
+      "inputs": [
+       {
+        "placeholder": "Filter by name",
+        "value": ""
+       }
+      ],
+      "rows": [
+       {
+        "name": "start two-blocks asm",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 1 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 2 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Mate features (0)",
+        "hidden": false,
+        "selected": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 104991,
+   "te": 104991,
+   "shot": "hm1228-ctxfilter--t2-s09.png"
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 105339,
+   "state": null,
+   "quick": true,
+   "t": 107844,
+   "te": 107844
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "shot",
+    "name": "open"
+   },
+   "ok": true,
+   "ti": 107844,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-ctxfilter--t2-open.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Hide/show context instances",
+     "text": [
+      "(Filter by name)",
+      "start two-blocks asm",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)",
+      "Restore context view state"
+     ],
+     "fields": [
+      {
+       "label": "Filter by name",
+       "kind": "input",
+       "value": ""
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "reference-visibility-dialog",
+      "title": "Hide/show context instances",
+      "text": "Hide/show context instances / start two-blocks asm / Part 1 <1> / Part 2 <1> / Mate features (0) / Restore context view state",
+      "inputs": [
+       {
+        "placeholder": "Filter by name",
+        "value": ""
+       }
+      ],
+      "rows": [
+       {
+        "name": "start two-blocks asm",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 1 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 2 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Mate features (0)",
+        "hidden": false,
+        "selected": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 120635,
+   "te": 120635
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/ctxrows.js"
+   },
+   "ok": true,
+   "ti": 120635,
+   "js": {
+    "box": [
+     {
+      "ph": "Filter by name or type",
+      "v": "",
+      "x": 79,
+      "y": 84
+     },
+     {
+      "ph": "Filter by name",
+      "v": "",
+      "x": 285,
+      "y": 115
+     }
+    ],
+    "b": [
+     {
+      "id": "filter-flat-list-view",
+      "c": "os-button os-clear",
+      "x": 463,
+      "y": 115
+     }
+    ],
+    "rows": [
+     [
+      "Hide/show context instances",
+      246,
+      79
+     ],
+     [
+      "start two-blocks asm",
+      272,
+      147
+     ],
+     [
+      "Part 1 <1>",
+      292,
+      173
+     ],
+     [
+      "Part 2 <1>",
+      292,
+      199
+     ],
+     [
+      "Mate features (0)",
+      269,
+      225
+     ],
+     [
+      "Restore context view state",
+      254,
+      475
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Hide/show context instances",
+     "text": [
+      "(Filter by name)",
+      "start two-blocks asm",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)",
+      "Restore context view state"
+     ],
+     "fields": [
+      {
+       "label": "Filter by name",
+       "kind": "input",
+       "value": ""
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "reference-visibility-dialog",
+      "title": "Hide/show context instances",
+      "text": "Hide/show context instances / start two-blocks asm / Part 1 <1> / Part 2 <1> / Mate features (0) / Restore context view state",
+      "inputs": [
+       {
+        "placeholder": "Filter by name",
+        "value": ""
+       }
+      ],
+      "rows": [
+       {
+        "name": "start two-blocks asm",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 1 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 2 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Mate features (0)",
+        "hidden": false,
+        "selected": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 133243,
+   "te": 133243,
+   "shot": "hm1228-ctxfilter--t2-s12.png"
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/ctxfocus.js"
+   },
+   "ok": true,
+   "ti": 133523,
+   "tdown": 133530,
+   "tmove": 133530,
+   "moves": 1,
+   "mt": [
+    133530,
+    133544,
+    133556,
+    133571,
+    133587,
+    133603,
+    133621,
+    133637,
+    133654,
+    133670,
+    133687,
+    133704,
+    133719,
+    133736,
+    133753,
+    133770,
+    133787,
+    133804,
+    133821,
+    133837,
+    133854,
+    133870,
+    133887,
+    133903,
+    133921,
+    133937,
+    133954,
+    133970,
+    133987,
+    134004,
+    134021,
+    134036,
+    134053,
+    134071,
+    134098,
+    134119,
+    134138,
+    134167,
+    134191,
+    134215,
+    134243,
+    134260,
+    134270,
+    134286,
+    134303,
+    134320,
+    134336,
+    134352,
+    134369,
+    134386,
+    134403,
+    134420,
+    134437,
+    134453,
+    134470,
+    134487,
+    134503,
+    134520,
+    134537,
+    134553,
+    134570,
+    134587,
+    134604,
+    134620,
+    134636,
+    134653,
+    134673,
+    134686,
+    134703,
+    134721,
+    134737,
+    134753,
+    134781,
+    134812,
+    134845,
+    134922,
+    134948,
+    134963,
+    134985,
+    134998,
+    135026,
+    135069,
+    135093,
+    135110
+   ],
+   "js": {
+    "id": "",
+    "c": "os-search-box-input os-grow",
+    "at": [
+     371,
+     130
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Hide/show context instances",
+     "text": [
+      "(Filter by name)",
+      "start two-blocks asm",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)",
+      "Restore context view state"
+     ],
+     "fields": [
+      {
+       "label": "Filter by name",
+       "kind": "input",
+       "value": ""
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "reference-visibility-dialog",
+      "title": "Hide/show context instances",
+      "text": "Hide/show context instances / start two-blocks asm / Part 1 <1> / Part 2 <1> / Mate features (0) / Restore context view state",
+      "inputs": [
+       {
+        "placeholder": "Filter by name",
+        "value": ""
+       }
+      ],
+      "rows": [
+       {
+        "name": "start two-blocks asm",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 1 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 2 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Mate features (0)",
+        "hidden": false,
+        "selected": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 147842,
+   "te": 147842,
+   "shot": "hm1228-ctxfilter--t2-s13.png"
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 148173,
+   "state": null,
+   "quick": true,
+   "t": 148682,
+   "te": 148682
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "type",
+    "text": "Part 2"
+   },
+   "ok": true,
+   "ti": 148682,
+   "tdown": 148682,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "Part 2",
+     "selection": [
+      6,
+      6
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Hide/show context instances",
+     "text": [
+      "Part 2",
+      "start two-blocks asm",
+      "Part 2 <1>",
+      "...",
+      "Restore context view state"
+     ],
+     "fields": [
+      {
+       "label": "Filter by name",
+       "kind": "input",
+       "value": "Part 2"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "reference-visibility-dialog",
+      "title": "Hide/show context instances",
+      "text": "Hide/show context instances / start two-blocks asm / Part 2 <1> / ... / Restore context view state",
+      "inputs": [
+       {
+        "placeholder": "Filter by name",
+        "value": "Part 2"
+       }
+      ],
+      "rows": [
+       {
+        "name": "start two-blocks asm",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 2 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "...",
+        "hidden": false,
+        "selected": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 161982,
+   "te": 161982,
+   "shot": "hm1228-ctxfilter--t2-s15.png"
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 162305,
+   "state": null,
+   "quick": true,
+   "t": 163811,
+   "te": 163811
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "shot",
+    "name": "typed"
+   },
+   "ok": true,
+   "ti": 163811,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-ctxfilter--t2-typed.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "Part 2",
+     "selection": [
+      6,
+      6
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Hide/show context instances",
+     "text": [
+      "Part 2",
+      "start two-blocks asm",
+      "Part 2 <1>",
+      "...",
+      "Restore context view state"
+     ],
+     "fields": [
+      {
+       "label": "Filter by name",
+       "kind": "input",
+       "value": "Part 2"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "reference-visibility-dialog",
+      "title": "Hide/show context instances",
+      "text": "Hide/show context instances / start two-blocks asm / Part 2 <1> / ... / Restore context view state",
+      "inputs": [
+       {
+        "placeholder": "Filter by name",
+        "value": "Part 2"
+       }
+      ],
+      "rows": [
+       {
+        "name": "start two-blocks asm",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 2 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "...",
+        "hidden": false,
+        "selected": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 176519,
+   "te": 176519
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/ctxrows.js"
+   },
+   "ok": true,
+   "ti": 176519,
+   "js": {
+    "box": [
+     {
+      "ph": "Filter by name or type",
+      "v": "",
+      "x": 79,
+      "y": 84
+     },
+     {
+      "ph": "Filter by name",
+      "v": "Part 2",
+      "x": 285,
+      "y": 115
+     }
+    ],
+    "b": [
+     {
+      "id": "filter-flat-list-view",
+      "c": "os-button os-clear",
+      "x": 463,
+      "y": 115
+     }
+    ],
+    "rows": [
+     [
+      "Hide/show context instances",
+      246,
+      79
+     ],
+     [
+      "start two-blocks asm",
+      272,
+      153
+     ],
+     [
+      "Part 2 <1>",
+      292,
+      179
+     ],
+     [
+      "...",
+      269,
+      206
+     ],
+     [
+      "Restore context view state",
+      254,
+      475
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "Part 2",
+     "selection": [
+      6,
+      6
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Hide/show context instances",
+     "text": [
+      "Part 2",
+      "start two-blocks asm",
+      "Part 2 <1>",
+      "...",
+      "Restore context view state"
+     ],
+     "fields": [
+      {
+       "label": "Filter by name",
+       "kind": "input",
+       "value": "Part 2"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "reference-visibility-dialog",
+      "title": "Hide/show context instances",
+      "text": "Hide/show context instances / start two-blocks asm / Part 2 <1> / ... / Restore context view state",
+      "inputs": [
+       {
+        "placeholder": "Filter by name",
+        "value": "Part 2"
+       }
+      ],
+      "rows": [
+       {
+        "name": "start two-blocks asm",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 2 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "...",
+        "hidden": false,
+        "selected": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 188958,
+   "te": 188958,
+   "shot": "hm1228-ctxfilter--t2-s18.png"
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/ctxbtn.js"
+   },
+   "ok": true,
+   "ti": 189299,
+   "tdown": 189306,
+   "tmove": 189306,
+   "moves": 1,
+   "mt": [
+    189306,
+    189318,
+    189334,
+    189352,
+    189370,
+    189385,
+    189403,
+    189434,
+    189457,
+    189494,
+    189536
+   ],
+   "js": {
+    "id": "filter-flat-list-view",
+    "c": "os-button os-clear",
+    "at": [
+     478,
+     130
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "button",
+     "label": null
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Hide/show context instances",
+     "text": [
+      "Part 2",
+      "Part 2 <1>",
+      "Restore context view state"
+     ],
+     "fields": [
+      {
+       "label": "Filter by name",
+       "kind": "input",
+       "value": "Part 2"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "reference-visibility-dialog",
+      "title": "Hide/show context instances",
+      "text": "Hide/show context instances / Part 2 <1> / Restore context view state",
+      "inputs": [
+       {
+        "placeholder": "Filter by name",
+        "value": "Part 2"
+       }
+      ],
+      "rows": [
+       {
+        "name": "Part 2 <1>",
+        "hidden": false,
+        "selected": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 202667,
+   "te": 202667,
+   "shot": "hm1228-ctxfilter--t2-s19.png"
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 203002,
+   "state": null,
+   "quick": true,
+   "t": 204221,
+   "te": 204221
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "shot",
+    "name": "list-on"
+   },
+   "ok": true,
+   "ti": 204221,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-ctxfilter--t2-list-on.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "button",
+     "label": null
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Hide/show context instances",
+     "text": [
+      "Part 2",
+      "Part 2 <1>",
+      "Restore context view state"
+     ],
+     "fields": [
+      {
+       "label": "Filter by name",
+       "kind": "input",
+       "value": "Part 2"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "reference-visibility-dialog",
+      "title": "Hide/show context instances",
+      "text": "Hide/show context instances / Part 2 <1> / Restore context view state",
+      "inputs": [
+       {
+        "placeholder": "Filter by name",
+        "value": "Part 2"
+       }
+      ],
+      "rows": [
+       {
+        "name": "Part 2 <1>",
+        "hidden": false,
+        "selected": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 216998,
+   "te": 216998
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/ctxrows.js"
+   },
+   "ok": true,
+   "ti": 216999,
+   "js": {
+    "box": [
+     {
+      "ph": "Filter by name or type",
+      "v": "",
+      "x": 79,
+      "y": 84
+     },
+     {
+      "ph": "Filter by name",
+      "v": "Part 2",
+      "x": 285,
+      "y": 115
+     }
+    ],
+    "b": [
+     {
+      "id": "filter-flat-list-view",
+      "c": "os-button os-clear os-active",
+      "x": 463,
+      "y": 115
+     }
+    ],
+    "rows": [
+     [
+      "Hide/show context instances",
+      246,
+      79
+     ],
+     [
+      "Part 2 <1>",
+      272,
+      153
+     ],
+     [
+      "Restore context view state",
+      254,
+      475
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "button",
+     "label": null
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Hide/show context instances",
+     "text": [
+      "Part 2",
+      "Part 2 <1>",
+      "Restore context view state"
+     ],
+     "fields": [
+      {
+       "label": "Filter by name",
+       "kind": "input",
+       "value": "Part 2"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "reference-visibility-dialog",
+      "title": "Hide/show context instances",
+      "text": "Hide/show context instances / Part 2 <1> / Restore context view state",
+      "inputs": [
+       {
+        "placeholder": "Filter by name",
+        "value": "Part 2"
+       }
+      ],
+      "rows": [
+       {
+        "name": "Part 2 <1>",
+        "hidden": false,
+        "selected": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 229443,
+   "te": 229443,
+   "shot": "hm1228-ctxfilter--t2-s22.png"
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/ctxbtn.js"
+   },
+   "ok": true,
+   "ti": 229825,
+   "tdown": 229837,
+   "tmove": 229837,
+   "moves": 1,
+   "mt": [
+    229837
+   ],
+   "js": {
+    "id": "filter-flat-list-view",
+    "c": "os-button os-clear os-active",
+    "at": [
+     478,
+     130
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "button",
+     "label": null
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Hide/show context instances",
+     "text": [
+      "Part 2",
+      "start two-blocks asm",
+      "Part 2 <1>",
+      "...",
+      "Restore context view state"
+     ],
+     "fields": [
+      {
+       "label": "Filter by name",
+       "kind": "input",
+       "value": "Part 2"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "reference-visibility-dialog",
+      "title": "Hide/show context instances",
+      "text": "Hide/show context instances / start two-blocks asm / Part 2 <1> / ... / Restore context view state",
+      "inputs": [
+       {
+        "placeholder": "Filter by name",
+        "value": "Part 2"
+       }
+      ],
+      "rows": [
+       {
+        "name": "start two-blocks asm",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 2 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "...",
+        "hidden": false,
+        "selected": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 242604,
+   "te": 242604,
+   "shot": "hm1228-ctxfilter--t2-s23.png"
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 242846,
+   "state": null,
+   "quick": true,
+   "t": 244052,
+   "te": 244052
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "shot",
+    "name": "list-off"
+   },
+   "ok": true,
+   "ti": 244052,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-ctxfilter--t2-list-off.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "button",
+     "label": null
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Hide/show context instances",
+     "text": [
+      "Part 2",
+      "start two-blocks asm",
+      "Part 2 <1>",
+      "...",
+      "Restore context view state"
+     ],
+     "fields": [
+      {
+       "label": "Filter by name",
+       "kind": "input",
+       "value": "Part 2"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "reference-visibility-dialog",
+      "title": "Hide/show context instances",
+      "text": "Hide/show context instances / start two-blocks asm / Part 2 <1> / ... / Restore context view state",
+      "inputs": [
+       {
+        "placeholder": "Filter by name",
+        "value": "Part 2"
+       }
+      ],
+      "rows": [
+       {
+        "name": "start two-blocks asm",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 2 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "...",
+        "hidden": false,
+        "selected": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 256824,
+   "te": 256824
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/ctxrows.js"
+   },
+   "ok": true,
+   "ti": 256824,
+   "js": {
+    "box": [
+     {
+      "ph": "Filter by name or type",
+      "v": "",
+      "x": 79,
+      "y": 84
+     },
+     {
+      "ph": "Filter by name",
+      "v": "Part 2",
+      "x": 285,
+      "y": 115
+     }
+    ],
+    "b": [
+     {
+      "id": "filter-flat-list-view",
+      "c": "os-button os-clear",
+      "x": 463,
+      "y": 115
+     }
+    ],
+    "rows": [
+     [
+      "Hide/show context instances",
+      246,
+      79
+     ],
+     [
+      "start two-blocks asm",
+      272,
+      153
+     ],
+     [
+      "Part 2 <1>",
+      292,
+      179
+     ],
+     [
+      "...",
+      269,
+      206
+     ],
+     [
+      "Restore context view state",
+      254,
+      475
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "button",
+     "label": null
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Hide/show context instances",
+     "text": [
+      "Part 2",
+      "start two-blocks asm",
+      "Part 2 <1>",
+      "...",
+      "Restore context view state"
+     ],
+     "fields": [
+      {
+       "label": "Filter by name",
+       "kind": "input",
+       "value": "Part 2"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "reference-visibility-dialog",
+      "title": "Hide/show context instances",
+      "text": "Hide/show context instances / start two-blocks asm / Part 2 <1> / ... / Restore context view state",
+      "inputs": [
+       {
+        "placeholder": "Filter by name",
+        "value": "Part 2"
+       }
+      ],
+      "rows": [
+       {
+        "name": "start two-blocks asm",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 2 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "...",
+        "hidden": false,
+        "selected": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 269444,
+   "te": 269444,
+   "shot": "hm1228-ctxfilter--t2-s26.png"
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/ctxfocus.js"
+   },
+   "ok": true,
+   "ti": 269732,
+   "tdown": 269741,
+   "tmove": 269741,
+   "moves": 1,
+   "mt": [
+    269741,
+    269752,
+    269783,
+    269812,
+    269841,
+    269874,
+    269894,
+    269924,
+    269962,
+    269983,
+    269997
+   ],
+   "js": {
+    "id": "",
+    "c": "os-search-box-input os-grow",
+    "at": [
+     371,
+     130
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "Part 2",
+     "selection": [
+      6,
+      6
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Hide/show context instances",
+     "text": [
+      "Part 2",
+      "start two-blocks asm",
+      "Part 2 <1>",
+      "...",
+      "Restore context view state"
+     ],
+     "fields": [
+      {
+       "label": "Filter by name",
+       "kind": "input",
+       "value": "Part 2"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "reference-visibility-dialog",
+      "title": "Hide/show context instances",
+      "text": "Hide/show context instances / start two-blocks asm / Part 2 <1> / ... / Restore context view state",
+      "inputs": [
+       {
+        "placeholder": "Filter by name",
+        "value": "Part 2"
+       }
+      ],
+      "rows": [
+       {
+        "name": "start two-blocks asm",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 2 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "...",
+        "hidden": false,
+        "selected": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 282500,
+   "te": 282500,
+   "shot": "hm1228-ctxfilter--t2-s27.png"
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "key",
+    "key": "mod+a"
+   },
+   "ok": true,
+   "ti": 282737,
+   "pointer": {
+    "at": [
+     371,
+     130
+    ],
+    "hover": [],
+    "element": "input.os-search-box-input.os-grow"
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "Part 2",
+     "selection": [
+      0,
+      6
+     ],
+     "all": true
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Hide/show context instances",
+     "text": [
+      "Part 2",
+      "start two-blocks asm",
+      "Part 2 <1>",
+      "...",
+      "Restore context view state"
+     ],
+     "fields": [
+      {
+       "label": "Filter by name",
+       "kind": "input",
+       "value": "Part 2"
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "reference-visibility-dialog",
+      "title": "Hide/show context instances",
+      "text": "Hide/show context instances / start two-blocks asm / Part 2 <1> / ... / Restore context view state",
+      "inputs": [
+       {
+        "placeholder": "Filter by name",
+        "value": "Part 2"
+       }
+      ],
+      "rows": [
+       {
+        "name": "start two-blocks asm",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 2 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "...",
+        "hidden": false,
+        "selected": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 295195,
+   "te": 295195,
+   "shot": "hm1228-ctxfilter--t2-s28.png"
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 295523,
+   "state": null,
+   "quick": true,
+   "t": 295729,
+   "te": 295729
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "key",
+    "key": "Backspace"
+   },
+   "ok": true,
+   "ti": 295729,
+   "pointer": {
+    "at": [
+     371,
+     130
+    ],
+    "hover": [],
+    "element": "input.os-search-box-input.os-grow"
+   },
+   "tdown": 295736,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Hide/show context instances",
+     "text": [
+      "(Filter by name)",
+      "start two-blocks asm",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)",
+      "Restore context view state"
+     ],
+     "fields": [
+      {
+       "label": "Filter by name",
+       "kind": "input",
+       "value": ""
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "reference-visibility-dialog",
+      "title": "Hide/show context instances",
+      "text": "Hide/show context instances / start two-blocks asm / Part 1 <1> / Part 2 <1> / Mate features (0) / Restore context view state",
+      "inputs": [
+       {
+        "placeholder": "Filter by name",
+        "value": ""
+       }
+      ],
+      "rows": [
+       {
+        "name": "start two-blocks asm",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 1 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 2 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Mate features (0)",
+        "hidden": false,
+        "selected": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 308465,
+   "te": 308465,
+   "shot": "hm1228-ctxfilter--t2-s30.png"
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 308734,
+   "state": null,
+   "quick": true,
+   "t": 310246,
+   "te": 310246
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "shot",
+    "name": "cleared"
+   },
+   "ok": true,
+   "ti": 310246,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-ctxfilter--t2-cleared.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Hide/show context instances",
+     "text": [
+      "(Filter by name)",
+      "start two-blocks asm",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)",
+      "Restore context view state"
+     ],
+     "fields": [
+      {
+       "label": "Filter by name",
+       "kind": "input",
+       "value": ""
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "reference-visibility-dialog",
+      "title": "Hide/show context instances",
+      "text": "Hide/show context instances / start two-blocks asm / Part 1 <1> / Part 2 <1> / Mate features (0) / Restore context view state",
+      "inputs": [
+       {
+        "placeholder": "Filter by name",
+        "value": ""
+       }
+      ],
+      "rows": [
+       {
+        "name": "start two-blocks asm",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 1 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 2 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Mate features (0)",
+        "hidden": false,
+        "selected": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 323075,
+   "te": 323075
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/ctxrows.js"
+   },
+   "ok": true,
+   "ti": 323075,
+   "js": {
+    "box": [
+     {
+      "ph": "Filter by name or type",
+      "v": "",
+      "x": 79,
+      "y": 84
+     },
+     {
+      "ph": "Filter by name",
+      "v": "",
+      "x": 285,
+      "y": 115
+     }
+    ],
+    "b": [
+     {
+      "id": "filter-flat-list-view",
+      "c": "os-button os-clear",
+      "x": 463,
+      "y": 115
+     }
+    ],
+    "rows": [
+     [
+      "Hide/show context instances",
+      246,
+      79
+     ],
+     [
+      "start two-blocks asm",
+      272,
+      147
+     ],
+     [
+      "Part 1 <1>",
+      292,
+      173
+     ],
+     [
+      "Part 2 <1>",
+      292,
+      199
+     ],
+     [
+      "Mate features (0)",
+      269,
+      225
+     ],
+     [
+      "Restore context view state",
+      254,
+      475
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Hide/show context instances",
+     "text": [
+      "(Filter by name)",
+      "start two-blocks asm",
+      "Part 1 <1>",
+      "Part 2 <1>",
+      "Mate features (0)",
+      "Restore context view state"
+     ],
+     "fields": [
+      {
+       "label": "Filter by name",
+       "kind": "input",
+       "value": ""
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "reference-visibility-dialog",
+      "title": "Hide/show context instances",
+      "text": "Hide/show context instances / start two-blocks asm / Part 1 <1> / Part 2 <1> / Mate features (0) / Restore context view state",
+      "inputs": [
+       {
+        "placeholder": "Filter by name",
+        "value": ""
+       }
+      ],
+      "rows": [
+       {
+        "name": "start two-blocks asm",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 1 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Part 2 <1>",
+        "hidden": false,
+        "selected": false
+       },
+       {
+        "name": "Mate features (0)",
+        "hidden": false,
+        "selected": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      105.557,
+      -93.548,
+      85.699
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 335835,
+   "te": 335836,
+   "shot": "hm1228-ctxfilter--t2-s33.png"
+  }
+ ],
+ "t0_epoch_ms": 1798664092768,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}
