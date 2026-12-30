@@ -948,6 +948,8 @@ Any other changed volume comes to the lead by name.
 Added 12-30 10:35 UTC (qa, release builds, seven turns), allowed in 0.4.124 only, and only if the same main without the cures shows the old
 times: c2-impeller-loft "Fillet Flansch zum Stroemungskanal" 2.28 → 4.36 s and "Chamfer Stevenrohr Halterung" 0.28 → 0.40, cli-shell-gpf
 "Chamfer 2" 0.13 → 0.38, cli-fillet-segv "Fillet 4" 0.41 → 0.53. The first one goes back to within 20 % the release after.
+Added 12-30 12:50 UTC (qa's 0.4.124 table), on the same condition and only where the body is the same as before or was wrong before:
+crash979-before-shell face (20, 19.4294, -7.8146) 0.14 → 0.39 s and c2-valve-config face (0, 0, 5.5488) 0.18 → 0.37 s.
 
 **DARK-MODE-NOT-BETA (lead, 12-30).** The New look's account menu says "View in dark mode", without "beta": its dark colours are our own and finished,
 so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-against-Classic runs.
