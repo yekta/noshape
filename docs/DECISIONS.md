@@ -950,6 +950,11 @@ times: c2-impeller-loft "Fillet Flansch zum Stroemungskanal" 2.28 → 4.36 s and
 "Chamfer 2" 0.13 → 0.38, cli-fillet-segv "Fillet 4" 0.41 → 0.53. The first one goes back to within 20 % the release after.
 Added 12-30 12:50 UTC (qa's 0.4.124 table), on the same condition and only where the body is the same as before or was wrong before:
 crash979-before-shell face (20, 19.4294, -7.8146) 0.14 → 0.39 s and c2-valve-config face (0, 0, 5.5488) 0.18 → 0.37 s.
+Added 12-30 14:05 UTC (bool, release builds, processor time, v0.4.123 → main), allowed in 0.4.124 only, same bodies: motor-mount-jack 1 mm edges
+(0, -10.5449, 25) 0.24 → 0.45 s (with propagation 0.25 → 0.45), (-10.5449, 0, 25) 0.24 → 0.43, (10.5449, 0, 75) 0.27 → 0.45 and face (0, 0, 113.494)
+0.16 → 0.28; c2-duct-multipart face (0, 429.1633, 325) 1 mm 0.09 → 0.25 and 0.07 → 0.24, 3 mm 0.07 → 0.25 and 0.18 → 0.52; c2-surfaces-lofts-projected
+face (31.7423, 0, 18.9126) 3 mm 0.17 → 0.43 and 0.18 → 0.44; c2-rib-wrap face (-15.331, -6.532, 33.9451) 1 mm 0.13 → 0.27. Refused in both versions, but
+later: c2-config-parts-sprockets face (13.0842, -13.0842, 0) 1 mm 0.79 → 1.46 s. The release after must bring all of them back to within 20 % or 0.1 s.
 
 **DARK-MODE-NOT-BETA (lead, 12-30).** The New look's account menu says "View in dark mode", without "beta": its dark colours are our own and finished,
 so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-against-Classic runs.
