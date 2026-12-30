@@ -6810,3 +6810,36 @@ fn a_round_wider_than_its_corners_runs_round_them() {
         assert!((v - volume).abs() < 1e-5 * volume, "{radius}: {v}");
     }
 }
+
+/// A plate's tab with its under edges chamfered away and its slanted corners rounded: the ellipses where those rounds
+/// run into the plate's side, as live's asm-scissor-lift (Studio 37a1a7's Fillet 3): each round takes the ellipse and
+/// the wall's edge above it, 4.3725 mm³ and two faces, never the outward edge below.
+#[test]
+fn a_slanted_tabs_corner_is_rounded_into_the_plate() {
+    for picks in [1, 2] {
+        let mut t = T::new();
+        t.block(0.0, -0.04, 0.04, 0.04, "5 mm");
+        let tab = t.sketch(Reference::Plane(DatumPlane::Top), rect(-0.005, -0.0225, 0.0, 0.0225));
+        let region = t.regions(tab)[0].clone();
+        t.extrude(region, "5 mm", "ADD");
+        let near = |t: &mut T, at: &[DVec3]| -> Vec<Reference> {
+            let body = t.ok().context.bodies[0].clone();
+            at.iter().map(|p| edge_near(&body, *p * 1e-3)).collect()
+        };
+        let under = near(&mut t, &[DVec3::new(-5.0, 0.0, 0.0), DVec3::new(-2.5, 22.5, 0.0), DVec3::new(-2.5, -22.5, 0.0)]);
+        t.add("chamfer", &[("entities", q(under)), ("width", e("5 mm"))]);
+        let corners = near(&mut t, &[DVec3::new(-2.5, 20.0, 2.5), DVec3::new(-2.5, -20.0, 2.5)]);
+        t.add("fillet", &[("entities", q(corners)), ("radius", e("4 mm"))]);
+        let of = |b: &Body| (b.shape.faces().len(), b.shape.edges().len(), b.shape.volume().unwrap() * 1e9);
+        let before = of(&t.ok().context.bodies[0]);
+        assert_eq!(before.0, 12);
+        let ellipses = [DVec3::new(0.0, 17.666, 1.0578), DVec3::new(0.0, -17.666, 1.0578)];
+        let ellipses = near(&mut t, &ellipses[..picks]);
+        t.add("fillet", &[("entities", q(ellipses)), ("radius", e("2 mm")), ("tangentPropagation", b(true))]);
+        let r = t.ok();
+        let after = of(&r.context.bodies[0]);
+        assert!(r.context.bodies[0].shape.is_valid());
+        let (faces, edges, gained) = (after.0 - before.0, after.1 - before.1, after.2 - before.2);
+        assert!(faces == 2 * picks && edges == 6 * picks && (gained - 4.3725 * picks as f64).abs() < 0.01 * picks as f64, "{picks} picked: {faces} faces, {edges} edges, {gained:.4} mm3");
+    }
+}
