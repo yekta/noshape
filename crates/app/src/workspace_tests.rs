@@ -450,7 +450,7 @@ fn create_drawing_with_no_views_fits_the_first_views_scale(cx: &mut TestAppConte
         std::thread::sleep(std::time::Duration::from_millis(10));
         cx.executor().advance_clock(std::time::Duration::from_millis(50));
     }
-    let want = noshape_model::drawing::create::first_part_view_scale(SheetSize::A3, [20.0, 5.0]);
+    let want = noshape_model::drawing::create::first_view_scale(SheetSize::A3, [20.0, 5.0]);
     assert_eq!(scale, Some(want), "the first view's scale fitted, not the sheet's 1:1");
 }
 

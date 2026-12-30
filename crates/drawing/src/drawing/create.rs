@@ -34,15 +34,15 @@ pub(crate) const SCALES: [f64; 30] = [
     1.0 / 2.0, 1.0 / 3.0, 1.0 / 4.0, 1.0 / 5.0, 1.0 / 6.0, 1.0 / 8.0, 1.0 / 10.0, 1.0 / 12.0, 1.0 / 16.0, 1.0 / 20.0, 1.0 / 25.0, 1.0 / 32.0, 1.0 / 40.0, 1.0 / 50.0, 1.0 / 80.0, 1.0 / 100.0,
 ];
 
-/// The scale of the first view inserted into an empty sheet (live request
-/// 1812): the largest list scale at which the source's Front view
-/// (`extent`: width and height, mm at 1:1) fits 30 % of the border frame's
-/// width and height (ANSI A: 78 × 59 mm; a 70 mm cube 1:2, a 10 × 5 mm
-/// face 6:1).
+/// The scale of the first view inserted into an empty sheet, a Part Studio's or a picked part's: the list scale nearest
+/// by ratio to the one at which the source's Front view (`extent`: width and height, mm at 1:1) fills a fixed share of
+/// the sheet, 63.5 x 47.6 mm of ANSI A (live2 hm1229-drw-firstscale and -firsttall, hm1230-drw-firsta4 and the blocks
+/// of requests 1812 and 2133: 45 views on ANSI A, A3 and an upright A4).
 pub fn first_view_scale(size: super::SheetSize, extent: [f64; 2]) -> f64 {
-    let f = size.frame_rect();
-    let (w, h) = (0.3 * (f[2] - f[0]), 0.3 * (f[3] - f[1]));
-    SCALES.iter().copied().find(|s| extent[0] * s <= w + 1e-9 && extent[1] * s <= h + 1e-9).unwrap_or(*SCALES.last().expect("scales"))
+    let ((w, h), (ansi_w, ansi_h)) = (size.size_mm(), super::SheetSize::AnsiA.size_mm());
+    let fit = (63.5 * w / ansi_w / extent[0]).min(47.625 * h / ansi_h / extent[1]);
+    let off = |s: f64| (s / fit).ln().abs();
+    SCALES.iter().copied().min_by(|a, b| off(*a).total_cmp(&off(*b))).expect("scales")
 }
 
 /// The sheet scale of suggested views of a source `extent` (mm at 1:1): the largest list scale at which the Front (X
@@ -55,22 +55,6 @@ pub fn suggested_scale(size: super::SheetSize, extent: DVec3) -> f64 {
     let fits = |s: f64, [a, b]: [f64; 2]| a * s <= w + 1e-9 && b * s <= h + 1e-9;
     let views = [[extent.x, extent.z], [extent.x, extent.y], [extent.y, extent.z]];
     SCALES.iter().copied().find(|&s| views.iter().all(|v| fits(s, *v))).unwrap_or(*SCALES.last().expect("scales"))
-}
-
-/// The scale of the first view of one part inserted into an empty sheet (live 2133, Part 1 picked): the largest list
-/// scale at which the Front view's width (mm at 1:1) is under 80 mm, 80 itself only at 1:1 and 2:1 (160 wide 1:3,
-/// 20 wide 3:1, 40 wide 2:1); its height within 30 % of the frame. On other sheets than ANSI A the 80 mm in
-/// proportion to the frame's width.
-pub fn first_part_view_scale(size: super::SheetSize, extent: [f64; 2]) -> f64 {
-    let f = size.frame_rect();
-    let ansi = super::SheetSize::AnsiA.frame_rect();
-    let limit = 80.0 * (f[2] - f[0]) / (ansi[2] - ansi[0]);
-    let h = 0.3 * (f[3] - f[1]);
-    let fits = |s: f64| {
-        let w = extent[0] * s;
-        (w < limit - 1e-6 || (w <= limit + 1e-6 && (s == 1.0 || s == 2.0))) && extent[1] * s <= h + 1e-6
-    };
-    SCALES.iter().copied().find(|s| fits(*s)).unwrap_or(*SCALES.last().expect("scales"))
 }
 
 /// A sheet's first inserted view gives the sheet its scale (live 1812: the
@@ -277,17 +261,6 @@ mod tests {
     use crate::document::TabContent;
     use crate::drawing::templates::template_by_name;
 
-    /// Live 2133 (and 2067 / 2130): a picked part's first view, by its Front view's width alone (block L x W x H: the
-    /// view is L x H).
-    #[test]
-    fn first_part_view_scale_keeps_the_width_under_80_mm() {
-        use crate::drawing::SheetSize::AnsiA;
-        for (l, h, want) in [(160.0, 10.0, 1.0 / 3.0), (240.0, 10.0, 0.25), (320.0, 10.0, 0.2), (20.0, 10.0, 3.0), (16.0, 5.0, 4.0), (10.0, 5.0, 6.0), (20.0, 5.0, 3.0), (40.0, 10.0, 2.0), (40.0, 20.0, 2.0), (80.0, 10.0, 1.0), (60.0, 10.0, 1.0), (100.0, 10.0, 0.5), (400.0, 10.0, 1.0 / 6.0), (90.0, 10.0, 0.5), (45.0, 10.0, 1.0)] {
-            let got = first_part_view_scale(AnsiA, [l, h]);
-            assert!((got - want).abs() < 1e-12, "{l} x {h}: {got} (live {want})");
-        }
-    }
-
     /// Live 1898 (blocks L x W x H on ANSI A and ISO A3), qa 1441 (82 x 82 x 20 on ANSI A mm), c2-housing-draft
     /// (30 x 37 x 6, ANSI A: 1:1), live's q-svscale blocks on ANSI A (1:40 / 1:50) and clamp-guillem's Part 3 (61 x 33 x
     /// 43, Create Drawing of Part 3 on ANSI A: 1:1, live clamp-drawing-1118): suggested views' sheet scale.
@@ -304,12 +277,22 @@ mod tests {
         }
     }
 
-    /// Live 1812: the first inserted view's scale per Front view extent
-    /// (block L × W × H: the view is L × H) and template.
+    /// Every first view recorded in live (width x height of its Front view, mm): a Part Studio's (1812), a picked part's
+    /// (2133, 2067, 2130), then live2's bars and posts (hm1229-drw-firstscale, -firsttall).
     #[test]
-    fn first_view_scale_fits_30_percent_of_the_frame() {
-        use crate::drawing::SheetSize::{A3, AnsiA};
-        for (size, l, h, want) in [(AnsiA, 100.0, 20.0, 0.5), (AnsiA, 400.0, 10.0, 1.0 / 6.0), (AnsiA, 10.0, 5.0, 6.0), (A3, 100.0, 20.0, 1.0), (AnsiA, 75.0, 10.0, 1.0), (AnsiA, 70.0, 10.0, 1.0), (AnsiA, 10.0, 10.0, 5.0), (AnsiA, 70.0, 70.0, 0.5), (A3, 118.0, 5.0, 1.0), (AnsiA, 476.0, 9.75, 1.0 / 8.0)] {
+    fn first_view_scale_is_the_nearest_to_a_fixed_share_of_the_sheet() {
+        use crate::drawing::SheetSize::{A3, A4Portrait, AnsiA};
+        let ansi_a = [
+            (100.0, 20.0, 0.5), (400.0, 10.0, 1.0 / 6.0), (10.0, 5.0, 6.0), (75.0, 10.0, 1.0), (70.0, 10.0, 1.0), (10.0, 10.0, 5.0), (70.0, 70.0, 0.5), (476.0, 9.75, 1.0 / 8.0),
+            (160.0, 10.0, 1.0 / 3.0), (240.0, 10.0, 0.25), (320.0, 10.0, 0.2), (20.0, 10.0, 3.0), (16.0, 5.0, 4.0), (20.0, 5.0, 3.0), (40.0, 10.0, 2.0), (40.0, 20.0, 2.0), (80.0, 10.0, 1.0),
+            (60.0, 10.0, 1.0), (100.0, 10.0, 0.5), (90.0, 10.0, 0.5), (45.0, 10.0, 1.0),
+            (300.0, 5.0, 0.2), (280.0, 5.0, 0.25), (345.0, 5.0, 0.2), (153.0, 5.0, 0.5), (230.0, 5.0, 0.25), (42.0, 5.0, 2.0), (85.0, 5.0, 1.0), (25.5, 5.0, 3.0), (12.0, 5.0, 5.0),
+            (10.0, 230.0, 0.2), (10.0, 170.0, 0.25), (10.0, 66.2, 1.0), (10.0, 33.2, 2.0), (10.0, 245.0, 0.2), (88.0, 5.0, 1.0), (44.0, 5.0, 2.0), (200.0, 200.0, 0.25),
+        ];
+        let a3 = [(100.0, 20.0, 1.0), (118.0, 5.0, 1.0)];
+        // A quarter of the sheet less a margin would take 66.4 and 115 at 1:2 and 1:3.
+        let a4 = [(64.0, 5.0, 1.0), (66.4, 5.0, 1.0), (69.0, 5.0, 0.5), (115.0, 5.0, 0.5), (10.0, 150.0, 0.5)];
+        for (size, (l, h, want)) in ansi_a.map(|v| (AnsiA, v)).into_iter().chain(a3.map(|v| (A3, v))).chain(a4.map(|v| (A4Portrait, v))) {
             let got = first_view_scale(size, [l, h]);
             assert!((got - want).abs() < 1e-12, "{size:?} {l} x {h}: {got} (live {want})");
         }
