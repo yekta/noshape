@@ -284,6 +284,51 @@ pub fn set_visibility(ps: &mut PartStudio, t: &VisibilityTargets, hidden: bool) 
     }
 }
 
+/// Which of some planes and features were hidden at one time.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Visibility {
+    /// (hidden, hidden by itself as consumed)
+    features: Vec<(FeatureId, bool, bool)>,
+    planes: Vec<Reference>,
+    /// All the default geometry then hidden, in its order.
+    hidden: Vec<Reference>,
+}
+
+impl Visibility {
+    pub fn of(ps: &PartStudio, t: &VisibilityTargets) -> Self {
+        Self {
+            features: ps.features.iter().filter(|f| t.features.contains(&f.id)).map(|f| (f.id, f.hidden, ps.auto_hidden.contains(&f.id))).collect(),
+            planes: t.defaults.clone(),
+            hidden: ps.hidden_defaults.clone(),
+        }
+    }
+
+    /// The same planes and features as they are now.
+    pub fn now(&self, ps: &PartStudio) -> Self {
+        let features = self.features.iter().map(|f| f.0).collect();
+        Self::of(ps, &VisibilityTargets { bodies: Vec::new(), features, defaults: self.planes.clone() })
+    }
+
+    pub fn holds_any(&self, t: &VisibilityTargets) -> bool {
+        self.planes.iter().any(|p| t.defaults.contains(p)) || self.features.iter().any(|f| t.features.contains(&f.0))
+    }
+
+    /// Hidden and shown as then; everything else stays.
+    pub fn put(&self, ps: &mut PartStudio) {
+        for (id, hidden, auto) in &self.features {
+            let Some(f) = ps.feature_mut(*id) else { continue };
+            f.hidden = *hidden;
+            ps.auto_hidden.retain(|x| x != id);
+            if *auto {
+                ps.auto_hidden.push(*id);
+            }
+        }
+        let now = std::mem::take(&mut ps.hidden_defaults);
+        ps.hidden_defaults = self.hidden.iter().filter(|r| self.planes.contains(r) || now.contains(r)).cloned().collect();
+        ps.hidden_defaults.extend(now.into_iter().filter(|r| !self.planes.contains(r) && !self.hidden.contains(r)));
+    }
+}
+
 pub const SHOW_ALL_DESCRIPTION: &str = "Show all";
 
 /// Context menu "Show all": parts, sketches, planes and default geometry.

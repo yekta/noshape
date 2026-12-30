@@ -100,7 +100,11 @@ struct CreateVar {
     applied: [String; 3],
     /// The field's applied text when the popup opened: what Esc in the field returns to after the popup closes.
     before: Option<String>,
+    _typed: [gpui_kit::Subscription; 3],
 }
+
+/// Value's, Minimum's and Maximum's keys in the autofill list.
+const CREATE_VAR_FIELDS: [&str; 3] = ["create-variable/value", "create-variable/minimum", "create-variable/maximum"];
 
 const CREATE_VAR_KINDS: [(&str, &str); 4] = [("LENGTH", "Length"), ("ANGLE", "Angle"), ("NUMBER", "Number"), ("ANY", "Any")];
 const CREATE_CONFIG_KINDS: [(&str, &str); 5] = [("LENGTH", "Length"), ("ANGLE", "Angle"), ("INTEGER", "Integer"), ("REAL", "Real"), ("TEXT", "Text")];
@@ -2418,7 +2422,7 @@ impl FeatureDialog {
             cx.notify();
             return;
         }
-        let Some(state) = self.inputs.get(&c.key).cloned() else { return };
+        let Some(state) = self.completed_input(&c.key) else { return };
         // An entry taken from the list is typed text until the field commits (live ui-parity
         // extrude-depth-variable-click-row: Undo stays off).
         if let Some(text) = c.accept(index, &state, window, cx)
@@ -2571,7 +2575,7 @@ impl FeatureDialog {
         // Tab takes a highlighted variable as typed text, the caret staying in the field (live vf465-autocomplete s13);
         // otherwise (nothing highlighted, New variable…, a unit) it moves on (fields-gaps 11-16, vf465-bad-expr, cs62).
         .capture_action(cx.listener(move |this, _: &crate::actions::DialogTab, window, cx| {
-            let text = this.inputs.get(&p7).map(|s| s.read(cx).value().to_string()).unwrap_or_default();
+            let text = this.completed_input(&p7).map(|s| s.read(cx).value().to_string()).unwrap_or_default();
             let takes = |c: &crate::var_complete::VarCompletion| {
                 c.highlighted().is_some() && matches!(c.entries.get(c.selected), Some(crate::var_complete::Entry::Variable(_))) && c.changes(&text)
             };
@@ -2583,10 +2587,11 @@ impl FeatureDialog {
         .capture_action(cx.listener(move |this, _: &Enter, window, cx| {
             if open(this, &p3) {
                 cx.stop_propagation();
-                let Some(state) = this.inputs.get(&p3).cloned() else { return };
+                let Some(state) = this.completed_input(&p3) else { return };
                 let inserts = this.completion.as_ref().is_some_and(|c| !c.picks_new(None) && c.enter_inserts(&state.read(cx).value()));
+                let creates = this.completion.as_ref().is_some_and(|c| c.picks_new(None));
                 this.accept_completion(None, window, cx);
-                if this.create_var.is_some() {
+                if creates {
                     return;
                 }
                 // Live (11-02, VAR-AUTOCOMPLETE-ENTER): `#va` + Enter inserts `#var`, the cursor after it, and the
@@ -2594,6 +2599,8 @@ impl FeatureDialog {
                 // same Enter commits the field, its text selected.
                 if inserts {
                     this.note_inserted(&state, cx);
+                } else if CREATE_VAR_FIELDS.contains(&p3.as_str()) {
+                    this.apply_create_variable_field(window, cx);
                 } else if this.apply_on_enter(&p3, &state, window, cx) {
                     this.flush_typed(cx);
                 }
@@ -2621,7 +2628,7 @@ impl FeatureDialog {
             // Nothing highlighted (a bare "#": only "New variable…"), or the highlighted row already typed ("1 mm"): the
             // list closes and Tab moves on, the text kept (live fields-gaps: "#" stays; cs62-tolerance: "1 mm" + Tab
             // focuses Optimize).
-            let text = this.inputs.get(&p5).map(|s| s.read(cx).value().to_string()).unwrap_or_default();
+            let text = this.completed_input(&p5).map(|s| s.read(cx).value().to_string()).unwrap_or_default();
             if open(this, &p5) && this.completion.as_ref().is_some_and(|c| c.highlighted().is_none() || (!c.picks_new(None) && !c.changes(&text))) {
                 this.completion = None;
                 cx.notify();
@@ -2629,11 +2636,12 @@ impl FeatureDialog {
             }
             if open(this, &p5) {
                 cx.stop_propagation();
+                let creates = this.completion.as_ref().is_some_and(|c| c.picks_new(None));
                 this.accept_completion(None, window, cx);
-                if this.create_var.is_some() {
+                if creates {
                     return;
                 }
-                let Some(state) = this.inputs.get(&p5).cloned() else { return };
+                let Some(state) = this.completed_input(&p5) else { return };
                 if this.baselines.get(&p5).is_some_and(|b| *b != state.read(cx).value().as_ref()) {
                     this.commit_number(&p5, &state, window, cx);
                     this.baselines.insert(p5.clone(), state.read(cx).value().to_string());
@@ -2681,7 +2689,48 @@ impl FeatureDialog {
             s.select_all(window, cx);
         });
         let before = self.baselines.get(&path).cloned();
-        self.create_var = Some(CreateVar { path, initial, configuration: false, kind: k, config_kind: ck, name, value, description, min, max, applied, before });
+        let mut typed = |i: usize, st: &Entity<InputState>| cx.subscribe(st, move |this, st, ev: &InputEvent, cx| this.on_create_variable_typed(i, &st, ev, cx));
+        let _typed = [typed(0, &value), typed(1, &min), typed(2, &max)];
+        self.create_var = Some(CreateVar { path, initial, configuration: false, kind: k, config_kind: ck, name, value, description, min, max, applied, before, _typed });
+    }
+
+    /// Live hm1229-var-infield s106: "44 mm" typed in Value lists mm, max( and min( under it, as a feature's own field.
+    fn on_create_variable_typed(&mut self, i: usize, st: &Entity<InputState>, ev: &InputEvent, cx: &mut Context<Self>) {
+        let Some(c) = self.create_var.as_ref() else { return };
+        let was_open = self.completion.is_some();
+        match ev {
+            InputEvent::Change => {
+                let text = st.read(cx).value().to_string();
+                let quiet = self.quiet_text.take().is_some_and(|t| t == text);
+                self.completion = c.dim().filter(|_| !quiet).and_then(|d| crate::var_complete::VarCompletion::compute(CREATE_VAR_FIELDS[i], st.read(cx), &self.variables, Some(d)));
+                if let Some(c) = &mut self.completion {
+                    c.new_variable = None;
+                }
+            }
+            InputEvent::Blur if self.completion.as_ref().is_some_and(|c| c.key == CREATE_VAR_FIELDS[i]) => self.completion = None,
+            _ => return,
+        }
+        if was_open || self.completion.is_some() {
+            cx.notify();
+        }
+    }
+
+    /// Esc with the autofill list of a Create variable field open closes only the list.
+    fn close_create_variable_list(&mut self, cx: &mut Context<Self>) -> bool {
+        let open = self.completion.as_ref().is_some_and(|c| CREATE_VAR_FIELDS.contains(&c.key.as_str()));
+        if open {
+            self.completion = None;
+            cx.notify();
+        }
+        open
+    }
+
+    /// The input the autofill list of `key` belongs to.
+    fn completed_input(&self, key: &str) -> Option<Entity<InputState>> {
+        match (CREATE_VAR_FIELDS.iter().position(|k| *k == key), &self.create_var) {
+            (Some(i), Some(c)) => Some([&c.value, &c.min, &c.max][i].clone()),
+            _ => self.inputs.get(key).cloned(),
+        }
     }
 
     /// The text a number field shows (`None`: not drawn yet).
@@ -2799,8 +2848,9 @@ impl FeatureDialog {
         let newer = noshape_ui::floating();
         // A field in error is outlined red with the reason as tooltip (the
         // bundle's parameter errors).
-        let row = |label: &'static str, st: &Entity<InputState>, err: Option<&'static str>| {
-            let quantity = [&c.value, &c.min, &c.max].contains(&st);
+        let row = |label: &'static str, st: &Entity<InputState>, err: Option<&'static str>, cx: &mut Context<Self>| {
+            let key = [&c.value, &c.min, &c.max].into_iter().position(|q| q == st).map(|i| CREATE_VAR_FIELDS[i]);
+            let quantity = key.is_some();
             let converted = (quantity && err.is_none()).then(|| c.converted(st, &self.units, &self.variables, window, cx)).flatten();
             h_flex()
                 .id(SharedString::from(format!("cv-row-{label}")))
@@ -2817,8 +2867,16 @@ impl FeatureDialog {
                         .map(noshape_ui::setting_box)
                         .relative()
                         .child(div().when(converted.is_some(), |d| d.opacity(0.)).child(Input::new(st).small().appearance(false).text_size(noshape_ui::text_step(13.33)).when(newer, |i| i.px(noshape_ui::typed_side(0.)))))
-                        .when_some(converted, |d, t| d.child(div().absolute().inset_0().when(newer, |d| d.px(px(noshape_ui::t().select.left))).flex().items_center().text_size(noshape_ui::text_step(13.33)).child(t))),
+                        .when_some(converted, |d, t| d.child(div().absolute().inset_0().when(newer, |d| d.px(px(noshape_ui::t().select.left))).flex().items_center().text_size(noshape_ui::text_step(13.33)).child(t)))
+                        .when_some(self.completion.as_ref().filter(|l| key == Some(l.key.as_str())), |d, l| {
+                            let view = cx.entity();
+                            d.child(l.render_end(&self.variables, &self.units, move |i, window, cx| view.update(cx, |this, cx| this.accept_completion(Some(i), window, cx))))
+                        }),
                 ))
+                .map(|d| match key {
+                    Some(key) => self.completion_keys(d, key, cx),
+                    None => d,
+                })
                 .when_some(err, |d, e| d.tooltip(crate::ui::tooltip(e)))
         };
         let name_err = c.name_error(cx);
@@ -2830,9 +2888,9 @@ impl FeatureDialog {
         let blocked = name_err.is_some() || range.is_some() || invalid.contains(&true);
         let text = c.configuration && CREATE_CONFIG_KINDS[c.config_kind].0 == "TEXT";
         let fields = if c.configuration {
-            v_flex().child(row("Name", &c.name, name_err)).child(row("Default", &c.value, marked(0))).when(!text, |d| d.child(row("Minimum", &c.min, marked(1))).child(row("Maximum", &c.max, marked(2))))
+            v_flex().child(row("Name", &c.name, name_err, cx)).child(row("Default", &c.value, marked(0), cx)).when(!text, |d| d.child(row("Minimum", &c.min, marked(1), cx)).child(row("Maximum", &c.max, marked(2), cx)))
         } else {
-            v_flex().child(row("Name", &c.name, name_err)).child(row("Value", &c.value, marked(0))).child(row("Description", &c.description, None))
+            v_flex().child(row("Name", &c.name, name_err, cx)).child(row("Value", &c.value, marked(0), cx)).child(row("Description", &c.description, None, cx))
         };
         let popup = v_flex()
             .id("create-variable")
@@ -2846,11 +2904,15 @@ impl FeatureDialog {
             // reaches the feature dialog).
             .capture_action(cx.listener(|this, _: &crate::actions::Cancel, window, cx| {
                 cx.stop_propagation();
-                this.cancel_create_variable(window, cx);
+                if !this.close_create_variable_list(cx) {
+                    this.cancel_create_variable(window, cx);
+                }
             }))
             .capture_action(cx.listener(|this, _: &gpui_kit::component::input::Escape, window, cx| {
                 cx.stop_propagation();
-                this.cancel_create_variable(window, cx);
+                if !this.close_create_variable_list(cx) {
+                    this.cancel_create_variable(window, cx);
+                }
             }))
             // Enter commits, Esc cancels (like a feature dialog).
             .on_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| match e.keystroke.key.as_str() {
@@ -2862,7 +2924,9 @@ impl FeatureDialog {
                 }
                 "escape" => {
                     cx.stop_propagation();
-                    this.cancel_create_variable(window, cx);
+                    if !this.close_create_variable_list(cx) {
+                        this.cancel_create_variable(window, cx);
+                    }
                 }
                 _ => {}
             }))
@@ -2893,6 +2957,7 @@ impl FeatureDialog {
     }
 
     fn cancel_create_variable(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.close_create_variable_list(cx);
         let Some(c) = self.create_var.take() else { return };
         // Closed by ✓ or Esc, the popup leaves no query field active (live var45-create-from-field s9, vs45-errors s46).
         self.idle_query = self.active_query.take();
@@ -2926,6 +2991,7 @@ impl FeatureDialog {
         }
         let text = crate::quantity_field::commit_text(&text, dim, &self.units, &self.variables);
         c.applied[i] = text.clone();
+        self.quiet_text = Some(text.clone());
         st.update(cx, |s, cx| {
             s.set_value(text, window, cx);
             s.select_all(window, cx);
@@ -2946,6 +3012,7 @@ impl FeatureDialog {
         if self.create_var.as_ref().is_some_and(|c| c.name_error(cx).is_some() || c.range_error(&self.units, cx).is_some() || c.value_errors(&self.units, &self.variables, cx).contains(&true)) {
             return None;
         }
+        self.close_create_variable_list(cx);
         let c = self.create_var.take()?;
         self.idle_query = self.active_query.take();
         let name = c.name.read(cx).value().trim().trim_start_matches('#').to_string();
