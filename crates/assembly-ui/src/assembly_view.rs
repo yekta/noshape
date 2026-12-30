@@ -105,6 +105,14 @@ struct MateSession {
     _sub: Subscription,
 }
 
+impl MateSession {
+    /// The edited Ball stands in line, its hand turn dropped: a limit changed, or its axis turned.
+    fn ball_in_line(&self, m: &noshape_model::assembly::Mate, cx: &App) -> bool {
+        let d = self.dialog.read(cx);
+        m.mate_type == MateType::Ball && self.editing.is_some() && !self.solve_all && (d.limits_changed() || d.turned)
+    }
+}
+
 struct RelationSession {
     kind: RelationType,
     a: Option<MateId>,
@@ -1117,7 +1125,7 @@ impl AssemblyView {
             // An edited Ball goes back in line at its limit's first change and stays so (live asm41-ball s35); at Opposite
             // direction too, turned over, and back in line at the next (live hm1227-asm-balledit2 t1 and t2 s30, s34), and
             // at Reorient, with its quarter turn (hm1229-asm-ballreorientc t1 and t2 s33).
-            if m.mate_type == MateType::Ball && s.editing.is_some() && !s.solve_all && (s.dialog.read(cx).limits_changed() || s.dialog.read(cx).turned) {
+            if s.ball_in_line(&m, cx) {
                 opts.hold_values.extend(noshape_model::assembly::eval::new_mate_holds(&m, &self.units(cx)));
             }
             // A crossed pair's free value stays where the preview had it (live pl134-limits-inverted s22: Planar X at 5 mm
@@ -3177,6 +3185,7 @@ impl AssemblyView {
         // live2 errors-1119 a5).
         let Some(m) = s.dialog.read(cx).to_committed_mate(cx).filter(|_| s.dialog.read(cx).can_accept(cx)) else { return };
         let editing = s.editing;
+        let in_line = s.ball_in_line(&m, cx);
         self.mate = None;
         self.ui.checkbox_focus = None;
         if self.anim.as_ref().is_some_and(|a| a.preview) {
@@ -3194,14 +3203,22 @@ impl AssemblyView {
             Some(group.into_iter().filter_map(|g| Some((g, Placement::from_dmat4(&(to * a.instance(g)?.placement.to_dmat4()))))).collect::<Vec<_>>())
         });
         // A real edit puts the mate back to its home position, clamped into its limits; ✓ with nothing changed keeps
-        // the dragged pose (live asm/hinge-limits-1125).
+        // the dragged pose (live asm/hinge-limits-1125). A Ball brought in line stays so, also turned there and back
+        // (live hm1229-asm-ballreorientc s55, hm1227-asm-balledit2 s38).
         if let Some(id) = editing
             && !matches!(m.mate_type, MateType::Fastened | MateType::Tangent | MateType::Width)
-            && self.effective_mate(id, cx).is_some_and(|before| before != m)
+            && (in_line || self.effective_mate(id, cx).is_some_and(|before| before != m))
         {
             let units = self.units(cx);
             let home = [0, 1, 2, 3].map(|ix| noshape_model::assembly::eval::held_in_limits(&m, ix, 0.0, &units));
-            let solved = self.result.prepared.solve(&SolveOptions { locks: vec![(id, home)], ..Default::default() });
+            let mut opts = SolveOptions { locks: vec![(id, home)], ..Default::default() };
+            if in_line {
+                opts.hold_values = noshape_model::assembly::eval::new_mate_holds(&m, &units);
+                // Of two free parts the one the preview left still stays still.
+                let free = |id: InstanceId| self.assembly(cx).and_then(|a| a.instance(id)).is_some_and(|i| !i.fixed);
+                opts.hold.extend((free(m.a.instance) && free(m.b.instance)).then_some(m.b.instance));
+            }
+            let solved = self.result.prepared.solve(&opts);
             self.apply_solved(solved, cx);
         }
         // Solved placements of the preview (which includes this mate) are folded in.
