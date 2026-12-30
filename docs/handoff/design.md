@@ -1,39 +1,28 @@
-# design: current state (2026-12-30 07:13 UTC)
+# design: current state (2026-12-30 07:38 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
 ## 0. Now (before anything below)
 Order: the gap above the tabs, then the six points (both queued by 13:00 UTC for 0.4.124), then the click targets.
+- **List button's icon** (user, 12-30; aim: today's 17:00 UTC release): worktree design-noclassic, branch agent/design-listicon, a90edf30fe. Spark
+  2603488 (nib/listicon.sh, ~/tmp/design/ico.out, nib/shots-ico): app, pictures, test, lint, then the test on main's code (must fail). Green:
+  land.sh alone without asking, look at the icon at 200 %, paths of open/closed, light/dark to the lead.
 - **Gap above the tabs** (lead's brief /root/lead-scratch/relay/bottom-gap-1230, private picture): worktree design-foot, branch agent/design-foot,
-  d4092c6900. Clean merge with main and psui's strip. Pictures sent to the lead (one/pfoot), waits for the lead's yes. Open: Classic comparison in
-  spark 1338521 (~/tmp/one/cls-{1,2}-foot.log), last tests + file tab + Feature Studio pictures in 2321384 (footlast.out), red proof on ymini2
-  (chk-red.tmp.sh). Then land.sh alone; tell psui the sha and the name `above_tabs`.
+  cc0f39b6b5. Pictures approved by the lead. Open: Classic comparison (spark 1338521, ~/tmp/one/cls-{1,2}-foot.log), last tests + file tab +
+  Feature Studio pictures and its Classic comparison (2321384, footlast.out), red proof on ymini2 (36259, chk2.tmp.sh: the card test must fail for
+  the gap itself). All green: land.sh alone without asking, by 13:00 UTC; push parked/design-foot, tell psui the sha and the name `above_tabs`.
 - **Six points**: worktree design-even, branch agent/design-rows, d7916287f6. Classic proven unchanged (1120820). Last tests + pictures in 1581192
   (pics65.out, nib/shots65). Green: land.sh without asking, send the count (59 through shared parts, 103 with a change in their screen, 65 on purpose),
   then the pictures at 200 %.
-- **Click targets, the ten look faults, qa's three additions**: worktree design-next, branch agent/design-lit-3, 845ac2dcb1; written, nothing compiled
+- **Click targets, the ten look faults, qa's three additions**: worktree design-next, branch agent/design-lit-3, e39780a6ba; written, nothing compiled
   yet. Ticket 2945982 set aside by the lead; 3173471, 3173489, 3173515 wait too. Any new ticket: pid to the lead.
 - Asked the lead: DRAWING-DIALOGS-ENGLISH after the click targets, or later?
 
 ## 1. Landed 29 and 30 Dec
-3f02304313, b4eec71682 (scratch-file guard), 41888bdf3b, 7e1e1bc5, e6a67c8e, 78719eb8, 542eb0bd16; the third change (section 5) too.
+3f02304313, b4eec71682 (scratch-file guard), 41888bdf3b, 7e1e1bc5, e6a67c8e, 78719eb8, 542eb0bd16; the third change too.
 - Never `flex_none` + a negative margin along the main axis in an auto-sized box: taffy makes it empty.
 - Three Classic takes hit the script's own time limit on main too: tc114-helix-help, rel-obsolete, sketch-used-box-select-crossing.
-
-## 5. The third change: agent/design-third-2 (worktree design-even), e1b036236f, 26 commits, land.sh running since 03:42
-- Holds HATCH-PREVIEW-DARK, HATCH-COLOR-SQUEEZED, HATCH-UNDER-TAB-BAR, BOM-TABLE-NAME-CUT (Classic too), DXF-LIST-NO-ROOM, TABS-LIST-LOW-WINDOW,
-  HISTORY-FILTER-ARROW-TAKES-FOCUS, INSERT-STANDARD-BUTTON-OUT-OF-SIGHT, HISTORY-ROW-MIDDLE-IS-LINK, ASM-IMAGE-SEARCH-TALL and
-  DRW-FILE-PICKER-UNDER-TABS, the lead's eight points, 15 buttons beside fields as high as the field (`measure_beside_fields` in ruler.rs), and ten
-  small buttons that had square corners (found by one/square2.py: pane_push rounds only what has a radius already).
-- Spark 3831579 green (03:39): clippy 0, app, tests of 4 crates (309, 35, 1615, 18), both proofs fail as they should; its pictures (one/p49) and the
-  last steps of the three long Classic takes (one/last49) looked at, all right. Rebased cleanly onto main (e1b036236f, 26 commits), land.sh 03:42.
-- Pictures of the five buttons rounded last come from 3173489 (scenes one/mk50.py, spark nib/shots50), new scenes, not tried yet.
-Landed: `bash one/tick11.sh <sha>`, ASM-IMAGE-SEARCH-TALL with one/tick.py, `bash one/tland.sh "<msg>"`.
-- Queued on spark by the lead's order, after qa's release recordings, each at most 40 minutes (in ~/tmp/design/nib, sources in
-  /root/design-scratch/one): 3173471 base39.sh, the app's tests with New as the base (step 5, 13; base39.out, base39.log): two lists for the lead, real
-  faults in New and tests that only expect Classic's sizes or colours, change nothing yet. 3173489 pics38.sh, compare, hole callout, print, PDF
-  (shots38), then the optimised app. 3173515 aud38.sh, New against Classic by turns, five rounds or more, processor time (step 5, 14; aud38.out).
 
 ## 6. The next branch: agent/design-lit-2 (worktree design-next), HEAD of the branch, on design-third-2, lands after the third change as its own change
 - What takes a click lights up as a whole in New (`answering`, `answering_with`, `check_button`, `swatch_button`, `pane_toggle`, `underlined_words` in
