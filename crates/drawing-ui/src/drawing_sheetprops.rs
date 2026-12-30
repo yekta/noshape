@@ -397,6 +397,7 @@ impl DrawingEditor {
                 .items_center()
                 .justify_center()
                 .bg(noshape_ui::role::surface_group())
+                .rounded(noshape_ui::field_corner(0.))
                 .map(noshape_ui::pane_button)
                 .opacity(noshape_ui::faded(0.5))
                 .child(crate::assets::icon(&crate::assets::icon_path("link"), 16., cx))

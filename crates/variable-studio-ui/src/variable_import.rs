@@ -163,6 +163,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
             .border_1()
             .border_color(noshape_ui::role::border_field())
             .cursor_pointer()
+            .rounded(noshape_ui::field_corner(0.))
             .map(|d| noshape_ui::pane_push(d, true))
             .child(os::page_icon(os::GLYPH_DOCUMENT, 18., pal.text_muted, cx))
             .child(div().text_size(noshape_ui::text_step(14.)).text_color(if file_name.is_some() { pal.text } else { pal.text_faint }).child(file_name.clone().unwrap_or_else(|| "Select CSV file...".into())))

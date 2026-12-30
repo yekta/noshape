@@ -643,6 +643,7 @@ impl DrawingEditor {
                             .justify_center()
                             .border_1()
                             .border_color(line)
+                            .rounded(noshape_ui::field_corner(0.))
                             .map(|d| noshape_ui::pane_push(d, !on))
                             .when(on, |e| e.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                             .cursor_pointer()

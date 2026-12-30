@@ -490,6 +490,7 @@ impl DrawingEditor {
                         .justify_center()
                         .border_1()
                         .border_color(noshape_ui::role::border_field())
+                        .rounded(noshape_ui::field_corner(0.))
                         .map(|d| noshape_ui::pane_push(d, enabled))
                         .text_size(noshape_ui::text_step(14.))
                         .tooltip(crate::ui::tooltip(*tip))
