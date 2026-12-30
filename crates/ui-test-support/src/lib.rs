@@ -17,6 +17,7 @@ pub mod tips;
 pub fn run_in_each_theme(module: &str, test: &str, set_dark: fn(bool)) -> Option<[String; 2]> {
     if let Ok(theme) = std::env::var(THEME) {
         set_dark(theme == "dark");
+        assert_shown(&theme);
         return None;
     }
     Some(["light", "dark"].map(|theme| run_again(module, test, |run| run.env(THEME, theme))))
@@ -45,10 +46,19 @@ pub fn run_in_both_looks(module: &str, test: &str, set_dark: fn(bool)) -> bool {
         run_alone(module, test, Some("light"));
         return false;
     }
-    if std::env::var_os(THEME).is_some() {
+    let asked = std::env::var(THEME).ok();
+    if asked.is_some() {
         set_dark(false);
     }
+    assert_shown(asked.as_deref().unwrap_or("classic-light"));
     true
+}
+
+/// Fails unless the shipped `theme` is on the screen: a test of the new look that stays in Classic would pass unseen.
+fn assert_shown(theme: &str) {
+    let asked = noshape_theme::shipped(theme).unwrap_or_else(|| panic!("no theme called {theme}"));
+    let shown = noshape_theme::current();
+    assert!(std::ptr::eq(asked, shown), "the test asked for the {theme} theme, and another is shown ({:?}, {:?})", shown.mode, shown.panel.style);
 }
 
 fn run_again(module: &str, test: &str, set: impl FnOnce(&mut std::process::Command) -> &mut std::process::Command) -> String {
@@ -167,10 +177,37 @@ pub fn is_not_the_users(dir: &std::path::Path) -> bool {
 mod tests {
     const FOLDERS: [&str; 2] = ["NOSHAPE_CONFIG_DIR", "NOSHAPE_DOCUMENTS_DIR"];
 
+    fn show(dark: bool) {
+        noshape_theme::set_current(noshape_theme::shipped(if dark { "dark" } else { "light" }).unwrap());
+    }
+
+    /// A test that asks for the new look and never switches it on fails, and says why.
+    #[test]
+    fn a_test_that_stays_in_classic_fails() {
+        let name = "a_test_that_stays_in_classic_fails";
+        if std::env::var_os("NOSHAPE_TEST_ALONE").is_some() {
+            super::run_in_both_looks(module_path!(), name, |_| {});
+            return;
+        }
+        if std::env::var_os("NOSHAPE_THEME").is_some() {
+            super::run_in_each_theme(module_path!(), name, |_| {});
+            return;
+        }
+        let runs: [fn(&str); 2] = [
+            |name| drop(super::run_in_each_theme(module_path!(), name, |_| {})),
+            |name| assert!(!super::run_in_both_looks(module_path!(), name, |_| {})),
+        ];
+        for run in runs {
+            let failed = std::panic::catch_unwind(|| run(name)).expect_err("it passed in Classic");
+            let said = failed.downcast_ref::<String>().unwrap();
+            assert!(said.contains("the test asked for the light theme"), "{said}");
+        }
+    }
+
     #[test]
     fn a_themes_process_keeps_its_folders_out_of_the_others() {
         let own = FOLDERS.map(|var| std::env::var(var).unwrap());
-        let Some(said) = super::run_in_each_theme(module_path!(), "a_themes_process_keeps_its_folders_out_of_the_others", |_| {}) else {
+        let Some(said) = super::run_in_each_theme(module_path!(), "a_themes_process_keeps_its_folders_out_of_the_others", show) else {
             println!("folders {} {}", own[0], own[1]);
             return;
         };
