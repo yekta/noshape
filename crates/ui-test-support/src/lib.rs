@@ -142,6 +142,28 @@ thread_local! {
     static HELD: std::cell::RefCell<Vec<TestDir>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
+/// Every spot across the left edge of `panel`, from 3 px outside its line to 4 px inside, takes the splitter: the edge
+/// follows the pointer from there.
+pub fn assert_edge_is_taken_everywhere(cx: &mut gpui::VisualTestContext, panel: &'static str, draw: impl Fn(&mut gpui::VisualTestContext)) {
+    use gpui::{Modifiers, MouseButton, point, px};
+    for (k, by) in (0..14).zip([-40., 40.].into_iter().cycle()) {
+        draw(cx);
+        let from = cx.debug_bounds(panel).expect("the panel");
+        let grab = -2.75 + k as f32 * 0.5;
+        let (x, y) = (from.left() + px(grab), from.top() + from.size.height * 0.25);
+        cx.simulate_mouse_move(point(x, y), None, Modifiers::default());
+        cx.simulate_mouse_down(point(x, y), MouseButton::Left, Modifiers::default());
+        for step in 1..=4 {
+            cx.simulate_mouse_move(point(x + px(by * step as f32 / 4.), y), Some(MouseButton::Left), Modifiers::default());
+            draw(cx);
+        }
+        cx.simulate_mouse_up(point(x + px(by), y), MouseButton::Left, Modifiers::default());
+        draw(cx);
+        let to = cx.debug_bounds(panel).expect("the panel").left();
+        assert!((to - from.left() - px(by)).abs() <= px(4.5), "{panel}: taken {grab} px from its line and dragged by {by}, its edge went from {:?} to {to:?}", from.left());
+    }
+}
+
 /// A new empty directory for the running test, named after `name`, kept till the test's thread ends (a test's windows
 /// hold their documents open till then) and then removed.
 pub fn test_dir(name: &str) -> std::path::PathBuf {

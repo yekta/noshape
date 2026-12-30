@@ -666,6 +666,7 @@ fn the_configuration_panel_is_dragged(cx: &mut TestAppContext) {
     // (The row beside the app's rail, which this window doesn't have.)
     let row = noshape_ui::studio_room;
     let widest = row(1919.) - noshape_ui::sheet_sides() - 160.;
+    noshape_ui_test_support::assert_edge_is_taken_everywhere(&mut cx, "vs-config-panel", |cx| draw(cx, window));
     // The edge taken inside and 3 px outside, above the button.
     for (x, grab, width) in [(1910., -3., 235.), (1919. - gap - 600., 2., 600.), (3., -3., widest)] {
         let from = cx.debug_bounds("vs-config-panel").expect("the panel");
