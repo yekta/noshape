@@ -1,0 +1,194 @@
+{
+ "name": "hm1230-measdflt--t2",
+ "about": "An assembly: where Measure opens when the browser holds no stored place for it, without the BOM and with it, and what moving the splitter does to it there. The lane's stored place is written back at the end. Synthetic.",
+ "source": "live2 (psui 12-30 05:46)",
+ "area": "assembly",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mrm-t2.js",
+   "label": "removed-1"
+  },
+  {
+   "do": "shot",
+   "name": "removed-1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+   "label": "default-no-bom"
+  },
+  {
+   "do": "shot",
+   "name": "default-no-bom"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+   "label": "key-open-1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+   "label": "closed-1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+   "label": "key-closed-1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mrm-t2.js",
+   "label": "removed-2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "BOM Table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "bom-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+   "label": "default-bom"
+  },
+  {
+   "do": "shot",
+   "name": "default-bom"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+   "label": "key-open-2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/msp200.js",
+   "label": "splitter-200"
+  },
+  {
+   "do": "shot",
+   "name": "splitter-200"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+   "label": "key-splitter"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+   "label": "closed-2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+   "label": "key-closed-2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+   "label": "again-after-splitter"
+  },
+  {
+   "do": "shot",
+   "name": "again-after-splitter"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+   "label": "closed-3"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/pw/mback-t2.js",
+   "label": "written-back"
+  }
+ ]
+}

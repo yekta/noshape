@@ -1,0 +1,9384 @@
+{
+ "scenario": "hm1230-measdflt--t2",
+ "recorded": "2026-12-30T05:58:54.439Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "645c5cab46018552175b9aa6",
+  "element": "9603efe3f0babc3185cd396e",
+  "start": "two-blocks",
+  "startElement": "1f16e3dd45213f2ab11c30e1",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "start two-blocks asm",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Origin",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Part 1 <1>",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Part 2 <1>",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Mate features (0)",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-folder"
+    }
+   ],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "assembly": {
+   "instances": [
+    {
+     "name": "Part 2 <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Part 1 <1>",
+     "fixed": true,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "mates": []
+  },
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    36.83,
+    25.49,
+    6.34
+   ],
+   "eye_mm": [
+    63.812,
+    -21.243,
+    37.495
+   ],
+   "width_mm": 108.335,
+   "height_mm": 57.373,
+   "mmPerPixel": 0.064755,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 43378,
+   "state": null,
+   "quick": true,
+   "t": 44884,
+   "te": 44884
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mrm-t2.js",
+    "label": "removed-1"
+   },
+   "ok": true,
+   "ti": 44884,
+   "js": {
+    "old": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":1265,\"top\":641,\"right\":1498,\"bottom\":884},\"snappedEdges\":8,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}",
+    "ok": 1,
+    "ms": 20481,
+    "now": "NO KEY"
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 73089,
+   "te": 73089,
+   "shot": "hm1230-measdflt--t2-s02.png"
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "shot",
+    "name": "removed-1"
+   },
+   "ok": true,
+   "ti": 73432,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-measdflt--t2-removed-1.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 75600,
+   "te": 75600
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      70,
+      10,
+      10
+     ],
+     "instance": "Part 2 <1>"
+    }
+   },
+   "ok": true,
+   "ti": 75601,
+   "tmove": 75673,
+   "moves": 2,
+   "mt": [
+    75673,
+    75688,
+    75701,
+    75736,
+    75778,
+    75852,
+    75892,
+    75979,
+    76182,
+    76191,
+    76200,
+    76226,
+    76238,
+    76251,
+    76267,
+    76288,
+    76306,
+    76317,
+    76337,
+    76356,
+    76367,
+    76386,
+    76401,
+    76417,
+    76438,
+    76452,
+    76468,
+    76487,
+    76504,
+    76519,
+    76533,
+    76557,
+    76571,
+    76585,
+    76600,
+    76619,
+    76634,
+    76652,
+    76669,
+    76684,
+    76710,
+    76729,
+    76740,
+    76756,
+    76771,
+    76787,
+    76800,
+    76817,
+    76834,
+    76857,
+    76877,
+    76891,
+    76900,
+    76925,
+    76939,
+    76950,
+    76968,
+    76988,
+    77000,
+    77019,
+    77033,
+    77051,
+    77068,
+    77086,
+    77102,
+    77118,
+    77136,
+    77150,
+    77172,
+    77186,
+    77200,
+    77220,
+    77233,
+    77250,
+    77266,
+    77284,
+    77301,
+    77317,
+    77333,
+    77350,
+    78801
+   ],
+   "hover": [
+    "JKK"
+   ],
+   "tdown": 78800,
+   "at": [
+    1406,
+    701
+   ],
+   "atExact": [
+    1406,
+    701
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "400.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 80866,
+   "te": 80866,
+   "shot": "hm1230-measdflt--t2-s04.png"
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 81125,
+   "state": null,
+   "quick": true,
+   "t": 82029,
+   "te": 82029
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      20,
+      20,
+      20
+     ],
+     "instance": "Part 1 <1>"
+    }
+   },
+   "ok": true,
+   "ti": 82029,
+   "tmove": 82079,
+   "moves": 2,
+   "mt": [
+    82079,
+    82121,
+    82143,
+    82158,
+    82232,
+    82392,
+    82408,
+    82424,
+    82441,
+    82457,
+    82474,
+    82492,
+    82514,
+    82535,
+    82550,
+    82642,
+    82653,
+    82668,
+    82686,
+    82702,
+    82719,
+    82735,
+    82751,
+    82768,
+    82786,
+    82803,
+    82817,
+    82834,
+    82854,
+    82867,
+    82884,
+    82901,
+    82917,
+    82934,
+    82950,
+    82970,
+    82989,
+    83001,
+    83022,
+    83055,
+    83138,
+    83260,
+    83274,
+    83289,
+    83306,
+    83324,
+    83339,
+    83355,
+    83380,
+    83395,
+    83458,
+    83479,
+    83493,
+    83502,
+    83518,
+    83534,
+    83557,
+    83573,
+    83585,
+    83600,
+    83620,
+    83635,
+    83651,
+    83668,
+    83684,
+    83701,
+    83717,
+    83734,
+    83751,
+    83767,
+    83784,
+    85075
+   ],
+   "hover": [
+    "JHK"
+   ],
+   "tdown": 85075,
+   "at": [
+    815,
+    308
+   ],
+   "atExact": [
+    815,
+    308
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Parallel dist",
+       "value": "10.000",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 87120,
+   "te": 87120,
+   "shot": "hm1230-measdflt--t2-s06.png"
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 87553,
+   "state": null,
+   "quick": true,
+   "t": 88461,
+   "te": 88461
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+    "label": "default-no-bom"
+   },
+   "ok": true,
+   "ti": 88461,
+   "tdown": 88471,
+   "tmove": 88471,
+   "moves": 1,
+   "mt": [
+    88471,
+    88513,
+    88540,
+    88571,
+    88614,
+    88642,
+    88666,
+    88705,
+    88742,
+    88760,
+    88779,
+    88805,
+    88833,
+    88854,
+    88877,
+    88903,
+    88932,
+    88958,
+    88978,
+    88994,
+    89016,
+    89048,
+    89066,
+    89095,
+    89125,
+    89145,
+    89156,
+    89322,
+    89577,
+    89629,
+    89646,
+    89666,
+    89692,
+    89722,
+    89741,
+    89760,
+    89777,
+    89810,
+    89833,
+    89848,
+    89868,
+    89890,
+    89916,
+    89934,
+    89955,
+    89983,
+    90011,
+    90162,
+    90189,
+    90452,
+    90464,
+    90482,
+    90498,
+    90511,
+    90529,
+    90542,
+    90552,
+    90568,
+    90585,
+    90616,
+    90635,
+    90655,
+    90687,
+    90725,
+    90944,
+    91220,
+    91233,
+    91246,
+    91270,
+    91297,
+    91327,
+    91563,
+    91577,
+    91588,
+    91601,
+    91618,
+    91641,
+    91654,
+    91673,
+    91686,
+    91703,
+    91718,
+    91740,
+    91752,
+    91772,
+    91792,
+    91807,
+    91821,
+    91835,
+    91850,
+    91869,
+    91888,
+    91902,
+    91918,
+    91945,
+    91955,
+    91967,
+    91991,
+    92005,
+    92020,
+    92033,
+    92055,
+    92076,
+    92109,
+    92306,
+    92325,
+    92517,
+    92537,
+    92551,
+    92562,
+    92572,
+    92585,
+    92610,
+    92622,
+    92636,
+    92651,
+    92667,
+    92693,
+    92728,
+    92752
+   ],
+   "js": {
+    "p": [
+     1829,
+     947
+    ],
+    "at": null,
+    "m": [
+     [
+      "element-measurement-area",
+      [
+       1809,
+       932,
+       110,
+       30
+      ],
+      "2",
+      false,
+      ""
+     ],
+     [
+      "ns-dialog",
+      [
+       1699,
+       381,
+       220,
+       578.6
+      ],
+      "1002",
+      true,
+      "Measure Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1"
+     ],
+     [
+      "measure-details dialog info-panel os-col",
+      [
+       1699,
+       381,
+       220,
+       578.6
+      ],
+      "10",
+      true,
+      "Measure Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1"
+     ],
+     [
+      "ns-dialog-header os-no-shrink",
+      [
+       1699,
+       381,
+       220,
+       29
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-title-container",
+      [
+       1699,
+       381,
+       192,
+       28
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-fixed-content disable-user-select",
+      [
+       1699,
+       410,
+       220,
+       527.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1 <1> \u00d7 M"
+     ],
+     [
+      "measure-content",
+      [
+       1699,
+       410,
+       220,
+       523.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1 <1> \u00d7 M"
+     ],
+     [
+      "measure-type ns-feature-parameter ns-select-control",
+      [
+       1699,
+       486.3,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Measure type: Show all Position Center position Min distance Max dista"
+     ],
+     [
+      "measure-items-container",
+      [
+       1699,
+       595.6,
+       220,
+       338
+      ],
+      "auto",
+      true,
+      "Parallel dist:10.000mm 0.000mm 0.000mm 10.000mm Area:2000.000mm2 Min d"
+     ],
+     [
+      "measurement-item",
+      [
+       1699,
+       595.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Parallel dist:10.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       1699,
+       621.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       1699,
+       647.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       1699,
+       673.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "10.000mm"
+     ],
+     [
+      "measurement-item no-graphics-indicator",
+      [
+       1699,
+       699.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Area:2000.000mm2"
+     ],
+     [
+      "measurement-item",
+      [
+       1699,
+       725.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Min dist:22.361mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       1699,
+       751.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "-20.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       1699,
+       777.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       1699,
+       803.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "10.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       1699,
+       829.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Max dist:90.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       1699,
+       855.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "-80.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       1699,
+       881.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "40.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       1699,
+       907.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "10.000mm"
+     ],
+     [
+      "os-dialog-info-panel",
+      [
+       1699,
+       937.6,
+       220,
+       22
+      ],
+      "auto",
+      true,
+      ""
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Face of Part 2 <1>",
+      "\u00d7",
+      "Face of Part 1 <1>",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Parallel dist:",
+      "10.000",
+      "mm",
+      "0.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000",
+      "mm",
+      "Area:",
+      "2000.000",
+      "2",
+      "Min dist:",
+      "22.361",
+      "mm",
+      "-20.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Face of Part 2 <1> / \u00d7 / Face of Part 1 <1> / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Parallel dist:10.000mm / 0.000mm / 0.000mm / 10.000mm / Area:2000.000mm2 / Min dist:22.361mm / -20",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Parallel dist",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Area",
+        "value": "2000.000",
+        "units": "mm2"
+       },
+       {
+        "name": "Min dist",
+        "value": "22.361",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMin",
+        "value": "-20.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMin",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMin",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Max dist",
+        "value": "90.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMax",
+        "value": "-80.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMax",
+        "value": "40.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMax",
+        "value": "10.000",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 96571,
+   "te": 96571,
+   "shot": "hm1230-measdflt--t2-s08.png"
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "shot",
+    "name": "default-no-bom"
+   },
+   "ok": true,
+   "ti": 96935,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-measdflt--t2-default-no-bom.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Face of Part 2 <1>",
+      "\u00d7",
+      "Face of Part 1 <1>",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Parallel dist:",
+      "10.000",
+      "mm",
+      "0.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000",
+      "mm",
+      "Area:",
+      "2000.000",
+      "2",
+      "Min dist:",
+      "22.361",
+      "mm",
+      "-20.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Face of Part 2 <1> / \u00d7 / Face of Part 1 <1> / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Parallel dist:10.000mm / 0.000mm / 0.000mm / 10.000mm / Area:2000.000mm2 / Min dist:22.361mm / -20",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Parallel dist",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Area",
+        "value": "2000.000",
+        "units": "mm2"
+       },
+       {
+        "name": "Min dist",
+        "value": "22.361",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMin",
+        "value": "-20.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMin",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMin",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Max dist",
+        "value": "90.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMax",
+        "value": "-80.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMax",
+        "value": "40.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMax",
+        "value": "10.000",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 99158,
+   "te": 99158
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+    "label": "key-open-1"
+   },
+   "ok": true,
+   "ti": 99158,
+   "js": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":1659,\"top\":305,\"right\":1879,\"bottom\":884},\"snappedEdges\":10,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Face of Part 2 <1>",
+      "\u00d7",
+      "Face of Part 1 <1>",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Parallel dist:",
+      "10.000",
+      "mm",
+      "0.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000",
+      "mm",
+      "Area:",
+      "2000.000",
+      "2",
+      "Min dist:",
+      "22.361",
+      "mm",
+      "-20.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Face of Part 2 <1> / \u00d7 / Face of Part 1 <1> / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Parallel dist:10.000mm / 0.000mm / 0.000mm / 10.000mm / Area:2000.000mm2 / Min dist:22.361mm / -20",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Parallel dist",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Area",
+        "value": "2000.000",
+        "units": "mm2"
+       },
+       {
+        "name": "Min dist",
+        "value": "22.361",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMin",
+        "value": "-20.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMin",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMin",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Max dist",
+        "value": "90.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMax",
+        "value": "-80.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMax",
+        "value": "40.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMax",
+        "value": "10.000",
+        "units": "mm"
+       }
+      ]
+     }
+    }
+   },
+   "t": 101092,
+   "te": 101092,
+   "shot": "hm1230-measdflt--t2-s10.png"
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+    "label": "closed-1"
+   },
+   "ok": true,
+   "ti": 101486,
+   "tdown": 101497,
+   "tmove": 101497,
+   "moves": 1,
+   "mt": [
+    101497,
+    101509,
+    101566,
+    101585,
+    101706,
+    101780,
+    101994,
+    102275,
+    102512,
+    102782,
+    102807,
+    103070,
+    103371,
+    103608,
+    104046,
+    104453,
+    104475,
+    104907,
+    104935,
+    105288,
+    105628,
+    105923,
+    106257,
+    106298,
+    106607,
+    106617,
+    107015,
+    107047,
+    107084,
+    107101,
+    107152,
+    107195,
+    107211,
+    107257,
+    107280,
+    107300,
+    107372,
+    107406,
+    107435,
+    107469,
+    107503,
+    107602,
+    107665,
+    107707,
+    107769,
+    107796,
+    107823,
+    107939,
+    108023,
+    108111,
+    108172,
+    108262,
+    108362,
+    108637,
+    109109,
+    109519
+   ],
+   "js": {
+    "p": [
+     1905,
+     395
+    ],
+    "at": null,
+    "m": [
+     [
+      "element-measurement-area",
+      [
+       1651.9,
+       932,
+       267.1,
+       30
+      ],
+      "2",
+      true,
+      "Parallel dist:10.000mm"
+     ],
+     [
+      "primary-measurements",
+      [
+       1656.9,
+       935.9,
+       157.1,
+       22.1
+      ],
+      "auto",
+      true,
+      "Parallel dist:10.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       1656.9,
+       935.9,
+       157.1,
+       22.1
+      ],
+      "auto",
+      true,
+      "Parallel dist:10.000mm"
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Parallel dist",
+       "value": "10.000",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 113326,
+   "te": 113326,
+   "shot": "hm1230-measdflt--t2-s11.png"
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+    "label": "key-closed-1"
+   },
+   "ok": true,
+   "ti": 113944,
+   "js": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":1659,\"top\":305,\"right\":1879,\"bottom\":884},\"snappedEdges\":10,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Parallel dist",
+       "value": "10.000",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    }
+   },
+   "t": 116064,
+   "te": 116064,
+   "shot": "hm1230-measdflt--t2-s12.png"
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mrm-t2.js",
+    "label": "removed-2"
+   },
+   "ok": true,
+   "ti": 116579,
+   "js": {
+    "old": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":1659,\"top\":305,\"right\":1879,\"bottom\":884},\"snappedEdges\":10,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}",
+    "ok": 1,
+    "ms": 32546,
+    "now": "NO KEY"
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 157535,
+   "te": 157535,
+   "shot": "hm1230-measdflt--t2-s13.png"
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "BOM Table"
+    }
+   },
+   "ok": true,
+   "ti": 158149,
+   "tmove": 158241,
+   "moves": 2,
+   "mt": [
+    158241,
+    158283,
+    158324,
+    158378,
+    158732
+   ],
+   "tdown": 158732,
+   "at": [
+    1903,
+    428
+   ],
+   "atExact": [
+    1903,
+    428
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 61.841,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 1 |  | ",
+       "active": false
+      },
+      {
+       "name": "2 | 1 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 161499,
+   "te": 161500,
+   "shot": "hm1230-measdflt--t2-s14.png"
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 161882,
+   "state": null,
+   "quick": true,
+   "t": 164392,
+   "te": 164392
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "shot",
+    "name": "bom-open"
+   },
+   "ok": true,
+   "ti": 164392,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-measdflt--t2-bom-open.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 61.841,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 1 |  | ",
+       "active": false
+      },
+      {
+       "name": "2 | 1 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 166698,
+   "te": 166698
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      70,
+      10,
+      10
+     ],
+     "instance": "Part 2 <1>"
+    }
+   },
+   "ok": true,
+   "ti": 166698,
+   "tmove": 166802,
+   "moves": 2,
+   "mt": [
+    166802,
+    166813,
+    166825,
+    166836,
+    166848,
+    166864,
+    166884,
+    166898,
+    166915,
+    166934,
+    166947,
+    166965,
+    166984,
+    166998,
+    167015,
+    167031,
+    167047,
+    167063,
+    167081,
+    167097,
+    167114,
+    167131,
+    167148,
+    167164,
+    167183,
+    167199,
+    167218,
+    167233,
+    167249,
+    167264,
+    167286,
+    167298,
+    167315,
+    167330,
+    167347,
+    167364,
+    167381,
+    167397,
+    167416,
+    167435,
+    167447,
+    167464,
+    167482,
+    167498,
+    167518,
+    167536,
+    167548,
+    167565,
+    167587,
+    167609,
+    167620,
+    167635,
+    167651,
+    167663,
+    167682,
+    167701,
+    167717,
+    167732,
+    167749,
+    167763,
+    167784,
+    167801,
+    167818,
+    167832,
+    167847,
+    167865,
+    167885,
+    167903,
+    167924,
+    167937,
+    167951,
+    167971,
+    167982,
+    167997,
+    168026,
+    168047,
+    168057,
+    168068,
+    168088,
+    168101,
+    168128,
+    168141,
+    168150,
+    168164,
+    168181,
+    168199,
+    168220,
+    168235,
+    168250,
+    168269,
+    169575
+   ],
+   "hover": [
+    "JKK"
+   ],
+   "tdown": 169575,
+   "at": [
+    1047,
+    701
+   ],
+   "atExact": [
+    1047,
+    701
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 61.841,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "400.000",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    },
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 1 |  | ",
+       "active": false
+      },
+      {
+       "name": "2 | 1 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 172123,
+   "te": 172123,
+   "shot": "hm1230-measdflt--t2-s17.png"
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 172540,
+   "state": null,
+   "quick": true,
+   "t": 173446,
+   "te": 173446
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      20,
+      20,
+      20
+     ],
+     "instance": "Part 1 <1>"
+    }
+   },
+   "ok": true,
+   "ti": 173446,
+   "tmove": 173552,
+   "moves": 2,
+   "mt": [
+    173552,
+    173597,
+    174095,
+    174830,
+    174885,
+    174923,
+    174945,
+    174963,
+    174985,
+    175007,
+    175029,
+    175048,
+    175078,
+    175114,
+    175504,
+    175519,
+    175531,
+    175549,
+    175565,
+    175600,
+    175615,
+    175907,
+    175920,
+    175935,
+    175949,
+    175965,
+    176004,
+    176015,
+    176031,
+    176048,
+    176065,
+    176083,
+    176097,
+    176115,
+    176132,
+    176152,
+    176169,
+    176185,
+    176213,
+    176227,
+    176251,
+    176265,
+    176283,
+    176295,
+    176318,
+    176339,
+    176355,
+    176376,
+    176394,
+    176416,
+    176436,
+    176451,
+    176469,
+    176484,
+    176498,
+    176517,
+    176533,
+    176550,
+    176567,
+    176592,
+    176606,
+    176622,
+    176642,
+    176662,
+    176679,
+    176692,
+    176709,
+    176722,
+    176737,
+    176752,
+    176766,
+    178389
+   ],
+   "hover": [
+    "JHK"
+   ],
+   "tdown": 178388,
+   "at": [
+    456,
+    308
+   ],
+   "atExact": [
+    456,
+    308
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 61.841,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Parallel dist",
+       "value": "10.000",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    },
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 1 |  | ",
+       "active": false
+      },
+      {
+       "name": "2 | 1 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 181104,
+   "te": 181104,
+   "shot": "hm1230-measdflt--t2-s19.png"
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 181660,
+   "state": null,
+   "quick": true,
+   "t": 182566,
+   "te": 182566
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+    "label": "default-bom"
+   },
+   "ok": true,
+   "ti": 182567,
+   "tdown": 182575,
+   "tmove": 182575,
+   "moves": 1,
+   "mt": [
+    182576,
+    182611,
+    182637,
+    182655,
+    182672,
+    182691,
+    182712,
+    182732,
+    182751,
+    182770,
+    182797,
+    182818,
+    182835,
+    182853,
+    182883,
+    182909,
+    182930,
+    182947,
+    182973,
+    182996,
+    183026,
+    183044,
+    183064,
+    183101,
+    183486,
+    184024,
+    184460,
+    184480,
+    184499,
+    184615,
+    184666,
+    184687,
+    184709,
+    184729,
+    184748,
+    184765,
+    184787,
+    184805,
+    184823,
+    184840,
+    184860,
+    184886,
+    184915,
+    184947,
+    184975,
+    185015,
+    185419,
+    185437,
+    185448,
+    185464,
+    185496,
+    185523,
+    185900,
+    185935,
+    185948,
+    185962,
+    186007,
+    186019,
+    186032,
+    186051,
+    186065,
+    186080,
+    186101,
+    186116,
+    186133,
+    186149,
+    186164,
+    186181,
+    186200,
+    186223,
+    186242,
+    186268,
+    186296,
+    186312,
+    186323,
+    186334,
+    186370,
+    186382,
+    186401,
+    186415,
+    186435,
+    186451,
+    186467,
+    186484,
+    186498,
+    186520,
+    186533,
+    186550,
+    186568,
+    186580,
+    186614,
+    186639
+   ],
+   "js": {
+    "p": [
+     1111,
+     947
+    ],
+    "at": 1201,
+    "m": [
+     [
+      "canvas-container dialog-drag-container",
+      [
+       246,
+       76,
+       955,
+       886
+      ],
+      "auto",
+      true,
+      " "
+     ],
+     [
+      "element-measurement-area",
+      [
+       1091,
+       932,
+       110,
+       30
+      ],
+      "2",
+      false,
+      ""
+     ],
+     [
+      "ns-dialog",
+      [
+       981,
+       381,
+       220,
+       578.6
+      ],
+      "1002",
+      true,
+      "Measure Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1"
+     ],
+     [
+      "measure-details dialog info-panel os-col",
+      [
+       981,
+       381,
+       220,
+       578.6
+      ],
+      "10",
+      true,
+      "Measure Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1"
+     ],
+     [
+      "ns-dialog-header os-no-shrink",
+      [
+       981,
+       381,
+       220,
+       29
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-title-container",
+      [
+       981,
+       381,
+       192,
+       28
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-fixed-content disable-user-select",
+      [
+       981,
+       410,
+       220,
+       527.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1 <1> \u00d7 M"
+     ],
+     [
+      "measure-content",
+      [
+       981,
+       410,
+       220,
+       523.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1 <1> \u00d7 M"
+     ],
+     [
+      "measure-type ns-feature-parameter ns-select-control",
+      [
+       981,
+       486.3,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Measure type: Show all Position Center position Min distance Max dista"
+     ],
+     [
+      "measure-items-container",
+      [
+       981,
+       595.6,
+       220,
+       338
+      ],
+      "auto",
+      true,
+      "Parallel dist:10.000mm 0.000mm 0.000mm 10.000mm Area:2000.000mm2 Min d"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       595.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Parallel dist:10.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       621.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       647.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       673.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "10.000mm"
+     ],
+     [
+      "measurement-item no-graphics-indicator",
+      [
+       981,
+       699.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Area:2000.000mm2"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       725.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Min dist:22.361mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       751.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "-20.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       777.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       803.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "10.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       829.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Max dist:90.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       855.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "-80.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       881.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "40.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       907.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "10.000mm"
+     ],
+     [
+      "os-dialog-info-panel",
+      [
+       981,
+       937.6,
+       220,
+       22
+      ],
+      "auto",
+      true,
+      ""
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Face of Part 2 <1>",
+      "\u00d7",
+      "Face of Part 1 <1>",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Parallel dist:",
+      "10.000",
+      "mm",
+      "0.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000",
+      "mm",
+      "Area:",
+      "2000.000",
+      "2",
+      "Min dist:",
+      "22.361",
+      "mm",
+      "-20.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Face of Part 2 <1> / \u00d7 / Face of Part 1 <1> / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Parallel dist:10.000mm / 0.000mm / 0.000mm / 10.000mm / Area:2000.000mm2 / Min dist:22.361mm / -20",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 61.841,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Parallel dist",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Area",
+        "value": "2000.000",
+        "units": "mm2"
+       },
+       {
+        "name": "Min dist",
+        "value": "22.361",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMin",
+        "value": "-20.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMin",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMin",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Max dist",
+        "value": "90.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMax",
+        "value": "-80.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMax",
+        "value": "40.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMax",
+        "value": "10.000",
+        "units": "mm"
+       }
+      ]
+     }
+    },
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 1 |  | ",
+       "active": false
+      },
+      {
+       "name": "2 | 1 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 190471,
+   "te": 190471,
+   "shot": "hm1230-measdflt--t2-s21.png"
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "shot",
+    "name": "default-bom"
+   },
+   "ok": true,
+   "ti": 190988,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-measdflt--t2-default-bom.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Face of Part 2 <1>",
+      "\u00d7",
+      "Face of Part 1 <1>",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Parallel dist:",
+      "10.000",
+      "mm",
+      "0.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000",
+      "mm",
+      "Area:",
+      "2000.000",
+      "2",
+      "Min dist:",
+      "22.361",
+      "mm",
+      "-20.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Face of Part 2 <1> / \u00d7 / Face of Part 1 <1> / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Parallel dist:10.000mm / 0.000mm / 0.000mm / 10.000mm / Area:2000.000mm2 / Min dist:22.361mm / -20",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 61.841,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Parallel dist",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Area",
+        "value": "2000.000",
+        "units": "mm2"
+       },
+       {
+        "name": "Min dist",
+        "value": "22.361",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMin",
+        "value": "-20.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMin",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMin",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Max dist",
+        "value": "90.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMax",
+        "value": "-80.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMax",
+        "value": "40.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMax",
+        "value": "10.000",
+        "units": "mm"
+       }
+      ]
+     }
+    },
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 1 |  | ",
+       "active": false
+      },
+      {
+       "name": "2 | 1 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 193377,
+   "te": 193377
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+    "label": "key-open-2"
+   },
+   "ok": true,
+   "ti": 193377,
+   "js": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":941,\"top\":305,\"right\":1161,\"bottom\":884},\"snappedEdges\":8,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Face of Part 2 <1>",
+      "\u00d7",
+      "Face of Part 1 <1>",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Parallel dist:",
+      "10.000",
+      "mm",
+      "0.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000",
+      "mm",
+      "Area:",
+      "2000.000",
+      "2",
+      "Min dist:",
+      "22.361",
+      "mm",
+      "-20.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Face of Part 2 <1> / \u00d7 / Face of Part 1 <1> / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Parallel dist:10.000mm / 0.000mm / 0.000mm / 10.000mm / Area:2000.000mm2 / Min dist:22.361mm / -20",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 61.841,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Parallel dist",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Area",
+        "value": "2000.000",
+        "units": "mm2"
+       },
+       {
+        "name": "Min dist",
+        "value": "22.361",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMin",
+        "value": "-20.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMin",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMin",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Max dist",
+        "value": "90.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMax",
+        "value": "-80.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMax",
+        "value": "40.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMax",
+        "value": "10.000",
+        "units": "mm"
+       }
+      ]
+     }
+    },
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 1 |  | ",
+       "active": false
+      },
+      {
+       "name": "2 | 1 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 195338,
+   "te": 195338,
+   "shot": "hm1230-measdflt--t2-s23.png"
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/msp200.js",
+    "label": "splitter-200"
+   },
+   "ok": true,
+   "ti": 195744,
+   "tmove": 195911,
+   "moves": 2,
+   "mt": [
+    195911,
+    195926,
+    195954,
+    195991,
+    196159,
+    196219,
+    196460,
+    196852,
+    197324,
+    197357,
+    197646,
+    197738,
+    197950,
+    197963,
+    198317,
+    198584,
+    198820,
+    198852,
+    198977,
+    199171,
+    199332,
+    199350,
+    199527,
+    200256,
+    200752,
+    201312,
+    201880,
+    202200,
+    202594,
+    202930,
+    203227,
+    203552,
+    203871,
+    204378,
+    204834
+   ],
+   "tdown": 200000,
+   "tup": 205804,
+   "js": {
+    "from": 1201,
+    "at": 1000,
+    "before": [
+     [
+      "canvas-container dialog-drag-container",
+      [
+       246,
+       76,
+       955,
+       886
+      ],
+      "auto",
+      true,
+      " "
+     ],
+     [
+      "element-measurement-area",
+      [
+       1091,
+       932,
+       110,
+       30
+      ],
+      "2",
+      false,
+      ""
+     ],
+     [
+      "ns-dialog",
+      [
+       981,
+       381,
+       220,
+       578.6
+      ],
+      "1002",
+      true,
+      "Measure Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1"
+     ],
+     [
+      "measure-details dialog info-panel os-col",
+      [
+       981,
+       381,
+       220,
+       578.6
+      ],
+      "10",
+      true,
+      "Measure Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1"
+     ],
+     [
+      "ns-dialog-header os-no-shrink",
+      [
+       981,
+       381,
+       220,
+       29
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-title-container",
+      [
+       981,
+       381,
+       192,
+       28
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-fixed-content disable-user-select",
+      [
+       981,
+       410,
+       220,
+       527.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1 <1> \u00d7 M"
+     ],
+     [
+      "measure-content",
+      [
+       981,
+       410,
+       220,
+       523.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1 <1> \u00d7 M"
+     ],
+     [
+      "measure-type ns-feature-parameter ns-select-control",
+      [
+       981,
+       486.3,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Measure type: Show all Position Center position Min distance Max dista"
+     ],
+     [
+      "measure-items-container",
+      [
+       981,
+       595.6,
+       220,
+       338
+      ],
+      "auto",
+      true,
+      "Parallel dist:10.000mm 0.000mm 0.000mm 10.000mm Area:2000.000mm2 Min d"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       595.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Parallel dist:10.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       621.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       647.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       673.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "10.000mm"
+     ],
+     [
+      "measurement-item no-graphics-indicator",
+      [
+       981,
+       699.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Area:2000.000mm2"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       725.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Min dist:22.361mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       751.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "-20.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       777.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       803.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "10.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       829.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Max dist:90.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       855.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "-80.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       881.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "40.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       907.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "10.000mm"
+     ],
+     [
+      "os-dialog-info-panel",
+      [
+       981,
+       937.6,
+       220,
+       22
+      ],
+      "auto",
+      true,
+      ""
+     ]
+    ],
+    "held": {
+     "at": 1000,
+     "m": [
+      [
+       "canvas-container dialog-drag-container",
+       [
+        246,
+        76,
+        754,
+        886
+       ],
+       "auto",
+       true,
+       " "
+      ],
+      [
+       "element-measurement-area",
+       [
+        890,
+        932,
+        110,
+        30
+       ],
+       "2",
+       true,
+       ""
+      ],
+      [
+       "ns-dialog",
+       [
+        981,
+        381,
+        220,
+        578.6
+       ],
+       "1002",
+       true,
+       "Measure Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1"
+      ],
+      [
+       "measure-details dialog info-panel os-col",
+       [
+        981,
+        381,
+        220,
+        578.6
+       ],
+       "10",
+       true,
+       "Measure Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1"
+      ],
+      [
+       "ns-dialog-header os-no-shrink",
+       [
+        981,
+        381,
+        220,
+        29
+       ],
+       "auto",
+       true,
+       "Measure"
+      ],
+      [
+       "ns-dialog-title-container",
+       [
+        981,
+        381,
+        192,
+        28
+       ],
+       "auto",
+       true,
+       "Measure"
+      ],
+      [
+       "ns-dialog-fixed-content disable-user-select",
+       [
+        981,
+        410,
+        220,
+        527.6
+       ],
+       "auto",
+       true,
+       "Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1 <1> \u00d7 M"
+      ],
+      [
+       "measure-content",
+       [
+        981,
+        410,
+        220,
+        523.6
+       ],
+       "auto",
+       true,
+       "Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1 <1> \u00d7 M"
+      ],
+      [
+       "measure-type ns-feature-parameter ns-select-control",
+       [
+        981,
+        486.3,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "Measure type: Show all Position Center position Min distance Max dista"
+      ],
+      [
+       "measure-items-container",
+       [
+        981,
+        595.6,
+        220,
+        338
+       ],
+       "auto",
+       true,
+       "Parallel dist:10.000mm 0.000mm 0.000mm 10.000mm Area:2000.000mm2 Min d"
+      ],
+      [
+       "measurement-item",
+       [
+        981,
+        595.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "Parallel dist:10.000mm"
+      ],
+      [
+       "measurement-item indent",
+       [
+        981,
+        621.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "0.000mm"
+      ],
+      [
+       "measurement-item indent",
+       [
+        981,
+        647.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "0.000mm"
+      ],
+      [
+       "measurement-item indent",
+       [
+        981,
+        673.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "10.000mm"
+      ],
+      [
+       "measurement-item no-graphics-indicator",
+       [
+        981,
+        699.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "Area:2000.000mm2"
+      ],
+      [
+       "measurement-item",
+       [
+        981,
+        725.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "Min dist:22.361mm"
+      ],
+      [
+       "measurement-item indent",
+       [
+        981,
+        751.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "-20.000mm"
+      ],
+      [
+       "measurement-item indent",
+       [
+        981,
+        777.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "0.000mm"
+      ],
+      [
+       "measurement-item indent",
+       [
+        981,
+        803.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "10.000mm"
+      ],
+      [
+       "measurement-item",
+       [
+        981,
+        829.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "Max dist:90.000mm"
+      ],
+      [
+       "measurement-item indent",
+       [
+        981,
+        855.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "-80.000mm"
+      ],
+      [
+       "measurement-item indent",
+       [
+        981,
+        881.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "40.000mm"
+      ],
+      [
+       "measurement-item indent",
+       [
+        981,
+        907.6,
+        220,
+        26
+       ],
+       "auto",
+       true,
+       "10.000mm"
+      ],
+      [
+       "os-dialog-info-panel",
+       [
+        981,
+        937.6,
+        220,
+        22
+       ],
+       "auto",
+       true,
+       ""
+      ]
+     ]
+    },
+    "m": [
+     [
+      "canvas-container dialog-drag-container",
+      [
+       246,
+       76,
+       754,
+       886
+      ],
+      "auto",
+      true,
+      " "
+     ],
+     [
+      "element-measurement-area",
+      [
+       890,
+       932,
+       110,
+       30
+      ],
+      "2",
+      true,
+      ""
+     ],
+     [
+      "ns-dialog",
+      [
+       981,
+       381,
+       220,
+       578.6
+      ],
+      "1002",
+      true,
+      "Measure Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1"
+     ],
+     [
+      "measure-details dialog info-panel os-col",
+      [
+       981,
+       381,
+       220,
+       578.6
+      ],
+      "10",
+      true,
+      "Measure Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1"
+     ],
+     [
+      "ns-dialog-header os-no-shrink",
+      [
+       981,
+       381,
+       220,
+       29
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-title-container",
+      [
+       981,
+       381,
+       192,
+       28
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-fixed-content disable-user-select",
+      [
+       981,
+       410,
+       220,
+       527.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1 <1> \u00d7 M"
+     ],
+     [
+      "measure-content",
+      [
+       981,
+       410,
+       220,
+       523.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1 <1> \u00d7 M"
+     ],
+     [
+      "measure-type ns-feature-parameter ns-select-control",
+      [
+       981,
+       486.3,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Measure type: Show all Position Center position Min distance Max dista"
+     ],
+     [
+      "measure-items-container",
+      [
+       981,
+       595.6,
+       220,
+       338
+      ],
+      "auto",
+      true,
+      "Parallel dist:10.000mm 0.000mm 0.000mm 10.000mm Area:2000.000mm2 Min d"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       595.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Parallel dist:10.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       621.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       647.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       673.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "10.000mm"
+     ],
+     [
+      "measurement-item no-graphics-indicator",
+      [
+       981,
+       699.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Area:2000.000mm2"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       725.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Min dist:22.361mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       751.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "-20.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       777.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       803.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "10.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       829.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Max dist:90.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       855.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "-80.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       881.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "40.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       907.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "10.000mm"
+     ],
+     [
+      "os-dialog-info-panel",
+      [
+       981,
+       937.6,
+       220,
+       22
+      ],
+      "auto",
+      true,
+      ""
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Face of Part 2 <1>",
+      "\u00d7",
+      "Face of Part 1 <1>",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Parallel dist:",
+      "10.000",
+      "mm",
+      "0.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000",
+      "mm",
+      "Area:",
+      "2000.000",
+      "2",
+      "Min dist:",
+      "22.361",
+      "mm",
+      "-20.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Face of Part 2 <1> / \u00d7 / Face of Part 1 <1> / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Parallel dist:10.000mm / 0.000mm / 0.000mm / 10.000mm / Area:2000.000mm2 / Min dist:22.361mm / -20",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 57.373,
+     "height_mm": 67.417,
+     "mmPerPixel": 0.076092,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Parallel dist",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Area",
+        "value": "2000.000",
+        "units": "mm2"
+       },
+       {
+        "name": "Min dist",
+        "value": "22.361",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMin",
+        "value": "-20.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMin",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMin",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Max dist",
+        "value": "90.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMax",
+        "value": "-80.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMax",
+        "value": "40.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMax",
+        "value": "10.000",
+        "units": "mm"
+       }
+      ]
+     }
+    },
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 1 |  | ",
+       "active": false
+      },
+      {
+       "name": "2 | 1 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 208827,
+   "te": 208827,
+   "shot": "hm1230-measdflt--t2-s24.png"
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "shot",
+    "name": "splitter-200"
+   },
+   "ok": true,
+   "ti": 209105,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-measdflt--t2-splitter-200.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Face of Part 2 <1>",
+      "\u00d7",
+      "Face of Part 1 <1>",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Parallel dist:",
+      "10.000",
+      "mm",
+      "0.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000",
+      "mm",
+      "Area:",
+      "2000.000",
+      "2",
+      "Min dist:",
+      "22.361",
+      "mm",
+      "-20.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Face of Part 2 <1> / \u00d7 / Face of Part 1 <1> / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Parallel dist:10.000mm / 0.000mm / 0.000mm / 10.000mm / Area:2000.000mm2 / Min dist:22.361mm / -20",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 57.373,
+     "height_mm": 67.417,
+     "mmPerPixel": 0.076092,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Parallel dist",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Area",
+        "value": "2000.000",
+        "units": "mm2"
+       },
+       {
+        "name": "Min dist",
+        "value": "22.361",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMin",
+        "value": "-20.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMin",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMin",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Max dist",
+        "value": "90.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMax",
+        "value": "-80.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMax",
+        "value": "40.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMax",
+        "value": "10.000",
+        "units": "mm"
+       }
+      ]
+     }
+    },
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 1 |  | ",
+       "active": false
+      },
+      {
+       "name": "2 | 1 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 211311,
+   "te": 211311
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+    "label": "key-splitter"
+   },
+   "ok": true,
+   "ti": 211311,
+   "js": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":941,\"top\":305,\"right\":1161,\"bottom\":884},\"snappedEdges\":8,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Face of Part 2 <1>",
+      "\u00d7",
+      "Face of Part 1 <1>",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Parallel dist:",
+      "10.000",
+      "mm",
+      "0.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000",
+      "mm",
+      "Area:",
+      "2000.000",
+      "2",
+      "Min dist:",
+      "22.361",
+      "mm",
+      "-20.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Face of Part 2 <1> / \u00d7 / Face of Part 1 <1> / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Parallel dist:10.000mm / 0.000mm / 0.000mm / 10.000mm / Area:2000.000mm2 / Min dist:22.361mm / -20",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 57.373,
+     "height_mm": 67.417,
+     "mmPerPixel": 0.076092,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Parallel dist",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Area",
+        "value": "2000.000",
+        "units": "mm2"
+       },
+       {
+        "name": "Min dist",
+        "value": "22.361",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMin",
+        "value": "-20.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMin",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMin",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Max dist",
+        "value": "90.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMax",
+        "value": "-80.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMax",
+        "value": "40.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMax",
+        "value": "10.000",
+        "units": "mm"
+       }
+      ]
+     }
+    },
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 1 |  | ",
+       "active": false
+      },
+      {
+       "name": "2 | 1 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 213192,
+   "te": 213192,
+   "shot": "hm1230-measdflt--t2-s26.png"
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+    "label": "closed-2"
+   },
+   "ok": true,
+   "ti": 213410,
+   "tdown": 213420,
+   "tmove": 213420,
+   "moves": 1,
+   "mt": [
+    213420,
+    213434,
+    213456,
+    213481,
+    213510,
+    213594,
+    213623,
+    213646,
+    213671,
+    213696,
+    213721,
+    213758,
+    213801,
+    213816,
+    213842,
+    213864,
+    213890,
+    213962,
+    214001,
+    214020,
+    214052,
+    214086,
+    214095,
+    214132,
+    214162,
+    214181,
+    214195,
+    214272,
+    214298,
+    214316,
+    214344,
+    214464,
+    214520,
+    214648,
+    214721,
+    214755,
+    214869,
+    214972,
+    215075,
+    215110
+   ],
+   "js": {
+    "p": [
+     1187,
+     395
+    ],
+    "at": 1000,
+    "m": [
+     [
+      "canvas-container dialog-drag-container",
+      [
+       246,
+       76,
+       754,
+       886
+      ],
+      "auto",
+      true,
+      "Parallel dist:10.000mm "
+     ],
+     [
+      "element-measurement-area",
+      [
+       732.9,
+       932,
+       267.1,
+       30
+      ],
+      "2",
+      true,
+      "Parallel dist:10.000mm"
+     ],
+     [
+      "primary-measurements",
+      [
+       737.9,
+       935.9,
+       157.1,
+       22.1
+      ],
+      "auto",
+      true,
+      "Parallel dist:10.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       737.9,
+       935.9,
+       157.1,
+       22.1
+      ],
+      "auto",
+      true,
+      "Parallel dist:10.000mm"
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      66.658,
+      -26.172,
+      40.781
+     ],
+     "width_mm": 57.373,
+     "height_mm": 67.417,
+     "mmPerPixel": 0.076092,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Parallel dist",
+       "value": "10.000",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    },
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 1 |  | ",
+       "active": false
+      },
+      {
+       "name": "2 | 1 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 218393,
+   "te": 218393,
+   "shot": "hm1230-measdflt--t2-s27.png"
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mkey.js",
+    "label": "key-closed-2"
+   },
+   "ok": true,
+   "ti": 218776,
+   "js": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":941,\"top\":305,\"right\":1161,\"bottom\":884},\"snappedEdges\":8,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      66.658,
+      -26.172,
+      40.781
+     ],
+     "width_mm": 57.373,
+     "height_mm": 67.417,
+     "mmPerPixel": 0.076092,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Parallel dist",
+       "value": "10.000",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    },
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 1 |  | ",
+       "active": false
+      },
+      {
+       "name": "2 | 1 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 220817,
+   "te": 220817,
+   "shot": "hm1230-measdflt--t2-s28.png"
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mbtn2.js",
+    "label": "again-after-splitter"
+   },
+   "ok": true,
+   "ti": 221258,
+   "tdown": 221275,
+   "tmove": 221275,
+   "moves": 1,
+   "mt": [
+    221275,
+    221299,
+    221334,
+    221353,
+    221368,
+    221413,
+    221429,
+    221447,
+    221469,
+    221481,
+    221498,
+    221520,
+    221533,
+    221546,
+    221562,
+    221578,
+    221595,
+    221611,
+    221630,
+    221646,
+    221662,
+    221678,
+    221695,
+    221712,
+    221731,
+    221748,
+    221764,
+    221780,
+    221798,
+    221816,
+    221831,
+    221848,
+    221863,
+    221880,
+    221896,
+    221913,
+    221928,
+    221947,
+    221961,
+    221979,
+    221997,
+    222024,
+    222033,
+    222057,
+    222068,
+    222082,
+    222100,
+    222113,
+    222130,
+    222158,
+    222175,
+    222189,
+    222204,
+    222219,
+    222241,
+    222257,
+    222268,
+    222282,
+    222307,
+    222320,
+    222331,
+    222364
+   ],
+   "js": {
+    "p": [
+     910,
+     947
+    ],
+    "at": 1000,
+    "m": [
+     [
+      "canvas-container dialog-drag-container",
+      [
+       246,
+       76,
+       754,
+       886
+      ],
+      "auto",
+      true,
+      " "
+     ],
+     [
+      "element-measurement-area",
+      [
+       890,
+       932,
+       110,
+       30
+      ],
+      "2",
+      true,
+      ""
+     ],
+     [
+      "ns-dialog",
+      [
+       981,
+       381,
+       220,
+       578.6
+      ],
+      "1002",
+      true,
+      "Measure Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1"
+     ],
+     [
+      "measure-details dialog info-panel os-col",
+      [
+       981,
+       381,
+       220,
+       578.6
+      ],
+      "10",
+      true,
+      "Measure Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1"
+     ],
+     [
+      "ns-dialog-header os-no-shrink",
+      [
+       981,
+       381,
+       220,
+       29
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-title-container",
+      [
+       981,
+       381,
+       192,
+       28
+      ],
+      "auto",
+      true,
+      "Measure"
+     ],
+     [
+      "ns-dialog-fixed-content disable-user-select",
+      [
+       981,
+       410,
+       220,
+       527.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1 <1> \u00d7 M"
+     ],
+     [
+      "measure-content",
+      [
+       981,
+       410,
+       220,
+       523.6
+      ],
+      "auto",
+      true,
+      "Select entities to measure Face of Part 2 <1> \u00d7 Face of Part 1 <1> \u00d7 M"
+     ],
+     [
+      "measure-type ns-feature-parameter ns-select-control",
+      [
+       981,
+       486.3,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Measure type: Show all Position Center position Min distance Max dista"
+     ],
+     [
+      "measure-items-container",
+      [
+       981,
+       595.6,
+       220,
+       338
+      ],
+      "auto",
+      true,
+      "Parallel dist:10.000mm 0.000mm 0.000mm 10.000mm Area:2000.000mm2 Min d"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       595.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Parallel dist:10.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       621.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       647.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       673.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "10.000mm"
+     ],
+     [
+      "measurement-item no-graphics-indicator",
+      [
+       981,
+       699.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Area:2000.000mm2"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       725.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Min dist:22.361mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       751.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "-20.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       777.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "0.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       803.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "10.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       981,
+       829.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "Max dist:90.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       855.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "-80.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       881.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "40.000mm"
+     ],
+     [
+      "measurement-item indent",
+      [
+       981,
+       907.6,
+       220,
+       26
+      ],
+      "auto",
+      true,
+      "10.000mm"
+     ],
+     [
+      "os-dialog-info-panel",
+      [
+       981,
+       937.6,
+       220,
+       22
+      ],
+      "auto",
+      true,
+      ""
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Face of Part 2 <1>",
+      "\u00d7",
+      "Face of Part 1 <1>",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Parallel dist:",
+      "10.000",
+      "mm",
+      "0.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000",
+      "mm",
+      "Area:",
+      "2000.000",
+      "2",
+      "Min dist:",
+      "22.361",
+      "mm",
+      "-20.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Face of Part 2 <1> / \u00d7 / Face of Part 1 <1> / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Parallel dist:10.000mm / 0.000mm / 0.000mm / 10.000mm / Area:2000.000mm2 / Min dist:22.361mm / -20",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 57.373,
+     "height_mm": 67.417,
+     "mmPerPixel": 0.076092,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Parallel dist",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Area",
+        "value": "2000.000",
+        "units": "mm2"
+       },
+       {
+        "name": "Min dist",
+        "value": "22.361",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMin",
+        "value": "-20.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMin",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMin",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Max dist",
+        "value": "90.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMax",
+        "value": "-80.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMax",
+        "value": "40.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMax",
+        "value": "10.000",
+        "units": "mm"
+       }
+      ]
+     }
+    },
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 1 |  | ",
+       "active": false
+      },
+      {
+       "name": "2 | 1 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 226222,
+   "te": 226222,
+   "shot": "hm1230-measdflt--t2-s29.png"
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "shot",
+    "name": "again-after-splitter"
+   },
+   "ok": true,
+   "ti": 226663,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-measdflt--t2-again-after-splitter.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Select entities to measure"
+    },
+    "dialog": {
+     "kind": "panel",
+     "title": "Measure",
+     "text": [
+      "Select entities to measure",
+      "Face of Part 2 <1>",
+      "\u00d7",
+      "Face of Part 1 <1>",
+      "\u00d7",
+      "Measure type:",
+      "Length unit:",
+      "Angle unit:",
+      "[ ] Reference coordinate system",
+      "Reference coordinate system",
+      "Parallel dist:",
+      "10.000",
+      "mm",
+      "0.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000",
+      "mm",
+      "Area:",
+      "2000.000",
+      "2",
+      "Min dist:",
+      "22.361",
+      "mm",
+      "-20.000",
+      "mm",
+      "0.000",
+      "mm",
+      "10.000"
+     ],
+     "fields": [
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Show all"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Millimeter"
+      },
+      {
+       "label": "Select entities to measure",
+       "kind": "select",
+       "value": "Degree"
+      },
+      {
+       "label": "Reference coordinate system",
+       "kind": "checkbox",
+       "value": false
+      }
+     ]
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "measure-dialog",
+      "title": "Measure",
+      "text": "Measure / Select entities to measure / Face of Part 2 <1> / \u00d7 / Face of Part 1 <1> / \u00d7 / Measure type: / Show all / Position / Center position / Min distance / Max distance / Length / Diameter / Radius / Angle / Face tangent angle / Curvature deviation / Surface area / Length unit: / Centimeter / Foot / Inch / Meter / Millimeter / Yard / Angle unit: / Degree / Radian / Reference coordinate system / Parallel dist:10.000mm / 0.000mm / 0.000mm / 10.000mm / Area:2000.000mm2 / Min dist:22.361mm / -20",
+      "inputs": [
+       {
+        "placeholder": null,
+        "value": false
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 57.373,
+     "height_mm": 67.417,
+     "mmPerPixel": 0.076092,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [],
+     "panel": {
+      "selection": [],
+      "items": [
+       {
+        "name": "Parallel dist",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongX",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongY",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XYZ-Icons-AlongZ",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Area",
+        "value": "2000.000",
+        "units": "mm2"
+       },
+       {
+        "name": "Min dist",
+        "value": "22.361",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMin",
+        "value": "-20.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMin",
+        "value": "0.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMin",
+        "value": "10.000",
+        "units": "mm"
+       },
+       {
+        "name": "Max dist",
+        "value": "90.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-XLinearLimitMax",
+        "value": "-80.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-YLinearLimitMax",
+        "value": "40.000",
+        "units": "mm"
+       },
+       {
+        "name": "svg-icon-ZLinearLimitMax",
+        "value": "10.000",
+        "units": "mm"
+       }
+      ]
+     }
+    },
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 1 |  | ",
+       "active": false
+      },
+      {
+       "name": "2 | 1 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 229016,
+   "te": 229016
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/measx.js",
+    "label": "closed-3"
+   },
+   "ok": true,
+   "ti": 229016,
+   "tdown": 229028,
+   "tmove": 229028,
+   "moves": 1,
+   "mt": [
+    229028,
+    229040,
+    229077,
+    229090,
+    229359,
+    229384,
+    229401,
+    229429,
+    229517,
+    229941,
+    230336,
+    230760,
+    230821,
+    230860,
+    230884,
+    230912,
+    230951,
+    231097,
+    231350,
+    231625,
+    232000,
+    232322,
+    232650,
+    232697,
+    232899,
+    233103,
+    233294,
+    233346,
+    233505,
+    233542,
+    233595,
+    233617,
+    233666,
+    233758,
+    233797,
+    233919,
+    234072,
+    234107,
+    234294,
+    234468,
+    234495,
+    234636,
+    234832,
+    234993,
+    235023,
+    235054,
+    235256,
+    235324,
+    235495,
+    235538,
+    235601,
+    235643,
+    235677,
+    235762,
+    235813,
+    235919,
+    236111,
+    236709,
+    236870,
+    237134,
+    237364,
+    237389
+   ],
+   "js": {
+    "p": [
+     1187,
+     395
+    ],
+    "at": 1000,
+    "m": [
+     [
+      "canvas-container dialog-drag-container",
+      [
+       246,
+       76,
+       754,
+       886
+      ],
+      "auto",
+      true,
+      "Parallel dist:10.000mm "
+     ],
+     [
+      "element-measurement-area",
+      [
+       732.9,
+       932,
+       267.1,
+       30
+      ],
+      "2",
+      true,
+      "Parallel dist:10.000mm"
+     ],
+     [
+      "primary-measurements",
+      [
+       737.9,
+       935.9,
+       157.1,
+       22.1
+      ],
+      "auto",
+      true,
+      "Parallel dist:10.000mm"
+     ],
+     [
+      "measurement-item",
+      [
+       737.9,
+       935.9,
+       157.1,
+       22.1
+      ],
+      "auto",
+      true,
+      "Parallel dist:10.000mm"
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      66.658,
+      -26.172,
+      40.781
+     ],
+     "width_mm": 57.373,
+     "height_mm": 67.417,
+     "mmPerPixel": 0.076092,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Parallel dist",
+       "value": "10.000",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    },
+    "panel": {
+     "title": "Bill of materials",
+     "rows": [
+      {
+       "name": "1 | 1 |  | ",
+       "active": false
+      },
+      {
+       "name": "2 | 1 |  | ",
+       "active": false
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 240842,
+   "te": 240842,
+   "shot": "hm1230-measdflt--t2-s31.png"
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mback-t2.js",
+    "label": "written-back"
+   },
+   "ok": true,
+   "ti": 241220,
+   "js": {
+    "a": "ok",
+    "same": true,
+    "now": "{\"id\":\"measure-dialog\",\"hidden\":false,\"canStorePanelInfo\":true,\"rect\":{\"left\":1265,\"top\":641,\"right\":1498,\"bottom\":884},\"snappedEdges\":8,\"adjacentPanels\":{},\"shiftsCanvasControlsDown\":false}"
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start two-blocks asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      36.83,
+      25.49,
+      6.34
+     ],
+     "eye_mm": [
+      63.812,
+      -21.243,
+      37.495
+     ],
+     "width_mm": 108.335,
+     "height_mm": 57.373,
+     "mmPerPixel": 0.064755,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 268057,
+   "te": 268057,
+   "shot": "hm1230-measdflt--t2-s32.png"
+  }
+ ],
+ "t0_epoch_ms": 1798610291642,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}
