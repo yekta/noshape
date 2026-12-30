@@ -243,27 +243,38 @@ fn a_slot_whose_ends_overlap_is_only_its_outside() {
 #[test]
 fn a_sized_path_never_moves_for_an_overlapping_slots_width() {
     let joint = v(105.2441, -4.8189);
-    let arcs = [
-        Piece::Arc { centre: v(75.2441, -4.8189), a: joint, b: v(45.2441, -4.8189), clockwise: false },
-        Piece::Arc { centre: v(72.7441, -4.8189), a: v(43.721, 9.8067), b: joint, clockwise: true },
-    ];
-    let (mut sk, ids) = draw(&arcs, true);
-    for (id, r) in ids.iter().zip([30.0, 32.5]) {
-        sk.add_constraint(ConstraintKind::Radius { curve: *id, value: r * MM }).unwrap();
+    let outer = (Piece::Arc { centre: v(72.7441, -4.8189), a: v(43.721, 9.8067), b: joint, clockwise: true }, 32.5);
+    let inner = (Piece::Arc { centre: v(75.2441, -4.8189), a: joint, b: v(45.2441, -4.8189), clockwise: false }, 30.0);
+    let mut wrong = Vec::new();
+    for (drawn, picked_back) in [([inner, outer], false), ([inner, outer], true), ([outer, inner], false), ([outer, inner], true)] {
+        let (mut sk, ids) = draw(&drawn.map(|(piece, _)| piece), true);
+        for (id, (_, r)) in ids.iter().zip(drawn) {
+            sk.add_constraint(ConstraintKind::Radius { curve: *id, value: r * MM }).unwrap();
+        }
+        assert!(sk.solve().is_solved());
+        let picked: Vec<EntityId> = if picked_back { ids.iter().rev().copied().collect() } else { ids.clone() };
+        let (_, caps) = sk.slot_chains(&picked, 20.0 * MM).unwrap();
+        let width = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 20.0 * MM }).unwrap();
+        assert!(sk.solve().is_solved());
+        let before = points(&sk, &ids);
+        for (w, solved) in [(1.2, false), (18.0, true), (20.0, true)] {
+            let solved_before = sk.clone();
+            sk.set_dimension_value(width, w * MM).unwrap();
+            sk.scale_for_edit(width);
+            let edited = sk.solve_with(&sk.dimension_edit_options(width)).is_solved();
+            // As the editor does: the last solved shape with the new value, which the regeneration solves again.
+            if !edited {
+                sk = solved_before;
+                sk.set_dimension_value(width, w * MM).unwrap();
+            }
+            let again = sk.solve_with(&SolveOptions { constructive: true, analyze: false, ..Default::default() }).is_solved();
+            let moved = points(&sk, &ids).iter().zip(&before).map(|(a, b)| a.distance(*b)).fold(0.0, f64::max);
+            if (edited, again) != (solved, solved) || moved > 1e-7 {
+                wrong.push(format!("first {}, picked back {picked_back}, {w} wide: solved {edited}, again {again}, moved {} mm", drawn[0].1, moved / MM));
+            }
+        }
     }
-    assert!(sk.solve().is_solved());
-    let (_, caps) = sk.slot_chains(&ids, 20.0 * MM).unwrap();
-    let width = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 20.0 * MM }).unwrap();
-    assert!(sk.solve().is_solved());
-    let drawn = points(&sk, &ids);
-    for (w, solved) in [(1.2, false), (18.0, true), (20.0, true)] {
-        sk.set_dimension_value(width, w * MM).unwrap();
-        sk.scale_for_edit(width);
-        assert_eq!(sk.solve_with(&sk.dimension_edit_options(width)).is_solved(), solved, "{w} wide");
-        assert_eq!(sk.solve().is_solved(), solved, "{w} wide, solved again");
-        let moved = points(&sk, &ids).iter().zip(&drawn).map(|(a, b)| a.distance(*b)).fold(0.0, f64::max);
-        assert!(moved < 1e-7, "{w} wide: the path moved by {} mm", moved / MM);
-    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
 /// The Slot tool's selection in either order is one slot.
