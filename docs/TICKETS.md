@@ -13815,3 +13815,5 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   value can't be typed there; the Part Studio's box has a field for the same input. `assembly_config.rs`, `ConfigInputKind::Variable` / `Text` in the box's rows. Main has it
   too, New and Classic. If live's box has a field, ours gets the Part Studio's one.
   (design 12-30: coded, both boxes share the field; being built, waits for live's answer on the keys.)
+  (live2 12-30: two takes alike, hm1230-asm-cfgvarbox3: a right-aligned text field, the block 80 px high; keys, errors and Undo in behaviours.md, "An assembly's
+  Configurations box with a variable". Open: inches at rest, arrows and wheel, Undo over a refused value, a list's and a checkbox's Undo step.)
