@@ -2015,13 +2015,20 @@ impl Sketch {
                         || self.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if ends.contains(&a) != ends.contains(&b)))
                 })
             };
+            // A free arc drawn counter-clockwise stays when a negative number takes its copy across it (live2
+            // hm1228-sk-ofsarcheld s107, -ofsagainst s199); a clockwise one and a circle move themselves (-ofsagainst s143).
+            let crossed = |s: EntityId| {
+                matches!(self.entity(s), Some(Entity { geometry: Geometry::Arc { .. }, clockwise: false, .. }))
+                    && c.kind.value().is_some_and(|v| v < 0.0)
+                    && c.hints.offset_side.is_some_and(|plus| self.side_of_copies(a, b) == Some(plus))
+            };
             let mut kept: Vec<EntityId> = Vec::new();
             for o in self.constraints() {
                 if let ConstraintKind::OffsetPair { source, copy, master_source, master_copy, .. } = o.kind
                     && ((master_source, master_copy) == (a, b) || (master_source, master_copy) == (b, a))
                 {
                     for (source, copy) in [(source, copy), (master_source, master_copy)] {
-                        let (moves, stays) = if joined(source) { (copy, source) } else { (source, copy) };
+                        let (moves, stays) = if joined(source) || crossed(source) { (copy, source) } else { (source, copy) };
                         opts.light.extend(self.with_cut_off(moves));
                         kept.extend(self.with_cut_off(stays));
                     }

@@ -552,6 +552,55 @@ fn a_radius_typed_in_a_chain_offset_twice_keeps_the_lines() {
     }
 }
 
+/// Live2 hm1228-sk-ofsarcheld s107-s167 and -ofsagainst s199: a free arc drawn counter-clockwise stays when a negative
+/// number takes its copy across it, and moves by every other number; a clockwise one (-ofsagainst s143) and a circle
+/// (-ofsarcheld s207-s237) always move, the copy stays.
+#[test]
+fn a_negative_distance_moves_a_counter_clockwise_arcs_copy() {
+    type Edits = &'static [(f64, f64, f64)];
+    let cases: [(&str, f64, f64, Edits); 3] = [
+        ("counter-clockwise", 14.8697, 19.8697, &[(-5.0, 14.8697, 9.8697), (-14.0, 23.8697, 9.8697), (-16.0, 25.8697, 9.8697), (-30.0, 39.8697, 9.8697), (-5.0, 14.8697, 9.8697)]),
+        ("clockwise", 18.1017, 15.1017, &[(-3.0, 12.1017, 15.1017)]),
+        ("circle", 15.1451, 20.1451, &[(-5.0, 25.1451, 20.1451), (-16.0, 36.1451, 20.1451), (5.0, 15.1451, 20.1451)]),
+    ];
+    for (name, own, copy, edits) in cases {
+        let radius = |c: &Curve2| match c {
+            Curve2::Arc { radius, .. } | Curve2::Circle { radius, .. } => radius / MM,
+            c => panic!("{c:?}"),
+        };
+        let mut sk = Sketch::new();
+        let id = if name == "circle" {
+            sk.add_circle(at((-59.7542, 30.1525)), own * MM)
+        } else {
+            let m = sk.add_point(at((-59.7542, 30.1525)));
+            let (s, e) = (sk.add_point(at((-59.7542 + own, 30.1525))), sk.add_point(at((-59.7542 - own, 30.1525))));
+            let id = sk.add_arc_between(m, s, e).unwrap();
+            sk.set_clockwise(id, name == "clockwise");
+            id
+        };
+        let made_by = |sk: &Sketch, d: f64| {
+            let mut sk = sk.clone();
+            let made = sk.offset(&[id], d * MM).unwrap();
+            ((radius(&copies(&sk, &[id])[0]) - copy).abs() < 1e-6).then_some((sk, made))
+        };
+        let d = (copy - own).abs();
+        let (mut sk, made) = made_by(&sk, d).or_else(|| made_by(&sk, -d)).unwrap();
+        let dim = distance_of(&sk, &made);
+        sk.set_dimension_value(dim, d * MM).unwrap();
+        assert!(sk.solve().is_solved() && (radius(&copies(&sk, &[id])[0]) - copy).abs() < 1e-6, "{name}: {d}");
+        for &(typed, own, copy) in edits {
+            assert!(retype(&mut sk, dim, typed), "{name}: {typed}");
+            let now = (radius(&sk.curve(id).unwrap()), radius(&copies(&sk, &[id])[0]));
+            assert!((now.0 - own).abs() < 1e-3 && (now.1 - copy).abs() < 1e-3, "{name}: {typed} gives {now:?}, not {own}, {copy}");
+            let centre = match sk.curve(id).unwrap() {
+                Curve2::Arc { center, .. } | Curve2::Circle { center, .. } => center,
+                c => panic!("{c:?}"),
+            };
+            assert!(centre.distance(at((-59.7542, 30.1525))) < 1e-6 * MM, "{name}: {typed} moves the centre");
+        }
+    }
+}
+
 /// live2 hm1228-sk-ofschain, -ofschain2 (free: the first copy stays, all else moves), -ofsfix (held) and -ofsheld12 (its first
 /// end on the Origin): past the radius the arc's copy is through its centre, and the way back ends where it began.
 #[test]
