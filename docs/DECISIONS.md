@@ -961,5 +961,6 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
   (wall 0 instead of 1 or 2 mm) and say Ok; 20 known picks, all refused before the stack. A refusal is better than a wrong
   body. 9505bc590d (Shell's threads) stays. 0.4.124 is cut from main after the revert; all time and Ok -> Error
   permissions given to the stack and its cures for 0.4.124 lapse and are asked for again when the stack comes back.
+  core's fillet fixes are not part of that: their accepted slower steps (FILLET-SECOND-BUILD-COSTS, FILLET-IMPELLER-TWICE-AS-SLOW) hold.
   The stack, its cures and the notch's mend come back as one change, for 0.4.125 at the earliest, once the gate measures
   the wall by points over every built body, corners and edges included, both ways, and has been shown to catch these 20.
