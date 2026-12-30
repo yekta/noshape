@@ -1060,8 +1060,8 @@ impl FeatureStudioView {
                 .debug_selector(|| "fs-prof-badge".into())
                 .map(|d| crate::ui_script::mark(d, || "profile_badge:total".into()))
                 .absolute()
-                .top(noshape_ui::spaced(2.))
-                .left(noshape_ui::spaced(2.))
+                .top(px(noshape_ui::padded_side(2., noshape_ui::t().space.xs)))
+                .left(px(noshape_ui::padded_side(2., noshape_ui::t().space.xs)))
                 .on_hover(cx.listener(|this, h: &bool, _, cx| {
                     if this.badge_hover != *h {
                         this.badge_hover = *h;
@@ -1072,7 +1072,12 @@ impl FeatureStudioView {
                     v_flex()
                         .min_w(noshape_ui::text_width(53.))
                         .bg(bg)
-                        .rounded(px(if noshape_ui::floating() { noshape_ui::t().size.xs.radius } else { noshape_ui::t().radius.control }))
+                        .rounded(px(match (noshape_ui::floating(), self.badge_hover) {
+                            (true, true) => noshape_ui::t().size.xl.radius,
+                            (true, false) => noshape_ui::t().size.xs.radius,
+                            _ => noshape_ui::t().radius.control,
+                        }))
+                        .when(noshape_ui::floating() && self.badge_hover, |d| d.h(px(noshape_ui::t().size.xl.height)).justify_center())
                         .shadow(noshape_ui::popup_shadow(1., 3., 0.25))
                         .child(
                             h_flex()
@@ -1101,6 +1106,7 @@ impl FeatureStudioView {
             // Its ? opens help on versions, as the Part Studio's.
             let help = div()
                 .id("fs-vb-help")
+                .debug_selector(|| "fs-vb-help".into())
                 .map(|d| crate::ui_script::mark(d, || "button:Versions help".into()))
                 .size(noshape_ui::xs(18.))
                 .flex()
@@ -1125,7 +1131,6 @@ impl FeatureStudioView {
                 .child(help);
             return crate::ui::toolbar()
                 .id("fs-version-bar")
-                .debug_selector(|| "fs-version-bar".into())
                 .relative()
                 .child(div().absolute().top_0().left_0().right_0().flex().justify_center().child(banner))
                 .child(div().flex_1())
@@ -1162,7 +1167,6 @@ impl FeatureStudioView {
         let text = format!("Versions are view only. Viewing {version}.");
         crate::ui::toolbar()
             .id("fs-version-bar")
-            .debug_selector(|| "fs-version-bar".into())
             .justify_center()
             .child(
                 h_flex()

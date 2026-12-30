@@ -2459,7 +2459,7 @@ pub(crate) fn library_results<V: 'static>(id: &'static str, query: &str, rows: V
                     .debug_selector(move || format!("{id}-{i}"))
                     .h(noshape_ui::xl(55.))
                     .flex_none()
-                    .px(noshape_ui::spaced(10.))
+                    .px(px(noshape_ui::padded_side(10., noshape_ui::t().space.md - noshape_ui::t().size.border)))
                     .gap(noshape_ui::between(10.))
                     .cursor_pointer()
                     .when(active, |d| d.bg(noshape_ui::role::accent_fill()).child(div().absolute().debug_selector(move || format!("{id}-active-{i}"))))

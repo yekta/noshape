@@ -5,7 +5,7 @@ use crate::preferences_hooks::{Hooks, register};
 use crate::prefs_general::EnvProfilePrefsView;
 use crate::shortcuts::{self, Tab};
 use gpui_kit::component::WindowExt as _;
-use gpui_kit::{AnyWindowHandle, App, AppContext as _, Context, CursorStyle, Modifiers, TestAppContext, VisualTestContext, Window, point, px, size};
+use gpui_kit::{AnyWindowHandle, App, AppContext as _, Context, CursorStyle, Modifiers, PaintedItem, TestAppContext, VisualTestContext, Window, point, px, size};
 use noshape_ui_test_support::ruler::Ruler;
 use noshape_ui_test_support::run_in_each_theme;
 
@@ -92,7 +92,16 @@ fn nothing_beside_an_open_dialog_answers_the_pointer(cx: &mut TestAppContext) {
         return;
     }
     let window = open(Page::Preferences, cx);
-    let painted = |cx: &mut TestAppContext| cx.update_window(window, |_, w, _| format!("{:?}", w.painted_quads())).unwrap();
+    // What one can see: a scroll bar that has faded out leaves its shapes for a while.
+    let painted = |cx: &mut TestAppContext| {
+        let items = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
+        let seen = items.iter().filter_map(|item| match item {
+            PaintedItem::Quad(q) if q.background.is_transparent() && q.border_color.a == 0. => None,
+            PaintedItem::Quad(q) => Some(format!("{:?} {:?} {:?} {:?} {:?}", q.bounds, q.content_mask, q.background, q.border_color, q.border_widths)),
+            PaintedItem::Text { text, bounds, .. } => Some(format!("{text:?} {bounds:?}")),
+        });
+        seen.collect::<Vec<_>>().join("\n")
+    };
     let away = |cx: &mut TestAppContext| {
         VisualTestContext::from_window(window, cx).simulate_mouse_move(point(px(-9.), px(-9.)), None, Modifiers::default());
         draw(cx, window);
@@ -109,7 +118,7 @@ fn nothing_beside_an_open_dialog_answers_the_pointer(cx: &mut TestAppContext) {
             }
             before = now;
         }
-        panic!("the dialog never comes to rest")
+        panic!("the window never comes to rest")
     };
     let hand = |cx: &mut TestAppContext| cx.update_window(window, |_, w, _| w.hovered_cursor_style() == Some(CursorStyle::PointingHand)).unwrap();
     let mut takes_clicks = Vec::new();
@@ -121,7 +130,7 @@ fn nothing_beside_an_open_dialog_answers_the_pointer(cx: &mut TestAppContext) {
         }
     }
     away(cx);
-    let page = painted(cx);
+    let page = settled(cx);
     cx.update_window(window, |_, w, cx| crate::material_libraries::open(|_, _, _| {}, w, cx)).unwrap();
     draw(cx, window);
     let at_rest = settled(cx);

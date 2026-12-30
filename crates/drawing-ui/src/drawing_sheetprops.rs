@@ -260,13 +260,13 @@ impl DrawingEditor {
             })
             .collect();
         let ed2 = ed.clone();
-        let scale_menu = Button::new("sp-scale-list").ghost().small().w(if noshape_ui::floating() { noshape_ui::xs(0.) } else { noshape_ui::length::slot_sm() }).h(noshape_ui::sm(21.)).p_0().when(noshape_ui::floating(), |b| b.mr(px(-noshape_ui::t().space.xxs))).dropdown_caret(true).os_dropdown_menu("sp-scale-list-dd", false, move |mut menu, _, _| {
+        let scale_menu = Button::new("sp-scale-list").ghost().small().w(if noshape_ui::floating() { noshape_ui::xs(0.) } else { noshape_ui::length::slot_sm() }).h(noshape_ui::sm(21.)).p_0().dropdown_caret(true).os_dropdown_menu("sp-scale-list-dd", false, move |mut menu, _, _| {
             for (label, checked, f) in &scale_items {
                 let (e, f) = (ed2.clone(), f.clone());
                 menu = menu.item(crate::os_menu::OsMenuItem::new(label.clone()).checked(*checked).on_click(move |_, w, cx| e.update(cx, |this, cx| f(this, w, cx))));
             }
             menu
-        });
+        }).when(noshape_ui::floating(), |b| b.mr(px(-noshape_ui::t().space.xxs)));
         let scale_field = h_flex().border_b_1().border_color(pal.accent).map(noshape_ui::combo_box).map(noshape_ui::line_height).child(div().flex_1().child(Input::new(&st.scale).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).appearance(false).small())).child(scale_menu).into_any_element();
         // Format: "Custom" (DWTs come from the picker button); a picked DWT
         // lists {the DWT, Custom} and Custom detaches it (live z2, 2084).

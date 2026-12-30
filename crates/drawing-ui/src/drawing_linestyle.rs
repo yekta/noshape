@@ -173,7 +173,7 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 .map(|d| noshape_ui::padded(d, if noshape_ui::floating() { 280. } else { 260. }, 10.))
-                .pb(noshape_ui::spaced(6.))
+                .pb(px(noshape_ui::side_room(6.)))
                 .bg(pal.dialog_bg)
                 .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
                 .map(noshape_ui::page_dialog)
@@ -202,7 +202,6 @@ impl DrawingEditor {
                         .map(|d| crate::ui_script::mark(d, || "field:Edges".into()))
                         .mx(noshape_ui::spaced(10.))
                         .min_h(noshape_ui::item_height(30.))
-                        .when(noshape_ui::floating() && empty, |d| d.min_h(noshape_ui::xl(30.)).items_center())
                         .p(noshape_ui::spaced(4.))
                         .flex()
                         .flex_wrap()
@@ -210,6 +209,7 @@ impl DrawingEditor {
                         .border_1()
                         .border_color(noshape_ui::role::drawing_list_line())
                         .map(|d| if noshape_ui::floating() { noshape_ui::pane_picks(d, true) } else { d })
+                        .when(noshape_ui::floating() && empty, |d| d.min_h(noshape_ui::xl(30.)).items_center())
                         .when(empty, |b| b.child(div().debug_selector(|| "ls-edges-hint".into()).when(noshape_ui::floating(), |d| d.flex_1().min_w_0()).text_size(noshape_ui::text_step(12.)).italic().text_color(pal.text_muted).child("Select edges in a view to change linestyle")))
                         .children(chips),
                         ),
@@ -241,7 +241,7 @@ impl DrawingEditor {
                         .text_color(noshape_ui::role::accent_fill())
                         .when(noshape_ui::floating(), |d| d.mx(noshape_ui::spaced(10.)).mt(noshape_ui::spaced(4.)))
                         .map(noshape_ui::word_button)
-                        .when(noshape_ui::floating(), |d| d.h(noshape_ui::xs(21.)))
+                        .when(noshape_ui::floating(), |d| d.h(noshape_ui::md(21.)).rounded(px(noshape_ui::t().radius.control)))
                         .cursor_pointer()
                         .child("↺ Revert to drawing properties")
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

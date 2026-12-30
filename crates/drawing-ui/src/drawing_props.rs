@@ -1135,7 +1135,7 @@ impl DrawingEditor {
         }
         let scale_menu = {
             let view = view.clone();
-            Button::new("vp-scale-dd").ghost().xsmall().w(if noshape_ui::floating() { noshape_ui::xs(0.) } else { noshape_ui::length::slot_sm() }).h(noshape_ui::sm(24.)).when(noshape_ui::floating(), |b| b.mr(px(-noshape_ui::t().space.xxs))).dropdown_caret(true).os_dropdown_menu("vp-scale-menu", false, move |mut menu, _, _| {
+            Button::new("vp-scale-dd").ghost().xsmall().w(if noshape_ui::floating() { noshape_ui::xs(0.) } else { noshape_ui::length::slot_sm() }).h(noshape_ui::sm(24.)).dropdown_caret(true).os_dropdown_menu("vp-scale-menu", false, move |mut menu, _, _| {
                 for (label, checked, f) in &scale_items {
                     let (v, f) = (view.clone(), f.clone());
                     menu = menu.item(crate::os_menu::OsMenuItem::new(label.clone()).checked(*checked).on_click(move |_, w, cx| {
@@ -1150,7 +1150,7 @@ impl DrawingEditor {
                     }));
                 }
                 menu
-            })
+            }).when(noshape_ui::floating(), |b| b.mr(px(-noshape_ui::t().space.xxs)))
         };
         rows.push(row(crate::i18n::word("drawing", "Scale"), h_flex().h(noshape_ui::md(26.)).border_b_1().border_color(line).text_color(field_ink).map(noshape_ui::input_box).child(div().flex_1().child(Input::new(&props.scale_input).appearance(false).xsmall().px(noshape_ui::typed_side(4.)).text_size(noshape_ui::text_step(13.33)))).child(scale_menu).into_any_element()));
         let check = |id: &'static str, t: &'static str, on: bool, f: fn(&mut ViewProps, bool), cx: &mut Context<Self>| {

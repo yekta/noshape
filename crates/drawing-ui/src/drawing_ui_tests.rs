@@ -4934,7 +4934,9 @@ fn in_the_new_look_a_text_height_is_not_cut(cx: &mut TestAppContext) {
     let whole = |cx: &mut TestAppContext, panel: &str, height: String| {
         draw(cx, window);
         let (room, needed) = cx
-            .update_window(window, |_, w, _| {
+            .update_window(window, |_, w, cx| {
+                w.refresh();
+                w.draw(cx).clear(cx);
                 let room = w.painted_inks().into_iter().find(|(text, ..)| *text == height).unwrap_or_else(|| panic!("{panel}: {height:?} not drawn")).1;
                 let style = w.text_style();
                 let run = style.to_run(height.len());

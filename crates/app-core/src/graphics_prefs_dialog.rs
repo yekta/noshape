@@ -268,7 +268,7 @@ impl GraphicsPrefsDialog {
                             .min_h(noshape_ui::lg(30.))
                             .pl(noshape_ui::spaced(5.))
                             .pr(noshape_ui::spaced(4.))
-                            .gap(noshape_ui::between(6.))
+                            .gap(noshape_ui::check_gap(6.))
                             .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(n.label))
                             .child(gpui_kit::base::input::input_frame(div().w(noshape_ui::text_width(95.)).flex_none().border_b_1().border_color(pal.border).hover(|d| d.border_color(pal.accent)).map(noshape_ui::input_box).child(Input::new(&st).small().appearance(false).text_size(noshape_ui::text_step(14.)).when(noshape_ui::numbers_at_end(), |i| i.text_align(TextAlign::Right)))))
                             .child(Self::info(n.hint)),
