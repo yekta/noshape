@@ -20438,3 +20438,88 @@ fn a_free_point_in_reach_beats_a_fixed_one(cx: &mut TestAppContext) {
     });
     assert_eq!(got, [(Some(tip), false), (Some(end), true)], "tip {apart} px from the end, picked {centres:?} off it");
 }
+
+/// The strip of buttons and the graphics end at the open panel's edge while its splitter is dragged, at every width and
+/// in every window (live 183, 2553), the flat pattern's pane too; each button opens its panel and closes it again.
+#[gpui::test]
+fn the_strip_follows_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
+    use crate::part_studio::config_panel::RightPanel;
+    use gpui_kit::{Modifiers, MouseButton, point};
+    const TEST: &str = "the_strip_follows_the_edge_of_the_open_panel";
+    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
+        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+        return;
+    }
+    const PANELS: [(&str, RightPanel); 6] = [
+        ("panel-appearance", RightPanel::Appearance),
+        ("panel-config", RightPanel::Configurations),
+        ("panel-custom", RightPanel::CustomTables),
+        ("panel-inspection", RightPanel::Inspection),
+        ("panel-sm", RightPanel::SheetMetal),
+        ("panel-vars", RightPanel::Variables),
+    ];
+    let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
+    let (window, view) = part_studio_from(cx, "strip-at-panel", Some(starts["sm-box"].clone()));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.bodies.is_empty());
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let gap = if noshape_ui::floating() { noshape_ui::t().shell.side } else { 0. };
+    let near = |a: f32, b: f32| (a - b).abs() <= 1.5;
+    let beside = |cx: &mut gpui_kit::VisualTestContext, at: &str| {
+        draw(cx, window);
+        let [panel, strip, graphics] = ["right-panel", "panel-strip", "viewport-area"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("{at}: {id}")));
+        let edge = cx.update(|w, _| w.viewport_size().width);
+        assert!(near(f32::from(panel.left() - strip.right()), gap), "{at}: {strip:?} at {panel:?}");
+        assert!(near(f32::from(graphics.right()), f32::from(panel.left())) && strip.left() >= graphics.left(), "{at}: {strip:?} in {graphics:?}");
+        assert!(panel.right() <= edge + px(0.5), "{at}: {panel:?} in a window {edge} wide");
+        f32::from(panel.size.width) - 6.
+    };
+    let toggle_each = |cx: &mut gpui_kit::VisualTestContext, at: &str| {
+        for (id, panel) in PANELS {
+            let at = format!("{at}, {id}");
+            for open in [true, false] {
+                let button = cx.debug_bounds(id).unwrap_or_else(|| panic!("{at}"));
+                cx.simulate_click(button.center(), Modifiers::default());
+                assert_eq!(cx.update(|_, cx| view.read(cx).right_panel), open.then_some(panel), "{at}: its button, open {open}");
+                if open {
+                    beside(cx, &at);
+                }
+                draw(cx, window);
+            }
+        }
+    };
+    let click = |cx: &mut gpui_kit::VisualTestContext| {
+        let button = cx.debug_bounds("panel-config").expect("the strip").center();
+        cx.simulate_click(button, Modifiers::default());
+        draw(cx, window);
+    };
+    cx.simulate_resize(gpui_kit::size(px(2200.), px(900.)));
+    draw(&mut cx, window);
+    click(&mut cx);
+    beside(&mut cx, "opened");
+    // Far past the narrowest, 400, 1000, far past the widest.
+    for (x, width) in [(2190., Some(235.)), (2200. - gap - 400., Some(400.)), (2200. - gap - 1000., Some(1000.)), (3., None)] {
+        let from = cx.debug_bounds("right-panel").expect("the panel");
+        let (grip, y) = (f32::from(from.left()) + 2., f32::from(from.center().y));
+        cx.simulate_mouse_move(point(px(grip), px(y)), None, Modifiers::default());
+        cx.simulate_mouse_down(point(px(grip), px(y)), MouseButton::Left, Modifiers::default());
+        let mut last = 0.;
+        for step in 1..=4 {
+            let to = point(px(grip + (x - grip) * step as f32 / 4.), px(y));
+            cx.simulate_mouse_move(to, Some(MouseButton::Left), Modifiers::default());
+            last = beside(&mut cx, &format!("dragged to {to:?}"));
+        }
+        cx.simulate_mouse_up(point(px(x), px(y)), MouseButton::Left, Modifiers::default());
+        assert!(width.is_none_or(|w| near(last, w)), "dragged to {x}: {last} px wide, not {width:?}");
+        assert!(width.is_some() || last > 1000., "the widest: {last}");
+        click(&mut cx);
+        toggle_each(&mut cx, &format!("{last} px"));
+        click(&mut cx);
+    }
+    click(&mut cx);
+    // The widest panel in smaller windows.
+    for room in [gpui_kit::size(px(1200.), px(800.)), noshape_ui::length::least_window(), gpui_kit::size(px(2200.), px(900.))] {
+        cx.simulate_resize(room);
+        draw(&mut cx, window);
+        toggle_each(&mut cx, &format!("{room:?}"));
+    }
+}

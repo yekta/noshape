@@ -83,6 +83,7 @@ impl DrawingEditor {
         let btn = |id: &'static str, icon: &'static str, tip: &'static str, panel: Option<RightPanel>, on: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
+                .debug_selector(move || id.into())
                 .map(|d| crate::ui_script::mark(d, || format!("button:{tip}")))
                 .relative()
                 .w(noshape_ui::text_width(33.))
@@ -114,6 +115,7 @@ impl DrawingEditor {
             .right(px(if open { panel_w() - 1. } else { -1. }))
             .map(|d| noshape_ui::edge_strip(d, 4, self.right_panel_width()))
             .id("dr-panel-strip")
+            .debug_selector(|| "dr-panel-strip".into())
             .occlude()
             // Live order (drawing/09).
             .child(btn("drp-insp", "inspection-table", "Inspection table", Some(RightPanel::InspectionTable), rp == Some(RightPanel::InspectionTable), cx))

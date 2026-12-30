@@ -521,3 +521,28 @@ fn every_box_of_the_variable_studio_stands_on_the_scale(cx: &mut TestAppContext)
     closed(cx);
     ruler.assert_on_scale();
 }
+
+/// The Configuration panel's button ends at the open panel's edge in every window, and closes the panel again.
+#[gpui::test]
+fn the_configuration_button_stands_at_the_panels_edge(cx: &mut TestAppContext) {
+    const TEST: &str = "the_configuration_button_stands_at_the_panels_edge";
+    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
+        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+        return;
+    }
+    let (window, _view) = studio(cx, "config-button-edge");
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    for room in [gpui_kit::size(px(1600.), px(900.)), noshape_ui::length::least_window()] {
+        cx.simulate_resize(room);
+        draw(&mut cx, window);
+        for open in [true, false] {
+            let button = cx.debug_bounds("vs-config-tab").expect("the button");
+            cx.simulate_click(button.center(), gpui_kit::Modifiers::default());
+            draw(&mut cx, window);
+            let (button, panel) = (cx.debug_bounds("vs-config-tab").expect("the button"), cx.debug_bounds("vs-config-panel"));
+            assert_eq!(panel.is_some(), open, "in {room:?}");
+            let Some(panel) = panel else { continue };
+            assert!((f32::from(panel.left() - button.right())).abs() <= 1.5 && button.left() > px(0.) && panel.right() <= room.width, "{button:?} at {panel:?} in {room:?}");
+        }
+    }
+}

@@ -9323,9 +9323,13 @@ fn the_strip_follows_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
             }
         }
     };
+    let press_bom = |cx: &mut gpui_kit::VisualTestContext| {
+        let button = cx.debug_bounds("rail-bom").expect("the strip").center();
+        cx.simulate_click(button, Modifiers::default());
+    };
     cx.simulate_resize(size(px(1600.), px(900.)));
     draw(&mut cx, window);
-    cx.simulate_click(cx.debug_bounds("rail-bom").expect("the strip").center(), Modifiers::default());
+    press_bom(&mut cx);
     beside(&mut cx, "opened");
     // Far past the narrowest, 400, 1000, far past the widest.
     for (x, width) in [(1590., Some(235.)), (1600. - gap - 400., Some(400.)), (1600. - gap - 1000., Some(1000.)), (3., None)] {
@@ -9342,13 +9346,13 @@ fn the_strip_follows_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
         cx.simulate_mouse_up(gpui_kit::point(px(x), px(y)), gpui_kit::MouseButton::Left, Modifiers::default());
         assert!(width.is_none_or(|w| near(last, w)), "dragged to {x}: {last} px wide, not {width:?}");
         assert!(width.is_some() || last > 1000., "the widest: {last}");
-        cx.simulate_click(cx.debug_bounds("rail-bom").expect("the strip").center(), Modifiers::default());
+        press_bom(&mut cx);
         draw(&mut cx, window);
         toggle_each(&mut cx, &format!("{last} px"));
-        cx.simulate_click(cx.debug_bounds("rail-bom").expect("the strip").center(), Modifiers::default());
+        press_bom(&mut cx);
         draw(&mut cx, window);
     }
-    cx.simulate_click(cx.debug_bounds("rail-bom").expect("the strip").center(), Modifiers::default());
+    press_bom(&mut cx);
     // The widest panel in smaller windows, then beside the widest list.
     let least = noshape_ui::length::least_window();
     for (room, list) in [(size(px(1200.), px(800.)), None), (least, None), (least, Some(f32::from(least.width) - 160.)), (size(px(1600.), px(900.)), None)] {
