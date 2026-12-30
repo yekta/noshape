@@ -1081,6 +1081,17 @@ fn a_notch_too_narrow_at_a_chains_end_has_no_copies() {
     assert_eq!(mirrored, [left, top]);
 }
 
+/// `sk` as an older version saved it, with nothing noted of its offsets.
+fn without_offset_hints(sk: &Sketch) -> Sketch {
+    let mut saved = serde_json::to_value(sk).unwrap();
+    for c in saved["constraints"].as_object_mut().unwrap().values_mut() {
+        if let Some(hints) = c.get_mut("hints").and_then(|h| h.as_object_mut()) {
+            hints.retain(|k, _| !k.starts_with("offset_"));
+        }
+    }
+    serde_json::from_value(saved).unwrap()
+}
+
 /// Split, or with a piece taken out, a copy has pieces nothing holds: at a new distance all of them are on it, the curve
 /// stays, and the first distance gives them back (OFFSET-EDIT-KEEPS-THE-ORIGINAL).
 #[test]
@@ -1091,7 +1102,7 @@ fn every_piece_of_a_cut_copy_takes_a_new_distance() {
     let circle = Shape { name: "circle", draw: |sk| sk.add_circle(DVec2::ZERO, 20.0 * MM), at: &[] };
     let mut bad = Vec::new();
     for (s, d) in [(&SHAPES[0], 2.0), (&SHAPES[0], 8.0), (&SHAPES[1], -2.0), (&SHAPES[2], 3.0), (&SHAPES[2], -3.0), (&SHAPES[3], 3.0), (&SHAPES[4], 3.0), (&conic, 3.0), (&conic, -3.0), (&line, 3.0), (&line, -3.0), (&circle, 3.0), (&circle, -3.0), (&arc, 3.0), (&arc, -3.0)] {
-        for what in ["split", "piece deleted", "trim middle"] {
+        for (what, old) in [("split", false), ("piece deleted", false), ("trim middle", false), ("split", true), ("piece deleted", true), ("trim middle", true)] {
             let (mut sk, src, dist) = offset_of(s, d);
             let from = sk.curve(src).unwrap();
             let id = sk.entities().find(|e| e.id != src && e.handle_of != Some(src) && sk.curve(e.id).is_some()).unwrap().id;
@@ -1117,8 +1128,11 @@ fn every_piece_of_a_cut_copy_takes_a_new_distance() {
                 }
             }
             let left = |sk: &Sketch| -> Vec<Curve2> { sk.entities().filter(|e| e.id != src && e.handle_of != Some(src) && !lines.contains(&e.id)).filter_map(|e| sk.curve(e.id)).collect() };
-            let name = format!("{} {d} {what}", s.name);
+            let name = format!("{} {d} {what}{}", s.name, if old { ", saved before 0.4.121" } else { "" });
             assert!(sk.solve().is_solved(), "{name}");
+            if old {
+                sk = without_offset_hints(&sk);
+            }
             let was = left(&sk);
             // (A fold parts the whole copy too, or joins it.)
             let whole = |d: f64| {

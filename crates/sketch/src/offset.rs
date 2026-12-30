@@ -1221,6 +1221,18 @@ impl Sketch {
         }
     }
 
+    /// Notes what the user had cut off the copies of `distance`, about to take a new value, where nothing had: a sketch saved
+    /// before 0.4.124. They are on the old value still.
+    pub(crate) fn note_cut_long_ago(&mut self, distance: ConstraintId) {
+        let cut_before = self.constraint(distance).is_some_and(|c| !matches!(c.hints.offset_mark, Some((_, true))));
+        let Some(g) = self.curve_copies().into_iter().find(|g| cut_before && g.distance == distance) else { return };
+        let Some(cut) = self.cut_away(&g) else { return };
+        if let Some(c) = self.constraint_mut_silent(distance) {
+            c.hints.offset_cut = cut;
+        }
+        self.mark_copies(distance, &g.copies, true);
+    }
+
     /// The offsets just made, by their DISTANCEs, are whole.
     pub(crate) fn mark_new_copies(&mut self, made: &[ConstraintId]) {
         self.mark_new_chains(made);

@@ -1625,6 +1625,7 @@ impl Sketch {
     /// Changes a dimension value (SI units). Call [`Sketch::solve`] afterwards.
     pub fn set_dimension_value(&mut self, id: ConstraintId, value: f64) -> Result<()> {
         self.note_offset_side(id);
+        self.note_cut_long_ago(id);
         self.keep_spline_side(id, value);
         let c = self.constraints.get_mut(&id).ok_or(SketchError::UnknownConstraint(id))?;
         if matches!(c.kind, ConstraintKind::Distance { .. }) && c.kind.value() != Some(value) && !self.cache.new_offsets.contains(&id) {
