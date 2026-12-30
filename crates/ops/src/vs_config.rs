@@ -5,6 +5,7 @@
 
 use noshape_model::configuration::{ConfigInput, ConfigInputKind, ListOption};
 use noshape_model::variables::{VsConfiguration, VsField};
+use std::sync::atomic::{AtomicU64, Ordering};
 
 pub const ADD_INPUT: &str = "Add configuration input";
 pub const DELETE_INPUT: &str = "Delete configuration input";
@@ -25,18 +26,29 @@ pub fn move_description(up: bool) -> &'static str {
     if up { "Move up" } else { "Move down" }
 }
 
+/// The time in nanoseconds, never the same twice (a Mac's clock counts in
+/// microseconds, so two inputs made at once would share their ID).
+pub(crate) fn unique_stamp() -> u64 {
+    use std::time::{SystemTime, UNIX_EPOCH};
+    static LAST: AtomicU64 = AtomicU64::new(0);
+    let now = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(0);
+    next_after(&LAST, now)
+}
+
+fn next_after(last: &AtomicU64, now: u64) -> u64 {
+    let next = |l: u64| now.max(l + 1);
+    last.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |l| Some(next(l))).map_or(now, next)
+}
+
 /// A pasted input's new internal ID when its own is taken.
 pub fn new_id() -> String {
-    use std::time::{SystemTime, UNIX_EPOCH};
-    let n = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
-    format!("in{:x}", n & 0xffff_ffff_ffff)
+    format!("in{:x}", unique_stamp() & 0xffff_ffff_ffff)
 }
 
 /// A new list input's internal ID, as Onshape's "List_8iFesnytxapQpg".
 pub fn list_id() -> String {
-    use std::time::{SystemTime, UNIX_EPOCH};
     const ALNUM: &[u8] = b"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    let mut n = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0) ^ 0x9e37_79b9_7f4a_7c15;
+    let mut n = u128::from(unique_stamp()) ^ 0x9e37_79b9_7f4a_7c15;
     let mut out = String::from("List_");
     for _ in 0..14 {
         out.push(ALNUM[(n % 62) as usize] as char);
@@ -297,5 +309,22 @@ mod tests {
         delete_input(&mut c, &first);
         add_list_input(&mut c);
         assert_eq!(c.inputs.iter().map(|i| i.name.as_str()).collect::<Vec<_>>(), ["List input 1", "List input 2", "List input 3"]);
+    }
+
+    /// Inputs made or pasted within one tick of the clock (a microsecond on
+    /// a Mac) each have their own ID.
+    #[test]
+    fn ids_made_at_once_differ() {
+        let last = AtomicU64::new(0);
+        assert_eq!([7, 7, 5, 9].map(|now| next_after(&last, now)), [7, 8, 9, 10]);
+        let made = |id: fn() -> String| (0..2000).map(|_| id()).collect::<std::collections::HashSet<_>>().len();
+        assert_eq!((made(list_id), made(new_id), made(crate::asm_config::rand_id)), (2000, 2000, 2000));
+
+        let mut c = VsConfiguration::default();
+        add_list_input(&mut c);
+        add_list_input(&mut c);
+        let copied = c.inputs.clone();
+        paste_inputs(&mut c, copied);
+        assert_eq!(c.inputs.iter().map(|i| i.id.as_str()).collect::<std::collections::HashSet<_>>().len(), 4);
     }
 }
