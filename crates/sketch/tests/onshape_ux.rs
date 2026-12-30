@@ -2505,6 +2505,32 @@ fn a_profiles_bottom_pulled_by_its_end_takes_its_fillet_along() {
     }
 }
 
+/// Live2 hm1224-ses-arcprofile s170 and s200 (two takes): the half circle or its mirrored copy pulled by its rim: the
+/// free arc across from it keeps its upper end and its radius, or the least one that reaches. Ours kept the top side's
+/// height, which moved that arc's end.
+#[test]
+fn a_rim_pull_keeps_the_free_arc_across() {
+    let v = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+    for (what, mirrored, from, to, low, top, centre, radius) in [
+        ("rim", false, v(5.0, -15.0), v(12.0, -12.0), v(-19.8017, -46.87), v(-40.67, 9.39), v(-90.42, -18.74), 28.135),
+        ("copy's rim", true, v(35.0, -15.0), v(29.0, -12.0), v(-19.8017, -46.0477), v(-39.2816, 9.4737), v(-85.8574, -18.2279), 28.098),
+    ] {
+        let (mut sk, [_, right, b, c, ..]) = mirrored_arc_closed_profile();
+        let arcs: Vec<(EntityId, f64)> = sk.entities().filter_map(|e| match sk.curve(e.id) {
+            Some(Curve2::Arc { radius, .. }) => Some((e.id, radius)),
+            _ => None,
+        }).collect();
+        let free = arcs.iter().find(|(_, r)| (r - 0.028098).abs() < 1e-5).unwrap().0;
+        let copy = arcs.iter().find(|(id, r)| *id != right && (r - 0.024941).abs() < 1e-5).unwrap().0;
+        drag_in(&mut sk, if mirrored { copy } else { right }, from, to, 20);
+        let Some(Curve2::Arc { center, radius: r, .. }) = sk.curve(free) else { panic!("{what}: an arc") };
+        assert!((r * 1e3 - radius).abs() < 0.01, "{what}: r {:.4}, live {radius}", r * 1e3);
+        for (part, at, live) in [("centre", center, centre), ("low end", sk.point(b).unwrap(), low), ("top end", sk.point(c).unwrap(), top)] {
+            assert!(at.distance(live) < 5e-5, "{what}, {part}: {:.4}, live {:.4}", at * 1e3, live * 1e3);
+        }
+    }
+}
+
 /// Live2 hm1224-dimown-radius s486 and s510: an arc with a Radius of its own dragged by its rim goes along whole, and
 /// each end straight onto the moved circle. Ours carried the ends along with the centre, 1.5 mm off.
 #[test]
