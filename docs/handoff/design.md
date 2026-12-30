@@ -1,18 +1,19 @@
-# design: current state (2026-12-30 13:44 UTC)
+# design: current state (2026-12-30 13:56 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
 ## 0. Now (before anything below)
 The lead wants messages only for blockers, pictures where something visible changed, and "queued". No reply needed otherwise.
-- **Tab strip back to 0.4.123's**: on main (e888cd222b).
-- **Switches at their rows' ends** (own change): worktree design-strip, branch agent/design-switch-end, 1359bbe32f: one commit on main 48a954a017, guard green, on
-  parked/design-switch-end (before: tag design-sw-pre-rebase). Pictures of all eight screens looked at in light and dark; the lead has the two Configurations panels
-  (one/swp/p3/switches-{part-studio,assembly}.png) and must pass them. Tests: spark ticket 1637659, sw9.out; green so far: the two corrected part-studio tests,
-  the new assembly test. "DONE-SW9" ends it: count the tests, then land.sh (NOSHAPE_LAND_QUEUE_HOST=vibe2), sha to the lead.
-- **Click targets**: worktree design-next, branch agent/design-lit-3, bac5bff6ca, being type-checked on ymini2 (chk4.tmp.sh), then on spark after the switches
-  (lit5.sh as one slot ticket after DONE-SW9; it uses the switches' build folder). One temporary eprintln! ("UNLIT") in ui-test-support/src/ruler.rs must go. Then
-  pictures, squash after d7916287f6 (one/msg-lit.txt), rebase --onto origin/main d7916287f6, land. Tell look and qa (names "Edges", "Select a DWT").
+- **Switches at their rows' ends** (own change): pictures passed, spark ticket 1637659 green (870 tests); land.sh runs from worktree design-strip
+  (agent/design-switch-end, 698e3bea8a; parked/design-switch-end). When it says QUEUED: sha to the lead. A red land comes first.
+- **Click targets**: worktree design-next, branch agent/design-lit-3, ee2e3da00c: one squashed commit on the switches (before: tag design-lit3-pre-1350),
+  with the lead's assembly panel points (title, split button and rows as in the Part Studio, rows 40 apart, first row 12 under the split button in both).
+  Spark: 1921590 (lit6.sh → ~/tmp/design/lit6.out, "DONE-LIT6"; type check, tests, clippy, app), then 1946867 (litp/litp.sh → litp.out,
+  "DONE-LITP"; pictures in litp/shots; it refuses an app of another source). Don't restart either without telling the lead.
+  Then: faults fixed (the `UNLIT` eprintln! in ui-test-support/src/ruler.rs goes), every picture looked at at 200 %, sent to the lead (assembly panel light
+  and dark, each changed place, a list of changed places without a scene) and only after that land.sh. Tell look and qa (names "Edges", "Select a DWT").
+- **Height in the assembly's Configurations box** (ASM-CONFIG-VARIABLE-NOT-TYPED): live is asked; if Onshape lets one type, the Part Studio's field there.
 - **DRAWING-DIALOGS-ENGLISH**: queued as 7f4aca87.
 - **After the click targets are on main**: rsync main to spark ~/agents/design-next/src-main, then two tickets, both pids to the lead:
   one/main/base41.sh (all UI tests with New as the default, pics38's and scenes50's screens) and one/main/aud40.sh (New against Classic for speed).
