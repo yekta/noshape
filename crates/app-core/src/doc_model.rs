@@ -94,7 +94,7 @@ struct ClientStep {
 /// What a client step changed outside the document, put back by Undo and again by Redo.
 #[derive(Clone)]
 pub enum ClientChange {
-    /// A Part Studio's configuration switch: the values shown before and after it.
+    /// A Part Studio's or an assembly's configuration switch: the values shown before and after it.
     Config { tab: TabId, before: noshape_model::configuration::ConfigValues, after: noshape_model::configuration::ConfigValues },
     /// An edit still being worked out, stored when it arrives unless Undo set this to false. Gone with its owner.
     Coming(std::rc::Weak<std::cell::Cell<bool>>),

@@ -10,7 +10,7 @@ use crate::os_menu::OsContextMenuExt as _;
 use crate::os_ui::OsDropdownExt as _;
 use gpui_kit::*;
 use crate::ui::TipExt as _;
-use noshape_model::configuration::{ConfigInput, ConfigInputKind, ConfiguredParam, VariableKind};
+use noshape_model::configuration::{ConfigInput, ConfigInputKind, ConfiguredParam};
 use noshape_model::params::ParamValue;
 use noshape_model::reference::FeatureId;
 use noshape_model::partstudio::PartStudio;
@@ -34,6 +34,9 @@ pub enum RightPanel {
 pub(super) type CellCommit = std::rc::Rc<dyn Fn(&mut PartStudioView, String, &mut Context<PartStudioView>)>;
 /// An input ⋯ menu entry's action.
 type MenuAction = Box<dyn Fn(&mut PartStudioView, &mut Window, &mut Context<PartStudioView>)>;
+
+/// The key of a value's field in the Configurations box, before its input's id.
+const CFG_BOX_VALUE: &str = "cfgbox-val-";
 
 /// `cfg_enter_next`'s mark for "below a List's last row": its add row (followed by the input's id).
 const CFG_ADD_ROW: &str = "add-row:";
@@ -192,6 +195,16 @@ impl PartStudioView {
             }
             if matches!(ev, InputEvent::PressEnter { .. } | InputEvent::Blur) {
                 let v = st.read(cx).value().to_string();
+                if let Some(input) = k.strip_prefix(CFG_BOX_VALUE) {
+                    if this.config_value_emptied(input, &v, cx) {
+                        let was = this.panel_inputs.get(&k).map(|e| e.1.clone()).unwrap_or_default();
+                        crate::ui::put_back(st, was, window, cx);
+                        return;
+                    }
+                    if matches!(ev, InputEvent::PressEnter { .. }) {
+                        st.update(cx, |s, cx| s.select_all(window, cx));
+                    }
+                }
                 // A refused value isn't committed and keeps the focus (live
                 // Variable table: Enter on an invalid name does nothing).
                 if this.panel_checks.get(&k).is_some_and(|ok| !ok(&v)) {
@@ -246,7 +259,7 @@ impl PartStudioView {
                     cx.notify();
                     return;
                 }
-                if matches!(ev, InputEvent::PressEnter { .. }) && !k.starts_with("cfgbox-val-") {
+                if matches!(ev, InputEvent::PressEnter { .. }) && !k.starts_with(CFG_BOX_VALUE) {
                     let fh = this.focus_handle(cx);
                     window.focus(&fh, cx);
                 }
@@ -3032,11 +3045,14 @@ impl PartStudioView {
                 // value turns pink with a red underline, no message (live errors-1118).
                 ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. } => match self.panel_inputs.get(&format!("cfgbox-val-{}", input.id)) {
                     Some((st, _)) => {
-                        let bad = noshape_ops::config::value_refused(input, &st.read(cx).value(), &self.doc.read(cx).session.doc.settings.units);
+                        let (text, units) = (st.read(cx).value(), self.doc.read(cx).session.doc.settings.units);
+                        let bad = noshape_ops::config::value_refused(input, &text, &units);
+                        let tip = noshape_ops::config::value_tip(input, &text, &units);
                         let right = matches!(input.kind, ConfigInputKind::Variable { .. });
                         let label = input.name.clone();
                         div()
                             .id(SharedString::from(format!("cfgbox-val-{}", input.id)))
+                            .tooltip(crate::ui::tooltip(tip))
                             .map(|d| crate::ui_script::mark(d, || format!("field:{label}")))
                             .child(crate::ui::config_value_field(st, bad, right))
                             .into_any_element()
@@ -3598,10 +3614,11 @@ impl PartStudioView {
     /// A configuration switch is an undo step of its own, though not a document change (live config-undo-1129: no
     /// microversion, no history row; Undo shows the previous configuration, Redo this one again).
     pub(super) fn switch_config(&mut self, input: &str, value: String, cx: &mut Context<Self>) {
+        let same = self.studio(cx).is_some_and(|s| s.configuration.value_of(&self.config_values, input).as_ref() == Some(&value));
         let before = self.config_values.clone();
         self.config_values.0.insert(input.to_string(), value);
         crate::part_studio_hooks::note_viewed_config(self.tab, &self.config_values);
-        if self.config_values != before {
+        if !same {
             let change = crate::doc_model::ClientChange::Config { tab: self.tab, before, after: self.config_values.clone() };
             self.doc.update(cx, |d, cx| d.push_client_change(Some(change), cx));
         }
@@ -3649,14 +3666,20 @@ impl PartStudioView {
         let units = self.doc.read(cx).session.doc.settings.units;
         let (_, effective) = cfg.visibility(&self.config_values);
         for input in cfg.inputs.iter().filter(|i| matches!(i.kind, ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. })) {
-            let key = format!("cfgbox-val-{}", input.id);
+            let key = format!("{CFG_BOX_VALUE}{}", input.id);
             // A refused value stays in the field, the unit added and its text selected after Enter (live 716, live
             // errors-1118).
-            let typed = self.panel_inputs.get(&key).map(|(st, _)| st.read(cx).value().to_string()).filter(|t| noshape_ops::config::value_refused(input, t, &units));
-            let current = self.cfg_refused.get(&key).cloned().or(typed).unwrap_or_else(|| effective.0.get(&input.id).cloned().unwrap_or_default());
+            let field = self.panel_inputs.get(&key).map(|(st, _)| st.clone());
+            let focused = field.as_ref().is_some_and(|st| st.read(cx).focus_handle(cx).is_focused(window));
+            let typed = field.as_ref().map(|st| st.read(cx).value().to_string()).filter(|t| noshape_ops::config::value_refused(input, t, &units));
+            let good = effective.0.get(&input.id).cloned().unwrap_or_default();
+            let refused = self.cfg_refused.get(&key).cloned();
+            // Escape goes back to the last value taken.
+            let back = refused.is_some().then(|| SharedString::from(good.clone()));
+            let current = refused.or(typed).unwrap_or_else(|| if focused { good } else { noshape_ops::config::rest_text(input, &good, &units) });
             let i = input.clone();
             let k = key.clone();
-            self.cell_input(key, current, window, cx, move |this, v, cx| {
+            let st = self.cell_input(key, current, window, cx, move |this, v, cx| {
                 let v = noshape_ops::config::typed_value(&i, v, &units);
                 // A value out of range or not a value stays in the field and isn't applied: the model keeps the last
                 // good one (live errors-1118).
@@ -3666,11 +3689,17 @@ impl PartStudioView {
                     return;
                 }
                 this.cfg_refused.remove(&k);
-                this.config_values.0.insert(i.id.clone(), v);
-                crate::part_studio_hooks::note_viewed_config(this.tab, &this.config_values);
-                this.config_dirty(cx);
+                this.switch_config(&i.id, v, cx);
             });
+            if let Some(back) = back {
+                st.update(cx, |s, _| s.set_escape_text(back, window));
+            }
         }
+    }
+
+    /// A variable's field in the Configurations box left empty: the text from before comes back (a text may be empty).
+    fn config_value_emptied(&self, input: &str, text: &str, cx: &App) -> bool {
+        text.trim().is_empty() && self.studio(cx).is_some_and(|s| s.configuration.inputs.iter().any(|i| i.id == input && matches!(i.kind, ConfigInputKind::Variable { .. })))
     }
 
     pub(super) fn config_dirty(&mut self, cx: &mut Context<Self>) {

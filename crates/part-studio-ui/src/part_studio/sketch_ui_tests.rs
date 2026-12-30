@@ -15700,6 +15700,13 @@ fn the_configurations_box_refuses_a_value_out_of_range_or_not_a_value(cx: &mut T
     assert_eq!(enter(cx, "500"), ("500 mm".to_string(), None), "out of range: kept with its unit, not applied");
     assert_eq!(enter(cx, "abc"), ("abc".to_string(), None), "not a value: kept, not applied");
     assert_eq!(enter(cx, "20").1.as_deref(), Some("20 mm"), "a good value applies");
+    // Live asm-cfgvarbox3: an emptied field gets its text back; an expression keeps its text; each value is an undo step.
+    assert_eq!(enter(cx, ""), ("20 mm".to_string(), Some("20 mm".to_string())), "emptied");
+    assert_eq!(enter(cx, "20+5"), ("(20+5) mm".to_string(), Some("(20+5) mm".to_string())), "a sum");
+    let doc = cx.update(|cx| view.read(cx).doc.clone());
+    cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
+    draw(cx, window);
+    assert_eq!(cx.update(|cx| view.read(cx).config_values.0.get(&input).cloned()).as_deref(), Some("20 mm"), "undone");
 }
 
 /// Live errors-1118 (panel.png, panel-len-only.png): the Configurations box stands as tall with two inputs as with one,
