@@ -255,6 +255,17 @@ with the released CLI, not with an earlier build of main. `feature_times.py test
 AppleWatchDock (private: they never leave vibe2) and a plain grooved column, against the last release in turns, with the same limits. It ends in PASS, FAIL or
 NOT MEASURED; only PASS counts. v0.4.119 was held because nothing among the 253 public documents has their shape (FILLET-TRIM-SLOW).
 
+**What a fillet's ball can't reach: `tools/parity/fillet_reach.py`** (core, 12-30; lead: with every change to fillets). A round can leave thin fins on a body that is
+closed and valid and whose volume matches its mesh, so neither check sees them. This one asks of every new point of the skin whether a ball of the
+fillet's radius, clear of the old body, could have stood there; such a point is SUSPECT.
+- `fillet_reach.py picks <the change's CLI> <docs dir> <mm> <picks.txt> [lanes]`: the picks whose body the gate's replay lists as changed, at 1 and 3 mm (a few seconds each).
+- `fillet_reach.py compare <last release's CLI> <the change's CLI> <docs dir> <mm> [lanes]` finds them itself, on every face and edge of each document's last Part Studio
+  (minutes a document, so for a handful of them).
+- `fillet_reach.py ribs <CLI>`: the two made-up thin ribs that had fins behind them; the other two run it first (10 s).
+- `python3 tools/parity/test_fillet_reach.py` (30 s) checks the check itself: it finds a planted fin and a cut that is too deep, and leaves two right rounds alone.
+
+No SUSPECT without its reason in the commit; a fault the last release has too gets a ticket. On a shared machine: `systemd-run --scope -p MemoryMax=4G -p MemorySwapMax=0 …`.
+
 **Where parts stand, and changed values** (qa, 12-30; lead: in every release's check). Status and volume alone miss a part that stands in the wrong place.
 Each saved public document, last release against the candidate and, where live's last state is known, against live: every part's box to 0.01 mm and its centre
 (`docslocal.py`, `poslive.py`). Then every document with its values changed at once: its own variables and configurations in four sets (`valcheck.py`), and every
