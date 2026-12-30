@@ -4,6 +4,10 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## lead 12-30: fillets built twice
+- [ ] P2 **FILLET-SECOND-BUILD-COSTS (core)** (side: ours) core's cures build 68 of the full 1 mm and 3 mm sets' fillets a second time, 13 of them for
+  nothing; four take 0.10 to 0.16 s longer (names in DECISIONS.md, accepted for one release). Wanted: the first build right, or only the faulty stretch built again.
+
 ## qa 12-29: live2's 49 double-click recordings on 614d5a6a45 (none of it new since v0.4.122)
 
 - [ ] P2 **SLOT-SIZED-ARC-DRAG-UNSOLVED (skasm)** (side: ours; hm1228-sk-slotuser3 t1 s121, s138, s191; the same in v0.4.122; qa 12-29) Two tangent arcs, pinned and sized (R 30 and 32.5), a slot over them 0.8 wide; the lower arc's free end is dragged from (3.15, -32.01) to (-31.46, 14.76), so the arc turns 207 degrees and the slot runs into itself. Live makes it and stays fine, also at 4 mm and 3 mm. Ours says "Sketch could not be solved." from the drag on, and at the new widths 6 of the 8 curves differ.

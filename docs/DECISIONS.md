@@ -927,3 +927,9 @@ frame of a turn with a graphics card (seven rounds per look, median, New against
 against 23.1 ms (+25 %). Over the 20 %, accepted: it is one frame, 6 ms longer, in Classic too, and either way one missed screen refresh at 60 Hz.
 Its cause is still looked for (look); it does not hold the default. From here on New may not get
 slower than New of the release before (20 % and 0.1 s, as for everything else).
+
+**FILLET-SECOND-BUILD-COSTS (lead, 12-30).** core's fillet cures build some fillets a second time, because the first body was wrong (55 of 68 in the
+full 1 mm and 3 mm sets). No cheap check tells the right first bodies from the wrong ones: a limit that spares the right ones lets 21 to 55 wrong
+bodies through. So four picks whose body was right before may be slower, by name, in the release the cures first ship in: split edges
+(-10.0544...) 0.10 -> 0.26 s and (-7.5324...) 0.18 -> 0.30 s, twist-scale face (39.9775...) 0.07 -> 0.20 s, loft-continuity edge (60, 15, 0)
+0.26 -> 0.36 s. Any other pick over the bar still comes to the lead. No parallel OCCT work for this.
