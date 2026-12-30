@@ -9761,4 +9761,20 @@ fn the_boms_top_row_takes_a_second_line_in_a_narrow_panel(cx: &mut TestAppContex
         }
     }
     assert!(cuts > 0, "German's caption is cut at the narrowest");
+    if new_look {
+        return;
+    }
+    // Live's row is on two lines at 331 px and on one at 341. The app's Roboto writes "BOM type:" 63.9 px wide and
+    // "Add column" 69.5, the tests' text system wider: the row grows by the difference.
+    crate::i18n::set_current("en");
+    let text = cx.update(|w, _| crate::ui::text_width(w, "BOM type:", 14.) + crate::ui::text_width(w, "Add column", 13.));
+    for (row, lines) in [(331., 2), (341., 1)] {
+        crate::ui::set_right_panel_w(row + 14. + text - (63.9 + 69.5));
+        cx.update(|window, _| window.refresh());
+        draw(&mut cx, window);
+        let [list, add] = ["bom-type", "bom-add-column"].map(|id| cx.debug_bounds(id).unwrap());
+        let one_line = (add.center().y - list.center().y).abs() <= px(1.);
+        println!("a row of {row} px, text {text}: {list:?} {add:?}");
+        assert_eq!(if one_line { 1 } else { 2 }, lines, "a row of {row} px: {list:?} {add:?}");
+    }
 }
