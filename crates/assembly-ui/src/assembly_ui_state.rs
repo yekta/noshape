@@ -176,21 +176,7 @@ impl AssemblyView {
         // The pattern whose dialog is open: its row selected and edited (live asm42-linear-pattern-edit-later s28).
         let pattern_edited = |id: MateId| self.pattern.as_ref().is_some_and(|p| p.editing == Some(id));
         let tangent = self.tangent_part(cx);
-        for i in &asm.instances {
-            if let Some(p) = asm.generated_by(i.id) {
-                if placed_groups.insert(p.id) {
-                    rows.push(row(&p.name, if p.suppressed { "suppressed" } else { pattern_state(p.id) }, pattern_edited(p.id), pattern_edited(p.id), self.pattern_related(p.id, asm), false));
-                }
-                continue;
-            }
-            if let Some(f) = asm.folder_of_instance(i.id) {
-                if placed_groups.insert(f.id) {
-                    rows.push(row(&format!("{} ({})", f.name, f.instances.len()), "ok", false, false, false, false));
-                }
-                if !self.expanded.contains(&vec![InstanceId(f.id.0)]) {
-                    continue;
-                }
-            }
+        let instance_rows = |i: &Instance, rows: &mut Vec<Value>| {
             // Related through a selected mate (live: a selected row alone isn't).
             // (A pattern's other field active: its Instances aren't the selection, live asm-linear-pattern-commit.)
             let selected = (self.selected.contains(&i.id) && !self.pattern.as_ref().is_some_and(|p| p.active.is_some()))
@@ -209,8 +195,39 @@ impl AssemblyView {
             let failing = self.result.node(&[i.id]).is_some_and(|n| n.error.is_some());
             rows.push(row(&i.name, if suppressed { "suppressed" } else if failing { "error" } else { "ok" }, selected, false, related.contains(&i.id), i.hidden));
             if let Some(n) = self.result.node(&[i.id]) {
-                self.nested_state_rows(n, &mut rows, cx);
+                self.nested_state_rows(n, rows, cx);
             }
+        };
+        // The mate whose dialog is open too (live asm-mate-menu-edit, asm-mate-edit-escape).
+        let mate_selected = |id: MateId| self.selected_mate == Some(id) || (self.selected_mate.is_some() && self.ui.more_mates.contains(&id)) || self.ui.np_driver.as_ref().is_some_and(|d| d.mates.contains(&id)) || relation_picks.contains(&id) || editing == Some(id);
+        let mate_row = |m: &Mate| row(&m.name, mate_state(m), mate_selected(m.id), editing == Some(m.id), mate_selected(m.id), m.hidden || !self.show_mates);
+        for i in &asm.instances {
+            if let Some(p) = asm.generated_by(i.id) {
+                if placed_groups.insert(p.id) {
+                    rows.push(row(&p.name, if p.suppressed { "suppressed" } else { pattern_state(p.id) }, pattern_edited(p.id), pattern_edited(p.id), self.pattern_related(p.id, asm), false));
+                    // Opened: its copies, then its own Mate features (live rp517-copy-row-tip s12).
+                    if self.expanded.contains(&vec![InstanceId(p.id.0)]) {
+                        p.generated.iter().filter_map(|g| asm.instance(g.instance)).for_each(|c| instance_rows(c, &mut rows));
+                        let mates: Vec<&Mate> = asm.pattern_mates(p).collect();
+                        if !mates.is_empty() && self.ui.filter.is_empty() {
+                            rows.push(row(&format!("Mate features ({})", mates.len()), "ok", false, false, false, false));
+                            if self.expanded.contains(&vec![InstanceId(p.id.0), MATE_FEATURES_COLLAPSED]) {
+                                rows.extend(mates.into_iter().map(&mate_row));
+                            }
+                        }
+                    }
+                }
+                continue;
+            }
+            if let Some(f) = asm.folder_of_instance(i.id) {
+                if placed_groups.insert(f.id) {
+                    rows.push(row(&format!("{} ({})", f.name, f.instances.len()), "ok", false, false, false, false));
+                }
+                if !self.expanded.contains(&vec![InstanceId(f.id.0)]) {
+                    continue;
+                }
+            }
+            instance_rows(i, &mut rows);
         }
         // Patterns with no copies go last, as the list draws them (live mistake-asm-replicate-no-other-hole).
         for p in asm.patterns.iter().filter(|p| !placed_groups.contains(&p.id)) {
@@ -220,14 +237,12 @@ impl AssemblyView {
             let ok = self.pattern_from_session(p, cx).is_ok() && !super::panels::mirror_pending(p) && !matches!(p.preview, Some(Err(_)));
             rows.push(row(&p.name, if ok { "ok" } else { "error" }, true, true, self.scope_on_copy(asm), false));
         }
-        // The mate whose dialog is open too (live asm-mate-menu-edit, asm-mate-edit-escape).
-        let mate_selected = |id: MateId| self.selected_mate == Some(id) || (self.selected_mate.is_some() && self.ui.more_mates.contains(&id)) || self.ui.np_driver.as_ref().is_some_and(|d| d.mates.contains(&id)) || relation_picks.contains(&id) || editing == Some(id);
         // A connector that failed to resolve is red (live mistake-asm-mate-connector-realign-edge: realigned to another
         // instance's edge).
         let connector_failed = |id: MateId| self.result.connectors.iter().any(|c| c.id == id && c.message.is_some());
         let in_dialog: Vec<MateId> = self.mate_dialog_connectors(cx).into_iter().map(|(id, _)| id).collect();
         let mut items: Vec<(MateId, Value)> = asm.connectors.iter().map(|c| (c.id, row(&c.name, if connector_failed(c.id) { "error" } else { "ok" }, mate_selected(c.id) || in_dialog.contains(&c.id), false, false, c.hidden))).collect();
-        items.extend(asm.mates.iter().filter(|m| asm.mate_generated_by(m.id).is_none()).map(|m| (m.id, row(&m.name, mate_state(m), mate_selected(m.id), editing == Some(m.id), mate_selected(m.id), m.hidden || !self.show_mates))));
+        items.extend(asm.mates.iter().filter(|m| asm.mate_generated_by(m.id).is_none()).map(|m| (m.id, mate_row(m))));
         items.extend(asm.relations.iter().map(|r| (r.id, row(&r.name, "ok", mate_selected(r.id), false, mate_selected(r.id), false))));
         // A group holding two instances a mate joins is red (live asm41-hinge-then-group s17).
         items.extend(asm.groups.iter().map(|g| (g.id, row(&g.name, if mated_pair(asm, &g.instances) { "error" } else { "ok" }, mate_selected(g.id), false, mate_selected(g.id), g.hidden || !self.show_mates))));
