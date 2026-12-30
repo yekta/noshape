@@ -3,7 +3,7 @@
 volume matched its mesh.) A concave round only fills what no free ball of its radius reaches, a convex one only takes what no
 ball inside the body reaches: any new skin farther than that is SUSPECT.
 
-  fillet_reach.py ribs <cli>                                          two made-up thin ribs that once got fins (picks and compare run it first)
+  fillet_reach.py ribs <cli>                                          made-up ribs, two of them thin ones that once got fins (picks and compare run it first)
   fillet_reach.py meshes <mm> <before.stl> <after.stl>
   fillet_reach.py picks <new cli> <docs> <mm> <picks.txt> [lanes]     each line: <document> face|edge (x, y, z) alone|propagation
   fillet_reach.py compare <old cli> <new cli> <docs> <mm> [lanes]     every face and edge of each document's last Part Studio
@@ -233,8 +233,8 @@ def say(name, key, text):
     return text.startswith('ok')
 
 
-def check(app, name, keys, mm, known=''):
-    """`known`: the ticket of material these picks still take too much of; only what they add counts then"""
+def check(app, name, keys, mm, judge=lambda text, grown: text):
+    """judge(what the check says, by how much the volume grew) -> what is said of the pick"""
     places, start, meshes, good = app.places(), app.bodies(), {}, True
     for key in keys:
         if key[:2] not in places:
@@ -245,24 +245,36 @@ def check(app, name, keys, mm, known=''):
             if now is None:
                 return None
             new, old = changed(now, start), changed(start, now)
-            return (app.mesh(new), old) if new else (None, old)
+            return app.mesh(new) if new else None, old, sum(p[2] for p in now.values()) - sum(p[2] for p in start.values())
 
         try:
             got = app.fillet(places[key[:2]], mm, key[2], measure)
             if got is None or got[0] is None:
-                say(name, key, 'ok, refused' if got is None else 'ok, nothing changed')
+                good &= say(name, key, judge('ok, refused' if got is None else 'ok, nothing changed', 0))
                 continue
             for i in got[1]:
                 if i not in meshes:
                     meshes[i] = app.mesh([i])
-            text = verdict(np.concatenate([meshes[i] for i in got[1]]), got[0], float(mm))
-            good &= say(name, key, f'ok but for {known}: {text[8:]}' if known and text.startswith('SUSPECT taken') else text)
+            good &= say(name, key, judge(verdict(np.concatenate([meshes[i] for i in got[1]]), got[0], float(mm)), got[2]))
         except (RuntimeError, OSError, ValueError) as e:
             good = say(name, key, f'NOT MEASURED: {str(e)[:120]}')
     return good
 
 
-def rib(cli, thick, back):
+NOTCH = 'FILLET-FOOT-ROUND-BEHIND-A-THIN-RIB'
+
+
+def rib_judged(text, grown, right, known):
+    """`known`: the wrong volume NOTCH is about; any other one, the right one too, makes the check fail until that mark is gone"""
+    volumes = f'{grown:.2f} mm³, right {right:.2f}'
+    if known is not None and text.startswith('SUSPECT taken') and abs(grown - known) < 0.1:
+        return f'ok but for {NOTCH}: {volumes}; {text[8:]}'
+    if text.startswith('ok') and abs(grown - right) < 0.1:
+        return f'{text}, {volumes}' if known is None else f'SUSPECT cured ({volumes}): take the mark for {NOTCH} out of RIBS'
+    return f'SUSPECT {volumes}; {text}'
+
+
+def rib(cli, thick, back, right, known):
     """a 24 mm wide rib on a plate that ends `back` behind its front side, 3 mm on that side: the round must not come out behind it"""
     with tempfile.TemporaryDirectory() as work:
         app = App(cli, None, work)
@@ -272,13 +284,18 @@ def rib(cli, thick, back):
                 app.op('sketch_draw', tab=app.tab, sketch=sketch, shapes=[{'tool': 'corner_rectangle', 'points': [a, b]}])
                 region = app.op('sketch_get', tab=app.tab, sketch=sketch)['regions'][0]['id']
                 app.op('feature_add', tab=app.tab, type='extrude', params={'entities': [region], 'depth': f'{high} mm', 'operationType': how, 'defaultScope': True})
-            return check(app, f'rib-{thick:g}-{back:g}', [('face', (0.0, 0.0, 20.0), False)], 3, 'FILLET-FOOT-ROUND-BEHIND-A-THIN-RIB')
+            return check(app, f'rib-{thick:g}-{back:g}', [('face', (0.0, 0.0, 20.0), False)], 3, lambda text, grown: rib_judged(text, grown, right, known))
         finally:
             app.end()
 
 
+# thick, back, the right volume and the known wrong one: 20 is live's; the thin ones are that less the foot's round past the rib's back,
+# until live's own answer for them is there
+RIBS = ((20, 40, -53.24, None), (3.25, 40, -60.49, -82.76), (6, 6, -53.77, -82.76))
+
+
 def ribs(cli):
-    return all([rib(cli, 3.25, 40), rib(cli, 6, 6)])
+    return all([rib(cli, *r) for r in RIBS])
 
 
 def results(cli, doc, mm):

@@ -2,7 +2,7 @@
 """fillet_reach on made-up meshes: a plate with a 3.25 mm rib, 3 mm at the rib's foot. python3 tools/parity/test_fillet_reach.py"""
 import unittest
 import numpy as np
-from fillet_reach import changed, verdict
+from fillet_reach import changed, rib_judged, verdict
 
 
 def prism(outline, y0, y1):
@@ -38,6 +38,14 @@ class Reach(unittest.TestCase):
     def test_of_two_equal_parts_only_the_rounded_one_counts(self):
         start, now = {'a': (6, 12, 5.0), 'b': (6, 12, 5.0), 'c': (6, 12, 7.0)}, {'a': (6, 12, 5.0), 'b': (7, 15, 4.0), 'c': (6, 12, 7.0)}
         self.assertEqual((changed(now, start), changed(start, now)), (['b'], ['b']))
+
+    def test_a_known_notch_passes_until_its_volume_changes(self):
+        judged = lambda text, grown, known=-82.76: rib_judged(text, grown, -60.49, known)[:10]
+        self.assertEqual(judged('SUSPECT taken 9 points', -82.76), 'ok but for')
+        for text, grown in (('ok, 9 points', -60.49), ('SUSPECT taken 9 points', -75), ('SUSPECT added 9 points', -82.76), ('ok, refused', 0)):
+            self.assertEqual(judged(text, grown)[:7], 'SUSPECT', (text, grown))
+        self.assertEqual(judged('ok, 9 points', -60.49, None), 'ok, 9 poin')
+        self.assertEqual(judged('SUSPECT taken 9 points', -82.76, None)[:7], 'SUSPECT')
 
     def test_a_deeper_cut_than_the_ball_leaves_is_not(self):
         cut = [(0, 0), (40, 0), (40, 4), (34, 10), (0, 10)]
