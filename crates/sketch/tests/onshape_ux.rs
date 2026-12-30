@@ -2676,3 +2676,41 @@ fn a_first_length_scales_beside_an_angle() {
         assert!((at - v(live.0, live.1)).length() < 0.02, "{typed} mm: {at:?}, live {live:?}");
     }
 }
+
+/// Two arcs that meet from outside, the first round the Origin: its radius typed anew carries the second along, still
+/// outside, and its own free end keeps its angle (live2 hm1229-dim-behindmain s149, s159).
+#[test]
+fn a_typed_radius_carries_the_arc_on_its_end() {
+    let mm = |x: f64, y: f64| v(x, y) * 1e-3;
+    let mut sk = Sketch::new();
+    let origin = sk.add_point(DVec2::ZERO);
+    sk.set_external(origin, true).unwrap();
+    let plumb = sk.add_line(DVec2::ZERO, mm(0.0, 60.0));
+    let large = sk.add_arc(DVec2::ZERO, mm(0.0, 40.0), mm(-34.48, 20.275));
+    let small = sk.add_arc(mm(0.0, 60.0), mm(0.0, 40.0), mm(14.1421, 45.8579));
+    let slant = sk.add_line(mm(0.0, 60.0), mm(14.1421, 45.8579));
+    let ends = |sk: &Sketch, e| sk.endpoints(e).unwrap();
+    let centre = |sk: &Sketch, e| sk.entity(e).unwrap().center().unwrap();
+    let ((foot, top), (meet, free), (near, far), (from, to)) = (ends(&sk, plumb), ends(&sk, large), ends(&sk, small), ends(&sk, slant));
+    let (large_at, small_at) = (centre(&sk, large), centre(&sk, small));
+    for (a, b) in [(origin, foot), (large_at, foot), (meet, plumb), (small_at, top), (near, meet), (from, top), (far, to)] {
+        sk.add_constraint(ConstraintKind::Coincident { a, b }).unwrap();
+    }
+    sk.add_constraint(ConstraintKind::Vertical { a: plumb, b: None }).unwrap();
+    let radius = sk.add_constraint(ConstraintKind::Radius { curve: large, value: 0.04 }).unwrap();
+    sk.add_constraint(ConstraintKind::Radius { curve: small, value: 0.02 }).unwrap();
+    sk.add_constraint(ConstraintKind::Angle { a: plumb, b: slant, value: 45f64.to_radians() }).unwrap();
+    assert!(sk.solve().is_solved());
+    for (typed, live) in [
+        (80.0, [(0.0, 100.0), (0.0, 80.0), (-68.96, 40.55), (14.14, 85.86)]),
+        (20.0, [(0.0, 40.0), (0.0, 20.0), (-17.24, 10.14), (14.14, 25.86)]),
+    ] {
+        sk.set_dimension_value(radius, typed * 1e-3).unwrap();
+        sk.scale_for_edit(radius);
+        assert!(sk.solve_with(&sk.dimension_edit_options(radius)).is_solved());
+        for (what, p, live) in [("the small centre", small_at, live[0]), ("where they meet", meet, live[1]), ("the free end", free, live[2]), ("the slant line's end", to, live[3])] {
+            let at = sk.point(p).unwrap() * 1e3;
+            assert!((at - v(live.0, live.1)).length() < 0.02, "{typed} mm, {what}: {at:?}, live {live:?}");
+        }
+    }
+}

@@ -456,7 +456,7 @@ impl Sketch {
 
     /// Places `comp`'s units from what changes outwards (module docs).
     fn place_component(&mut self, comp: &[EntityId], cons: &[(crate::ids::ConstraintId, Vec<EntityId>)], unit_of: &HashMap<EntityId, EntityId>) -> bool {
-        if self.scale_for_chord(comp, cons) || self.scale_for_circle(comp, cons) || self.turn_v_about_circle(comp, cons) || self.turn_tied_line(comp, cons) {
+        if self.scale_for_chord(comp, cons) || self.scale_for_circle(comp, cons) || self.resize_arc_carrying(cons, unit_of) || self.turn_v_about_circle(comp, cons) || self.turn_tied_line(comp, cons) {
             return true;
         }
         // Lines a point-to-line Distance spans, one resizing: the side the
@@ -1563,6 +1563,62 @@ impl Sketch {
             }
         }
         self.touch();
+        true
+    }
+
+    /// An arc round a fixed point (the Origin) whose one change is its size: its ends move out or in from that point, and
+    /// what hangs on an end goes along whole; a line from a fixed point only follows with its other end (live2
+    /// hm1229-dim-behindmain s149, s159: a second arc stays outside the first). Only when everything then holds.
+    fn resize_arc_carrying(&mut self, cons: &[(crate::ids::ConstraintId, Vec<EntityId>)], unit_of: &HashMap<EntityId, EntityId>) -> bool {
+        let unheld = self.unheld_constraints(1e-9);
+        let changes: Vec<&(crate::ids::ConstraintId, Vec<EntityId>)> = cons.iter().filter(|(c, _)| unheld.contains(c)).collect();
+        let [(cid, us)] = changes.as_slice() else { return false };
+        let ([u], Some(c)) = (us.as_slice(), self.constraint(*cid)) else { return false };
+        let target = match c.kind {
+            ConstraintKind::Radius { value, .. } => value,
+            ConstraintKind::Diameter { value, .. } => value / 2.0,
+            _ => return false,
+        };
+        let Some(Geometry::Arc { center, start, end }) = self.entity(*u).map(|e| e.geometry.clone()) else { return false };
+        let with_class = |p: EntityId| std::iter::once(p).chain(self.coincident_class(p)).collect::<Vec<_>>();
+        let fixed = |p: EntityId| {
+            let class = with_class(p);
+            class.iter().any(|q| self.entity(*q).is_some_and(|e| e.external)) || self.constraints().any(|k| matches!(k.kind, ConstraintKind::Fix { entity } if class.contains(&entity)))
+        };
+        let Some(o) = self.point(center).filter(|_| target > 0.0 && fixed(center)) else { return false };
+        let mut moves: HashMap<EntityId, (EntityId, DVec2)> = HashMap::new();
+        for end in [start, end] {
+            let Some(p) = self.point(end) else { return false };
+            let Some(out) = (p - o).try_normalize() else { return false };
+            let by = o + out * target - p;
+            let mut next = vec![end];
+            while let Some(q) = next.pop() {
+                match moves.get(&q) {
+                    Some((from, _)) if *from == end => continue,
+                    Some(_) => return false,
+                    None => moves.insert(q, (end, by)),
+                };
+                next.extend(self.coincident_class(q));
+                let points = unit_of.get(&q).filter(|w| *w != u).and_then(|w| self.entity(*w)).map(|e| e.point_refs()).unwrap_or_default();
+                if !points.iter().any(|x| fixed(*x)) {
+                    next.extend(points);
+                }
+            }
+        }
+        if moves.len() < 3 || moves.contains_key(&center) || moves.keys().any(|p| fixed(*p)) {
+            return false;
+        }
+        let was: Vec<(EntityId, DVec2)> = moves.keys().filter_map(|p| self.point(*p).map(|x| (*p, x))).collect();
+        for (p, x) in &was {
+            let _ = self.set_point(*p, *x + moves[p].1);
+        }
+        let unheld = self.unheld_constraints(1e-9);
+        if cons.iter().any(|(c, _)| unheld.contains(c)) {
+            for (p, x) in was {
+                let _ = self.set_point(p, x);
+            }
+            return false;
+        }
         true
     }
 
