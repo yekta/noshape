@@ -11124,17 +11124,21 @@ fn a_derived_source_picked_in_the_panel_previews_before_the_check(cx: &mut TestA
 /// while none is set); off, none.
 #[gpui::test]
 fn parts_list_properties_put_the_state_pill_on_each_part(cx: &mut TestAppContext) {
+    const TEST: &str = "parts_list_properties_put_the_state_pill_on_each_part";
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
+        return;
+    }
     let (window, view) = one_part(cx, "parts-props");
     let part = cx.update(|cx| view.read(cx).display.bodies.first().expect("Part 1").id.clone());
-    let pill = |cx: &mut TestAppContext| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(format!("part-state-{part}").into_boxed_str())).is_some();
+    let pill = |cx: &mut TestAppContext| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(format!("part-state-{part}").into_boxed_str())).map(|b| b.size.height);
     let state = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.part_properties.get(&part)).and_then(|p| p.meta.state.clone()));
-    assert_eq!((pill(cx), state), (false, None), "(pill, state) with the preference off");
+    assert_eq!((pill(cx), state), (None, None), "(pill, state) with the preference off");
     view.update(cx, |v, cx| {
         v.ui.show_part_props = true;
         cx.notify();
     });
     draw(cx, window);
-    assert!(pill(cx), "the state pill (\"In progress\") with the preference on");
+    assert_eq!(pill(cx), Some(noshape_ui::xs(20.)), "the state pill (\"In progress\") with the preference on, as high as a badge");
 }
 
 /// Live2 ours-1118 view: Perspective on / off and a render mode (Translucent, Shaded) change the picture in one step,
