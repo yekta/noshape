@@ -1,48 +1,22 @@
 # core: state
 
-(12-28 23:14; written by core. Older notes, all of them: docs/handoff/archive/core.md, newest on top. Logs and scripts: /root/core-scratch/p47, its STATE.md has every run.)
+(10:53 12-30 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47.)
 
-## Newest (12-28 23:14): sketch Offset (P0, user)
+## Landed since 12-28
+- The fillet cures (up to 50a37d31a2), for 0.4.124. Four fillets slower with them are allowed in 0.4.124 only (DECISIONS, f2f3b843a0).
+- Sketch Offset (up to 780a8083da): a cut, split or filleted copy takes a new distance and the original stays (OFFSET-EDIT-KEEPS-THE-ORIGINAL); a circle's offset never folds through its centre; a negative distance on a spline keeps its side.
 
-- **core-skoff 74d88d56fb** (one commit on skasm's slot commits, with skasm's three Offset commits): a spline's, conic's or ellipse's copy is cut where it would
-  fold (offset.rs `cut_runs`, chains `offset_runs`), follows its curve instead of being solved for with it (`place_offset_copies`, the side in
-  `Hints.offset_side`, a chain's curves in `Hints.offset_chain`), and the curve never moves. A folded copy saved by v0.4.120 is right on opening
-  (sketch.rs `adopt_offset_copies`), without marking the file changed. Tests: crates/sketch/tests/offset_curves.rs; the crate is green.
-- **Measured** with the generator (/root/core-scratch/off: cases.py, run.py, ab.py; 706 offsets and their edits, plus the sizes): known differences are the
-  tickets SKETCH-OFFSET-MIXED-CORNER (next, with live's takes ofssameside, ofsmixed60), SKETCH-OFFSET-CONIC-FIT, SKETCH-OFFSET-BEAN-TIP.
-- **To land (lead: go):** when skasm's ff8ab3fe2b and bb92f17ada are on main: `git rebase --onto origin/main bb92f17ada core-skoff`, read the stat, land.sh.
-- **After it (P0, 0.4.123):** SKETCH-OFFSET-MIXED-CORNER, first the 23 edits that move the original; then SKETCH-OFFSET-CONIC-FIT; live's outer corners are always sharp, ours round beside a spline; on a closed spline an edit to a negative distance keeps the
-  side in live; a dragged curve's copy ends (live's facts in core-scratch/p47/STATE.md, lines "live ofs…"); the user's paper clip's offsets; the Offset curve feature.
-- Behind it: the knife handle (48220dfa09: USB Pencere R 0.09 -> 74 s, to fix first), the slower picks (f28801d4a9), one open of the clip with main's CLI and
-  the sweep ticket's tick.
+## In flight, in landing order
+1. **core-ofslone** 6672e471c5 (P1 SKETCH-OFFSET-TIED-INNER-POINT), for 0.4.124: with land.sh. The commit for copies cut in an older version's sketch (branch core-ofslone-pre) follows it. What it leaves open: P2 SKETCH-OFFSET-LINE-SPLINE-0120.
+2. **core-foot3** fb950213fe (worktree core-arcc): FILLET-LOST-SINCE-113, -SHALLOW-EDGE-IGNORED, -VARIABLE-CLOSED-LOOP, -FOOT-ONE-SIDE, INFENTO-1DC32B-PARTS, BLEND-SCALED-NOT-CHECKED. The top commit isn't compiled yet: run ft5 on ymini2. Then ticket ticks, parity, bool's gate.
+3. **core-ps** 5b785d3cd5 (worktree core-shal): patterns, Move face, thin walls (a round or chamfer that comes through a wall is refused, as live). Not compiled yet: run ps5 on ymini. Its last check made three saved fillets errors that must be Ok again: Fillet 1 of draft-pool-hang-2133 and -b184, Fillet 6 of cli-draft-segv. Newly refused picks go to the lead by name.
+4. **core-ofil5** ca74d86f72 (worktree core-ofsplit): fillets of open bodies, joints and corners (FILLET-CORNER-BESIDE-SLOT, -SLANTED-TAB-ROUND, REPLACE-FACE-NEIGHBOUR-SURFACE and others). Not compiled yet: run of5 on ymini. Still to mend: a post's closed loft, a foot at a level edge, a 0.1 mm rim.
+- On hold: core-ofspick (Offset's pick where a line ends on a circle), until live2's six takes show what decides it.
 
-## Before (09:24 12-28)
-
-- **parked/core-all2 6c51574a64** (= core-all's 14 commits, the slit fix 73d2531f6c, and the six reds' fixes): tests green on ymini2 and vibe2 (kernel 801, model-core 174, model 922, assembly 195, custom 20; only the uip-box.stl test red, whose file my sparse worktrees leave out). Parity: only gains. One saved document changes: f197's Fillet 1 rounds both picked edges (23659.51 mm³ for 16122.15), nothing Ok turns into an error.
-- **Running:** core-tm (ymini2: times against v0.4.118, v0.4.120 and main; p47/tm.log "TM ENDED"); core-of (vibe2: the 2 mm rail edge, of.log "OF ENDED"); core-g9 (vibe2: the rebased stack's tests, g9.log "SV ENDED", "NV ENDED"); core-tw (spark: does core-thinwall compile, tw.log "TW ENDED").
-- **Then:** dock's times on vibe2 (v2u.sh, only after "OF ENDED", never beside a gate), one line to the lead and qa about f197 and the times, the sha to bool for ONE gate (picks at 1 and 2 mm), crash957 48 times, tickets ticked in the change (p47/ticks.py), land.
-- Details, scripts, cleanup lists: core-scratch/p47/STATE.md, last sections.
-
-## Orders (lead, 12-28)
-- core-all is closed (14 commits, for v0.4.121). One of them red: take that commit out and pass on the rest, unless a later one needs it.
-- Green in tests, parity and times: its sha goes to bool for ONE gate (relay file, not a message). Times against main AND v0.4.120 (8a590b2d); FILLET-FAILS-SLOWER-2's two fillets and Lettering cut also against v0.4.118. The fillets' times go to qa and the lead.
-- ymini2: one waiting ticket, under 40 minutes each. No ymini until 17:40 UTC. vibe2 after qa's verdict on v0.4.120, for the private documents. No private files on spark or the Macs.
-- One line to the lead and qa BEFORE a land that adds or removes a part in a real document.
-
-## In flight (each on the one before)
-1. **parked/core-all2 6c51574a64**, above.
-2. **parked/core-stack2 b7630777be**: the 30 commits that were core-next, core-mfold, core-copies3, core-shallow, core-sections2 and core-shallow2, and core-offbody, rebased on core-all2 (one conflict, features.cpp's scaled_blend). Replaces those branches. Under test on vibe2.
-3. **parked/core-thinwall 1b64d7075a**: BLEND-THROUGH-THIN-WALL and FILLET-CORNERS-LOOSE. Not tested. The second changes face counts in saved documents: parity and picks first.
-Beside: **parked/core-openfil f0fde3d047** (on core-all2: FILLET-OPEN-BODIES-0113, RAIL-EDGE-FILLET-SMALL and MOVE-FACE-SWALLOWED-CHAMFER's slanted plane in one commit, to split into three).
-
-## Enclose's extra seconds (why, and what is left)
-The first build of the reported sheets takes 2.3 s and leaves a body with an open mesh; the second, at ten times the size, 3.8 s. At a hundred times it is 1.6 s with the same bodies (4a0ce95496). The first build stays: whether it is good is only known once it is built, and a hundred times first would change every Enclose whose sheets meet within 0.1 um.
-
-## Next
-- FILLET-REFUSAL-MINUTES: one Boolean without a step limit (c2-loft-paths-guides 82.9 s: 13.6 million steps). The limit's size comes from core-wt (p47/wtu.sh, after the times); crash957 48 times before landing.
-- live2 on 12-29: rail edge radii, a corner over a small wall, shallow corners, hollow boxes and cans.
-- vibe2, when the lead says so: the private lettering document (time, tangency, picks saved by v0.4.118 and v0.4.120) and Enclose's document (bodies, time, STL).
-- INFENTO-MORE-ERRORS (clamp fix parked/core-clampn 2fc2f74ae0; a four-edge corner), nuts, FILLET-MANY-RIMS, FILLET-OVER-CUTS-SLOW. Pedal's Fillet 3 waits for skasm's edge rule. GOGGLES-SPLITS-AND-SPEED last.
+## After 0.4.124
+- First P1 FILLET-IMPELLER-TWICE-AS-SLOW (2.28 to 4.36 s, wanted within 20 %): measure on a fresh import, the kept document is an old one. That the cures cause it isn't proven; qa sends times of a build without them.
+- PATTERN-RIB-LOSES-ROUNDS: add the time of dock's Halka Rib Dizisi (0.80 to 2.26 s) as P2. Then FILLET-SECOND-BUILD-COSTS, FILLET-VARIABLE-RUN-LOOSE-END.
+- INFENTO-MORE-ERRORS, SPEED-ASM-OPEN, SPEED-IMPELLER; Offset's P2s and P3s; EXTRUDE-SPLIT-COPY-ONE-LOOP once live2's ofsextr is there.
 
 ## Rules learnt
 - Work limits of a fillet's tries, counted on all threads: ThirdUnpicked 260k, ThirdUnpickedSquare 125k, ROLL_OFF 20k, ROLLED_OFF 75k.
