@@ -176,6 +176,18 @@ pub enum RowRename {
     View(ViewId),
 }
 
+/// A reference's views as its rows stand: each view's own right after it, else as made (live hm1230-drw-rowsecdet2).
+fn tree_order(sheet: &Sheet, views: Vec<DrawingView>) -> Vec<DrawingView> {
+    let parent = |v: &DrawingView| sheet.parent_of(v.id).filter(|p| views.iter().any(|w| w.id == *p));
+    let mut rows = Vec::with_capacity(views.len());
+    let mut next: Vec<&DrawingView> = views.iter().rev().filter(|v| parent(v).is_none()).collect();
+    while let Some(v) = next.pop() {
+        rows.push(v.clone());
+        next.extend(views.iter().rev().filter(|w| parent(w) == Some(v.id)));
+    }
+    rows
+}
+
 impl DrawingEditor {
     // ------------------------------------------------------------ sheets
 
@@ -435,7 +447,7 @@ impl DrawingEditor {
         rows.into_iter()
             .map(|(_, ((name, _), mut vs))| {
                 vs.sort_by_key(|v| v.0);
-                (name, vs.into_iter().map(|v| v.1).collect())
+                (name, tree_order(s, vs.into_iter().map(|v| v.1).collect()))
             })
             .collect()
     }
@@ -593,7 +605,7 @@ impl DrawingEditor {
     }
 
     /// A view's Sheets panel row: its name and icon.
-    fn view_row_label(&self, sheet: &Sheet, v: &DrawingView) -> (String, &'static str) {
+    pub(crate) fn view_row_label(&self, sheet: &Sheet, v: &DrawingView) -> (String, &'static str) {
         let linked = sheet.linked_parent(v.id).is_some();
         let named = |fallback: String| v.name.clone().unwrap_or(fallback);
         let (label, icon) = match &v.kind {
@@ -605,7 +617,7 @@ impl DrawingEditor {
             ViewKind::Base { .. } => (named(crate::drawing_props::default_view_name(&self.drawing, sheet, v)), "drawing-standard-views"),
             ViewKind::Projected { .. } => (named(crate::drawing_props::default_view_name(&self.drawing, sheet, v)), if linked { "projected-view-linked" } else { "projected-view" }),
             ViewKind::Auxiliary { .. } => (named("Auxiliary view".to_string()), if linked { "auxiliary-view-linked" } else { "auxiliary-view" }),
-            ViewKind::Section { label, .. } => (named(format!("Section {label}")), if linked { "section-view-linked" } else { "section-view" }),
+            ViewKind::Section { label, .. } => (named(format!("Section {label} - {label}")), if linked { "section-view-linked" } else { "section-view" }),
             ViewKind::Detail { label, .. } => (named(format!("Detail {label}")), if linked { "detail-view-linked" } else { "detail-view" }),
             _ => (named("Section view".to_string()), if linked { "section-view-linked" } else { "section-view" }),
         };
@@ -991,6 +1003,9 @@ impl DrawingEditor {
                     Some((_, vs)) => vs.push(v.clone()),
                     None => g.push((r, vec![v.clone()])),
                 }
+            }
+            for (_, vs) in &mut g {
+                *vs = tree_order(s, std::mem::take(vs));
             }
             g
         };
