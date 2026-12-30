@@ -1,4 +1,4 @@
-# design: current state (2026-12-30 02:20 UTC)
+# design: current state (2026-12-30 03:11 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -15,19 +15,21 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 ## 4. The second change: LANDED 15:59 as 78719eb8, its six tickets ticked, qa told
 - Classic compared pixel by pixel with main: 1,777 pictures, 119 differ, 78 of them only against ours; all 78 looked at, all timing (text cursors, clock,
   unsmoothed 3D lines). No Classic fault, no ticket. Kept on spark until the third change has landed: ~/tmp/one/cls33-keep (only33.txt is the list).
-- Three takes hit the script's own 90 s limit, on main too (tc114-helix-help, rel-obsolete, sketch-used-box-select-crossing): last3.sh plays them whole on
-  the third change's app, 300 s each; last3q.sh queues it after the pictures; ~/tmp/one/last3.out ("LAST3 exit"). Then look at their last steps.
+- Three takes hit the script's own 90 s limit, on main too (tc114-helix-help, rel-obsolete, sketch-used-box-select-crossing): last49.sh plays them
+  whole at the end of 3831579.
 
 ## 4b. Loading disc, export banner, list button on the rail: LANDED 01:07 as 542eb0bd16
 
-## 5. The third change: agent/design-third-2 (worktree design-even), f7eb129501, 23 commits, rebased onto main 6ba5b8208e (all as before)
+## 5. The third change: agent/design-third-2 (worktree design-even), 139f9af5c2, 26 commits, rebased onto main 3bf5d8235d
 - Holds HATCH-PREVIEW-DARK, HATCH-COLOR-SQUEEZED, HATCH-UNDER-TAB-BAR, BOM-TABLE-NAME-CUT (Classic too), DXF-LIST-NO-ROOM, TABS-LIST-LOW-WINDOW,
   HISTORY-FILTER-ARROW-TAKES-FOCUS, INSERT-STANDARD-BUTTON-OUT-OF-SIGHT, HISTORY-ROW-MIDDLE-IS-LINK, ASM-IMAGE-SEARCH-TALL and
-  DRW-FILE-PICKER-UNDER-TABS, the lead's eight points, and 15 buttons beside fields as high as the field (`measure_beside_fields` in ruler.rs).
-- Spark: 2968974 green 02:32 (clippy 0 warnings, 12 crates and the app's tests). Running, nothing more goes in: 3049615 (size48.out, size48.log: clippy
-  and tests of the crates touched last, app, proof that the size test fails without the fix (PROOF-48 must not be 0), pictures nib/shots48).
-- Both green: look at shots48 at 200 %, rebase on main (it touches no list button or banner file so far), land, then to the lead: queued sha, pictures
-  (one/p43 and shots48), one/notes-third.txt. Landed: `bash one/tick11.sh <sha>`, ASM-IMAGE-SEARCH-TALL with one/tick.py, `bash one/tland.sh "<msg>"`.
+  DRW-FILE-PICKER-UNDER-TABS, the lead's eight points, 15 buttons beside fields as high as the field (`measure_beside_fields` in ruler.rs), and ten
+  small buttons that had square corners (found by one/square2.py: pane_push rounds only what has a radius already).
+- Spark: 2968974 and 3049615 green (all 13 crates, clippy 0). Its proof didn't fail: the search pane's button stands beside too narrow a field for the
+  rule, so it has a test of its own now. Last run 3831579 (size49.sh, size49.out): clippy, app, tests of drawing, feature studio, part studio and
+  variable studio, two proofs that must NOT exit 0, pictures nib/shots49, then the three long Classic takes (~/tmp/one/last49; 2902736 is stopped for it).
+- Green: look at shots49 and last49, check added files, `touch -c`, land.sh, then to the lead: sha, pictures (one/p43, p48, p49, p34 for Mass and
+  Measure), one/notes-third.txt. Landed: `bash one/tick11.sh <sha>`, ASM-IMAGE-SEARCH-TALL with one/tick.py, `bash one/tland.sh "<msg>"`.
 - Queued on spark by the lead's order, after qa's release recordings, each at most 40 minutes (in ~/tmp/design/nib, sources in
   /root/design-scratch/one): 3173471 base39.sh, the app's tests with New as the base (step 5, 13; base39.out, base39.log): two lists for the lead, real
   faults in New and tests that only expect Classic's sizes or colours, change nothing yet. 3173489 pics38.sh, compare, hole callout, print, PDF
@@ -67,7 +69,8 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 - psui: INSERT-RESULTS-AS-LIST-DEAD (P2), APPEARANCE-CUSTOM-COLOR-DEAD (P3), PLAYER-EMPTY-PIXEL-NEW-LOOK. look: the magenta line at
   analysis_tools.rs:1720, Preferences' Tab focus, icon `instances-newer-version` missing in icons/dark, the folder tab's icon outlined.
 
-## 30 Dec 02:55, section 6 now
+## 30 Dec 03:12, section 6 now
+- The size test has a rule for icon buttons with square corners (`measure_square`), not compiled yet. src-a on spark is aeabf1e6c1.
 - Also in it: the sample revision list's banner, an export rule's message in red, export errors' texts with tests in every language (export_store.rs),
   printing and the themes folder (Preferences > Theming; look told) say why in our words, the Theming page's texts in every language,
   the test nothing_beside_an_open_dialog_answers_the_pointer (fails: ticket, check v0.4.122, tell the lead at once if a click gets through too).
