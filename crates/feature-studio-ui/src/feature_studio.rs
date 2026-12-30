@@ -1057,6 +1057,7 @@ impl FeatureStudioView {
         out.push(
             div()
                 .id("fs-prof-badge")
+                .debug_selector(|| "fs-prof-badge".into())
                 .map(|d| crate::ui_script::mark(d, || "profile_badge:total".into()))
                 .absolute()
                 .top(noshape_ui::spaced(2.))
@@ -1124,6 +1125,7 @@ impl FeatureStudioView {
                 .child(help);
             return crate::ui::toolbar()
                 .id("fs-version-bar")
+                .debug_selector(|| "fs-version-bar".into())
                 .relative()
                 .child(div().absolute().top_0().left_0().right_0().flex().justify_center().child(banner))
                 .child(div().flex_1())
@@ -1160,6 +1162,7 @@ impl FeatureStudioView {
         let text = format!("Versions are view only. Viewing {version}.");
         crate::ui::toolbar()
             .id("fs-version-bar")
+            .debug_selector(|| "fs-version-bar".into())
             .justify_center()
             .child(
                 h_flex()
@@ -1897,6 +1900,7 @@ impl FeatureStudioView {
                 let column = s.column;
                 h_flex()
                     .id(SharedString::from(format!("sym-{i}")))
+                    .debug_selector(|| format!("sym-{i}"))
                     .h(noshape_ui::item_height(34.))
                     .px(noshape_ui::room(8.))
                     .gap(px(noshape_ui::icon_gap(8.)))
