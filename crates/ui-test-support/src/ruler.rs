@@ -153,11 +153,11 @@ fn dialogs(cx: &mut TestAppContext, window: AnyWindowHandle) -> Vec<Bounds<Pixel
     shadows.iter().filter(|s| s.inset == 0).map(|s| s.element_bounds.map(|v| px(v.0 / scale))).collect()
 }
 
-/// The cards of a page but the largest, its sheet.
+/// The cards of a page but the largest, its sheet. (A card is listed once for each layer of its shadow.)
 fn over_the_sheet(mut cards: Vec<Bounds<Pixels>>) -> Vec<Bounds<Pixels>> {
     let area = |b: &Bounds<Pixels>| f32::from(b.size.width) * f32::from(b.size.height);
-    if let Some(sheet) = (0..cards.len()).max_by(|a, b| area(&cards[*a]).total_cmp(&area(&cards[*b]))) {
-        cards.remove(sheet);
+    if let Some(sheet) = cards.iter().copied().max_by(|a, b| area(a).total_cmp(&area(b))) {
+        cards.retain(|card| *card != sheet);
     }
     cards
 }

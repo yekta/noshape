@@ -223,3 +223,9 @@ fn a_pages_sheet_is_no_dialog_but_a_menu_over_it_is_a_card() {
     assert!(over_the_sheet(vec![sheet]).is_empty());
     assert!(over_the_sheet(vec![]).is_empty());
 }
+
+#[test]
+fn a_pages_sheet_is_no_dialog_however_many_layers_its_shadow_has() {
+    let (sheet, dialog) = (at([200., 0., 900., 600.]), at([400., 0., 300., 600.]));
+    assert_eq!(over_the_sheet(vec![sheet, sheet, dialog, dialog]), [dialog, dialog]);
+}
