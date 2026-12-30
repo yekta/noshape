@@ -5167,3 +5167,33 @@ fn a_drawings_export_says_how_it_ended(cx: &mut TestAppContext) {
     draw(cx, window);
     assert!(cx.update(|cx| editor.read(cx).notice.is_some()), "stays until it is closed");
 }
+
+/// The strip of buttons ends at the open panel's edge in every window, and each button opens its panel and closes it
+/// again.
+#[gpui::test]
+fn the_strip_stands_at_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
+    const TEST: &str = "the_strip_stands_at_the_edge_of_the_open_panel";
+    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
+        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+        return;
+    }
+    let (window, editor) = drawing(cx, "strip-at-panel");
+    real_sheet(cx, window, &editor);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let gap = if noshape_ui::floating() { noshape_ui::t().shell.side } else { 0. };
+    for room in [gpui_kit::size(px(1600.), px(900.)), noshape_ui::length::least_window()] {
+        cx.simulate_resize(room);
+        draw(&mut cx, window);
+        for id in ["drp-insp", "drp-styles", "drp-props", "drp-mbd"] {
+            for open in [true, false] {
+                let button = cx.debug_bounds(id).unwrap_or_else(|| panic!("{id}"));
+                cx.simulate_click(button.center(), gpui_kit::Modifiers::default());
+                draw(&mut cx, window);
+                assert_eq!(cx.update(|_, cx| editor.read(cx).right_panel_width() > 0.), open, "{id} in {room:?}");
+                let strip = cx.debug_bounds("dr-panel-strip").expect("the strip");
+                let edge = if open { cx.debug_bounds("dr-right-panel").unwrap_or_else(|| panic!("{id}: its panel")).left() - px(gap) } else { room.width - px(gap) };
+                assert!((f32::from(strip.right() - edge)).abs() <= 1.5 && strip.left() > px(0.), "{id} in {room:?}, open {open}: {strip:?} at {edge}");
+            }
+        }
+    }
+}

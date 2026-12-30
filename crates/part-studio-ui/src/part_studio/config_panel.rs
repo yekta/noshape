@@ -441,7 +441,7 @@ impl PartStudioView {
 
     fn render_code_panel(&self, view: Option<AnyView>, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
-        crate::ui::right_resizable(v_flex().relative(), 6.)
+        crate::ui::right_resizable(v_flex().relative().debug_selector(|| "right-panel".into()), 6.)
             .map(|d| crate::ui::right_share(d, crate::ui::RIGHT_GUTTER))
             .max_w(relative(0.5))
             .h_full()
@@ -514,7 +514,7 @@ impl PartStudioView {
         // no title tab and no footer; its context row starts under the line.
         if panel == RightPanel::SheetMetal {
             return Some(
-                crate::ui::right_resizable(v_flex().relative(), 6.)
+                crate::ui::right_resizable(v_flex().relative().debug_selector(|| "right-panel".into()), 6.)
                     .map(|d| crate::ui::right_share(d, crate::ui::RIGHT_GUTTER))
                     .max_w(relative(0.5))
                     .h_full()
@@ -535,8 +535,7 @@ impl PartStudioView {
         // Live (183): a 1 px `#d7d7d7` divider and a 5 px white resize
         // gutter left of the 712 px pane; `#ccc` line over gutter and pane.
         Some(
-            crate::ui::right_resizable(v_flex().relative(), 6.)
-                .debug_selector(|| "right-panel".into())
+            crate::ui::right_resizable(v_flex().relative().debug_selector(|| "right-panel".into()), 6.)
                 .map(|d| crate::ui::right_share(d, crate::ui::RIGHT_GUTTER))
                 .max_w(relative(0.5))
                 .h_full()
