@@ -160,6 +160,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   leaves list and table alone until something else is clicked (hm1229-var-insketch-cancel t1). Tests: part_studio/table_in_edit_tests.rs.
 - [x] (lands with this fix: once a value was typed, the mark goes as the pointer moves over the 3D view, the cell stays selected; the next value marks the row again; a cell that is only selected keeps its mark, no recording of that) P3 **VAR-RELATED-MARK-UNTIL-CLICK (psui)** (side: ours; seen on main e7749769, 0.4.124 not looked at; hm1229-var-insketch-b s126, -insketch-cancel-b s124, -undocancel s71, s109; qa 12-30) a variable given its
   value in the table: its row in the feature list is marked as related. Live drops the mark as soon as the pointer moves over the 3D view (both takes of all three); ours keeps it until the next click there.
+- [x] (lands with this fix) P3 **DRW-PANEL-LEFT-HATCH-WELD (psui)** (side: ours; live hm1228-drw-paneledit4, two takes alike) another tool clicked over a drawing panel: a section
+  hatch's change was dropped, live keeps it; a weld symbol just placed kept its panel open beside the new tool's, live closes it, the symbol stays without what was changed since. Test:
+  drawing_ui_tests/feel.rs `a_tool_started_over_a_sections_hatch_keeps_its_change_and_over_a_placed_weld_drops_the_tick`.
 - [ ] P3 **VAR-RENAMED-UNDER-DRAFT (psui)** (side: ours; live not looked at) a variable renamed in the table while the open, not yet accepted sketch or dialog uses it: the accepted
   features follow the new name, the draft keeps `#old`. Asked of live2: REQUESTS 12-29 22:14 (still open 12-31); not coded before its answer.
 

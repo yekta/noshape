@@ -159,7 +159,7 @@ impl DrawingEditor {
     /// A tool starts: the panels of the one before go, so there are never two (live hm1227-drw-panelchain, seventeen tools
     /// one after the other). A hatch with a region picked is made, as by its tick; a text not placed, as View properties'
     /// pending edits (live request 1566), is dropped. A change to an existing hatch or section stays, one to a weld symbol
-    /// is dropped (live hm1228-drw-paneledit3). The panels tied to `self.tool` go with it.
+    /// is dropped, the symbol just placed too, which itself stays (live hm1228-drw-paneledit3, -paneledit4). The panels tied to `self.tool` go with it.
     pub(crate) fn leave_panels(&mut self, cx: &mut Context<Self>) {
         self.drop_view_props(cx);
         self.leave_hatch(cx);
@@ -167,9 +167,7 @@ impl DrawingEditor {
             let changed = self.section_edited().is_some_and(|d| d != self.drawing);
             self.close_section_edit(changed, cx);
         }
-        if self.weld_dlg.as_ref().is_some_and(|d| d.edit.is_some() && !d.placed) {
-            self.close_weld_dlg(false, cx);
-        }
+        self.weld_dlg = None;
         self.cancel_inspection(cx);
         self.painter = None;
         self.insert.panel = false;

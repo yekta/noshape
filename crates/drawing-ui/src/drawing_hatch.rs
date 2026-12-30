@@ -18,7 +18,7 @@ use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
-use noshape_model::drawing::ViewId;
+use noshape_model::drawing::{SectionHatch, ViewId};
 use noshape_model::drawing::hatch_pat::{self, GROUPS};
 use noshape_model::drawing::sheet_sketch::HatchRegion;
 
@@ -56,6 +56,8 @@ pub struct HatchDlg {
     pub sections: Option<Vec<(ViewId, [f64; 2])>>,
     /// Edit hatch region...: the region as the panel opened with it.
     opened: Vec<HatchRegion>,
+    /// Edit hatch section...: the first picked region's own style, and the same as the panel's fields read it.
+    first_style: Option<[Option<SectionHatch>; 2]>,
     _subs: [Subscription; 2],
 }
 
@@ -119,8 +121,8 @@ impl DrawingEditor {
         let subs = [sub(&scale, cx), sub(&angle, cx)];
         let sketch_start = self.sketch().sketch.entities().map(|e| e.id.0).max().unwrap_or(0);
         self.hatch_dlg = Some(match existing {
-            Some(h) => HatchDlg { edit, standard: h.standard, pattern: h.pattern, scale, angle, drawing_color: h.color.is_none(), color: h.color, profiles: vec![((h.boundary, h.holes), h.view)], sketch_start, sections: None, opened: Vec::new(), _subs: subs },
-            None => HatchDlg { edit: None, standard: 0, pattern: hatch_pat::default_pattern(0), scale, angle, drawing_color: true, color: None, profiles: Vec::new(), sketch_start, sections: None, opened: Vec::new(), _subs: subs },
+            Some(h) => HatchDlg { edit, standard: h.standard, pattern: h.pattern, scale, angle, drawing_color: h.color.is_none(), color: h.color, profiles: vec![((h.boundary, h.holes), h.view)], sketch_start, sections: None, opened: Vec::new(), first_style: None, _subs: subs },
+            None => HatchDlg { edit: None, standard: 0, pattern: hatch_pat::default_pattern(0), scale, angle, drawing_color: true, color: None, profiles: Vec::new(), sketch_start, sections: None, opened: Vec::new(), first_style: None, _subs: subs },
         });
         if let Some(id) = edit
             && let Some(opened) = self.hatch_dlg.as_ref().map(|d| d.regions(id, cx))
@@ -147,7 +149,7 @@ impl DrawingEditor {
     }
 
     /// The hatch regions of view `v`'s cut (view coordinates).
-    fn section_regions_of(&self, v: ViewId) -> Option<Vec<noshape_model::drawing::views::HatchArea>> {
+    pub(crate) fn section_regions_of(&self, v: ViewId) -> Option<Vec<noshape_model::drawing::views::HatchArea>> {
         let g = self.geoms.get(&v)?;
         noshape_model::drawing::views::section_regions(&g.section_segments)
     }
@@ -162,7 +164,7 @@ impl DrawingEditor {
         let at = pl.to_view(c);
         let region_at = noshape_model::drawing::views::section_region_at;
         let Some(k) = region_at(&regions, at) else { return };
-        let current = self.current_sheet().view(view).and_then(|v| noshape_model::drawing::views::section_region_styles(&regions, &v.section_hatches)[k].cloned());
+        let current = self.section_style_at(view, at);
         let Some(d) = &mut self.hatch_dlg else { return };
         let Some(list) = &mut d.sections else { return };
         let mut texts = None;
@@ -172,7 +174,7 @@ impl DrawingEditor {
             let first = list.is_empty();
             list.push((view, at));
             if first {
-                let h = current.unwrap_or(noshape_model::drawing::SectionHatch { at, standard: 0, pattern: Some(hatch_pat::default_pattern(0)), scale: 1.0, angle: 0.0, color: None });
+                let h = current.clone().unwrap_or(SectionHatch { at, standard: 0, pattern: Some(hatch_pat::default_pattern(0)), scale: 1.0, angle: 0.0, color: None });
                 d.standard = h.standard;
                 d.pattern = h.pattern.unwrap_or(NO_PATTERN);
                 d.drawing_color = h.color.is_none();
@@ -181,23 +183,46 @@ impl DrawingEditor {
                 let scale = if (h.scale - 1.0).abs() < 1e-9 { "Auto".to_string() } else { format!("{:.1}", h.scale) };
                 let base = h.pattern.map(|p| hatch_pat::base_angle(h.standard, p)).unwrap_or(0.0);
                 let angle = if h.angle.abs() < 1e-9 { "Auto".to_string() } else { format!("{:.1}°", (h.angle + base).rem_euclid(360.0)) };
-                texts = Some((d.scale.clone(), scale, d.angle.clone(), angle));
+                texts = Some((d.scale.clone(), scale, d.angle.clone(), angle, current));
             }
         }
-        if let Some((s_in, s, a_in, a)) = texts {
+        if let Some((s_in, s, a_in, a, own)) = texts {
             s_in.update(cx, |x, cx| x.set_value(s, window, cx));
             a_in.update(cx, |x, cx| x.set_value(a, window, cx));
+            let read = self.section_style(cx);
+            if let Some(d) = &mut self.hatch_dlg {
+                d.first_style = Some([own, read]);
+            }
         }
         self.hatch_preview(cx);
     }
 
+    /// The own style of the hatch region at `at` (None: the drawing's hatch); its `at` is left out.
+    fn section_style_at(&self, view: ViewId, at: [f64; 2]) -> Option<SectionHatch> {
+        let regions = self.section_regions_of(view)?;
+        let k = noshape_model::drawing::views::section_region_at(&regions, at)?;
+        let own = noshape_model::drawing::views::section_region_styles(&regions, &self.drawing_sheet().view(view)?.section_hatches)[k];
+        own.map(|h| SectionHatch { at: [0.0, 0.0], ..h.clone() })
+    }
+
+    /// Edit hatch section...: the tick would change a picked region.
+    fn section_hatch_changed(&self, cx: &App) -> bool {
+        let Some(d) = &self.hatch_dlg else { return false };
+        let style = self.section_style(cx);
+        d.sections.iter().flatten().any(|&(view, at)| {
+            let own = self.section_style_at(view, at);
+            let untouched = d.first_style.as_ref().is_some_and(|[first, read]| own == *first && style == *read);
+            own != style && !untouched
+        })
+    }
+
     /// The dialog's style for the picked regions (None: the drawing's hatch,
     /// "ANSI31 general (drawing)" at Auto in the drawing's color).
-    fn section_style(&self, cx: &App) -> Option<noshape_model::drawing::SectionHatch> {
+    fn section_style(&self, cx: &App) -> Option<SectionHatch> {
         let d = self.hatch_dlg.as_ref()?;
         let (scale, angle) = (d.scale_value(cx), d.angle_value(cx));
         let default = d.standard == 0 && d.pattern == hatch_pat::default_pattern(0) && (scale - 1.0).abs() < 1e-9 && angle.abs() < 1e-9 && d.drawing_color;
-        (!default).then(|| noshape_model::drawing::SectionHatch {
+        (!default).then(|| SectionHatch {
             at: [0.0, 0.0],
             standard: d.standard,
             pattern: (d.pattern != NO_PATTERN).then_some(d.pattern),
@@ -218,8 +243,8 @@ impl DrawingEditor {
             let Some(v) = dr.sheets.get_mut(self.sheet).and_then(|s| s.view_mut(view)) else { continue };
             // The preview shows the default hatch tan too.
             let st = match (&style, tint) {
-                (Some(h), true) => Some(noshape_model::drawing::SectionHatch { color: Some(hatch_preview()), ..h.clone() }),
-                (None, true) => Some(noshape_model::drawing::SectionHatch { at, standard: 0, pattern: Some(hatch_pat::default_pattern(0)), scale: 1.0, angle: 0.0, color: Some(hatch_preview()) }),
+                (Some(h), true) => Some(SectionHatch { color: Some(hatch_preview()), ..h.clone() }),
+                (None, true) => Some(SectionHatch { at, standard: 0, pattern: Some(hatch_pat::default_pattern(0)), scale: 1.0, angle: 0.0, color: Some(hatch_preview()) }),
                 (s, false) => s.clone(),
             };
             noshape_scene::drawing_tools::set_section_hatch(v, &geo, at, st);
@@ -321,12 +346,16 @@ impl DrawingEditor {
     }
 
     /// Another tool was clicked: the picked regions are made and an edited one keeps its change, as by the tick (live
-    /// hm1227-drw-panelswap-keep, hm1228-drw-paneledit3); with nothing picked or changed the panel just closes.
+    /// hm1227-drw-panelswap-keep, hm1228-drw-paneledit3, a section's hatch -paneledit4); with nothing picked or changed the
+    /// panel just closes.
     pub(crate) fn leave_hatch(&mut self, cx: &mut Context<Self>) {
         let first = self.hatch_first_id();
         let keep = self.hatch_dlg.as_ref().is_some_and(|d| {
+            if d.sections.is_some() {
+                return self.section_hatch_changed(cx);
+            }
             let regions = d.regions(first, cx);
-            d.sections.is_none() && !regions.is_empty() && regions != d.opened
+            !regions.is_empty() && regions != d.opened
         });
         if keep {
             self.accept_hatch(cx);
