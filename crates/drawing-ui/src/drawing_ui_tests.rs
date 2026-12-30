@@ -5616,6 +5616,42 @@ fn the_strip_stands_at_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
     }
 }
 
+/// A sheet in a window of another size keeps its proportions from the first moment on, before its next picture is in.
+#[gpui::test]
+fn a_sheet_is_never_stretched_into_another_size(cx: &mut TestAppContext) {
+    use gpui_kit::{px, size};
+    let (window, editor) = drawing(cx, "sheet-unstretched");
+    real_sheet(cx, window, &editor);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    // The sheet's picture, the one picture shown that large: how much wider and higher than its own size it is painted.
+    let stretch = |cx: &mut gpui_kit::VisualTestContext| {
+        let all = cx.update(|w, _| w.painted_pictures());
+        let large: Vec<_> = all.iter().filter(|p| p.2.width.0 > 400 && p.2.height.0 > 400).collect();
+        assert_eq!(large.len(), 1, "the sheet's picture: {all:?}");
+        let (at, own) = (large[0].0.size, large[0].2);
+        [at.width.0 / own.width.0 as f32, at.height.0 / own.height.0 as f32]
+    };
+    for (i, (w, h)) in [(1700., 900.), (1100., 900.), (1100., 700.), (1700., 900.)].into_iter().enumerate() {
+        cx.simulate_resize(size(px(w), px(h)));
+        draw(&mut cx, window);
+        if i > 0 {
+            assert!(!cx.read(|cx| editor.read(cx).picture_current()), "{w} x {h}: no new picture yet");
+            let [x, y] = stretch(&mut cx);
+            assert!((x / y - 1.).abs() < 0.01, "{w} x {h}: painted {x} wider and {y} higher");
+        }
+        for _ in 0..1500 {
+            if cx.read(|cx| editor.read(cx).picture_current()) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            cx.executor().advance_clock(std::time::Duration::from_millis(50));
+            draw(&mut cx, window);
+        }
+        let [x, y] = stretch(&mut cx);
+        assert!((x - 1.).abs() < 0.01 && (y - 1.).abs() < 0.01, "{w} x {h}: its own picture, {x} by {y}");
+    }
+}
+
 /// A drawing's right panel is dragged between its opening width and all but 408 px of the row, one width for every
 /// panel, kept closed and in every window (live hm1230-panelw-drw); the strip follows its edge.
 #[gpui::test]
