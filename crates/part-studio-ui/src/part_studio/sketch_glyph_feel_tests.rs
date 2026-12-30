@@ -927,6 +927,22 @@ fn a_points_tile_is_hit_where_it_stands_between_pixels(cx: &mut TestAppContext) 
     assert_eq!([23.6, 24.0, 25.0].map(&mut on_margin), [Some(fix), Some(fix), None], "right of the tile's left edge");
 }
 
+/// Live2 hm1223-feel-flange s213 (Show constraints on): a slot's row runs under its corner's Coincident, and the pixel right
+/// of the Coincident as drawn is on the row's Tangent, though the point's tile stands a fraction of a pixel further right.
+#[gpui::test]
+fn the_pixel_right_of_a_corners_tile_is_on_the_tile_under_it(cx: &mut TestAppContext) {
+    let (_window, view) = sketch_with(cx, "glyph-tile-edge", Tool::Select);
+    let (tangent, corner, entity) = (noshape_sketch::ConstraintId(901), noshape_sketch::ConstraintId(902), noshape_sketch::EntityId(903));
+    cx.update(|cx| {
+        view.update(cx, |v, _| {
+            v.ui.glyph_boxes = vec![(tangent, entity, 941.0, 572.0), (corner, entity, 930.02, 565.3)];
+            let at = |x: f64| (v.glyph_under(DVec2::new(x, 582.0)).0, v.glyph_margin_under(DVec2::new(x, 582.0), None));
+            assert_eq!(at(949.0), (Some(corner), Some(corner)), "the Coincident's last pixel");
+            assert_eq!(at(950.0), (Some(tangent), Some(tangent)), "the pixel right of it");
+        })
+    });
+}
+
 /// `build`'s sketch with Show constraints on, no tool and the pointer away: the middle of each tile from the point `build`
 /// returns, in px, left to right.
 fn tiles_round_a_point(cx: &mut TestAppContext, name: &str, build: impl FnOnce(&mut noshape_sketch::Sketch) -> noshape_sketch::EntityId) -> Vec<DVec2> {
@@ -1179,8 +1195,10 @@ fn a_slots_tiles_stand_inside_its_caps(cx: &mut TestAppContext) {
                 let middle = on_screen(center + DVec2::from_angle((start_angle + end_angle) / 2.0) * radius);
                 let inwards = (on_screen(center) - middle).normalize();
                 let row: Vec<DVec2> = v.ui.glyph_boxes.iter().filter(|b| b.1 == e.id).map(|b| DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0)).collect();
-                let centre = row.iter().copied().sum::<DVec2>() / row.len() as f64 - middle;
-                Some((row.len(), centre.dot(inwards), centre.perp_dot(inwards)))
+                // (The row starts 10 px a tile left of its place, its tiles 22 px apart: hm1230-sk-flangetiles.)
+                let first = row.iter().copied().min_by(|a, b| a.x.total_cmp(&b.x))?;
+                let place = first + DVec2::new(10.0 * (row.len() as f64 - 1.0), 0.0) - middle;
+                Some((row.len(), place.dot(inwards), place.perp_dot(inwards)))
             })
             .collect()
     });
