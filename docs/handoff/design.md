@@ -20,11 +20,11 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 
 ## 4b. Loading disc, export banner, list button on the rail: LANDED 01:07 as 542eb0bd16
 
-## 5. The third change: agent/design-third-2 (worktree design-even), ed3a8b3f19, 23 commits on main 03263b59bd
+## 5. The third change: agent/design-third-2 (worktree design-even), f7eb129501, 23 commits, rebased onto main 6ba5b8208e (all as before)
 - Holds HATCH-PREVIEW-DARK, HATCH-COLOR-SQUEEZED, HATCH-UNDER-TAB-BAR, BOM-TABLE-NAME-CUT (Classic too), DXF-LIST-NO-ROOM, TABS-LIST-LOW-WINDOW,
   HISTORY-FILTER-ARROW-TAKES-FOCUS, INSERT-STANDARD-BUTTON-OUT-OF-SIGHT, HISTORY-ROW-MIDDLE-IS-LINK, ASM-IMAGE-SEARCH-TALL and
   DRW-FILE-PICKER-UNDER-TABS, the lead's eight points, and 15 buttons beside fields as high as the field (`measure_beside_fields` in ruler.rs).
-- Two spark tickets, nothing more goes in: 2968974 (~/tmp/design/size47.out: clippy clean, tests running), then 3049615 (size48.out, size48.log: clippy
+- Spark: 2968974 green 02:32 (clippy 0 warnings, 12 crates and the app's tests). Running, nothing more goes in: 3049615 (size48.out, size48.log: clippy
   and tests of the crates touched last, app, proof that the size test fails without the fix (PROOF-48 must not be 0), pictures nib/shots48).
 - Both green: look at shots48 at 200 %, rebase on main (it touches no list button or banner file so far), land, then to the lead: queued sha, pictures
   (one/p43 and shots48), one/notes-third.txt. Landed: `bash one/tick11.sh <sha>`, ASM-IMAGE-SEARCH-TALL with one/tick.py, `bash one/tland.sh "<msg>"`.
@@ -67,9 +67,12 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 - psui: INSERT-RESULTS-AS-LIST-DEAD (P2), APPEARANCE-CUSTOM-COLOR-DEAD (P3), PLAYER-EMPTY-PIXEL-NEW-LOOK. look: the magenta line at
   analysis_tools.rs:1720, Preferences' Tab focus, icon `instances-newer-version` missing in icons/dark, the folder tab's icon outlined.
 
-## 30 Dec 02:20, section 6 now
+## 30 Dec 02:55, section 6 now
 - Also in it: the sample revision list's banner, an export rule's message in red, export errors' texts with tests in every language (export_store.rs),
+  printing and the themes folder (Preferences > Theming; look told) say why in our words, the Theming page's texts in every language,
   the test nothing_beside_an_open_dialog_answers_the_pointer (fails: ticket, check v0.4.122, tell the lead at once if a click gets through too).
-- ymini2 checks it now (chk.tmp.sh: 15 crates, then ui and the size test's own tests; ../chk-lit.log, ../lit-small.log). Then the tests, one ticket at a time.
+- ymini2: 15 crates type-checked, ui 79 and ui-test-support 19 tests green (02:51, before the last three commits). Now seven small crates
+  (../lit-crates.log), then part-studio-ui new_look_tests, drawing-ui + assembly-ui, the app, dialogs_feel_tests ap-own-*, the mixer. Spark's src-a is e26e98a51b.
 - Its "WIP design:" commits need proper messages before landing; drop the commits it shares with the third change when rebasing.
 - Theme export: there is none anywhere in the app. DRAWING-DIALOGS-ENGLISH (P2) filed: about 800 drawing texts have no translation.
+- /root/design-scratch cleaned (list: one/clean-1230.sh); kept one/nib28, one/ico, one/p34, one/p43, scripts and notes.
