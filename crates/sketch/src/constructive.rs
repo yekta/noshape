@@ -22,7 +22,7 @@ use crate::ids::EntityId;
 use crate::sketch::Sketch;
 use crate::solver::SolveOptions;
 use glam::DVec2;
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 /// Components larger than this keep the weighted minimum norm.
 const MAX_UNITS: usize = 60;
@@ -69,7 +69,7 @@ impl Sketch {
     /// one copy per further curve, joined to it by a Coincident; None when
     /// no point is shared.
     fn split_shared_points(&self) -> Option<Sketch> {
-        let mut users: HashMap<EntityId, Vec<EntityId>> = HashMap::new();
+        let mut users: BTreeMap<EntityId, Vec<EntityId>> = BTreeMap::new();
         for e in self.entities().filter(|e| e.kind() != EntityKind::Point) {
             for p in e.point_refs() {
                 // Each curve once (a closed spline lists its first point
@@ -1369,7 +1369,7 @@ impl Sketch {
         use std::f64::consts::{FRAC_PI_2, PI};
         let angle = |u: EntityId| self.placing_line_dir(u).filter(|d| d.length() > 0.0).map(|d| d.y.atan2(d.x).rem_euclid(PI));
         let Some(ak) = angle(k) else { return true };
-        let mut class: HashMap<EntityId, f64> = HashMap::from([(k, 0.0)]);
+        let mut class: BTreeMap<EntityId, f64> = BTreeMap::from([(k, 0.0)]);
         let mut todo = vec![k];
         while let Some(u) = todo.pop() {
             for (x, us) in cons {
@@ -1383,7 +1383,7 @@ impl Sketch {
                 }
                 let v = if us[0] == u { us[1] } else { us[0] };
                 let at = class[&u] + off;
-                if let std::collections::hash_map::Entry::Vacant(e) = class.entry(v) {
+                if let std::collections::btree_map::Entry::Vacant(e) = class.entry(v) {
                     e.insert(at);
                     todo.push(v);
                 }
