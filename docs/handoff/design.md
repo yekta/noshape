@@ -1,27 +1,24 @@
-# design: current state (2026-12-30 14:54 UTC)
+# design: current state (2026-12-30 15:32 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
 ## 0. Now (before anything below)
 The lead wants messages only for blockers, pictures where something visible changed, and "queued". No reply needed otherwise.
-- **Switches at their rows' ends** (own change): queued to land as 698e3bea8a (0.4.125); the lead watches. A red land comes first.
-- **Click targets**: worktree design-next, branch agent/design-lit-3, 0319ec3db5: one squashed commit on the switches,
-  with the lead's assembly panel points. The type check over all crates passed (14:51). Queued on spark, in this order:
-  2503237 (lit6.sh, restarted by the lead behind qa's timing -> ~/tmp/design/lit6.out, "DONE-LIT6"; type check, tests, clippy, app), then 2243078 (litp/litp.sh -> litp.out, "DONE-LITP";
-  pictures in litp/shots; it refuses an app of another source: litp/commit.sums). Then 2513431 (one/litq/litq.sh -> litq.out,
-  "DONE-LITQ"; pictures of 36 changed places litp has no scene for, litq/shots). Source folder: agents/design-rows/src-lit, read when lit6 starts.
-  No scene at all: notifications, updates, input propagation in a Variable Studio, note colour list, material library's own tab with rows, failed export text.
-  On top in the same branch: b64a5169ab (Feature Studio's size tests), dbd1c8066d (Height typed in), e68aeeac2b (tolerance search list).
-  ymini2, unit design-fsn-142710, log one/fsn.run.log: clippy of the whole workspace and the tests of the first two; the third needs its own run
-  after it (dtol.tmp.sh in design-next: part-studio-ui `default_tolerances`, the panels' size test); the first run's clippy also holds e68aeeac2b's files. Then: faults fixed (the `UNLIT` eprintln! in ui-test-support/src/ruler.rs goes), every picture looked at at 200 %,
-  sent to the lead (assembly panel light and dark, each changed place, a list of changed places without a scene) and only after that land.sh.
-  Tell look and qa (names "Edges", "Select a DWT").
-- **Height in the assembly's Configurations box** (ASM-CONFIG-VARIABLE-NOT-TYPED): coded (dbd1c8066d); live says it is typed, right-aligned, in the
-  panel's order. Not landed before live's second answer (Enter, Tab, Escape, no number, out of range, Undo).
-- **Select default tolerances**: search list coded (e68aeeac2b, DEFAULT-TOLERANCES-SEARCH-LIST). The tabs (DEFAULT-TOLERANCES-TABS-EMPTY) wait for
-  live: what a picked Variable Studio does (REQUESTS.md 12-30).
-- **DRAWING-DIALOGS-ENGLISH**: landed (b3a1f09508), qa told.
+- **Switches at their rows' ends**: LANDED (3a250abe9f).
+- **Click targets**: worktree design-next, branch agent/design-lit-3, rebased onto 34343a9f34 (tag before: design-lit3-pre-main-1545). Seven commits:
+  2e4226bb2a click targets, e4408d46db + aa9bcbe8e9 Feature Studio size tests, 2ab092f61f + c067a4ca5e the Configurations box (typed variable, Escape, Undo),
+  63aeeebc2b tolerance search list, 53d901822c twelve alignment faults. Both picture sets (one/litp/p, one/litq/p, light and dark) are looked at at 200 %
+  and told to the lead with their paths.
+  Waiting: spark ticket 2607942 (lit7.sh, all tests of the state before the rebase -> ~/tmp/design/lit7.out, "DONE-LIT7") and ymini2 unit design-cfgv
+  (rebased state: workspace clippy and nine crates' tests -> /root/design-scratch/one/cfgv.run.log, "CFGV-DONE"). Count the tests.
+  Then: faults fixed, the `UNLIT` eprintln! in ui-test-support/src/ruler.rs removed, rebase, guard, land.sh, sha to the lead.
+  After landing: tell look (fold_title, word_button, link_words; files of theirs that changed) and qa (names "Edges", "Select a DWT").
+  Changed places without a scene: notifications, updates, input propagation in a Variable Studio, note colour list, filled material library tab,
+  a failed export's text, Image properties.
+- **Tickets to tick when landed**: ASM-CONFIG-VARIABLE-NOT-TYPED (live2's answer is in, two takes alike; open: Undo over a refused value),
+  DEFAULT-TOLERANCES-SEARCH-LIST, IMPORT-DIALOG-CHECKBOXES-HIGH, ADJUST-LINESTYLE-HINT-OVER-EDGE, INSERT-IMAGE-DONE-ON-PICTURE (check at 900x560).
+  DEFAULT-TOLERANCES-TABS-EMPTY waits for live (REQUESTS.md 12-30).
 - **After the click targets are on main**: rsync main to spark ~/agents/design-next/src-main, then two tickets, both pids to the lead:
   one/main/base41.sh (all UI tests with New as the default, pics38's and scenes50's screens) and one/main/aud40.sh (New against Classic for speed).
 
