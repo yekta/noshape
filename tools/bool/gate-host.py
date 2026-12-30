@@ -84,9 +84,21 @@ SHELLS_KNOWN = {"1b21da33027c1317"}
 # notch down to the hollow at a corner had passed all of the gate): the Shell corpus, and qa's Shell picks as the kernel
 # gets them (NOSHAPE_DUMP_OPS), inward and outward. One with a point under less than 98 % of its wall fails the gate.
 SHELL_PICKS = f"{CORPORA}/shell-picks"
+# The twenty notched bodies themselves (built/) with their cases, and two with walls too thick (thick*): the measuring has
+# to find every one, or it can't be trusted.
+SHELL_NOTCHED = f"{CORPORA}/shell-notched"
 # Shells whose thin points (walls) or thick ones (blocks) are right (each looked at, and why): how many of them there may be.
-# (100, 103, 112, 116, 12-30: the part itself is broken there, an edge of its ceiling 0.73 mm outside its own flare.)
-WALLS_KNOWN = {"walls 100": 15, "walls 103": 15, "walls 112": 33, "walls 116": 33}
+# (112, 116: the part itself is broken there, an edge 0.73 mm outside its own flare. 168, 169: the walls' mitred spike off
+# a rib that runs out to nothing. 157, 202, 203: mitred beside free-form faces,
+# which the check can't run on. In the corpus: 1b21da33, bf37be35, 34128ac8 the corner of a needle-sharp tip that stays,
+# up to 0.01 mm off its faces. Faults, each with its ticket: 06c4d99b, 9405eb7d, 84e1d0dc, abf39e20 no wall at the bottom
+# line of a groove that ends in a cusp (SHELL-CUSP-GROOVE); 0fc994fb, 81cca620 a small bevel's wall runs on past the
+# bevel's end, 0.14 mm more wall in a corner (SHELL-BEVEL-WALL-RUNS-ON).)
+WALLS_KNOWN = {"walls 112": 33, "walls 116": 33, "walls 157": 1, "blocks 157": 209, "blocks 168": 175, "blocks 169": 175,
+               "blocks 202": 89, "blocks 203": 89,
+               "walls 1b21da33027c1317": 5, "walls bf37be3515210bc5": 9, "walls 34128ac8edc70e58": 6, "blocks 34128ac8edc70e58": 6,
+               "walls 06c4d99bce09d48c": 662, "walls 9405eb7d5c17bde1": 662, "walls 84e1d0dc1be3fcb5": 1254, "walls abf39e203b00b604": 1254,
+               "blocks 0fc994fb17159c7a": 92, "blocks 81cca6203903c673": 92}
 # Replay cases allowed to differ at the Boolean alone (the lead's ruling each; the feature's final result is pinned by a
 # T1): said, not failed.
 SLAB_VERTEX_OFF_PLANE = (
@@ -692,15 +704,22 @@ def hollows_lost(base, new):
 
 
 def walls(kbin):
-    """(how many Shells were measured, {shell: its wrong points in words}) of the Shell corpus and the picks."""
+    """(how many Shells were measured, {shell: its wrong points in words}) of the Shell corpus and the picks, at the app's scale."""
     many, thin = 0, {}
-    for name, d in (("corpus", SHELLS), ("pick", SHELL_PICKS)):
+    for name, d in (("corpus", SHELLS), ("pick", SHELL_PICKS), ("notched", SHELL_NOTCHED)):
         if not os.path.isdir(d):
+            if name == "notched" and os.path.isdir(SHELL_PICKS):
+                thin["notched"] = f"{d} is missing: nothing shows that the measuring finds a wrong body"
             continue
-        r = subprocess.run([kbin, "shell::shell_corpus_probe", "--exact", "--ignored", "--nocapture"], env=dict(os.environ, SHELL_CORPUS=d, SHELL_WALLS="1"),
-                           capture_output=True, text=True, timeout=7200)
+        env = dict(os.environ, SHELL_CORPUS=d, SHELL_WALLS="1", SHELL_SCALE="1000", **({"SHELL_BUILT": f"{d}/built"} if name == "notched" else {}))
+        r = subprocess.run([kbin, "shell::shell_corpus_probe", "--exact", "--ignored", "--nocapture"], env=env, capture_output=True, text=True, timeout=7200)
         said = [w for w in (l.split() for l in r.stdout.splitlines()) if len(w) >= 5 and w[0] in ("walls", "blocks")]
         got = {w[1] for w in said if w[0] == "walls"}
+        if name == "notched":
+            cases = {f[:-4] for f in os.listdir(d) if f.endswith(".txt")}
+            thin.update({f"notched {k}": "a body known wrong isn't found any more" for k in cases - {w[1] for w in said
+                         if int(w[2]) > 0 and w[0] == ("blocks" if w[1].startswith("thick") else "walls")}})
+            continue
         built = sum(l.startswith("case ") and " ok " in l for l in r.stdout.splitlines())
         many += len(got)
         if r.returncode or built != len(got) or not got:
@@ -1155,10 +1174,10 @@ def main():
                 info.append(f"shells' hollows: none lost in {(hollow.get('read') or [0, 0])[1]} built shells, nor in {many} made-up ones")
             measured, thin = hollow.get("walls") or (0, {})
             if thin or count and not measured:
-                why.append(f"{len(thin)} of {measured} Shells have a wall too thin: " + "; ".join(f"{k} ({v})" for k, v in sorted(thin.items())[:20]))
+                why.append(f"{len(thin)} faults in the walls of {measured} Shells: " + "; ".join(f"{k} ({v})" for k, v in sorted(thin.items())[:20]))
                 blind = True
             else:
-                info.append(f"shells' walls: none too thin in {measured} Shells")
+                info.append(f"shells' walls: all right in {measured} Shells")
             if (worse or lost or blind or count == 0 and here) and verdict != "FAIL":
                 verdict = "FAIL"
         # (Main's saved documents: none when both sides' suites are one build, which then can't differ.)

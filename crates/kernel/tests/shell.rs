@@ -1379,11 +1379,33 @@ fn off_surface(f: &Shape, p: DVec3) -> f64 {
 /// How deep `p`, `d` from the kept faces, lies in the wall: less than `d` in a mitred corner, under all the kept faces
 /// of an edge or a corner nearby run on.
 fn mitred_depth(ends: &[(Shape, BoundingBox, Vec<Shape>)], p: DVec3, d: f64, t: f64) -> f64 {
-    let reach = (3.0 * t).max(1.3 * d);
+    let reach = (5.0 * t).max(1.3 * d);
     let near = ends.iter().filter(|(_, b, _)| p.distance(p.clamp(b.min, b.max)) < reach);
     near.fold(d, |m, (e, _, faces)| {
         let under = faces.iter().fold(0.0, |h: f64, f| if h < m { h.max(off_surface(f, p)) } else { h });
         if under < m && point_distances(&[p], e).is_ok_and(|x| x[0] < reach) { under } else { m }
+    })
+}
+
+/// Whether `p`, a thick wall by the distances to the part's faces, has a kept face's plane or quadric over it within
+/// the wall after all: the part ends there (the distances miss a face whose boundary crosses itself), or the face runs
+/// on there past the opening beside `p`.
+fn under_a_wall(part: &Shape, kept: &[Shape], p: DVec3, opening: f64, t: f64) -> bool {
+    kept.iter().any(|f| {
+        let quadric = matches!(f.face_surface(), Ok(Surface::Plane(_) | Surface::Cylinder { .. } | Surface::Cone { .. } | Surface::Sphere { .. } | Surface::Torus { .. }));
+        let d = if quadric { off_surface(f, p) } else { f64::INFINITY };
+        if d > 1.02 * t {
+            return false;
+        }
+        let h = 1e-3 * t;
+        let slope = DVec3::AXES.map(|a| (off_surface(f, p + a * h) - off_surface(f, p - a * h)) / (2.0 * h));
+        let up = DVec3::from_array(slope).normalize_or_zero();
+        let side = |k: f64| part.classify_point(p - up * (d + k * t), 1e-4 * t).unwrap();
+        match (side(0.01), side(-0.01)) {
+            (PointClass::Inside, PointClass::Outside) | (PointClass::Outside, PointClass::Inside) => true,
+            (PointClass::Outside, PointClass::Outside) => opening < 1.02 * t,
+            _ => false,
+        }
     })
 }
 
@@ -1422,13 +1444,22 @@ fn wrong_walls(part: &Shape, removed: &[Shape], t: f64, result: &Shape, per: usi
         let around = e.bounding_box(false).ok()?;
         (!faces.is_empty()).then_some((e, around, faces))
     }).collect();
+    // (OCCT now and then misses the face a point lies on, and gives the way to its edge: a hair beside it's found.)
+    let measured = |p: DVec3, d: f64| {
+        let beside: Vec<DVec3> = [DVec3::X, DVec3::Y, DVec3::Z].iter().flat_map(|&a| [p + a * 8e-3 * t, p - a * 8e-3 * t]).collect();
+        let near = point_distances(&beside, &Shape::compound(&kept)).unwrap().into_iter().fold(d, f64::min);
+        if d - near > 2e-2 * t { near } else { d }
+    };
     let (mut thin, mut thick) = (Vec::new(), Vec::new());
     for ((&p, d), o) in points.iter().zip(deep).zip(opening) {
         if d > 1e-2 * t && d < 0.98 * t && o > 1.6 * t && !on_removed(p) {
-            thin.push((p, d));
+            let d = measured(p, d);
+            if d > 1e-2 * t {
+                thin.push((p, d));
+            }
         } else if d > 1.02 * t && !on_removed(p) {
             let m = mitred_depth(&ends, p, d, t);
-            if m > 1.02 * t {
+            if m > 1.02 * t && !under_a_wall(part, &kept, p, o, t) && measured(p, d) > 1.02 * t {
                 thick.push((p, m));
             }
         }
@@ -2179,7 +2210,7 @@ fn shellhang_shell5_strip_probe() {
 /// thickness <t> outward <0|1> method <m>"): each case's volume, faces, time, path, edges, vertices and history digest,
 /// one line per case, on 4 threads (or SHELL_THREADS; tools/bool/gate-host.py's Shell check: ours against NOSHAPE_BOOL_RUST=0). SHELL_RESULTS=<dir>
 /// also writes each result there; SHELL_WALLS=1 measures each result's walls (say_walls); SHELL_SCALE=<k> sets the working
-/// scale.
+/// scale, SHELL_SECONDS=<s> how long a Shell may take. SHELL_BUILT=<dir> only measures the walls of the results in there.
 #[test]
 #[ignore = "T2: corpus probe"]
 fn shell_corpus_probe() {
@@ -2203,8 +2234,17 @@ fn shell_corpus_probe() {
                 let Some(head) = spec.lines().find(|l| l.starts_with("shell ")) else { continue };
                 let w: Vec<&str> = head.split_whitespace().collect();
                 let (t, out) = (w[2].parse::<f64>().unwrap(), w[4] == "1");
+                if let Some(built) = std::env::var_os("SHELL_BUILT") {
+                    let name = txt.file_stem().unwrap().to_string_lossy().to_string();
+                    say_walls(&name, &solid, &rm, t, &read_brep(&std::path::Path::new(&built).join(format!("{name}.brep"))).unwrap());
+                    continue;
+                }
                 let t0 = std::time::Instant::now();
-                let r = shell_solid(&solid, &rm, t, if out { ShellSide::Outside } else { ShellSide::Inside }, if std::env::var_os("SHELL_SHEETS").is_some() { ShellMethod::Sheets } else { ShellMethod::Auto });
+                let shelled = || shell_solid(&solid, &rm, t, if out { ShellSide::Outside } else { ShellSide::Inside }, if std::env::var_os("SHELL_SHEETS").is_some() { ShellMethod::Sheets } else { ShellMethod::Auto });
+                let r = match std::env::var("SHELL_SECONDS").ok().and_then(|n| n.parse().ok()) {
+                    Some(seconds) => with_blend_budget(seconds, shelled),
+                    None => shelled(),
+                };
                 let ms = t0.elapsed().as_secs_f64() * 1e3;
                 let name = txt.file_stem().unwrap().to_string_lossy().to_string();
                 match r {
@@ -3743,15 +3783,49 @@ fn a_drafted_housing_isnt_opened_at_its_bottom_with_walls_too_thick() {
 }
 
 /// The same housing opened at its lug's side: the lug's cones have left-handed frames, and OCCT offsets those to the wrong side.
+/// Its other lugs' undersides run smoothly into the ring's: the slits over them, under 1 mm high, are hollow too.
 #[test]
 #[ignore = "T2: ~30 s"]
 fn a_housing_whose_cones_are_left_handed_opens_at_its_lug() {
     set_working_scale(1000.0).unwrap();
     let part = read_brep(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/housing-draft-input.brep")).unwrap();
-    let r = with_blend_budget(600.0, || shell_solid(&part, &[part.faces()[20].clone()], 1e-3, ShellSide::Inside, ShellMethod::Auto));
+    let open = [part.faces()[20].clone()];
+    let r = with_blend_budget(600.0, || shell_solid(&part, &open, 1e-3, ShellSide::Inside, ShellMethod::Auto));
     let r = r.unwrap_or_else(|e| panic!("{e} by {}", last_shell_ways())).shape;
     let v = vol(&r) * 1e9;
-    assert!(r.is_valid() && (v - 1151.0463).abs() < 0.02, "{v} mm3 by {}", last_shell_ways());
+    assert!(r.is_valid() && (v - 1138.0002).abs() < 0.02, "{v} mm3 by {}", last_shell_ways());
+    let (thin, thick, of) = wrong_walls(&part, &open, 1e-3, &r, 100);
+    assert!(thin.is_empty() && thick.is_empty(), "of {of} points {} thin, {} thick: {:?}", thin.len(), thick.len(), thin.iter().chain(&thick).next());
+}
+
+/// A made-up drafted housing opened at the side of one of its four lugs (0-based face 3), and at its bottom (0), against
+/// live's volumes and faces (12-30): the lug's hollow runs into the ring's beside the ring's wall, and where the lugs are
+/// solid (1.6 mm) the opened side stays shut.
+#[test]
+#[ignore = "T2: ~40 s each"]
+fn a_made_up_housing_opens_at_its_lugs_side_as_live() {
+    let part = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/housing-lugs-input.brep");
+    let live = [(3, 1.0, 4016.666, 46), (3, 1.2, 4724.744, 46), (3, 1.45, 5524.948, 53), (3, 1.6, 5941.371, 37), (0, 0.5, 1519.055, 46), (0, 1.0, 2952.121, 46)];
+    let wrong: Vec<String> = std::thread::scope(|s| {
+        let runs = live.map(|(face, mm, volume, faces)| {
+            let part = &part;
+            s.spawn(move || {
+                set_working_scale(1000.0).unwrap();
+                let part = read_brep(part).unwrap();
+                let (open, t) = ([part.faces()[face].clone()], mm * 1e-3);
+                let r = match with_blend_budget(600.0, || shell_solid(&part, &open, t, ShellSide::Inside, ShellMethod::Auto)) {
+                    Ok(r) => r.shape,
+                    Err(e) => return Some(format!("face {face} {mm} mm: {e} by {}", last_shell_ways())),
+                };
+                let v = vol(&r) * 1e9;
+                let (thin, thick, _) = wrong_walls(&part, &open, t, &r, 100);
+                let right = r.is_valid() && (v - volume).abs() < 0.15 && r.faces().len() == faces && thin.is_empty() && thick.is_empty();
+                (!right).then(|| format!("face {face} {mm} mm: {v:.3} mm3, {} faces, live {volume}, {faces}; {} thin, {} thick", r.faces().len(), thin.len(), thick.len()))
+            })
+        });
+        runs.into_iter().filter_map(|h| h.join().unwrap()).collect()
+    });
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
 /// A sprocket opened at one of its teeth's sides, 1 mm walls: a face that stays gets no slab, and its wall comes from its
