@@ -1919,7 +1919,7 @@ pub fn nudged_panel(panel: impl IntoElement, offset: Point<Pixels>) -> AnyElemen
 pub const RIGHT_PANEL_MIN: f32 = 229.;
 const OPENING_SHARE: f32 = 0.382;
 /// The part of a panel, gutter included, that a narrower window takes only once the graphics are at their narrowest.
-const PANEL_KEEP: f32 = 400.;
+const PANEL_KEEP: f32 = 395.;
 /// What the graphics area keeps beside a panel (live: the list's splitter stops there too).
 const GRAPHICS_KEEP: f32 = 160.;
 
@@ -2028,21 +2028,22 @@ struct Fitted {
 }
 
 impl Fitted {
-    /// The panel in a row `row` px wide with `beside` px next to it and the graphics: of what a narrower row loses, it
-    /// gives up its width over 400 px to the graphics' whole, and the rest once they are down to 160 px. A wider row
-    /// goes to the graphics (live hm1230-panelw-win, 15 widths).
-    fn in_row(self, row: f32, beside: f32) -> Self {
+    /// The panel in a row `row` px wide with `beside` px next to it and the graphics: what the row loses or gains is
+    /// shared by its width over [`PANEL_KEEP`] and the graphics' whole, and it gives up the rest once they are down to
+    /// 160 px (live hm1230-panelw-win, -ps). Without `grows` all that a wider row gains is the graphics' (a Variable
+    /// Studio's table, -vs).
+    fn in_row(self, row: f32, beside: f32, grows: bool) -> Self {
         let over = (self.width - PANEL_KEEP).max(0.);
         let graphics = (self.row - beside - self.width).max(0.);
-        let lost = (self.row - row).max(0.);
+        let lost = if grows { self.row - row } else { (self.row - row).max(0.) };
         let shared = if over > 0. { self.width - lost * over / (over + graphics) } else { self.width };
         Fitted { row, width: shared.min(row - beside - GRAPHICS_KEEP).max(RIGHT_PANEL_MIN + RIGHT_GUTTER), ..self }
     }
 }
 
 /// Sets the width of the right panel of a studio in `window` before it is drawn. `list` is the tab whose list stands in
-/// the row, `margin` what else does.
-pub fn fit_right_panel(fit: &mut RightFit, open: bool, list: Option<noshape_model::document::TabId>, margin: f32, window: &Window) {
+/// the row, `margin` what else does; `grows`: the panel gets its share of a wider window.
+pub fn fit_right_panel(fit: &mut RightFit, open: bool, list: Option<noshape_model::document::TabId>, margin: f32, grows: bool, window: &Window) {
     if let Some(tab) = list {
         LEFT_ROOM.with(|m| m.borrow_mut().remove(&tab.0));
     }
@@ -2060,7 +2061,7 @@ pub fn fit_right_panel(fit: &mut RightFit, open: bool, list: Option<noshape_mode
         Fitted { row, width, set }
     };
     let beside = margin + list.map_or(0., left_panel_w);
-    let fitted = fit.0.filter(|f| f.set == set).unwrap_or_else(opened).in_row(row, beside);
+    let fitted = fit.0.filter(|f| f.set == set).unwrap_or_else(opened).in_row(row, beside, grows);
     fit.0 = Some(fitted);
     FITTED_W.set((fitted.width - RIGHT_GUTTER).round());
     if let Some(tab) = list {
@@ -2561,20 +2562,30 @@ mod right_panel_tests {
         (a - b).abs() <= 3.5
     }
 
-    /// Live hm1230-panelw-win: the panel and the graphics share what a narrower window takes, and a wider one gives it
-    /// all to the graphics.
+    /// Live hm1230-panelw-win: the panel and the graphics share what a narrower window takes; once the panel is down to
+    /// what it keeps, a wider one gives it all to the graphics.
     #[::core::prelude::v1::test]
     fn a_narrower_window_takes_from_the_panel_and_the_graphics() {
         let opened = |window: f32| Fitted { row: row(window), width: row(window) * OPENING_SHARE, set: 0 };
         assert!(near(opened(1920.).width, 718.) && near(opened(1200.).width, 443.));
         let mut at = opened(1920.);
         for (window, width) in [(1800., 688.), (1600., 638.), (1400., 588.), (1200., 538.), (1100., 513.), (1000., 488.), (900., 463.), (800., 393.), (1200., 393.), (1920., 393.)] {
-            at = at.in_row(row(window), LIST);
+            at = at.in_row(row(window), LIST, true);
             assert!(near(at.width, width), "a window of {window}: {} not {width}", at.width);
         }
-        for (width, narrower) in [(759., [554., 469.]), (427., [413., 408.]), (400., [400., 400.]), (300., [300., 300.])] {
+        for (width, list, narrower) in [(759., LIST, [554., 469.]), (427., 281., [409., 401.]), (400., LIST, [398., 398.]), (300., LIST, [300., 300.])] {
             let at = Fitted { row: row(1919.), width, set: 0 };
-            assert!(near(at.in_row(row(1200.), LIST).width, narrower[0]) && near(at.in_row(row(1200.), LIST).in_row(row(900.), LIST).width, narrower[1]), "{width}");
+            assert!(near(at.in_row(row(1200.), list, true).width, narrower[0]) && near(at.in_row(row(1200.), list, true).in_row(row(900.), list, true).width, narrower[1]), "{width}");
+        }
+    }
+
+    /// Live hm1230-panelw-win and -ps, the sheet metal table: a panel still wider than what it keeps grows again.
+    #[::core::prelude::v1::test]
+    fn a_wider_window_gives_a_wide_panel_its_share() {
+        for (width, windows, grown) in [(443., &[1200., 900., 1920.][..], 509.), (760., &[1920., 1200., 900., 1920.][..], 762.)] {
+            let start = Fitted { row: row(windows[0]), width, set: 0 };
+            let at = windows.iter().fold(start, |at, w| at.in_row(row(*w), LIST, true));
+            assert!((at.width - grown).abs() <= 5., "{width}: {} not {grown}", at.width);
         }
     }
 
@@ -2582,10 +2593,10 @@ mod right_panel_tests {
     #[::core::prelude::v1::test]
     fn the_panel_gives_way_to_the_least_graphics() {
         let wide_list = Fitted { row: row(1919.), width: 717., set: 0 };
-        assert_eq!(wide_list.in_row(row(1200.), 959.).width, RIGHT_PANEL_MIN + RIGHT_GUTTER);
+        assert_eq!(wide_list.in_row(row(1200.), 959., true).width, RIGHT_PANEL_MIN + RIGHT_GUTTER);
         let table = Fitted { row: row(1919.), width: row(1919.) - GRAPHICS_KEEP, set: 0 };
         let at = [1200., 900., 1919.].map(|w| w);
-        let widths: Vec<f32> = at.iter().scan(table, |t, w| { *t = t.in_row(row(*w), 0.); Some(t.width) }).collect();
+        let widths: Vec<f32> = at.iter().scan(table, |t, w| { *t = t.in_row(row(*w), 0., false); Some(t.width) }).collect();
         assert_eq!(widths, [1000., 700., 700.]);
     }
 }

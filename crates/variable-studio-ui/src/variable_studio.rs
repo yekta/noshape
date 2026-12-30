@@ -1877,7 +1877,7 @@ impl VariableStudioView {
         let raw = self.studio(cx).cloned().unwrap_or_default();
         let configured = !raw.configuration.is_empty();
         let left = if configured && !self.cfg_box_collapsed { f32::from(variable_config::config_box_w()) } else { 0. };
-        crate::ui::fit_right_panel(&mut self.right_fit, self.config_open, None, left + noshape_ui::sheet_sides(), window);
+        crate::ui::fit_right_panel(&mut self.right_fit, self.config_open, None, left + noshape_ui::sheet_sides(), false, window);
         let panel = if self.config_open { Some(self.render_config_panel(&raw, window, cx)) } else { None };
         let config_box = if self.cfg_box_collapsed { None } else { self.render_config_box(&raw, cx) };
         // The box's edge toggle (live vs-914 x 627–659, centred).
