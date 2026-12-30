@@ -30,24 +30,27 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-30 13:20 UTC; older history: git log of this file)
-- **On main since the 12-29 list:** psui-toolhelp 03263b59bd, the dimension on the Origin 0b38ffe98c (0.4.124). Properties… of a linked assembly and Replicate's message 6d6cb4fa.
+## NOW (12-30 13:56 UTC; older history: git log of this file)
+- **On main since the 12-29 list:** psui-toolhelp 03263b59bd, the dimension on the Origin 0b38ffe98c, the other tabs' Redo 6d33604176, the strip's edge 01ed7ad3b2, configuration ids b982a411f8, Use's edge middle
+  3c8cd0961b, the Origin beside a far round edge fd9e0f007c, the squeezed view 2bdbb3fa, Measure's place e37e1601da (88d3d1de71 is 0.4.124's commit; it holds all of these).
 - **Lead 12-30 08:38:** message the lead only for a decision, a blocker, pictures to check, or work that is finished and queued. Progress goes in here.
-- **Lead 12-30 13:15: queue nothing of 0.4.125 until the lead says 0.4.124's commit is picked** (only psui-measplace is queued). Work that needs no machine first; at most 3 worktrees.
-- Worktrees left: psui-dragundo, -measplace (goes when Measure has landed), -varuser, -handoff. The others are branches (parked/<branch>; the joined test tree psui-trio only local).
-- **In the lead's order, each parked as parked/<branch>; a sha and one release line to the lead per landing:**
-  0. **Landed 12-30:** the other tabs' Redo 6d33604176, the strip's edge 01ed7ad3b2, configuration ids b982a411f8, Use's edge middle 3c8cd0961b (sha to qa, replay hm1220-edgepick-use-iso on a green after it). The Origin beside a far round edge fd9e0f007c, the New-look check of the tests 363663dfc9 (qa runs orgpx.py on the Origin). Ball 90bf0ebdba, a drawing's break line and first-view scale f0db43279e (10:37). Change configuration and Replace… on a row of the Sheets panel b3c7d34d71 (11:26).
-  1. psui-squeeze landed 11:45 as 2bdbb3fa (VIEW-SQUEEZED-UNTIL-NEXT-PICTURE, for 0.4.124).
-  2. psui-measplace a28756c820 (Measure's place in an assembly, STATE-REPLICATE-COPIES, MEASURE-CARD-PANEL-GAP-NEW-LOOK): in the land queue's check since 12:43. Landed: qa replays rp517-copy-row-tip, one line to design, look at MEASURE-DIALOG-OVER-OPEN-PANEL again.
-  3. psui-varuser 796ae7c3d5 (the drawing's, assembly's and Variable Studio's right panels draggable, panel and graphics share a window made narrower or wider). Compared with live's recorded widths 13:1x: a window made wider gave all to the graphics in ours, live gives a panel over 395 px its share; fixed with tests, not run yet: ymini dp10 then dp11 (psui-fsk9/out/dp11.log "DP11-DONE"). Before that fix: 1,627 of part-studio-ui's 1,641 passed, 14 ignored, one red (Configurations' cut "Default: …" 4 px from "Configure features") fixed in 2ef4a8ea1d; the other crates green. Pictures on spark (panelpics/pp.log). Rerun part-studio-ui, assembly-ui, app-core whole after the rebase.
-  4. psui-longedge 42f3a29eaa (DIM-ORIGIN-ON-LONG-EDGE) and psui-rowmulti 8420393cf3 (DRW-SHEETS-SEVERAL-ROWS): tested whole, clippy clean, ready to queue. psui-bomrow 21fd99b211 (the parts list's top row in two lines): tests green, pictures queued on spark (bompics/bp.log), the wrap width waits for live2's take 2.
-  5. psui-var4 490b797ecd (USE-EDGE-REACH-BELOW-LOW-FACE): tested whole (1,649 passed or ignored), clippy clean, ready to queue.
-  5b. psui-dragundo 365ad2f807 (SKETCH-DRAG-UNDO-FALLS-SHORT-UNDER-LOAD): fix and two tests written, not run yet; queued on ymini2 after tr3 (psui-m2/out/du.log "DU-DONE": first without the fix, then clippy and the whole crate in parts). Then land, qa replays hm1228-sk-ofsdragsrc. duw.sh starts v3s.sh (store, model-core, ops for var3) after it.
-  6. psui-dockquit 6f91ba275b (.github only): the Dock's Quit in the release check, behind the others; tell qa of the input `dock_quit`.
-  7. psui-fskeep 60dba99862 (branch only): unit psui-v3 runs on vibe2 (fsk/v3.log "V3-DONE"); only after bool's OK. The "after" run ended without an answer at 11:16 about 3 minutes into the feature list, cause unknown (killed for memory or crashed): run.py now prints the exit code; the same step ran past that point in the next run. Once more with fsk/after-again.sh (vibe2 ~/tmp/psui/gog2, delete afterwards). No landing before this is explained. The same step came once more: unit psui-after-again (fsk/after-again.log "AFTER-DONE").
-  8. psui-var3 ea57b2843d (on psui-var4): the five variable tickets in one commit; part-studio-ui green; store, model-core and ops run on ymini2 after dragundo (psui-m2/out/v3s.log "V3S-DONE"); lands last, then tell qa.
+- **Lead 12-30 13:48: 0.4.124 is picked; psui-var4 may be queued now, psui-var3 once store, model-core and ops are green.** At most 3 worktrees.
+- **For 0.4.125, each parked as parked/<branch>; a sha and one release line to the lead per landing:**
+  1. psui-var4 4b8e9906aa (USE-EDGE-REACH-BELOW-LOW-FACE): land.sh since 13:49. Then replay hm1220-edgepick-use13-tilt.
+  2. psui-edgerow 6082d58cde (DIM-ORIGIN-ON-LONG-EDGE, DRW-SHEETS-SEVERAL-ROWS): land.sh since 13:49.
+  3. psui-var3 ea57b2843d (on psui-var4): five variable tickets in one commit; part-studio-ui green; store, model-core, ops on ymini2 after dragundo (psui-m2/out/v3s.log "V3S-DONE"). Lands after var4, then tell qa.
+  4. psui-varuser 796ae7c3d5 (right panels of drawings, assemblies and Variable Studios draggable; PANEL-SHARE-IN-A-NARROW-WINDOW): clippy and 86 panel tests green (DP10); the rest on ymini (psui-fsk9/out/dp11.log
+     "DP11-DONE"), pictures on spark (panelpics/pp.log "PP-DONE"). After the rebase the three crates whole.
+  5. psui-dragundo 365ad2f807 (SKETCH-DRAG-UNDO-FALLS-SHORT-UNDER-LOAD): without the fix both tests fail (4 steps instead of 3); clippy clean; the crate runs in five parts (psui-m2/out/du.log "DU-DONE"). The log's "with
+     the fix" line ran 0 tests (wrong filter), so look for both tests by name in du-ps-*.out. Then qa replays hm1228-sk-ofsdragsrc.
+  6. psui-bomrow 21fd99b211 (ASM-BOM-TOP-ROW-CUT-NEW-LOOK): tests green, pictures on spark (bompics/bp.log "BP-DONE"); the wrap width waits for hm1230-bomrow take 2.
+  7. psui-cfgvar e8a26a371b (ASM-CONFIG-VARIABLE-NOT-TYPED): the assembly's box gets the Part Studio's field (shared: app-core config_field.rs). Tests on ymini after dp11 (cv1.log "CV1-DONE"). Lands only when live2 has
+     seen a field in live's box; whether a value change is an Undo step there is asked too (ours: no, as for a list).
+  8. psui-dockquit 6f91ba275b (.github only): the Dock's Quit in the release check; tell qa of the input `dock_quit`.
+  9. psui-fskeep 60dba99862: units psui-v3 (fsk/v3.log "V3-DONE") and psui-after-again (fsk/after-again.log "AFTER-DONE") wait for vibe2's slot. Lands only after bool's OK, and not before the run that ended without an
+     answer at 11:16 is explained.
+- Worktrees: psui-var4, -edgerow, -varuser, -cfgvar, -handoff. The others are branches (parked/<branch>).
 - VAR-UNDO-AFTER-CANCEL-STEPS: needs two more takes from live2: one and three table edits undone before ✗.
-- MEASURE-DIALOG-OVER-OPEN-PANEL: ours hangs at the place an earlier drag had left in live's lane (279 / 13 px); live2 is asked (REQUESTS 12-30 05:46) for the place without a stored one. The Part Studio's rule is the bottom-right corner.
 - Variables, live's rules (live2): a new row goes directly before the open feature, values at once, the dialog stays; a table row is two Undo steps, Create variable one; Undo in an open sketch goes by time over sketch steps
   and rows in one list, and stops at the state it was opened in; ✗ keeps the rows.
 - Owed after desk: REST-POINTER-AFTER-LOAD with qa's restload2.py, empty cache, with and without the fix in turns (local machine, only when its load is low); replay hm1224-edgemid2.
@@ -83,7 +86,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - **Replays still owed:** hm1225-drw-breakdrag (s27, s34), hm1226-asm42-seed58, boxhist -n0 -n1 -pp1 -pp2, pointpick, tk3's, hm1221-userflow3 (s109 too), hm1227-cfg-mass4 s8;
   SPLIT-SKETCH-PICKS-WRONG-SKETCH and FILLET-BOX-TAKES-TWO close after replays. The other open psui tickets are coded.
 - **How to run:** tests on ymini (one ticket, at most 40 min, target psui-undo), pictures and takes on spark through ~/bin/slot, nothing new on vibe2.
-  Worktrees psui-bom, psui-next3 (code), psui-handoff (docs).
+  A crate whole goes in parts (shards.sh), so the Macs' memory guard leaves it alone.
 - **live2 10:5x, cfgasm5 t1 (CONFIRMED 13:08, built on psui-linkused e38964c73f; whether the other row's views are set too: three-value take from 12-30), the Sheets panel's configuration rows:** Change configuration… opens at that row's own value; when two rows end at one
   configuration they become one at once, the changed row's views last beneath it; one Undo brings both back, the undone group's row first. NOT proven: whether a row's change sets
   the other row's views too (a take with three values comes); don't build on either.
