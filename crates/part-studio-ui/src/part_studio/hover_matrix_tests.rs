@@ -5970,6 +5970,68 @@ fn variables_made_and_changed_with_the_sketch_open_leave_the_flaps_angle_on_its_
     assert!(far < 0.030, "the 45 deg stands round the picked arc's centre, not {} mm off", far * 1e3);
 }
 
+/// The user's own steps (12-29): two variables made in the table over the open sketch, one used in a dimension and
+/// changed, then ✗, Undo back to the start and Redo. The dimension follows, and each arc is picked where it is drawn.
+#[gpui_kit::test]
+fn two_variables_made_over_the_open_sketch_one_in_a_dimension_then_cancel_undo_and_redo(cx: &mut TestAppContext) {
+    use super::table_in_edit::{add_row, cancel, doc_undo, failed, list, set_value, value};
+    RENDERING.set(true);
+    let (m, clip, id) = clip_studio(cx, "clip-var-walk");
+    let table = |cx: &mut TestAppContext, open: bool| {
+        m.view.update(cx, |v, cx| {
+            v.right_panel = open.then_some(crate::part_studio::config_panel::RightPanel::Variables);
+            cx.notify();
+        });
+        draw(cx, m.window);
+        m.pointer.frames(cx, &m.view);
+    };
+    let state = |cx: &mut TestAppContext| (list(cx, &m.view), cx.update(|cx| ["outer_diameter", "gap", "wide"].map(|n| value(m.view.read(cx), n))));
+    let diameter = |cx: &mut TestAppContext| (clip_draft(cx, &m).sketch.point(clip.foot).unwrap().length() * 2e6).round() / 1e3;
+    let start = state(cx);
+    open_clip(cx, &m, id);
+    let opened = clip_draft(cx, &m);
+    let own = clip.own(&opened);
+    clip_is_whole(cx, &m, &clip, &own, None, "opened");
+    let mut rows = vec![start.clone()];
+    table(cx, true);
+    for (name, text) in [("gap", "4 mm"), ("wide", "#gap*8")] {
+        add_row(cx, m.window, &m.view, name);
+        rows.push(state(cx));
+        set_value(cx, m.window, &m.view, name, text);
+        rows.push(state(cx));
+    }
+    table(cx, false);
+    cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.open_dim_edit(clip.outer, w, cx))).unwrap();
+    draw(cx, m.window);
+    keys(cx, m.window, &["secondary-a", "#", "w", "i", "d", "e", "enter"]);
+    wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy());
+    assert_eq!(diameter(cx), 32., "the diameter takes #wide");
+    clip_is_whole(cx, &m, &clip, &own, None, "#wide in the diameter");
+    let old = clip.curves(&clip_draft(cx, &m).sketch)[0].2;
+    table(cx, true);
+    set_value(cx, m.window, &m.view, "gap", "5 mm");
+    rows.push(state(cx));
+    table(cx, false);
+    assert_eq!(state(cx), ("#angle, #outer_diameter, #flap_angle, #gap, #wide, Sketch 1".into(), [Some(35.), Some(5.), Some(40.)]));
+    assert_eq!(diameter(cx), 40., "the diameter follows #gap through #wide");
+    clip_is_whole(cx, &m, &clip, &own, Some(old), "#gap 4 -> 5 mm");
+    cancel(cx, m.window, &m.view);
+    assert_eq!(Some(&state(cx)), rows.last(), "✗ keeps the variables");
+    let again = |cx: &mut TestAppContext, when: &str| {
+        open_clip(cx, &m, id);
+        assert_eq!(diameter(cx), 35., "{when}: the diameter went back with the ✗");
+        clip_is_whole(cx, &m, &clip, &own, None, when);
+        cancel(cx, m.window, &m.view);
+    };
+    let mut undone: Vec<_> = (1..rows.len()).map(|_| { doc_undo(cx, m.window, &m.view, false); state(cx) }).collect();
+    undone.reverse();
+    assert_eq!(undone, rows[..rows.len() - 1]);
+    let redone: Vec<_> = (1..rows.len()).map(|_| { doc_undo(cx, m.window, &m.view, true); state(cx) }).collect();
+    assert_eq!(redone, rows[1..]);
+    again(cx, "after ✗, Undo and Redo");
+    assert_eq!(failed(cx, &m.view), Vec::<String>::new());
+}
+
 /// The same with the sketch closed, then opened.
 #[gpui_kit::test]
 fn a_variable_changed_with_the_sketch_closed_takes_its_dimensions_and_the_pointer_along(cx: &mut TestAppContext) {

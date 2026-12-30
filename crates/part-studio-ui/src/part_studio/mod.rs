@@ -82,6 +82,7 @@ use noshape_model::partstudio::{Feature, PartStudio};
 use noshape_model::reference::{BodyId, DatumPlane, FeatureId, Reference, TopoName};
 use noshape_model::regen::{RegenOptions, Regenerator};
 use noshape_model::sketch_feature::SketchData;
+use noshape_ops::studio::Visibility;
 use noshape_render::StandardView;
 use parking_lot::Mutex;
 use std::sync::Arc;
@@ -287,6 +288,19 @@ struct EditSession {
     sketch_reached: bool,
 }
 
+/// An edit of the document among a draft's steps.
+struct DocStep {
+    at: usize,
+    /// Planes the sketch hid or showed, before and after: not in the document's own history.
+    planes: Option<(Visibility, Visibility)>,
+}
+
+/// What Undo or Redo takes from beside the draft.
+enum DocEdit {
+    Committed,
+    Planes(Visibility),
+}
+
 /// Snapshots of the draft feature while its dialog is open.
 pub struct DraftHistory {
     undo: Vec<Feature>,
@@ -303,8 +317,8 @@ pub struct DraftHistory {
     absorb: bool,
     /// Edits of the document made among the steps (planes hidden in a sketch): how many steps were before each, and
     /// for those undone how many were left to redo.
-    doc_steps: Vec<usize>,
-    doc_undone: Vec<usize>,
+    doc_steps: Vec<DocStep>,
+    doc_undone: Vec<DocStep>,
     /// The document was edited beside the draft: all it has to redo is from this dialog.
     doc_edited: bool,
     /// Such an edit is being undone or redone: the document's reload keeps the dialog.
@@ -353,7 +367,7 @@ impl DraftHistory {
         self.undo.push(prev);
         if self.undo.len() > Self::LIMIT {
             self.undo.remove(0);
-            self.doc_steps.iter_mut().for_each(|n| *n = n.saturating_sub(1));
+            self.doc_steps.iter_mut().for_each(|s| s.at = s.at.saturating_sub(1));
         }
         self.redo.clear();
         self.doc_undone.clear();
@@ -362,15 +376,24 @@ impl DraftHistory {
     /// The document was edited beside the draft: a step in its place among the draft's (live2 hm1226-ptvert2 s42, s64:
     /// the planes hidden with P in a sketch turn Redo off, and the next Undo shows them again, the sketch untouched).
     pub fn doc_step(&mut self, current: &Feature) {
-        self.checkpoint(current);
-        self.doc_steps.push(self.undo.len());
         self.doc_edited = true;
+        self.push_doc_step(current, None);
+    }
+
+    /// Planes the sketch hid or showed: a step as [`Self::doc_step`], of the sketch alone.
+    pub fn planes_step(&mut self, current: &Feature, before: Visibility, after: Visibility) {
+        self.push_doc_step(current, Some((before, after)));
+    }
+
+    fn push_doc_step(&mut self, current: &Feature, planes: Option<(Visibility, Visibility)>) {
+        self.checkpoint(current);
+        self.doc_steps.push(DocStep { at: self.undo.len(), planes });
         self.redo.clear();
         self.doc_undone.clear();
     }
 
-    /// Whether the next Undo (or Redo) is the document's edit; it counts as done.
-    fn take_doc_step(&mut self, redo: bool, current: &Feature) -> bool {
+    /// The next Undo (or Redo) when it is an edit beside the draft; it counts as done.
+    fn take_doc_step(&mut self, redo: bool, current: &Feature) -> Option<DocEdit> {
         if !redo && !self.doc_steps.is_empty() {
             self.checkpoint(current);
         }
@@ -378,11 +401,14 @@ impl DraftHistory {
             true => (&mut self.doc_undone, &mut self.doc_steps, self.redo.len(), self.undo.len()),
             false => (&mut self.doc_steps, &mut self.doc_undone, self.undo.len(), self.redo.len()),
         };
-        let taken = from.pop_if(|n| *n == left).is_some();
-        if taken {
-            to.push(other);
-        }
-        taken
+        let mut step = from.pop_if(|s| s.at == left)?;
+        let edit = match &step.planes {
+            Some((before, after)) => DocEdit::Planes(if redo { after } else { before }.clone()),
+            None => DocEdit::Committed,
+        };
+        step.at = other;
+        to.push(step);
+        Some(edit)
     }
 
     /// The last step becomes two: the first undo takes it back and Undo stays on, the second changes nothing (live
@@ -588,6 +614,8 @@ pub struct PartStudioView {
     /// dialog shows it again at once, without waiting for the preview's (or an
     /// earlier, still running) regeneration to stop (user P1, 10-31 / 11-01).
     last_done: Option<ShownResult>,
+    /// Each variable's value as its row last read it evaluated, by its value parameter.
+    good_variable_texts: std::collections::HashMap<FeatureId, (String, String)>,
     /// A regeneration whose result isn't shown yet, its overlay timer and
     /// spinner.
     pending: Option<pending::Pending>,
@@ -822,6 +850,7 @@ impl PartStudioView {
             regen_task: None,
             regen_runs: Default::default(),
             last_done: None,
+            good_variable_texts: Default::default(),
             pending: None,
             pending_timer: None,
             pending_spinner: None,
@@ -1172,6 +1201,7 @@ impl PartStudioView {
                     this.ui.first_full_shown = true;
                 }
                 this.note_real_display(!refine, window, cx);
+                this.note_variable_texts(cx);
                 this.note_done(done_studio, upto, done_config, full.clone());
                 this.perf_script_note("display applied");
                 if !refine {
@@ -1221,6 +1251,7 @@ impl PartStudioView {
                     }
                     this.ui.first_full_shown = true;
                     this.note_real_display(true, window, cx);
+                    this.note_variable_texts(cx);
                     this.note_done(studio, upto, config, full);
                     this.perf_script_step(cx);
                 });
@@ -1366,7 +1397,24 @@ impl PartStudioView {
         if f.type_id == "assignVariable" && self.below_edited(f.id, cx) {
             return noshape_model::interaction::display_name_computed(f, &|_| None);
         }
-        listed_name(f, &self.computed_values(f.id, cx), &self.doc.read(cx).session.doc.settings.units, &self.display.variables)
+        listed_name(f, &self.computed_values(f.id, cx), &self.doc.read(cx).session.doc.settings.units, &self.display.variables, self.good_variable_texts.get(&f.id))
+    }
+
+    /// A variable whose value stops evaluating keeps the last one that did in its row (live hm1229-var-insketch s129).
+    fn note_variable_texts(&mut self, cx: &App) {
+        let Some(studio) = self.studio(cx) else { return };
+        let units = self.doc.read(cx).session.doc.settings.units;
+        let draft = self.edit.as_ref().map(|e| e.dialog.read(cx).row_feature());
+        let listed = studio.features.iter().filter(|f| draft.as_ref().is_none_or(|d| d.id != f.id)).map(|f| self.configured_feature(f, cx).unwrap_or_else(|| f.clone()));
+        let texts: Vec<_> = listed
+            .chain(draft.clone())
+            .filter(|f| f.type_id == "assignVariable")
+            .filter_map(|f| {
+                let k = noshape_model::interaction::variable_value_param(&f)?;
+                Some((f.id, (k.to_string(), crate::feature_dialog::shown_length(&f, k, &units, &self.display.variables)?)))
+            })
+            .collect();
+        self.good_variable_texts.extend(texts);
     }
 
     /// Whether `id` comes after the feature open in its dialog (an existing one).
@@ -3321,8 +3369,18 @@ impl PartStudioView {
     /// Ctrl+Z / Ctrl+Y while a feature dialog (or sketch) is open.
     fn draft_undo(&mut self, redo: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.end_sketch_solve(window, cx);
-        if let Some(e) = &mut self.edit
-            && e.history.take_doc_step(redo, &e.dialog.read(cx).feature)
+        let beside = self.edit.as_mut().and_then(|e| e.history.take_doc_step(redo, &e.dialog.read(cx).feature));
+        if let Some(DocEdit::Planes(v)) = &beside {
+            self.doc.update(cx, |d, cx| {
+                d.session.put_drafted_visibility(self.tab, v);
+                cx.emit(DocEvent::TabChanged(self.tab));
+            });
+            self.show_plane_visibility(cx);
+            cx.notify();
+            return;
+        }
+        if beside.is_some()
+            && let Some(e) = &mut self.edit
         {
             let tops = self.doc.read(cx).session.undo_tops();
             self.doc.update(cx, |d, cx| if redo { d.redo(cx) } else { d.undo(cx) });
@@ -4515,6 +4573,7 @@ impl PartStudioView {
             // So is an edit the dialog changed anything in, though changed back (live2 ev1212 pattern edits: count 3→5→3,
             // a flip twice, Symmetric on then off); a retyped stored text is no change, nor is ✓ or Escape alone.
             let undo = if was_sketch || touched { noshape_ops::session::Undo::EvenUnchanged } else { noshape_ops::session::Undo::Yes };
+            doc.session.keep_drafted_visibility(self.tab);
             doc.edit_studio_as(self.tab, &desc, undo, cx, |ps| {
                 if is_new {
                     noshape_ops::studio::insert_feature(ps, feature, index);
@@ -4579,11 +4638,17 @@ impl PartStudioView {
         {
             self.message = None;
         }
-        if let Some(doc_edited) = self.edit.take().map(|e| e.history.doc_edited) {
-            // What was undone in the dialog can't be redone after it (live hm1229-var-undocancel).
-            if doc_edited {
+        if let Some(history) = self.edit.take().map(|e| e.history) {
+            // Planes hidden in the sketch go with it (live hm1229-var-insketch-cancel).
+            self.doc.update(cx, |d, _| d.session.drop_drafted_visibility(self.tab));
+            // What was undone in the dialog can't be redone after it; each such edit leaves a step that changes nothing
+            // (live hm1229-var-undocancel).
+            if history.doc_edited {
                 self.doc.update(cx, |d, cx| {
                     d.session.forget_redo_of_tab(self.tab);
+                    for _ in history.doc_undone.iter().filter(|s| s.planes.is_none()) {
+                        let _ = d.session.commit_step(&[self.tab], "Cancel");
+                    }
                     cx.notify();
                 });
             }
@@ -7638,10 +7703,7 @@ impl PartStudioView {
             .map(|e| {
                 let f = e.dialog.read(cx).row_feature();
                 let units = self.doc.read(cx).session.doc.settings.units;
-                let computed = self.computed_values(f.id, cx);
-                noshape_model::interaction::display_name_computed(&f, &|k| {
-                    computed.iter().find(|(c, _)| c == k).map(|(_, v)| v.clone()).or_else(|| crate::feature_dialog::shown_length(&f, k, &units, &self.display.variables))
-                })
+                listed_name(&f, &self.computed_values(f.id, cx), &units, &self.display.variables, self.good_variable_texts.get(&f.id))
             })
             .unwrap_or_default()
     }
@@ -10662,9 +10724,9 @@ mod type_tag_tests {
 
 /// A feature's listed name with the dialog's shown values: computed ones
 /// first, else lengths in the workspace units ("Ø 6.35 mm ↧ 12 mm" for a
-/// Drilled 1/4 hole in a mm document).
-fn listed_name(f: &Feature, computed: &[(String, String)], units: &noshape_units::UnitPrefs, vars: &std::collections::BTreeMap<String, noshape_units::Quantity>) -> String {
-    noshape_model::interaction::display_name_computed(f, &|k| computed.iter().find(|(c, _)| c == k).map(|(_, v)| v.clone()).or_else(|| crate::feature_dialog::shown_length(f, k, units, vars)))
+/// Drilled 1/4 hole in a mm document). `good`: a red Variable's value parameter and its last good text.
+fn listed_name(f: &Feature, computed: &[(String, String)], units: &noshape_units::UnitPrefs, vars: &std::collections::BTreeMap<String, noshape_units::Quantity>, good: Option<&(String, String)>) -> String {
+    noshape_model::interaction::display_name_computed(f, &|k| computed.iter().find(|(c, _)| c == k).map(|(_, v)| v.clone()).or_else(|| crate::feature_dialog::shown_length(f, k, units, vars)).or_else(|| good.filter(|g| g.0 == k).map(|g| g.1.clone())))
 }
 
 #[cfg(test)]
@@ -10679,7 +10741,7 @@ mod listed_name_tests {
         let units = noshape_units::UnitPrefs::default();
         let mut f = PartStudio::new().new_feature("hole", &units).unwrap();
         f.name = "Hole 1".into();
-        let name = listed_name(&f, &[], &units, &Default::default());
+        let name = listed_name(&f, &[], &units, &Default::default(), None);
         assert!(name.starts_with("Ø 6.35 mm"), "{name}");
         assert_ne!(name, "Hole 1");
     }
@@ -10695,12 +10757,13 @@ mod listed_name_tests {
         f.params.set("name", ParamValue::Text("w".into()));
         let mut row = |value: &str| {
             f.params.set("lengthValue", ParamValue::Expr(noshape_units::ExprValue::new(value)));
-            listed_name(&f, &[], &units, &vars)
+            listed_name(&f, &[], &units, &vars, Some(&("lengthValue".into(), "8 mm".into())))
         };
         assert_eq!(row("#h * 3"), "#w = 30 mm");
         assert_eq!(row("#h / 3"), "#w = 3.333 mm");
         assert_eq!(row("#h / 4"), "#w = 2.5 mm");
-        assert_eq!(row("#nope * 2"), "#w = #nope * 2", "what doesn't evaluate shows as typed");
+        assert_eq!(row("#nope * 2"), "#w = 8 mm", "what doesn't evaluate keeps the last good value (live hm1229-var-insketch s129)");
+        assert_eq!(listed_name(&f, &[], &units, &vars, None), "#w = #nope * 2", "as typed when there was none");
     }
 }
 

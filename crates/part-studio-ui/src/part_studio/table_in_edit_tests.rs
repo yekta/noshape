@@ -105,7 +105,7 @@ fn accept(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartSt
     draw(cx, window);
 }
 
-fn cancel(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>) {
+pub(super) fn cancel(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>) {
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
     wait_until(cx, window, |cx| view.read(cx).edit.is_none() && !view.read(cx).ui_busy());
     draw(cx, window);
@@ -138,7 +138,7 @@ fn draft_undo(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<Pa
     settle(cx, window, view);
 }
 
-fn doc_undo(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, redo: bool) {
+pub(super) fn doc_undo(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, redo: bool) {
     cx.update(|cx| {
         let doc = view.read(cx).doc.clone();
         doc.update(cx, |d, cx| if redo { d.redo(cx) } else { d.undo(cx) });
@@ -146,7 +146,7 @@ fn doc_undo(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<Part
     settle(cx, window, view);
 }
 
-fn failed(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> Vec<String> {
+pub(super) fn failed(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> Vec<String> {
     cx.update(|cx| view.read(cx).display.features.iter().filter(|f| f.status == noshape_model::display::FeatureStatus::Error).map(|f| format!("{f:?}")).collect())
 }
 
@@ -343,6 +343,27 @@ fn two_rows_with_open(cx: &mut TestAppContext, name: &str, open: &str) -> (AnyWi
         set_value(cx, window, &view, name, text);
     }
     (window, view)
+}
+
+/// Live hm1229-var-insketch-b s98 to s113: the row whose cell is selected is lit; a click in the empty row's Name cell
+/// takes the light away at once, and the variable typed there is lit after Enter.
+#[gpui::test]
+fn a_click_in_the_empty_row_takes_the_selected_variables_light_away(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-unlit");
+    edit(cx, window, &view, "Sketch 1");
+    add_row(cx, window, &view, "gap");
+    set_value(cx, window, &view, "gap", "4 mm");
+    let gap = row(cx, &view, "gap");
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).related_features(cx));
+    assert!(lit(cx).contains(&gap), "lit after Enter in its Value");
+    let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("pvar-new").expect("the empty row").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+    draw(cx, window);
+    assert!(lit(cx).is_empty(), "unlit by the click in the empty row");
+    keys(cx, window, &["w", "enter"]);
+    settle(cx, window, &view);
+    assert_eq!(lit(cx), [row(cx, &view, "w")].into(), "the new variable lit");
+    assert_eq!(list(cx, &view).matches('#').count(), 3, "pitch, gap and w");
 }
 
 const ROW_BY_ROW: [(Option<f64>, Option<f64>); 4] = [(Some(4.), Some(0.)), (Some(4.), None), (Some(0.), None), (None, None)];
@@ -587,7 +608,8 @@ fn an_undo_from_elsewhere_that_closes_the_sketch_can_be_redone(cx: &mut TestAppC
 }
 
 /// Live hm1229-var-undocancel: ✗ after a partial Undo in an open sketch keeps the variable that wasn't undone, with its
-/// value; what was undone and the sketch's lines are gone, and nothing can be redone. The next Undo takes the value back.
+/// value; what was undone and the sketch's lines are gone, and nothing can be redone. Undo first takes a step that changes nothing for each variable edit undone in the
+/// sketch, then the value back.
 #[gpui::test]
 fn a_sketch_cancelled_after_some_undo_keeps_the_variables_not_undone(cx: &mut TestAppContext) {
     let (window, view) = table_open(cx, "vte-undocancel");
@@ -608,8 +630,11 @@ fn a_sketch_cancelled_after_some_undo_keeps_the_variables_not_undone(cx: &mut Te
     assert_eq!(kept.1, [Some(31.), Some(4.), None], "{}", kept.0);
     doc_undo(cx, window, &view, true);
     assert_eq!(state(cx), kept, "nothing to redo after the cancel");
-    doc_undo(cx, window, &view, false);
-    assert_eq!(state(cx).1, [Some(31.), Some(0.), None], "Undo takes the last value back");
+    let values = |cx: &mut TestAppContext, redo: bool| -> Vec<_> { (0..3).map(|_| { doc_undo(cx, window, &view, redo); state(cx).1[1] }).collect() };
+    assert_eq!(values(cx, false), [Some(4.), Some(4.), Some(0.)], "a step that changes nothing for each variable edit undone in the sketch, then the last value");
+    assert_eq!(values(cx, true), [Some(4.); 3], "Redo takes the same three steps");
+    assert_eq!(state(cx), kept);
+    assert!(!cx.update(|cx| view.read(cx).doc.read(cx).session.can_redo()), "nothing more to redo");
     edit(cx, window, &view, "Sketch 1");
     assert_eq!(lines(cx, &view), opened, "the lines are gone");
 }
@@ -678,4 +703,111 @@ fn closing_a_sketch_leaves_the_redo_of_other_tabs(cx: &mut TestAppContext) {
         }
     }
     assert!(lost.is_empty(), "the Variable Studio's Redo is gone after: {lost:?}");
+}
+
+/// Live hm1229-var-insketch, hm1229-var-insketch-cancel, hm1226-ptvert2 s42/s64: planes hidden with P in an open sketch
+/// are the sketch's: Undo and Redo in it walk through them, ✗ shows them again and leaves no step, ✓ is one step with
+/// them. A variable made meanwhile stays, its own step without the planes.
+#[gpui::test]
+fn planes_hidden_in_an_open_sketch_go_with_it(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-planes");
+    let planes = [DatumPlane::Top, DatumPlane::Front, DatumPlane::Right].map(Reference::Plane);
+    let hidden = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let stored = v.studio(cx).map_or(0, |s| planes.iter().filter(|p| s.hidden_defaults.contains(p)).count());
+            (stored, v.display.planes.iter().filter(|p| p.hidden && planes.contains(&p.reference)).count())
+        })
+    };
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let press_p = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| {
+            let focus = view.read(cx).focus.clone();
+            w.focus(&focus, cx);
+        })
+        .unwrap();
+        keys(cx, window, &["p"]);
+        settle(cx, window, &view);
+    };
+    assert_eq!(hidden(cx), (0, 0), "(in the studio, drawn)");
+    let before = steps(cx);
+    edit(cx, window, &view, "Sketch 1");
+    press_p(cx);
+    assert_eq!((hidden(cx), steps(cx)), ((3, 3), before), "hidden, no step of the document's");
+    draft_undo(cx, window, &view, false);
+    assert_eq!(hidden(cx), (0, 0), "Undo in the sketch");
+    draft_undo(cx, window, &view, true);
+    assert_eq!(hidden(cx), (3, 3), "Redo in the sketch");
+    add_row(cx, window, &view, "gap");
+    set_value(cx, window, &view, "gap", "4 mm");
+    assert_eq!(hidden(cx), (3, 3), "still hidden after a variable is made");
+    cancel(cx, window, &view);
+    assert_eq!((hidden(cx), steps(cx)), ((0, 0), before + 2), "shown again after the cancel, the variable's two steps left");
+    assert_eq!(cx.update(|cx| value(view.read(cx), "gap")), Some(4.));
+    doc_undo(cx, window, &view, false);
+    assert_eq!((hidden(cx), cx.update(|cx| value(view.read(cx), "gap"))), ((0, 0), Some(0.)), "the first Undo is the value's");
+    let before = steps(cx);
+    edit(cx, window, &view, "Sketch 1");
+    let opened = lines(cx, &view);
+    press_p(cx);
+    draw_line(cx, window, &view, (300., 200.), &[]);
+    accept(cx, window, &view);
+    assert_eq!((hidden(cx), steps(cx)), ((3, 3), before + 1), "accepted: one step");
+    doc_undo(cx, window, &view, false);
+    assert_eq!(hidden(cx), (0, 0), "that step undone shows them");
+    doc_undo(cx, window, &view, true);
+    assert_eq!(hidden(cx), (3, 3));
+    edit(cx, window, &view, "Sketch 1");
+    assert_eq!(lines(cx, &view), opened + 1);
+}
+
+/// Live hm1229-var-insketch s129, mistake-var-circular-self s10: a variable whose new value doesn't evaluate keeps the
+/// last good one in its red row.
+#[gpui::test]
+fn a_variable_that_stops_evaluating_keeps_its_last_value_in_its_row(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-last-good");
+    let name = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let f = v.studio(cx).unwrap().features.iter().find(|f| f.params.text("name") == "gapsum").cloned().expect("#gapsum");
+            v.shown_feature_name(&f, cx)
+        })
+    };
+    edit(cx, window, &view, "Sketch 1");
+    add_row(cx, window, &view, "gapsum");
+    set_value(cx, window, &view, "gapsum", "#pitch+4 mm");
+    assert_eq!((name(cx), failed(cx, &view).len()), ("#gapsum = 35 mm".into(), 0));
+    set_value(cx, window, &view, "gapsum", "d");
+    assert_eq!((name(cx), failed(cx, &view).len()), ("#gapsum = 35 mm".into(), 1), "red, the last good value");
+    set_value(cx, window, &view, "gapsum", "5 mm");
+    assert_eq!((name(cx), failed(cx, &view).len()), ("#gapsum = 5 mm".into(), 0));
+}
+
+/// Live hm1229-var-infield s106/s108: Value in Create variable lists units and functions for what is typed, as a
+/// feature's own field; Escape closes only the list, and with nothing to insert Enter takes the value over.
+#[gpui::test]
+fn create_variables_value_lists_units_and_functions(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-value-list");
+    edit(cx, window, &view, "Extrude 1");
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("Extrude 1's dialog");
+    cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx))).unwrap();
+    draw(cx, window);
+    keys(cx, window, &["#", "d", "e", "e", "p", "enter"]);
+    settle(cx, window, &view);
+    let offered = |cx: &mut TestAppContext| cx.update(|cx| dialog.read(cx).ui_list().map(|l| l["rows"].clone()));
+    assert_eq!(offered(cx), None, "no list before anything is typed");
+    keys(cx, window, &["4", "4", "space", "m", "m"]);
+    assert_eq!(offered(cx), Some(serde_json::json!(["mm", "max(", "min("])));
+    keys(cx, window, &["escape"]);
+    assert_eq!((offered(cx), focused(cx, window, &view)), (None, "Value 44 mm [5,5]".into()), "Escape closes only the list");
+    keys(cx, window, &["secondary-a", "4", "4", "space", "m", "m", "enter"]);
+    settle(cx, window, &view);
+    assert_eq!((offered(cx), focused(cx, window, &view)), (None, "Value 44 mm [0,5]".into()), "Enter takes the value over");
+    keys(cx, window, &["4", "4", "space", "m", "m", "down", "enter"]);
+    settle(cx, window, &view);
+    assert!(focused(cx, window, &view).starts_with("Value 44 max("), "the list's second row: {}", focused(cx, window, &view));
+    assert_eq!(list(cx, &view), "#pitch, Sketch 1, Extrude 1, Sketch 2, Extrude 2", "nothing made yet");
+    keys(cx, window, &["secondary-a", "5", "space", "m", "m", "enter", "enter"]);
+    settle(cx, window, &view);
+    assert_eq!(list(cx, &view), "#pitch, Sketch 1, #deep, Extrude 1, Sketch 2, Extrude 2");
 }

@@ -1139,7 +1139,14 @@ impl PartStudioView {
             div()
                 .relative()
                 .map(|d| crate::ui_script::mark(d, || "var_cell:Name".into()))
+                .debug_selector(|| "pvar-new".into())
                 .child(name_cell(&new_st, cx))
+                // Its press takes the lit cell's highlight away (live hm1229-var-insketch-b s111).
+                .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                    if this.ui.pvar_cell.take_if(|(_, editing)| !*editing).is_some() {
+                        cx.notify();
+                    }
+                }))
                 // Esc clears the add row (live 555).
                 .on_key_down({
                     let st = new_st.clone();
