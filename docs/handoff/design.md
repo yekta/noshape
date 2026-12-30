@@ -1,4 +1,4 @@
-# design: current state (2026-12-30 15:32 UTC)
+# design: current state (2026-12-30 16:11 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -6,19 +6,19 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 ## 0. Now (before anything below)
 The lead wants messages only for blockers, pictures where something visible changed, and "queued". No reply needed otherwise.
 - **Switches at their rows' ends**: LANDED (3a250abe9f).
-- **Click targets**: worktree design-next, branch agent/design-lit-3, rebased onto 34343a9f34 (tag before: design-lit3-pre-main-1545). Seven commits:
-  2e4226bb2a click targets, e4408d46db + aa9bcbe8e9 Feature Studio size tests, 2ab092f61f + c067a4ca5e the Configurations box (typed variable, Escape, Undo),
-  63aeeebc2b tolerance search list, 53d901822c twelve alignment faults. Both picture sets (one/litp/p, one/litq/p, light and dark) are looked at at 200 %
-  and told to the lead with their paths.
-  Waiting: spark ticket 2607942 (lit7.sh, all tests of the state before the rebase -> ~/tmp/design/lit7.out, "DONE-LIT7") and ymini2 unit design-cfgv
-  (rebased state: workspace clippy and nine crates' tests -> /root/design-scratch/one/cfgv.run.log, "CFGV-DONE"). Count the tests.
-  Then: faults fixed, the `UNLIT` eprintln! in ui-test-support/src/ruler.rs removed, rebase, guard, land.sh, sha to the lead.
+- **Click targets**: worktree design-next, branch agent/design-lit-3, nine commits e42462d3ab..bebb8e301d on 34343a9f34 (tag before the squash:
+  design-pfin-pre-squash, same tree). The lead has seen both picture sets; their five corrections (~15:40) are in bebb8e301d: lit boxes 8 px beside their
+  text, the Variable Studio's checkbox and Configurations title, the start page's arrows, the Details panel's labels.
+  1. ymini2, unit design-cfgv2 (workspace clippy, then nine crates' tests with dbg.tmp.patch, prints DBG-EDGE / DBG-UNLIT) ->
+     /root/design-scratch/one/cfgv2.run.log, "CFGV-DONE". Still open there: gp-swatch-* and std-length-dd not lit, std-param-Head slot 2 px from its card.
+  2. When clippy is green: spark ticket ~/tmp/design/pfin/pfin.sh (all tests, app, 36 scenes light and dark -> pfin/shots; the source is synced in
+     ~/agents/design-rows/src-lit, commit.sums checked), its pid to the lead in one line.
+  3. Pictures looked at at 200 %; both runs green on the final code: rebase, guard, land.sh; sha and pictures to the lead at the same time, with: the
+     Features row had no hidden button, so its icons are at the end; live's Configurations box is 80 px high in assemblies too (ticket
+     ASM-CONFIG-BOX-GROWS, psui); live2 has answered on the Height box, ours matches.
   After landing: tell look (fold_title, word_button, link_words; files of theirs that changed) and qa (names "Edges", "Select a DWT").
-  Changed places without a scene: notifications, updates, input propagation in a Variable Studio, note colour list, filled material library tab,
-  a failed export's text, Image properties.
-- **Tickets to tick when landed**: ASM-CONFIG-VARIABLE-NOT-TYPED (live2's answer is in, two takes alike; open: Undo over a refused value),
-  DEFAULT-TOLERANCES-SEARCH-LIST, IMPORT-DIALOG-CHECKBOXES-HIGH, ADJUST-LINESTYLE-HINT-OVER-EDGE, INSERT-IMAGE-DONE-ON-PICTURE (check at 900x560).
-  DEFAULT-TOLERANCES-TABS-EMPTY waits for live (REQUESTS.md 12-30).
+- **Tickets to tick when landed**: ASM-CONFIG-VARIABLE-NOT-TYPED, DEFAULT-TOLERANCES-SEARCH-LIST, IMPORT-DIALOG-CHECKBOXES-HIGH,
+  ADJUST-LINESTYLE-HINT-OVER-EDGE, INSERT-IMAGE-DONE-ON-PICTURE (check at 900x560). DEFAULT-TOLERANCES-TABS-EMPTY waits for live (REQUESTS.md 12-30).
 - **After the click targets are on main**: rsync main to spark ~/agents/design-next/src-main, then two tickets, both pids to the lead:
   one/main/base41.sh (all UI tests with New as the default, pics38's and scenes50's screens) and one/main/aud40.sh (New against Classic for speed).
 
