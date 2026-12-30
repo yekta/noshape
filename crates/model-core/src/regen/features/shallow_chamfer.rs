@@ -2,6 +2,7 @@
 //! sharp. Live chamfers them as any other (hm1228-chamfer-shallow: a block's corner of 2 and 5 degrees).
 
 use super::blend_section::{left_sharp, within_tools};
+use super::detail::{all_convex, shallow_convex_edges};
 use super::sheetmetal_util::{body_named, bool_named};
 use crate::reference::{Role, TopoName};
 use crate::regen::context::Body;
@@ -23,9 +24,36 @@ struct Corner {
 }
 
 /// The convex `shallow` lines among the `picked` edges of `before`, chamfered by `d` with the others but left sharp in the
-/// body `bi`: cut off along their own chamfers, and each corner of three chamfers by the plane through where their offset
-/// lines cross. False, the body as it was, where one isn't such a line or an end has only one of its other two edges picked.
-pub fn cut_shallow(ev: &mut EvalCtx, bi: usize, before: &Body, picked: &[usize], shallow: &[usize], d: f64) -> FResult<bool> {
+/// body `bi`: all of the picked edges cut off `before` instead where they can be, OCCT's corners at a shallow edge being
+/// so loose that a cut along it finds nothing; else the shallow ones off `bi`. False, the body as it was, where neither
+/// can be done.
+pub fn cut_shallow(ev: &mut EvalCtx, bi: usize, before: &Arc<Body>, picked: &[usize], shallow: &[usize], d: f64) -> FResult<bool> {
+    if ends_plainly(&before.shape, picked)? {
+        let was = std::mem::replace(&mut ev.ctx.bodies[bi], before.clone());
+        if cut(ev, bi, before, picked, picked, d, true).unwrap_or(false) {
+            return Ok(true);
+        }
+        ev.ctx.bodies[bi] = was;
+    }
+    cut(ev, bi, before, picked, shallow, d, false)
+}
+
+/// Whether the `picked` edges end only where three convex edges meet, two of the three picked only where none is shallow.
+fn ends_plainly(shape: &Shape, picked: &[usize]) -> FResult<bool> {
+    for at in shape.vertex_edges()? {
+        let at: Vec<usize> = at.into_iter().map(|e| e as usize).collect();
+        let n = at.iter().filter(|e| picked.contains(e)).count();
+        if n > 0 && (at.len() != 3 || !all_convex(shape, &at) || n == 2 && !shallow_convex_edges(shape, &at).is_empty()) {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+/// The convex lines `edges` among the `picked` cut off along their own chamfers, and each corner of three chamfers by the
+/// plane through where their offset lines cross. False, the body as it was, where one isn't such a line or an end has only
+/// one of its other two edges picked, unless the chamfers' planes just `meet` there.
+fn cut(ev: &mut EvalCtx, bi: usize, before: &Body, picked: &[usize], shallow: &[usize], d: f64, meet: bool) -> FResult<bool> {
     let shape = &before.shape;
     let (edges, faces, vertices, edge_faces, vertex_edges) = (shape.edges(), shape.faces(), shape.vertices(), shape.edge_faces()?, shape.vertex_edges()?);
     let shallow: Vec<usize> = shallow.iter().copied().filter(|&e| left_sharp(shape, &ev.ctx.bodies[bi].shape, std::slice::from_ref(&edges[e]))).collect();
@@ -54,6 +82,7 @@ pub fn cut_shallow(ev: &mut EvalCtx, bi: usize, before: &Body, picked: &[usize],
             let others: Vec<usize> = at.iter().map(|&o| o as usize).filter(|&o| o != e).collect();
             match others.iter().filter(|o| picked.contains(o)).count() {
                 0 => continue,
+                1 if meet => continue,
                 2 if others.len() == 2 => {}
                 _ => return Ok(false),
             }

@@ -49,6 +49,16 @@ fn fillet_chain(shape: &k::Shape, edges: &[usize]) -> Vec<usize> {
     propagate(shape, edges, |links| links.any_convexity = false)
 }
 
+/// The part of the `picked` concave edges' tangent `chain` of their own kind, where that runs on into convex ones: live's
+/// round stops there (asm-scissor-lift's 37a1a7 Fillet 3: a tab's round by its wall, the tab's bottom edge beyond).
+fn concave_part(shape: &k::Shape, picked: &[usize], chain: &[usize]) -> Option<Vec<usize>> {
+    let links = TangentLinks::new(shape)?;
+    if picked.iter().any(|&e| links.convexity(e) >= 0) || chain.iter().all(|&e| links.convexity(e) <= 0) {
+        return None;
+    }
+    Some(fillet_chain(shape, picked))
+}
+
 fn propagate(shape: &k::Shape, edges: &[usize], rules: impl FnOnce(&mut TangentLinks)) -> Vec<usize> {
     let Some(mut links) = TangentLinks::new(shape) else { return edges.to_vec() };
     rules(&mut links);
@@ -316,10 +326,14 @@ fn shallow_edges(shape: &k::Shape, edges: &[usize]) -> Vec<(usize, f64)> {
 }
 
 /// The convex ones of the `shallow_edges`, from 0.1 degrees on (below that an edge is as good as smooth).
-fn shallow_convex_edges(shape: &k::Shape, edges: &[usize]) -> Vec<usize> {
+pub(super) fn shallow_convex_edges(shape: &k::Shape, edges: &[usize]) -> Vec<usize> {
     let shallow = shallow_edges(shape, edges);
     let Some(links) = TangentLinks::new(shape).filter(|_| !shallow.is_empty()) else { return vec![] };
     shallow.into_iter().filter(|&(e, turn)| turn >= 0.1f64.to_radians() && links.convexity(e) > 0).map(|(e, _)| e).collect()
+}
+
+pub(super) fn all_convex(shape: &k::Shape, edges: &[usize]) -> bool {
+    TangentLinks::new(shape).is_some_and(|links| edges.iter().all(|&e| links.convexity(e) > 0))
 }
 
 /// The `shallow` ones of `edges` rounded alone, before the others: the others' numbers on that body, with the new rounds'
@@ -1884,6 +1898,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             Err(_) if lines_overflow => occt(),
             other => other,
         };
+        let concave_only = if first.is_err() && propagate && !faces_only { concave_part(&body.shape, &picked, &edges) } else { None };
         let res = match first {
             Ok(r) => r,
             // Without propagation a single straight edge whose ball fits its faces
@@ -1899,6 +1914,12 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             // Convex edges running smoothly into a boss's concave foot arc: OCCT's round at the part's own scale, its two
             // corner patches (which make it invalid) replaced by live's canals (Infento's 1dc32b Fillet 2).
             Err(_) if !width && foot_canals(ev, bi, &edges, radius).unwrap_or(false) => continue,
+            // Concave picks whose chain runs on into convex edges: their own part of it alone.
+            Err(e) if !width && concave_only.is_some() => {
+                let own = concave_only.as_deref().unwrap_or_default();
+                super::blend_section::rolling_ball_blend_any(ev, bi, own, radius, None).map_err(|_| fillet_failed(e))?;
+                continue;
+            }
             // A chain OCCT can't end where its free ends run into a wall: rolling balls, run on and trimmed by the faces
             // they meet there (asm-welding-config's Fillet 5: a plate's outline whose ends run under a tube's rim). (The
             // tools made beside OCCT's try, where all were done when it failed.) (Not again at a V corner, tried before OCCT:

@@ -4651,6 +4651,18 @@ fn rolling_ball(origin: DVec3, normal: DVec3, sup: &[Support; 2], rad: Radii, gu
     })
 }
 
+/// A ball and its contacts, and its supports' last feet.
+type BallAndFeet = ((DVec3, [DVec3; 2]), [Option<glam::DVec2>; 2]);
+
+/// The ball found from the edge itself at `p`, whatever ball came before: guessed `inward`'s length off it between the
+/// supports' normals there.
+fn ball_at_edge(p: DVec3, t: DVec3, sup: &[Support; 2], rad: Radii, inward: DVec3) -> FResult<BallAndFeet> {
+    let own = [sup[0].fresh(), sup[1].fresh()];
+    let out = own[0].foot(p)?.1 + own[1].foot(p)?.1;
+    let ball = rolling_ball(p, t, &own, rad, p + out.normalize_or(inward.normalize()) * inward.length())?;
+    Ok((ball, [own[0].last_foot(), own[1].last_foot()]))
+}
+
 /// `held`: each step at most a radius, each foot near the last one.
 fn rolling_ball_by(origin: DVec3, normal: DVec3, sup: &[Support; 2], rad: Radii, guess: DVec3, held: bool) -> FResult<(DVec3, [DVec3; 2])> {
     let t = normal.normalize();
@@ -5634,6 +5646,21 @@ fn lengths_along(edge: &Shape, first: f64, last: f64) -> FResult<Vec<f64>> {
     Ok(lengths)
 }
 
+/// [`lengths_along`] with as much weight on the curve's turning: even steps of it are neither far apart along a straight
+/// side nor around a tight corner.
+fn lengths_and_turns_along(edge: &Shape, first: f64, last: f64) -> FResult<Vec<f64>> {
+    let lengths = lengths_along(edge, first, last)?;
+    let steps = lengths.len() - 1;
+    let points = (0..=steps).map(|i| edge.point_at(first + (last - first) * i as f64 / steps as f64)).collect::<Result<Vec<_>, _>>()?;
+    let mut turns = vec![0.0];
+    for i in 1..=steps {
+        let turn = if i < steps { (points[i] - points[i - 1]).angle_between(points[i + 1] - points[i]) } else { 0.0 };
+        turns.push(turns[i - 1] + if turn.is_finite() { turn } else { 0.0 });
+    }
+    let whole = |of: &[f64]| of[steps].max(1e-300);
+    Ok(lengths.iter().zip(&turns).map(|(l, t)| l / whole(&lengths) + t / whole(&turns)).collect())
+}
+
 /// Where along the parameter (0 to 1) the fraction `f` of the whole length lies, by [`lengths_along`].
 fn at_length(lengths: &[f64], f: f64) -> f64 {
     let steps = lengths.len() - 1;
@@ -6313,9 +6340,10 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             }
             return Ok(Some(Ball::Tool(tool)));
         }
-        // (Round a closed edge the direct build's stations at even lengths: at even parameters of a spline that runs slow
-        // through its turns they crowd there, and the loft strayed 2 mm off its walls between the others.)
-        let lengths = if sides_on_faces && near(c.start, c.end) { Some(lengths_along(&c.shape, info.first_param, info.last_param)?) } else { None };
+        // (Round a closed edge the direct build's stations by length and turn: at even parameters of a spline that runs slow
+        // through its turns they crowd there, and the loft strayed 2 mm off its walls between the others; at even lengths a
+        // tight corner had too few.)
+        let lengths = if sides_on_faces && near(c.start, c.end) { Some(lengths_and_turns_along(&c.shape, info.first_param, info.last_param)?) } else { None };
         let at = |f: f64| -> FResult<(DVec3, DVec3)> {
             let f = if c.forward { f } else { 1.0 - f };
             let t = info.first_param + (info.last_param - info.first_param) * lengths.as_ref().map_or(f, |l| at_length(l, f));
@@ -6335,6 +6363,7 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
         // (So has one along a torus: climbing a boss's round the ball turns far more than the edge does; at one per 0.1
         // rad the loft wandered 42 um between its sections, at four times as many 0.2 um.)
         let finer = if e.sup.iter().any(|s| matches!(s, Support::Torus { .. })) { 4 } else if rr[0] != rr[1] { 3 } else { 1 };
+        let finer = if lengths.is_some() { 2 * finer } else { finer };
         let n = ((turn / 0.1).ceil() as usize).clamp(8, 240) * finer;
         let (mut secs, mut starts, mut centres): (Vec<Shape>, Vec<DVec3>, Vec<DVec3>) = (Vec::new(), Vec::new(), Vec::new());
         let (mut centres_at, mut folded, mut bridged): (Vec<DVec3>, usize, usize) = (Vec::new(), 0, 0);
@@ -6585,7 +6614,19 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
             // Ansaugflansch zum Gehaeuse from the loft's transition faces onto its sides.)
             // (A ball leaping from the last one, its contact gone round its face's surface to a far part of it: none.)
             let leap = |x: &(DVec3, [DVec3; 2])| centres_at.last().is_some_and(|pb: &DVec3| (x.0 - guess).length() > r + 4.0 * (p - *pb).length());
-            let rolled = rolled.and_then(|x| if leap(&x) { Err(fail("a rolling ball leaps from the last one")) } else { Ok(x) });
+            // (Round a closed foot a long step's ball can come out on the far side of a free-form wall's tight corner, and the
+            // next ones follow it: one guessed at the edge itself instead, where that lies nearer.)
+            let off_edge = |x: &(DVec3, [DVec3; 2])| (x.0 - p).length();
+            let strays = closed && !e.convex && e.sup.iter().any(|s| matches!(s, Support::Nurbs { .. })) && rolled.as_ref().map_or(true, |x| leap(x) || off_edge(x) > 1.5 * r);
+            let nearer = strays.then(|| ball_at_edge(p, t, &e.sup, e.radii(rr), e.inward * r).ok()).flatten();
+            let nearer = nearer.filter(|(x, _)| rolled.as_ref().map_or(true, |was| off_edge(x) < off_edge(was) - 1e-6 * r)).map(|(x, feet)| {
+                e.sup[0].set_last_foot(feet[0]);
+                e.sup[1].set_last_foot(feet[1]);
+                x
+            });
+            let is_nearer = nearer.is_some();
+            let rolled = nearer.map_or(rolled, Ok);
+            let rolled = rolled.and_then(|x| if !is_nearer && leap(&x) { Err(fail("a rolling ball leaps from the last one")) } else { Ok(x) });
             let mut carried = None;
             let rolled = rolled.or_else(|err| {
                 let nat = [e.sup[0].natural(), e.sup[1].natural()];
