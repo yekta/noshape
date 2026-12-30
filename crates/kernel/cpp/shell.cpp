@@ -16222,7 +16222,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     const double       sliver = 1e-2 * t * t * t;
     std::vector<Piece> cavity(1, Piece{solid, Bnd_Box(), rough_volume_of(solid) * (1 - 1e-2)});
     BRepBndLib::Add(solid, cavity[0].box);
-    bool ok = true;
+    bool ok = true, shut = false;
     // A slab whose cut ours declines as non-manifold (the cavity left touching itself along an edge, which every
     // later cut then shares: 69 of shell-hang Shell 5's cuts after our Shell 3, 7.5 s in OCCT's) waits for a later
     // round, the slabs after it cutting that edge away; OCCT's cuts what is left once a round frees none (three
@@ -16378,7 +16378,8 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
             ch->Merge(oh);
         }
         cavity = std::move(next);
-        ok = ok && !cavity.empty();
+        shut   = ok && cavity.empty();
+        ok     = ok && !shut;
       }
       // (None freed: the rest in OCCT's.)
       if (waiting.size() == pending.size())
@@ -16432,7 +16433,10 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       hu = ch;
     }
     if (dbg)
-      std::fprintf(stderr, "slabs: pocket one slab at a time: %s\n", r.IsNull() ? "failed" : "ok");
+      std::fprintf(stderr, "slabs: pocket one slab at a time: %s\n", shut ? "nothing left open" : r.IsNull() ? "failed" : "ok");
+    // (More slabs leave no more open: the pocket grown from the openings would only find that again.)
+    if (shut)
+      return false;
   }
   // A slab turned inside out (a wall thinner than the shell, its offset folded through: crash957's Shell 2, 20 mm on
   // 0.5 mm walls, a -254 mm³ slab among 85) spoils their fuse: OCCT's took 30 s to fail. Failed at once.
@@ -18521,7 +18525,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                     (method == 0 && outward && !std::getenv("NOSHAPE_SHELL_NO_SMOOTH") && timed("smooth", [&] { return by_smooth(base, removed, thickness, sign, b); })) ||
                     (bent_corner && timed("sheets", [&] { return by_sheets(SheetTry::Late); })) ||
                     // (The slabs' fuse is the slowest way: 25 s against 3 for a body both build, or no end.)
-                    (method == 0 && !outward && sheets_left.all && !sheets_left.large && timed("sheets", [&] { return by_sheets(SheetTry::Early, EARLY_SHEET_WORK); })) ||
+                    (method == 0 && !outward && sheets_left.all && !sheets_left.large && !sheets_left.after_slabs && timed("sheets", [&] { return by_sheets(SheetTry::Early, EARLY_SHEET_WORK); })) ||
                     ((method == 0 || method == 2) && timed("slabs", [&] {
                        t_slab_lines = t_slab_straight = no_wall = false;
                        from_unjoined = !joined.IsNull();

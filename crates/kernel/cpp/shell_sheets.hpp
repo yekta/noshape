@@ -22,6 +22,7 @@ struct SheetTries
   bool              nothing = false;          // (all of them made, and no cell they cut is a cavity's: the walls fill the part)
   bool              large = false;            // (a large part's: its last try with all of them is a short one)
   uint64_t          making = UINT64_MAX;      // (given up when making them alone takes more steps)
+  bool              after_slabs = false;      // (nothing here the slabs don't build sooner)
 };
 bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result,
                      occ::handle<BRepTools_History>& history, std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, SheetTry which, SheetTries& left);
