@@ -300,6 +300,24 @@ pub fn value_error(input: &ConfigInput, text: &str, units: &noshape_units::UnitP
     out.then(|| format!("Enter a value between {} and {}. Current value is {}.", lo.map(fmt).unwrap_or_default(), hi.map(fmt).unwrap_or_default(), fmt(v)))
 }
 
+/// A configuration variable value the Configurations box refuses: outside its range, or not a value of its kind ("abc",
+/// "3 kg" for a length; live errors-1118).
+pub fn value_refused(input: &ConfigInput, text: &str, units: &noshape_units::UnitPrefs) -> bool {
+    let ConfigInputKind::Variable { kind, .. } = &input.kind else { return false };
+    let Some(dim) = kind_dim(*kind) else { return false };
+    value_error(input, text, units).is_some() || (!text.trim().is_empty() && noshape_units::evaluate_as(text, dim, units, &noshape_units::EmptyScope).is_err())
+}
+
+/// A value typed in the Configurations box: a bare number takes the workspace unit, "25" → "25 mm" (lengths) /
+/// "25 deg" (angles) (live qa5 C8).
+pub fn typed_value(input: &ConfigInput, text: String, units: &noshape_units::UnitPrefs) -> String {
+    match &input.kind {
+        ConfigInputKind::Variable { kind: VariableKind::Length, .. } => noshape_model::variable_table::with_workspace_unit("LENGTH", &text, units),
+        ConfigInputKind::Variable { kind: VariableKind::Angle, .. } => noshape_model::variable_table::with_workspace_unit("ANGLE", &text, units),
+        _ => text,
+    }
+}
+
 /// The values a Part Studio evaluates: defaults overridden by the chosen
 /// ones (inputs that no longer exist are dropped), as the Part Studio view
 /// does.

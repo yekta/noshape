@@ -8828,6 +8828,7 @@ impl Render for AssemblyView {
         }
         self.ensure_filter_input(window, cx);
         self.ensure_entity_measure(cx);
+        self.ensure_cfg_values(window, cx);
         if self.panel == Some(SidePanel::Configurations) {
             self.ensure_cfg_filter(window, cx);
         }

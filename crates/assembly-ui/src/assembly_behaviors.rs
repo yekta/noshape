@@ -617,6 +617,9 @@ pub struct AsmUi {
     /// Configuration" toast, the typed table cell, folded inputs, and the
     /// "Configured assembly properties" tab.
     pub config_values: ConfigValues,
+    /// The box's fields of variables and texts, by input, and the values they refused.
+    pub cfg_values: HashMap<String, super::config_panel::CfgValue>,
+    pub cfg_refused: HashMap<String, String>,
     pub cfg_mode: Option<super::config_panel::CfgMode>,
     pub cfg_toast: Option<String>,
     pub cfg_edit: Option<super::config_panel::CfgEdit>,
