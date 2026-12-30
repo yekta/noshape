@@ -13946,7 +13946,7 @@ fn label_half(text: &str, px: f64) -> DVec2 {
 }
 
 /// The parts of a segment outside an axis-aligned box (center, half size).
-pub fn clip_outside_box(sg: [DVec2; 2], c: DVec2, half: DVec2) -> Vec<[DVec2; 2]> {
+fn clip_outside_box(sg: [DVec2; 2], c: DVec2, half: DVec2) -> Vec<[DVec2; 2]> {
     let (a, b) = (sg[0], sg[1]);
     let d = b - a;
     // Liang-Barsky: the parameter interval of the segment inside the box.
@@ -15948,9 +15948,13 @@ fn line_meets_curve(sk: &Sketch, line: EntityId, other: EntityId, units: &UnitPr
 }
 
 pub fn segment_distance(p: DVec2, l0: DVec2, l1: DVec2) -> f64 {
+    nearest_on_segment(p, l0, l1).distance(p)
+}
+
+pub fn nearest_on_segment(p: DVec2, l0: DVec2, l1: DVec2) -> DVec2 {
     let d = l1 - l0;
     let t = if d.length_squared() > 0.0 { ((p - l0).dot(d) / d.length_squared()).clamp(0.0, 1.0) } else { 0.0 };
-    (l0 + d * t - p).length()
+    l0 + d * t
 }
 
 fn min_max(ds: &[f64]) -> (f64, f64) {

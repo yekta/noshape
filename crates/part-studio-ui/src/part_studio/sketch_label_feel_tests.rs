@@ -634,6 +634,8 @@ fn a_dimensions_value_gives_way_to_a_line_past_its_plate(cx: &mut TestAppContext
         (-16., false, (0., -12.), true),
         (-8., false, (0., -8.), false),
         (-8., false, (0., -14.), false),
+        // Under the plate's edge, 4 px off, though it runs on past the plate beside the pointer (live2 hm1228-sk-ofsstep s96).
+        (-10.3, false, (side - 2., -14.), false),
         (13., false, (0., 13.), false),
         (18., false, (0., 15.), true),
         (14., false, (0., 10.), false),

@@ -7028,13 +7028,14 @@ impl PartStudioView {
     }
 
     /// Whether a dimension's value gives way at `at` to a curve beside it. Live's value is a plate over the curves, its
-    /// text and about 6 px round it: a curve seen past the plate within the pointer's reach wins, on the plate too; one
-    /// under it never does (live2 12-23 DIM-VALUE-HIT-BOX: lines 11 and 16 px above the text's middle, 22 beside and 18
-    /// below it win; 8 above, 17 beside and 13 below never). So does a constraint's tile past the value's own box, and a
-    /// curve's end past the plate over its whole pick square (live2 hm1223-underlabel s292: 8 px off). The press reaches
-    /// less far than the hover: a curve 6.5 px off lights and the drag takes the value (live2 hm1224-dimown-radius).
-    /// Level with the text only a curve nearer than 4 px wins, and no end: a fillet's arc 4.5 to 5.9 px off and its end
-    /// 6.5 px off leave a drag the value (live2 hm1224-dimfil).
+    /// text and about 6 px round it: a curve whose nearest point to the pointer lies past the plate wins within reach, on
+    /// the plate too; one under it there never does (live2 12-23 DIM-VALUE-HIT-BOX: lines 11 and 16 px above the text's
+    /// middle, 22 beside and 18 below it win; 8 above, 17 beside and 13 below never; hm1228-sk-ofsstep s96: 10 above).
+    /// So does a constraint's tile past the value's own box, and a curve's end past the plate over its whole pick square
+    /// (live2 hm1223-underlabel s292: 8 px off). The press reaches less far than the hover: a curve 6.5 px off lights
+    /// and the drag takes the value (live2 hm1224-dimown-radius). Level with the text only a curve nearer than 4 px
+    /// wins, and no end: a fillet's arc 4.5 to 5.9 px off and its end 6.5 px off leave a drag the value (live2
+    /// hm1224-dimfil).
     pub(super) fn dim_label_yields(&self, id: u64, at: DVec2, pressed: bool, vp: &crate::viewport::Viewport, cx: &App) -> bool {
         let Some(ed) = self.sketch.as_ref().filter(|ed| !dims_in_plane(ed, &vp.camera)) else { return false };
         let (Some((middle, half)), true) = (vp.label_middle(id), dim_label_of(id).is_some()) else { return false };
@@ -7074,12 +7075,11 @@ impl PartStudioView {
             {
                 return true;
             }
-            d <= reach * px
-                && lights(e.id)
-                && path.windows(2).any(|w| {
-                    let (Some(a), Some(b)) = (vp.project(ed.frame.to_world(w[0])), vp.project(ed.frame.to_world(w[1]))) else { return false };
-                    noshape_scene::sketch_mode::clip_outside_box([a, b], centre, plate).iter().any(|[a, b]| noshape_scene::sketch_mode::segment_distance(at, *a, *b) <= reach)
-                })
+            let nearest = path
+                .windows(2)
+                .filter_map(|w| Some(noshape_scene::sketch_mode::nearest_on_segment(at, vp.project(ed.frame.to_world(w[0]))?, vp.project(ed.frame.to_world(w[1]))?)))
+                .min_by(|a, b| a.distance(at).total_cmp(&b.distance(at)));
+            d <= reach * px && lights(e.id) && nearest.is_some_and(|q| q.distance(at) <= reach && (q - centre).abs().cmpgt(plate).any())
         })
     }
 
