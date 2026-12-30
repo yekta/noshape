@@ -13841,3 +13841,15 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
 - [ ] P3 **ASM-CONFIG-BOX-GROWS (psui)** (design 12-30, read in the code; side: ours, both looks) The Configurations box above an assembly's instance list is as high as all its
   inputs. Live's is 80 px high at first, scrolls the rest, and has a splitter under it, in an assembly and in a Part Studio alike (behaviours.md, "live2 12-30 14:30"). Our Part
   Studio's box already does this (`config_panel.rs`, `render_config_box`); `assembly_config.rs`, `render_asm_config_box`, has neither the scrolling nor the splitter.
+- [ ] P2 **DRW-INSERT-VIEW-OPENS-EMPTY (psui)** (qa 12-30, main 5cbd0b75, the same code in v0.4.123; side: ours) Insert view in a drawing that already has views: live's panel opens with
+  the drawing's own source chosen, so the orientation can be picked and the view placed at once (thirteen recordings of 12-28 and 12-30: hm1228-drw-cfgasm4, -cfgasm5, hm1230-drw-cfgasm6,
+  -replrow, -replview, -replfront2, -replsame). Ours always opens empty, "Select a part or assembly", until Insert is pressed and a source chosen (`drawing_insert.rs`,
+  `open_insert_panel`). Live's is empty only in a drawing without views (the `block-drawing-empty` recordings). Not known: which source live takes when the drawing shows several (live2).
+- [ ] P3 **DRW-SHEETS-ROWS-ORDER (psui)** (qa 12-30, main 5cbd0b75; side: ours) The Sheets panel lists a derived view right after the view it comes from in live, ours in the order the views were
+  made. hm1230-drw-rowsecdet2 (t1, t2) from s13: live "Front, Right, Top, Section A - A, Isometric, Detail B" (the section is Top's, the detail Front's), ours "Front, Right, Top, Isometric,
+  Section A, Detail B". The section's row is also named "Section A - A" in live, "Section A" in ours (`drawing_extra.rs`, `view_row_label`, `sheet_references`).
+- [ ] P3 **DRW-VIEW-ROW-NO-NAME (psui)** (qa 12-30; side: the test state, not the app) A view's row in the Sheets panel has no name for the UI script (`sheet_view_row`; a reference's row has
+  `sheet_ref:`), so hm1230-drw-rowmulti, -replview, -replfront2, -replsame and the end of -rowsecdet2 can't be played: their row clicks are live-only js steps. With a name, live2 can
+  write them as clicks. The open Replace… chooser is also reported as `drawing-panel` where live's reads `feature` with its tabs (hm1227-drw-replace-p2 s15 to s21, which else agree).
+- [ ] P3 **START-CFGASM-WRONG-PART (live2)** (qa 12-30; side: the start document) `cfgasm-drawing` and `rigid-sub` in tests/ui-parity/starts.json insert Part 1 (the block); live's assembly
+  holds Part 2 (the peg, 16 x 15 mm; the recordings read "Part 2 <1>"). So hm1228-drw-cfgasm3 starts at scale 1:1 in ours and 3:1 in live. With Part 2 the start agrees.
