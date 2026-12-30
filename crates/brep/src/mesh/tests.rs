@@ -1533,6 +1533,30 @@ fn an_edge_that_curls_within_micrometres_is_not_split_along_the_curl() {
     }
 }
 
+/// A lettering's rounded end cut straight: its edge is a line where the ball under it bulges past.
+#[test]
+fn a_ball_cut_short_by_a_straight_edge_is_left_to_the_kernel() {
+    let r = 2e-3;
+    // An eighth's lower part: the equator, two meridians up to 30 degrees, and a parallel or a line between those.
+    let (s, c) = 30f64.to_radians().sin_cos();
+    let v = [DVec3::X * r, DVec3::Y * r, DVec3::new(0.0, c, s) * r, DVec3::new(c, 0.0, s) * r];
+    let arc = |center: DVec3, normal: DVec3, xdir: DVec3, radius: f64| Some(Curve::Circle { center, normal, xdir, radius });
+    let quarter = std::f64::consts::FRAC_PI_2;
+    let up = 30f64.to_radians();
+    for (top, meshed) in [(arc(DVec3::Z * s * r, DVec3::Z, DVec3::X, c * r), true), (Some(Curve::Line), false)] {
+        let e = [
+            MeshEdge { curve: arc(DVec3::ZERO, DVec3::Z, DVec3::X, r), v: [0, 1], t0: 0.0, t1: quarter },
+            MeshEdge { curve: arc(DVec3::ZERO, DVec3::X, DVec3::Y, r), v: [1, 2], t0: 0.0, t1: up },
+            MeshEdge { curve: top, v: [3, 2], t0: 0.0, t1: if meshed { quarter } else { v[3].distance(v[2]) } },
+            MeshEdge { curve: arc(DVec3::ZERO, DVec3::NEG_Y, DVec3::X, r), v: [0, 3], t0: 0.0, t1: up },
+        ];
+        let l = [(0, false), (1, false), (2, true), (3, true)].map(|(edge, reversed)| Use { edge, reversed }).to_vec();
+        let face = MeshFace { surface: MeshSurface::Sphere { origin: DVec3::ZERO, axis: DVec3::Z, xdir: DVec3::X, direct: true, radius: r }, loops: vec![l] };
+        let out = mesh_body(&v, &e, &[face], Deflection { linear: 1e-5, angular: 0.2 });
+        assert_eq!(out.faces[0].is_some(), meshed);
+    }
+}
+
 /// How far a point is from a line of nodes.
 fn nearest_to(line: &[DVec3], p: DVec3) -> f64 {
     let to = |w: &[DVec3]| {

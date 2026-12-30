@@ -1796,6 +1796,7 @@ fn mesh_face(edges: &[MeshEdge], face: &MeshFace, nodes: &[Option<EdgeNodes>], (
         MeshSurface::Torus { origin, axis, xdir, direct, radius, minor } if minor > 0.0 && radius > 0.0 && (radius > minor || beside_the_axis(edges, face, origin, axis, nodes)) => mesh_revolved(edges, face, &Revolved::new(origin, axis, xdir, direct, radius, 0.0, minor), nodes, defl, outline),
         // Its tube crosses its axis, and the face too, or it has a whole turn round it for an outline.
         MeshSurface::Torus { .. } => None,
+        MeshSurface::Sphere { origin, .. } if cut_by_a_chord(edges, face, origin, nodes, defl.angular) => None,
         MeshSurface::Sphere { origin, axis, xdir, direct, radius } if radius > 0.0 => mesh_revolved(edges, face, &Revolved::new(origin, axis, xdir, direct, 0.0, 0.0, radius), nodes, defl, outline),
         MeshSurface::Sphere { .. } => None,
         MeshSurface::Revolution { curve, origin, axis, by } => {
@@ -1804,6 +1805,15 @@ fn mesh_face(edges: &[MeshEdge], face: &MeshFace, nodes: &[Option<EdgeNodes>], (
         }
         MeshSurface::Other => None,
     }
+}
+
+/// Whether a straight edge cuts a ball's face short, over more of its turn than a curved edge's step: no line lies on a ball,
+/// and the grid's nodes would go on past it, as far as the ball bulges there, and fold back.
+fn cut_by_a_chord(edges: &[MeshEdge], face: &MeshFace, origin: DVec3, nodes: &[Option<EdgeNodes>], step: f64) -> bool {
+    face.loops.iter().flatten().filter(|u| edges[u.edge as usize].curve == Some(Curve::Line)).any(|u| {
+        let Some([a, b]) = nodes.get(u.edge as usize).and_then(|n| n.as_ref()).map(|n| n.points.as_slice()) else { return false };
+        (*a - origin).angle_between(*b - origin) > step
+    })
 }
 
 /// Whether a face stays beside `axis`: none of its loops ends there or goes round it. (On a torus whose tube is thicker
