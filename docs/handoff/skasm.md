@@ -1,19 +1,19 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-30 15:10
+## State 12-30 21:40
 
-On main, in 0.4.124: the rectangle in the wrong place (396ca767be), the short dimensions' arrowheads (be14bdd407).
+On main for 0.4.125: the same value gives the same sketch every run; a slotted path's end (three tickets, last commit 58ac6a2b36).
 
-**The same value gives the same sketch every run** (agent/skasm-order, cf630c97, queued alone 15:03 for 0.4.125). Once it is on main: ask qa to repeat the 22 of 152 value sets that changed from run to run with a build that has it; what still changes is my next case. Tick SKETCH-ANSWER-CHANGES-BETWEEN-RUNS, remove ymini skasm-keep/ordspeed.
+**1. The offset stack:** queued 21:37 as f9b2fd80 (agent/skasm-stack5, worktree skasm-ppat, 33 commits); the queue is held while a release is checked. Green before: sketch, scene, clippy, 838 takes (518 as live to the end), part-studio-ui (1640).
+- Better than main and now as live: tie-pardist t1/t2, sk-extcross t1/t2, sk-slotorder t1/t2, sk-slotpick2 t1/t2, sk-slotpick5 t1/t2, dim-behindmain t1; further than main: dim-behindcorner t1/t2.
+- Worse than main, named exceptions: feel-hook t1/t2 s240, edgecoin t1/t2 s213, edgemid2 t1/t2 s495, planeedge2 t1/t2 s88, linetwice t1 s45, ofstrim39 s63.
+- Once landed: tick with /root/tmp/skasm/tick3.py <sha> and the tickets it doesn't know, report with the names above, one line to qa, remove the skasm-ppat worktree and its Mac copies by exact name (its target on ymini is 85 GB and the arc check uses it).
 
-**A slot's end thrown to the opposite side, before the offset stack's smaller parts (lead 15:03):** agent/skasm-slotend (worktree skasm-order, on main, lands alone). Two causes:
-1. SKETCH-SLOT-END-GRABS-SIDE: the hover takes the point whose disc lies on top, not the nearest. Fixed in sketch_hover_pick, with a test.
-2. A slot's corner dragged across its arc's circle takes the arc's end to the opposite side (slot_drag.rs only knew the path's end and the cap's centre). Drafted, with a test (slot_chains.rs, a_slots_corner_dragged...).
-Live's six drags don't tell which point it takes: its end goes straight towards the pointer whichever it is. Asked of live2 (REQUESTS.md 15:04): clicks at three zooms, and drags of a side's end. Checks: unit skasm-stk7b on ymini2 runs grab2.tmp.sh (the two units' scripts are swapped: output in /root/tmp/skasm/stk7b.txt).
+**2. Slot cuts:** agent/skasm-slotcut3 = stack5 + five commits (slot of lines cut to its outside; a closed path's radii with a variable's width; spline value, double-click, plumb with the rightmost). **3. Arc rules:** agent/skasm-arccol3 = slotcut3 + three commits. Both checked together by unit skasm-arc3 on ymini (/root/tmp/skasm/arc.txt, worktree skasm-arccol); the slot cuts' 838 takes and part-studio-ui by skasm-stk12 on ymini2 (stk12b/c.txt, worktree skasm-arclevel, before two small fixes). Land 2 after 1, then 3.
 
-**The offset stack, for 0.4.125:** agent/skasm-stack3 (worktree skasm-ppat), e5f7cd29f4, 29 commits on agent/skasm-order. Checks: skasm-stk7a on ymini (tests, clippy, ten tests without their fix; /root/tmp/skasm/stk7a.txt), the 838 takes on ymini2 (unit skasm-grab2, output /root/tmp/skasm/grab2.txt), then stk7c.tmp.sh (part-studio-ui). Compare with tk5/worse.py stk7 stk6 (515 matched). With graphics 298 of 307 were the same, 4 better, the 2 worse are the slot's end above.
-- Known exceptions among the takes: feel-hook s240, edgecoin s213, edgemid2 s495, planeedge2 s88, linetwice s45, ofstrim39 s63.
-- Land, tick with tick3.py, then remove ymini2 agents/skasm-next, -arclevel, -ppat by exact name.
+**4. Hole table rows** (HOLE-TABLE-ROWS-LOW): agent/skasm-holerows, worktree skasm-holes; unit skasm-holes2 starts on ymini2 after the arc check (holes2.txt). Each of the four "without" parts must fail. Then land and tick.
+
+**Asked of live2:** which side a slot keeps when narrowed; Parallel on two lines (its answer decides SKETCH-PARALLEL-WHICH-TURNS); a value under a tile; four sizes changed by one variable (SKETCH-WILD-VALUES-UNSOLVED).
 
 **Only on the lead's word:** agent/skasm-arm (SKETCH-DIM-CURVE-OWN-POINT, PLAYER-PLANE-UNDO), agent/skasm-desk, agent/skasm-planekept, SKETCH-SECOND-LINE-VERTICAL-TWICE, SKETCH-UNSOLVABLE-LINE-STRETCHED.
 
