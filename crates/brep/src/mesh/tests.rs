@@ -2036,3 +2036,98 @@ fn triangles_sides_are_numbered_once_each() {
         every(&on, &triangles);
     }
 }
+
+/// A thin rolling-ball fillet as a kernel gives it, a quadratic arc across and a cubic along: `round` in radius and `across`
+/// radians wide, along a rim `radius` round over `span` radians, rolled over by `roll` on its way and thicker by half at its end.
+fn curled_round(radius: f64, round: f64, across: f64, span: f64, roll: f64) -> (Vec<DVec3>, Vec<MeshEdge>, Vec<MeshFace>, Vec<crate::nurbs::NurbsCurve>, crate::nurbs::NurbsSurface) {
+    let (nv, c) = (40, (0.5 * across).cos());
+    let station = |j: usize| {
+        let f = j as f64 / (nv - 1) as f64;
+        let (a, tilt, r) = (span * f, roll * f, round * (1.0 + 0.5 * f));
+        let (out, foot) = (DVec3::new(a.cos(), a.sin(), 0.0), DVec3::new(radius * a.cos(), radius * a.sin(), 3e-3 * (3.0 * f).sin()));
+        let at = |u: f64, r: f64| foot + r * (out * (u + tilt).cos() + DVec3::Z * (u + tilt).sin());
+        [at(-0.5 * across, r), at(0.0, r / c), at(0.5 * across, r)]
+    };
+    let sections: Vec<[DVec3; 3]> = (0..nv).map(station).collect();
+    let inner = (1..nv - 3).map(|k| k as f64 / (nv - 3) as f64);
+    let vknots: Vec<f64> = [0.0; 4].into_iter().chain(inner).chain([1.0; 4]).collect();
+    let curve = |degree: usize, knots: Vec<f64>, poles: Vec<DVec3>, weights: Vec<f64>| crate::nurbs::NurbsCurve { degree, knots, poles, weights, spans: Default::default() };
+    let side = |i: usize| curve(3, vknots.clone(), sections.iter().map(|s| s[i]).collect(), vec![1.0; nv]);
+    let end = |j: usize| curve(2, vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0], sections[j].to_vec(), vec![1.0, c, 1.0]);
+    let curves = vec![end(0), side(2), end(nv - 1), side(0)];
+    let v = vec![sections[0][0], sections[0][2], sections[nv - 1][2], sections[nv - 1][0]];
+    let e = [[0, 1], [1, 2], [3, 2], [0, 3]].into_iter().enumerate().map(|(k, v)| MeshEdge { curve: Some(Curve::Nurbs { index: k as u32, t0: 0.0, t1: 1.0 }), v, t0: 0.0, t1: 1.0 }).collect();
+    let surface = crate::nurbs::NurbsSurface {
+        udegree: 2,
+        vdegree: 3,
+        uknots: vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
+        vknots,
+        nu: 3,
+        nv,
+        poles: (0..3).flat_map(|i| sections.iter().map(move |s| s[i])).collect(),
+        weights: [1.0, c, 1.0].into_iter().flat_map(|w| vec![w; nv]).collect(),
+    };
+    let f = vec![MeshFace { surface: MeshSurface::Nurbs { index: 0 }, loops: vec![vec![Use { edge: 0, reversed: false }, Use { edge: 1, reversed: false }, Use { edge: 2, reversed: true }, Use { edge: 3, reversed: true }]] }];
+    (v, e, f, curves, surface)
+}
+
+/// How deep a face's triangles cut into its surface at their sides' middles (`off`: a point's distance from it), the most
+/// one's corners' normals are apart, and the most one that rises by more than 2 µm leans off them (degrees).
+fn cut_and_turn(m: &FaceMesh, off: impl Fn(DVec3) -> f64) -> (f64, f64, f64) {
+    let (mut deep, mut turn, mut lean) = (0f64, 0f64, 0f64);
+    for t in &m.triangles {
+        let ([p, q, r], face) = (t.map(|k| m.points[k as usize]), t.iter().map(|&k| m.normals[k as usize]).sum::<DVec3>());
+        let flat = (q - p).cross(r - p);
+        let (long, by) = (p.distance(q).max(q.distance(r)).max(r.distance(p)), flat.angle_between(face));
+        if flat.length() / long * by.sin() > 2e-6 {
+            lean = lean.max(by.to_degrees());
+        }
+        for k in 0..3 {
+            let (a, b) = (t[k] as usize, t[(k + 1) % 3] as usize);
+            deep = deep.max(off(0.5 * (m.points[a] + m.points[b])));
+            turn = turn.max(m.normals[a].angle_between(m.normals[b]).to_degrees());
+        }
+    }
+    (deep, turn, lean)
+}
+
+#[test]
+fn a_thin_fillet_that_curls_is_cut_by_no_triangle() {
+    // Its first triangles were laid along it, those of later rounds straight across its bend.
+    let mut wrong = Vec::new();
+    for (radius, round, across, span, roll) in [(0.015, 7.5e-4, 1.65, 2.2, 0.0), (0.015, 7.5e-4, 1.65, 2.2, 0.8), (0.03, 8e-4, 1.5, 1.2, 1.5), (0.008, 5e-4, 1.6, 3.0, -1.0), (0.06, 1e-3, 1.4, 0.6, 0.3)] {
+        let (v, e, f, curves, surface) = curled_round(radius, round, across, span, roll);
+        for (angular, linear, free) in [(10.0, 1e-4, 2.5e-5), (10.0, 1e-4, 0.0), (15.0, 2e-4, 4e-5), (30.0, 4e-4, 8e-5), (10.0, 1e-4, 6e-6)] {
+            let defl = Deflection { linear, angular: f64::to_radians(angular) };
+            let out = mesh_body_with(&v, &e, &f, defl, MeshNurbs { curves: &curves, surfaces: std::slice::from_ref(&surface), linear: free, ..Default::default() });
+            let name = format!("{radius} {round} {across} {span} {roll} at {angular}° {:.0} µm", free * 1e6);
+            let Some(m) = &out.faces[0] else {
+                wrong.push(format!("{name}: not meshed"));
+                continue;
+            };
+            let (deep, turn, lean) = cut_and_turn(m, |p| surface.param_of(p, None).1);
+            let most = if free > 0.0 { free } else { linear };
+            // (An export, which has no free-form limit, is not shaded: it answers for its distance alone.)
+            if deep > 1.5 * most || turn > 2.0 * angular || free > 0.0 && lean > angular {
+                wrong.push(format!("{name}: {:.1} µm deep, {turn:.1}° between corners, {lean:.1}° off them, {} triangles", deep * 1e6, m.triangles.len()));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn no_low_triangle_stands_up_in_a_long_round() {
+    // Their areas are right at once, so no later round looked at them: one triangle, 25 to 95 µm high, leaned 23 to 47°.
+    let mut wrong = Vec::new();
+    for (radius, round, across, span, roll) in [(0.037, 5.1e-3, 1.1, 1.7, -0.7), (0.036, 3.6e-3, 1.0, 2.0, 0.6), (0.079, 2.8e-3, 1.1, 1.5, 0.8), (0.09, 2e-3, 0.9, 1.6, -0.9), (0.025, 2.6e-3, 1.4, 1.7, 0.6)] {
+        let (v, e, f, curves, surface) = curled_round(radius, round, across, span, roll);
+        let defl = Deflection { linear: 1e-4, angular: f64::to_radians(10.0) };
+        let out = mesh_body_with(&v, &e, &f, defl, MeshNurbs { curves: &curves, surfaces: std::slice::from_ref(&surface), linear: 4e-5, ..Default::default() });
+        let (_, _, lean) = cut_and_turn(out.faces[0].as_ref().unwrap(), |_| 0.0);
+        if lean > 10.0 {
+            wrong.push(format!("{radius} {round} {across} {span} {roll}: {lean:.1}°"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
