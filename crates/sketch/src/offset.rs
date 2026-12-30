@@ -932,7 +932,7 @@ fn whole(runs: &[Run], links: usize) -> bool {
 impl Sketch {
     /// Makes the offset of a chain with a spline, a conic or an ellipse in it where it isn't simply each curve's own: folded
     /// past a tight bend, or cut at an inner corner. False when it is, with nothing made.
-    pub(crate) fn offset_cut_chain(&mut self, items: &[(EntityId, bool)], closed: bool, d: f64, res: &mut EditResult) -> Result<bool> {
+    pub(crate) fn offset_cut_chain(&mut self, items: &[(EntityId, bool)], closed: bool, picked: &[EntityId], d: f64, res: &mut EditResult) -> Result<bool> {
         let chain: Vec<Link> = items.iter().filter_map(|&(id, forward)| Some(Link { id, curve: self.curve(id)?, forward })).collect();
         if chain.len() != items.len() || chain.iter().all(|l| exact(&l.curve)) {
             return Ok(false);
@@ -951,7 +951,7 @@ impl Sketch {
             self.add_offset_run(run, &chain, res, &mut copies)?;
         }
         let before = res.constraints_added.len();
-        self.link_offset_copies(&copies, d, res);
+        self.link_offset_copies(&copies, picked, d, res);
         // (A lone curve whose own ends meet in a corner is a loop too.)
         let corner = chain.len() == 1 && chain[0].curve.is_closed() && !smooth_seam(&chain[0].curve);
         if chain.len() > 1 || corner {
