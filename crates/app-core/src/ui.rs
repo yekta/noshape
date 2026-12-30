@@ -2115,11 +2115,12 @@ impl Render for RightSplitDrag {
     }
 }
 
-/// `panel` with its splitter: a 4 px hit zone at its left edge (`panel`
+/// `panel` with its splitter: its line at the left and 4 px beside it (`panel`
 /// must be positioned). `inset` is what the panel draws left of its content
 /// width (a gutter, a border). The row it stands in follows the drag ([`drag_right_panel`]).
 pub fn right_resizable<E: InteractiveElement + ParentElement + Styled>(panel: E, inset: f32) -> E {
-    right_grip(panel, inset, 0., RIGHT_GRIP)
+    let line = noshape_ui::hairline();
+    right_grip(panel, inset, line.into(), RIGHT_GRIP + line)
 }
 
 /// How far left of a right panel its splitter can still be grabbed (live hm1230-panelw-drw, -vs).

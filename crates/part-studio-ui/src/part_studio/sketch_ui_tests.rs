@@ -20799,6 +20799,7 @@ fn the_strip_follows_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
     draw(&mut cx, window);
     click(&mut cx);
     beside(&mut cx, "opened");
+    noshape_ui_test_support::assert_edge_is_taken_everywhere(&mut cx, "right-panel", |cx| draw(cx, window));
     // Far past the narrowest, 400, 1000 (each with the splitter's 6 px), far past the widest; the edge taken inside and
     // 3 px outside, above the strip's buttons.
     for (x, grab, width) in [(2190., 2., Some(229.)), (2200. - gap - 406., -3., Some(400.)), (2200. - gap - 1006., 2., Some(1000.)), (3., -3., None)] {
