@@ -1344,6 +1344,98 @@ fn half_rounds_and_hems_shell() {
     }
 }
 
+/// `walls <case> <thin points> <points> <the thinnest, in walls> at (x, y, z)`, for tools/bool/gate-host.py: lead 12-30,
+/// twenty outward Shells with a notch down to the hollow at a corner had passed every other check.
+fn say_walls(case: &str, part: &Shape, removed: &[Shape], t: f64, result: &Shape) {
+    let (thin, thick, of) = wrong_walls(part, removed, t, result, 100);
+    for (what, wrong) in [("walls", thin), ("blocks", thick)] {
+        let (at, worst) = wrong.iter().copied().reduce(|a, b| if (b.1 - t).abs() > (a.1 - t).abs() { b } else { a }).unwrap_or((DVec3::ZERO, t));
+        println!("{what} {case} {} {of} {:.3} at ({:.6}, {:.6}, {:.6})", wrong.len(), worst / t, at.x, at.y, at.z);
+    }
+}
+
+/// How far `p` lies from the face's surface, run on past the face where it is a plane or a quadric.
+fn off_surface(f: &Shape, p: DVec3) -> f64 {
+    let from_axis = |o: DVec3, a: DVec3| {
+        let h = (p - o).dot(a);
+        (h, (p - o - a * h).length())
+    };
+    match f.face_surface() {
+        Ok(Surface::Plane(pl)) => (p - pl.origin).dot(pl.normal).abs(),
+        Ok(Surface::Cylinder { origin, axis, radius, .. }) => (from_axis(origin, axis).1 - radius).abs(),
+        Ok(Surface::Sphere { center, radius, .. }) => (p.distance(center) - radius).abs(),
+        Ok(Surface::Cone { origin, axis, ref_radius, half_angle, .. }) => {
+            let (h, r) = from_axis(origin, axis);
+            ((r - ref_radius) * half_angle.cos() - h * half_angle.sin()).abs()
+        }
+        Ok(Surface::Torus { center, axis, major_radius, minor_radius }) => {
+            let (h, r) = from_axis(center, axis);
+            (h.hypot(r - major_radius) - minor_radius).abs()
+        }
+        _ => f.project_point(p).map_or(f64::INFINITY, |on| on.distance),
+    }
+}
+
+/// How deep `p`, `d` from the kept faces, lies in the wall: less than `d` in a mitred corner, under all the kept faces
+/// of an edge or a corner nearby run on.
+fn mitred_depth(ends: &[(Shape, BoundingBox, Vec<Shape>)], p: DVec3, d: f64, t: f64) -> f64 {
+    let reach = (3.0 * t).max(1.3 * d);
+    let near = ends.iter().filter(|(_, b, _)| p.distance(p.clamp(b.min, b.max)) < reach);
+    near.fold(d, |m, (e, _, faces)| {
+        let under = faces.iter().fold(0.0, |h: f64, f| if h < m { h.max(off_surface(f, p)) } else { h });
+        if under < m && point_distances(&[p], e).is_ok_and(|x| x[0] < reach) { under } else { m }
+    })
+}
+
+/// The points of a Shell's result under a kept face by less than 98 % of its wall and those by more than 102 % (its
+/// faces' corners and edges, and `per` points spread over each), with how far under they lie, and how many were measured.
+/// Those on the kept faces and on the removed ones' surfaces aren't walls; those within 1.6 walls of an opening may be thinner.
+fn wrong_walls(part: &Shape, removed: &[Shape], t: f64, result: &Shape, per: usize) -> (Vec<(DVec3, f64)>, Vec<(DVec3, f64)>, usize) {
+    let kept: Vec<Shape> = part.faces().into_iter().filter(|f| !removed.iter().any(|r| r.is_same(f))).collect();
+    let mut points = Vec::new();
+    for f in result.faces() {
+        let mut on = Vec::new();
+        for e in f.edges() {
+            let Ok(i) = e.edge_info() else { continue };
+            if !i.degenerated {
+                on.extend([i.start, i.end]);
+                on.extend([0.03, 0.25, 0.5, 0.75, 0.97].iter().filter_map(|k| e.point_at(i.first_param + (i.last_param - i.first_param) * k).ok()));
+            }
+        }
+        let [u0, u1, v0, v1] = f.uv_bounds().unwrap();
+        // (The plastic number's sequence: any first few of its points lie spread over the face.)
+        let spread = (1..20 * per).map(|k| (u0 + (u1 - u0) * (0.5 + 0.754_877_666_246_692_7 * k as f64).fract(), v0 + (v1 - v0) * (0.5 + 0.569_840_290_998_053_2 * k as f64).fract()));
+        let inside = spread.filter(|&(u, v)| f.contains_uv(u, v, 1e-9).unwrap_or(false)).filter_map(|(u, v)| f.point_at_uv(u, v).ok());
+        points.extend(on.into_iter().chain(inside.take(per)));
+    }
+    let deep = point_distances(&points, &Shape::compound(&kept)).unwrap();
+    let opening = point_distances(&points, &Shape::compound(removed)).unwrap();
+    let on_removed = |p: DVec3| {
+        removed.iter().any(|r| match r.face_surface() {
+            Ok(Surface::Plane(pl)) => (p - pl.origin).dot(pl.normal).abs() < 1e-3 * t,
+            _ => r.project_point(p).is_ok_and(|on| on.distance < 1e-3 * t),
+        })
+    };
+    let ends: Vec<(Shape, BoundingBox, Vec<Shape>)> = part.edges().into_iter().chain(part.vertices()).filter_map(|e| {
+        let of = |f: &Shape| f.edges().iter().chain(&f.vertices()).any(|x| x.is_same(&e));
+        let faces: Vec<Shape> = kept.iter().filter(|f| of(f)).cloned().collect();
+        let around = e.bounding_box(false).ok()?;
+        (!faces.is_empty()).then_some((e, around, faces))
+    }).collect();
+    let (mut thin, mut thick) = (Vec::new(), Vec::new());
+    for ((&p, d), o) in points.iter().zip(deep).zip(opening) {
+        if d > 1e-2 * t && d < 0.98 * t && o > 1.6 * t && !on_removed(p) {
+            thin.push((p, d));
+        } else if d > 1.02 * t && !on_removed(p) {
+            let m = mitred_depth(&ends, p, d, t);
+            if m > 1.02 * t {
+                thick.push((p, m));
+            }
+        }
+    }
+    (thin, thick, points.len())
+}
+
 /// Made-up bodies (blocks joined by necks and webs, with voids, a rounded hole, cones on and in a plate, thin bodies whose walls touch; tests/data/shell/hollows), each opened
 /// at each of its faces, 1 and 2 mm in and out: every Shell's volume and shells as in expected.tsv, so that none leaves
 /// a hollow solid unseen. Run by tools/bool/gate-host.py. A line is changed there only once its new body is known right;
@@ -2086,7 +2178,8 @@ fn shellhang_shell5_strip_probe() {
 /// The fuzz Shell corpus (SHELL_CORPUS=<dir> of <case>.brep + <case>.txt: "face <n>" lines from 0, then "shell
 /// thickness <t> outward <0|1> method <m>"): each case's volume, faces, time, path, edges, vertices and history digest,
 /// one line per case, on 4 threads (or SHELL_THREADS; tools/bool/gate-host.py's Shell check: ours against NOSHAPE_BOOL_RUST=0). SHELL_RESULTS=<dir>
-/// also writes each result there; SHELL_SCALE=<k> sets the working scale.
+/// also writes each result there; SHELL_WALLS=1 measures each result's walls (say_walls); SHELL_SCALE=<k> sets the working
+/// scale.
 #[test]
 #[ignore = "T2: corpus probe"]
 fn shell_corpus_probe() {
@@ -2130,6 +2223,9 @@ fn shell_corpus_probe() {
                         if let Some(dir) = std::env::var_os("SHELL_RESULTS") {
                             write_brep(&r.shape, &std::path::Path::new(&dir).join(format!("{name}.brep"))).unwrap();
                             std::fs::write(std::path::Path::new(&dir).join(format!("{name}.history")), recs.join("\n")).unwrap();
+                        }
+                        if std::env::var_os("SHELL_WALLS").is_some() {
+                            say_walls(&name, &solid, &rm, t, &r.shape);
                         }
                         let n = |k| r.shape.count(k);
                         println!("case {name} ok {:.9e} {} {ms:.0} path {} edges {} vertices {} history {:016x}", vol(&r.shape), n(ShapeType::Face), last_shell_path(), n(ShapeType::Edge), n(ShapeType::Vertex), std::hash::Hasher::finish(&h))
@@ -3992,6 +4088,80 @@ fn an_outward_shells_corner_follows_a_hollow_side() {
     let r = shell_solid(&s, &top, 1e-3, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
     let v = vol(&r) * 1e9;
     assert!((v - 1136.668).abs() < 0.05, "{v} by {}", last_shell_path());
+}
+
+/// Outward walls meet at every corner, right down to the part's own: a plate opened in one of its two slots (the other
+/// slot's corner piece was cut off in the opening's plane), a tray opened at its floor (its rounds' mitres end where they
+/// run smooth into its rim, where no piece could be swept) and a branch on a wider block (two edges of its corner are hollow). Each
+/// had a notch down to the hollow there and said Ok.
+#[test]
+fn an_outward_shells_walls_meet_at_every_corner() {
+    set_working_scale(1000.0).unwrap();
+    let mm = 1e-3;
+    let block = |a: [f64; 3], b: [f64; 3]| bx(a.map(|x| x * mm), b.map(|x| x * mm));
+    let near = |s: &Shape, p: [f64; 3]| faces_where(s, |c| c.distance(DVec3::from(p) * mm) < 0.3 * mm);
+
+    let mut plate = cut(&block([-26.0, 0.0, 0.0], [26.0, 18.0, 9.0]), &block([-2.5, -1.0, -1.0], [2.5, 4.0, 10.0])).unwrap().shape;
+    plate = cut(&plate, &block([-2.5, 14.0, -1.0], [2.5, 19.0, 10.0])).unwrap().shape;
+    let boss = cyl_z(0.0, 9.0 * mm, 8.0 * mm, 3.2 * mm, 5.0 * mm);
+    plate = fuse(&plate, &boss).unwrap().shape;
+    let back = edges_where(&plate, |e| [e.start, e.end].iter().all(|p| p.x < -2.4 * mm && p.y > 17.9 * mm && p.z > 8.9 * mm));
+    plate = fillet(&plate, &back, 1.4 * mm).unwrap().shape;
+
+    let mut tray = cut(&block([-36.0, -22.0, 0.0], [36.0, 22.0, 11.0]), &block([-32.0, -18.0, 3.0], [32.0, 18.0, 12.0])).unwrap().shape;
+    let rim = edges_where(&tray, |e| [e.start, e.end].iter().all(|p| p.z > 10.9 * mm && (p.x.abs() > 35.9 * mm && p.y.abs() > 21.9 * mm)));
+    tray = fillet(&tray, &rim, 2.5 * mm).unwrap().shape;
+
+    let mut branch = fuse(&block([-70.0, -30.0, 0.0], [-25.0, 40.0, 45.0]), &block([-26.0, -12.0, 0.0], [0.0, 12.0, 10.0])).unwrap().shape;
+    branch = unify_same_domain(&branch).unwrap().shape;
+
+    // (Its corner at (-30, -12, 10): the branch's side and end below, two sloping faces above, one of its four edges hollow.)
+    let mut hood = block([-50.0, -12.0, 10.0], [0.0, 30.0, 30.0]);
+    for n in [DVec3::new(0.0, -0.6, 0.8), DVec3::new(-0.6, 0.0, -0.8)] {
+        hood = cut(&hood, &half_space(DVec3::new(-30.0, -12.0, 10.0) * mm, n)).unwrap().shape;
+    }
+    hood = unify_same_domain(&fuse(&hood, &block([-30.0, -12.0, 0.0], [0.0, 12.0, 10.0])).unwrap().shape).unwrap().shape;
+
+    // (A 0.5 mm plate, its 1 mm rounded rim ending sharp at the underside: the wall there ends where the rounding's offset
+    // meets the underside's, its volume by hand. Its corners' tangent mitre stood 0.7 mm out.)
+    let mut lip = block([-20.0, -15.0, -4.0], [20.0, 15.0, 1.0]);
+    let upright = edges_where(&lip, |e| (e.start.z - e.end.z).abs() > 4.9 * mm);
+    lip = fillet(&lip, &upright, 6.0 * mm).unwrap().shape;
+    let top = edges_where(&lip, |e| e.start.z > 0.9 * mm && e.end.z > 0.9 * mm);
+    lip = fillet(&lip, &top, 1.0 * mm).unwrap().shape;
+    lip = cut(&lip, &block([-30.0, -30.0, -9.0], [30.0, 30.0, 0.5])).unwrap().shape;
+
+    // (Two bars: the kink of one is level with its opening, 5 mm off, and it runs on past; the other's top edge only crosses
+    // the plane of an opening far below. Both lost pieces of wall in that plane.)
+    let bar = |at: &[[f64; 2]]| {
+        let p = |i: usize| DVec2::from(at[i % at.len()]) * mm;
+        let outline: Vec<_> = (0..at.len()).map(|i| Segment2d::Line { a: p(i), b: p(i + 1) }).collect();
+        extrude(&make_face_2d(&Plane::from_normal(DVec3::ZERO, DVec3::Z), &outline, &[]).unwrap(), DVec3::Z * 12.0 * mm).unwrap().shape
+    };
+    let kink = bar(&[[0.0, 0.0], [30.0, 0.0], [30.0, 20.0], [18.0, 20.0], [15.0, 10.0], [18.0, 3.0], [10.0, 3.0], [10.0, 10.0], [0.0, 10.0]]);
+    let stand = bar(&[[0.0, 0.0], [32.0, 0.0], [2.6, 39.2], [0.2, 37.4], [26.0, 3.0], [2.5, 3.0], [2.5, 18.0], [0.0, 18.0]]);
+
+    let cases = [
+        ("kink", &kink, [5.0, 10.0, 6.0], 2.0, 5021.583),
+        ("stand", &stand, [2.5, 10.5, 6.0], 2.0, 6778.0),
+        ("plate", &plate, [-2.5, 2.0, 4.5], 2.0, 7896.778),
+        ("tray", &tray, [0.0, 0.0, 3.0], 1.0, 8554.694),
+        ("branch", &branch, [-12.5, 12.0, 5.0], 1.0, 18798.0),
+        ("hood", &hood, [-15.0, 12.0, 5.0], 1.0, 6970.848),
+        ("lip", &lip, [0.0, 0.0, 1.0], 1.0, 1379.897),
+    ];
+    for (name, s, at, t, volume) in cases {
+        let open = near(s, at);
+        assert_eq!(open.len(), 1, "{name}");
+        for method in [ShellMethod::Auto, ShellMethod::Slabs] {
+            let r = shell_solid(s, &open, t * mm, ShellSide::Outside, method).unwrap_or_else(|e| panic!("{name} {method:?}: {e}")).shape;
+            let v = vol(&r) * 1e9;
+            println!("{name} {method:?}: {v:.3} mm3 {} faces by {}", r.faces().len(), last_shell_path());
+            let (thin, thick, points) = wrong_walls(s, &open, t * mm, &r, 100);
+            assert!(points > 1000 && thin.is_empty() && thick.is_empty(), "{name} {method:?}: {points} points, thin {thin:?}, thick {thick:?}");
+            assert!((v - volume).abs() < 0.01, "{name} {method:?}: {v}");
+        }
+    }
 }
 
 /// The floor of a step 1 mm wide that runs aslant opens as an upright one does (live, hm1229-shell-step, with the same volumes on its block with three
