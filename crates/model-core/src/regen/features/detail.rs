@@ -1324,7 +1324,7 @@ pub fn fillet(ev: &mut EvalCtx) -> FResult<()> {
     // 1 mm); the first try's error where those fail too.
     if r.is_err() && ran_on {
         let (failed, refs) = (ev.ctx.clone(), ev.error_refs.clone());
-        if tried(ev, false, false).0.is_ok() {
+        if tried(ev, false, false).0.is_ok() && !picks_left_sharp(ev, &before, &picked) {
             r = Ok(());
         } else {
             (ev.ctx, ev.error_refs) = (failed, refs);
@@ -1384,6 +1384,18 @@ fn closes_up(ev: &EvalCtx, before: &crate::regen::context::Context) -> FResult<(
         }
     }
     Ok(())
+}
+
+/// Whether an edge `picked`, turning by 0.1 degrees or more, is still there as it was (a lofted blade's side on its foot:
+/// the round of the edge between them, 1.8 degrees, lost in the cut).
+fn picks_left_sharp(ev: &EvalCtx, before: &crate::regen::context::Context, picked: &[(crate::reference::FeatureId, Name)]) -> bool {
+    before.bodies.untracked().iter().any(|was| {
+        let edges: Vec<usize> = (0..was.edges.len()).filter(|&i| picked.iter().any(|(_, n)| *n == was.edges[i])).collect();
+        let Some(now) = ev.ctx.bodies.untracked().iter().find(|b| !edges.is_empty() && b.id == was.id) else { return false };
+        let Some(links) = TangentLinks::new(&was.shape) else { return false };
+        let sharp = edges.into_iter().filter(|&e| links.convexity(e) != 0 && links.turn(e).is_some_and(|t| t >= 0.1f64.to_radians()));
+        super::blend_section::left_sharp(&was.shape, &now.shape, &sharp.filter_map(|e| links.edges.get(e).cloned()).collect::<Vec<_>>())
+    })
 }
 
 /// The edges to round in pick order ([`crate::regen::context::Context::rounded_edges`]).

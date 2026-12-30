@@ -6,7 +6,7 @@
 use glam::{DVec2, DVec3};
 use noshape_model::configuration::ConfigValues;
 use noshape_model::display::FeatureStatus;
-use noshape_model::params::ParamValue;
+use noshape_model::params::{ParamValue, ParamValues};
 use noshape_model::partstudio::PartStudio;
 use noshape_model::reference::{DatumPlane, FeatureId, Reference};
 use noshape_model::regen::{RegenOptions, RegenResult, Regenerator};
@@ -519,7 +519,6 @@ fn write_kern_clips() {
 #[test]
 #[ignore = "T2: oracle vs live (exact values, known-difference lists)"]
 fn variable_fillet_like_onshape() {
-    use noshape_model::params::ParamValues;
     let mut t = T::new();
     t.block(40.0, 20.0, 10.0);
     let r = t.regen();
@@ -1252,7 +1251,6 @@ fn a_rounded_boss_plate_keeps_its_volume_with_holes() {
 #[test]
 #[ignore = "T2: oracle vs live (exact values, known-difference lists)"]
 fn loft_like_onshape() {
-    use noshape_model::params::ParamValues;
     use std::f64::consts::{PI, TAU};
     // Sketch at height z (mm) on Top / a plane offset from Top: closed polylines and circles (mm).
     fn profile(t: &mut T, z: f64, poly: &[(f64, f64)], circle: Option<f64>, point: bool) -> Reference {
@@ -4396,6 +4394,42 @@ fn rounds_wider_than_a_slotted_rim_meet_at_its_corners() {
         }
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// A blade lofted from its foot, 1.8° between their sides: live rounds the side's top and foot loops (1 mm: 19 faces,
+/// 10.408 mm³ off). Where the foot's round fails, the fillet is refused, never Ok with the foot left sharp.
+#[test]
+fn a_blades_side_is_never_rounded_at_its_top_alone() {
+    let mut t = T::new();
+    let mut slots = Vec::new();
+    for (z, y0, y1, r) in [(0.0, -26.3, 29.0, 5.6), (20.0, -26.0, 26.0, 5.5), (83.5, -28.4, -9.3, 3.2)] {
+        let at = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
+        let mut sk = noshape_sketch::Sketch::new();
+        sk.straight_slot(at(0.0, y0), at(0.0, y1), 2e-3 * r).unwrap();
+        let plane = if z == 0.0 {
+            Reference::Plane(DatumPlane::Top)
+        } else {
+            Reference::FeaturePlane(t.add("cPlane", &[("entities", q(vec![Reference::Plane(DatumPlane::Top)])), ("cplaneType", en("OFFSET")), ("offset", e(&format!("{z} mm")))]))
+        };
+        let s = t.add("sketch", &[("sketchPlane", q(vec![plane])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+        let r = t.regen();
+        let region = r.display.sketches.iter().find(|x| x.feature == s).unwrap().regions[0].key.clone();
+        let mut item = ParamValues::default();
+        item.set("sheetProfileEntities", q(vec![Reference::SketchRegion { sketch: s, key: region }]));
+        slots.push(item);
+    }
+    for (pair, op) in [(0..2, "NEW"), (1..3, "ADD")] {
+        let loft = t.add("loft", &[("sheetProfilesArray", ParamValue::Array(slots[pair].to_vec())), ("operationType", en(op)), ("defaultScope", ParamValue::Bool(op == "ADD"))]);
+        t.ok(loft);
+    }
+    let before = volume(&t.regen());
+    let side = t.faces_where(|c| c.x > 2.0 && c.z > 20.0 && c.y.abs() < 15.0 && c.z < 83.0);
+    assert_eq!(side.len(), 1, "the blade's side at +x");
+    let f = t.fillet(side, "1 mm");
+    let (st, msg, v) = status(&mut t, f);
+    let body = t.regen().context.bodies[0].shape.clone();
+    let n = body.faces().len();
+    assert!(st == FeatureStatus::Error || n == 19 && body.is_valid() && (v - before + 10.408).abs() < 0.02, "{st:?} {msg:?}: {n} faces, {:.4} mm³", v - before);
 }
 
 /// asm-infento-subs f0eedd's Fillet 2 (a star knob's teeth): a round end and a side meet at a corner wider than 90°, where
