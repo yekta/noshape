@@ -747,8 +747,9 @@ impl Sketch {
             // new radius keeps the bottom line, the top comes down).
             let chained = self.chained_size(u, cons);
             let round = matches!(self.kind(u), Some(EntityKind::Arc | EntityKind::Circle));
-            // Not a neighbouring arc held by nothing but its own size: that one moves along whole, u keeps its centre (live2
-            // hm1228-sk-slotorder: 32.5 typed on an arc joined to one of 30).
+            // Not a neighbouring arc held by nothing but its own size, nor such a line on an arc's one joined end: that one
+            // moves along whole, u keeps its centre (live2 hm1228-sk-slotorder: 32.5 typed on an arc joined to one of 30;
+            // -slotturnsized: 15 typed on an arc on from a line of 20).
             let held = if round { held.into_iter().filter(|v| !self.only_sized(*v, u, cons)).collect() } else { held };
             let lower_held = if round { self.lower_shared(u, &held) } else { None };
             // (neighbours held: 0 none, 1 all, 2 the lower one, 3 lines
@@ -1459,10 +1460,24 @@ impl Sketch {
         ends.first().map(|(v, p, _, _, _)| (*v, *p))
     }
 
-    /// Whether the arc `v` has nothing but sizes of its own besides what joins it to `u`.
+    /// Whether an arc `v` has nothing but sizes of its own besides what joins it to `u`, or a line `v` a length and at most
+    /// its own Horizontal or Vertical, on one end of the arc `u` whose other end is free.
     fn only_sized(&self, v: EntityId, u: EntityId, cons: &[(crate::ids::ConstraintId, Vec<EntityId>)]) -> bool {
-        self.kind(v) == Some(EntityKind::Arc)
-            && cons.iter().filter(|(_, us)| us.contains(&v) && !us.contains(&u)).all(|(c, us)| us.as_slice() == [v] && self.constraint(*c).is_some_and(|k| k.kind.is_dimension()))
+        let own: Vec<_> = cons.iter().filter(|(_, us)| us.contains(&v) && !us.contains(&u)).collect();
+        if own.iter().any(|(_, us)| us.as_slice() != [v]) {
+            return false;
+        }
+        let kinds = || own.iter().filter_map(|(c, _)| self.constraint(*c)).map(|k| &k.kind);
+        match self.kind(v) {
+            Some(EntityKind::Arc) => kinds().all(ConstraintKind::is_dimension),
+            Some(EntityKind::Line) => {
+                let free_end = self.endpoints(u).is_some_and(|(a, b)| self.coincident_class(a).is_empty() || self.coincident_class(b).is_empty());
+                free_end
+                    && kinds().any(|k| matches!(k, ConstraintKind::Length { .. }))
+                    && kinds().all(|k| matches!(k, ConstraintKind::Length { .. } | ConstraintKind::Horizontal { b: None, .. } | ConstraintKind::Vertical { b: None, .. }))
+            }
+            _ => false,
+        }
     }
 
     /// The end a line shares with an arc, its other end free.

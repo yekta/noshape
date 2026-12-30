@@ -1172,6 +1172,47 @@ fn a_line_with_an_end_above_the_origin_stays_in_its_slot() {
     }
 }
 
+/// Live2 hm1228-sk-slotturnsized s60, s190 and -slotbreak4 t2 s159: a radius typed on an arc on from a line whose length is
+/// set: the arc's centre stays and the line moves along whole, upright, sloped and level. Ours kept the line.
+#[test]
+fn a_radius_typed_on_from_a_sized_line_keeps_its_centre() {
+    let arc = |c: (f64, f64), a: (f64, f64), b: (f64, f64)| Piece::Arc { centre: v(c.0, c.1), a: v(a.0, a.1), b: v(b.0, b.1), clockwise: false };
+    type Case = (&'static str, [Piece; 2], Option<bool>, DVec2);
+    let cases: [Case; 3] = [
+        ("upright", [Piece::Line(v(-39.8628, -4.9721), v(-39.8628, 15.0279)), arc((-55.1428, 15.0279), (-39.8628, 15.0279), (-54.8628, 30.3053))], Some(false), v(1.0, 0.0)),
+        ("sloped", [Piece::Line(v(74.9982, 11.6045), v(60.8561, 25.7466)), arc((50.2546, 15.1451), (60.8561, 25.7466), (39.6531, 25.7466))], None, v(1.0, 1.0)),
+        ("level", [Piece::Line(v(40.0296, -2.8906), v(60.0296, -2.8906)), arc((60.0296, 12.2545), (60.0296, -2.8906), (75.1747, 12.2545))], Some(true), v(0.0, -1.0)),
+    ];
+    for (what, pieces, level, out) in cases {
+        let Piece::Arc { centre, a, .. } = pieces[1] else { unreachable!() };
+        let Piece::Line(from, to) = pieces[0] else { unreachable!() };
+        let mut all = pieces.to_vec();
+        all.push(Piece::Line(v(-34.8697, 88.2545), v(5.1303, 88.2545)));
+        let (mut sk, ids) = draw(&all, true);
+        sk.add_constraint(ConstraintKind::Length { curve: ids[2], value: 40.0 * MM }).unwrap();
+        match level {
+            Some(true) => sk.add_constraint(ConstraintKind::Horizontal { a: ids[0], b: None }).map(|_| ()).unwrap(),
+            Some(false) => sk.add_constraint(ConstraintKind::Vertical { a: ids[0], b: None }).map(|_| ()).unwrap(),
+            None => {}
+        }
+        sk.add_constraint(ConstraintKind::Length { curve: ids[0], value: (to - from).length() * MM }).unwrap();
+        let was = (a - centre).length();
+        let radius = sk.add_constraint(ConstraintKind::Radius { curve: ids[1], value: was * MM }).unwrap();
+        assert!(sk.solve().is_solved(), "{what}");
+        for r in [15.0, 25.0] {
+            sk.set_dimension_value(radius, r * MM).unwrap();
+            assert!(sk.solve_with(&sk.dimension_edit_options(radius)).is_solved(), "{what} R {r}");
+            let by = out.normalize() * (r - was);
+            let (s, e) = sk.endpoints(ids[0]).unwrap();
+            let Some(Geometry::Arc { center, .. }) = sk.entity(ids[1]).map(|e| e.geometry.clone()) else { unreachable!() };
+            for (p, want) in [(center, centre), (s, from + by), (e, to + by)] {
+                let at = sk.point(p).unwrap() / MM;
+                assert!(at.distance(want) < 1e-2, "{what} R {r}: {at:.4?}, live {want:.4?}");
+            }
+        }
+    }
+}
+
 /// Live2's free open paths, each slotted at 20 mm beside a sized line, then 1.2 and 4 mm: where each piece's ends come to.
 /// An arc without a size gives way (hm1228-sk-slotbreak1 and -slotwhy: an upright line and an arc; -slotbreak3: one of them
 /// sized; -slotfree2: an S, and a C with its joint level with the Origin; -slotorder, -slotpick2, -slotpick3: two arcs, the
