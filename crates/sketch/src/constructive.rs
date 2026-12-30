@@ -732,7 +732,9 @@ impl Sketch {
                 self.constraints().any(|c| matches!(c.kind, ConstraintKind::Fix { entity } if class.contains(&entity)))
             };
             let based = self.endpoints(u).filter(|_| placed.is_empty()).and_then(|(s0, s1)| [s0, s1].into_iter().find(on_fixed));
-            let anchor = if end_carried { self.endpoints(u).map(|(s0, _)| s0) } else { based.or_else(|| self.anchor(u)) };
+            // (Else a line standing free on an arc keeps the arc: its free end takes the change, live2 hm1228-sk-slotbreak3.)
+            let on_arc = if placed.is_empty() && held.is_empty() { self.end_on_an_arc(u, &neighbours) } else { None };
+            let anchor = if end_carried { self.endpoints(u).map(|(s0, _)| s0) } else { based.or(on_arc).or_else(|| self.anchor(u)) };
             let mut done = None;
             // Least change in its own terms: its length and direction kept,
             // then its length only (Parallel turns it, probe p11), then
@@ -743,6 +745,9 @@ impl Sketch {
             // new radius keeps the bottom line, the top comes down).
             let chained = self.chained_size(u, cons);
             let round = matches!(self.kind(u), Some(EntityKind::Arc | EntityKind::Circle));
+            // Not a neighbouring arc held by nothing but its own size: that one moves along whole, u keeps its centre (live2
+            // hm1228-sk-slotorder: 32.5 typed on an arc joined to one of 30).
+            let held = if round { held.into_iter().filter(|v| !self.only_sized(*v, u, cons)).collect() } else { held };
             let lower_held = if round { self.lower_shared(u, &held) } else { None };
             // (neighbours held: 0 none, 1 all, 2 the lower one, 3 lines
             // sliding: each keeps its far end and direction, the end it
@@ -1450,6 +1455,29 @@ impl Sketch {
             return None;
         }
         ends.first().map(|(v, p, _, _, _)| (*v, *p))
+    }
+
+    /// Whether the arc `v` has nothing but sizes of its own besides what joins it to `u`.
+    fn only_sized(&self, v: EntityId, u: EntityId, cons: &[(crate::ids::ConstraintId, Vec<EntityId>)]) -> bool {
+        self.kind(v) == Some(EntityKind::Arc)
+            && cons.iter().filter(|(_, us)| us.contains(&v) && !us.contains(&u)).all(|(c, us)| us.as_slice() == [v] && self.constraint(*c).is_some_and(|k| k.kind.is_dimension()))
+    }
+
+    /// The end a line shares with an arc, its other end free.
+    fn end_on_an_arc(&self, u: EntityId, neighbours: &BTreeSet<EntityId>) -> Option<EntityId> {
+        if self.kind(u) != Some(EntityKind::Line) {
+            return None;
+        }
+        let [only] = neighbours.iter().copied().collect::<Vec<_>>()[..] else { return None };
+        if self.kind(only) != Some(EntityKind::Arc) {
+            return None;
+        }
+        let (a, b) = self.endpoints(u)?;
+        match (self.coincident_class(a).is_empty(), self.coincident_class(b).is_empty()) {
+            (false, true) => Some(a),
+            (true, false) => Some(b),
+            _ => None,
+        }
     }
 
     /// A free component whose one change is the distance between an arc's
