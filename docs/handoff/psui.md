@@ -30,23 +30,23 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-30 07:50 UTC; older history: git log of this file)
+## NOW (12-30 08:40 UTC; older history: git log of this file)
 - **On main since the 12-29 list:** psui-toolhelp 03263b59bd, the dimension on the Origin 0b38ffe98c (0.4.124). Properties… of a linked assembly and Replicate's message 6d6cb4fa.
+- **Lead 12-30 08:38:** message the lead only for a decision, a blocker, pictures to check, or work that is finished and queued. Progress goes in here.
 - **In the lead's order, each parked as parked/<branch>; a sha and one release line to the lead per landing:**
-  0. **Landed 12-30:** the other tabs' Redo 6d33604176, the strip's edge 01ed7ad3b2 (07:31), configuration ids b982a411f8. **In the queue:** psui-usemid3 eb84d02657 (USE-EDGE-MIDDLE-12PX-BELOW; sha to qa, replay hm1220-edgepick-use-iso),
-     psui-newrun 1c56af4cd8 (tests only: a test that asks for the New look fails when it isn't shown; 117 tests ask for a look, 4 never showed it, all corrected there).
-  1. psui-originfar 2106144b62 (the Origin beside a far round edge, P1, 0.4.124 by 13:00 UTC, alone): ymini2 org2.log 1,621 passed, red without the fix, clippy clean. Missing: qa's recording walked = 39.94 mm on spark's app
-     (~/tmp/psui/org/both.sh: new1, new2, old1.log). Then sha to the lead and qa.
-  2. psui-longedge a0203b8a2c (stacked on 1; DIM-ORIGIN-ON-LONG-EDGE, DIM-POINT-ON-ORIGIN-UNLIT-AFTER-JUMP): ymini2 le1.log "LE1-DONE"; lands on its own after 1.
-  3. psui-stretch 0103f7bc68 (worktree psui-squeeze; VIEW-SQUEEZED-UNTIL-NEXT-PICTURE): suites green in both looks. Missing: the pictures (spark ~/tmp/psui/stretch/pics4.log "PICS4-DONE", crops.sh here), looked at at 200 %, then sent.
-     Queued alone, by 13:00 UTC, else 0.4.125.
-  4. psui-measplace 16f446f40a (Measure's place in an assembly, STATE-REPLICATE-COPIES): ymini2 mp2.log "MP2-DONE". psui-cfgrow f2c0788250 (Change configuration and Replace… on a row of the Sheets panel; live2 hm1230-drw-cfgasm6, -replrow, one take each): cg1b.sh waits for mp2, log cg1.log "CG1-DONE", then copy docs/AGENT_API.md back.
-  5. psui-bomrow f078ac024f (ASM-BOM-TOP-ROW-CUT-NEW-LOOK): spark ~/tmp/psui/drag/bom1.log "BOM1-DONE"; then the full crate on a Mac, live2's second take for the width it wraps at, a picture.
-  6. psui-dragpanels 8600fc1fed (worktree psui-varuser, stacked on 3): the drawing's and Variable Studio's panels draggable, a narrow window, the card's distance; needs a full Mac run, design's footer (agent/design-foot), then the card. After tonight's version.
+  0. **Landed 12-30:** the other tabs' Redo 6d33604176, the strip's edge 01ed7ad3b2, configuration ids b982a411f8, Use's edge middle 3c8cd0961b (08:29; sha to qa, replay hm1220-edgepick-use-iso on a green after it).
+     **In the queue:** psui-newrun 1c56af4cd8 (tests only), psui-originfar 56b366e7f0 (the Origin beside a far round edge, 0.4.124; the walked recording matches live 254/254 states; qa runs orgpx.py once it lands).
+  1. psui-squeeze 77578f3aa7 (branch psui-stretch; VIEW-SQUEEZED-UNTIL-NEXT-PICTURE; approved by the lead) and psui-ball 10ca5b114c (branch psui-small2r; a Ball put straight stays so, a drawing's first-view scale; sha to qa): **psui-ball QUEUED 08:37 as 10ca5b11** (with the break line fix), **psui-squeeze QUEUED 08:43 as 77578f3a**; both told to the lead.
+  2. psui-cfgrow 2024397b35 (Change configuration and Replace… on a row of the Sheets panel): live2: replrow t2 = t1 in every step; replview t1 fits; replsame t1 due about 08:57 decides whether a view's own Replace… goes by configuration (if Back stays: limit open_view_replace_chooser to the view and its projections). ymini cg2.sh, out/cg2.log "CG2-DONE", then copy
+     psui-fsk9/src/docs/AGENT_API.md back. **To be queued by 13:00 UTC**, sha to the lead.
+  3. psui-dragpanels f6d40bfbf8 (worktree psui-varuser, rebased on psui-stretch 08:30): the drawing's, assembly's and Variable Studio's right panels draggable; ymini dp6b.sh waits for cg2, out/dp6.log "DP6-DONE". Then pictures in both looks;
+     open: the Variable Studio footer 3 px under its line in New, the Measure card's gap (both with design's `page_end()`).
+  4. psui-bomrow b4e317d9c2 (ASM-BOM-TOP-ROW-CUT-NEW-LOOK): spark ~/tmp/psui/drag/bom1.log "BOM1-DONE" (build pid 2924771); then the full crate on a Mac, live2's second take for the width it wraps at, a picture.
+  5. psui-measplace 16f446f40a (Measure's place in an assembly, STATE-REPLICATE-COPIES): ymini2 out/mp2.log "MP2-DONE"; then rebase, `page_end()`, land.
+  6. psui-longedge a3063e7e4e (DIM-ORIGIN-ON-LONG-EDGE, DIM-POINT-ON-ORIGIN-UNLIT-AFTER-JUMP): ymini2 le1.sh waits for mp2, out/le1.log "LE1-DONE"; lands on its own after psui-originfar.
   7. psui-dockquit 6f91ba275b (.github only): the Dock's Quit in the release check, behind the others; tell qa of the input `dock_quit`.
-  8. psui-small2r 768f943547 (worktree psui-ball): a Ball put straight stays so, the break line lit after a release, a drawing's first-view scale; sm5 green, ymini2 sm6.log "SM6-DONE"; sha to qa.
-  9. psui-fskeep 60dba99862 (worktree psui-next3): unit psui-v3 waits until vibe2 is idle with 16 GB free (fsk/v3.log "V3-DONE"); only after bool's OK.
-  10. psui-var3 404848997b (worktree psui-small): the variable tickets; ymini mw8c.sh (mw8.log "MW8A-DONE"), then mw8b.sh (mw8b.log "MW8-DONE"); one line to the lead, last to land; then qa plays hm1229-var-insketch and -cancel.
+  8. psui-fskeep 60dba99862 (worktree psui-next3): unit psui-v3 waits until vibe2 is idle with 16 GB free (fsk/v3.log "V3-DONE"); only after bool's OK.
+  9. psui-var3 16892e972a (worktree psui-small, rebased and folded, parked): the variable tickets. Full run 08:34: part-studio-ui 1,625, store 50, ops 773, model-core 174 passed, clippy clean; 5 of the 25 own tests fail without the fixes. Rerun drawing_insert_image_and_cad and instance_drops_explode_reorder_mirror_strategy_and_image_menu (packaging/icons was missing on the Mac). Lands last; then qa plays hm1229-var-insketch and -cancel.
 - MEASURE-DIALOG-OVER-OPEN-PANEL: ours hangs at the place an earlier drag had left in live's lane (279 / 13 px); live2 is asked (REQUESTS 12-30 05:46) for the place without a stored one. The Part Studio's rule is the bottom-right corner.
 - Variables, live's rules (live2): a new row goes directly before the open feature, values at once, the dialog stays; a table row is two Undo steps, Create variable one; Undo in an open sketch goes by time over sketch steps
   and rows in one list, and stops at the state it was opened in; ✗ keeps the rows.
