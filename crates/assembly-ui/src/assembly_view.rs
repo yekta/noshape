@@ -868,6 +868,7 @@ impl AssemblyView {
                 this.schedule_eval(window, cx)
             }
             DocEvent::TabsChanged | DocEvent::UnitsChanged { .. } => this.schedule_eval(window, cx),
+            DocEvent::ConfigShown { tab, values } if *tab == this.tab => this.show_config(values.clone(), window, cx),
             DocEvent::Reloaded => {
                 this.close_mate(window, cx);
                 // The toolbar shows a viewed version's bar at once, before the evaluation ends: a new slice (the

@@ -1286,6 +1286,17 @@ pub fn ensure_placeholder(st: &Entity<gpui_kit::component::input::InputState>, t
     }
 }
 
+/// The text a field had before it was emptied, the caret after it.
+pub fn put_back(st: &Entity<gpui_kit::component::input::InputState>, was: String, window: &mut Window, cx: &mut App) {
+    let end = was.chars().count() as u32;
+    st.update(cx, |s, cx| {
+        s.set_value(was, window, cx);
+        if s.focus_handle(cx).is_focused(window) {
+            s.set_cursor_position(gpui_kit::component::input::Position { line: 0, character: end }, window, cx);
+        }
+    });
+}
+
 /// A variable's or text's value in a Configurations box (Part Studio and assembly); one out of range or not a value is
 /// pink with a red underline (live errors-1118).
 pub fn config_value_field(st: &Entity<gpui_kit::component::input::InputState>, bad: bool, right: bool) -> impl IntoElement {

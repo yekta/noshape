@@ -51,8 +51,22 @@ impl AssemblyView {
         self.assembly(cx).map(|a| a.configuration.clone()).unwrap_or_default()
     }
 
+    /// A configuration switch is an undo step of its own, though not a document change, as in a Part Studio.
     pub(super) fn set_active_config(&mut self, input: &str, value: String, window: &mut Window, cx: &mut Context<Self>) {
+        let same = self.asm_configuration(cx).value_of(&self.ui.config_values, input).as_ref() == Some(&value);
+        let before = self.ui.config_values.clone();
         self.ui.config_values.0.insert(input.to_string(), value);
+        if !same {
+            let change = crate::doc_model::ClientChange::Config { tab: self.tab, before, after: self.ui.config_values.clone() };
+            self.doc.update(cx, |d, cx| d.push_client_change(Some(change), cx));
+        }
+        self.schedule_eval(window, cx);
+        cx.notify();
+    }
+
+    /// Undo or Redo of a configuration switch.
+    pub(super) fn show_config(&mut self, values: noshape_model::configuration::ConfigValues, window: &mut Window, cx: &mut Context<Self>) {
+        self.ui.config_values = values;
         self.schedule_eval(window, cx);
         cx.notify();
     }
@@ -986,14 +1000,26 @@ impl AssemblyView {
             return;
         }
         let cfg = self.asm_configuration(cx);
+        let units = self.units(cx);
         let (_, effective) = cfg.inputs_only().visibility(&self.ui.config_values);
         for input in cfg.inputs.iter().filter(|i| typed(i)) {
-            let value = self.ui.cfg_refused.get(&input.id).or_else(|| effective.0.get(&input.id)).cloned().unwrap_or_default();
-            if let Some(field) = self.ui.cfg_values.get_mut(&input.id) {
+            let good = effective.0.get(&input.id).cloned().unwrap_or_default();
+            let refused = self.ui.cfg_refused.get(&input.id).cloned();
+            let field = self.ui.cfg_values.get_mut(&input.id);
+            let focused = field.as_ref().is_some_and(|f| f.input.read(cx).focus_handle(cx).is_focused(window));
+            let value = match (&refused, focused) {
+                (Some(text), _) => text.clone(),
+                (None, true) => good.clone(),
+                (None, false) => noshape_ops::config::rest_text(input, &good, &units),
+            };
+            if let Some(field) = field {
+                let back = refused.is_some().then(|| SharedString::from(good));
                 if field.last == value {
+                    if let Some(back) = back {
+                        field.input.update(cx, |s, _| s.set_escape_text(back, window));
+                    }
                     continue;
                 }
-                let focused = field.input.read(cx).focus_handle(cx).is_focused(window);
                 // Being typed in: what stands there stays until Enter or a click elsewhere.
                 if focused && field.input.read(cx).value() != field.last.as_str() {
                     continue;
@@ -1004,19 +1030,37 @@ impl AssemblyView {
                     if focused {
                         s.select_all(window, cx);
                     }
+                    // Escape goes back to the last value taken.
+                    if let Some(back) = back {
+                        s.set_escape_text(back, window);
+                    }
                 });
                 continue;
             }
             let st = cx.new(|cx| InputState::new(window, cx).default_value(value.clone()));
             let id = input.id.clone();
             let sub = cx.subscribe_in(&st, window, move |this: &mut Self, st, ev: &InputEvent, window, cx| {
-                if matches!(ev, InputEvent::PressEnter { .. } | InputEvent::Blur) {
-                    let text = st.read(cx).value().to_string();
-                    this.commit_cfg_value(&id, text, window, cx);
+                if !matches!(ev, InputEvent::PressEnter { .. } | InputEvent::Blur) {
+                    return;
                 }
+                let text = st.read(cx).value().to_string();
+                if this.cfg_value_emptied(&id, &text, cx) {
+                    let was = this.ui.cfg_values.get(&id).map(|f| f.last.clone()).unwrap_or_default();
+                    crate::ui::put_back(st, was, window, cx);
+                    return;
+                }
+                if matches!(ev, InputEvent::PressEnter { .. }) {
+                    st.update(cx, |s, cx| s.select_all(window, cx));
+                }
+                this.commit_cfg_value(&id, text, window, cx);
             });
             self.ui.cfg_values.insert(input.id.clone(), CfgValue { input: st, last: value, _sub: sub });
         }
+    }
+
+    /// A variable's field left empty: the text from before comes back (a text may be empty).
+    fn cfg_value_emptied(&self, id: &str, text: &str, cx: &App) -> bool {
+        text.trim().is_empty() && self.asm_configuration(cx).inputs.iter().any(|i| i.id == id && matches!(i.kind, ConfigInputKind::Variable { .. }))
     }
 
     /// A value typed in the box; one out of range or not a value stays in its field and isn't applied, as in a Part Studio.
@@ -1329,10 +1373,13 @@ impl AssemblyView {
                 }
                 ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. } => match self.ui.cfg_values.get(&input.id) {
                     Some(field) => {
-                        let bad = noshape_ops::config::value_refused(input, &field.input.read(cx).value(), &self.units(cx));
+                        let (text, units) = (field.input.read(cx).value(), self.units(cx));
+                        let bad = noshape_ops::config::value_refused(input, &text, &units);
+                        let tip = noshape_ops::config::value_tip(input, &text, &units);
                         let label = input.name.clone();
                         div()
                             .id(SharedString::from(format!("acfgbox-val-{iid}")))
+                            .tooltip(crate::ui::tooltip(tip))
                             .map(|d| crate::ui_script::mark(d, || format!("field:{label}")))
                             .child(crate::ui::config_value_field(&field.input, bad, matches!(input.kind, ConfigInputKind::Variable { .. })))
                             .into_any_element()

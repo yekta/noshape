@@ -6,7 +6,7 @@ use super::AssemblyView;
 use crate::assembly_scene::{Highlights, ManipHandle};
 use crate::doc_model::DocModel;
 use crate::gpu::Gpu;
-use gpui_kit::{AnyWindowHandle, AppContext as _, Bounds, Entity, Point, TestAppContext, WindowBounds, WindowOptions, px, size};
+use gpui_kit::{AnyWindowHandle, AppContext as _, Bounds, Entity, Focusable as _, Point, TestAppContext, WindowBounds, WindowOptions, px, size};
 use noshape_model::assembly::{InstanceId, MateConnectorRef, MateType};
 use noshape_model::reference::{Inference, Reference};
 use noshape_ops::{Ctx, registry};
@@ -9549,7 +9549,15 @@ fn a_configuration_variable_is_typed_in_the_configurations_box(cx: &mut TestAppC
         cx.update_window(window, |_, w, cx| view.read(cx).ui.cfg_values[&id].input.read(cx).focus_handle(cx).is_focused(w)).unwrap()
     };
     assert!(focused(cx), "a click in the field puts the keyboard there");
-    let mut enter = |cx: &mut TestAppContext, text: &str| {
+    let focus = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| {
+            let st = view.read(cx).ui.cfg_values[&id].input.clone();
+            st.update(cx, |s, cx| s.focus(w, cx));
+        })
+        .unwrap();
+        draw(cx, window);
+    };
+    let enter = |cx: &mut TestAppContext, text: &str| {
         cx.update_window(window, |_, w, cx| {
             let st = view.read(cx).ui.cfg_values[&id].input.clone();
             st.update(cx, |s, cx| s.set_value(text.to_string(), w, cx));
@@ -9563,5 +9571,36 @@ fn a_configuration_variable_is_typed_in_the_configurations_box(cx: &mut TestAppC
     };
     assert_eq!(enter(cx, "55"), ("55 mm".to_string(), Some("55 mm".to_string())), "a bare number takes the unit and applies");
     assert_eq!(enter(cx, "abc"), ("abc".to_string(), Some("55 mm".to_string())), "not a value: kept, not applied");
+    let was = Some("55 mm".to_string());
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+    draw(cx, window);
+    assert_eq!((shown(cx), focused(cx)), (("55 mm".to_string(), was.clone()), false), "Escape goes back to the last good value");
+    focus(cx);
+    assert_eq!(enter(cx, "500 mm x"), ("500 mm x".to_string(), was.clone()), "refused again");
     assert_eq!(enter(cx, "12 mm").1.as_deref(), Some("12 mm"), "a good value applies again");
+    // Emptied: the text from before is back and the keyboard stays.
+    assert_eq!((enter(cx, ""), focused(cx)), (("12 mm".to_string(), Some("12 mm".to_string())), true));
+    // An expression reads as typed with the keyboard in it, as its value without.
+    let sum = Some("(20+5) mm".to_string());
+    assert_eq!(enter(cx, "20+5"), ("(20+5) mm".to_string(), sum.clone()));
+    let blur = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| w.blur(cx)).unwrap();
+        draw(cx, window);
+        draw(cx, window);
+    };
+    blur(cx);
+    assert_eq!(shown(cx), ("25 mm".to_string(), sum.clone()));
+    focus(cx);
+    draw(cx, window);
+    assert_eq!(shown(cx), ("(20+5) mm".to_string(), sum.clone()));
+    blur(cx);
+    assert_eq!(shown(cx), ("25 mm".to_string(), sum.clone()), "leaving it changes nothing");
+    // Each value is an undo step.
+    let doc = cx.update(|cx| view.read(cx).doc.clone());
+    for (undo, text, value) in [(true, "12 mm", "12 mm"), (true, "55 mm", "55 mm"), (false, "12 mm", "12 mm"), (false, "25 mm", "(20+5) mm")] {
+        cx.update(|cx| doc.update(cx, |d, cx| if undo { d.undo(cx) } else { d.redo(cx) }));
+        draw(cx, window);
+        draw(cx, window);
+        assert_eq!(shown(cx), (text.to_string(), Some(value.to_string())), "undo {undo}");
+    }
 }
