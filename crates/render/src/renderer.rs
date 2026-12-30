@@ -1549,8 +1549,6 @@ struct DrawMode<'a> {
     planes_write_depth: bool,
     /// Points leave the depth as it is, so the ambient occlusion shades nothing round them (the new look).
     points_flat: bool,
-    /// The picture's foot: the [`Instance::runs_on`] meshes alone.
-    foot: bool,
 }
 
 /// The first layer of the marks a part's outline runs behind: handles, a sketch being edited.
@@ -1612,7 +1610,7 @@ fn draw_ground(pass: &mut wgpu::RenderPass, ground: Option<&crate::ground_shadow
 }
 
 fn draw_lists(pass: &mut wgpu::RenderPass, lists: &DrawLists, instances: &[Instance], pipelines: &Pipelines, bind_inst: &wgpu::BindGroup, mode: DrawMode) {
-    let DrawMode { pick, mask, caps, outline, hover_mask, body_mask, front, depth_samples, planes_write_depth, points_flat, foot } = mode;
+    let DrawMode { pick, mask, caps, outline, hover_mask, body_mask, front, depth_samples, planes_write_depth, points_flat } = mode;
     pass.set_bind_group(1, bind_inst, &[]);
     /// Records the color pass's draw calls (`r.draw_calls`) when done.
     struct Calls(std::cell::Cell<u32>, bool);
@@ -1675,14 +1673,6 @@ fn draw_lists(pass: &mut wgpu::RenderPass, lists: &DrawLists, instances: &[Insta
             k += n;
         }
     };
-    if foot {
-        for after in [false, true] {
-            for i in lists.transparent.iter().filter(|&&i| instances[i].runs_on && instances[i].over_transparent == after) {
-                draw(pass, std::slice::from_ref(i), &pipelines.mesh_transparent);
-            }
-        }
-        return;
-    }
     if mask {
         draw(pass, &lists.opaque, &pipelines.section_mask);
         draw(pass, &lists.mask_only, &pipelines.section_mask);
@@ -2679,19 +2669,6 @@ impl Pipelines {
             pass.set_scissor_rect(x0, y0, x1 - x0, y1 - y0);
             pass.draw(0..3, 0..1);
         }
-        pass.set_scissor_rect(0, 0, width, height);
-        pass.set_viewport(0., 0., width as f32, height as f32, 0., 1.);
-    }
-
-    /// Draw the picture's foot ([`Margin::foot`]): what `f` draws lies over all that is in it.
-    fn draw_foot(&self, pass: &mut wgpu::RenderPass, margin: Margin, (width, height): (u32, u32), f: impl FnOnce(&mut wgpu::RenderPass)) {
-        let cut = margin.cut(height);
-        if margin.foot == 0 || cut >= height {
-            return;
-        }
-        pass.set_viewport(0., 0., width as f32, height as f32, 1., 1.);
-        pass.set_scissor_rect(0, cut, width, height - cut);
-        f(pass);
         pass.set_scissor_rect(0, 0, width, height);
         pass.set_viewport(0., 0., width as f32, height as f32, 0., 1.);
     }
@@ -4134,11 +4111,6 @@ impl Renderer {
             draw_ground(&mut pass, ground.as_ref(), bind_color);
             pipelines.cover_parts(&mut pass, &covered, (width, height));
             draw_lists(&mut pass, &lists, &req.scene.instances, pipelines, &bind_inst, DrawMode { caps, outline, points_flat, ..Default::default() });
-            pipelines.draw_foot(&mut pass, margin, (width, height), |pass| {
-                pass.set_pipeline(&pipelines.background);
-                pass.draw(0..3, 0..1);
-                draw_lists(pass, &lists, &req.scene.instances, pipelines, &bind_inst, DrawMode { foot: true, ..Default::default() });
-            });
         }
         if ao_strength > 0.001
             && let Some(ao) = ao.as_ref()
@@ -4179,8 +4151,7 @@ impl Renderer {
         };
         ts.hover_mask = match hover_outline.as_ref().filter(|_| hover_band) {
             Some(band) => {
-                let mut mask = crate::hover_outline::HoverOutline::mask(device, ts.hover_mask.take(), width, height, msaa, front.then_some(COLOR_FORMAT));
-                mask.rows = margin.cut(height);
+                let mask = crate::hover_outline::HoverOutline::mask(device, ts.hover_mask.take(), width, height, msaa, front.then_some(COLOR_FORMAT));
                 if front {
                     draw_front(&mut encoder, &mask.front);
                 }
@@ -4225,8 +4196,7 @@ impl Renderer {
         };
         ts.body_mask = match body_outline.as_ref().filter(|_| body_band) {
             Some(band) => {
-                let mut mask = crate::hover_outline::HoverOutline::mask(device, ts.body_mask.take(), width, height, msaa, front.then_some(COLOR_FORMAT));
-                mask.rows = margin.cut(height);
+                let mask = crate::hover_outline::HoverOutline::mask(device, ts.body_mask.take(), width, height, msaa, front.then_some(COLOR_FORMAT));
                 if front {
                     draw_front(&mut encoder, &mask.front);
                 }
@@ -4303,11 +4273,6 @@ impl Renderer {
                 draw_ground(&mut pass, ground.as_ref(), bind_color);
                 pipelines.cover_parts(&mut pass, &covered, (width, height));
                 draw_lists(&mut pass, over, &req.scene.instances, pipelines, bind_over, DrawMode { outline, points_flat, ..Default::default() });
-                pipelines.draw_foot(&mut pass, margin, (width, height), |pass| {
-                    pass.set_pipeline(&pipelines.background);
-                    pass.draw(0..3, 0..1);
-                    draw_lists(pass, over, &req.scene.instances, pipelines, bind_over, DrawMode { foot: true, ..Default::default() });
-                });
             }
             if let Some(ao) = ao.as_ref().filter(|_| ao_on) {
                 let frame = crate::ao::AoFrame { view_proj: Mat4::from_cols_array_2d(&globals.view_proj), width, height, margin, strength: ao_strength, extent: ao_extent, reach: reach(over), hidden: Default::default(), timestamp_writes: None };
@@ -4341,9 +4306,7 @@ impl Renderer {
                 pass.set_bind_group(0, bind_color, &[]);
                 pass.set_bind_group(1, bind_post, &[]);
                 pass.set_bind_group(3, &c.tint, &[]);
-                pass.set_scissor_rect(0, 0, width, margin.cut(height));
                 draw_lists(&mut pass, post, &req.scene.instances, pipelines, bind_post, DrawMode { outline, points_flat, ..Default::default() });
-                pipelines.draw_foot(&mut pass, margin, (width, height), |pass| draw_lists(pass, post, &req.scene.instances, pipelines, bind_post, DrawMode { foot: true, ..Default::default() }));
             }
             // The selected parts' band on the "with" layer too, so the mix keeps it whole.
             if let (false, Some(band), Some(mask)) = (comparing, body_outline.as_ref().filter(|_| body_band), ts.body_mask.as_ref()) {
@@ -4525,11 +4488,9 @@ impl Renderer {
                     occlusion_query_set: None,
                     multiview_mask: None,
                 });
-                // Nothing in the picture's foot is picked.
-                let cut = last.style.margin.cut(height);
-                let [x0, y0, x1, y1] = area.unwrap_or([0, 0, width, height]);
-                let (y0, y1) = (y0.min(cut), y1.min(cut));
-                pass.set_scissor_rect(x0, y0, x1 - x0, y1 - y0);
+                if let Some([x0, y0, x1, y1]) = area {
+                    pass.set_scissor_rect(x0, y0, x1 - x0, y1 - y0);
+                }
                 pass.set_bind_group(0, self.bind_pick.as_ref().expect("bind groups"), &[]);
                 pass.set_bind_group(3, &self.compare_none, &[]);
                 draw_lists(&mut pass, &lists, &last.scene.instances, self.pipelines.as_ref().expect("pipelines"), &bind_inst, DrawMode { pick: true, caps, ..Default::default() });

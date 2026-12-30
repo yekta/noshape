@@ -170,8 +170,6 @@ impl AoPass {
         let clear = wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT);
         run(&self.occlusion, &b.filtered, &b.raw, clear, &halved(seen(RAW_ROOM)), None);
         run(&self.filter, &b.raw, &b.filtered, clear, &halved(seen(FILTERED_ROOM)), None);
-        let cut = f.margin.cut(f.height);
-        let shown: Vec<_> = seen(0).into_iter().map(|[x0, y0, x1, y1]| [x0, y0, x1, y1.min(cut)]).collect();
-        run(&self.apply, &b.filtered, target, wgpu::LoadOp::Load, &shown, f.timestamp_writes);
+        run(&self.apply, &b.filtered, target, wgpu::LoadOp::Load, &seen(0), f.timestamp_writes);
     }
 }

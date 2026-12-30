@@ -268,7 +268,7 @@ impl OverlayGpu {
         let x0 = (b[0].floor() - 1.0 + left).max(0.0) as u32;
         let y0 = (b[1].floor() - 1.0 + top).max(0.0) as u32;
         let x1 = ((b[2].ceil() + 1.0 + left) as u32).min(frame_size.0);
-        let y1 = ((b[3].ceil() + 1.0 + top) as u32).min(margin.cut(frame_size.1));
+        let y1 = ((b[3].ceil() + 1.0 + top) as u32).min(frame_size.1);
         if x1 <= x0 || y1 <= y0 {
             return;
         }

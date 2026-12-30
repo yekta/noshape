@@ -177,9 +177,7 @@ fn parts_of_the_look(file: &str) {
         let new_lines = only(&new_scene, |d| matches!(d, Drawable::Lines(_)));
         let lit = noshape_render::Look { light: new.light, soft_light: new.soft_light, ..classic };
         let edged = noshape_render::Look { edge_width: new.edge_width, edge_ink: new.edge_ink, solid_marks: new.solid_marks, ..classic };
-        let whole = Margin { left: 300, top: 54, right: 60, bottom: 12, foot: 0 };
-        // The ground and the planes' fills under the strip of tabs too.
-        let under = Margin { bottom: 60, foot: 48, ..whole };
+        let whole = Margin { left: 300, top: 54, right: 60, bottom: 12 };
         let hover = |of: &Arc<Scene>| {
             Arc::new({
                 let mut s = (**of).clone();
@@ -214,12 +212,10 @@ fn parts_of_the_look(file: &str) {
             ("all + occlusion, new", &new_scene, new, 0.375, view),
             ("all + occlusion, new, larger picture", &new_scene, new, 0.375, whole),
             ("all + occlusion, new, larger picture, cards hide", &new_scene, new, 0.375, whole),
-            ("all + occlusion, new, under the tabs, cards hide", &new_scene, new, 0.375, under),
             ("hovered + occlusion", &hovered, classic, 0.375, view),
             ("hovered + occlusion, new", &new_hovered, new, 0.375, view),
             ("hovered + occlusion, new, larger picture", &new_hovered, new, 0.375, whole),
             ("hovered + occlusion, new, larger picture, cards hide", &new_hovered, new, 0.375, whole),
-            ("hovered + occlusion, new, under the tabs, cards hide", &new_hovered, new, 0.375, under),
         ];
         let wanted = std::env::var("NOSHAPE_PARTS").unwrap_or_default();
         let cases: Vec<_> = cases.into_iter().filter(|(name, ..)| name.contains(&wanted)).collect();

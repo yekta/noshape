@@ -343,7 +343,6 @@ pub fn card(window: &Window, cx: &App) -> Option<AnyElement> {
         cx.refresh_windows();
     }, cx)
     .max_w(max_w)
-    .debug_selector(|| "update-card".into())
     .when(!noshape_ui::floating(), |d| d.shadow(noshape_ui::popup_shadow(3., 5., 0.2)));
     Some(div().absolute().left_0().right_0().bottom(px(card_bottom())).flex().justify_center().child(deferred(bubble).with_priority(50)).into_any_element())
 }
