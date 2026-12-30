@@ -5664,6 +5664,12 @@ fn lengths_and_turns_along(edge: &Shape, first: f64, last: f64) -> FResult<Vec<f
     Ok(lengths.iter().zip(&turns).map(|(l, t)| l / whole(&lengths) + t / whole(&turns)).collect())
 }
 
+/// About the volume a ring of `sections` sweeps, each begun at its own start.
+fn swept_volume(sections: &[Shape], starts: &[DVec3]) -> f64 {
+    let step = |i: usize| (starts[(i + 1) % starts.len()] - starts[i]).length();
+    sections.iter().enumerate().map(|(i, s)| s.area().unwrap_or(0.0) * step(i)).sum::<f64>().max(1e-300)
+}
+
 /// Where along the parameter (0 to 1) the fraction `f` of the whole length lies, by [`lengths_along`].
 fn at_length(lengths: &[f64], f: f64) -> f64 {
     let steps = lengths.len() - 1;
@@ -7180,7 +7186,11 @@ fn ball_tools(shape: &Shape, chain: &[ChainEdge], ef: &[Vec<u32>], faces: &[Shap
                     let Some((first, _)) = pieces.first() else { return Err(fail("no support run")) };
                     return Ok((first.clone(), None, pieces));
                 }
-                let tool = k::loft_tool(&own_sections(&secs)?, closed, &starts, rr[0] != rr[1])?;
+                let mut tool = k::loft_tool(&own_sections(&secs)?, closed, &starts, rr[0] != rr[1])?;
+                // (A whole ring facing in, as OCCT may leave one: turned the right way out.)
+                if closed && tool.shape.volume().is_ok_and(|v| v < 0.0 && (0.5..2.0).contains(&(-v / swept_volume(&secs, &starts)))) {
+                    tool.shape = tool.shape.reversed()?;
+                }
                 // (A loft inside out: its balls turned over somewhere; a Boolean by it took 10 s of c2-surf-workshop-
                 // knifehandle's Fillet 2 to come out in pieces.)
                 if tool.shape.volume().is_ok_and(|v| v < 0.0) {

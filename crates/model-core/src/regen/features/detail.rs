@@ -1900,7 +1900,8 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             Err(_) if lines_overflow => occt(),
             other => other,
         };
-        let concave_only = if first.is_err() && propagate && !faces_only { concave_part(&body.shape, &picked, &edges) } else { None };
+        let own_kind = || if propagate && !faces_only && !width { concave_part(&body.shape, &picked, &edges) } else { None };
+        let concave_only = first.as_ref().err().and_then(|_| own_kind());
         let res = match first {
             Ok(r) => r,
             // Without propagation a single straight edge whose ball fits its faces
@@ -1917,7 +1918,7 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
             // corner patches (which make it invalid) replaced by live's canals (Infento's 1dc32b Fillet 2).
             Err(_) if !width && foot_canals(ev, bi, &edges, radius).unwrap_or(false) => continue,
             // Concave picks whose chain runs on into convex edges: their own part of it alone.
-            Err(e) if !width && concave_only.is_some() => {
+            Err(e) if concave_only.is_some() => {
                 let own = concave_only.as_deref().unwrap_or_default();
                 super::blend_section::rolling_ball_blend_any(ev, bi, own, radius, None).map_err(|_| fillet_failed(e))?;
                 continue;
@@ -1954,7 +1955,13 @@ fn fillet_in(ev: &mut EvalCtx, how: FilletTry, did: &mut FilletDid) -> FResult<(
         let split = split_blends(&res) || (!width && mitred_beside_arc(&body.shape, &edges));
         let res = if !width && !over_edge && (split || capped_beside_cone(&body.shape, &edges, &res)) {
             let ahead = made.take();
-            let rolled = if split { super::blend_section::rolling_ball_blend(ev, bi, &edges, radius, ahead) } else { super::blend_section::rolled_off_blend(ev, bi, &edges, radius) };
+            let rolled = if split {
+                super::blend_section::rolling_ball_blend(ev, bi, &edges, radius, ahead)
+            } else if let Some(own) = own_kind() {
+                super::blend_section::rolling_ball_blend_any(ev, bi, &own, radius, None)
+            } else {
+                super::blend_section::rolled_off_blend(ev, bi, &edges, radius)
+            };
             match rolled {
                 Ok(()) => continue,
                 Err(e) => {
