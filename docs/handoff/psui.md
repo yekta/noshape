@@ -44,8 +44,9 @@ docs/DECISIONS.md (read first; it wins over anything here).
      (panelpics/pp.log "PP-DONE"; the assembly's were right at 14:18). After a rebase look for doubled ticket rows.
   5. psui-dragundo 06227256 (SKETCH-DRAG-UNDO-FALLS-SHORT-UNDER-LOAD): whole crate green (1,643), in the land queue since 14:14. Then qa replays hm1228-sk-ofsdragsrc.
      Several landings go one after the other with land-chain.sh (vibe2's memory guard stopped two clippy checks at once).
-  6. psui-cfgvar e197b9fafa (ASM-CONFIG-VARIABLE-NOT-TYPED): the assembly's box gets the Part Studio's field (shared: app-core config_field.rs). Its test fails without the change and passes with it; app-core 150,
+  6. psui-cfgvar d947ec8615 (ASM-CONFIG-VARIABLE-NOT-TYPED): the assembly's box gets the Part Studio's field (shared: app-core config_field.rs). Its test fails without the change and passes with it; app-core 150,
      assembly-ui 397, part-studio-ui's configuration tests 32 green, clippy clean (14:29). On top of varuser (f65ae1ddbb). Left: part-studio-ui whole. Lands only when live2 has seen a field in live's box (REQUESTS 12-30 13:50).
+     + ASM-CONFIG-BOX-NO-SPLITTER (live2 12-30): the box stays 75 px high, scrolls, has the splitter; both boxes are app-core config_box.rs. Tests queued on ymini2 (psui-m2 cv2, cv3 since 14:39). Open: live's typing take.
   7. psui-dockquit 6f91ba275b (.github only): the Dock's Quit in the release check; tell qa of the input `dock_quit`.
   8. psui-fskeep 60dba99862: units psui-v3 (fsk/v3.log "V3-DONE") and psui-after-again (fsk/after-again.log "AFTER-DONE") wait for vibe2's slot. Lands only after bool's OK, and not before the run that ended without an
      answer at 11:16 is explained.
