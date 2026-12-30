@@ -11,6 +11,9 @@ use glam::DVec2;
 /// How much farther than a line a circle may be and still be picked over it, of the pick's reach (about 2 of 7.8 px).
 const CIRCLE_OVER_LINE: f64 = 0.25;
 
+/// The part of a click's reach within which a line and a circle are equally near.
+const AS_NEAR: f64 = 0.02;
+
 impl Sketch {
     /// Polyline approximation of an entity with chordal deviation `<= tol`
     /// (a point yields a single vertex).
@@ -162,13 +165,18 @@ impl Sketch {
         near.iter().filter(over).min_by(|a, b| a.0.total_cmp(&b.0)).map_or(taken, |(_, e)| e.id)
     }
 
-    /// Of `curves`, all in reach of a click, the one it takes by their distances `off`: the nearest, or the circle or line
-    /// that wins over it, `radius` the click's reach.
+    /// Of `curves`, all in reach of Offset's click on a point, the one it takes by their distances `off`: the nearest, a
+    /// line over a circle as near, but a construction circle over a line it is about as near as (live
+    /// ev1215-probe-offset-click-space-c: by a polygon side's middle the side once its circle is a normal one). `radius` is
+    /// the click's reach.
     pub fn curve_taken(&self, curves: impl IntoIterator<Item = EntityId>, radius: f64, off: impl Fn(EntityId) -> Option<f64>) -> Option<EntityId> {
         let near: Vec<(f64, &Entity)> = curves.into_iter().filter_map(|e| Some((off(e)?, self.entity(e)?))).collect();
-        let (d, e) = near.iter().min_by(|a, b| a.0.total_cmp(&b.0))?;
-        let round: Vec<(f64, &Entity)> = near.iter().filter(|(_, e)| matches!(e.kind(), EntityKind::Circle | EntityKind::Line)).copied().collect();
-        Some(self.of_circle_and_line(e.id, *d, radius, &round))
+        let nearest = |of: &dyn Fn(&Entity) -> bool| near.iter().filter(|(_, e)| of(e)).min_by(|a, b| a.0.total_cmp(&b.0)).copied();
+        let (d, e) = nearest(&|_| true)?;
+        let line = nearest(&|e| e.kind() == EntityKind::Line).filter(|(x, _)| x - d <= radius * AS_NEAR);
+        let (d, e) = line.filter(|_| e.kind() == EntityKind::Circle).unwrap_or((d, e));
+        let circle = nearest(&|e| e.kind() == EntityKind::Circle && e.construction).filter(|(x, _)| x - d <= radius * CIRCLE_OVER_LINE);
+        Some(circle.filter(|_| e.kind() == EntityKind::Line && !e.construction).map_or(e.id, |(_, c)| c.id))
     }
 }
 
@@ -219,17 +227,40 @@ mod tests {
         }
     }
 
-    /// The same for Offset's click on a point: of the curves there, the polygon's circle over the side the pointer is on
-    /// (live ev1214-probe-sketch-offset-how s41: 0.7 px off the circle), the side with its circle farther off.
+    /// Offset's click on a point: a construction circle over the polygon's side the pointer is on (live
+    /// ev1214-probe-sketch-offset-how s41: 0.7 px off the circle), the side with its circle farther off; with the circle a
+    /// normal one the side where both are as near (live ev1215-probe-offset-click-space-c-polygon-circle-plain s43), else the
+    /// nearer.
     #[test]
-    fn of_the_curves_at_a_point_the_circle_is_taken() {
+    fn of_the_curves_at_a_point_only_a_construction_circle_is_taken_over_a_line() {
         let mut sk = Sketch::new();
         let made = sk.polygon(DVec2::new(-29.7394, -19.964), DVec2::new(-19.8263, -19.964), 6, false).unwrap();
         let (side, circle) = (made.curves[0], made.construction[0]);
         let px = 0.275365;
-        for (y, taken) in [(-22.0, circle), (-24.5, side)] {
-            let p = DVec2::new(-19.8263, y);
-            assert_eq!(sk.curve_taken([side, circle], 10.0 * px, |e| sk.distance_to(e, p)), Some(taken), "{y}");
+        for construction in [true, false] {
+            sk.set_construction(circle, construction).unwrap();
+            let by_kind = if construction { circle } else { side };
+            for (x, y, taken) in [(-20.0, -20.0, by_kind), (-19.6, -20.0, by_kind), (-19.8263, -22.0, by_kind), (-19.8263, -24.5, side), (-20.4, -22.5, circle)] {
+                let p = DVec2::new(x, y);
+                for curves in [[side, circle], [circle, side]] {
+                    assert_eq!(sk.curve_taken(curves, 10.0 * px, |e| sk.distance_to(e, p)), Some(taken), "construction {construction} {p}");
+                }
+            }
         }
+    }
+
+    /// A line that ends on a circle, clicked at its end: the line where both are as near, also beside the end the nearer;
+    /// a construction circle is taken over it.
+    #[test]
+    fn a_line_that_ends_on_a_circle_is_taken_at_its_end() {
+        let mut sk = Sketch::new();
+        let circle = sk.add_circle(DVec2::ZERO, 20.0);
+        let line = sk.add_line(DVec2::new(50.0, 0.0), DVec2::new(20.0, 0.0));
+        let at = |sk: &Sketch, x: f64, y: f64| sk.curve_taken([circle, line], 2.0, |e| sk.distance_to(e, DVec2::new(x, y))).unwrap();
+        for (x, y, taken) in [(20.0, 0.0, line), (20.3, 0.0, line), (19.7, 0.0, line), (20.4, 0.1, line), (20.0, 0.5, circle)] {
+            assert_eq!(at(&sk, x, y), taken, "{x} {y}");
+        }
+        sk.set_construction(circle, true).unwrap();
+        assert_eq!(at(&sk, 20.3, 0.0), circle);
     }
 }

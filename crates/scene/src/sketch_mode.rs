@@ -1252,6 +1252,8 @@ pub struct SketchEditor {
     dim_press: Option<DVec2>,
     /// Mirror's press on nothing, its line picked: a click there unselects the line, a drag doesn't.
     mirror_press: Option<DVec2>,
+    /// Offset's press on picked curves: a click there unpicks them, a drag doesn't.
+    offset_press: Option<(DVec2, Vec<EntityId>)>,
     pub dim_edit: Option<DimEdit>,
     /// The value box to open after `dim_edit` is accepted (a chamfer's
     /// second distance; live: Enter goes from distance 1 to distance 2).
@@ -2483,6 +2485,7 @@ impl SketchEditor {
             dim_pick_rests: false,
             dim_press: None,
             mirror_press: None,
+            offset_press: None,
             dim_edit: None,
             value_box_next: None,
             construction: false,
@@ -5595,21 +5598,16 @@ impl SketchEditor {
                     return out;
                 }
                 match &mut self.offset_pending {
+                    // Live (ui-parity sketch-offset): a picked curve clicked again leaves the offset, at the release: a drag
+                    // from it leaves it picked (live ev1214-probe-sketch-offset-how s28).
+                    Some(picked) if ids.iter().all(|e| picked.contains(e)) => {
+                        self.offset_press = Some((p, ids));
+                        return EditOutcome::redraw();
+                    }
                     // Add connected curves to the pending offset (chain
                     // selection). Live (qa4 OFF-TOAST): a curve off the chain
                     // is not added, only warned about.
                     Some(p) => {
-                        // Live (ui-parity sketch-offset): a picked curve clicked again leaves the offset; with none
-                        // left the preview goes and nothing is made.
-                        if ids.iter().all(|e| p.contains(e)) {
-                            p.retain(|e| !ids.contains(e));
-                            if p.is_empty() {
-                                self.offset_pending = None;
-                                self.selection.clear();
-                                return EditOutcome::redraw();
-                            }
-                        }
-                        let Some(p) = self.offset_pending.as_mut() else { return EditOutcome::redraw() };
                         for e in ids {
                             if p.contains(&e) {
                                 continue;
@@ -5626,14 +5624,7 @@ impl SketchEditor {
                     }
                     None => self.start_offset(&data.sketch, ids),
                 }
-                self.selection = self.offset_pending.clone().unwrap_or_default();
-                // Live shows no prompt for it, only that a curve has no copy (hm1228-sk-ofsnotchout: from the pick that
-                // brings it until the offset is made, whatever the distance is dragged to).
-                self.message = match self.offset_result(&data.sketch) {
-                    None if self.offset_pending.is_some() => Some(NOT_AT_DISTANCE.into()),
-                    Some((_, made)) if made.len() < self.offset_pending.as_ref().map_or(0, Vec::len) => Some(NO_COPY.into()),
-                    _ => self.message.take().filter(|m| m == NO_COPY),
-                };
+                self.offset_picks_changed(&data.sketch);
                 EditOutcome::redraw()
             }
             Tool::Mirror => {
@@ -8902,6 +8893,30 @@ impl SketchEditor {
         }
     }
 
+    fn offset_picks_changed(&mut self, sketch: &Sketch) {
+        self.selection = self.offset_pending.clone().unwrap_or_default();
+        // Live shows no prompt for it, only that a curve has no copy (hm1228-sk-ofsnotchout: from the pick that
+        // brings it until the offset is made, whatever the distance is dragged to).
+        self.message = match self.offset_result(sketch) {
+            None if self.offset_pending.is_some() => Some(NOT_AT_DISTANCE.into()),
+            Some((_, made)) if made.len() < self.offset_pending.as_ref().map_or(0, Vec::len) => Some(NO_COPY.into()),
+            _ => self.message.take().filter(|m| m == NO_COPY),
+        };
+    }
+
+    /// Picked curves clicked again leave the offset; with none left the preview goes and nothing is made.
+    fn unpick_offset(&mut self, sketch: &Sketch, ids: &[EntityId]) {
+        let Some(picked) = self.offset_pending.as_mut() else { return };
+        picked.retain(|e| !ids.contains(e));
+        if picked.is_empty() {
+            self.offset_pending = None;
+            self.selection.clear();
+            return;
+        }
+        self.offset_out = offset_goes_in(sketch, picked);
+        self.offset_picks_changed(sketch);
+    }
+
     pub fn tool_up(&mut self, data: &mut SketchData, p: DVec2) -> EditOutcome {
         self.dim_press = None;
         if self.mirror_press.take().is_some_and(|s| self.tool == Tool::Mirror && (p - s).length() <= self.world_per_px * 4.0)
@@ -8909,7 +8924,12 @@ impl SketchEditor {
         {
             self.selection.retain(|x| *x != axis);
         }
-        let out = self.tool_up_inner(data, p);
+        let unpicked = self.offset_press.take().filter(|(s, _)| self.tool == Tool::Offset && (p - *s).length() <= self.world_per_px * 4.0);
+        let mut out = self.tool_up_inner(data, p);
+        if let Some((_, ids)) = unpicked {
+            self.unpick_offset(&data.sketch, &ids);
+            out.redraw = true;
+        }
         self.follow_transform_selection(&data.sketch);
         // Construction mode set by `q` with nothing selected ends with a pick (live2 ev1212-sketch-construction-mode-
         // then-click-line s17-s23: a line clicked, Construction off, and still off once undo took the line away).
@@ -27416,6 +27436,7 @@ mod tests {
         ed.world_per_px = 0.275365e-3;
         d.sketch.add_line(mm(-19.8263, -25.6873), mm(-19.8263, -14.2407));
         let circle = d.sketch.add_circle(mm(-29.7393, -19.964), 9.913e-3);
+        d.sketch.set_construction(circle, true).unwrap();
         d.sketch.add_point(mm(-19.8263, -19.964));
         click(&mut ed, &mut d, mm(-20.0, -20.0));
         assert_eq!(ed.offset_pending, Some(vec![circle]));
@@ -27436,6 +27457,43 @@ mod tests {
         ed.tool_down(&mut d, p, middle, false, false);
         ed.tool_up(&mut d, p);
         assert_eq!(ed.offset_pending, Some(vec![made.construction[0]]));
+    }
+
+    /// Live ev1215-probe-offset-click-space-c-polygon-circle-plain s43 (t1 = t2): a click beside the middle point of a
+    /// polygon's side takes the side once its circle is a normal one (Length 11.447), the circle while it's construction.
+    #[test]
+    fn an_offset_click_by_a_polygon_sides_middle_takes_the_side_over_a_normal_circle() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for construction in [true, false] {
+            let (mut ed, mut d) = editor(Tool::Offset);
+            ed.world_per_px = 0.275365e-3;
+            let made = d.sketch.polygon(mm(-29.7394, -19.964), mm(-19.8263, -19.964), 6, false).unwrap();
+            let (side, circle) = (made.curves[0], made.construction[0]);
+            d.sketch.set_construction(circle, construction).unwrap();
+            let p = mm(-20.0, -20.0);
+            let middle = d.sketch.pick(p, 8.0 * ed.world_per_px).filter(|h| is_point(&d.sketch, *h));
+            assert!(middle.is_some());
+            ed.tool_down(&mut d, p, middle, false, false);
+            ed.tool_up(&mut d, p);
+            assert_eq!(ed.offset_pending, Some(vec![if construction { circle } else { side }]), "{construction}");
+        }
+    }
+
+    /// Live ev1214-probe-sketch-offset-how s28: a drag from a picked curve leaves it picked and makes nothing; a click
+    /// unpicks it, at its release.
+    #[test]
+    fn a_drag_from_a_curve_picked_for_an_offset_leaves_it_picked() {
+        let (mut ed, mut d) = editor(Tool::Offset);
+        let a = d.sketch.add_line(v(0.0, 0.0), v(0.04, 0.0));
+        let made = d.sketch.entities().count();
+        click(&mut ed, &mut d, v(0.03, 0.0));
+        drag(&mut ed, &mut d, v(0.01, 0.0), v(0.01, 0.02));
+        assert_eq!((ed.offset_pending.clone(), ed.selection.clone(), d.sketch.entities().count()), (Some(vec![a]), vec![a], made));
+        let p = v(0.01, 0.0);
+        ed.tool_down(&mut d, p, Some(a), false, false);
+        assert_eq!(ed.offset_pending, Some(vec![a]));
+        assert!(ed.tool_up(&mut d, p).redraw);
+        assert_eq!((ed.offset_pending.clone(), ed.selection.clone(), ed.tool), (None, vec![], Tool::Offset));
     }
 
     /// Live2 ev1214-probe-sketch-offset-how s41-s79, ev1215-probe-offset-click-space-c (t1 = t2): a hexagon's circle
