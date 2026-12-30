@@ -1,19 +1,23 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-30 21:40
+## State 12-30 22:45
 
 On main for 0.4.125: the same value gives the same sketch every run; a slotted path's end (three tickets, last commit 58ac6a2b36).
 
-**1. The offset stack:** queued 21:37 as f9b2fd80 (agent/skasm-stack5, worktree skasm-ppat, 33 commits); the queue is held while a release is checked. Green before: sketch, scene, clippy, 838 takes (518 as live to the end), part-studio-ui (1640).
+**1. The offset stack:** queued 21:37 as f9b2fd80 (agent/skasm-stack5, worktree skasm-ppat, 33 commits), checked since 22:26. Green before: sketch, scene, clippy, 838 takes (518 as live to the end), part-studio-ui (1640).
 - Better than main and now as live: tie-pardist t1/t2, sk-extcross t1/t2, sk-slotorder t1/t2, sk-slotpick2 t1/t2, sk-slotpick5 t1/t2, dim-behindmain t1; further than main: dim-behindcorner t1/t2.
 - Worse than main, named exceptions: feel-hook t1/t2 s240, edgecoin t1/t2 s213, edgemid2 t1/t2 s495, planeedge2 t1/t2 s88, linetwice t1 s45, ofstrim39 s63.
-- Once landed: tick with /root/tmp/skasm/tick3.py <sha> and the tickets it doesn't know, report with the names above, one line to qa, remove the skasm-ppat worktree and its Mac copies by exact name (its target on ymini is 85 GB and the arc check uses it).
+- Once landed: tick with /root/tmp/skasm/tick3.py <sha> and the tickets it doesn't know, report with the names above, one line to qa, remove the skasm-ppat worktree and its Mac copies by exact name (its target on ymini is the target of every check below: last).
 
-**2. Slot cuts:** agent/skasm-slotcut3 = stack5 + five commits (slot of lines cut to its outside; a closed path's radii with a variable's width; spline value, double-click, plumb with the rightmost). **3. Arc rules:** agent/skasm-arccol3 = slotcut3 + three commits. Both checked together by unit skasm-arc3 on ymini (/root/tmp/skasm/arc.txt, worktree skasm-arccol); the slot cuts' 838 takes and part-studio-ui by skasm-stk12 on ymini2 (stk12b/c.txt, worktree skasm-arclevel, before two small fixes). Land 2 after 1, then 3.
+**2. Hole table rows** (HOLE-TABLE-ROWS-LOW): green, queued 22:37 as e665f19f (worktree skasm-holes). Once landed: tick it and DEPTH-2021-SKETCH-DRAWING.
 
-**4. Hole table rows** (HOLE-TABLE-ROWS-LOW): agent/skasm-holerows, worktree skasm-holes; unit skasm-holes2 starts on ymini2 after the arc check (holes2.txt). Each of the four "without" parts must fail. Then land and tick.
+**3. agent/skasm-line** = stack5 and eleven commits, to land as one after 1: spline value, double-click, plumb with the rightmost, slot of lines cut to its outside, closed path's radii, caps that just touch, arc's end on the Origin's column, clockwise arc's width end, overlapping tiles, the outline's line on the Origin placed first (WILD-VALUES), a tile on a value, a negative offset of a counter-clockwise arc, the player's double-click.
+- The slot cut's own test fails without the caps commit (the loop at 6 mm), so the two land together, in that order.
+- Checks, each in its own worktree at the commit before the reordering (the same code at the end): arc rules green (arc4); ymini one after the other: skasm-wilda, -valt, -caps, -ofsn; ymini2: skasm-wildb (all 880 takes). Logs /root/tmp/skasm/NAME.txt.
+- Then: rebase, the sketch, scene and part-studio-ui tests and the slot takes on the result, land.sh. Clippy of scene, model-core and model hasn't run yet: land.sh's does.
+- feel-flange s216 is not cured by the overlapping tiles: skasm-ofsn ends with a probe of the tiles under that click. SKETCH-SLOT-END-TILE-ORDER stays open until it's read.
 
-**Asked of live2:** which side a slot keeps when narrowed; Parallel on two lines (its answer decides SKETCH-PARALLEL-WHICH-TURNS); a value under a tile; four sizes changed by one variable (SKETCH-WILD-VALUES-UNSOLVED).
+**Live2's answers:** the hooks show no rule; Parallel on two lines is in SKETCH-PARALLEL-WHICH-TURNS (drawn first or clicked first isn't settled): no code before its second takes.
 
 **Only on the lead's word:** agent/skasm-arm (SKETCH-DIM-CURVE-OWN-POINT, PLAYER-PLANE-UNDO), agent/skasm-desk, agent/skasm-planekept, SKETCH-SECOND-LINE-VERTICAL-TWICE, SKETCH-UNSOLVABLE-LINE-STRETCHED.
 
