@@ -275,7 +275,7 @@ impl DrawingEditor {
         };
         // The tooltip on a wrapper: ours is what the ui-parity state reads (live2 drw-sheet-properties-custom-zones s4
         // hovers this button).
-        let dwt = div().id("sp-dwt-tip").tooltip(crate::ui::tooltip("Select a DWT")).child(Button::new("sp-dwt")
+        let dwt = div().id("sp-dwt-tip").map(|d| crate::ui_script::mark(d, || "button:Select a DWT".into())).tooltip(crate::ui::tooltip("Select a DWT")).child(Button::new("sp-dwt")
             .ghost()
             .small()
             .p_0()

@@ -353,6 +353,14 @@ fn texts(mode: PanelMode) -> (&'static str, &'static str, &'static str) {
     }
 }
 
+/// The picture of a library's chosen image. In the new look it gets smaller in a low window, so that Done keeps its room.
+fn library_preview(img: Arc<RenderImage>) -> Div {
+    let (width, height) = (noshape_ui::length::picture_large_width(), noshape_ui::length::picture_large_height());
+    let frame = noshape_ui::library_picture(30.).pt(noshape_ui::spaced(6.)).debug_selector(|| "sel-lib-image-picture".into());
+    let picture = gpui_kit::img(img).w(width).object_fit(ObjectFit::Contain);
+    if noshape_ui::floating() { frame.h(height + noshape_ui::spaced(6.)).min_h_0().child(picture.h_full()) } else { frame.child(picture.h(height)) }
+}
+
 /// An image as GPUI draws it (BGRA).
 fn render_image(mut buf: image::RgbaImage) -> Arc<RenderImage> {
     for px in buf.as_chunks_mut::<4>().0 {
@@ -1448,7 +1456,7 @@ impl SelectItemPanel {
             self.lib_image_thumb = Some((chosen, render_image(buf)));
         }
         let row = |label: &'static str, control: AnyElement| {
-            h_flex().h(noshape_ui::library_row(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::between(6.)).child(noshape_ui::library_name(56.).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label)).child(div().flex_1().child(control))
+            h_flex().h(noshape_ui::library_row(30.)).when(noshape_ui::floating(), |d| d.flex_none()).px(noshape_ui::spaced(6.)).gap(noshape_ui::between(6.)).child(noshape_ui::library_name(56.).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label)).child(div().flex_1().child(control))
         };
         let fixed = |value: &'static str| {
             h_flex()
@@ -1504,7 +1512,7 @@ impl SelectItemPanel {
         let rows = hits.iter().map(|h| LibraryRow { name: h.name.clone(), root: h.root.clone(), crumbs: h.crumbs.clone(), thumb: self.hit_picture(&h.at), icon: "image" }).collect();
         let count = hits.len();
         let results = library_results("sel-image-results", &query, rows, (self.lib_hit, 33., 200.), cx, move |this, i, cx| this.jump_image(hits[i].clone(), cx));
-        let search_box = self.library_keys(h_flex(), count, |this| this.lib_image_search_closed = true, cx).map(|d| noshape_ui::library_search(d, 42., 8.)).child(div().flex_1().debug_selector(|| "sel-lib-image-search".into()).child(crate::os_ui::search_field_cleared(
+        let search_box = self.library_keys(h_flex(), count, |this| this.lib_image_search_closed = true, cx).map(|d| noshape_ui::library_search(d, 42., 8.)).when(noshape_ui::floating(), |d| d.flex_none()).child(div().flex_1().debug_selector(|| "sel-lib-image-search".into()).child(crate::os_ui::search_field_cleared(
             &search,
             div()
                     .flex_1()
@@ -1536,14 +1544,14 @@ impl SelectItemPanel {
                 });
                 col = col.child(row("Type", type_sel.into_any_element())).child(row("Image", image_sel.into_any_element()));
                 if let Some(img) = pick.as_ref().and_then(|v| self.img_pictures.get(v)) {
-                    col = col.child(noshape_ui::library_picture(30.).pt(noshape_ui::spaced(6.)).child(gpui_kit::img(img.clone()).w(noshape_ui::length::picture_large_width()).h(noshape_ui::length::picture_large_height()).object_fit(ObjectFit::Contain)));
+                    col = col.child(library_preview(img.clone()));
                 }
                 done_value = pick;
             }
             None => {
                 col = col.child(row("Type", fixed("Environment maps"))).child(row("Image", select.into_any_element()));
                 if let Some((_, img)) = &self.lib_image_thumb {
-                    col = col.child(noshape_ui::library_picture(30.).pt(noshape_ui::spaced(6.)).child(gpui_kit::img(img.clone()).w(noshape_ui::length::picture_large_width()).h(noshape_ui::length::picture_large_height()).object_fit(ObjectFit::Contain)));
+                    col = col.child(library_preview(img.clone()));
                 }
             }
         }

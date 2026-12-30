@@ -668,6 +668,28 @@ fn insert_dxfs_list_has_room_in_the_smallest_window(cx: &mut TestAppContext) {
     assert!(units.top() >= list.bottom(), "{units:?} under {list:?}");
 }
 
+/// In the smallest window the picture of a library's image gets smaller, so that Done keeps its distance from it.
+#[gpui::test]
+fn insert_images_done_keeps_clear_of_the_picture_in_the_smallest_window(cx: &mut TestAppContext) {
+    if !in_theme("insert_images_done_keeps_clear_of_the_picture_in_the_smallest_window") {
+        return;
+    }
+    let (window, _view) = sketch_beside_drawings(cx, "new-look-image-small-window", Tool::InsertImage);
+    draw(cx, window);
+    let at = |cx: &mut TestAppContext, id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let whole = at(cx, "sel-lib-image-picture").size.height;
+    // The app's tabs take the window's foot.
+    let mut smallest = noshape_ui_test_support::ruler::SMALLEST;
+    smallest.height -= px(noshape_ui::page_end());
+    VisualTestContext::from_window(window, cx).simulate_resize(smallest);
+    draw(cx, window);
+    draw(cx, window);
+    let (panel, picture, done) = (at(cx, "select-item-panel"), at(cx, "sel-lib-image-picture"), at(cx, "sel-lib-image-done"));
+    assert!(done.top() - picture.bottom() >= noshape_ui::spaced(8.), "{done:?} touches {picture:?}");
+    assert!(done.bottom() <= panel.bottom(), "{done:?} is cut by {panel:?}");
+    assert!(picture.size.height >= px(60.) && picture.size.height <= whole, "{picture:?} of {whole:?}");
+}
+
 #[gpui::test]
 fn every_box_of_the_document_pickers_stands_on_the_scale(cx: &mut TestAppContext) {
     if !in_theme("every_box_of_the_document_pickers_stands_on_the_scale") {

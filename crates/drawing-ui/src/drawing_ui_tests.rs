@@ -4829,6 +4829,23 @@ fn in_the_new_look_hatch_fits_the_smallest_window(cx: &mut TestAppContext) {
     assert!(settings.size.height >= px(200.), "{settings:?} shows several settings at once");
 }
 
+/// The hint of Adjust linestyle's empty field stays inside the field, however long it is.
+#[gpui::test]
+fn in_the_new_look_adjust_linestyles_hint_stays_in_its_field(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_adjust_linestyles_hint_stays_in_its_field", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "linestyle-hint");
+    let view = cx.update(|cx| editor.read(cx).drawing.sheets[0].views[0].id);
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_linestyle(view, w, cx))).unwrap();
+    draw(cx, window);
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (field, hint) = (at("ls-edges"), at("ls-edges-hint"));
+    let side = px(noshape_ui::field_room(0.));
+    assert!(hint.left() >= field.left() + side && hint.right() <= field.right() - side, "{hint:?} runs over {field:?}");
+    assert!(hint.top() >= field.top() && hint.bottom() <= field.bottom(), "{hint:?} is higher than {field:?}");
+}
+
 /// A BOM's long source ends before the arrow of its field, and most of the field is the name's.
 #[gpui::test]
 fn a_bom_tables_long_source_ends_before_its_arrow(cx: &mut TestAppContext) {
