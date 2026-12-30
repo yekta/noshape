@@ -951,7 +951,9 @@ impl Sketch {
             self.add_offset_run(run, &chain, res, &mut copies)?;
         }
         let before = res.constraints_added.len();
-        self.link_offset_copies(&copies, picked, d, res);
+        if !self.link_from_spline(&copies, picked, d, res) {
+            self.link_offset_copies(&copies, picked, d, res);
+        }
         // (A lone curve whose own ends meet in a corner is a loop too.)
         let corner = chain.len() == 1 && chain[0].curve.is_closed() && !smooth_seam(&chain[0].curve);
         if chain.len() > 1 || corner {
@@ -1632,7 +1634,7 @@ impl Sketch {
         if chain.first().is_some_and(|l| self.is_spline(l.id)) { spline_runs(chain, closed, d) } else { cut_runs(chain, closed, d) }
     }
 
-    fn is_spline(&self, id: EntityId) -> bool {
+    pub(crate) fn is_spline(&self, id: EntityId) -> bool {
         matches!(self.entity(id).map(|e| &e.geometry), Some(Geometry::BSpline { .. } | Geometry::FitSpline { .. }))
     }
 
