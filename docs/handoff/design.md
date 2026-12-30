@@ -1,21 +1,22 @@
-# design: current state (2026-12-30 21:43 UTC)
+# design: current state (2026-12-30 22:08 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
 ## 0. Now (before anything below)
-The lead wants messages only for blockers, pictures where something visible changed, and "queued". No reply needed otherwise.
+What the lead wants from me: the tolerance editor's pictures in light and dark, checked at 200 %, and any fault only the New look has. The rest goes here.
 - **Names beside fields and four small faults: landed** (686004d25d, 42ddfa4b).
-- **Two spark tickets wait since 21:43** (scripts one/main, both pids told to the lead): base41 (pid 1451943: all UI tests with New as the default, then
-  pics38's and scenes50's screens; ~/tmp/design/base41.out, main-pics.log, pictures in nib/shots-main) and aud40 (pid 1452013: New against Classic for
-  speed; aud40.out). base41 builds in ~/agents/design-next/src: nothing else may sync there before it ends.
-- **Tolerance editor** (DEFAULT-TOLERANCES-TABS-EMPTY, P3): worktree design-dialogs, branch agent/design-dtoltabs, nine commits on 42ddfa4b. Check waits on
-  ymini2 since 21:08: unit design-dtolf, one/dtolf.log, ends "RUN-ENDED" (compare docs/AGENT_API.md with the one it writes). Clean: sync spark
-  ~/agents/design-rows/src-dts, one/dts/commit.sums anew, ticket one/dts/dts.sh after base41, pid to the lead; it also has the three pictures the lead
-  misses (Where used's "Results:", the Release dialog's Configuration icon, the repair bar). Look at 200 %; to the lead in light and dark: a named class
-  with nothing in it (dt-new/class) and the rules filled in (dt-full/rules). Then land, tick, thank live2.
+- **Three spark tickets wait** (pids told to the lead): dts (1639782: the tolerance editor's build, pictures and tests; ~/tmp/design/dts.out), base41
+  (1451943: all UI tests with New as the default, then pics38's and scenes50's screens; base41.out, main-pics.log, pictures in nib/shots-main) and
+  aud40 (1452013: New against Classic for speed; aud40.out; counts only if nothing else ran on spark meanwhile, else repeat). dts and base41 build in
+  ~/agents/design-next/src: nothing else may sync there before both end.
+- **Tolerance editor** (DEFAULT-TOLERANCES-TABS-EMPTY, P3): worktree design-dialogs, branch agent/design-dtoltabs, ten commits on 42ddfa4b, head
+  2a33b6377f. Clippy (7 crates), model-data, e2e, i18n and coverage green at 22:05; the last commit gives a range's × its fields' height and makes the
+  editor's test say which step fails. Its part-studio-ui tests wait on ymini2: unit design-dtolg, one/dtolg.log. Then: look at dts's pictures at 200 %, to
+  the lead in light and dark dt-new/class (an empty class, Save greyed) and dt-full/rules (filled in), and the three pictures the lead misses (Where
+  used's "Results:", the Release dialog's Configuration icon, the repair bar). Land, tick, thank live2.
 - **Feature Studio tests** (search results, history lists, suggestions, an error's sentence): worktree design-fst, branch agent/design-fstests, one commit
-  on 42ddfa4b; check waits on ymini2: unit design-fst1, one/fst.log. Faults the ruler finds are fixed in the code. Then land.
+  f62957252b on 42ddfa4b; second check waits on ymini2: unit design-fst2, one/fst2.log. Faults the ruler finds are fixed in the code. Then land.
 
 ## 1. Landed 29 and 30 Dec
 3f02304313, b4eec71682 (scratch-file guard), 41888bdf3b, 7e1e1bc5, e6a67c8e, 78719eb8, 542eb0bd16; the third change too.
