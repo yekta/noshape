@@ -1,24 +1,28 @@
-# design: current state (2026-12-30 16:11 UTC)
+# design: current state (2026-12-30 17:16 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
 ## 0. Now (before anything below)
 The lead wants messages only for blockers, pictures where something visible changed, and "queued". No reply needed otherwise.
-- **Switches at their rows' ends**: LANDED (3a250abe9f).
-- **Click targets**: worktree design-next, branch agent/design-lit-3, nine commits e42462d3ab..bebb8e301d on 34343a9f34 (tag before the squash:
-  design-pfin-pre-squash, same tree). The lead has seen both picture sets; their five corrections (~15:40) are in bebb8e301d: lit boxes 8 px beside their
-  text, the Variable Studio's checkbox and Configurations title, the start page's arrows, the Details panel's labels.
-  1. ymini2, unit design-cfgv2 (workspace clippy, then nine crates' tests with dbg.tmp.patch, prints DBG-EDGE / DBG-UNLIT) ->
-     /root/design-scratch/one/cfgv2.run.log, "CFGV-DONE". Still open there: gp-swatch-* and std-length-dd not lit, std-param-Head slot 2 px from its card.
-  2. When clippy is green: spark ticket ~/tmp/design/pfin/pfin.sh (all tests, app, 36 scenes light and dark -> pfin/shots; the source is synced in
-     ~/agents/design-rows/src-lit, commit.sums checked), its pid to the lead in one line.
-  3. Pictures looked at at 200 %; both runs green on the final code: rebase, guard, land.sh; sha and pictures to the lead at the same time, with: the
-     Features row had no hidden button, so its icons are at the end; live's Configurations box is 80 px high in assemblies too (ticket
+- **Click targets, first: must be on main before the 05:00 UTC release of 31 Dec.** Worktree design-next, branch agent/design-lit-3, eleven commits up
+  to 286f35ba8c on 34343a9f34 (tag before the squash: design-pfin-pre-squash). The lead's five corrections are in; no conflict with main 0f27eac187.
+  1. Rerun on ymini2, unit design-cfgw1 (clippy on six crates, then prefs, sup, core, vs, drw, ps) -> /root/design-scratch/one/cfg4/run.log,
+     "RUN-ENDED". The first run's faults: a height field 5 px short, a long Graphics label over its field (both fixed); the ruler counted a list's own
+     text and a hidden name as faults (proven in its own tests), the vs test looked for a replaced name. Open: prefs'
+     nothing_beside_an_open_dialog_answers_the_pointer in light at (587,1275): read the printed difference first.
+  2. Green: spark ticket ~/tmp/design/pfin/pfin.sh (all tests, app, 36 scenes light and dark -> pfin/shots). 286f35ba8c is synced to
+     ~/agents/design-rows/src-lit with its commit.sums; sync both again after any fix. Its pid to the lead in one line; the lead puts it first.
+  3. Pictures at 200 % against the lead's list; both runs green on the final code: rebase, guard, land.sh; sha and pictures to the lead at the same
+     time, with: no hidden button in the Features row, so its icons are at the end; live's Configurations box is 80 px high in assemblies too (ticket
      ASM-CONFIG-BOX-GROWS, psui); live2 has answered on the Height box, ours matches.
-  After landing: tell look (fold_title, word_button, link_words; files of theirs that changed) and qa (names "Edges", "Select a DWT").
+  After landing: tell look (fold_title, word_button, link_words; files of theirs that changed). qa knows its two new names already.
 - **Tickets to tick when landed**: ASM-CONFIG-VARIABLE-NOT-TYPED, DEFAULT-TOLERANCES-SEARCH-LIST, IMPORT-DIALOG-CHECKBOXES-HIGH,
-  ADJUST-LINESTYLE-HINT-OVER-EDGE, INSERT-IMAGE-DONE-ON-PICTURE (check at 900x560). DEFAULT-TOLERANCES-TABS-EMPTY waits for live (REQUESTS.md 12-30).
+  ADJUST-LINESTYLE-HINT-OVER-EDGE, INSERT-IMAGE-DONE-ON-PICTURE (check at 900x560).
+- **DEFAULT-TOLERANCES-TABS-EMPTY** (P3), apart from the click targets and after them: worktree design-dialogs, branch agent/design-dtoltabs, 80a659b05e:
+  data, ops, picker tabs, the editor (part_studio/tolerance_editor.rs), its behaviour test, size-test screens, texts in all languages. NOT type-checked
+  yet. Next: clippy and tests of model-data, ops, part-studio-ui on ymini2, then `UPDATE_DOCS=1 ... coverage::`. Open questions to live2:
+  REQUESTS.md "12-30 16:47 design" (custom class, chamfers, range order); until answered: chamfers by Linear, ranges in the given order.
 - **After the click targets are on main**: rsync main to spark ~/agents/design-next/src-main, then two tickets, both pids to the lead:
   one/main/base41.sh (all UI tests with New as the default, pics38's and scenes50's screens) and one/main/aud40.sh (New against Classic for speed).
 
