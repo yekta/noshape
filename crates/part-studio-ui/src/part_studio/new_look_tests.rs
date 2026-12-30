@@ -947,7 +947,7 @@ fn every_box_of_the_part_studios_panels_stands_on_the_scale(cx: &mut TestAppCont
         ("Edit default tolerances", |v, w, cx| {
             let tab = v.edit_shop_tolerances(cx);
             v.open_tolerance_editor(tab, w, cx);
-            for (i, kind) in [RuleType::Linear, RuleType::Custom, RuleType::Angular, RuleType::FilletRadius].into_iter().enumerate() {
+            for (i, kind) in [RuleType::CustomLinear, RuleType::Linear, RuleType::Angular, RuleType::FilletRadius].into_iter().enumerate() {
                 v.add_tolerance_type(kind, w, cx);
                 if i > 0 {
                     v.choose_rule(i, i - 1, w, cx);

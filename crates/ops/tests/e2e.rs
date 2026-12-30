@@ -10578,19 +10578,22 @@ fn default_tolerances_come_from_a_variable_studio() {
     let size = |r: &Value| r["characteristics"][0].as_array().unwrap()[2..].iter().map(|c| c.as_str().unwrap().to_string()).collect::<Vec<_>>();
     let r = call(&mut ctx, "part_default_tolerances", json!({ "tab": "Part Studio 1", "standard": "shop floor" }));
     assert_eq!((r["standard"].as_str(), &r["tolerances"], size(&r)), (Some("Shop floor"), &json!([]), vec!["--".to_string(); 3]), "{r}");
-    let rules = json!([{ "type": "linear", "range": [{ "up_to": 10.0, "tolerance": 0.1 }, { "up_to": 50.0, "tolerance": { "upper": 0.4, "lower": 0.2 } }] }, { "type": "angular", "constant": 2.0 }]);
-    let given = json!([{ "type": "linear", "range": [{ "up_to": "1 cm", "tolerance": 0.1 }, { "up_to": 50, "tolerance": { "upper": "0.4 mm", "lower": 0.2 } }] }, { "type": "angular", "constant": "2 deg" }]);
+    let press = json!({ "type": "custom_linear", "name": "Press fit", "class_id": "pressFit", "constant": { "upper": 0.03, "lower": 0.01 } });
+    let rules = json!([{ "type": "linear", "range": [{ "up_to": 10.0, "tolerance": 0.1 }, { "up_to": 50.0, "tolerance": { "upper": 0.4, "lower": -0.2 } }, { "over": 100.0, "tolerance": 1.0 }] }, { "type": "angular", "constant": 2.0 }, press, { "type": "custom_angular", "name": "Untitled", "class_id": "untitled", "constant": 0.0 }]);
+    let given = json!([press, { "type": "custom_angular", "constant": 0 }, { "type": "angular", "constant": "2 deg" }, { "type": "linear", "range": [{ "over": "10 cm", "tolerance": 1 }, { "up_to": 50, "tolerance": { "upper": "0.4 mm", "lower": -0.2 } }, { "up_to": "1 cm", "tolerance": 0.1 }] }]);
     assert_eq!(call(&mut ctx, "variable_tolerances", json!({ "tab": "Shop floor", "rules": given }))["rules"], rules);
     assert_eq!(call(&mut ctx, "history_list", json!({}))["history"][0]["description"], json!("Shop floor :: Edit default tolerances"));
     let r = call(&mut ctx, "part_default_tolerances", json!({ "tab": "Part Studio 1" }));
     assert_eq!(size(&r), ["+0.400/-0.200", "30.400", "29.800"], "{r}");
-    assert_eq!(r["tolerances"], json!([{ "title": "Linear tolerances", "rows": [["Up to 10 mm", "±0.1 mm"], ["Up to 50 mm", "+0.4/-0.2 mm"]] }, { "title": "Angular tolerances", "rows": [["", "±2°"]] }]), "{r}");
+    assert_eq!(r["tolerances"], json!([{ "title": "Linear tolerances", "rows": [["Up to 10 mm", "±0.1 mm"], ["Up to 50 mm", "0.4 mm / -0.2 mm"], ["Over 100 mm", "±1 mm"]] }, { "title": "Angular tolerances", "rows": [["", "±2°"]] }, { "title": "Press fit", "rows": [["", "0.03 mm / 0.01 mm"]] }, { "title": "Untitled", "rows": [["", "±0°"]] }]), "{r}");
 
     for (rules, param) in [
         (json!([{ "type": "linear" }]), "rules[0]"),
         (json!([{ "type": "round", "constant": 1 }]), "rules[0].type"),
         (json!([{ "type": "linear", "name": "Pins", "constant": 1 }]), "rules[0].name"),
         (json!([{ "type": "linear", "constant": -1 }]), "rules[0].constant"),
+        (json!([{ "type": "linear", "range": [{ "tolerance": 1 }] }]), "rules[0].range[0]"),
+        (json!([{ "type": "linear", "range": [{ "over": -1, "tolerance": 1 }] }]), "rules[0].range[0].over"),
         (json!([{ "type": "linear", "precision": [1, 2] }]), "rules[0].precision"),
         (json!([{ "type": "linear", "constant": 1 }, { "type": "linear", "constant": 2 }]), "rules[1].type"),
     ] {
@@ -10603,7 +10606,7 @@ fn default_tolerances_come_from_a_variable_studio() {
     let user = scratch("studio_tolerances_user.noshape");
     call(&mut ctx, "document_create", json!({ "path": user }));
     let r = call(&mut ctx, "part_default_tolerances", json!({ "standard": "Shop floor", "document": source, "version": "V1" }));
-    assert_eq!((r["standard"].as_str(), r["tolerances"].as_array().unwrap().len()), (Some("Shop floor"), 2), "{r}");
+    assert_eq!((r["standard"].as_str(), r["tolerances"].as_array().unwrap().len()), (Some("Shop floor"), 4), "{r}");
     let e = try_call(&mut ctx, "part_default_tolerances", json!({ "standard": "Shop floor", "document": source })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("version"), "{e:?}");
 

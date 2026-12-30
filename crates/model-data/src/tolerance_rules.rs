@@ -8,18 +8,20 @@ use serde::{Deserialize, Serialize};
 use std::borrow::Cow;
 
 /// What a rule applies to, in the order of the editor's list.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum RuleType {
     Linear,
     Angular,
     ChamferAngle,
     ChamferDistance,
     FilletRadius,
-    Custom,
+    /// Sizes a custom feature puts in a class of its own.
+    CustomLinear,
+    CustomAngular,
 }
 
 impl RuleType {
-    pub const ALL: [RuleType; 6] = [RuleType::Linear, RuleType::Angular, RuleType::ChamferAngle, RuleType::ChamferDistance, RuleType::FilletRadius, RuleType::Custom];
+    pub const NAMED: [RuleType; 5] = [RuleType::Linear, RuleType::Angular, RuleType::ChamferAngle, RuleType::ChamferDistance, RuleType::FilletRadius];
 
     pub fn title(self) -> &'static str {
         match self {
@@ -28,28 +30,49 @@ impl RuleType {
             RuleType::ChamferAngle => "Chamfer angles",
             RuleType::ChamferDistance => "Chamfer distances",
             RuleType::FilletRadius => "Fillet radii",
-            RuleType::Custom => "Custom class",
+            RuleType::CustomLinear | RuleType::CustomAngular => "Custom class",
         }
     }
 
+    pub fn is_custom(self) -> bool {
+        matches!(self, RuleType::CustomLinear | RuleType::CustomAngular)
+    }
+
     pub fn is_angle(self) -> bool {
-        matches!(self, RuleType::Angular | RuleType::ChamferAngle)
+        matches!(self, RuleType::Angular | RuleType::ChamferAngle | RuleType::CustomAngular)
     }
 
     pub fn dim(self) -> Dim {
         if self.is_angle() { Dim::ANGLE } else { Dim::LENGTH }
     }
 
-    fn of(c: &Characteristic) -> Self {
+    /// The types that hold for a size, the first with a rule counts: a chamfer's distance and a fillet's radius go by
+    /// the linear rule where they have none of their own, a chamfer's angle by none.
+    fn of(c: &Characteristic) -> &'static [RuleType] {
         match c.kind {
-            "Fillet radius" => RuleType::FilletRadius,
-            "Angle" => RuleType::Angular,
-            _ => RuleType::Linear,
+            "Fillet radius" => &[RuleType::FilletRadius, RuleType::Linear],
+            "Chamfer distance" => &[RuleType::ChamferDistance, RuleType::Linear],
+            "Chamfer angle" => &[RuleType::ChamferAngle],
+            "Angle" => &[RuleType::Angular],
+            _ => &[RuleType::Linear],
         }
     }
 }
 
-/// How far a size may be over and under its nominal value (SI, both as positive numbers).
+/// A custom class: its name, and the id a custom feature gives its sizes.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ToleranceClass {
+    pub name: String,
+    pub id: String,
+}
+
+impl Default for ToleranceClass {
+    fn default() -> Self {
+        Self { name: "Untitled".into(), id: "untitled".into() }
+    }
+}
+
+/// What is added to a size's nominal value for its largest and its smallest (SI).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Deviation {
     pub upper: f64,
@@ -58,31 +81,57 @@ pub struct Deviation {
 
 impl Deviation {
     pub fn both(value: f64) -> Self {
-        Self { upper: value, lower: value }
+        Self { upper: value, lower: -value }
     }
 
-    /// "±0.3 mm", "+0.3/-0.1 mm", "0 mm".
+    pub fn is_symmetrical(self) -> bool {
+        self.upper == -self.lower && self.upper >= 0.
+    }
+
+    /// "±0.3 mm", "0.3 mm / -0.1 mm".
     pub fn text(self, dim: Dim, units: &UnitPrefs) -> String {
-        let n = |v: f64| short_number(v / units.si_factor(dim));
-        let value = match (n(self.upper), n(self.lower)) {
-            (u, l) if u != l => format!("+{u}/-{l}"),
-            (u, _) if u == "0" => u,
-            (u, _) => format!("±{u}"),
-        };
-        value + &unit_text(dim, units)
+        let n = |v: f64| short_number(v / units.si_factor(dim)) + &unit_text(dim, units);
+        if self.is_symmetrical() { format!("±{}", n(self.upper)) } else { format!("{} / {}", n(self.upper), n(self.lower)) }
     }
 }
 
 /// The decimals a Precision rule tells apart.
 pub const PRECISIONS: [&str; 8] = ["Workspace precision", "X", "X.X", "X.XX", "X.XXX", "X.XXXX", "X.XXXXX", "X.XXXXXX"];
 
+/// The sizes (SI) a Range rule's row holds for.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub enum Sizes {
+    UpTo(f64),
+    Over(f64),
+}
+
+impl Sizes {
+    pub fn title(self) -> &'static str {
+        match self {
+            Sizes::UpTo(_) => "Up to",
+            Sizes::Over(_) => "Over",
+        }
+    }
+
+    pub fn limit(self) -> f64 {
+        match self {
+            Sizes::UpTo(v) | Sizes::Over(v) => v,
+        }
+    }
+
+    /// Up to from the smallest, then Over.
+    fn order(&self, other: &Self) -> std::cmp::Ordering {
+        let over = |s: &Self| matches!(s, Sizes::Over(_));
+        over(self).cmp(&over(other)).then(self.limit().total_cmp(&other.limit()))
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Rule {
     Constant(Deviation),
     /// One for each of [`PRECISIONS`].
     Precision([Deviation; 8]),
-    /// Sizes up to the first number (SI) get the second.
-    Range(Vec<(f64, Deviation)>),
+    Range(Vec<(Sizes, Deviation)>),
 }
 
 impl Rule {
@@ -98,7 +147,12 @@ impl Rule {
         match self {
             Rule::Constant(d) => Some(*d),
             Rule::Precision(rows) => rows.get(precision.map_or(0, |p| usize::from(p) + 1)).copied(),
-            Rule::Range(rows) => rows.iter().find(|(up_to, _)| nominal.abs() <= up_to + 1e-12).map(|(_, d)| *d),
+            Rule::Range(rows) => {
+                let within = |limit: f64| nominal.abs() <= limit + 1e-12;
+                let by_limit = |a: &&(Sizes, Deviation), b: &&(Sizes, Deviation)| a.0.limit().total_cmp(&b.0.limit());
+                let up_to = rows.iter().filter(|(s, _)| matches!(s, Sizes::UpTo(v) if within(*v))).min_by(by_limit);
+                up_to.or_else(|| rows.iter().filter(|(s, _)| matches!(s, Sizes::Over(v) if !within(*v))).max_by(by_limit)).map(|(_, d)| *d)
+            }
         }
     }
 
@@ -108,7 +162,7 @@ impl Rule {
         match self {
             Rule::Constant(d) => vec![(String::new(), d.text(dim, units))],
             Rule::Precision(rows) => PRECISIONS.iter().zip(rows).map(|(name, d)| (name.to_string(), d.text(dim, units))).collect(),
-            Rule::Range(rows) => rows.iter().map(|(up_to, d)| (format!("Up to {}{}", short_number(up_to / units.si_factor(dim)), unit_text(dim, units)), d.text(dim, units))).collect(),
+            Rule::Range(rows) => rows.iter().map(|(s, d)| (format!("{} {}{}", s.title(), short_number(s.limit() / units.si_factor(dim)), unit_text(dim, units)), d.text(dim, units))).collect(),
         }
     }
 }
@@ -116,16 +170,27 @@ impl Rule {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ToleranceRule {
     pub kind: RuleType,
-    /// A custom class's own name.
+    /// A custom type's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
+    pub class: Option<ToleranceClass>,
     pub rule: Rule,
 }
 
 impl ToleranceRule {
     pub fn title(&self) -> Cow<'static, str> {
-        self.name.clone().map_or(Cow::Borrowed(self.kind.title()), Cow::Owned)
+        self.class.as_ref().map_or(Cow::Borrowed(self.kind.title()), |c| Cow::Owned(c.name.clone()))
     }
+}
+
+/// Rules as a Variable Studio keeps them: by type, a Range's rows by size.
+pub fn sorted(mut rules: Vec<ToleranceRule>) -> Vec<ToleranceRule> {
+    rules.sort_by_key(|r| r.kind);
+    for r in &mut rules {
+        if let Rule::Range(rows) = &mut r.rule {
+            rows.sort_by(|a, b| a.0.order(&b.0));
+        }
+    }
+    rules
 }
 
 /// A number without needless zeros: 0.3, 0.0127, 10.
@@ -208,7 +273,10 @@ impl AppliedTolerances {
     pub fn deviation(&self, c: &Characteristic) -> Option<Deviation> {
         match self {
             Self::Standard(name) => default_tolerance(name, c.kind, c.nominal, c.tolerance.precision).map(Deviation::both),
-            Self::Studio { rules, .. } => rules.iter().find(|r| r.kind == RuleType::of(c))?.rule.deviation(c.nominal, c.tolerance.precision),
+            Self::Studio { rules, .. } => {
+                let own = RuleType::of(c).iter().find_map(|kind| rules.iter().find(|r| r.kind == *kind))?;
+                own.rule.deviation(c.nominal, c.tolerance.precision)
+            }
             Self::Missing => None,
         }
     }
@@ -223,12 +291,12 @@ mod tests {
 
     fn size(kind: &'static str, nominal: f64, precision: Option<u8>) -> Characteristic {
         let tolerance = crate::fits::Tolerance { precision, ..Default::default() };
-        let dim = if kind == "Angle" { Dim::ANGLE } else { Dim::LENGTH };
+        let dim = if matches!(kind, "Angle" | "Chamfer angle") { Dim::ANGLE } else { Dim::LENGTH };
         Characteristic { feature: crate::reference::FeatureId(1), param: "depth".into(), kind, dim, nominal, tolerance, rolled_back: false }
     }
 
     fn rule(kind: RuleType, rule: Rule) -> ToleranceRule {
-        ToleranceRule { kind, name: None, rule }
+        ToleranceRule { kind, class: None, rule }
     }
 
     #[test]
@@ -242,7 +310,7 @@ mod tests {
         if let Some(TabContent::VariableStudio(vs)) = doc.tab_mut(tab).map(|t| &mut t.content) {
             vs.tolerances = vec![
                 rule(RuleType::Linear, Rule::Constant(Deviation::both(0.3 * MM))),
-                rule(RuleType::FilletRadius, Rule::Range(vec![(3. * MM, Deviation::both(0.1 * MM)), (6. * MM, Deviation { upper: 0.4 * MM, lower: 0.2 * MM })])),
+                rule(RuleType::FilletRadius, Rule::Range(vec![(Sizes::UpTo(3. * MM), Deviation::both(0.1 * MM)), (Sizes::UpTo(6. * MM), Deviation { upper: 0.4 * MM, lower: -0.2 * MM })])),
             ];
         }
         let applied_now = applied(&doc);
@@ -253,11 +321,60 @@ mod tests {
         assert_eq!(size("Angle", 1., None).cells(1., 3, Some(&applied_now))[1], "--", "no rule for angles");
         let groups = applied_now.groups(&UnitPrefs::default());
         assert_eq!(groups[0].rows, [(String::new(), "±0.3 mm".to_string())]);
-        assert_eq!(groups[1].rows[1], ("Up to 6 mm".to_string(), "+0.4/-0.2 mm".to_string()));
+        assert_eq!(groups[1].rows[1], ("Up to 6 mm".to_string(), "0.4 mm / -0.2 mm".to_string()));
         doc.remove_tab(tab);
         assert_eq!(applied(&doc), AppliedTolerances::Missing);
         assert_eq!(AppliedTolerances::of(&doc, Some("ISO 2768-c")).unwrap().name(), "ISO 2768-c");
         assert_eq!(AppliedTolerances::of(&doc, None), None);
+    }
+
+    fn cell(applied: &AppliedTolerances, kind: &'static str, nominal: f64) -> String {
+        let factor = if matches!(kind, "Angle" | "Chamfer angle") { 1f64.to_radians() } else { MM };
+        size(kind, nominal * factor, None).cells(factor, 3, Some(applied))[1].clone()
+    }
+
+    fn studio(rules: Vec<ToleranceRule>) -> AppliedTolerances {
+        AppliedTolerances::Studio { name: "P".into(), rules, external: false }
+    }
+
+    #[test]
+    fn a_chamfer_goes_by_its_own_rule_and_its_distance_by_the_linear_one() {
+        let linear = rule(RuleType::Linear, Rule::Constant(Deviation::both(0.3 * MM)));
+        let angular = rule(RuleType::Angular, Rule::Constant(Deviation::both(1f64.to_radians())));
+        let applied = studio(vec![linear.clone(), angular]);
+        assert_eq!((cell(&applied, "Chamfer distance", 1.2), cell(&applied, "Fillet radius", 3.)), ("±0.300".into(), "±0.300".into()));
+        assert_eq!(cell(&applied, "Chamfer angle", 40.), "--");
+        let applied = studio(vec![
+            linear,
+            rule(RuleType::ChamferAngle, Rule::Constant(Deviation::both(2f64.to_radians()))),
+            rule(RuleType::ChamferDistance, Rule::Constant(Deviation::both(0.7 * MM))),
+        ]);
+        assert_eq!(["Chamfer angle", "Chamfer distance", "Fillet radius", "Distance"].map(|k| cell(&applied, k, 3.)), ["±2.000", "±0.700", "±0.300", "±0.300"]);
+        let iso = AppliedTolerances::Standard("ISO 2768-c".into());
+        assert_eq!([1.2, 1.5, 2.5].map(|v| cell(&iso, "Chamfer distance", v)), ["±0.400"; 3]);
+        assert_eq!((cell(&iso, "Chamfer angle", 40.), cell(&iso, "Angle", 90.)), ("±1.500".into(), "±1.000".into()));
+        assert_eq!(cell(&AppliedTolerances::Standard(PRECISION_STANDARD.into()), "Chamfer angle", 40.), "±5.000");
+    }
+
+    #[test]
+    fn both_deviations_keep_their_sign() {
+        let units = UnitPrefs::default();
+        let text = |upper: f64, lower: f64| Deviation { upper: upper * MM, lower: lower * MM }.text(Dim::LENGTH, &units);
+        assert_eq!((text(0.3, 0.1), text(0.3, -0.1), text(0.3, -0.3)), ("0.3 mm / 0.1 mm".into(), "0.3 mm / -0.1 mm".into(), "±0.3 mm".into()));
+        assert_eq!(Deviation::default().text(Dim::LENGTH, &units), "±0 mm");
+        let applied = studio(vec![rule(RuleType::Linear, Rule::Constant(Deviation { upper: 0.3 * MM, lower: 0.1 * MM }))]);
+        assert_eq!(size("Distance", 60. * MM, None).cells(MM, 3, Some(&applied)), ["60.000", "+0.300/+0.100", "60.300", "60.100"]);
+    }
+
+    #[test]
+    fn a_range_takes_the_nearest_limit_and_is_kept_by_size() {
+        let row = |sizes: fn(f64) -> Sizes, limit: f64, off: f64| (sizes(limit * MM), Deviation::both(off * MM));
+        let rows = vec![row(Sizes::Over, 100., 0.9), row(Sizes::UpTo, 50., 0.5), row(Sizes::UpTo, 10., 0.1)];
+        let rules = sorted(vec![rule(RuleType::FilletRadius, Rule::Range(rows.clone())), rule(RuleType::Linear, Rule::Range(rows))]);
+        assert_eq!(rules.iter().map(|r| r.kind).collect::<Vec<_>>(), [RuleType::Linear, RuleType::FilletRadius]);
+        assert_eq!(rules[0].rule.rows(RuleType::Linear, &UnitPrefs::default()).into_iter().map(|r| r.0).collect::<Vec<_>>(), ["Up to 10 mm", "Up to 50 mm", "Over 100 mm"]);
+        let applied = studio(rules);
+        assert_eq!([3., 10., 25., 60., 100., 120.].map(|v| cell(&applied, "Distance", v)), ["±0.100", "±0.100", "±0.500", "--", "--", "±0.900"]);
     }
 
     #[test]
@@ -265,7 +382,7 @@ mod tests {
         let mut rows = [Deviation::default(); 8];
         rows[0] = Deviation::both(0.5 * MM);
         rows[3] = Deviation::both(0.25 * MM);
-        let applied = AppliedTolerances::Studio { name: "P".into(), rules: vec![rule(RuleType::Linear, Rule::Precision(rows))], external: false };
+        let applied = studio(vec![rule(RuleType::Linear, Rule::Precision(rows))]);
         assert_eq!(size("Distance", 0.01, None).cells(MM, 3, Some(&applied))[1], "±0.500");
         assert_eq!(size("Distance", 0.01, Some(2)).cells(MM, 3, Some(&applied))[1], "±0.25");
     }

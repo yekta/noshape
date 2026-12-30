@@ -3534,12 +3534,12 @@ fn the_default_tolerances_search_lists_what_it_finds(cx: &mut TestAppContext) {
     assert_eq!(typed(cx).0, "", "it opens with an empty search");
 }
 
-/// "Edit default tolerances" gives a Variable Studio its rules: Save without a rule keeps it open, with one the panel
-/// lists it, and Cancel changes nothing (live 56985ff).
+/// "Edit default tolerances" gives a Variable Studio its rules: Save waits until every type has one, the panel lists
+/// them, and Escape changes nothing (live2 12-30 tolvs5 to tolvs11).
 #[gpui::test]
 fn a_variable_studios_default_tolerances_are_edited(cx: &mut TestAppContext) {
     use noshape_model::document::TabContent;
-    use noshape_model::tolerance_rules::{Rule, RuleType};
+    use noshape_model::tolerance_rules::{Deviation, Rule, RuleType, Sizes};
     noshape_ui_test_support::run_in_each_theme(module_path!(), "a_variable_studios_default_tolerances_are_edited", crate::theme::set_dark);
     let l = studio(cx, "default-tolerances-edit", 1.0);
     let model = cx.update(|cx| l.view.read(cx).doc.clone());
@@ -3579,25 +3579,56 @@ fn a_variable_studios_default_tolerances_are_edited(cx: &mut TestAppContext) {
     assert!(rules(cx).is_empty());
 
     click(cx, "dtol-kind-0-0");
-    let upper = l.bounds(cx, "value Upper tolerance: 0 mm").expect("the upper tolerance").center();
-    l.press(cx, upper, MouseButton::Left, NONE, 1);
-    l.keys(cx, "secondary-a");
-    gpui_kit::VisualTestContext::from_window(l.window, cx).simulate_input("0.3");
+    let fill = |cx: &mut TestAppContext, field: &str, text: &str| {
+        let at = l.bounds(cx, field).unwrap_or_else(|| panic!("no {field}")).center();
+        l.press(cx, at, MouseButton::Left, NONE, 1);
+        l.keys(cx, "secondary-a");
+        gpui_kit::VisualTestContext::from_window(l.window, cx).simulate_input(text);
+        l.keys(cx, "enter");
+        draw(cx, l.window);
+    };
+    let close = |d: Deviation, upper: f64, lower: f64| (d.upper - upper).abs() < 1e-12 && (d.lower - lower).abs() < 1e-12;
+    assert!(l.bounds(cx, "dtol-kind-0-0").is_none(), "a rule is chosen once");
+    assert!(l.bounds(cx, "value Lower tolerance: 0 mm").is_none(), "the lower one follows the upper");
+    fill(cx, "value Upper tolerance: 0 mm", "0.3");
+    click(cx, "dtol-both-0-0");
+    assert!(l.bounds(cx, "value Lower tolerance: -0.3 mm").is_some(), "on its own it starts from the upper one's");
+    click(cx, "dtol-both-0-0");
+    assert!(l.bounds(cx, "value Lower tolerance: -0.3 mm").is_none());
     click(cx, "dtol-save");
     assert!(l.bounds(cx, "dtol-editor").is_none(), "saved and closed");
     assert!(l.bounds(cx, "dtol-none").is_none(), "the panel lists the rule");
     let saved = rules(cx);
-    assert!(matches!(&saved[..], [r] if r.kind == RuleType::Linear && matches!(r.rule, Rule::Constant(d) if (d.upper - 3e-4).abs() < 1e-12 && d.lower == 0.)), "{saved:?}");
+    assert!(matches!(&saved[..], [r] if r.kind == RuleType::Linear && matches!(r.rule, Rule::Constant(d) if close(d, 3e-4, -3e-4))), "{saved:?}");
 
     click(cx, "dtol-edit");
     assert!(l.bounds(cx, "value Upper tolerance: 0.3 mm").is_some(), "it opens filled");
     add(cx, RuleType::FilletRadius);
     click(cx, "dtol-kind-1-2");
-    click(cx, "dtol-add-range-1");
+    cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| v.add_range(1, Sizes::Over(0.), w, cx))).unwrap();
+    draw(cx, l.window);
     assert!(l.bounds(cx, "dtol-range-1-2").is_some(), "a third range");
+    click(cx, "dtol-fold-1");
+    assert!(l.bounds(cx, "dtol-range-1-2").is_none(), "its title folds it");
     l.keys(cx, "escape");
     assert!(l.bounds(cx, "dtol-editor").is_none());
     assert_eq!(rules(cx), saved, "Escape changes nothing");
+
+    click(cx, "dtol-edit");
+    add(cx, RuleType::CustomLinear);
+    add(cx, RuleType::Angular);
+    let tops = [0, 2, 1].map(|id| l.bounds(cx, &format!("dtol-rule-{id}")).unwrap_or_else(|| panic!("no rule {id}")).top());
+    assert!(tops.is_sorted(), "the menu's order, not the order they were added in: {tops:?}");
+    assert!(l.bounds(cx, "dtol-class-1").is_some(), "a new class asks for its name");
+    gpui_kit::VisualTestContext::from_window(l.window, cx).simulate_input("Press fit");
+    draw(cx, l.window);
+    click(cx, "dtol-class-update-1");
+    assert!(l.bounds(cx, "dtol-class-1").is_none());
+    click(cx, "dtol-remove-2");
+    click(cx, "dtol-kind-1-0");
+    click(cx, "dtol-save");
+    let titles: Vec<String> = rules(cx).iter().map(|r| r.title().into_owned()).collect();
+    assert_eq!(titles, ["Linear tolerances", "Press fit"]);
 }
 
 /// The "?" at the foot of a panel opens our own guide at the panel's section, once per click.

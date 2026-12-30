@@ -83,7 +83,12 @@ impl InspectionView {
     pub fn shows(&self, c: &Characteristic) -> bool {
         // Live (psb 10-21 d): a "Fillet radius" row matches both the Fillet
         // and the Radius type.
-        let kinds: &[&str] = if c.kind == "Fillet radius" { &["Fillet", "Radius"] } else { std::slice::from_ref(&c.kind) };
+        let kinds: &[&str] = match c.kind {
+            "Fillet radius" => &["Fillet", "Radius"],
+            "Chamfer distance" => &["Chamfer", "Distance"],
+            "Chamfer angle" => &["Chamfer", "Angle"],
+            _ => std::slice::from_ref(&c.kind),
+        };
         (self.types.is_empty() || kinds.iter().any(|k| self.types.contains(k))) && !(self.hide_default && c.is_default())
     }
 }

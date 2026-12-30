@@ -110,7 +110,7 @@ pub const DATUM_LETTER: (f64, f64) = (9.0, 11.0);
 pub struct Characteristic {
     pub feature: crate::reference::FeatureId,
     pub param: String,
-    /// "Distance", "Angle", "Diameter" or "Fillet radius".
+    /// "Distance", "Angle", "Diameter", "Fillet radius", "Chamfer distance" or "Chamfer angle".
     pub kind: &'static str,
     pub dim: noshape_units::Dim,
     /// SI value.
@@ -149,8 +149,11 @@ impl Characteristic {
             "Max" => ["MAX".into(), n(nominal), none()],
             "Basic" => [none(), none(), none()],
             _ => match defaults.and_then(|d| d.deviation(self)) {
-                Some(d) if n(d.upper) == n(d.lower) => [format!("±{}", n(d.upper)), n(nominal + d.upper), n(nominal - d.lower)],
-                Some(d) => [format!("+{}/-{}", n(d.upper), n(d.lower)), n(nominal + d.upper), n(nominal - d.lower)],
+                Some(d) => {
+                    let signed = |v: f64| if v < 0. { n(v) } else { format!("+{}", n(v)) };
+                    let both = if d.is_symmetrical() { format!("±{}", n(d.upper)) } else { format!("{}/{}", signed(d.upper), signed(d.lower)) };
+                    [both, n(nominal + d.upper), n(nominal + d.lower)]
+                }
                 None => [none(), none(), none()],
             },
         };
@@ -177,6 +180,8 @@ pub fn characteristics(ps: &crate::partstudio::PartStudio, draft: Option<&crate:
             let Some(q) = q else { continue };
             let kind = if param.to_lowercase().contains("diameter") {
                 "Diameter"
+            } else if f.type_id == "chamfer" {
+                if q.dim == noshape_units::Dim::ANGLE { "Chamfer angle" } else { "Chamfer distance" }
             } else if q.dim == noshape_units::Dim::ANGLE {
                 "Angle"
             } else if f.type_id == "fillet" && param == "radius" {
@@ -198,6 +203,7 @@ pub fn default_tolerance(standard: &str, kind: &str, nominal: f64, precision: Op
     if standard == PRECISION_STANDARD {
         return Some(match kind {
             "Angle" => deg,
+            "Chamfer angle" => 5. * deg,
             _ => match precision {
                 Some(2) => 0.25e-3,
                 Some(4) => 0.0127e-3,
@@ -217,6 +223,9 @@ pub fn default_tolerance(standard: &str, kind: &str, nominal: f64, precision: Op
     };
     match kind {
         "Fillet radius" => pick(&groups[3], mm).map(|v| v * 1e-3),
+        "Chamfer distance" => pick(&groups[2], mm).map(|v| v * 1e-3),
+        // Live gives a chamfer's angle the shortest leg's band.
+        "Chamfer angle" => pick(&groups[1], 0.).map(|v| v * deg),
         // ISO 2768 sizes an angle by its shorter leg, which a parameter
         // doesn't have: the 10–50 mm band, the one that gives live's ±1° on
         // ISO 2768-c (to confirm on another grade).

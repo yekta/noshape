@@ -12,7 +12,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_model::display::FeatureStatus;
 use noshape_model::document::{TabContent, TabId};
-use noshape_model::tolerance_rules::{Deviation, PRECISIONS, Rule, RuleType, ToleranceRule, short_number};
+use noshape_model::tolerance_rules::{Deviation, PRECISIONS, Rule, RuleType, Sizes, ToleranceClass, ToleranceRule, short_number, sorted};
 use noshape_units::UnitPrefs;
 use std::borrow::Cow;
 
@@ -24,21 +24,31 @@ struct Field {
 }
 
 struct Line {
-    /// A Range's largest size.
-    up_to: Option<Field>,
+    /// A Range's row: which sizes it holds for.
+    sizes: Option<(Sizes, Field)>,
+    /// One value for both ways; the lower one's field waits until it is off.
+    symmetrical: bool,
     upper: Field,
     lower: Field,
+}
+
+/// The box with a custom class's name and id.
+struct ClassBox {
+    applied: ToleranceClass,
+    open: bool,
+    name: Entity<InputState>,
+    id: Entity<InputState>,
+    _typed: [Subscription; 2],
 }
 
 struct Row {
     id: usize,
     kind: RuleType,
-    /// A custom class's name.
-    name: Option<(Entity<InputState>, Subscription)>,
-    /// Which of [`KINDS`]; a new row has none yet.
+    class: Option<ClassBox>,
+    folded: bool,
+    /// Which of [`KINDS`]; chosen once.
     choice: Option<usize>,
-    /// Each kind's values, kept while another one is shown.
-    lines: [Vec<Line>; 3],
+    lines: Vec<Line>,
 }
 
 pub struct ToleranceEditor {
@@ -46,16 +56,12 @@ pub struct ToleranceEditor {
     rows: Vec<Row>,
     next: usize,
     had_rules: bool,
-    /// Save was pressed while something was missing: the reasons show red.
-    asked: bool,
 }
 
 impl Field {
-    fn new(label: &'static str, kind: RuleType, value: f64, units: UnitPrefs, window: &mut Window, cx: &mut Context<PartStudioView>) -> Self {
-        let (dim, number) = (kind.dim(), short_number(value / units.si_factor(kind.dim())));
-        let unit = if kind.is_angle() { units.angle.symbol() } else { units.length.symbol() };
-        let spec = QuantitySpec::quantity(dim).label(label).range(Some(0.), None);
-        let input = cx.new(|cx| QuantityInput::new(format!("{number} {unit}"), spec, units, window, cx));
+    fn new(label: &'static str, kind: RuleType, value: f64, least: Option<f64>, units: UnitPrefs, window: &mut Window, cx: &mut Context<PartStudioView>) -> Self {
+        let spec = QuantitySpec::quantity(kind.dim()).label(label).range(least, None);
+        let input = cx.new(|cx| QuantityInput::new(typed(kind, value, &units), spec, units, window, cx));
         let changed = cx.subscribe(&input, |_, _, ev: &QuantityEvent, cx| {
             if matches!(ev, QuantityEvent::Committed(_)) {
                 cx.notify();
@@ -69,21 +75,39 @@ impl Field {
     }
 }
 
+/// A value as a field holds it.
+fn typed(kind: RuleType, value: f64, units: &UnitPrefs) -> String {
+    let unit = if kind.is_angle() { units.angle.symbol() } else { units.length.symbol() };
+    format!("{} {unit}", short_number(value / units.si_factor(kind.dim())))
+}
+
 impl Line {
-    fn new(kind: RuleType, up_to: Option<f64>, d: Deviation, units: UnitPrefs, window: &mut Window, cx: &mut Context<PartStudioView>) -> Self {
+    fn new(kind: RuleType, sizes: Option<Sizes>, d: Deviation, units: UnitPrefs, window: &mut Window, cx: &mut Context<PartStudioView>) -> Self {
         Self {
-            up_to: up_to.map(|size| Field::new("Up to", kind, size, units, window, cx)),
-            upper: Field::new("Upper tolerance", kind, d.upper, units, window, cx),
-            lower: Field::new("Lower tolerance", kind, d.lower, units, window, cx),
+            sizes: sizes.map(|s| (s, Field::new(s.title(), kind, s.limit(), Some(0.), units, window, cx))),
+            symmetrical: d.is_symmetrical(),
+            upper: Field::new("Upper tolerance", kind, d.upper, None, units, window, cx),
+            lower: Field::new("Lower tolerance", kind, d.lower, None, units, window, cx),
         }
     }
 
     fn deviation(&self, cx: &App) -> Option<Deviation> {
-        Some(Deviation { upper: self.upper.value(cx)?, lower: self.lower.value(cx)? })
+        let upper = self.upper.value(cx)?;
+        if self.symmetrical { Some(Deviation::both(upper.abs())) } else { Some(Deviation { upper, lower: self.lower.value(cx)? }) }
     }
 
-    fn range(&self, cx: &App) -> Option<(f64, Deviation)> {
-        Some((self.up_to.as_ref()?.value(cx)?, self.deviation(cx)?))
+    fn range(&self, cx: &App) -> Option<(Sizes, Deviation)> {
+        let (sizes, field) = self.sizes.as_ref()?;
+        let limit = field.value(cx)?;
+        let sizes = match sizes {
+            Sizes::UpTo(_) => Sizes::UpTo(limit),
+            Sizes::Over(_) => Sizes::Over(limit),
+        };
+        Some((sizes, self.deviation(cx)?))
+    }
+
+    fn fields(&self) -> impl Iterator<Item = &Field> {
+        self.sizes.iter().map(|(_, f)| f).chain([&self.upper]).chain((!self.symmetrical).then_some(&self.lower))
     }
 }
 
@@ -92,49 +116,73 @@ fn first_rule(choice: usize) -> Rule {
     match choice {
         0 => Rule::Constant(Deviation::default()),
         1 => Rule::Precision([Deviation::default(); 8]),
-        _ => Rule::Range(vec![(0., Deviation::default()); 2]),
+        _ => Rule::Range(vec![(Sizes::UpTo(0.), Deviation::default()); 2]),
+    }
+}
+
+impl ClassBox {
+    fn new(row: usize, applied: ToleranceClass, open: bool, window: &mut Window, cx: &mut Context<PartStudioView>) -> Self {
+        let mut field = |text: &str| cx.new(|cx| InputState::new(window, cx).default_value(text.to_string()));
+        let (name, id) = (field(&applied.name), field(&applied.id));
+        let typed = [&name, &id].map(|state| {
+            cx.subscribe_in(state, window, move |this, _, ev: &InputEvent, window, cx| match ev {
+                InputEvent::Change => cx.notify(),
+                InputEvent::PressEnter { .. } => this.update_class(row, window, cx),
+                _ => {}
+            })
+        });
+        Self { applied, open, name, id, _typed: typed }
+    }
+
+    /// What is typed, when it differs from what counts.
+    fn typed(&self, cx: &App) -> Option<ToleranceClass> {
+        let text = |state: &Entity<InputState>| state.read(cx).value().trim().to_string();
+        Some(ToleranceClass { name: text(&self.name), id: text(&self.id) }).filter(|typed| *typed != self.applied)
+    }
+
+    /// What Update would take.
+    fn next(&self, cx: &App) -> Option<ToleranceClass> {
+        self.typed(cx).filter(|typed| !typed.name.is_empty() && !typed.id.is_empty())
     }
 }
 
 impl Row {
-    fn new(id: usize, kind: RuleType, name: Option<&str>, window: &mut Window, cx: &mut Context<PartStudioView>) -> Self {
-        let name = (kind == RuleType::Custom).then(|| {
-            let state = cx.new(|cx| InputState::new(window, cx).default_value(name.unwrap_or_default().to_string()));
-            let typed = cx.subscribe(&state, |_, _, ev: &InputEvent, cx| {
-                if matches!(ev, InputEvent::Change) {
-                    cx.notify();
-                }
-            });
-            (state, typed)
-        });
-        Self { id, kind, name, choice: None, lines: Default::default() }
+    fn new(id: usize, kind: RuleType, class: Option<ToleranceClass>, window: &mut Window, cx: &mut Context<PartStudioView>) -> Self {
+        let class = kind.is_custom().then(|| ClassBox::new(id, class.clone().unwrap_or_default(), class.is_none(), window, cx));
+        Self { id, kind, class, folded: false, choice: None, lines: Vec::new() }
     }
 
     fn show(&mut self, rule: &Rule, units: UnitPrefs, window: &mut Window, cx: &mut Context<PartStudioView>) {
         let kind = self.kind;
-        let (choice, values): (usize, Vec<(Option<f64>, Deviation)>) = match rule {
+        let (choice, values): (usize, Vec<(Option<Sizes>, Deviation)>) = match rule {
             Rule::Constant(d) => (0, vec![(None, *d)]),
             Rule::Precision(rows) => (1, rows.iter().map(|d| (None, *d)).collect()),
-            Rule::Range(rows) => (2, rows.iter().map(|(up_to, d)| (Some(*up_to), *d)).collect()),
+            Rule::Range(rows) => (2, rows.iter().map(|(sizes, d)| (Some(*sizes), *d)).collect()),
         };
         self.choice = Some(choice);
-        self.lines[choice] = values.into_iter().map(|(up_to, d)| Line::new(kind, up_to, d, units, window, cx)).collect();
+        self.lines = values.into_iter().map(|(sizes, d)| Line::new(kind, sizes, d, units, window, cx)).collect();
     }
 
-    fn shown(&self) -> &[Line] {
-        self.choice.map_or(&[], |c| &self.lines[c])
+    fn title(&self) -> Cow<'static, str> {
+        self.class.as_ref().map_or(Cow::Borrowed(self.kind.title()), |c| Cow::Owned(c.applied.name.clone()))
     }
 
     /// The rule as typed; None while a value is missing or wrong.
     fn rule(&self, cx: &App) -> Option<ToleranceRule> {
-        let lines = self.shown();
         let rule = match self.choice? {
-            0 => Rule::Constant(lines.first()?.deviation(cx)?),
-            1 => Rule::Precision(lines.iter().map(|l| l.deviation(cx)).collect::<Option<Vec<_>>>()?.try_into().ok()?),
-            _ => Rule::Range(lines.iter().map(|l| l.range(cx)).collect::<Option<Vec<_>>>().filter(|rows| !rows.is_empty())?),
+            0 => Rule::Constant(self.lines.first()?.deviation(cx)?),
+            1 => Rule::Precision(self.lines.iter().map(|l| l.deviation(cx)).collect::<Option<Vec<_>>>()?.try_into().ok()?),
+            _ => Rule::Range(self.lines.iter().map(|l| l.range(cx)).collect::<Option<Vec<_>>>().filter(|rows| !rows.is_empty())?),
         };
-        let name = self.name.as_ref().map(|(state, _)| state.read(cx).value().trim().to_string()).filter(|name| !name.is_empty());
-        Some(ToleranceRule { kind: self.kind, name, rule })
+        Some(ToleranceRule { kind: self.kind, class: self.class.as_ref().map(|c| c.applied.clone()), rule })
+    }
+}
+
+/// A type's own name in the user's language, a class's as it was typed.
+fn title_text(title: Cow<'static, str>) -> AnyElement {
+    match title {
+        Cow::Borrowed(own) => own.into_any_element(),
+        Cow::Owned(name) => user_text(name).into_any_element(),
     }
 }
 
@@ -143,9 +191,10 @@ impl ToleranceEditor {
         self.rows.iter_mut().find(|r| r.id == id)
     }
 
-    /// Every rule; None while one isn't complete.
+    /// The rules to save; None while one isn't complete or there is nothing to save.
     fn rules(&self, cx: &App) -> Option<Vec<ToleranceRule>> {
-        self.rows.iter().map(|r| r.rule(cx)).collect()
+        let rules = self.rows.iter().map(|r| r.rule(cx)).collect::<Option<Vec<_>>>()?;
+        (self.had_rules || !rules.is_empty()).then(|| sorted(rules))
     }
 }
 
@@ -180,12 +229,12 @@ impl PartStudioView {
         let units = self.doc.read(cx).session.doc.settings.units;
         let mut rows = Vec::new();
         for (id, rule) in saved.iter().enumerate() {
-            let mut row = Row::new(id, rule.kind, rule.name.as_deref(), window, cx);
+            let mut row = Row::new(id, rule.kind, rule.class.clone(), window, cx);
             row.show(&rule.rule, units, window, cx);
             rows.push(row);
         }
         self.close_default_tolerances_picker(cx);
-        self.ui.insp.editor = Some(ToleranceEditor { tab, next: rows.len(), had_rules: !rows.is_empty(), rows, asked: false });
+        self.ui.insp.editor = Some(ToleranceEditor { tab, next: rows.len(), had_rules: !rows.is_empty(), rows });
         cx.notify();
     }
 
@@ -202,44 +251,77 @@ impl PartStudioView {
     pub(super) fn add_tolerance_type(&mut self, kind: RuleType, window: &mut Window, cx: &mut Context<Self>) {
         let Some(id) = self.ui.insp.editor.as_ref().map(|e| e.next) else { return };
         let row = Row::new(id, kind, None, window, cx);
+        if let Some(class) = &row.class {
+            class.name.update(cx, |s, cx| {
+                s.focus(window, cx);
+                s.select_all(window, cx);
+            });
+        }
         if let Some(e) = &mut self.ui.insp.editor {
             e.next += 1;
-            e.rows.push(row);
+            let at = e.rows.partition_point(|r| r.kind <= kind);
+            e.rows.insert(at, row);
         }
         cx.notify();
     }
 
+    /// Gives a new type its rule; it keeps it until the type is taken out.
     pub(super) fn choose_rule(&mut self, id: usize, choice: usize, window: &mut Window, cx: &mut Context<Self>) {
         let units = self.doc.read(cx).session.doc.settings.units;
-        let Some(row) = self.ui.insp.editor.as_mut().and_then(|e| e.row(id)) else { return };
-        if row.lines[choice].is_empty() {
-            row.show(&first_rule(choice), units, window, cx);
-        }
-        row.choice = Some(choice);
+        let Some(row) = self.ui.insp.editor.as_mut().and_then(|e| e.row(id)).filter(|r| r.choice.is_none()) else { return };
+        row.show(&first_rule(choice), units, window, cx);
         cx.notify();
     }
 
-    fn add_range(&mut self, id: usize, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn add_range(&mut self, id: usize, sizes: Sizes, window: &mut Window, cx: &mut Context<Self>) {
         let units = self.doc.read(cx).session.doc.settings.units;
         let Some(row) = self.ui.insp.editor.as_mut().and_then(|e| e.row(id)) else { return };
-        let line = Line::new(row.kind, Some(0.), Deviation::default(), units, window, cx);
-        row.lines[2].push(line);
+        let line = Line::new(row.kind, Some(sizes), Deviation::default(), units, window, cx);
+        row.lines.push(line);
+        cx.notify();
+    }
+
+    fn toggle_symmetrical(&mut self, id: usize, line: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let units = self.doc.read(cx).session.doc.settings.units;
+        let Some(row) = self.ui.insp.editor.as_mut().and_then(|e| e.row(id)) else { return };
+        let kind = row.kind;
+        let Some(l) = row.lines.get_mut(line) else { return };
+        l.symmetrical = !l.symmetrical;
+        let (now, upper, lower) = (l.symmetrical, l.upper.input.clone(), l.lower.input.clone());
+        upper.update(cx, |f, cx| f.commit_now(window, cx));
+        let Some(value) = upper.read(cx).value().map(f64::abs) else { return cx.notify() };
+        let (field, value) = if now { (upper, value) } else { (lower, -value) };
+        field.update(cx, |f, cx| f.set_text(typed(kind, value, &units), window, cx));
+        cx.notify();
+    }
+
+    fn update_class(&mut self, id: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(class) = self.ui.insp.editor.as_mut().and_then(|e| e.row(id)).and_then(|r| r.class.as_mut()) else { return };
+        let Some(next) = class.next(cx) else { return };
+        class.applied = next;
+        class.open = false;
+        window.focus(&self.focus, cx);
+        cx.notify();
+    }
+
+    fn reset_class(&mut self, id: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(class) = self.ui.insp.editor.as_mut().and_then(|e| e.row(id)).and_then(|r| r.class.as_ref()) else { return };
+        for (state, text) in [(&class.name, &class.applied.name), (&class.id, &class.applied.id)] {
+            state.update(cx, |s, cx| s.set_value(text.clone(), window, cx));
+        }
         cx.notify();
     }
 
     fn save_tolerances(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(editor) = &self.ui.insp.editor else { return };
         // The text of a field that still has the keyboard counts too.
-        let fields: Vec<_> = editor.rows.iter().flat_map(Row::shown).flat_map(|l| l.up_to.iter().chain([&l.upper, &l.lower])).map(|f| f.input.clone()).collect();
+        let fields: Vec<_> = editor.rows.iter().flat_map(|r| &r.lines).flat_map(Line::fields).map(|f| f.input.clone()).collect();
         for field in fields {
             field.update(cx, |f, cx| f.commit_now(window, cx));
         }
-        let Some(editor) = &mut self.ui.insp.editor else { return };
+        let Some(editor) = &self.ui.insp.editor else { return };
         let tab = editor.tab;
-        let Some(rules) = editor.rules(cx).filter(|rules| editor.had_rules || !rules.is_empty()) else {
-            editor.asked = true;
-            return cx.notify();
-        };
+        let Some(rules) = editor.rules(cx) else { return cx.notify() };
         if self.saved_tolerances(tab, cx).as_ref() == Some(&rules) {
             self.close_tolerance_editor(window, cx);
             return;
@@ -260,93 +342,171 @@ impl PartStudioView {
         self.close_tolerance_editor(window, cx);
     }
 
-    fn render_rule_row(&self, row: &Row, asked: bool, cx: &mut Context<Self>) -> AnyElement {
+    /// A small button of the editor with an icon.
+    fn row_button(&self, name: String, icon: &'static str, tip: &'static str, cx: &App) -> Stateful<Div> {
+        let button = div().id(SharedString::from(name.clone())).debug_selector(move || name).size(noshape_ui::sm(24.)).flex_none().flex().items_center().justify_center().cursor_pointer();
+        button.map(noshape_ui::quiet_icon).child(crate::assets::icon(icon, 16., cx)).tooltip(crate::ui::tooltip(tip))
+    }
+
+    fn render_class_box(&self, id: usize, class: &ClassBox, cx: &mut Context<Self>) -> Div {
+        let field = |name: &'static str, state: &Entity<InputState>| {
+            let input = Input::new(state).appearance(false).text_size(noshape_ui::text_step(13.33)).px(noshape_ui::typed_side(3.));
+            noshape_ui::form_field(Some(name.into_any_element()), None, noshape_ui::param_value(div().w_full()).child(crate::os_ui::input_h(input, 25.)), Vec::new())
+        };
+        let hint = "The value of the 'schemaClass' in the map passed to setDimensionedEntities in a custom feature";
+        let reset = crate::os_ui::dimmed(crate::os_ui::secondary_button(SharedString::from(format!("dtol-class-reset-{id}")), "Reset", cx), class.typed(cx).is_none());
+        let update = crate::os_ui::dimmed(crate::os_ui::secondary_button(SharedString::from(format!("dtol-class-update-{id}")), "Update", cx), class.next(cx).is_none());
+        v_flex()
+            .debug_selector(move || format!("dtol-class-{id}"))
+            .w_full()
+            .gap(noshape_ui::between(8.))
+            .child(field("Display name", &class.name))
+            .child(field("Custom Feature Class ID", &class.id))
+            .child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(hint))
+            .child(
+                h_flex()
+                    .justify_end()
+                    .gap(noshape_ui::between(8.))
+                    .child(div().debug_selector(move || format!("dtol-class-reset-{id}")).child(reset.on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.reset_class(id, window, cx)))))
+                    .child(div().debug_selector(move || format!("dtol-class-update-{id}")).child(update.on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.update_class(id, window, cx))))),
+            )
+    }
+
+    fn render_rule_row(&self, row: &Row, units: &UnitPrefs, cx: &mut Context<Self>) -> AnyElement {
         let id = row.id;
-        let title = row.kind.title();
         let text = |d: Div| d.text_size(noshape_ui::text_step(13.33));
         let take_out = |name: String, tip: &'static str| {
             let cell = div().id(SharedString::from(name.clone())).debug_selector(move || name).size(noshape_ui::sm(24.)).flex_none().flex().items_center().justify_center().cursor_pointer().text_color(noshape_ui::role::text_secondary());
             noshape_ui::take_out(cell, px(0.)).tooltip(crate::ui::tooltip(tip))
         };
-        let head = h_flex()
-            .gap(noshape_ui::between(6.))
-            .child(noshape_ui::name_beside(text(div()).flex_1(), noshape_ui::between(6.)).min_w_0().truncate().ml(noshape_ui::text_inset()).font_weight(noshape_ui::semibold()).child(title))
-            .child(take_out(format!("dtol-remove-{id}"), "Remove").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                if let Some(e) = &mut this.ui.insp.editor {
-                    e.rows.retain(|r| r.id != id);
+        let open = !row.folded;
+        let own_arrow = crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., noshape_ui::role::text_secondary());
+        let fold = h_flex()
+            .id(SharedString::from(format!("dtol-fold-{id}")))
+            .debug_selector(move || format!("dtol-fold-{id}"))
+            .flex_1()
+            .min_w_0()
+            .gap(noshape_ui::between(4.))
+            .map(|d| noshape_ui::fold_title(d, px(0.)))
+            .cursor_pointer()
+            .child(crate::ui::fold_arrow(open, own_arrow))
+            .child(text(div()).min_w_0().truncate().font_weight(noshape_ui::semibold()).child(title_text(row.title())))
+            .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                if let Some(row) = this.ui.insp.editor.as_mut().and_then(|e| e.row(id)) {
+                    row.folded = !row.folded;
                 }
                 cx.notify();
-            })));
-        let tabs = noshape_ui::kind_tabs(h_flex().text_size(noshape_ui::text_step(12.)), 28.).mx(px(0.)).mt(px(0.)).children(KINDS.iter().enumerate().map(|(i, name)| {
-            let on = row.choice == Some(i);
-            let cell = div()
-                .id(SharedString::from(format!("dtol-kind-{id}-{i}")))
-                .debug_selector(move || format!("dtol-kind-{id}-{i}"))
-                .flex_1()
-                .h_full()
-                .flex()
-                .items_center()
-                .justify_center()
-                .cursor_pointer()
-                .border_b_2()
-                .border_color(if on { p().accent } else { transparent_black() })
-                .text_color(if on { p().accent } else { p().text });
-            noshape_ui::tall_tab(noshape_ui::pane_tab(cell, on)).child(*name).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.choose_rule(id, i, window, cx)))
-        }));
-        let note = |line: String| {
-            let line = text(div()).debug_selector(move || format!("dtol-note-{id}")).child(line);
-            if asked { noshape_ui::pane_error(line.text_color(noshape_ui::role::text_invalid())) } else { line.ml(noshape_ui::text_inset()).text_color(noshape_ui::role::text_secondary()) }
+            }));
+        let pencil = row.class.is_some().then(|| {
+            self.row_button(format!("dtol-class-edit-{id}"), "edit-pencil", "Edit", cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                if let Some(row) = this.ui.insp.editor.as_mut().and_then(|e| e.row(id)) {
+                    row.folded = false;
+                    row.class.iter_mut().for_each(|c| c.open = !c.open);
+                }
+                cx.notify();
+            }))
+        });
+        let head = h_flex().w_full().gap(noshape_ui::between(4.)).child(fold).children(pencil).child(take_out(format!("dtol-remove-{id}"), "Remove tolerance type").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+            if let Some(e) = &mut this.ui.insp.editor {
+                e.rows.retain(|r| r.id != id);
+            }
+            cx.notify();
+        })));
+        let frame = v_flex().debug_selector(move || format!("dtol-rule-{id}")).w_full().gap(noshape_ui::between(8.)).child(head);
+        if row.folded {
+            return frame.into_any_element();
+        }
+        let badge = |words: String| {
+            let look = div().px(noshape_ui::spaced(6.)).py(noshape_ui::spaced(2.)).rounded(px(noshape_ui::t().radius.control)).text_size(noshape_ui::text_step(12.)).bg(noshape_ui::paint(noshape_ui::t().surface.control));
+            noshape_ui::badge(look).child(user_text(words))
         };
-        let cell = |f: &Field| div().w(noshape_ui::length::field_sm()).flex_none().child(f.input.clone());
-        let named = |name: &'static str, field: AnyElement| noshape_ui::form_field(Some(name.into_any_element()), None, field, Vec::new());
-        let half = |name: &'static str, f: &Field| named(name, f.input.clone().into_any_element()).flex_1().min_w_0();
+        let unit = if row.kind.is_angle() { units.angle.name() } else { units.length.name() };
+        let badges = h_flex()
+            .flex_wrap()
+            .gap(noshape_ui::between(4.))
+            .child(badge(crate::i18n::template("Rule: __RuleType__", &[("RuleType", row.choice.map_or("Unset", |c| KINDS[c]))])))
+            .child(badge(crate::i18n::template("Unit: __Unit__", &[("Unit", unit)])));
+        let class = row.class.as_ref().filter(|c| c.open).map(|c| self.render_class_box(id, c, cx));
+        let cell = |d: Div| d.w(noshape_ui::length::field_sm()).flex_none();
+        let lower = |l: &Line| {
+            if !l.symmetrical {
+                return l.lower.input.clone().into_any_element();
+            }
+            let same = l.upper.value(cx).map(|v| typed(row.kind, v.abs(), units)).unwrap_or_default();
+            let side = noshape_ui::typed_side(3.);
+            h_flex().w_full().h(noshape_ui::md(26.)).px(side).opacity(noshape_ui::t().opacity.disabled).map(noshape_ui::input_box).text_size(noshape_ui::text_step(13.33)).child(div().flex_1().min_w_0().truncate().text_right().child(user_text(same))).into_any_element()
+        };
+        let toggle = |i: usize, l: &Line| {
+            let on = l.symmetrical;
+            let name = format!("dtol-both-{id}-{i}");
+            let button = div().id(SharedString::from(name.clone())).debug_selector(move || name).size(noshape_ui::md(26.)).flex_none().flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).cursor_pointer();
+            noshape_ui::pane_toggle(button.when(on, |d| d.bg(p().accent_soft)), on)
+                .child(text(div()).child(if on { "±" } else { "+/-" }))
+                .tooltip(crate::ui::tooltip(if on { "Change to asymmetrical" } else { "Change to symmetrical" }))
+                .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.toggle_symmetrical(id, i, window, cx)))
+        };
         let line = || h_flex().w_full().gap(noshape_ui::between(8.));
-        let table_head = |first: &'static str, last: bool| {
-            let name = |t: &'static str| div().w(noshape_ui::length::field_sm()).flex_none().child(div().ml(noshape_ui::text_inset()).child(t));
+        let spare = || div().size(noshape_ui::sm(24.)).flex_none();
+        let table_head = |last: bool| {
+            let name = |t: &'static str| cell(div()).child(div().ml(noshape_ui::text_inset()).child(t));
             let head = line().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary());
-            head.child(div().flex_1().min_w_0().child(div().ml(noshape_ui::text_inset()).child(first))).child(name("Upper")).child(name("Lower")).when(last, |d| d.child(div().size(noshape_ui::sm(24.)).flex_none()))
+            head.child(div().flex_1()).child(name("Upper")).child(name("Lower")).when(last, |d| d.child(spare())).into_any_element()
         };
-        let lines = row.shown();
         let values: Vec<AnyElement> = match row.choice {
-            None => vec![note(format!("Select a rule for {title}")).into_any_element()],
-            Some(0) => lines
-                .iter()
-                .map(|l| line().child(half("Upper tolerance", &l.upper)).child(half("Lower tolerance", &l.lower)).into_any_element())
-                .collect(),
-            Some(1) => std::iter::once(table_head("Precision", false))
-                .chain(PRECISIONS.iter().zip(lines).map(|(name, l)| line().child(noshape_ui::name_beside(text(div()).flex_1(), noshape_ui::between(8.)).min_w_0().truncate().ml(noshape_ui::text_inset()).child(*name)).child(cell(&l.upper)).child(cell(&l.lower))))
-                .map(IntoElement::into_any_element)
-                .collect(),
+            None => {
+                let title = match row.title() {
+                    Cow::Borrowed(own) => crate::i18n::tr(own),
+                    Cow::Owned(name) => name,
+                };
+                let note = crate::i18n::tr("Select a rule for __toleranceCategory__").replace("__toleranceCategory__", &title);
+                let note = text(div()).debug_selector(move || format!("dtol-note-{id}")).ml(noshape_ui::text_inset()).text_color(noshape_ui::role::text_secondary()).child(user_text(note));
+                let buttons = KINDS.iter().enumerate().map(|(i, name)| {
+                    let button = crate::os_ui::secondary_button(SharedString::from(format!("dtol-kind-{id}-{i}")), *name, cx).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.choose_rule(id, i, window, cx)));
+                    div().debug_selector(move || format!("dtol-kind-{id}-{i}")).child(button)
+                });
+                vec![note.into_any_element(), h_flex().flex_wrap().gap(noshape_ui::between(8.)).children(buttons).into_any_element()]
+            }
+            Some(0) => {
+                let named = |name: &'static str, field: AnyElement| noshape_ui::form_field(Some(name.into_any_element()), None, field, Vec::new()).flex_1().min_w_0();
+                let rows = row.lines.iter().enumerate();
+                rows.map(|(i, l)| line().items_end().child(named("Upper tolerance", l.upper.input.clone().into_any_element())).child(toggle(i, l)).child(named("Lower tolerance", lower(l))).into_any_element()).collect()
+            }
+            Some(1) => {
+                let rows = PRECISIONS.iter().zip(&row.lines).enumerate().map(|(i, (name, l))| {
+                    let name = noshape_ui::name_beside(text(div()).flex_1(), noshape_ui::between(8.)).min_w_0().truncate().ml(noshape_ui::text_inset()).child(*name);
+                    line().child(name).child(toggle(i, l)).child(cell(div()).child(l.upper.input.clone())).child(cell(div()).child(lower(l))).into_any_element()
+                });
+                std::iter::once(table_head(false)).chain(rows).collect()
+            }
             Some(_) => {
-                let single = lines.len() < 2;
-                let ranges = lines.iter().enumerate().map(|(i, l)| {
+                let single = row.lines.len() < 2;
+                let rows = row.lines.iter().enumerate().map(|(i, l)| {
                     let remove = take_out(format!("dtol-range-{id}-{i}"), "Remove").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        if let Some(row) = this.ui.insp.editor.as_mut().and_then(|e| e.row(id)).filter(|r| i < r.lines[2].len()) {
-                            row.lines[2].remove(i);
+                        if let Some(row) = this.ui.insp.editor.as_mut().and_then(|e| e.row(id)).filter(|r| i < r.lines.len()) {
+                            row.lines.remove(i);
                         }
                         cx.notify();
                     }));
-                    let up_to = div().flex_1().min_w_0().children(l.up_to.as_ref().map(|f| f.input.clone()));
-                    line().child(up_to).child(cell(&l.upper)).child(cell(&l.lower)).child(if single { div().size(noshape_ui::sm(24.)).flex_none().into_any_element() } else { remove.into_any_element() })
+                    let sizes = l.sizes.as_ref().map(|(sizes, field)| {
+                        let name = noshape_ui::name_beside(text(div()).flex_1(), noshape_ui::between(8.)).min_w_0().truncate().ml(noshape_ui::text_inset()).child(sizes.title());
+                        h_flex().flex_1().min_w_0().gap(noshape_ui::between(8.)).child(name).child(cell(div()).child(field.input.clone()))
+                    });
+                    let end = if single { spare().into_any_element() } else { remove.into_any_element() };
+                    line().children(sizes).child(toggle(i, l)).child(cell(div()).child(l.upper.input.clone())).child(cell(div()).child(lower(l))).child(end).into_any_element()
                 });
-                let mut all: Vec<AnyElement> = std::iter::once(table_head("Up to", true)).chain(ranges).map(IntoElement::into_any_element).collect();
-                let add = crate::os_ui::secondary_button(SharedString::from(format!("dtol-add-range-{id}")), "Add range", cx).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.add_range(id, window, cx)));
-                all.push(h_flex().child(div().debug_selector(move || format!("dtol-add-range-{id}")).child(add)).into_any_element());
-                all
+                let view = cx.entity();
+                let add = Button::new(SharedString::from(format!("dtol-add-range-{id}"))).label("Add range").dropdown_caret(true).map(noshape_ui::outlined_word);
+                let add = crate::os_ui::choice_button(add, move |m, _, _| {
+                    [Sizes::UpTo(0.), Sizes::Over(0.)].into_iter().fold(m, |m, sizes| {
+                        let view = view.clone();
+                        m.item(OsMenuItem::new(sizes.title()).on_click(move |_, window, cx| view.update(cx, |this, cx| this.add_range(id, sizes, window, cx))))
+                    })
+                });
+                let add = h_flex().child(div().debug_selector(move || format!("dtol-add-range-{id}")).child(add)).into_any_element();
+                std::iter::once(table_head(true)).chain(rows).chain([add]).collect()
             }
         };
-        v_flex()
-            .debug_selector(move || format!("dtol-rule-{id}"))
-            .w_full()
-            .gap(noshape_ui::between(8.))
-            .child(head)
-            .children(row.name.as_ref().map(|(state, _)| {
-                let input = Input::new(state).appearance(false).text_size(noshape_ui::text_step(13.33)).px(noshape_ui::typed_side(3.));
-                named("Class name", noshape_ui::param_value(div().w_full()).child(crate::os_ui::input_h(input, 25.)).into_any_element())
-            }))
-            .child(tabs)
-            .children(values)
-            .into_any_element()
+        frame.child(badges).children(class).children(values).into_any_element()
     }
 
     /// The complete rules as the panel will list them.
@@ -354,11 +514,7 @@ impl PartStudioView {
         let units = self.doc.read(cx).session.doc.settings.units;
         let rules = editor.rows.iter().filter_map(|r| r.rule(cx));
         v_flex().gap(noshape_ui::between(12.)).text_size(noshape_ui::text_step(13.33)).children(rules.map(|r| {
-            let title = match r.title() {
-                Cow::Borrowed(own) => own.into_any_element(),
-                Cow::Owned(name) => user_text(name).into_any_element(),
-            };
-            v_flex().gap(noshape_ui::between(4.)).child(div().font_weight(noshape_ui::semibold()).truncate().child(title)).children(r.rule.rows(r.kind, &units).into_iter().map(|(size, value)| {
+            v_flex().gap(noshape_ui::between(4.)).child(div().font_weight(noshape_ui::semibold()).truncate().child(title_text(r.title()))).children(r.rule.rows(r.kind, &units).into_iter().map(|(size, value)| {
                 h_flex().gap(noshape_ui::between(8.)).when(!size.is_empty(), |d| d.child(div().flex_1().min_w_0().truncate().child(size))).child(div().flex_none().child(value))
             }))
         }))
@@ -368,24 +524,26 @@ impl PartStudioView {
         let editor = self.ui.insp.editor.as_ref()?;
         let view = cx.entity();
         let side = noshape_ui::side_room(10.);
-        let rows: Vec<AnyElement> = editor.rows.iter().map(|r| self.render_rule_row(r, editor.asked, cx)).collect();
-        let taken: Vec<RuleType> = editor.rows.iter().map(|r| r.kind).filter(|k| *k != RuleType::Custom).collect();
-        let empty = editor.rows.is_empty().then(|| {
-            let line = div().debug_selector(|| "dtol-empty".into()).text_size(noshape_ui::text_step(13.33)).child("No tolerances here yet. Add a tolerance type to begin.");
-            if editor.asked { noshape_ui::pane_error(line.text_color(noshape_ui::role::text_invalid())) } else { line.text_color(noshape_ui::role::text_secondary()) }
-        });
-        let add = crate::os_ui::choice_button(Button::new("dtol-add").label("Add tolerance type").dropdown_caret(true).map(noshape_ui::outlined_word), move |mut m, _, _| {
-            for kind in RuleType::ALL {
+        let units = self.doc.read(cx).session.doc.settings.units;
+        let incomplete = editor.rules(cx).is_none();
+        let rows: Vec<AnyElement> = editor.rows.iter().map(|r| self.render_rule_row(r, &units, cx)).collect();
+        let taken: Vec<RuleType> = editor.rows.iter().map(|r| r.kind).collect();
+        let empty = editor.rows.is_empty().then(|| div().debug_selector(|| "dtol-empty".into()).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child("No tolerances here yet. Add a tolerance type to begin."));
+        let add = crate::os_ui::choice_button(Button::new("dtol-add").label("Add tolerance type").dropdown_caret(true).map(noshape_ui::outlined_word), move |mut m, window, cx| {
+            let item = |label: &'static str, kind: RuleType| {
                 let view = view.clone();
-                m = m.item(OsMenuItem::new(kind.title()).disabled(taken.contains(&kind)).on_click(move |_, window, cx| view.update(cx, |this, cx| this.add_tolerance_type(kind, window, cx))));
+                OsMenuItem::new(label).on_click(move |_, window, cx| view.update(cx, |this, cx| this.add_tolerance_type(kind, window, cx)))
+            };
+            for kind in RuleType::NAMED {
+                m = m.item(item(kind.title(), kind).disabled(taken.contains(&kind)));
             }
-            m
+            m.submenu("Custom class", window, cx, |m, _, _| m.item(item("With linear tolerance unit", RuleType::CustomLinear)).item(item("With angular tolerance unit", RuleType::CustomAngular)))
         });
         let line = noshape_ui::rule(noshape_ui::role::border_subtle());
         let last = rows.len().saturating_sub(1);
         let rules = v_flex()
             .id("dtol-rules")
-            .w(noshape_ui::length::panel())
+            .w(noshape_ui::length::panel_wide())
             .flex_none()
             .h_full()
             .overflow_y_scroll()
@@ -408,7 +566,7 @@ impl PartStudioView {
         let close = |this: &mut Self, _: &ClickEvent, window: &mut Window, cx: &mut Context<Self>| {
             this.close_tolerance_editor(window, cx);
         };
-        let frame = v_flex().id("dtol-editor").debug_selector(|| "dtol-editor".into()).occlude().absolute().w(noshape_ui::length::finder()).max_w_full().max_h_full().text_color(noshape_ui::role::text_primary());
+        let frame = v_flex().id("dtol-editor").debug_selector(|| "dtol-editor".into()).occlude().absolute().w(noshape_ui::length::panel_wide() + noshape_ui::length::popup()).max_w_full().max_h_full().text_color(noshape_ui::role::text_primary());
         let frame = if noshape_ui::floating() {
             frame.map(noshape_ui::beside_pane).h(noshape_ui::form_height(500.)).bg(noshape_ui::form_fill()).map(noshape_ui::form_edge)
         } else {
@@ -431,7 +589,7 @@ impl PartStudioView {
                         .child(add)
                         .child(div().flex_1())
                         .child(crate::os_ui::cancel_button("dtol-cancel", "Cancel", cx).on_click(cx.listener(close)))
-                        .child(div().debug_selector(|| "dtol-save".into()).child(crate::os_ui::primary_button("dtol-save", "Save").on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.save_tolerances(window, cx))))),
+                        .child(div().debug_selector(|| "dtol-save".into()).child(crate::os_ui::dimmed(crate::os_ui::primary_button("dtol-save", "Save"), incomplete).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.save_tolerances(window, cx))))),
                 )
                 .into_any_element(),
         )

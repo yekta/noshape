@@ -314,7 +314,7 @@ pub const EXAMPLES: &[(&str, &[&str])] = &[
     ("part_configured_properties", &[r##"{"part": "body:F1a2b.0", "action": "add_property", "property": "Description"}"##, r##"{"part": "body:F1a2b.0", "action": "set", "property": "Description", "value": "Long bracket"}"##]),
     ("part_annotation", &[r##"{"action": "add_datum", "face": "face:eJyrVkr…"}"##, r##"{"action": "delete", "annotation": 1}"##, r##"{"action": "move", "annotation": 1, "offset": [40, 25]}"##]),
     ("part_default_tolerances", &[r##"{"standard": "ISO 2768-m"}"##, r##"{"tab": "Part Studio 1", "standard": "Variable Studio 1"}"##, r##"{"tab": "Part Studio 1", "standard": "none"}"##]),
-    ("variable_tolerances", &[r##"{"tab": "Variable Studio 1", "rules": [{"type": "linear", "constant": "0.3 mm"}, {"type": "fillet_radius", "range": [{"up_to": "3 mm", "tolerance": 0.1}, {"up_to": "10 mm", "tolerance": {"upper": 0.4, "lower": 0.2}}]}]}"##]),
+    ("variable_tolerances", &[r##"{"tab": "Variable Studio 1", "rules": [{"type": "linear", "constant": "0.3 mm"}, {"type": "fillet_radius", "range": [{"up_to": "3 mm", "tolerance": 0.1}, {"over": "3 mm", "tolerance": {"upper": 0.4, "lower": -0.2}}]}, {"type": "custom_linear", "name": "Press fit", "class_id": "pressFit", "constant": {"upper": "0.03 mm", "lower": "0.01 mm"}}]}"##]),
     ("analysis_draft", &[r##"{"pull": "plane:top", "angle": "3 deg"}"##, r##"{"pull": "plane:top", "flip": true, "undercut": false, "parts": ["Part 1"]}"##]),
     ("analysis_flatten", &[r##"{"faces": ["face:eJyrVkr…"]}"##, r##"{"faces": ["face:eJyrVkr…"], "rips": ["edge:eJyrVkr…"], "export": {"format": "DXF", "file": "/tmp/flat.dxf"}}"##]),
     ("drawing_templates", &[r##"{}"##]),
