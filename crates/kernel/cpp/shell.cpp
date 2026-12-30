@@ -1681,7 +1681,7 @@ std::optional<bool> exact_walls_fill_part(const TopoDS_Shape& solid, const Shape
 // hollow (live c82c: a tray of 0.5 mm walls at 12 mm, "Could not shell part with selections."; a cube from half its width, live
 // 1765; motor-mount-jack at 2 mm took the slabs a minute). Cubes over the part, halved until each is seen to be outside, or within a wall of a kept face's point
 // all over; one inside and farther from all of them ends it. False wherever it can't tell.
-bool walls_fill_part(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, size_t most_work)
+bool walls_fill_part(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, size_t most_work, bool by_surfaces = true)
 {
   ShapeIMap rm;
   for (const TopoDS_Shape& f : removed)
@@ -1772,7 +1772,7 @@ bool walls_fill_part(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   const auto coarse = by_points(t / 2, 20000);
   if (coarse == false)
     return false;
-  if (const auto told = exact_walls_fill_part(solid, rm, t, std::min<size_t>(most_work, 1000000)))
+  if (const auto told = by_surfaces ? exact_walls_fill_part(solid, rm, t, 1000000) : std::nullopt)
     return *told;
   return coarse == true || by_points(t / 6, 100000) == true;
 }
@@ -16853,9 +16853,9 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     return true;
   };
   // `r`, broken by unify, healed and unified again: taken where that is valid with the volume there was before (unify
-  // can break the common's own edges in place, so `split` no longer tells it).
-  double     before_unify = 0;
-  const auto healed_again = [&] {
+  // can break the common's own edges in place, so `split` no longer tells it: a copy does).
+  TopoDS_Shape before_unify;
+  const auto   healed_again = [&] {
     if (hs.IsNull())
       return false;
     ShapeFix_Shape fix(r);
@@ -16865,7 +16865,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
     again.SetAngularTolerance(1e-10);
     again.Build();
     const TopoDS_Shape healed = single_solid(again.Shape());
-    const double       v0     = before_unify;
+    const double       v0     = volume_of(before_unify);
     if (!valid_solid(healed) || std::abs(volume_of(healed) - v0) > 1e-5 * std::abs(v0))
       return false;
     if (!fix.Context().IsNull() && !fix.Context()->History().IsNull())
@@ -17348,7 +17348,7 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       which == QuickWhich::Either && !pocket && rust_boolean_on() && opposite_axis_cylinders(r) && valid_solid(r);
     HHist framed;
     const TopoDS_Shape unframed = r;
-    before_unify = volume_of(r);
+    before_unify = r.IsNull() ? r : BRepBuilderAPI_Copy(r, false).Shape();
     r = cylinders_on_one_frame(r, solid, framed);
     ShapeUpgrade_UnifySameDomain usd(r, true, true, false);
     usd.SetLinearTolerance(1e-7);
@@ -18689,9 +18689,9 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   const auto nothing_left = [&](size_t steps) {
     if (outward || deep.empty() || steps <= looked)
       return false;
-    looked = steps;
+    const bool first  = std::exchange(looked, steps) == 0; // (the faces' surfaces tell no more the second time)
     const auto from   = std::chrono::steady_clock::now();
-    const bool filled = walls_fill_part(base, deep, simple ? thickness : 0.6 * thickness, steps);
+    const bool filled = walls_fill_part(base, deep, simple ? thickness : 0.6 * thickness, steps, first);
     if (std::getenv("NOSHAPE_SHELL_DEBUG"))
       std::fprintf(stderr, "shell: whether the walls fill the part asked in %.1f ms\n", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count());
     if (filled)

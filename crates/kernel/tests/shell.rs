@@ -2218,6 +2218,7 @@ fn shell_corpus_probe() {
     let mut cases: Vec<std::path::PathBuf> = std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.extension().is_some_and(|x| x == "txt")).collect();
     cases.sort();
     assert!(!cases.is_empty(), "no cases in {}", dir.display());
+    println!(); // (libtest leaves its own line open on one processor)
     let next = std::sync::atomic::AtomicUsize::new(0);
     std::thread::scope(|s| {
         for _ in 0..std::env::var("SHELL_THREADS").ok().and_then(|n| n.parse().ok()).unwrap_or(4) {

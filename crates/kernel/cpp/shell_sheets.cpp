@@ -5039,7 +5039,16 @@ bool too_thin(const std::vector<TopoDS_Shape>& cavity, const std::vector<Kept>& 
     BRepExtrema_DistShapeShape dd(BRepBuilderAPI_MakeVertex(q).Vertex(), kept[k].face);
     if (!dd.IsDone() || dd.NbSolution() == 0 || (dd.Value() < least && !on_its_side(dd, kept[k].face, q, kept[k].beside)))
       return {1e300, false};
-    const TopoDS_Shape& on = dd.SupportOnShape2(1);
+    TopoDS_Shape on = dd.SupportOnShape2(1);
+    // (A hair off that edge it is on it, though nearest to the face beside it.)
+    if (dd.Value() < 1e-3 * t && !open_parts.Contains(on))
+      for (TopExp_Explorer x(kept[k].face, TopAbs_EDGE); x.More(); x.Next())
+        if (open_parts.Contains(x.Current()))
+          if (BRepExtrema_DistShapeShape to(BRepBuilderAPI_MakeVertex(q).Vertex(), x.Current()); to.IsDone() && to.Value() < 1e-3 * t)
+          {
+            on = x.Current();
+            break;
+          }
     const OpenedFace* const opened = dd.Value() < least ? angled.Seek(on) : nullptr;
     const double over  = opened != nullptr ? over_run_on(TopoDS::Face(opened->face), q) : 0;
     const double under = over > 1e200 || (opened != nullptr && opened->outer ? -over : over) > 1e-3 * t ? -over_run_on(kept[k].face, q) : 0;
@@ -6948,14 +6957,18 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
         TopoDS_Edge  one;
         bld.MakeEdge(one, w.c3, off);
         bld.Range(one, w.s0, w.s1);
+        // (Once round, from the line a side is opened on back to it: closed there, and nothing runs on.)
+        const bool    round   = first == N && less == 0;
+        const gp_Pnt  tips[2] = {w.c3->Value(w.s0), w.c3->Value(w.s1)};
+        TopoDS_Vertex v;
         for (int j = 0; j < 2; ++j)
         {
-          TopoDS_Vertex v;
-          bld.MakeVertex(v, w.c3->Value(j == 0 ? w.s0 : w.s1), off);
+          if (j == 0 || !round)
+            bld.MakeVertex(v, tips[j], off + (round ? tips[0].Distance(tips[1]) : 0));
           bld.Add(one, v.Oriented(j == 0 ? TopAbs_FORWARD : TopAbs_REVERSED));
         }
         for (int k = 0; k < 2; ++k)
-          cuts[(size_t)at[k]].push_back({run_on(w.pc[k], w.s0, w.s1), w.s0 - more, w.s1 + more, off, one, w.pc[k], w.s0, w.s1, {true, true}});
+          cuts[(size_t)at[k]].push_back({run_on(w.pc[k], w.s0, w.s1), w.s0 - more, w.s1 + more, off, one, w.pc[k], w.s0, w.s1, {!round, !round}});
       }
       continue;
     }
