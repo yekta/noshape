@@ -2931,9 +2931,7 @@ impl PartStudioView {
         }
         // A press-drag-release gesture (a sketch click that adds a line,
         // a drag, a manipulator drag) is one dialog-undo step.
-        if matches!(ev, ViewportEvent::ToolDown { .. }) {
-            self.draft_checkpoint(cx);
-        }
+        self.begin_gesture(ev, cx);
         // A box leaves the dialog's field its keyboard, picks or none (live ev1214-ps-fillet-box-select-*, gd457-extrude-drag s11).
         let before_box = matches!(ev, ViewportEvent::BoxSelect { .. }).then(|| {
             let d = self.edit.as_ref().map(|e| e.dialog.read(cx));
@@ -2955,9 +2953,6 @@ impl PartStudioView {
         // Mass properties: a press in the graphics takes the keyboard from its field (live mp410-face-tab s9).
         if press && self.show_mass {
             self.ui.mass_keyboard_left = true;
-        }
-        if let (ViewportEvent::ToolDown { .. } | ViewportEvent::ToolDrag { .. }, Some(e)) = (ev, &mut self.edit) {
-            e.history.dragging = true;
         }
         self.dispatch_viewport_event(vp, ev, window, cx);
         if let Some((sel, dialog)) = &before_box {
@@ -2981,11 +2976,34 @@ impl PartStudioView {
             self.appearance_takes_picks(cx);
         }
         if matches!(ev, ViewportEvent::ToolUp { .. }) {
-            if let Some(e) = &mut self.edit {
-                e.history.dragging = false;
-            }
+            self.end_gesture(cx);
+        }
+    }
+
+    /// A press on the view starts a step of the draft's own history. (Pressed while a slow sketch solves, it starts when
+    /// the press is taken.)
+    fn begin_gesture(&mut self, ev: &ViewportEvent, cx: &mut Context<Self>) {
+        if self.sketch_solving() || !matches!(ev, ViewportEvent::ToolDown { .. } | ViewportEvent::ToolDrag { .. }) {
+            return;
+        }
+        if matches!(ev, ViewportEvent::ToolDown { .. }) {
             self.draft_checkpoint(cx);
         }
+        if let Some(e) = &mut self.edit {
+            e.history.dragging = true;
+        }
+    }
+
+    /// The release ends the step; a slow sketch's when its last solve is in, so one Undo takes the whole drag back (qa
+    /// SKETCH-DRAG-UNDO-FALLS-SHORT-UNDER-LOAD).
+    fn end_gesture(&mut self, cx: &mut Context<Self>) {
+        if self.ui.drag_release.is_some() {
+            return;
+        }
+        if let Some(e) = &mut self.edit {
+            e.history.dragging = false;
+        }
+        self.draft_checkpoint(cx);
     }
 
     /// The edited feature's FeatureScript points manipulator (std's `pointsManipulator` or `togglePointsManipulator`):
@@ -3220,8 +3238,9 @@ impl PartStudioView {
         .detach();
     }
 
-    /// Record the open dialog's draft for dialog-local undo.
+    /// Record the open dialog's draft for dialog-local undo. (A sketch still solving is recorded once the solve is in.)
     fn draft_checkpoint(&mut self, cx: &mut Context<Self>) {
+        let solving = self.sketch_solving();
         let Some(e) = &mut self.edit else { return };
         if e.tag_part_at_open.is_some() && e.dialog.read(cx).feature.params.0.get(TAG_PART) != e.tag_part_at_open.as_ref() {
             e.tag_part_at_open = None;
@@ -3232,7 +3251,7 @@ impl PartStudioView {
         if f.type_id == "tag" && !f.params.is("tagPurpose", "FORM") {
             e.tag_part_at_open = f.params.0.get(TAG_PART).cloned();
         }
-        if e.history.dragging {
+        if e.history.dragging || solving {
             return;
         }
         let dialog = e.dialog.clone();
