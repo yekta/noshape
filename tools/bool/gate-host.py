@@ -80,6 +80,13 @@ SHELLS = f"{CORPORA}/shellcorpus/cases"
 # (13655d43da6b7386, lead 12-26: the same body and result; its history's records of faces 19, 5 and 7 moved by 1 um when
 # its slabs' union became ours, inside live's tolerance. A note, not an exemption.)
 SHELLS_KNOWN = {"1b21da33027c1317"}
+# The walls of every Shell the branch builds, over its faces, edges and corners (lead 12-30: twenty outward Shells with a
+# notch down to the hollow at a corner had passed all of the gate): the Shell corpus, and qa's Shell picks as the kernel
+# gets them (NOSHAPE_DUMP_OPS), inward and outward. One with a point under less than 98 % of its wall fails the gate.
+SHELL_PICKS = f"{CORPORA}/shell-picks"
+# Shells whose thin points (walls) or thick ones (blocks) are right (each looked at, and why): how many of them there may be.
+# (100, 103, 112, 116, 12-30: the part itself is broken there, an edge of its ceiling 0.73 mm outside its own flare.)
+WALLS_KNOWN = {"walls 100": 15, "walls 103": 15, "walls 112": 33, "walls 116": 33}
 # Replay cases allowed to differ at the Boolean alone (the lead's ruling each; the feature's final result is pinned by a
 # T1): said, not failed.
 SLAB_VERTEX_OFF_PLANE = (
@@ -684,6 +691,25 @@ def hollows_lost(base, new):
     return lost
 
 
+def walls(kbin):
+    """(how many Shells were measured, {shell: its wrong points in words}) of the Shell corpus and the picks."""
+    many, thin = 0, {}
+    for name, d in (("corpus", SHELLS), ("pick", SHELL_PICKS)):
+        if not os.path.isdir(d):
+            continue
+        r = subprocess.run([kbin, "shell::shell_corpus_probe", "--exact", "--ignored", "--nocapture"], env=dict(os.environ, SHELL_CORPUS=d, SHELL_WALLS="1"),
+                           capture_output=True, text=True, timeout=7200)
+        said = [w for w in (l.split() for l in r.stdout.splitlines()) if len(w) >= 5 and w[0] in ("walls", "blocks")]
+        got = {w[1] for w in said if w[0] == "walls"}
+        built = sum(l.startswith("case ") and " ok " in l for l in r.stdout.splitlines())
+        many += len(got)
+        if r.returncode or built != len(got) or not got:
+            thin[f"{name} run"] = f"{len(got)} of {built} measured, exit {r.returncode}"
+        thin.update({f"{name} {w[0]} {w[1]}": f"{w[2]} of {w[3]} points, the worst {w[4]} of the wall {' '.join(w[5:])}"
+                     for w in said if int(w[2]) > WALLS_KNOWN.get(f"{w[0]} {w[1]}", 0)})
+    return many, thin
+
+
 def made_up(kbin):
     """The made-up bodies' Shells against their table (the kernel's tests/data/shell/hollows): (how many, those not as
     expected); lead 12-26, in the gate for good."""
@@ -1042,6 +1068,7 @@ def main():
             bodies = [shell_bodies(a.shells[1], f"{a.out}/bodies-{r}") for r in ("base", "new")]
             hollow = {"lost": hollows_lost(*bodies), "read": [len(b) for b in bodies], "ok": [sum(v != "err" for v in o.values()) for o in (base_o, new_o)]}
             hollow["made_up"] = made_up(a.shells[1])
+            hollow["walls"] = walls(a.shells[1])
             if ssp:
                 ssp[0].update(corpus_speed(a.shells[0], a.shells[1], a.out))
         if a.part:
@@ -1126,6 +1153,12 @@ def main():
                 blind = True
             if not lost and not blind:
                 info.append(f"shells' hollows: none lost in {(hollow.get('read') or [0, 0])[1]} built shells, nor in {many} made-up ones")
+            measured, thin = hollow.get("walls") or (0, {})
+            if thin or count and not measured:
+                why.append(f"{len(thin)} of {measured} Shells have a wall too thin: " + "; ".join(f"{k} ({v})" for k, v in sorted(thin.items())[:20]))
+                blind = True
+            else:
+                info.append(f"shells' walls: none too thin in {measured} Shells")
             if (worse or lost or blind or count == 0 and here) and verdict != "FAIL":
                 verdict = "FAIL"
         # (Main's saved documents: none when both sides' suites are one build, which then can't differ.)
