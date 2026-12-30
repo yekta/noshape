@@ -13056,6 +13056,32 @@ fn a_use_click_beside_an_edges_middle_takes_it_after_the_edge_lit_there(cx: &mut
     }
 }
 
+/// The reach counts from the middle of the pointer's pixel (qa USE-EDGE-MIDDLE-12PX-BELOW), at live's own places from the
+/// edge's middle to the pointer: skasm use-mid-1128 d on the edge, live2 hm1220-edgepick-use-iso s82 and s87 over the face.
+#[gpui::test]
+fn a_use_clicks_reach_counts_from_the_middle_of_its_pixel(cx: &mut TestAppContext) {
+    // (The pointer from the middle, over the edge itself, points made, lines and arcs used.)
+    for (name, off, on_edge, want) in [
+        ("use-reach-edge", DVec2::new(9.9, -5.6), true, (1, 0)),
+        ("use-reach-face", DVec2::new(-0.4, 8.29), false, (1, 0)),
+        ("use-past-reach-face", DVec2::new(-0.4, 11.29), false, (20, 8)),
+    ] {
+        let (window, view, rim) = sketch_on_shelled_rim(cx, name);
+        let (edge, _) = close_to_the_rims_edge(cx, window, &view);
+        let mid = glam::DVec3::new(0.0, 0.02, 0.03);
+        let at = cx.update(|cx| {
+            let v = view.read(cx);
+            let vp = v.viewport.read(cx);
+            let (o, d) = vp.ray(vp.project(mid).unwrap() + off);
+            let ed = v.sketch.as_ref().unwrap();
+            ed.frame.to_world(ed.plane_point(o, d).unwrap())
+        });
+        point_at(cx, window, &view, mid, &edge);
+        let (outline, message, hovered) = use_at(cx, window, &view, at, if on_edge { &edge } else { &rim });
+        assert_eq!(((used_points(cx, &view), outline), message), (want, None), "{name}: {hovered}; {}", use_state(cx, &view));
+    }
+}
+
 /// The pick under the pointer stands on the face as the pointer leaves the middle's reach, and isn't said again.
 #[gpui::test]
 fn the_edge_goes_out_as_the_pointer_leaves_its_middles_reach(cx: &mut TestAppContext) {
