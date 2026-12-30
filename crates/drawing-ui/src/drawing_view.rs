@@ -444,6 +444,8 @@ pub struct DrawingEditor {
     /// Where the pointer was when a menu row was clicked: what it then hovers reads lit until it moves (live2
     /// drw-note-move-to-title-block s8).
     pub menu_closed_at: Option<[f64; 2]>,
+    /// A break line let go, with where: it stays lit until the pointer moves.
+    pub dropped_break: Option<(PickTarget, [f64; 2])>,
     /// Esc pressed while a view is dragged: the preview stays while the button is held, the release puts the view back
     /// (live drawing-feel-1118 C2).
     pub view_drag_cancelled: bool,
@@ -920,6 +922,7 @@ impl DrawingEditor {
             hover: None,
             aligned: None,
             menu_closed_at: None,
+            dropped_break: None,
             view_drag_cancelled: false,
             drag_grab: None,
             projection_parent_lit: false,
@@ -2700,6 +2703,7 @@ impl DrawingEditor {
         let placing = |t: &PickTarget| matches!(t, PickTarget::Table(id) if self.drawing_sheet().table(*id).is_none());
         let hover = self.pk().hover_at().or_else(|| self.projecting_hover()).filter(|h| !self.pointer_off && !self.built.as_ref().and_then(|b| b.picks.get(*h as usize)).is_some_and(placing));
         let hover = if self.view_only(cx) { self.view_only_hover(hover) } else { hover };
+        let hover = self.dropped_break_pick().or(hover);
         if hover != self.hover {
             if hover.and_then(|h| self.sel_of_pick(h)).is_some_and(|s| !self.esc_kept.contains(&s)) {
                 self.esc_kept.clear();
@@ -2710,6 +2714,16 @@ impl DrawingEditor {
             // The Replicate region box follows the pointer.
             self.redraw(cx);
         }
+    }
+
+    /// The line of the break just let go, until the pointer moves (live hm1225-drw-breakdrag: lit also where it isn't
+    /// under the pointer any more).
+    fn dropped_break_pick(&mut self) -> Option<u32> {
+        if self.dropped_break.as_ref().is_some_and(|(_, at)| *at != self.cursor) {
+            self.dropped_break = None;
+        }
+        let (line, _) = self.dropped_break.as_ref()?;
+        self.built.as_ref()?.picks.iter().position(|p| p == line).map(|i| i as u32)
     }
 
     /// Placing projected views: the placed view under the pointer, which takes the hover frame (the preview never; live
