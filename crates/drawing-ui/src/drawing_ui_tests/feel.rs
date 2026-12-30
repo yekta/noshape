@@ -2611,6 +2611,8 @@ fn a_break_line_dragged_moves_alone_and_the_view_keeps_its_middle(cx: &mut TestA
     };
     let near = |p: [f64; 4], q: [f64; 4]| p.iter().zip(q).all(|(a, b)| (a - b).abs() < 0.4);
     let undos = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).doc.read(cx).session.undo_len());
+    let away = [240.0, 150.0];
+    let read = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).ui_drawing_state(cx)["selection"].as_array().map_or(0, Vec::len));
     let pull = |cx: &mut TestAppContext, second: usize, by: [f64; 2]| {
         let (was, steps) = (shape(cx), undos(cx));
         let p = cx.update(|cx| editor.read(cx).break_lines(view, 0).expect("its lines")[second][0]);
@@ -2622,6 +2624,9 @@ fn a_break_line_dragged_moves_alone_and_the_view_keeps_its_middle(cx: &mut TestA
         assert!(near(held.0, was), "held: the view as it was: {was:?} to {:?}", held.0);
         assert!(held.1.len() == 2 && (held.1[second] - p[0] - by[0]).abs() < 0.4 && (held.1[1 - second] - was[2 - second]).abs() < 0.4, "held: the ghost with the pointer, the other line in place: {:?}", held.1);
         assert_eq!((undos(cx), cx.update(|cx| editor.read(cx).selection.len())), (steps + 1, 0), "one step, nothing selected");
+        let lit = cx.update(|cx| editor.read(cx).hover.and_then(|h| editor.read(cx).sel_of_pick(h)));
+        assert_eq!((lit, read(cx)), (Some(Sel::Break(view, 0)), 1), "let go, the line stays lit");
+        assert_ne!(lit_at(cx, window, &editor, away), Some(Sel::Break(view, 0)), "until the pointer moves");
         (was, shape(cx))
     };
     // Hovered, either line lights both with a grip in the middle of each, and reads as an edge of the view; Delete does
@@ -2652,6 +2657,8 @@ fn a_break_line_dragged_moves_alone_and_the_view_keeps_its_middle(cx: &mut TestA
     };
     assert_eq!(delete(cx), 1, "only hovered: Delete does nothing");
     assert_eq!(click_at(cx, window, &editor, middles[1], Modifiers::default()), [Sel::Break(view, 0)]);
+    let _ = lit_at(cx, window, &editor, away);
+    assert_eq!(read(cx), 1, "selected, it reads so with the pointer elsewhere");
     assert_eq!(delete(cx), 0, "selected: Delete takes the whole break");
     cx.update(|cx| editor.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx)));
     draw(cx, window);
