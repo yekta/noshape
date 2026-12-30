@@ -1576,8 +1576,7 @@ fn drag_from(cx: &mut gpui_kit::VisualTestContext, window: gpui_kit::AnyWindowHa
 fn measure_first_opened_beside_the_bom_keeps_its_place(cx: &mut TestAppContext) {
     use super::SidePanel;
     const TEST: &str = "measure_first_opened_beside_the_bom_keeps_its_place";
-    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
-        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
         return;
     }
     let path = two_parts_document(cx, "measure-beside-bom", |_| {});
@@ -1639,8 +1638,7 @@ fn measure_first_opened_beside_the_bom_keeps_its_place(cx: &mut TestAppContext) 
 fn measure_opens_in_the_corner_and_stays_there_beside_a_bom(cx: &mut TestAppContext) {
     use super::SidePanel;
     const TEST: &str = "measure_opens_in_the_corner_and_stays_there_beside_a_bom";
-    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
-        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
         return;
     }
     let path = two_parts_document(cx, "measure-corner", |_| {});

@@ -1484,8 +1484,7 @@ fn the_measure_panel_keeps_its_room_and_covers_the_bar(cx: &mut TestAppContext) 
 fn measure_first_opened_beside_configurations_keeps_its_place(cx: &mut TestAppContext) {
     use crate::part_studio::config_panel::RightPanel;
     const TEST: &str = "measure_first_opened_beside_configurations_keeps_its_place";
-    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
-        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
         return;
     }
     let b = Bench::open(cx, "measure-beside-config", 1.0);
