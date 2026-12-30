@@ -1726,6 +1726,96 @@ fn a_tool_started_over_an_edit_panel_keeps_a_hatchs_and_a_sections_change_and_dr
     }
 }
 
+/// Live hm1228-drw-paneledit4: Callout clicked over Edit hatch section... with a region's Scale changed keeps the change
+/// (a region only picked leaves no step to undo); over the panel of a weld symbol just placed, the symbol stays without
+/// the All around ticked since.
+#[gpui::test]
+fn a_tool_started_over_a_sections_hatch_keeps_its_change_and_over_a_placed_weld_drops_the_tick(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{AnnotationKind, ViewKind, views};
+    SUGGESTED.set(true);
+    SETUP.set(Some(|ctx, dw| {
+        let g = call(ctx, "drawing_get", json!({ "drawing": dw }));
+        let num = |v: &Value| v.as_f64().unwrap_or(0.0);
+        let front = g["views"].as_array().and_then(|v| v.iter().find(|v| v["orientation"] == "front").cloned()).expect("Front");
+        let (lo, hi) = (&front["bounds"]["min"], &front["bounds"]["max"]);
+        let c = [(num(&lo[0]) + num(&hi[0])) / 2.0, (num(&lo[1]) + num(&hi[1])) / 2.0];
+        call(ctx, "drawing_section_view", json!({ "drawing": dw, "parent": front["id"], "point": c, "position": [num(&hi[0]) + 60.0, c[1]] }));
+    }));
+    let (window, editor) = drawing(cx, "feel-section-hatch-leave");
+    let (section, region) = cx.update(|cx| {
+        let e = editor.read(cx);
+        let id = e.current_sheet().views.iter().find(|v| matches!(v.kind, ViewKind::Section { .. })).expect("the section").id;
+        let regions = e.section_regions_of(id).expect("the cut's regions");
+        let outer = &regions[0].0;
+        let span = |k: usize| outer.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| (lo.min(p[k]), hi.max(p[k])));
+        let ((x0, x1), (y0, y1)) = (span(0), span(1));
+        let grid = (1..400).map(|i| [x0 + (x1 - x0) * (i % 20) as f64 / 20.0, y0 + (y1 - y0) * (i / 20) as f64 / 20.0]);
+        let inside = grid.into_iter().find(|p| views::section_region_at(&regions, *p) == Some(0)).expect("a point in the cut");
+        (id, e.placement(id).expect("the section's place").to_sheet(inside))
+    });
+    let head = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).doc.read(cx).session.head().expect("a head"));
+    let pick_region = |cx: &mut TestAppContext, scale: Option<&'static str>| {
+        cx.update_window(window, |_, w, cx| {
+            editor.update(cx, |e, cx| {
+                e.open_section_hatch_dialog(w, cx);
+                e.cursor = region;
+                assert!(e.hatch_click(w, cx));
+                let d = e.hatch_dlg.as_ref().expect("Edit hatch");
+                assert_eq!(d.sections.as_ref().map(Vec::len), Some(1), "the region is picked");
+                let field = d.scale.clone();
+                let shown = field.read(cx).value().to_string();
+                if let Some(typed) = scale {
+                    field.update(cx, |i, cx| i.set_value(typed, w, cx));
+                }
+                shown
+            })
+        })
+        .unwrap()
+    };
+    let callout = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Balloon { anchor: None }, cx)));
+        draw(cx, window);
+        cx.update(|cx| {
+            let e = editor.read(cx);
+            assert!(e.callout_dlg.is_some() && e.hatch_dlg.is_none() && e.weld_dlg.is_none(), "only Callout's panel");
+        });
+        cx.update(|cx| (0..3).for_each(|_| editor.update(cx, |e, cx| e.cancel(cx))));
+        draw(cx, window);
+    };
+    let scales = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).current_sheet().view(section).expect("the section").section_hatches.iter().map(|h| h.scale).collect::<Vec<_>>());
+
+    let start = head(cx);
+    assert_eq!(pick_region(cx, None), "Auto");
+    callout(cx);
+    assert!(head(cx) == start && scales(cx).is_empty(), "a region only picked: nothing to undo");
+    pick_region(cx, Some("3"));
+    callout(cx);
+    assert_eq!(scales(cx), [3.0], "the change is kept");
+    let changed = head(cx);
+    assert_eq!(pick_region(cx, None), "3.0");
+    callout(cx);
+    assert!(head(cx) == changed && scales(cx) == [3.0], "picked again and left: nothing to undo");
+
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Weld, cx)));
+    draw(cx, window);
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            for at in [[60.0, 60.0], [80.0, 85.0]] {
+                e.cursor = at;
+                assert!(e.weld_click(cx));
+            }
+            e.weld_dlg.as_mut().expect("the panel stays on the placed symbol").spec.all_around = true;
+        })
+    });
+    callout(cx);
+    let around = cx.update(|cx| {
+        let all = &editor.read(cx).current_sheet().annotations;
+        all.iter().filter_map(|a| if let AnnotationKind::Weld { spec, .. } = &a.kind { Some(spec.all_around) } else { None }).collect::<Vec<_>>()
+    });
+    assert_eq!(around, [false], "the symbol stays, without the tick");
+}
+
 /// Live2 hatch-list-1118: the Pattern list opens 1 px under its field, 2 px wider, 30 px rows, as tall as its rows up to
 /// 341 px and then scrolls (ANSI's 9 rows 272 px, General's 31 at 341).
 #[gpui::test]
