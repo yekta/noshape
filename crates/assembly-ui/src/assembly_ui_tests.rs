@@ -2021,15 +2021,16 @@ fn a_replicates_scope_chip_goes_by_its_x(cx: &mut TestAppContext) {
     assert_eq!((left, active, away), (vec![kept], Some(2), false));
 }
 
-/// Live rp517-chip-x s13, hm1228-rp517-only40 and -again20: a face picked for Match individual faces keeps its copy's
+/// Live rp517-chip-x s13, hm1228-rp517-only40, -again20 and -farfirst: a face picked for Match individual faces keeps its copy's
 /// number while the dialog is open, also when it is taken out, or taken out and picked again.
 #[gpui::test]
 fn a_replicates_copy_keeps_the_number_of_its_first_pick(cx: &mut TestAppContext) {
     use noshape_model::assembly::{PatternKind, ReplicateScope, ScopeEntity};
     /// Its picks (0, 1: the two matching faces), and the copies left at the end with their names.
     type Run = (&'static str, &'static [&'static [usize]], &'static [(usize, &'static str)]);
-    let runs: [Run; 3] = [
+    let runs: [Run; 4] = [
         ("only", &[&[1]], &[(1, "Part 2 <2>")]),
+        ("farther", &[&[1], &[1, 0]], &[(0, "Part 2 <3>"), (1, "Part 2 <2>")]),
         ("out", &[&[0], &[0, 1], &[1]], &[(1, "Part 2 <3>")]),
         ("again", &[&[0], &[0, 1], &[1], &[1, 0]], &[(0, "Part 2 <2>"), (1, "Part 2 <3>")]),
     ];
