@@ -812,3 +812,31 @@ fn a_centred_rectangle_resized_both_ways_comes_out_the_same_every_time() {
     }
     assert_eq!(seen, [([v(-100.0, -43.75), v(100.0, -43.75), v(100.0, 43.75), v(-100.0, 43.75)], 40)]);
 }
+
+/// Live2 hm1229-dim-behindpp: 60 typed on a level 40 mm line, 45 mm between its right end and another line. The
+/// line grows at its free end, drawn either way, and the other line stays.
+#[test]
+fn a_line_grows_at_the_end_nothing_is_dimensioned_from() {
+    let mm = 1e-3;
+    for (from, to) in [(-59.862, -19.862), (-19.862, -59.862)] {
+        let mut sk = Sketch::new();
+        let [a, b, c, d] = [(from, 40.138), (to, 40.138), (20.332, 60.373), (45.435, 80.511)].map(|(x, y)| sk.add_point(v(x, y) * mm));
+        let first = sk.add_line_between(a, b).unwrap();
+        sk.add_line_between(c, d).unwrap();
+        let near = if from > to { a } else { b };
+        let far = if from > to { b } else { a };
+        sk.add_constraint(ConstraintKind::Horizontal { a: first, b: None }).unwrap();
+        let size = sk.add_constraint(ConstraintKind::Length { curve: first, value: 40.0 * mm }).unwrap();
+        let gap = (sk.point(c).unwrap() - sk.point(near).unwrap()).length();
+        sk.add_constraint(ConstraintKind::Distance { a: near, b: c, value: gap, mode: DistanceMode::Center }).unwrap();
+        assert!(sk.solve().is_solved());
+        for (value, left) in [(60.0, -79.862), (40.0, -59.862)] {
+            sk.set_dimension_value(size, value * mm).unwrap();
+            assert!(sk.solve().is_solved());
+            for (p, x, y) in [(far, left, 40.138), (near, -19.862, 40.138), (c, 20.332, 60.373), (d, 45.435, 80.511)] {
+                let q = sk.point(p).unwrap() / mm;
+                assert!((q - v(x, y)).length() < 1e-6, "{value} mm, drawn from {from}: {q:?} for ({x}, {y})");
+            }
+        }
+    }
+}
