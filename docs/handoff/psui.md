@@ -30,16 +30,18 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-30 15:41 UTC; older history: git log of this file)
+## NOW (12-30 16:25 UTC; older history: git log of this file)
 - **On main today:** psui-dragundo 4a4f9b6b19 (then qa replays hm1228-sk-ofsdragsrc), psui-var4 bdfe7eda4e (replay hm1220-edgepick-use13-tilt), psui-edgerow 861cb4700f, psui-var3 0ef9b5fe7a (qa: hm1229-var-insketch,
   -cancel; replay hm1229-var-infield). All after 0.4.124's commit 88d3d1de71, so in 0.4.125.
 - **Lead 12-30 08:38:** message the lead only for a decision, a blocker, pictures to check, or work that is finished and queued. Progress goes in here. At most 3 worktrees.
 - **Next, each parked as parked/<branch>; a sha and one release line to the lead per landing:**
-  1. psui-varuser b48116d43d (DIM-POINT-ON-ORIGIN-UNLIT-AFTER-JUMP; right panels of drawings, assemblies and Variable Studios draggable; PANEL-SHARE-IN-A-NARROW-WINDOW; ASM-BOM-TOP-ROW-CUT-NEW-LOOK, whose wrap width
-     waits for hm1230-bomrow take 2). ymini psui-fsk9/out: dp15.log (strip test without and with the change, app-core, variable-studio-ui, drawing-ui, assembly-ui; "DP15-DONE"), dp16.log (part-studio-ui in five parts;
-     "DP16-DONE"). Pictures: assembly and Variable Studio right; Part Studio and drawing on spark (panelpics/ppb.log "PP-DONE", picsb/). Before landing: doubled ticket rows.
-  2. psui-cfgvar a5c72662bc on it (ASM-CONFIG-VARIABLE-NOT-TYPED, ASM-CONFIG-BOX-NO-SPLITTER), rebased over design's New-look rules for the box (they live in app-core config_box.rs now). Compile check on spark (ck.log);
-     tests on ymini2 psui-m2/out: cv3.log part-studio-ui, cv4.log the rest. live2's hm1230-asm-cfgvarbox4 (four open points) to come.
+  1. psui-varuser 49c98b0a71, on main of 16:24 (DIM-POINT-ON-ORIGIN-UNLIT-AFTER-JUMP; right panels of drawings, assemblies and Variable Studios draggable; PANEL-SHARE-IN-A-NARROW-WINDOW; ASM-BOM-TOP-ROW-CUT-NEW-LOOK,
+     whose wrap width waits for hm1230-bomrow take 2). Green on ymini (psui-fsk9/out/dp15.log, 12-30): the strip test (fails without the change), app-core 154, variable-studio-ui 20, drawing-ui 314, assembly-ui 397 of 398:
+     `measure_first_opened_beside_the_bom_keeps_its_place` measured from the grab point; it compares the panel's edge with the pointer now. Waiting: dp16.log (part-studio-ui), dp17.log (assembly-ui again; "DP17-DONE").
+     Pictures: assembly and Variable Studio right; Part Studio and drawing on spark (panelpics/ppb.log "PP-DONE", picsb/). Style guard 2 passed, no doubled ticket rows.
+  2. psui-cfgvar 669504462e on it (ASM-CONFIG-VARIABLE-NOT-TYPED, ASM-CONFIG-BOX-NO-SPLITTER = ASM-CONFIG-BOX-GROWS; and the parts list's pills take their height from the scale, 20 px in both looks as before). live2's
+     hm1230-asm-cfgvarbox4 t1 matches the code; take 2 is being recorded. ymini2 psui-m2/out: cv3.log part-studio-ui parts 1 to 4 green but for `the_configurations_box_refuses_...` (its window wasn't activated: fixed),
+     cv4.log clippy, the new tests without and with the change, the pill's test, app-core, assembly-ui ("CV4-DONE"). Second compile check on spark (ck.log): the first found a missing trait in an assembly test, fixed.
   3. psui-dockquit 6f91ba275b (.github only): the Dock's Quit in the release check; tell qa of the input `dock_quit`.
   4. psui-fskeep 60dba99862: units psui-v3 (fsk/v3.log "V3-DONE") and psui-after-again (fsk/after-again.log "AFTER-DONE") wait for vibe2's slot. Lands only after bool's OK, and not before the run that ended without an
      answer at 11:16 is explained.
