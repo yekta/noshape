@@ -17,11 +17,11 @@ use crate::Curve2;
 /// One use of the Offset tool on such a chain, held by one DISTANCE (`Hints::offset_chain`).
 pub(crate) struct ChainCopies {
     pub distance: ConstraintId,
-    value: f64,
+    pub value: f64,
     /// The curve and its copy the DISTANCE is on.
-    master: (EntityId, EntityId),
-    chain: Vec<Link>,
-    round: bool,
+    pub master: (EntityId, EntityId),
+    pub chain: Vec<Link>,
+    pub round: bool,
     /// (curve, copy).
     copies: Vec<(EntityId, EntityId)>,
     /// The arcs round the outer corners, by the link before.
@@ -43,7 +43,7 @@ pub(crate) struct HeldChains {
 }
 
 impl ChainCopies {
-    fn curves(&self) -> impl Iterator<Item = EntityId> {
+    pub fn curves(&self) -> impl Iterator<Item = EntityId> {
         self.copies.iter().map(|c| c.1).chain(self.corners.iter().map(|c| c.1))
     }
 }
@@ -104,6 +104,11 @@ impl Sketch {
             return Vec::new();
         }
         self.constraints().filter(|c| c.holds_chain() && c.hints.offset_mark.is_some_and(|m| m.1)).filter_map(|c| self.chain_copies(c)).collect()
+    }
+
+    /// Those the user has cut since.
+    pub(crate) fn cut_chains(&self) -> Vec<ChainCopies> {
+        self.constraints().filter(|c| c.holds_chain() && c.hints.offset_mark.is_some_and(|m| !m.1)).filter_map(|c| self.chain_copies(c)).collect()
     }
 
     /// Whether `c` holds a chain's copies the user hasn't cut.
@@ -393,7 +398,7 @@ impl Sketch {
     }
 
     /// The sense of a chain's OFFSETs and of its DISTANCE as its copies now lie: what solves them once the user cuts one.
-    fn set_chain_sides(&mut self, distance: ConstraintId, master: (EntityId, EntityId)) {
+    pub(crate) fn set_chain_sides(&mut self, distance: ConstraintId, master: (EntityId, EntityId)) {
         let first = self.signed_offset(master.0, master.1).unwrap_or(1.0);
         let senses: Vec<(ConstraintId, f64)> = self
             .constraints()

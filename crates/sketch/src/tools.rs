@@ -356,6 +356,8 @@ impl Sketch {
     fn hand_over_trimmed_ends(&mut self, ends: &[EntityId], id: EntityId, res: &mut EditResult) -> Vec<EntityId> {
         let kept = self.entity(id).map(|e| e.point_refs()).unwrap_or_default();
         let mut stay = Vec::new();
+        // (A spline doesn't run on past its new end: the corner would pull its other curves there.)
+        let ends_there = matches!(self.kind(id), Some(EntityKind::BSpline | EntityKind::FitSpline | EntityKind::Conic));
         for s in ends.iter().filter(|s| !kept.contains(s)) {
             if self.kind(*s) != Some(EntityKind::Point) {
                 continue;
@@ -364,7 +366,7 @@ impl Sketch {
             // (A trimmed middle's far piece takes the end over, its corner too: the pieces are related as a whole, live2
             // hm1223-feel-bracket s54.)
             // (Two pieces of one offset, cut at a tight bend, have no corner there.)
-            if !users.is_empty() && !users.iter().any(|u| res.created.contains(u) || self.same_offset(*u, id)) {
+            if !users.is_empty() && !ends_there && !users.iter().any(|u| res.created.contains(u) || self.same_offset(*u, id)) {
                 self.add_c(res, ConstraintKind::Coincident { a: *s, b: id });
             }
             if !users.is_empty() {
