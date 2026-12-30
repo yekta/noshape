@@ -249,6 +249,37 @@ struct ArcJoint {
     from_second: bool,
 }
 
+/// An arc's end held on a line that ends at the arc's own centre.
+struct ArcSpoke {
+    arc: EntityId,
+    line: EntityId,
+    at_end: bool,
+    from_second: bool,
+    /// The end stands on the line's own side of the centre, not past it.
+    inward: bool,
+}
+
+/// What a drag keeps the way it was: arcs running on smoothly into their lines, and their ends' sides of the centre.
+struct ArcSides {
+    smooth: Vec<ArcJoint>,
+    spokes: Vec<ArcSpoke>,
+}
+
+impl ArcSides {
+    fn is_empty(&self) -> bool {
+        self.smooth.is_empty() && self.spokes.is_empty()
+    }
+
+    fn turned_over(&self, sk: &Sketch) -> bool {
+        self.smooth.iter().any(|j| sk.is_cusp(j))
+            || self.spokes.iter().any(|s| sk.spoke_inward(s.arc, s.at_end, s.line, s.from_second).is_some_and(|now| now != s.inward))
+    }
+
+    fn least_radius(&self, sk: &Sketch) -> f64 {
+        self.smooth.iter().map(|j| j.arc).chain(self.spokes.iter().map(|s| s.arc)).filter_map(|a| sk.radius_of(a)).fold(f64::INFINITY, f64::min)
+    }
+}
+
 struct Params {
     values: Vec<f64>,
     fixed: Vec<bool>,
@@ -3025,24 +3056,24 @@ impl Sketch {
 
     /// The drag at once, or in steps where an arc would turn over.
     fn drag_keeping_arcs(&mut self, handles: &[(DragHandle, DVec2)]) -> SolveReport {
-        let smooth = self.smooth_arc_joints();
-        if smooth.is_empty() {
+        let sides = ArcSides { smooth: self.smooth_arc_joints(), spokes: self.arc_spokes() };
+        if sides.is_empty() {
             return self.drag_at_once(handles);
         }
         let start = self.clone();
         let report = self.drag_at_once(handles);
-        if !report.drag_solved || !smooth.iter().any(|j| self.is_cusp(j)) {
+        if !report.drag_solved || !sides.turned_over(self) {
             return report;
         }
         // Dragged further than an arc's radius at once, the arc can land mirrored, the nearest solution (a fillet inside
-        // out): in steps it keeps its side (live2 hm1224-dimfil s463).
-        let Some((stepped, r)) = start.drag_in_steps(handles, &smooth) else { return report };
+        // out): in steps it keeps its side (live2 hm1224-dimfil s463, hm1229-dim-behinddrag s138, s148).
+        let Some((stepped, r)) = start.drag_in_steps(handles, &sides) else { return report };
         *self = stepped;
         r
     }
 
     /// The drag walked from here in steps shorter than the arcs that turned over at once; none if one still does.
-    fn drag_in_steps(&self, handles: &[(DragHandle, DVec2)], smooth: &[ArcJoint]) -> Option<(Sketch, SolveReport)> {
+    fn drag_in_steps(&self, handles: &[(DragHandle, DVec2)], sides: &ArcSides) -> Option<(Sketch, SolveReport)> {
         const MOST: f64 = 24.0;
         let from = |h: &DragHandle| match *h {
             DragHandle::Point(id) => self.point(id),
@@ -3050,8 +3081,7 @@ impl Sketch {
         };
         let paths: Vec<(DragHandle, DVec2, DVec2)> = handles.iter().map(|(h, to)| Some((*h, from(h)?, *to))).collect::<Option<_>>()?;
         let far = paths.iter().map(|(_, a, b)| a.distance(*b)).fold(0.0, f64::max);
-        let least = smooth.iter().filter_map(|j| self.radius_of(j.arc)).fold(f64::INFINITY, f64::min);
-        let steps = (2.0 * far / least).ceil();
+        let steps = (2.0 * far / sides.least_radius(self)).ceil();
         if !(1.0..=MOST).contains(&steps) {
             return None;
         }
@@ -3067,7 +3097,7 @@ impl Sketch {
                 (h, at(*a, *b, k))
             }).collect();
             last = Some(s.drag_at_once(&now)).filter(|r| r.drag_solved);
-            if last.is_none() || smooth.iter().any(|j| s.is_cusp(j)) {
+            if last.is_none() || sides.turned_over(&s) {
                 return None;
             }
         }
@@ -3091,6 +3121,46 @@ impl Sketch {
                 .find(|(at_end, far_end)| (if *at_end { b } else { a }).distance(if *far_end { q } else { p }) <= near)
                 .map(|(at_end, from_second)| ArcJoint { arc, line, at_end, from_second })
         }).filter(|j| !self.is_cusp(j)).collect()
+    }
+
+    /// The arcs' ends held on a line that ends at the arc's centre.
+    fn arc_spokes(&self) -> Vec<ArcSpoke> {
+        let on_line: Vec<(DVec2, EntityId)> = self.constraints().filter_map(|c| {
+            let ConstraintKind::Coincident { a, b } = c.kind else { return None };
+            let (p, line) = if self.kind(b) == Some(EntityKind::Line) { (a, b) } else { (b, a) };
+            if self.kind(line) != Some(EntityKind::Line) {
+                return None;
+            }
+            Some((self.point(p)?, line))
+        }).collect();
+        if on_line.is_empty() {
+            return Vec::new();
+        }
+        let mut spokes = Vec::new();
+        for arc in self.entities().filter(|e| e.kind() == EntityKind::Arc).map(|e| e.id) {
+            let (Some(Curve2::Arc { center, radius, .. }), Some((a, b))) = (self.curve(arc), self.end_places(arc)) else { continue };
+            let near = 1e-6 * radius;
+            for &(at, line) in &on_line {
+                let Some((p, q)) = self.end_places(line) else { continue };
+                let (at_end, from_second) = (b.distance(at) <= near, q.distance(center) <= near);
+                if !(at_end || a.distance(at) <= near) || !(from_second || p.distance(center) <= near) {
+                    continue;
+                }
+                if let Some(inward) = self.spoke_inward(arc, at_end, line, from_second) {
+                    spokes.push(ArcSpoke { arc, line, at_end, from_second, inward });
+                }
+            }
+        }
+        spokes
+    }
+
+    /// Whether the arc's end stands on the line's own side of the centre the line ends at; none off the line.
+    fn spoke_inward(&self, arc: EntityId, at_end: bool, line: EntityId, from_second: bool) -> Option<bool> {
+        let Curve2::Arc { center, .. } = self.curve(arc)? else { return None };
+        let ((a, b), (p, q)) = (self.end_places(arc)?, self.end_places(line)?);
+        let end = (if at_end { b } else { a }) - center;
+        let along = if from_second { p - q } else { q - p };
+        (end.perp_dot(along).abs() <= 1e-5 * end.length() * along.length() && along != DVec2::ZERO).then(|| end.dot(along) > 0.0)
     }
 
     /// Whether the line now doubles back along the arc.
