@@ -5847,9 +5847,11 @@ struct Tried
   std::vector<TopoDS_Face> fault;
   std::vector<char>        dead;
   bool                     nothing = false; // (all the sheets there, and every cell they cut the wall's)
+  bool                     early   = false; // (the slabs still to come)
   bool                     large = false;                // (a large part: first without the sheets that bound no cavity)
   bool                     costly = false;               // (a sheet of many spans: those that may bound the cavity, or none)
   uint64_t                 making = UINT64_MAX;          // (given up for good when making the sheets takes more steps)
+  bool                     after_slabs = false;          // (nothing here the slabs don't build sooner)
 };
 
 // A flat side of the cavity level with an outer face it meets is one face with it, as live has them (a cavity that opens
@@ -6537,7 +6539,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       && (std::any_of(removed.begin(), removed.end(), [](const TopoDS_Shape& f) { return BRepAdaptor_Surface(TopoDS::Face(f), false).GetType() != GeomAbs_Plane; })
           || (!removed.empty() && std::all_of(removed.begin(), removed.end(), stays_shut)))
       && !space_around_walls(faces_kept, removed, t))
-    return tried.settled = tried.waits = true, why = "only small rounds fold away: after the slabs", false;
+    return tried.after_slabs = tried.settled = tried.waits = true, why = "only small rounds fold away: after the slabs", false;
   // (All of a chain link's 82 sheets cut by one another took 70 s, the 10 that bound its cavity 2; a screw's thread by its
   // other faces' 37 sheets three minutes.)
   if (folding && !less && !tried.large && (tried.costly || faces_kept.size() >= 40))
@@ -6810,7 +6812,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       const bool around = space_around_walls(faces_kept, removed, t);
       if (around || !fits({}))
       {
-        const bool later = folding && !around;
+        const bool later = (folding || tried.early) && !around;
         if (later || !fits({s0, s1}))
           return tried.waits = tried.waits || later, why = "a wall from a smooth edge failed", broke_at({&K});
       }
@@ -7313,7 +7315,8 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   const bool                  outside   = space_around_walls(faces_kept, removed, t);
   std::vector<TopoDS_Shape>   doubtful; // (outward, left in the wall though most of its sides are further than the wall)
   std::vector<TopoDS_Shape>   crumbs;
-  int                         cells = 0, mixed = 0;
+  int                         cells = 0, mixed = 0, slivers = 0;
+  bool                        torn = false; // (a cell part hollow, part wall: a sheet that should part it isn't there)
   ShapeIMap                   open_parts, inward, ended;
   for (const TopoDS_Shape& f : removed)
     TopExp::MapShapes(f, open_parts), TopExp::MapShapes(f, ended);
@@ -7412,6 +7415,7 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     // (A crumb behind a sheet that runs on past an inward corner, there but by its edge: no hollow of live's. One with
     // two sides or more in common with the hollow is a piece of it, below: left solid it's a fin in the hollow.)
     const bool crumb = past > 0 && !removed.empty() && volume_of(cell) < 1e-2 * t * t * t;
+    slivers += crumb;
     // (Outward, one that small past an edge of the opening, a hair from the wall on one side: as most of its sides are.)
     // (Or all the space round the wall, where at a corner of the opening one face's wall ends in the next one's side run on.)
     const bool most = outside && within > 0 && out + behind == 0 && (beyond > 10 * within || (beyond > 2 * within && volume_of(cell) < t * t * t));
@@ -7420,11 +7424,13 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     else if (beyond > 0 && within + out > 0)
     {
       ++mixed;
+      torn = torn || (within > 0 && !outside && volume_of(cell) > 1e-2 * t * t * t);
       if (beyond > within + out && outside && !crumb)
         doubtful.push_back(cell);
       if (beyond > within + out && !outside && !crumb)
       {
-        if (has_room(cell, faces_kept, t))
+        // (Before the slabs what the other cells are tells which way comes next.)
+        if (!tried.early && has_room(cell, faces_kept, t))
           return why = PARTED, false;
         partly.push_back(cell);
       }
@@ -7484,12 +7490,23 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       std::fprintf(stderr, " %.4f", volume_of(c) * 1e9);
     std::fprintf(stderr, " mm3), %d with both\n", mixed);
   }
+  // (After the slabs these same sheets may build it, a holed cone's ring; with no hollow at all only fewer of them may.)
+  if (torn && tried.early && cavity.empty())
+    return why = "a hollow no sheet parts from its wall", false;
+  tried.waits = tried.waits || (torn && tried.early);
+  const auto thick = [&] { return too_thick(cavity, solid, faces_kept, spread, inward, open_parts, outside, t, webs); };
   if (cavity.empty())
-    return tried.nothing = !less && !outside && mixed == 0 && !too_thick(cavity, solid, faces_kept, spread, inward, open_parts, outside, t, webs), why = "no cavity", false;
+  {
+    // (Before the slabs, all of them made: with fewer the same cells join, none of them a hollow either. But not where some
+    // of the part is more than a wall from its faces: a cell of the hollow was read as wall.)
+    const bool walls_only = !outside && !less && mixed == 0 && !thick();
+    tried.settled = tried.settled || (walls_only && tried.early && slivers == 0);
+    return tried.nothing = walls_only, why = "no cavity", false;
+  }
   // (A boss over a rounded side of the part, a crack below it: by its tip no face's offset bounds the hollow.)
   if (std::any_of(partly.begin(), partly.end(), [&](const TopoDS_Shape& c) { return has_room(c, faces_kept, t); }))
     return why = PARTED, false;
-  if (too_thick(cavity, solid, faces_kept, spread, inward, open_parts, outside, t, webs)
+  if (thick()
       || std::any_of(doubtful.begin(), doubtful.end(), [&](const TopoDS_Shape& c) { return too_thick({}, c, faces_kept, spread, inward, open_parts, outside, t, webs); }))
     return why = "a wall thicker than asked", false;
   // (Where faces fold, slivers they leave sealed off from the opening stay solid, as in live: its hose at 2.5 mm. A hollow
@@ -7789,7 +7806,12 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     break;
   }
   if (result.IsNull())
+  {
+    // (The same sheets, asked for again after the slabs, end the same way.)
+    if (tried.early && !less)
+      tried.settled = true;
     return why = "the cavity's cut failed", false;
+  }
   lap("cavity");
   history = new BRepTools_History;
   history->Merge(cut ? cut->History() : direct);
@@ -7924,6 +7946,23 @@ TopoDS_Shape without_inner_edges(const TopoDS_Shape& face)
   return nf;
 }
 
+// Whether a kept free-form face has a side drawn together in a point: its offset has no plain normal there, and a fuse
+// asks for it so often that it takes half a minute.
+static bool free_form_pole(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed)
+{
+  for (TopExp_Explorer f(solid, TopAbs_FACE); f.More(); f.Next())
+  {
+    if (std::any_of(removed.begin(), removed.end(), [&](const TopoDS_Shape& r) { return r.IsSame(f.Current()); }))
+      continue;
+    if (BRepAdaptor_Surface(TopoDS::Face(f.Current()), false).GetType() <= GeomAbs_Torus)
+      continue;
+    for (TopExp_Explorer e(f.Current(), TopAbs_EDGE); e.More(); e.Next())
+      if (BRep_Tool::Degenerated(TopoDS::Edge(e.Current())))
+        return true;
+  }
+  return false;
+}
+
 bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& removed, double t, TopoDS_Shape& result,
                      occ::handle<BRepTools_History>& history, std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>>& faces, std::string& why, SheetTry which, SheetTries& left)
 {
@@ -7932,6 +7971,7 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
   // quicker, come first; after them the second try is made even with all the sheets there.)
   const bool folding = which == SheetTry::Folding, fewer = left.fewer;
   Tried      tried;
+  tried.early  = which == SheetTry::Early;
   tried.making = left.making;
   // (A surface OCCT throws on, one that isn't smooth or has no normal somewhere, is none this way builds.)
   const auto by = [&](bool leave) {
@@ -7948,6 +7988,8 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
       return false;
     }
   };
+  if (which == SheetTry::Early && free_form_pole(solid, removed))
+    return why = "a free-form face with a pole: after the slabs", false;
   if (folding || left.all)
   {
     if (by(false))
@@ -7969,8 +8011,9 @@ bool shell_by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>&
     }
     left = {tried.waits, tried.waits || !tried.settled, {}, tried.nothing};
     left.large = tried.costly;
+    left.after_slabs = tried.after_slabs;
     // (A large part's: fewer of them were tried first.)
-    if (tried.waits || tried.settled || tried.nothing || !fewer)
+    if (tried.waits || tried.settled || tried.nothing || !fewer || which == SheetTry::Early)
       return false;
   }
   tried.dead = left.dead;

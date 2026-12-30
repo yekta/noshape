@@ -988,6 +988,13 @@ fn an_outward_wall_goes_on_past_a_smooth_opening_as_live() {
     check("round box, bottom and a side", &round, &faces_where(&round, |c| bottom(c) || side(c)), 6389.2198, 40);
     check("box, bottom", &plain, &faces_where(&plain, bottom), 7138.2781, 22);
     check("cylinder, bottom", &tub, &faces_where(&tub, bottom), 4535.2597, 7);
+    // (A flat side beside a round upright: live runs the round's wall on over its whole quarter.)
+    let b = bx([0.0; 3], [0.04, 0.03, 0.02]);
+    let one = fillet(&b, &edges_where(&b, |i| i.start.x > 0.039 && i.end.x > 0.039 && i.start.y < 0.001 && i.end.y < 0.001), 0.005).unwrap().shape;
+    for (rm, want) in [(faces_where(&one, |c| c.y.abs() < 1e-9), 9982.9292), (faces_where(&one, |c| (c.x - 0.04).abs() < 1e-9), 10_462.9292)] {
+        let v = vol(&shell_solid(&one, &rm, 0.002, ShellSide::Outside, ShellMethod::Auto).unwrap().shape) * 1e9;
+        assert!((v - want).abs() < 1e-3, "beside the round: {v}");
+    }
 }
 
 /// A plate with rounded edges and twelve holes, `dimples` cut in it, and its bottom's faces: an outward Shell opened
