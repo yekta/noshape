@@ -1518,6 +1518,31 @@ fn a_kink_in_an_edge_leaves_no_run_of_ever_shorter_steps() {
 }
 
 #[test]
+fn an_edge_that_curls_within_micrometres_is_not_split_along_the_curl() {
+    use crate::nurbs::NurbsCurve;
+    // 16 mm along x, and a right angle within a micrometre of its end, from either end.
+    let poles: Vec<DVec3> = [(0.0, 0.0), (5.0, 1.0), (16.0, 0.0), (16.0, 0.02)].iter().map(|&(x, y)| DVec3::new(x, y, 0.0) * 1e-3).collect();
+    let c = NurbsCurve { degree: 3, knots: vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0], poles: poles.clone(), weights: Vec::new(), spans: Default::default() };
+    for (a, b) in [(0.0, 1.0), (1.0, 0.0)] {
+        let end = |t: f64| if t == 0.0 { poles[0] } else { poles[3] };
+        let n = nurbs_edge_nodes(&c, end(a), end(b), a, b, Deflection { linear: 1e-4, angular: 0.2 }).expect("split");
+        let least = n.points.windows(2).map(|w| w[0].distance(w[1])).fold(f64::MAX, f64::min);
+        assert!(least > 1e-6, "{} nodes, a step of {least:.1e} m", n.points.len());
+        let off = (0..=1000).map(|k| nearest_to(&n.points, c.at(k as f64 / 1000.0))).fold(0.0, f64::max);
+        assert!(off < 5e-5, "{off:.1e} m off its curve");
+    }
+}
+
+/// How far a point is from a line of nodes.
+fn nearest_to(line: &[DVec3], p: DVec3) -> f64 {
+    let to = |w: &[DVec3]| {
+        let side = w[1] - w[0];
+        p.distance(w[0] + side * ((p - w[0]).dot(side) / side.length_squared()).clamp(0.0, 1.0))
+    };
+    line.windows(2).map(to).fold(f64::MAX, f64::min)
+}
+
+#[test]
 fn a_node_beyond_the_outlines_chord_is_taken_out() {
     // On the plane z 0, counter-clockwise from above: an outline's side from (0, 0) to (10, 0) mm whose curve sags to
     // y -1, a node inside it at y -0.3 (between the two), one well inside.

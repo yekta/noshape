@@ -198,6 +198,11 @@ pub fn edge_nodes_with(vertices: &[DVec3], edge: &MeshEdge, defl: Deflection, nu
     }
 }
 
+/// A B-spline edge's piece shorter than this part of the linear deflection, and than this (metres), is one step however
+/// much it turns (an intersection's end may curl through a right angle within micrometres: a node every 0.1 µm).
+const CURL: f64 = 0.05;
+const CURL_MOST: f64 = 5e-6;
+
 /// A B-spline edge's nodes from `t0` (vertex `a`) to `t1` (vertex `b`): each knot span split in halves until a
 /// piece's chord is within half the linear deflection of the curve at its middle and its ends' tangents turn less
 /// than half the angular one (BRepMesh's tangential deflection takes half of each too).
@@ -214,7 +219,7 @@ fn nurbs_edge_nodes(c: &NurbsCurve, a: DVec3, b: DVec3, t0: f64, t1: f64, defl: 
     }
     // BRepMesh's split (BRepMesh_CurveTessellator, GCPnts_TangentialDeflection): half the deflections, a step turning
     // at most that angle and its middle within that of the chord.
-    let (lin, ang) = (0.5 * defl.linear, 0.5 * defl.angular);
+    let (lin, ang, curl) = (0.5 * defl.linear, 0.5 * defl.angular, (CURL * defl.linear).min(CURL_MOST));
     let (s0, s1) = (t0.min(t1), t0.max(t1));
     let span = s1 - s0;
     // Breaks: the ends and the knots where the curve may kink (as often as the degree).
@@ -239,7 +244,8 @@ fn nurbs_edge_nodes(c: &NurbsCurve, a: DVec3, b: DVec3, t0: f64, t1: f64, defl: 
         let off = (pm[0] - 0.5 * (px[0] + py[0])).length();
         let skew = pm[1].angle_between(chord);
         // (A whole closed edge ends where it starts, its tangents alike: not one step.)
-        (pm[0] - px[0]).length() <= chord.length().max(1e-7) && off <= lin && (turn.is_nan() || turn <= ang) && (skew.is_nan() || skew.min(std::f64::consts::PI - skew) <= 0.5 * ang)
+        let whole = (pm[0] - px[0]).length() <= chord.length().max(1e-7);
+        whole && chord.length() <= curl || whole && off <= lin && (turn.is_nan() || turn <= ang) && (skew.is_nan() || skew.min(std::f64::consts::PI - skew) <= 0.5 * ang)
     };
     let mut params = vec![t0];
     let mut points = vec![a];
@@ -255,7 +261,7 @@ fn nurbs_edge_nodes(c: &NurbsCurve, a: DVec3, b: DVec3, t0: f64, t1: f64, defl: 
             let mut h = most;
             if speed > 0.0 && bend > 0.0 {
                 h = h.min(ang * speed * speed / bend);
-                h = h.min((8.0 * lin * speed / bend).sqrt());
+                h = h.min((8.0 * lin * speed / bend).sqrt()).max(curl / speed);
             }
             let left = (to - u).abs();
             // No sliver at the end: the rest in one step, or two equal ones.
