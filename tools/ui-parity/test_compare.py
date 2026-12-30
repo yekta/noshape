@@ -240,6 +240,16 @@ with tempfile.TemporaryDirectory() as d:
     assert [s["on"]["button"] for s in run.popup_buttons_as_live(steps, live)] == ["cv-ok", "ok", "cv-cancel"]
     assert run.popup_buttons_as_live([{"do": "click", "on": {"button": "ok"}}], Path(d, "none.json")) is None
 
+# A script step that opened Insert view with a click is that click on the tool; one that found it open stays a script step.
+with tempfile.TemporaryDirectory() as d:
+    live = Path(d, "live.json")
+    script = {"do": "js", "file": "/x/insopen.js"}
+    ran = [{"step": 1, "js": {"clicks": 1}}, {"step": 2, "js": {"clicks": 0}}]
+    live.write_text(json.dumps({"start": {"drawing": {"tab": "D"}}, "steps": ran}))
+    assert run.insert_view_as_live([dict(script), dict(script)], live) == [{"do": "click", "on": {"tool": "Insert view"}}, script]
+    live.write_text(json.dumps({"start": {"drawing": None}, "steps": ran}))
+    assert run.insert_view_as_live([dict(script)], live) is None
+
 # A Part Studio's Variable table, never read by live's 11-08 recorder (no `configurations`): none on ours either; read by a
 # newer one, or in a Variable Studio, it counts.
 table = {"tables": [{"title": "Variable Studio 1", "rows": []}]}

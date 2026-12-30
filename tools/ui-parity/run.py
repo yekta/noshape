@@ -384,6 +384,26 @@ def popup_buttons_as_live(steps, live):
     return steps if changed else None
 
 
+def insert_view_as_live(steps, live):
+    """A script step that opened the drawing's Insert view panel with a click on its tool (`insopen.js`,
+    hm1230-drw-firsta4 s242) as that click. None when no step has one."""
+    try:
+        d = json.loads(Path(live).read_text())
+    except (OSError, ValueError, TypeError):
+        return None
+    if not (d.get("start") or {}).get("drawing"):
+        return None
+    js = {s.get("step"): s.get("js") for s in d.get("steps") or []}
+    changed = False
+    for i, step in enumerate(steps, 1):
+        if not isinstance(step, dict) or step.get("do") != "js" or not str(step.get("file")).endswith("/insopen.js"):
+            continue
+        if isinstance(js.get(i), dict) and js[i].get("clicks"):
+            steps[i - 1] = {"do": "click", "on": {"tool": "Insert view"}}
+            changed = True
+    return steps if changed else None
+
+
 def hover_rests_as_live(steps, live):
     """A toolbar tool's hover whose description live read (2.5 s or more after the pointer reached the tool: its `t` less
     its `tmove`, 39 takes; it unfolds at 2.2 s) rests that long in ours, at most 3 s. Counted from the pointer's last
@@ -600,7 +620,7 @@ def held_pixels_as_live(steps, live):
 def steps_as_live(steps, live):
     """A scenario's steps as its take (`live`, a file) recorded them, each rewrite over the last. None when none changes."""
     out = None
-    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live, triad_as_live, held_pixels_as_live):
+    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, insert_view_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live, triad_as_live, held_pixels_as_live):
         out = rewrite(out or steps, live) or out
     return out
 
