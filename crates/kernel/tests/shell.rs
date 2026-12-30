@@ -1409,7 +1409,7 @@ fn wrong_walls(part: &Shape, removed: &[Shape], t: f64, result: &Shape, per: usi
         points.extend(on.into_iter().chain(inside.take(per)));
     }
     let deep = point_distances(&points, &Shape::compound(&kept)).unwrap();
-    let opening = point_distances(&points, &Shape::compound(removed)).unwrap();
+    let opening = if removed.is_empty() { vec![f64::INFINITY; points.len()] } else { point_distances(&points, &Shape::compound(removed)).unwrap() };
     let on_removed = |p: DVec3| {
         removed.iter().any(|r| match r.face_surface() {
             Ok(Surface::Plane(pl)) => (p - pl.origin).dot(pl.normal).abs() < 1e-3 * t,
@@ -3099,6 +3099,7 @@ fn cli_shell_gpf_shell3_on_the_merged_cylinder() {
 
 /// Bool sweep seed 3020: a filleted bracket with holes shelled hollow 3.96 mm outward. OCCT's unify left a hole's wall
 /// in two pieces on one cylinder (36 faces, OCCT's run 35 with another pair apart); the kernel's unify joins them.
+/// (It was 47226.990 mm³, 34 faces: at four outer corners the walls didn't meet, 0.04 mm of 3.96 left. Our own number, not live's.)
 #[test]
 fn a_hollow_shell_joins_a_holes_wall_left_in_two() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell");
@@ -3106,9 +3107,11 @@ fn a_hollow_shell_joins_a_holes_wall_left_in_two() {
     set_working_scale(1000.0).unwrap();
     let r = shell_solid(&s, &[], 0.0039624, ShellSide::Outside, ShellMethod::Auto).expect("the shell").shape;
     assert!(r.is_valid());
-    assert!((vol(&r) * 1e9 - 47226.990).abs() < 0.01, "{}", vol(&r) * 1e9);
+    assert!((vol(&r) * 1e9 - 47303.262).abs() < 0.01, "{}", vol(&r) * 1e9);
     let t = r.shown_topology().unwrap();
-    assert_eq!((t.face_count(), t.edge_count(), t.vertex_count()), (34, 85, 53));
+    assert_eq!((t.face_count(), t.edge_count(), t.vertex_count()), (32, 81, 53));
+    let thin = wrong_walls(&s, &[], 0.0039624, &r, 20).0;
+    assert!(thin.is_empty(), "{} thin, first {:?}", thin.len(), thin.first());
 }
 
 /// The half-space on the side of `n` of the plane through `p` (a 0.2 box).
