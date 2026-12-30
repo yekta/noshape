@@ -49,7 +49,9 @@ pub fn bar_icon() -> f32 {
     noshape_ui::t().size.icon_tool
 }
 /// The dropdown caret cell of a split tool (§3.2, measured 18 px live).
-pub const TOOL_CARET_W: f32 = 18.;
+pub fn tool_caret_w() -> f32 {
+    if noshape_ui::floating() { noshape_ui::t().size.xs.height } else { 18. }
+}
 /// Feature-list icons (17 px at 0.8 opacity, §3.4).
 pub const LIST_ICON: f32 = 17.;
 /// Left panel default width (§3.4).
@@ -897,7 +899,7 @@ pub fn tool_caret_blue(id: impl Into<ElementId>, _: &App) -> Button {
 }
 
 fn caret_cell(id: impl Into<ElementId>, arrow: impl IntoElement) -> Button {
-    noshape_ui::tool_caret(id, arrow, noshape_ui::State::Idle).w(px(TOOL_CARET_W)).h(px(TOOL_CELL))
+    noshape_ui::tool_caret(id, arrow, noshape_ui::State::Idle).w(px(tool_caret_w())).h(px(TOOL_CELL))
 }
 
 /// The 18 px dropdown caret cell next to a split tool (§3.2).
@@ -1051,10 +1053,9 @@ pub fn search_tools_box(id: impl Into<ElementId>, open: bool, keys: bool) -> Sta
         .px(noshape_ui::spaced(10.))
         .gap(px(after))
         .rounded(px(noshape_ui::t().tool.radius))
-        .bg(pal.search_fill)
-        .hover(|d| d.bg(pal.border))
+        .bg(if open { pal.border } else { pal.search_fill })
+        .map(|d| if open { noshape_ui::answering(d, false) } else { d.hover(|d| d.bg(pal.border)) })
         .cursor_pointer()
-        .when(open, |d| d.bg(pal.border))
         .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(if open { "Close search" } else { "Search tools…" }))
         .when(open, |d| d.child(chip("escape", None)))
         .when(!open && keys, |d| d.child(h_flex().gap(px(between)).child(chip("alt/⌥", Some(35.))).child(chip("c", Some(17.)))))
@@ -1533,6 +1534,8 @@ pub fn empty_words(gap: f32, (size, line): (f32, f32), words: &'static str, link
         .font_weight(noshape_ui::bold())
         .text_color(noshape_ui::role::text_action())
         .underline()
+        .map(noshape_ui::underlined_words)
+        .map(noshape_ui::word_room)
         .cursor_pointer()
         .child(link)
         .on_click(move |_, _, cx| crate::help::open(page, cx));

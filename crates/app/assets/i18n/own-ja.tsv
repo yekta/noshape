@@ -188,6 +188,7 @@ Circle-Circle	円-円
 Circle/ellipse/arc __n__	円/楕円/円弧 __n__
 Circular centermark	円形中心マーク
 Circular runout	円周振れ
+Classic	クラシック
 Click a closed sketch region for the detail profile	詳細プロファイルにする閉じたスケッチ領域をクリック
 Click a corner	角をクリック
 Click a curve or point to trim it	曲線または点をクリックしてトリム
@@ -763,6 +764,8 @@ Let searches for published FeatureScript find this version's custom features and
 Lets every Part Studio and Assembly in this workspace use these variables, including new ones. You don't have to insert them one by one.	このワークスペースのすべての Part Studio とアセンブリで、新しいものも含めて、これらの変数を使えるようにします。1 つずつ挿入する必要はありません。
 Lets you release the part number again with another type	部品番号を別の種類で再びリリースできるようになります
 Letter (8.50 x 11.00 Inches)	レター (8.50 x 11.00 インチ)
+Light or dark	ライトまたはダーク
+Light or dark, as your computer is set.	コンピューターの設定に合わせてライトまたはダークになります。
 Light text on a dark background.	暗い背景に明るい文字。
 Lights up when the design has changed since the last update. Click it to update the views and properties on every sheet.	前回の更新後に設計が変わると点灯します。クリックすると、すべてのシートのビューとプロパティを更新します。
 Line spacing	行間
@@ -785,6 +788,7 @@ Lock drawing properties	図面のプロパティをロック
 Lock parts together so they move as one.	パーツをまとめて固定し、一体で動くようにします。
 Lock sketch geometry in place.	スケッチのジオメトリをその位置に固定します。
 Lock the angle of all jogged dimensions to 45 degrees	折り曲げた寸法の角度をすべて 45 度に固定
+Look	外観
 Lower limit	下限
 Lower weld type	下側の溶接タイプ
 Lowercase letters	小文字
@@ -903,6 +907,7 @@ Noshape can be used from a terminal and by coding agents through its MCP server 
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape は、これらの ID で入力 __inputName__ とその行を識別します。
 Noshape finds the input __inputName__ by this ID.	Noshape は、この ID で入力 __inputName__ を識別します。
 Noshape frame profiles	Noshape フレーム輪郭
+Noshape was started with NOSHAPE_THEME, which decides the look until the next start without it.	Noshape は NOSHAPE_THEME を指定して起動されました。指定なしで起動するまで、外観はこの設定で決まります。
 Not now	後で
 Note color	注記の色
 Notes	注記
@@ -919,6 +924,7 @@ Offset cut lines	オフセット切断線
 Only its properties have changed since its last revision.	前回のリビジョン以降、プロパティのみが変更されています。
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	前回のリビジョン以降、プロパティのみが変更されています。会社のポリシーにより新しいリビジョンが必要です。
 Open Feature Studio in linked document	リンクされたドキュメントで Feature Studio を開く
+Open the folder for your own themes	自分のテーマのフォルダーを開く
 Or take a part from what is already selected.	または、すでに選択しているパーツを使います。
 Orange	オレンジ
 Order	順序
@@ -997,6 +1003,8 @@ Precision: __label__	精度: __label__
 Press Enter to stop placing dimensions.	Enter キーを押すと寸法の配置を終了します。
 Press Escape to stop.	Esc キーを押すと終了します。
 Print failed: __reason__	印刷できませんでした: __reason__
+Print failed: there isn't enough free disk space.	印刷できませんでした: ディスクの空き容量が足りません。
+Print failed: you don't have permission to write there.	印刷できませんでした: 書き込む権限がありません。
 Profile (Line)	線の輪郭度
 Profile (Surface)	面の輪郭度
 Profile created	プロファイルを作成しました
@@ -1017,6 +1025,7 @@ Put the name in quotation marks for an exact match: 	完全に一致させるに
 Puts the part at the far end of what is already in the holes of the flat face you selected.	選択した平らな面の穴に既にあるものの、いちばん外側の端にパーツを配置します。
 Puts the part right against the flat face you selected. What is already in the hole moves onto it.	選択した平らな面に接するようにパーツを配置します。穴に既にあるものは、その上に移動します。
 Puts the parts of each Part Studio into one composite part.	各 Part Studio のパーツを 1 つの複合部品にまとめます。
+Quieter colours and rounder shapes, with panels that float over the model.	落ち着いた色と丸みのある形で、パネルがモデルの上に浮かびます。
 Radial	放射状
 Radial lines	放射状の線
 Ratio to part	パーツに対する比率
@@ -1100,6 +1109,7 @@ Row Below	下に行
 Row height	行の高さ
 Rows	行
 Rows Equally	行を均等に
+Same as system	システムと同じ
 Save where the parts of the assembly stand under a name, so you can go back to that position at any time.	アセンブリのパーツの位置に名前を付けて保存し、いつでもその位置に戻せます。
 Save which parts, subassemblies and mates are shown or hidden, and switch between these views by name.	パーツ、サブアセンブリ、合致の表示と非表示の状態を保存し、名前で表示を切り替えます。
 Scale label	尺度ラベル
@@ -1397,6 +1407,7 @@ The document version defining this table could not be opened	このテーブル�
 The edges are parallel	エッジが平行です
 The file can't be read	ファイルを読み取れません
 The linked document could not be opened: __reason__	リンクされたドキュメントを開けませんでした: __reason__
+The look Noshape began with.	Noshape の最初からの外観です。
 The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.	ファイルに付く名前です。${propertyName} と書くとプロパティが入ります。青は有効、赤は存在しないかアクティブではありません。
 The noshape command runs every operation of the app from a terminal, and its MCP server (noshape mcp) for coding agents.	noshape コマンドを使うと、アプリのすべての操作をターミナルから実行でき、コーディングエージェント用の MCP サーバー（noshape mcp）も起動できます。
 The parent section is not available	親の断面を利用できません
@@ -1409,9 +1420,13 @@ The table lists every datum and datum target in the drawing by name.	テーブ�
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	テーブルには、検査項目にした寸法と注記が番号順に並びます。
 The table shows which of the document's MBD requirements are in the drawing.	テーブルには、ドキュメントの MBD 要件のうち図面にあるものが表示されます。
 The tabs you are moving use other tabs of this workspace. Those tabs move with them.	移動するタブは、このワークスペースの他のタブを使用しています。それらのタブも一緒に移動します。
+The themes folder can't be opened: __reason__	テーマのフォルダーを開けませんでした: __reason__
+The themes folder can't be opened: there isn't enough free disk space.	テーマのフォルダーを開けませんでした: ディスクの空き容量が足りません。
+The themes folder can't be opened: you don't have permission to write there.	テーマのフォルダーを開けませんでした: 書き込む権限がありません。
 The view cannot be computed	ビューを計算できません
 The view has no source	ビューにソースがありません
 The view's source is not available	ビューのソースを利用できません
+There is a mistake in the theme	テーマに誤りがあります:
 There is nothing to export.	エクスポートするものがありません。
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	これらの ID は、FeatureScript で入力 __inputName__ を表します。カスタムフィーチャーで __partStudioName__ を使用する場合にのみ変更してください。
 These properties are set per item for now (select a dimension, note or table).	これらのプロパティは現在、項目ごとに設定します (寸法、注記、テーブルのいずれかを選択してください)。
@@ -1546,6 +1561,10 @@ __count__ dangling annotation(s)	参照のない注釈 __count__ 件
 __fileName__ could not be exported: __reason__	__fileName__ をエクスポートできませんでした: __reason__
 __fileName__ was exported successfully.	__fileName__ をエクスポートしました。
 __file__ could not be exported: __reason__	__file__ をエクスポートできませんでした: __reason__
+__file__ could not be exported: the file is open in another program.	__file__ をエクスポートできませんでした: ファイルが別のプログラムで開かれています。
+__file__ could not be exported: the folder no longer exists.	__file__ をエクスポートできませんでした: フォルダーが存在しません。
+__file__ could not be exported: there isn't enough free disk space.	__file__ をエクスポートできませんでした: ディスクの空き容量が足りません。
+__file__ could not be exported: you don't have permission to write there.	__file__ をエクスポートできませんでした: 書き込む権限がありません。
 __file__ was exported successfully.	__file__ をエクスポートしました。
 __file__ was exported, but the mesh of __part__ has gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ をエクスポートしましたが、__part__ のメッシュにすき間があり、スライサーがファイルを受け付けない場合があります。別の解像度で閉じることがあります。
 __file__ was exported, but the meshes of __parts__ and __part__ have gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ をエクスポートしましたが、__parts__ と __part__ のメッシュにすき間があり、スライサーがファイルを受け付けない場合があります。別の解像度で閉じることがあります。

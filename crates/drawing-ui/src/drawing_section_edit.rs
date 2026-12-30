@@ -393,7 +393,7 @@ impl DrawingEditor {
                 // Rows placed as live's (drw-section-exclude-from-cut / -edit-depth-direction clicks: the input at y 121, the flip
                 // row 153, Exclude from cut 234).
                 // As the creating dialog's: an underline, 2 px while focused (live drawing/20, workflows-1123 08 s7).
-                .child(div().px(px(noshape_ui::side_room(10.))).pt(noshape_ui::spaced(8.)).child(gpui_kit::base::input::input_frame(div().h(noshape_ui::md(25.)).flex().items_end().map(|d0| if label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()))))
+                .child(div().px(px(noshape_ui::side_room(10.))).pt(noshape_ui::spaced(8.)).child(gpui_kit::base::input::input_frame(div().h(noshape_ui::md(25.)).flex().items_end().map(|d0| if label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).appearance(false).small()))))
                 // The tool button (live 499–504, as in the creating dialog): the cutting line's points are being picked,
                 // so it shows active; Opposite direction at the row's right end, its arrow turned by each click (live2
                 // drw-section-edit-depth-direction, live section-probe-1121).
@@ -483,7 +483,7 @@ impl DrawingEditor {
                             .text_size(noshape_ui::text_step(12.))
                             .border_1()
                             .border_color(if picking { pal.accent } else { noshape_ui::role::border_frame() })
-                            .when(picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::pane_picks(d, picking))
+                            .when(picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::answering(noshape_ui::pane_picks(d, picking), picking))
                             .cursor_pointer()
                             .child(if has_ref { "Point" } else { "Depth of section cut" })
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -573,7 +573,7 @@ impl DrawingEditor {
                             .gap(noshape_ui::between(3.))
                             .border_1()
                             .border_color(if exclude_picking { pal.accent } else { noshape_ui::role::border_frame() })
-                            .when(exclude_picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::pane_picks(d, exclude_picking))
+                            .when(exclude_picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::answering(noshape_ui::pane_picks(d, exclude_picking), exclude_picking))
                             .cursor_pointer()
                             .tooltip(crate::ui::tooltip("Select parts to exclude from cut"))
                             .child(noshape_ui::picks_hint(div()).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Excluded parts"))

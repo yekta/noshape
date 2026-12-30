@@ -245,6 +245,8 @@ impl Render for ShortcutSheet {
                                     // Live: #094174 (616), #b2ddf6 in dark (2446).
                                     .text_color(noshape_ui::role::modal_link())
                                     .map(noshape_ui::page_link)
+                                    .map(noshape_ui::link_words)
+                                    .map(noshape_ui::word_room)
                                     .cursor_pointer()
                                     .child("Customize keyboard shortcuts")
                                     // Onshape opens the account Preferences page (a new tab)

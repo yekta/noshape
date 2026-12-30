@@ -59,11 +59,11 @@ mod toggle;
 mod tooltip;
 
 pub use appearance::*;
-pub use button::{Button, Kind, State, arrow_ink, arrow_size, button, form_tool, form_tool_group, icon_button, icon_gap, off_button, off_label, off_main, off_mark, page_icon_button, quiet_button, sketch_split_tool_button, split_arrow, split_box, split_tool_button, tool_button, tool_caret, tool_group};
+pub use button::{Button, Kind, State, arrow_ink, arrow_size, button, form_tool, form_tool_group, icon_button, icon_gap, off_button, off_label, off_main, off_mark, page_icon_button, plain_look, quiet_button, sketch_split_tool_button, split_arrow, split_box, split_toggle, split_tool_button, tool_button, tool_caret, tool_group};
 pub use dimension::*;
 pub use drawing::*;
 pub use empty::*;
-pub use field::{chip, dropdown_field, field, field_text, labelled, selection_field};
+pub use field::{chip, dropdown_field, field, field_text, labelled, placeholder_ink, selection_field};
 pub use drop::{ListDropLine, drag_pill, drop_edge, drop_into, drop_line, drops_above, drops_before, list_drop_line, pill_below};
 pub use finder::*;
 pub use focus::{FocusScroll, tab_leaves, cell_editor, cell_fill, cell_shadow, cell_frame, cell_frame_in, focus_ring, shadow_ring, shadow_underline};
@@ -79,7 +79,7 @@ pub use panel::{dialog, dialog_header, panel, rail_button, toolbar, toolbar_sepa
 pub use progress::*;
 pub use standing::{StripPlace, strip_place};
 pub use quick::{quick_bar, quick_page, quick_rows, quick_size, quick_tool};
-pub use row::{count, divider, error_mark, list_guide, mark_size, open_mark, related_line, rollback_line, row, section_header, tree_fold, tree_gap, tree_level, tree_side, tree_sign, tree_title};
+pub use row::{count, divider, error_mark, list_guide, mark_size, open_mark, related_line, rollback_line, row, section_header, tree_fold, tree_gap, tree_level, tree_side, tree_sign, tree_title, tree_title_end};
 pub use section::*;
 pub use pane::*;
 pub use split::{menu_gone, menu_opened_by};
@@ -91,7 +91,7 @@ pub use toggle::*;
 pub use shadows::*;
 pub use tooltip::*;
 
-use gpui_kit::{AbsoluteLength, BoxShadow, DefiniteLength, Div, FontWeight, Hsla, InteractiveElement as _, Length, ParentElement, Pixels, SharedString, Stateful, Styled, div, point, px};
+use gpui_kit::{AbsoluteLength, BoxShadow, DefiniteLength, Div, FontWeight, Hsla, InteractiveElement as _, IntoElement, Length, ParentElement, Pixels, SharedString, Stateful, Styled, div, point, px};
 pub use noshape_theme::{scoped, shipped};
 use noshape_theme::{Color, Shadow, ShadowLayer, Step, Theme};
 
@@ -298,6 +298,11 @@ pub fn line_below<E: Styled + ParentElement>(part: E, own: impl Into<Hsla>) -> E
     if floating() { part.child(pane::card_line().bottom_0()) } else { part.border_b(px(t().size.border)).border_color(own.into()) }
 }
 
+/// The line under a table's header, across the whole of it and over its cells.
+pub fn line_across<E: Styled + ParentElement>(header: E, own: impl Into<Hsla>) -> E {
+    if floating() { header.child(pane::line_between(px(0.)).bottom_0()) } else { line_below(header, own) }
+}
+
 /// [`line_below`] the header of a dialog of settings: as wide as the fields under it.
 pub fn line_over_fields<E: Styled + ParentElement>(header: E, own: impl Into<Hsla>) -> E {
     if floating() { header.child(pane::line_between(px(form::side_room(0.))).bottom_0().debug_selector(|| "line-over-fields".into())) } else { line_below(header, own) }
@@ -487,6 +492,18 @@ pub fn field_fills() -> Vec<gpui_kit::Hsla> {
     vec![paint(form::field_fill()), paint(form::field_fill().over(t().surface.panel))]
 }
 
+/// The grey of a field's name, for the same tests.
+pub fn label_ink() -> gpui_kit::Hsla {
+    paint(t().text.secondary)
+}
+
+/// The fills and lines of what is chosen or takes the next pick, for the tests that measure a screen: it stands lit.
+pub fn standing_fills() -> Vec<gpui_kit::Hsla> {
+    let t = t();
+    let chosen = [t.segment.thumb, t.state.selected, t.shell.rail_on, t.list.on, t.accent.soft, t.section.fill_active];
+    chosen.into_iter().chain([t.accent.fill, t.border.focus]).map(paint).collect()
+}
+
 /// A key, a badge or a small mark: xs high, `own` in Classic.
 pub fn xs(own: f32) -> Pixels {
     tall(t().size.xs.height, own)
@@ -598,6 +615,53 @@ pub fn quiet_box(button: Stateful<Div>) -> Stateful<Div> {
     button.rounded(px(t().size.md.radius)).hover(move |d| d.bg(hover))
 }
 
+/// The arrow beside a field or a tool that opens its list: as wide as every split arrow, `own` in Classic.
+pub fn quiet_arrow(button: Stateful<Div>, own: f32) -> Stateful<Div> {
+    quiet_box(if floating() { button.flex_none().w(px(t().size.xs.height)) } else { button.w(px(own)) })
+}
+
+/// An arrow at the end of Classic's scroll bar; the new look's thin bar has none.
+pub fn scroll_arrow(button: Stateful<Div>, sign: impl IntoElement) -> Stateful<Div> {
+    button.w(px(15.)).h_full().flex().items_center().justify_center().child(sign)
+}
+
+/// A sign of `icon` px in a title that takes a click: an xs square round it. The sign and what follows stay where they
+/// are with `before` and `after` beside the bare sign.
+pub fn quiet_sign(button: Stateful<Div>, icon: Pixels, before: f32, after: f32) -> Stateful<Div> {
+    if !floating() {
+        return button;
+    }
+    let (step, hover) = (&t().size.xs, paint(t().state.hover));
+    let over = (px(step.height) - icon) / 2.;
+    let square = button.flex().items_center().justify_center().size(px(step.height)).rounded(px(step.radius));
+    square.ml(px(before) - over).mr(px(after) - over).hover(move |d| d.bg(hover))
+}
+
+/// A button that is only its words and that Classic leaves bare: a fill round them, on a line as high as a small button.
+pub fn word_button(button: Stateful<Div>) -> Stateful<Div> {
+    if !floating() {
+        return button;
+    }
+    let (step, hover) = (&t().size.xs, paint(t().state.hover));
+    button.flex().flex_none().items_center().w_auto().min_h(px(step.height)).py_0().px(text_inset()).rounded(px(step.radius)).hover(move |d| d.bg(hover))
+}
+
+/// A link that Classic draws without an answer to the pointer: its words get their underline.
+pub fn link_words(link: Stateful<Div>) -> Stateful<Div> {
+    if floating() { link.hover(|d| d.underline()) } else { link }
+}
+
+/// [`link_words`] that are underlined at rest: the line gets heavier.
+pub fn underlined_words(link: Stateful<Div>) -> Stateful<Div> {
+    if floating() { link.hover(|d| d.text_decoration_2()) } else { link }
+}
+
+/// Words that take a click, on a line at least as high and wide as the smallest item.
+pub fn word_room(words: Stateful<Div>) -> Stateful<Div> {
+    let least = px(t().size.xs.height);
+    if floating() { words.flex().items_center().min_h(least).min_w(least) } else { words }
+}
+
 /// The opacity of something that can't be used, faded to `own` in Classic.
 pub fn faded(own: f32) -> f32 {
     if floating() { t().opacity.disabled } else { own }
@@ -669,6 +733,11 @@ pub fn spaced(own: f32) -> Pixels {
     let before = moved(steps[at]);
     let by = steps.get(at + 1).map_or(before, |&next| before + (moved(next) - before) * (size - steps[at].0) / (next.0 - steps[at].0));
     px((size + by).copysign(own))
+}
+
+/// A checkbox of the library's own, high enough to click in the new look.
+pub fn check_room<E: Styled>(check: E) -> E {
+    if floating() { check.min_h(xs(0.)) } else { check }
 }
 
 /// Between neighbours: the new look's nearest step, or an icon's room beside its name (5.5 to 7), `own` in Classic.

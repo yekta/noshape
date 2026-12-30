@@ -85,7 +85,7 @@ fn link_row(link: Stateful<Div>, arrow: impl IntoElement, text: impl IntoElement
     }
     let edge = noshape_ui::hairline();
     let words = h_flex().relative().top(-edge).h(px(line_h())).min_w_0().gap(gap).child(arrow).child(text);
-    link.items_start().mt(edge).h(px(line_h()) - edge).child(words)
+    noshape_ui::link_words(link.flex_none().items_start().mt(edge).h(px(line_h())).mb(-edge)).child(words)
 }
 
 /// Where a version's row has its dot, from its top: at the middle of its name in the new look.
@@ -1760,7 +1760,7 @@ impl Render for HistoryPanel {
                             .when(changes > 0, |d| {
                                 let arrow = crate::ui::fold_arrow(open_changes, crate::ui::glyph(if open_changes { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text_muted));
                                 // Open, the link counts them (live history-feel-1117: "⌄ 15 changes").
-                                let text = div().truncate().when(open_changes, |d| d.hover(|d| d.underline())).child(if !open_changes { "Show changes…".to_string() } else if changes == 1 { "1 change".to_string() } else { format!("{changes} changes") });
+                                let text = div().truncate().when(open_changes && !noshape_ui::floating(), |d| d.hover(|d| d.underline())).child(if !open_changes { "Show changes…".to_string() } else if changes == 1 { "1 change".to_string() } else { format!("{changes} changes") });
                                 d.child(
                                     h_flex()
                                         .id(SharedString::from(format!("chg-{key}")))
@@ -1988,6 +1988,7 @@ impl Render for HistoryPanel {
                                     .underline()
                                     .text_color(noshape_ui::role::text_action())
                                     .cursor_pointer()
+                                    .map(noshape_ui::underlined_words)
                                     .child(crate::ui::user_text(link))
                                     .on_click(cx.listener(|t, _: &ClickEvent, _, cx| {
                                         t.branch_filter = BranchFilter::All;
@@ -2059,7 +2060,7 @@ impl Render for HistoryPanel {
                     .h(noshape_ui::lg(37.))
                     .flex_none()
                     .pl(noshape_ui::panel_side(5.))
-                    .pr(noshape_ui::room(6.))
+                    .pr(noshape_ui::panel_side(6.))
                     // As high as the other panels' beside the rail.
                     .when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().form.header.height)))
                     .joined().gap(noshape_ui::room(4.))
@@ -2098,7 +2099,7 @@ impl Render for HistoryPanel {
                             crate::repair_mode::toggle_picking(&doc, cx)
                         }))
                     })
-                    .child(crate::ui::icon_button("hist-close", "close", 30., false, cx).tooltip("Close").map(|d| crate::ui_script::mark(d, || "button:Close".into())).on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::ToggleVersionGraph), cx))),
+                    .child(crate::ui::icon_button("hist-close", "close", 30., false, cx).debug_selector(|| "hist-close".into()).tooltip("Close").map(|d| crate::ui_script::mark(d, || "button:Close".into())).on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::ToggleVersionGraph), cx))),
             ))
             // Live cmp2-901: "Select two history entries to compare."
             .when(crate::compare_mode::picking(&self.doc, cx), |d| {
@@ -2264,11 +2265,16 @@ impl Render for HistoryPanel {
                                             .items_center()
                                             // Live: rows 33 px apart, the last one 35 px above the hint bar's text (workflows-1123 19 s21; a
                                             // free account's "Upgrade" button sat in between, 50 px more).
-                                            .gap(noshape_ui::room(10.))
                                             .pb(noshape_ui::room(20.))
-                                            .child(h_flex().gap(noshape_ui::room(30.)).child(legend_item(crate::assets::icon("legend-workspace", 20., cx), "Workspace", false)).child(legend_item(crate::assets::icon("legend-version", 20., cx), "Version", false)).child(legend_item(crate::assets::icon("legend-change", 20., cx), "Change", true)))
-                                            .child(h_flex().gap(noshape_ui::room(30.)).child(legend_item(crate::assets::icon("legend-release-candidate-pin", 20., cx), "Release candidate", false)).child(legend_item(crate::assets::icon("legend-release-pin", 20., cx), "Release", false)))
-                                            .child(h_flex().gap(noshape_ui::room(30.)).child(legend_item(crate::assets::icon("legend-obsoletion", 20., cx), "Contains obsoletion", false)).child(legend_item(crate::assets::icon("hide-auto-versions", 20., cx), "Automatic version", false))),
+                                            .child(legend(vec![
+                                                legend_item(crate::assets::icon("legend-workspace", 20., cx), "Workspace", false),
+                                                legend_item(crate::assets::icon("legend-version", 20., cx), "Version", false),
+                                                legend_item(crate::assets::icon("legend-change", 20., cx), "Change", true),
+                                                legend_item(crate::assets::icon("legend-release-candidate-pin", 20., cx), "Release candidate", false),
+                                                legend_item(crate::assets::icon("legend-release-pin", 20., cx), "Release", false),
+                                                legend_item(crate::assets::icon("legend-obsoletion", 20., cx), "Contains obsoletion", false),
+                                                legend_item(crate::assets::icon("hide-auto-versions", 20., cx), "Automatic version", false),
+                                            ])),
                                     ))
                             ),
                     )
@@ -2287,6 +2293,18 @@ impl Render for HistoryPanel {
                     .child(crate::ui::help_link("Versions and workspaces", div()).child(crate::assets::icon("help-faint", 16., cx))),
             ))
     }
+}
+
+/// What the graph's signs mean: two columns, centred lines of three, two and two in Classic.
+fn legend(mut items: Vec<Div>) -> Div {
+    let gap = noshape_ui::room(10.);
+    if noshape_ui::floating() {
+        let right = items.split_off(items.len().div_ceil(2));
+        return h_flex().items_start().gap(noshape_ui::room(30.)).children([items, right].map(|column| v_flex().gap(gap).children(column)));
+    }
+    let last = items.split_off(5);
+    let middle = items.split_off(3);
+    v_flex().items_center().gap(gap).children([items, middle, last].map(|line| h_flex().gap(noshape_ui::room(30.)).children(line)))
 }
 
 #[cfg(test)]

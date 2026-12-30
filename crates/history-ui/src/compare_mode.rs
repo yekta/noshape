@@ -465,7 +465,7 @@ pub fn render_slider(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
     let set2 = set.clone();
     Some(
         v_flex()
-            .w(px(TRACK + 12.))
+            .w(px(TRACK) + noshape_ui::room(6.) * 2.)
             .child(
                 h_flex()
                     .px(noshape_ui::room(6.))
@@ -731,6 +731,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                     .map(noshape_ui::line_over)
                     .map(noshape_ui::line_under)
                     .cursor_pointer()
+                    .map(noshape_ui::lined_row)
                     .text_size(noshape_ui::text_step(13.33))
                     .text_color(pal.text)
                     .child(
@@ -762,69 +763,83 @@ fn config_section(doc: &Entity<DocModel>, a: &noshape_model::partstudio::PartStu
     if a.configuration.inputs.is_empty() && b.configuration.inputs.is_empty() {
         return None;
     }
-    let pal = p();
+    let (pal, new) = (p(), noshape_ui::floating());
     let column = |ps: &noshape_model::partstudio::PartStudio, values: &noshape_model::configuration::ConfigValues, base: bool| {
-        let mut col = v_flex().w(noshape_ui::text_width(190.)).gap(noshape_ui::room(2.));
+        let mut col = if new { compare_side(base).gap(px(noshape_ui::row_gap(2.))) } else { v_flex().w(noshape_ui::text_width(190.)).gap(noshape_ui::room(2.)) };
         for input in &ps.configuration.inputs {
             let ConfigInputKind::List { options, .. } = &input.kind else { continue };
             let chosen = ps.configuration.value_of(values, &input.id).unwrap_or_default();
             let label = options.iter().find(|o| o.id == chosen).map(|o| o.name.clone()).unwrap_or_default();
             let (d, iid, opts) = (doc.clone(), input.id.clone(), options.clone());
-            col = col.child(
+            let pick = move |e: &ClickEvent, window: &mut Window, cx: &mut App| {
+                let (d, iid, opts, chosen) = (d.clone(), iid.clone(), opts.clone(), chosen.clone());
+                let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
+                    m = m.select_list(150.);
+                    for o in &opts {
+                        let (d, iid, oid) = (d.clone(), iid.clone(), o.id.clone());
+                        m = m.item(crate::os_menu::OsMenuItem::new(o.name.clone()).checked(o.id == chosen).on_click(move |_, _, cx| {
+                            update(&d, cx, |s| {
+                                let v = if base { &mut s.base_config } else { &mut s.target_config };
+                                v.0.insert(iid.clone(), oid.clone());
+                                s.selected = None;
+                            })
+                        }));
+                    }
+                    m
+                });
+                crate::os_menu::open(e.position(), menu, window, cx);
+            };
+            let id = SharedString::from(format!("cmp-cfg-{base}-{}", input.id));
+            let name = crate::ui::user_text(input.name.clone());
+            let value = |id: SharedString| {
                 h_flex()
-                    .id(SharedString::from(format!("cmp-cfg-{base}-{}", input.id)))
+                    .id(id)
+                    .w(noshape_ui::text_width(110.))
+                    .h(noshape_ui::item_height(24.))
+                    .border_b_1()
+                    .border_color(noshape_ui::role::border_field())
+                    .cursor_pointer()
+                    .text_size(noshape_ui::text_step(13.))
+                    .text_color(pal.text)
+                    .map(|d| noshape_ui::page_select(d, 110., false))
+                    .child(div().flex_1().min_w_0().truncate().child(label))
+                    .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 7., noshape_ui::role::text_secondary()))
+            };
+            col = col.child(if new {
+                noshape_ui::form_field(Some(name.into_any_element()), None, value(id).w_full().on_click(pick), Vec::new()).into_any_element()
+            } else {
+                h_flex()
+                    .id(id)
                     .h(noshape_ui::item_height(28.))
                     .joined()
                     .gap(noshape_ui::room(6.))
                     .text_size(noshape_ui::text_step(12.))
-                    .child(div().flex_none().text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone())))
-                    .child(
-                        h_flex()
-                            .id("value")
-                            .w(noshape_ui::text_width(110.))
-                            .h(noshape_ui::item_height(24.))
-                            .border_b_1()
-                            .border_color(noshape_ui::role::border_field())
-                            .cursor_pointer()
-                            .text_size(noshape_ui::text_step(13.))
-                            .text_color(pal.text)
-                            .map(|d| noshape_ui::page_select(d, 110., false))
-                            .child(div().flex_1().min_w_0().truncate().child(label))
-                            .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 7., noshape_ui::role::text_secondary())),
-                    )
-                    .on_click(move |e: &ClickEvent, window, cx| {
-                        let (d, iid, opts, chosen) = (d.clone(), iid.clone(), opts.clone(), chosen.clone());
-                        let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
-                            m = m.select_list(150.);
-                            for o in &opts {
-                                let (d, iid, oid) = (d.clone(), iid.clone(), o.id.clone());
-                                m = m.item(crate::os_menu::OsMenuItem::new(o.name.clone()).checked(o.id == chosen).on_click(move |_, _, cx| {
-                                    update(&d, cx, |s| {
-                                        let v = if base { &mut s.base_config } else { &mut s.target_config };
-                                        v.0.insert(iid.clone(), oid.clone());
-                                        s.selected = None;
-                                    })
-                                }));
-                            }
-                            m
-                        });
-                        crate::os_menu::open(e.position(), menu, window, cx);
-                    }),
-            );
+                    .child(div().flex_none().text_color(pal.text_muted).child(name))
+                    .child(value("value".into()))
+                    .on_click(pick)
+                    .into_any_element()
+            });
         }
         col
     };
     Some(
         v_flex()
-            .px(noshape_ui::side_text(10.))
+            .when(!new, |d| d.px(noshape_ui::spaced(10.)))
             .pb(noshape_ui::room(6.))
             .border_b_1()
             .border_color(noshape_ui::rule(noshape_ui::role::border_field()))
             .map(noshape_ui::line_under)
-            .child(div().pt(noshape_ui::room(6.)).pb(noshape_ui::room(2.)).text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Configurations"))
-            .child(h_flex().items_start().gap(noshape_ui::room(7.)).child(column(a, &s.base_config, true)).child(column(b, &s.target_config, false)))
+            .child(div().when(new, |d| d.pl(noshape_ui::side_text(0.))).pt(noshape_ui::room(6.)).pb(noshape_ui::room(2.)).text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Configurations"))
+            .child(h_flex().items_start().map(|d| if new { d.joined() } else { d.gap(noshape_ui::room(7.)) }).child(column(a, &s.base_config, true)).child(column(b, &s.target_config, false)))
             .into_any_element(),
     )
+}
+
+/// Half of the panel in the new look: its fields start where the features' rows light up, their names where the rows' texts do.
+fn compare_side(base: bool) -> Div {
+    let (out, inner) = (px(noshape_ui::row_side(0.)), noshape_ui::text_inset());
+    let (left, right) = if base { (out, inner) } else { (inner, out) };
+    v_flex().flex_1().min_w_0().pl(left).pr(right)
 }
 
 /// One side's read-only feature dialog in the compare panel (live cp-921):
@@ -931,7 +946,7 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
                 let grey = noshape_ui::role::border_field();
                 h_flex()
                     .h(noshape_ui::md(26.))
-                    .when(!new, |d| d.px(noshape_ui::spaced(6.)))
+                    .map(|d| if new { d.pl(noshape_ui::text_inset()) } else { d.px(noshape_ui::spaced(6.)) })
                     .gap(px(if noshape_ui::floating() { noshape_ui::t().tool.label_gap } else { 6. }))
                     .text_size(noshape_ui::text_step(13.33))
                     .text_color(pal.text)
@@ -962,11 +977,18 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
                 .into_any_element(),
         })
     });
-    v_flex()
-        .map(wide)
-        .when(new, |d| d.px(noshape_ui::side_text(0.)).pb(px(noshape_ui::t().space.sm)))
+    let head = div().h(noshape_ui::lg(35.)).flex().items_center().text_size(noshape_ui::name_size(15.)).text_color(pal.text);
+    let line = noshape_ui::rule(noshape_ui::role::border_subtle());
+    let head = if new {
+        let inset = noshape_ui::text_inset();
+        head.relative().px(inset).child(div().absolute().bottom_0().left(inset).right(inset).h(noshape_ui::hairline()).bg(line))
+    } else {
+        head.px(noshape_ui::spaced(6.)).border_b_1().border_color(line)
+    };
+    let column = if new { compare_side(base).pb(px(noshape_ui::t().space.sm)) } else { v_flex().map(wide) };
+    column
         .gap(px(noshape_ui::row_gap(3.)))
-        .child(div().h(noshape_ui::lg(35.)).when(!new, |d| d.px(noshape_ui::spaced(6.))).flex().items_center().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).text_size(noshape_ui::name_size(15.)).text_color(pal.text).child(crate::ui::user_text(name)))
+        .child(head.child(crate::ui::user_text(name)))
         .children(rows)
         .into_any_element()
 }

@@ -41,10 +41,12 @@ fn an_export_says_in_the_window_how_it_ended(cx: &mut TestAppContext) {
 
     let dir = noshape_ui_test_support::test_dir("noshape-ps-export-banner");
     let tab = view.read_with(cx, |v, _| v.tab);
-    let export = |cx: &mut TestAppContext, file: &str, good: bool| {
+    let export = |cx: &mut TestAppContext, file: &str, error: Option<anyhow::Error>| {
         let job = ExportJob { name: "Plate".into(), file: "Plate.step".into(), options: 0, download: Some(dir.join(file)), running: None };
         let write = move |path: &std::path::Path| {
-            anyhow::ensure!(good, "No space left on device (os error 28)");
+            if let Some(error) = error {
+                return Err(error);
+            }
             std::fs::write(path, "x")?;
             Ok(noshape_ops::export::Exported { file: path.to_path_buf(), open: Vec::new() })
         };
@@ -52,13 +54,19 @@ fn an_export_says_in_the_window_how_it_ended(cx: &mut TestAppContext) {
         cx.run_until_parked();
         draw(cx, window);
     };
-    export(cx, "Lid.step", false);
-    let failed = Some((true, "Lid.step could not be exported: No space left on device.".to_string()));
+    let disk_full = std::io::Error::from_raw_os_error(if cfg!(windows) { 112 } else { 28 });
+    export(cx, "Lid.step", Some(disk_full.into()));
+    let failed = Some((true, "Lid.step could not be exported: there isn't enough free disk space.".to_string()));
     assert_eq!(banner(cx, &view), failed);
     cx.executor().advance_clock(std::time::Duration::from_secs(60));
     draw(cx, window);
     assert_eq!(banner(cx, &view), failed, "stays until it is closed");
-    export(cx, "Lid.step", true);
+    // A writer that only says that it failed: the reason is looked up.
+    export(cx, "gone/Lid.step", Some(anyhow::anyhow!("could not write STEP file")));
+    assert_eq!(banner(cx, &view), Some((true, "Lid.step could not be exported: the folder no longer exists.".to_string())));
+    export(cx, "Lid.step", Some(anyhow::anyhow!("The part has no faces")));
+    assert_eq!(banner(cx, &view), Some((true, "Lid.step could not be exported: The part has no faces.".to_string())));
+    export(cx, "Lid.step", None);
     assert_eq!(banner(cx, &view), said(&done.replace("Plate", "Lid")), "the name the user gave it");
 }
 

@@ -620,7 +620,7 @@ fn custom_text(s: &ExportSettings, f: &CustomField) -> String {
 /// A Bootstrap modal checkbox (live document/80): a 14 px box (1 px gray,
 /// radius 3; checked blue with a white check), 8 px gap, 14 px `#333` label.
 pub(super) fn modal_checkbox(id: &'static str, label: &'static str, on: bool) -> Stateful<Div> {
-    checkbox_row(id, label, on, false).cursor_pointer()
+    noshape_ui::check_item(checkbox_row(id, label, on, false).cursor_pointer())
 }
 
 /// [`modal_checkbox`] greyed out, its value fixed (live's URDF export 1.223: Include hidden instances, checked): a

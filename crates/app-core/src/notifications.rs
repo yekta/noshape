@@ -307,6 +307,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                         .text_color(pal.text)
                         .child(noshape_ui::page_switch(div().w(noshape_ui::text_width(26.)).h(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).bg(if only_unread { blue } else { noshape_ui::role::border_swatch() }).child(div().size(noshape_ui::length::glyph_xs()).mt(noshape_ui::spaced(2.)).rounded(noshape_ui::round()).bg(noshape_ui::role::text_on_accent()).when(only_unread, |d| d.ml(noshape_ui::spaced(14.))).when(!only_unread, |d| d.ml(noshape_ui::spaced(2.)))), only_unread))
                         .child("Only show unread")
+                        .map(noshape_ui::check_item)
                         .on_click(|_, _, cx| update(cx, |s| s.only_unread = !s.only_unread)),
                 )
                 .child(

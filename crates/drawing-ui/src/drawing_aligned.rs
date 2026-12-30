@@ -225,7 +225,7 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(if active { noshape_ui::role::border_pane_active() } else { noshape_ui::role::border_divider() })
                 .bg(if active { noshape_ui::role::surface_callout() } else { noshape_ui::role::surface_panel() })
-                .map(|e| noshape_ui::pane_picks(e, active))
+                .map(|e| noshape_ui::answering(noshape_ui::pane_picks(e, active), active || !editing))
                 .when(!done, |e| e.child(div().text_size(noshape_ui::text_step(12.)).text_color(caption).child(title)))
                 .when(done, |e| {
                     e.child(div().text_size(noshape_ui::text_step(10.)).text_color(caption).child(title))
@@ -294,7 +294,7 @@ impl DrawingEditor {
                         .p(noshape_ui::spaced(3.))
                         .joined()
                         .gap(noshape_ui::between(6.))
-                        .child(div().mt(noshape_ui::spaced(1.)).mb(noshape_ui::spaced(1.)).h(noshape_ui::md(25.)).flex().items_end().border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box).child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()))
+                        .child(div().mt(noshape_ui::spaced(1.)).mb(noshape_ui::spaced(1.)).h(noshape_ui::md(25.)).flex().items_end().border_b_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::input_box).child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).appearance(false).small()))
                         .child(query("da-center", "Center", 0, cx))
                         .child(
                             h_flex()
@@ -341,7 +341,7 @@ impl DrawingEditor {
                                     .text_size(noshape_ui::text_step(12.))
                                     .border_1()
                                     .border_color(if picking { pal.accent } else { noshape_ui::role::border_frame() })
-                                    .when(picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::pane_picks(d, picking))
+                                    .when(picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::answering(noshape_ui::pane_picks(d, picking), picking))
                                     .cursor_pointer()
                                     .child(if n_excl == 0 { "Select parts".to_string() } else { format!("{n_excl} part{}", if n_excl == 1 { "" } else { "s" }) })
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

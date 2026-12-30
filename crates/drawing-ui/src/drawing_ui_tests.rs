@@ -4976,6 +4976,24 @@ fn in_the_new_look_hatch_fits_the_smallest_window(cx: &mut TestAppContext) {
     assert!(settings.size.height >= px(200.), "{settings:?} shows several settings at once");
 }
 
+/// The hint of Adjust linestyle's empty field stays inside the field, however long it is.
+#[gpui::test]
+fn in_the_new_look_adjust_linestyles_hint_stays_in_its_field(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_adjust_linestyles_hint_stays_in_its_field", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "linestyle-hint");
+    let view = cx.update(|cx| editor.read(cx).drawing.sheets[0].views[0].id);
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_linestyle(view, w, cx))).unwrap();
+    draw(cx, window);
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (field, hint) = (at("ls-edges"), at("ls-edges-hint"));
+    let side = px(noshape_ui::field_room(0.));
+    assert!(hint.left() >= field.left() + side && hint.right() <= field.right() - side, "{hint:?} runs over {field:?}");
+    assert!(hint.top() >= field.top() && hint.bottom() <= field.bottom(), "{hint:?} is higher than {field:?}");
+}
+
 /// A BOM's long source ends before the arrow of its field, and most of the field is the name's.
 #[gpui::test]
 fn a_bom_tables_long_source_ends_before_its_arrow(cx: &mut TestAppContext) {
@@ -5076,7 +5094,7 @@ fn every_box_of_the_drawing_stands_on_the_scale(cx: &mut TestAppContext) {
     let (window, editor) = drawing(cx, "new-look-scale");
     // The app gives the library's menus our look at its start.
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).above_tabs(px(noshape_ui::page_end()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).above_tabs(px(noshape_ui::page_end()));
     draw(cx, window);
     ruler.measure_hovered(cx, window, "the window", draw);
     ruler.measure_tools_alone(cx, window, draw, |cx| {
@@ -5142,7 +5160,7 @@ fn every_box_of_the_drawings_filled_dialogs_stands_on_the_scale(cx: &mut TestApp
     note_painted_texts();
     let (window, editor) = drawing(cx, "new-look-filled");
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).above_tabs(px(noshape_ui::page_end()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).above_tabs(px(noshape_ui::page_end()));
     draw(cx, window);
     real_sheet(cx, window, &editor);
     let view = cx.update(|cx| editor.read(cx).current_sheet().views.first().map(|v| v.id));

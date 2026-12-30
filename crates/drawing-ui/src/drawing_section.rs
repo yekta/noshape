@@ -451,7 +451,7 @@ impl DrawingEditor {
                                 cx.stop_propagation();
                                 this.cancel(cx);
                             }
-                        })).flex().items_end().map(|d0| if d.label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small())))
+                        })).flex().items_end().map(|d0| if d.label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).appearance(false).small())))
                         .child(
                             h_flex()
                                 .mt(noshape_ui::spaced(if noshape_ui::floating() { 8. } else { 5. }))
@@ -538,7 +538,7 @@ impl DrawingEditor {
                                                 cx.stop_propagation();
                                                 window.focus(&this.focus, cx);
                                             }
-                                        })).child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().map(noshape_ui::kit_field)))
+                                        })).child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).small().map(noshape_ui::kit_field)))
                                         .child(
                                             div()
                                                 .id("ds-opposite")
@@ -614,7 +614,7 @@ impl DrawingEditor {
                                 ),
                             )
                         })
-                        .when_some(d.depth.as_ref().map(|x| x.0.clone()).filter(|_| !d.up_to), |e, st| e.child(h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).gap(noshape_ui::between(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().map(noshape_ui::kit_field)))))
+                        .when_some(d.depth.as_ref().map(|x| x.0.clone()).filter(|_| !d.up_to), |e, st| e.child(h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).gap(noshape_ui::between(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).small().map(noshape_ui::kit_field)))))
                         .when(d.depth.is_some() && d.up_to, |e| {
                             // Live: the field reads "Depth of section cut", a pick a "Point" chip.
                             let label = if d.depth_ref.is_some() { "Point" } else { "Depth of section cut" };
@@ -632,7 +632,7 @@ impl DrawingEditor {
                                     .text_size(noshape_ui::text_step(12.))
                                     .border_1()
                                     .border_color(if on { pal.accent } else { noshape_ui::role::border_frame() })
-                                    .when(on, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::pane_picks(d, on))
+                                    .when(on, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::answering(noshape_ui::pane_picks(d, on), on))
                                     .cursor_pointer()
                                     .child(label)
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -654,7 +654,7 @@ impl DrawingEditor {
                                     .map(crate::drawing_chrome::check_line)
                                     .child(crate::drawing_chrome::DrCheckbox::new("ds-offset").label("Offset").checked(d.offset.is_some()).on_click(cx.listener(|this, v: &bool, w, cx| this.toggle_section_offset(*v, w, cx))))
                                     .when_some(d.offset.as_ref().map(|x| x.0.clone()), |e, st| {
-                                        e.child(div().id("ds-offset-in").flex_1().tooltip(crate::ui::tooltip("Offset distance")).child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().map(noshape_ui::kit_field))).child(
+                                        e.child(div().id("ds-offset-in").flex_1().tooltip(crate::ui::tooltip("Offset distance")).child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).small().map(noshape_ui::kit_field))).child(
                                             div()
                                                 .id("ds-offset-flip")
                                                 .size(noshape_ui::md(24.))
@@ -709,7 +709,7 @@ impl DrawingEditor {
                                     .text_size(noshape_ui::text_step(12.))
                                     .border_1()
                                     .border_color(if on { pal.accent } else { noshape_ui::role::border_frame() })
-                                    .when(on, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::pane_picks(d, on))
+                                    .when(on, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::answering(noshape_ui::pane_picks(d, on), on))
                                     .cursor_pointer()
                                     .child(if n == 0 { "Select parts".to_string() } else { format!("{n} part{}", if n == 1 { "" } else { "s" }) })
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

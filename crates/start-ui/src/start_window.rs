@@ -2089,19 +2089,22 @@ impl StartView {
             }));
         }
         let (v, p2) = (view.clone(), paths.first().cloned().unwrap_or_default());
-        col.child(
-            h_flex()
-                .id("label-create")
-                .h(noshape_ui::md(31.))
-                .gap(px(noshape_ui::icon_gap(6.)))
-                .pl(side(20.))
-                .map(noshape_ui::start_panel_section)
-                .cursor_pointer()
-                .child(os::label_add_icon(20., pal.text, cx))
-                .child(div().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(pal.text).child("Create new label"))
-                .on_click(move |_, window, cx| v.update(cx, |t, cx| t.create_label(Some(p2.clone()), window, cx))),
-        )
-        .into_any_element()
+        let create = h_flex()
+            .id("label-create")
+            .h(noshape_ui::md(31.))
+            .gap(px(noshape_ui::icon_gap(6.)))
+            .pl(side(20.))
+            .cursor_pointer()
+            .child(os::label_add_icon(20., pal.text, cx))
+            .child(div().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(pal.text).child("Create new label"))
+            .on_click(move |_, window, cx| v.update(cx, |t, cx| t.create_label(Some(p2.clone()), window, cx)));
+        // In the new look the row lights up under the line, not with it.
+        let create = if noshape_ui::floating() {
+            noshape_ui::start_panel_section(div().pt(px(noshape_ui::t().space.xs))).child(noshape_ui::fold_title(create, side(20.))).into_any_element()
+        } else {
+            noshape_ui::start_panel_section(create).into_any_element()
+        };
+        col.child(create).into_any_element()
     }
 
     /// The Labels section of the left nav: "Labels" with its caret and the
@@ -2346,6 +2349,8 @@ impl StartView {
                                 .gap(px(noshape_ui::icon_gap(6.)))
                                 .cursor_pointer()
                                 .map(noshape_ui::start_panel_heading)
+                                .map(|d| noshape_ui::fold_title(d, noshape_ui::text_inset()))
+                                .when(noshape_ui::floating(), |d| d.h(noshape_ui::xs(20.)).rounded(px(noshape_ui::t().size.xs.radius)))
                                 .child(crate::ui::fold_arrow(self.details_labels_open, os::glyph(if self.details_labels_open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text)))
                                 .child("Document labels")
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -2530,6 +2535,7 @@ impl StartView {
                                 .cursor_pointer()
                                 .child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text_muted)))
                                 .child(if open { "Hide changes…" } else { "Show changes…" })
+                                .map(noshape_ui::check_item)
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     cx.stop_propagation();
                                     let key = (p1.clone(), i);
@@ -3619,6 +3625,12 @@ impl StartView {
         )
     }
 
+    fn toggle_column(&mut self, i: usize, cx: &mut Context<Self>) {
+        self.columns[i].1 = !self.columns[i].1;
+        self.save_prefs();
+        cx.notify();
+    }
+
     /// The buttons at the right of the Folders row (live documents/94–98):
     /// sort ▾ (Name: A → Z, Name: Z → A, Last modified; grid view only),
     /// grid (tiles, default) and list. They act on the folders only.
@@ -3948,7 +3960,7 @@ impl StartView {
                 .h(noshape_ui::lg(40.))
                 .px(noshape_ui::room(8.))
                 .gap(noshape_ui::room(8.))
-                .child(div().id("cols-all").map(|d| crate::ui_script::mark(d, || "checkbox:All columns".into())).cursor_pointer().child(box_(all, on > 0)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                .child(div().id("cols-all").map(|d| crate::ui_script::mark(d, || "checkbox:All columns".into())).cursor_pointer().child(noshape_ui::answering_check(box_(all, on > 0), all || on > 0)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     for c in this.columns.iter_mut() {
                         c.1 = !all;
                     }
@@ -3961,6 +3973,11 @@ impl StartView {
             if !q.is_empty() && !c.label().to_lowercase().contains(&q) {
                 continue;
             }
+            let check = div()
+                .id(("col-check", i))
+                .map(|d| crate::ui_script::mark(d, || format!("checkbox:{}", c.label())))
+                .child(box_(shown, false))
+                .when(!noshape_ui::floating(), |d| d.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle_column(i, cx))));
             panel = panel.child(
                 h_flex()
                     .id(("col-row", i))
@@ -3969,11 +3986,8 @@ impl StartView {
                     .gap(noshape_ui::room(8.))
                     .text_size(noshape_ui::text_step(14.))
                     .text_color(pal.text)
-                    .child(div().id(("col-check", i)).map(|d| crate::ui_script::mark(d, || format!("checkbox:{}", c.label()))).cursor_pointer().child(box_(shown, false)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        this.columns[i].1 = !this.columns[i].1;
-                        this.save_prefs();
-                        cx.notify();
-                    })))
+                    .when(noshape_ui::floating(), |d| noshape_ui::lit(noshape_ui::list_item(d)).cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle_column(i, cx))))
+                    .child(check)
                     .child(
                         div()
                             .id(("col-grip", i))
@@ -4266,9 +4280,10 @@ impl StartView {
                                 // Live docs-page-gaps-1122: "Click to open <name>." above the name.
                                 let name = if d.trashed { name } else { crate::ui::with_user_tip(name, format!("Click to open {}.", d.name), crate::ui::TipSide::Above) };
                                 name
-                                    .min_w_0()
+                                    .min_w(noshape_ui::xs(0.))
                                     .truncate()
                                     .text_color(if d.broken { pal.warning } else { pal.text })
+                                    .when(noshape_ui::floating() && !d.trashed, |name| name.hover(|name| name.underline()))
                                     // A search's match bold in the name (live2 doc-feel-1119 L08).
                                     .child(crate::ui::user_text(d.name.clone()).with_highlights(bold_match(&d.name, &self.query)))
                                     .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {
@@ -4467,6 +4482,7 @@ impl StartView {
                                 .cursor_pointer()
                                 .font_weight(noshape_ui::bold())
                                 .underline()
+                                .map(noshape_ui::underlined_words)
                                 .child("Learning Center.")
                                 .on_click(|_, _, cx| noshape_app_core::help::open("noshape help", cx)),
                         )
@@ -5049,6 +5065,7 @@ pub fn folder_link(id: &'static str, path: PathBuf, reveal: bool) -> Stateful<Di
         .min_w_0()
         .truncate()
         .cursor_pointer()
+        .when(noshape_ui::floating(), |d| d.line_height(noshape_ui::xs(20.)))
         .text_color(p().link)
         .hover(|d| d.underline())
         .child(crate::file_dialogs::display_path(&path))

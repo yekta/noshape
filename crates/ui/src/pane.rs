@@ -227,6 +227,35 @@ pub fn tool_ink(own: impl Into<Hsla>) -> Hsla {
 
 /// One of a few pictures to choose from, `on` when chosen.
 pub fn page_tile(cell: Stateful<Div>, on: bool) -> Stateful<Div> {
+    answering(still_tile(cell, on), on)
+}
+
+/// What is one click as a whole, a little stronger than its own fill under the pointer; not while it `stands` lit.
+pub fn answering<E: InteractiveElement + Styled>(mut cell: E, stands: bool) -> E {
+    if !floating() || stands {
+        return cell;
+    }
+    let fill = pointed_fill(&mut cell);
+    cell.hover(move |d| d.bg(fill))
+}
+
+/// [`answering`] for a part of the click target `group`, wherever in it the pointer is.
+pub fn answering_with(mut cell: Stateful<Div>, group: &'static str, stands: bool) -> Stateful<Div> {
+    if !floating() || stands {
+        return cell;
+    }
+    let fill = pointed_fill(&mut cell);
+    cell.hover(move |d| d.bg(fill)).group_hover(group, move |d| d.bg(fill))
+}
+
+fn pointed_fill(cell: &mut impl Styled) -> Hsla {
+    let hover = paint(t().state.hover);
+    let own = cell.style().background.as_ref().and_then(|fill| fill.color().and_then(|fill| fill.as_solid()));
+    own.filter(|own| own.a > 0.).map_or(hover, |own| own.blend(hover))
+}
+
+/// A [`page_tile`] that can't be chosen now.
+pub fn still_tile(cell: Stateful<Div>, on: bool) -> Stateful<Div> {
     if !floating() {
         return cell;
     }
@@ -253,6 +282,11 @@ pub fn pane_button<E: Styled>(mut button: E) -> E {
 pub fn pane_switch<E: Styled>(button: E, on: bool) -> E {
     let button = pane_button(button);
     if on && floating() { button.bg(paint(t().shell.rail_on)) } else { button }
+}
+
+/// A [`pane_switch`] that is a button: while it is off, it changes under the pointer.
+pub fn pane_toggle(button: Stateful<Div>, on: bool) -> Stateful<Div> {
+    if on { pane_switch(button, true) } else { pane_push(button, true) }
 }
 
 /// A [`pane_button`] that changes under the pointer while it `answers`: usable, and not lit as a switch that is on. Classic's don't.
@@ -504,6 +538,13 @@ pub fn page_swatch<E: Styled>(mut swatch: E, hex: u32) -> E {
     let edge = line.unwrap_or_else(|| paint(t.border.control));
     let corner = if crate::own_height(&mut swatch).is_some_and(|h| h >= t.size.control) { t.radius.control } else { t.radius.small };
     swatch.bg(paint(noshape_theme::Color::rgb(hex))).rounded(px(corner)).border(px(t.size.border)).border_color(edge)
+}
+
+/// A [`page_swatch`] that is a button: its line is stronger under the pointer.
+pub fn swatch_button(swatch: Stateful<Div>, hex: u32) -> Stateful<Div> {
+    let swatch = page_swatch(swatch, hex);
+    let line = paint(t().text.primary);
+    if floating() { swatch.hover(move |d| d.border_color(line)) } else { swatch }
 }
 
 /// A menu or list of choices with a screen's own box: its lines are [`crate::list_item`]s.
@@ -874,6 +915,21 @@ pub fn pane_fold<E: Styled + ParentElement>(bar: E) -> E {
     }
     let bar = bar.relative().px(line_side()).text_size(px(t().font.size.body));
     bar.bg(gpui_kit::transparent_black()).shadow(Vec::new()).border(px(0.)).child(line_between(line_side()).top_0())
+}
+
+/// A [`pane_fold`] that folds: it lights up as a whole.
+pub fn pane_fold_row(bar: Stateful<Div>) -> Stateful<Div> {
+    lined_row(pane_fold(bar))
+}
+
+/// A row beside a line of its card that takes the click as a whole: what lights up is as high as a list's row and stays
+/// clear of the line; Classic keeps the row as it came.
+pub fn lined_row(row: Stateful<Div>) -> Stateful<Div> {
+    if !floating() {
+        return row;
+    }
+    let (t, room) = (t(), px(t().space.xs));
+    crate::lit(row.h(px(t.size.row) + room * 2.).rounded(px(t.size.md.radius)).shape_inset(px(t.row.side), room))
 }
 
 pub(crate) fn line_between(side: gpui_kit::Pixels) -> Div {

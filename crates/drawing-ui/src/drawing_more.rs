@@ -873,7 +873,7 @@ impl DrawingEditor {
                         .text_size(noshape_ui::text_step(10.5))
                         .border_1()
                         .border_color(if on { pal.accent } else { noshape_ui::role::border_frame() })
-                        .when(on, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::line_picks(d, on))
+                        .when(on, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::answering(noshape_ui::line_picks(d, on), on))
                         .cursor_pointer()
                         .child(if n == 0 { "Select parts".to_string() } else { format!("{n} part{}", if n == 1 { "" } else { "s" }) })
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -911,12 +911,12 @@ impl DrawingEditor {
                     })
                     .collect();
                 let mut rows = vec![
-                    Self::label_row("Label", Input::new(label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().w(noshape_ui::length::label_md()).map(noshape_ui::kit_field).into_any_element()),
+                    Self::label_row("Label", Input::new(label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).small().w(noshape_ui::length::label_md()).map(noshape_ui::kit_field).into_any_element()),
                     Self::label_row("Target area", Button::new("dr-dt-area").label(AREAS[area]).small().map(noshape_ui::outlined).dropdown_caret(true).os_dropdown_menu("dr-dt-area-dd", true, move |m, w, cx| fill_os_menu(m, &entries, &ed, w, cx)).into_any_element()),
                 ];
                 match area {
-                    1 => rows.push(Self::label_row("Diameter", h_flex().gap(noshape_ui::room(7.)).child(Input::new(width).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(noshape_ui::text_width(70.)).map(noshape_ui::kit_field)).child(div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_faint).child(units)).into_any_element())),
-                    2 => rows.push(Self::label_row("Width × height", h_flex().gap(noshape_ui::room(3.5)).child(Input::new(width).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(noshape_ui::length::field_xs()).map(noshape_ui::kit_field)).child(Input::new(height).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().w(noshape_ui::length::field_xs()).map(noshape_ui::kit_field)).child(div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_faint).child(units)).into_any_element())),
+                    1 => rows.push(Self::label_row("Diameter", h_flex().gap(noshape_ui::room(7.)).child(Input::new(width).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).xsmall().w(noshape_ui::text_width(70.)).map(noshape_ui::kit_field)).child(div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_faint).child(units)).into_any_element())),
+                    2 => rows.push(Self::label_row("Width × height", h_flex().gap(noshape_ui::room(3.5)).child(Input::new(width).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).xsmall().w(noshape_ui::length::field_xs()).map(noshape_ui::kit_field)).child(Input::new(height).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).xsmall().w(noshape_ui::length::field_xs()).map(noshape_ui::kit_field)).child(div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_faint).child(units)).into_any_element())),
                     _ => {}
                 }
                 ("Datum target", rows)

@@ -8839,7 +8839,7 @@ fn every_box_of_the_assembly_stands_on_the_scale(cx: &mut TestAppContext) {
     let (window, _view) = pattern_assembly(cx, "new-look-scale");
     // The app gives the library's menus our look at its start.
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).above_tabs(px(noshape_ui::page_end()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).above_tabs(px(noshape_ui::page_end()));
     draw(cx, window);
     let origin = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("asm-origin-row").expect("the Origin's row");
     ruler.list(Some(origin));
@@ -9089,7 +9089,7 @@ fn every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale(cx: &mut TestAppC
         }),
     ];
     cx.update(gpui_kit::init);
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).above_tabs(px(noshape_ui::page_end()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).above_tabs(px(noshape_ui::page_end()));
     for (k, (what, open)) in dialogs.into_iter().enumerate() {
         let path = pattern_document(cx, &format!("menu-dialog-{k}"));
         let (window, view) = open_assembly_with_front(cx, &path);
@@ -9168,7 +9168,7 @@ fn every_box_of_a_configuration_in_insert_stands_on_the_scale(cx: &mut TestAppCo
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
     assert!(named(cx), "the configuration's switch");
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).above_tabs(px(noshape_ui::page_end()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).above_tabs(px(noshape_ui::page_end()));
     ruler.measure(cx, window, "a configuration in Insert");
     ruler.measure_hovered(cx, window, "a configuration in Insert, hovered", draw);
     cx.update_window(window, |_, w, cx| {
@@ -9494,6 +9494,9 @@ fn the_configurations_boxs_switches_end_their_rows(cx: &mut TestAppContext) {
     for right in ends.iter().chain(&rows).map(|b| b.right()) {
         assert!((right - end).abs() < px(0.5), "a row or a field ends at {right:?}, the split button at {end:?}");
     }
+    // As in a Part Studio's box.
+    let (row_h, gap) = (px(noshape_ui::setting_row(0.)), px(noshape_ui::row_gap(0.)));
+    assert_eq!((rows[0].top() - split.top(), rows[1].top() - rows[0].top()), (row_h + gap / 2., row_h));
     let size = &noshape_ui::t().size;
     let inset = px((size.row - size.xs.height) / 2.);
     let shapes = vcx.filled_shapes();

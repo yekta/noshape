@@ -398,7 +398,7 @@ impl PartStudioView {
             .collect();
         let empty = chips.is_empty();
         let field = if noshape_ui::floating() {
-            crate::os_ui::query_box("cs-selection", "Selection", true, chips).track_focus(&cs.focus).mt(px(noshape_ui::row_gap(5.)))
+            crate::os_ui::query_box("cs-selection", "Selection", true, chips).track_focus(&cs.focus).cursor_default().mt(px(noshape_ui::row_gap(5.)))
         } else {
             v_flex()
                 .id("cs-selection")
@@ -431,6 +431,7 @@ impl PartStudioView {
             .px(noshape_ui::spaced(4.))
             .gap(noshape_ui::check_gap(4.))
             .cursor_pointer()
+            .map(noshape_ui::check_field)
             .child(
                 div()
                     .size(noshape_ui::length::glyph_sm())
@@ -576,6 +577,7 @@ impl PartStudioView {
                     .pl(noshape_ui::spaced(6.))
                     .bg(noshape_ui::role::surface_panel())
                     .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
+                    .map(|d| noshape_ui::answering(d, false))
                     .cursor_pointer()
                     .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_strong()).child(kind_label(current)))
                     // Live 54b: an 8 x 5 px #777 caret, its right end 6 px in from the select's.

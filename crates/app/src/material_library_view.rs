@@ -199,6 +199,7 @@ impl Render for MaterialLibraryView {
             .child(
                 th(None)
                     .id("ml-sort")
+                    .map(noshape_ui::sort_name)
                     .cursor_pointer()
                     .child(div().flex_1().child("Name"))
                     .child(crate::ui::sort_mark(sort.map(|up| !up), os::glyph(if sort == Some(false) { os::GLYPH_CARET } else { os::GLYPH_CARET_UP }, 8., if sort.is_some() { pal.text } else { pal.text_faint })))

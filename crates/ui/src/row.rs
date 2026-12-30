@@ -65,6 +65,11 @@ pub fn tree_title(own: f32) -> Pixels {
     if floating() { px(t().space.sm) } else { spaced(own) }
 }
 
+/// The room after the last small button of a list's title row: its icon stands under a [`crate::search_toggle`]'s.
+pub fn tree_title_end(own: f32) -> Pixels {
+    if floating() { px((t().search.height - t().size.sm.height) / 2.) } else { spaced(own) }
+}
+
 /// The line under a row that belongs with the selected one, over the row's last pixel: a border would move its text.
 pub fn related_line() -> Div {
     // Inside the row's round corners.

@@ -1,6 +1,6 @@
-use crate::{Glyph, field_fill, glyph, inside, line, medium, paint, t};
+use crate::{Glyph, field_fill, floating, glyph, inside, line, medium, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, SharedString, Stateful, Styled as _, div, px};
+use gpui_kit::{AnyElement, Div, ElementId, Hsla, InteractiveElement as _, IntoElement, ParentElement as _, SharedString, Stateful, Styled as _, div, px};
 use noshape_theme::FieldLabel;
 
 /// The box of a text, number or quantity field; the caller puts its input inside. `error` outlines it whether or not it
@@ -27,6 +27,11 @@ pub fn field(focused: bool, error: bool) -> Div {
 /// What a field shows when nothing is being typed: its value, or the placeholder.
 pub fn field_text(value: impl Into<SharedString>, placeholder: bool) -> Div {
     div().flex_1().min_w_0().truncate().when(placeholder, |d| d.text_color(paint(t().text.faint))).child(value.into())
+}
+
+/// The colour of a placeholder in a field a screen draws itself, `own` in Classic.
+pub fn placeholder_ink(own: Hsla) -> Hsla {
+    if floating() { paint(t().text.faint) } else { own }
 }
 
 /// A field that opens a list.

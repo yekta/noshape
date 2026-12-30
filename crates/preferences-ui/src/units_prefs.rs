@@ -221,6 +221,7 @@ impl Render for UnitsPrefsView {
                                     .id("units-learn-more")
                                     .text_color(crate::theme::p().link)
                                     .underline()
+                                    .map(noshape_ui::underlined_words)
                                     .cursor_pointer()
                                     .child("Learn more about default units.")
                                     .map(|d| crate::ui_script::mark(d, || "button:Units › Learn more about default units.".into()))

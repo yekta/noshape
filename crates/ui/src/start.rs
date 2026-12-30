@@ -229,7 +229,7 @@ pub fn start_split_button(target: Stateful<Div>, arrow: impl IntoElement) -> Sta
     let hover = paint(t().state.hover.over(t().surface.raised));
     let button = div().w(px(w)).h(px(h)).flex().items_center().justify_center().rounded(px(h / 2.)).bg(paint(t().surface.raised));
     let button = button.border(px(t().size.border)).border_color(paint(t().border.subtle)).group_hover(SPLIT_GROUP, move |d| d.bg(hover));
-    target.group(SPLIT_GROUP).child(button.child(arrow))
+    target.h(px(t().size.xs.height)).group(SPLIT_GROUP).child(button.child(arrow))
 }
 
 /// The panel beside the page, and the band with its title.

@@ -161,7 +161,7 @@ impl DrawingEditor {
                 .child(
                     v_flex()
                         .p(noshape_ui::spaced(3.))
-                        .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::spaced(1.)).border_b_1().border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).appearance(false).small().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).pl(noshape_ui::typed_side(3.)))))
+                        .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::spaced(1.)).border_b_1().border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).appearance(false).small().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).pl(noshape_ui::typed_side(3.)))))
                         .child(h_flex().mt(noshape_ui::spaced(3.)).map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("auxe-normal", "Normal", 0, cx)).child(tab("auxe-inline", "In line", 1, cx)).child(tab("auxe-axis", "Axis", 2, cx)))
                         .child(
                             h_flex()
@@ -309,7 +309,7 @@ impl DrawingEditor {
                 .child(
                     v_flex()
                         .p(noshape_ui::spaced(3.))
-                        .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::spaced(1.)).border_b_1().border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).appearance(false).small().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).pl(noshape_ui::typed_side(3.)))))
+                        .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::spaced(1.)).border_b_1().border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).appearance(false).small().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).pl(noshape_ui::typed_side(3.)))))
                         .child(h_flex().mt(noshape_ui::spaced(3.)).map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("aux-normal", "Normal", 0, cx)).child(tab("aux-inline", "In line", 1, cx)).child(tab("aux-axis", "Axis", 2, cx)))
                         .child(
                             h_flex()

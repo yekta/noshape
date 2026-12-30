@@ -17,7 +17,7 @@ pub fn title_bar(classic: impl FnOnce(TitleBar) -> TitleBar) -> TitleBar {
 /// The mark and the name at the start of a [`title_bar`]. `mark` draws the mark in the size given.
 pub fn logo<M: IntoElement>(id: &'static str, mark: impl FnOnce(f32) -> M) -> Stateful<Div> {
     let t = t();
-    let ring = t.size.focus_ring;
+    let (ring, hover) = (t.size.focus_ring, paint(t.state.hover));
     div()
         .id(id)
         .flex()
@@ -34,6 +34,7 @@ pub fn logo<M: IntoElement>(id: &'static str, mark: impl FnOnce(f32) -> M) -> St
                 .border(px(ring))
                 .border_color(transparent_black())
                 .focus_visible(|s| s.border_color(paint(t.border.focus)))
+                .hover(move |s| s.bg(hover))
         })
         .child(mark(t.shell.brand_mark))
         .child(brand().child("Noshape"))

@@ -398,6 +398,47 @@ fn every_page_of_company_settings_opens_in_every_theme(cx: &mut TestAppContext) 
     }
 }
 
+/// The sample revision list tells that it was written, with a button that shows the file and goes with the banner after
+/// 10 s, or why it was not, until its ×.
+#[gpui::test]
+fn the_sample_revision_list_says_where_it_went(cx: &mut TestAppContext) {
+    use crate::company_settings::{Section, show};
+    use crate::prefs_general::shown_toast;
+    cx.update(gpui_kit::init);
+    register_hooks();
+    cx.update(|cx| show(Section::ReleaseManagement, cx));
+    let window = *cx.windows().first().expect("its window");
+    let button = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("bubble-link").is_some()
+    };
+    let dir = noshape_ui_test_support::test_dir("noshape-release-sample-list");
+    let good = dir.join("sample.txt");
+    cx.update(|cx| crate::release_prefs::write_sample(good.clone(), cx));
+    cx.run_until_parked();
+    assert!(std::fs::read_to_string(&good).unwrap().starts_with("R01\nR02\n"));
+    let said = format!("sample.txt was exported successfully. {}", crate::file_dialogs::show_in_folder_label());
+    assert_eq!(cx.update(|cx| shown_toast(cx)), Some(said));
+    assert!(button(cx));
+    cx.executor().advance_clock(std::time::Duration::from_secs(11));
+    cx.run_until_parked();
+    assert_eq!(cx.update(|cx| shown_toast(cx)), None);
+
+    let gone = dir.join("no such folder").join("sample.txt");
+    cx.update(|cx| crate::release_prefs::write_sample(gone, cx));
+    cx.run_until_parked();
+    let failed = Some("sample.txt could not be exported: the folder no longer exists.".to_string());
+    assert_eq!(cx.update(|cx| shown_toast(cx)), failed);
+    assert!(!button(cx));
+    cx.executor().advance_clock(std::time::Duration::from_secs(60));
+    cx.run_until_parked();
+    assert_eq!(cx.update(|cx| shown_toast(cx)), failed, "until it is closed");
+    let close = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("bubble-x").expect("its ×").center();
+    let mut window_cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    window_cx.simulate_click(close, gpui_kit::Modifiers::default());
+    assert_eq!(cx.update(|cx| shown_toast(cx)), None);
+}
+
 /// Every item of company settings' pages has one of the five sizes, at rest and under the pointer (docs/DESIGN.md).
 #[gpui::test]
 fn every_box_of_company_settings_stands_on_the_scale(cx: &mut TestAppContext) {
@@ -407,7 +448,7 @@ fn every_box_of_company_settings_stands_on_the_scale(cx: &mut TestAppContext) {
     use crate::company_settings::{Section, show};
     cx.update(gpui_kit::init);
     register_hooks();
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).is_a_page();
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).is_a_page();
     for section in Section::ALL {
         cx.update(|cx| show(section, cx));
         let window = *cx.windows().first().expect("its window");
@@ -427,7 +468,7 @@ fn every_box_of_a_release_dialog_stands_on_the_scale(cx: &mut TestAppContext) {
     let (window, _, _) = dialog(cx, "on-scale", Mode::Release, "R1");
     // The app gives the library's menus our look at its start.
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills());
     ruler.measure(cx, window, "the dialog");
     ruler.measure_hovered(cx, window, "hovered", draw);
     ruler.assert_on_scale();
@@ -447,7 +488,7 @@ fn every_box_of_add_items_to_release_stands_on_the_scale(cx: &mut TestAppContext
     cx.update_window(window, |_, w, cx| crate::release_dialog::open_add_items(doc, Vec::new(), |_, _, _| (), w, cx)).unwrap();
     cx.run_until_parked();
     draw(cx, window);
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills());
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills());
     ruler.measure(cx, window, "Add items");
     ruler.measure_sources(cx, window, "Add items", draw);
     ruler.assert_on_scale();

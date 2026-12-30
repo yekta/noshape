@@ -281,6 +281,14 @@ impl DrawingEditor {
         });
     }
 
+    /// Ticks or unticks a document of Selective update.
+    fn check_reference(&mut self, row: usize, on: bool, cx: &mut Context<Self>) {
+        if let Some(m) = &mut self.ref_manager {
+            if on { m.checked.insert(row) } else { m.checked.remove(&row) };
+        }
+        cx.notify();
+    }
+
     /// Update all / Update selected: no message; the panel stays open and
     /// lists what is still behind (live 297, assembly 606–607).
     fn apply_ref_manager(&mut self, cx: &mut Context<Self>) {
@@ -336,22 +344,19 @@ impl DrawingEditor {
             let checked = m.checked.contains(&i);
             let labels: Vec<String> = d.choices.iter().map(|c| c.0.clone()).collect();
             let own = d.path.is_none();
+            let new = noshape_ui::floating();
+            let mut tick = crate::drawing_chrome::DrCheckbox::new(("rm-check", i)).native().checked(checked);
+            if !new {
+                tick = tick.on_click(cx.listener(move |this, v: &bool, _, cx| this.check_reference(i, *v, cx)));
+            }
             list = list.child(
                 h_flex()
+                    .id(("rm-row", i))
                     .h(noshape_ui::lg(40.))
-                    .my(noshape_ui::spaced(2.))
-                    .when(tab == 1, |r| {
-                        r.child(div().w(noshape_ui::spaced(19.)).pl(noshape_ui::spaced(4.)).map(|e| runner_marks(e, "checkbox:", &d.name, own)).child(crate::drawing_chrome::DrCheckbox::new(("rm-check", i)).native().checked(checked).on_click(cx.listener(move |this, v: &bool, _, cx| {
-                            if let Some(m) = &mut this.ref_manager {
-                                if *v {
-                                    m.checked.insert(i);
-                                } else {
-                                    m.checked.remove(&i);
-                                }
-                            }
-                            cx.notify();
-                        }))))
-                    })
+                    .when(!new, |r| r.my(noshape_ui::spaced(2.)))
+                    .map(|r| noshape_ui::picture_row(r, 3., tab == 1))
+                    .when(new && tab == 1, |r| r.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.check_reference(i, !checked, cx))))
+                    .when(tab == 1, |r| r.child(div().w(noshape_ui::spaced(19.)).pl(noshape_ui::spaced(4.)).map(|e| runner_marks(e, "checkbox:", &d.name, own)).child(tick)))
                     .child(div().w(noshape_ui::text_width(70.)).h(noshape_ui::lg(40.)).px(noshape_ui::spaced(2.)).flex_none().flex().items_center().justify_center().child(match d.thumbnail.clone() {
                         Some(img) => gpui_kit::img(img).w(noshape_ui::spaced(66.)).h(px(noshape_ui::t().picture.height)).object_fit(ObjectFit::Contain).into_any_element(),
                         None => crate::assets::icon("document", 32., cx).into_any_element(),
@@ -370,7 +375,7 @@ impl DrawingEditor {
                             div()
                                 .id(SharedString::from(format!("rm-graph-{i}")))
                                 .map(|e| runner_marks(e, "button:Version graph:", &d.name, own))
-                                .mr(noshape_ui::spaced(21.))
+                                .when(!new, |d| d.mr(noshape_ui::spaced(21.)))
                                 .size(noshape_ui::item_height(30.))
                                 .flex()
                                 .flex_none()
@@ -384,6 +389,9 @@ impl DrawingEditor {
                                 .tooltip(crate::ui::tooltip("Version graph"))
                                 .child(crate::ui::glyph("version-graph", 20., ink))
                                 .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {
+                                    if new {
+                                        cx.stop_propagation();
+                                    }
                                     // Picking a version ticks the row (live 296).
                                     let entries: Vec<MenuEntry> = labels
                                         .iter()

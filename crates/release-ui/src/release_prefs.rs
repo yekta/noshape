@@ -17,6 +17,7 @@ use gpui_kit::component::{Disableable as _, WindowExt as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_model::release::RevisionScheme;
+use std::path::PathBuf;
 use std::sync::Arc;
 
 /// The scheme select's built-in entries, as live's (live2 release.json: Alphabetical, Numerical; custom schemes and
@@ -41,6 +42,21 @@ pub struct ReleasePrefsView {
     /// The shown workflow tab's chart, rasterized at a scale: (scale, tab, its page's colour, image).
     chart: Option<(f32, usize, String, Arc<RenderImage>)>,
     _subs: Vec<Subscription>,
+}
+
+/// Writes the sample revision list off the UI thread and tells how it went.
+pub(crate) fn write_sample(path: PathBuf, cx: &mut App) {
+    cx.spawn(async move |cx| {
+        let (path, done) = cx
+            .background_spawn(async move {
+                let sample: Vec<String> = (1..=rs::CUSTOM_SCHEME_MIN).map(|i| format!("R{i:02}")).collect();
+                let done = std::fs::write(&path, sample.join("\n") + "\n");
+                (path, done)
+            })
+            .await;
+        cx.update(|cx| crate::prefs_general::say_written(&path, done, cx));
+    })
+    .detach();
 }
 
 impl ReleasePrefsView {
@@ -130,12 +146,7 @@ impl ReleasePrefsView {
     }
 
     fn download_sample(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        crate::file_dialogs::request_save_path("Download sample revision list", "sample-revision-list.txt".into(), "txt", window, cx, |path, _| {
-            let sample: Vec<String> = (1..=rs::CUSTOM_SCHEME_MIN).map(|i| format!("R{i:02}")).collect();
-            if let Err(e) = std::fs::write(&path, sample.join("\n") + "\n") {
-                log::warn!("could not write {}: {e}", path.display());
-            }
-        });
+        crate::file_dialogs::request_save_path("Download sample revision list", "sample-revision-list.txt".into(), "txt", window, cx, write_sample);
     }
 
     /// [Save revision scheme]: kept in the list and selected (saved at once).
@@ -400,7 +411,7 @@ impl Render for ReleasePrefsView {
                             .pt(noshape_ui::room(10.))
                             .gap(noshape_ui::room(6.))
                             .child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("Revision scheme id:"))
-                            .child(div().px(noshape_ui::room(10.)).py(noshape_ui::room(6.)).rounded(noshape_ui::corner(4.)).bg(noshape_ui::role::surface_well()).border_1().border_color(noshape_ui::role::border_field()).when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().size.control)).py_0().px(px(noshape_ui::t().select.left)).flex().items_center()).map(noshape_ui::input_box).text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child(scheme_id))
+                            .child(div().px(noshape_ui::room(10.)).py(noshape_ui::room(6.)).rounded(noshape_ui::corner(4.)).bg(noshape_ui::role::surface_well()).border_1().border_color(noshape_ui::role::border_field()).when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().size.control)).py_0().px(px(noshape_ui::t().select.left)).flex().items_center()).text_color(pal.text_muted).map(noshape_ui::input_box).text_size(noshape_ui::text_step(13.)).child(scheme_id))
                             .child(os::primary_button("rm-scheme-copy", "Copy to clipboard").on_click(move |_, _, cx| cx.write_to_clipboard(ClipboardItem::new_string(id_copy.clone())))),
                     )
                 })

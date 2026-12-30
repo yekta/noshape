@@ -620,7 +620,7 @@ impl DrawingEditor {
                         }),
                 )
                 .child(div().px(noshape_ui::spaced(3.)).child(row("View scale", if noshape_ui::floating() { scale_btn.into_any_element() } else { field(106.).child(scale_btn).into_any_element() })))
-                .child(div().px(noshape_ui::spaced(3.)).child(row("View label", gpui_kit::base::input::input_frame(field(110.).when(noshape_ui::floating(), |f| f.flex().items_center()).child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()).into_any_element()).into_any_element())))
+                .child(div().px(noshape_ui::spaced(3.)).child(row("View label", gpui_kit::base::input::input_frame(field(110.).when(noshape_ui::floating(), |f| f.flex().items_center()).child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).appearance(false).small()).into_any_element()).into_any_element())))
                 .child(div().px(noshape_ui::spaced(3.)).child(row("Profile style", if noshape_ui::floating() { style_btn.into_any_element() } else { field(117.).child(style_btn).into_any_element() })))
                 // Live drawing/127: the checkbox rows start 3 px into the last field row.
                 // Connected: both greyed, the profile shown (live qa wf23-09 steps 22-25).

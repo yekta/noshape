@@ -5,7 +5,7 @@ use crate::preferences_hooks::{Hooks, register};
 use crate::prefs_general::EnvProfilePrefsView;
 use crate::shortcuts::{self, Tab};
 use gpui_kit::component::WindowExt as _;
-use gpui_kit::{AnyWindowHandle, App, AppContext as _, Context, TestAppContext, VisualTestContext, Window, px, size};
+use gpui_kit::{AnyWindowHandle, App, AppContext as _, Context, CursorStyle, Modifiers, TestAppContext, VisualTestContext, Window, point, px, size};
 use noshape_ui_test_support::ruler::Ruler;
 use noshape_ui_test_support::run_in_each_theme;
 
@@ -45,7 +45,7 @@ fn change(cx: &mut TestAppContext, window: AnyWindowHandle, change: impl FnOnce(
 }
 
 fn ruler() -> Ruler {
-    Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).fields(noshape_ui::field_fills())
+    Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills())
 }
 
 /// Every item of Preferences has one of the five sizes, at rest and under the pointer.
@@ -76,6 +76,69 @@ fn every_box_of_preferences_stands_on_the_scale(cx: &mut TestAppContext) {
     ruler.measure(cx, window, "Profile");
     ruler.measure_hovered(cx, window, "Profile, hovered", draw);
     ruler.assert_on_scale();
+}
+
+/// What stands beside an open dialog doesn't answer the pointer: no hand, no light, and a click changes nothing.
+#[gpui::test]
+fn nothing_beside_an_open_dialog_answers_the_pointer(cx: &mut TestAppContext) {
+    if run_in_each_theme(module_path!(), "nothing_beside_an_open_dialog_answers_the_pointer", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let window = open(Page::Preferences, cx);
+    let painted = |cx: &mut TestAppContext| cx.update_window(window, |_, w, _| format!("{:?}", w.painted_quads())).unwrap();
+    let away = |cx: &mut TestAppContext| {
+        VisualTestContext::from_window(window, cx).simulate_mouse_move(point(px(-9.), px(-9.)), None, Modifiers::default());
+        draw(cx, window);
+    };
+    // Without what is still fading in.
+    let settled = |cx: &mut TestAppContext| {
+        let mut before = painted(cx);
+        for _ in 0..200 {
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            draw(cx, window);
+            let now = painted(cx);
+            if now == before {
+                return now;
+            }
+            before = now;
+        }
+        panic!("the dialog never comes to rest")
+    };
+    let hand = |cx: &mut TestAppContext| cx.update_window(window, |_, w, _| w.hovered_cursor_style() == Some(CursorStyle::PointingHand)).unwrap();
+    let mut takes_clicks = Vec::new();
+    for area in VisualTestContext::from_window(window, cx).pointer_areas() {
+        VisualTestContext::from_window(window, cx).simulate_mouse_move(area.center(), None, Modifiers::default());
+        draw(cx, window);
+        if hand(cx) {
+            takes_clicks.push(area.center());
+        }
+    }
+    away(cx);
+    let page = painted(cx);
+    cx.update_window(window, |_, w, cx| crate::material_libraries::open(|_, _, _| {}, w, cx)).unwrap();
+    draw(cx, window);
+    let at_rest = settled(cx);
+    let dialog = VisualTestContext::from_window(window, cx).debug_bounds("dialog-0").expect("the dialog");
+    takes_clicks.retain(|at| !dialog.contains(at));
+    assert!(takes_clicks.len() > 20, "{} controls beside the dialog", takes_clicks.len());
+    for at in &takes_clicks {
+        VisualTestContext::from_window(window, cx).simulate_mouse_move(*at, None, Modifiers::default());
+        draw(cx, window);
+        assert!(!hand(cx), "a hand at {at:?}");
+        assert!(painted(cx) == at_rest, "something lights up at {at:?}");
+    }
+    for at in takes_clicks {
+        VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+        draw(cx, window);
+        if !cx.update_window(window, |_, w, cx| w.has_active_dialog(cx)).unwrap() {
+            cx.update_window(window, |_, w, cx| crate::material_libraries::open(|_, _, _| {}, w, cx)).unwrap();
+            draw(cx, window);
+        }
+    }
+    cx.update_window(window, |_, w, cx| w.close_dialog(cx)).unwrap();
+    away(cx);
+    assert!(painted(cx) == page, "a click beside the dialog changed the page");
+    assert_eq!(cx.windows().len(), 1, "no window opened");
 }
 
 /// So has every item of what Preferences opens: Edit shortcut and its dialogs.
@@ -110,6 +173,7 @@ fn every_box_of_preferences_dialogs_stands_on_the_scale(cx: &mut TestAppContext)
         assert!(cx.update_window(window, |_, w, cx| w.has_active_dialog(cx)).unwrap(), "{name} opened");
         ruler.measure(cx, window, name);
         ruler.measure_hovered(cx, window, &format!("{name}, hovered"), draw);
+        assert!(cx.update_window(window, |_, w, cx| w.has_active_dialog(cx)).unwrap(), "{name} stays open under the pointer");
         cx.update_window(window, |_, w, cx| w.close_dialog(cx)).unwrap();
         draw(cx, window);
     }

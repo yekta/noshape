@@ -660,6 +660,7 @@ impl DrawingEditor {
                                     value()
                                         .id("table-dlg-ref")
                                         .text_color(noshape_ui::role::accent_fill())
+                                        .map(noshape_ui::link_words)
                                         .cursor_pointer()
                                         .child(crate::ui::user_text(ref_text.clone()))
                                         .when_some(source_tab, |l, tab| l.on_click(move |_, w, cx| crate::actions::request_activate_tab(tab, w, cx))),

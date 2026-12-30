@@ -139,6 +139,7 @@ impl PartStudioView {
                         .border_1()
                         .border_color(pal.border)
                         .map(noshape_ui::input_box)
+                        .map(|d| noshape_ui::answering(d, version_open))
                         .text_size(noshape_ui::text_step(12.))
                         .cursor_pointer()
                         .child(version.clone())

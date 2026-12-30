@@ -1833,6 +1833,8 @@ impl FeatureStudioView {
                     .rounded_r(gpui_kit::px(0.))
                     .child(div().text_size(noshape_ui::text_step(14.)).child("Commit"))
                     .when_some(pale, |b, v| b.custom(v).bg(rest))
+                    // With nothing to commit it does nothing.
+                    .when(clean && noshape_ui::floating(), |b| b.cursor_default())
                     .debug_selector(|| "fs-commit".into())
                     .tooltip("Commit Feature Studio (cmd+s/ctrl+s)").map(|d| crate::ui_script::mark(d, || "button:Commit Feature Studio".into()))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.commit(cx))),
@@ -1848,6 +1850,7 @@ impl FeatureStudioView {
                     .map(noshape_ui::split_arrow)
                     .child(os::split_glyph(os::GLYPH_CHEVRON_DOWN, 14., caret))
                     .when_some(pale, move |b, v| b.custom(v).bg(rest).group_hover("fs-commit", move |s| s.bg(menu_lit)))
+                    .when(clean && noshape_ui::floating(), |b| b.cursor_default())
                     .debug_selector(|| "fs-commit-menu".into())
                     .map(|d| crate::ui_script::mark(d, || "caret:Commit Feature Studio".into()))
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -2279,6 +2282,7 @@ impl FeatureStudioView {
                     .rounded(px(noshape_ui::t().tool.radius))
                     .cursor_pointer()
                     .map(noshape_ui::split_box)
+                    .map(|d| noshape_ui::answering(d, false))
                     .tooltip(crate::ui::user_tooltip(monitor_name.clone()))
                     .child(os::page_icon(os::GLYPH_PULSE, 18., pal.text, cx))
                     .when(self.tb.icons_only.is_none(), |d| d.child(div().min_w_0().pr(noshape_ui::room(4.)).truncate().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(monitor_name)))

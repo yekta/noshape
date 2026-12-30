@@ -607,7 +607,7 @@ impl DrawingEditor {
             let ed = ed.clone();
             let current = d.color;
             div().id("hd-color").debug_selector(|| "hd-color".into()).when(noshape_ui::floating(), |d| d.flex_none()).size(noshape_ui::sm(22.)).bg(if drawing_color { noshape_ui::role::drawing_swatch_black() } else { swatch_color }).map(|d| noshape_ui::page_swatch(d, if drawing_color { 0 } else { crate::drawing_color::rgb_hex(c) })).when(drawing_color, |e| e.cursor_not_allowed()).when(!drawing_color, |e| {
-                e.cursor_pointer().on_click(move |ev, window, cx| {
+                noshape_ui::swatch_button(e, crate::drawing_color::rgb_hex(c)).cursor_pointer().on_click(move |ev, window, cx| {
                     let ed = ed.clone();
                     let entries: Vec<MenuEntry> = crate::drawing_drawprops::COLORS
                         .iter()

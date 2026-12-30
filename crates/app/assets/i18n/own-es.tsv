@@ -189,6 +189,7 @@ Circle-Circle	Círculo-círculo
 Circle/ellipse/arc __n__	Círculo/elipse/arco __n__
 Circular centermark	Marca central circular
 Circular runout	Alabeo circular
+Classic	Clásico
 Click a closed sketch region for the detail profile	Hacer clic en una región de boceto cerrada para el perfil de detalle
 Click a corner	Haga clic en una esquina
 Click a curve or point to trim it	Haga clic en una curva o un punto para recortarlo
@@ -765,6 +766,8 @@ Let searches for published FeatureScript find this version's custom features and
 Lets every Part Studio and Assembly in this workspace use these variables, including new ones. You don't have to insert them one by one.	Permite que todos los Part Studios y ensamblajes de esta área de trabajo usen estas variables, también los nuevos. No hace falta insertarlas una por una.
 Lets you release the part number again with another type	Permite volver a lanzar el número de pieza con otro tipo
 Letter (8.50 x 11.00 Inches)	Carta (8,50 x 11,00 pulgadas)
+Light or dark	Claro u oscuro
+Light or dark, as your computer is set.	Claro u oscuro, según la configuración de su equipo.
 Light text on a dark background.	Texto claro sobre fondo oscuro.
 Lights up when the design has changed since the last update. Click it to update the views and properties on every sheet.	Se ilumina cuando el diseño ha cambiado desde la última actualización. Haga clic para actualizar las vistas y propiedades de todas las hojas.
 Line spacing	Interlineado
@@ -787,6 +790,7 @@ Lock drawing properties	Bloquear las propiedades del dibujo
 Lock parts together so they move as one.	Bloquee piezas juntas para que se muevan como una sola.
 Lock sketch geometry in place.	Bloquee la geometría de boceto en su sitio.
 Lock the angle of all jogged dimensions to 45 degrees	Bloquear a 45 grados el ángulo de todas las cotas con quiebre
+Look	Aspecto
 Lower limit	Límite inferior
 Lower weld type	Tipo de soldadura inferior
 Lowercase letters	Letras minúsculas
@@ -905,6 +909,7 @@ Noshape can be used from a terminal and by coding agents through its MCP server 
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape encuentra la entrada __inputName__ y sus filas por estos ID.
 Noshape finds the input __inputName__ by this ID.	Noshape encuentra la entrada __inputName__ por este ID.
 Noshape frame profiles	Perfiles de estructura Noshape
+Noshape was started with NOSHAPE_THEME, which decides the look until the next start without it.	Noshape se ha iniciado con NOSHAPE_THEME, que decide el aspecto hasta que lo inicie sin esa opción.
 Not now	Ahora no
 Note color	Color de nota
 Notes	Notas
@@ -921,6 +926,7 @@ Offset cut lines	Líneas de corte desfasadas
 Only its properties have changed since its last revision.	Desde la última revisión solo han cambiado sus propiedades.
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	Desde la última revisión solo han cambiado sus propiedades. La política de su compañía exige una revisión nueva.
 Open Feature Studio in linked document	Abrir Feature Studio en el documento vinculado
+Open the folder for your own themes	Abrir la carpeta de sus propios temas
 Or take a part from what is already selected.	O use una pieza que ya esté seleccionada.
 Orange	Naranja
 Order	Orden
@@ -1000,6 +1006,8 @@ Precision: __label__	Precisión: __label__
 Press Enter to stop placing dimensions.	Pulse Intro para dejar de colocar cotas.
 Press Escape to stop.	Pulse Escape para parar.
 Print failed: __reason__	Error al imprimir: __reason__
+Print failed: there isn't enough free disk space.	Error al imprimir: no hay suficiente espacio libre en el disco.
+Print failed: you don't have permission to write there.	Error al imprimir: no tiene permiso para escribir ahí.
 Profile (Line)	Perfil (línea)
 Profile (Surface)	Perfil (superficie)
 Profile created	Perfil creado
@@ -1020,6 +1028,7 @@ Put the name in quotation marks for an exact match: 	Ponga el nombre entre comil
 Puts the part at the far end of what is already in the holes of the flat face you selected.	Coloca la pieza en el extremo más alejado de lo que ya hay en los agujeros de la cara plana seleccionada.
 Puts the part right against the flat face you selected. What is already in the hole moves onto it.	Coloca la pieza justo contra la cara plana seleccionada. Lo que ya está en el agujero pasa a quedar encima.
 Puts the parts of each Part Studio into one composite part.	Reúne las piezas de cada Part Studio en una pieza compuesta.
+Quieter colours and rounder shapes, with panels that float over the model.	Colores más suaves y formas más redondeadas, con paneles que flotan sobre el modelo.
 Radial	Radial
 Radial lines	Líneas radiales
 Ratio to part	Proporción respecto a la pieza
@@ -1103,6 +1112,7 @@ Row Below	Fila debajo
 Row height	Alto de fila
 Rows	Filas
 Rows Equally	Igualar filas
+Same as system	Igual que el sistema
 Save where the parts of the assembly stand under a name, so you can go back to that position at any time.	Guarde con un nombre dónde están las piezas del ensamblaje, para volver a esa posición cuando quiera.
 Save which parts, subassemblies and mates are shown or hidden, and switch between these views by name.	Guarde qué piezas, subensamblajes y relaciones se muestran u ocultan, y cambie entre esas vistas por su nombre.
 Scale label	Etiqueta de escala
@@ -1399,6 +1409,7 @@ The document version defining this table could not be opened	No se pudo abrir la
 The edges are parallel	Las aristas son paralelas
 The file can't be read	No se puede leer el archivo
 The linked document could not be opened: __reason__	No se pudo abrir el documento vinculado: __reason__
+The look Noshape began with.	El aspecto original de Noshape.
 The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.	El nombre que recibe el archivo. Escriba ${propertyName} para incluir una propiedad. Las azules funcionan; las rojas no existen o no están activas.
 The noshape command runs every operation of the app from a terminal, and its MCP server (noshape mcp) for coding agents.	El comando noshape ejecuta cualquier operación de la aplicación desde un terminal, así como su servidor MCP (noshape mcp) para agentes de programación.
 The parent section is not available	La sección principal no está disponible
@@ -1411,9 +1422,13 @@ The table lists every datum and datum target in the drawing by name.	La tabla mu
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	La tabla muestra por número las cotas y anotaciones que marque como elementos de inspección.
 The table shows which of the document's MBD requirements are in the drawing.	La tabla muestra qué requisitos MBD del documento están en el dibujo.
 The tabs you are moving use other tabs of this workspace. Those tabs move with them.	Las pestañas que mueve usan otras pestañas de esta área de trabajo. Esas pestañas se mueven con ellas.
+The themes folder can't be opened: __reason__	No se puede abrir la carpeta de temas: __reason__
+The themes folder can't be opened: there isn't enough free disk space.	No se puede abrir la carpeta de temas: no hay suficiente espacio libre en el disco.
+The themes folder can't be opened: you don't have permission to write there.	No se puede abrir la carpeta de temas: no tiene permiso para escribir ahí.
 The view cannot be computed	No se puede calcular la vista
 The view has no source	La vista no tiene origen
 The view's source is not available	El origen de la vista no está disponible
+There is a mistake in the theme	Hay un error en el tema
 There is nothing to export.	No hay nada que exportar.
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	Estos ID identifican la entrada __inputName__ en FeatureScript. Cámbielos solo si una operación personalizada usa __partStudioName__.
 These properties are set per item for now (select a dimension, note or table).	Por ahora, estas propiedades se definen por elemento (seleccione una cota, nota o tabla).
@@ -1548,6 +1563,10 @@ __count__ dangling annotation(s)	__count__ anotación(es) sin referencia
 __fileName__ could not be exported: __reason__	No se pudo exportar __fileName__: __reason__
 __fileName__ was exported successfully.	__fileName__ se ha exportado correctamente.
 __file__ could not be exported: __reason__	No se ha podido exportar __file__: __reason__
+__file__ could not be exported: the file is open in another program.	No se ha podido exportar __file__: el archivo está abierto en otro programa.
+__file__ could not be exported: the folder no longer exists.	No se ha podido exportar __file__: la carpeta ya no existe.
+__file__ could not be exported: there isn't enough free disk space.	No se ha podido exportar __file__: no hay suficiente espacio libre en el disco.
+__file__ could not be exported: you don't have permission to write there.	No se ha podido exportar __file__: no tiene permiso para escribir ahí.
 __file__ was exported successfully.	__file__ se ha exportado.
 __file__ was exported, but the mesh of __part__ has gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ se ha exportado, pero la malla de __part__ tiene huecos y un laminador puede rechazar el archivo. Otra resolución puede cerrarlos.
 __file__ was exported, but the meshes of __parts__ and __part__ have gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ se ha exportado, pero las mallas de __parts__ y __part__ tienen huecos y un laminador puede rechazar el archivo. Otra resolución puede cerrarlos.

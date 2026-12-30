@@ -1240,6 +1240,7 @@ impl PartStudioView {
                 .border_1()
                 .border_color(if active { pal.accent } else { noshape_ui::role::border_subtle() })
                 .when(active, |d| d.bg(crate::theme::p().query_active))
+                .map(|d| noshape_ui::answering(d, active))
                 .cursor_pointer()
                 .child(div().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(6.)).pb(px(if empty { 5. } else { 2. })).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33)).text_color(if active { noshape_ui::role::text_label() } else { noshape_ui::role::text_secondary() }).child(caption))
                 .children(rows)
@@ -1512,9 +1513,10 @@ impl PartStudioView {
                     .rounded(px(noshape_ui::t().radius.small))
                     .border_color(if picking { pal.accent } else { gpui_kit::rgb(0xbdbdbd) })
                     .map(noshape_ui::choice_box)
+                    .map(|d| noshape_ui::answering(d, picking))
                     .cursor_pointer()
                     .child(crate::assets::icon("image", 16., cx))
-                    .child(div().flex_1().truncate().text_size(noshape_ui::text_step(13.)).text_color(if r.image.is_some() { pal.text } else { pal.text_muted }).child(r.image.as_ref().map_or("Select image…".to_string(), |i| i.name().to_string())))
+                    .child(div().flex_1().truncate().text_size(noshape_ui::text_step(13.)).text_color(if r.image.is_some() { pal.text.into() } else { noshape_ui::placeholder_ink(pal.text_muted.into()) }).child(r.image.as_ref().map_or("Select image…".to_string(), |i| i.name().to_string())))
                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.open_env_picker(window, cx)));
                 body = if floating {
                     body.child(setting_row(h_flex(), "Environment", image, Vec::new()))

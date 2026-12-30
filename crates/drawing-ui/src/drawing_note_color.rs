@@ -167,7 +167,7 @@ impl DrawingEditor {
                 .items_center()
                 .justify_center()
                 .bg(gpui_kit::rgb(join(c)))
-                .map(|d| noshape_ui::page_swatch(d, join(c)))
+                .map(|d| noshape_ui::swatch_button(d, join(c)))
                 .cursor_pointer()
                 .when(c == color, |d| d.child(crate::ui::glyph("check", 12., if dark { noshape_ui::role::text_on_accent() } else { noshape_ui::role::drawing_swatch_black() })))
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.pick_note_color(c, w, cx)))
@@ -214,7 +214,7 @@ impl DrawingEditor {
         };
         let mut body = v_flex().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(8.)).gap(noshape_ui::between(2.));
         if mixer {
-            body = body.child(crate::color_mixer::mixer(&mix, |v: &mut Self| v.note_color.as_mut().map(|d| &mut d.mix), |v: &mut Self, c, window, cx| v.pick_note_color(c, window, cx), cx));
+            body = body.child(crate::color_mixer::mixer(&mix, noshape_ui::MIXER, |v: &mut Self| v.note_color.as_mut().map(|d| &mut d.mix), |v: &mut Self, c, window, cx| v.pick_note_color(c, window, cx), cx));
         } else {
             body = body.child(div().mb(noshape_ui::spaced(8.)).child(group(&STANDARD, "std", cx)));
             for (r, row) in GRID.iter().enumerate() {

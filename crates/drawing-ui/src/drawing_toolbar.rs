@@ -52,7 +52,7 @@ fn sep() -> Div {
 /// [`crate::ui::tool_group`] at the drawing's sizes.
 fn split(name: SharedString, main: Button, caret: Button) -> Div {
     if noshape_ui::floating() {
-        return crate::ui::tool_group(name, main.w(cell()).h(cell()), caret.w(px(crate::ui::TOOL_CARET_W)).h(cell()));
+        return crate::ui::tool_group(name, main.w(cell()).h(cell()), caret.w(px(crate::ui::tool_caret_w())).h(cell()));
     }
     crate::ui::tool_group(name, main.w(px(CELL)).h(px(CELL)), caret.w(px(CARET_W)).h(px(CELL))).ml(noshape_ui::spaced(1.)).mr(noshape_ui::spaced(2.))
 }

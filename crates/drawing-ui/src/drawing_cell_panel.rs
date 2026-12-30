@@ -357,6 +357,7 @@ impl DrawingEditor {
             .cursor_pointer()
             .text_size(noshape_ui::text_step(13.33))
             .text_color(noshape_ui::role::text_label())
+            .map(|d| noshape_ui::answering(d, false))
             .tooltip(crate::ui::tooltip("Font"))
             .child(div().flex_1().whitespace_nowrap().child(family.clone()))
             .child(crate::ui::menu_arrow("ui-caret-down", 9.6, noshape_ui::role::text_label()));
@@ -374,7 +375,7 @@ impl DrawingEditor {
             .ml(noshape_ui::spaced(-1.))
             .gap(noshape_ui::between(1.))
             .child(font_box.os_dropdown_menu("cp-font-dd", true, fmt_menu(fonts)))
-            .child(crate::ui_script::mark(field(75.), || "field:Text height".into()).flex().items_center().pr(noshape_ui::spaced(4.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().px(noshape_ui::typed_side(4.)))).child(crate::ui::menu_arrow("ui-caret-down", 9.6, noshape_ui::role::text_label())))
+            .child(crate::ui_script::mark(field(75.), || "field:Text height".into()).flex().items_center().pr(noshape_ui::spaced(4.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).xsmall().px(noshape_ui::typed_side(4.)))).child(crate::ui::menu_arrow("ui-caret-down", 9.6, noshape_ui::role::text_label())))
             .child(toggle("cp-b", "note-bold", "Bold", bold, |f, v| f.bold = v, cx))
             .child(toggle("cp-i", "note-italic", "Italic", italic, |f, v| f.italic = v, cx))
             .child(toggle("cp-u", "note-underline", "Underline", underline, |f, v| f.underline = v, cx))

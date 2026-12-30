@@ -146,7 +146,7 @@ impl DrawingEditor {
                 .h(px(noshape_ui::line_row(28.)))
                 .pl(px(noshape_ui::padded_side(10., 6.)))
                 .child(div().w(noshape_ui::text_width(67.)).text_size(noshape_ui::text_step(12.)).child(label))
-                .child(div().w(noshape_ui::text_width(121.)).h(noshape_ui::md(26.)).flex().items_end().border_b_1().border_color(noshape_ui::role::border_divider()).text_size(noshape_ui::text_step(13.33)).map(noshape_ui::input_box).child(Input::new(input).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small()))
+                .child(div().w(noshape_ui::text_width(121.)).h(noshape_ui::md(26.)).flex().items_end().border_b_1().border_color(noshape_ui::role::border_divider()).text_size(noshape_ui::text_step(13.33)).map(noshape_ui::input_box).child(Input::new(input).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).appearance(false).small()))
                 .into_any_element()
         };
         let (title_row, header_row) = (d.title_row, d.header_row);

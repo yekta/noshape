@@ -140,6 +140,9 @@ component never brings a number of its own, and none is left to the UI library's
   lights a square 2 px inside the row's fill, its corners the fill's less those 2 px. A list row's button, such as its eye, is
   `noshape_ui::row_end` (or `crate::ui::row_eye`), a field's `noshape_ui::field_x`; one alone is an icon button of the five sizes. A bare
   icon with a click on it, or one lit by a square no larger than the icon, is a fault.
+- **Nothing one clicks is drawn smaller than 20 × 20** (lead, 12-29): a split tool's or a field's arrow is 20 wide, a sign in a title stands in a
+  20 px square, a checkbox in a list's row is ticked by the whole row. Only lines one drags may be thinner, and marks inside a row that is one
+  click. The size test measures it on every screen; its few exceptions are named there.
 - Joined parts (a split button's two halves) round only the outer corners, by the step of the whole.
 - Tests hold it: such a wrapper's radius equals its item's plus the room, no item is rounder than `md`, and the guard refuses a typed-in radius.
 

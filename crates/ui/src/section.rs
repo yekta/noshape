@@ -43,7 +43,7 @@ pub fn section_tab(tab: Stateful<Div>, taken: bool, name: impl IntoElement) -> S
 /// The field of the section planes or the items, `active` while it takes the next pick.
 pub fn section_field(field: Stateful<Div>, active: bool) -> Stateful<Div> {
     let (line, fill) = if active { (s().active, s().fill_active) } else { (s().line, s().fill) };
-    field.rounded(px(s().radius)).border_1().border_color(paint(line)).bg(paint(fill))
+    crate::answering(field.rounded(px(s().radius)).border_1().border_color(paint(line)).bg(paint(fill)), active)
 }
 
 /// The list under the section planes.

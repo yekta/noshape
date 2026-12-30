@@ -2677,6 +2677,11 @@ impl<M: InputModeKind> Element for TextElement<M> {
         } else {
             (&text, fg)
         };
+        // Tests also read the colour of what was typed.
+        #[cfg(feature = "text-room")]
+        if !is_empty && !disabled && window.content_mask().bounds.contains(&bounds.center()) {
+            window.note_ink(&text.to_string(), bounds, fg);
+        }
 
         // Calculate the width of the line numbers
         let (line_number_width, line_number_len) =

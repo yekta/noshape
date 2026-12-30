@@ -884,7 +884,7 @@ pub fn tab_fields(spec: &MetaSpec) -> Vec<(&'static str, &'static str, String)> 
 /// A read-only checkbox row (a version's Properties tree).
 pub fn readonly_check(text: impl Into<SharedString>, on: bool) -> AnyElement {
     let text: SharedString = text.into();
-    check_row(SharedString::from(format!("ro-check-{text}")), text, on).cursor_default().opacity(noshape_ui::muted(0.6)).into_any_element()
+    check_row_still(SharedString::from(format!("ro-check-{text}")), text, on, false).opacity(noshape_ui::muted(0.6)).into_any_element()
 }
 
 /// A configured field: disabled, grey, with the hover note (live psb
@@ -1032,6 +1032,11 @@ fn check_row(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool) 
 
 /// [`check_row`], indeterminate (a blue box with a white dash) when `mixed`.
 fn check_row_mixed(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool, mixed: bool) -> Stateful<Div> {
+    noshape_ui::check_item(check_row_still(id, text, on, mixed).cursor_pointer())
+}
+
+/// A [`check_row_mixed`] that takes no click.
+fn check_row_still(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool, mixed: bool) -> Stateful<Div> {
     let on = on || mixed;
     let text: SharedString = text.into();
     let name = text.clone();
@@ -1040,7 +1045,6 @@ fn check_row_mixed(id: impl Into<ElementId>, text: impl Into<SharedString>, on: 
         .map(|d| crate::ui_script::mark(d, || format!("checkbox:{name}")))
         .h(noshape_ui::sm(21.))
         .gap(noshape_ui::check_gap(6.))
-        .cursor_pointer()
         .text_size(noshape_ui::text_step(14.))
         .text_color(noshape_ui::role::text_primary())
         .child(
@@ -1271,7 +1275,7 @@ impl Render for MetaForm {
                     .child(
                         h_flex()
                             .px(noshape_ui::inset(1.))
-                            .py(noshape_ui::spaced(1.))
+                            .py(noshape_ui::between(1.))
                             .child({
                                 let joined = !self.mass_computed;
                                 let input = Input::new(&self.mass)

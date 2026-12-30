@@ -53,12 +53,27 @@ fn switch_inset() -> Pixels {
 }
 
 /// Lights an [`item`] up under the pointer and while it is pressed, as a button; Classic's rows don't.
-pub(crate) fn lit(row: Stateful<Div>) -> Stateful<Div> {
+pub fn lit(row: Stateful<Div>) -> Stateful<Div> {
     if !floating() {
         return row;
     }
     let (hover, pressed) = (paint(t().state.hover), paint(t().state.pressed));
     row.hover(move |d| d.bg(hover)).active(move |d| d.bg(pressed))
+}
+
+/// A checkbox and its label, clickable as a whole, lit as a button and reaching [`text_inset`](crate::text_inset) further
+/// out on both sides than what is in it; Classic keeps the row as it came.
+pub fn check_item(row: Stateful<Div>) -> Stateful<Div> {
+    if !floating() {
+        return row;
+    }
+    let out = crate::text_inset();
+    lit(row.px(out).mx(-out).rounded(px(t().size.md.radius)))
+}
+
+/// [`check_item`] between a card's fields: as wide as they are, its box in line with their texts.
+pub fn check_field(row: Stateful<Div>) -> Stateful<Div> {
+    if floating() { lit(row.px(crate::text_inset()).rounded(px(t().size.md.radius))) } else { row }
 }
 
 /// The row that folds a group of settings: an [`item`] like the switches around it.
@@ -69,9 +84,30 @@ pub fn fold_row(row: Stateful<Div>) -> Stateful<Div> {
     lit(item(row))
 }
 
+/// Lights up a title that folds what is under it and takes the click as a whole: its fill begins [`text_inset`](crate::text_inset)
+/// before what the title starts with, which stands `room` inside the row, and ends as far from the row's other end.
+pub fn fold_title(row: Stateful<Div>, room: impl Into<Pixels>) -> Stateful<Div> {
+    if !floating() {
+        return row;
+    }
+    lit(row.min_h(px(t().size.xs.height)).rounded(px(t().size.md.radius)).shape_inset(room.into() - crate::text_inset(), crate::apart(0.)))
+}
+
+/// Lights up the name of a table's column that sorts the table: the whole cell takes the click.
+pub fn sort_name(cell: Stateful<Div>) -> Stateful<Div> {
+    if !floating() {
+        return cell;
+    }
+    let (hover, pressed) = (paint(t().state.hover), paint(t().state.pressed));
+    let fill = div().id("sort-name-lit").absolute().top_0().bottom_0().left(crate::apart(0.)).right(crate::apart(0.)).rounded(px(t().size.md.radius));
+    cell.relative().group("sort-name").child(fill.group_hover("sort-name", move |d| d.bg(hover)).group_active("sort-name", move |d| d.bg(pressed)))
+}
+
 /// A [`toggle`] without a label, in a cell of a table: no wider than its switch.
 pub fn toggle_alone(id: impl Into<ElementId>, on: bool) -> Stateful<Div> {
-    line(0.).flex_none().min_h(px(t().size.row)).child(switch(on, State::Idle)).id(id).cursor_pointer()
+    let (row, side) = (line(0.).flex_none().min_h(px(t().size.row)), switch_inset());
+    let row = if floating() { row.px(side).mx(-side).rounded(px(t().size.md.radius)) } else { row };
+    lit(row.child(switch(on, State::Idle)).id(id).cursor_pointer())
 }
 
 /// A [`toggle`] that stands in a line with other things: as wide as it is.

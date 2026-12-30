@@ -1,6 +1,6 @@
 use crate::{floating, line, paint, semibold, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, Div, FontWeight, Hsla, InteractiveElement as _, ParentElement as _, Pixels, SharedString, Stateful, Styled, div, px};
+use gpui_kit::{AnyElement, Div, FontWeight, Hsla, InteractiveElement, ParentElement as _, Pixels, SharedString, Stateful, Styled, div, px};
 use noshape_theme::FieldStyle;
 
 /// A dialog in the middle of the window: its corners, outline and surface (the fields on it are `surface.control`).
@@ -207,9 +207,39 @@ pub fn check_frame<E: Styled>(cell: E, on: bool) -> E {
     cell.size(px(CHECK)).rounded(px(look.check_radius)).border(px(t.size.border)).border_color(paint(line)).bg(paint(fill))
 }
 
+/// A [`check_frame`] that takes the click by itself: while it is off, its line is stronger under the pointer.
+pub fn check_button(cell: Stateful<Div>, on: bool) -> Stateful<Div> {
+    answering_check(check_frame(cell, on), on)
+}
+
+/// A [`check_frame`] in the button that switches it: as a [`check_button`].
+pub fn answering_check<E: InteractiveElement>(cell: E, on: bool) -> E {
+    let line = paint(t().text.primary);
+    if floating() && !on { cell.hover(move |d| d.border_color(line)) } else { cell }
+}
+
 /// Between a checkbox and its label, `own` in Classic.
-pub fn check_gap(own: f32) -> gpui_kit::Pixels {
+pub fn check_gap(own: f32) -> Pixels {
     px(if floating() { t().space.sm } else { own })
+}
+
+/// The row of a checkbox whose label takes `lines` lines, each `line` high: one of a single line is as high as an item,
+/// one of two as high as the largest.
+pub fn check_lines<E: Styled>(row: E, line: Pixels, lines: usize) -> E {
+    let row = row.items_start();
+    let high = if lines > 1 { t().size.xl.height } else { t().size.md.height };
+    let least = px(if lines > 2 { t().space.xs } else { 0. });
+    if floating() { row.py(((px(high) - line * lines as f32) / 2.).max(least)) } else { row }
+}
+
+/// The room over a [`check_frame`] that puts it in the middle of its label's first line, `own` in Classic.
+pub fn check_drop(own: Pixels, line: Pixels) -> Pixels {
+    if floating() { (line - px(CHECK)) / 2. } else { own }
+}
+
+/// The last line of a [`check_lines`] label with a mark after it: the mark is higher than the line and adds nothing to it.
+pub fn check_last_line<E: Styled>(row: E, line: Pixels) -> E {
+    if floating() { row.items_center().h(line) } else { row.items_end() }
 }
 
 /// [`check_frame`] of a box that can't be changed.
