@@ -1,4 +1,4 @@
-# design: current state (2026-12-30 09:36 UTC)
+# design: current state (2026-12-30 10:36 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -8,13 +8,14 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 - **Queued, waiting to land**: 63b0b2d903 (list button's icon), cf93b5abbc (design-foot: the gap above the tabs, d85ef6e4c3, and on it clip B:
   ground and planes under the tabs, the model ends in line with the panels), 5906376abf (six points, design-even). Landed: sha to the lead.
   Red: fix that first. If cf93b5abbc isn't in the queue at 10:00, run land.sh again from design-foot.
-- **Click targets, the ten look faults, qa's three additions, the lead's two follow-ups**: worktree design-next, branch agent/design-lit-3.
-  On spark, ticket 3634163 (~/tmp/design/lit/lit.sh, output ~/tmp/design/lit.out, ends "DONE-LIT"): check of all targets, app, pictures (shots-lit),
-  tests, clippy. On ymini2: feature-studio-ui's tests and clippy (~/noshape-host/agents/design-next/lit-small.log). Then: look at the pictures,
-  fix, pictures to the lead, queue (0.4.124 only if queued by 13:00 UTC). Squash message: one/msg-lit.txt, what to recheck: one/lists-1230.md.
+- **Click targets, the ten look faults, qa's three additions, the lead's two follow-ups**: worktree design-next, branch agent/design-lit-3 (13 files not
+  committed). First run's pictures looked at at 200 %, their faults fixed. Second run: spark ticket 3796822 (~/tmp/design/lit2.sh, output lit2.out),
+  the source is in ~/agents/design-rows/src-lit. On ymini2: feature-studio-ui's tests and clippy again (34 of 35 passed before the last fix).
+  Then: look at the new pictures, squash (one/msg-lit.txt), rebase, queue (0.4.124 if by 13:00 UTC, else the next), pictures to the lead.
+- **DRAWING-DIALOGS-ENGLISH**: all 826 translations written; `one/tr/apply.py <worktree> -` puts them, `i18n::word` (words with a place of their own) and
+  the test (every text the drawing's dialogs paint is translated) into a worktree. Next: its own commit after the click targets, compile, test, land.
 - **Once today's changes are on main**: one/main/base40.sh (all UI tests with New as the default) and one/main/aud40.sh (New against Classic for
   speed, with pics38's screens) on spark with main's source in ~/agents/design-next/src-main; both pids to the lead.
-- Asked the lead: DRAWING-DIALOGS-ENGLISH after the click targets, or later?
 
 ## 1. Landed 29 and 30 Dec
 3f02304313, b4eec71682 (scratch-file guard), 41888bdf3b, 7e1e1bc5, e6a67c8e, 78719eb8, 542eb0bd16; the third change too.
