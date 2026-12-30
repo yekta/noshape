@@ -299,6 +299,7 @@ impl PartStudioView {
         };
         let cell = |f: &Field| div().w(noshape_ui::length::field_sm()).flex_none().child(f.input.clone());
         let named = |name: &'static str, field: AnyElement| noshape_ui::form_field(Some(name.into_any_element()), None, field, Vec::new());
+        let half = |name: &'static str, f: &Field| named(name, f.input.clone().into_any_element()).flex_1().min_w_0();
         let line = || h_flex().w_full().gap(noshape_ui::between(8.));
         let table_head = |first: &'static str, last: bool| {
             let name = |t: &'static str| div().w(noshape_ui::length::field_sm()).flex_none().child(div().ml(noshape_ui::text_inset()).child(t));
@@ -310,7 +311,7 @@ impl PartStudioView {
             None => vec![note(format!("Select a rule for {title}")).into_any_element()],
             Some(0) => lines
                 .iter()
-                .map(|l| line().child(named("Upper tolerance", l.upper.input.clone().into_any_element())).child(named("Lower tolerance", l.lower.input.clone().into_any_element())).into_any_element())
+                .map(|l| line().child(half("Upper tolerance", &l.upper)).child(half("Lower tolerance", &l.lower)).into_any_element())
                 .collect(),
             Some(1) => std::iter::once(table_head("Precision", false))
                 .chain(PRECISIONS.iter().zip(lines).map(|(name, l)| line().child(noshape_ui::name_beside(text(div()).flex_1(), noshape_ui::between(8.)).min_w_0().truncate().ml(noshape_ui::text_inset()).child(*name)).child(cell(&l.upper)).child(cell(&l.lower))))
