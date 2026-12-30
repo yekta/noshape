@@ -262,14 +262,14 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
         .id("measure-panel")
         .debug_selector(|| "measure-panel".into())
         .occlude()
+        .child(crate::ui::panel_probe("asm-measure"))
         .child(noshape_ui::cover())
-        .max_h_full()
         .w(noshape_ui::measure_width())
         .bg(pal.dialog_bg)
         .map(noshape_ui::form_edge)
         .text_color(pal.text)
         .child(
-            noshape_ui::form_header().child(div().flex_1().child("Measure")).child(
+            noshape_ui::form_header().child(crate::ui::panel_title("asm-measure", div().flex_1().h_full().flex().items_center().child("Measure"))).child(
                 // Live (part-studio/82): a thin `#999` ×, not the dialogs' red ✕.
                 div()
                     .id("measure-close")
@@ -281,7 +281,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
                     .on_click(move |_, window, cx| close(window, cx)),
             ),
         )
-        // A window too low for its rows scrolls them: its top stays where live has it.
+        // A window too low for its rows scrolls them.
         .child(
             v_flex()
                 .id("measure-body")

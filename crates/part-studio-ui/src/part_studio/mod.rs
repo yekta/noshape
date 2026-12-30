@@ -9453,6 +9453,8 @@ const SECTION_FROM_DIALOG: Point<Pixels> = Point { x: px(150.), y: px(100.) };
 
 /// How high the strip is that a drag of the line above the Parts list takes hold of.
 const PARTS_GRIP: Pixels = px(5.);
+/// The Measure panel's place.
+const MEASURE: &str = "ps-measure";
 
 /// A list item's indent (feature and folder rows in folders).
 fn item_indent(item: &ListItem) -> f32 {
@@ -9665,6 +9667,11 @@ impl PartStudioView {
         div().size_full().relative().children(underlay).into_any_element()
     }
 
+    /// Whether a panel stands right of the graphics area.
+    fn beside_graphics(&self, cx: &App) -> bool {
+        self.right_panel.is_some() || self.ui.show_code.is_some() || crate::repair_mode::is_open(&self.doc, cx)
+    }
+
     /// What is drawn over the graphics area and the feature dialog.
     fn render_overlay_slice(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let mut overlay = {
@@ -9678,8 +9685,8 @@ impl PartStudioView {
         // feature dialog is open.
         overlay.push(self.render_evaluation_tools(cx));
         // Live (part-studio/82): the Measure panel covers those buttons. (Mass properties is drawn over the list: render.)
-        if !self.show_mass {
-            overlay.extend(self.render_measure_panel(cx));
+        if !self.show_mass && !self.beside_graphics(cx) {
+            overlay.extend(self.render_measure_panel(window, cx));
         }
         overlay.extend(self.render_context_menu(window, cx));
         overlay.extend(self.render_flat_select_other(cx));
@@ -9803,12 +9810,16 @@ impl Render for PartStudioView {
         // Mass properties: beside the list as every feature dialog; in Classic over the list's right part (live
         // measure-mass-1118: x 214, the graphics at 246), so outside the graphics area, which clips.
         let list_w = if self.ui.list_collapsed { 0.0 } else { crate::ui::left_panel_w(self.tab) };
-        let mass: Vec<AnyElement> = if self.show_mass { self.render_measure_panel(cx) } else { Vec::new() };
+        let mass: Vec<AnyElement> = if self.show_mass { self.render_measure_panel(window, cx) } else { Vec::new() };
         let mass = mass.into_iter().map(|e| {
             let layer = div().absolute().top_0();
             let layer = if noshape_ui::floating() { layer.left(px(list_w)).right_0().bottom_0() } else { layer.left(px((list_w - 32.0).max(0.0))).size_0() };
             layer.child(e).into_any_element()
         });
+        // Live (hm1230-measps): opened for the first time beside a right panel Measure stands at the splitter, and keeps
+        // that place over the panel.
+        let measure = if !self.show_mass && self.beside_graphics(cx) { self.render_measure_panel(window, cx) } else { Vec::new() };
+        let (measure_first, measure) = if self.ui.panels.is_placed(MEASURE) { (Vec::new(), measure) } else { (measure, Vec::new()) };
         let appearance_editor = self.render_appearance_editor(window, cx).map(|e| crate::ui::moved_panel(e, self.ui.panels.get("ps-appearance")));
         let in_sketch = self.sketch.is_some();
         let root = v_flex()
@@ -10238,6 +10249,12 @@ impl Render for PartStudioView {
                     .flex_1()
                     .min_h_0()
                     .relative()
+                    .on_drag_move(cx.listener(|this, e: &DragMoveEvent<crate::ui::PanelMove>, _, cx| {
+                        if e.drag(cx).moves(MEASURE) {
+                            this.ui.panels.drag(e, cx);
+                            cx.notify();
+                        }
+                    }))
                     .on_drag_move(cx.listener(|this, e: &DragMoveEvent<crate::ui::LeftSplitDrag>, _, cx| {
                         if crate::ui::drag_left_panel(e, this.tab) {
                             cx.notify();
@@ -10330,8 +10347,10 @@ impl Render for PartStudioView {
                             }))
                             .on_drag_move(cx.listener(|this, e: &DragMoveEvent<create_selection::CsMove>, _, cx| this.cs_drag(e, cx)))
                             .on_drag_move(cx.listener(|this, e: &DragMoveEvent<crate::ui::PanelMove>, _, cx| {
-                                this.ui.panels.drag(e, cx);
-                                cx.notify();
+                                if !e.drag(cx).moves(MEASURE) {
+                                    this.ui.panels.drag(e, cx);
+                                    cx.notify();
+                                }
                             }))
                             .on_drag_move(cx.listener(|this, e: &DragMoveEvent<crate::feature_dialog::DialogMove>, _, cx| {
                                 let grab = *e.drag(cx).0.lock();
@@ -10361,6 +10380,7 @@ impl Render for PartStudioView {
                             // (live appearance-1123 q1-panel-swatch-dblclick-dialog), under any popup.
                             .children(appearance_editor.map(|e| deferred(e).with_priority(0)))
                             .child(slices.overlay.clone().cached(StyleRefinement::default().absolute().top_0().left_0().size_full()))
+                            .children(measure_first.into_iter().flat_map(|e| [e, crate::ui::PanelOffsets::placing(MEASURE).into_any_element()]))
                             // Slow regeneration: the working overlay (pending.rs).
                             // Opening: the loading state alone (live shows no working spinner under it).
                             .children(if self.loading_message().is_some() { None } else { self.render_pending_overlay(cx) })
@@ -10374,6 +10394,7 @@ impl Render for PartStudioView {
                     // rp-906): the 567 px Repair panel right of the graphics, its view-only graphics (repair_view.rs).
                     .children(crate::part_studio_hooks::repair_panel(&self.doc, self.repair_view.clone().map(|v| v.into_any_element()), cx))
                     .children(right)
+                    .children(measure.into_iter().map(|e| div().absolute().top_0().left_0().size_full().child(e)))
                     .children(mass),
             )
             .children(tb_panel);

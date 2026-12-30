@@ -1477,6 +1477,83 @@ fn the_measure_panel_keeps_its_room_and_covers_the_bar(cx: &mut TestAppContext) 
     assert!(cx.debug_bounds("measure-panel").is_some(), "the bar's Measure opens it");
 }
 
+/// Live hm1230-measps (1919 px wide, the splitter at x 1201): opened for the first time beside Configurations, Measure
+/// stands at the splitter, x 981 to 1201, and never moves after that: with the splitter dragged to 1000, where it lies
+/// over the panel, then to 1299, without the panel, and opened again after each of them.
+#[gpui::test]
+fn measure_first_opened_beside_configurations_keeps_its_place(cx: &mut TestAppContext) {
+    use crate::part_studio::config_panel::RightPanel;
+    const TEST: &str = "measure_first_opened_beside_configurations_keeps_its_place";
+    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
+        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+        return;
+    }
+    let b = Bench::open(cx, "measure-beside-config", 1.0);
+    let window = b.window;
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let cx = &mut cx;
+    let configurations = |cx: &mut gpui_kit::VisualTestContext, open: bool| {
+        cx.update(|_, cx| {
+            b.view.update(cx, |v, cx| {
+                v.right_panel = open.then_some(RightPanel::Configurations);
+                cx.notify();
+            })
+        });
+        draw(cx, window);
+    };
+    let at = |cx: &mut gpui_kit::VisualTestContext, name: &'static str| cx.debug_bounds(name).expect(name);
+    let drag = |cx: &mut gpui_kit::VisualTestContext, from: gpui_kit::Point<Pixels>, by: Pixels, each: &dyn Fn(&mut gpui_kit::VisualTestContext)| {
+        cx.simulate_mouse_move(from, None, gpui_kit::Modifiers::default());
+        cx.simulate_mouse_down(from, MouseButton::Left, gpui_kit::Modifiers::default());
+        for step in 1..=4 {
+            cx.simulate_mouse_move(from + point(by * (step as f32 / 4.), px(0.)), Some(MouseButton::Left), gpui_kit::Modifiers::default());
+            draw(cx, window);
+            each(cx);
+        }
+        cx.simulate_mouse_up(from + point(by, px(0.)), MouseButton::Left, gpui_kit::Modifiers::default());
+        draw(cx, window);
+    };
+    let splitter = |cx: &mut gpui_kit::VisualTestContext| at(cx, "viewport-area").right();
+    cx.simulate_resize(gpui_kit::size(px(1919.), px(1000.)));
+    configurations(cx, true);
+    b.panel(cx, true);
+    let first = at(cx, "measure-panel");
+    let margin = noshape_ui::measure_taken() - noshape_ui::measure_width();
+    assert!((first.right() + margin - splitter(cx)).abs() < px(0.51), "{first:?} beside the splitter at {:?}", splitter(cx));
+    if !noshape_ui::floating() {
+        assert_eq!((first.left(), first.right()), (px(981.), px(1201.)));
+    }
+    let same = |cx: &mut gpui_kit::VisualTestContext, when: &str| {
+        let panel = at(cx, "measure-panel");
+        let off = panel.origin - first.origin;
+        assert!(off.x.abs() < px(0.51) && off.y.abs() < px(0.51) && panel.size == first.size, "{when}: {panel:?}, not {first:?}");
+    };
+    let again = |cx: &mut gpui_kit::VisualTestContext, when: &str| {
+        same(cx, when);
+        let close = at(cx, "measure-close").center();
+        cx.simulate_mouse_move(close, None, gpui_kit::Modifiers::default());
+        cx.simulate_click(close, gpui_kit::Modifiers::default());
+        draw(cx, window);
+        assert!(cx.debug_bounds("measure-panel").is_none(), "{when}: its cross closes it");
+        b.panel(cx, true);
+        same(cx, &format!("{when}, opened again"));
+    };
+    draw(cx, window);
+    same(cx, "drawn again");
+    for to in [1000., 1299.] {
+        let (from, y) = (splitter(cx), at(cx, "right-panel").center().y);
+        drag(cx, point(from + px(2.), y), px(to) - from, &|cx| same(cx, "while the splitter moves"));
+        assert!((splitter(cx) - px(to)).abs() < px(3.), "the splitter at {:?}, not {to}", splitter(cx));
+        again(cx, &format!("the splitter at {to}"));
+    }
+    configurations(cx, false);
+    again(cx, "without Configurations");
+    configurations(cx, true);
+    drag(cx, first.origin + point(px(30.), px(12.)), px(1919.) - first.right(), &|_| {});
+    let corner = at(cx, "measure-panel");
+    assert!(corner.right() <= px(1919.) && px(1919.) - corner.right() <= margin, "dragged over the panel into the corner: {corner:?}");
+}
+
 /// In the new look the panel lies over all of the panel strip or stands clear of it, whatever the window's height, and
 /// never leaves the graphics area.
 #[gpui::test]
@@ -1486,6 +1563,8 @@ fn the_measure_panel_never_ends_over_the_strip(cx: &mut TestAppContext) {
     }
     let b = Bench::open(cx, "measure-strip", 1.0);
     b.panel(cx, true);
+    draw(cx, b.window);
+    assert!(crate::ui::PanelOffsets.is_placed("asm-measure"), "an assembly's opens there too, over an open panel");
     let mut cx = gpui_kit::VisualTestContext::from_window(b.window, cx);
     let resize = |cx: &mut gpui_kit::VisualTestContext, height: gpui_kit::Pixels| {
         cx.simulate_resize(gpui_kit::size(px(1200.), height));

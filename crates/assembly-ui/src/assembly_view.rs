@@ -8004,7 +8004,7 @@ impl AssemblyView {
         }
         out.extend(self.render_mate_values(cx));
         out.extend(self.render_center_of_mass(cx));
-        if let Some(el) = self.render_measure(cx) {
+        if let Some(el) = self.render_measure(window, cx) {
             out.push(el);
         }
         if let Some(m) = self.render_graphics_menu(window, cx) {
@@ -8056,7 +8056,7 @@ impl AssemblyView {
 
     /// Whether a 712 px pane is docked at the right (BOM, Configurations,
     /// Exploded views, Named positions, Variable table).
-    fn pane_docked(&self) -> bool {
+    pub(super) fn pane_docked(&self) -> bool {
         matches!(self.panel, Some(SidePanel::Bom | SidePanel::Configurations | SidePanel::Positions | SidePanel::Variables | SidePanel::Explode))
     }
 

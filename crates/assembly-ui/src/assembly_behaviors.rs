@@ -754,10 +754,6 @@ pub struct AsmUi {
     pub after_eval: Option<super::open::Deferred>,
 }
 
-/// The Measure panel's top and right in the graphics area (live2 asm-dialogs-1119 q-meas).
-pub(crate) const MEASURE_TOP: f32 = 279.;
-pub(crate) const MEASURE_RIGHT: f32 = 13.;
-
 impl AssemblyView {
     /// Whether the instance list stands at the left of the graphics area.
     pub fn list_open(&self) -> bool {
@@ -5758,9 +5754,10 @@ impl AssemblyView {
         Some(selected)
     }
 
-    /// The Measure panel (`crate::measure_panel`, live part-studio/82 and
-    /// icons2 Round 14), at `MEASURE_TOP` / `MEASURE_RIGHT`.
-    pub(super) fn render_measure(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    /// The Measure panel (`crate::measure_panel`), in the graphics area's bottom-right corner until its title is
+    /// dragged. Opened for the first time beside an open pane it stands at the splitter, and stays there when the
+    /// splitter moves (live hm1230-measdflt).
+    pub(super) fn render_measure(&mut self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let selected = self.measure_chips(cx)?;
         let units = self.units(cx);
         let settings = self.ui.measure_settings;
@@ -5800,9 +5797,19 @@ impl AssemblyView {
             std::rc::Rc::new(move |_, cx| v2.update(cx, |this, cx| this.toggle_measure(cx))),
             cx,
         );
-        // Hung from a fixed top 279 px into the graphics area, 13 px from its right, over the right strip; it grows
-        // downward (live2 asm-dialogs-1119 q-meas-1 / q-meas-2: y 355 under a 76 px header, x 1686–1906 of 1919).
-        Some(noshape_ui::measure_hung(panel, MEASURE_TOP, MEASURE_RIGHT, self.ui.rail_at.clone()).into_any_element())
+        const KEY: &str = "asm-measure";
+        let docked = self.pane_docked();
+        if !docked {
+            self.ui.panels.place_first(KEY, Default::default());
+        }
+        let placed = self.ui.panels.is_placed(KEY);
+        let moved = self.ui.panels.from_right(KEY, noshape_ui::measure_taken(), window);
+        let panel = crate::ui::moved_panel(noshape_ui::measure_low(panel, self.ui.rail_at.clone(), moved), moved);
+        if placed {
+            return Some(panel);
+        }
+        let first = div().size_full().child(panel).child(crate::ui::PanelOffsets::placing(KEY));
+        Some(crate::ui::beside_right_panel(docked, Some(first.into_any_element()), None).into_any_element())
     }
 
     /// Shift+X / Section view…: open the dialog (from the hovered face or the

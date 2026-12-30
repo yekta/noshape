@@ -13,25 +13,19 @@ pub fn measure_width() -> Pixels {
     px(m().width)
 }
 
+/// The Measure panel's width with its margin at the right of the graphics area.
+pub fn measure_taken() -> Pixels {
+    px(m().width + m().right)
+}
+
 /// A Measure panel at the bottom right of the graphics area, over the bar there. In the new look it never ends over the
 /// `strip` at the area's right: it covers all of it or stands clear of it. `moved` is how far its title was dragged.
 pub fn measure_low(panel: Stateful<Div>, strip: StripPlace, moved: Point<Pixels>) -> AnyElement {
-    let (right, bottom) = (px(m().right), px(m().bottom));
+    let room = div().absolute().top_0().right(px(m().right)).bottom(px(m().bottom)).w(measure_width());
     if !floating() {
-        return panel.absolute().bottom(bottom).right(right).into_any_element();
+        return room.flex().flex_col().justify_end().child(panel.max_h_full()).into_any_element();
     }
-    div().absolute().top_0().right(right).bottom(bottom).w(measure_width()).child(crate::hung::standing(panel, strip, moved)).into_any_element()
-}
-
-/// A Measure panel hung `top` into its view, `right` from the window's side in Classic. In the new look it hangs from the
-/// upper end of the `strip` at the view's right and covers all of it, and it ends clear of the bar at the bottom right or
-/// with it. The view it hangs in ends above the tabs.
-pub fn measure_hung(panel: Stateful<Div>, top: f32, right: f32, strip: StripPlace) -> Div {
-    let room = div().absolute();
-    if !floating() {
-        return room.top(px(top)).right(px(right)).bottom_0().child(panel);
-    }
-    room.top_0().right(px(m().right)).bottom(px(m().bottom)).w(measure_width()).child(crate::hung::hung(panel, px(top), strip))
+    room.child(crate::standing::standing(panel, strip, moved.y)).into_any_element()
 }
 
 /// Room at a row's side, `own` where the rows aren't aligned with each other.

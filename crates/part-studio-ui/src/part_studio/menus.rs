@@ -1,7 +1,7 @@
 //! Viewport context menu, measurement panel, mass properties and part
 //! properties for the Part Studio view.
 
-use super::PartStudioView;
+use super::{MEASURE, PartStudioView};
 use crate::os_menu::{OsMenu, OsMenuItem};
 use crate::os_ui::OsDropupExt as _;
 use crate::scene_builder::{PickKind, PickTarget};
@@ -1815,7 +1815,7 @@ impl PartStudioView {
         }
     }
 
-    pub(super) fn render_measure_panel(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    pub(super) fn render_measure_panel(&mut self, window: &Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let pal = p();
         self.ui.measure_panel_state = None;
         // In a sketch only the Measure panel opens (live measure-matrix: its rows with Sketch 10 open).
@@ -2569,7 +2569,7 @@ impl PartStudioView {
             .id("measure-panel")
             .debug_selector(|| "measure-panel".into())
             .occlude()
-            .child(crate::ui::panel_probe("ps-measure"))
+            .child(crate::ui::panel_probe(MEASURE))
             .child(noshape_ui::cover())
             // Live (part-studio/82, at 1×; behaviours "psui Measure panel position"): 220 px, flush with the
             // graphics area's bottom-right corner (2 px above its bottom) until moved, over the panel strip and the
@@ -2578,7 +2578,7 @@ impl PartStudioView {
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)
             .text_color(pal.text)
-            .child(noshape_ui::form_header().child(crate::ui::panel_title("ps-measure", div().flex_1().h_full().flex().items_center().child(title))).child(close("measure-close", true, cx)))
+            .child(noshape_ui::form_header().child(crate::ui::panel_title(MEASURE, div().flex_1().h_full().flex().items_center().child(title))).child(close("measure-close", true, cx)))
             // In a window too low for its rows they scroll, in a box of their own: a scroll measures from its first child's top.
             .child(
                 v_flex().id("measure-body").debug_selector(|| "measure-body".into()).w_full().min_h_0().flex_grow_1().overflow_y_scroll().child(
@@ -2703,7 +2703,10 @@ impl PartStudioView {
             // `#eee` band with the ?; 220 × 345 with a distance and its X / Y / Z rows.
             .child(div().flex_none().h(noshape_ui::spaced(4.)))
             .child(noshape_ui::measure_foot(4.).flex_none().child(help().debug_selector(|| "measure-help".into())));
-        let moved = self.ui.panels.get("ps-measure");
+        if !self.beside_graphics(cx) {
+            self.ui.panels.place_first(MEASURE, Default::default());
+        }
+        let moved = self.ui.panels.from_right(MEASURE, noshape_ui::measure_taken(), window);
         vec![crate::ui::moved_panel(noshape_ui::measure_low(panel, self.ui.rail_at.clone(), moved), moved)]
     }
 

@@ -1651,6 +1651,12 @@ pub struct PanelMove {
     key: &'static str,
 }
 
+impl PanelMove {
+    pub fn moves(&self, key: &'static str) -> bool {
+        self.key == key
+    }
+}
+
 /// A panel title press: where the drag starts from.
 #[derive(Clone, Copy)]
 struct PanelPress {
@@ -1768,6 +1774,29 @@ impl PanelOffsets {
         PANEL_OFFSETS.with(|m| m.borrow().get(Self::panel(key)).map(|(x, y)| point(px(*x), px(*y))).unwrap_or_default())
     }
 
+    /// [`Self::get`] for a panel at the area's right, `taken` wide with its margin: never further left than the rail,
+    /// whatever the window it was left in.
+    pub fn from_right(&self, key: &'static str, taken: Pixels, window: &Window) -> Point<Pixels> {
+        let at = self.get(key);
+        point(at.x.max((px(rail_w()) + taken - window.viewport_size().width).min(px(0.))), at.y)
+    }
+
+    pub fn is_placed(&self, key: &'static str) -> bool {
+        PANEL_OFFSETS.with(|m| m.borrow().contains_key(Self::panel(key)))
+    }
+
+    /// The place a panel opens at for the first time is its place from then on (live hm1230-measdflt).
+    pub fn place_first(&self, key: &'static str, offset: Point<Pixels>) {
+        if !self.is_placed(key) {
+            Self::store(Self::panel(key), offset);
+        }
+    }
+
+    /// In the graphics area with a panel opened for the first time at its right: where it stands is its place in the window.
+    pub fn placing(key: &'static str) -> impl IntoElement {
+        canvas(move |area, window, _| Self.place_first(key, point(area.right() - window.viewport_size().width, px(0.))), |_, _, _, _| {}).absolute().top_0().left_0().size_full()
+    }
+
     /// Follows a panel drag over `e.bounds` (the graphics area): the
     /// panel's rect at the press moved by the pointer, snapped and kept
     /// inside the area ([`snap_panel`]). A panel without a probe keeps the
@@ -1800,6 +1829,10 @@ impl PanelOffsets {
                 press.offset + (at - press.pointer)
             }
         };
+        Self::store(key, offset);
+    }
+
+    fn store(key: &'static str, offset: Point<Pixels>) {
         let offset = (f32::from(offset.x).round(), f32::from(offset.y).round());
         PANEL_OFFSETS.with(|m| {
             let mut m = m.borrow_mut();
