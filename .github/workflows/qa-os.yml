@@ -1,7 +1,7 @@
 name: QA on Windows and macOS
 
 # qa's release checks that need a real desktop (docs/handoff/qa.md): the documents page's folder links
-# (.github/qa/footer.py). Opt-in: run it by hand on a release or a branch.
+# (.github/qa/footer.py), Quit from the Dock (.github/qa/dock_quit.py). Opt-in: run it by hand on a release or a branch.
 
 on:
   workflow_dispatch:
@@ -18,6 +18,11 @@ on:
       uiparity:
         description: 'ui-parity scenarios to run instead of the folder links (space-separated names)'
         required: false
+
+      dock_quit:
+        description: 'Only on macOS, a release (tag): Quit from the Dock with a document open (.github/qa/dock_quit.py)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -78,9 +83,36 @@ jobs:
           name: update-from-${{ inputs.update_from }}-${{ runner.os }}
           path: ${{ runner.temp }}/restart-shots
 
+  dock-quit:
+    name: Quit from the Dock
+    if: inputs.dock_quit
+    runs-on: macos-15
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github
+      - uses: ./.github/actions/noshape-binary
+        with:
+          tag: ${{ inputs.tag }}
+          asset: macos-arm64.dmg
+      - name: Quit from the Dock with a document open
+        run: |
+          mkdir -p "$HOME/Documents" && rm -rf /Applications/noshape.app && mv "$RUNNER_TEMP/noshape.app" /Applications/noshape.app
+          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" install -q pillow
+          "$RUNNER_TEMP/venv/bin/python" -u .github/qa/dock_quit.py --app /Applications/noshape.app --out "$RUNNER_TEMP/qa"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dock-quit
+          path: ${{ runner.temp }}/qa
+          if-no-files-found: warn
+
   desktop:
     name: ${{ matrix.name }}
-    if: inputs.update_from == ''
+    if: inputs.update_from == '' && !inputs.dock_quit
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     strategy:
