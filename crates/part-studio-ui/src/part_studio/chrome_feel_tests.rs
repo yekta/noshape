@@ -571,6 +571,9 @@ fn the_picture_is_never_stretched_into_another_size(cx: &mut TestAppContext) {
     let (grip, y) = (f32::from(panel.left()) + 2., panel.center().y);
     cx.simulate_mouse_move(point(px(grip), y), None, Modifiers::default());
     cx.simulate_mouse_down(point(px(grip), y), gpui_kit::MouseButton::Left, Modifiers::default());
+    // (The first move only starts the drag.)
+    cx.simulate_mouse_move(point(px(grip - 4.), y), Some(gpui_kit::MouseButton::Left), Modifiers::default());
+    before = next(&mut cx, "its splitter held");
     for by in [60., 160.] {
         cx.simulate_mouse_move(point(px(grip - by), y), Some(gpui_kit::MouseButton::Left), Modifiers::default());
         kept(&mut cx, before, classic, &format!("its splitter dragged by {by}"));
