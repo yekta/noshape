@@ -441,6 +441,32 @@ impl Sketch {
         true
     }
 
+    /// The caps of an open path that crossed and are too far apart to at a new width: live brings the path's end to where they
+    /// just touch (live2 hm1230-sk-slotloopsized). Where they were cut starts at that touch: from beside it the solve stops short.
+    pub(crate) fn start_caps_touching(&mut self, cid: ConstraintId) {
+        let (cap, half) = match self.constraint(cid).map(|c| c.kind.clone()) {
+            Some(ConstraintKind::Radius { curve, value }) => (curve, value),
+            Some(ConstraintKind::Diameter { curve, value }) => (curve, value / 2.0),
+            _ => return,
+        };
+        let Some(slot) = self.line_and_arc_slots().into_iter().find(|s| s.round.contains(&cap)) else { return };
+        let Some(Curve2::Arc { radius: now, .. }) = self.curve(cap) else { return };
+        let pieces: BTreeSet<EntityId> = slot.sides.iter().map(|s| s.1).collect();
+        // Each end of the path that joins nothing, with the way out of it.
+        let all: Vec<(DVec2, DVec2)> = pieces.iter().filter_map(|p| ends(self, *p)).flat_map(|[a, b]| [(a.0, -a.1), b]).collect();
+        let free: Vec<(DVec2, DVec2)> = all.iter().copied().filter(|e| all.iter().filter(|f| f.0.distance(e.0) < JOINT).count() == 1).collect();
+        let [a, b] = free[..] else { return };
+        let apart = a.0.distance(b.0);
+        if apart > 2.0 * now - JOINT || apart < 2.0 * half + JOINT {
+            return;
+        }
+        let cut = |p: DVec2| free.iter().any(|(at, out)| (p.distance(*at) - now).abs() < JOINT && (p - *at).dot(*out) > JOINT);
+        let cuts: Vec<EntityId> = slot.curves().filter_map(|c| self.endpoints(c)).flat_map(|(s, e)| [s, e]).filter(|p| self.point(*p).is_some_and(cut)).collect();
+        for p in cuts {
+            let _ = self.set_point(p, (a.0 + b.0) * 0.5);
+        }
+    }
+
     /// A new width of a slot round an open path that has no sizes moves the path, as live does (live2 hm1228-sk-slotbreak1,
     /// -slotbreak3, -slotfree2, -slotorder, -slotpick2, -slotpick3, -slotpick5; hm1230-sk-slotgrab): one arc keeps its inner side,
     /// so its radius goes with half the width, the other arcs keep theirs and the lines their length. False: the path stays.
