@@ -237,8 +237,8 @@ impl Sketch {
         })
     }
 
-    /// A slot round a closed tangent path without sizes, a line picked first: every radius goes with the width, the lines keep
-    /// their length and direction, the first one stays (live2 hm1229-sk-closedstay A, -slotstays: R 13.9059 at 20, 0.8344 at
+    /// A slot round a closed tangent path without sizes: every radius goes with the width, the lines keep
+    /// their length and direction, a line picked first stays (live2 hm1229-sk-closedstay A, -slotstays: R 13.9059 at 20, 0.8344 at
     /// 1.2). Not where the path wouldn't close again, or where something else is tied to it.
     pub(crate) fn scale_closed_path_slot(&mut self, cid: ConstraintId) -> bool {
         let Some((path, outlines)) = self.closed_slot(cid) else { return false };
@@ -253,7 +253,7 @@ impl Sketch {
             _ => None,
         }) else { return false };
         let k = value / now;
-        if self.kind(first) != Some(EntityKind::Line) || self.is_sized(&path) || !k.is_finite() || k <= 0.0 || (k - 1.0).abs() < 1e-12 {
+        if !matches!(self.kind(first), Some(EntityKind::Line | EntityKind::Arc)) || self.is_sized(&path) || !k.is_finite() || k <= 0.0 || (k - 1.0).abs() < 1e-12 {
             return false;
         }
         let points = |sk: &Sketch, ids: &[EntityId]| -> HashSet<EntityId> { ids.iter().flat_map(|m| sk.entity(*m).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*m])).collect() };
@@ -265,10 +265,20 @@ impl Sketch {
         if tied {
             return false;
         }
-        // The path walked round from the first line's end: each piece's end points and centre where they go.
-        let Some((start, mut at)) = self.endpoints(first).and_then(|(p, q)| Some((self.point(p)?, self.point(q)?))) else { return false };
+        // The path walked round from the first piece's end: each piece's end points and centre where they go.
+        let Some((first_start, first_end)) = self.endpoints(first) else { return false };
+        let (Some(start), Some(mut at)) = (self.point(first_start), self.point(first_end)) else { return false };
         let mut to = at;
         let mut placed: Vec<(EntityId, DVec2)> = Vec::new();
+        let first_centre = match self.entity(first).map(|e| &e.geometry) {
+            Some(Geometry::Arc { center, .. }) => Some(*center),
+            _ => None,
+        };
+        if let Some(center) = first_centre {
+            let Some(c) = self.point(center) else { return false };
+            to = start + (at - start) * k;
+            placed.extend([(first_start, start), (first_end, to), (center, start + (c - start) * k)]);
+        }
         let mut left: Vec<EntityId> = path.iter().copied().filter(|m| *m != first).collect();
         while !left.is_empty() {
             let next = left.iter().enumerate().find_map(|(i, m)| {
@@ -310,9 +320,21 @@ impl Sketch {
                 sides.push((*cc, c1));
             }
         }
+        // With an arc picked first the leftmost line of the outlines stays, of level ones the lowest (live2 hm1228-sk-slotclosedw2).
+        let mut by = DVec2::ZERO;
+        if first_centre.is_some() {
+            let lines = copies.iter().filter(|(_, copy)| self.kind(*copy) == Some(EntityKind::Line)).filter_map(|(_, copy)| {
+                let (s, e) = self.endpoints(*copy)?;
+                Some((s, (self.point(s)? + self.point(e)?) / 2.0))
+            });
+            let before = |a: DVec2, b: DVec2| if (a.x - b.x).abs() > JOINT { a.x < b.x } else { a.y < b.y };
+            let Some((kept, _)) = lines.reduce(|a, b| if before(b.1, a.1) { b } else { a }) else { return false };
+            let (Some(was), Some((_, goes))) = (self.point(kept), sides.iter().find(|m| m.0 == kept)) else { return false };
+            by = was - *goes;
+        }
         for (p, pos) in placed.into_iter().chain(sides) {
             if let Some(Geometry::Point { pos: at }) = self.entity_mut_silent(p).map(|e| &mut e.geometry) {
-                *at = pos;
+                *at = pos + by;
             }
         }
         true
