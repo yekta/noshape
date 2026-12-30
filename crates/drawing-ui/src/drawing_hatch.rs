@@ -475,7 +475,8 @@ impl DrawingEditor {
             .px(noshape_ui::spaced(6.))
             .py(noshape_ui::spaced(4.))
             .min_h(noshape_ui::md(46.))
-            .when(noshape_ui::floating(), |d| d.justify_center())
+            // Its words start and its crosses stand where the texts and the arrows of the fields under it do.
+            .when(noshape_ui::floating(), |d| d.justify_center().pl(noshape_ui::field_side(0.)).pr(px(noshape_ui::t().space.xs - noshape_ui::t().size.border)))
             .rounded(px(noshape_ui::t().radius.small))
             .border_1()
             .border_color(noshape_ui::role::drawing_picks_line())
@@ -535,7 +536,7 @@ impl DrawingEditor {
                 .dropdown_caret(true)
                 .child(div().text_size(noshape_ui::typed_size(12.)).text_color(ink).when(noshape_ui::floating(), noshape_ui::choice_name).child(pat))
                 // In line with Scale and Angle under it.
-                .when(noshape_ui::floating(), |b| b.w_full().h(noshape_ui::md(28.)).px(px(noshape_ui::t().space.sm)))
+                .when(noshape_ui::floating(), |b| noshape_ui::choice_word(b.w_full().h(noshape_ui::md(28.))))
                 .map(noshape_ui::input_box)
                 .os_dropdown_menu("hd-pattern-dd", true, move |mut m, _, _| {
                     // 2 px wider than the field, 30 px rows, 1 px under it, at most 341 px tall, then it scrolls; low in the

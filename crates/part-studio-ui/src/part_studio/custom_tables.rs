@@ -698,7 +698,7 @@ impl PartStudioView {
                     cx.notify();
                 })))
             })
-            .child(v_flex().flex_1().min_w_0().when(!other, |d| d.pl(noshape_ui::beside_search())).child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).child(crate::ui::user_text(d.name.clone()))).child(h_flex().gap(noshape_ui::room(3.5)).opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).child(crate::ui::glyph("branch", 10., pal.text)).child(version)))
+            .child(v_flex().flex_1().min_w_0().when(!other, |d| d.pl(noshape_ui::text_inset())).child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).child(crate::ui::user_text(d.name.clone()))).child(h_flex().gap(noshape_ui::room(3.5)).opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).child(crate::ui::glyph("branch", 10., pal.text)).child(version)))
             .child(square("cta-create-version", "version", "Create version…", false).on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::CreateVersion), cx)))
             .child(square("cta-version-graph", "version-graph", "Version graph", graph).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(a) = this.ui.ct.add.as_mut() {

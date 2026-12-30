@@ -69,6 +69,19 @@ pub fn line_room(own: f32) -> gpui_kit::Pixels {
     if floating() { px(t().space.sm) } else { crate::spaced(own) }
 }
 
+/// A picker's search field under its [`source_tabs`]: in Classic a row `own` high with `under` below the field.
+pub fn library_search(row: Div, own: f32, under: f32) -> Div {
+    let space = &t().space;
+    let row = row.flex_none().px(crate::spaced(6.));
+    if floating() { row.pt(line_room(0.)).pb(px(space.xs)) } else { row.h(px(own)).pt(px(space.xs)).pb(px(under)) }
+}
+
+/// Where the list of what a [`search_row`]'s field found starts in the row's column.
+pub fn search_list_top(own: f32) -> gpui_kit::Pixels {
+    let t = t();
+    if floating() { line_room(0.) + px(t.size.control + t.space.xs) } else { px(own) }
+}
+
 /// A dialog's row that names the open document, under its [`source_tabs`].
 pub fn document_row(row: Div) -> Div {
     if floating() { row.h_auto().pt(line_room(0.)).pb(px(0.)) } else { row }
@@ -999,7 +1012,7 @@ pub fn drop_zone<E: Styled>(zone: E) -> E {
 /// The preview of the picked row under a panel's list: as far from the card's edge as the rows' fills, its name under theirs.
 pub fn preview_box<E: Styled>(preview: E) -> E {
     let t = t();
-    if floating() { preview.mx(px(t.space.xs)).px(px(t.space.sm)).rounded(px(t.radius.control)) } else { preview }
+    if floating() { preview.mt(px(t.space.xs)).mx(px(t.space.xs)).px(px(t.space.sm)).rounded(px(t.radius.control)) } else { preview }
 }
 
 /// The lines of a picture drawn by a screen; Classic's are black.

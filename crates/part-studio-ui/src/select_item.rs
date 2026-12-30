@@ -1101,7 +1101,7 @@ impl SelectItemPanel {
             }
         };
         let query = search.read(cx).value().trim().to_lowercase();
-        let search_box = h_flex().h(noshape_ui::lg(38.)).flex_none().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(4.)).pb(noshape_ui::menu_gap(0.)).child(crate::os_ui::search_field_cleared(
+        let search_box = h_flex().map(|d| noshape_ui::library_search(d, 38., 0.)).child(crate::os_ui::search_field_cleared(
             &search,
             div()
                     .flex_1()
@@ -1284,7 +1284,7 @@ impl SelectItemPanel {
             }
         };
         let query = search.read(cx).value().to_string();
-        let search_box = h_flex().h(noshape_ui::lg(38.)).flex_none().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(4.)).pb(noshape_ui::menu_gap(0.)).child(crate::os_ui::search_field_cleared(
+        let search_box = h_flex().map(|d| noshape_ui::library_search(d, 38., 0.)).child(crate::os_ui::search_field_cleared(
             &search,
             div()
                     .flex_1()
@@ -1456,7 +1456,7 @@ impl SelectItemPanel {
                 .border_1()
                 .border_color(noshape_ui::role::border_field())
                 .map(noshape_ui::input_box)
-                .text_size(noshape_ui::text_step(12.))
+                .text_size(noshape_ui::typed_size(12.))
                 .child(div().flex_1().truncate().child(value))
                 .child(if noshape_ui::floating() { crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text) } else { crate::ui::glyph("expander-down", 8., pal.text) })
                 .into_any_element()
@@ -1502,7 +1502,7 @@ impl SelectItemPanel {
         let rows = hits.iter().map(|h| LibraryRow { name: h.name.clone(), root: h.root.clone(), crumbs: h.crumbs.clone(), thumb: self.hit_picture(&h.at), icon: "image" }).collect();
         let count = hits.len();
         let results = library_results("sel-image-results", &query, rows, (self.lib_hit, 33., 200.), cx, move |this, i, cx| this.jump_image(hits[i].clone(), cx));
-        let search_box = self.library_keys(h_flex(), count, |this| this.lib_image_search_closed = true, cx).h(noshape_ui::lg(42.)).flex_none().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(4.)).pb(noshape_ui::menu_gap(8.)).child(div().flex_1().debug_selector(|| "sel-lib-image-search".into()).child(crate::os_ui::search_field_cleared(
+        let search_box = self.library_keys(h_flex(), count, |this| this.lib_image_search_closed = true, cx).map(|d| noshape_ui::library_search(d, 42., 8.)).child(div().flex_1().debug_selector(|| "sel-lib-image-search".into()).child(crate::os_ui::search_field_cleared(
             &search,
             div()
                     .flex_1()
@@ -1699,7 +1699,7 @@ impl SelectItemPanel {
         // library's root folder and the document's crumbs grey and italic under it (the crumbs cut from the left); the
         // first row active.
         let hits = if self.form_search_closed { Vec::new() } else { self.form_hits(&query) };
-        let search_box = self.library_keys(h_flex(), hits.len(), |this| this.form_search_closed = true, cx).h(noshape_ui::lg(38.)).flex_none().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(4.)).pb(noshape_ui::menu_gap(0.)).child(crate::os_ui::search_field_cleared(
+        let search_box = self.library_keys(h_flex(), hits.len(), |this| this.form_search_closed = true, cx).map(|d| noshape_ui::library_search(d, 38., 0.)).child(crate::os_ui::search_field_cleared(
             &search,
             div()
                     .flex_1()
@@ -2017,8 +2017,7 @@ impl SelectItemPanel {
             h_flex().gap(noshape_ui::between(8.)).pt(noshape_ui::inset(2.)).pb(noshape_ui::spaced(2.)).child(
                 div()
                     .id(SharedString::from(format!("sel-cfg-generate-{key}")))
-                    .ml(noshape_ui::inset(3.))
-                    .w(noshape_ui::text_width(if preview { 130. } else { 81. }))
+                    .map(|d| if noshape_ui::floating() { d.px(px(noshape_ui::t().space.md)) } else { d.ml(noshape_ui::inset(3.)).w(noshape_ui::text_width(if preview { 130. } else { 81. })) })
                     .h(noshape_ui::item_height(30.))
                     .flex()
                     .items_center()
@@ -2108,7 +2107,7 @@ impl SelectItemPanel {
                 v_flex()
                     .flex_1()
                     .min_w_0()
-                    .when(!other && self.focused.is_none(), |d| d.pl(noshape_ui::beside_search()))
+                    .when(!other && self.focused.is_none(), |d| d.pl(noshape_ui::text_inset()))
                     .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).child(crate::ui::user_text(name)))
                     .child(h_flex().gap(noshape_ui::room(3.5)).opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(15.6)).child(crate::ui::glyph("branch", 10., pal.text)).child(crate::ui::user_text(version))),
             )
@@ -2418,7 +2417,7 @@ fn library_results(id: &'static str, query: &str, rows: Vec<LibraryRow>, (at, to
     let pick = std::rc::Rc::new(pick);
     (!rows.is_empty()).then(|| {
         let q = query.trim().to_lowercase();
-        let mut list = v_flex().id(id).debug_selector(move || id.into()).occlude().absolute().top(noshape_ui::lg(top)).left(noshape_ui::spaced(6.)).right(noshape_ui::spaced(6.)).max_h(px(height)).overflow_y_scroll().bg(pal.panel).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu);
+        let mut list = v_flex().id(id).debug_selector(move || id.into()).occlude().absolute().top(noshape_ui::search_list_top(top)).left(noshape_ui::spaced(6.)).right(noshape_ui::spaced(6.)).max_h(px(height)).overflow_y_scroll().bg(pal.panel).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu);
         for (i, hit) in rows.into_iter().enumerate() {
             let name = hit.name.clone();
             let (a, m, b) = match name.to_lowercase().find(&q) {

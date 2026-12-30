@@ -269,6 +269,11 @@ pub fn side_room(own: f32) -> f32 {
     if floating() { t().form.pad } else { own }
 }
 
+/// How far from a dialog's edge a scroll bar `width` px wide stands: in the middle of the room beside the fields, `own` in Classic.
+pub fn beside_fields(own: f32, width: f32) -> Pixels {
+    px(if floating() { (side_room(0.) - width) / 2. } else { own })
+}
+
 /// The room beside a line of text in a dialog whose fields have [`side_room`] there; Classic's `own`.
 pub fn text_side(own: f32) -> f32 {
     if floating() { t().form.pad + t().form.text_inset } else { own }

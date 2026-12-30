@@ -797,7 +797,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
             .flex_none()
             .pl(noshape_ui::spaced(6.))
             .pr(noshape_ui::spaced(6.))
-            .map(|d| noshape_ui::line_over_fields(d, noshape_ui::role::border_subtle()))
+            .when(!noshape_ui::floating(), |d| d.border_b_1().border_color(noshape_ui::role::border_subtle()))
             .map(noshape_ui::list_header)
             .child(noshape_ui::header_name(div(), 0., 13., noshape_ui::medium()).text_color(pal.text).child(title))
             .child(div().flex_none().child(gpui_kit::component::dialog::DialogClose::new().child(div().id("pick-close").map(|d| if noshape_ui::floating() { noshape_ui::page_cancel_box(d) } else { d.size(noshape_ui::length::glyph_xl()).flex().items_center().justify_center().text_color(pal.text_faint).hover(|d| d.text_color(pal.text_muted)) }).cursor_pointer().child(noshape_ui::cancel_sign(gpui_kit::component::Icon::empty().data(crate::os_ui::plain(crate::os_ui::GLYPH_MODAL_CLOSE, 14.)).size(noshape_ui::length::glyph_md()))))));
@@ -818,7 +818,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
             v_flex()
                 .flex_1()
                 .min_w_0()
-                .pl(noshape_ui::beside_search())
+                .pl(noshape_ui::text_inset())
                 .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).text_color(pal.text).child(crate::ui::user_text(doc_name)))
                 .child(h_flex().gap(noshape_ui::room(3.5)).opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(15.6)).text_color(pal.text).child(crate::ui::glyph("branch", 10., pal.text)).child(branch)),
         );

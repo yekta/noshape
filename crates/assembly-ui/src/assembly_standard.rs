@@ -497,14 +497,13 @@ impl AssemblyView {
         // Live: a 26 px borderless icon button 9 px right of the select.
         let auto = div()
             .id("std-auto-size-btn")
-            .size(noshape_ui::md(26.))
-            .ml(noshape_ui::spaced(9.))
+            .map(|d| if newer { d.h(noshape_ui::item_height(24.)).ml(noshape_ui::spaced(3.)) } else { d.size(noshape_ui::md(26.)).ml(noshape_ui::spaced(9.)) })
             .rounded(noshape_ui::corner(5.25))
             .map(|d| noshape_ui::icon_tool(d, true, self.ui.std.auto_size, [noshape_ui::role::assembly_auto_size(), noshape_ui::role::surface_well()]))
             .child(crate::assets::icon(&icon_path("auto-size"), 20., cx))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_toggle_auto_size(cx)));
         let auto = crate::ui::with_rich_tooltip("std-auto-size", "Auto-size fastener", "Fits the size to a hole. Turn it on, then select the hole's edge or its round face.", auto);
-        params.push(row(c.size_label(), 27., h_flex().child(size_select).when(!editing, |d| d.child(auto)).into_any_element()));
+        params.push(row(c.size_label(), 27., h_flex().child(if newer { div().flex_1().min_w_0().child(size_select).into_any_element() } else { size_select }).when(!editing, |d| d.child(auto)).into_any_element()));
         // The component's own selects after Size (live: Drive type, Series,
         // Bearing face, Head slot, Head type…), then Length and Thread length.
         for p in &c.params {
@@ -688,7 +687,7 @@ impl AssemblyView {
             .id(id)
             .absolute()
             .top_0()
-            .right(noshape_ui::spaced(5.))
+            .right(noshape_ui::beside_fields(5., 8.))
             .w(noshape_ui::spaced(8.))
             .h(px(h))
             .child(

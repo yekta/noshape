@@ -374,7 +374,7 @@ impl Render for ImportPanel {
                 v_flex()
                     .flex_1()
                     .min_w_0()
-                    .when(!self.other, |d| d.pl(noshape_ui::beside_search()))
+                    .when(!self.other, |d| d.pl(noshape_ui::text_inset()))
                     .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(18.)).text_color(pal.text).child(crate::ui::user_text(name)))
                     .child(h_flex().gap(px(noshape_ui::icon_gap(3.))).opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(18.)).child(crate::ui::glyph("branch", 10., pal.text)).child(place)),
             )
