@@ -2916,6 +2916,30 @@ fn a_closed_cavity_behind_shallow_recesses_is_kept() {
     assert!((vol(&r.shape) * 1e9 - 106127.199).abs() < 0.01, "{} mm³ by {}", vol(&r.shape) * 1e9, last_shell_path());
 }
 
+/// A chamfered tube with an oval hole through both walls, opened at one hole's wall: OCCT finds nothing in common between the
+/// part and its hollow, which it cuts right without the chamfer. The volumes are integrals over the walls' own equations.
+#[test]
+fn a_chamfered_tubes_shell_isnt_lost_with_its_overlap() {
+    set_working_scale(1000.0).unwrap();
+    let mm = 1e-3;
+    let tube = cut(&cyl_z(0.0, 0.0, 0.0, 14.35 * mm, 50.0 * mm), &cyl_z(0.0, 0.0, -mm, 12.1 * mm, 52.0 * mm)).unwrap().shape;
+    let oval = Segment2d::Ellipse { center: DVec2::ZERO, major_radius: 22.5 * mm, minor_radius: 7.5 * mm, rotation: std::f64::consts::FRAC_PI_2 };
+    let across = Plane::new(DVec3::new(0.0, 0.0, 25.0 * mm), DVec3::Y, DVec3::X);
+    let hole = extrude_symmetric(&make_face_2d(&across, &[oval], &[]).unwrap(), DVec3::Y * 100.0 * mm).unwrap().shape;
+    let plain = cut(&tube, &hole).unwrap().shape;
+    let rim = edges_where(&plain, |e| (e.start.z - 50.0 * mm).abs() < 1e-7 && (e.start.truncate().length() - 14.35 * mm).abs() < 1e-7);
+    assert_eq!(rim.len(), 1);
+    let chamfered = chamfer(&plain, &rim, ChamferSpec::Equal(mm), &[]).unwrap().shape;
+    for (part, faces, right) in [(&plain, 12, 6161.2959), (&chamfered, 14, 6123.2775)] {
+        let wall = faces_where(part, |c| c.y < -10.0 * mm);
+        assert_eq!(wall.len(), 1);
+        let r = shell_solid(part, &wall, mm, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+        let got = vol(&r) * 1e9;
+        assert!((got - right).abs() < 0.01, "{got} mm3 of {right} by {}", last_shell_ways());
+        assert_eq!(r.faces().len(), faces, "by {}", last_shell_ways());
+    }
+}
+
 /// A coiled wire as thick as one wall, its axis just half a wall deep: told before the slabs, seconds on a spring. A box of
 /// walls a tenth as thick, too many points to tell before: by its slabs, no other way after them.
 #[test]

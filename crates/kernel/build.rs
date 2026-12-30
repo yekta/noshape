@@ -63,6 +63,7 @@ const BRIDGE_SOURCES: &[&str] = &[
     "cpp/shell_sheets.cpp",
     "cpp/offset.cpp",
     "cpp/boolean.cpp",
+    "cpp/common_boxes.cpp",
     "cpp/rust_blend.cpp",
     "cpp/blend_direct.cpp",
     "cpp/concave_run.cpp",

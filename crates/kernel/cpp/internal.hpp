@@ -1,6 +1,7 @@
 // Internal helpers shared by the bridge implementation files (not seen by cxx).
 #pragma once
 
+#include <BRepAlgoAPI_BooleanOperation.hxx>
 #include <Message_ProgressIndicator.hxx>
 #include "noshape-kernel/cpp/noshape_occt.hpp"
 #include "noshape-kernel/src/ffi.rs.h"
@@ -311,6 +312,16 @@ enum class QuickWhich : uint8_t
 };
 bool quick_boolean(uint8_t op, const ShapeList& args, const ShapeList& tools, bool parallel, TopoDS_Shape& out,
                    occ::handle<BRepTools_History>& hist, bool slab_union = false, QuickWhich which = QuickWhich::Either);
+// A copy of `s` (its sub-shapes in the same order) with every tolerance as small as its curves and surfaces allow.
+TopoDS_Shape tight_copy(const TopoDS_Shape& s);
+// Whether the solids `r` hold together what `a` and `t` share, by lines through all three; `common_agrees`: also on both
+// sides of each of `r`'s faces. `unit`: a metre in their scale (boolean.cpp).
+bool lines_agree(const TopoDS_Shape& a, const TopoDS_Shape& t, const std::vector<TopoDS_Shape>& r, double unit = 1);
+bool common_agrees(const TopoDS_Shape& a, const TopoDS_Shape& t, const TopoDS_Shape& r, double unit = 1);
+// The common `out` of solids `a` and `t` that `b` came back without, though they share material beside a crossing: on tight
+// copies, else sewn from their faces' pieces, checked by points; false where there is none. `unit`: a metre in their scale.
+bool common_found_again(BRepAlgoAPI_BooleanOperation& b, const TopoDS_Shape& a, const TopoDS_Shape& t, double unit, bool parallel, TopoDS_Shape& out,
+                        occ::handle<BRepTools_History>& hist);
 // Whether this thread's last quick_boolean was ours (noshape's Boolean), not OCCT's.
 bool quick_boolean_ours();
 // The union of `all` two at a time, a balanced tree of OCCT fuses at the working scale (boolean.cpp fuse_tree).
