@@ -5,6 +5,18 @@
 use super::feel::{Pointer, gpu_pointer};
 use super::*;
 
+/// The width's value 20 mm under the rectangle's bottom line, clear of that line's own tile.
+fn value_clear_of_tiles(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>) {
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.with_sketch(cx, |_, d| {
+            let width = d.sketch.constraints().find(|c| c.kind.value().is_some()).expect("the width").id;
+            d.dimension_labels.insert(width.0, [0.05, -0.012]);
+        });
+        cx.notify();
+    }));
+    draw(cx, window);
+}
+
 /// The sketch's one dimension label, its centre in viewport px.
 fn label_at(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> Option<DVec2> {
     cx.update(|cx| {
@@ -436,6 +448,7 @@ fn a_constraint_tile_on_a_dimension_value_takes_the_hover_and_the_click(cx: &mut
         cx.notify();
     }));
     draw(cx, window);
+    value_clear_of_tiles(cx, window, &view);
     let pointer = Pointer::new(cx, window, &view);
     let (selector, glyph_cid, dim): (&'static str, _, _) = cx.update(|cx| {
         let v = view.read(cx);
@@ -448,6 +461,7 @@ fn a_constraint_tile_on_a_dimension_value_takes_the_hover_and_the_click(cx: &mut
     let tile = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).expect("the glyph shown").center();
     let glyph = DVec2::new(f32::from(tile.x - origin.x) as f64, f32::from(tile.y - origin.y) as f64);
     let value = label_at(cx, &view).expect("the width's value");
+    let beside = value - DVec2::new(15.0, 0.0);
     pointer.move_to(cx, &view, glyph + DVec2::new(0.0, 40.0));
     pointer.move_to(cx, &view, glyph);
     pointer.frames(cx, &view);
@@ -456,15 +470,15 @@ fn a_constraint_tile_on_a_dimension_value_takes_the_hover_and_the_click(cx: &mut
     draw(cx, window);
     for i in 1..=8 {
         let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
-        vcx.simulate_mouse_move(pointer.window_point(cx, glyph + (value - glyph) * (i as f64 / 8.0)), Some(gpui_kit::MouseButton::Left), Modifiers::default());
+        vcx.simulate_mouse_move(pointer.window_point(cx, glyph + (beside - glyph) * (i as f64 / 8.0)), Some(gpui_kit::MouseButton::Left), Modifiers::default());
         pointer.frames(cx, &view);
     }
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
-    vcx.simulate_mouse_up(pointer.window_point(cx, value), gpui_kit::MouseButton::Left, Modifiers::default());
+    vcx.simulate_mouse_up(pointer.window_point(cx, beside), gpui_kit::MouseButton::Left, Modifiers::default());
     draw(cx, window);
     let moved = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).expect("the glyph dropped").center();
     let moved = DVec2::new(f32::from(moved.x - origin.x) as f64, f32::from(moved.y - origin.y) as f64);
-    assert!((moved - value).length() < 3.0, "the tile dropped on the value: {moved:?} vs {value:?}");
+    assert!((moved - beside).length() < 3.0, "the tile dropped over the value's left side: {moved:?} vs {value:?}");
     let mut wrong = Vec::new();
     for (off, takes) in [(0.0, glyph_cid), (14.0, glyph_cid), (21.0, dim)] {
         let at = moved + DVec2::new(off, 0.0);
@@ -500,6 +514,7 @@ fn a_glyph_tile_and_a_dimension_label_hover_alike_under_a_selection_or_a_tool(cx
         cx.notify();
     }));
     draw(cx, window);
+    value_clear_of_tiles(cx, window, &view);
     let pointer = Pointer::new(cx, window, &view);
     let (selector, glyph, dim): (&'static str, _, _) = cx.update(|cx| {
         let v = view.read(cx);
