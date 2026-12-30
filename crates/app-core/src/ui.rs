@@ -2115,15 +2115,20 @@ impl Render for RightSplitDrag {
 /// must be positioned). `inset` is what the panel draws left of its content
 /// width (a gutter, a border). The row it stands in follows the drag ([`drag_right_panel`]).
 pub fn right_resizable<E: InteractiveElement + ParentElement + Styled>(panel: E, inset: f32) -> E {
-    right_grip(panel, inset, 0.)
+    right_grip(panel, inset, 0., RIGHT_GRIP)
 }
 
 /// A drawing's right panel with its splitter, which can be grabbed 3 px left of the panel too (live hm1230-panelw-drw).
 pub fn right_drawing_resizable<E: InteractiveElement + ParentElement + Styled>(panel: E) -> E {
-    right_grip(panel, 0., 3.)
+    right_grip(panel, 0., 3., RIGHT_GRIP + px(3.))
 }
 
-fn right_grip<E: InteractiveElement + ParentElement + Styled>(panel: E, inset: f32, outside: f32) -> E {
+/// An assembly's right panel with its splitter in the gutter beside it (live asm43-explode-step: 6 px).
+pub fn right_docked_resizable<E: InteractiveElement + ParentElement + Styled>(panel: E) -> E {
+    right_grip(panel, RIGHT_GUTTER, RIGHT_GUTTER, px(RIGHT_GUTTER))
+}
+
+fn right_grip<E: InteractiveElement + ParentElement + Styled>(panel: E, inset: f32, outside: f32, width: Pixels) -> E {
     noshape_ui::pane_round(panel).child(
         div()
             .id("right-splitter")
@@ -2131,7 +2136,7 @@ fn right_grip<E: InteractiveElement + ParentElement + Styled>(panel: E, inset: f
             .top_0()
             .bottom_0()
             .left(px(-outside))
-            .w(RIGHT_GRIP + px(outside))
+            .w(width)
             .occlude()
             .cursor(CursorStyle::ResizeColumn)
             .on_drag(RightSplitDrag { inset }, |d, _, _, cx| cx.new(|_| d.clone())),
