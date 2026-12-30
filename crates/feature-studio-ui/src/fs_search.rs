@@ -312,6 +312,7 @@ impl FsSearchPane {
             out.push(
                 h_flex()
                     .id(SharedString::from(format!("fss-g{gi}")))
+                    .debug_selector(|| format!("fss-g{gi}"))
                     .h(noshape_ui::item_height(28.))
                     .px(px(if noshape_ui::floating() { noshape_ui::t().row.side + noshape_ui::t().space.sm } else { 8. }))
                     .gap(px(noshape_ui::icon_gap(6.)))
@@ -356,6 +357,7 @@ impl FsSearchPane {
                 out.push(
                     h_flex()
                         .id(SharedString::from(format!("fss-{gi}-{hi}")))
+                        .debug_selector(|| format!("fss-{gi}-{hi}"))
                         .h(noshape_ui::item_height(24.))
                         .flex_none()
                         .cursor_pointer()
@@ -397,6 +399,7 @@ impl Render for FsSearchPane {
         };
         let mode_btn = h_flex()
             .id("fss-mode")
+            .debug_selector(|| "fss-mode".into())
             .relative()
             .flex_none()
             .h(noshape_ui::item_height(30.))

@@ -1157,3 +1157,141 @@ fn every_box_of_a_profiled_studio_stands_on_the_scale(cx: &mut TestAppContext) {
     ruler.measure_hovered(cx, window, "a version", draw);
     ruler.assert_on_scale();
 }
+
+/// The element called `id`, clicked in its middle.
+fn click_on(cx: &mut TestAppContext, window: AnyWindowHandle, id: &'static str) {
+    let mut on_it = gpui_kit::VisualTestContext::from_window(window, cx);
+    let at = on_it.debug_bounds(id).unwrap_or_else(|| panic!("{id} isn't drawn")).center();
+    on_it.simulate_click(at, gpui_kit::Modifiers::default());
+    draw(cx, window);
+}
+
+fn is_drawn(cx: &mut TestAppContext, window: AnyWindowHandle, id: &'static str) -> bool {
+    gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).is_some()
+}
+
+/// The search pane with what it found in two Feature Studios: a studio's line folds its hits away, a hit goes to its
+/// place, and the lines, the rename row and all three kinds of search stand on the scale.
+#[gpui::test]
+fn every_box_of_the_search_results_stands_on_the_scale(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_search_results_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    let (session, studio, _) = failing_document("noshape-ui-fs-results-scale");
+    let doc = cx.update(|cx| cx.new(|_| DocModel::new(session)));
+    let bounds = Bounds { origin: Point::default(), size: size(px(1600.), px(900.)) };
+    let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() };
+    let mut pane = None;
+    let window = cx.update(|cx| {
+        crate::os_menu::open_window(options, cx, |window, cx| {
+            let p = cx.new(|cx| crate::fs_search::FsSearchPane::new(doc, window, cx));
+            pane = Some(p.clone());
+            cx.new(|_| Under(p))
+        })
+        .unwrap()
+        .0
+    });
+    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
+    let pane = pane.expect("the pane opened");
+    let went = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    let noted = went.clone();
+    cx.update(|cx| {
+        cx.subscribe(&pane, move |_, event: &crate::fs_search::FsSearchEvent, _| {
+            if let crate::fs_search::FsSearchEvent::Goto(tab, line, column) = event {
+                noted.borrow_mut().push((*tab, *line, *column));
+            }
+        })
+        .detach();
+    });
+    let find = cx.update(|cx| pane.read(cx).find_field());
+    cx.update_window(window, |_, w, cx| find.update(cx, |s, cx| s.set_value("export", w, cx))).unwrap();
+    draw(cx, window);
+    click_on(cx, window, "fss-find");
+    for id in ["fss-g0", "fss-0-0", "fss-0-1", "fss-g1", "fss-1-0"] {
+        assert!(is_drawn(cx, window, id), "{id} isn't drawn");
+    }
+    click_on(cx, window, "fss-0-1");
+    assert_eq!(*went.borrow(), [(studio, 10, 1)], "a hit goes to its place in its studio");
+    click_on(cx, window, "fss-g0");
+    assert!(!is_drawn(cx, window, "fss-0-0") && is_drawn(cx, window, "fss-1-0"), "only the clicked studio's hits are folded away");
+    click_on(cx, window, "fss-g0");
+    assert!(is_drawn(cx, window, "fss-0-0"), "and back");
+
+    let mut ruler = scale_ruler();
+    ruler.measure_hovered(cx, window, "text found", draw);
+    click_on(cx, window, "fss-mode");
+    ruler.measure(cx, window, "the kinds of search");
+    click_on(cx, window, "menu:Search for standard library import");
+    click_on(cx, window, "fss-find");
+    assert!(is_drawn(cx, window, "fss-0-0") && !is_drawn(cx, window, "fss-g1"), "one studio has an import");
+    ruler.measure_hovered(cx, window, "imports found", draw);
+    cx.update_window(window, |_, w, cx| pane.update(cx, |p, cx| p.search_symbol("half".into(), "Feature Studio 1:4:17".into(), true, w, cx))).unwrap();
+    draw(cx, window);
+    assert!(is_drawn(cx, window, "fss-0-1") && !is_drawn(cx, window, "fss-0-2"), "its declaration and its call");
+    ruler.measure_hovered(cx, window, "a symbol to rename", draw);
+    ruler.assert_on_scale();
+}
+
+/// What opens over the code: the suggestions while one types, the places gone to before and after, and an error's sentence
+/// under its line.
+#[gpui::test]
+fn every_box_over_the_code_stands_on_the_scale(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_over_the_code_stands_on_the_scale", crate::theme::set_dark).is_some() {
+        return;
+    }
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        super::bind_keys(cx);
+    });
+    let (session, studio, _) = failing_document("noshape-ui-fs-over-scale");
+    let broken = session.doc.tabs.iter().find(|t| t.name == "Feature Studio 2").expect("the second studio").id;
+    let doc = cx.update(|cx| cx.new(|_| DocModel::new(session)));
+    let open = |cx: &mut TestAppContext, tab| {
+        let bounds = Bounds { origin: Point::default(), size: size(px(1600.), px(900.)) };
+        let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() };
+        let mut view = None;
+        let window = cx.update(|cx| {
+            let build = |window: &mut Window, cx: &mut gpui_kit::App| {
+                let v = cx.new(|cx| FeatureStudioView::new(doc.clone(), tab, window, cx));
+                view = Some(v.clone());
+                cx.new(|_| Workspace(v))
+            };
+            crate::os_menu::open_window(options, cx, build).unwrap().0
+        });
+        draw(cx, window);
+        (window, view.expect("the studio opened"))
+    };
+    let (window, view) = open(cx, studio);
+    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
+    let mut ruler = scale_ruler().above_tabs(px(noshape_ui::page_end()));
+    for line in [4, 10, 16] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.goto_line(line, 1, w, cx))).unwrap();
+        draw(cx, window);
+    }
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.navigate(-1, w, cx))).unwrap();
+    draw(cx, window);
+    for list in ["fs-back-list", "fs-forward-list"] {
+        click_on(cx, window, list);
+        assert!(cx.update(|cx| crate::os_menu::ui_state(cx)).is_some_and(|s| s["rows"].as_array().is_some_and(|r| !r.is_empty())), "{list} lists places");
+        ruler.measure(cx, window, list);
+        type_key(cx, window, "escape");
+        draw(cx, window);
+    }
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_new(w, cx))).unwrap();
+    type_key(cx, window, "enter");
+    type_key(cx, window, "o");
+    pause(cx, window, 250);
+    assert!(cx.update(|cx| view.read(cx).editor.read(cx).completion_menu_state().open), "the suggestions");
+    ruler.measure(cx, window, "the suggestions");
+
+    let (window, view) = open(cx, broken);
+    pause(cx, window, 2500);
+    let range = cx.update(|cx| view.read(cx).editor.read(cx).diagnostics().and_then(|d| d.iter().next().map(|e| e.range.clone()))).expect("the error's underline");
+    let span = cx.update(|cx| view.read(cx).editor.read(cx).range_to_bounds(&range)).expect("laid out");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(span.center(), None, gpui_kit::Modifiers::default());
+    draw(cx, window);
+    assert!(is_drawn(cx, window, "fs-squiggle-tip"), "the error's sentence");
+    ruler.measure(cx, window, "an error's sentence");
+    ruler.assert_on_scale();
+}
