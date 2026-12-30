@@ -743,6 +743,92 @@ fn accepting_right_after_a_slow_drag_keeps_its_end(cx: &mut TestAppContext) {
     assert!((px(at) - to).length() <= 1.0, "the end where it was let go: {} for {to}", px(at));
 }
 
+/// A slow sketch with its line's end free, and that end's pixel.
+fn slow_free_end(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<PartStudioView>, noshape_sketch::EntityId, DVec2) {
+    let (window, view, length, _, end, px) = slow_line(cx, name);
+    on_view(cx, window, &view, |v, w, cx| {
+        v.with_sketch(cx, |_, data| data.sketch.remove_constraint(length));
+        v.regen_sync(w, cx);
+    });
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    (window, view, end, px(DVec2::new(0.04, 0.01)))
+}
+
+/// Pressed at `from`, moved by `by` in three moves and let go. `solved`: each move's solve is in before the next.
+fn slow_drag(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, from: DVec2, by: DVec2, solved: bool) {
+    let none = Modifiers::default();
+    slow_event(cx, window, view, ViewportEvent::PointerMove { position: from, modifiers: none });
+    slow_event(cx, window, view, ViewportEvent::ToolDown { position: from, modifiers: none, click_count: 1 });
+    for k in 1..=3 {
+        slow_event(cx, window, view, ViewportEvent::ToolDrag { position: from + (by * f64::from(k) / 3.0).round() });
+        if solved && k < 3 {
+            wait_until(cx, window, |cx| view.read(cx).ui.sketch_drag.is_none());
+        }
+    }
+    slow_event(cx, window, view, ViewportEvent::ToolUp { position: from + by, modifiers: none });
+}
+
+/// Where the point is once nothing solves any more, and (Undo, Redo).
+fn settled(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, point: noshape_sketch::EntityId) -> (DVec2, (bool, bool)) {
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    on_view(cx, window, view, |v, _, cx| (v.sketch_data(cx).unwrap().sketch.point(point).unwrap(), v.draft_history_state()))
+}
+
+/// One Undo takes a slow sketch's whole drag back and one Redo brings it to its end, pressed at rest or right after the
+/// release (qa hm1228-sk-ofsdragsrc s128-s133: the first Undo stopped a little before the drag's end).
+#[gpui::test]
+fn one_undo_takes_a_slow_drag_back(cx: &mut TestAppContext) {
+    let (window, view, end, from) = slow_free_end(cx, "slow-drag-undo");
+    let by = DVec2::new(30.0, -21.0);
+    let (start, _) = settled(cx, window, &view, end);
+    let steps = |cx: &mut TestAppContext| on_view(cx, window, &view, |v, _, _| v.edit.as_ref().unwrap().history.undo.len());
+    let near = |a: DVec2, b: DVec2| (a - b).length() < 1e-9;
+    let before = steps(cx);
+    let mut dropped = None;
+    for at_rest in [true, false] {
+        slow_drag(cx, window, &view, from, by, true);
+        if at_rest {
+            let (at, _) = settled(cx, window, &view, end);
+            assert!(!near(at, start), "dragged");
+            assert_eq!(steps(cx), before + 1, "the drag is one step");
+            dropped = Some(at);
+        }
+        on_view(cx, window, &view, |v, w, cx| v.draft_undo(false, w, cx));
+        let (undone, (_, redo)) = settled(cx, window, &view, end);
+        assert!(near(undone, start), "undone (at rest: {at_rest}): {undone} for {start}");
+        assert!(redo && steps(cx) == before, "Redo is on, one step taken back (at rest: {at_rest})");
+        on_view(cx, window, &view, |v, w, cx| v.draft_undo(true, w, cx));
+        let (redone, (_, redo)) = settled(cx, window, &view, end);
+        assert!(near(redone, dropped.unwrap()), "redone (at rest: {at_rest}): {redone} for {}", dropped.unwrap());
+        assert!(!redo, "nothing left to redo (at rest: {at_rest})");
+        on_view(cx, window, &view, |v, w, cx| v.draft_undo(false, w, cx));
+        settled(cx, window, &view, end);
+    }
+}
+
+/// A second drag pressed while the first one still solves is a step of its own.
+#[gpui::test]
+fn two_quick_slow_drags_are_two_steps(cx: &mut TestAppContext) {
+    let (window, view, end, from) = slow_free_end(cx, "slow-drags-undo");
+    let (start, _) = settled(cx, window, &view, end);
+    let (by, then) = (DVec2::new(30.0, -21.0), DVec2::new(-12.0, -30.0));
+    slow_drag(cx, window, &view, from, by, false);
+    let (first, _) = settled(cx, window, &view, end);
+    on_view(cx, window, &view, |v, w, cx| v.draft_undo(false, w, cx));
+    settled(cx, window, &view, end);
+    slow_drag(cx, window, &view, from, by, false);
+    assert!(on_view(cx, window, &view, |v, _, _| v.ui.sketch_drag.is_some()), "the first drag still solves");
+    slow_drag(cx, window, &view, from + by, then, false);
+    let (second, _) = settled(cx, window, &view, end);
+    let near = |a: DVec2, b: DVec2| (a - b).length() < 1e-9;
+    assert!(!near(second, first), "the second drag moved the end on");
+    for (redo, want, what) in [(false, first, "the second taken back"), (false, start, "the first taken back"), (true, first, "the first again"), (true, second, "the second again")] {
+        on_view(cx, window, &view, |v, w, cx| v.draft_undo(redo, w, cx));
+        let (at, _) = settled(cx, window, &view, end);
+        assert!(near(at, want), "{what}: {at} for {want}");
+    }
+}
+
 /// A slow sketch's drag (fuzz fz211: steps up to ~0.2 s) keeps the UI thread free: each step solves off it, the last
 /// solved shape shown meanwhile; the pointer's moves during a solve make one next step, its release waits for it, and
 /// the point ends under the pointer as on a quick sketch.

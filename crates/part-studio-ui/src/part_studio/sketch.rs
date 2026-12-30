@@ -4539,7 +4539,7 @@ impl PartStudioView {
     }
 
     /// A solve off the UI thread owns the sketch: a typed dimension's, a drop's, or a released drag's last step.
-    fn sketch_solving(&self) -> bool {
+    pub(super) fn sketch_solving(&self) -> bool {
         self.ui.sketch_solve.is_some() || self.ui.drag_release.is_some()
     }
 
@@ -4576,7 +4576,11 @@ impl PartStudioView {
             if let ViewportEvent::ToolDown { position, modifiers, .. } = &ev {
                 v.sketch_viewport_event(&vp, &ViewportEvent::PointerMove { position: *position, modifiers: *modifiers }, window, cx);
             }
+            v.begin_gesture(&ev, cx);
             v.sketch_viewport_event(&vp, &ev, window, cx);
+            if matches!(ev, ViewportEvent::ToolUp { .. }) {
+                v.end_gesture(cx);
+            }
             v.ui.sketch_replays = false;
         });
     }
@@ -4595,6 +4599,7 @@ impl PartStudioView {
         loop {
             if self.ui.sketch_solve.take().is_some() {
                 self.end_pending(self.regen_seq, cx);
+                self.draft_checkpoint(cx);
             } else if let Some((position, modifiers)) = self.ui.drag_release.take() {
                 (self.ui.sketch_drag, self.ui.drag_next) = (None, None);
                 let vp = self.viewport.clone();
@@ -4604,6 +4609,7 @@ impl PartStudioView {
                     self.apply_outcome(out, window, cx);
                 }
                 self.sketch_viewport_event(&vp, &ViewportEvent::ToolUp { position, modifiers }, window, cx);
+                self.end_gesture(cx);
             } else if let Some(input) = self.ui.sketch_waiting.pop_front() {
                 input(self, window, cx);
             } else {
@@ -4647,6 +4653,7 @@ impl PartStudioView {
                 if let Some((position, modifiers)) = this.ui.drag_release.take() {
                     let vp = this.viewport.clone();
                     this.sketch_viewport_event(&vp, &ViewportEvent::ToolUp { position, modifiers }, window, cx);
+                    this.end_gesture(cx);
                 }
                 this.take_waiting_input(window, cx);
             });
