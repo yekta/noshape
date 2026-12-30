@@ -35,6 +35,14 @@ impl Shape {
             Shape::Arc { radius, turn, .. } => radius - turn * by,
         }
     }
+
+    /// An arc whose copy is inside it, `want` from that copy, which stays (live hm1228-sk-ofsagainst s85).
+    fn inner_kept(self, now: f64, want: f64) -> Option<Shape> {
+        let Shape::Arc { center, radius, turn } = self else { return None };
+        let copy = self.copy_radius(now);
+        let to = copy + turn * want;
+        (copy >= NEAR && copy < radius && to >= NEAR).then_some(Shape::Arc { center, radius: to, turn })
+    }
 }
 
 /// A curve of the chain and its copy, their ends in the order they are walked.
@@ -82,18 +90,21 @@ impl Sketch {
         }
         let want = now * typed / was;
 
-        let shapes = match pieces[first].shape {
-            Shape::Line { left } => pieces.iter().map(|p| moved_by(p.shape, left * (now - want))).collect(),
-            Shape::Arc { .. } => s_of_arcs(&pieces, first, now, want)?,
+        // Offset by an arc, its line's copy stays all the same (live hm1228-sk-ofsagainst s53).
+        let line = [&pieces[first]].into_iter().chain(&pieces).find_map(|p| match p.shape {
+            Shape::Line { left } => Some(left * (now - want)),
+            Shape::Arc { .. } => None,
+        });
+        let by_arc = matches!(pieces[first].shape, Shape::Arc { .. }) && pieces.len() == 2;
+        let shapes: Vec<Shape> = match line {
+            Some(by) => pieces.iter().map(|p| p.shape.inner_kept(now, want).filter(|_| by_arc).unwrap_or(moved_by(p.shape, by))).collect(),
+            None => s_of_arcs(&pieces, first, now, want)?,
         };
-        let left = |s: &Shape| if matches!(pieces[first].shape, Shape::Line { .. }) { s.copy_radius(want).abs() } else { s.copy_radius(want) };
+        let left = |s: &Shape| if line.is_some() { s.copy_radius(want).abs() } else { s.copy_radius(want) };
         if shapes.iter().any(|s| left(s) < NEAR) {
             return None;
         }
-        self.with_open_chain(&pieces, &shapes, want, match pieces[first].shape {
-            Shape::Line { left } => left * (now - want),
-            Shape::Arc { .. } => DVec2::ZERO,
-        })
+        self.with_open_chain(&pieces, &shapes, want, line.unwrap_or(DVec2::ZERO))
     }
 
     pub(crate) fn is_open_chain(&self, (a, b): (EntityId, EntityId)) -> bool {
