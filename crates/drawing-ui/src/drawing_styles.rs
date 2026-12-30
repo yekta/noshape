@@ -138,7 +138,7 @@ impl DrawingEditor {
             })
             .into_any_element()
         };
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(noshape_ui::spaced(12.)).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(noshape_ui::spaced(12.)).child(div().flex_1().mr(noshape_ui::name_gap()).text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(label)).child(body).into_any_element();
         let groups: Vec<(String, bool, HatchEdit, Option<String>)> = GROUPS
             .iter()
             .enumerate()
@@ -227,7 +227,7 @@ impl DrawingEditor {
             })
             .into_any_element()
         };
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(noshape_ui::spaced(12.)).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(noshape_ui::spaced(12.)).child(div().flex_1().mr(noshape_ui::name_gap()).text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(label)).child(body).into_any_element();
         let lines: Vec<(String, bool, SkEdit)> = SketchLine::ALL.iter().map(|&l| (crate::i18n::word("line", l.name()).to_string(), cur.line == l, std::rc::Rc::new(move |x: &mut SketchStyle| x.line = l) as SkEdit)).collect();
         let colors: Vec<(String, bool, SkEdit)> = crate::drawing_drawprops::COLORS
             .iter()
@@ -339,7 +339,7 @@ impl DrawingEditor {
             });
             crate::ui_script::wrap(button.into_any_element(), move || name)
         };
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(noshape_ui::spaced(12.)).child(div().w(noshape_ui::text_width(122.)).flex_none().text_size(noshape_ui::text_step(13.33)).text_color(ink).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(noshape_ui::spaced(12.)).child(div().w(noshape_ui::text_width(122.)).flex_none().mr(noshape_ui::name_gap()).text_size(noshape_ui::text_step(13.33)).text_color(ink).child(label)).child(body).into_any_element();
         let st = |f: fn(&mut AnnStyle)| -> Edit {
             std::rc::Rc::new(move |a: &mut Annotation| f(a.style.get_or_insert_with(Default::default)))
         };

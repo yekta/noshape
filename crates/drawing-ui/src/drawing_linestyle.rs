@@ -148,7 +148,7 @@ impl DrawingEditor {
         let empty = chips.is_empty();
         // In the new look a field takes the room its row leaves it.
         let wide = |field: AnyElement| if noshape_ui::floating() { div().flex_1().min_w_0().child(field).into_any_element() } else { field };
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::line_row(30.))).px(noshape_ui::spaced(10.)).child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(80.)).text_size(noshape_ui::typed_size(12.)).child(label)).child(wide(body)).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::line_row(30.))).px(noshape_ui::spaced(10.)).child(div().ml(noshape_ui::text_inset()).mr(noshape_ui::name_gap()).w(noshape_ui::text_width(80.)).text_size(noshape_ui::typed_size(12.)).child(label)).child(wide(body)).into_any_element();
         let solid = d.pattern == LinePattern::Solid;
         crate::ui_script::note_dialog(|| {
             let mut text = crate::drawing_panels::PanelText::default();

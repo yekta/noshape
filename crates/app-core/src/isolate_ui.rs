@@ -167,7 +167,7 @@ pub fn dialog<V: 'static>(d: IsoDialog<V>, cx: &mut Context<V>) -> AnyElement {
         .text_color(pal.text)
         .child(
             noshape_ui::form_header()
-                .child(crate::ui::panel_title(d.key, div().flex_1().child(d.title)))
+                .child(crate::ui::panel_title(d.key, noshape_ui::form_title(div()).child(d.title)))
                 .child(
                     div()
                         .id(SharedString::from(format!("{}-close", d.key)))

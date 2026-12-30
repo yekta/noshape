@@ -460,7 +460,7 @@ impl Render for FsNoticesPanel {
                     .border_b_1()
                     .border_color(noshape_ui::rule(noshape_ui::role::surface_band()))
                     .map(noshape_ui::line_under)
-                    .child(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text), false).child("FeatureScript notices"))
+                    .child(noshape_ui::name_beside(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text), false), noshape_ui::room(6.)).child("FeatureScript notices"))
                     .child(div().id("fsn-filter").debug_selector(|| "fsn-filter".into()).map(|d| crate::ui_script::mark(d, || "button:Filter FeatureScript notices".into())).size(noshape_ui::item_height(30.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::quiet_box).tooltip(crate::ui::tooltip("Filter FeatureScript notices")).cursor_pointer().child(crate::ui::glyph("filter", 20., pal.text)).on_click(cx.listener(|this, e: &ClickEvent, window, cx| this.open_filter_menu(e.position(), window, cx))))
                     .child(div().w(noshape_ui::text_width(902.)).map(|d| crate::ui_script::mark(d, || "field:Filter notices".into())).child(crate::os_ui::search_field(&self.filter, noshape_ui::page_input(crate::os_ui::input_h(Input::new(&self.filter), noshape_ui::md(30.).into()).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::room(5.)), false), cx)))
                     .child(div().flex_1())

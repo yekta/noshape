@@ -470,7 +470,7 @@ impl PartStudioView {
             .text_color(pal.text)
             .child(
                 noshape_ui::form_header()
-                    .child(div().flex_1().pl(noshape_ui::inset(3.)).child("Select other"))
+                    .child(noshape_ui::form_title(div()).pl(noshape_ui::inset(3.)).child("Select other"))
                     .child(div().id("sm-so-close").map(|d| noshape_ui::cancel_box(d, false)).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(close)),
             )
             .child(div().h(px(noshape_ui::framed_height(noshape_ui::padded_side(90., 96.)))).flex_none().border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::framed_inset).child(v_flex().id("sm-so-rows").size_full().overflow_y_scroll().children(rows)))

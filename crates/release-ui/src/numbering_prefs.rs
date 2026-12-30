@@ -284,7 +284,7 @@ impl Render for NumberingPrefsView {
         v_flex()
             .w_full()
             .pl(px(inset))
-            .child(h_flex().ml(px(-inset)).h(noshape_ui::item_height(32.)).pl(px(inset)).gap(noshape_ui::room(6.)).border_b_1().border_color(pal.text).map(noshape_ui::page_section).child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_section_name).child("Numbering scheme settings")).child(crate::ui::help_link("Release management", div()).child(crate::assets::icon("help-gray", 20., cx))))
+            .child(h_flex().ml(px(-inset)).h(noshape_ui::item_height(32.)).pl(px(inset)).gap(noshape_ui::after_page_name(6.)).border_b_1().border_color(pal.text).map(noshape_ui::page_section).child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_section_name).child("Numbering scheme settings")).child(crate::ui::help_link("Release management", div()).child(crate::assets::icon("help-gray", 20., cx))))
             .child(div().pt(noshape_ui::room(10.)).when(noshape_ui::floating(), |d| d.mx(px(-noshape_ui::t().space.sm))).child(tabs))
             .child(
                 v_flex()

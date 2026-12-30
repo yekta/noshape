@@ -135,7 +135,7 @@ impl DrawingEditor {
                         .joined()
                         .gap(noshape_ui::room(3.5))
                         .map(|d| noshape_ui::inner_header(d, 12.))
-                        .child(div().flex_1().when(!noshape_ui::floating(), |d| d.font_weight(noshape_ui::semibold())).child(title))
+                        .child(noshape_ui::form_title(div()).when(!noshape_ui::floating(), |d| d.font_weight(noshape_ui::semibold())).child(title))
                         .when(checkmark, |h| {
                             h.child(div().id("dr-panel-check").map(|d| noshape_ui::drawing_apply(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_panel(cx))))
                                 .child(div().id("dr-panel-x").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cancel_panel(cx))))

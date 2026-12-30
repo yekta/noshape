@@ -419,6 +419,12 @@ pub fn pane_pick<E: Styled>(pick: E) -> E {
     pick.rounded(px(t.radius.small)).bg(paint(t.accent.soft)).text_size(px(t.font.size.body)).text_color(paint(t.text.selected))
 }
 
+/// [`crate::name_beside`] before a [`pane_pick`] in the same line, which reaches out to the field's sides.
+pub fn name_before_pick(name: Div, gap: Pixels) -> Div {
+    let (side, end) = pick_room();
+    if floating() { crate::name_beside(name, gap + px(end - side)).truncate() } else { name }
+}
+
 /// The room beside the text of a [`pane_picks`], where every other field's starts, and around its picks.
 fn pick_room() -> (f32, f32) {
     let t = t();

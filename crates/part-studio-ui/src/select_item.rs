@@ -1030,7 +1030,7 @@ impl SelectItemPanel {
         h_flex()
             .h(noshape_ui::library_row(32.))
             .px(noshape_ui::spaced(6.))
-            .gap(noshape_ui::between(6.))
+            .gap(noshape_ui::after_name(6.))
             .child(noshape_ui::library_name(56.).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
             .child(div().flex_1().min_w_0().overflow_hidden().child(select))
             .into_any_element()
@@ -1456,7 +1456,7 @@ impl SelectItemPanel {
             self.lib_image_thumb = Some((chosen, render_image(buf)));
         }
         let row = |label: &'static str, control: AnyElement| {
-            h_flex().h(noshape_ui::library_row(30.)).when(noshape_ui::floating(), |d| d.flex_none()).px(noshape_ui::spaced(6.)).gap(noshape_ui::between(6.)).child(noshape_ui::library_name(56.).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label)).child(div().flex_1().child(control))
+            h_flex().h(noshape_ui::library_row(30.)).when(noshape_ui::floating(), |d| d.flex_none()).px(noshape_ui::spaced(6.)).gap(noshape_ui::after_name(6.)).child(noshape_ui::library_name(56.).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label)).child(div().flex_1().child(control))
         };
         let fixed = |value: &'static str| {
             h_flex()
@@ -1863,7 +1863,7 @@ impl SelectItemPanel {
         let form_row = h_flex()
             .h(noshape_ui::library_row(30.))
             .px(noshape_ui::spaced(6.))
-            .gap(noshape_ui::between(6.))
+            .gap(noshape_ui::after_name(6.))
             .child(noshape_ui::library_name(56.).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Form"))
             .child(div().flex_1().min_w_0().overflow_hidden().child(select));
         let mut col = v_flex().id("sel-library-form").flex_1().min_h_0().overflow_y_scroll().pt(noshape_ui::spaced(6.)).gap(noshape_ui::inset(2.)).children(rows).child(form_row);
@@ -2541,7 +2541,7 @@ fn level_row(label: &'static str, shown: &str, select: Entity<crate::os_select::
     if shown.chars().count() as f32 * 7.2 + 30. > 226. {
         return v_flex().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(4.)).child(label).child(div().w_full().child(select)).into_any_element();
     }
-    h_flex().h(noshape_ui::library_row(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::between(6.)).child(label).child(div().flex_1().min_w_0().child(select)).into_any_element()
+    h_flex().h(noshape_ui::library_row(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::after_name(6.)).child(label).child(div().flex_1().min_w_0().child(select)).into_any_element()
 }
 
 /// Whether `body` of the studio `tab` is among the parts the panel's value picks.
@@ -2808,7 +2808,7 @@ impl Render for SelectItemPanel {
             .text_color(pal.text)
             .child(
                     noshape_ui::padded_header(noshape_ui::form_header(), 6.)
-                        .child(div().flex_1().line_height(noshape_ui::text_line(28.)).child(title))
+                        .child(noshape_ui::form_title(div()).line_height(noshape_ui::text_line(28.)).child(title))
                         .when_some(ok, |d, enabled| {
                             d.child(
                                 div()

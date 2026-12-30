@@ -6271,7 +6271,7 @@ impl PartStudioView {
                         None => format!("Features ({n_features})"),
                     };
                     let named = format!("features-title {title}");
-                    div().debug_selector(move || named).min_w_0().truncate().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::medium()).text_color(pal.text).child(title)
+                    noshape_ui::name_beside(div().debug_selector(move || named), px(noshape_ui::t().space.xs)).min_w_0().truncate().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::medium()).text_color(pal.text).child(title)
                 })
                 .child(div().flex_1())
                 // Live (navigation/301): a version keeps only the timer.
@@ -6975,7 +6975,7 @@ impl PartStudioView {
             }))
             .child(
                 noshape_ui::narrow_header()
-                    .child(div().flex_1().text_color(pal.text).child(title))
+                    .child(noshape_ui::form_title(div()).text_color(pal.text).child(title))
                     .child(div().id("folder-ok").map(|d| noshape_ui::accept_box(d, false, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., noshape_ui::role::text_on_accent()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_folder_prompt(window, cx))))
                     .child(div().id("folder-cancel").map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., noshape_ui::role::text_refused()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                         this.folder_prompt = None;

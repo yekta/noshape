@@ -2856,7 +2856,7 @@ impl FeatureDialog {
                 .id(SharedString::from(format!("cv-row-{label}")))
                 .h(px(noshape_ui::setting_row(26.)))
                 .w(noshape_ui::row_width(194.))
-                .child(div().flex_none().when(newer, |d| d.w(noshape_ui::text_width(76.))).pl(noshape_ui::inset(5.)).pr(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
+                .child(div().flex_none().map(|d| if newer { d.w(noshape_ui::text_width(76.)).mr(noshape_ui::name_gap()) } else { d.px(noshape_ui::spaced(5.)) }).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
                 .child(gpui_kit::base::input::input_frame(
                     div()
                         .flex_1()
@@ -2932,7 +2932,7 @@ impl FeatureDialog {
             }))
             .child(
                 noshape_ui::narrow_header()
-                    .child(div().flex_1().child("Create variable"))
+                    .child(noshape_ui::form_title(div()).child("Create variable"))
                     .child(div().id("cv-ok").map(|d| crate::ui_script::mark(d, || "button:cv-ok".into())).map(|d| noshape_ui::accept_box(d, blocked, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., noshape_ui::role::text_on_accent()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_create_variable(window, cx))))
                     .child(div().id("cv-cancel").map(|d| crate::ui_script::mark(d, || "button:cv-cancel".into())).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., noshape_ui::role::text_refused()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_create_variable(window, cx)))),
             )
@@ -3810,7 +3810,7 @@ impl FeatureDialog {
                 let p2 = path.to_string();
                 h_flex()
                     .id(SharedString::from(format!("bexpr-{path}")))
-                    .gap(noshape_ui::room(7.))
+                    .gap(noshape_ui::after_name(7.))
                     .w_full()
                     .child(div().w(noshape_ui::text_width(96.)).flex_none().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)))
                     .child(div().flex_1().child(e))

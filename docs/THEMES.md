@@ -925,6 +925,7 @@ The feature dialogs.
 | `form.text-inset` | How much further in than a button or a field bare text stands: titles, names, notes, a switch's label. | `space.sm` |  |
 | `form.bleed` | How far a row reaches into `pad`. | `0` |  |
 | `form.selection-gap` | Room above a selection field, and under the last one before another setting. | `0` |  |
+| `form.name-gap` | The least room between a name and the field, dropdown, button or switch beside it. | `space.md` |  |
 | `form.aside` | Kept free at the right of a setting that has no button there. | `0` |  |
 | `form.toggle-end` | Right of a checkbox or switch. | `0` |  |
 | `form.level` | The names of a table's levels. | `text.secondary` |  |

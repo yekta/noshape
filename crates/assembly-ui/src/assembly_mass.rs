@@ -487,7 +487,7 @@ impl AssemblyView {
                 .text_color(pal.text)
                 .child(
                     noshape_ui::form_header()
-                        .child(crate::ui::panel_title("asm-mass", div().flex_1().when(not_coplanar, |d| d.text_color(pal.text_invalid)).child("Mass and section properties")).when(not_coplanar, |d| d.tooltip(crate::ui::tooltip("Face selections are not coplanar"))))
+                        .child(crate::ui::panel_title("asm-mass", noshape_ui::form_title(div()).when(not_coplanar, |d| d.text_color(pal.text_invalid)).child("Mass and section properties")).when(not_coplanar, |d| d.tooltip(crate::ui::tooltip("Face selections are not coplanar"))))
                         // Live: the ✓ is pale (op .2) until the Mass override is in play.
                         .child(
                             div()
@@ -632,7 +632,7 @@ impl AssemblyView {
                 .text_color(pal.text)
                 .child(
                     noshape_ui::narrow_header()
-                        .child(div().flex_1().child("Zebra stripes"))
+                        .child(noshape_ui::form_title(div()).child("Zebra stripes"))
                         .child(
                             div()
                                 .id("azebra-ok")

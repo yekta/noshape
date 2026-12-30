@@ -605,7 +605,7 @@ impl PartStudioView {
             .text_color(noshape_ui::role::text_primary())
             .child(
                 noshape_ui::form_header()
-                    .child(div().flex_1().child("Select default tolerances"))
+                    .child(noshape_ui::form_title(div()).child("Select default tolerances"))
                     .child(div().id("dtol-close").map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 12., noshape_ui::role::text_secondary()))).on_click(cx.listener(close))),
             )
             .child(tabs.flex_none())

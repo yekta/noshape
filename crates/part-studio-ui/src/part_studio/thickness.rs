@@ -441,7 +441,7 @@ impl PartStudioView {
             table[palette.min(table.len() - 1)].0.to_string(),
             table.iter().enumerate().map(|(i, (name, _))| (name.to_string(), i == palette, Box::new(move |this: &mut Self, cx: &mut Context<Self>| this.set_bar(bar, cx, |b| b.palette = i)) as Box<dyn Fn(&mut Self, &mut Context<Self>)>)).collect(),
         );
-        let mut controls = h_flex().joined().gap(noshape_ui::between(14.)).text_size(noshape_ui::text_step(12.)).child(h_flex().gap(noshape_ui::between(3.5)).child(div().text_color(pal.text_muted).child("Colors")).child(colors_menu));
+        let mut controls = h_flex().joined().gap(noshape_ui::between(14.)).text_size(noshape_ui::text_step(12.)).child(h_flex().gap(noshape_ui::after_name(3.5)).child(div().text_color(pal.text_muted).child("Colors")).child(colors_menu));
         match bar {
             Bar::Thickness => {
                 let method = self.ui.thickness.as_ref().map_or(ThicknessMethod::RollingBall, |t| t.method);
@@ -466,7 +466,7 @@ impl PartStudioView {
                         let v = *v;
                         this.set_thickness(cx, |t| t.dim = v);
                     })))
-                    .child(h_flex().gap(noshape_ui::between(3.5)).child(div().text_color(pal.text_muted).child("Method")).child(method_menu));
+                    .child(h_flex().gap(noshape_ui::after_name(3.5)).child(div().text_color(pal.text_muted).child("Method")).child(method_menu));
             }
             Bar::Curvature => {
                 let kind = self.ui.curvature_map.as_ref().map_or(CurvatureKind::Gaussian, |c| c.kind);
@@ -486,7 +486,7 @@ impl PartStudioView {
                         })
                         .collect(),
                 );
-                controls = controls.child(h_flex().gap(noshape_ui::between(3.5)).child(div().text_color(pal.text_muted).child("Curvature")).child(kind_menu));
+                controls = controls.child(h_flex().gap(noshape_ui::after_name(3.5)).child(div().text_color(pal.text_muted).child("Curvature")).child(kind_menu));
             }
             Bar::Deviation => {
                 controls = controls.child(Checkbox::new("cb-dim").label("Dim color scale").map(noshape_ui::check_room).checked(dim).on_click(cx.listener(|this, v: &bool, _, cx| {

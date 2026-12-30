@@ -1387,13 +1387,13 @@ impl AssemblyView {
                     None => div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(current).into_any_element(),
                 },
             };
-            col = col.child(
-                h_flex()
-                    .min_h(if new { row_h } else { noshape_ui::md(28.) })
-                    .gap(noshape_ui::between(4.))
-                    .child(div().debug_selector(|| format!("acfgbox-label-{}", input.id)).flex_none().pl(name_side(3.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).truncate().child(crate::ui::user_text(input.name.clone())))
-                    .child(div().debug_selector(|| format!("acfgbox-field-{}", input.id)).flex_1().min_w_0().child(control)),
-            );
+            let name = div().debug_selector(|| format!("acfgbox-label-{}", input.id)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()));
+            let field = div().debug_selector(|| format!("acfgbox-field-{}", input.id)).child(control);
+            col = col.child(if new {
+                noshape_ui::config_box_row(name, None, field)
+            } else {
+                h_flex().min_h(noshape_ui::md(28.)).gap(noshape_ui::spaced(4.)).child(name.flex_none().pl(name_side(3.)).truncate()).child(field.flex_1().min_w_0())
+            });
         }
         Some(col.into_any_element())
     }

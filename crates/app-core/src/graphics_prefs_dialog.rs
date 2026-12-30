@@ -269,7 +269,7 @@ impl GraphicsPrefsDialog {
                             .pl(noshape_ui::spaced(5.))
                             .pr(noshape_ui::spaced(4.))
                             .gap(noshape_ui::check_gap(6.))
-                            .child(div().flex_1().min_w_0().text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(n.label))
+                            .child(noshape_ui::name_beside(div().flex_1().min_w_0(), noshape_ui::check_gap(6.)).text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(n.label))
                             .child(gpui_kit::base::input::input_frame(div().w(noshape_ui::text_width(95.)).flex_none().border_b_1().border_color(pal.border).hover(|d| d.border_color(pal.accent)).map(noshape_ui::input_box).child(Input::new(&st).small().appearance(false).text_size(noshape_ui::text_step(14.)).when(noshape_ui::numbers_at_end(), |i| i.text_align(TextAlign::Right)))))
                             .child(Self::info(n.hint)),
                     )
@@ -286,7 +286,7 @@ impl GraphicsPrefsDialog {
                     .gap(noshape_ui::between(6.))
                     // Long labels wrap (live: "Section interference / color").
                     .child(div().flex_1().max_w(noshape_ui::text_width(150.)).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(22.)).text_color(pal.text_muted).child(c.label))
-                    .child(div().flex_1())
+                    .child(div().flex_1().min_w((noshape_ui::name_gap() - noshape_ui::between(6.) * 2.).max(px(0.))))
                     .child(
                         div()
                             .id(SharedString::from(format!("gp-swatch-{key}")))
@@ -440,7 +440,7 @@ impl Render for GraphicsPrefsDialog {
             }))
             .child(
                 noshape_ui::form_header()
-                    .child(div().flex_1().child("Graphics preferences"))
+                    .child(noshape_ui::form_title(div()).child("Graphics preferences"))
                     .child(
                         div()
                             .id("gp-ok")

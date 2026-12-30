@@ -594,3 +594,42 @@ fn in_the_new_look_the_configurations_title_stands_inside_the_message(cx: &mut T
     let message = cx.named_areas().into_iter().find(|(name, at)| name.starts_with("note-box-") && at.top() >= title.bottom()).expect("the message").1;
     assert_eq!(title.left() - message.left(), px(noshape_ui::t().space.sm), "{title:?} over {message:?}");
 }
+
+/// A name in the Configurations box keeps the names' room to its field, a long one by being cut (user 12-30); the
+/// field gives way no further than its smallest width, and still ends in line.
+#[gpui::test]
+fn names_in_the_configurations_box_keep_their_room_to_the_fields(cx: &mut TestAppContext) {
+    use noshape_model::configuration::ConfigInputKind;
+    use noshape_ops::vs_config as vsc;
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "names_in_the_configurations_box_keep_their_room_to_the_fields", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, view) = studio(cx, "config-names");
+    let ids = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let mut ids = Vec::new();
+            v.cfg_edit("Configure", cx, |c| {
+                for name in ["Case size", "The material of the case and of its lid"] {
+                    let id = vsc::add_list_input(c);
+                    vsc::rename_input(c, &id, name);
+                    ids.push(id);
+                }
+                for name in ["Height", "The distance from the wall to the case"] {
+                    ids.push(vsc::add_named_input(c, name, ConfigInputKind::Text { default: "25 mm".into() }));
+                }
+            });
+            ids
+        })
+    });
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let mut at = |name: String| vcx.debug_bounds(Box::leak(name.clone().into_boxed_str())).unwrap_or_else(|| panic!("{name} drawn"));
+    let split = at("vcfg-box-split".into());
+    for id in &ids {
+        let (name, field) = (at(format!("vcfg-box-label-{id}")), at(format!("vcfg-box-field-{id}")));
+        assert!(field.left() - name.right() > px(11.9), "the name {name:?} too close to its field {field:?}");
+        assert!(field.size.width > noshape_ui::length::field_md() - px(0.5), "the field {field:?} too narrow");
+        assert!((field.right() - split.right()).abs() < px(0.5), "the field {field:?} ends elsewhere than the split button {split:?}");
+        assert!(name.size.width > px(30.), "the name {name:?} squeezed away");
+    }
+}

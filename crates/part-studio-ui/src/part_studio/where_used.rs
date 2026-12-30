@@ -172,7 +172,7 @@ impl PartStudioView {
                 h_flex()
                     .joined()
                     .gap(noshape_ui::between(6.))
-                    .child(div().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::medium()).child("Results:"))
+                    .child(noshape_ui::name_beside(div(), noshape_ui::between(6.)).text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::medium()).child("Results:"))
                     .child(div().id("wu-refresh").cursor_pointer().map(noshape_ui::quiet_icon).child(crate::ui::glyph("refresh", 14., pal.text_muted)).tooltip(crate::ui::tooltip("Refresh")).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.refresh_where_used(cx))))
                     .child(div().flex_1())
                     .child(
@@ -267,7 +267,7 @@ impl PartStudioView {
                 .text_color(pal.text)
                 .child(
                     noshape_ui::padded_header(noshape_ui::form_header(), 4.)
-                        .child(div().flex_1().pl(noshape_ui::inset(2.)).child("Where used"))
+                        .child(noshape_ui::form_title(div()).pl(noshape_ui::inset(2.)).child("Where used"))
                         .child(
                             div()
                                 .id("wu-close")

@@ -899,7 +899,7 @@ impl VariableStudioView {
                 .id(id)
                 .h(px(noshape_ui::setting_row(28.)))
                 .px(noshape_ui::inset(5.))
-                .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(64.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(div().flex().child(div().debug_selector(move || format!("{id}-name")).child(label))))
+                .child(div().ml(noshape_ui::text_inset()).mr(noshape_ui::name_gap()).w(noshape_ui::text_width(64.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(div().flex().child(div().debug_selector(move || format!("{id}-name")).child(label))))
                 .child(gpui_kit::base::input::input_frame(div().flex_1().min_w_0().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::setting_box).child(Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)))))
         };
         let mut body = v_flex().child(row("vci-name", "Name", &d.name));
@@ -969,7 +969,7 @@ impl VariableStudioView {
                 .child(
                     noshape_ui::narrow_header()
                         // Red until it has a name (live vs-913).
-                        .child(div().flex_1().debug_selector(|| "vci-title".into()).when(!ok, |d| d.text_color(noshape_ui::role::text_invalid())).child(title))
+                        .child(noshape_ui::form_title(div()).debug_selector(|| "vci-title".into()).when(!ok, |d| d.text_color(noshape_ui::role::text_invalid())).child(title))
                         .child(div().id("vci-ok").map(|d| crate::ui_script::mark(d, || "button:ok".into())).map(|d| noshape_ui::accept_box(d, !ok, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., noshape_ui::role::text_on_accent()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             // Closed, the keyboard goes back to the page (live vs-cfg-checkbox-dialog: focus none).
                             window.focus(&this.focus, cx);
@@ -1003,7 +1003,7 @@ impl VariableStudioView {
         for input in &cfg.inputs {
             let chosen = cfg.value_of(&cfg.active, &input.id).unwrap_or_default();
             let iid = input.id.clone();
-            let label = |t: String| div().w(noshape_ui::text_width(72.)).flex_none().text_size(noshape_ui::typed_label(11.)).text_color(pal.text_muted).map(noshape_ui::setting_name).child(t);
+            let label = |t: String| div().debug_selector(|| format!("vcfg-box-label-{iid}")).w(noshape_ui::text_width(72.)).flex_none().text_size(noshape_ui::typed_label(11.)).text_color(pal.text_muted).map(noshape_ui::setting_name).child(t);
             let row: AnyElement = match &input.kind {
                 ConfigInputKind::List { options, .. } => {
                     let shown = options.iter().find(|o| o.id == chosen).map(|o| o.name.clone()).unwrap_or_default();
@@ -1014,7 +1014,7 @@ impl VariableStudioView {
                         .h(px(noshape_ui::setting_row(27.)))
                         .map(|d| noshape_ui::fold_title(d, px(0.)))
                         .child(label(input.name.clone()))
-                        .child(h_flex().flex_1().when(noshape_ui::floating(), |d| d.min_w(noshape_ui::text_width(90.))).h(px(noshape_ui::setting_height(24.))).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::choice_box).id("list").map(|d| noshape_ui::answering_with(d, BOX_ROW, false)).cursor_pointer().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(div().flex_1().truncate().child(shown)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
+                        .child(h_flex().flex_1().debug_selector(|| format!("vcfg-box-field-{iid}")).map(noshape_ui::setting_field).h(px(noshape_ui::setting_height(24.))).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::choice_box).id("list").map(|d| noshape_ui::answering_with(d, BOX_ROW, false)).cursor_pointer().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(div().flex_1().truncate().child(shown)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
                         .on_click(move |e: &ClickEvent, window, cx| {
                             let (opts, v, iid, chosen) = (opts.clone(), v.clone(), iid.clone(), chosen.clone());
                             let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
@@ -1048,7 +1048,7 @@ impl VariableStudioView {
                     };
                     let value = self.cfg_text(format!("box-{iid}"), chosen.clone(), (13.33, noshape_ui::regular(), pal.text.into()), commit, cx);
                     // Right-aligned (live vs-914 "1 mm").
-                    h_flex().h(px(noshape_ui::setting_row(27.))).child(label(input.name.clone())).child(div().flex_1().when(noshape_ui::floating(), |d| d.min_w(noshape_ui::text_width(90.))).flex().when(noshape_ui::numbers_at_end(), |d| d.text_right()).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(value)).into_any_element()
+                    h_flex().h(px(noshape_ui::setting_row(27.))).child(label(input.name.clone())).child(div().flex_1().debug_selector(|| format!("vcfg-box-field-{iid}")).map(noshape_ui::setting_field).flex().when(noshape_ui::numbers_at_end(), |d| d.text_right()).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(value)).into_any_element()
                 }
             };
             col = col.child(row);
@@ -1062,7 +1062,7 @@ impl VariableStudioView {
             .border_1()
             .border_color(noshape_ui::role::border_control())
             .cursor_pointer()
-            .map(|d| noshape_ui::split_toggle(d, self.config_open))
+            .debug_selector(|| "vcfg-box-split".into()).map(|d| noshape_ui::split_toggle(d, self.config_open))
             .child(div().px(noshape_ui::spaced(4.)).child(crate::assets::icon("configuration", 18., cx)))
             .child(div().w(noshape_ui::length::caret_sm()).h_full().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::role::border_control()).map(noshape_ui::split_arrow).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

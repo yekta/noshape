@@ -885,7 +885,7 @@ impl VisibilityDialog {
                 .min_h(noshape_ui::item_height(34.))
                 .when(!noshape_ui::floating(), |d| d.px(noshape_ui::spaced(5.)))
                 .pb(noshape_ui::spaced(5.))
-                .gap(noshape_ui::between(6.))
+                .gap(noshape_ui::after_name(6.))
                 .text_size(noshape_ui::text_step(13.))
                 .text_color(pal.text)
                 .when(!v.visible, |d| d.bg(noshape_ui::head_fill(noshape_ui::role::surface_well())).cursor_not_allowed())

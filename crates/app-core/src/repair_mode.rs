@@ -104,7 +104,7 @@ pub fn render_panel(doc: &Entity<DocModel>, graphics: Option<AnyElement>, cx: &A
     let d = doc.clone();
     let floating = noshape_ui::floating();
     let viewing = |bar: Div| {
-        bar.gap(noshape_ui::between(10.))
+        bar.gap(noshape_ui::after_name(10.))
             .text_size(noshape_ui::text_step(14.))
             .text_color(pal.text)
             .child(format!("Viewing {}", s.label))

@@ -467,7 +467,7 @@ impl DrawingEditor {
                         ),
                     )
                 })
-                .when_some(depth.clone().filter(|_| !up_to), |d, st| d.child(h_flex().px(px(noshape_ui::side_room(10.))).pt(noshape_ui::spaced(4.)).gap(noshape_ui::between(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).xsmall().map(noshape_ui::kit_field)))))
+                .when_some(depth.clone().filter(|_| !up_to), |d, st| d.child(h_flex().px(px(noshape_ui::side_room(10.))).pt(noshape_ui::spaced(4.)).gap(noshape_ui::after_name(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).xsmall().map(noshape_ui::kit_field)))))
                 .when(depth.is_some() && up_to, |d| {
                     d.child(
                         div()

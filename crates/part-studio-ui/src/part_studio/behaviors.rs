@@ -2975,7 +2975,7 @@ impl PartStudioView {
                 }))
                 .child(
                     noshape_ui::narrow_header()
-                        .child(div().flex_1().truncate().child("Dynamic suppression"))
+                        .child(noshape_ui::form_title(div()).truncate().child("Dynamic suppression"))
                         .child(
                             div()
                                 .id("dyn-ok")
@@ -2997,7 +2997,7 @@ impl PartStudioView {
                     h_flex()
                         .w(noshape_ui::row_width(194.))
                         .h(px(noshape_ui::setting_row(26.)))
-                        .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(96.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Unsuppressed if"))
+                        .child(div().ml(noshape_ui::text_inset()).mr(noshape_ui::name_gap()).w(noshape_ui::text_width(96.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Unsuppressed if"))
                         .child(div().relative().w(noshape_ui::text_width(98.)).flex_grow(1.).border_b_1().border_color(noshape_ui::role::accent_fill()).map(noshape_ui::setting_box).child(field).children(completion)),
                 )
                 .child(noshape_ui::help_foot(4., true).child(help))
@@ -3212,7 +3212,7 @@ impl PartStudioView {
             .text_color(pal.text)
             .child(
                 noshape_ui::form_header()
-                    .child(div().flex_1().pl(noshape_ui::spaced(1.)).text_size(noshape_ui::text_step(14.)).child("Regeneration times"))
+                    .child(noshape_ui::form_title(div()).pl(noshape_ui::spaced(1.)).text_size(noshape_ui::text_step(14.)).child("Regeneration times"))
                     .child(
                         div()
                             .id("rt-close")
@@ -4697,7 +4697,7 @@ impl PartStudioView {
                 .text_color(pal.text)
                 .child(
                     noshape_ui::form_header()
-                        .child(div().flex_1().pl(noshape_ui::inset(3.)).child("Select other"))
+                        .child(noshape_ui::form_title(div()).pl(noshape_ui::inset(3.)).child("Select other"))
                         .child(div().id("so-close").map(|d| noshape_ui::cancel_box(d, false)).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(close)),
                 )
                 .child(

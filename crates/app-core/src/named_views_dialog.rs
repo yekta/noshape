@@ -107,7 +107,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
         .text_color(pal.text)
         .child(
             noshape_ui::padded_header(noshape_ui::form_header(), 5.)
-                .child(crate::ui::panel_title(key, div().flex_1().child("Named views")))
+                .child(crate::ui::panel_title(key, noshape_ui::form_title(div()).child("Named views")))
                 .child(
                     div()
                         .id("nv-close")

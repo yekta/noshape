@@ -9488,7 +9488,7 @@ fn the_configurations_boxs_switches_end_their_rows(cx: &mut TestAppContext) {
     let names = fields.each_ref().map(|id| at(format!("acfgbox-label-{id}")));
     let (title, split) = (at("acfgbox-title".into()), at("acfgbox-split".into()));
     let (start, end) = (title.left() + noshape_ui::text_inset(), split.right());
-    for left in names.iter().map(|n| n.left() + noshape_ui::text_inset()).chain(texts.iter().map(|t| t.left())) {
+    for left in names.iter().chain(&texts).map(|t| t.left()) {
         assert!((left - start).abs() < px(0.5), "a name begins at {left:?}, the title at {start:?}");
     }
     for right in ends.iter().chain(&rows).map(|b| b.right()) {
@@ -9509,6 +9509,38 @@ fn the_configurations_boxs_switches_end_their_rows(cx: &mut TestAppContext) {
         vcx.simulate_click(gpui_kit::point((text.right() + track.left()) / 2., row.center().y), gpui_kit::Modifiers::default());
         let on = vcx.update(|_, cx| view.read(cx).ui.config_values.0.get(id).cloned());
         assert_eq!(on.as_deref(), Some("true"), "a click on the row of {id} turns it on");
+    }
+}
+
+/// As in a Part Studio's: a name in the Configurations box keeps the names' room to its field, a long one by being cut.
+#[gpui::test]
+fn names_in_the_configurations_box_keep_their_room_to_the_fields(cx: &mut TestAppContext) {
+    let name = "names_in_the_configurations_box_keep_their_room_to_the_fields";
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), name, crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let path = pattern_document(cx, "new-look-asm-config-names");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let ids = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let added = v.edit("Configure", cx, |a| {
+                [("List", "Case size"), ("List", "The material of the case and of its lid"), ("Variable", "Height"), ("Variable", "The distance from the wall to the case")]
+                    .map(|(kind, name)| noshape_ops::asm_config::add_input(a, kind, Some(name)))
+            });
+            cx.notify();
+            added.expect("the inputs added")
+        })
+    });
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let mut at = |name: String| vcx.debug_bounds(Box::leak(name.clone().into_boxed_str())).unwrap_or_else(|| panic!("{name} drawn"));
+    let split = at("acfgbox-split".into());
+    for id in &ids {
+        let (name, field) = (at(format!("acfgbox-label-{id}")), at(format!("acfgbox-field-{id}")));
+        assert!(field.left() - name.right() > px(11.9), "the name {name:?} too close to its field {field:?}");
+        assert!(field.size.width > noshape_ui::length::field_md() - px(0.5), "the field {field:?} too narrow");
+        assert!((field.right() - split.right()).abs() < px(0.5), "the field {field:?} ends elsewhere than the split button {split:?}");
+        assert!(name.size.width > px(30.), "the name {name:?} squeezed away");
     }
 }
 

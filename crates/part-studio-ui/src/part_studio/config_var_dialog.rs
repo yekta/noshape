@@ -250,7 +250,7 @@ impl PartStudioView {
                 .map(|d| crate::ui_script::mark(d, move || format!("field:{label}")))
                 .h(px(noshape_ui::setting_row(28.)))
                 .px(noshape_ui::inset(5.))
-                .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(64.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
+                .child(div().ml(noshape_ui::text_inset()).mr(noshape_ui::name_gap()).w(noshape_ui::text_width(64.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
                 .child(gpui_kit::base::input::input_frame(
                     div()
                         .flex_1()
@@ -329,7 +329,7 @@ impl PartStudioView {
                 }))
                 .child(
                     noshape_ui::narrow_header()
-                        .child(div().flex_1().when(!ok, |d| d.text_color(noshape_ui::role::text_invalid())).child(title))
+                        .child(noshape_ui::form_title(div()).when(!ok, |d| d.text_color(noshape_ui::role::text_invalid())).child(title))
                         .child(div().id("vi-ok").map(|d| crate::ui_script::mark(d, || "button:ok".into())).map(|d| noshape_ui::accept_box(d, !ok, false)).when(ok || !noshape_ui::floating(), |d| d.cursor_pointer()).child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., noshape_ui::role::text_on_accent()))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.commit_variable_input(cx))))
                         .child(div().id("vi-cancel").map(|d| crate::ui_script::mark(d, || "button:cancel".into())).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., noshape_ui::role::text_refused()))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.var_input = None;

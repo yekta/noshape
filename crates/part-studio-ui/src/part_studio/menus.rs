@@ -2578,7 +2578,7 @@ impl PartStudioView {
             .bg(pal.dialog_bg)
             .map(noshape_ui::form_edge)
             .text_color(pal.text)
-            .child(noshape_ui::form_header().child(crate::ui::panel_title(MEASURE, div().flex_1().h_full().flex().items_center().child(title))).child(close("measure-close", true, cx)))
+            .child(noshape_ui::form_header().child(crate::ui::panel_title(MEASURE, noshape_ui::form_title(div()).h_full().flex().items_center().child(title))).child(close("measure-close", true, cx)))
             // In a window too low for its rows they scroll, in a box of their own: a scroll measures from its first child's top.
             .child(
                 v_flex().id("measure-body").debug_selector(|| "measure-body".into()).w_full().min_h_0().flex_grow_1().overflow_y_scroll().child(

@@ -948,7 +948,7 @@ impl DrawingEditor {
                         // An emptied Label: the title red, its tooltip the error, a target's naming it (live
                         // drw-datum-empty-field s7-8: "This field cannot be empty"; live2 explore: "A1: This field cannot be
                         // empty").
-                        .child(div().id("dt-title").debug_selector(|| "dt-title".into()).flex_1().when(!noshape_ui::floating(), |d| d.text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::medium())).when_some(invalid_title, |e, t| e.text_color(gpui_kit::rgb(sheet_marks().dangling.hex())).tooltip(crate::ui::tooltip(t))).child("Datum"))
+                        .child(noshape_ui::form_title(div().id("dt-title").debug_selector(|| "dt-title".into())).when(!noshape_ui::floating(), |d| d.text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::medium())).when_some(invalid_title, |e, t| e.text_color(gpui_kit::rgb(sheet_marks().dangling.hex())).tooltip(crate::ui::tooltip(t))).child("Datum"))
                         .child(div().id("dt-ok").map(|d| noshape_ui::drawing_apply(d, !can_accept)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if can_accept {
                                 this.close_datum_dlg(true, cx)

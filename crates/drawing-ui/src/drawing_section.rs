@@ -614,7 +614,7 @@ impl DrawingEditor {
                                 ),
                             )
                         })
-                        .when_some(d.depth.as_ref().map(|x| x.0.clone()).filter(|_| !d.up_to), |e, st| e.child(h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).gap(noshape_ui::between(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).small().map(noshape_ui::kit_field)))))
+                        .when_some(d.depth.as_ref().map(|x| x.0.clone()).filter(|_| !d.up_to), |e, st| e.child(h_flex().h(noshape_ui::md(30.)).px(noshape_ui::inset(6.)).gap(noshape_ui::after_name(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).small().map(noshape_ui::kit_field)))))
                         .when(d.depth.is_some() && d.up_to, |e| {
                             // Live: the field reads "Depth of section cut", a pick a "Point" chip.
                             let label = if d.depth_ref.is_some() { "Point" } else { "Depth of section cut" };

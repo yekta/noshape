@@ -400,7 +400,7 @@ pub fn corner_values(values: Div) -> Div {
     if !floating() {
         return values;
     }
-    values.pl(px(t().space.sm))
+    values.pl(px(t().space.sm)).pr(crate::form::name_gap())
 }
 
 /// Measured values standing by themselves left of the [`corner_tools`].
@@ -554,7 +554,7 @@ pub fn message<E: Styled>(card: E) -> E {
         return card;
     }
     let (t, room) = (t(), message_room());
-    card.min_w_0().min_h(px(t.size.lg.height)).pl(px(t.size.lg.side)).pr(px(t.size.sm.height + room + t.space.sm))
+    card.min_w_0().min_h(px(t.size.lg.height)).pl(px(t.size.lg.side)).pr(px(t.size.sm.height + room) + crate::form::name_gap())
 }
 
 /// The column of the messages over a view: as wide as the view, so that a long one wraps inside its margins.

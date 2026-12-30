@@ -462,7 +462,7 @@ impl AssemblyView {
         // Live: rows of 12 px #333 labels in a 90 px column, 7 px in.
         let row = |name: &str, h: f32, field: AnyElement| {
             let mark = format!("field:{name}");
-            h_flex().h(px(noshape_ui::setting_row(h))).flex_none().px(px(noshape_ui::side_room(7.))).child(div().ml(noshape_ui::text_inset()).w(noshape_ui::length::label_sm()).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(name.to_string())).child(crate::ui_script::mark(div().when(newer, |d| d.flex_1().min_w_0()).child(field), move || mark)).into_any_element()
+            h_flex().h(px(noshape_ui::setting_row(h))).flex_none().px(px(noshape_ui::side_room(7.))).child(div().ml(noshape_ui::text_inset()).mr(noshape_ui::name_gap()).w(noshape_ui::length::label_sm()).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(name.to_string())).child(crate::ui_script::mark(div().when(newer, |d| d.flex_1().min_w_0()).child(field), move || mark)).into_any_element()
         };
         // The new look's buttons stay in sight under what scrolls.
         let foot = |buttons: Div| noshape_ui::settings_foot(buttons.debug_selector(|| "main-button standard content".into()).relative().flex_none().justify_center().pt(px(noshape_ui::row_gap(0.))).pb(px(noshape_ui::row_gap(0.)))).into_any_element();
@@ -779,7 +779,7 @@ impl AssemblyView {
             cx.notify();
         };
         let head = noshape_ui::form_header()
-            .child(div().flex_1().child("Edit standard content"))
+            .child(noshape_ui::form_title(div()).child("Edit standard content"))
             .child(div().id("std-edit-ok").map(|d| noshape_ui::accept_box(d, false, false)).cursor_pointer().child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_update(cx))))
             .child(div().id("std-edit-close").map(|d| noshape_ui::cancel_box(d, true)).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| close(this, cx))));
         let (content, buttons) = self.render_standard_content(true, cx);

@@ -218,7 +218,7 @@ impl DrawingEditor {
             serde_json::json!({ "kind": "drawing-panel", "title": "Image properties", "text": text })
         });
         let pal = p();
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(26.)).pl(px(noshape_ui::side_room(9.))).pr(px(noshape_ui::side_room(6.))).child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(76.)).flex_none().whitespace_nowrap().text_size(noshape_ui::text_step(11.)).debug_selector(move || format!("dr-name-{label}")).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(26.)).pl(px(noshape_ui::side_room(9.))).pr(px(noshape_ui::side_room(6.))).child(div().ml(noshape_ui::text_inset()).mr(noshape_ui::name_gap()).w(noshape_ui::text_width(76.)).flex_none().whitespace_nowrap().text_size(noshape_ui::text_step(11.)).debug_selector(move || format!("dr-name-{label}")).child(label)).child(body).into_any_element();
         let mut body: Vec<AnyElement> = Vec::new();
         for (k, v) in rows {
             if k != "Reference" {

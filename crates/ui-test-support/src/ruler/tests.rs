@@ -512,12 +512,22 @@ fn a_typed_text_belongs_to_the_box_that_shows_there() {
 }
 
 #[test]
-fn fields_beside_their_names_begin_on_one_line_8_px_after_the_longest() {
+fn fields_beside_their_names_begin_on_one_line_12_px_after_the_longest() {
     let row = |top: f32, name: f32, from: f32| [text("Label", [20., top + 8., name, 16.]), PaintedItem::Quad(shape(1, [from, top, 280. - from, 32.], 6.))];
     let rows = |name: f32, from: f32| uneven(row(60., name, 120.).into_iter().chain(row(100., name, from)).collect(), &[]);
     assert!(rows(60., 120.).is_empty());
     assert_eq!(rows(60., 140.), ["fields of one section that begin on different lines"]);
-    assert_eq!(rows(96., 120.), ["a name closer than 8 px to the field beside it"]);
+    assert!(rows(88., 120.).is_empty());
+    assert_eq!(rows(90., 120.), ["a name closer than 12 px to what stands beside it"]);
+}
+
+#[test]
+fn a_name_keeps_12_px_to_a_switch_and_a_button_too() {
+    let row = |name: f32, control: [f32; 4], corner: f32| uneven(vec![text("Label", [20., 68., name, 16.]), PaintedItem::Quad(shape(2, control, corner))], &[]);
+    for (control, corner) in [([240., 66., 36., 20.], 10.), ([240., 60., 40., 32.], 6.)] {
+        assert!(row(208., control, corner).is_empty());
+        assert_eq!(row(215., control, corner), ["a name closer than 12 px to what stands beside it"]);
+    }
 }
 
 #[test]

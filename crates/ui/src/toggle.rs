@@ -31,7 +31,7 @@ fn toggle_with(id: impl Into<ElementId>, label: impl IntoElement, on: bool, focu
     let drop = if modal { 0. } else { t.size.border };
     let row = line(0.).min_h(px(t.size.row)).text_size(px(t.font.size.body));
     let row = match t.boolean.style {
-        BooleanStyle::Switch => item(row).py(px(t.space.xxs + t.size.item_gap / 2.)).gap(px(t.space.sm)).text_color(paint(t.text.primary)).child(name_lines(div().flex_1().min_w_0()).child(label)).child(switch(on, state)),
+        BooleanStyle::Switch => item(row).py(px(t.space.xxs + t.size.item_gap / 2.)).gap(crate::name_gap()).text_color(paint(t.text.primary)).child(name_lines(div().flex_1().min_w_0()).child(label)).child(switch(on, state)),
         BooleanStyle::Checkbox => row.flex_none().pl(px(t.space.xs)).when(!modal, |d| d.pr(px(t.space.xs))).gap(px(t.space.xs)).text_size(px(t.boolean.text)).text_color(paint(t.boolean.ink)).child(checkbox(on, focused, state).mt(px(drop))).child(label),
     };
     let row = if switches() { ring_around(row, focused) } else { row };

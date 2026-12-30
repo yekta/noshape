@@ -409,7 +409,7 @@ impl Render for ReleasePrefsView {
                     d.child(
                         h_flex()
                             .pt(noshape_ui::room(10.))
-                            .gap(noshape_ui::room(6.))
+                            .gap(noshape_ui::after_page_name(6.))
                             .child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("Revision scheme id:"))
                             .child(div().px(noshape_ui::room(10.)).py(noshape_ui::room(6.)).rounded(noshape_ui::corner(4.)).bg(noshape_ui::role::surface_well()).border_1().border_color(noshape_ui::role::border_field()).when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().size.control)).py_0().px(px(noshape_ui::t().select.left)).flex().items_center()).text_color(pal.text_muted).map(noshape_ui::input_box).text_size(noshape_ui::text_step(13.)).child(scheme_id))
                             .child(os::primary_button("rm-scheme-copy", "Copy to clipboard").on_click(move |_, _, cx| cx.write_to_clipboard(ClipboardItem::new_string(id_copy.clone())))),

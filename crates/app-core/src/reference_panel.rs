@@ -179,7 +179,7 @@ impl ReferencePanel {
             .map(noshape_ui::form_edge)
             .child(
                 noshape_ui::padded_header(noshape_ui::form_header(), 3.)
-                    .child(div().flex_1().child("Reference manager"))
+                    .child(noshape_ui::form_title(div()).child("Reference manager"))
                     .child(
                         div()
                             .id("rm-close")

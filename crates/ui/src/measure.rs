@@ -88,7 +88,7 @@ pub fn measure_name<E: Styled>(name: E) -> E {
 /// [`measure_name`] of a row with a [`measure_switch`].
 pub fn measure_name_beside<E: Styled>(name: E) -> E {
     let name = measure_name(name);
-    if floating() { name.pr(px(t().space.sm)) } else { name }
+    if floating() { crate::name_beside(name, px(0.)) } else { name }
 }
 
 /// A row of a name, a switch and the `value` it frees: the switch stands at the row's end, a checkbox before the value.

@@ -424,7 +424,7 @@ impl AssemblyView {
                 .on_action(cx.listener(|this, _: &gpui_kit::component::input::Escape, window, cx| this.on_cancel(&crate::actions::Cancel, window, cx)))
                 .child(
                     noshape_ui::narrow_header()
-                        .child(div().flex_1().truncate().child("Dynamic suppression"))
+                        .child(noshape_ui::form_title(div()).truncate().child("Dynamic suppression"))
                         .child(
                             div()
                                 .id("dynsup-ok")
@@ -449,7 +449,7 @@ impl AssemblyView {
                     h_flex()
                         .w(noshape_ui::row_width(194.))
                         .h(px(noshape_ui::setting_row(26.)))
-                        .child(div().w(noshape_ui::text_width(96.)).flex_none().ml(noshape_ui::text_inset()).pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Unsuppressed if"))
+                        .child(div().w(noshape_ui::text_width(96.)).flex_none().ml(noshape_ui::text_inset()).mr(noshape_ui::name_gap()).pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Unsuppressed if"))
                         .child(div().w(noshape_ui::text_width(98.)).flex_grow(1.).border_b_1().border_color(noshape_ui::role::accent_fill()).map(noshape_ui::setting_box).child(field)),
                 )
                 .child(noshape_ui::help_foot(4., true).child(help_dot("Dynamic suppression")))
@@ -1253,7 +1253,7 @@ impl AssemblyView {
                 .map(|d| noshape_ui::narrow_form(d, 220.))
                 .child(
                     noshape_ui::narrow_header()
-                        .child(div().flex_1().truncate().child("Origin of new Part Studio"))
+                        .child(noshape_ui::form_title(div()).truncate().child("Origin of new Part Studio"))
                         .child(
                             div()
                                 .id("psic-ok")

@@ -428,6 +428,8 @@ tokens! {
         bleed: f32,
         /// Room above a selection field, and under the last one before another setting.
         selection_gap: f32,
+        /// The least room between a name and the field, dropdown, button or switch beside it.
+        name_gap: f32,
         /// Kept free at the right of a setting that has no button there.
         aside: f32,
         /// Right of a checkbox or switch.

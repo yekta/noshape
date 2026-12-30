@@ -1362,7 +1362,7 @@ fn the_configurations_boxs_switches_end_their_rows(cx: &mut TestAppContext) {
     let texts = boxes.iter().map(|id| at(format!("cfgbox-label-{id}"))).collect::<Vec<_>>();
     let (title, split, name) = (at("cfgbox-title".into()), at("cfgbox-split".into()), at(format!("cfgbox-label-{list}")));
     assert!((split.right() - field.right()).abs() < px(0.5), "the split button {split:?} ends where the field does {field:?}");
-    for left in texts.iter().map(|t| t.left()).chain([name.left() + noshape_ui::text_inset()]) {
+    for left in texts.iter().chain([&name]).map(|t| t.left()) {
         assert!((title.left() - left).abs() < px(0.5), "a name begins at {left:?}, the title at {:?}", title.left());
     }
     let size = &noshape_ui::t().size;
@@ -1377,6 +1377,44 @@ fn the_configurations_boxs_switches_end_their_rows(cx: &mut TestAppContext) {
         vcx.simulate_click(point((text.right() + track.left()) / 2., row.center().y), gpui_kit::Modifiers::default());
         let on = vcx.update(|_, cx| view.read(cx).config_values.0.get(id).cloned());
         assert_eq!(on.as_deref(), Some("true"), "a click on the row of {id} turns it on");
+    }
+}
+
+/// A name in the Configurations box keeps the names' room to its field, a long one by being cut (user 12-30: "Case size"
+/// stood 5 px from its dropdown); the field gives way no further than its smallest width, and still ends in line.
+#[gpui::test]
+fn names_in_the_configurations_box_keep_their_room_to_the_fields(cx: &mut TestAppContext) {
+    if !in_theme("names_in_the_configurations_box_keep_their_room_to_the_fields") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-config-names");
+    let ids = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let mut ids = Vec::new();
+            v.edit_config("Configure", cx, |ps| {
+                for name in ["Case size", "The material of the case and of its lid"] {
+                    let id = noshape_ops::config::add_input(ps, "List");
+                    noshape_ops::config::rename_input(ps, &id, name.into());
+                    ids.push(id);
+                }
+                ids.push(noshape_ops::config::add_variable_input(ps, "Height", "LENGTH", "25 mm", None));
+                ids.push(noshape_ops::config::add_variable_input(ps, "The distance from the wall to the case", "LENGTH", "25 mm", None));
+                ps.configuration.inputs[1].excluded = true;
+            });
+            v.ui.cfg_box_h = Some(300.);
+            ids
+        })
+    });
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let mut at = |name: String| vcx.debug_bounds(Box::leak(name.clone().into_boxed_str())).unwrap_or_else(|| panic!("{name} drawn"));
+    let split = at("cfgbox-split".into());
+    for id in &ids {
+        let (name, field) = (at(format!("cfgbox-label-{id}")), at(format!("cfgbox-field-{id}")));
+        assert!(field.left() - name.right() > px(11.9), "the name {name:?} too close to its field {field:?}");
+        assert!(field.size.width > noshape_ui::length::field_md() - px(0.5), "the field {field:?} too narrow");
+        assert!((field.right() - split.right()).abs() < px(0.5), "the field {field:?} ends elsewhere than the split button {split:?}");
+        assert!(name.size.width > px(30.), "the name {name:?} squeezed away");
     }
 }
 

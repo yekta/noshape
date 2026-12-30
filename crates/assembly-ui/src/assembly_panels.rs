@@ -2822,7 +2822,7 @@ impl AssemblyView {
                 .text_color(pal.text)
                 .child(
                     noshape_ui::narrow_header()
-                        .child(div().flex_1().truncate().child(crate::ui::user_text(name)))
+                        .child(noshape_ui::form_title(div()).truncate().child(crate::ui::user_text(name)))
                         .child(
                             div()
                                 .id("dm-ok")
@@ -3108,7 +3108,7 @@ impl AssemblyView {
                 .text_color(pal.text)
                 .child(
                     noshape_ui::form_header()
-                        .child(div().flex_1().child("Mirror strategy"))
+                        .child(noshape_ui::form_title(div()).child("Mirror strategy"))
                         .child(
                             div()
                                 .id("ms-close")
@@ -4200,7 +4200,7 @@ impl AssemblyView {
             .text_color(pal.text)
             .child(
                 noshape_ui::form_header()
-                    .child(div().flex_1().truncate().child(title))
+                    .child(noshape_ui::form_title(div()).truncate().child(title))
                     .child(
                         div()
                             .id("cfg-ok")
@@ -4368,7 +4368,7 @@ impl AssemblyView {
             .text_color(pal.text)
             .child(
                 noshape_ui::narrow_header()
-                    .child(crate::ui::panel_title("asm-replace", div().flex_1().text_color(if missing { red } else { pal.text }).child("Replace instance")))
+                    .child(crate::ui::panel_title("asm-replace", noshape_ui::form_title(div()).text_color(if missing { red } else { pal.text }).child("Replace instance")))
                     .child(
                         div()
                             .id("rep-ok")
@@ -5355,7 +5355,7 @@ impl AssemblyView {
             .text_color(pal.text)
             .child(
                 noshape_ui::narrow_header()
-                    .child(div().flex_1().text_color(if invalid { red } else { pal.text }).map(|d| if s.named { d.child(crate::ui::user_text(title)) } else { d.child(title) }))
+                    .child(noshape_ui::form_title(div()).text_color(if invalid { red } else { pal.text }).map(|d| if s.named { d.child(crate::ui::user_text(title)) } else { d.child(title) }))
                     .child(
                         div()
                             .id("se-ok")

@@ -112,6 +112,11 @@ it (6 px on both sides), and runs through that control's middle; the control has
 **A table's lines end with the table** (user, 12-28), not with the panel: its title has no line (`table_name`), its first row draws the top one (`table_top`), and
 nothing in a cell covers a line.
 
+**Names beside fields** (user, 12-30). A name beside its field, dropdown, button or switch keeps at least `form.name-gap` (12) to it, everywhere: a
+long name wraps or is cut before it eats into that room, and the field gives way first, down to its smallest width
+(`setting_name` and `setting_field`, `name_beside`, `config_box_row`, `label_row`, `table_setting`). A screen never types the distance. The ruler tests
+measure it on every screen they open.
+
 **One size for the small parts.** An icon stands 6 px from its name to the eye (`icon_gap`), on toolbars, buttons and tabs alike; key chips
 stand 4 px apart and 8 px after the text. Every dropdown is 32 px high like the buttons and fields beside it, with one arrow (`arrow_size`);
 what folds a group or section has the same arrow, in the same size and stroke;

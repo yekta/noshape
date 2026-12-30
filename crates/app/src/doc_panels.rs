@@ -428,7 +428,7 @@ impl Render for PerformancePanel {
                 h_flex()
                     .h(noshape_ui::item_height(32.))
                     .pl(noshape_ui::spaced(15.))
-                    .gap(noshape_ui::between(5.))
+                    .gap(noshape_ui::after_name(5.))
                     .items_center()
                     .child(div().text_size(noshape_ui::text_step(13.33)).child(format!("Total regeneration time: {}", crate::ui::regen_time_text(tab.regen_ms))))
                     .child(

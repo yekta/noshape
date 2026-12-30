@@ -1005,7 +1005,7 @@ impl DrawingEditor {
         // below the previous group's last one.
         let row = |label: &'static str, body: AnyElement| {
             rec_label(label);
-            h_flex().h(px(noshape_ui::line_row(33.))).flex_none().pl(noshape_ui::panel_text(13.)).pr(noshape_ui::panel_side(10.)).child(div().flex_1().when(noshape_ui::floating(), |d| d.min_w_0()).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(label)).child(div().mb(px(noshape_ui::padded_side(3., 0.))).child(body)).into_any_element()
+            h_flex().h(px(noshape_ui::line_row(33.))).flex_none().pl(noshape_ui::panel_text(13.)).pr(noshape_ui::panel_side(10.)).child(div().flex_1().when(noshape_ui::floating(), |d| d.min_w_0()).mr(noshape_ui::name_gap()).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(noshape_ui::row_name(label))).child(div().mb(px(noshape_ui::padded_side(3., 0.))).child(body)).into_any_element()
         };
         // A table row (live 1710's Dimensions tab): each group lays its
         // controls out from its own column `col` (px from the panel's
@@ -1019,7 +1019,7 @@ impl DrawingEditor {
             let one_line = noshape_ui::floating() && h < 40.;
             let h = if one_line { noshape_ui::line_row(h) } else { h };
             let col = if in_line(col) { names } else { col };
-            div().h(px(h)).flex_none().flex().pl(noshape_ui::panel_text(13.)).pr(noshape_ui::panel_side(0.)).child(div().w(px(col - 14.)).flex_none().h_full().flex().items_center().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(label)).child(crate::ui_script::mark_first(div().map(|d| if one_line { d.h_full().flex().items_center().when(noshape_ui::floating(), |d| d.flex_1().min_w_0()) } else { d.pt(px(top)) }), move || format!("field:{label}")).child(body)).into_any_element()
+            div().h(px(h)).flex_none().flex().pl(noshape_ui::panel_text(13.)).pr(noshape_ui::panel_side(0.)).child(div().w(px(col - 14.)).pr(noshape_ui::name_gap()).flex_none().h_full().flex().items_center().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(noshape_ui::row_name(label))).child(crate::ui_script::mark_first(div().map(|d| if one_line { d.h_full().flex().items_center().when(noshape_ui::floating(), |d| d.flex_1().min_w_0()) } else { d.pt(px(top)) }), move || format!("field:{label}")).child(body)).into_any_element()
         };
         // The arrowhead control: the style's glyph and a caret, 28 px.
         // Live "ui2 (10-26) arrowhead picker": a 28 x 158 list right under
@@ -1363,7 +1363,7 @@ impl DrawingEditor {
                 let family = if first { controls().child(family).children(coloured(true, 6.)).into_any_element() } else { family };
                 let size = controls()
                     .child(self.wt_field_w(field_i, &ed, Some(100.)))
-                    .child(div().ml(noshape_ui::spaced(7.)).child(Self::font_style_toggles(w, font, (ids.0, ids.1), 6., cx)))
+                    .child(div().ml(noshape_ui::after_name(7.)).child(Self::font_style_toggles(w, font, (ids.0, ids.1), 6., cx)))
                     .children(coloured(!first, apart));
                 [trow(label, col + 1., 32., 2., family), trow("", col, 33., 2., size.into_any_element())]
             };
@@ -1642,7 +1642,7 @@ impl DrawingEditor {
             let text_row = |field: usize, k: usize, rt: &RowText, ids: (&'static str, &'static str, &'static str), cx: &mut Context<Self>| {
                 controls()
                     .child(self.wt_field_w(field, &ed, Some(85.)))
-                    .child(Self::row_text_toggles(k, false, rt, (ids.0, ids.1), cx))
+                    .child(div().ml(noshape_ui::name_gap()).child(Self::row_text_toggles(k, false, rt, (ids.0, ids.1), cx)))
                     .child(div().ml(noshape_ui::spaced(3.)).child(swatch(ids.2, rt.color, std::rc::Rc::new(move |p: &mut DrawingProps, c| row_text_mut(p, k, false).color = c))))
                     .into_any_element()
             };
@@ -1676,7 +1676,7 @@ impl DrawingEditor {
                         2.,
                         controls()
                             .child(self.wt_field_w(field, &ed, Some(85.)))
-                            .child(Self::row_text_toggles(k, header, rt, (ids[bi], ids[bi + 1]), cx))
+                            .child(div().ml(noshape_ui::name_gap()).child(Self::row_text_toggles(k, header, rt, (ids[bi], ids[bi + 1]), cx)))
                             .child(div().ml(noshape_ui::spaced(3.)).child(swatch(ids[ci], rt.color, std::rc::Rc::new(move |p: &mut DrawingProps, c| {
                                 let s = table_style_mut(p, k);
                                 if header { s.header.color = c } else { s.content.color = c }
@@ -1750,7 +1750,7 @@ impl DrawingEditor {
                     2.,
                     controls()
                         .child(field(0))
-                        .child(Self::font_style_toggles(FontOf::Inspection, props.inspection_font.clone(), ("dp-ifont-b", "dp-ifont-i"), 3., cx))
+                        .child(div().ml(noshape_ui::name_gap()).child(Self::font_style_toggles(FontOf::Inspection, props.inspection_font.clone(), ("dp-ifont-b", "dp-ifont-i"), 3., cx)))
                         .child(div().ml(noshape_ui::spaced(3.)).child(swatch("dp-itcolor", props.inspection_text_color, std::rc::Rc::new(|p: &mut DrawingProps, c| p.inspection_text_color = c))))
                         .into_any_element(),
                 ))

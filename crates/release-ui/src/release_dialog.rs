@@ -226,7 +226,7 @@ impl AddItemsDialog {
         col = col.child(
             h_flex()
                 .gap(noshape_ui::between(7.))
-                .child(div().text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Configuration"))
+                .child(noshape_ui::name_beside(div(), noshape_ui::between(7.)).text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Configuration"))
                 .child(
                     div()
                         .id(SharedString::from(format!("cfg-menu-{}", tab.0)))

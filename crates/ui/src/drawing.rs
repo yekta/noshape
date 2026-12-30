@@ -147,7 +147,7 @@ pub fn table_setting(name: &'static str, names: f32, own: [f32; 5], body: AnyEle
         return row.h(px(height)).pl(px(left)).pr(px(right)).child(name).child(body);
     }
     let t = t();
-    let name = div().ml(crate::text_inset()).w(px(names)).flex_none().whitespace_nowrap().text_size(px(t.font.size.label)).child(name);
+    let name = div().ml(crate::text_inset()).mr(crate::name_gap()).min_w(px(names)).flex_none().whitespace_nowrap().text_size(px(t.font.size.label)).child(name);
     row.min_h(px(t.size.control)).px(px(t.form.pad)).child(name).child(div().flex_1().min_w_0().child(body))
 }
 

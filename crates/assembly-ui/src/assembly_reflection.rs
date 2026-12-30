@@ -142,7 +142,7 @@ impl AssemblyView {
             .text_color(pal.text)
             .child(
                 noshape_ui::narrow_header()
-                    .child(div().flex_1().truncate().child("Reflection analysis"))
+                    .child(noshape_ui::form_title(div()).truncate().child("Reflection analysis"))
                     .child(
                         div()
                             .id("arefl-ok")
@@ -257,7 +257,7 @@ impl AssemblyView {
         let row = |label: &'static str, value: String| {
             h_flex()
                 .h(noshape_ui::item_height(28.))
-                .gap(noshape_ui::room(7.))
+                .gap(noshape_ui::after_name(7.))
                 .text_size(noshape_ui::text_step(13.))
                 .child(noshape_ui::library_name(48.).text_size(noshape_ui::typed_label(13.)).text_color(pal.text_muted).child(label))
                 .child(h_flex().flex_1().map(|d| noshape_ui::library_value(d, 0.)).border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(div().flex_1().text_color(pal.text).child(value)).child(caret()))
@@ -269,7 +269,7 @@ impl AssemblyView {
             2 => {
                 let view = cx.entity();
                 let names: Vec<&'static str> = environment_maps::NAMES.iter().copied().filter(|n| query.is_empty() || n.to_lowercase().contains(&query)).collect();
-                let image_row = h_flex().h(noshape_ui::item_height(28.)).gap(noshape_ui::room(7.)).text_size(noshape_ui::text_step(13.)).child(noshape_ui::library_name(48.).text_size(noshape_ui::typed_label(13.)).text_color(pal.text_muted).child("Image")).child(
+                let image_row = h_flex().h(noshape_ui::item_height(28.)).gap(noshape_ui::after_name(7.)).text_size(noshape_ui::text_step(13.)).child(noshape_ui::library_name(48.).text_size(noshape_ui::typed_label(13.)).text_color(pal.text_muted).child("Image")).child(
                     div().flex_1().border_b_1().border_color(noshape_ui::bar_edge(noshape_ui::role::border_subtle())).child(
                         Button::new("arefl-image")
                             .ghost()

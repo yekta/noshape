@@ -3062,34 +3062,20 @@ impl PartStudioView {
             };
             // Live cfglabel-1120: no label column: the label is its text + 5 px each side, cut with an ellipsis (no
             // wrap, no tooltip) when the field needs the room; the field takes the rest, a Variable's at least 100 px.
+            let name = div().debug_selector(|| format!("cfgbox-label-{}", input.id)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()));
+            let field = div()
+                .debug_selector(|| format!("cfgbox-field-{}", input.id))
+                .when(!matches!(input.kind, ConfigInputKind::Checkbox { .. }), |d| crate::ui_script::mark(d, || format!("config_param:{}", input.name)))
+                .child(control);
+            let mark = input.excluded.then(|| excluded_mark(input, cx).into_any_element());
+            if new {
+                // The fields end in one line, so the icon stands after the name.
+                col = col.child(noshape_ui::config_box_row(name, mark, field));
+                continue;
+            }
             let field_min = if matches!(input.kind, ConfigInputKind::Variable { .. }) { 100. } else { 0. };
-            col = col.child(
-                h_flex()
-                    .min_h(px(noshape_ui::setting_row(26.)))
-                    .child(
-                        div()
-                            .debug_selector(|| format!("cfgbox-label-{}", input.id))
-                            .min_w_0()
-                            .pl(name_side)
-                            .pr(noshape_ui::room(5.))
-                            .text_size(noshape_ui::text_step(12.))
-                            .text_color(pal.text_muted)
-                            .truncate()
-                            .child(crate::ui::user_text(input.name.clone())),
-                    )
-                    // The fields end in one line, so the icon stands after the name there.
-                    .when(input.excluded && noshape_ui::floating(), |d| d.child(excluded_mark(input, cx).mr(px(noshape_ui::t().space.xs))))
-                    .child(
-                        div()
-                            .debug_selector(|| format!("cfgbox-field-{}", input.id))
-                            .when(!matches!(input.kind, ConfigInputKind::Checkbox { .. }), |d| crate::ui_script::mark(d, || format!("config_param:{}", input.name)))
-                            .flex_1()
-                            .min_w(px(field_min))
-                            .child(control),
-                    )
-                    // Live part-studio/535: the excluded icon follows the value.
-                    .when(input.excluded && !noshape_ui::floating(), |d| d.child(excluded_mark(input, cx))),
-            );
+            // Live part-studio/535: the excluded icon follows the value.
+            col = col.child(h_flex().min_h(px(noshape_ui::setting_row(26.))).child(name.min_w_0().px(name_side).truncate()).child(field.flex_1().min_w(px(field_min))).children(mark));
         }
         // Live (dom/cursor-rows.json): the line under the block is a
         // `row-resize` splitter (≈8 px). Its least is the bare title row; it

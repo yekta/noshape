@@ -736,7 +736,7 @@ impl PartStudioView {
                 .text_color(pal.text)
                 .child(
                     noshape_ui::padded_header(noshape_ui::form_header(), 5.)
-                        .child(crate::ui::panel_title("ps-material", div().flex_1().child("Material")))
+                        .child(crate::ui::panel_title("ps-material", noshape_ui::form_title(div()).child("Material")))
                         .child(
                             div()
                                 .id("mat-ok")

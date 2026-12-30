@@ -174,9 +174,15 @@ pub fn padded_header(header: Div, own: f32) -> Div {
     if floating() { header.mx(px(own - side_room(own))) } else { header }
 }
 
+/// The name in a dialog's header, cut short before the buttons beside it.
+pub fn form_title<E: Styled>(name: E) -> E {
+    let name = name.flex_1();
+    if floating() { name_beside(name, px(t().form.header.gap)).truncate() } else { name }
+}
+
 /// The name in a [`list_header`]; Classic sets it `left` px in, at `size` and `weight`.
 pub fn header_name(name: Div, left: f32, size: f32, weight: FontWeight) -> Div {
-    if floating() { name.flex_1().min_w_0().truncate() } else { name.flex_1().pl(px(left)).text_size(px(size)).font_weight(weight) }
+    if floating() { form_title(name) } else { name.flex_1().pl(px(left)).text_size(px(size)).font_weight(weight) }
 }
 
 /// [`list_header`] in a dialog that keeps `side` px around everything it holds: its name starts where the dialog's texts do.
@@ -321,6 +327,11 @@ pub fn between_words(own: f32) -> Pixels {
 /// Between a setting's name and the field beside it, `own` px in Classic.
 pub fn after_name(own: f32) -> Pixels {
     if floating() { name_gap() } else { between(own) }
+}
+
+/// [`after_name`] on a page, where Classic has [`crate::room`].
+pub fn after_page_name(own: f32) -> Pixels {
+    if floating() { name_gap() } else { crate::room(own) }
 }
 
 /// The room between the settings of a dialog that has `own` there.
@@ -1052,12 +1063,39 @@ pub fn setting_row_of<E: Styled>(row: E, own: f32) -> E {
     if floating() { row.min_h(px(setting_row(own))) } else { row.h(px(own)) }
 }
 
-/// The name in a narrow [`setting_row`]: as wide as its text, cut short where the field needs the room.
+/// The least room between a name and the field, dropdown, button or switch beside it (docs/DESIGN.md "Names beside fields").
+pub fn name_gap() -> Pixels {
+    px(t().form.name_gap)
+}
+
+/// Keeps [`name_gap`] free after a name whose row already leaves `gap` between its parts: a name that is too long is cut or
+/// wraps before it.
+pub fn name_beside<E: Styled>(name: E, gap: impl Into<Pixels>) -> E {
+    if floating() { name.min_w_0().mr((name_gap() - gap.into()).max(px(0.))) } else { name }
+}
+
+/// A name in a row that holds two lines of it: a long one wraps there.
+pub fn row_name(name: impl IntoElement) -> AnyElement {
+    if floating() { div().min_w_0().line_height(crate::text_line(16.)).child(name).into_any_element() } else { name.into_any_element() }
+}
+
+/// The name in a narrow [`setting_row`]: as wide as its text, cut short where [`setting_field`] needs the room.
 pub fn setting_name<E: Styled>(own: E) -> E {
     if !floating() {
         return own;
     }
-    own.w_auto().flex_initial().min_w_0().pr(px(t().space.sm)).truncate()
+    name_beside(own.w_auto().flex_initial(), px(0.)).truncate()
+}
+
+/// What stands beside a [`setting_name`]: it takes the rest of the row, and gives way to the name down to its smallest width.
+pub fn setting_field<E: Styled>(own: E) -> E {
+    if floating() { own.flex_1().min_w(crate::length::field_md()) } else { own }
+}
+
+/// A row of a studio's Configurations box, the same in every studio: the input's name with its `mark`, then its field.
+pub fn config_box_row(name: Div, mark: Option<AnyElement>, field: Div) -> Div {
+    let names = setting_name(div().flex().items_center().gap(px(t().space.xs)).pl(text_inset())).child(name.min_w_0().truncate()).children(mark);
+    div().flex().items_center().w_full().min_h(px(setting_row(0.))).child(names).child(setting_field(field))
 }
 
 /// The field of a [`setting_row`]: an [`input_box`] as high as a feature dialog's.
@@ -1123,11 +1161,6 @@ pub fn typed_label(own: f32) -> Pixels {
 /// The size of a page's name that Classic sets at `own` in a field too low for it.
 pub fn name_size(own: f32) -> Pixels {
     px(if floating() { t().modal.title } else { own })
-}
-
-/// The room between a setting's name of a fixed width and its field.
-pub fn name_gap() -> Pixels {
-    px(if floating() { t().space.sm } else { 0. })
 }
 
 /// A field's box with its text in the middle; Classic's sits at its top.

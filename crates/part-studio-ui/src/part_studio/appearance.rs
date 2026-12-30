@@ -1015,7 +1015,7 @@ impl PartStudioView {
                 .text_color(pal.text)
                 .child(
                     noshape_ui::padded_header(noshape_ui::form_header(), 5.)
-                        .child(crate::ui::panel_title("ps-appearance", div().flex_1().child(title)))
+                        .child(crate::ui::panel_title("ps-appearance", noshape_ui::form_title(div()).child(title)))
                         .child(div().id("ap-ok").map(|d| noshape_ui::accept_box(d, !changed, false)).cursor(CursorStyle::Arrow).child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if changed {
                                 this.accept_appearance(cx);
@@ -1104,7 +1104,7 @@ impl PartStudioView {
                 .child(noshape_ui::appearance_label(div().ml(noshape_ui::text_inset()).h(noshape_ui::md(26.)).flex_none().pt(noshape_ui::spaced(5.)).px(noshape_ui::spaced(5.))).child("Custom colors"))
                 .child(h_flex().min_h(noshape_ui::md(26.)).flex_none().flex_wrap().pl(noshape_ui::spaced(6.)).children(own_swatches).child(add_own))
                 .when(is_part, |d| {
-                    d.child(h_flex().h(noshape_ui::md(32.)).flex_none().px(noshape_ui::spaced(5.)).justify_between().child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Tessellation quality")).child(tess_select))
+                    d.child(h_flex().h(noshape_ui::md(32.)).flex_none().px(noshape_ui::spaced(5.)).justify_between().child(noshape_ui::name_beside(div().ml(noshape_ui::text_inset()), px(0.)).when(noshape_ui::floating(), |d| d.truncate()).text_size(noshape_ui::text_step(12.)).child("Tessellation quality")).child(tess_select))
                         .child(div().ml(noshape_ui::text_inset()).h(noshape_ui::text_line(19.)).flex_none().px(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.2)).child(tess_note))
                 })
                 .child(div().flex_1())

@@ -269,7 +269,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
         .map(noshape_ui::form_edge)
         .text_color(pal.text)
         .child(
-            noshape_ui::form_header().child(crate::ui::panel_title("asm-measure", div().flex_1().h_full().flex().items_center().child("Measure"))).child(
+            noshape_ui::form_header().child(crate::ui::panel_title("asm-measure", noshape_ui::form_title(div()).h_full().flex().items_center().child("Measure"))).child(
                 // Live (part-studio/82): a thin `#999` ×, not the dialogs' red ✕.
                 div()
                     .id("measure-close")

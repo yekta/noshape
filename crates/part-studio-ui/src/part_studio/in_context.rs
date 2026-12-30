@@ -642,7 +642,7 @@ impl PartStudioView {
                 .text_color(pal.text)
                 .child(
                     noshape_ui::narrow_header()
-                        .child(div().flex_1().truncate().child("Select items to insert"))
+                        .child(noshape_ui::form_title(div()).truncate().child("Select items to insert"))
                         .child(
                             div()
                                 .id("insert-go-ok")

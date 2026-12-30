@@ -430,7 +430,7 @@ fn diag_dialog(id: &'static str, title: &'static str, on_close: impl Fn(&ClickEv
         .text_color(noshape_ui::role::text_primary())
         .child(
             noshape_ui::narrow_header()
-                .child(div().flex_1().child(title))
+                .child(noshape_ui::form_title(div()).child(title))
                 .child(div().id(SharedString::from(format!("{id}-close"))).map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(icon_px("close", 13.0, noshape_ui::role::text_mark()))).on_click(on_close)),
         )
 }
@@ -6262,7 +6262,7 @@ impl PartStudioView {
                 .text_color(noshape_ui::role::text_primary())
                 .child(
                     noshape_ui::padded_header(noshape_ui::form_header(), 3.)
-                        .child(div().flex_1().child("Text"))
+                        .child(noshape_ui::form_title(div()).child("Text"))
                         .child(
                             div()
                                 .id("sk-text-confirm")
@@ -6772,15 +6772,15 @@ impl PartStudioView {
                 }
                 m
             });
-        let row = |label: &'static str, st: &Entity<InputState>| h_flex().gap(noshape_ui::room(3.5)).child(div().w(noshape_ui::text_width(46.)).text_size(noshape_ui::text_step(10.5)).text_color(pal.text_muted).child(label)).child(div().w(noshape_ui::text_width(90.)).child(Input::new(st).xsmall().map(noshape_ui::kit_field)));
+        let row = |label: &'static str, st: &Entity<InputState>| h_flex().gap(noshape_ui::after_name(3.5)).child(div().w(noshape_ui::text_width(46.)).text_size(noshape_ui::text_step(10.5)).text_color(pal.text_muted).child(label)).child(div().w(noshape_ui::text_width(90.)).child(Input::new(st).xsmall().map(noshape_ui::kit_field)));
         let mut col = v_flex().occlude().p(noshape_ui::room(5.25)).gap(noshape_ui::room(3.5)).w(noshape_ui::text_width(170.)).rounded(noshape_ui::corner(5.25)).bg(pal.panel_raised).border_1().border_color(pal.border_strong).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_popover);
-        col = col.child(h_flex().gap(noshape_ui::room(3.5)).child(div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_muted).child("Tolerance")).child(kinds));
+        col = col.child(h_flex().gap(noshape_ui::after_name(3.5)).child(div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_muted).child("Tolerance")).child(kinds));
         match cur {
             T::Symmetrical => col = col.child(row("±", &up)),
             T::Deviation | T::Limits => col = col.child(row("Upper", &up)).child(row("Lower", &lo)),
             _ => {}
         }
-        col = col.child(h_flex().gap(noshape_ui::room(3.5)).child(div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_muted).child("Precision")).child(precision));
+        col = col.child(h_flex().gap(noshape_ui::after_name(3.5)).child(div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_muted).child("Precision")).child(precision));
         Some(col.into_any_element())
     }
 

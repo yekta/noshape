@@ -196,10 +196,11 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
             // (Live's reader reads the muted part with the label: "…assembly(not recommended)".)
             noshape_app_core::ui_script::note_modal_field(|| serde_json::json!({ "label": format!("{label}{}", muted.unwrap_or("")), "kind": "checkbox", "value": on }));
             // (No ? without a tooltip: live's Upload only.)
-            let tip_room = if tip.is_empty() { 0. } else { TIP_GAP + TIP_SIZE };
+            let tip_gap = noshape_ui::after_name(TIP_GAP);
+            let tip_room = if tip.is_empty() { px(0.) } else { tip_gap + px(TIP_SIZE) };
             let text = format!("{label}{}", muted.unwrap_or(""));
             let mut wrapper = text_system.line_wrapper(label_font.clone(), noshape_ui::text_step(14.));
-            let fragments = [LineFragment::text(&text), LineFragment::element(px(tip_room), 1)];
+            let fragments = [LineFragment::text(&text), LineFragment::element(tip_room, 1)];
             let breaks: Vec<usize> = wrapper.wrap_line(&fragments, px(label_width), IndentAdjustment::NoIndent).map(|b| b.ix).collect();
             let mut lines = wrapped_lines(&text, label.len(), &breaks);
             h_flex()
@@ -249,7 +250,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                         .child(
                             h_flex()
                                 .map(|d| noshape_ui::check_last_line(d, noshape_ui::text_line(21.)))
-                                .gap(px(TIP_GAP))
+                                .gap(tip_gap)
                                 .when(!last.0.is_empty() || !last.1.is_empty(), |d| d.child(line(last)))
                                 .when(!tip.is_empty(), |d| d.child(div().id(SharedString::from(format!("{id}-tip"))).mb(noshape_ui::inset(1.)).flex_none().child(noshape_ui::check_mark_square(crate::ui::help_mark_or("Import and export", div().size(px(TIP_SIZE)).rounded(noshape_ui::round()).border_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::border_control()).child("?")), count)).tooltip(crate::ui::tooltip(tip)))),
                         )

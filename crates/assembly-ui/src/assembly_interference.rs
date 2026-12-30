@@ -249,7 +249,7 @@ impl AssemblyView {
                 .text_color(pal.text)
                 .child(
                     noshape_ui::narrow_header()
-                        .child(crate::ui::panel_title("asm-interference", div().flex_1().truncate().child("Interference detection")))
+                        .child(crate::ui::panel_title("asm-interference", noshape_ui::form_title(div()).truncate().child("Interference detection")))
                         // Live: only ✕ (btn-close, 28 px, op .5).
                         .child(
                             div()

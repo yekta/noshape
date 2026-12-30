@@ -1,10 +1,12 @@
 //! The same thing measures the same in every dialog: tabs, switch rows, fields beside their names, the text in a field.
 
-use super::{Ruler, SWITCH, as_drawn, drawn_in, same_colour};
+use super::{Ruler, SWITCH, drawn_in, same_colour};
 use gpui::{Bounds, Hsla, PaintedItem, Pixels, px};
 
-/// The least room beside a tab's text, between a name and the field beside it, and between a sign and its text (`space.sm`).
+/// The least room beside a tab's text, and between a sign and its text (`space.sm`).
 const BESIDE_TEXT: f32 = 8.;
+/// The least room between a name and the field, dropdown, button or switch beside it (`form.name-gap`).
+const BESIDE_NAME: f32 = 12.;
 /// Narrower fields hold a short value or a sign with less beside it.
 const SHORT_FIELD: f32 = 80.;
 /// Buttons that are filled like a field: their text doesn't begin where a value does.
@@ -116,6 +118,7 @@ impl Ruler {
             self.measure_under_sources(place(*tabs), &shapes, &texts, what);
         }
         self.measure_fields(&shapes, &texts, &card, what);
+        self.measure_name_gaps(&shapes, &texts, &pointer, &card, what);
     }
 
     /// A switch between pages: a track with the shown one's box in it, every name in a tab of its own.
@@ -228,8 +231,39 @@ impl Ruler {
         }
     }
 
-    /// Fields beside their names begin on one line in a section, 8 px or more after the name; what stands in a field begins
-    /// where a dropdown's value does, or 8 px after a sign there.
+    /// The room between every name and the control beside it, in a card or not. The name's box is measured, not its
+    /// letters: a longer name fills the box.
+    fn measure_name_gaps(&mut self, shapes: &[Shape], texts: &[Words], pointer: &[Box4], card: &dyn Fn(usize, Box4) -> Option<(usize, Box4)>, what: &str) {
+        let is_field = |s: &Shape| s.fill.is_some_and(|f| self.field_fills.iter().any(|own| same_colour(*own, f)));
+        let is_switch = |s: &Shape| (wide(s.place) - SWITCH[0]).abs() < 0.1 && (high(s.place) - SWITCH[1]).abs() < 0.1;
+        let step = |s: &Shape| self.steps[1..4].iter().any(|own| (own.0 - high(s.place)).abs() < 0.1 && s.corner < own.1 + 0.1) && wide(s.place) >= 28.;
+        let mut close = Vec::new();
+        for control in shapes.iter().filter(|s| is_switch(s) || step(s)) {
+            let own = control.place;
+            let on = card(control.at, own).map(|(at, _)| at);
+            let on_line = |p: Box4| (middle(p) - middle(own)).abs() < 5. && p[0] < own[0] - 1.;
+            let beside = |t: &&Words| on_line(t.place) && t.text.chars().any(char::is_alphanumeric) && card(t.at, t.place).map(|(at, _)| at) == on;
+            let Some(name) = texts.iter().filter(beside).max_by(|a, b| a.place[0].total_cmp(&b.place[0])) else { continue };
+            // Another control stands between them, or the words are its own.
+            if shapes.iter().any(|s| on_line(s.place) && high(s.place) >= 17.5 && s.place[2] > name.place[0] + 1. && !holds(s.place, own)) {
+                continue;
+            }
+            // A button without a fill beside another button.
+            if !is_field(control) && !is_switch(control) && pointer.iter().any(|p| begins_in(*p, name.place) && !holds(*p, own)) {
+                continue;
+            }
+            let room = own[0] - name.place[2];
+            if room < BESIDE_NAME - EVEN {
+                close.push(format!("{room:.1} beside {:?} at {:.0},{:.0} (the control: {:.0} wide, {:.0} high)", name.text, name.place[0], name.place[1], own[2] - own[0], own[3] - own[1]));
+            }
+        }
+        for at in close {
+            self.note("a name closer than 12 px to what stands beside it", what, at);
+        }
+    }
+
+    /// Fields beside their names begin on one line in a section; what stands in a field begins where a dropdown's value does,
+    /// or 8 px after a sign there.
     fn measure_fields(&mut self, shapes: &[Shape], texts: &[Words], card: &dyn Fn(usize, Box4) -> Option<(usize, Box4)>, what: &str) {
         // A message over the view has a field's fill and height too, and a card's corner.
         let step = |s: &Shape| self.steps[1..4].iter().any(|own| (own.0 - high(s.place)).abs() < 0.1 && s.corner < own.1 + 0.1);
@@ -268,16 +302,6 @@ impl Ruler {
                 continue;
             }
             rows.push((own, name, *home));
-        }
-        for (own, name, home) in &rows {
-            let laid = own[0] - name.place[2];
-            // Names in a column of their own stand in a box as wide as the longest; the app's letters are narrower.
-            let column = laid.abs() < EVEN || rows.iter().any(|(o, n, h)| h == home && (o[0] - own[0]).abs() < EVEN && (wide(n.place) - wide(name.place)).abs() > EVEN);
-            let drawn = own[0] - name.place[0] - wide(name.place) * as_drawn(name.text);
-            let room = if column { drawn } else { laid };
-            if (-0.5..BESIDE_TEXT - EVEN).contains(&room) {
-                self.note("a name closer than 8 px to the field beside it", what, format!("{room:.1} beside {:?} at {:.0},{:.0}", name.text, name.place[0], name.place[1]));
-            }
         }
         for (i, (upper, above, home)) in rows.iter().enumerate() {
             let next = rows[i + 1..].iter().find(|(own, name, on)| on == home && own[1] > upper[1] + 1. && (name.place[0] - above.place[0]).abs() < EVEN);
