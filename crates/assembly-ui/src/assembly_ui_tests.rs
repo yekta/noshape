@@ -9427,10 +9427,10 @@ fn the_strip_follows_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
     draw(&mut cx, window);
     press_bom(&mut cx);
     beside(&mut cx, "opened");
-    // Far past the narrowest, 400, 1000, far past the widest.
-    for (x, width) in [(1590., Some(229.)), (1600. - gap - 400., Some(400.)), (1600. - gap - 1000., Some(1000.)), (3., None)] {
+    // Far past the narrowest, 400, 1000 (each with the 6 px beside the panel, where its splitter is), far past the widest.
+    for (x, width) in [(1590., Some(229.)), (1600. - gap - 406., Some(400.)), (1600. - gap - 1006., Some(1000.)), (3., None)] {
         let from = cx.debug_bounds("docked-pane").expect("the panel");
-        let (grip, y) = (f32::from(from.left()) + 2.5, f32::from(from.center().y));
+        let (grip, y) = (f32::from(from.left()) - 3., f32::from(from.center().y));
         cx.simulate_mouse_move(gpui_kit::point(px(grip), px(y)), None, Modifiers::default());
         cx.simulate_mouse_down(gpui_kit::point(px(grip), px(y)), gpui_kit::MouseButton::Left, Modifiers::default());
         let mut last = 0.;

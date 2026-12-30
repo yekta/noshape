@@ -1127,7 +1127,7 @@ impl AssemblyView {
             }
             col.into_any_element()
         };
-        crate::ui::right_resizable(v_flex().id("acfg-pane").relative(), 0.)
+        crate::ui::right_docked_resizable(v_flex().id("acfg-pane").relative())
             .w_full()
             .h_full()
             .occlude()

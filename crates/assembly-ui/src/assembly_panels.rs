@@ -3353,7 +3353,7 @@ impl AssemblyView {
                 .map(noshape_ui::tree_pane_name)
                 .child("Exploded views"),
         );
-        let mut pane = crate::ui::right_resizable(v_flex().id("ex-pane").relative(), 0.).w_full().h_full().occlude().bg(noshape_ui::role::surface_panel()).text_color(noshape_ui::role::text_primary()).child(title);
+        let mut pane = crate::ui::right_docked_resizable(v_flex().id("ex-pane").relative()).w_full().h_full().occlude().bg(noshape_ui::role::surface_panel()).text_color(noshape_ui::role::text_primary()).child(title);
         if views.is_empty() {
             // Zero state: the button, an illustration and the how-to.
             // Live 800: the button centred on a 33 px #eaeaea band (1 px #aaa

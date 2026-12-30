@@ -591,7 +591,7 @@ impl AssemblyView {
                 .into_any_element(),
         });
         let table = v_flex().items_start().map(|d| noshape_ui::pane_tables(d, 0.)).child(head).child(rows);
-        crate::ui::right_resizable(v_flex().id("np-pane").relative(), 0.)
+        crate::ui::right_docked_resizable(v_flex().id("np-pane").relative())
             .w_full()
             .h_full()
             .occlude()

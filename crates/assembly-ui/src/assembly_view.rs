@@ -7586,7 +7586,7 @@ impl AssemblyView {
             .map(|t| div().pb(noshape_ui::spaced(10.)).child(t).into_any_element())
             .collect();
         let empty = tables.is_empty();
-        crate::ui::right_resizable(v_flex().id("asm-variables"), 0.)
+        crate::ui::right_docked_resizable(v_flex().id("asm-variables"))
             .debug_selector(|| "docked-pane".into())
             .occlude()
             .absolute()
