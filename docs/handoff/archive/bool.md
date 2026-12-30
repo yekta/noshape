@@ -8744,3 +8744,26 @@ NOW. THE STACK IS ON MAIN: c2c706c3c5 (04:38 12-30); the commit before it, 41166
    lofted_face_have_rims_of_one_edge, bool_patterns::a_cut_leaves_the_corners_of_the_part_it_cuts_as_they_were, shell::a_chamfered_tubes_shell_isnt_lost_with_its_overlap,
    shell::a_shell_whose_slab_fuse_widens_a_vertex_builds_after_a_step_round_trip), parked/bool-gridcap 7c85b7f6c3 on that (SHELL-NUTS-MEMORY: outward only, grids over 1.5 GB ->
    sheets; c2/next/grid-mac.sh). All three still sit on the old cures: move them onto A. One gate: outs/g2/go.sh.
+
+## Taken out of the handoff 12-30 18:10 UTC (finished or replaced)
+NOW. THE SHELL STACK IS TAKEN OUT AGAIN (DECISIONS SHELL-STACK-OUT-OF-0.4.124): its outward Shells had walls with notches down to the hollow at outer corners (20 picks, P1
+   SHELL-OUTWARD-CORNER-NOTCH). My mistake: "right by points" of the 89 bodies left corners and edges out. Revert = f506f5e29f (branch bool-stackout, worktree bool-newton); 9505bc590d (Shell's threads) and
+   core's fillets stay. Its kernel sources are those of 411669647e plus what landed later, line by line. v0.4.123 refuses all 20 (skin/w23.jsonl), so users never had them.
+   GATE OF THE REVERT (scripts and logs c2/ss6/g4/so/; vibe2 g1225/trim, stso.sh): run.out "RUN END walk pout pin", run2.out "RUN END f1 f2 f3 f4 w24"; CLI cli-so. walk = 48 documents against cli-m2
+   (9b98649263: kernel, brep, model-core as 411669647e); pout, pin = 788 + 796 Shell picks against the kept records of 0a227ce99c; f1-f4 = Fillets of 1 and 3 mm on 104 documents by qa's
+   pickmatrix.py against cli-m2; w24 = v0.4.123 on 27 picks still unjudged (vibe2 ~/tmp/bool/w24.jsonl). RESULT TO THE LEAD BY 14:30, every difference by name; then one line to look AND qa: slot free of us.
+   v0.4.123 ITSELF: draft-pool-hang-2133 and -b184 outward 1 mm have a stray wedge of wall beside a thin lip (P2 SHELL-OUTWARD-LIP-CORNER-STRAY; so/stray.py); c2-surfaces-lofts-projected 2 mm is right.
+   THE MEND (0.4.125 or later, no fixed hour) = stack c2c706c3c5 + cures 63aba25a36 (parked/bool-curesa) + fix fccbb53fc2 (parked/bool-ringwall, worktree bool-soon; driver ws.s111; code c2/ss7/cpp66) +
+   the notch's mend, landed as ONE change; trial merge d4fc62e167. WHERE THE NOTCH COMES FROM: all 20 are built by the SLABS after every other way failed ("slabs: 21 walls kept past an
+   opening's plane"; logs skin/dbg/{119,41,145,94,80}.log), and the slabs' walls are never checked: too_thin looks at the sheets' only. qa-1026-main: over z 8 two offset fillets end at the corner without
+   a corner piece: sweep_section gives up on a whole edge when one of its nine sections is empty, and the fillets' mitre edge ends smooth at the flat rim. Before the stack the slabs
+   lost these walls past the opening's plane and the app's shell_is_whole refused the body. Mend being tried: c2/ss7/cpp68 = cpp66 + a wedge cut by both offsets (mk68.py; driver ws.s112; so/mend68.out). FIRST: the wall check (skin4: points over every built body, corners and edges too, in and out) as a fixed part of the gate; it has to find all 20; look at the corner itself
+   (ovl/inpt) on one pick a document: done, all five notched (so/corner.py). Then draft-pool's outward (25.4, 38, 10.8 and 11.0): thin 0.27 to
+   0.64 beside a flare, unjudged. Known false flags of skin4: corners beside free-form or turned faces, sharp mitred spikes, an opening beside a tiny rounding, parts that cross themselves, long spline faces.
+   Volumes the returning stack has to give: c2/ss7/refvol.txt.
+   Landing kit of the cures (landa.sh, landring.sh, c2/ss7) kept; allowed slower cases c2/ss7/a/soonadd.txt; the drafted housing stays refused (SHELL-DRAFTED-HOUSING-LUGS; live's answer
+   relay/live2-c153-0750.md 09:45: a made-up housing to use as the test).
+   CHANGE B = the early sheets (c2/ss7/cpp67 = cpp66 + B), own gate after the stack. NEXT SET = bool-nextset e4b02bca89 (parked; built on the stack: rebase when that is back). bool-keepvert 5305198c6c: own brep gate.
+   LIVE'S ANSWERS STILL OUT: tube-oval, plate-round-notch, SHELL-OUTWARD-TANGENT-OPENING, SHELL-RING-OPENED-INSIDE, SHELL-INWARD-OPENING-STAYS-SHUT, SHELL-WEB-BETWEEN-LOBES,
+   SHELL-OUTWARD-SPLINE-CORNER.
+   rust-zero-solid-f197 is our own (DECISIONS F197-IS-OUR-OWN): any machine.

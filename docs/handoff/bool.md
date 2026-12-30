@@ -2,31 +2,36 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-30 11:21 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-30 18:10 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-30 11:21 UTC)
+## RESUME HERE (12-30 18:10 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
-NOW. THE SHELL STACK IS TAKEN OUT AGAIN (DECISIONS SHELL-STACK-OUT-OF-0.4.124): its outward Shells had walls with notches down to the hollow at outer corners (20 picks, P1
-   SHELL-OUTWARD-CORNER-NOTCH). My mistake: "right by points" of the 89 bodies left corners and edges out. Revert = f506f5e29f (branch bool-stackout, worktree bool-newton); 9505bc590d (Shell's threads) and
-   core's fillets stay. Its kernel sources are those of 411669647e plus what landed later, line by line. v0.4.123 refuses all 20 (skin/w23.jsonl), so users never had them.
-   GATE OF THE REVERT (scripts and logs c2/ss6/g4/so/; vibe2 g1225/trim, stso.sh): run.out "RUN END walk pout pin", run2.out "RUN END f1 f2 f3 f4 w24"; CLI cli-so. walk = 48 documents against cli-m2
-   (9b98649263: kernel, brep, model-core as 411669647e); pout, pin = 788 + 796 Shell picks against the kept records of 0a227ce99c; f1-f4 = Fillets of 1 and 3 mm on 104 documents by qa's
-   pickmatrix.py against cli-m2; w24 = v0.4.123 on 27 picks still unjudged (vibe2 ~/tmp/bool/w24.jsonl). RESULT TO THE LEAD BY 14:30, every difference by name; then one line to look AND qa: slot free of us.
-   v0.4.123 ITSELF: draft-pool-hang-2133 and -b184 outward 1 mm have a stray wedge of wall beside a thin lip (P2 SHELL-OUTWARD-LIP-CORNER-STRAY; so/stray.py); c2-surfaces-lofts-projected 2 mm is right.
-   THE MEND (0.4.125 or later, no fixed hour) = stack c2c706c3c5 + cures 63aba25a36 (parked/bool-curesa) + fix fccbb53fc2 (parked/bool-ringwall, worktree bool-soon; driver ws.s111; code c2/ss7/cpp66) +
-   the notch's mend, landed as ONE change; trial merge d4fc62e167. WHERE THE NOTCH COMES FROM: all 20 are built by the SLABS after every other way failed ("slabs: 21 walls kept past an
-   opening's plane"; logs skin/dbg/{119,41,145,94,80}.log), and the slabs' walls are never checked: too_thin looks at the sheets' only. qa-1026-main: over z 8 two offset fillets end at the corner without
-   a corner piece: sweep_section gives up on a whole edge when one of its nine sections is empty, and the fillets' mitre edge ends smooth at the flat rim. Before the stack the slabs
-   lost these walls past the opening's plane and the app's shell_is_whole refused the body. Mend being tried: c2/ss7/cpp68 = cpp66 + a wedge cut by both offsets (mk68.py; driver ws.s112; so/mend68.out). FIRST: the wall check (skin4: points over every built body, corners and edges too, in and out) as a fixed part of the gate; it has to find all 20; look at the corner itself
-   (ovl/inpt) on one pick a document: done, all five notched (so/corner.py). Then draft-pool's outward (25.4, 38, 10.8 and 11.0): thin 0.27 to
-   0.64 beside a flare, unjudged. Known false flags of skin4: corners beside free-form or turned faces, sharp mitred spikes, an opening beside a tiny rounding, parts that cross themselves, long spline faces.
-   Volumes the returning stack has to give: c2/ss7/refvol.txt.
-   Landing kit of the cures (landa.sh, landring.sh, c2/ss7) kept; allowed slower cases c2/ss7/a/soonadd.txt; the drafted housing stays refused (SHELL-DRAFTED-HOUSING-LUGS; live's answer
+NOW. THE SHELL STACK IS OUT (DECISIONS SHELL-STACK-OUT-OF-0.4.124; the revert a2efa1b6dd, on main since 12-30 12:4x; 9505bc590d and core's fillets stay). Why: outward Shells with notches
+   down to the hollow at outer corners (20 picks). My mistake: "right by points" of the 89 bodies left corners and edges out.
+   GATE OF THE REVERT (scripts, logs c2/ss6/g4/so/; vibe2 g1225/trim): DONE 12-30. Document walk PASS (0 lost, 23 features differ, all core's intended), 1,584 Shell picks without an unexplained difference (compared with saved records of 0a227ce99c; between it and 411669647e only skasm's 44d8f1f572 and 6db9def921 touch the kernel), all fillet picks judged. Ok -> Error: five faces/edges, each with a WRONG old body (core's numbers, relay core-to-bool-1228.md 13:52). Wrong and new was cf-transform-pattern face (5.548, -37.5958, 27.5) 3 mm, two fins: mended in the release commit 5b319c775d (refused again, as v0.4.123). NOTE trim/cli-so is NOT a release build: good for bodies, never for times; times by so/repg.sh and rep.sh with qa's release builds (rel123, 9b986492, a2efa1b6). Fillet times against v0.4.123: 42 of 49 judged slower, 12 of them the same body, and sprockets' refusal: allowed for 0.4.124 only (DECISIONS db57ee46b5, core's P1 ticket for 0.4.125). Shell times equal. THE RELEASE COMMIT 5b319c775d, all 3,356 fillet picks: The candidate 5b319c775d: all 3,356 fillet picks closed, accepted by the lead (3,325 as before, 4 known differences, 26 f197 and one c2-rib-wrap not measured, now core's FILLET-BALL-ON-THE-AXIS-MINUTES).
+   THE WAY BACK (0.4.125 or later, no fixed hour) = branch bool-stackback bd854149f5 (parked/bool-stackback, worktree bool-soon): f506f5e29f + the revert taken back + cures + ring wall + the notch's mend, tickets
+   included. Next: rebase onto main, one commit, whole gate WITH the wall check, land. State: as ONE commit on main: bool-stackone fd47fcff40 (on d3d5616195) (parked/bool-stackone; message cl/back.msg). Checks 12-30: kernel tests on spark and on x86 847 passed + 3 slow housing tests; made-up Shells 1,069 as expected (44 rows of expected.tsv corrected: outward blocks with voids had the notch); walls of the 218 picks right, but for 7 looked at (WALLS_KNOWN); the check finds all 22 known wrong bodies; Shell corpus: 113 built, 9 flagged, each looked at (SHELL-CUSP-GROOVE, SHELL-BEVEL-WALL-RUNS-ON, needle tips)
+   THE MEND: all 20 picks build right (skin4 over faces, edges, corners: nowhere thinner than the wall; skin/m43/go6.out, driver vb/ws.s116, code c2/ss7/cpp69). Eight pieces in shell.cpp: the wedge at a corner
+   whose sweep has an empty section, mixed_corner, fillers cut off at the opening's plane, walls_past's corners, bent_rod's lip corner (a torus rounding), tool pieces over 3 t from the opening stay whole,
+   `leaves_a_notch` (refuses by name what still has one; measures again a hair beside the point, as OCCT misreads the distance to a face from a point in line with its edge). draft-pool 168/169: what is still
+   flagged thick is the true mitre of a 12 degree tip of the part. Test an_outward_shells_walls_meet_at_every_corner.
+   THE LUGS (SHELL-DRAFTED-LUG-WALL-THICK, housing opened at a lug's side): the slits over the lugs stayed solid, as a smooth edge's cut ran straight on THROUGH its own face; `run_beside` (shell_sheets.cpp) turns it
+   aside. Slivers of hollow left solid as "crumbs" are hollow now when they hang together with it over two sides or more, also through each other, and pinch no edge (one side: the folded hose, live leaves it solid). Right volumes 1,138.0002 and 1,139.9073 mm³ (62 faces each).
+   THE WALL CHECK is in the repo (tests/shell.rs wrong_walls, tools/bool/gate-host.py walls()): corners, edges, points on faces, in and out, at the app's scale (SHELL_SCALE=1000: without it the probe isn't the app).
+   Its proof runs in every gate: vibe2 ~/keep/bool/corpora/shell-notched (KEEP; the 20 bodies with notches, two too thick): one not found fails the gate. Flagged but right: WALLS_KNOWN, a reason each.
+   Refused, as in v0.4.123: 44, 50 (duct: SHELL-OUTWARD-NOTCH-AT-OPENING), 100, 103 (draft-pool: the part crosses itself). The housing opened at its BOTTOM still errs with the lugs' mend.
+   NEXT: whole gate, kit c2/ss6/g4/bk/ (stbk.sh, run.sh <walk pin pout times f1..f4>; both programs are built) + tools/bool/gate.sh. ARMED 18:04: units bool-bkafter (walk pin pout times) and bool-bkgate start on look's verdict; then f1..f4; changed fillet
+   picks through tools/parity/fillet_reach.py (core, relay core-to-bool-1228.md 15:16). Commit renewed on main by cl/renew.sh.
+   Known false flags of skin4: corners beside free-form or turned faces, sharp mitred spikes, an opening beside a tiny rounding, parts that cross themselves, long spline faces.
+   Volumes the returning stack has to give: c2/ss7/refvol.txt. Allowed slower cases c2/ss7/a/soonadd.txt. The drafted housing stays refused (SHELL-DRAFTED-HOUSING-LUGS; live's answer
    relay/live2-c153-0750.md 09:45: a made-up housing to use as the test).
-   CHANGE B = the early sheets (c2/ss7/cpp67 = cpp66 + B), own gate after the stack. NEXT SET = bool-nextset e4b02bca89 (parked; built on the stack: rebase when that is back). bool-keepvert 5305198c6c: own brep gate.
-   LIVE'S ANSWERS STILL OUT: tube-oval, plate-round-notch, SHELL-OUTWARD-TANGENT-OPENING, SHELL-RING-OPENED-INSIDE, SHELL-INWARD-OPENING-STAYS-SHUT, SHELL-WEB-BETWEEN-LOBES,
-   SHELL-OUTWARD-SPLINE-CORNER.
+   ON TOP OF IT: change B, the early sheets = parked/bool-early-back 96f1790be2 (own gate); SHELL-NUTS-MEMORY = parked/bool-nutsback 83b42f931d.
+   WITHOUT IT, can land before: parked/bool-lostwalls 149b989180 (the revert + BOOL-FOIL-LOSES-WALLS, inside-out splits, a hole's rim, Interference's lost overlaps). Without the stack it fails 3 kernel tests (rims of a lofted face; a slab fuse's step round trip; a chamfered tube's Shell), all green with it: it leans on the stack, so it comes back inside it (bool-stackone holds it). bool-lostland d51f9b5697 (parked) isn't needed any more. bool-keepvert 5305198c6c: own brep gate.
+   v0.4.123 ITSELF: refuses all 20 notch picks. Of the 27 picks left it refuses 5 and builds 17 unique bodies, the same as main's; skin4 over them: 15 right, two too thick (c2-housing-draft 1 mm in, ticket SHELL-DRAFTED-LUG-WALL-THICK; mended with the returning stack). Also wrong there: the lip corner (SHELL-OUTWARD-LIP-CORNER-STRAY) and the hollow outward Shell (SHELL-HOLLOW-OUTWARD-NOTCH 4f43ebcf2a).
+   cf-parameter-pattern settled: skasm's 396ca767be puts Part 4 back at (92.5, -2.5); its fillet and four Shell picks measured there = the bodies on record.
+   LIVE'S ANSWERS ALL READ (12-30, relay live2-c153-0750.md from line 11732 on; in the tickets). The made-up housing opened at one lug's side (1, 1.2, 1.45, 1.6 mm) builds like live's now, to 0.1 mm³ and with live's faces. A cusp groove (SHELL-CUSP-GROOVE): live refuses it; ours leaves no wall behind the cusp, as main does.
+   Live refuses a Shell whose walls would be more than one piece, and one whose thick walls leave the opened face shut. Outward corners at a spline: live (-1, -1.5466) at 1 mm, straight on along the tangent.
    rust-zero-solid-f197 is our own (DECISIONS F197-IS-OUR-OWN): any machine.
    0057, THE WAY BACK. Originals: /root/keep/bool/occt57/ (patch, LAND.md, go.sh, install.sh, back.sh, and a folder per host with the new libTKBO.a and both sha256 lists). The old
    library lies beside the new one in each host's OCCT lib folder as libTKBO.a.pre0057. Steps: (1) tell the lead; (2) revert 9f154c8f47 through land.sh and wait until it is
@@ -174,7 +179,7 @@ Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn en
 
 ## WORKTREES (exactly three)
 - bool-regroup = detached 3200016d77 (tag bool-stack-gate6): the stack's landing and handoff landings (c2/cl/hoNNN.sh) go through it, then back to that commit.
-- bool-soon = branch bool-ringwall fccbb53fc2: the stack's follow-up, parked. Its other branch: bool-ours3 d02e2dc2a1 (own Boolean; needs the brep gate).
+- bool-soon = branch bool-stackback: the stack, its cures and the mend as they come back. Its other branches: bool-ours3 d02e2dc2a1 (own Boolean; needs the brep gate), bool-early-back.
 - bool-newton = branch bool-stackout: the revert.
 
 ## BRANCHES (all pushed)
