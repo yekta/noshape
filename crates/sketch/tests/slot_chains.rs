@@ -628,6 +628,97 @@ fn a_slotted_arcs_end_dragged_across_its_circle_stays_on_it() {
     }
 }
 
+/// The same drag by a corner of the slot, or its cap's centre: the arc's end comes to the pointer's side of the circle,
+/// never to the opposite one.
+#[test]
+fn a_slots_corner_dragged_across_its_circle_comes_to_the_pointers_side() {
+    let c = v(-2.5, 0.0);
+    let mut wrong = Vec::new();
+    for (k, to) in [v(-5.502, -20.319), v(-14.154, -8.627), v(-22.806, 3.064), v(-31.458, 14.755)].into_iter().cycle().take(8).enumerate() {
+        let [upper, _] = two_arcs(false, true);
+        let lower = Piece::Arc { centre: c, a: at(c, 32.5, -80.018), b: v(30.0, 0.0), clockwise: true };
+        let (mut made, ids) = draw(&[upper, lower], true);
+        made.add_constraint(ConstraintKind::Fix { entity: ids[0] }).unwrap();
+        made.add_constraint(ConstraintKind::Radius { curve: ids[1], value: 32.5 * MM }).unwrap();
+        let (_, caps) = made.slot_chains(&ids[k / 4..], 0.8 * MM).unwrap();
+        made.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 0.8 * MM }).unwrap();
+        assert!(made.solve().is_solved());
+        let free = made.endpoints(ids[1]).unwrap().0;
+        let from = made.point(free).unwrap();
+        let beside: Vec<EntityId> = made.entities().map(|e| e.id).filter(|id| *id != free && made.point(*id).is_some_and(|q| q.distance(from) < 0.5 * MM)).collect();
+        assert!(beside.len() >= 3, "{beside:?}");
+        for grabbed in beside {
+            let mut sk = made.clone();
+            let start = sk.point(grabbed).unwrap();
+            for i in 1..=30 {
+                sk.drag(&[(DragHandle::Point(grabbed), start.lerp(to * MM, f64::from(i) / 30.0))]);
+            }
+            let end = sk.point(free).unwrap() / MM;
+            if (end - c).normalize().dot((to - c).normalize()) < 0.99 {
+                wrong.push(format!("{} arcs, {grabbed:?} to {to}: the end at {end}", 2 - k / 4));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// A free arc's slot, its end or its outer side's end dragged across the circle in 30 moves (live2 hm1230-sk-slotgrabdrag):
+/// what is grabbed comes to the pointer, the radius stays and the arc's middle hardly moves.
+#[test]
+fn a_free_slotted_arcs_end_or_corner_dragged_across_as_in_live() {
+    let to = v(5.2319, -26.8481);
+    // What is grabbed; then where the arc's ends, its centre and the two sides' ends at the pointer come to.
+    let cases = [
+        (v(35.2845, 3.1667), [v(5.2319, -26.8481), v(5.2179, 33.2195), v(4.163, 3.1855), v(5.2462, -27.2478), v(5.2177, -26.4483)]),
+        (v(35.6845, 3.1667), [v(5.1841, -26.451), v(5.1841, 33.2222), v(1.5873, 3.3856), v(5.2319, -26.8481), v(5.1362, -26.0538)]),
+    ];
+    let mut wrong = Vec::new();
+    for (grab, live) in cases {
+        let arc = Piece::Arc { centre: v(5.2319, 3.1667), a: v(35.2845, 3.1667), b: v(5.2319, 33.2193), clockwise: false };
+        let (mut sk, ids) = draw(&[arc], true);
+        let (_, caps) = sk.slot_chains(&ids, 0.8 * MM).unwrap();
+        sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 0.8 * MM }).unwrap();
+        assert!(sk.solve().is_solved());
+        let all = |sk: &Sketch| sk.entities().filter_map(|e| Some((e.id, sk.point(e.id)? / MM))).collect::<Vec<_>>();
+        let grabbed: Vec<EntityId> = all(&sk).into_iter().filter(|(_, p)| p.distance(grab) < 1e-3).map(|(id, _)| id).collect();
+        assert!(!grabbed.is_empty(), "nothing at {grab}");
+        for id in grabbed {
+            let mut sk = sk.clone();
+            let start = sk.point(id).unwrap();
+            for i in 1..=30 {
+                sk.drag(&[(DragHandle::Point(id), start.lerp(to * MM, f64::from(i) / 30.0))]);
+            }
+            let points = all(&sk);
+            for (k, want) in live.into_iter().enumerate() {
+                // Live's far end creeps by 1.3 % of the centre's way (0.014 and 0.048 mm); ours stays.
+                let band = if k == 1 { 0.05 } else { 0.02 };
+                let near = points.iter().map(|(_, p)| *p).min_by(|a, b| a.distance(want).total_cmp(&b.distance(want))).unwrap();
+                if near.distance(want) > band {
+                    wrong.push(format!("{id:?} at {grab}: live {want}, nearest {near}"));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// Where nothing sizes the slot's width, a corner pulled outward widens the slot.
+#[test]
+fn a_corner_of_a_slot_without_a_size_widens_it() {
+    let arc = Piece::Arc { centre: v(5.2319, 3.1667), a: v(35.2845, 3.1667), b: v(5.2319, 33.2193), clockwise: false };
+    let (mut sk, ids) = draw(&[arc], true);
+    let (_, caps) = sk.slot_chains(&ids, 0.8 * MM).unwrap();
+    let corner = sk.entities().map(|e| e.id).find(|id| sk.point(*id).is_some_and(|p| p.distance(v(35.6845, 3.1667) * MM) < 1e-9)).unwrap();
+    let start = sk.point(corner).unwrap();
+    let to = v(36.6845, 3.1667) * MM;
+    for i in 1..=10 {
+        sk.drag(&[(DragHandle::Point(corner), start.lerp(to, f64::from(i) / 10.0))]);
+    }
+    let Some(Curve2::Arc { radius, .. }) = sk.curve(caps[0]) else { panic!("no cap") };
+    let at = sk.point(corner).unwrap();
+    assert!(at.distance(to) < 0.02 * MM && radius > 0.5 * MM, "the corner at {}, the cap's radius {}", at / MM, radius / MM);
+}
+
 #[test]
 fn a_slot_wider_than_its_arc_is_refused() {
     let (mut sk, ids) = draw(&[Piece::Line(v(-40.0, 0.0), v(0.0, 0.0)), Piece::Arc { centre: v(0.0, 5.0), a: v(0.0, 0.0), b: v(5.0, 5.0), clockwise: false }], true);

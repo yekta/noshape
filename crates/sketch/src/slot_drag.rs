@@ -25,6 +25,22 @@ impl ArcSlot {
     }
 }
 
+/// A slot's corner: the path's end it lies beside, and how it lies to the path's direction there.
+#[derive(Clone, Copy)]
+struct Corner {
+    piece: EntityId,
+    last: bool,
+    end: EntityId,
+    beside: DVec2,
+}
+
+impl Corner {
+    /// From the path's end to the corner in `sk`.
+    fn offset(&self, sk: &Sketch) -> Option<DVec2> {
+        Some(ends(sk, self.piece)?[usize::from(self.last)].1.rotate(self.beside))
+    }
+}
+
 /// A piece's ends, each with the direction it runs in there.
 fn ends(sk: &Sketch, piece: EntityId) -> Option<[(DVec2, DVec2); 2]> {
     let (a, b) = sk.endpoints(piece)?;
@@ -526,14 +542,20 @@ impl Sketch {
         let all: BTreeSet<EntityId> = slots.iter().flat_map(ArcSlot::curves).flat_map(|c| self.entity(c).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([c])).collect();
         let path: BTreeSet<EntityId> = slots.iter().flat_map(|s| &s.sides).flat_map(|(_, m)| self.entity(*m).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*m])).collect();
         let own: HashSet<EntityId> = all.difference(&path).copied().collect();
+        let mut corner = None;
         let handle = match handle {
             DragHandle::Entity { id, .. } => path.contains(&id).then_some(handle)?,
             DragHandle::Point(p) if path.contains(&p) => handle,
-            // A cap's centre lies on the path's end.
             DragHandle::Point(p) => {
                 let at = self.point(p)?;
-                slots.iter().flat_map(|s| &s.round).find(|r| self.entity(**r).and_then(|e| e.center()) == Some(p))?;
-                DragHandle::Point(path.iter().copied().find(|q| self.point(*q).is_some_and(|q| q.distance(at) < JOINT))?)
+                // A cap's centre lies on the path's end.
+                if slots.iter().flat_map(|s| &s.round).any(|r| self.entity(*r).and_then(|e| e.center()) == Some(p)) {
+                    DragHandle::Point(path.iter().copied().find(|q| self.point(*q).is_some_and(|q| q.distance(at) < JOINT))?)
+                } else {
+                    let of = slots.iter().find_map(|s| self.slot_corner(s, p))?;
+                    corner = Some(of);
+                    DragHandle::Point(of.end)
+                }
             }
         };
         let mut bare = self.clone();
@@ -541,9 +563,27 @@ impl Sketch {
         for id in slots_own {
             bare.remove_constraint(id).ok()?;
         }
-        if !bare.drag(&[(handle, to)]).drag_solved {
-            return None;
-        }
+        let pull = |aim: DVec2| {
+            let mut moved = bare.clone();
+            moved.drag(&[(handle, aim)]).drag_solved.then_some(moved)
+        };
+        let bare = match corner {
+            None => pull(to)?,
+            // The path's end goes where its slot's corner meets the pointer: the corner turns with it, so in a few goes.
+            Some(corner) => {
+                let mut aim = to - corner.offset(self)?;
+                let mut moved = pull(aim)?;
+                for _ in 0..3 {
+                    let next = to - corner.offset(&moved)?;
+                    if next.distance(aim) < JOINT {
+                        break;
+                    }
+                    aim = next;
+                    moved = pull(aim)?;
+                }
+                moved
+            }
+        };
         let mut trial = self.clone();
         let moved: Vec<(EntityId, Geometry)> = bare.entities().filter(|e| !own.contains(&e.id)).map(|e| (e.id, e.geometry.clone())).collect();
         for (id, g) in moved {
@@ -560,6 +600,53 @@ impl Sketch {
         report.drag_solved = true;
         *self = trial;
         Some(report)
+    }
+
+    /// The end of a slotted path that `p` is, or whose cap `p` belongs to: its centre, its ends and the sides' ends there.
+    pub fn slot_end_at(&self, p: EntityId) -> Option<EntityId> {
+        let at = self.point(p)?;
+        let here = |q: EntityId| self.point(q).is_some_and(|q| q.distance(at) < JOINT);
+        self.constraints().filter(|c| c.driving).find_map(|c| match c.kind {
+            ConstraintKind::Offset { curve, master, .. } if self.kind(master) == Some(EntityKind::Point) => {
+                let (a, b) = self.endpoints(curve)?;
+                [master, a, b].into_iter().any(here).then_some(master)
+            }
+            _ => None,
+        })
+    }
+
+    /// Whether a size holds the slot's width: on one of its caps, or on a cap equal to one of them.
+    fn width_is_sized(&self, slot: &ArcSlot) -> bool {
+        let mut caps = slot.round.clone();
+        let mut k = 0;
+        while k < caps.len() {
+            for c in self.constraints().filter(|c| c.driving) {
+                match c.kind {
+                    ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } if curve == caps[k] => return true,
+                    ConstraintKind::Equal { a, b } if a == caps[k] && !caps.contains(&b) => caps.push(b),
+                    ConstraintKind::Equal { a, b } if b == caps[k] && !caps.contains(&a) => caps.push(a),
+                    _ => {}
+                }
+            }
+            k += 1;
+        }
+        false
+    }
+
+    /// The path's end beside which the corner `p` of a slot with a sized width lies, a side's end or a cap's.
+    fn slot_corner(&self, slot: &ArcSlot, p: EntityId) -> Option<Corner> {
+        let at = self.point(p)?;
+        slot.curves().filter_map(|c| self.endpoints(c)).find(|(a, b)| *a == p || *b == p)?;
+        if !self.width_is_sized(slot) {
+            return None;
+        }
+        let here = |q: EntityId| self.point(q).is_some_and(|q| q.distance(at) < JOINT);
+        let piece = slot.sides.iter().find(|(side, _)| self.endpoints(*side).is_some_and(|(a, b)| here(a) || here(b)))?.1;
+        let (a, b) = self.endpoints(piece)?;
+        let was = ends(self, piece)?;
+        let last = was[1].0.distance(at) < was[0].0.distance(at);
+        let (from, run) = was[usize::from(last)];
+        Some(Corner { piece, last, end: if last { b } else { a }, beside: DVec2::new(run.dot(at - from), run.perp_dot(at - from)) })
     }
 
     /// Puts the slot's curves in `to`, where its path has moved, as they lie to the path here.
