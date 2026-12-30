@@ -502,6 +502,56 @@ fn stands_across(sk: &Sketch, ids: &[EntityId], joints: &[(f64, f64)], by: (f64,
     }
 }
 
+/// live2 hm1228-sk-ofstwice s104 (15.148 -> 25): a line and an arc offset twice, the radius of one arc typed: the lines stay,
+/// the shared centre moves, the free ends keep their angle.
+#[test]
+fn a_radius_typed_in_a_chain_offset_twice_keeps_the_lines() {
+    let lines = [20.2393, 15.2393, 10.2393];
+    for (typed_on, typed) in [(0, 25.0), (1, 30.0), (2, 35.0), (0, 8.0)] {
+        let mut sk = Sketch::new();
+        let joints = [(-79.8559, 20.2393), (-44.8845, 20.2393), (-29.7394, 35.1091)];
+        let first = chain(&mut sk, &joints, &[Draw::Line, Draw::Arc { centre: (-44.8845, 35.387), clockwise: false }]);
+        sk.add_constraint(ConstraintKind::Horizontal { a: first[0], b: None }).unwrap();
+        sk.add_constraint(ConstraintKind::Tangent { a: first[0], b: first[1] }).unwrap();
+        assert!(sk.solve().is_solved());
+        let mut chains = vec![first];
+        for _ in 0..2 {
+            let from = chains.last().unwrap().clone();
+            let made = sk.offset(&from, -5.0 * MM).unwrap();
+            let copy_of = |s: EntityId| {
+                made.constraints_added.iter().find_map(|c| match sk.constraint(*c)?.kind {
+                    ConstraintKind::OffsetPair { source, copy, .. } if source == s => Some(copy),
+                    ConstraintKind::Distance { a, b, .. } if a == s => Some(b),
+                    ConstraintKind::Distance { a, b, .. } if b == s => Some(a),
+                    _ => None,
+                })
+            };
+            let copies = from.iter().map(|s| copy_of(*s).unwrap()).collect();
+            chains.push(copies);
+        }
+        let radius = |sk: &Sketch, id: EntityId| match sk.curve(id).unwrap() {
+            Curve2::Arc { radius, .. } => radius / MM,
+            c => panic!("{c:?}"),
+        };
+        let was: Vec<DVec2> = chains.iter().map(|c| sk.curve(c[1]).unwrap().end_point()).collect();
+        let value = radius(&sk, chains[typed_on][1]) * MM;
+        let dim = sk.add_constraint(ConstraintKind::Radius { curve: chains[typed_on][1], value }).unwrap();
+        assert!(retype(&mut sk, dim, typed), "{typed} on {typed_on}");
+        let inner = typed - 5.0 * typed_on as f64;
+        let centre = at((-44.8845, 20.2393 + inner));
+        for (n, ids) in chains.iter().enumerate() {
+            let line = sk.curve(ids[0]).unwrap();
+            for (p, x) in [(line.start_point(), -79.8559), (line.end_point(), -44.8845)] {
+                assert!(p.distance(at((x, lines[n]))) < 1e-3 * MM, "{typed} on {typed_on}: line {n} at {}", p / MM);
+            }
+            assert!((radius(&sk, ids[1]) - inner - 5.0 * n as f64).abs() < 1e-3, "{typed} on {typed_on}: arc {n}");
+            let out = (was[n] - at((-44.8845, 35.387))).normalize();
+            let free = centre + out * (inner + 5.0 * n as f64) * MM;
+            assert!(sk.curve(ids[1]).unwrap().end_point().distance(free) < 1e-3 * MM, "{typed} on {typed_on}: end {n}");
+        }
+    }
+}
+
 /// live2 hm1228-sk-ofschain, -ofschain2 (free: the first copy stays, all else moves), -ofsfix (held) and -ofsheld12 (its first
 /// end on the Origin): past the radius the arc's copy is through its centre, and the way back ends where it began.
 #[test]
