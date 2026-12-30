@@ -1,22 +1,23 @@
-# design: current state (2026-12-30 22:08 UTC)
+# design: current state (2026-12-30 23:07 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
 ## 0. Now (before anything below)
-What the lead wants from me: the tolerance editor's pictures in light and dark, checked at 200 %, and any fault only the New look has. The rest goes here.
-- **Names beside fields and four small faults: landed** (686004d25d, 42ddfa4b).
-- **Three spark tickets wait** (pids told to the lead): dts (1639782: the tolerance editor's build, pictures and tests; ~/tmp/design/dts.out), base41
-  (1451943: all UI tests with New as the default, then pics38's and scenes50's screens; base41.out, main-pics.log, pictures in nib/shots-main) and
-  aud40 (1452013: New against Classic for speed; aud40.out; counts only if nothing else ran on spark meanwhile, else repeat). dts and base41 build in
-  ~/agents/design-next/src: nothing else may sync there before both end.
+What the lead wants from me: the tolerance editor's pictures in light and dark, checked at 200 % (one with an empty class and Save greyed, one with rules
+filled in), never of a build that fails its tests; and any fault only the New look has. The rest goes here.
 - **Tolerance editor** (DEFAULT-TOLERANCES-TABS-EMPTY, P3): worktree design-dialogs, branch agent/design-dtoltabs, ten commits on 42ddfa4b, head
-  2a33b6377f. Clippy (7 crates), model-data, e2e, i18n and coverage green at 22:05; the last commit gives a range's × its fields' height and makes the
-  editor's test say which step fails. Its part-studio-ui tests wait on ymini2: unit design-dtolg, one/dtolg.log. Then: look at dts's pictures at 200 %, to
-  the lead in light and dark dt-new/class (an empty class, Save greyed) and dt-full/rules (filled in), and the three pictures the lead misses (Where
-  used's "Results:", the Release dialog's Configuration icon, the repair bar). Land, tick, thank live2.
-- **Feature Studio tests** (search results, history lists, suggestions, an error's sentence): worktree design-fst, branch agent/design-fstests, one commit
-  f62957252b on 42ddfa4b; second check waits on ymini2: unit design-fst2, one/fst2.log. Faults the ruler finds are fixed in the code. Then land.
+  2a33b6377f, plus uncommitted work: marks on "Add range" and "Add tolerance type"; the Release dialog's "Assemblies" tab broke inside its word
+  (`word_tab` in ui/src/pane.rs, a commit of its own); debug prints in list_feel_tests.rs (clean copy: one/lft.keep.rs).
+  Red, Classic only: list::a_variable_studios_default_tolerances_are_edited, the click on `dtol-remove-2` leaves the row. On ymini2 now: unit
+  design-dtoli, one/dtoli.log (the prints, clippy, the tests of ui, release-ui and part-studio-ui). Product at fault: fix it; the row only out of sight:
+  the test scrolls as a user would.
+  When green: commit, sync spark's src-dts, submit one/dts/dts2.sh (pictures into shots2), look at 200 %, send, land, tick, thank live2.
+  First spark run (dts): built; model-data, app-core and part-studio-ui green but for that same test; repair bar, Configurations box, Release icon right.
+- **Feature Studio tests**: queued to land (f62957252b, as 9d997511); then remove worktree design-fst.
+- **Two spark tickets wait** (pids told to the lead): base41 (1451943: all UI tests with New as the default, then pics38's and scenes50's screens;
+  base41.out, main-pics.log, pictures in nib/shots-main; builds in ~/agents/design-next/src, nothing else may sync there) and aud40 (1452013: New
+  against Classic for speed; aud40.out; counts only if nothing else ran on spark meanwhile, else repeat).
 
 ## 1. Landed 29 and 30 Dec
 3f02304313, b4eec71682 (scratch-file guard), 41888bdf3b, 7e1e1bc5, e6a67c8e, 78719eb8, 542eb0bd16; the third change too.
