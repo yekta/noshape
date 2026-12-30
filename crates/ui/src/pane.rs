@@ -34,6 +34,18 @@ pub fn tall_tab<E: Styled>(tab: E) -> E {
     if floating() { tab.flex_1().rounded(px(t().size.lg.radius - t().space.xxs)) } else { tab }
 }
 
+/// A [`tall_tab`] in a narrow row: as much of it as the longest word of `name` asks for, so that no word breaks.
+pub fn word_tab<E: Styled>(tab: E, name: &str) -> E {
+    if !floating() {
+        return tab;
+    }
+    let width = |c: char| if c < '\u{2e80}' { 1. } else { 2. };
+    let longest = name.split_whitespace().map(|word| word.chars().map(width).sum::<f32>()).fold(0., f32::max);
+    let mut tab = tall_tab(tab).px(px(t().space.xs));
+    tab.style().flex_grow = Some(longest + 4.);
+    tab
+}
+
 /// A [`pane_tab`] whose name may take a second line: as wide as the ones beside it.
 pub fn even_tab<E: Styled>(tab: E) -> E {
     if floating() { tab.flex_1() } else { tab }

@@ -489,6 +489,8 @@ fn every_box_of_add_items_to_release_stands_on_the_scale(cx: &mut TestAppContext
     cx.run_until_parked();
     draw(cx, window);
     let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills());
+    let [assemblies, files, drawings] = ["add-kind-name-1", "add-kind-name-2", "add-kind-name-3"].map(|name| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(name).expect(name).size.height);
+    assert_eq!([assemblies, drawings], [files, files], "a name of one word stands on one line");
     ruler.measure(cx, window, "Add items");
     ruler.measure_sources(cx, window, "Add items", draw);
     ruler.assert_on_scale();

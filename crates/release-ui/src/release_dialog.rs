@@ -648,8 +648,8 @@ impl Render for AddItemsDialog {
                 .when(on, |d| d.text_color(pal.emphasis).border_b_2().border_color(pal.accent))
                 .when(!on, |d| d.text_color(pal.text))
                 .map(|d| noshape_ui::pane_tab(d, on))
-                .map(noshape_ui::tall_tab)
-                .child(div().when(noshape_ui::floating(), |d| d.w_full()).child(label))
+                .map(|d| noshape_ui::word_tab(d, &crate::i18n::tr(label)))
+                .child(div().debug_selector(move || format!("add-kind-name-{i}")).when(noshape_ui::floating(), |d| d.w_full()).child(label))
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     this.kind = i;
                     this.search.update(cx, |s, cx| {
