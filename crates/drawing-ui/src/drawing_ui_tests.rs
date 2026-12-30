@@ -3783,6 +3783,43 @@ fn the_reference_changed_last_is_on_top_in_the_sheets_panel(cx: &mut TestAppCont
     assert!(part_on_top(cx), "and stays there when it's undone");
 }
 
+/// Live hm1230-drw-rowsecdet2: in the Sheets panel a section or detail stands right after the view it comes from,
+/// before that one's later neighbours; the section's row reads "Section A - A".
+#[gpui::test]
+fn a_views_own_rows_follow_it_in_the_sheets_panel(cx: &mut TestAppContext) {
+    use noshape_model::drawing::ViewKind;
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "view-rows");
+    real_sheet(cx, window, &editor);
+    let (before, second, section, detail) = cx.update(|cx| editor.update(cx, |e, cx| {
+        let s = e.current_sheet();
+        let base = s.real_views().find(|v| matches!(v.kind, ViewKind::Base { .. })).expect("a base view").clone();
+        let own: Vec<_> = s.real_views().filter(|v| s.parent_of(v.id) == Some(base.id)).cloned().collect();
+        assert!(own.len() >= 2, "two views of the base at least");
+        let mut section = own[0].clone();
+        section.id = s.next_view_id();
+        section.name = None;
+        section.kind = ViewKind::Section { parent: own[0].id, line: vec![[-0.01, 0.], [0.01, 0.]], label: "A".into(), cuts: vec![] };
+        let mut detail = section.clone();
+        detail.id.0 += 1;
+        detail.kind = ViewKind::Detail { parent: base.id, center: [0.; 2], radius: 0.005, label: "B".into() };
+        let ids = (own[0].id, own[1].id, section.id, detail.id);
+        e.edit_sheet("Insert view", cx, |s| s.views.extend([section, detail]));
+        ids
+    }));
+    cx.update(|cx| {
+        let e = editor.read(cx);
+        let s = e.current_sheet();
+        let rows: Vec<_> = e.sheet_references(s, cx).into_iter().flat_map(|(_, vs)| vs).map(|v| v.id).collect();
+        let at = |id| rows.iter().position(|r| *r == id).expect("its row");
+        assert_eq!(at(section), at(before) + 1, "the section right after its view: {rows:?}");
+        assert_eq!(at(second), at(section) + 1, "then the next view");
+        assert_eq!(at(detail), rows.len() - 1, "the base's detail last");
+        assert_eq!(e.view_row_label(s, s.view(section).expect("the section")).0, "Section A - A");
+        assert_eq!(e.view_row_label(s, s.view(detail).expect("the detail")).0, "Detail B");
+    });
+}
+
 /// Live hm1228-drw-cfgasm3, -cfgasm4: a view of a configured source has Change configuration... in its menu, just before
 /// Switch to; from a projected view its base and that one's other views change with it, a base view of its own doesn't;
 /// one Undo.
