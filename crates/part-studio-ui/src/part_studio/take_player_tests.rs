@@ -332,7 +332,7 @@ impl Player {
                 let shown = |c: &&noshape_sketch::Constraint| c.value().is_some_and(|v| (v.abs() * c.kind.display_scale() - live_value.abs()).abs() < 1e-5);
                 let id = data.sketch.constraints().filter(shown).last().ok_or(format!("no dimension of {live_value}"))?.id;
                 if live["state"]["focus"]["tag"] == "input" {
-                    self.edit_value(cx, id);
+                    self.open_value(cx, id)?;
                 } else {
                     self.click_value(cx, id, if s["act"] == "click" { 1 } else { 2 })?;
                 }
@@ -388,10 +388,15 @@ impl Player {
         Ok(true)
     }
 
-    fn edit_value(&mut self, cx: &mut TestAppContext, id: noshape_sketch::ConstraintId) {
-        let view = self.view.clone();
-        cx.update_window(self.window, |_, w, cx| view.update(cx, |v, cx| v.dim_menu_action(id, "edit", w, cx))).unwrap();
+    /// Double-clicks a dimension's text; the take stops where that doesn't open this value.
+    fn open_value(&mut self, cx: &mut TestAppContext, id: noshape_sketch::ConstraintId) -> Result<(), String> {
+        self.click_value(cx, id, 2)?;
         draw(cx, self.window);
+        let opened = self.view.read_with(cx, |v, _| v.dim_input.as_ref().map(|d| d.0));
+        if opened != Some(id) {
+            return Err(format!("the double-click on {id:?} opened {opened:?}"));
+        }
+        Ok(())
     }
 
     /// Where a dimension's text stands in ours.
@@ -506,7 +511,7 @@ impl Player {
                     far.sort_by(|a, b| b.0.total_cmp(&a.0));
                     values = far.into_iter().map(|(_, id)| id).collect();
                 }
-                self.edit_value(cx, *values.last().ok_or("a double-click on a value that isn't there")?);
+                self.open_value(cx, *values.last().ok_or("a double-click on a value that isn't there")?)?;
                 // (The pointer went there: its way on crosses what lies below the value, live2 hm1228-sk-slotside s83.)
                 self.pointer = pair(&live["js"]["px"]).or(self.pointer);
             }
@@ -692,7 +697,7 @@ impl Player {
 /// (Views come from live's camera, and a take's `js` only reads.)
 fn left_out(s: &Value) -> Option<&'static str> {
     let has = |k: &str| !s[k].is_null();
-    if ["ours", "ours_on", "ours_from"].into_iter().any(has) {
+    if opens_value(s).is_none() && ["ours", "ours_on", "ours_from"].into_iter().any(has) {
         return Some("our own place or text for it");
     }
     match s["do"].as_str()? {
@@ -1233,6 +1238,21 @@ fn undo_takes_the_plane_picked_after_sketch_out_again(cx: &mut TestAppContext) {
     let tool = |n: usize| &played["steps"][n - 1]["state"]["sketch"]["tool"];
     assert_eq!((tool(201), tool(213)), (&json!("Midpoint"), &Value::Null), "{}", played["stopped"]);
     assert_eq!(played["stopped"], Value::Null);
+}
+
+/// A script's double-click on an Offset's distance opens it where a line passes near the text (hm1228-sk-ofsstep s96), and
+/// the step counts as played.
+#[gpui::test]
+fn a_scripted_double_click_opens_the_value_it_hit(cx: &mut TestAppContext) {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/ui-parity");
+    let read = |f: &str| -> Value { serde_json::from_str(&std::fs::read_to_string(dir.join(f)).unwrap()).unwrap() };
+    let (mut take, live) = (read("hm1228-sk-ofsstep--t1.json"), read("live/hm1228-sk-ofsstep--t1.json"));
+    take["steps"].as_array_mut().unwrap().truncate(96);
+    let played = play(cx, None, &take, &live);
+    assert_eq!(played["stopped"], Value::Null);
+    let text = |steps: &Value| steps["steps"][95]["state"]["focus"]["text"].clone();
+    assert_eq!(text(&played), text(&live));
+    assert!(played["left_out"].as_array().unwrap().iter().all(|l| l["step"] != json!(96)), "{}", played["left_out"]);
 }
 
 /// The constraints a take's clicks give are live's. hm1217-dimreach-c1: a grid of circles, then one between each two of a
