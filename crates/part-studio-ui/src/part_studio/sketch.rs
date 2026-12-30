@@ -1545,15 +1545,16 @@ impl PartStudioView {
             // A drawing tool reaches 15 pointer pixels across a line, no tool 12 (live2 hm1222-drawreach: level 7.5 px above
             // and plumb 7.5 px right stay dark with a tool on).
             (None, Some(m)) if ed.tool.draws() => d.sketch.screen_distance_to(e, tool_at(p), &m).is_some_and(|x| x <= ed.world_per_px * TOOL_REACH),
-            (None, Some(m)) if ed.tool == Tool::Select && self.sketch_region_pick_at(p).is_some() => {
+            (None, Some(m)) if matches!(ed.tool, Tool::Select | Tool::Use) && self.sketch_region_pick_at(p).is_some() => {
                 if square_on() {
                     d.sketch.screen_box_distance_to(e, select_at(p), &m).is_some_and(|x| x <= ed.world_per_px * SELECT_SQUARE_PX)
                 } else {
                     d.sketch.screen_distance_to(e, p, &m).is_some_and(|x| x <= curve_r)
                 }
             }
-            // Sketch fillet lights what Select does (live2 hm1220-skfillet-reach: a line 2 mm from a corner to 5 px).
-            (None, Some(m)) if !matches!(ed.tool, Tool::Select | Tool::Fillet) || self.sketch_region_pick_at(p).is_some() => {
+            // Sketch fillet lights what Select does (live2 hm1220-skfillet-reach: a line 2 mm from a corner to 5 px), Use too
+            // (hm1220-edgepick-use13-tilt: a click 7 px below a used line takes nothing).
+            (None, Some(m)) if !matches!(ed.tool, Tool::Select | Tool::Fillet | Tool::Use) || self.sketch_region_pick_at(p).is_some() => {
                 d.sketch.screen_distance_to(e, p, &m).is_some_and(|x| x <= curve_r)
             }
             (None, Some(m)) => d.sketch.screen_box_distance_to(e, select_at(p), &m).is_some_and(|x| x <= ed.world_per_px * SELECT_SQUARE_PX),

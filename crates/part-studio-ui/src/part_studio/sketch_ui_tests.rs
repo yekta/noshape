@@ -13334,6 +13334,57 @@ fn use_on_a_used_edges_tile_takes_the_edges_middle_away_from_the_edge(cx: &mut T
     assert_eq!(taken, [0, 1, 1, 0], "just above the tile, on its first and last rows, just below it");
 }
 
+/// Live2 hm1220-edgepick-use13-tilt (t1 = t2): Use clicked 4 px below a used line takes its edge once more, 7 px below it
+/// nothing.
+#[gpui::test]
+fn use_takes_a_used_line_no_farther_off_than_select_does(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "use-line-reach", Some(start));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid));
+    let edge = cx.update(|cx| {
+        let v = view.read(cx);
+        let body = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        let low_front = |pl: &[[f32; 3]]| pl.iter().all(|p| p[1].abs() < 1e-7 && p[2].abs() < 1e-7);
+        body.edge_refs.iter().zip(&body.mesh.edges).find(|(_, pl)| low_front(pl)).expect("the lower front edge").0.clone()
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = vec![Reference::Plane(DatumPlane::Top)];
+        v.start_feature("sketch", w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Use, w, cx))).unwrap();
+    cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, cx| {
+        let t = 20f64.to_radians();
+        vp.camera.rotation = noshape_render::Camera::look_rotation(glam::DVec3::new(0.0, t.sin(), -t.cos()), glam::DVec3::new(0.0, t.cos(), t.sin()));
+        vp.request_frame(cx);
+    })));
+    draw(cx, window);
+    let (lines, message, hovered) = use_at(cx, window, &view, glam::DVec3::new(0.008, 0.0, 0.0), &edge);
+    assert_eq!(lines, 1, "the lower front edge ({message:?}, {hovered})");
+    let used = |cx: &mut TestAppContext| view.read_with(cx, |v, cx| v.sketch_data(cx).unwrap().external_refs.values().filter(|r| matches!(r, Reference::Edge(_))).count());
+    let line = on_screen(cx, &view, DVec2::new(0.008, 0.0));
+    let mut taken = Vec::new();
+    for below in [7.0, 4.0] {
+        let (before, at) = (used(cx), DVec2::new(line.x.floor() + 0.5, line.y + below));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(at));
+            v.on_viewport_event(&vp, &ViewportEvent::PointerMove { position: at, modifiers: Modifiers::default() }, w, cx);
+            v.on_viewport_event(&vp, &ViewportEvent::Hover(None), w, cx);
+        }))
+        .unwrap();
+        draw(cx, window);
+        click(cx, window, &view, (at.x, at.y));
+        taken.push(used(cx) - before);
+    }
+    assert_eq!(taken, [0, 1], "7 px below the used line, then 4 px");
+}
+
 /// Lead P0 SKETCH-USED-CURVES-NOT-SELECTABLE (qa sketch-used-*, live s80: SKETCH_ENTITY): in a sketch on the block's top
 /// face, the edge used (Use) and the tool off, a click on the used line selects it, also where the GPU picks the model
 /// edge under it; a box round the face selects the used line, not the Part's edges.
