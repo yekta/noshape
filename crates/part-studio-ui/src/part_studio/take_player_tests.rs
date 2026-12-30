@@ -11,6 +11,9 @@ use serde_json::{Value, json};
 /// The ms between a walked pointer's moves (the app's ui_script.rs, LIVE_MOVE_MS).
 const MOVE_MS: u64 = 34;
 
+/// A place in the sketch in mm, or a pixel.
+type Place = (f64, f64);
+
 struct Player {
     window: AnyWindowHandle,
     view: Entity<PartStudioView>,
@@ -288,6 +291,89 @@ impl Player {
         ties.collect()
     }
 
+    /// What live2's scripts for the slot takes do with the mouse and keys, at the places live found for them; false for a
+    /// script that isn't one of these.
+    fn scripted(&mut self, cx: &mut TestAppContext, s: &Value, live: &Value) -> Result<bool, String> {
+        let js = &live["js"];
+        let at = |k: &str| pair(&js[k]).ok_or(format!("a script without its {k}"));
+        match s["file"].as_str().and_then(|f| f.rsplit('/').next()).unwrap_or_default() {
+            "pindrag2.js" => self.shift_drag(cx, at("from")?, &[((-26.0, -30.0), 14, 150), ((-31.458, 14.755), 16, 500)])?,
+            "dragend.js" => {
+                let round = (0..=32).map(|k| -70.0 - 4.0 * f64::from(k)).map(|d| (d, 90)).chain([(-201.4, 500)]);
+                let stops: Vec<_> = round.map(|(d, rest)| ((-1.6 + 16.6 * f64::to_radians(d).cos(), 16.6 * f64::to_radians(d).sin()), 3, rest)).collect();
+                self.shift_drag(cx, at("from")?, &stops)?;
+            }
+            "pinpick_a.js" | "pinpick_b.js" => self.click_sketch(cx, at("at")?)?,
+            "pinplace.js" => {
+                let (a, b) = (at("a")?, at("b")?);
+                self.click_sketch(cx, ((a.0 + b.0) / 2.0, a.1.max(b.1) + 4.0))?;
+            }
+            "slotundo.js" => {
+                for _ in 0..js["undos"].as_u64().unwrap_or_default() {
+                    keys(cx, self.window, &["secondary-z"]);
+                    self.wait(cx, 1200);
+                }
+            }
+            "dimpick.js" => {
+                let (a, b) = (at("A")?, at("B")?);
+                if js["tries"].as_array().is_none_or(|t| t.len() != 1) {
+                    return Err("a dimension picked in more than one try".into());
+                }
+                keys(cx, self.window, &["d"]);
+                self.wait(cx, 700);
+                for p in [a, b, ((a.0 + b.0) / 2.0, b.1 + 2.6)] {
+                    self.click_sketch(cx, p)?;
+                    self.wait(cx, 700);
+                }
+                keys(cx, self.window, &["1", ".", "2", "enter"]);
+                self.wait(cx, 1200);
+                keys(cx, self.window, &["escape"]);
+                self.wait(cx, 400);
+                keys(cx, self.window, &["escape"]);
+                self.wait(cx, 600);
+            }
+            _ => return Ok(false),
+        }
+        Ok(true)
+    }
+
+    /// The whole and the exact pixel of a place in the open sketch, in mm.
+    fn sketch_pixel(&self, cx: &mut TestAppContext, p: Place) -> Result<(Place, Place), String> {
+        self.target(cx, &json!({ "sketch_point": [p.0, p.1] }), &Value::Null).ok_or(format!("no pixel for {p:?}"))
+    }
+
+    fn click_sketch(&mut self, cx: &mut TestAppContext, p: (f64, f64)) -> Result<(), String> {
+        let (at, to) = self.sketch_pixel(cx, p)?;
+        self.glide(cx, at, to, Some(6), &[16.0; 6], Modifiers::default());
+        self.wait(cx, 650);
+        for down in [true, false] {
+            self.button(cx, at, gpui_kit::MouseButton::Left, down, 1, Modifiers::default());
+        }
+        self.wait(cx, 100);
+        Ok(())
+    }
+
+    /// Drags a point with Shift held (it takes no snap) by the stops: where to, in how many moves, and the rest there in ms.
+    fn shift_drag(&mut self, cx: &mut TestAppContext, from: (f64, f64), stops: &[((f64, f64), usize, u64)]) -> Result<(), String> {
+        let shift = Modifiers { shift: true, ..Default::default() };
+        let (mut at, to) = self.sketch_pixel(cx, from)?;
+        self.glide(cx, at, to, Some(6), &[16.0; 6], Modifiers::default());
+        self.wait(cx, 600);
+        self.button(cx, at, gpui_kit::MouseButton::Left, true, 1, shift);
+        self.held = Some(at);
+        self.wait(cx, 200);
+        for (p, moves, rest) in stops {
+            let (end, to) = self.sketch_pixel(cx, *p)?;
+            self.glide(cx, end, to, Some(*moves), &vec![16.0; *moves], shift);
+            at = end;
+            self.wait(cx, *rest);
+        }
+        self.button(cx, at, gpui_kit::MouseButton::Left, false, 1, shift);
+        self.held = None;
+        self.wait(cx, 900);
+        Ok(())
+    }
+
     /// One step; what it can't play is the error.
     fn step(&mut self, cx: &mut TestAppContext, s: &Value, live: &Value) -> Result<(), String> {
         let what = s["do"].as_str().unwrap_or_default();
@@ -314,6 +400,7 @@ impl Player {
                 cx.update_window(self.window, |_, w, cx| view.update(cx, |v, cx| v.dim_menu_action(id, "edit", w, cx))).unwrap();
                 draw(cx, self.window);
             }
+            "js" if self.scripted(cx, s, live)? => {}
             "shot" | "js" => {}
             "key" => {
                 let key = s["key"].as_str().unwrap_or_default();
