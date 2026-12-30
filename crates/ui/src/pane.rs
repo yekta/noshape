@@ -100,7 +100,7 @@ pub fn document_row_under_line(row: Div, side: f32, own: impl Into<Hsla>) -> Div
     if !floating() {
         return crate::line_above(row, own);
     }
-    document_row(row).mt(line_room(0.)).child(line_between(px(side)).top_0())
+    document_row(row).px(px(side)).mt(line_room(0.)).child(line_between(px(side)).top_0())
 }
 
 /// [`tabs_at`] in a wide dialog, only as wide as `width`.

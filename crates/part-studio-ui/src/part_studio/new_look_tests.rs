@@ -646,6 +646,11 @@ fn insert_dxfs_list_has_room_in_the_smallest_window(cx: &mut TestAppContext) {
         return;
     }
     let (window, _view) = sketch_beside_drawings(cx, "new-look-dxf-small-window", Tool::InsertDxf);
+    draw(cx, window);
+    let panel = VisualTestContext::from_window(window, cx).debug_bounds("select-item-panel").expect("the list");
+    let pressed = cx.update_window(window, |_, w, _| w.pressed_items()).unwrap();
+    let graph = pressed.iter().find(|(i, _)| i.id == Some("sel-version-graph".into())).expect("Version graph").0.drawn;
+    assert_eq!(panel.right() - graph.right(), px(noshape_ui::side_room(0.)), "the document's buttons end where the fields do");
     // The app's tabs take the window's foot.
     let mut smallest = noshape_ui_test_support::ruler::SMALLEST;
     smallest.height -= px(noshape_ui::page_end());
