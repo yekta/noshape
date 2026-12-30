@@ -529,6 +529,10 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [x] P1 **MESH-BLACK-BIG-FACE (look 12-27: our mesher gave these faces up and BRepMesh drew them black; it now meshes all 10 faces of each at every quality, closed, each face's area within the quality's error)** Large trimmed B-spline faces drawn black or partly
   missing at some tessellation qualities (reported near-black pixels: plt_notongue, 10 faces, medium 335743, very_fine 52739, others 22-66;
   plt_base very_fine, plt_full coarse). Not yet seen by us on main (fine is right there). First: own mesher or BRepMesh (NOSHAPE_MESH_RUST=0).
+  Cause: these faces have slits narrower than the sag of their sides' steps, so the sides crossed between their nodes, our
+  triangulation refused the face and BRepMesh drew it black or in part. Fix (6db614f02e): such an outline gets finer steps, on
+  that face alone. Test a_face_with_a_slit_narrower_than_its_steps_sag_is_meshed_whole. look 12-30: the three plates of the report
+  export without an open side at Coarse, Medium and Fine (their first four parts each).
 - [x] (fixed skasm, landed cd934f02 12-27) P1 **FS-SPLIT-ATTRIBUTE-ONE-PIECE (skasm; live2 captures first)** setAttribute by name on a body, then opSplitPart: the attribute is on
   one of the 2 pieces (main). Live unknown. Case attribute_after_split.fs.
   **Live (live2 12-27, two runs):** on both pieces, by name and legacy unnamed; split faces and edges too, and the pieces a Boolean makes.
@@ -555,33 +559,48 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [x] P2 **OP-APPEARANCE-NEEDS-COLOR (psui)** part_set_appearance refuses `tessellation` or `transparency` without `color`, and leaving out
   transparency or tessellation sets it back to its default: what isn't given stays as it is. (fixed psui, landed 2322460b78, with an e2e test)
 - [x] P3 **CLI-UNKNOWN-COMMAND-OPENS-APP (psui)** (reported) `noshape update --help` opens the app instead of naming the unknown command. (fixed psui, landed 691c027e: an unknown command is named and the program ends; a file by its path still opens; cli and launcher tests)
-- [x] P1 **STL-OPEN-BIG-FACE (look 12-27, with MESH-BLACK-BIG-FACE: 0 open edges at Fine, Medium and Coarse; an export that still has gaps says which part)** b6v1.noshape (goggles-1227/bug7), Part 1: 146 faces, 129119.66 mm³, its STL
+- [ ] P1 **STL-OPEN-BIG-FACE (look; much smaller gaps, not closed yet; the fixes for Part 1 and Part 2 are written and land next)** b6v1.noshape (goggles-1227/bug7), Part 1: 146 faces, 129119.66 mm³, its STL
   at Fine has 857 open edges and nothing says so; Coarse 66. Part 2 (59 faces, not in the join) 6 at Fine, 0 at Coarse. The same with
   NOSHAPE_MESH_RUST=0 and 1 (lead, ef43fad10b), so it is most likely a face our mesher leaves to BRepMesh. jn.py counts them (70 s a file).
   qa 12-27 09:45, main 3a34ae01 (has 1deefa29ef): the export now says so and names the part (Part 1 at Fine 857 and Coarse 66 open edges, Part 2 at Fine 6), and
   says nothing for the closed mesh (Part 2, Coarse, 0). The gaps are the same as before, so the ticket stays open for the mesh.
+  look 12-30, sides counted by their exact corners, v0.4.123 / now: Part 1 Coarse 67 / 41, Medium 337 / 52, Fine 857 / 90, its
+  volume 127,340 / 129,153, 90,729 / 129,010 and 90,613 / 128,971 mm³; Part 2 Coarse and Medium 0 / 0, Fine 6 / 3; Part 3 closed.
+  Cause in Part 1: a face with a slit 1.85 mm long and 0.077 mm wide whose tip touches its outline. The face's own curves put that
+  corner in two places a few µm apart, so the steps beside it cross however fine they are cut, and the face goes to BRepMesh. Fix:
+  one place for a corner two loops share; built and green, lands after this with its own gate run (test
+  a_slit_that_touches_the_outline_at_its_tip_leaves_its_steps_as_they_are). Part 2 at Fine misses one whole triangle, 0.80 x 0.24
+  x 0.85 mm. Cause: its face has an edge that starts on the outline and ends inside the face (a cut left it there). Our mesher
+  refused such an edge on a curved face, and BRepMesh lost the triangle where it starts. Fix: the face is meshed without the edge,
+  whose line is laid on the triangles (test a_curved_face_with_an_edge_ending_inside_it_keeps_its_triangles); lands after this as
+  its own commit.
 - [x] P2 **STEP-REIMPORT-DIMPLE (look 12-30: comes back in, with its volume)** (look 12-30; side: ours) A part turned from a spline that ends
   on the axis (a disc with a dimple, a lens, a cup) exported to STEP and didn't come back: "… uploaded but failed to translate." The file
   is right. Cause: turning revolved faces into plain ones, OCCT asks about the edge at the pole with an empty face, and our reader
   read that face; the Parasolid writer had the same guard already. Test a_step_part_turned_from_a_spline_to_the_axis_reads_back.
-- [ ] P1 **MESH-THIN-TORUS-COARSE (look)** (core 12-28 20:50, v0.4.120's build; side: ours) A thin round's quarter torus stays flat in the STL at every
+- [x] P1 **MESH-THIN-TORUS-COARSE (look 12-30: an export of a thin round keeps to the tolerance asked at every quality)** (core 12-28 20:50, v0.4.120's build; side: ours) A thin round's quarter torus stays flat in the STL at every
   resolution: 0.098 mm off at Fine and at Custom 0.03 mm / 2.5°, 0.08 mm at Custom 0.006 mm / 2° (one chord over its quarter circle would be 0.116 off).
   Private dock (this machine and vibe2 only), tab "B - Cakil Tasi", after feature "USB Pencere R", part "B Govde": six torus faces, major radius
   38.595 mm, minor 0.395 mm, 337° round the axis by 90°, 140 mm² each, middles at x -38.32, y 0, z 7.72, 8.28, 5.32, 5.88, 2.92 and 3.48. The STL is
   closed and its corners lie on these faces; the part's volume by the STL is 47.9 mm³ low at Medium and 26.7 high at Fine (own 23986.906). BRepMesh at
   0.025 mm and 0.2 rad is 0.007 mm off on average there. Not tried as a synthetic part yet: a ring of those sizes should show it.
-- [ ] P1 **MESH-FILLET-PINCH (look, with STL-OPEN-BIG-FACE)** goggles-1227/native/mesh_pinch_fillet.noshape: the mesh collapses where two
+  look 12-30, those six faces, off by / asked (mm): Coarse 0.226 / 0.24, Medium 0.115 / 0.12, Fine 0.059 / 0.06, custom 0.0024 /
+  0.03 and 0.0059 / 0.006; v0.4.123 was 0.115 off at everything finer than Coarse. Volume at Fine 23,988.4 (exact 23,986.9, before
+  24,013.6). Coarse and Medium are still one chord: that is within what they ask. Test
+  a_thin_rounds_export_keeps_to_its_tolerance.
 - [x] P1 **MESH-FILLET-PINCH (look 12-27, with STL-OPEN-BIG-FACE: the narrow end's edges take finer steps and triangles are laid along the bend; the face there within 1.2 % at medium)** goggles-1227/native/mesh_pinch_fillet.noshape: the mesh collapses where two
   fillet faces meet (x 11, y -63.5, z 12.7), in the STL too (reported 0.47 mm off, the exact part right: 4.0 mm either side); high quality
   leaves a dark streak. display_mesh_fillet.noshape: bright and dark diamonds along a variable fillet (9.5 to 4 mm), high quality too.
+  look 12-30: the sharpest fold between two triangles in the display mesh 65 to 11 degrees on the first (high quality 4), 178 to
+  12 on the second (high quality 7), its turned triangles 2 to 0.
+- [x] P1 **MESH-EDGE-PAST-END (look: the edge is cut at the end of its curve)** An imported edge that ends
+  1.5e-7 past its B-spline curve's end is refused by our mesher, and every face on such edges goes to BRepMesh: 73 of 207 faces of one part, up to 59 open
+  sides in its export at Coarse. With the edge cut at the curve's end all 207 are ours and it is closed at every quality.
 - [ ] P3 **SHELL-CONE-PICK-OPENED (live2: a capture; bool)** (qa 12-28 12:15; for v0.4.122, where the Shell stack goes; not a regression, the stack looks right) tickets/cli-delete-gpf, Shell 5
   (8 mm inwards on a 120 x 80 x 20 mm plate, one face removed: the 45 degree cone of the hole at (20, -20), radius 18 at z 0 to 6 at z 12, an 8 mm fillet above it): v0.4.120
   leaves the picked cone whole (1279.55 mm2) with a closed void behind it, 159,347.07 mm3; the Shell stack (66397e57) opens the cone between z 8 and 12 (995.21 mm2 left),
   157,783.15 mm3, 30 faces. An opened pick is what a Shell must give. Open: live's wall beside the fillet, whose offset shrinks to a circle there (ours ends in an edge without thickness at
   radius 6, z 12). Capture: the same plate, hole, fillet and cone drawn in live, volume and faces after the Shell.
-- [ ] P1 **MESH-EDGE-PAST-END (look; a change in crates/brep, passes bool's gate; the fix is written, on top of MESH-FILLET-PINCH's)** An imported edge that ends
-  1.5e-7 past its B-spline curve's end is refused by our mesher, and every face on such edges goes to BRepMesh: 73 of 207 faces of one part, up to 59 open
-  sides in its export at Coarse. With the edge cut at the curve's end all 207 are ours and it is closed at every quality.
 - [ ] P2 **SHELL-FILLETED-SCULPT (bool)** native/shell_after_fillets.noshape, last feature: Shell inwards by 2 or 1.5 mm says "Could not shell
   part with selections." though the smallest outer radius is 4 mm (main ef43fad10b too, the whole document 46 s); without the fillets it
   builds in 0.4 s. Live unknown: rebuild a synthetic part of the same kind for live2 (this one is private).
