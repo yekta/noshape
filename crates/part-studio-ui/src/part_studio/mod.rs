@@ -666,8 +666,6 @@ pub struct PartStudioView {
     right_panel: Option<config_panel::RightPanel>,
     right_fit: crate::ui::RightFit,
     panel_inputs: std::collections::HashMap<String, (Entity<gpui_kit::component::input::InputState>, String)>,
-    /// The Configurations box's refused values as the field keeps them (the unit added), by field key.
-    cfg_refused: std::collections::HashMap<String, String>,
     /// Panel cells whose value must pass a check before it commits.
     panel_checks: std::collections::HashMap<String, fn(&str) -> bool>,
     panel_subs: Vec<Subscription>,
@@ -881,7 +879,6 @@ impl PartStudioView {
             right_panel: None,
             right_fit: Default::default(),
             panel_inputs: Default::default(),
-            cfg_refused: Default::default(),
             panel_checks: Default::default(),
             panel_subs: Vec::new(),
             panel_focused: None,
@@ -2978,12 +2975,13 @@ impl PartStudioView {
             Some(e) => e.dialog.read(cx).focus_handle(cx),
             None => self.focus.clone(),
         };
-        let focused_before = window.focused(cx).filter(|_| self.panel_focused.is_none());
+        let in_panel = self.panel_focused.is_some() || self.ui.cfg_fields.focused(window, cx);
+        let focused_before = window.focused(cx).filter(|_| !in_panel);
         // A press in the graphics leaves the Variable table's cell (live vt469-value-commit-keys s35: nothing lit).
         if press {
             self.ui.pvar_cell = None;
         }
-        if press && (self.panel_focused.is_some() || (self.sketch.is_none() && !target.is_focused(window))) {
+        if press && (in_panel || (self.sketch.is_none() && !target.is_focused(window))) {
             window.focus(&target, cx);
             cx.notify();
         }
@@ -9879,7 +9877,7 @@ impl Render for PartStudioView {
         }
         self.fit_compare(cx);
         self.ensure_filter_input(window, cx);
-        self.ensure_config_box_inputs(window, cx);
+        self.sync_cfg_fields(window, cx);
         // A feature row's context menu closed: drop its highlight.
         if let Some(id) = self.ui.list_menu
             && !crate::os_menu::is_open(cx)

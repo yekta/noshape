@@ -300,6 +300,12 @@ pub struct QuantityInput {
     focused: bool,
     /// A control beside it (a pattern count's flip icon): while that has the keyboard, the underline is blue.
     companion: Option<gpui_kit::FocusHandle>,
+    /// The value its owner keeps while the field refuses a text (a Configurations box): Esc goes back to it.
+    applied: Option<SharedString>,
+    /// The last click found it without the keyboard.
+    clicked_at_rest: bool,
+    /// The hover text of an unfocused box in place of "Label: value" and the invalid one.
+    tip: Option<SharedString>,
     _subs: Vec<gpui_kit::Subscription>,
 }
 
@@ -316,8 +322,12 @@ impl QuantityInput {
                 // Typed over, even to the same value ("25" over "25 mm"), the Enter applies it and the dialog stays
                 // (live asm-linear-pattern-two-directions-ok s23).
                 let typed = state.read(cx).value() != this.committed;
+                let emptied = this.applied.is_some() && state.read(cx).value().trim().is_empty();
                 let changed = this.commit(CommitVia::Enter, window, cx) || typed;
-                state.update(cx, |s, cx| s.select_all(window, cx));
+                // Live hm1230-asm-cfgvarbox3: an emptied configuration variable comes back with the caret at its end.
+                if !emptied {
+                    state.update(cx, |s, cx| s.select_all(window, cx));
+                }
                 if !changed {
                     cx.emit(QuantityEvent::Enter);
                 }
@@ -332,7 +342,7 @@ impl QuantityInput {
                 cx.notify();
             }
         });
-        let mut this = Self { state, spec, units, variables: Default::default(), committed: String::new(), focused: false, companion: None, _subs: vec![sub] };
+        let mut this = Self { state, spec, units, variables: Default::default(), committed: String::new(), focused: false, companion: None, applied: None, clicked_at_rest: false, tip: None, _subs: vec![sub] };
         this.committed = this.rewrite(&text);
         if this.committed != text {
             let c = this.committed.clone();
@@ -382,6 +392,33 @@ impl QuantityInput {
             self.variables = variables;
             cx.notify();
         }
+    }
+
+    /// The value its owner keeps, which Esc brings back from a refused text (live hm1230-asm-cfgvarbox3).
+    pub fn set_applied(&mut self, value: impl Into<SharedString>) {
+        self.applied = Some(value.into());
+    }
+
+    pub fn set_tip(&mut self, tip: Option<SharedString>, cx: &mut gpui_kit::Context<Self>) {
+        if tip != self.tip {
+            self.tip = tip;
+            cx.notify();
+        }
+    }
+
+    /// The text it shows: as typed while it has the keyboard, else the value in workspace units.
+    pub fn shown(&self, cx: &gpui_kit::App) -> String {
+        self.resting().filter(|_| !self.focused).unwrap_or_else(|| self.state.read(cx).value().to_string())
+    }
+
+    /// A valid value evaluated in workspace units, where that reads otherwise than the committed text.
+    fn resting(&self) -> Option<String> {
+        if self.spec.integer || self.value().is_none() {
+            return None;
+        }
+        let q = noshape_units::evaluate_as(&self.committed, self.spec.dim, &self.units, &self.variables).ok()?;
+        let shown = noshape_units::format_quantity(q, &self.units).replace('°', " deg");
+        (shown.replace(' ', "") != self.committed.trim().replace(' ', "")).then_some(shown)
     }
 
     /// The input inside (focus, selection).
@@ -484,11 +521,7 @@ impl gpui_kit::Render for QuantityInput {
         let invalid_tip = (!self.committed.trim().is_empty()).then(|| self.evaluate(&self.committed).err()).flatten();
         let invalid = invalid_tip.is_some() && text == self.committed;
         // Unfocused, a valid value shows evaluated in workspace units.
-        let shown = (!focused && !invalid && !self.spec.integer)
-            .then(|| noshape_units::evaluate_as(&self.committed, self.spec.dim, &self.units, &self.variables).ok())
-            .flatten()
-            .map(|q| noshape_units::format_quantity(q, &self.units).replace('°', " deg"))
-            .filter(|c| c.replace(' ', "") != self.committed.trim().replace(' ', ""));
+        let shown = self.resting().filter(|_| !focused && !invalid);
         let side = noshape_ui::field_side(3.);
         // A value under its name starts where the name does, as in a feature dialog.
         let under_name = noshape_ui::floating() && !self.spec.canvas;
@@ -529,7 +562,10 @@ impl gpui_kit::Render for QuantityInput {
                 )
             });
         let canvas = self.spec.canvas;
-        let field = match invalid_tip.filter(|_| invalid) {
+        let own_tip = self.tip.clone().filter(|_| !focused);
+        let tip = own_tip.clone().or(tip.map(SharedString::from));
+        let invalid_tip = invalid_tip.filter(|_| invalid).map(|tip| own_tip.unwrap_or(SharedString::new_static(tip)));
+        let field = match invalid_tip {
             Some(_) if canvas => field.relative().bg(pal.error_fill),
             Some(tip) => field
                 .relative()
@@ -551,8 +587,30 @@ impl gpui_kit::Render for QuantityInput {
             .id("qty")
             .w_full()
             .child(gpui_kit::base::input::input_frame(field))
+            // Live hm1230-asm-cfgvarbox3: a double click on a configuration variable at rest selects its whole text.
+            .capture_any_mouse_down(cx.listener(|this, e: &MouseDownEvent, window, cx| {
+                if e.button != MouseButton::Left || this.applied.is_none() {
+                    return;
+                }
+                if e.click_count == 1 {
+                    this.clicked_at_rest = !this.focused;
+                } else if e.click_count == 2 && this.clicked_at_rest {
+                    cx.stop_propagation();
+                    this.state.update(cx, |s, cx| s.select_all(window, cx));
+                }
+            }))
             // Esc: the kit reverts (and blurs); the owner hears of it after.
-            .capture_action(cx.listener(|_, _: &Escape, window, cx| {
+            .capture_action(cx.listener(|this, _: &Escape, window, cx| {
+                if let Some(applied) = this.applied.clone().filter(|_| this.value().is_none()) {
+                    this.state.update(cx, |s, _| s.set_escape_text(applied, window));
+                }
+                // Live hm1230-asm-cfgvarbox3: a configuration variable is left on Esc with nothing typed too.
+                if this.applied.is_some() {
+                    this.state.update(cx, |s, cx| if !s.revert_escape(window, cx) { s.leave(window, cx) });
+                    cx.stop_propagation();
+                    cx.emit(QuantityEvent::Escape);
+                    return;
+                }
                 cx.defer_in(window, |this, window, cx| {
                     // The canvas box reverts to its last committed value (live).
                     if this.spec.canvas {

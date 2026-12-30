@@ -604,7 +604,7 @@ impl PartStudioView {
                     K::Checkbox { .. } => ("checkbox", json!(value.map(|v| v == "true"))),
                     // The box's field as typed (live config-variable-input-change: "5" before its Enter).
                     K::Variable { .. } | K::Text { .. } => {
-                        let typed = self.panel_inputs.get(&format!("cfgbox-val-{}", i.id)).map(|(st, _)| st.read(cx).value().to_string());
+                        let typed = self.ui.cfg_fields.shown(&i.id, cx);
                         (if matches!(i.kind, K::Variable { .. }) { "variable" } else { "text" }, json!(typed.or(value)))
                     }
                 };

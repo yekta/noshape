@@ -9533,11 +9533,11 @@ fn the_configurations_boxs_switches_end_their_rows(cx: &mut TestAppContext) {
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     let mut at = |name: String| vcx.debug_bounds(Box::leak(name.clone().into_boxed_str())).unwrap_or_else(|| panic!("{name} drawn"));
     let rows = boxes.each_ref().map(|id| at(format!("acfgbox-cb-{id}")));
-    let texts = boxes.each_ref().map(|id| at(format!("acfgbox-label-{id}")));
-    let ends = fields.each_ref().map(|id| at(format!("acfgbox-field-{id}")));
-    let names = fields.each_ref().map(|id| at(format!("acfgbox-label-{id}")));
+    let texts = boxes.each_ref().map(|id| at(format!("cfgbox-label-{id}")));
+    let ends = fields.each_ref().map(|id| at(format!("cfgbox-field-{id}")));
+    let names = fields.each_ref().map(|id| at(format!("cfgbox-label-{id}")));
     let (title, split) = (at("acfgbox-title".into()), at("acfgbox-split".into()));
-    let (start, end) = (title.left() + noshape_ui::text_inset(), split.right());
+    let (start, end) = (title.left(), split.right());
     for left in names.iter().chain(&texts).map(|t| t.left()) {
         assert!((left - start).abs() < px(0.5), "a name begins at {left:?}, the title at {start:?}");
     }
@@ -9577,6 +9577,7 @@ fn names_in_the_configurations_box_keep_their_room_to_the_fields(cx: &mut TestAp
                 [("List", "Case size"), ("List", "The material of the case and of its lid"), ("Variable", "Height"), ("Variable", "The distance from the wall to the case")]
                     .map(|(kind, name)| noshape_ops::asm_config::add_input(a, kind, Some(name)))
             });
+            v.ui.cfg_box.height = Some(300.);
             cx.notify();
             added.expect("the inputs added")
         })
@@ -9586,7 +9587,7 @@ fn names_in_the_configurations_box_keep_their_room_to_the_fields(cx: &mut TestAp
     let mut at = |name: String| vcx.debug_bounds(Box::leak(name.clone().into_boxed_str())).unwrap_or_else(|| panic!("{name} drawn"));
     let split = at("acfgbox-split".into());
     for id in &ids {
-        let (name, field) = (at(format!("acfgbox-label-{id}")), at(format!("acfgbox-field-{id}")));
+        let (name, field) = (at(format!("cfgbox-label-{id}")), at(format!("cfgbox-field-{id}")));
         assert!(field.left() - name.right() > px(11.9), "the name {name:?} too close to its field {field:?}");
         assert!(field.size.width > noshape_ui::length::field_md() - px(0.5), "the field {field:?} too narrow");
         assert!((field.right() - split.right()).abs() < px(0.5), "the field {field:?} ends elsewhere than the split button {split:?}");
@@ -9621,20 +9622,20 @@ fn a_configuration_variable_is_typed_in_the_configurations_box(cx: &mut TestAppC
     let shown = |cx: &mut TestAppContext| {
         cx.update(|cx| {
             let v = view.read(cx);
-            (v.ui.cfg_values[&id].input.read(cx).value().to_string(), v.ui.config_values.0.get(&id).cloned())
+            (v.ui.cfg_fields.shown(&id, cx).unwrap_or_default(), v.ui.config_values.0.get(&id).cloned())
         })
     };
     assert_eq!(shown(cx), ("40 mm".to_string(), None), "the default, before anything is typed");
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
-    let field = vcx.debug_bounds(Box::leak(format!("acfgbox-field-{id}").into_boxed_str())).expect("the field drawn");
+    let field = vcx.debug_bounds(Box::leak(format!("cfgbox-field-{id}").into_boxed_str())).expect("the field drawn");
     vcx.simulate_click(field.center(), gpui_kit::Modifiers::default());
     let focused = |cx: &mut TestAppContext| {
-        cx.update_window(window, |_, w, cx| view.read(cx).ui.cfg_values[&id].input.read(cx).focus_handle(cx).is_focused(w)).unwrap()
+        cx.update_window(window, |_, w, cx| view.read(cx).ui.cfg_fields.state(&id, cx).unwrap().read(cx).focus_handle(cx).is_focused(w)).unwrap()
     };
     assert!(focused(cx), "a click in the field puts the keyboard there");
     let focus = |cx: &mut TestAppContext| {
         cx.update_window(window, |_, w, cx| {
-            let st = view.read(cx).ui.cfg_values[&id].input.clone();
+            let st = view.read(cx).ui.cfg_fields.state(&id, cx).unwrap();
             st.update(cx, |s, cx| s.focus(w, cx));
         })
         .unwrap();
@@ -9642,7 +9643,7 @@ fn a_configuration_variable_is_typed_in_the_configurations_box(cx: &mut TestAppC
     };
     let enter = |cx: &mut TestAppContext, text: &str| {
         cx.update_window(window, |_, w, cx| {
-            let st = view.read(cx).ui.cfg_values[&id].input.clone();
+            let st = view.read(cx).ui.cfg_fields.state(&id, cx).unwrap();
             st.update(cx, |s, cx| s.set_value(text.to_string(), w, cx));
         })
         .unwrap();
@@ -9820,4 +9821,171 @@ fn the_words_of_the_empty_panels_wrap_inside_a_narrow_panel(cx: &mut TestAppCont
         crate::i18n::set_current("en");
     }
     assert!(wrapped > 0, "no link wrapped");
+}
+
+/// Live hm1230-asm-cfgvarbox3: the Configurations box's configuration variable applies on Enter, its text selected, or
+/// when the field is left, each value an undo step; one out of range or not a value stays in the field, whatever Undo
+/// does, and Esc brings the last good one back; so does Enter in an emptied field.
+#[gpui::test]
+fn the_configurations_box_takes_a_typed_variable(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "cfg-variable");
+    cx.update(|cx| cx.bind_keys([gpui_kit::KeyBinding::new("escape", gpui_kit::component::input::Escape, Some("Input"))]));
+    let (id, list) = cx.update(|cx| view.update(cx, |v, cx| v.edit("Configure", cx, |a| {
+        let list = noshape_ops::asm_config::add_input(a, "List", Some("Finish"));
+        let id = noshape_ops::asm_config::add_input(a, "Variable", Some("Height"));
+        let input = a.configuration.inputs.iter_mut().find(|i| i.id == id).unwrap();
+        let noshape_model::configuration::ConfigInputKind::Variable { min, max, .. } = &mut input.kind else { panic!("a variable") };
+        (*min, *max) = (Some(noshape_units::ExprValue::new("5 mm")), Some(noshape_units::ExprValue::new("100 mm")));
+        (id, list)
+    }).unwrap()));
+    cx.update_window(window, |_, w, cx| {
+        w.activate_window();
+        view.update(cx, |v, _| v.ui.cfg_box.height = Some(150.));
+    }).unwrap();
+    draw(cx, window);
+    draw(cx, window);
+    let field: &'static str = Box::leak(format!("cfgbox-val-{id}").into_boxed_str());
+    let press = |cx: &mut TestAppContext, keys: &str| gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes(keys);
+    let typed = |cx: &mut TestAppContext, text: &str| {
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let at = vcx.debug_bounds(field).expect("Height's field").center();
+        vcx.simulate_click(at, gpui_kit::Modifiers::default());
+        vcx.simulate_keystrokes("secondary-a");
+        vcx.simulate_input(text);
+    };
+    let leave = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| {
+            let focus = view.read(cx).focus.clone();
+            w.focus(&focus, cx);
+        }).unwrap();
+    };
+    let read = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        draw(cx, window);
+        cx.update(|cx| {
+            let v = view.read(cx);
+            (v.ui.cfg_fields.shown(&id, cx).expect("Height's field"), v.variable_scope(cx).get(&id).map(|q| (q.value * 1e6).round() / 1e3))
+        })
+    };
+    let selected = |cx: &mut TestAppContext| {
+        let state = cx.update(|cx| view.read(cx).ui.cfg_fields.state(&id, cx)).expect("Height's field");
+        cx.update_window(window, |_, w, cx| {
+            let focused = gpui_kit::Focusable::focus_handle(state.read(cx), cx).is_focused(w);
+            (focused, state.read(cx).selected_value().to_string())
+        }).unwrap()
+    };
+    let step = |cx: &mut TestAppContext, undo: bool| {
+        let doc = cx.update(|cx| view.read(cx).doc.clone());
+        cx.update(|cx| doc.update(cx, |d, cx| if undo { d.undo(cx) } else { d.redo(cx) }));
+    };
+    let is = |shown: &str, mm: f64| (shown.to_string(), Some(mm));
+    assert_eq!(read(cx), is("10 mm", 10.), "the default");
+    typed(cx, "55");
+    assert_eq!(read(cx), is("55", 10.), "nothing applies while it is typed");
+    press(cx, "enter");
+    assert_eq!(read(cx), is("55 mm", 55.), "Enter applies it, the unit added");
+    assert_eq!(selected(cx), (true, "55 mm".to_string()), "its text selected");
+    typed(cx, "60");
+    leave(cx);
+    assert_eq!(read(cx), is("60 mm", 60.), "so does leaving the field");
+    step(cx, true);
+    assert_eq!(read(cx), is("55 mm", 55.), "Undo takes one value back");
+    step(cx, true);
+    assert_eq!(read(cx), is("10 mm", 10.), "and the one before");
+    step(cx, false);
+    step(cx, false);
+    assert_eq!(read(cx), is("60 mm", 60.), "Redo brings both back");
+    let picked = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.config_values.0.get(&list).cloned());
+    let before = picked(cx);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.set_active_config(&list, "picked".into(), w, cx))).unwrap();
+    step(cx, true);
+    assert_eq!((picked(cx), read(cx)), (before, is("60 mm", 60.)), "a list's pick is a step too (hm1230-asm-cfgvarbox4)");
+    step(cx, false);
+    assert_eq!(picked(cx).as_deref(), Some("picked"), "and Redo picks it again");
+    step(cx, true);
+    for (text, stays) in [("500", "500 mm"), ("abc", "abc")] {
+        typed(cx, text);
+        press(cx, "enter");
+        assert_eq!(read(cx), is(stays, 60.), "{text} is refused");
+        assert_eq!(selected(cx), (true, stays.to_string()), "{text} selected");
+    }
+    leave(cx);
+    step(cx, true);
+    assert_eq!(read(cx), is("abc", 55.), "Undo leaves a refused text");
+    step(cx, false);
+    typed(cx, "500");
+    press(cx, "enter escape");
+    assert_eq!(read(cx), is("60 mm", 60.), "Esc brings the last good value back");
+    assert!(!selected(cx).0, "and leaves the field");
+    typed(cx, "");
+    press(cx, "backspace enter");
+    assert_eq!(read(cx), is("60 mm", 60.), "Enter in an emptied field too");
+    assert_eq!(selected(cx), (true, String::new()), "nothing selected then");
+    typed(cx, "20+5");
+    press(cx, "enter");
+    assert_eq!(read(cx), is("(20+5) mm", 25.), "a sum stays as typed");
+    typed(cx, "");
+    press(cx, "backspace enter");
+    assert_eq!(read(cx), is("(20+5) mm", 25.), "and comes back so in the emptied field");
+    let state = cx.update(|cx| view.read(cx).ui.cfg_fields.state(&id, cx)).unwrap();
+    assert_eq!(cx.update(|cx| state.read(cx).selected_range()), 9..9, "the caret at its end");
+    press(cx, "escape");
+    assert!(!selected(cx).0, "Esc leaves the field with nothing typed too");
+    assert_eq!(read(cx), is("25 mm", 25.), "it reads as its value once left");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let position = vcx.debug_bounds(field).unwrap().center();
+    vcx.simulate_click(position, gpui_kit::Modifiers::default());
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position, click_count: 2, ..Default::default() });
+    vcx.simulate_event(gpui_kit::MouseUpEvent { button: gpui_kit::MouseButton::Left, position, click_count: 2, ..Default::default() });
+    assert_eq!(selected(cx), (true, "(20+5) mm".to_string()), "a double click selects the whole text");
+    leave(cx);
+    for _ in 0..4 {
+        step(cx, true);
+    }
+    draw(cx, window);
+    draw(cx, window);
+    assert!(cx.update(|cx| view.read(cx).ui.cfg_fields.is_empty()), "no field without the input");
+}
+
+/// Live 12-30: with three inputs the assembly's Configurations box stays 80 px high, a header of 35 px over rows 28 px
+/// apart, and they scroll; its splitter makes it higher.
+#[gpui::test]
+fn the_configurations_box_keeps_its_height_and_scrolls(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "cfg-box-height");
+    let add = |cx: &mut TestAppContext, kind: &'static str, name: &'static str| {
+        let id = cx.update(|cx| view.update(cx, |v, cx| v.edit("Configure", cx, |a| noshape_ops::asm_config::add_input(a, kind, Some(name))).unwrap()));
+        draw(cx, window);
+        draw(cx, window);
+        id
+    };
+    let bounds = |cx: &mut TestAppContext, name: String| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(name.into_boxed_str()));
+    let height = |cx: &mut TestAppContext| f32::from(bounds(cx, "cfg-box".into()).expect("the box").size.height);
+    let near = |a: f32, b: f32| (a - b).abs() < 0.5;
+    let variant = add(cx, "List", "Variant");
+    let one = height(cx);
+    assert!(near(one, 80.), "one input: {one}");
+    let size = add(cx, "Variable", "Height");
+    add(cx, "List", "Finish");
+    let three = height(cx);
+    assert!(near(three, 80.), "three inputs: {three}");
+    assert!(cx.update(|cx| view.read(cx).ui.cfg_box.overflows()), "the others scroll");
+    let pane = bounds(cx, "cfg-box".into()).unwrap();
+    let field = |cx: &mut TestAppContext, id: &str| bounds(cx, format!("cfgbox-field-{id}")).expect("the input's field");
+    let (first, second) = (field(cx, &variant), field(cx, &size));
+    assert!(near(f32::from(second.center().y - first.center().y), 28.), "rows 28 px apart: {first:?} {second:?}");
+    assert!(near(f32::from(pane.right() - first.right()), 25.), "room for the scrollbar: {first:?} in {pane:?}");
+    let grip = gpui_kit::point(pane.center().x, pane.bottom());
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    vcx.simulate_mouse_down(grip, gpui_kit::MouseButton::Left, gpui_kit::Modifiers::default());
+    for by in [10., 60., 100.] {
+        vcx.simulate_mouse_move(grip + gpui_kit::point(px(0.), px(by)), gpui_kit::MouseButton::Left, gpui_kit::Modifiers::default());
+    }
+    vcx.simulate_mouse_up(grip + gpui_kit::point(px(0.), px(100.)), gpui_kit::MouseButton::Left, gpui_kit::Modifiers::default());
+    draw(cx, window);
+    draw(cx, window);
+    let dragged = height(cx);
+    assert!((dragged - 180.).abs() < 2., "dragged 100 px down: {dragged}");
+    assert!(!cx.update(|cx| view.read(cx).ui.cfg_box.overflows()), "all three show");
 }

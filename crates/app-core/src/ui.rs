@@ -1299,31 +1299,6 @@ pub fn ensure_placeholder(st: &Entity<gpui_kit::component::input::InputState>, t
     }
 }
 
-/// The text a field had before it was emptied, the caret after it.
-pub fn put_back(st: &Entity<gpui_kit::component::input::InputState>, was: String, window: &mut Window, cx: &mut App) {
-    let end = was.chars().count() as u32;
-    st.update(cx, |s, cx| {
-        s.set_value(was, window, cx);
-        if s.focus_handle(cx).is_focused(window) {
-            s.set_cursor_position(gpui_kit::component::input::Position { line: 0, character: end }, window, cx);
-        }
-    });
-}
-
-/// A variable's or text's value in a Configurations box (Part Studio and assembly); one out of range or not a value is
-/// pink with a red underline (live errors-1118).
-pub fn config_value_field(st: &Entity<gpui_kit::component::input::InputState>, bad: bool, right: bool) -> impl IntoElement {
-    let input = gpui_kit::component::input::Input::new(st).small().appearance(false).text_size(noshape_ui::text_step(14.));
-    gpui_kit::base::input::input_frame(
-        div()
-            .border_b_1()
-            .border_color(if bad { noshape_ui::role::danger_fill() } else { noshape_ui::role::border_subtle() })
-            .when(bad, |d| d.bg(noshape_ui::role::danger_soft()))
-            .map(noshape_ui::input_box)
-            .child(input.when(right, |i| i.text_align(TextAlign::Right))),
-    )
-}
-
 /// `Input::new(st)` with its placeholder set (see [`ensure_placeholder`]).
 pub fn input_with_placeholder(st: &Entity<gpui_kit::component::input::InputState>, text: impl AsRef<str>, cx: &mut App) -> gpui_kit::component::input::Input {
     ensure_placeholder(st, text.as_ref(), cx);

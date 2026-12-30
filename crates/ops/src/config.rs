@@ -286,6 +286,12 @@ pub fn kind_dim(kind: VariableKind) -> Option<noshape_units::Dim> {
     }
 }
 
+/// The dimension an input's value is typed in; `None`: a text, a list, a checkbox.
+pub fn input_dim(input: &ConfigInput) -> Option<noshape_units::Dim> {
+    let ConfigInputKind::Variable { kind, .. } = &input.kind else { return None };
+    kind_dim(*kind)
+}
+
 /// A configuration variable value outside its range: the message the
 /// Configurations box shows under the field (the value isn't applied).
 pub fn value_error(input: &ConfigInput, text: &str, units: &noshape_units::UnitPrefs) -> Option<String> {
@@ -295,40 +301,23 @@ pub fn value_error(input: &ConfigInput, text: &str, units: &noshape_units::UnitP
     let v = eval(text)?;
     let lo = min.as_ref().and_then(|m| eval(&m.text));
     let hi = max.as_ref().and_then(|m| eval(&m.text));
-    let fmt = |x: f64| if x.fract() == 0.0 { format!("{x:.0}") } else { format!("{x}") };
+    let bound = |b: Option<f64>| b.map(noshape_units::bound_digits).unwrap_or_default();
     let out = lo.is_some_and(|l| v < l) || hi.is_some_and(|h| v > h);
-    out.then(|| format!("Enter a value between {} and {}. Current value is {}.", lo.map(fmt).unwrap_or_default(), hi.map(fmt).unwrap_or_default(), fmt(v)))
-}
-
-/// A configuration variable value the Configurations box refuses: outside its range, or not a value of its kind ("abc",
-/// "3 kg" for a length; live errors-1118).
-pub fn value_refused(input: &ConfigInput, text: &str, units: &noshape_units::UnitPrefs) -> bool {
-    let ConfigInputKind::Variable { kind, .. } = &input.kind else { return false };
-    let Some(dim) = kind_dim(*kind) else { return false };
-    value_error(input, text, units).is_some() || (!text.trim().is_empty() && noshape_units::evaluate_as(text, dim, units, &noshape_units::EmptyScope).is_err())
+    out.then(|| format!("Enter a value between {} and {}. Current value is {}.", bound(lo), bound(hi), noshape_units::format_number(v, 6)))
 }
 
 /// A value typed in the Configurations box: a bare number takes the workspace unit, "25" → "25 mm" (lengths) /
 /// "25 deg" (angles) (live qa5 C8), and so does a sum of them, "20+5" → "(20+5) mm" (live asm-cfgvarbox3).
-pub fn typed_value(input: &ConfigInput, text: String, units: &noshape_units::UnitPrefs) -> String {
-    match &input.kind {
-        ConfigInputKind::Variable { kind: VariableKind::Length, .. } => noshape_model::quantity_text::commit_text(&text, noshape_units::Dim::LENGTH, units, &noshape_units::EmptyScope),
-        ConfigInputKind::Variable { kind: VariableKind::Angle, .. } => noshape_model::quantity_text::commit_text(&text, noshape_units::Dim::ANGLE, units, &noshape_units::EmptyScope),
-        _ => text,
+pub fn typed_value(input: &ConfigInput, text: &str, units: &noshape_units::UnitPrefs) -> String {
+    match input_dim(input) {
+        Some(dim) => noshape_model::quantity_text::commit_text(text, dim, units, &noshape_units::EmptyScope),
+        None => text.to_string(),
     }
-}
-
-/// What the Configurations box's field reads without the keyboard: an expression's value, "(20+5) mm" → "25 mm"; any
-/// other text as it was typed (live asm-cfgvarbox3).
-pub fn rest_text(input: &ConfigInput, text: &str, units: &noshape_units::UnitPrefs) -> String {
-    let ConfigInputKind::Variable { kind, .. } = &input.kind else { return text.to_string() };
-    let Some(dim) = kind_dim(*kind).filter(|_| noshape_model::quantity_text::simple(text.trim()).is_none()) else { return text.to_string() };
-    noshape_units::evaluate_as(text, dim, units, &noshape_units::EmptyScope).map_or_else(|_| text.to_string(), |q| noshape_units::format_quantity(q, units))
 }
 
 /// The tooltip of the Configurations box's field: "Height: (Default: 40 mm)", or what is wrong with a value out of range.
 pub fn value_tip(input: &ConfigInput, text: &str, units: &noshape_units::UnitPrefs) -> String {
-    value_error(input, text, units).unwrap_or_else(|| format!("{}: (Default: {})", input.name, input.default_text()))
+    value_error(input, text, units).unwrap_or_else(|| format!("{}: (Default: {})", input.name, typed_value(input, &input.default_text(), units)))
 }
 
 /// The values a Part Studio evaluates: defaults overridden by the chosen
@@ -453,19 +442,17 @@ mod tests {
         assert_eq!(ps.configuration.inputs.iter().find(|i| i.id == id3).unwrap().name, "List input 2");
     }
 
-    /// Live asm-cfgvarbox3 (12-30): what the Configurations box makes of a typed length, reads without the keyboard, and
-    /// says under the pointer.
+    /// Live asm-cfgvarbox3 (12-30): what the Configurations box makes of a typed length, and says under the pointer.
     #[test]
-    fn a_typed_length_takes_its_unit_and_an_expression_reads_as_its_value() {
+    fn a_typed_length_takes_its_unit() {
         let mut ps = PartStudio::new();
         let id = add_variable_input(&mut ps, "Height", "LENGTH", "40 mm", Some(("10 mm".into(), "100 mm".into())));
         let input = ps.configuration.inputs.iter().find(|i| i.id == id).unwrap();
         let units = noshape_units::UnitPrefs::default();
-        for (typed, kept, rest) in [("55", "55 mm", "55 mm"), ("2 in", "2 in", "2 in"), ("20+5", "(20+5) mm", "25 mm"), ("abc", "abc", "abc")] {
-            let value = typed_value(input, typed.into(), &units);
-            assert_eq!((value.as_str(), rest_text(input, &value, &units).as_str()), (kept, rest), "{typed}");
+        for (typed, kept) in [("55", "55 mm"), ("2 in", "2 in"), ("20+5", "(20+5) mm"), ("abc", "abc")] {
+            assert_eq!(typed_value(input, typed, &units), kept, "{typed}");
         }
         assert_eq!(value_tip(input, "55 mm", &units), "Height: (Default: 40 mm)");
-        assert_eq!(value_tip(input, "500 mm", &units), "Enter a value between 10 and 100. Current value is 500.");
+        assert_eq!(value_tip(input, "500 mm", &units), "Enter a value between 10.0 and 100. Current value is 500.");
     }
 }

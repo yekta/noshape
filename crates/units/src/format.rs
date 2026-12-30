@@ -2,6 +2,18 @@
 
 use crate::{AngleUnit, Dim, Quantity, UnitPrefs};
 
+/// A range message's bound to 3 significant digits, cut rather than rounded (live errors-1123: Bend's 359.9° reads "359",
+/// a radius's 0.01 mm "0.0100").
+pub fn bound_digits(b: f64) -> String {
+    if b == 0.0 {
+        return "0".to_string();
+    }
+    let decimals = (2 - b.abs().log10().floor() as i32).max(0);
+    let scale = 10f64.powi(decimals);
+    let cut = ((b * scale) + b.signum() * 1e-6).trunc() / scale;
+    format!("{:.*}", decimals as usize, cut)
+}
+
 /// Formats `v` with at most `decimals` decimal places as live's value formatter (`formatValue`):
 /// `Math.round(v·10^d)/10^d`, the float product rounded half up (12.3455 → "12.346", −2.5 at 0 → "-2"), trailing zeros
 /// trimmed, no `-0`.
@@ -202,6 +214,12 @@ pub fn format_quantity_exact(q: Quantity, prefs: &UnitPrefs) -> String {
 mod tests {
     use super::*;
     use crate::{LengthUnit, evaluate};
+
+    #[test]
+    fn a_range_messages_bounds_are_cut_to_three_digits() {
+        let bounds: Vec<String> = [359.9, 179.0, 89.9, 1.0, 0.01, 500000.0, 0.29].into_iter().map(bound_digits).collect();
+        assert_eq!(bounds, ["359", "179", "89.9", "1.00", "0.0100", "500000", "0.290"]);
+    }
 
     #[test]
     fn a_mass_reads_its_exponent_and_its_unit() {
