@@ -260,6 +260,19 @@ fn noshape_theme_wins_over_the_saved_look(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn a_themes_folder_that_cant_be_made_says_so_at_the_top_of_the_page(cx: &mut TestAppContext) {
+    if !run_alone(module_path!(), "a_themes_folder_that_cant_be_made_says_so_at_the_top_of_the_page", None) {
+        return;
+    }
+    let app = open(cx);
+    std::fs::create_dir_all(themes_folder().parent().unwrap()).unwrap();
+    std::fs::write(themes_folder(), "a file where the folder belongs").unwrap();
+    app.click("pref-themes-folder", cx);
+    let said = cx.update(|cx| crate::prefs_general::shown_toast(cx)).expect("a banner");
+    assert!(said.starts_with("The themes folder can't be opened: ") && !said.contains("os error"), "{said}");
+}
+
+#[gpui::test]
 fn a_theme_of_ones_own_shows_each_time_its_file_is_saved(cx: &mut TestAppContext) {
     if !run_alone(module_path!(), "a_theme_of_ones_own_shows_each_time_its_file_is_saved", None) {
         return;

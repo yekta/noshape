@@ -318,6 +318,8 @@ impl PerformancePanel {
                     .id(key)
                     .h(noshape_ui::lg(36.))
                     .when(!noshape_ui::floating(), |d| d.pt(noshape_ui::spaced(7.)).items_start())
+                    .when(noshape_ui::floating(), |d| d.flex_none())
+                    .map(|d| noshape_ui::fold_title(d, px(0.)))
                     .cursor_pointer()
                     .child(div().size(noshape_ui::length::glyph_xl()).p(noshape_ui::spaced(4.)).when(noshape_ui::floating(), |d| d.ml(-px(noshape_ui::t().space.xs))).child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text))))
                     .child(crate::ui::glyph(icon, 20., pal.text))
@@ -344,9 +346,10 @@ impl PerformancePanel {
             .when(key.is_none(), |d| d.h(noshape_ui::item_height(32.)).items_center())
             .min_h(noshape_ui::md(26.))
             .pl(noshape_ui::spaced(if key.is_some() { 10. } else { 15. }))
-            .when(!noshape_ui::floating(), |d| d.items_start())
+            .map(|d| if noshape_ui::floating() { d.flex_none() } else { d.items_start() })
             .when_some(key, |d, k| {
-                d.cursor_pointer()
+                d.map(|d| noshape_ui::fold_title(d, noshape_ui::spaced(10.)))
+                    .cursor_pointer()
                     .child(div().size(noshape_ui::length::glyph_xl()).p(noshape_ui::spaced(4.)).child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text))))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         if !this.opened.remove(k) {
@@ -380,6 +383,7 @@ impl PerformancePanel {
                 .h(noshape_ui::item_height(34.))
                 .border_r_1()
                 .border_color(if name_col { line } else { frame })
+                .map(noshape_ui::sort_name)
                 .cursor_pointer()
                 .child(div().flex_1().px(noshape_ui::room(6.)).child(label))
                 .child(div().size(noshape_ui::item_height(30.)).flex().items_center().justify_center().children(icon.map(|i| crate::ui::sort_mark(Some(desc), crate::ui::glyph(i, 20., pal.text)))))

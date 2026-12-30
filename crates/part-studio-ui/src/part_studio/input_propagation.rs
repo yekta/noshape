@@ -322,7 +322,12 @@ fn table_tick(id: impl Into<gpui_kit::ElementId>, label: &'static str, on: bool)
         return crate::ui::os_checkbox(id, label, on);
     }
     let named = (!label.is_empty()).then(|| div().child(label));
-    h_flex().id(id).h_full().flex_none().gap(noshape_ui::between(6.)).cursor_pointer().child(crate::os_ui::checkbox_box(on)).children(named)
+    h_flex().id(id).h_full().flex_none().gap(noshape_ui::between(6.)).cursor_pointer().child(crate::os_ui::checkbox_box(on)).children(named).map(noshape_ui::check_item)
+}
+
+/// The end of a column's name, for its [`table_tick`]: as high as the name's cell where the tick is a line that lights up.
+fn tick_end() -> gpui_kit::Div {
+    if noshape_ui::switches() { div().absolute().top_0().bottom_0() } else { div().absolute() }
 }
 
 /// The dialog's line when no instance or feature has an input to follow (live).
@@ -340,7 +345,7 @@ impl Render for PropagationDialog {
                 .font_weight(noshape_ui::bold())
                 .relative()
                 .child("References")
-                .child(div().absolute().right(noshape_ui::field_side(8.)).child(table_tick("prop-all-refs", "", self.all(&*everything)).on_click(Self::toggler(everything.clone(), cx)))),
+                .child(tick_end().right(noshape_ui::field_side(8.)).child(table_tick("prop-all-refs", "", self.all(&*everything)).on_click(Self::toggler(everything.clone(), cx)))),
         );
         for (k, (_, name)) in self.inputs.iter().enumerate() {
             let column: std::rc::Rc<dyn Fn(usize, usize) -> bool> = std::rc::Rc::new(move |_, c| c == k);
@@ -349,7 +354,7 @@ impl Render for PropagationDialog {
                     .map(noshape_ui::column_title)
                     .font_weight(noshape_ui::bold())
                     .relative()
-                    .child(div().absolute().map(|d| if noshape_ui::switches() { d.right(noshape_ui::field_side(8.)) } else { d.left(noshape_ui::spaced(8.)) }).child(table_tick(("prop-col", k), "", self.all(&*column)).on_click(Self::toggler(column.clone(), cx))))
+                    .child(tick_end().map(|d| if noshape_ui::switches() { d.right(noshape_ui::field_side(8.)) } else { d.left(noshape_ui::spaced(8.)) }).child(table_tick(("prop-col", k), "", self.all(&*column)).on_click(Self::toggler(column.clone(), cx))))
                     .child(crate::ui::user_text(name.clone())),
             );
         }

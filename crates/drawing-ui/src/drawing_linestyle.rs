@@ -172,7 +172,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .map(|d| noshape_ui::padded(d, 260., 10.))
+                .map(|d| noshape_ui::padded(d, if noshape_ui::floating() { 280. } else { 260. }, 10.))
                 .pb(noshape_ui::spaced(6.))
                 .bg(pal.dialog_bg)
                 .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
@@ -198,6 +198,8 @@ impl DrawingEditor {
                         .child(
                     div()
                         .id("ls-edges")
+                        .debug_selector(|| "ls-edges".into())
+                        .map(|d| crate::ui_script::mark(d, || "field:Edges".into()))
                         .mx(noshape_ui::spaced(10.))
                         .min_h(noshape_ui::item_height(30.))
                         .p(noshape_ui::spaced(4.))
@@ -207,12 +209,12 @@ impl DrawingEditor {
                         .border_1()
                         .border_color(noshape_ui::role::drawing_list_line())
                         .map(|d| if noshape_ui::floating() { noshape_ui::pane_picks(d, true) } else { d })
-                        .when(empty, |b| b.child(div().text_size(noshape_ui::text_step(12.)).italic().text_color(pal.text_muted).child("Select edges in a view to change linestyle")))
+                        .when(empty, |b| b.child(div().debug_selector(|| "ls-edges-hint".into()).when(noshape_ui::floating(), |d| d.flex_1().min_w_0()).text_size(noshape_ui::text_step(12.)).italic().text_color(pal.text_muted).child("Select edges in a view to change linestyle")))
                         .children(chips),
                         ),
                 )
                 .child(row("Linestyle", select("ls-pattern", crate::i18n::word("line", d.pattern.name()).into(), 150., patterns).into_any_element()))
-                .child(row("Dashes", div().w(noshape_ui::length::field_xl()).when(noshape_ui::floating(), |b| b.w_full()).when(solid, |b| b.opacity(noshape_ui::greyed(0.4))).child(Input::new(&d.dashes).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().map(noshape_ui::kit_field)).into_any_element()))
+                .child(row("Dashes", div().w(noshape_ui::length::field_xl()).when(noshape_ui::floating(), |b| b.w_full()).when(solid, |b| b.opacity(noshape_ui::greyed(0.4))).child(Input::new(&d.dashes).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).small().map(noshape_ui::kit_field)).into_any_element()))
                 .child(row("Thickness", h_flex().gap(noshape_ui::between(6.)).child(wide(select("ls-thick", format!("{:.2} mm", d.thickness), 110., thicknesses).into_any_element())).child(Button::new("ls-color").ghost().xsmall().h(noshape_ui::md(17.5)).map(noshape_ui::tall_button).when(noshape_ui::floating(), |b| b.w(noshape_ui::md(17.5)).p_0()).child(swatch).os_dropdown_menu("ls-color-dd", true, {
                     let ed = ed.clone();
                     move |mut m, _, _| {
@@ -236,6 +238,8 @@ impl DrawingEditor {
                         .pt(noshape_ui::spaced(4.))
                         .text_size(noshape_ui::typed_size(12.))
                         .text_color(noshape_ui::role::accent_fill())
+                        .when(noshape_ui::floating(), |d| d.mx(noshape_ui::spaced(10.)).mt(noshape_ui::spaced(4.)))
+                        .map(noshape_ui::word_button)
                         .cursor_pointer()
                         .child("↺ Revert to drawing properties")
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

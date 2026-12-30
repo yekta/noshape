@@ -179,7 +179,7 @@ impl PartStudioView {
         let b2 = button.clone();
         Some(
             crate::ui::tool_button("tb-linked-custom-features", "linked-custom-features", false, cx)
-                .w(px(crate::ui::TOOL_CELL + crate::ui::TOOL_CARET_W))
+                .w(px(crate::ui::TOOL_CELL + crate::ui::tool_caret_w()))
                 .child(crate::ui::menu_arrow("tool-caret", 10., crate::theme::p().text))
                 .child(canvas(move |b, _, _| b2.set(b), |_, _, _, _| {}).absolute().size_full())
                 .tooltip("Linked custom features in this Part Studio")

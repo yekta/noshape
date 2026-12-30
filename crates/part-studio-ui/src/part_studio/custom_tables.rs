@@ -276,6 +276,7 @@ impl PartStudioView {
             .border_l_1()
             .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
             .map(noshape_ui::table_name)
+            .map(|d| noshape_ui::fold_title(d, px(0.)))
             .cursor_pointer()
             .child(crate::ui::fold_arrow(open, crate::os_ui::glyph(if open { crate::os_ui::GLYPH_EXPANDED } else { crate::os_ui::GLYPH_COLLAPSED }, 10., pal.text)))
             .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(pal.text).child(t.title.clone()).children(t.title_suffix.clone().map(|s| format!(" {s}"))))
@@ -550,7 +551,7 @@ impl PartStudioView {
                         .px(px(noshape_ui::padded_side(4., 6.)))
                         .border_t_1()
                         .border_color(noshape_ui::seam(noshape_ui::role::surface_well()))
-                        .child(div().id("cta-learn").ml(noshape_ui::text_inset()).flex_1().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_action()).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom tables", cx)))
+                        .child(div().id("cta-learn").ml(noshape_ui::text_inset()).flex_1().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_action()).map(noshape_ui::link_words).cursor_pointer().child("Learn about FeatureScript").on_click(|_, _, cx| noshape_app_core::help::open("Custom tables", cx)))
                         .child(crate::ui::help_mark_or("Custom tables", div().size(noshape_ui::length::glyph_sm()).rounded(noshape_ui::round()).bg(noshape_ui::role::border_control()).flex().items_center().justify_center().text_size(noshape_ui::picture_text(9.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_on_accent()).child("?"))),
                 )
                 .into_any_element(),
@@ -669,7 +670,7 @@ impl PartStudioView {
                 .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
                 .cursor_pointer()
                 .when(on, |d| d.bg(noshape_ui::role::surface_band()))
-                .map(|d| noshape_ui::pane_switch(d, on))
+                .map(|d| noshape_ui::pane_toggle(d, on))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(crate::ui::glyph(icon, 20., pal.text))
         };
@@ -754,7 +755,7 @@ impl PartStudioView {
                     .map(noshape_ui::note_box)
                     .text_color(noshape_ui::role::text_action())
                     .child(format!("{n} change{} since the last version.", if n == 1 { "" } else { "s" }))
-                    .child(div().id("cta-create-link").py(noshape_ui::spaced(4.)).flex().justify_center().font_weight(noshape_ui::semibold()).underline().cursor_pointer().child(format!("Create a version in {}.", d.name)).on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::CreateVersion), cx))),
+                    .child(div().id("cta-create-link").py(noshape_ui::spaced(4.)).flex().justify_center().font_weight(noshape_ui::semibold()).underline().map(noshape_ui::underlined_words).cursor_pointer().child(format!("Create a version in {}.", d.name)).on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::CreateVersion), cx))),
             );
         }
         let tables = d.tables.clone().unwrap_or_default();
@@ -773,6 +774,7 @@ impl PartStudioView {
                     .h(noshape_ui::lg(40.))
                     .px(noshape_ui::spaced(4.))
                     .gap(noshape_ui::between(8.))
+                    .map(|d| noshape_ui::fold_title(d, noshape_ui::spaced(4.)))
                     .cursor_pointer()
                     .child(crate::ui::fold_arrow(open, crate::os_ui::glyph(if open { crate::os_ui::GLYPH_EXPANDED } else { crate::os_ui::GLYPH_COLLAPSED }, 10., pal.text)))
                     .child(crate::assets::icon("feature-studio", 28., cx))

@@ -250,12 +250,11 @@ impl DrawingEditor {
                     div()
                         .id("crop-spline-more")
                         .map(|d| crate::ui_script::mark(d, || "dropdown:Spline".to_string()))
-                        .w(noshape_ui::glyph_step(12.))
                         .h(noshape_ui::md(30.))
                         .flex()
                         .items_center()
                         .justify_center()
-                        .map(noshape_ui::quiet_box)
+                        .map(|d| noshape_ui::quiet_arrow(d, 12.))
                         .cursor_pointer()
                         .child(crate::assets::icon("drawing-tool-caret", 12., cx))
                         .on_click(move |e: &ClickEvent, window, cx| {

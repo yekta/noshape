@@ -345,7 +345,7 @@ impl DrawingEditor {
                         cx.notify();
                     }),
                 )
-                .child(Input::new(input).text_size(noshape_ui::text_step(21.)).appearance(false).small().text_color(noshape_ui::role::text_label()).px(px(0.)).pl(noshape_ui::typed_side(0.)))
+                .child(Input::new(input).text_size(noshape_ui::text_step(21.)).appearance(false).small().text_color(noshape_ui::ink(noshape_ui::role::text_label())).px(px(0.)).pl(noshape_ui::typed_side(0.)))
         };
         // A 69 x 34 cell: 1 px `#ccc`, radius 4, the slot 6 px in.
         let cell = |row: usize, slot: usize, input: &Entity<InputState>, cx: &mut Context<Self>| div().w(noshape_ui::text_width(69.)).h(noshape_ui::md(34.)).flex_none().px(noshape_ui::spaced(6.)).pt(noshape_ui::spaced(2.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).bg(crate::drawing_view::panel_ground()).map(noshape_ui::tolerance_frame).child(slot_box(row, slot, input, 55., cx));

@@ -43,10 +43,12 @@ pub fn cell_editor<E: Styled>(cell: E, on: bool, classic: impl Into<Hsla>) -> E 
     cell.border(px(2.)).border_color(if on { line } else { transparent_black() })
 }
 
-/// A [`cell_editor`] inside a cell with a [`crate::field_side`]: its frame along the cell's edges, its text where the column's is.
+/// A [`cell_editor`] inside a cell with a [`crate::field_side`]: its frame along the cell's edges and over the line under
+/// it, its text where the column's is.
 pub fn cell_fill<E: Styled>(editor: E) -> E {
-    let side = t().select.left;
-    if floating() { editor.mx(px(-side)).px(px(side - t().size.border_strong)) } else { editor }
+    let t = t();
+    let side = t.select.left;
+    if floating() { editor.mx(px(-side)).px(px(side - t.size.border_strong)).h(px(t.size.control)).mb(px(-t.size.border)) } else { editor }
 }
 
 /// The shadow inside a table's cell one types in ([`crate::cell_edit`] takes it off again in the new look).

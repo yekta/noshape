@@ -6737,7 +6737,7 @@ impl AssemblyView {
                 .h(noshape_ui::md(30.))
                 .flex_none()
                 .pl(noshape_ui::tree_title(4.))
-                .pr(noshape_ui::spaced(6.))
+                .pr(noshape_ui::tree_title_end(6.))
                 .justify_between()
                 .child(div().text_size(px(crate::ui::ROW_TEXT)).font_weight(if noshape_ui::floating() { noshape_ui::medium() } else { noshape_ui::semibold() }).text_color(pal.text).child(format!("Instances ({instances})")))
                 .child(
@@ -7207,6 +7207,7 @@ impl AssemblyView {
                         .gap(noshape_ui::between(6.))
                         .border_b_1()
                         .border_color(group_line)
+                        .map(noshape_ui::document_row)
                         .child(
                             v_flex()
                                 .flex_1()
@@ -7227,7 +7228,7 @@ impl AssemblyView {
                         .h(noshape_ui::md(32.))
                         .border_b_1()
                         .border_color(group_line)
-                        .map(|d| noshape_ui::tabs_at(d, noshape_ui::side_room(0.)))
+                        .map(|d| noshape_ui::first_tabs(d, noshape_ui::side_room(0.), px(0.)))
                         .child(dtab("ins-tab-ps", "Part Studios", tab == 0, 150., 32., cx, |u| u.insert_tab = 0))
                         .child(dtab("ins-tab-asm", "Assemblies", tab == 1, 150., 32., cx, |u| u.insert_tab = 1)),
                 );

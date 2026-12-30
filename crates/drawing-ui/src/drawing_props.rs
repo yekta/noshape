@@ -936,7 +936,7 @@ impl DrawingEditor {
         let row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(px(noshape_ui::line_row(26.))).pt(px(noshape_ui::row_gap(0.) / 2.)).child(label(136., t)).child(crate::ui_script::mark(div().map(|d| if noshape_ui::floating() { d.flex_1().min_w_0() } else { d.w(noshape_ui::length::field_lg()).flex_none() }).mt(noshape_ui::inset(1.)), || format!("field:{t}")).child(body)).into_any_element();
         let text = |s: String| div().truncate().child(s).into_any_element();
         let named = |s: String| div().truncate().child(crate::ui::user_text(s)).into_any_element();
-        let value = |s: AnyElement| div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(s).into_any_element();
+        let value = |s: AnyElement| div().pl(noshape_ui::value_side(5.)).pt(noshape_ui::spaced(if noshape_ui::floating() { 7. } else { 6. })).text_size(noshape_ui::text_step(12.)).text_color(ink).child(s).into_any_element();
         let view = cx.entity();
         // Onshape's select: white, 120 x 25, a #ddd bottom line, ▾ at the right.
         // The first select, View orientation, focused when the dialog opens (live drawing/1047).
@@ -948,7 +948,7 @@ impl DrawingEditor {
             // The value at 13.33 px, clipped without an ellipsis (live 1448: "Best performan"); a label would take the button's 11 px.
             let b = Button::new(id).debug_selector(move || id.into()).accessibility_label(current.clone()).child(div().map(noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).map(|d| if names { d.child(crate::ui::user_text(current)) } else { d.child(current) })).ghost().xsmall().w_full().h(noshape_ui::md(25.)).rounded_none().border_b_1().border_color(line).text_color(field_ink).dropdown_caret(true);
             let b = if lit && id == "vp-orient" { b.border_b_2().border_color(noshape_ui::role::drawing_focus()) } else { b };
-            let b = noshape_ui::input_box(b.when(noshape_ui::floating(), |b| b.pl(noshape_ui::field_side(0.))));
+            let b = noshape_ui::input_box(noshape_ui::choice_value(b));
             if !enabled {
                 return div().opacity(noshape_ui::greyed(0.5)).child(b).into_any_element();
             }
@@ -1208,7 +1208,7 @@ impl DrawingEditor {
                     }),
             )
             .into_any_element();
-        rows.push(h_flex().items_start().min_h(px(noshape_ui::line_row(28.))).child(label(136., "Rotation angle")).child(rotation).into_any_element());
+        rows.push(h_flex().items_start().min_h(px(noshape_ui::line_row(28.))).pt(px(noshape_ui::row_gap(0.) / 2.)).child(label(136., "Rotation angle")).child(rotation).into_any_element());
         let tangent_items = [TangentMode::Hidden, TangentMode::Solid, TangentMode::Phantom]
             .into_iter()
             .map(|m| {

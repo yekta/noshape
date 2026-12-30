@@ -197,6 +197,7 @@ pub fn export(doc: &Entity<DocModel>, pdf: bool, source: PrintSource, setup: &Pr
             cx.update(|cx| match written {
                 Ok(()) => cx.open_url(&format!("file://{}", path.display())),
                 Err(e) => {
+                    let e = crate::export_store::reason(&e);
                     doc.update(cx, |_, cx| cx.emit(DocEvent::Error(format!("Print failed: {e}"))));
                     failed(cx, "Print", e)
                 }
@@ -212,7 +213,7 @@ pub fn export(doc: &Entity<DocModel>, pdf: bool, source: PrintSource, setup: &Pr
                 let done = written.as_ref().map(|_| crate::export_store::Written::at(&path)).map_err(String::clone);
                 crate::export_store::say_exported(&doc, &crate::export_store::file_name(&path), done, cx);
                 if let Err(e) = written {
-                    failed(cx, "Download image", e);
+                    failed(cx, "Download image", crate::export_store::reason(&e));
                 }
             });
         })

@@ -289,7 +289,7 @@ impl DrawingEditor {
             .ml(noshape_ui::spaced(-1.))
             .gap(noshape_ui::between(1.))
             .child(with_menu(font_box, "note-font", true, true, fonts))
-            .child(field(75.).flex().items_center().pr(noshape_ui::spaced(6.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).xsmall().px(noshape_ui::typed_side(4.)))).child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark())));
+            .child(field(75.).flex().items_center().pr(noshape_ui::spaced(6.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).xsmall().px(noshape_ui::typed_side(4.)))).child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark())));
 
         // Row 2: B I U S, Color, Line spacing, Horizontal alignment, List,
         // Vertical alignment, Note order.
@@ -298,7 +298,7 @@ impl DrawingEditor {
             Some(c) => crate::drawing_color::rgb_hex(c),
             None => 0,
         };
-        let color = crate::ui_script::mark(div().id("note-color").size(noshape_ui::item_height(23.)).mx(noshape_ui::spaced(1.)).bg(gpui_kit::rgb(swatch)).map(|d| noshape_ui::page_swatch(d, swatch)).cursor_pointer().tooltip(crate::ui::tooltip("Color")), || "button:Color".into());
+        let color = crate::ui_script::mark(div().id("note-color").size(noshape_ui::item_height(23.)).mx(noshape_ui::spaced(1.)).bg(gpui_kit::rgb(swatch)).map(|d| noshape_ui::swatch_button(d, swatch)).cursor_pointer().tooltip(crate::ui::tooltip("Color")), || "button:Color".into());
         let mut spacing: Vec<Entry> = SPACINGS.iter().map(|&v| entry(&format!("{v:.1}"), None, (st.line_spacing - v).abs() < 1e-9, std::rc::Rc::new(move |s: &mut NoteStyle| s.line_spacing = v))).collect();
         spacing.push(None);
         spacing.push(entry(if st.space_before { "Remove space before paragraph" } else { "Add space before paragraph" }, None, false, std::rc::Rc::new(|s: &mut NoteStyle| s.space_before = !s.space_before)));

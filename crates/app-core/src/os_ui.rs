@@ -629,7 +629,7 @@ pub fn result_box(id: impl Into<ElementId>, label: impl Into<SharedString>, acti
 
 fn named_box(id: impl Into<ElementId>, label: SharedString, tip: SharedString) -> Stateful<Div> {
     let name = div().id("query-label").tooltip(crate::ui::tooltip(tip)).child(noshape_ui::form_label().child(label));
-    gpui_kit::component::v_flex().id(id).cursor_pointer().gap(px(noshape_ui::label_gap())).child(name)
+    gpui_kit::component::v_flex().id(id).group(noshape_ui::PICKS).cursor_pointer().gap(px(noshape_ui::label_gap())).child(name)
 }
 
 fn plain_box(id: impl Into<ElementId>, label: SharedString, tip: SharedString, active: bool, rows: Vec<AnyElement>) -> Stateful<Div> {
@@ -683,6 +683,12 @@ pub fn result_note(id: impl Into<ElementId>, text: impl Into<SharedString>) -> S
 /// [`noshape_ui::pick_x`] with its sign, `room` from the chip's end.
 pub fn chip_x(cell: Stateful<Div>, room: impl Into<Pixels>) -> Stateful<Div> {
     noshape_ui::pick_x(cell, room, crate::ui::glyph("ui-clear", 8., p().icon_tertiary))
+}
+
+/// The × at the end of a row as high as a field.
+pub fn row_x(cell: Stateful<Div>) -> Stateful<Div> {
+    let t = noshape_ui::t();
+    noshape_ui::end_button(cell, t.size.control, t.radius.control, px(0.), crate::ui::glyph("ui-clear", 8., p().icon_tertiary))
 }
 
 /// The × that takes a [`query_row`] out. Live: a 16.67 px "×" (#666), 5 px padding.

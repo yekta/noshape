@@ -686,7 +686,7 @@ fn every_box_of_the_history_stands_on_the_scale(cx: &mut TestAppContext) {
     if noshape_ui_test_support::run_in_each_theme(module_path!(), "every_box_of_the_history_stands_on_the_scale", crate::theme::set_dark).is_some() {
         return;
     }
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).over_tabs(px(noshape_ui::page_end()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).over_tabs(px(noshape_ui::page_end()));
     for page in [false, true] {
         let what = if page { "page" } else { "panel" };
         let (window, _, _) = history_view(cx, &format!("on-scale-{what}"), 1, ["V1", "V2"], page);
@@ -697,4 +697,15 @@ fn every_box_of_the_history_stands_on_the_scale(cx: &mut TestAppContext) {
         ruler.measure_menus(cx, window, draw);
     }
     ruler.assert_on_scale();
+}
+
+/// The header's Close stands over the arrow at the end of the search field.
+#[gpui::test]
+fn in_the_new_look_close_stands_over_the_search_fields_arrow(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_close_stands_over_the_search_fields_arrow", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, _view, _doc) = panel(cx, "close-over-arrow");
+    let (close, arrow) = (bounds(cx, window, "hist-close"), bounds(cx, window, "hist-filter-caret"));
+    assert_eq!(close.center().x, arrow.center().x, "Close {close:?}, the arrow {arrow:?}");
 }

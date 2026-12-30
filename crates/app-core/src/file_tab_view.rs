@@ -352,12 +352,13 @@ impl FileTabView {
                     let y = tops[k];
                     v_flex()
                         .id(("pdf-thumbnail", k))
+                        .group("pdf-thumbnail")
                         .items_center()
                         .gap(noshape_ui::between(6.))
                         .cursor_pointer()
                         .text_size(noshape_ui::text_step(13.))
                         .text_color(ink)
-                        .child(div().p(noshape_ui::spaced(4.)).when(k == current, |d| d.bg(picked)).child(img(i.clone()).flex_none().w(px(page_w)).h(px(page_w * s[1] / s[0].max(1.)))))
+                        .child(div().p(noshape_ui::spaced(4.)).when(k == current, |d| d.bg(picked)).map(|d| noshape_ui::viewer_page(d, "pdf-thumbnail", k == current)).child(img(i.clone()).flex_none().w(px(page_w)).h(px(page_w * s[1] / s[0].max(1.)))))
                         .child((k + 1).to_string())
                         .on_click(cx.listener(move |v, _, _, cx| {
                             v.pdf_scroll.set_offset(point(px(0.), px(-(y - gap))));

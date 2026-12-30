@@ -1,6 +1,6 @@
 use crate::{floating, form_foot, form_height, form_tab, form_tabs, medium, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, Hsla, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Stateful, Styled, div, px};
+use gpui_kit::{Div, Hsla, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Stateful, StatefulInteractiveElement as _, Styled, div, px};
 use noshape_theme::{AppearanceLook, Color, FieldStyle, TabStyle};
 
 fn a() -> &'static AppearanceLook {
@@ -21,11 +21,24 @@ pub fn appearance_corner() -> Pixels {
     px(a().swatch_radius)
 }
 
+/// A colour mixer's square, which is as high as its strip, and the strip's width.
+pub const MIXER: (f32, f32) = (152., 50.);
+
+/// The side of `count` colours beside each other or of what stands around them, `own` in Classic, whose are 2 px smaller.
+pub fn swatch_room(own: f32, count: u8) -> f32 {
+    if floating() { own + 2. * f32::from(count) } else { own }
+}
+
 /// One colour to choose, in its frame.
 pub fn appearance_swatch(cell: Stateful<Div>, hex: u32, taken: Option<impl IntoElement>) -> Stateful<Div> {
     let a = a();
-    let fill = div().size(px(16.)).flex().items_center().justify_center().bg(paint(swatch_colour(hex))).rounded((px(a.swatch_radius - 1.)).max(px(0.)));
-    cell.size(px(18.)).p(px(1.)).bg(paint(a.frame)).child(fill.when_some(taken, |d, mark| d.shadow(vec![glow()]).child(mark)))
+    let side = swatch_room(18., 1);
+    let ring = if floating() { 2. } else { 1. };
+    let fill = div().size(px(side - 2. * ring)).flex().items_center().justify_center().bg(paint(swatch_colour(hex))).rounded((px(a.swatch_radius - ring)).max(px(0.)));
+    let cell = cell.size(px(side)).p(px(ring)).bg(paint(a.frame));
+    let line = paint(t().text.primary);
+    let cell = if floating() { cell.rounded(px(a.swatch_radius)).hover(move |d| d.bg(line)) } else { cell };
+    cell.child(fill.when_some(taken, |d, mark| d.shadow(vec![glow()]).child(mark)))
 }
 
 /// The colour the part gets. Classic dark shows some in a colour of its own, as it always has.
@@ -89,6 +102,19 @@ pub fn appearance_tall<E: Styled>(frame: E, body: f32) -> E {
     if floating() { frame } else { frame.h(form_height(body)) }
 }
 
+/// No higher than the graphics area: in a low window its colours scroll ([`appearance_body`]).
+pub fn appearance_fit<E: Styled>(frame: E) -> E {
+    if floating() { frame.max_h(gpui_kit::relative(1.)) } else { frame }
+}
+
+/// The palette or the mixer, which gives way in a low window.
+pub fn appearance_body(body: impl IntoElement) -> gpui_kit::AnyElement {
+    if !floating() {
+        return body.into_any_element();
+    }
+    div().id("ap-body").min_h_0().flex_shrink_1().overflow_y_scroll().child(body).into_any_element()
+}
+
 const APPEARANCE_FOOT: f32 = 26.;
 
 /// The editor's last row, its help at the end.
@@ -129,7 +155,7 @@ pub fn appearance_field_gap() -> Pixels {
 
 /// The code's own field in [`appearance_code_row`].
 pub fn appearance_code_width(own: f32) -> f32 {
-    if floating() { 72. } else { own }
+    if floating() { 76. } else { own }
 }
 
 /// The opacity's field, wide enough for "1.00" and its room.
@@ -139,7 +165,7 @@ pub fn appearance_alpha_width(own: f32) -> f32 {
 
 /// The field of one of the three colours, wide enough for "255" and its room.
 pub fn appearance_channel_width(own: f32) -> f32 {
-    if floating() { 43. } else { own }
+    if floating() { 48. } else { own }
 }
 
 /// A field with its name before it: Classic's hang from the row's top, else both stand on its middle.
@@ -154,7 +180,7 @@ pub fn appearance_named(row: Div, name: &'static str, field: Div) -> Div {
         return row.child(appearance_label(div().w(px(12.)).flex_none().pl(px(2.)).pt(px(6.)).h(px(21.)).child(name))).child(field);
     }
     let sign = div().absolute().left(px(t().space.sm - t().size.border)).top_0().bottom_0().flex().items_center();
-    row.child(field.child(appearance_label(sign.child(name))))
+    row.child(field.child(appearance_label(sign.child(name)).text_color(paint(t().text.secondary))))
 }
 
 /// How far in a value begins behind its name in the field.
@@ -179,14 +205,19 @@ pub fn appearance_choice<E: Styled>(field: E) -> E {
     field.rounded(px(if t().field.style == FieldStyle::Filled { t().radius.control } else { 0. })).border_0().border_b_1().border_color(paint(a().line))
 }
 
-/// The slider's line and its knob.
-pub fn appearance_track<E: Styled>(line: E) -> E {
-    line.h(px(2.)).bg(paint(a().track))
+/// The slider's line, stronger while the pointer is on the slider, the `group`.
+pub fn appearance_track(group: &'static str, line: Div) -> Div {
+    let line = line.h(px(2.)).bg(paint(a().track));
+    let lit = paint(t().text.secondary);
+    if floating() { line.group_hover(group, move |d| d.bg(lit)) } else { line }
 }
 
-pub fn appearance_knob<E: Styled>(knob: E) -> E {
+/// The slider's knob, its line stronger while the pointer is on the slider, the `group`.
+pub fn appearance_knob(group: &'static str, knob: Div) -> Div {
     let shade = gpui_kit::BoxShadow { color: gpui_kit::hsla(0., 0., 0., 0.6), offset: gpui_kit::point(px(0.), px(0.)), blur_radius: px(3.), spread_radius: px(0.), inset: false };
-    knob.size(px(11.)).rounded_full().bg(paint(a().knob)).border_1().border_color(paint(a().knob_line)).shadow(vec![shade])
+    let knob = knob.size(px(11.)).rounded_full().bg(paint(a().knob)).border_1().border_color(paint(a().knob_line)).shadow(vec![shade]);
+    let line = paint(t().text.primary);
+    if floating() { knob.group_hover(group, move |d| d.border_color(line)) } else { knob }
 }
 
 /// The button that keeps a colour.

@@ -265,7 +265,7 @@ fn whats_new(window: &mut Window, cx: &mut App) {
             )
             .footer(
                 os::modal_footer()
-                    .when(!page.is_empty(), |d| d.child(div().id("whats-new-page").mr_auto().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::accent_fill()).cursor_pointer().child("Release page").on_click(move |_, _, cx| cx.open_url(&page))))
+                    .when(!page.is_empty(), |d| d.child(div().id("whats-new-page").mr_auto().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::accent_fill()).map(noshape_ui::link_words).cursor_pointer().child("Release page").on_click(move |_, _, cx| cx.open_url(&page))))
                     .child(os::modal_cancel(os::cancel_button("whats-new-close", "Close", cx))),
             )
     });

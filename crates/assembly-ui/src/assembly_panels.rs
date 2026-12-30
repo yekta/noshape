@@ -5864,7 +5864,7 @@ impl AssemblyView {
                     .h(noshape_ui::lg(40.))
                     .px(px(noshape_ui::side_room(5.)))
                     .joined().gap(noshape_ui::between(3.))
-                    .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_well()))
+                    .map(|d| noshape_ui::document_row_over_line(d, noshape_ui::side_room(0.), noshape_ui::role::surface_well()))
                     .child(header_btn("ins-other-home", "home", "Go to document filters".into()).on_click(cx.listener(|this, _: &ClickEvent, w, cx| this.other_docs_back(true, w, cx))))
                     .child(header_btn("ins-other-back", "ui-chevron-left", back_tip.into()).on_click(cx.listener(|this, _: &ClickEvent, w, cx| this.other_docs_back(false, w, cx))))
                     .child(

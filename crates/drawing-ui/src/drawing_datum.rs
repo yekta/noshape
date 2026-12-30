@@ -409,7 +409,7 @@ impl DrawingEditor {
                     .rounded_l(px(noshape_ui::t().radius.small))
                     .px(noshape_ui::spaced(4.))
                     .map(noshape_ui::input_box)
-                    .child(Input::new(st).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall().px(noshape_ui::typed_side(4.)).text_center()),
+                    .child(Input::new(st).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).appearance(false).xsmall().px(noshape_ui::typed_side(4.)).text_center()),
             )
             .child(self.target_precision(row, i, cur, st.read(cx).value().trim().is_empty(), cx))
             .into_any_element()
@@ -520,7 +520,7 @@ impl DrawingEditor {
                         .when(noshape_ui::floating(), |e| e.h(noshape_ui::md(0.)).flex().items_center())
                         .map(noshape_ui::input_box)
                         .when(empty, |e| e.border_b_2().border_color(gpui_kit::rgb(sheet_marks().dangling.hex())).bg(noshape_ui::role::drawing_invalid()))
-                        .child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall().px(noshape_ui::typed_side(4.))),
+                        .child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).appearance(false).xsmall().px(noshape_ui::typed_side(4.))),
                 ),
             );
         } else {
@@ -553,8 +553,8 @@ impl DrawingEditor {
                                 this.edit_datum(|d| d.area_size = v, cx)
                             }))))
                         })
-                        .when(area_size && sized, |e| e.child(div().text_size(noshape_ui::text_step(13.)).child(if d.area == 2 { "∅" } else { "" })).child(div().w(noshape_ui::length::field_sm()).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&d.size_a).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall().px(noshape_ui::typed_side(4.)))))
-                        .when(area_size && d.area == 3, |e| e.child(div().w(noshape_ui::length::field_sm()).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&d.size_b).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall().px(noshape_ui::typed_side(4.)))))
+                        .when(area_size && sized, |e| e.child(div().text_size(noshape_ui::text_step(13.)).child(if d.area == 2 { "∅" } else { "" })).child(div().w(noshape_ui::length::field_sm()).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&d.size_a).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).appearance(false).xsmall().px(noshape_ui::typed_side(4.)))))
+                        .when(area_size && d.area == 3, |e| e.child(div().w(noshape_ui::length::field_sm()).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&d.size_b).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).appearance(false).xsmall().px(noshape_ui::typed_side(4.)))))
                         .when(area_size && sized, |e| {
                             // Its precision ▾ (help datum: "Area size … with precision").
                             let cur = d.size_precision;
@@ -603,6 +603,8 @@ impl DrawingEditor {
                         .h(noshape_ui::md(26.))
                         .joined()
                         .gap(noshape_ui::between(4.))
+                        .when(noshape_ui::floating(), |d| d.pl(noshape_ui::text_inset()))
+                        .map(|d| noshape_ui::fold_title(d, noshape_ui::text_inset()))
                         .cursor_pointer()
                         .child(crate::ui::caret(open))
                         .child(div().flex_1().text_size(noshape_ui::text_step(13.)).child(crate::ui::user_text(name.clone())))
@@ -692,7 +694,7 @@ impl DrawingEditor {
                     };
                     // An emptied Label is red; the header's tooltip says why (live2 drw-datum-target-panel-tips s24-25).
                     let empty = r.label.read(cx).value().trim().is_empty();
-                    let label_row = h_flex().h(noshape_ui::md(26.)).gap(noshape_ui::after_name(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Label")).child(div().flex_1().border_b_1().border_color(if empty { noshape_ui::role::drawing_invalid_line() } else { blue }).map(noshape_ui::input_box).child(Input::new(&r.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).xsmall().px(noshape_ui::typed_side(4.))));
+                    let label_row = h_flex().h(noshape_ui::md(26.)).gap(noshape_ui::after_name(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Label")).child(div().flex_1().border_b_1().border_color(if empty { noshape_ui::role::drawing_invalid_line() } else { blue }).map(noshape_ui::input_box).child(Input::new(&r.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).appearance(false).xsmall().px(noshape_ui::typed_side(4.))));
                     // A Custom area's row is its Label only: no origin, no
                     // positions (live 1699 (e)).
                     if matches!(r.ann.kind, AnnotationKind::DatumTarget { area: DatumTargetArea::Custom, .. }) {
@@ -819,7 +821,7 @@ impl DrawingEditor {
                                                     .border_color(noshape_ui::rule(noshape_ui::role::border_field()))
                                                     .px(noshape_ui::spaced(4.))
                                                     .map(noshape_ui::input_box)
-                                                    .child(Input::new(&r.count).text_size(noshape_ui::text_step(13.33)).text_color(if has_origin { noshape_ui::role::text_label() } else { noshape_ui::role::border_control() }).appearance(false).xsmall().px(noshape_ui::typed_side(4.)).disabled(!has_origin)),
+                                                    .child(Input::new(&r.count).text_size(noshape_ui::text_step(13.33)).text_color(if has_origin { noshape_ui::ink(noshape_ui::role::text_label()) } else { noshape_ui::role::border_control().into() }).appearance(false).xsmall().px(noshape_ui::typed_side(4.)).disabled(!has_origin)),
                                             )
                                             .child(
                                                 div()

@@ -172,7 +172,7 @@ impl DrawingEditor {
                 .bg(rgba(c))
                 .border_1()
                 .border_color(if c == color { pal.accent } else { noshape_ui::role::border_field() })
-                .map(|d| noshape_ui::page_swatch(d, rgb_hex(c)))
+                .map(|d| noshape_ui::swatch_button(d, rgb_hex(c)))
                 .cursor_pointer()
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.pick_color(c, w, cx)))
         };
@@ -205,7 +205,7 @@ impl DrawingEditor {
         let mut body = v_flex().p(px(noshape_ui::side_room(10.))).gap(noshape_ui::between(8.));
         if mixer {
             // Live 712: the saturation / value square and the hue strip.
-            body = body.child(crate::color_mixer::mixer(&mix, |v: &mut Self| v.color_dlg.as_mut().map(|d| &mut d.mix), |v: &mut Self, c, window, cx| v.pick_color(c, window, cx), cx));
+            body = body.child(crate::color_mixer::mixer(&mix, noshape_ui::MIXER, |v: &mut Self| v.color_dlg.as_mut().map(|d| &mut d.mix), |v: &mut Self, c, window, cx| v.pick_color(c, window, cx), cx));
         } else {
             let mut grid = v_flex().gap(noshape_ui::between(2.));
             for (r, chunk) in palette().chunks(8).enumerate() {

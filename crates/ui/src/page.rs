@@ -1,6 +1,6 @@
 use crate::{badge, floating, list_item, paint, room, select_box, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, App, Bounds, Div, FontWeight, InteractiveElement as _, IntoElement, PathBuilder, Pixels, Stateful, Styled, Window, canvas, div, point, px};
+use gpui_kit::{AnyElement, App, Bounds, Div, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, PathBuilder, Pixels, Stateful, Styled, Window, canvas, div, point, px};
 use noshape_theme::Color;
 
 // A page of settings ("My account"): Classic gets each part back as it was.
@@ -172,11 +172,15 @@ pub fn page_line<E: Styled>(row: E) -> E {
     if floating() { row.border_color(paint(t().border.subtle)) } else { row }
 }
 
-/// A tab over one of the page's lists.
+const PAGE_TAB: &str = "page-tab";
+
+/// A tab over one of the page's lists, before its name is put in.
 pub fn page_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
     let t = t();
     let hover = paint(t.text.primary);
-    let tab = tab.h_full().px(px(t.space.xs)).flex().items_center().cursor_pointer().text_size(px(t.font.size.body)).font_weight(FontWeight(t.font.weight.medium)).border_b(px(t.space.xxs));
+    let fill = paint(t.state.hover);
+    let lit = div().w_full().h(px(t.size.sm.height)).rounded(px(t.size.sm.radius)).group_hover(PAGE_TAB, move |d| d.bg(fill));
+    let tab = tab.group(PAGE_TAB).relative().child(div().absolute().inset_0().flex().items_center().child(lit)).h_full().px(px(t.space.xs)).flex().items_center().cursor_pointer().text_size(px(t.font.size.body)).font_weight(FontWeight(t.font.weight.medium)).border_b(px(t.space.xxs));
     if on {
         return tab.border_color(paint(t.text.primary)).text_color(paint(t.text.primary));
     }

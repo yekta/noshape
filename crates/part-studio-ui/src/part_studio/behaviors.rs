@@ -3067,6 +3067,7 @@ impl PartStudioView {
                 .flex_none()
                 .rounded(noshape_ui::corner(4.))
                 .bg(bg)
+                .map(|d| noshape_ui::answering(d, dialog_open))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -3081,6 +3082,8 @@ impl PartStudioView {
             .size(noshape_ui::xs(18.))
             .flex_none()
             .mr(noshape_ui::spaced(19.))
+            .rounded(noshape_ui::corner(4.))
+            .map(|d| noshape_ui::answering(d, !pending))
             .child(crate::assets::icon("regen-play", 18., cx))
             .when(!pending, |d| d.opacity(noshape_ui::faded(0.4)))
             .when(pending, |d| {
@@ -3154,6 +3157,7 @@ impl PartStudioView {
                 .h_full()
                 .border_r_1()
                 .border_color(edge(i as usize))
+                .map(noshape_ui::sort_name)
                 .cursor_pointer()
                 .child(div().flex_1().pl(side(i as usize)).pr(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).child(label))
                 .child(div().size(noshape_ui::md(30.)).flex().items_center().justify_center().children(icon.map(|i| crate::ui::sort_mark(Some(desc), crate::ui::glyph(i, 20., pal.text)))))
@@ -3222,7 +3226,7 @@ impl PartStudioView {
                             })),
                     ),
             )
-            .child(h_flex().flex_none().mx(inset).h(noshape_ui::md(35.)).bg(noshape_ui::table_head(noshape_ui::role::surface_quiet())).border_b_1().border_color(line).child(head(0, "#", cx)).child(head(1, "Feature name", cx)).child(head(2, "Time", cx)))
+            .child(h_flex().flex_none().mx(inset).h(noshape_ui::md(35.)).bg(noshape_ui::table_head(noshape_ui::role::surface_quiet())).child(head(0, "#", cx)).child(head(1, "Feature name", cx)).child(head(2, "Time", cx)).map(|d| noshape_ui::line_across(d, line)))
             .child(div().id("rt-rows").mx(inset).max_h(noshape_ui::text_line(640.)).overflow_y_scroll().children(body))
             .child(
                 h_flex()

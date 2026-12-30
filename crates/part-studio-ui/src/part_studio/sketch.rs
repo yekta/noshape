@@ -5897,8 +5897,9 @@ impl PartStudioView {
                 .id("cm-filters")
                 .h(noshape_ui::md(30.))
                 .justify_between()
+                .map(|d| noshape_ui::fold_title(d, px(0.)))
                 .cursor_pointer()
-                .map(|d| noshape_ui::line_inside(d, noshape_ui::role::border_subtle()))
+                .when(!noshape_ui::floating(), |d| noshape_ui::line_inside(d, noshape_ui::role::border_subtle()))
                 .child(div().text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::semibold()).child("Filters"))
                 .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_primary()))
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.cm_update(cx, |c| c.collapsed = !c.collapsed))),
@@ -9071,7 +9072,12 @@ impl PartStudioView {
         // Undo / Redo 70 and Extrude / Revolve 72 (that set collapses only
         // under 568 px), plus "Search tools…" 173 and 7; room = window − 40.
         let wider = noshape_ui::toolbar_set_gap() - 4.;
-        let sets = [(470., 56.), (298., 56.), (38., 38.), (480., 56.)].map(|(open, shut): (f32, f32)| (open + wider, shut + wider));
+        // Each split tool's arrow is wider by this than Onshape's.
+        let arrow = crate::ui::tool_caret_w() - 18.;
+        let arrows = |sets: [&[&[Tool]]; 2]| arrow * sets.iter().flat_map(|s| s.iter()).filter(|g| g.len() > 1).count() as f32;
+        let (draw, modify) = (470. + arrows([DRAW_TOOLS, USE_TOOLS]), 298. + arrows([EDIT_TOOLS, INSERT_TOOLS]));
+        let shut = 56. + arrow;
+        let sets = [(draw, shut), (modify, shut), (38., 38.), (480., shut)].map(|(open, shut): (f32, f32)| (open + wider, shut + wider));
         let fixed = 70. + 72. + wider + crate::ui::search_tools_w() + 7.;
         let k = (0..=sets.len())
             .rev()

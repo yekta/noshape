@@ -475,7 +475,7 @@ fn every_box_of_the_part_studio_stands_on_the_scale(cx: &mut TestAppContext) {
         let theme = gpui_kit::component::Theme::global_mut(cx);
         (theme.menu, theme.tip) = (Some(noshape_ui::popup_menu_look()), Some(crate::os_menu::plain_tip()));
     });
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).above_tabs(px(noshape_ui::page_end()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).above_tabs(px(noshape_ui::page_end()));
     draw(cx, window);
     // Search field, rows, divider and rollback bar begin and end together.
     let list = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature-list").expect("the feature list");
@@ -566,7 +566,7 @@ fn every_name_field_stands_on_the_scale(cx: &mut TestAppContext) {
             v.start_folder_rename(id, w, cx);
         }),
     ];
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).above_tabs(px(noshape_ui::page_end()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).above_tabs(px(noshape_ui::page_end()));
     for (k, (what, open)) in names.into_iter().enumerate() {
         let (window, view, _, _) = block_part(cx, &format!("new-look-names-{k}"));
         draw(cx, window);
@@ -591,7 +591,7 @@ fn every_box_of_an_open_sketch_stands_on_the_scale(cx: &mut TestAppContext) {
         let theme = gpui_kit::component::Theme::global_mut(cx);
         (theme.menu, theme.tip) = (Some(noshape_ui::popup_menu_look()), Some(crate::os_menu::plain_tip()));
     });
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).above_tabs(px(noshape_ui::page_end()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).above_tabs(px(noshape_ui::page_end()));
     draw(cx, window);
     ruler.measure_hovered(cx, window, "the sketch", draw);
     ruler.measure_tools(cx, window, draw);
@@ -616,7 +616,7 @@ fn every_box_of_the_sketchs_dialogs_stands_on_the_scale(cx: &mut TestAppContext)
     if !in_theme("every_box_of_the_sketchs_dialogs_stands_on_the_scale") {
         return;
     }
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).above_tabs(px(noshape_ui::page_end()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).above_tabs(px(noshape_ui::page_end()));
     for (what, tool) in [("Text", Tool::Text), ("Insert image", Tool::InsertImage), ("Insert DXF or DWG", Tool::InsertDxf)] {
         let (window, view) = sketch_beside_drawings(cx, &format!("new-look-sketch-{tool:?}"), tool);
         cx.update(|cx| {
@@ -668,6 +668,26 @@ fn insert_dxfs_list_has_room_in_the_smallest_window(cx: &mut TestAppContext) {
     assert!(units.top() >= list.bottom(), "{units:?} under {list:?}");
 }
 
+/// In the smallest window the picture of a library's image gets smaller, so that Done keeps its distance from it.
+#[gpui::test]
+fn insert_images_done_keeps_clear_of_the_picture_in_the_smallest_window(cx: &mut TestAppContext) {
+    if !in_theme("insert_images_done_keeps_clear_of_the_picture_in_the_smallest_window") {
+        return;
+    }
+    let (window, _view) = sketch_beside_drawings(cx, "new-look-image-small-window", Tool::InsertImage);
+    draw(cx, window);
+    let at = |cx: &mut TestAppContext, id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let whole = at(cx, "sel-lib-image-picture").size.height;
+    // The picker itself leaves the window's foot to the app's tabs.
+    VisualTestContext::from_window(window, cx).simulate_resize(noshape_ui_test_support::ruler::SMALLEST);
+    draw(cx, window);
+    draw(cx, window);
+    let (panel, picture, done) = (at(cx, "select-item-panel"), at(cx, "sel-lib-image-picture"), at(cx, "sel-lib-image-done"));
+    assert!(done.top() - picture.bottom() >= noshape_ui::spaced(8.), "{done:?} touches {picture:?}");
+    assert!(done.bottom() <= panel.bottom(), "{done:?} is cut by {panel:?}");
+    assert!(picture.size.height >= px(60.) && picture.size.height <= whole, "{picture:?} of {whole:?}");
+}
+
 #[gpui::test]
 fn every_box_of_the_document_pickers_stands_on_the_scale(cx: &mut TestAppContext) {
     if !in_theme("every_box_of_the_document_pickers_stands_on_the_scale") {
@@ -685,7 +705,7 @@ fn every_box_of_the_document_pickers_stands_on_the_scale(cx: &mut TestAppContext
             v.open_env_picker(w, cx);
         }),
     ];
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).above_tabs(px(noshape_ui::page_end()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).above_tabs(px(noshape_ui::page_end()));
     for (k, (what, open)) in pickers.into_iter().enumerate() {
         let (window, view, _, _) = block_part(cx, &format!("new-look-picker-{k}"));
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| (open(v, w, cx), cx.notify()))).unwrap();
@@ -715,7 +735,7 @@ fn frames_sketch_picker_stands_a_cards_gap_from_its_dialog(cx: &mut TestAppConte
     let (dialog, picker) = (at(cx, "feature-dialog"), at(cx, "select-item-panel"));
     let gap = f32::from(picker.left() - dialog.right());
     assert!((gap - f32::from(noshape_ui::card_gap(1.))).abs() <= noshape_ui::t().size.border, "{gap} px between {dialog:?} and {picker:?}");
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).above_tabs(px(noshape_ui::page_end()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).above_tabs(px(noshape_ui::page_end()));
     ruler.measure_sources(cx, window, "Select sketch", draw);
     ruler.assert_on_scale();
 }
@@ -733,7 +753,7 @@ fn the_dialogs_with_tabs_stand_on_the_scale_in_every_language(cx: &mut TestAppCo
         ("Curve/surface analysis", |v, w, cx| v.toggle_analysis_tool(ToolKind::CurveSurface, w, cx)),
         ("Draft", |v, w, cx| v.toggle_analysis_tool(ToolKind::Draft, w, cx)),
     ];
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).above_tabs(px(noshape_ui::page_end()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).above_tabs(px(noshape_ui::page_end()));
     for (k, (what, open)) in dialogs.into_iter().enumerate() {
         let (window, view, top, _) = block_part(cx, &format!("new-look-languages-{k}"));
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| (v.selection = vec![top.clone()], open(v, w, cx), cx.notify()))).unwrap();
@@ -779,7 +799,7 @@ type OpenDialog = fn(&mut PartStudioView, &mut Window, &mut Context<PartStudioVi
 
 /// Opens each of `dialogs` over a part of its own with a configuration, and measures it with the pointer on every item.
 fn assert_dialogs_on_scale(cx: &mut TestAppContext, name: &str, dialogs: &[(&str, OpenDialog)]) {
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).above_tabs(px(noshape_ui::page_end()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).above_tabs(px(noshape_ui::page_end()));
     let mut unopened = Vec::new();
     for (k, (what, open)) in dialogs.iter().enumerate() {
         let (window, view, top, _) = block_part(cx, &format!("{name}-{k}"));
@@ -924,7 +944,7 @@ fn every_box_of_export_stands_on_the_scale(cx: &mut TestAppContext) {
         return;
     }
     let (window, _, _, _) = block_part(cx, "new-look-export-scale");
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).above_tabs(px(noshape_ui::page_end()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).above_tabs(px(noshape_ui::page_end()));
     for (what, assembly) in [("Export", false), ("An assembly's Export", true)] {
         let run: crate::part_studio::export::RunExport = std::rc::Rc::new(|_, _, _, _| {});
         cx.update_window(window, |_, w, cx| {
@@ -1351,5 +1371,46 @@ fn the_configurations_boxs_switches_end_their_rows(cx: &mut TestAppContext) {
         vcx.simulate_click(point((text.right() + track.left()) / 2., row.center().y), gpui_kit::Modifiers::default());
         let on = vcx.update(|_, cx| view.read(cx).config_values.0.get(id).cloned());
         assert_eq!(on.as_deref(), Some("true"), "a click on the row of {id} turns it on");
+    }
+}
+
+/// A configuration input's one-letter name and a configured value without text open on a double click in the middle
+/// of what is drawn: the name's own room, the value's whole cell.
+#[gpui::test]
+fn a_short_name_and_an_empty_value_open_with_a_double_click(cx: &mut TestAppContext) {
+    if !in_theme("a_short_name_and_an_empty_value_open_with_a_double_click") {
+        return;
+    }
+    let (window, view) = studio_with_variables(cx, "cfg-empty-value", &[("width", "30 mm")]);
+    let (input, row) = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let id = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.type_id == "assignVariable")).map(|f| f.id).expect("the variable");
+            let mut input = String::new();
+            v.edit_config("Configure", cx, |ps| {
+                input = noshape_ops::config::add_input(ps, "List");
+                noshape_ops::config::rename_input(ps, &input, "I".into());
+                noshape_ops::config::configure_parameter(ps, id, "lengthValue", &input);
+            });
+            let row = match v.studio(cx).and_then(|s| s.configuration.inputs.first()).map(|i| &i.kind) {
+                Some(noshape_model::configuration::ConfigInputKind::List { options, .. }) => options[0].id.clone(),
+                _ => panic!("the list input"),
+            };
+            v.edit_config("Empty", cx, |ps| noshape_ops::config::set_configured_text(ps, 0, &row, String::new()));
+            v.right_panel = Some(crate::part_studio::config_panel::RightPanel::Configurations);
+            (input, row)
+        })
+    });
+    draw(cx, window);
+    let least = px(noshape_ui::t().size.xs.height) - px(0.01);
+    for (drawn, key) in [(format!("cfgtxt-in-name-{input}"), format!("in-name-{input}")), (format!("cpv-cp-0-{row}"), format!("cp-0-{row}"))] {
+        let area = VisualTestContext::from_window(window, cx).debug_bounds(drawn.clone().leak()).unwrap_or_else(|| panic!("{drawn} is drawn"));
+        assert!(area.size.width >= least && area.size.height >= least, "{drawn} is {area:?}");
+        double_click_at(cx, window, area.center());
+        assert_eq!(view.read_with(cx, |v, _| v.ui.cfg_editing.clone()), Some(key), "a double click in the middle of {area:?}");
+        view.update(cx, |v, cx| {
+            v.ui.cfg_editing = None;
+            cx.notify();
+        });
+        draw(cx, window);
     }
 }

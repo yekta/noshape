@@ -9,6 +9,7 @@ use super::flat_view::{FlatPick, FlatView, FlatViewEvent};
 use crate::os_menu::{OsMenu, OsMenuItem};
 use crate::os_ui::OsDropdownExt as _;
 use crate::theme::p;
+use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -925,6 +926,8 @@ impl PartStudioView {
                         .border_b_1()
                         .border_color(grid)
                         .bg(head)
+                        .map(noshape_ui::table_name)
+                        .map(|d| noshape_ui::fold_title(d, px(0.)))
                         .cursor_pointer()
                         // os-icon-xsmall expanded / collapsed: a 10 x 5 px chevron.
                         .child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text)))
@@ -945,7 +948,7 @@ impl PartStudioView {
         // editable (white).
         let bend_cols: [(&str, f32); 6] = [("#", 60.), ("Name", 140.), ("Radius", 140.), ("Angle(deg)", 140.), ("Bend direction", 140.), ("K Factor", 140.)];
         let col_head = |t: u8, c: usize| if hover.is_some_and(|h| h.0 == t && h.2 == c && c > 0) { noshape_ui::role::border_subtle() } else { head };
-        let bend_head = h_flex().border_l_1().border_color(grid).children(bend_cols.iter().enumerate().map(|(c, (n, w))| {
+        let bend_head = h_flex().border_l_1().border_color(grid).map(noshape_ui::table_top).children(bend_cols.iter().enumerate().map(|(c, (n, w))| {
             let label: SharedString = if *n == "Radius" { format!("Radius({unit})").into() } else { (*n).into() };
             // Live (qa5-sm-091): the header's tooltip spaces the unit out.
             let tip = if *n == "Radius" { format!("Radius ({unit})") } else { n.replace("(deg)", " (deg)") };
@@ -1103,6 +1106,7 @@ impl PartStudioView {
         let joint_head = h_flex()
             .border_l_1()
             .border_color(grid)
+            .map(noshape_ui::table_top)
             .child(cell(140., head, true, "Name".into(), None).tooltip(crate::ui::tooltip("Name")))
             .child(cell(140., col_head(1, 1), true, "Type".into(), None).tooltip(crate::ui::tooltip("Type")))
             .child(cell(140., col_head(1, 2), true, "Style".into(), None).tooltip(crate::ui::tooltip("Style")));
@@ -1323,7 +1327,7 @@ impl PartStudioView {
 /// Chrome's classic horizontal scrollbar under a table wider than the
 /// panel (live sm-091: a 15 px `#fcfcfc` track, ◂ / ▸ buttons, a 9 px
 /// round `#8b8b8b` thumb); none when everything fits. `tall`: the height
-/// while the pointer is over it.
+/// while the pointer is over it. The new look has the thin bar of every list.
 pub(super) fn h_scrollbar(handle: &ScrollHandle, height: f32, tall: f32, cx: &mut Context<PartStudioView>) -> Option<AnyElement> {
     let (view_w, max) = (f32::from(handle.bounds().size.width), f32::from(handle.max_offset().x));
     if max <= 0.5 || view_w <= 0.0 {
@@ -1333,6 +1337,9 @@ pub(super) fn h_scrollbar(handle: &ScrollHandle, height: f32, tall: f32, cx: &mu
         }
         return None;
     }
+    if noshape_ui::floating() {
+        return Some(div().h(px(height)).w_full().relative().horizontal_scrollbar(handle).into_any_element());
+    }
     let off = -f32::from(handle.offset().x);
     let track = (view_w - 30.0 - 6.0).max(10.0);
     let thumb = (track * view_w / (view_w + max)).max(20.0);
@@ -1340,7 +1347,7 @@ pub(super) fn h_scrollbar(handle: &ScrollHandle, height: f32, tall: f32, cx: &mu
     let ink = noshape_ui::role::part_studio_scroll_thumb();
     let step = |id: &'static str, glyph: &'static str, d: f32| {
         let h = handle.clone();
-        div().id(id).w(noshape_ui::text_width(15.)).h_full().flex().items_center().justify_center().when(noshape_ui::floating(), |d| d.hover(|d| d.bg(noshape_ui::paint(noshape_ui::t().state.hover)))).child(crate::ui::glyph(glyph, 9., ink)).on_click(move |_, window, _| {
+        noshape_ui::scroll_arrow(div().id(id), crate::ui::glyph(glyph, 9., ink)).on_click(move |_, window, _| {
             let o = h.offset();
             h.set_offset(point(o.x - px(d), o.y));
             window.refresh();

@@ -1216,8 +1216,9 @@ impl AssemblyView {
                     .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::TopLeft, &whole, window, cx)),
             );
         // New: the rows, the fields and the split button begin and end where the filter box under them does, and the names
-        // start on the line of "Instances".
+        // start on the line of "Instances". The title and each setting are as high as in a Part Studio's box.
         let new = noshape_ui::floating();
+        let row_h = px(noshape_ui::setting_row(28.));
         let name_side = |own: f32| if new { noshape_ui::text_inset() } else { noshape_ui::spaced(own) };
         let mut col = v_flex()
             .flex_none()
@@ -1227,7 +1228,8 @@ impl AssemblyView {
             .border_b_1()
             .border_color(pal.border)
             .map(noshape_ui::list_group)
-            .child(h_flex().h(noshape_ui::md(30.)).justify_between().child(div().debug_selector(|| "acfgbox-title".into()).pl(name_side(0.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations")).child(split.debug_selector(|| "acfgbox-split".into())));
+            .when(new, |d| d.pt(px(0.)).gap_0().pb(px(noshape_ui::row_gap(0.) / 2.)))
+            .child(h_flex().h(if new { row_h } else { noshape_ui::md(30.) }).pb(px(noshape_ui::row_gap(0.))).justify_between().child(div().debug_selector(|| "acfgbox-title".into()).pl(name_side(0.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations")).child(split.debug_selector(|| "acfgbox-split".into())));
         // Visibility conditions: hidden inputs and options don't show.
         let (shown, effective) = cfg.inputs_only().visibility(&self.ui.config_values);
         for (input, vis) in cfg.inputs.iter().zip(&shown) {
@@ -1257,7 +1259,7 @@ impl AssemblyView {
                     if noshape_ui::switches() {
                         let name = div().debug_selector(|| format!("acfgbox-label-{}", input.id)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(crate::ui::user_text(input.name.clone()));
                         let row = crate::ui::os_checkbox_focused(id.clone(), name, on, false).debug_selector(move || id.to_string()).on_click(click);
-                        col = col.child(row);
+                        col = col.child(h_flex().min_h(row_h).child(row));
                         continue;
                     }
                     crate::ui::os_checkbox(id, "", on).on_click(click).into_any_element()
@@ -1266,7 +1268,7 @@ impl AssemblyView {
             };
             col = col.child(
                 h_flex()
-                    .min_h(noshape_ui::md(28.))
+                    .min_h(if new { row_h } else { noshape_ui::md(28.) })
                     .gap(noshape_ui::between(4.))
                     .child(div().debug_selector(|| format!("acfgbox-label-{}", input.id)).flex_none().pl(name_side(3.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).truncate().child(crate::ui::user_text(input.name.clone())))
                     .child(div().debug_selector(|| format!("acfgbox-field-{}", input.id)).flex_1().min_w_0().child(control)),

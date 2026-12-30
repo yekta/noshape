@@ -557,8 +557,8 @@ impl AddItemsDialog {
                 .pl(noshape_ui::room(6.))
                 .gap(noshape_ui::room(4.))
                 .cursor_pointer()
-                .border_b_1()
-                .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
+                .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_well()))
+                .map(|d| noshape_ui::fold_title(d, noshape_ui::room(6.)))
                 .child(crate::ui::glyph("chevron-left", 14., pal.text))
                 .child(div().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(pal.text).child(match (filter, &query) {
                     (Some(c), _) => FILTERS[c].0.to_string(),

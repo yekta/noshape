@@ -85,6 +85,8 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
                 .when(newer, |d| d.mt(px(noshape_ui::row_gap(0.))))
                 .h(noshape_ui::md(32.))
                 .gap(noshape_ui::between(6.))
+                .when(newer, |d| d.pl(noshape_ui::text_inset()))
+                .map(|d| noshape_ui::fold_title(d, noshape_ui::text_inset()))
                 .cursor_pointer()
                 .child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 14., pal.text)))
                 .child(div().text_size(noshape_ui::text_step(14.)).when(newer, |d| d.font_weight(noshape_ui::medium())).text_color(pal.text).child(title))

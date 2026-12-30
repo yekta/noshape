@@ -232,10 +232,14 @@ impl ReferencePanel {
 /// A document's row: its checkbox and Version graph on Selective update.
 fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: ReferenceRow, selective: bool, on: &impl Fn(ReferenceAct) -> F, cx: &App) -> AnyElement {
     let (box_name, graph_name) = (r.name.clone(), r.name.clone());
+    let new = noshape_ui::floating();
     h_flex()
+        .id(SharedString::from(format!("rm-row-{i}")))
         .h(noshape_ui::lg(40.))
-        .my(noshape_ui::spaced(2.))
+        .when(!new, |d| d.my(noshape_ui::spaced(2.)))
         .flex_none()
+        .map(|d| noshape_ui::picture_row(d, 3., selective))
+        .when(new && selective, |d| d.on_click(on(ReferenceAct::Check(i))))
         .debug_selector(move || format!("rm-row-{i}"))
         .when(selective, |d| {
             d.child(
@@ -251,7 +255,7 @@ fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: Referen
                         .bg(if r.checked { noshape_ui::role::accent_fill() } else { noshape_ui::role::surface_panel() })
                         .when(r.checked, |d| d.child(Icon::new(IconName::Check).size(noshape_ui::length::glyph_xs()).text_color(noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
                         .map(|d| noshape_ui::check_frame(d, r.checked))
-                        .on_click(on(ReferenceAct::Check(i))),
+                        .when(!new, |d| d.on_click(on(ReferenceAct::Check(i)))),
                 ),
             )
         })
@@ -269,12 +273,13 @@ fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: Referen
         )
         .children(r.mark.map(|m| m.render(i, cx)))
         .when(selective, |d| {
+            let graph = on(ReferenceAct::Graph(i));
             d.child(
                 div()
                     .id(SharedString::from(format!("rm-graph-{i}")))
                     .debug_selector(move || format!("rm-graph-{i}"))
                     .map(|e| crate::ui_script::mark(e, || format!("button:Version graph:{graph_name}")))
-                    .mr(noshape_ui::spaced(21.))
+                    .when(!new, |d| d.mr(noshape_ui::spaced(21.)))
                     .size(noshape_ui::item_height(30.))
                     .flex()
                     .items_center()
@@ -286,7 +291,12 @@ fn row<F: Fn(&ClickEvent, &mut Window, &mut App) + 'static>(i: usize, r: Referen
                     .map(|d| noshape_ui::pane_push(d, true))
                     .tooltip(crate::ui::tooltip("Version graph"))
                     .child(crate::ui::glyph("version-graph", 20., noshape_ui::role::text_primary()))
-                    .on_click(on(ReferenceAct::Graph(i))),
+                    .on_click(move |e, window, cx| {
+                        if new {
+                            cx.stop_propagation();
+                        }
+                        graph(e, window, cx);
+                    }),
             )
         })
         .into_any_element()

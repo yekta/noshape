@@ -62,10 +62,16 @@ fn begins_in([from, over, to, under]: Box4, text: Box4) -> bool {
 }
 
 impl Ruler {
-    /// The fills of the fields, to know a field from a button.
-    pub fn fields(mut self, fills: Vec<Hsla>) -> Self {
-        self.field_fills = fills;
+    /// The fills of the fields, to know a field from a button, and the grey of their names.
+    pub fn fields(mut self, fills: Vec<Hsla>, label: Hsla) -> Self {
+        (self.field_fills, self.label) = (fills, Some(label));
         self
+    }
+
+    /// Where the frame's texts in a label's grey stand.
+    pub(super) fn note_labels(&mut self, inks: Vec<(String, Bounds<Pixels>, Hsla)>) {
+        let label = self.label;
+        self.labels = inks.into_iter().filter(|(_, _, ink)| label.is_some_and(|l| same_colour(l, *ink))).map(|(_, at, _)| at).collect();
     }
 
     fn note(&mut self, rule: &'static str, what: &str, at: String) {
@@ -106,6 +112,9 @@ impl Ruler {
         let pointer: Vec<_> = pointer.iter().map(|b| place(*b)).collect();
         self.measure_tabs(&shapes, &texts, &pointer, &panels, &card, what);
         self.measure_switch_rows(&shapes, &texts, &card, what);
+        for (_, tabs) in areas.iter().filter(|(n, _)| n == "source-tabs") {
+            self.measure_under_sources(place(*tabs), &shapes, &texts, what);
+        }
         self.measure_fields(&shapes, &texts, &card, what);
     }
 
@@ -188,6 +197,16 @@ impl Ruler {
         }
     }
 
+    /// What comes first under a dialog's switch between documents, its name or a box, keeps a line's room from it.
+    fn measure_under_sources(&mut self, tabs: Box4, shapes: &[Shape], texts: &[Words], what: &str) {
+        let below = |p: &Box4| middle(*p) > tabs[3] && p[0] >= tabs[0] - EVEN && p[2] <= tabs[2] + EVEN;
+        let boxes = shapes.iter().map(|s| s.place).filter(|p| high(*p) >= 17.5);
+        let first = boxes.chain(texts.iter().map(|t| t.place)).filter(below).map(|p| p[1] - tabs[3]).fold(f32::MAX, f32::min);
+        if first < super::LINE_ROOM - EVEN {
+            self.note("something closer than 8 px under a dialog's document switch", what, format!("{first:.1} under {:.0}", tabs[3]));
+        }
+    }
+
     /// Switches right under each other stand one row and the gap between two items apart.
     fn measure_switch_rows(&mut self, shapes: &[Shape], texts: &[Words], card: &dyn Fn(usize, Box4) -> Option<(usize, Box4)>, what: &str) {
         let [track_wide, track_high] = SWITCH;
@@ -230,6 +249,9 @@ impl Ruler {
             let own = field.place;
             let inside = texts.iter().filter(|t| t.at > field.at && begins_in(own, t.place) && t.text.chars().any(char::is_alphanumeric) && card(t.at, t.place).is_none_or(|(on, _)| on < field.at)).min_by(|a, b| a.place[0].total_cmp(&b.place[0]));
             if let Some(t) = inside {
+                if self.labels.iter().any(|b| [b.left(), b.top(), b.right(), b.bottom()].map(f32::from).iter().zip(t.place).all(|(a, b)| (a - b).abs() < 0.1)) {
+                    self.note("a value in its field in the grey of a label", what, format!("{:?} at {:.0},{:.0}", t.text, own[0], own[1]));
+                }
                 let from = t.place[0] - own[0];
                 let centred = (from - (own[2] - t.place[2])).abs() < 2.;
                 // Classed by its line's start: a chosen part's chip stands in the field with a corner of its own.

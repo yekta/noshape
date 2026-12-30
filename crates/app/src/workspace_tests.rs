@@ -504,7 +504,7 @@ fn every_box_of_the_document_window_stands_on_the_scale(cx: &mut TestAppContext)
     let (w, ws, [part, _, _, active]) = workspace(cx, "on-scale");
     // The app gives the library's menus our look at its start.
     cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).menu = Some(noshape_ui::popup_menu_look()));
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).over_tabs(px(noshape_ui::page_end()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).over_tabs(px(noshape_ui::page_end()));
     ruler.measure(cx, w, "a Variable Studio");
     cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| ws.activate(part, window, cx))).unwrap();
     draw(cx, w);
@@ -567,7 +567,7 @@ fn every_box_of_the_import_dialog_stands_on_the_scale(cx: &mut TestAppContext) {
         return;
     }
     cx.update(gpui_kit::init);
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).over_tabs(px(noshape_ui::page_end()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).over_tabs(px(noshape_ui::page_end()));
     for files in [&["a.step"][..], &["a.stl"], &["a.igs"], &["a.step", "b.stl"]] {
         let w = dialog_window(cx);
         let paths = files.iter().map(std::path::PathBuf::from).collect();
@@ -591,7 +591,7 @@ fn every_box_of_move_to_document_stands_on_the_scale(cx: &mut TestAppContext) {
     cx.update_window(w, |_, window, cx| crate::doc_dialogs::move_to_document(doc, vec![a], window, cx)).unwrap();
     cx.run_until_parked();
     draw(cx, w);
-    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills()).over_tabs(px(noshape_ui::page_end()));
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills()).fields(noshape_ui::field_fills(), noshape_ui::label_ink()).standing(noshape_ui::standing_fills()).over_tabs(px(noshape_ui::page_end()));
     ruler.measure(cx, w, "Move to document");
     ruler.measure_sources(cx, w, "Move to document", draw);
     ruler.assert_on_scale();
@@ -1204,7 +1204,7 @@ fn in_the_new_look_imports_tiles_end_with_its_buttons(cx: &mut TestAppContext) {
     let mut vcx = VisualTestContext::from_window(d, cx);
     let mut at = |id: &'static str| vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
     let [first, last, check, cancel] = ["imp-single", "imp-flatten", "imp-yup", "modal-cancel"].map(&mut at);
-    assert_eq!((first.left(), last.right()), (check.left(), cancel.right()));
+    assert_eq!((first.left(), last.right()), (check.left() + noshape_ui::text_inset(), cancel.right()));
     assert_eq!((first.size.width, first.size.height), (last.size.width, last.size.height));
     let note = at("imp-flatten-note");
     assert!(last.bottom() - note.bottom() >= px(noshape_ui::t().space.md), "the small text stands clear of its card: {note:?} {last:?}");

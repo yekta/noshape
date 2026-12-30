@@ -1560,7 +1560,7 @@ impl FeatureDialog {
             .justify_center()
             .map(|d| {
                 if on {
-                    return d.child(div().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::border_control()).child("DONE"));
+                    return noshape_ui::word_button(d.child(div().text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::border_control()).child("DONE")));
                 }
                 noshape_ui::line_icon(d, crate::ui::glyph("reorder-items-button", 16., noshape_ui::role::text_quiet()))
             })
@@ -3861,7 +3861,7 @@ impl FeatureDialog {
                         .hover(|d| d.bg(noshape_ui::button_pointed(pal.panel_hover)))
                         .cursor_pointer()
                         .text_size(noshape_ui::text_step(14.))
-                        .text_color(pal.text_muted)
+                        .text_color(if noshape_ui::floating() { pal.text } else { pal.text_muted })
                         .map(noshape_ui::pane_button)
                         .child(crate::ui::spec_text(spec.label))
                         // Live's runner clicks a button by its text (rc68-curve-input: Process).
@@ -4543,7 +4543,7 @@ impl FeatureDialog {
                                     return d.children(chips);
                                 }
                                 let picking = if error.is_some() { noshape_ui::Picking::Error } else if active || cs_open { noshape_ui::Picking::Active } else { noshape_ui::Picking::No };
-                                d.gap(px(noshape_ui::label_gap())).child(noshape_ui::picks_box(SharedString::from(format!("picks-{path}")), picking, chips))
+                                d.group(noshape_ui::PICKS).gap(px(noshape_ui::label_gap())).child(noshape_ui::picks_box(SharedString::from(format!("picks-{path}")), picking, chips))
                             })
                             .when(can_reorder, |d| d.child(self.reorder_button(path, cx)))
                             .on_hover({
@@ -4671,7 +4671,7 @@ impl FeatureDialog {
                             if items == 0 { noshape_ui::md(empty) } else { noshape_ui::text_line(26.) }
                         })
                         .when(items == 0 && noshape_ui::floating(), |d| d.justify_center())
-                        .map(|d| noshape_ui::group_box(d, active, active || inner_active, error))
+                        .map(|d| noshape_ui::answering(noshape_ui::group_box(d, active, active || inner_active, error), active))
                         .cursor_pointer()
                         .child(div().debug_selector(|| format!("qh-{path}")).track_focus(&arr_focus).px(noshape_ui::box_title_side(6., 0.)).when(items == 0, |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33))).when(items > 0, |d| d.pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(9.))).text_color(pal.text_muted).child(crate::ui::spec_text(s.label)));
                     // Arrays may be reordered (live: unless PREVENT_ARRAY_REORDER)
@@ -4830,6 +4830,7 @@ impl FeatureDialog {
                             .text_size(noshape_ui::text_step(10.5))
                             .font_weight(noshape_ui::semibold())
                             .text_color(noshape_ui::role::part_studio_clear())
+                            .map(noshape_ui::word_button)
                             .cursor_pointer()
                             .child("CLEAR")
                             .tooltip(crate::ui::tooltip("Clear all items"))
@@ -4907,6 +4908,7 @@ impl FeatureDialog {
                                         .text_size(noshape_ui::text_step(11.))
                                         .font_weight(noshape_ui::bold())
                                         .text_color(noshape_ui::role::text_label())
+                                        .map(noshape_ui::word_button)
                                         .cursor_pointer()
                                         .tooltip(crate::ui::tooltip("Clear all items"))
                                         .child("CLEAR")
@@ -4949,6 +4951,8 @@ impl FeatureDialog {
                                         h_flex()
                                             .id(SharedString::from(format!("fold-{path}-{k}")))
                                             .gap(noshape_ui::between(4.))
+                                            .when(noshape_ui::floating(), |d| d.flex_1().min_w_0())
+                                            .map(noshape_ui::fold_row)
                                             .cursor_pointer()
                                             .tooltip(crate::ui::tooltip(format!("{title} (click to {})", if closed { "expand" } else { "collapse" })))
                                             .child(crate::ui::fold_arrow(!closed, crate::ui::glyph(if closed { "expander-right" } else { "expander-down" }, 10., pal.text)))
@@ -4969,7 +4973,7 @@ impl FeatureDialog {
                                             .cursor_pointer()
                                             .group("field-x")
                                             // Live (dialogs/extrude-03): Onshape's × glyph, 7 px ink, #666.
-                                            .map(|d| if noshape_ui::floating() { crate::os_ui::chip_x(d, px(0.)) } else { d.child(crate::ui::glyph("ui-clear", 9., crate::theme::p().icon_tertiary).group_hover("field-x", |s| s.text_color(pal.error))) })
+                                            .map(|d| if noshape_ui::floating() { crate::os_ui::row_x(d) } else { d.child(crate::ui::glyph("ui-clear", 9., crate::theme::p().icon_tertiary).group_hover("field-x", |s| s.text_color(pal.error))) })
                                             // The entry taking its place has its selection field active (live cl100-delete-row s20: Frames).
                                             .on_click({
                                                 let rm = remove(k);

@@ -1,7 +1,7 @@
 //! What the ruler leaves out, and that the same fault in plain sight is still a fault.
 
 use super::*;
-use gpui::{ContentMask, Edges, white};
+use gpui::{ContentMask, Edges, InteractiveElement, ParentElement, StatefulInteractiveElement, Styled, div, white};
 
 const FIELD: [f32; 4] = [8., 40., 284., 32.];
 
@@ -230,7 +230,138 @@ fn a_pages_sheet_is_no_dialog_however_many_layers_its_shadow_has() {
     assert_eq!(over_the_sheet(vec![sheet, sheet, dialog, dialog]), [dialog, dialog]);
 }
 
+/// What the ruler says of a checkbox at 100..113 whose label's lines are 21 high and begin at `top`.
+fn checks(top: f32) -> usize {
+    let mut check = shape(1, [12., 100., 13., 13.], 4.);
+    (check.border_color, check.border_widths) = (gpui::black(), Edges::all(ScaledPixels(1.)));
+    let mut ruler = ruler();
+    ruler.measure_checks(&on_card(vec![PaintedItem::Quad(check), text("Import appearances", [33., top, 120., 21.]), text("of every file", [33., top + 21., 90., 21.])]), 1., "test");
+    ruler.checks.len()
+}
+
+#[test]
+fn a_checkbox_stands_in_the_middle_of_its_labels_first_line() {
+    assert_eq!(checks(96.), 0);
+    assert_eq!(checks(108.), 1, "12 px over it, as in the Import dialog");
+}
+
+struct TwoRows;
+
+impl gpui::Render for TwoRows {
+    fn render(&mut self, _: &mut gpui::Window, _: &mut gpui::Context<Self>) -> impl gpui::IntoElement {
+        let row = |name: &'static str| div().id(name).debug_selector(move || name.into()).w(px(200.)).h(px(32.)).child(name);
+        div()
+            .child(row("lit").cursor_pointer().hover(|d| d.bg(gpui::black())))
+            .child(row("dead").cursor_pointer())
+            .child(div().id("line").debug_selector(|| "line".into()).w(px(200.)).h(px(32.)).cursor_pointer().hover(|d| d.underline()).child("line"))
+            .child(row("chosen").cursor_pointer().bg(gpui::blue()))
+            .child(row("words"))
+    }
+}
+
+#[gpui::test]
+fn a_row_with_the_hand_that_stays_as_it_is_is_a_fault(cx: &mut TestAppContext) {
+    let window = cx.add_window(|_, _| TwoRows).into();
+    cx.run_until_parked();
+    let mut ruler = ruler().standing(vec![gpui::blue()]);
+    ruler.measure_under_pointer(cx, window, "test", None, redraw);
+    assert_eq!(ruler.unlit.into_keys().collect::<Vec<_>>(), ["dead \"dead\", 200 × 32"]);
+}
+
+struct SmallTargets;
+
+impl gpui::Render for SmallTargets {
+    fn render(&mut self, _: &mut gpui::Window, _: &mut gpui::Context<Self>) -> impl gpui::IntoElement {
+        let target = |id: &'static str, wide: f32, high: f32| div().id(id).flex_none().w(px(wide)).h(px(high)).on_click(|_, _, _| {});
+        let out_of_sight = div().w(px(100.)).h(px(20.)).flex().flex_col().overflow_hidden().child(target("whole", 100., 20.)).child(target("hidden", 10., 20.));
+        div()
+            .child(target("arrow", 12., 32.))
+            .child(target("low", 200., 16.))
+            .child(target("square", 20., 20.))
+            .child(target("rel-split", 5., 200.))
+            .child(div().id("mark").size(px(10.)))
+            .child(out_of_sight)
+    }
+}
+
+#[cfg(debug_assertions)]
+#[gpui::test]
+fn what_takes_a_click_is_as_large_as_the_smallest_item(cx: &mut TestAppContext) {
+    let window = cx.add_window(|_, _| SmallTargets).into();
+    cx.run_until_parked();
+    let mut ruler = ruler();
+    ruler.measure_tiny(cx, window, "test");
+    let said: Vec<_> = ruler.tiny.keys().filter_map(|at| at.rsplit_once(", ")).map(|(at, _)| at.to_string()).collect();
+    assert_eq!(said, ["arrow, 12.0 × 32.0", "low, 200.0 × 16.0"]);
+}
+
+struct Covered;
+
+impl gpui::Render for Covered {
+    fn render(&mut self, _: &mut gpui::Window, _: &mut gpui::Context<Self>) -> impl gpui::IntoElement {
+        let row = |name: &'static str| div().id(name).w(px(200.)).h(px(32.)).cursor_pointer().on_click(|_, _, _| {}).child(name);
+        let close = div().absolute().top_0().left_0().size(px(32.)).cursor_pointer().on_mouse_down(gpui::MouseButton::Left, |_, _, _| {});
+        div().child(row("covered")).child(row("in sight")).child(close.occlude())
+    }
+}
+
+/// What lies under a dialog isn't what the pointer is on there.
+#[cfg(debug_assertions)]
+#[gpui::test]
+fn what_lies_under_something_else_takes_no_click(cx: &mut TestAppContext) {
+    let window = cx.add_window(|_, _| Covered).into();
+    cx.run_until_parked();
+    let ruler = ruler();
+    let square = |y: f32| at([8., y, 16., 16.]);
+    assert_eq!(ruler.pressed_at(cx, window, square(8.).center()), "");
+    assert_eq!(click_target(cx, window, square(8.)), square(8.));
+    assert!(ruler.pressed_at(cx, window, square(40.).center()).starts_with(", in sight "));
+    assert_eq!(click_target(cx, window, square(40.)), at([0., 32., 200., 32.]));
+}
+
+struct ChosenRows;
+
+impl gpui::Render for ChosenRows {
+    fn render(&mut self, _: &mut gpui::Window, _: &mut gpui::Context<Self>) -> impl gpui::IntoElement {
+        let row = |name: &'static str| div().id(name).debug_selector(move || name.into()).w(px(96.)).h(px(32.)).cursor_pointer().on_click(|_, _, _| {}).child(name);
+        let tab = |name: &'static str| row(name).bg(gpui::blue());
+        div()
+            .child(div().flex().joined().gap(px(8.)).child(tab("first")).child(tab("second")).child(row("dead")))
+            .child(row("in a card").bg(gpui::blue()).shape_inset(px(4.), px(1.)))
+    }
+}
+
+#[cfg(debug_assertions)]
+#[gpui::test]
+fn a_chosen_tab_is_looked_for_where_it_is_drawn(cx: &mut TestAppContext) {
+    let window = cx.add_window(|_, _| ChosenRows).into();
+    cx.run_until_parked();
+    let mut ruler = ruler().standing(vec![gpui::blue()]);
+    ruler.measure_under_pointer(cx, window, "test", None, redraw);
+    let said: Vec<_> = ruler.unlit.keys().filter_map(|at| at.rsplit_once(", ")).map(|(at, _)| at.to_string()).collect();
+    assert_eq!(said, ["dead \"dead\", 96 × 32"]);
+}
+
 /// The icon buttons `high` px high and `gap` px beside a field that aren't as high as it.
+#[cfg(debug_assertions)]
+fn square_buttons(corner: f32, beside: Option<[f32; 4]>) -> usize {
+    let mut ruler = ruler();
+    let place = at([40., 40., 28., 28.]);
+    let button = gpui::PressedItem { drawn: place, inset: Point::default(), clicks: true, id: None, made: None };
+    let quads: Vec<_> = [card(), shape(1, [40., 40., 28., 28.], corner)].into_iter().chain(beside.map(|b| shape(1, b, 0.))).collect();
+    ruler.measure_square(&[(button, place)], &quads, 1., "test");
+    ruler.square.len()
+}
+
+#[test]
+#[cfg(debug_assertions)]
+fn an_icon_button_with_square_corners_is_a_fault_unless_it_stands_in_a_joined_row() {
+    assert_eq!(square_buttons(0., None), 1);
+    assert_eq!(square_buttons(0., Some([76., 40., 28., 28.])), 1, "one 8 px further on");
+    assert_eq!(square_buttons(0., Some([68., 40., 28., 28.])), 0, "joined");
+    assert_eq!(square_buttons(6., None), 0);
+}
+
 #[cfg(debug_assertions)]
 fn beside_a_field(high: f32, gap: f32) -> usize {
     let mut ruler = ruler();
@@ -250,10 +381,30 @@ fn an_icon_button_not_as_high_as_the_field_beside_it_is_a_fault() {
     assert_eq!(beside_a_field(28., 40.), 0, "not beside it");
 }
 
+/// A label's grey in these tests.
+fn grey() -> Hsla {
+    gpui::hsla(0., 0., 0.4, 1.)
+}
+
+fn with_fields() -> Ruler {
+    ruler().fields(shape(1, FIELD, 6.).background.as_solid().into_iter().collect(), grey())
+}
+
+#[test]
+fn a_value_in_the_grey_of_a_label_is_a_fault() {
+    let faults = |ink: Hsla| {
+        let (mut ruler, place) = (with_fields(), [FIELD[0] + 12., FIELD[1] + 8., 60., 16.]);
+        ruler.note_labels(vec![("30 mm".into(), at(place), ink)]);
+        ruler.measure_even(&on_card(vec![PaintedItem::Quad(shape(1, FIELD, 6.)), text("30 mm", place)]), 1., &[], &[], "test");
+        ruler.uneven.into_keys().collect::<Vec<_>>()
+    };
+    assert_eq!(faults(grey()), ["a value in its field in the grey of a label"]);
+    assert!(faults(gpui::hsla(0., 0., 0.1, 1.)).is_empty(), "the text's own colour");
+}
+
 /// The rules of [`even`] that `items` on a card break; fields are the shapes of order 1.
 fn uneven(items: Vec<PaintedItem>, pointer: &[[f32; 4]]) -> Vec<&'static str> {
-    let field = shape(1, FIELD, 6.).background.as_solid();
-    let mut ruler = ruler().fields(field.into_iter().collect());
+    let mut ruler = with_fields();
     let pointer: Vec<_> = pointer.iter().map(|p| at(*p)).collect();
     ruler.measure_even(&on_card(items), 1., &[], &pointer, "test");
     ruler.uneven.into_keys().collect()
@@ -318,4 +469,56 @@ fn fields_beside_their_names_begin_on_one_line_8_px_after_the_longest() {
     assert!(rows(60., 120.).is_empty());
     assert_eq!(rows(60., 140.), ["fields of one section that begin on different lines"]);
     assert_eq!(rows(96., 120.), ["a name closer than 8 px to the field beside it"]);
+}
+
+#[test]
+fn what_stands_under_a_dialogs_document_switch_keeps_8_px_from_it() {
+    let faults = |room: f32| {
+        let mut ruler = with_fields();
+        ruler.measure_even(&on_card(vec![text("two-blocks", [24., 88. + room, 80., 16.])]), 1., &[("source-tabs".into(), at([20., 56., 200., 32.]))], &[], "test");
+        ruler.uneven.into_keys().collect::<Vec<_>>()
+    };
+    assert_eq!(faults(4.), ["something closer than 8 px under a dialog's document switch"]);
+    assert!(faults(8.).is_empty());
+}
+
+/// The boxes that end apart: a field at 8..292 on the card, and one 2 px further in, in a list's box with a line alone.
+fn ends_apart(list_line: bool) -> usize {
+    let mut frame = shape(1, [8., 80., 284., 200.], 8.);
+    (frame.background, frame.border_color, frame.border_widths) = (gpui::transparent_black().into(), gpui::black(), Edges::all(ScaledPixels(1.)));
+    let mut items = vec![PaintedItem::Quad(shape(1, FIELD, 6.)), PaintedItem::Quad(shape(1, [10., 84., 280., 32.], 6.))];
+    if list_line {
+        items.push(PaintedItem::Quad(frame));
+    }
+    let mut ruler = ruler();
+    ruler.measure_ends(&on_card(items), 1., [300., 400.], &[], &[], "test");
+    ruler.ends.len()
+}
+
+#[test]
+fn a_row_in_a_box_drawn_after_it_stands_in_that_box() {
+    assert_eq!(ends_apart(false), 1, "both on the card");
+    assert_eq!(ends_apart(true), 0, "one in a list's box");
+}
+
+/// The faults of a name that ends 1 px before its field behind a dialog, whose line alone is drawn last; `filled` draws the
+/// dialog's own card between.
+fn behind_a_dialog(filled: bool) -> usize {
+    const DIALOG: [f32; 4] = [4., 20., 292., 300.];
+    let mut line = shape(3, DIALOG, 12.);
+    (line.background, line.border_color, line.border_widths) = (gpui::transparent_black().into(), gpui::black(), Edges::all(ScaledPixels(1.)));
+    let mut items = vec![PaintedItem::Quad(shape(1, [100., 40., 180., 32.], 6.)), text("mmmm", [20., 48., 53.2, 16.])];
+    if filled {
+        items.push(PaintedItem::Quad(shape(2, DIALOG, 12.)));
+    }
+    items.push(PaintedItem::Quad(line));
+    let mut ruler = ruler();
+    ruler.measure_ends(&on_card(items), 1., [300., 400.], &[], &[], "test");
+    ruler.tight.len()
+}
+
+#[test]
+fn what_a_dialog_lies_over_is_not_measured_as_in_it() {
+    assert_eq!(behind_a_dialog(false), 1, "in plain sight");
+    assert_eq!(behind_a_dialog(true), 0, "under the dialog's card");
 }

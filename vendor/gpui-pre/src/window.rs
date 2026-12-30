@@ -1102,6 +1102,8 @@ pub(crate) struct Frame {
     debug_bounds_records: Vec<(String, Bounds<Pixels>)>,
     #[cfg(any(test, feature = "test-support"))]
     painted_texts: Vec<(usize, String, Bounds<Pixels>, Bounds<Pixels>)>,
+    #[cfg(any(test, feature = "test-support"))]
+    painted_inks: Vec<(String, Bounds<Pixels>, Hsla)>,
     /// NOSHAPE PATCH (agent design): the boxes that scroll, each with how far.
     #[cfg(any(test, feature = "test-support"))]
     scrolled: Vec<(Bounds<Pixels>, Point<Pixels>)>,
@@ -1233,6 +1235,8 @@ impl Frame {
             #[cfg(any(test, feature = "test-support"))]
             painted_texts: Vec::new(),
             #[cfg(any(test, feature = "test-support"))]
+            painted_inks: Vec::new(),
+            #[cfg(any(test, feature = "test-support"))]
             scrolled: Vec::new(),
 
             #[cfg(any(feature = "inspector", debug_assertions))]
@@ -1264,6 +1268,7 @@ impl Frame {
             self.debug_bounds.clear();
             self.debug_bounds_records.clear();
             self.painted_texts.clear();
+            self.painted_inks.clear();
             self.scrolled.clear();
         }
 
@@ -3144,6 +3149,20 @@ impl Window {
     pub(crate) fn note_text(&mut self, text: &str, bounds: Bounds<Pixels>) {
         let (before, seen) = (self.next_frame.scene.len(), self.content_mask().bounds);
         self.next_frame.painted_texts.push((before, text.to_string(), bounds, seen));
+        let ink = self.text_style().color;
+        self.note_ink(text, bounds, ink);
+    }
+
+    /// NOSHAPE PATCH (agent design): notes the colour of a text painted now, for [`Self::painted_inks`].
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn note_ink(&mut self, text: &str, bounds: Bounds<Pixels>, ink: Hsla) {
+        self.next_frame.painted_inks.push((text.to_string(), bounds, ink));
+    }
+
+    /// NOSHAPE PATCH (agent design): the texts of the last frame, what is typed in a field too, each with its place and colour.
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn painted_inks(&self) -> Vec<(String, Bounds<Pixels>, Hsla)> {
+        self.rendered_frame.painted_inks.clone()
     }
 
     /// NOSHAPE PATCH (agent design): the quads and texts of the last frame as they were painted, the lowest first. A text
@@ -5858,6 +5877,17 @@ impl Window {
     pub fn pressed_items(&self) -> Vec<(PressedItem, Bounds<Pixels>)> {
         let hitboxes = self.rendered_frame.hitboxes.iter();
         hitboxes.filter_map(|h| Some((h.item.clone()?, h.content_mask.bounds))).collect()
+    }
+
+    /// NOSHAPE PATCH (agent design): the item that takes a click at `position` in the most recently rendered frame, and
+    /// what of it is seen; none where something without a name takes the pointer.
+    #[cfg(debug_assertions)]
+    pub fn pressed_item_at(&self, position: Point<Pixels>) -> Option<(PressedItem, Bounds<Pixels>)> {
+        let hit = self.rendered_frame.hit_test(position);
+        hit.ids.iter().take(hit.hover_hitbox_count).find_map(|id| {
+            let hitbox = self.rendered_frame.hitboxes.iter().find(|h| h.id == *id)?;
+            Some((hitbox.item.clone().filter(|item| item.clicks)?, hitbox.content_mask.bounds))
+        })
     }
 
     /// Set a hitbox which will act as a control area of the platform window.

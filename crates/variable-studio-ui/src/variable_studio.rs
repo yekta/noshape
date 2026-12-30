@@ -858,7 +858,7 @@ pub fn type_cell(id: impl Into<ElementId>, options: Vec<String>, current: usize,
     let probe = bounds.clone();
     let on_select = std::rc::Rc::new(on_select);
     let label = options.get(current).cloned().unwrap_or_default();
-    cell_div(1)
+    noshape_ui::answering(cell_div(1), false)
         .relative()
         // The cell's painted bounds place the select list under it.
         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
@@ -901,6 +901,11 @@ impl VariableStudioView {
     fn delete_variable(&mut self, i: usize, cx: &mut Context<Self>) {
         self.inputs.clear();
         self.edit("Delete variable", cx, |s| noshape_ops::variable_studio::delete_variable(s, i))
+    }
+
+    fn fold(&mut self, _: &ClickEvent, _: &mut Window, cx: &mut Context<Self>) {
+        self.collapsed = !self.collapsed;
+        cx.notify();
     }
 
     /// The more menu's Rename or a click on the title: edit the studio's name in its title row.
@@ -1097,6 +1102,7 @@ impl VariableStudioView {
                                     .cursor_pointer()
                                     .font_weight(noshape_ui::semibold())
                                     .underline()
+                                    .map(noshape_ui::underlined_words)
                                     .child("Learn more about Variable Studios")
                                     .on_click(|_, _, cx| noshape_app_core::help::open("Variable Studios", cx)),
                             ),
@@ -1152,7 +1158,7 @@ impl VariableStudioView {
         let eval = noshape_model::variables::studio_evaluation(&self.doc.read(cx).session.doc, self.tab);
         let view = cx.entity();
         let n = studio.variables.len();
-        let plain = ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).foreground(pal.text.into()).hover(gpui_kit::transparent_white()).active(gpui_kit::transparent_white()).shadow(false);
+        let plain = noshape_ui::plain_look(ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).foreground(pal.text.into()).hover(gpui_kit::transparent_white()).active(gpui_kit::transparent_white()).shadow(false));
         let mut rows: Vec<AnyElement> = Vec::new();
         // In a panel, a reference to single variables shows only those.
         let host_refs = self.host_refs(cx);
@@ -1630,9 +1636,12 @@ impl VariableStudioView {
                             .when(noshape_ui::floating(), |d| d.h(noshape_ui::sm(26.)))
                             .joined()
                             .gap(px(noshape_ui::icon_gap(3.)))
-                            .cursor_pointer()
+                            .when(!noshape_ui::floating(), |d| d.cursor_pointer().on_click(cx.listener(Self::fold)))
                             // The fold glyph (the title beside it is its name's field).
-                            .child(div().map(|d| crate::ui_script::mark(d, || collapse_mark)).child(crate::ui::fold_arrow(!collapsed, crate::os_ui::glyph(if collapsed { crate::os_ui::GLYPH_COLLAPSED } else { crate::os_ui::GLYPH_EXPANDED }, 10., pal.text))))
+                            .child(div().id("vs-fold").map(|d| crate::ui_script::mark(d, || collapse_mark)).map(|d| {
+                                let arrow = crate::ui::fold_arrow(!collapsed, crate::os_ui::glyph(if collapsed { crate::os_ui::GLYPH_COLLAPSED } else { crate::os_ui::GLYPH_EXPANDED }, 10., pal.text));
+                                if noshape_ui::floating() { noshape_ui::title_fold(d, px(0.), px(0.), arrow).on_click(cx.listener(Self::fold)) } else { d.child(arrow) }
+                            }))
                             // An inserted studio's title starts with the studio icon (live
                             // part-studio/160); one there only through "Insert into all…" with
                             // the automatic-reference icon (live dom assembly-panel-variable-table).
@@ -1658,7 +1667,10 @@ impl VariableStudioView {
                                 // The title is its name's field: a click edits it (live vs-table-title-rename, vs-ps-inserted-drag).
                                 None => div()
                                     .id("vs-title")
-                                    .when(noshape_ui::floating(), |d| d.h(noshape_ui::sm(26.)).flex().items_center())
+                                    .when(noshape_ui::floating(), |d| {
+                                        let look = noshape_ui::t();
+                                        noshape_ui::answering(noshape_ui::word_room(d.h(noshape_ui::sm(26.))).rounded(px(look.size.sm.radius)).shape_inset(px(-look.space.xs), px(0.)), false)
+                                    })
                                     .map(|d| crate::ui_script::mark(d, || format!("table_title:{title}")))
                                     .text_size(noshape_ui::text_step(16.))
                                     .font_weight(noshape_ui::medium())
@@ -1670,11 +1682,7 @@ impl VariableStudioView {
                                         this.start_rename(window, cx);
                                     }))
                                     .into_any_element(),
-                            })
-                            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                                this.collapsed = !this.collapsed;
-                                cx.notify();
-                            })),
+                            }),
                     )
                     // An inserted table's header drags by its empty part, the table moving among the inserted ones
                         // (live 2487: a blue pill with its name, a blue line where it lands).

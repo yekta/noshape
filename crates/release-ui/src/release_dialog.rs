@@ -310,7 +310,7 @@ impl AddItemsDialog {
                         .border_1()
                         .border_color(if on { pal.accent } else { noshape_ui::role::border_field() })
                         .when(on, |d| d.bg(pal.accent))
-                        .map(|d| noshape_ui::check_frame(d, on))
+                        .map(|d| noshape_ui::check_button(d, on))
                         .cursor_pointer()
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.pending.entry(tab).or_default().0.insert(iid.clone(), (!on).to_string());
@@ -1766,7 +1766,7 @@ impl ReleaseDialog {
         v_flex()
             .gap(noshape_ui::room(4.))
             // Live (release.json): no asterisk; Approvers' ? reads "Required for action Submit".
-            .child(h_flex().gap(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(label).when(approvers && !read_only, |d| {
+            .child(h_flex().pl(noshape_ui::text_inset()).gap(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(label).when(approvers && !read_only, |d| {
                 d.child(div().id("rel-approvers-help").text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).map(|d| if noshape_ui::floating() { d.child(crate::ui::glyph("help-outline", noshape_ui::t().size.icon_small, pal.text_muted)) } else { d.child("ⓘ") }).tooltip(crate::ui::tooltip("Required for action Submit")))
             }))
             .child(
@@ -1781,6 +1781,7 @@ impl ReleaseDialog {
                     .rounded(px(noshape_ui::t().radius.control))
                     .border_color(noshape_ui::role::border_field())
                     .map(noshape_ui::input_box)
+                    .when(!read_only, |d| noshape_ui::answering(d, self.people_menu == Some(approvers)))
                     .children(chips)
                     .when(!read_only, |d| d.child(div().px(noshape_ui::outside_field(4.)).text_size(noshape_ui::text_step(13.)).italic().text_color(pal.text_muted).child("Search users or teams")))
                     .when(!read_only, |d| {
@@ -2332,7 +2333,7 @@ impl Render for ReleaseDialog {
                                     })),
                             )
                         })
-                        .child(div().relative().w(px(noshape_ui::t().release.picture)).h(noshape_ui::lg(40.)).flex_none().children(picture.map(|im| img(ImageSource::Render(im)).w(px(noshape_ui::t().release.picture)).h(noshape_ui::lg(40.)).object_fit(ObjectFit::Contain))).when(noshape_ui::floating() && (row.child || editing && !reverted), |d| d.child(noshape_ui::picture_mark(!row.child))))
+                        .child(div().relative().w(px(noshape_ui::t().release.picture)).h(noshape_ui::md(40.)).flex_none().children(picture.map(|im| img(ImageSource::Render(im)).w(px(noshape_ui::t().release.picture)).h(noshape_ui::md(40.)).object_fit(ObjectFit::Contain))).when(noshape_ui::floating() && (row.child || editing && !reverted), |d| d.child(noshape_ui::picture_mark(!row.child))))
                         .child(
                             v_flex()
                                 .flex_1()
@@ -3455,14 +3456,19 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
                         }))
                     }
                     None => {
-                        let item = item.clone();
-                        d.child(div().id(SharedString::from(format!("rh-obs-{k}"))).px(noshape_ui::room(12.)).py(noshape_ui::room(6.)).rounded(px(noshape_ui::t().radius.control)).when(noshape_ui::floating(), |d| d.h(noshape_ui::md(0.)).py_0().flex().items_center()).cursor_pointer().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_on_accent()).bg(noshape_ui::role::danger_fill()).map(|d| noshape_ui::page_danger(d, true)).child("Obsolete revision").map(|d| crate::ui_script::mark(d, || "button:Obsolete revision".into())).on_click(move |_, window, cx| {
+                        let (item, id) = (item.clone(), SharedString::from(format!("rh-obs-{k}")));
+                        let obsolete = move |_: &ClickEvent, window: &mut Window, cx: &mut App| {
                             window.close_dialog(cx);
                             // (Its Obsoletion name starts empty, required: live rel-obsolete.)
                             if let Some(it) = item.clone() {
                                 open(d2.clone(), Mode::Obsolete, vec![it], String::new(), String::new(), window, cx);
                             }
-                        }))
+                        };
+                        if noshape_ui::floating() {
+                            d.child(os::danger_button(id, "Obsolete revision", cx).on_click(obsolete))
+                        } else {
+                            d.child(div().id(id).px(noshape_ui::room(12.)).py(noshape_ui::room(6.)).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_on_accent()).bg(noshape_ui::role::danger_fill()).child("Obsolete revision").map(|d| crate::ui_script::mark(d, || "button:Obsolete revision".into())).on_click(obsolete))
+                        }
                     }
                 });
             rows = rows.child(
@@ -3487,7 +3493,7 @@ pub fn open_revision_history(doc: Entity<DocModel>, part_number: String, window:
                                     .id(SharedString::from(format!("rh-ver-{k}")))
                                     .map(|el| { let n = version_name.clone(); crate::ui_script::mark(el, move || format!("history_row:{n}")) })
                                     .cursor_pointer()
-                                    .map(|d| noshape_ui::line_icon(d, crate::assets::icon("open-external", 16., cx)))
+                                    .map(|d| noshape_ui::chip_icon(d, crate::assets::icon("open-external", 16., cx)))
                                     .tooltip(crate::ui::tooltip("Open in new tab"))
                                     .on_click({
                                         let (d, mv) = (doc.clone(), version.as_ref().map(|v| v.microversion));

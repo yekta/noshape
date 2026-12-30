@@ -702,7 +702,7 @@ impl PreferencesView {
         let list = div()
             .id("kb-list")
             .mt(noshape_ui::room(11.))
-            .w(px(LIST_W))
+            .map(|d| if noshape_ui::floating() { d.w_0().min_w_full() } else { d.w(px(LIST_W)) })
             .h(px(LIST_H))
             .border_1()
             .border_color(pal.border)
@@ -712,7 +712,8 @@ impl PreferencesView {
             .child(v_flex().pt(noshape_ui::room(6.)).pb(noshape_ui::room(6.)).children(rows))
             .vertical_scrollbar(&self.list_scroll);
         let left = v_flex()
-            .w(px(LIST_W))
+            // As wide as its tabs need: some languages' are wider than the list.
+            .map(|d| if noshape_ui::floating() { d.min_w(px(LIST_W)) } else { d.w(px(LIST_W)) })
             .flex_none()
             .child(h_flex().h(noshape_ui::item_height(35.)).gap(noshape_ui::room(15.)).items_end().border_b_1().border_color(pal.border).map(noshape_ui::page_line).when(noshape_ui::floating(), |d| d.joined()).children(tabs))
             .child(list);
@@ -1026,6 +1027,8 @@ impl PreferencesView {
                     .h(noshape_ui::item_height(26.))
                     .pl(noshape_ui::room(6.))
                     .gap(px(noshape_ui::icon_gap(10.)))
+                    .rounded(noshape_ui::sm_corner(0.))
+                    .map(|d| noshape_ui::answering(d, false))
                     .cursor_pointer()
                     .child(Self::checkbox_box(on))
                     .child(crate::assets::icon(icon, 20., cx))

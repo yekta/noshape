@@ -433,6 +433,7 @@ impl Render for WorkspaceUnits {
                     .h(noshape_ui::item_height(32.))
                     .px(noshape_ui::spaced(noshape_ui::side_room(4.)))
                     .gap(noshape_ui::between(6.))
+                    .map(|d| noshape_ui::fold_title(d, noshape_ui::spaced(noshape_ui::side_room(4.))))
                     .cursor_pointer()
                     .child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text)))
                     .child(div().text_size(noshape_ui::name_size(16.)).text_color(pal.text).child(titles[g]))

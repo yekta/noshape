@@ -2524,7 +2524,7 @@ impl Interactivity {
     /// NOSHAPE PATCH (agent design): a click, or a press on something that answers the pointer or takes the focus.
     #[cfg(debug_assertions)]
     fn takes_press(&self) -> bool {
-        let answers = self.hover_style.is_some() || self.group_hover_style.is_some() || self.tracked_focus_handle.is_some();
+        let answers = self.hover_style.is_some() || self.group_hover_style.is_some() || self.hover_listener.is_some() || self.tracked_focus_handle.is_some();
         !self.click_listeners.is_empty() || answers && !self.mouse_down_listeners.is_empty()
     }
 

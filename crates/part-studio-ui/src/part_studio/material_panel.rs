@@ -520,6 +520,7 @@ impl PartStudioView {
                             .border_1()
                             .border_color(noshape_ui::role::border_subtle())
                             .map(noshape_ui::input_box)
+                            .map(|d| noshape_ui::answering(d, lib_open))
                             .text_size(noshape_ui::text_step(13.33))
                             .child(div().flex_1().truncate().child(libraries.get(library).cloned().unwrap_or_default()))
                             // Live (assign-material-01): a native select's 8 x 6 #777 arrow.
@@ -618,6 +619,7 @@ impl PartStudioView {
                         .border_1()
                         .border_color(noshape_ui::role::border_subtle())
                         .map(noshape_ui::input_box)
+                        .map(|d| noshape_ui::answering(d, false))
                         .cursor_pointer()
                         // Live's select box is also "Select box activate" (mp410-material s5: a click opens the list, the
                         // search keeps the keyboard).

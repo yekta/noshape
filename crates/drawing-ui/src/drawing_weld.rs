@@ -308,6 +308,7 @@ impl DrawingEditor {
                 .h(noshape_ui::item_height(20.))
                 .gap(noshape_ui::check_gap(9.))
                 .cursor_pointer()
+                .map(noshape_ui::check_item)
                 .child(noshape_ui::page_radio(on, div))
                 .child(name)
                 .on_click(move |_, w, cx| pick(&true, w, cx))
@@ -344,7 +345,7 @@ impl DrawingEditor {
                 m
             })
         };
-        let boxed = |i: usize| div().w(px(BOX)).h(noshape_ui::md(30.)).child(Input::new(&inputs[i]).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().map(noshape_ui::kit_field));
+        let boxed = |i: usize| div().w(px(BOX)).h(noshape_ui::md(30.)).child(Input::new(&inputs[i]).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).small().map(noshape_ui::kit_field));
         // A labelled row: the label right-aligned before the control.
         let row = |l: &'static str, body: AnyElement| {
             let name = div().text_size(noshape_ui::text_step(12.)).child(l);

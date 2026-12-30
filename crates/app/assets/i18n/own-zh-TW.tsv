@@ -188,6 +188,7 @@ Circle-Circle	圓-圓
 Circle/ellipse/arc __n__	圓/橢圓/弧 __n__
 Circular centermark	圓形中心符號線
 Circular runout	圓偏轉度
+Classic	經典
 Click a closed sketch region for the detail profile	按一下用作詳細視圖輪廓的封閉草圖區域
 Click a corner	按一下一個角點
 Click a curve or point to trim it	按一下曲線或點以修剪
@@ -763,6 +764,8 @@ Let searches for published FeatureScript find this version's custom features and
 Lets every Part Studio and Assembly in this workspace use these variables, including new ones. You don't have to insert them one by one.	讓此工作區中的每個 Part Studio 和組合件（包括新建的）都能使用這些變數，無需逐一插入。
 Lets you release the part number again with another type	允許以另一種類型重新發行該零件編號
 Letter (8.50 x 11.00 Inches)	Letter（8.50 x 11.00 英吋）
+Light or dark	淺色或深色
+Light or dark, as your computer is set.	依電腦的設定顯示淺色或深色。
 Light text on a dark background.	深色背景上的淺色文字。
 Lights up when the design has changed since the last update. Click it to update the views and properties on every sheet.	設計在上次更新後有變更時會亮起。按一下即可更新每張圖頁上的視圖和屬性。
 Line spacing	行距
@@ -785,6 +788,7 @@ Lock drawing properties	鎖定工程圖屬性
 Lock parts together so they move as one.	將零件鎖在一起，使它們一起移動。
 Lock sketch geometry in place.	將草圖幾何固定在原位。
 Lock the angle of all jogged dimensions to 45 degrees	將所有凸折尺寸的角度鎖定為 45 度
+Look	外觀
 Lower limit	下限
 Lower weld type	下側熔接類型
 Lowercase letters	小寫字母
@@ -903,6 +907,7 @@ Noshape can be used from a terminal and by coding agents through its MCP server 
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape 透過這些 ID 尋找輸入 __inputName__ 及其列。
 Noshape finds the input __inputName__ by this ID.	Noshape 透過此 ID 尋找輸入 __inputName__。
 Noshape frame profiles	Noshape 框架輪廓
+Noshape was started with NOSHAPE_THEME, which decides the look until the next start without it.	Noshape 啟動時使用了 NOSHAPE_THEME，外觀由它決定，直到下次不帶該設定啟動。
 Not now	暫時不要
 Note color	註解色彩
 Notes	註解
@@ -919,6 +924,7 @@ Offset cut lines	偏移剖切線
 Only its properties have changed since its last revision.	自上次修訂以來只有屬性發生變更。
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	自上次修訂以來只有屬性發生變更。公司原則要求新的修訂。
 Open Feature Studio in linked document	在連結的文件中開啟 Feature Studio
+Open the folder for your own themes	開啟自訂主題資料夾
 Or take a part from what is already selected.	或使用已選取的零件。
 Orange	橙色
 Order	順序
@@ -998,6 +1004,8 @@ Precision: __label__	精度：__label__
 Press Enter to stop placing dimensions.	按 Enter 鍵停止放置尺寸。
 Press Escape to stop.	按 Esc 鍵停止。
 Print failed: __reason__	列印失敗：__reason__
+Print failed: there isn't enough free disk space.	列印失敗：磁碟可用空間不足。
+Print failed: you don't have permission to write there.	列印失敗：您沒有寫入權限。
 Profile (Line)	線輪廓度
 Profile (Surface)	面輪廓度
 Profile created	已建立輪廓
@@ -1018,6 +1026,7 @@ Put the name in quotation marks for an exact match: 	將名稱放在引號中可
 Puts the part at the far end of what is already in the holes of the flat face you selected.	將零件放在所選平面的孔中已有零件的最外端。
 Puts the part right against the flat face you selected. What is already in the hole moves onto it.	將零件緊貼所選平面放置。孔中已有的零件會移到它上面。
 Puts the parts of each Part Studio into one composite part.	將每個 Part Studio 的零件合併為一個複合零件。
+Quieter colours and rounder shapes, with panels that float over the model.	色彩更柔和，形狀更圓潤，面板浮在模型上方。
 Radial	徑向
 Radial lines	徑向線
 Ratio to part	與零件的比率
@@ -1101,6 +1110,7 @@ Row Below	下方列
 Row height	列高
 Rows	列
 Rows Equally	平均分配列
+Same as system	與系統相同
 Save where the parts of the assembly stand under a name, so you can go back to that position at any time.	用名稱儲存組合件中零件所在的位置，以便隨時返回該位置。
 Save which parts, subassemblies and mates are shown or hidden, and switch between these views by name.	儲存零件、次組合件和結合的顯示或隱藏狀態，並依名稱切換這些視圖。
 Scale label	比例標籤
@@ -1396,6 +1406,7 @@ The document version defining this table could not be opened	無法開啟定義�
 The edges are parallel	邊線互相平行
 The file can't be read	無法讀取檔案
 The linked document could not be opened: __reason__	無法開啟連結的文件：__reason__
+The look Noshape began with.	Noshape 最初的外觀。
 The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.	檔案將獲得的名稱。寫入 ${propertyName} 可加入屬性。藍色表示有效；紅色表示不存在或未啟用。
 The noshape command runs every operation of the app from a terminal, and its MCP server (noshape mcp) for coding agents.	noshape 指令可在終端機中執行應用程式的所有操作，也可執行供程式設計代理使用的 MCP 伺服器（noshape mcp）。
 The parent section is not available	父剖面無法使用
@@ -1408,9 +1419,13 @@ The table lists every datum and datum target in the drawing by name.	表格按�
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	表格按編號列出您標記為檢查項目的尺寸和註解。
 The table shows which of the document's MBD requirements are in the drawing.	表格顯示文件的哪些 MBD 要求已在工程圖中。
 The tabs you are moving use other tabs of this workspace. Those tabs move with them.	您要移動的分頁使用了此工作區中的其他分頁。那些分頁會一起移動。
+The themes folder can't be opened: __reason__	無法開啟主題資料夾：__reason__
+The themes folder can't be opened: there isn't enough free disk space.	無法開啟主題資料夾：磁碟可用空間不足。
+The themes folder can't be opened: you don't have permission to write there.	無法開啟主題資料夾：您沒有寫入權限。
 The view cannot be computed	無法計算該視圖
 The view has no source	該視圖沒有來源
 The view's source is not available	視圖的來源無法使用
+There is a mistake in the theme	主題中有錯誤：
 There is nothing to export.	沒有可匯出的內容。
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	這些 ID 在 FeatureScript 中表示輸入 __inputName__。僅當自訂特徵使用 __partStudioName__ 時才變更。
 These properties are set per item for now (select a dimension, note or table).	目前這些屬性需逐項設定（請選取尺寸、註解或表格）。
@@ -1545,6 +1560,10 @@ __count__ dangling annotation(s)	__count__ 個註記缺少參照
 __fileName__ could not be exported: __reason__	無法匯出 __fileName__: __reason__
 __fileName__ was exported successfully.	已成功匯出 __fileName__。
 __file__ could not be exported: __reason__	無法匯出 __file__：__reason__
+__file__ could not be exported: the file is open in another program.	無法匯出 __file__：該檔案已在其他程式中開啟。
+__file__ could not be exported: the folder no longer exists.	無法匯出 __file__：該資料夾已不存在。
+__file__ could not be exported: there isn't enough free disk space.	無法匯出 __file__：磁碟可用空間不足。
+__file__ could not be exported: you don't have permission to write there.	無法匯出 __file__：您沒有寫入權限。
 __file__ was exported successfully.	已匯出 __file__。
 __file__ was exported, but the mesh of __part__ has gaps, so a slicer may refuse the file. Another resolution may close them.	已匯出 __file__，但 __part__ 的網格有縫隙，切片軟體可能會拒絕該檔案。換一種解析度可能會消除縫隙。
 __file__ was exported, but the meshes of __parts__ and __part__ have gaps, so a slicer may refuse the file. Another resolution may close them.	已匯出 __file__，但 __parts__ 和 __part__ 的網格有縫隙，切片軟體可能會拒絕該檔案。換一種解析度可能會消除縫隙。
