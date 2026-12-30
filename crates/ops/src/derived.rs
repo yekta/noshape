@@ -188,7 +188,7 @@ thread_local! {
     static EXT_DEPTH: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
 }
 
-/// Read another document's state at a microversion (cached; snapshots are immutable).
+/// Read another document's state at a microversion, a version with its own properties (cached until those change).
 pub fn external_snapshot(path: &std::path::Path, mv: noshape_store::MicroversionId) -> anyhow::Result<Arc<Document>> {
     let key = (path.to_path_buf(), mv);
     if let Some(d) = SNAPSHOTS.lock().get(&key) {
@@ -196,38 +196,45 @@ pub fn external_snapshot(path: &std::path::Path, mv: noshape_store::Microversion
     }
     let store = noshape_store::Document::open_read_only(path)?;
     let mut doc = Document::from_blobs(&store.read_all(mv)?)?;
-    for (tab, body, props) in version_part_properties(&store, mv) {
-        if let Some(TabContent::PartStudio(ps)) = doc.tabs.iter_mut().find(|t| t.id.to_string() == tab).map(|t| &mut t.content) {
-            ps.part_properties.insert(body, props);
-        }
-    }
+    crate::version_props::read_from(&store, mv).apply(&mut doc);
     let doc = Arc::new(doc);
     SNAPSHOTS.lock().insert(key, doc.clone());
     Ok(doc)
 }
 
-/// A version's part metadata edited from another document (live 2464: Properties… on an instance of a part at a
-/// version saves into that version, not the source's workspace): kept outside the version's (immutable) state, in the
-/// source file's unversioned metadata, and laid over the version whenever it is read.
-type VersionPartProps = Vec<(String, noshape_model::reference::BodyId, noshape_model::partstudio::PartProperties)>;
-
-fn version_part_props_key(mv: noshape_store::MicroversionId) -> String {
-    format!("version-part-properties/{mv}")
+/// Version state `mv` read again where it is used next: its own properties changed.
+pub fn forget_snapshots(mv: noshape_store::MicroversionId) {
+    SNAPSHOTS.lock().retain(|(_, m), _| *m != mv);
 }
 
-fn version_part_properties(store: &noshape_store::Document, mv: noshape_store::MicroversionId) -> VersionPartProps {
-    store.get_meta(&version_part_props_key(mv)).ok().flatten().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
-}
-
-/// Saves a part's metadata at the version `r` pins (its whole Properties, as the dialog's Save writes them).
+/// Saves a part's metadata at the version `r` pins (its whole Properties, as the dialog's Save writes them; live 2464:
+/// Properties… on an instance of a part at a version saves into that version, not the source's workspace).
 pub fn save_version_part_properties(r: &ExternalRef, body: &noshape_model::reference::BodyId, props: noshape_model::partstudio::PartProperties) -> anyhow::Result<()> {
+    edit_version_props(r, |all, tab| all.set_part(tab, body.clone(), props))
+}
+
+/// Saves an assembly's metadata at the version `r` pins, as [`save_version_part_properties`] a part's (live
+/// hm1229-asm-linkedsub-rows2).
+pub fn save_version_assembly_properties(r: &ExternalRef, props: noshape_model::assembly::AssemblyProperties) -> anyhow::Result<()> {
+    edit_version_props(r, |all, tab| all.set_assembly(tab, props))
+}
+
+fn edit_version_props(r: &ExternalRef, edit: impl FnOnce(&mut crate::version_props::VersionProps, noshape_model::document::TabId)) -> anyhow::Result<()> {
+    let tab = external_snapshot(&r.path, r.microversion)?.tabs.iter().find(|t| t.id.to_string() == r.tab).map(|t| t.id).ok_or_else(|| anyhow::anyhow!("its tab is not in that version"))?;
     let mut store = noshape_store::Document::open(&r.path)?;
-    let mut all = version_part_properties(&store, r.microversion);
-    all.retain(|(tab, b, _)| !(*tab == r.tab && b == body));
-    all.push((r.tab.clone(), body.clone(), props));
-    store.set_meta(&version_part_props_key(r.microversion), Some(&serde_json::to_vec(&all)?))?;
-    SNAPSHOTS.lock().remove(&(r.path.clone(), r.microversion));
-    Ok(())
+    let mut all = crate::version_props::read_from(&store, r.microversion);
+    edit(&mut all, tab);
+    crate::version_props::write_to(&mut store, r.microversion, &all)
+}
+
+/// The assembly `r` pins, with its tab's name; None when that tab is no assembly.
+pub fn external_assembly(r: &ExternalRef) -> anyhow::Result<Option<(String, noshape_model::assembly::AssemblyProperties)>> {
+    let doc = external_snapshot(&r.path, r.microversion)?;
+    let tab = doc.tabs.iter().find(|t| t.id.to_string() == r.tab);
+    Ok(tab.and_then(|t| match &t.content {
+        TabContent::Assembly(a) => Some((t.name.clone(), (*a.properties).clone())),
+        _ => None,
+    }))
 }
 
 /// Document files by document id ([`document_id`]), found by scanning the

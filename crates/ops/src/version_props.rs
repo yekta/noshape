@@ -113,13 +113,36 @@ fn key(mv: MicroversionId) -> String {
 
 /// The properties version state `mv` holds (none: as its state has them).
 pub fn read(session: &Session, mv: MicroversionId) -> VersionProps {
-    session.store.get_meta(&key(mv)).ok().flatten().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+    read_from(&session.store, mv)
 }
 
 pub fn write(session: &mut Session, mv: MicroversionId, props: &VersionProps) -> anyhow::Result<()> {
-    let bytes = serde_json::to_vec(props)?;
-    session.store.set_meta(&key(mv), Some(&bytes))?;
+    write_to(&mut session.store, mv, props)
+}
+
+/// [`read`] from the document's file: another document that uses the version shows the same properties.
+pub fn read_from(store: &noshape_store::Document, mv: MicroversionId) -> VersionProps {
+    let mut props: VersionProps = meta(store, &key(mv)).unwrap_or_default();
+    // Parts edited from another document were kept apart until 0.4.123.
+    let apart: Vec<(String, BodyId, PartProperties)> = meta(store, &format!("version-part-properties/{mv}")).unwrap_or_default();
+    for (tab, body, p) in apart {
+        let Ok(tab) = u64::from_str_radix(&tab, 16).map(TabId) else { continue };
+        if !props.parts.iter().any(|e| e.tab == tab && e.body == body) {
+            props.set_part(tab, body, p);
+        }
+    }
+    props
+}
+
+/// [`write`] to the document's file.
+pub fn write_to(store: &mut noshape_store::Document, mv: MicroversionId, props: &VersionProps) -> anyhow::Result<()> {
+    store.set_meta(&key(mv), Some(&serde_json::to_vec(props)?))?;
+    crate::derived::forget_snapshots(mv);
     Ok(())
+}
+
+fn meta<T: serde::de::DeserializeOwned>(store: &noshape_store::Document, key: &str) -> Option<T> {
+    store.get_meta(key).ok().flatten().and_then(|b| serde_json::from_slice(&b).ok())
 }
 
 /// The Properties dialog's values on part `body` of Part Studio `tab` in the version being viewed: kept in the

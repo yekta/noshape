@@ -1044,6 +1044,16 @@ pub fn part_overrides(doc: &crate::document::Document, result: &AssemblyResult) 
 
 /// [`assembly_mass_properties`] with each part's centre of mass and inertia overrides.
 pub fn assembly_mass_properties_with(result: &AssemblyResult, tops: &[InstanceId], density: &dyn Fn(&PartOccurrence) -> Option<f64>, overrides: &dyn Fn(&PartOccurrence) -> PartOverrides) -> Option<AssemblyMass> {
+    mass_of(result, &|o| tops.is_empty() || tops.contains(&o.top()), density, overrides)
+}
+
+/// The mass (kg) of what sits at `path` (a nested instance's too; everything when empty), None when a part has no
+/// material.
+pub fn mass_within(result: &AssemblyResult, path: &[InstanceId], density: &dyn Fn(&PartOccurrence) -> Option<f64>) -> Option<f64> {
+    mass_of(result, &|o| o.path.starts_with(path), density, &|_| (None, None))?.props.mass
+}
+
+fn mass_of(result: &AssemblyResult, counts: &dyn Fn(&PartOccurrence) -> bool, density: &dyn Fn(&PartOccurrence) -> Option<f64>, overrides: &dyn Fn(&PartOccurrence) -> PartOverrides) -> Option<AssemblyMass> {
     struct Part {
         mass: f64,
         center: DVec3,
@@ -1052,7 +1062,7 @@ pub fn assembly_mass_properties_with(result: &AssemblyResult, tops: &[InstanceId
     let (mut volume, mut area) = (0.0, 0.0);
     let mut parts = Vec::new();
     let mut without_material = Vec::new();
-    for o in result.occurrences.iter().filter(|o| tops.is_empty() || tops.contains(&o.top())) {
+    for o in result.occurrences.iter().filter(|o| counts(o)) {
         if !matches!(o.kind, BodyKind::Solid) {
             continue;
         }
