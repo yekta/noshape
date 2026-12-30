@@ -32,6 +32,14 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [ ] P2 **SKETCH-OFFSET-NEGATIVE-LABEL-GONE (core)** (side: ours; hm1228-sk-ofsccwbig2 t1 s73, s82 on 614d5a6a45; the same in v0.4.122; qa 12-29) A closed spline offset by 12 mm, its size changed to -12: live keeps one whole copy on the outside; ours flips the copy to the inside, which cuts the curve in two, and the size's label lands far to the left of the view, so a double-click can't open it again.
 - [ ] P3 **SKETCH-REFUSAL-MESSAGE-STAYS (skasm)** (side: ours; hm1228-sk-ofsarcheld t1 s83 on 614d5a6a45; the same in v0.4.122; qa 12-29) "A constraint must involve something from the sketch." comes up after a refused pick. Live takes it away when the next Offset is accepted with Enter, 46 s later; ours still shows it at the end of the recording.
 
+## psui 12-30: the strip of buttons beside a right panel
+
+- [x] (lands with this fix) P0 **ASM-PANEL-STRIP-DRAGGED (psui)** (side: ours; a user, 12-30) in an assembly the strip (BOM, Configuration, Exploded views, Named positions, Variable table) stood 712 px from the
+  right whatever the panel's width: a panel dragged wider covered it, so its button couldn't close it, and one dragged narrower left it in the middle of the model. In a smaller window the panel also kept its width
+  and covered the list. Now the graphics, the strip, the view cube, the buttons at the bottom and the panel divide the width in one layout, and a panel too wide for the window gives way first. Part Studio's panels
+  and flat pattern use the same one; drawings and Variable Studios have panels of a fixed width and were right. Tests: the_strip_follows_the_edge_of_the_open_panel (assembly, Part Studio) and one each for the two.
+  Live's own limits aren't recorded yet (REQUESTS.md 12-30 03:20): the widest panel, a small window, whether Measure and the exploded view's note move beside a panel, Part Studio's half of the window.
+
 ## psui 12-29: variables made while a sketch is open
 
 - [x] (lands with this fix) P0 **VAR-ABOVE-SKETCH (psui)** (side: ours, since the table's add row came in v0.4.1; a user, 12-29) a variable added in the Variable table while a sketch or a feature was being edited went to the
