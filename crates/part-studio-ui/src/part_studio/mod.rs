@@ -4564,7 +4564,7 @@ impl PartStudioView {
             // What was undone in the dialog can't be redone after it (live hm1229-var-undocancel).
             if doc_edited {
                 self.doc.update(cx, |d, cx| {
-                    d.session.forget_undo_since(d.session.undo_len());
+                    d.session.forget_redo_of_tab(self.tab);
                     cx.notify();
                 });
             }

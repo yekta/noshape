@@ -220,10 +220,18 @@ impl UndoStack {
     }
 
     /// Forgets the edits after the first `len` (a dialog's preview edits on
-    /// Cancel: neither undoable nor redoable, as if never made).
+    /// Cancel: not undoable, as if never made).
     pub fn forget_since(&mut self, len: usize) {
         self.undo.truncate(len);
+    }
+
+    pub fn forget_redo(&mut self) {
         self.redo.clear();
+    }
+
+    /// Drops the redo entries `in_scope` (given the names they change, or their origin); other tabs' stay.
+    pub fn forget_redo_in(&mut self, doc: &Document, in_scope: &dyn Fn(&[String]) -> bool) {
+        self.redo.retain(|e| Self::scope_names(doc, e).is_ok_and(|names| !in_scope(&names)));
     }
 
     pub fn clear(&mut self) {
