@@ -204,7 +204,8 @@ impl DrawingEditor {
                 }))
         };
         const COLS: [(&str, f32); 8] = [("Item", 87.), ("Sheet", 147.), ("Type", 147.), ("Units", 147.), ("Nominal value", 147.), ("Tolerance", 147.), ("Upper limit", 147.), ("Lower limit", 147.)];
-        let cell = |text: SharedString, w: f32, grey: bool| div().w(px(w)).h(noshape_ui::md(34.)).flex_none().px(noshape_ui::spaced(3.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_ellipsis().border_r_1().border_color(rule).when(grey, |d| d.bg(noshape_ui::role::drawing_shape_off())).child(text);
+        let cell_box = |w: f32, grey: bool| div().w(px(w)).h(noshape_ui::md(34.)).flex_none().px(noshape_ui::spaced(3.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_ellipsis().border_r_1().border_color(rule).when(grey, |d| d.bg(noshape_ui::role::drawing_shape_off()));
+        let cell = |text: SharedString, w: f32, grey: bool| cell_box(w, grey).child(text);
         let sheet_name = |n: usize| format!("{} ({n})", self.drawing.sheets.get(n - 1).map(|s| s.name.as_str()).unwrap_or(""));
         let table = |rows: &[noshape_model::drawing::inspection::InspectionRow], key: &'static str, cx: &mut Context<Self>| -> AnyElement {
             let mut header = h_flex().h(noshape_ui::md(34.)).bg(noshape_ui::role::surface_bar()).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(ink);
@@ -273,7 +274,7 @@ impl DrawingEditor {
                             }
                         }))
                         .child(item)
-                        .child(cell(sheet_name(r.sheet).into(), COLS[1].1, true))
+                        .child(cell_box(COLS[1].1, true).child(crate::ui::user_text(sheet_name(r.sheet))))
                         .child(cell(r.kind.clone().into(), COLS[2].1, true))
                         .child(cell(r.unit.clone().into(), COLS[3].1, true))
                         .child(cell(r.nominal.clone().into(), COLS[4].1, true))

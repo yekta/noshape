@@ -5,6 +5,7 @@ and the render-time lookup). Generated from Onshape's locale files by
 no source file has (the app's test `i18n_in_use` names such rows).
 
 `own-<code>.tsv` is written by hand: the translations of our own texts (the tools' descriptions), in the same format.
+`places-<code>.tsv` too: words that mean something else at one place (`line: Solid`), read by `i18n::word`.
 They win over the generated tables. A changed English text changes its key here too, in every language.
 Where ours replaces a text of Onshape's, both stand in `tools/ui-parity/own_words.tsv`, for the comparison with its recordings.
 

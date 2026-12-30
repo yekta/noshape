@@ -982,7 +982,7 @@ Side: not looked at yet unless the row says so. The step and both values are the
   rests on a tool for 3 s) were partly or wholly English: 160 of their 203 texts had no translation in one or more languages. Checked
   the other tabs too: Part Studio, sketch and assembly tool descriptions are all translated and have such a test; other tabs have no
   help cards. An ordinate dimension's menu row "Add to ordinate dimension group" was English as well.
-- [ ] P2 **DRAWING-DIALOGS-ENGLISH (design)** (side: ours, both looks; found by design 12-30, counted in the source) In every other language
+- [x] (12-30, this commit: about 820 texts in eight languages, `places-<code>.tsv` for the four words; a test reads every text the drawing's dialogs paint) P2 **DRAWING-DIALOGS-ENGLISH (design)** (side: ours, both looks; found by design 12-30, counted in the source) In every other language
   a drawing's right-click menus, dialogs and the lines that say what to click next are mostly English: about 800 texts have no entry
   (Drawing properties 148, the tools' lines 114, the views' menu and View properties 55; finder /root/design-scratch/one/untr.py), so "Zeichnungseigenschaften" lists "Dimension location", "Bend lines", "Gap size".
   Three words are wrong where they are translated: the line style "Solid" shows as "Volumenkörper" (a solid body) and "Center" as

@@ -1377,7 +1377,7 @@ impl DrawingEditor {
             let on_off_items = |on: bool, set: fn(&mut DrawingProps, bool)| -> Vec<(String, bool, Act)> {
                 [("On", true), ("Off", false)].iter().map(|&(n, v)| (n.to_string(), on == v, std::rc::Rc::new(move |p: &mut DrawingProps| set(p, v)) as Act)).collect()
             };
-            let tangent_items: Vec<(String, bool, Act)> = ["Hidden", "Solid", "Phantom"].iter().enumerate().map(|(i, n)| (n.to_string(), vd.tangent == i as u8, std::rc::Rc::new(move |p: &mut DrawingProps| p.view_defaults.tangent = i as u8) as Act)).collect();
+            let tangent_items: Vec<(String, bool, Act)> = ["Hidden", "Solid", "Phantom"].iter().enumerate().map(|(i, n)| (crate::i18n::word("line", n).to_string(), vd.tangent == i as u8, std::rc::Rc::new(move |p: &mut DrawingProps| p.view_defaults.tangent = i as u8) as Act)).collect();
             body = body
                 .child(div().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).mb(noshape_ui::spaced(-4.)).child("Views"))
                 // Live 1710: Visible edges a 193 px pen select and its colour
@@ -1393,7 +1393,7 @@ impl DrawingEditor {
                 .child(section("Insert view defaults"))
                 .child(trow("View simplification", 165., 39., 2., sel("dp-vsimp", simp_label.into(), simp_items, 179.)))
                 .child(trow("Hidden lines", 165., 33., 2., sel("dp-vhidden", if vd.hidden_lines { "Shown".into() } else { "Hidden".into() }, hidden_items, 179.)))
-                .child(trow("Tangent edges", 165., 33., 2., sel("dp-vtan", ["Hidden", "Solid", "Phantom"][vd.tangent.min(2) as usize].into(), tangent_items, 179.)))
+                .child(trow("Tangent edges", 165., 33., 2., sel("dp-vtan", crate::i18n::word("line", ["Hidden", "Solid", "Phantom"][vd.tangent.min(2) as usize]).into(), tangent_items, 179.)))
                 .child(trow("Scale label", 165., 33., 2., sel("dp-vscale", on_off(vd.scale_label).into(), on_off_items(vd.scale_label, |p, v| p.view_defaults.scale_label = v), 179.)))
                 .child(trow("Auto centermarks (Parts)", 165., 33., 2., sel("dp-vcm", on_off(vd.auto_centermarks).into(), on_off_items(vd.auto_centermarks, |p, v| p.view_defaults.auto_centermarks = v), 179.)))
                 .child(trow("Auto centerlines (Parts)", 165., 33., 2., sel("dp-vcl", on_off(vd.auto_centerlines).into(), on_off_items(vd.auto_centerlines, |p, v| p.view_defaults.auto_centerlines = v), 179.)))
@@ -1416,15 +1416,15 @@ impl DrawingEditor {
                 trow("Arrowhead", col, h, 2., controls().child(self.wt_field(field_i, &ed)).child(div().ml(noshape_ui::spaced(10.)).mt(noshape_ui::spaced(1.)).child(asel(id, kind, items))).into_any_element())
             };
             let pick = |id: &'static str, names: &[&'static str], cur: u8, set: fn(&mut DrawingProps, u8), w: f32| {
-                let items: Vec<(String, bool, Act)> = names.iter().enumerate().map(|(i, n)| (n.to_string(), cur == i as u8, std::rc::Rc::new(move |p: &mut DrawingProps| set(p, i as u8)) as Act)).collect();
-                sel(id, names[(cur as usize).min(names.len() - 1)].into(), items, w)
+                let items: Vec<(String, bool, Act)> = names.iter().enumerate().map(|(i, n)| (crate::i18n::word("line", n).to_string(), cur == i as u8, std::rc::Rc::new(move |p: &mut DrawingProps| set(p, i as u8)) as Act)).collect();
+                sel(id, crate::i18n::word("line", names[(cur as usize).min(names.len() - 1)]).into(), items, w)
             };
             use noshape_model::drawing::hatch_pat;
             let (hstd, hpat) = vt.hatch_pattern;
             let hatch_std_items: Vec<(String, bool, Act)> = hatch_pat::GROUPS.iter().enumerate().map(|(i, g)| (g.0.to_string(), i == hstd, std::rc::Rc::new(move |p: &mut DrawingProps| p.view_tab.hatch_pattern = (i, hatch_pat::default_pattern(i))) as Act)).collect();
             let hatch_pat_items: Vec<(String, bool, Act)> = hatch_pat::display_order(hstd)
                 .into_iter()
-                .filter_map(|k| hatch_pat::pattern(hstd, k).map(|p| (p.name.to_string(), k == hpat, std::rc::Rc::new(move |pr: &mut DrawingProps| pr.view_tab.hatch_pattern = (hstd, k)) as Act)))
+                .filter_map(|k| hatch_pat::pattern(hstd, k).map(|p| (crate::i18n::word("hatch", p.name).to_string(), k == hpat, std::rc::Rc::new(move |pr: &mut DrawingProps| pr.view_tab.hatch_pattern = (hstd, k)) as Act)))
                 .collect();
             let aux_styles: Vec<(String, bool, Act)> = vec![
                 ("A".into(), !vt.aux_double_label, std::rc::Rc::new(|p: &mut DrawingProps| p.view_tab.aux_double_label = false) as Act),
@@ -1448,7 +1448,7 @@ impl DrawingEditor {
                 .children(label_at("Cutting line label", 123., 6., 9, FontOf::SectionLabel, vt.section_label.font.clone(), ("dp-slb", "dp-sli", "dp-slcolor"), vt.section_label.color, std::rc::Rc::new(|p: &mut DrawingProps, c| p.view_tab.section_label.color = c), cx))
                 .child(section("View and region hatches"))
                 .child(trow("Hatch pattern", 116., 34., 2., sel("dp-hstd", noshape_model::drawing::hatch_pat::GROUPS[hstd.min(2)].0.into(), hatch_std_items, 228.)))
-                .child(trow("", 115., 32., 2., wt_sel("dp-hpat", noshape_model::drawing::hatch_pat::pattern(hstd, hpat).map_or("", |p| p.name).into(), hatch_pat_items, 230.)))
+                .child(trow("", 115., 32., 2., wt_sel("dp-hpat", noshape_model::drawing::hatch_pat::pattern(hstd, hpat).map_or("", |p| crate::i18n::word("hatch", p.name)).into(), hatch_pat_items, 230.)))
                 .child(pen_at("", 115., 312., 319., 33., 2., ("dp-hatch", "dp-hatchc"), &vt.hatch_line, |p, v| p.view_tab.hatch_line.thickness = v, std::rc::Rc::new(|p: &mut DrawingProps, c| p.view_tab.hatch_line.color = c)))
                 .child(section("Detail views"))
                 .child(pen_at("Detail profile lines", 121., 312., 319., 32., 1., ("dp-dpen", "dp-dpenc"), &vt.detail_pen, |p, v| p.view_tab.detail_pen.thickness = v, std::rc::Rc::new(|p: &mut DrawingProps, c| p.view_tab.detail_pen.color = c)))
@@ -1482,10 +1482,10 @@ impl DrawingEditor {
                     .enumerate()
                     .map(|(i, n)| {
                         let set = set.clone();
-                        (n.to_string(), cur == i as u8, std::rc::Rc::new(move |p: &mut DrawingProps| set(p, i as u8)) as Act)
+                        (crate::i18n::word("line", n).to_string(), cur == i as u8, std::rc::Rc::new(move |p: &mut DrawingProps| set(p, i as u8)) as Act)
                     })
                     .collect();
-                trow(label, col, 32., 1., controls().child(sel(ids.0, BEND_LINES[cur.min(2) as usize].into(), items, 313. - col)).child(div().ml(noshape_ui::spaced(6.)).child(swatch(ids.1, color, set_color))).into_any_element())
+                trow(label, col, 32., 1., controls().child(sel(ids.0, crate::i18n::word("line", BEND_LINES[cur.min(2) as usize]).into(), items, 313. - col)).child(div().ml(noshape_ui::spaced(6.)).child(swatch(ids.1, color, set_color))).into_any_element())
             };
             // The new look's fields of this section start after its longest name.
             let flat = |own: f32| noshape_ui::padded_side(own, 218.);

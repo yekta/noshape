@@ -121,7 +121,7 @@ impl DrawingEditor {
         };
         let patterns: Vec<(String, bool, Set)> = LinePattern::ALL.iter().map(|p| {
             let p = *p;
-            (p.name().to_string(), d.pattern == p, std::rc::Rc::new(move |d: &mut LinestyleDlg| d.pattern = p) as Set)
+            (crate::i18n::word("line", p.name()).to_string(), d.pattern == p, std::rc::Rc::new(move |d: &mut LinestyleDlg| d.pattern = p) as Set)
         }).collect();
         let thicknesses: Vec<(String, bool, Set)> = LINE_THICKNESSES.iter().map(|t| {
             let t = *t;
@@ -211,7 +211,7 @@ impl DrawingEditor {
                         .children(chips),
                         ),
                 )
-                .child(row("Linestyle", select("ls-pattern", d.pattern.name().into(), 150., patterns).into_any_element()))
+                .child(row("Linestyle", select("ls-pattern", crate::i18n::word("line", d.pattern.name()).into(), 150., patterns).into_any_element()))
                 .child(row("Dashes", div().w(noshape_ui::length::field_xl()).when(noshape_ui::floating(), |b| b.w_full()).when(solid, |b| b.opacity(noshape_ui::greyed(0.4))).child(Input::new(&d.dashes).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).small().map(noshape_ui::kit_field)).into_any_element()))
                 .child(row("Thickness", h_flex().gap(noshape_ui::between(6.)).child(wide(select("ls-thick", format!("{:.2} mm", d.thickness), 110., thicknesses).into_any_element())).child(Button::new("ls-color").ghost().xsmall().h(noshape_ui::md(17.5)).map(noshape_ui::tall_button).when(noshape_ui::floating(), |b| b.w(noshape_ui::md(17.5)).p_0()).child(swatch).os_dropdown_menu("ls-color-dd", true, {
                     let ed = ed.clone();

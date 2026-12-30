@@ -44,7 +44,8 @@ impl DrawingEditor {
         // Onshape has no status bar: the tool prompt and drawing state show as
         // quiet text at the bottom-left of the drawing area.
         let quiet = (!parts.is_empty()).then(|| {
-            div()
+            h_flex()
+                .gap(noshape_ui::spaced(12.))
                 .absolute()
                 .bottom(noshape_ui::spaced(6.))
                 .left(noshape_ui::spaced(10.))
@@ -54,7 +55,7 @@ impl DrawingEditor {
                 .bg(theme_with_alpha(pal.panel, 0.85))
                 .text_size(noshape_ui::text_step(12.))
                 .text_color(pal.text_muted)
-                .child(parts.join("    "))
+                .children(parts)
         });
         div().absolute().inset_0().children(bubble).children(quiet).into_any_element()
     }

@@ -335,6 +335,15 @@ pub fn spec(english: &str) -> String {
     }
 }
 
+/// `english` in the current language where it means something of its own at one `place`: a "line" is "Solid" in other
+/// words than a body (`places-<code>.tsv`, "line: Solid"). Without such a row it is translated where it's drawn.
+pub fn word(place: &str, english: &'static str) -> &'static str {
+    if current() == DEFAULT {
+        return english;
+    }
+    side_table("places", current()).get(&format!("{place}: {english}")).map_or(english, String::as_str)
+}
+
 /// The current language's base for a new feature's default name
 /// (`names-<code>.tsv`: Part Studio features as the `server` strings, mates
 /// as their mate type, see `scripts/gen-i18n-tables.py`); also the entity
@@ -425,6 +434,12 @@ pub fn entry(code: &'static str, english: &str) -> Option<&'static str> {
     table(code).get(english).map(String::as_str).filter(|t| !t.is_empty())
 }
 
+/// The languages that have no text for `english`, by itself or by a template; for tests.
+pub fn missing(english: &str) -> Vec<&'static str> {
+    let known = |code: &'static str| entry(code, english).is_some() || formatted(code, english).is_some();
+    LANGUAGES.iter().map(|(code, _)| *code).filter(|code| *code != DEFAULT && !known(code)).collect()
+}
+
 /// `english` has its own entry in the table of `code`.
 #[cfg(test)]
 pub(crate) fn translated(code: &'static str, english: &str) -> bool {
@@ -487,6 +502,20 @@ mod tests {
         }
         assert_eq!(load("de").get("Default geometry").map(String::as_str), Some("Standardgeometrie"));
         assert_eq!(load("fr").get("Extrude").map(String::as_str), Some("Extruder"));
+    }
+
+    /// A text we wrote ourselves stands in every language, and so does a word with a place of its own.
+    #[test]
+    fn our_own_texts_are_in_every_language() {
+        let codes = || LANGUAGES.iter().map(|(c, _)| *c).filter(|c| *c != DEFAULT);
+        let places = |code| side_table("places", code);
+        for key in codes().flat_map(|code| places(code).keys()) {
+            assert_eq!(codes().find(|code| !places(code).contains_key(key)), None, "{key}");
+        }
+        for key in codes().flat_map(|code| load(&format!("own-{code}")).into_keys()) {
+            assert_eq!(codes().find(|code| entry(code, &key).is_none()), None, "{key}");
+        }
+        assert_eq!(places("de").get("line: Solid").map(String::as_str), Some("Durchgezogen"));
     }
 
     #[test]

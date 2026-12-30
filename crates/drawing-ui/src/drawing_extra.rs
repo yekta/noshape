@@ -830,10 +830,10 @@ impl DrawingEditor {
                 // Live: "Sheet2 (2)" = the name and the sheet's position; an
                 // imported model space is "Model" (unnumbered, the layouts count
                 // from 1 after it) and a locked R12 paper space is grey.
-                .child(div().flex_1().truncate().child(match &s.imported {
+                .child(div().flex_1().truncate().child(crate::ui::user_text(match &s.imported {
                     Some(m) if m.model => s.name.clone(),
                     _ => format!("{} ({})", s.name, i + 1 - model_before(i)),
-                }))
+                })))
                 .when(s.imported.as_ref().is_some_and(|m| m.locked), |d| d.text_color(noshape_ui::role::text_secondary()))
                 .when(active && !noshape_ui::floating(), |d| d.child(div().absolute().left(noshape_ui::spaced(3.)).top(noshape_ui::hairline()).h(noshape_ui::md(24.)).w(noshape_ui::spaced(4.)).bg(blue)))
                 // Live: a click selects the row (Ctrl+click adds), a
@@ -960,8 +960,8 @@ impl DrawingEditor {
                                 .into_any_element(),
                             false => crate::assets::icon("version", 12., cx).into_any_element(),
                         })
-                        .child(div().text_size(noshape_ui::text_step(11.)).child(label)),
-                    (Some(v), None) => div().ml(noshape_ui::spaced(8.)).flex().items_center().gap(noshape_ui::between(3.)).child(crate::ui::glyph("pin", 11., noshape_ui::role::text_secondary())).child(div().text_size(noshape_ui::text_step(11.)).child(v)),
+                        .child(div().text_size(noshape_ui::text_step(11.)).child(crate::ui::user_text(label))),
+                    (Some(v), None) => div().ml(noshape_ui::spaced(8.)).flex().items_center().gap(noshape_ui::between(3.)).child(crate::ui::glyph("pin", 11., noshape_ui::role::text_secondary())).child(div().text_size(noshape_ui::text_step(11.)).child(crate::ui::user_text(v))),
                     (None, None) => div().ml(noshape_ui::spaced(8.)).px(noshape_ui::spaced(4.)).rounded(px(noshape_ui::t().radius.control)).bg(noshape_ui::role::surface_chip()).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_badge).child("In progress"),
                 })
                 .child(div().flex_1())

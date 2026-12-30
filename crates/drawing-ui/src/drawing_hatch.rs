@@ -534,7 +534,7 @@ impl DrawingEditor {
                 .border_b_1()
                 .border_color(noshape_ui::rule(noshape_ui::role::drawing_rule()))
                 .dropdown_caret(true)
-                .child(div().text_size(noshape_ui::typed_size(12.)).text_color(ink).when(noshape_ui::floating(), noshape_ui::choice_name).child(pat))
+                .child(div().text_size(noshape_ui::typed_size(12.)).text_color(ink).when(noshape_ui::floating(), noshape_ui::choice_name).child(crate::i18n::word("hatch", pat)))
                 // In line with Scale and Angle under it.
                 .when(noshape_ui::floating(), |b| noshape_ui::choice_word(b.w_full().h(noshape_ui::md(28.))))
                 .map(noshape_ui::input_box)
@@ -551,7 +551,7 @@ impl DrawingEditor {
                     for i in hatch_pat::display_order(standard) {
                         let Some(p) = hatch_pat::pattern(standard, i) else { continue };
                         let e = ed.clone();
-                        m = m.item(crate::os_menu::OsMenuItem::new(p.name).icon_name(&hatch_pat::icon_name(standard, i)).checked(i == pattern).on_click(move |_, _, cx| e.update(cx, |t, cx| t.set_hatch(|d| d.pattern = i, cx))));
+                        m = m.item(crate::os_menu::OsMenuItem::new(crate::i18n::word("hatch", p.name)).icon_name(&hatch_pat::icon_name(standard, i)).checked(i == pattern).on_click(move |_, _, cx| e.update(cx, |t, cx| t.set_hatch(|d| d.pattern = i, cx))));
                     }
                     m
                 });
@@ -700,7 +700,7 @@ impl DrawingEditor {
             .when(show_style, |e| {
                 e.child(tabs)
                     .child(div().px(noshape_ui::spaced(9.)).child(row("Pattern", pattern_btn)))
-                    .when(!general && !none, |e| e.child(div().px(noshape_ui::spaced(9.)).child(row("Scale", combo("hd-scale", "Scale", &d.scale, scales)))).child(div().px(noshape_ui::spaced(9.)).child(row("Angle", combo("hd-angle", "Angle", &d.angle, angles)))))
+                    .when(!general && !none, |e| e.child(div().px(noshape_ui::spaced(9.)).child(row(crate::i18n::word("drawing", "Scale"), combo("hd-scale", "Scale", &d.scale, scales)))).child(div().px(noshape_ui::spaced(9.)).child(row("Angle", combo("hd-angle", "Angle", &d.angle, angles)))))
                     .when(!none, |e| e.child(noshape_ui::padded_last(div(), 9.).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_row())).child(color)))
                     .child(div().pt(noshape_ui::spaced(4.)).child(preview))
             });

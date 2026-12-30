@@ -648,7 +648,7 @@ impl DrawingEditor {
             let fs_tab = chosen.as_ref().filter(|t| t.version.is_none()).map(|t| t.fs);
             dlg = dlg
                 .child(row("Document:", value().child(crate::ui::user_text(doc_name)).into_any_element()))
-                .child(row("Workspace:", value().child(ws_name).into_any_element()))
+                .child(row("Workspace:", value().child(crate::ui::user_text(ws_name)).into_any_element()))
                 // "Custom table: [Part Studio icon] FS sizes" — the table's
                 // name, linking to its Part Studio (live drawing/271).
                 .child(row("Custom table:", link("ct-props-studio", "part-studio", chosen.as_ref().map(|t| t.display.clone()).unwrap_or_default(), d.studio, tab_name(d.studio))))
