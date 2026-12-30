@@ -545,3 +545,55 @@ fn the_configuration_button_stands_at_the_panels_edge(cx: &mut TestAppContext) {
         }
     }
 }
+
+/// The Configuration panel is dragged between 235 px and all but the table's 160; a narrower window takes from it, a
+/// wider one gives to the table (live hm1230-panelw-vs). The button stays at its edge.
+#[gpui::test]
+fn the_configuration_panel_is_dragged(cx: &mut TestAppContext) {
+    use gpui_kit::{Modifiers, MouseButton, point, size};
+    const TEST: &str = "the_configuration_panel_is_dragged";
+    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
+        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+        return;
+    }
+    let (window, _view) = studio(cx, "config-panel-dragged");
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let near = |a: f32, b: f32| (a - b).abs() <= 1.5;
+    let gap = if noshape_ui::floating() { noshape_ui::t().shell.side } else { 0. };
+    let beside = |cx: &mut gpui_kit::VisualTestContext, at: &str| {
+        draw(cx, window);
+        let [button, panel] = ["vs-config-tab", "vs-config-panel"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("{at}: {id}")));
+        let edge = cx.update(|w, _| w.viewport_size().width);
+        assert!(near(f32::from(panel.left()), f32::from(button.right())) && button.left() > px(0.), "{at}: {button:?} at {panel:?}");
+        assert!(near(f32::from(edge - panel.right()), gap), "{at}: {panel:?} in a window {edge} wide");
+        f32::from(panel.size.width)
+    };
+    cx.simulate_resize(size(px(1919.), px(900.)));
+    draw(&mut cx, window);
+    let button = cx.debug_bounds("vs-config-tab").expect("the button");
+    cx.simulate_click(button.center(), Modifiers::default());
+    beside(&mut cx, "opened");
+    // (The row beside the app's rail, which this window doesn't have.)
+    let row = noshape_ui::studio_room;
+    let widest = row(1919.) - 2. * gap - 160.;
+    for (x, width) in [(1910., 235.), (1919. - gap - 600., 600.), (3., widest)] {
+        let from = cx.debug_bounds("vs-config-panel").expect("the panel");
+        let (grip, y) = (f32::from(from.left()) + 2., f32::from(from.center().y));
+        cx.simulate_mouse_move(point(px(grip), px(y)), None, Modifiers::default());
+        cx.simulate_mouse_down(point(px(grip), px(y)), MouseButton::Left, Modifiers::default());
+        let mut last = 0.;
+        for step in 0..=4 {
+            let to = point(px(grip + 4. + (x - grip - 4.) * step as f32 / 4.), px(y));
+            cx.simulate_mouse_move(to, Some(MouseButton::Left), Modifiers::default());
+            last = beside(&mut cx, &format!("dragged to {to:?}"));
+        }
+        cx.simulate_mouse_up(point(px(x), px(y)), MouseButton::Left, Modifiers::default());
+        assert!(near(last, width), "dragged to {x}: {last} px wide, not {width}");
+    }
+    let mut widths = Vec::new();
+    for room in [size(px(1200.), px(800.)), noshape_ui::length::least_window(), size(px(1919.), px(900.))] {
+        cx.simulate_resize(room);
+        widths.push((f32::from(room.width), beside(&mut cx, &format!("{room:?}"))));
+    }
+    assert!(widths[..2].iter().all(|(room, w)| near(row(*room) - w - 2. * gap, 160.)) && near(widths[2].1, widths[1].1), "{widths:?}");
+}

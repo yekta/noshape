@@ -5374,3 +5374,71 @@ fn the_strip_stands_at_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
         }
     }
 }
+
+/// A drawing's right panel is dragged between its opening width and all but 408 px of the row, one width for every
+/// panel, kept closed and in every window (live hm1230-panelw-drw); the strip follows its edge.
+#[gpui::test]
+fn a_drawings_right_panel_is_dragged_wider(cx: &mut TestAppContext) {
+    use gpui_kit::{Modifiers, MouseButton, point, size};
+    const TEST: &str = "a_drawings_right_panel_is_dragged_wider";
+    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
+        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+        return;
+    }
+    const PANELS: [(&str, &str); 4] = [("drp-insp", "dr-right-panel"), ("drp-styles", "dr-right-panel"), ("drp-props", "dr-drawing-props"), ("drp-mbd", "dr-right-panel")];
+    let (window, editor) = drawing(cx, "panel-dragged");
+    real_sheet(cx, window, &editor);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let gap = if noshape_ui::floating() { noshape_ui::t().shell.side } else { 0. };
+    let near = |a: f32, b: f32| (a - b).abs() <= 1.5;
+    let beside = |cx: &mut gpui_kit::VisualTestContext, panel: &'static str, at: &str| {
+        draw(cx, window);
+        let [panel, strip] = [panel, "dr-panel-strip"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("{at}: {id}")));
+        let edge = cx.update(|w, _| w.viewport_size().width);
+        assert!(near(f32::from(panel.left() - strip.right()), gap) && strip.left() > px(0.), "{at}: {strip:?} at {panel:?}");
+        assert!(near(f32::from(edge - panel.right()), gap), "{at}: {panel:?} in a window {edge} wide");
+        f32::from(panel.size.width)
+    };
+    let press = |cx: &mut gpui_kit::VisualTestContext, id: &'static str| {
+        let button = cx.debug_bounds(id).unwrap_or_else(|| panic!("{id}")).center();
+        cx.simulate_click(button, Modifiers::default());
+        draw(cx, window);
+    };
+    cx.simulate_resize(size(px(1919.), px(900.)));
+    draw(&mut cx, window);
+    let narrowest = if noshape_ui::floating() { 384. } else { 370. };
+    let widest = 1919. - 2. * gap - 408.;
+    for (id, panel) in PANELS {
+        press(&mut cx, id);
+        for (grab, x, width) in [(-2., 1000., 1919. - gap - 1000.), (2., 3., widest), (2., 1900., narrowest)] {
+            let at = format!("{id} to {x}");
+            let from = cx.debug_bounds(panel).expect("the panel");
+            let (grip, y) = (f32::from(from.left()) + grab, f32::from(from.top()) + 60.);
+            cx.simulate_mouse_move(point(px(grip), px(y)), None, Modifiers::default());
+            cx.simulate_mouse_down(point(px(grip), px(y)), MouseButton::Left, Modifiers::default());
+            let mut last = 0.;
+            for step in 0..=4 {
+                let to = point(px(grip + 4. + (x - grip - 4.) * step as f32 / 4.), px(y));
+                cx.simulate_mouse_move(to, Some(MouseButton::Left), Modifiers::default());
+                last = beside(&mut cx, panel, &at);
+            }
+            cx.simulate_mouse_up(point(px(x), px(y)), MouseButton::Left, Modifiers::default());
+            assert!(near(last, width), "{at}: {last} px wide, not {width}");
+            press(&mut cx, id);
+            assert!(cx.debug_bounds(panel).is_none(), "{at}: closed");
+            for (id, panel) in PANELS {
+                press(&mut cx, id);
+                assert!(near(beside(&mut cx, panel, &at), width), "{at}: {id} opened again");
+                press(&mut cx, id);
+            }
+            press(&mut cx, id);
+        }
+        press(&mut cx, id);
+    }
+    crate::ui::RightPane::Drawing.set_width(471.);
+    press(&mut cx, "drp-insp");
+    for room in [size(px(1200.), px(800.)), noshape_ui::length::least_window(), size(px(1919.), px(900.))] {
+        cx.simulate_resize(room);
+        assert!(near(beside(&mut cx, "dr-right-panel", &format!("{room:?}")), 471.), "{room:?} takes from the sheet");
+    }
+}

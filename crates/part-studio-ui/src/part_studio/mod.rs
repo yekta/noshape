@@ -663,6 +663,7 @@ pub struct PartStudioView {
     measure_cache: Option<MeasureCache>,
     show_mass: bool,
     right_panel: Option<config_panel::RightPanel>,
+    right_fit: crate::ui::RightFit,
     panel_inputs: std::collections::HashMap<String, (Entity<gpui_kit::component::input::InputState>, String)>,
     /// The Configurations box's refused values as the field keeps them (the unit added), by field key.
     cfg_refused: std::collections::HashMap<String, String>,
@@ -877,6 +878,7 @@ impl PartStudioView {
             measure_cache: None,
             show_mass: false,
             right_panel: None,
+            right_fit: Default::default(),
             panel_inputs: Default::default(),
             cfg_refused: Default::default(),
             panel_checks: Default::default(),
@@ -9832,6 +9834,9 @@ impl Render for PartStudioView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let _t = noshape_render::perf::scope("ps.render");
         let pal = p();
+        let list = (!self.ui.list_collapsed).then_some(self.tab);
+        let open = self.right_panel_open();
+        crate::ui::fit_right_panel(&mut self.right_fit, open, list, noshape_ui::pane_margin(), window);
         // The Repair panel's graphics, following the main camera while synchronized.
         if crate::repair_mode::is_open(&self.doc, cx) {
             let gpu = self.gpu.clone();
@@ -10337,9 +10342,14 @@ impl Render for PartStudioView {
                         }
                     }))
                     .on_drag_move(cx.listener(|this, e: &DragMoveEvent<crate::ui::LeftSplitDrag>, _, cx| {
-                        if crate::ui::drag_left_panel(e, this.tab) {
+                        let beside = this.right_panel_open();
+                        if crate::ui::drag_left_panel(e, this.tab, beside) {
                             cx.notify();
                         }
+                    }))
+                    .on_drag_move(cx.listener(|this, e: &DragMoveEvent<crate::ui::RightSplitDrag>, window, cx| {
+                        let list = (!this.ui.list_collapsed).then_some(this.tab);
+                        crate::ui::drag_right_panel(e, crate::ui::RightPane::Model, noshape_ui::pane_margin(), list, window, cx);
                     }))
                     // Compare mode (compare_mode.rs, live ui2/953): the compare
                     // panel takes the Features and parts list's place.

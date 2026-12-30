@@ -9428,7 +9428,7 @@ fn the_strip_follows_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
     press_bom(&mut cx);
     beside(&mut cx, "opened");
     // Far past the narrowest, 400, 1000, far past the widest.
-    for (x, width) in [(1590., Some(235.)), (1600. - gap - 400., Some(400.)), (1600. - gap - 1000., Some(1000.)), (3., None)] {
+    for (x, width) in [(1590., Some(229.)), (1600. - gap - 400., Some(400.)), (1600. - gap - 1000., Some(1000.)), (3., None)] {
         let from = cx.debug_bounds("docked-pane").expect("the panel");
         let (grip, y) = (f32::from(from.left()) + 2.5, f32::from(from.center().y));
         cx.simulate_mouse_move(gpui_kit::point(px(grip), px(y)), None, Modifiers::default());

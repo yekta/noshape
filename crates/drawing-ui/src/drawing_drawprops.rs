@@ -1833,7 +1833,7 @@ impl DrawingEditor {
                 .top_0()
                 .right_0()
                 .bottom_0()
-                .w(noshape_ui::text_width(crate::drawing_panels::panel_w()))
+                .w(px(crate::drawing_panels::panel_w()))
                 .bg(noshape_ui::sheet(noshape_ui::role::surface_stripe()))
                 // Live 1710: a #d1d1d1 line at the left, #dbdbdb at the right
                 // (drawn in the 1 px right padding).
@@ -1850,6 +1850,7 @@ impl DrawingEditor {
                 // 5 px down, no close button (the right strip toggles the panel);
                 // the tabs 42 px down (1710).
                 .map(noshape_ui::pane_side)
+                .map(crate::ui::right_drawing_resizable)
                 .child(div().h(noshape_ui::lg(42.)).flex_none().pt(noshape_ui::spaced(5.)).flex().map(noshape_ui::centred).pl(noshape_ui::panel_text(0.)).child(div().h(noshape_ui::item_height(25.)).line_height(noshape_ui::text_line(25.)).text_size(noshape_ui::text_step(18.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::border_pane_active()).map(noshape_ui::centred_title).child("Drawing properties")))
                 .child(tabs)
                 .child({
