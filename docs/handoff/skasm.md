@@ -1,40 +1,20 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-30 08:51
+## State 12-30 13:55
 
-On main today: SKETCH-SECOND-ANGLE-DRIVES (cafbcdbadb), small-worktree.sh (40d704a9), ui-parity names the entity that is off (0e5aa2e0), my tickets (7ecd0603a2). In the land queue: dd5d23e8 (small-worktree.sh refuses to remove a build tree), 16ff88c0 (ui-parity compares an offset spline along live's cubic).
+On main today: the P0 of the rectangle in the wrong place (396ca767be) and the short dimensions' arrowheads (be14bdd407), both for 0.4.124. The revert agent/skasm-slot-rule-out stays until qa has checked them.
 
-**Order from the lead:** what is queued by 13:00 UTC goes into 0.4.124, the rest into 0.4.125. Queue when green without asking; ask only when something that is right on main would get worse. One ticket per Mac.
+**Lead's order (13:33): the same value must give the same sketch every run.** agent/skasm-order (worktree skasm-order), one commit on main: ordered sets for the corners curves share and for a drag's kept points. Unit skasm-order1 on ymini runs the sketch and scene tests, each fix lifted (its test must fail), clippy, then the 300-line sketch's drag and value change before and after in turns; output /root/tmp/skasm/order1.txt. **Queue it alone, and only once the lead says 0.4.124's commit is picked.**
 
-Two runs on ymini2, one after another (units skasm-both, -stk; output /root/tmp/skasm/{both,stk}.txt; compare takes with /root/tmp/skasm/tk5/cmp.py NEW OLD…), both on main c04e5f7104 or later:
+**The offset stack, for 0.4.125:** agent/skasm-stack2 (worktree skasm-arclevel), 28 commits. Unit skasm-stk6 on ymini2 checks it (/root/tmp/skasm/stk6.txt, takes in ymini2 ~/noshape-host/skasm-keep/takes), then skasm-gfx plays the takes that don't match once more with graphics. Then: rebase on main (squash the fixup 150c7a9811, drop c771088974, and 4877ba6042 once skasm-order is on main), one full round with the part-studio-ui parts and the slot replays, land. Tickets are ticked with /root/tmp/skasm/tick3.py <sha>.
+- 5b1b41a84c (SKETCH-DISTANCE-SIGN-CHANGE-TURNS-OVER) goes in only if live's capture agrees (REQUESTS.md 12-30 12:33).
+- Known exceptions among the takes: feel-hook s240, edgecoin s213, edgemid2 s495, planeedge2 s88, linetwice s45, ofstrim39 s63.
 
-1. **both**, worktree skasm-slotrule, agent/skasm-slotrule: slot path (SKETCH-SLOT-FREE-PATH-MOVES, -CLOSED-PATH) and offset label (SKETCH-OFFSET-LABEL-LEAVES-GAP). Green: tick the tickets, land.
-2. **stk**, worktree skasm-arcsize, agent/skasm-stack: eleven more fixes and the comparer on top. Each one's test must fail without it. A red one is dropped, the rest land together after 1.
-
-| In the stack | Ticket |
-|---|---|
-| arclevel | SKETCH-LINE-ON-FROM-ARC-LEVEL |
-| refusal | SKETCH-REFUSAL-MESSAGE-STAYS |
-| rim | SKETCH-ARC-PROFILE-DRAG, the rim |
-| player | the take player plays the scripted drags and picks |
-| ofsradius | SKETCH-RADIUS-OF-OFFSET-CHAIN-CENTRE |
-| slotends | SKETCH-SLOT-ENDS-OVERLAP |
-| dropmoved | SLOT-SIZED-ARC-DRAG-UNSOLVED |
-| arcsize | SKETCH-RADIUS-BESIDE-SIZED-ARC, SKETCH-LENGTH-BESIDE-FREE-ARC |
-| negcircle | SKETCH-OFFSET-DEEPER-THAN-CIRCLE (ticked) |
-| side | SKETCH-ARC-CENTRE-DRAG-TURNS-OVER |
-| sizeend | SKETCH-SIZE-MOVES-JOINED-END |
-| valcorner | SKETCH-DIM-LABEL-CORNER-LOSES-TO-LINE |
-
-Each is also pushed as agent/skasm-<name>. Peak memory of two part-studio-ui parts side by side: 6266 and 6955 MB.
-
-**Only on the lead's word:** agent/skasm-arm (SKETCH-DIM-CURVE-OWN-POINT, PLAYER-PLANE-UNDO), agent/skasm-desk, SKETCH-SECOND-LINE-VERTICAL-TWICE, SKETCH-UNSOLVABLE-LINE-STRETCHED.
+**Only on the lead's word:** agent/skasm-arm (SKETCH-DIM-CURVE-OWN-POINT, PLAYER-PLANE-UNDO), agent/skasm-desk, agent/skasm-planekept, SKETCH-SECOND-LINE-VERTICAL-TWICE, SKETCH-UNSOLVABLE-LINE-STRETCHED.
 
 **After the release:** a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
 
-**Known leftovers:** slotbreak3 s72, slotorder s198 and slotbreak2 t2 s170 (arcsize should fix them), slotbreak5 s246 and s260 (P3 SKETCH-SLOT-UPRIGHT-ARC-LINE-SHIFTS), slot steps at 11 and 12 mm (P3). sk-slotlevel (a free level path stays) agrees with the slot path rule by reading; sr5 replays it.
-
-**Asked of live2:** three more shapes of a line, arc, line slot with its start level with the Origin (P3); slot picks swapped, a nearly closed path of lines, a hook ending at its own middle; second takes of arcscusp, closedstay, beadslot2, tilerows. cs-deviation: no code before the REST poles of 12-30.
+**Asked of live2:** the sign change of a distance; quarter arcs (SKETCH-LINE-ON-FROM-ARC-LEVEL); more shapes of a line, arc, line slot; second takes of arcscusp, closedstay, beadslot2, tilerows.
 
 **spark:** one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
 
