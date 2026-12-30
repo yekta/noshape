@@ -822,6 +822,10 @@ BLEND-SCALED-NOT-CHECKED is P1 (core, next cut after 12-27 05:00): a fillet's bo
 Where v0.4.117 returned Ok with an invalid body of a wrong volume, the right body is the aim; an error is allowed there
 only when it can't be built, each such case named in the ticket. A saved fillet with a right body stays Ok, and so does
 every case live builds that we build right today (asm-isaac-ball a2e4a2 Chamfer 2 must build before the check lands).
+- **Added 12-30, for 0.4.124 only:** draft-pool-hang-2133, face (20, 19.9466, 10.5572), 3 mm, both ways, may be an error on
+  x86 although a right round exists (-195.3 mm³ by hand, and a Mac builds it): v0.4.123's Ok was a broken body (14 open
+  edges, own volume 72,387.53 mm³, its mesh 74,820.43), so no right body is lost. 0.4.125 must build it
+  (FILLET-ROUND-WITH-A-STRETCH-MISSING, P1).
 
 ## 2026-12-26 20:11 Memory on the Macs (lead)
 
