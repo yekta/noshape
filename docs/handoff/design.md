@@ -1,4 +1,4 @@
-# design: current state (2026-12-30 03:11 UTC)
+# design: current state (2026-12-30 03:41 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -20,16 +20,15 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 
 ## 4b. Loading disc, export banner, list button on the rail: LANDED 01:07 as 542eb0bd16
 
-## 5. The third change: agent/design-third-2 (worktree design-even), 139f9af5c2, 26 commits, rebased onto main 3bf5d8235d
+## 5. The third change: agent/design-third-2 (worktree design-even), e1b036236f, 26 commits, land.sh running since 03:42
 - Holds HATCH-PREVIEW-DARK, HATCH-COLOR-SQUEEZED, HATCH-UNDER-TAB-BAR, BOM-TABLE-NAME-CUT (Classic too), DXF-LIST-NO-ROOM, TABS-LIST-LOW-WINDOW,
   HISTORY-FILTER-ARROW-TAKES-FOCUS, INSERT-STANDARD-BUTTON-OUT-OF-SIGHT, HISTORY-ROW-MIDDLE-IS-LINK, ASM-IMAGE-SEARCH-TALL and
   DRW-FILE-PICKER-UNDER-TABS, the lead's eight points, 15 buttons beside fields as high as the field (`measure_beside_fields` in ruler.rs), and ten
   small buttons that had square corners (found by one/square2.py: pane_push rounds only what has a radius already).
-- Spark: 2968974 and 3049615 green (all 13 crates, clippy 0). Its proof didn't fail: the search pane's button stands beside too narrow a field for the
-  rule, so it has a test of its own now. Last run 3831579 (size49.sh, size49.out): clippy, app, tests of drawing, feature studio, part studio and
-  variable studio, two proofs that must NOT exit 0, pictures nib/shots49, then the three long Classic takes (~/tmp/one/last49; 2902736 is stopped for it).
-- Green: look at shots49 and last49, check added files, `touch -c`, land.sh, then to the lead: sha, pictures (one/p43, p48, p49, p34 for Mass and
-  Measure), one/notes-third.txt. Landed: `bash one/tick11.sh <sha>`, ASM-IMAGE-SEARCH-TALL with one/tick.py, `bash one/tland.sh "<msg>"`.
+- Spark 3831579 green (03:39): clippy 0, app, tests of 4 crates (309, 35, 1615, 18), both proofs fail as they should; its pictures (one/p49) and the
+  last steps of the three long Classic takes (one/last49) looked at, all right. Rebased cleanly onto main (e1b036236f, 26 commits), land.sh 03:42.
+- Pictures of the five buttons rounded last come from 3173489 (scenes one/mk50.py, spark nib/shots50), new scenes, not tried yet.
+Landed: `bash one/tick11.sh <sha>`, ASM-IMAGE-SEARCH-TALL with one/tick.py, `bash one/tland.sh "<msg>"`.
 - Queued on spark by the lead's order, after qa's release recordings, each at most 40 minutes (in ~/tmp/design/nib, sources in
   /root/design-scratch/one): 3173471 base39.sh, the app's tests with New as the base (step 5, 13; base39.out, base39.log): two lists for the lead, real
   faults in New and tests that only expect Classic's sizes or colours, change nothing yet. 3173489 pics38.sh, compare, hole callout, print, PDF
@@ -70,12 +69,13 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
   analysis_tools.rs:1720, Preferences' Tab focus, icon `instances-newer-version` missing in icons/dark, the folder tab's icon outlined.
 
 ## 30 Dec 03:12, section 6 now
-- The size test has a rule for icon buttons with square corners (`measure_square`), not compiled yet. src-a on spark is aeabf1e6c1.
+- The size test has a rule for icon buttons with square corners (`measure_square`), not compiled yet. src-a on spark is 3ce99dca1c (a compile error in drawing_export.rs fixed 03:42);
+  the Mac checks every crate, then runs the small ones' tests (lit-check.log, lit-crates.log).
 - Also in it: the sample revision list's banner, an export rule's message in red, export errors' texts with tests in every language (export_store.rs),
   printing and the themes folder (Preferences > Theming; look told) say why in our words, the Theming page's texts in every language,
   the test nothing_beside_an_open_dialog_answers_the_pointer (fails: ticket, check v0.4.122, tell the lead at once if a click gets through too).
 - ymini2: 15 crates type-checked, ui 79 and ui-test-support 19 tests green (02:51, before the last three commits). Now seven small crates
-  (../lit-crates.log), then part-studio-ui new_look_tests, drawing-ui + assembly-ui, the app, dialogs_feel_tests ap-own-*, the mixer. Spark's src-a is e26e98a51b.
+  (../lit-crates.log), then part-studio-ui new_look_tests, drawing-ui + assembly-ui, the app, dialogs_feel_tests ap-own-*, the mixer.
 - Its "WIP design:" commits need proper messages before landing; drop the commits it shares with the third change when rebasing.
 - Theme export: there is none anywhere in the app. DRAWING-DIALOGS-ENGLISH (P2) filed: about 800 drawing texts have no translation.
 - /root/design-scratch cleaned (list: one/clean-1230.sh); kept one/nib28, one/ico, one/p34, one/p43, scripts and notes.
