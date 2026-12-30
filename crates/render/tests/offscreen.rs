@@ -1563,7 +1563,7 @@ fn view_cube_overlay_is_drawn_in_the_top_right_corner_only() {
     // A red face (Onshape's is white, like the background here).
     let colors = CubeColors { face: [1.0, 0.0, 0.0, 1.0], frame: [0.808, 0.859, 0.898, 0.6], highlight: [0.565, 0.808, 0.945, 0.6], label: [0.0, 0.0, 0.0, 0.85], axes: [[0.804, 0.0, 0.0, 1.0], [0.0, 0.58, 0.0, 1.0], [0.0, 0.0, 0.816, 1.0]] };
     let cube = ViewCube { origin: [(w - 15 - 150) as f32, 15.0], hover: None, face_labels: Vec::new(), axis_labels: None, colors, solid: None };
-    r.set_overlay(4, Some(std::sync::Arc::new(Overlay { world_fills: Vec::new(), labels: Vec::new(), window_origin: [0.0; 2], view_cube: Some(cube) })));
+    r.set_overlay(4, Some(std::sync::Arc::new(Overlay { world_fills: Vec::new(), labels: Vec::new(), window_origin: [0.0; 2], view_cube: Some(cube), cube_apart: false })));
     let with = frame(&mut r, 2);
     let px = |f: &Frame, x: u32, y: u32| -> [u8; 3] {
         let o = ((y * w + x) * 4) as usize;
@@ -1588,6 +1588,48 @@ fn view_cube_overlay_is_drawn_in_the_top_right_corner_only() {
     assert_eq!(changed_outside, 0);
 }
 
+/// The view cube's own picture laid over the frame is the cube drawn in the frame.
+#[test]
+fn a_view_cube_apart_looks_like_the_one_in_the_frame() {
+    use noshape_render::overlay::{CubeColors, Overlay, ViewCube, cube_picture_pad, cube_picture_px};
+    let _gpu = GPU.lock().unwrap_or_else(|e| e.into_inner());
+    let Some(mut r) = gpu_or_skip(Renderer::new()) else { return };
+    let colors = CubeColors { face: [1.0, 0.0, 0.0, 1.0], frame: [0.808, 0.859, 0.898, 0.6], highlight: [0.565, 0.808, 0.945, 0.6], label: [0.0, 0.0, 0.0, 0.85], axes: [[0.804, 0.0, 0.0, 1.0], [0.0, 0.58, 0.0, 1.0], [0.0, 0.0, 0.816, 1.0]] };
+    let mut seq = 0;
+    for dpr in [1.0f32, 1.25, 2.0] {
+        let (w, h) = ((200.0 * dpr) as u32, (180.0 * dpr) as u32);
+        let origin = [20.3f32 * dpr, 9.6 * dpr];
+        let mut shown = |cube_apart: bool| {
+            let view_cube = Some(ViewCube { origin, hover: None, face_labels: Vec::new(), axis_labels: None, colors, solid: None });
+            r.set_overlay(8, Some(std::sync::Arc::new(Overlay { view_cube, cube_apart, ..Default::default() })));
+            seq += 1;
+            r.submit_frame(8, seq, FrameRequest { scene: std::sync::Arc::new(Scene::default()), camera: Camera::default(), width: w, height: h, device_pixel_ratio: dpr, style: Style::default(), invalidate_pick: false }).unwrap();
+            loop {
+                r.wait_oldest();
+                if let Some(Completed::Frame { result, .. }) = r.collect().into_iter().next() {
+                    return result.unwrap();
+                }
+            }
+        };
+        let (within, apart) = (shown(false), shown(true));
+        assert!(within.cube.is_none());
+        let cube = apart.cube.expect("the cube's own picture");
+        let (side, pad) = (cube_picture_px(dpr), cube_picture_pad(dpr));
+        assert_eq!((cube.side, cube.bgra.len()), (side, (side * side * 4) as usize));
+        let (mut over, corner) = (apart.bgra.clone(), origin.map(|v| v.floor() as u32 - pad));
+        for (y, x) in (0..side).flat_map(|y| (0..side).map(move |x| (y, x))) {
+            let (from, to) = (((y * side + x) * 4) as usize, (((y + corner[1]) * w + x + corner[0]) * 4) as usize);
+            let a = f32::from(cube.bgra[from + 3]) / 255.0;
+            for c in 0..3 {
+                over[to + c] = (f32::from(cube.bgra[from + c]) * a + f32::from(over[to + c]) * (1.0 - a)).round() as u8;
+            }
+        }
+        let differs = |a: &[u8], b: &[u8], by: u8| a.chunks(4).zip(b.chunks(4)).filter(|(p, q)| (0..3).any(|c| p[c].abs_diff(q[c]) > by)).count();
+        assert!(differs(&within.bgra, &apart.bgra, 2) > (4000.0 * dpr * dpr) as usize, "at {dpr}: the frame has no cube");
+        assert_eq!(differs(&within.bgra, &over, 2), 0, "at {dpr}");
+    }
+}
+
 #[test]
 fn overlay_path_pixel_clip_drops_pixels_outside_path_bounds() {
     use noshape_render::overlay::{CubeColors, Overlay, TextShading, ViewCube};
@@ -1608,7 +1650,7 @@ fn overlay_path_pixel_clip_drops_pixels_outside_path_bounds() {
     let colors = CubeColors { face: [1.0; 4], frame: [0.808, 0.859, 0.898, 0.6], highlight: [0.565, 0.808, 0.945, 0.6], label: [0.0, 0.0, 0.0, 0.85], axes: [[0.804, 0.0, 0.0, 1.0], [0.0, 0.58, 0.0, 1.0], [0.0, 0.0, 0.816, 1.0]] };
     // Half-pixel origin: the up arrow's base lies on a pixel boundary.
     let cube = ViewCube { origin: [61.0, 0.5], hover: None, face_labels: Vec::new(), axis_labels: None, colors, solid: None };
-    r.set_overlay(6, Some(std::sync::Arc::new(Overlay { world_fills: Vec::new(), labels: Vec::new(), window_origin: [0.0; 2], view_cube: Some(cube) })));
+    r.set_overlay(6, Some(std::sync::Arc::new(Overlay { world_fills: Vec::new(), labels: Vec::new(), window_origin: [0.0; 2], view_cube: Some(cube), cube_apart: false })));
     let soft = frame(&mut r, 1);
     r.set_text_shading(TextShading { clip_path_pixels: true, ..Default::default() });
     let clipped = frame(&mut r, 2);
@@ -3623,7 +3665,7 @@ fn a_margin_draws_on_round_the_view_and_leaves_the_view_as_it_is() {
     scene.set_state(12, state::HOVER);
     scene.clip = Some(ClipPlane::new(glam::Vec3::X, 0.02));
     let square = [[0.0, -0.02], [0.05, -0.02], [0.05, 0.02], [0.0, 0.02]].map(|[y, z]| glam::DVec3::new(0.03, y, z)).to_vec();
-    let overlay = Overlay { world_fills: vec![WorldFill { contours: std::sync::Arc::new(vec![square]), color: [0.9, 0.2, 0.1, 0.8] }], labels: Vec::new(), window_origin: [0.0; 2], view_cube: None };
+    let overlay = Overlay { world_fills: vec![WorldFill { contours: std::sync::Arc::new(vec![square]), color: [0.9, 0.2, 0.1, 0.8] }], labels: Vec::new(), window_origin: [0.0; 2], view_cube: None, cube_apart: false };
     let (w, h) = (400u32, 300u32);
     let margin = Margin { left: 38, top: 50, right: 6, bottom: 20, foot: 0 };
     let (pw, ph) = margin.picture(w, h);

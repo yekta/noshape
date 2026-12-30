@@ -1783,8 +1783,8 @@ impl WgpuRendererCore {
                 self.create_texture_bind_group("atlas_texture_bind_group", &texture_info.view)
             });
             if external {
-                // noshape keeps at most 6 frame textures per viewport.
-                const KEEP: usize = 6;
+                // noshape keeps at most 6 frame textures and 6 of the view cube per viewport.
+                const KEEP: usize = 12;
                 let groups = &mut self.resources_mut().external_bind_groups;
                 groups.push((texture_info.view.clone(), bind_group.clone()));
                 if groups.len() > KEEP {

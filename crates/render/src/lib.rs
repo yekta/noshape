@@ -23,7 +23,7 @@ mod section_caps;
 pub mod worker;
 
 pub use camera::{Camera, Projection, StandardView};
-pub use renderer::{Completed, DepthSample, EdgeDistanceFn, Frame, FrameRequest, PICK_PASS, PickBuffer, PickClass, PickRect, Present, PresentTexture, RenderError, RenderParams, Renderer, segment_square_distance};
+pub use renderer::{Completed, CubePicture, DepthSample, EdgeDistanceFn, Frame, FrameRequest, PICK_PASS, PickBuffer, PickClass, PickRect, Present, PresentTexture, RenderError, RenderParams, Renderer, segment_square_distance};
 pub use look::{CapLook, Light, Look, Marks};
 pub use scene::*;
 pub use test_gpu::gpu_or_skip;

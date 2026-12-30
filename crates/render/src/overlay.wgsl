@@ -295,3 +295,10 @@ fn fs_composite(input: CompositeOut) -> @location(0) vec4<f32> {
     let p = vec2<i32>(floor(input.position.xy - g.origin));
     return textureLoad(t_layer, p, 0);
 }
+
+// The layer as a picture of its own: straight alpha.
+@fragment
+fn fs_apart(input: CompositeOut) -> @location(0) vec4<f32> {
+    let color = textureLoad(t_layer, vec2<i32>(floor(input.position.xy - g.origin)), 0);
+    return vec4<f32>(color.rgb / max(color.a, 1.0 / 255.0), color.a);
+}

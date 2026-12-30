@@ -283,11 +283,22 @@ pub struct Frame {
     pub bgra: Vec<u8>,
     /// The frame's texture ([`Present::Texture`] targets).
     pub texture: Option<Arc<PresentTexture>>,
+    /// The view cube, where it comes beside the frame ([`crate::overlay::Overlay::cube_apart`]).
+    pub cube: Option<CubePicture>,
     /// Pick ids of the whole frame (only from the synchronous [`Renderer::render`]
     /// with `pick: true`; the render worker answers pick queries separately).
     pub pick: Option<Arc<PickBuffer>>,
     /// When the frame finished on the render thread (for latency stats).
     pub rendered_at: std::time::Instant,
+}
+
+/// The view cube as a picture of its own, [`crate::overlay::cube_picture_px`] on a side: as [`Frame`], with straight
+/// alpha.
+#[derive(Clone)]
+pub struct CubePicture {
+    pub side: u32,
+    pub bgra: Vec<u8>,
+    pub texture: Option<Arc<PresentTexture>>,
 }
 
 /// Each edge pick id's distance (logical px) from a viewport-local point, its length on screen and its distance from a
@@ -784,6 +795,9 @@ struct TargetState {
     /// Screen overlays drawn into every frame, and their layer.
     overlay: Option<Arc<crate::overlay::Overlay>>,
     overlay_layer: Option<crate::overlay_gpu::OverlayLayer>,
+    /// The view cube's own pictures ([`TargetState::ring`]'s way, read back too), and their layer.
+    cubes: Vec<Arc<PresentTexture>>,
+    cube_layer: Option<crate::overlay_gpu::OverlayLayer>,
     /// Section cap mask and edge textures (while a section is on).
     caps: Option<crate::section_caps::CapTextures>,
     /// Compare mode textures (while comparing).
@@ -864,9 +878,9 @@ struct RegionRead {
 }
 
 enum ReadKind {
-    Frame { seq: u64, width: u32, height: u32, padded_row: u32 },
+    Frame { seq: u64, width: u32, height: u32, padded_row: u32, cube: Option<u32> },
     /// A [`Present::Texture`] frame: nothing to read, done when the GPU is.
-    Texture { seq: u64, texture: Arc<PresentTexture> },
+    Texture { seq: u64, texture: Arc<PresentTexture>, cube: Option<Arc<PresentTexture>> },
     Pick { regions: Vec<RegionRead> },
 }
 
@@ -3996,14 +4010,27 @@ impl Renderer {
                 t
             }
         });
+        let cube = ts.overlay.as_ref().and_then(|o| o.build_cube(&req.camera, dpr)).map(|draw| {
+            let side = crate::overlay::cube_picture_px(dpr);
+            ts.cubes.retain(|t| t.width == side);
+            let free = ts.cubes.iter().find(|t| Arc::strong_count(t) == 1).cloned();
+            let picture = free.unwrap_or_else(|| {
+                let t = Arc::new(create_present_texture(device, side, side));
+                ts.cubes.push(t.clone());
+                t
+            });
+            (draw, picture)
+        });
+        // The cube's rows follow the frame's.
+        let readback_size = tex.readback_size() + cube.as_ref().map_or(0, |(_, c)| u64::from(padded_row(c.width)) * u64::from(c.height));
         let readback = present_texture.is_none().then(|| {
-            ts.spare.pop().unwrap_or_else(|| {
+            ts.spare.pop().filter(|b| b.size() == readback_size).unwrap_or_else(|| {
                 if perf::enabled() {
                     log::info!(target: "perf", "readback buffer of target {target} created ({width}x{height})");
                 }
                 device.create_buffer(&wgpu::BufferDescriptor {
                     label: Some("color-readback"),
-                    size: tex.readback_size(),
+                    size: readback_size,
                     usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
                     mapped_at_creation: false,
                 })
@@ -4349,8 +4376,19 @@ impl Renderer {
             let logical = glam::DVec2::new(view_width as f64 / dpr as f64, view_height as f64 / dpr as f64);
             let draw = overlay.build(&req.camera, &view_vp.as_dmat4(), logical, dpr);
             let frame = present_texture.as_ref().map_or(&tex.resolve_unorm, |t| &t.view);
-            let target = crate::overlay_gpu::LayerTarget { layer: &mut ts.overlay_layer, frame, size: (width, height), margin };
-            overlay_gpu.get_or_insert_with(|| crate::overlay_gpu::OverlayGpu::new(device)).encode(device, queue, &mut encoder, target, &draw, *text_shading);
+            let target = crate::overlay_gpu::LayerTarget { layer: &mut ts.overlay_layer, frame, size: (width, height), margin, onto: crate::overlay_gpu::Onto::Frame };
+            let gpu = overlay_gpu.get_or_insert_with(|| crate::overlay_gpu::OverlayGpu::new(device));
+            gpu.encode(device, queue, &mut encoder, target, &draw, *text_shading);
+            if let Some((draw, picture)) = &cube {
+                let target = crate::overlay_gpu::LayerTarget {
+                    layer: &mut ts.cube_layer,
+                    frame: &picture.view,
+                    size: (picture.width, picture.height),
+                    margin: Default::default(),
+                    onto: crate::overlay_gpu::Onto::Apart,
+                };
+                gpu.encode(device, queue, &mut encoder, target, draw, *text_shading);
+            }
         }
         if let (Some(t), Some(i)) = (timer.as_ref(), timer_slot) {
             t.resolve(&mut encoder, i);
@@ -4361,6 +4399,13 @@ impl Renderer {
                 wgpu::TexelCopyBufferInfo { buffer: readback, layout: wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(tex.padded_row), rows_per_image: Some(height) } },
                 wgpu::Extent3d { width, height, depth_or_array_layers: 1 },
             );
+            if let Some((_, c)) = &cube {
+                encoder.copy_texture_to_buffer(
+                    wgpu::TexelCopyTextureInfo { texture: &c.texture, mip_level: 0, origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
+                    wgpu::TexelCopyBufferInfo { buffer: readback, layout: wgpu::TexelCopyBufferLayout { offset: tex.readback_size(), bytes_per_row: Some(padded_row(c.width)), rows_per_image: Some(c.height) } },
+                    wgpu::Extent3d { width: c.width, height: c.height, depth_or_array_layers: 1 },
+                );
+            }
         }
         let submission = queue.submit(Some(encoder.finish()));
         if let (Some(t), Some(i)) = (timer.as_mut(), timer_slot) {
@@ -4378,14 +4423,14 @@ impl Renderer {
                     done.store(since_start(), Ordering::Relaxed);
                     st.store(if r.is_ok() { MAP_OK } else { MAP_FAILED }, Ordering::Release)
                 });
-                ReadKind::Frame { seq, width, height, padded_row: tex.padded_row }
+                ReadKind::Frame { seq, width, height, padded_row: tex.padded_row, cube: cube.map(|(_, c)| c.width) }
             }
             (None, Some(texture)) => {
                 queue.on_submitted_work_done(move || {
                     done.store(since_start(), Ordering::Relaxed);
                     st.store(MAP_OK, Ordering::Release)
                 });
-                ReadKind::Texture { seq, texture }
+                ReadKind::Texture { seq, texture, cube: cube.map(|(_, c)| c) }
             }
             (None, None) => unreachable!("a frame either reads back or keeps its texture"),
         };
@@ -4710,9 +4755,10 @@ impl Renderer {
             p.start_deferred();
         }
         match r.kind {
-            ReadKind::Texture { seq, texture } => {
+            ReadKind::Texture { seq, texture, cube } => {
                 let result = if ok {
-                    Ok(Frame { width: texture.width, height: texture.height, bgra: Vec::new(), texture: Some(texture), pick: None, rendered_at: std::time::Instant::now() })
+                    let cube = cube.map(|c| CubePicture { side: c.width, bgra: Vec::new(), texture: Some(c) });
+                    Ok(Frame { width: texture.width, height: texture.height, bgra: Vec::new(), texture: Some(texture), cube, pick: None, rendered_at: std::time::Instant::now() })
                 } else {
                     Err(RenderError::Readback("the frame failed on the GPU".into()))
                 };
@@ -4721,30 +4767,27 @@ impl Renderer {
                 }
                 self.ready.push(Completed::Frame { target: r.target, seq, result });
             }
-            ReadKind::Frame { seq, width, height, padded_row } => {
+            ReadKind::Frame { seq, width, height, padded_row: frame_row, cube } => {
                 let buffer = r.buffer.expect("frame readback buffer");
                 let result = if ok {
                     let _t = perf::scope("r.readback_copy");
                     let row = (width * 4) as usize;
                     let data = buffer.slice(..).get_mapped_range();
-                    let mut bgra = Vec::with_capacity(row * height as usize);
-                    if padded_row as usize == row {
-                        bgra.extend_from_slice(&data[..row * height as usize]);
-                    } else {
-                        for line in data.chunks_exact(padded_row as usize).take(height as usize) {
-                            bgra.extend_from_slice(&line[..row]);
-                        }
-                    }
+                    let bgra = unpadded(&data, width, height, frame_row);
+                    let cube = cube.map(|side| {
+                        let rows = &data[frame_row as usize * height as usize..];
+                        CubePicture { side, bgra: unpadded(rows, side, side, padded_row(side)), texture: None }
+                    });
                     drop(data);
                     buffer.unmap();
                     perf::record_ms("r.readback_copy_mb", (row * height as usize) as f32 / 1e6);
-                    Ok(Frame { width, height, bgra, texture: None, pick: None, rendered_at: std::time::Instant::now() })
+                    Ok(Frame { width, height, bgra, texture: None, cube, pick: None, rendered_at: std::time::Instant::now() })
                 } else {
                     Err(RenderError::Readback("mapping the frame buffer failed".into()))
                 };
                 if let Some(ts) = self.targets.get_mut(&r.target) {
                     ts.in_flight = ts.in_flight.saturating_sub(1);
-                    if ok && ts.tex.as_ref().is_some_and(|t| t.readback_size() == buffer.size()) && ts.spare.len() < MAX_FRAMES_IN_FLIGHT {
+                    if ok && ts.tex.as_ref().is_some_and(|t| t.readback_size() <= buffer.size()) && ts.spare.len() < MAX_FRAMES_IN_FLIGHT {
                         ts.spare.push(buffer);
                     }
                 }
@@ -4845,6 +4888,24 @@ fn frames_in_flight_for(info: &wgpu::AdapterInfo) -> usize {
     std::env::var("NOSHAPE_FRAMES_IN_FLIGHT").ok().and_then(|v| v.parse::<usize>().ok()).map_or(default, |n| n.clamp(1, MAX_FRAMES_IN_FLIGHT))
 }
 
+/// A readback buffer's bytes per row of a picture `width` px wide.
+fn padded_row(width: u32) -> u32 {
+    (width * 4).div_ceil(256) * 256
+}
+
+/// A read-back picture's pixels without their rows' padding.
+fn unpadded(data: &[u8], width: u32, height: u32, padded: u32) -> Vec<u8> {
+    let (row, height) = ((width * 4) as usize, height as usize);
+    if padded as usize == row {
+        return data[..row * height].to_vec();
+    }
+    let mut out = Vec::with_capacity(row * height);
+    for line in data.chunks_exact(padded as usize).take(height) {
+        out.extend_from_slice(&line[..row]);
+    }
+    out
+}
+
 fn create_present_texture(d: &wgpu::Device, width: u32, height: u32) -> PresentTexture {
     let texture = d.create_texture(&wgpu::TextureDescriptor {
         label: Some("present"),
@@ -4911,7 +4972,7 @@ fn create_textures(d: &wgpu::Device, width: u32, height: u32, msaa: u32) -> Text
     let depth_sample = depth_tex.create_view(&wgpu::TextureViewDescriptor { aspect: wgpu::TextureAspect::DepthOnly, ..Default::default() });
     let (pick, pick_view) = pick_texture(d, width, height);
     let pick_depth = tex("pick-depth", PICK_DEPTH_FORMAT, 1, att).create_view(&Default::default());
-    let padded_row = (width * 4).div_ceil(256) * 256;
+    let padded_row = padded_row(width);
     Textures { width, height, msaa, color_msaa, resolve, resolve_view, resolve_unorm, depth, depth_sample, pick, pick_view, pick_depth, padded_row }
 }
 

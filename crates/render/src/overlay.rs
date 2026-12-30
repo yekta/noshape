@@ -37,6 +37,9 @@ pub struct Overlay {
     /// positions in the window, so labels round from there.
     pub window_origin: [f32; 2],
     pub view_cube: Option<ViewCube>,
+    /// The view cube comes as a picture of its own beside the frame ([`crate::CubePicture`]), not in it: it stands at
+    /// the view's edge, which can move before the next frame is drawn.
+    pub cube_apart: bool,
 }
 
 /// A box with text at a model point, drawn as GPUI draws an absolutely
@@ -421,13 +424,38 @@ impl Overlay {
                 out.masks.push((mask.clone(), top_left, *color));
             }
         }
-        if let Some(cube) = &self.view_cube {
-            match &cube.solid {
-                Some(colors) => solid_cube::build(cube, colors, camera.rotation, dpr, &mut out),
-                None => view_cube::build(cube, camera.rotation, dpr, &mut out),
-            }
+        if let Some(cube) = self.view_cube.as_ref().filter(|_| !self.cube_apart) {
+            cube.build(camera, dpr, &mut out);
         }
         out
+    }
+
+    /// The view cube for a picture of its own, [`cube_picture_px`] on a side.
+    pub fn build_cube(&self, camera: &Camera, dpr: f32) -> Option<OverlayDraw> {
+        let cube = self.view_cube.as_ref().filter(|_| self.cube_apart)?;
+        let mut out = OverlayDraw::default();
+        let at = cube.origin.map(|v| v - v.floor() + cube_picture_pad(dpr) as f32);
+        ViewCube { origin: at, ..cube.clone() }.build(camera, dpr, &mut out);
+        Some(out)
+    }
+}
+
+/// Room round the view cube's widget in a picture of its own, device px.
+pub fn cube_picture_pad(dpr: f32) -> u32 {
+    (2.0 * dpr).ceil() as u32
+}
+
+/// The side of the view cube's own picture, device px.
+pub fn cube_picture_px(dpr: f32) -> u32 {
+    (view_cube::WIDGET_PX * dpr).ceil() as u32 + 1 + 2 * cube_picture_pad(dpr)
+}
+
+impl ViewCube {
+    fn build(&self, camera: &Camera, dpr: f32, out: &mut OverlayDraw) {
+        match &self.solid {
+            Some(colors) => solid_cube::build(self, colors, camera.rotation, dpr, out),
+            None => view_cube::build(self, camera.rotation, dpr, out),
+        }
     }
 }
 
