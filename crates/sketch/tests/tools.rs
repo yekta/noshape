@@ -1048,6 +1048,28 @@ fn offset_copies_follow_their_sources() {
     gap(&sk, 0.3);
 }
 
+/// Live hm1228-sk-ofsarcheld2 s221: an offset of 5 inside a circle of 15.1 set to 16 isn't solved ("Sketch could not be
+/// solved."), the copy stays as it is; ours made a circle of -0.9. 15 still solves after it.
+#[test]
+fn an_offset_deeper_than_its_circle_is_not_solved() {
+    let mut sk = Sketch::new();
+    let c = sk.add_circle(v(0.0, 0.0), 15.1451);
+    let res = sk.offset(&[c], -5.0).unwrap();
+    let (dist, copy) = (res.constraints_added[0], *res.created.last().unwrap());
+    let r = |sk: &Sketch, id| match sk.curve(id) {
+        Some(Curve2::Circle { radius, .. }) => radius,
+        other => panic!("{other:?}"),
+    };
+    let inside = sk.constraint(dist).and_then(|c| c.value()).unwrap().signum();
+    sk.set_dimension_value(dist, 16.0 * inside).unwrap();
+    let rep = sk.solve();
+    assert!(matches!(rep.status, SolveStatus::Overconstrained { .. }), "{:?}", rep.status);
+    assert!(close(r(&sk, copy), 10.1451, 1e-7) && close(r(&sk, c), 15.1451, 1e-7), "{} {}", r(&sk, copy), r(&sk, c));
+    sk.set_dimension_value(dist, 15.0 * inside).unwrap();
+    assert!(sk.solve().is_solved());
+    assert!(close(r(&sk, copy), 0.1451, 1e-7), "{}", r(&sk, copy));
+}
+
 /// Live (behaviours "psb (10-24 j)" (c), "qa4 round 5" (4)): a lone line or
 /// circle gets one DISTANCE and one OFFSET on the pair alone; the line's copy
 /// stays parallel when its source turns, the circle's grows with the value.
