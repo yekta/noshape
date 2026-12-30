@@ -439,6 +439,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
     let mut best_v: Option<(f64, EntityId, DVec2)> = None;
     // (A used spline's poles aren't drawn: nothing snaps to them.)
     let hidden = sk.hidden_poles();
+    let inside_copies = if ctx.woken.is_empty() { Default::default() } else { sk.inside_offset_copies() };
     for e in sk.entities() {
         if excluded(sk, ctx, e.id) || hidden.contains(&e.id) {
             continue;
@@ -458,7 +459,9 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                     push(&mut out, kind, *pos, Some(e.id), None, vec![AutoConstraint::CoincidentPoint(e.id)], 0);
                 }
                 // Alignment: woken points and a point on the (always-on) origin.
-                if !(ctx.woken.contains(&e.id) || (ctx.origin && pos.length() < 1e-12)) {
+                // (None with a point inside an offset's spline, hovered or not: live2 hm1230-sk-copyinner.)
+                let woken = ctx.woken.contains(&e.id) && !inside_copies.contains(&e.id);
+                if !(woken || (ctx.origin && pos.length() < 1e-12)) {
                     continue;
                 }
                 let dx = off_x(cursor - *pos);
@@ -1426,6 +1429,37 @@ mod tests {
         assert!((r[0].position - v(2.0, 6.0)).length() < 1e-12);
         let r = infer(&sk, v(2.03, 6.03), &InferenceContext { woken: vec![], ..ctx });
         assert_eq!(r[0].constraints, vec![AutoConstraint::HorizontalLine]);
+    }
+
+    /// Live2 hm1230-sk-copyinner (two takes): a line ends level or upright with a hovered point of a spline and with its
+    /// offset's end, never with the points inside the offset.
+    #[test]
+    fn no_line_goes_level_with_a_point_inside_an_offsets_spline() {
+        let mut sk = Sketch::new();
+        let s = sk.add_fit_spline(&[v(-49.978, 0.0), v(-29.949, 12.06), v(-14.898, 10.091), v(0.0, 0.0)].map(|p| p * 1e-3)).unwrap();
+        let copy = sk.offset(&[s], 3e-3).unwrap().created.into_iter().find(|e| sk.curve(*e).is_some()).unwrap();
+        let points = |id: EntityId| match &sk.entity(id).unwrap().geometry {
+            Geometry::FitSpline { points: p, .. } | Geometry::BSpline { control: p, .. } => p.clone(),
+            g => panic!("a spline: {g:?}"),
+        };
+        let level = |p: EntityId, upright: bool| {
+            let at = sk.point(p).unwrap();
+            let off = if upright { v(0.2e-3, 9e-3) } else { v(9e-3, 0.2e-3) };
+            let anchor = at + off + v(7e-3, 21e-3);
+            let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(anchor), snap_radius: 1e-3, woken: vec![p], ..Default::default() };
+            let with = if upright { AutoConstraint::VerticalWith(p) } else { AutoConstraint::HorizontalWith(p) };
+            infer(&sk, at + off, &ctx).iter().any(|i| i.constraints.contains(&with))
+        };
+        let inside = points(copy);
+        assert!(inside.len() > 3, "{}", inside.len());
+        for upright in [false, true] {
+            for p in points(s).into_iter().chain([inside[0], inside[inside.len() - 1]]) {
+                assert!(level(p, upright), "{p:?}, upright {upright}");
+            }
+            for p in &inside[1..inside.len() - 1] {
+                assert!(!level(*p, upright), "inside, {p:?}, upright {upright}");
+            }
+        }
     }
 
     /// Live2 wake-parallel: a woken model edge's end aligns as a woken point does (its placeholder id), with sketch
