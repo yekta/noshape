@@ -1,22 +1,21 @@
-# design: current state (2026-12-30 20:40 UTC)
+# design: current state (2026-12-30 21:43 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
 ## 0. Now (before anything below)
 The lead wants messages only for blockers, pictures where something visible changed, and "queued". No reply needed otherwise.
-- **Click targets: landed** (b452920e, tickets ticked).
-- **Names beside fields and four small faults: on main before the 05:00 UTC release of 31 Dec (deadline about 01:00).** Worktree design-gap: 630fbaaaee
-  (the gap, agent/design-labelgap) and 8b9f5bb884 (small faults, agent/design-smallfaults) on b452920e. spark: 1,152 tests passed; pictures checked and with
-  the user. land.sh runs since 20:27 (one/landgap.log). Red only from waits that ran out (vibe2 short of memory): queue again at once from the same
-  worktree. Red from a small fault: land agent/design-labelgap alone, the gap is what the user waits for.
-- **Tolerance editor** (DEFAULT-TOLERANCES-TABS-EMPTY, P3): worktree design-dialogs, branch agent/design-dtoltabs, 4cc2071aa0 on 8b9f5bb884. Check on
-  ymini2 since 20:38: unit design-dtole, one/dtole.log, ends "RUN-ENDED" (compare docs/AGENT_API.md with the one it writes). Clean: sync spark
-  ~/agents/design-rows/src-dts, one/dts/commit.sums anew, ticket one/dts/dts.sh, pid to the lead; it also has the three pictures the lead misses (Where
-  used's "Results:", the Release dialog's Configuration icon, the repair bar). Then look at 200 %, land, tick, thank live2.
-- **Once the gap is on main**: rsync main to spark ~/agents/design-next/src-main, then two tickets, both pids to the lead: one/main/base41.sh (all UI
-  tests with New as the default, pics38's and scenes50's screens) and one/main/aud40.sh (New against Classic for speed).
-- **Then the Feature Studio tests**: design-next's fsn.tmp.sh on current main on ymini2 (workspace clippy, feature-studio-ui's tests).
+- **Names beside fields and four small faults: landed** (686004d25d, 42ddfa4b).
+- **Two spark tickets wait since 21:43** (scripts one/main, both pids told to the lead): base41 (pid 1451943: all UI tests with New as the default, then
+  pics38's and scenes50's screens; ~/tmp/design/base41.out, main-pics.log, pictures in nib/shots-main) and aud40 (pid 1452013: New against Classic for
+  speed; aud40.out). base41 builds in ~/agents/design-next/src: nothing else may sync there before it ends.
+- **Tolerance editor** (DEFAULT-TOLERANCES-TABS-EMPTY, P3): worktree design-dialogs, branch agent/design-dtoltabs, nine commits on 42ddfa4b. Check waits on
+  ymini2 since 21:08: unit design-dtolf, one/dtolf.log, ends "RUN-ENDED" (compare docs/AGENT_API.md with the one it writes). Clean: sync spark
+  ~/agents/design-rows/src-dts, one/dts/commit.sums anew, ticket one/dts/dts.sh after base41, pid to the lead; it also has the three pictures the lead
+  misses (Where used's "Results:", the Release dialog's Configuration icon, the repair bar). Look at 200 %; to the lead in light and dark: a named class
+  with nothing in it (dt-new/class) and the rules filled in (dt-full/rules). Then land, tick, thank live2.
+- **Feature Studio tests** (search results, history lists, suggestions, an error's sentence): worktree design-fst, branch agent/design-fstests, one commit
+  on 42ddfa4b; check waits on ymini2: unit design-fst1, one/fst.log. Faults the ruler finds are fixed in the code. Then land.
 
 ## 1. Landed 29 and 30 Dec
 3f02304313, b4eec71682 (scratch-file guard), 41888bdf3b, 7e1e1bc5, e6a67c8e, 78719eb8, 542eb0bd16; the third change too.
