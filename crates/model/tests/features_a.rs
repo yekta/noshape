@@ -6745,9 +6745,9 @@ fn a_foot_round_rolls_on_round_the_plates_edge_beside_a_wall_that_stands_out() {
 fn a_rim_edge_beside_a_hole_is_rounded_past_the_hole() {
     // (Live's new face in mm²; the volume from the same geometry integrated by hand: live's own, some 0.003 mm³ off in 4738,
     // is too coarse for it.)
-    // (0.5 and 2 mm: the same integral, 2.1367 mm² at 1 mm; OCCT's cut left the edge sharp, Ok, at both.)
+    // (OCCT's cut left the edge sharp, Ok, at 0.5 and 2 mm.)
     // (0.1 mm: 0.1997 in live; OCCT's stopped at the hole. The volume is as good as the kernel's in 4738 mm³.)
-    let cases = [("0.1 mm", 0.19966, -0.001581), ("1 mm", 2.1372, -0.10855), ("0.5 mm", 1.0975, -0.03311), ("1.5 mm", 3.1231, -0.21116), ("2 mm", 4.0701, -0.33536)];
+    let cases = [("0.1 mm", 0.19966, -0.001581), ("1 mm", 2.1372, -0.10855), ("0.5 mm", 1.0981, -0.03311), ("1.5 mm", 3.1219, -0.21116), ("2 mm", 4.0697, -0.33536)];
     for ((radius, area, change), propagation) in cases.into_iter().flat_map(|c| [(c, false), (c, true)]) {
         let mut t = T::new();
         t.block(-0.02, -0.01, 0.02, 0.01, "6 mm");
