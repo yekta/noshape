@@ -5950,9 +5950,9 @@ Examples:
 
 #### drawing_change_configuration
 
-Show another configuration in every view of a view's reference (edits the document (one undoable history entry)).
+Show another configuration in the views of a reference (edits the document (one undoable history entry)).
 
-Sheets panel › reference › Change configuration... (Onshape): every base view of `view`'s reference (its Part Studio, part and version), on every sheet, shows `configuration`, with the views derived from them. Inputs not given keep the reference's current values. With `family`, as in a view's own menu, only the views hanging from the same base view change. One edit "Change configuration".
+Sheets panel › reference › Change configuration... (Onshape): every base view of `view`'s reference (its Part Studio, part and version) that shows the same configuration as `view`, on every sheet, shows `configuration`, with the views derived from them; views of the reference at another configuration keep theirs. Inputs not given keep the reference's current values. With `family`, as in a view's own menu, only the views hanging from the same base view change. One edit "Change configuration".
 
 Examples:
 
@@ -5966,7 +5966,7 @@ Examples:
 | `drawing` | string | required | Drawing tab, by name ("Part 1 Drawing 1") or id. |
 | `sheet` | integer or string |  | Sheet: number (1 = first) or name ("Sheet1"). Default: the sheet the drawing shows. |
 | `view` | integer | required | A view of the reference. |
-| `family` | boolean |  | Only `view`'s family: its base view and the views derived from it. Default: every view of the reference. |
+| `family` | boolean |  | Only `view`'s family: its base view and the views derived from it. Default: every view of the reference at the same configuration. |
 | `configuration` | object | required | {input id or name: value} (list option id or name, true/false, an expression). |
 
 #### drawing_paste_table
@@ -5994,7 +5994,7 @@ Examples:
 
 Replace a view's model reference, or a BOM table's assembly (edits the document (one undoable history entry)).
 
-With `view`: the reference's Replace… (sheets panel reference row, view row): on every sheet, the base views showing that view's source (and part) at its version show `source` (and `part`) instead. With `table` (a BOM table): its Replace, every base view on the sheet showing the table's assembly at its version shows `source`. One edit "Replace".
+With `view`: the reference's Replace… (sheets panel reference row): on every sheet, the base views showing that view's source (and part) at its version and configuration show `source` (and `part`) instead, with the views derived from them. With `family` too, as from a base view's own row, only the views hanging from the same base view change. With `table` (a BOM table): its Replace, every base view on the sheet showing the table's assembly at its version shows `source`. One edit "Replace".
 
 Examples:
 
@@ -6009,6 +6009,7 @@ Examples:
 | `drawing` | string | required | Drawing tab, by name ("Part 1 Drawing 1") or id. |
 | `sheet` | integer or string |  | Sheet: number (1 = first) or name ("Sheet1"). Default: the sheet the drawing shows. |
 | `view` | integer |  | A view whose reference to replace. |
+| `family` | boolean |  | With `view`: only its family, its base view and the views derived from it. Default: every view of the reference at the same configuration. |
 | `table` | integer |  | A BOM table whose source to replace (instead of `view`). |
 | `source` | string | required | The new Part Studio or Assembly (tab name or id). |
 | `part` | string |  | With `view`: the new part (id or name) of a Part Studio; default the whole Part Studio. |
