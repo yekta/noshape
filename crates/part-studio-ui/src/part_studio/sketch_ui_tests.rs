@@ -20569,9 +20569,9 @@ fn the_strip_follows_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
         }
     };
     let click = |cx: &mut gpui_kit::VisualTestContext| {
-        // Its last pixel, over the splitter's reach.
+        // Its end, over the splitter's reach. (The Classic strip's last pixel is the panel's line, or past the window.)
         let button = cx.debug_bounds("panel-config").expect("the strip");
-        cx.simulate_click(point(button.right() - px(1.), button.center().y), Modifiers::default());
+        cx.simulate_click(point(button.right() - px(1.5), button.center().y), Modifiers::default());
         draw(cx, window);
     };
     cx.simulate_resize(gpui_kit::size(px(2200.), px(900.)));
