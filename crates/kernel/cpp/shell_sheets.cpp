@@ -4845,6 +4845,9 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
         }
         wall -= !in_wall;
         off += in_wall;
+        // (Decided long before the grid's 2,000 points are asked, on a free-form part 20 ms each.)
+        if (!outside && off > 2 * 2e-2 * 2000)
+          return true;
       }
     }
   if (std::getenv("NOSHAPE_SHELL_DEBUG"))
