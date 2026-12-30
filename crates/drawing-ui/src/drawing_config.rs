@@ -122,6 +122,8 @@ impl DrawingEditor {
         if let Some(d) = &mut self.change_config {
             d.views = vec![(self.sheet, view)];
         }
+        // Live hm1230-drw-replview: nothing is selected from here on, after OK neither.
+        self.selection.clear();
         self.show_change_config(key.config, window, cx);
     }
 
@@ -277,20 +279,17 @@ impl DrawingEditor {
             false => h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(10.)).gap(noshape_ui::between(8.)).child(div().w(noshape_ui::text_width(80.)).flex_none().text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element(),
         };
         let mut rows: Vec<AnyElement> = Vec::new();
-        // The panel's texts in reading order, for the runner's record (README "### Drawings").
-        let mut texts = vec!["Change configuration".to_string(), document.clone(), branch.clone(), studio.clone()];
         for (i, input) in inputs.iter().enumerate() {
             let iid = input.id.clone();
             match &input.kind {
                 ConfigInputKind::List { options, default } => {
                     let cur = d.values.0.get(&iid).cloned().unwrap_or(default.clone());
                     let label = options.iter().find(|o| o.id == cur).map(|o| o.name.clone()).unwrap_or_default();
-                    texts.extend([input.name.clone(), label.clone()]);
                     let opts: Vec<(String, String)> = options.iter().map(|o| (o.id.clone(), o.name.clone())).collect();
                     let ed = ed.clone();
                     let select = Button::new(("change-config-list", i))
                         .debug_selector(move || format!("change-config-dd-{i}"))
-                        .label(label)
+                        .label(label.clone())
                         .ghost()
                         .xsmall()
                         .map(|b| if noshape_ui::floating() { b.w_full() } else { b.w(noshape_ui::length::field_lg()) })
@@ -314,12 +313,11 @@ impl DrawingEditor {
                             }
                             m
                         });
-                    let name = input.name.clone();
-                    rows.push(row(input.name.clone(), crate::ui_script::mark(div().child(select), || format!("config_param:{name}")).into_any_element()));
+                    let (name, shown) = (input.name.clone(), label);
+                    rows.push(row(input.name.clone(), crate::ui_script::mark(crate::ui_script::mark_first(div().child(select), || format!("dropdown:{shown}")), || format!("config_param:{name}")).into_any_element()));
                 }
                 ConfigInputKind::Checkbox { default } => {
                     let on = d.values.0.get(&iid).map(|v| v == "true").unwrap_or(*default);
-                    texts.push(input.name.clone());
                     if noshape_ui::floating() {
                         let switch = crate::os_ui::user_checkbox(("change-config-check", i), input.name.clone(), on).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if let Some(d) = &mut this.change_config {
@@ -327,32 +325,34 @@ impl DrawingEditor {
                             }
                             cx.notify();
                         }));
-                        rows.push(div().px(noshape_ui::spaced(10.)).pb(noshape_ui::spaced(8.)).child(switch).into_any_element());
+                        rows.push(div().px(noshape_ui::spaced(10.)).pb(noshape_ui::spaced(8.)).child(crate::ui_script::mark(div().child(switch), || format!("checkbox:{}", input.name))).into_any_element());
                         continue;
                     }
                     rows.push(
                         h_flex()
                             .h(noshape_ui::md(26.))
                             .px(noshape_ui::spaced(10.))
-                            .child(crate::drawing_chrome::DrCheckbox::new(("change-config-check", i)).label(input.name.clone()).user().checked(on).on_click(cx.listener(move |this, on: &bool, _, cx| {
+                            .child(crate::ui_script::mark(div(), || format!("checkbox:{}", input.name)).child(crate::drawing_chrome::DrCheckbox::new(("change-config-check", i)).label(input.name.clone()).user().checked(on).on_click(cx.listener(move |this, on: &bool, _, cx| {
                                 if let Some(d) = &mut this.change_config {
                                     d.values.0.insert(iid.clone(), on.to_string());
                                 }
                                 cx.notify();
-                            })))
+                            }))))
                             .into_any_element(),
                     );
                 }
                 ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. } => {
                     if let Some((_, st)) = d.fields.iter().find(|(id, _)| *id == iid) {
-                        texts.extend([input.name.clone(), st.read(cx).value().to_string()]);
                         rows.push(row(input.name.clone(), Input::new(st).xsmall().map(|f| if noshape_ui::floating() { f.w_full() } else { f.w(noshape_ui::length::field_lg()) }).map(noshape_ui::kit_field).into_any_element()));
                     }
                 }
             }
         }
-        texts.push(part.clone());
-        crate::ui_script::note_dialog(|| serde_json::json!({ "kind": "drawing-panel", "title": "Change configuration", "text": texts }));
+        // Live's state reads it as a feature's dialog whose only field is the row of the part (hm1230-drw-cfgasm6).
+        crate::ui_script::note_dialog_pinned(|| serde_json::json!({
+            "title": null, "titleState": "ok", "kind": "feature", "tabs": [], "error": null, "ok": "enabled",
+            "fields": [{ "label": part, "kind": "boolean", "checked": false, "child": false }],
+        }));
         Some(
             v_flex()
                 .id("dr-change-config")
