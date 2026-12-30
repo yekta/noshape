@@ -915,6 +915,10 @@ fn every_box_of_the_part_studios_panels_stands_on_the_scale(cx: &mut TestAppCont
         ("Interference", |v, w, cx| v.toggle_analysis_tool(ToolKind::Interference, w, cx)),
         ("Draft", |v, w, cx| v.toggle_analysis_tool(ToolKind::Draft, w, cx)),
     ];
+    // As it opens (half the view), and wide enough for all of its tables' columns.
+    let words = ["Variable table", "Configurations", "Custom tables", "Inspection"];
+    assert_dialogs_on_scale(cx, "new-look-panel-opened", &panels.iter().copied().filter(|(name, _)| words.contains(name)).collect::<Vec<_>>());
+    crate::ui::set_right_panel_w(506.);
     assert_dialogs_on_scale(cx, "new-look-panel", &panels);
 }
 
@@ -1216,6 +1220,8 @@ fn the_variable_tables_lines_are_whole(cx: &mut TestAppContext) {
     if !in_theme("the_variable_tables_lines_are_whole") {
         return;
     }
+    // (Wider than the table's columns.)
+    crate::ui::set_right_panel_w(712.);
     let (window, _, _) = rib_variables(cx, "new-look-variable-lines");
     let mut cx = VisualTestContext::from_window(window, cx);
     let mut at = |name: &'static str| cx.debug_bounds(name).expect(name);
