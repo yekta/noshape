@@ -442,10 +442,9 @@ impl PartStudioView {
     fn render_code_panel(&self, view: Option<AnyView>, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         crate::ui::right_resizable(v_flex().relative(), 6.)
-            .w(px(crate::ui::right_panel_w() + 6.))
+            .map(|d| crate::ui::right_share(d, crate::ui::RIGHT_GUTTER))
             .max_w(relative(0.5))
             .h_full()
-            .flex_none()
             .bg(noshape_ui::role::surface_panel())
             .border_l_1()
             .border_color(pal.border)
@@ -516,10 +515,9 @@ impl PartStudioView {
         if panel == RightPanel::SheetMetal {
             return Some(
                 crate::ui::right_resizable(v_flex().relative(), 6.)
-                    .w(px(crate::ui::right_panel_w() + 6.))
+                    .map(|d| crate::ui::right_share(d, crate::ui::RIGHT_GUTTER))
                     .max_w(relative(0.5))
                     .h_full()
-                    .flex_none()
                     .bg(pal.panel)
                     .border_l_1()
                     .border_color(pal.border)
@@ -539,10 +537,9 @@ impl PartStudioView {
         Some(
             crate::ui::right_resizable(v_flex().relative(), 6.)
                 .debug_selector(|| "right-panel".into())
-                .w(px(crate::ui::right_panel_w() + 6.))
+                .map(|d| crate::ui::right_share(d, crate::ui::RIGHT_GUTTER))
                 .max_w(relative(0.5))
                 .h_full()
-                .flex_none()
                 .bg(pal.panel)
                 .border_l_1()
                 .border_color(pal.border)

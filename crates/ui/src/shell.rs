@@ -287,6 +287,12 @@ pub fn strip(strip: Div) -> Div {
     strip.mr(px(t.shell.side)).p(px(t.space.xs)).gap(px(t.space.xxs)).rounded(px(t.radius.md + t.space.xs)).bg(paint(t.surface.panel)).shadow(shadow(|s| &s.panel))
 }
 
+/// The width the [`strip`] takes, with its room to a panel.
+pub fn strip_room() -> f32 {
+    let t = t();
+    if floating() { t.size.control + 2. * (t.space.xs + t.shell.side) } else { t.size.control + t.space.xs + t.size.border }
+}
+
 /// A studio's own [`strip`], of `cells` buttons centred on the work area, beside a side panel `right` wide.
 pub fn edge_strip(strip: Div, cells: usize, right: f32) -> Div {
     if !floating() {

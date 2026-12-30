@@ -547,7 +547,7 @@ enum OverlayConnector {
     Part((noshape_model::assembly::eval::InstancePath, Reference)),
 }
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 enum SidePanel {
     Bom,
     /// Assembly configurations (live "Configuration panel").
@@ -5333,7 +5333,6 @@ impl AssemblyView {
         // Docked pane open: the strip sits at the pane's left edge (live 181,
         // part-studio/77).
         let docked = self.pane_docked();
-        let right = if docked { 712. + noshape_ui::pane_margin() } else { 0. };
         let strip = div()
             .flex()
             .flex_col()
@@ -5351,7 +5350,7 @@ impl AssemblyView {
             .child(btn("rail-named", "named-position", "Named positions", self.panel == Some(SidePanel::Positions), cx).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Positions, cx))))
             .child(btn("rail-variables", "variable-table", "Variable table", self.panel == Some(SidePanel::Variables), cx).when(!noshape_ui::floating(), |d| d.mt(noshape_ui::spaced(16.))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| toggle(this, SidePanel::Variables, cx))))
             .child(noshape_ui::strip_place(self.ui.rail_at.clone()));
-        div()
+        let strip = div()
             // A new id when the strip moves: gpui keeps an element's tooltip
             // while it is painted, so the button that docked the pane would
             // keep its tooltip at the pointer after the strip moved away.
@@ -5359,15 +5358,15 @@ impl AssemblyView {
             .absolute()
             .top_0()
             .bottom_0()
-            .right(px(right))
+            .right(px(if docked { -crate::ui::RIGHT_GUTTER } else { 0. }))
             .flex()
             .items_center()
             // Centred as live's six buttons (Simulation, excluded, is the
             // 5th), with live's 17 px gap above Variable table: centres
             // y 428 461 494 527 577 at 1080 (zz-rail-probe3).
             .pb(noshape_ui::spaced(34.))
-            .child(if self.ui.measure.is_some() { noshape_ui::unless_covered(strip).into_any_element() } else { strip.into_any_element() })
-            .into_any_element()
+            .child(if self.ui.measure.is_some() { noshape_ui::unless_covered(strip).into_any_element() } else { strip.into_any_element() });
+        crate::ui::beside_right_panel(docked, Some(strip.into_any_element()), None).into_any_element()
     }
 
     // ------------------------------------------------------------ render: list
@@ -7566,12 +7565,13 @@ impl AssemblyView {
             .collect();
         let empty = tables.is_empty();
         crate::ui::right_resizable(v_flex().id("asm-variables"), 0.)
+            .debug_selector(|| "docked-pane".into())
             .occlude()
             .absolute()
             .top_0()
             .bottom_0()
+            .left(px(crate::ui::RIGHT_GUTTER))
             .right_0()
-            .w(px(crate::ui::right_panel_w()))
             .bg(pal.panel)
             .border_l_1()
             .border_color(pal.border)
@@ -7821,19 +7821,24 @@ impl AssemblyView {
         if let Some(m) = self.loading_message() {
             out.push(crate::display_cache::loading_overlay(m));
         }
+        let docked = |pane: AnyElement| {
+            let frame = div().debug_selector(|| "docked-pane".into()).absolute().top_0().bottom_0().left(px(crate::ui::RIGHT_GUTTER - 1.)).right_0().border_l_1().border_color(pal.border).map(noshape_ui::pane_side);
+            crate::ui::beside_right_panel(true, None, Some(frame.child(pane).into_any_element())).into_any_element()
+        };
         if self.panel == Some(SidePanel::Variables) {
-            out.push(self.render_variables_panel(cx));
+            let pane = self.render_variables_panel(cx);
+            out.push(crate::ui::beside_right_panel(true, None, Some(pane)).into_any_element());
         } else if self.panel == Some(SidePanel::Configurations) {
-            out.push(div().absolute().top_0().bottom_0().right_0().border_l_1().border_color(pal.border).map(noshape_ui::pane_side).child(self.render_asm_config_panel(cx)).into_any_element());
+            out.push(docked(self.render_asm_config_panel(cx)));
         } else if self.panel == Some(SidePanel::Bom) {
             // Docked 712 px pane, like the variable table (live 181).
-            out.push(div().absolute().top_0().bottom_0().right_0().border_l_1().border_color(pal.border).map(noshape_ui::pane_side).child(self.render_bom_panel(cx)).into_any_element());
+            out.push(docked(self.render_bom_panel(cx)));
         } else if self.panel == Some(SidePanel::Positions) {
             // Docked 712 px pane, like the variable table (live 150).
-            out.push(div().absolute().top_0().bottom_0().right_0().border_l_1().border_color(pal.border).map(noshape_ui::pane_side).child(self.render_np_pane(cx)).into_any_element());
+            out.push(docked(self.render_np_pane(cx)));
         } else if self.panel == Some(SidePanel::Explode) {
             // Docked 712 px pane (live 181-strip-exploded-views).
-            out.push(div().absolute().top_0().bottom_0().right_0().border_l_1().border_color(pal.border).map(noshape_ui::pane_side).child(self.render_explode_panel(cx)).into_any_element());
+            out.push(docked(self.render_explode_panel(cx)));
         }
         if let Some(el) = self.render_section_value(cx) {
             out.push(el);
@@ -8027,8 +8032,8 @@ impl AssemblyView {
         // its right edge (the overlay spans the pane too).
         // 14 px down as the Part Studio's (live VC8: the ▾ button at y 218 and its
         // menu at 246 in both).
-        let right = 15. + self.ui.dock_w;
-        div().absolute().top(noshape_ui::spaced(14.)).right(px(right)).child(cube).into_any_element()
+        let cube = div().absolute().top(noshape_ui::spaced(14.)).right(px(15.)).child(cube).into_any_element();
+        crate::ui::beside_right_panel(self.pane_docked(), Some(cube), None).into_any_element()
     }
 
     /// Whether a 712 px pane is docked at the right (BOM, Configurations,
@@ -8792,11 +8797,6 @@ impl AssemblyView {
 impl Render for AssemblyView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let pal = p();
-        // Width taken from the graphics area by a docked pane: its 712 px and
-        // the 6 px splitter; the strip at its left edge is over the graphics
-        // (live asm43-explode-step: 1673 px wide, 955 with Exploded views).
-        let dock_w = if self.pane_docked() { crate::ui::right_panel_w() + 6. + noshape_ui::pane_margin() } else { 0. };
-        self.ui.dock_w = dock_w;
         // What GPUI still draws that follows the camera (perf: otherwise
         // camera moves are only presented): mate values and their edit
         // boxes, the center of mass marker, the manipulator value box.
@@ -8880,17 +8880,17 @@ impl Render for AssemblyView {
                             // A docked 712 px pane narrows the graphics area (live
                             // 181: the canvas, its fit and its bottom-right tools end
                             // at the pane).
-                            .child(
+                            // (live asm43-explode-step: 1673 px wide, 955 with
+                            // Exploded views: 712 px and the 6 px splitter).
+                            .child(crate::ui::beside_right_panel(self.pane_docked(), Some(
                                 div()
-                                    .absolute()
-                                    .top_0()
-                                    .bottom_0()
-                                    .left_0()
-                                    .right(px(dock_w))
+                                    .size_full()
+                                    .relative()
                                     .child(self.viewport.clone())
                                     .when(!self.ui.list_collapsed, |d| d.child(crate::ui::left_splitter()))
-                                    .child(self.render_evaluation_tools(cx)),
-                            )
+                                    .child(self.render_evaluation_tools(cx))
+                                    .into_any_element(),
+                            ), None))
                             // The left dialogs and `overlay` are drawn in
                             // front of it by the workspace (`front_host`).
                             .child(slices.under.clone().cached(StyleRefinement::default().absolute().top_0().left_0().size_full())),
