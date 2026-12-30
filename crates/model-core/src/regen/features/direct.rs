@@ -829,7 +829,7 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
                         let each: Vec<f64> = fs.iter().map(|s| s.face_plane().ok().flatten().map_or(0.0, |pl| dist * pl.unit_normal().dot(d))).collect();
                         k::offset_faces_each(shape, fs, &each)
                     }
-                })?;
+                }, None)?;
                 continue;
             }
         }
@@ -1809,6 +1809,36 @@ fn keep_edge_senses(ev: &mut EvalCtx, bi: usize, old: &Body) -> FResult<()> {
     Ok(())
 }
 
+/// The face beside face `fi` that already lies on the template (one plain face), facing its way.
+fn neighbour_on(shape: &Shape, fi: usize, template: &Shape, sense: f64) -> FResult<Option<usize>> {
+    if template.shape_type() != ShapeType::Face || !matches!(template.face_surface(), Ok(k::Surface::Plane(_) | k::Surface::Cylinder { .. } | k::Surface::Cone { .. } | k::Surface::Sphere { .. } | k::Surface::Torus { .. })) {
+        return Ok(None);
+    }
+    let faces = shape.faces();
+    let beside = shape.edge_faces()?.into_iter().filter(|fs| fs.len() == 2 && fs[0] != fs[1] && fs.contains(&(fi as u32)));
+    Ok(beside.map(|fs| if fs[0] as usize == fi { fs[1] as usize } else { fs[0] as usize }).find(|&g| {
+        crate::regen::context::same_surface(&faces[g], template)
+            && point_on_face(&faces[g]).is_some_and(|p| {
+                let along = |f: &Shape| f.normal_at_point(p).ok();
+                along(&faces[g]).zip(along(template)).is_some_and(|(n, t)| n.dot(t * sense) > 0.0)
+            })
+    }))
+}
+
+/// Replace face with a surface a neighbour lies on: the neighbour runs on over the face, and the fillets beside the face
+/// roll again along it (live, asm-scissor-lift Studio 2d82a0's Replace face 1: the corner's r 4 stays tangent to the
+/// new face).
+fn run_neighbour_over(ev: &mut EvalCtx, bi: usize, fi: usize, g: usize) -> FResult<()> {
+    let body = ev.ctx.bodies[bi].clone();
+    let heal = |shape: &Shape, faces: &[Shape]| -> k::Result<k::OpResult> {
+        let r = k::delete_faces(shape, faces)?;
+        let whole = r.shape.count(ShapeType::Solid) == 1 && r.shape.count(ShapeType::Face) + faces.len() == shape.count(ShapeType::Face) && r.shape.is_valid();
+        if whole { Ok(r) } else { Err(k::KernelError::OperationFailed("the neighbour doesn't close over the face".into())) }
+    };
+    let blends = super::detail_a::blends_to_reapply(&body.shape, &body.faces, &[fi], false)?;
+    super::detail_a::reblend(ev, bi, &[fi], &blends, REPLACE_FAILED, heal, Some((fi, g)))
+}
+
 fn replace_with(ev: &mut EvalCtx, bi: usize, fi_name: &Name, template: &Shape, sense: f64) -> FResult<()> {
     let feature = ev.feature;
     let body = ev.ctx.bodies[bi].clone();
@@ -1844,6 +1874,12 @@ fn replace_with(ev: &mut EvalCtx, bi: usize, fi_name: &Name, template: &Shape, s
             hi = hi.max(d);
         }
     }
+    if !face.is_planar()
+        && let Some(g) = neighbour_on(&body.shape, fi, template, sense)?
+        && run_neighbour_over(ev, bi, fi, g).is_ok()
+    {
+        return Ok(());
+    }
     // A curved face, a template on both sides of it (a displacement map's black and white) or a dense one (its prism
     // up to it ran for minutes): by slabs.
     let dense = template.faces().iter().any(|f| matches!(f.face_surface(), Ok(k::Surface::BSpline { nb_u_poles, nb_v_poles, .. }) if nb_u_poles * nb_v_poles >= 4096));
@@ -1861,7 +1897,7 @@ fn replace_with(ev: &mut EvalCtx, bi: usize, fi_name: &Name, template: &Shape, s
     // its r 12.7 mm fillets to the walls and corners rolled at the new floor).
     let blends = super::detail_a::blends_to_reapply(&body.shape, &body.faces, &[fi], false)?;
     if !blends.is_empty() {
-        return super::detail_a::reblend(ev, bi, &[fi], &blends, REPLACE_FAILED, |shape, fs| replace_by_prism(shape, fs, template));
+        return super::detail_a::reblend(ev, bi, &[fi], &blends, REPLACE_FAILED, |shape, fs| replace_by_prism(shape, fs, template), None);
     }
     let dir = if s > 0.0 { n } else { -n };
     let plain = k::extrude_up_to(&face, dir, template, 0.0).map_err(kerr("Surface to replace with needs to extend size of faces."))?.shape;

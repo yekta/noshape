@@ -278,15 +278,16 @@ pub(super) fn smooth_beside(shape: &Shape, faces: &[usize], blends: &[usize]) ->
 
 /// Draft with fillets rolled again (see [`reblend`]).
 fn draft_reblend(ev: &mut EvalCtx, bi: usize, drafted: &[usize], blends: &[usize], pull: DVec3, neutral: &k::Plane, angle: f64) -> FResult<()> {
-    reblend(ev, bi, drafted, blends, DRAFT_FAILED, |shape, faces| draft_robust(shape, faces, pull, neutral, angle))
+    reblend(ev, bi, drafted, blends, DRAFT_FAILED, |shape, faces| draft_robust(shape, faces, pull, neutral, angle), None)
 }
 
 /// An operation on some faces with fillets rolled again (Parasolid's
 /// re-fillet): remove `blends`, apply `op` to the remaining `modified`
 /// faces, fillet the edges between each removed fillet's two support faces
 /// again (one operation, original radii); the new fillet faces keep the old
-/// names. Failures read `failed`.
-pub(super) fn reblend(ev: &mut EvalCtx, bi: usize, modified: &[usize], blends: &[usize], failed: &str, op: impl Fn(&Shape, &[Shape]) -> k::Result<k::OpResult>) -> FResult<()> {
+/// names. Failures read `failed`. `run_over`: a face `op` takes away and the neighbour that runs on over it, which the
+/// fillets beside it then roll along.
+pub(super) fn reblend(ev: &mut EvalCtx, bi: usize, modified: &[usize], blends: &[usize], failed: &str, op: impl Fn(&Shape, &[Shape]) -> k::Result<k::OpResult>, run_over: Option<(usize, usize)>) -> FResult<()> {
     let drafted = modified;
     let body = ev.ctx.bodies[bi].clone();
     let faces = body.shape.faces();
@@ -310,7 +311,8 @@ pub(super) fn reblend(ev: &mut EvalCtx, bi: usize, modified: &[usize], blends: &
             }
         }
         if let [a, b] = tangent[..] {
-            supports.push((a, b, r, body.faces[bf].clone()));
+            let stays = |f: usize| run_over.filter(|(gone, _)| *gone == f).map_or(f, |(_, g)| g);
+            supports.push((stays(a), stays(b), r, body.faces[bf].clone()));
         }
     }
     // (None to roll again (a threaded screw's head cone beside the moved faces, tangent to neither neighbour): the
