@@ -5839,6 +5839,26 @@ fn a_drawings_right_panel_is_dragged_wider(cx: &mut TestAppContext) {
         cx.simulate_resize(room);
         assert!(near(beside(&mut cx, "dr-right-panel", &format!("{room:?}")), 471.), "{room:?} takes from the sheet");
     }
+    // The pointer runs ahead of the edge, over a view: nothing lights up under it.
+    let view = cx.read(|cx| {
+        let e = editor.read(cx);
+        let view = e.built.as_ref().expect("a sheet").placements[0];
+        let [x, y] = e.sheet_to_local([(view.min[0] + view.max[0]) / 2., (view.min[1] + view.max[1]) / 2.]);
+        e.bounds.origin + point(px(x as f32), px(y as f32))
+    });
+    let lit = |cx: &mut gpui_kit::VisualTestContext| cx.read(|cx| editor.read(cx).hover.is_some());
+    cx.simulate_mouse_move(view, None, Modifiers::default());
+    assert!(lit(&mut cx), "the view at {view:?} lights up under the pointer alone");
+    let grip = point(cx.debug_bounds("dr-right-panel").expect("the panel").left() + px(1.), view.y);
+    cx.simulate_mouse_move(grip, None, Modifiers::default());
+    cx.simulate_mouse_down(grip, MouseButton::Left, Modifiers::default());
+    for (step, to) in [point(grip.x - px(5.), view.y), view, grip, view].into_iter().enumerate() {
+        cx.simulate_mouse_move(to, Some(MouseButton::Left), Modifiers::default());
+        assert!(!lit(&mut cx), "step {step} of the drag");
+        draw(&mut cx, window);
+    }
+    cx.simulate_mouse_up(view, MouseButton::Left, Modifiers::default());
+    assert!(!lit(&mut cx), "after the drag");
     crate::ui::RightPane::Drawing.set_width(1400.);
     for w in [1200., 900.] {
         cx.simulate_resize(size(px(w), px(800.)));

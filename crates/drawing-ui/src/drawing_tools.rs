@@ -1812,6 +1812,11 @@ impl DrawingEditor {
     }
 
     pub fn on_mouse_move(&mut self, e: &MouseMoveEvent, window: &mut Window, cx: &mut Context<Self>) {
+        // Another drag's pointer, like the right panel's edge, runs over the sheet: nothing lights up under it.
+        if cx.has_active_drag() && matches!(self.drag, Drag::None) {
+            self.pointer_off_sheet(e, window, cx);
+            return;
+        }
         let lp = self.local(e.position);
         self.cursor = self.to_sheet(lp);
         self.pointer_off = false;
