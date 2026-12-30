@@ -6,7 +6,7 @@ use crate::quantity_field::{QuantityEvent, QuantityInput, QuantitySpec};
 use crate::theme::p;
 use crate::ui::user_text;
 use gpui_kit::component::button::Button;
-use gpui_kit::component::input::{InputEvent, InputState};
+use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -270,7 +270,7 @@ impl PartStudioView {
         };
         let head = h_flex()
             .gap(noshape_ui::between(6.))
-            .child(text(div()).flex_1().min_w_0().truncate().ml(noshape_ui::text_inset()).font_weight(noshape_ui::semibold()).child(title))
+            .child(noshape_ui::name_beside(text(div()).flex_1(), noshape_ui::between(6.)).min_w_0().truncate().ml(noshape_ui::text_inset()).font_weight(noshape_ui::semibold()).child(title))
             .child(take_out(format!("dtol-remove-{id}"), "Remove").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 if let Some(e) = &mut this.ui.insp.editor {
                     e.rows.retain(|r| r.id != id);
@@ -298,6 +298,7 @@ impl PartStudioView {
             if asked { noshape_ui::pane_error(line.text_color(noshape_ui::role::text_invalid())) } else { line.ml(noshape_ui::text_inset()).text_color(noshape_ui::role::text_secondary()) }
         };
         let cell = |f: &Field| div().w(noshape_ui::length::field_sm()).flex_none().child(f.input.clone());
+        let named = |name: &'static str, field: AnyElement| noshape_ui::form_field(Some(name.into_any_element()), None, field, Vec::new());
         let line = || h_flex().w_full().gap(noshape_ui::between(8.));
         let table_head = |first: &'static str, last: bool| {
             let name = |t: &'static str| div().w(noshape_ui::length::field_sm()).flex_none().child(div().ml(noshape_ui::text_inset()).child(t));
@@ -309,10 +310,10 @@ impl PartStudioView {
             None => vec![note(format!("Select a rule for {title}")).into_any_element()],
             Some(0) => lines
                 .iter()
-                .map(|l| line().child(crate::os_ui::config_row("Upper tolerance", l.upper.input.clone())).child(crate::os_ui::config_row("Lower tolerance", l.lower.input.clone())).into_any_element())
+                .map(|l| line().child(named("Upper tolerance", l.upper.input.clone().into_any_element())).child(named("Lower tolerance", l.lower.input.clone().into_any_element())).into_any_element())
                 .collect(),
             Some(1) => std::iter::once(table_head("Precision", false))
-                .chain(PRECISIONS.iter().zip(lines).map(|(name, l)| line().child(text(div()).flex_1().min_w_0().truncate().ml(noshape_ui::text_inset()).child(*name)).child(cell(&l.upper)).child(cell(&l.lower))))
+                .chain(PRECISIONS.iter().zip(lines).map(|(name, l)| line().child(noshape_ui::name_beside(text(div()).flex_1(), noshape_ui::between(8.)).min_w_0().truncate().ml(noshape_ui::text_inset()).child(*name)).child(cell(&l.upper)).child(cell(&l.lower))))
                 .map(IntoElement::into_any_element)
                 .collect(),
             Some(_) => {
@@ -338,7 +339,10 @@ impl PartStudioView {
             .w_full()
             .gap(noshape_ui::between(8.))
             .child(head)
-            .children(row.name.as_ref().map(|(state, _)| crate::os_ui::config_typed("Class name", state)))
+            .children(row.name.as_ref().map(|(state, _)| {
+                let input = Input::new(state).appearance(false).text_size(noshape_ui::text_step(13.33)).px(noshape_ui::typed_side(3.));
+                named("Class name", noshape_ui::param_value(div().w_full()).child(crate::os_ui::input_h(input, 25.)).into_any_element())
+            }))
             .child(tabs)
             .children(values)
             .into_any_element()
