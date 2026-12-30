@@ -12562,6 +12562,18 @@ pub fn second_size(sk: &Sketch, kind: &ConstraintKind) -> Option<ConstraintId> {
     .map(|c| c.id)
 }
 
+/// Whether the new dimension `cid` over-defines the sketch although `report` names only older ones: the analysis may give
+/// up the 45 a new 315 opposite it repeats (live hm1229-dim-behindcorner: the new one is driven). Not so where the older
+/// ones are over-defined without it too.
+fn repeats_a_dimension(sk: &Sketch, cid: ConstraintId, report: &noshape_sketch::SolveReport) -> bool {
+    let older = |r: &noshape_sketch::SolveReport| r.conflicting().iter().chain(&r.redundant).any(|c| *c != cid && sk.constraint(*c).is_some_and(|k| k.driving && k.kind.is_dimension()));
+    if !older(report) {
+        return false;
+    }
+    let mut without = sk.clone();
+    without.set_driving(cid, false).is_ok() && !older(&without.solve_with(&noshape_sketch::SolveOptions::default()))
+}
+
 /// Add a dimension: driving if possible, driven when it would over-constrain.
 pub fn add_dimension(data: &mut SketchData, kind: ConstraintKind, label: Option<DVec2>, expr: Option<&str>) -> Option<ConstraintId> {
     // Added as a reference first so it takes the measured value, then made
@@ -12574,7 +12586,7 @@ pub fn add_dimension(data: &mut SketchData, kind: ConstraintKind, label: Option<
     let _ = data.sketch.set_driving(cid, true);
     // Analyzed even in a big sketch's quick solves: the redundancy decides.
     let report = data.sketch.solve_with(&noshape_sketch::SolveOptions::default());
-    if report.conflicting().contains(&cid) || report.redundant.contains(&cid) {
+    if report.conflicting().contains(&cid) || report.redundant.contains(&cid) || repeats_a_dimension(&data.sketch, cid, &report) {
         let _ = data.sketch.set_driving(cid, false);
         data.sketch.solve();
     } else if let Some(e) = expr {
@@ -30814,6 +30826,46 @@ mod tests {
         let dir = |l: EntityId| sk.endpoints(l).and_then(|(s, e)| Some(sk.point(e)? - sk.point(s)?)).unwrap();
         let between = dir(a).angle_to(dir(b)).abs().to_degrees();
         assert!((between - 60.0).abs() < 1e-6 && (sk.measure(d).unwrap().to_degrees() - 300.0).abs() < 1e-6, "{between} {:?}", sk.measure(d));
+    }
+
+    /// Live hm1229-dim-behindcorner: a line of 40 with another at 45 deg on its end; the angle placed inside them drives,
+    /// the ones placed beside them (135) and opposite them (315) after it are driven, and 70 typed on the 40 solves. The
+    /// same at other angles and lengths: which of two equal angles the analysis names is down to the last digits.
+    #[test]
+    fn a_second_and_a_third_angle_of_two_lines_are_driven() {
+        let corner = v(0.0, 0.04);
+        let mut ends = vec![v(0.0250172, 0.0149828)];
+        for degrees in [20.0f64, 30.0, 45.0, 60.0, 75.0, 110.0, 140.0] {
+            for reach in [0.012, 0.0254, 0.0353] {
+                let (sin, cos) = degrees.to_radians().sin_cos();
+                ends.push(corner + v(sin, -cos) * reach);
+            }
+        }
+        for (end, opposite_first) in ends.into_iter().flat_map(|e| [(e, true), (e, false)]) {
+            let (mut ed, mut d) = editor(Tool::Dimension);
+            let a = d.sketch.add_line(DVec2::ZERO, corner);
+            let b = d.sketch.add_line(corner, end);
+            let ((a0, a1), (b0, _)) = (d.sketch.endpoints(a).unwrap(), d.sketch.endpoints(b).unwrap());
+            for k in [ConstraintKind::Fix { entity: a0 }, ConstraintKind::Coincident { a: b0, b: a1 }, ConstraintKind::Vertical { a, b: None }] {
+                d.sketch.add_constraint(k).unwrap();
+            }
+            let length = add_dimension(&mut d, ConstraintKind::Length { curve: a, value: 0.04 }, None, Some("40 mm")).unwrap();
+            let (down, along) = (v(0.0, -1.0), (end - corner).normalize());
+            let angle = down.angle_to(along).abs().to_degrees();
+            let place = |way: DVec2| corner + way.normalize() * 0.028;
+            let (inside, beside, opposite) = ((place(down + along), angle), (place(along - down), 180.0 - angle), (place(-down - along), 360.0 - angle));
+            let after = if opposite_first { [opposite, beside] } else { [beside, opposite] };
+            for (p, value) in [inside, after[0], after[1]] {
+                let kind = smart_dimension(&d.sketch, &[a, b], p).unwrap();
+                let c = add_dimension(&mut d, kind, Some(p), None).unwrap();
+                let measured = d.sketch.measure(c).unwrap().to_degrees();
+                assert!((measured - value).abs() < 1e-6, "{end:?} at {p:?}: {measured} for {value}");
+                assert_eq!(d.sketch.constraint(c).unwrap().driving, p == inside.0, "{value} of the line to {end:?}");
+            }
+            ed.apply_dimension(&mut d, length, "70 mm", &UnitPrefs::default(), &noshape_units::EmptyScope).unwrap();
+            let top = d.sketch.point(a1).unwrap();
+            assert!((top - v(0.0, 0.07)).length() < 1e-8, "{end:?}: {top:?}");
+        }
     }
 
     /// Live hm1217-dim-ang: two crossing lines (one along x, one at 45 deg) picked right of and above their crossing;
