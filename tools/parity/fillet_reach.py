@@ -3,7 +3,7 @@
 volume matched its mesh.) A concave round only fills what no free ball of its radius reaches, a convex one only takes what no
 ball inside the body reaches: any new skin farther than that is SUSPECT.
 
-  fillet_reach.py ribs <cli>                                          made-up ribs, two of them thin ones that once got fins (picks and compare run it first)
+  fillet_reach.py ribs <cli>                                          made-up ribs, three of them thin ones that once got fins (picks and compare run it first)
   fillet_reach.py meshes <mm> <before.stl> <after.stl>
   fillet_reach.py picks <new cli> <docs> <mm> <picks.txt> [lanes]     each line: <document> face|edge (x, y, z) alone|propagation
   fillet_reach.py compare <old cli> <new cli> <docs> <mm> [lanes]     every face and edge of each document's last Part Studio
@@ -289,9 +289,9 @@ def rib(cli, thick, back, right, known):
             app.end()
 
 
-# thick, back, the right volume and the known wrong one: 20 is live's; the thin ones are that less the foot's round past the rib's back,
-# until live's own answer for them is there
-RIBS = ((20, 40, -53.24, None), (3.25, 40, -60.49, -82.76), (6, 6, -53.77, -82.76))
+# thick, back, the right volume and the known wrong one: 20 and 6 before 40 are live's; live refuses 5.5 mm and thinner, so 3.25 is the round cut
+# off at the rib's back, and so is 6 on a plate that ends there
+RIBS = ((20, 40, -53.24, None), (6, 40, -37.48, -82.76), (3.25, 40, -60.49, -82.76), (6, 6, -53.77, -82.76))
 
 
 def ribs(cli):
