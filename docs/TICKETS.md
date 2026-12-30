@@ -13923,9 +13923,8 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   (design 12-30: coded, both boxes share the field; being built, waits for live's answer on the keys.)
   (live2 12-30: two takes alike, hm1230-asm-cfgvarbox3: a right-aligned text field, the block 80 px high; keys, errors and Undo in behaviours.md, "An assembly's
   Configurations box with a variable". The rest is settled too (cfgvarbox4 t1 = t2): inches at rest, arrows and wheel, Undo over a refused value, a list's and a checkbox's Undo step.)
-- [ ] P3 **ASM-CONFIG-BOX-GROWS (psui)** (design 12-30, read in the code; side: ours, both looks) The Configurations box above an assembly's instance list is as high as all its
-  inputs. Live's is 80 px high at first, scrolls the rest, and has a splitter under it, in an assembly and in a Part Studio alike (behaviours.md, "live2 12-30 14:30"). Our Part
-  Studio's box already does this (`config_panel.rs`, `render_config_box`); `assembly_config.rs`, `render_asm_config_box`, has neither the scrolling nor the splitter.
+  (psui 12-30: the two boxes share one field now, `config_field.rs`, in place of the two built for each: inches at rest and as typed when clicked, ↑/↓ and the wheel step by 1 (Shift 10) in the
+  focused field only, a refused text stays while Undo takes the model back, all as in cfgvarbox4. Test `the_configurations_box_takes_a_typed_variable`.)
 - [ ] P2 **DRW-INSERT-VIEW-OPENS-EMPTY (psui)** (qa 12-30, main 5cbd0b75, the same code in v0.4.123; side: ours) Insert view in a drawing that already has views: live's panel opens with
   the drawing's own source chosen, so the orientation can be picked and the view placed at once (thirteen recordings of 12-28 and 12-30: hm1228-drw-cfgasm4, -cfgasm5, hm1230-drw-cfgasm6,
   -replrow, -replview, -replfront2, -replsame). Ours always opens empty, "Select a part or assembly", until Insert is pressed and a source chosen (`drawing_insert.rs`,
@@ -13994,9 +13993,3 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
 - [x] P2 **ASM-CONFIG-BOX-NO-SPLITTER, ASM-CONFIG-BOX-GROWS (psui)** (live2 12-30, two takes alike; side: ours) An assembly's Configurations box grows with every input; live's stays 80 px high
   (title 35, one row, room), scrolls, and has the Part Studio box's row-resize splitter. Both boxes are `config_box.rs` now, one height at rest for both; tests
   `the_configurations_box_keeps_its_height_and_scrolls`, `the_configurations_box_stays_one_input_tall_with_two`.
-- [x] P2 **ASM-CONFIG-VARIABLE-NOT-TYPED (psui)** (design 12-30; live2 hm1230-asm-cfgvarbox3; side: ours) An assembly with a configuration variable (Configure Assembly ▾ >
-  Configuration variable, "Height", 40 mm): the Configurations box showed "Height 40 mm" as plain text. It is the Part Studio box's field now (`config_field.rs`): a value
-  out of range or no value stays red with its reason, Escape brings the last one back, a taken value is an Undo step, a double click selects the whole text. Tests `the_configurations_box_takes_a_typed_variable`,
-  `the_configurations_box_refuses_a_value_out_of_range_or_not_a_value`. As in live's hm1230-asm-cfgvarbox4 t1: "2 in" reads 50.8 mm
-  at rest and 2 in when clicked, ↑/↓ and the wheel step by 1 (Shift 10) in the focused field only, Undo takes the model back while a refused text stands, and a pick from a list or a checkbox is an
-  Undo step too (it wasn't in ours).
