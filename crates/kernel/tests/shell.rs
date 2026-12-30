@@ -1149,6 +1149,33 @@ fn a_wall_ends_flat_at_an_opening_inside_the_part() {
     }
 }
 
+/// SHELL-INWARD-WALL-STOPS-SHORT: a stepped ring and a stepped bar, chamfered along the opened side, whose walls fill
+/// them: the chamfer's wall runs on to the opened face (a cylinder, a cone either way, a plane), never a groove under it.
+#[test]
+fn a_chamfers_wall_runs_on_to_an_opened_outer_face() {
+    set_working_scale(1000.0).unwrap();
+    for (foot, walls) in [(15.3, [766.7234, 185.2457]), (15.8, [823.1806, 197.6921]), (15.0, [735.0140, 178.0649])] {
+        let outline = [(13.0, 0.0), (foot, 0.0), (15.3, 4.0), (14.3, 5.0), (12.5, 5.0), (12.5, 1.8), (13.0, 1.5)];
+        let outline: Vec<DVec3> = outline.iter().map(|&(x, z)| DVec3::new(x, 0.0, z) * 1e-3).collect();
+        let section = make_face_from_wire(&make_polyline(&outline, true).unwrap(), true).unwrap();
+        let ring = revolve(&section, DVec3::ZERO, DVec3::Z, std::f64::consts::TAU).unwrap().shape;
+        let bar = extrude(&section, DVec3::Y * 0.02).unwrap().shape;
+        for (name, part, walls) in [("ring", &ring, walls[0]), ("bar", &bar, walls[1])] {
+            // (The opened side is the only face with all its corners at 15 mm or more from the axis.)
+            let side: Vec<Shape> = part.faces().into_iter().filter(|f| {
+                let ends: Vec<DVec3> = f.edges().iter().filter_map(|e| e.edge_info().ok()).flat_map(|i| [i.start, i.end]).collect();
+                let out = |p: &DVec3| if name == "ring" { p.x.hypot(p.y) } else { p.x };
+                ends.iter().all(|p| out(p) > 0.01499)
+            }).collect();
+            assert_eq!(side.len(), 1, "{name} {foot}");
+            let r = shell_solid(part, &side, 2e-3, ShellSide::Inside, ShellMethod::Auto);
+            assert!(r.is_err(), "{name} {foot}: {} mm³", vol(&r.unwrap().shape) * 1e9);
+            let r = shell_solid(part, &side, 1e-3, ShellSide::Inside, ShellMethod::Auto).unwrap().shape;
+            assert!(r.is_valid() && (vol(&r) * 1e9 - walls).abs() < 0.01, "{name} {foot}: {} not {walls} mm³", vol(&r) * 1e9);
+        }
+    }
+}
+
 /// Two blocks on a neck too thin to be hollow, the first opened by its round corner or its flat bottom: both are hollowed,
 /// the second with nothing joining it to the opening (the offset sheets leave it solid, the slabs take it out).
 #[test]
