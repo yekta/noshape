@@ -10,6 +10,8 @@ description = "Turns on what UI keystroke tests need (docs/TESTS.md): GPUI's tes
 gpui = { package = "gpui-pre", version = "=0.3.9", features = ["test-support"] }
 # A text field drawn with no room for its text fails the test that draws it.
 gpui-base = { version = "0.7.3", features = ["text-room"] }
+# Whether the look a test asked for is on the screen.
+noshape-theme.workspace = true
 # The widths of the app's letters (ruler.rs).
 ttf-parser = "0.25"
 # `Renderer::noop` / `Gpu::headless` need wgpu's no-op backend.
