@@ -740,3 +740,41 @@ fn a_distance_from_a_lines_end_to_a_line_ties_no_directions() {
     let (p, q) = (sk.point(p).unwrap(), sk.point(q).unwrap());
     assert!((q - v(38.0, 34.0)).length() < 1e-6 && (p.y - 20.0).abs() < 1e-6, "{p:?} {q:?}");
 }
+
+/// One distance of a sized rectangle changed, past its own height or to the other side of the Origin: the rectangle moves
+/// there as it is (its left side turned round, and the whole with it, when the bottom moved up past the top).
+#[test]
+fn a_rectangle_moved_past_its_own_height_does_not_turn_over() {
+    let mm = 1e-3;
+    let mut wrong = Vec::new();
+    for upward in [false, true] {
+        for (x, y) in [-40.0, -10.0, 1.0, 5.0, 7.0, 10.0, 15.0, 20.0, 40.0].map(|y| (35.0, y)).into_iter().chain([-60.0, -20.0, -1.0, 5.0, 20.0, 80.0].map(|x| (x, -10.0))) {
+            let mut sk = Sketch::new();
+            let [p, q, r, s] = [(35.0, 5.0), (60.0, 5.0), (35.0, -10.0), (60.0, -10.0)].map(|(x, y)| sk.add_point(v(x, y) * mm));
+            let sides = if upward { [(p, q), (r, s), (r, p), (s, q)] } else { [(p, q), (r, s), (p, r), (q, s)] };
+            let [top, bottom, left, right] = sides.map(|(a, b)| sk.add_line_between(a, b).unwrap());
+            let origin = sk.add_entity(Geometry::Point { pos: v(0.0, 0.0) }, false, true).unwrap();
+            let mut add = |kind| sk.add_constraint(kind).unwrap();
+            add(ConstraintKind::Horizontal { a: top, b: None });
+            add(ConstraintKind::Horizontal { a: bottom, b: None });
+            add(ConstraintKind::Fix { entity: origin });
+            add(ConstraintKind::Perpendicular { a: bottom, b: left });
+            add(ConstraintKind::Parallel { a: top, b: bottom });
+            add(ConstraintKind::Parallel { a: left, b: right });
+            add(ConstraintKind::Length { curve: left, value: 15.0 * mm });
+            add(ConstraintKind::Length { curve: bottom, value: 25.0 * mm });
+            let across = add(ConstraintKind::Distance { a: origin, b: left, value: 35.0 * mm, mode: DistanceMode::Center });
+            let up = add(ConstraintKind::Distance { a: origin, b: bottom, value: -10.0 * mm, mode: DistanceMode::Center });
+            assert!(sk.solve().is_solved());
+            sk.set_dimension_value(across, x * mm).unwrap();
+            sk.set_dimension_value(up, y * mm).unwrap();
+            let report = sk.solve_with(&SolveOptions { analyze: false, constructive: true, ..Default::default() });
+            let at = [p, q, r, s].map(|p| sk.point(p).unwrap() / mm);
+            let want = [v(x, y + 15.0), v(x + 25.0, y + 15.0), v(x, y), v(x + 25.0, y)];
+            if !report.is_solved() || at.iter().zip(want).any(|(a, b)| a.distance(b) > 1e-4) {
+                wrong.push(format!("upward {upward}, to {x} {y}: {at:?}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}

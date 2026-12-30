@@ -1055,6 +1055,23 @@ impl Sketch {
                 }
                 let opts = SolveOptions { light, still: still.into_iter().collect(), analyze: false, constructive: false, ..Default::default() };
                 let solved = sub.solve_trial(&opts);
+                // A sized line whose carried end passed its other end comes along whole, it doesn't turn round (a
+                // rectangle's side, its bottom moved up by more than its height).
+                if solved && shape < 3 && !slide && !pair && carried_at.is_some() && (chained.is_some() || self.own_length(u)) {
+                    let along = |s: &Sketch| Some(s.point(self.endpoints(u)?.1)? - s.point(self.endpoints(u)?.0)?);
+                    let turned = |s: &Sketch| along(s).zip(along(&orig)).is_some_and(|(now, was)| now.dot(was) < 0.0);
+                    if turned(&sub) {
+                        let mut whole = sub.clone();
+                        for p in start.keys() {
+                            if let Some(q) = self.point(*p) {
+                                let _ = whole.set_point(*p, q);
+                            }
+                        }
+                        if whole.solve_trial(&opts) && !turned(&whole) {
+                            sub = whole;
+                        }
+                    }
+                }
                 // With its neighbours let go: only when each of them can
                 // follow, stretching along itself or carried by a neighbour
                 // that can (live fuzz s5: a rectangle's right side moves out
@@ -2146,6 +2163,11 @@ impl Sketch {
             }
         }
         out
+    }
+
+    /// Whether line `u` has a driving Length of its own.
+    fn own_length(&self, u: EntityId) -> bool {
+        self.constraints().any(|c| c.driving && matches!(c.kind, ConstraintKind::Length { curve, .. } if curve == u))
     }
 
     /// The size `u` takes from a dimension on a curve it is Equal to
