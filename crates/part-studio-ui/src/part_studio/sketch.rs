@@ -7062,8 +7062,9 @@ impl PartStudioView {
     /// curve's end past the plate over its whole pick square (live2 hm1223-underlabel s292: 8 px off). The press reaches
     /// less far than the hover: a curve 6.5 px off lights and the drag takes the value (live2 hm1224-dimown-radius).
     /// Level with the text only a curve nearer than 4 px wins, and no end: a fillet's arc 4.5 to 5.9 px off and its end
-    /// 6.5 px off leave a drag the value (live2 hm1224-dimfil).
-    pub(super) fn dim_label_yields(&self, id: u64, at: DVec2, pressed: bool, vp: &crate::viewport::Viewport, cx: &App) -> bool {
+    /// 6.5 px off leave a drag the value (live2 hm1224-dimfil). A double-click opens the value whatever curve is near (live2
+    /// hm1228-sk-ofsstep s96: a line 3.6 px off).
+    pub(super) fn dim_label_yields(&self, id: u64, at: DVec2, clicks: usize, vp: &crate::viewport::Viewport, cx: &App) -> bool {
         let Some(ed) = self.sketch.as_ref().filter(|ed| !dims_in_plane(ed, &vp.camera)) else { return false };
         let (Some((middle, half)), true) = (vp.label_middle(id), dim_label_of(id).is_some()) else { return false };
         let Some(data) = self.sketch_data(cx) else { return false };
@@ -7072,7 +7073,7 @@ impl PartStudioView {
             return true;
         }
         let level = off.y < 9.9;
-        let reach = if level { 4.0 } else if pressed { 6.0 } else { 6.6 };
+        let reach = if level { 4.0 } else if clicks > 0 { 6.0 } else { 6.6 };
         let (centre, plate) = dim_label_plate(middle, half);
         let px = vp.camera.world_per_pixel(vp.size().y.max(1.0));
         let (eye, along) = vp.ray(at);
@@ -7084,6 +7085,9 @@ impl PartStudioView {
         // Transform's or a pattern's handle is over the value (live tr185-dim-line: the square 15 px above a length's middle).
         if ed.handle_at(&data.sketch, cursor).is_some() {
             return true;
+        }
+        if clicks >= 2 {
+            return false;
         }
         // Only a curve that lights there takes the pointer: with no tool one in the pick square, 7 px off across a slanted
         // one, 5 or 6 off a level one.
