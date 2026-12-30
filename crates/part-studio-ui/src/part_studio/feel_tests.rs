@@ -3833,14 +3833,15 @@ fn dimension_beside_the_origin_takes_it_on_a_straight_edge(cx: &mut TestAppConte
         let middle = DVec2::new(middle, 0.0);
         let (origin, middle_px, across, outside) = (px_at(DVec2::ZERO), px_at(middle), px_at(DVec2::new(8.0, 30.0)), px_at(DVec2::splat(-20.0)));
         for from in [across, outside, middle_px] {
-            for way in ["slow", "quick", "no hover yet"] {
+            for way in ["slow", "quick", "walk", "no hover yet"] {
                 for (to, want) in [(origin, DVec2::ZERO), (middle_px, middle)] {
-                    if from == to || (far && to == origin && way == "no hover yet") {
+                    if from == to {
                         continue;
                     }
                     let (picks, lit, state) = dimension_click(cx, window, &view, &pointer, from, to, way);
                     if far && to == origin {
-                        if !matches!((&lit, picks.as_slice()), (Some(Reference::Edge(_)), [None])) {
+                        let lit_right = way == "no hover yet" || matches!(lit, Some(Reference::Edge(_)));
+                        if !lit_right || !matches!(picks.as_slice(), [None]) {
                             wrong.push(format!("{way} from {from:.0}: {picks:?}, not the edge, {state}, lit {lit:?}"));
                         }
                         continue;
