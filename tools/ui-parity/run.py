@@ -864,16 +864,35 @@ def same_position(path, k, a, b):
 GEOMETRY_TOL_MM = 0.01
 
 
-# Live records an offset spline (a slot's sides, an Offset) as the B-spline control points of Parasolid's fit, ~40 of
+# Live records an offset spline (a slot's sides, an Offset) as the control points of Parasolid's cubic B-spline, ~40 of
 # them, without knots; ours records the fit points it puts on the exact offset, and its `curve` (a ~1 um tessellation).
-# The two are compared as curves, both ways: live's points onto our curve, our curve onto live's control polygon. Live's
-# control points and polygon lie up to 0.053 mm off the exact offset (sketch-slot-on-spline, measured), hence the band.
-SPLINE_CURVE_TOL_MM = 0.06
+# The two are compared as curves, both ways. Live's is the even cubic of its points: over 30 recorded copies at most
+# 0.030 mm off the exact offset, where the control points themselves lie up to 0.2 mm off it in a tight bend.
+SPLINE_CURVE_TOL_MM = 0.04
+
+
+def clamped_cubic(poles):
+    """Points along the cubic B-spline of 2-D control points with even knots and clamped ends (de Boor)."""
+    spans = len(poles) - 3
+    if spans < 1:
+        return poles
+    knots = [0.0] * 3 + [float(i) for i in range(spans + 1)] + [float(spans)] * 3
+    out = []
+    for i in range(4 * spans + 1):
+        u = i / 4
+        k = min(int(u), spans - 1) + 3
+        d = [poles[j] for j in range(k - 3, k + 1)]
+        for r in range(1, 4):
+            for j in range(3, r - 1, -1):
+                w = (u - knots[j + k - 3]) / (knots[j + 1 + k - r] - knots[j + k - 3])
+                d[j] = [(1 - w) * d[j - 1][c] + w * d[j][c] for c in (0, 1)]
+        out.append(d[3])
+    return out
 
 
 def same_spline_curve(x, y):
-    """Two records of one spline with other point counts: the same ends, and each within SPLINE_CURVE_TOL_MM of the
-    other's curve (ours' `curve`, live's control polygon)."""
+    """Two records of one offset spline: the same ends, and each within SPLINE_CURVE_TOL_MM of the other's curve
+    (ours' `curve`, the cubic of live's control points)."""
     ours, live = (x, y) if "curve" in x else (y, x)
     curve, poles = ours.get("curve"), live.get("points")
     if "spline" not in str(x.get("kind")) or not curve or not poles or len(curve) < 2 or len(poles) < 2:
@@ -890,7 +909,8 @@ def same_spline_curve(x, y):
             best = min(best, math.dist(q, (a[0] + t * ax, a[1] + t * ay)))
         return best
 
-    return all(off(q, curve) <= SPLINE_CURVE_TOL_MM for q in poles) and all(off(q, poles) <= SPLINE_CURVE_TOL_MM for q in curve)
+    cubic = clamped_cubic(poles)
+    return all(off(q, curve) <= SPLINE_CURVE_TOL_MM for q in cubic) and all(off(q, cubic) <= SPLINE_CURVE_TOL_MM for q in curve)
 
 
 def near_geometry(x, y):
@@ -898,7 +918,10 @@ def near_geometry(x, y):
     if isinstance(x, dict) and isinstance(y, dict):
         if x.get("kind") == y.get("kind") and len(x.get("points") or []) != len(y.get("points") or []):
             return same_spline_curve(x, y)
-        return all(near_geometry(x[i], y[i]) for i in x if i in y) and x.get("kind") == y.get("kind")
+        same = all(near_geometry(x[i], y[i]) for i in x if i in y) and x.get("kind") == y.get("kind")
+        # Two fits of one offset may have as many points by chance (a drawn spline's record has its `derivatives`).
+        fits = len(x.get("points") or []) > 3 and "derivatives" not in x and "derivatives" not in y
+        return same or (fits and same_spline_curve(x, y))
     if isinstance(x, list) and isinstance(y, list):
         return len(x) == len(y) and all(near_geometry(i, j) for i, j in zip(x, y))
     if isinstance(x, (int, float)) and isinstance(y, (int, float)) and not isinstance(x, bool):
