@@ -1,4 +1,4 @@
-# design: current state (2026-12-30 23:20 UTC)
+# design: current state (2026-12-30 23:58 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -7,17 +7,20 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 What the lead wants from me: the tolerance editor's pictures in light and dark, checked at 200 % (one with an empty class and Save greyed, one with rules
 filled in), never of a build that fails its tests; and any fault only the New look has. The rest goes here.
 - **Tolerance editor** (DEFAULT-TOLERANCES-TABS-EMPTY, P3): worktree design-dialogs, branch agent/design-dtoltabs, thirteen commits on 42ddfa4b, head
-  0ccb0ffda4 (the last three: qa's ASM-ADD-INPUT-ARROW-NO-NAME; typed values in text colour instead of grey; no tab name of Add Items to Release breaks
-  inside a word), plus uncommitted: marks on "Add range" and "Add tolerance type"; debug prints in list_feel_tests.rs (clean copy: one/lft.keep.rs).
-  Red, Classic only: list::a_variable_studios_default_tolerances_are_edited, the click on `dtol-remove-2` leaves the row. Queued on ymini2: unit
-  design-dtoli, one/dtoli.log (the prints, clippy with drawing-ui and assembly-ui, the tests of ui, release-ui and part-studio-ui). Product at fault:
-  fix it; the row only out of sight: the test scrolls as a user would.
+  0ccb0ffda4, plus uncommitted: the three faults the last Mac run showed, fixed, not yet compiled: (1) beside a wide right panel the editor was squeezed
+  and its crosses lay under the panel (a real fault, also on main): it keeps its width and stands over both; (2) a range's cross in line with its type's;
+  (3) Add Items to Release: the list is 500 wide (was 400) with even tabs, no name breaks. Also marks on "Add range" and "Add tolerance type", the greyed
+  lower value on the left, no stray dot under an empty Datums, room over the Characteristics table.
+  Queued on ymini2: unit design-dtolj, one/dtolj.log (clippy of seven crates; tests of ui, theme, release-ui, part-studio-ui).
   When green: commit, sync spark's src-dts, submit one/dts/dts2.sh (pictures into shots2; also View properties, Revision history, Mass properties' Face
-  tab, the camera menu), look at 200 %, send, land, tick both tickets, thank live2.
-  First spark run (dts): built; model-data, app-core and part-studio-ui green but for that same test; repair bar, Configurations box, Release icon right.
+  tab, the camera menu), look at 200 %, send, land, tick DEFAULT-TOLERANCES-TABS-EMPTY and ASM-ADD-INPUT-ARROW-NO-NAME, thank live2.
+  Pictures with rules filled in exist (one/dts/shots/<theme>/dt-full/07.png) but are of the build with those faults; with an empty class: none yet, the
+  script couldn't press "Add tolerance type" (no mark then).
 - **Feature Studio search tests** landed (805e3e197c); worktrees design-fst and design-gap are gone.
-- **qa's New-look-only list** read (603 takes, builds of 28-29 Dec): nothing new for design; two to look at again in dts2 (Mass properties' Face tab, the
-  camera menu's Tangent edges). My ten small look faults: 1 fixed (typed values), 3, 4, 7, 8, 9 gone since; 2, 5, 6 to check in dts2; 10 is look's.
+- **qa's New-look-only list** read, also the light run of 23:37 (674 takes): its four new differences read from the takes, not replayed: none is a fault of
+  New. overlap-two-parts-menu-rows, drw-gtol-type-list: fixed points meet another row or field; appearance-two-parts-blue: the caret one letter off after
+  a click into the text; asm418-fixed-row-menu-unfix: the resting pointer shows the mark's tooltip. To look at in dts2: Mass properties' Face tab, the
+  camera menu's Tangent edges, and 2, 5, 6 of my ten small look faults (1 fixed, 3, 4, 7, 8, 9 gone; 10 is look's).
 - **Two spark tickets wait** (pids told to the lead): base41 (1451943: all UI tests with New as the default, then pics38's and scenes50's screens;
   base41.out, main-pics.log, pictures in nib/shots-main; builds in ~/agents/design-next/src, nothing else may sync there) and aud40 (1452013: New
   against Classic for speed; aud40.out; counts only if nothing else ran on spark meanwhile, else repeat).
