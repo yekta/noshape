@@ -9087,8 +9087,14 @@ fn every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale(cx: &mut TestAppC
             v.toggle_insert(w, cx);
             v.ui.insert_source = 2;
         }),
-        ("Bill of materials", |v, _, _, _, _| v.panel = Some(super::SidePanel::Bom)),
-        ("Configurations", |v, _, _, _, _| v.panel = Some(super::SidePanel::Configurations)),
+        ("Bill of materials", |v, _, _, _, _| {
+            crate::ui::RightPane::Model.set_width(712.); // room for every column
+            v.panel = Some(super::SidePanel::Bom);
+        }),
+        ("Configurations", |v, _, _, _, _| {
+            crate::ui::RightPane::Model.set_width(400.);
+            v.panel = Some(super::SidePanel::Configurations);
+        }),
         ("Variable table", |v, _, _, _, _| v.panel = Some(super::SidePanel::Variables)),
         ("Exploded view's step", |v, i, _, w, cx| {
             v.panel = Some(super::SidePanel::Explode);

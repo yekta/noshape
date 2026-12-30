@@ -20832,8 +20832,7 @@ fn the_strip_follows_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
 fn the_list_and_the_right_panel_push_each_other(cx: &mut TestAppContext) {
     use gpui_kit::{Modifiers, MouseButton, point, size};
     const TEST: &str = "the_list_and_the_right_panel_push_each_other";
-    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
-        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
         return;
     }
     let (window, view) = part_studio_from(cx, "list-and-panel", None);
