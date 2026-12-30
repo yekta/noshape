@@ -8718,3 +8718,29 @@ NOW. LEAD'S ORDER (12-29 22:21; DECISIONS c5c45aa406): (1) THE STACK LANDS WHEN 
       "PR DIFF"), a_boss_on_a_plate_a_hair_off_its_foot is RED (mend 8 at 1.2e-7), then brep gate (every corpus + parity56). They remove their es-* files from bool-soon.
       bool-nearcyl b0990ba6f7 (parked): brep and kernel tests green, brep gate left. parked/bool-splitsheet cfb464c719: a solid split by an open sheet directly
       (cures "sweep meets the solid both ways"); suites and gate left. 0060 (c2/o60): same samples, no speed shown.
+
+## Taken out of the handoff 12-30 11:21 UTC (finished or replaced)
+NOW. THE STACK IS ON MAIN: c2c706c3c5 (04:38 12-30); the commit before it, 411669647e, is the lead's fallback for 0.4.124 (17:00). bool-ownface: 9505bc590d (05:28).
+   Its gate, for the record: tag bool-stack-gate6, c2/ss6/report.txt (last lines: names FOR QA).
+   THE CURES ARE TWO CHANGES NOW (lead 04:23, 04:44).
+   CHANGE A = bool-curesa 83cfd4ff51 (parked/bool-curesa; bool-newton; driver vb/ws.s103; merge base 71f211e2d7), everything but the early sheets. QUEUED BY 13:00, in by
+   15:00. It holds: refusals known sooner, narrow holes, rounded windows, slanted steps, the outward cell votes (c2/ss7/fix50.py: a cell counts as open only through the
+   opened face itself), five made-up picks in tests/data/shell/picks. fix31 and fix42 stay out.
+   ITS CHECKS: twelve inward parts, 22 outward bodies, 17 named cases: right. Rows, late cases, the 89: unit bool-all103 -> next/after103.out "AFTER103 END". Mac suite: bool-n12 ->
+   next/n12.log "N12DONE". x86 suite: bool-x86a -> g4/x86/all7.out "X86K END". Gate on vibe2: bool-fi6 -> g4/fi6.out (program), g4/fi6/run.out "GATE6 END"; the five
+   documents against 411669647e: vibe2 trim/d5m4-fi6.out "D5M4 END" (table: c2/next/fivetab.py). No commit in bool-newton before both suites have ended.
+   TO LAND A: fill @BACK@ @SLOW@ @DOCS@ in c2/ss7/a/nexttk.txt, check a/landmsg2.txt, `bash c2/ss7/landa.sh 83cfd4ff513ea78c577fd86542fa3c8d0714823c`, check the printed
+   commit out in a worktree, look for the private device's name in the added lines (0), NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh.
+   CHANGE B = the early sheets on top (c2/ss7/cpp48b, driver ws.s99b), own gate, 0.4.125 is soon enough. Open: too-thick check on every path, extra faces merged, fix50 taken over,
+   compat-pattern (25, 20, 14.6179) 1 mm and c2-hgr-riser-weldment (-609.6, 0, 0) 1 mm proved or refused.
+   THE FIVE DOCUMENTS IN THE APP, median cpu s, main 0a227ce99c | A without its last mend: bottle-split 1 0.09 | 0.07; suppress-stall 7 1.01 | 0.96, 3 0.53 | 0.47; neg972 0.06 | 0.05 and 0.11 | 0.13, document
+   0.48 | 0.48; with the older cures draft-hang 2 20.3 | 20.5, delete-crash 1 4.11 (Error) | 1.12 (Ok), 2 1.58 | 5.53, document 7.21 | 8.18.
+   delete-crash 2 is a refusal of 5.5 s where the lead wants 2-3 (sent 06:14; the old builder needs 53 s on the same part, driver, ours 7.3): the lead decides.
+   core's 37a4642470 (parked/core-cures3) checked by me: green (06:07). A and core's sha TOGETHER (driver "both", tabs/tryboth.out): the twelve
+   inward parts give the same bodies as A alone; the later one to land needs this.
+   13:00 REPORT: what is queued; allowed Shells still slower than v0.4.123, by name, both times; the table. An Ok that goes back to an error: its name first.
+   suppress-stall (7.45, -34.07, 19.9) out 1 mm stays 2x (luck of the fuses' pairing): ask to keep it named.
+   AFTER A, IN THIS ORDER: parked/bool-foil2 8fb49940dc (Mac green), parked/bool-sewn2 f1c35629cf on it (kernel on the Mac: 4 red, 373 passed: boolean_groups::round_holes_in_a_
+   lofted_face_have_rims_of_one_edge, bool_patterns::a_cut_leaves_the_corners_of_the_part_it_cuts_as_they_were, shell::a_chamfered_tubes_shell_isnt_lost_with_its_overlap,
+   shell::a_shell_whose_slab_fuse_widens_a_vertex_builds_after_a_step_round_trip), parked/bool-gridcap 7c85b7f6c3 on that (SHELL-NUTS-MEMORY: outward only, grids over 1.5 GB ->
+   sheets; c2/next/grid-mac.sh). All three still sit on the old cures: move them onto A. One gate: outs/g2/go.sh.

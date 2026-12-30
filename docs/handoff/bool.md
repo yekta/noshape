@@ -2,35 +2,32 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-30 06:14 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-30 11:21 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-30 06:14 UTC)
+## RESUME HERE (12-30 11:21 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
-NOW. THE STACK IS ON MAIN: c2c706c3c5 (04:38 12-30); the commit before it, 411669647e, is the lead's fallback for 0.4.124 (17:00). bool-ownface: 9505bc590d (05:28).
-   Its gate, for the record: tag bool-stack-gate6, c2/ss6/report.txt (last lines: names FOR QA).
-   THE CURES ARE TWO CHANGES NOW (lead 04:23, 04:44).
-   CHANGE A = bool-curesa 83cfd4ff51 (parked/bool-curesa; bool-newton; driver vb/ws.s103; merge base 71f211e2d7), everything but the early sheets. QUEUED BY 13:00, in by
-   15:00. It holds: refusals known sooner, narrow holes, rounded windows, slanted steps, the outward cell votes (c2/ss7/fix50.py: a cell counts as open only through the
-   opened face itself), five made-up picks in tests/data/shell/picks. fix31 and fix42 stay out.
-   ITS CHECKS: twelve inward parts, 22 outward bodies, 17 named cases: right. Rows, late cases, the 89: unit bool-all103 -> next/after103.out "AFTER103 END". Mac suite: bool-n12 ->
-   next/n12.log "N12DONE". x86 suite: bool-x86a -> g4/x86/all7.out "X86K END". Gate on vibe2: bool-fi6 -> g4/fi6.out (program), g4/fi6/run.out "GATE6 END"; the five
-   documents against 411669647e: vibe2 trim/d5m4-fi6.out "D5M4 END" (table: c2/next/fivetab.py). No commit in bool-newton before both suites have ended.
-   TO LAND A: fill @BACK@ @SLOW@ @DOCS@ in c2/ss7/a/nexttk.txt, check a/landmsg2.txt, `bash c2/ss7/landa.sh 83cfd4ff513ea78c577fd86542fa3c8d0714823c`, check the printed
-   commit out in a worktree, look for the private device's name in the added lines (0), NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh.
-   CHANGE B = the early sheets on top (c2/ss7/cpp48b, driver ws.s99b), own gate, 0.4.125 is soon enough. Open: too-thick check on every path, extra faces merged, fix50 taken over,
-   compat-pattern (25, 20, 14.6179) 1 mm and c2-hgr-riser-weldment (-609.6, 0, 0) 1 mm proved or refused.
-   THE FIVE DOCUMENTS IN THE APP, median cpu s, main 0a227ce99c | A without its last mend: bottle-split 1 0.09 | 0.07; suppress-stall 7 1.01 | 0.96, 3 0.53 | 0.47; neg972 0.06 | 0.05 and 0.11 | 0.13, document
-   0.48 | 0.48; with the older cures draft-hang 2 20.3 | 20.5, delete-crash 1 4.11 (Error) | 1.12 (Ok), 2 1.58 | 5.53, document 7.21 | 8.18.
-   delete-crash 2 is a refusal of 5.5 s where the lead wants 2-3 (sent 06:14; the old builder needs 53 s on the same part, driver, ours 7.3): the lead decides.
-   core's 37a4642470 (parked/core-cures3) checked by me: green (06:07). A and core's sha TOGETHER (driver "both", tabs/tryboth.out): the twelve
-   inward parts give the same bodies as A alone; the later one to land needs this.
-   13:00 REPORT: what is queued; allowed Shells still slower than v0.4.123, by name, both times; the table. An Ok that goes back to an error: its name first.
-   suppress-stall (7.45, -34.07, 19.9) out 1 mm stays 2x (luck of the fuses' pairing): ask to keep it named.
-   AFTER A, IN THIS ORDER: parked/bool-foil2 8fb49940dc (Mac green), parked/bool-sewn2 f1c35629cf on it (kernel on the Mac: 4 red, 373 passed: boolean_groups::round_holes_in_a_
-   lofted_face_have_rims_of_one_edge, bool_patterns::a_cut_leaves_the_corners_of_the_part_it_cuts_as_they_were, shell::a_chamfered_tubes_shell_isnt_lost_with_its_overlap,
-   shell::a_shell_whose_slab_fuse_widens_a_vertex_builds_after_a_step_round_trip), parked/bool-gridcap 7c85b7f6c3 on that (SHELL-NUTS-MEMORY: outward only, grids over 1.5 GB ->
-   sheets; c2/next/grid-mac.sh). All three still sit on the old cures: move them onto A. One gate: outs/g2/go.sh.
+NOW. THE SHELL STACK IS TAKEN OUT AGAIN (DECISIONS SHELL-STACK-OUT-OF-0.4.124): its outward Shells had walls with notches down to the hollow at outer corners (20 picks, P1
+   SHELL-OUTWARD-CORNER-NOTCH). My mistake: "right by points" of the 89 bodies left corners and edges out. Revert = f506f5e29f (branch bool-stackout, worktree bool-newton); 9505bc590d (Shell's threads) and
+   core's fillets stay. Its kernel sources are those of 411669647e plus what landed later, line by line. v0.4.123 refuses all 20 (skin/w23.jsonl), so users never had them.
+   GATE OF THE REVERT (scripts and logs c2/ss6/g4/so/; vibe2 g1225/trim, stso.sh): run.out "RUN END walk pout pin", run2.out "RUN END f1 f2 f3 f4 w24"; CLI cli-so. walk = 48 documents against cli-m2
+   (9b98649263: kernel, brep, model-core as 411669647e); pout, pin = 788 + 796 Shell picks against the kept records of 0a227ce99c; f1-f4 = Fillets of 1 and 3 mm on 104 documents by qa's
+   pickmatrix.py against cli-m2; w24 = v0.4.123 on 27 picks still unjudged (vibe2 ~/tmp/bool/w24.jsonl). RESULT TO THE LEAD BY 14:30, every difference by name; then one line to look AND qa: slot free of us.
+   v0.4.123 ITSELF: draft-pool-hang-2133 and -b184 outward 1 mm have a stray wedge of wall beside a thin lip (P2 SHELL-OUTWARD-LIP-CORNER-STRAY; so/stray.py); c2-surfaces-lofts-projected 2 mm is right.
+   THE MEND (0.4.125 or later, no fixed hour) = stack c2c706c3c5 + cures 63aba25a36 (parked/bool-curesa) + fix fccbb53fc2 (parked/bool-ringwall, worktree bool-soon; driver ws.s111; code c2/ss7/cpp66) +
+   the notch's mend, landed as ONE change; trial merge d4fc62e167. WHERE THE NOTCH COMES FROM: all 20 are built by the SLABS after every other way failed ("slabs: 21 walls kept past an
+   opening's plane"; logs skin/dbg/{119,41,145,94,80}.log), and the slabs' walls are never checked: too_thin looks at the sheets' only. qa-1026-main: over z 8 two offset fillets end at the corner without
+   a corner piece: sweep_section gives up on a whole edge when one of its nine sections is empty, and the fillets' mitre edge ends smooth at the flat rim. Before the stack the slabs
+   lost these walls past the opening's plane and the app's shell_is_whole refused the body. Mend being tried: c2/ss7/cpp68 = cpp66 + a wedge cut by both offsets (mk68.py; driver ws.s112; so/mend68.out). FIRST: the wall check (skin4: points over every built body, corners and edges too, in and out) as a fixed part of the gate; it has to find all 20; look at the corner itself
+   (ovl/inpt) on one pick a document: done, all five notched (so/corner.py). Then draft-pool's outward (25.4, 38, 10.8 and 11.0): thin 0.27 to
+   0.64 beside a flare, unjudged. Known false flags of skin4: corners beside free-form or turned faces, sharp mitred spikes, an opening beside a tiny rounding, parts that cross themselves, long spline faces.
+   Volumes the returning stack has to give: c2/ss7/refvol.txt.
+   Landing kit of the cures (landa.sh, landring.sh, c2/ss7) kept; allowed slower cases c2/ss7/a/soonadd.txt; the drafted housing stays refused (SHELL-DRAFTED-HOUSING-LUGS; live's answer
+   relay/live2-c153-0750.md 09:45: a made-up housing to use as the test).
+   CHANGE B = the early sheets (c2/ss7/cpp67 = cpp66 + B), own gate after the stack. NEXT SET = bool-nextset e4b02bca89 (parked; built on the stack: rebase when that is back). bool-keepvert 5305198c6c: own brep gate.
+   LIVE'S ANSWERS STILL OUT: tube-oval, plate-round-notch, SHELL-OUTWARD-TANGENT-OPENING, SHELL-RING-OPENED-INSIDE, SHELL-INWARD-OPENING-STAYS-SHUT, SHELL-WEB-BETWEEN-LOBES,
+   SHELL-OUTWARD-SPLINE-CORNER.
+   rust-zero-solid-f197 is our own (DECISIONS F197-IS-OUR-OWN): any machine.
    0057, THE WAY BACK. Originals: /root/keep/bool/occt57/ (patch, LAND.md, go.sh, install.sh, back.sh, and a folder per host with the new libTKBO.a and both sha256 lists). The old
    library lies beside the new one in each host's OCCT lib folder as libTKBO.a.pre0057. Steps: (1) tell the lead; (2) revert 9f154c8f47 through land.sh and wait until it is
    on main; (3) vibe2's kit was pruned: copy install.sh and back.sh to vibe2 ~/tmp/bool/p57/kit/ and the folder vibe2/ to ~/tmp/bool/p57/kit/inst/ (other hosts have theirs until I
@@ -177,8 +174,8 @@ Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn en
 
 ## WORKTREES (exactly three)
 - bool-regroup = detached 3200016d77 (tag bool-stack-gate6): the stack's landing and handoff landings (c2/cl/hoNNN.sh) go through it, then back to that commit.
-- bool-soon = on bool-sewn2 f1c35629cf now; its other branch is bool-ours3 d02e2dc2a1 (parked/bool-ours3; Mac: brep 93/0, bool_patterns 211/0): halter mend (both parts), mend 17, faults as given, dumped_splits_replay (A0d 2).
-- bool-newton = branch bool-curesa 83cfd4ff51: change A. Leave its HEAD alone while bool-n12/bool-x86a run.
+- bool-soon = branch bool-ringwall fccbb53fc2: the stack's follow-up, parked. Its other branch: bool-ours3 d02e2dc2a1 (own Boolean; needs the brep gate).
+- bool-newton = branch bool-stackout: the revert.
 
 ## BRANCHES (all pushed)
 - OCCT patch 0061 (c2/o61, a face whose outline can't be refined crashed OCCT's face test): checked against OCCT's sources and the crash; goes into the next library with
@@ -199,7 +196,7 @@ Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn en
   (bb6227d88c) goes into a gate after H and E.
 
 ## WAITS FOR LIVE2 (live/REQUESTS.md, 12-27 09:02 and 11:09; 12-26 07:58 part C)
-SHELL-LOFTMIR-1MM-RIM-TWICE, the neck rule; 12-28 05:11: SHELL-TUBE-OVAL-HOLES (faces of a tube's oval hole walls).
+SHELL-LOFTMIR-1MM-RIM-TWICE, the neck rule; 12-28 05:11: SHELL-TUBE-OVAL-HOLES; 12-30 09:3x: SHELL-DRAFTED-HOUSING-LUGS (the housing from numbers, opened at its bottom), and the others by name in NOW.
 
 ## NEXT, WHEN NOTHING ABOVE IS READY
 - SHELL-INWARD-HALF-HOLLOW: housing-draft's bottom face takes 51 s; only if it comes under 30 s. Over half of that is the sheets' own checks ("told", "not
