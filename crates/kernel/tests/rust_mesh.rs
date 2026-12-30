@@ -538,6 +538,8 @@ fn a_displaced_top_and_its_wall_mesh_here() {
     let s = displaced_top(256);
     let rust = mesh(&s, true);
     assert_eq!(rust.rust_faces, 3, "meshed here");
+    // (Its grid is coarser than the quality asks: 1.8 million where the later rounds cut it as fine all the same.)
+    assert!(rust.indices.len() / 3 < 900_000, "{} triangles", rust.indices.len() / 3);
     for (i, (m, f)) in faces(&rust).into_iter().zip(s.faces()).enumerate() {
         let a = f.area().unwrap();
         assert!((m.0 - a).abs() <= 2e-3 * a, "face {i}: mesh area {} against the face's {a}", m.0);

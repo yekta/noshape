@@ -1758,6 +1758,16 @@ fn in_parallel<T: Send>(n: usize, run: usize, f: impl Fn(usize) -> T + Sync) -> 
     })
 }
 
+/// A face's triangles are looked at this many at a time, each run on a thread of its own.
+const TRIANGLES: usize = 16384;
+
+/// `f` of each run of 0..n, in order.
+fn by_runs<T: Send>(n: usize, f: impl Fn(std::ops::Range<usize>) -> T + Sync) -> Vec<T> {
+    let mut runs = in_parallel(n.div_ceil(TRIANGLES), 1, |k| f(k * TRIANGLES..((k + 1) * TRIANGLES).min(n)));
+    runs.sort_unstable_by_key(|run| run.0);
+    runs.into_iter().map(|run| run.1).collect()
+}
+
 /// Each of `out_w` × `out_h` cells' least of `grid` (`w` × `h`, row by row) over its window of 4 × 4 (one back, two
 /// on, cut at the grid's ends): along the rows, then down the columns.
 fn window_min(grid: &[(f64, f64)], w: usize, h: usize, out_w: usize, out_h: usize) -> Vec<(f64, f64)> {
@@ -2527,13 +2537,13 @@ const NEAR_ROUNDS: usize = 3;
 /// How often the triangles of a face that still lean are cut.
 const LEAN_ROUNDS: usize = 8;
 
-/// The longest sides of the triangles that lean, inside the face and off the surface.
-fn low_sides(s: &impl GridSurface, nodes: &[DVec2], d1: &[[DVec3; 3]], normals: &[DVec3], triangles: &[[u32; 3]], angular: f64) -> Vec<(u32, u32)> {
-    let mut sides: Vec<(u32, u32)> = triangles.iter().filter(|t| leans(d1, normals, t, angular)).map(|t| longest(d1, t)).collect();
+/// The longest sides of the triangles `low`, those that lean, inside the face and off the surface.
+fn low_sides(s: &impl GridSurface, nodes: &[DVec2], d1: &[[DVec3; 3]], triangles: &[[u32; 3]], on: &mut Option<Directed>, low: &[usize]) -> Vec<(u32, u32)> {
+    let mut sides: Vec<(u32, u32)> = low.iter().map(|&i| longest(d1, &triangles[i])).collect();
     if sides.is_empty() {
         return sides;
     }
-    let on = Directed::of(triangles, nodes.len());
+    let on = on.get_or_insert_with(|| Directed::of(triangles, nodes.len()));
     sides.retain(|&(a, b)| on.triangle(b, a).is_some() && sags(s, nodes, d1, (a, b)));
     sides.iter_mut().for_each(|side| *side = (side.0.min(side.1), side.0.max(side.1)));
     sides
@@ -2554,50 +2564,55 @@ const OVER_AREA: f64 = 0.002;
 
 /// The sides inside a triangulated face that span more of the surface's bend than the quality's angle (a
 /// narrow face, too narrow for the cells' corners, spanned from edge to edge) or run further from it than its distance, or
-/// that cut across a narrow face's own turn.
-fn too_bent(s: &impl GridSurface, nodes: &[DVec2], d1: &[[DVec3; 3]], normals: &[DVec3], triangles: &[[u32; 3]], defl: Deflection) -> Vec<(u32, u32)> {
+/// that cut across a narrow face's own turn. Only those of the triangles `look`.
+fn too_bent(s: &impl GridSurface, (nodes, d1, normals): (&[DVec2], &[[DVec3; 3]], &[DVec3]), triangles: &[[u32; 3]], on: &mut Option<Directed>, look: &[usize], defl: Deflection) -> Vec<(u32, u32)> {
     let most = (1.25 * defl.angular).min(std::f64::consts::PI).cos();
     let at = |k: u32| d1[k as usize][0];
     let doubled = |t: &[u32; 3]| (at(t[1]) - at(t[0])).cross(at(t[2]) - at(t[0])).length();
-    let least = OVER_AREA * triangles.iter().map(doubled).sum::<f64>() / 2.0;
-    // How far the surface's line between two nodes runs from the side along the face, by its ends' derivatives.
-    let aside = |a: u32, b: u32, along: DVec3| {
+    let least = OVER_AREA * flat_area(d1, triangles);
+    // How far the surface's line between two nodes runs from the side, by its ends' derivatives, and that along the face.
+    let bow = |a: u32, b: u32| {
         let by = nodes[b as usize] - nodes[a as usize];
         let way = |k: u32| d1[k as usize][1] * by.x + d1[k as usize][2] * by.y;
-        let off = ((way(a) - way(b)) / 8.0).reject_from_normalized(along);
+        (way(a) - way(b)) / 8.0
+    };
+    let aside = |bow: DVec3, a: u32, along: DVec3| {
+        let off = bow.reject_from_normalized(along);
         (off - off.dot(normals[a as usize]) * normals[a as usize]).length()
     };
     let of = |t: &[u32; 3]| [(t[0], t[1]), (t[1], t[2]), (t[2], t[0])];
-    let mut sides: Vec<(u32, u32)> = Vec::new();
-    for t in triangles {
-        let doubled = doubled(t);
-        for (a, b) in of(t) {
-            let bent = normals[a as usize].dot(normals[b as usize]) < most;
-            let long = at(a).distance(at(b));
-            // (An arc's sag, by how far its ends' normals lean apart along it.)
-            let sagged = (normals[b as usize] - normals[a as usize]).dot(at(b) - at(a)).abs() > 1.5 * 8.0 * defl.linear;
-            let over = || {
-                let off = aside(a, b, (at(b) - at(a)) / long);
-                off * long > OVER * doubled && off * long * 2.0 / 3.0 > least
-            };
-            if bent || sagged || long > 0.0 && over() {
-                sides.push((a.min(b), a.max(b)));
+    let of_run = |run: std::ops::Range<usize>| {
+        let mut sides: Vec<(u32, u32)> = Vec::new();
+        for t in look[run].iter().map(|&i| &triangles[i]) {
+            for (a, b) in of(t) {
+                let bent = normals[a as usize].dot(normals[b as usize]) < most;
+                // (An arc's sag, by how far its ends' normals lean apart along it.)
+                let sagged = (normals[b as usize] - normals[a as usize]).dot(at(b) - at(a)).abs() > 1.5 * 8.0 * defl.linear;
+                let over = || {
+                    let (bow, long) = (bow(a, b), at(a).distance(at(b)));
+                    if long <= 0.0 || bow.length() * long * 2.0 / 3.0 <= least {
+                        return false;
+                    }
+                    let off = aside(bow, a, (at(b) - at(a)) / long);
+                    off * long > OVER * doubled(t) && off * long * 2.0 / 3.0 > least
+                };
+                if bent || sagged || over() {
+                    sides.push((a.min(b), a.max(b)));
+                }
             }
         }
-    }
+        sides
+    };
+    let mut sides = by_runs(look.len(), of_run).concat();
     if sides.is_empty() {
         return Vec::new();
     }
     sides.sort_unstable();
     sides.dedup();
     // (A side of the outline has one triangle on it.)
-    let mut on = vec![0u8; sides.len()];
-    for (a, b) in triangles.iter().flat_map(of) {
-        if let Ok(k) = sides.binary_search(&(a.min(b), a.max(b))) {
-            on[k] = on[k].saturating_add(1);
-        }
-    }
-    sides.into_iter().zip(on).filter(|(_, n)| *n == 2).map(|(side, _)| side).filter(|&side| sags(s, nodes, d1, side)).collect()
+    let on = on.get_or_insert_with(|| Directed::of(triangles, nodes.len()));
+    sides.retain(|&(a, b)| on.triangle(a, b).is_some() && on.triangle(b, a).is_some() && sags(s, nodes, d1, (a, b)));
+    sides
 }
 
 /// How much of a face its bend may cost, of what a round loses at the quality's angle, and the part of that angle a side
@@ -2609,8 +2624,7 @@ const SMALL_TURN: f64 = 0.6;
 /// to edge), from how far their corners' normals (`d1`) are apart.
 fn too_flat(d1: &[[DVec3; 3]], normals: &[DVec3], triangles: &[[u32; 3]], angular: f64) -> bool {
     let half = (0.5 * angular).min(std::f64::consts::FRAC_PI_2);
-    let (mut flat, mut lost) = (0.0, 0.0);
-    for t in triangles {
+    let of = |t: &[u32; 3]| {
         let [a, b, c] = t.map(|k| &d1[k as usize]);
         let plane = (b[0] - a[0]).cross(c[0] - a[0]);
         let area = plane.length();
@@ -2620,9 +2634,10 @@ fn too_flat(d1: &[[DVec3; 3]], normals: &[DVec3], triangles: &[[u32; 3]], angula
         // which on a cylinder is half as much; more is a triangle that stands up from its face.)
         let apart: f64 = normals.iter().map(|n| n.reject_from_normalized(mean).length_squared()).sum();
         let own = if area > 0.0 { 12.0 * (plane / area).reject_from_normalized(mean).length_squared() } else { 0.0 };
-        flat += area;
-        lost += area * (apart + own.min(0.5 * apart)) / 24.0;
-    }
+        (area, area * (apart + own.min(0.5 * apart)) / 24.0)
+    };
+    let sum = |all: (f64, f64), one: (f64, f64)| (all.0 + one.0, all.1 + one.1);
+    let (flat, lost) = by_runs(triangles.len(), |run| triangles[run].iter().map(of).fold((0.0, 0.0), sum)).into_iter().fold((0.0, 0.0), sum);
     lost > BEND_OFF * flat * (1.0 - half.sin() / half)
 }
 
@@ -2763,8 +2778,8 @@ impl Sides {
 /// Two triangles' common side swapped for the one between their other corners where the angles opposite it, as they are on
 /// the surface, are more than half a turn: the triangulation's plane is stretched or sheared against the surface, and long
 /// triangles across a bend stand up from it however fine they are (Schwarz's lantern). `at`: where a node is; only the
-/// sides of the triangles with a node `from` or later, and what their swaps reach.
-fn swap_sides(nodes: &[DVec2], at: impl Fn(u32) -> DVec3, from: u32, triangles: &mut [[u32; 3]]) {
+/// sides of the triangles with a node `from` or later, and what their swaps reach. The triangles laid otherwise.
+fn swap_sides(nodes: &[DVec2], at: impl Fn(u32) -> DVec3, from: u32, triangles: &mut [[u32; 3]]) -> Vec<usize> {
     // (One of the two angles is blunt then.)
     let blunt = |&[a, b, c]: &[u32; 3]| {
         let [p, q, r] = [a, b, c].map(&at);
@@ -2772,8 +2787,9 @@ fn swap_sides(nodes: &[DVec2], at: impl Fn(u32) -> DVec3, from: u32, triangles: 
         [(ab.dot(ca) > 0.0).then_some((b, c)), (bc.dot(ab) > 0.0).then_some((c, a)), (ca.dot(bc) > 0.0).then_some((a, b))].into_iter().flatten()
     };
     let mut todo: Vec<(u32, u32)> = triangles.iter().filter(|t| t.iter().any(|&k| k >= from)).flat_map(blunt).collect();
+    let mut laid = Vec::new();
     if todo.is_empty() {
-        return;
+        return laid;
     }
     let mut on = Directed::of(triangles, nodes.len());
     // Whether the angles over a side, at `c` and `d`, are at most half a turn together: at once where both are sharp, as most
@@ -2791,37 +2807,48 @@ fn swap_sides(nodes: &[DVec2], at: impl Fn(u32) -> DVec3, from: u32, triangles: 
             continue;
         }
         left -= 1;
+        laid.extend([i, j]);
         todo.extend([(a, d), (d, b), (b, c), (c, a)].map(|(p, q)| (p.min(q), p.max(q))));
     }
+    laid
 }
 
 /// Two triangles' common side that turns more than the quality's angle (`most`, its cosine) swapped for the one between
 /// their other corners, where that turns less: shorter through the air, a side across a thin fillet's bend cuts into it.
-fn lay_along(nodes: &[DVec2], normals: &[DVec3], most: f64, triangles: &mut [[u32; 3]]) {
+/// Only the sides of the triangles `look`, and what their swaps reach: those are added to it.
+fn lay_along(nodes: &[DVec2], normals: &[DVec3], most: f64, triangles: &mut [[u32; 3]], on: &mut Option<Directed>, look: &mut Vec<usize>) {
     let along = |a: u32, b: u32| normals[a as usize].dot(normals[b as usize]);
     let of = |&[a, b, c]: &[u32; 3]| [(a, b), (b, c), (c, a)];
-    let mut todo: Vec<(u32, u32)> = triangles.iter().flat_map(of).filter(|&(a, b)| a < b && along(a, b) < most).collect();
+    let every = look.len() == triangles.len();
+    let mut todo: Vec<(u32, u32)> = look.iter().flat_map(|&i| of(&triangles[i])).filter(|&(a, b)| (a < b || !every) && along(a, b) < most).collect();
     if todo.is_empty() {
         return;
     }
-    let mut on = Directed::of(triangles, nodes.len());
+    let on = on.get_or_insert_with(|| Directed::of(triangles, nodes.len()));
     while let Some((a, b)) = todo.pop() {
         let Some((i, j, c, d)) = on.across(triangles, a, b) else { continue };
         if along(c, d) <= along(a, b) + 1e-6 || !on.swap(nodes, triangles, (a, b), (i, j), (c, d)) {
             continue;
         }
+        look.extend([i, j]);
         todo.extend([(a, d), (d, b), (b, c), (c, a), (c, d)].into_iter().filter(|&(p, q)| along(p, q) < most));
     }
 }
 
 /// A leaning triangle's longest side swapped for the one between the other corners of its two triangles, where that
-/// turns no more than the quality's angle (`most`, its cosine) and neither leans as much as the worse one did.
-fn lay_low(nodes: &[DVec2], d1: &[[DVec3; 3]], normals: &[DVec3], (angular, most): (f64, f64), triangles: &mut [[u32; 3]]) {
-    let mut todo: Vec<usize> = (0..triangles.len()).filter(|&i| leans(d1, normals, &triangles[i], angular)).collect();
-    if todo.is_empty() {
-        return;
+/// turns no more than the quality's angle (`most`, its cosine) and neither leans as much as the worse one did. Of the
+/// triangles `low`, those that leaned before, and `look`, those laid otherwise since (the swapped are added): the ones
+/// that still lean, in order.
+fn lay_low((nodes, d1, normals): (&[DVec2], &[[DVec3; 3]], &[DVec3]), (angular, most): (f64, f64), triangles: &mut [[u32; 3]], on: &mut Option<Directed>, look: &mut Vec<usize>, mut low: Vec<usize>) -> Vec<usize> {
+    low.extend(look.iter());
+    low.sort_unstable();
+    low.dedup();
+    low = by_runs(low.len(), |run| low[run].iter().copied().filter(|&i| leans(d1, normals, &triangles[i], angular)).collect::<Vec<_>>()).concat();
+    if low.is_empty() {
+        return low;
     }
-    let mut on = Directed::of(triangles, nodes.len());
+    let mut todo = low.clone();
+    let on = on.get_or_insert_with(|| Directed::of(triangles, nodes.len()));
     let lie = |t: &[u32; 3]| lies(d1, normals, t);
     while let Some(i) = todo.pop() {
         let (a, b) = longest(d1, &triangles[i]);
@@ -2831,8 +2858,15 @@ fn lay_low(nodes: &[DVec2], d1: &[[DVec3; 3]], normals: &[DVec3], (angular, most
         if turns || lie(&[a, d, c]).min(lie(&[d, b, c])) < worse + 1e-6 || !on.swap(nodes, triangles, (a, b), (i, j), (c, d)) {
             continue;
         }
-        todo.extend([i, j].into_iter().filter(|&k| leans(d1, normals, &triangles[k], angular)));
+        look.extend([i, j]);
+        let still = [i, j].into_iter().filter(|&k| leans(d1, normals, &triangles[k], angular));
+        low.extend(still.clone());
+        todo.extend(still);
     }
+    low.sort_unstable();
+    low.dedup();
+    low.retain(|&i| leans(d1, normals, &triangles[i], angular));
+    low
 }
 
 /// How often a grid's triangles that miss its area are cut.
@@ -2890,7 +2924,7 @@ fn flat(d1: &[[DVec3; 3]], t: &[u32; 3]) -> f64 {
 }
 
 fn flat_area(d1: &[[DVec3; 3]], triangles: &[[u32; 3]]) -> f64 {
-    triangles.iter().map(|t| flat(d1, t)).sum()
+    by_runs(triangles.len(), |run| triangles[run].iter().map(|t| flat(d1, t)).sum::<f64>()).into_iter().sum()
 }
 
 /// How large the surface is under a triangle of the parameter plane, a third by each of its corners.
@@ -2905,7 +2939,8 @@ fn scale(d1: &[DVec3; 3]) -> f64 {
 
 /// A face's area by its nodes' derivatives.
 fn area_by_corners(nodes: &[DVec2], d1: &[[DVec3; 3]], triangles: &[[u32; 3]]) -> f64 {
-    triangles.iter().map(|t| wide(nodes, t) * t.iter().map(|&k| scale(&d1[k as usize])).sum::<f64>()).sum()
+    let under = |t: &[u32; 3]| wide(nodes, t) * t.iter().map(|&k| scale(&d1[k as usize])).sum::<f64>();
+    by_runs(triangles.len(), |run| triangles[run].iter().map(under).sum::<f64>()).into_iter().sum()
 }
 
 /// How much too large a face's triangles are, and the sides to cut: the longest (inside the face) of those that make it so;
@@ -3006,6 +3041,32 @@ fn cut_sides(triangles: &[[u32; 3]], sides: &[(u32, u32)], first: u32) -> Vec<[u
     out
 }
 
+/// As [`cut_sides`] where only a few are cut: a cut triangle's first part stands in its place, its others past the last.
+/// Those triangles.
+fn cut_few(triangles: &mut Vec<[u32; 3]>, on: &mut Directed, sides: &[(u32, u32)], first: u32) -> Vec<usize> {
+    let mut cut: Vec<usize> = sides.iter().flat_map(|&(a, b)| [on.triangle(a, b), on.triangle(b, a)]).flatten().collect();
+    cut.sort_unstable();
+    cut.dedup();
+    on.first.resize(first as usize + sides.len(), NONE);
+    for k in 0..cut.len() {
+        let i = cut[k];
+        on.drop(i, triangles[i]);
+        for (part, t) in cut_sides(&[triangles[i]], sides, first).into_iter().enumerate() {
+            let at = if part == 0 { i } else { triangles.len() };
+            if part == 0 {
+                triangles[i] = t;
+            } else {
+                triangles.push(t);
+                on.next.resize(3 * triangles.len(), NONE);
+                on.to.resize(3 * triangles.len(), NONE);
+                cut.push(at);
+            }
+            on.add(at, t);
+        }
+    }
+    cut
+}
+
 /// How often the nodes inside a grid that fold it are taken out.
 const FOLD_ROUNDS: usize = 4;
 
@@ -3038,19 +3099,19 @@ fn folded(points: &[DVec3], d1: &[[DVec3; 3]], normals: &[DVec3], triangles: &[[
     out
 }
 
-/// The nodes inside a grid (from `inner` on) so near a step of the outline that the triangle between leans ([`LEAN`]): the
-/// step's own sag stands it up, and no cut of the step may help.
-fn near_rim(inner: usize, d1: &[[DVec3; 3]], normals: &[DVec3], triangles: &[[u32; 3]], angular: f64) -> Vec<u32> {
+/// The nodes inside a grid (from `inner` on) so near a step of the outline that the triangle between leans (one of `low`):
+/// the step's own sag stands it up, and no cut of the step may help.
+fn near_rim(inner: usize, d1: &[[DVec3; 3]], triangles: &[[u32; 3]], on: &mut Option<Directed>, low: &[usize]) -> Vec<u32> {
     let ends = |t: &[u32; 3]| {
         let (a, b) = longest(d1, t);
         t.iter().find(|&&k| k != a && k != b).map(|&c| (a, b, c))
     };
     let is_rim = |&(a, b, c): &(u32, u32, u32)| (a.max(b) as usize) < inner && c as usize >= inner;
-    let near: Vec<_> = triangles.iter().filter(|t| leans(d1, normals, t, angular)).filter_map(ends).filter(is_rim).collect();
+    let near: Vec<_> = low.iter().filter_map(|&i| ends(&triangles[i])).filter(is_rim).collect();
     if near.is_empty() {
         return Vec::new();
     }
-    let on = Directed::of(triangles, d1.len());
+    let on = on.get_or_insert_with(|| Directed::of(triangles, d1.len()));
     let mut out: Vec<u32> = near.into_iter().filter(|&(a, b, _)| on.triangle(b, a).is_none()).map(|t| t.2).collect();
     out.sort_unstable();
     out.dedup();
@@ -3485,6 +3546,8 @@ struct Steps {
     nv: usize,
     stretch: f64,
     field: Vec<(f64, f64)>,
+    /// How many times longer than the deflections ask, for a grid within [`MAX_CELLS`].
+    longer: f64,
 }
 
 impl Steps {
@@ -3650,13 +3713,13 @@ fn steps_over(s: &impl GridSurface, lo: DVec2, hi: DVec2, defl: Deflection) -> R
     // 512 × 512 pole displacement map).
     // (Over the limit, every step longer by the same factor: coarser evenly, not cut short somewhere.)
     let need: f64 = field.iter().map(|f| (cw / f.0) * (ch / f.1)).sum();
-    if need > 0.4 * MAX_CELLS as f64 {
-        let k = (need / (0.4 * MAX_CELLS as f64)).sqrt();
+    let longer = (need / (0.4 * MAX_CELLS as f64)).sqrt().max(1.0);
+    if longer > 1.0 {
         for f in &mut field {
-            *f = (f.0 * k, f.1 * k);
+            *f = (f.0 * longer, f.1 * longer);
         }
     }
-    Ok(Steps { lo, hi, su, sv, nu, nv, stretch, field })
+    Ok(Steps { lo, hi, su, sv, nu, nv, stretch, field, longer })
 }
 
 fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, nodes: &[Option<EdgeNodes>], (defl, steps): (Deflection, Deflection), pcurves: Option<FaceCurves>, outline: &mut Outline) -> Result<FaceMesh, &'static str> {
@@ -3945,7 +4008,10 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
     if !outline.steps.as_ref().is_some_and(|k| k.serves(lo, hi)) {
         outline.steps = Some(steps_over(s, lo, hi, steps)?);
     }
-    let Some(&Steps { lo: from, hi: to, su, sv, nu, nv, stretch, ref field }) = outline.steps.as_ref() else { return Err("no steps") };
+    let Some(&Steps { lo: from, hi: to, su, sv, nu, nv, stretch, ref field, longer }) = outline.steps.as_ref() else { return Err("no steps") };
+    // (A grid coarser than the deflections ask is cut after it no finer than its own steps.)
+    let coarser = |d: Deflection| Deflection { linear: d.linear * longer * longer, angular: d.angular.max((d.angular * longer).min(std::f64::consts::FRAC_PI_2)) };
+    let (defl, steps) = (coarser(defl), coarser(steps));
     // (A narrow round's rows sag as its rims do only with their nodes across from the rims'.)
     let band = s.revolved().filter(|_| rings.len() == 1 && !has_pole).and_then(|r| {
         let band = Band::of(&rings[0].iter().map(|&k| uv[k]).collect::<Vec<_>>(), r)?;
@@ -4127,23 +4193,36 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
         d1[k] = d;
     }
     let mut normals: Vec<DVec3> = d1.iter().map(normal_of).collect();
-    let cut = |nodes: &mut Vec<DVec2>, d1: &mut Vec<[DVec3; 3]>, normals: &mut Vec<DVec3>, triangles: &mut Vec<[u32; 3]>, sides: &[(u32, u32)], middles: &Middles| {
+    let halve = |nodes: &mut Vec<DVec2>, d1: &mut Vec<[DVec3; 3]>, normals: &mut Vec<DVec3>, sides: &[(u32, u32)], middles: &Middles| {
         let first = nodes.len() as u32;
         nodes.extend(sides.iter().map(|&(a, b)| 0.5 * (nodes[a as usize] + nodes[b as usize])).collect::<Vec<_>>());
         d1.extend(sides.iter().map(|side| middles.get(side).unwrap_or_else(|| middle(s, nodes, *side))));
         normals.extend(d1[first as usize..].iter().map(normal_of));
+        first
+    };
+    let cut = |nodes: &mut Vec<DVec2>, d1: &mut Vec<[DVec3; 3]>, normals: &mut Vec<DVec3>, triangles: &mut Vec<[u32; 3]>, sides: &[(u32, u32)], middles: &Middles| {
+        let first = halve(nodes, d1, normals, sides, middles);
         *triangles = cut_sides(triangles, sides, first);
         first
     };
+    let every = |many: usize| (0..many).collect::<Vec<usize>>();
     // (A narrow round's nodes stand across from its rims' and near enough already: one between two of them stands up.)
+    // (After the first round only what the one before cut or laid otherwise, as long as the angle stays.)
+    let (mut look, mut asked) = (Vec::new(), 0.0);
     for _ in 0..if refine && band.is_none() { BENT_ROUNDS } else { 0 } {
         let angular = if too_flat(&d1, &normals, &triangles, defl.angular) { SMALL_TURN * defl.angular } else { defl.angular };
-        let more = too_bent(s, &nodes, &d1, &normals, &triangles, Deflection { angular, ..steps });
+        if std::mem::replace(&mut asked, angular) != angular {
+            look = every(triangles.len());
+        }
+        let more = too_bent(s, (&nodes, &d1, &normals), &triangles, &mut None, &look, Deflection { angular, ..steps });
         if more.is_empty() {
             break;
         }
         let first = cut(&mut nodes, &mut d1, &mut normals, &mut triangles, &more, &Middles::default());
-        swap_sides(&nodes, |k| flat(nodes[k as usize]).extend(0.0), first, &mut triangles);
+        look = swap_sides(&nodes, |k| flat(nodes[k as usize]).extend(0.0), first, &mut triangles);
+        look.extend((0..triangles.len()).filter(|&i| triangles[i].iter().any(|&k| k >= first)));
+        look.sort_unstable();
+        look.dedup();
     }
     // The nodes that turn triangles over or stand them up taken out: whether there were any. `nearer`: only as long as the
     // face's area comes nearer (on a mesh too coarse for its bends, what is left stands up more).
@@ -4203,7 +4282,8 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
             swap_sides(&nodes, |k| d1[k as usize][0], 0, &mut swapped);
             if (off.by + flat_area(&d1, &swapped) - flat_area(&d1, &triangles)).abs() < off.by.abs() {
                 triangles = swapped;
-                lay_along(&nodes, &normals, bent, &mut triangles);
+                let mut look = every(triangles.len());
+                lay_along(&nodes, &normals, bent, &mut triangles, &mut None, &mut look);
                 let Some(left) = off_area(s, &nodes, &d1, &triangles, area_off(defl), &mut middles) else { break };
                 off = left;
             }
@@ -4238,46 +4318,78 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
         }
     }
     // (The area's rounds look at no side's turn and no triangle's lean: those they left across or under the bend.)
-    let lowest = |d1: &[[DVec3; 3]], normals: &[DVec3], triangles: &[[u32; 3]]| triangles.iter().map(|t| lies(d1, normals, t)).fold(1.0, f64::min);
+    let lowest = |d1: &[[DVec3; 3]], normals: &[DVec3], triangles: &[[u32; 3]], low: &[usize]| low.iter().map(|&i| lies(d1, normals, &triangles[i])).fold(1.0, f64::min);
     let mut fuller = None;
+    // (After the first round only what the one before laid otherwise.)
+    let (mut low, mut look) = (Vec::new(), every(triangles.len()));
     for left in (0..NEAR_ROUNDS).rev() {
         if !refine || band.is_some() && rounds == 0 || !outline.asked.is_empty() {
             break;
         }
+        let (mut on, mut held, mut late) = (None, None, Vec::new());
         for round in 0..=LEAN_ROUNDS {
-            lay_along(&nodes, &normals, bent, &mut triangles);
-            lay_low(&nodes, &d1, &normals, (steps.angular, bent), &mut triangles);
+            lay_along(&nodes, &normals, bent, &mut triangles, &mut on, &mut look);
+            let along = look.len();
+            low = lay_low((&nodes, &d1, &normals), (steps.angular, bent), &mut triangles, &mut on, &mut look, low);
+            late.extend(&look[if round < BENT_ROUNDS { along } else { 0 }..]);
+            // (Cut sides that only leave it lower are taken back.)
+            if let Some((was, many, before)) = held.take()
+                && lowest(&d1, &normals, &triangles, &low) <= was
+            {
+                (triangles, low) = before;
+                nodes.truncate(many);
+                d1.truncate(many);
+                normals.truncate(many);
+                on = None;
+                break;
+            }
             if round == LEAN_ROUNDS {
                 break;
             }
-            let mut more = low_sides(s, &nodes, &d1, &normals, &triangles, steps.angular);
+            let mut more = low_sides(s, &nodes, &d1, &triangles, &mut on, &low);
             if round < BENT_ROUNDS {
-                more.extend(too_bent(s, &nodes, &d1, &normals, &triangles, steps));
+                more.extend(too_bent(s, (&nodes, &d1, &normals), &triangles, &mut on, &look, steps));
             }
             if more.is_empty() {
                 break;
             }
             more.sort_unstable();
             more.dedup();
-            cut(&mut nodes, &mut d1, &mut normals, &mut triangles, &more, &Middles::default());
+            if round >= BENT_ROUNDS {
+                held = Some((lowest(&d1, &normals, &triangles, &low), nodes.len(), (triangles.clone(), low.clone())));
+            }
+            let first = halve(&mut nodes, &mut d1, &mut normals, &more, &Middles::default());
+            look.drain(..along);
+            let sides = on.get_or_insert_with(|| Directed::of(&triangles, first as usize));
+            look.extend(cut_few(&mut triangles, sides, &more, first));
+            look.sort_unstable();
+            look.dedup();
         }
         if let Some((was, all)) = fuller.take()
-            && lowest(&d1, &normals, &triangles) < was
+            && lowest(&d1, &normals, &triangles, &low) < was
         {
             (nodes, d1, normals, triangles) = all;
             break;
         }
-        let low = if left > 0 { near_rim(nb, &d1, &normals, &triangles, steps.angular) } else { Vec::new() };
+        let near = if left > 0 { near_rim(nb, &d1, &triangles, &mut on, &low) } else { Vec::new() };
         let at = |k: usize| {
             let q = flat(nodes[k]);
             cdt::Pt { x: q.x, y: q.y }
         };
-        let Some(fewer) = Some(&low).filter(|l| !l.is_empty()).and_then(|low| without(&triangles, low, &at)) else { break };
-        let kept: Vec<usize> = (0..nodes.len()).filter(|&k| low.binary_search(&(k as u32)).is_err()).collect();
+        let Some(fewer) = Some(&near).filter(|n| !n.is_empty()).and_then(|near| without(&triangles, near, &at)) else { break };
+        let kept: Vec<usize> = (0..nodes.len()).filter(|&k| near.binary_search(&(k as u32)).is_err()).collect();
         let fewer = (kept.iter().map(|&k| nodes[k]).collect(), kept.iter().map(|&k| d1[k]).collect(), kept.iter().map(|&k| normals[k]).collect(), fewer);
-        let was = lowest(&d1, &normals, &triangles);
+        let was = lowest(&d1, &normals, &triangles, &low);
+        // (The triangles without such a node stand before the new ones, in their order.)
+        let mut stay = 0;
+        let moved: Vec<Option<usize>> = triangles.iter().map(|t| t.iter().all(|k| near.binary_search(k).is_err()).then(|| (stay, stay += 1).0)).collect();
+        let to = |old: Vec<usize>| old.into_iter().filter_map(|i| *moved.get(i)?).collect::<Vec<_>>();
+        (low, look) = (to(low), to(late));
         let full = (nodes, d1, normals, triangles);
         (nodes, d1, normals, triangles) = fewer;
+        look.extend(stay..triangles.len());
+        look.sort_unstable();
+        look.dedup();
         fuller = Some((was, full));
     }
     // (With a pole, whose nodes are one point: only a dome too flat is cut, and only as long as it comes nearer.)

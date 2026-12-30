@@ -1241,7 +1241,7 @@ fn a_side_that_spans_a_bend_is_cut_in_its_middle() {
     let g = GridNurbs::new(&s, false);
     let nodes = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)].map(|(u, v)| DVec2::new(u, v));
     let d1 = nodes.map(|q| g.d1(q.x, q.y));
-    let cut = |angular: f64| too_bent(&g, &nodes, &d1, &normals_of(&d1), &[[0, 1, 2], [0, 2, 3]], Deflection { linear: 1.0, angular });
+    let cut = |angular: f64| too_bent(&g, (&nodes, &d1, &normals_of(&d1)), &[[0, 1, 2], [0, 2, 3]], &mut None, &[0, 1], Deflection { linear: 1.0, angular });
     // Only the side between the two triangles: the outline's are the edges'.
     assert_eq!(cut(TAU / 12.0), [(0, 2)]);
     assert!(cut(TAU / 4.0).is_empty(), "a quarter turn is what the quality allows");
