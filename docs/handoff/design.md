@@ -1,4 +1,4 @@
-# design: current state (2026-12-29 22:10 UTC)
+# design: current state (2026-12-30 00:25 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -18,19 +18,15 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 - Three takes hit the script's own 90 s limit, on main too (tc114-helix-help, rel-obsolete, sketch-used-box-select-crossing): last3.sh plays them whole on
   the third change's app, 300 s each; last3q.sh queues it after the pictures; ~/tmp/one/last3.out ("LAST3 exit"). Then look at their last steps.
 
-## 4b. FIRST IN LINE: agent/design-banner-2 (worktree design-noclassic), last commit eb24addfaa, one landing, in the queue by 01:15 UTC (30 Dec)
-- Stands on look's tab strip e9a7988b: move onto main once that has landed. Four commits (e91d28fdd7 disc, 9b7c7b2da3 banner by EXPORT-DONE-BANNER, dbd5bc0cd7 list button on the rail in New, eb24addfaa Classic's Sheets button on its open panel's edge; briefs in
-  /root/lead-scratch/relay/export-banner-1229 and list-button-rail-1229). They land together. 3655484 and 3896031 were red on two compile errors in
-  export_feel_tests.rs and a missing match arm; fixed. New: 176260 (ban43.sh, ~/tmp/design/ban43.out: CLIPPY-43, APP-43, TESTS-43, THEMES same, DONE-43;
-  logs b43*.log; app nib/noshape-lst), then 179001 (pics43.sh = pics41 + pics42 to nib/shots41 and shots42), looked at in 200 %.
-  After a rebase onto look's tab strip one type check is enough.
-- The floating card it replaces is only on the branch design-listcard-1229.
-- Green and pictures good: land at once without asking; then the sha, pictures, one release-note sentence, and /root/design-scratch/one/tiny-list.md
-  (click targets under 20 px) to the lead; tell qa that a fast export's replay shows the green banner. Wanted on main by 02:30 UTC.
-- look changes crates/ui/src/shell.rs too (the 3D view ends at the tab bar): whoever lands second rebases and checks that dialogs end 12 px above the strip.
-- Spark's order by the lead (21:09): look's tab strip, 176260, 179001, qa's runs, 3690884 (section 5) later, 3082261.
+## 4b. FIRST IN LINE: agent/design-banner-2 (worktree design-noclassic), b7eecb4556, queued 00:22 UTC (30 Dec), wanted on main by 02:30
+- Loading disc, export banner (EXPORT-DONE-BANNER), list button on the rail (LIST-BUTTON-IN-THE-RAIL), Classic's Sheets button; one landing. Briefs:
+  /root/lead-scratch/relay/export-banner-1229 and list-button-rail-1229. The first try (bc54f1b3) was red on my own test, which clicked through a slow
+  assembly's loading state: fixed. The queue was held (~/land/hold, not mine) from 00:21; the lead is told.
+- Red again and the cure takes over 20 minutes: take the list button out and land the banner alone (or the other way round); the banner matters most.
+- When landed, to the lead: the sha, /root/design-scratch/one/notes-banner.txt, the pictures (/root/lead-scratch/design/next-15/banner-1229, disc-200.png);
+  to qa: a fast export's replay shows the green banner. Then rebase sections 5 and 6 onto main (both already stand on b7eecb4556).
 
-## 5. The third change: agent/design-third-2 (worktree design-even), last commit 2d12196a20, on design-banner-2
+## 5. The third change: agent/design-third-2 (worktree design-even), 061a3afafc, on b7eecb4556
 - Holds HATCH-PREVIEW-DARK, HATCH-COLOR-SQUEEZED, HATCH-UNDER-TAB-BAR, BOM-TABLE-NAME-CUT (Classic too), DXF-LIST-NO-ROOM, TABS-LIST-LOW-WINDOW,
   HISTORY-FILTER-ARROW-TAKES-FOCUS, INSERT-STANDARD-BUTTON-OUT-OF-SIGHT, HISTORY-ROW-MIDDLE-IS-LINK, ASM-IMAGE-SEARCH-TALL (`stiff_field`; look at it in New
   first) and DRW-FILE-PICKER-UNDER-TABS: tick all eleven in docs/TICKETS.md when it has landed. The lead's eight points are in it too.
@@ -45,7 +41,7 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
   faults in New and tests that only expect Classic's sizes or colours, change nothing yet. 3173489 pics38.sh, compare, hole callout, print, PDF
   (shots38), then the optimised app. 3173515 aud38.sh, New against Classic by turns, five rounds or more, processor time (step 5, 14; aud38.out).
 
-## 6. The next branch: agent/design-lit-2 (worktree design-next), last commit dd403ecdc3, on design-third-2, lands after the third change as its own change
+## 6. The next branch: agent/design-lit-2 (worktree design-next), 70d73ad1ed, on design-third-2, lands after the third change as its own change
 - What takes a click lights up as a whole in New (`answering`, `answering_with`, `check_button`, `swatch_button`, `pane_toggle`, `underlined_words` in
   crates/ui); the size tests' ruler refuses a clickable row or word that doesn't (`note_unlit`; `standing` = what is chosen already). Classic unchanged.
 - When it lands tell look (79032dce): look then lights its own rows and links with `fold_title`, `word_button`, `link_words`.
@@ -56,7 +52,9 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
   48 high), split arrows 20 wide (split tools 2 px wider), thin scroll bar in Sheet metal and Standard content, the red error sign 20 px; `quiet_arrow`,
   `quiet_sign`, `picture_row` in crates/ui. The size test refuses a drawn click target under 20 px, exceptions by name (`MAY_BE_TINY` in ruler.rs).
 - Pictures: 2945982 also builds nib/noshape-lit now; then queue pics37.sh (mk37.py, nib/shots37: lit-*, tiny-*, std-x, std-low).
-- Not compiled yet: Mac clippy m2lit.sh (/tmp/design-m2lit.log), spark 2945982 (lit36.sh, ~/tmp/design/lit36.out). Every row the tests name gets fixed, no exceptions.
+- Mac clippy of its 12 crates is clean. Tests on ymini2, one ticket at a time: m2t.sh (nine small crates, then part-studio-ui, drawing-ui + assembly-ui, the app). Spark 2945982 (lit36.sh, ~/tmp/design/lit36.out). Every row the tests name gets fixed, no exceptions.
+- Also in it (lead 23:19): a failed export says why in our words (export_store.rs `reason` and `cause`, nine languages, test in export_feel_tests.rs). Release notes: /root/design-scratch/one/notes-lit.txt.
+- Pictures from now on fill the 3840 screen: wide.py (called by pic2.sh and pics46.sh) sets the window to 1920.
 
 - agent/design-noclassic 08bd40622f: never before New is the default.
 
