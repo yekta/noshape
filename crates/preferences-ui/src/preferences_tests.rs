@@ -107,17 +107,18 @@ fn nothing_beside_an_open_dialog_answers_the_pointer(cx: &mut TestAppContext) {
         VisualTestContext::from_window(window, cx).simulate_mouse_move(point(px(-9.), px(-9.)), None, Modifiers::default());
         draw(cx, window);
     };
-    // Without what is still fading in.
+    // Without what is still fading in: nothing has moved for as long as a dialog's opening takes, whose last pixels are slow.
     let settled = |cx: &mut TestAppContext| {
-        let mut before = painted(cx);
+        let (mut before, mut still) = (painted(cx), std::time::Instant::now());
         for _ in 0..200 {
             std::thread::sleep(std::time::Duration::from_millis(10));
             draw(cx, window);
             let now = painted(cx);
-            if now == before {
+            if now != before {
+                (before, still) = (now, std::time::Instant::now());
+            } else if still.elapsed() > std::time::Duration::from_millis(250) {
                 return now;
             }
-            before = now;
         }
         panic!("the window never comes to rest")
     };
