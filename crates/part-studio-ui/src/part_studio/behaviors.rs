@@ -5387,7 +5387,7 @@ impl PartStudioView {
     /// Whether a Use click at the pointer takes `edge`'s middle.
     pub(super) fn at_use_middle(&self, edge: &Reference, cx: &App) -> bool {
         let vp = self.viewport.read(cx);
-        self.edge_midpoint(edge).and_then(|m| vp.project(m)).is_some_and(|m| m.distance(super::sketch::pointer_pixel_point(vp.pointer_position())) <= super::sketch::USE_MIDPOINT_REACH_PX)
+        self.edge_midpoint(edge).and_then(|m| vp.project(m)).is_some_and(|m| at_use_midpoint(m, vp.pointer_position()))
     }
 
     // ------------------------------------------------------------ S toolbar
@@ -6686,6 +6686,12 @@ pub(super) fn at_tool_midpoint(mid: DVec2, pointer: DVec2) -> bool {
     in_midpoint_window(mid, pointer + DVec2::splat(0.75), TOOL_MIDPOINT_WINDOW_PX)
 }
 
+/// [`at_edge_midpoint`] with Use, once the edge is lit. Live2 hm1230-use-midmap, seven hover maps pixel by pixel: 8.96 px
+/// from the pixel's centre in, 9.04 out, across and up or down each for itself.
+pub(super) fn at_use_midpoint(mid: DVec2, pointer: DVec2) -> bool {
+    in_midpoint_window(mid, pointer + DVec2::splat(0.5), TOOL_MIDPOINT_WINDOW_PX)
+}
+
 /// One hover update near an edge midpoint: (the midpoint is the target, an edge stays armed). `armed`: an edge's
 /// midpoint marker already shows; `on_edge`: the pick under the pointer is an edge; `in_window`: the pointer is in
 /// that edge's (or else the armed one's) midpoint window.
@@ -6713,7 +6719,7 @@ pub(super) fn field_takes_points(f: QueryFilter) -> bool {
 
 #[cfg(test)]
 mod midpoint_target_tests {
-    use super::{SKETCH_MIDPOINT_WINDOW_PX, at_edge_midpoint, at_tool_midpoint, in_midpoint_window, midpoint_hover_step};
+    use super::{SKETCH_MIDPOINT_WINDOW_PX, at_edge_midpoint, at_tool_midpoint, at_use_midpoint, in_midpoint_window, midpoint_hover_step};
     use glam::DVec2;
 
     #[test]
@@ -6731,6 +6737,15 @@ mod midpoint_target_tests {
         assert!(at_edge_midpoint(m, DVec2::new(1137.0, 200.0)) && !at_edge_midpoint(m, DVec2::new(1138.0, 200.0)));
         assert!(in_midpoint_window(m, m + DVec2::new(5.0, -5.0), SKETCH_MIDPOINT_WINDOW_PX));
         assert!(!in_midpoint_window(m, m + DVec2::new(4.0, -6.0), SKETCH_MIDPOINT_WINDOW_PX));
+    }
+
+    /// Live2 hm1230-use-midmap; the last is skasm use-mid-1128 d's click.
+    #[test]
+    fn use_takes_an_edges_middle_in_a_square_of_nine_pixels_each_way() {
+        let pixel = DVec2::new(300.0, 200.0);
+        for (off, taken) in [((8.96, 0.0), true), ((0.0, -8.96), true), ((-8.96, 8.96), true), ((9.04, 0.0), false), ((0.0, 9.04), false), ((-9.04, 0.0), false), ((0.0, -9.04), false), ((7.9, -5.1), true)] {
+            assert_eq!(at_use_midpoint(pixel + 0.5 - DVec2::from(off), pixel), taken, "{off:?}");
+        }
     }
 
     /// Live2 hm1224-edgemid2 (two takes): Dimension and Coincident on a level edge with its middle at x 1082.5 and an upright
