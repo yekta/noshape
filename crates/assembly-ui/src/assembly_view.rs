@@ -6719,7 +6719,7 @@ impl AssemblyView {
                 .h(noshape_ui::md(30.))
                 .flex_none()
                 .pl(noshape_ui::tree_title(4.))
-                .pr(noshape_ui::spaced(6.))
+                .pr(noshape_ui::tree_title_end(6.))
                 .justify_between()
                 .child(div().text_size(px(crate::ui::ROW_TEXT)).font_weight(if noshape_ui::floating() { noshape_ui::medium() } else { noshape_ui::semibold() }).text_color(pal.text).child(format!("Instances ({instances})")))
                 .child(

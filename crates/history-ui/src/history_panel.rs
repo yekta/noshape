@@ -2263,11 +2263,16 @@ impl Render for HistoryPanel {
                                             .items_center()
                                             // Live: rows 33 px apart, the last one 35 px above the hint bar's text (workflows-1123 19 s21; a
                                             // free account's "Upgrade" button sat in between, 50 px more).
-                                            .gap(noshape_ui::room(10.))
                                             .pb(noshape_ui::room(20.))
-                                            .child(h_flex().gap(noshape_ui::room(30.)).child(legend_item(crate::assets::icon("legend-workspace", 20., cx), "Workspace", false)).child(legend_item(crate::assets::icon("legend-version", 20., cx), "Version", false)).child(legend_item(crate::assets::icon("legend-change", 20., cx), "Change", true)))
-                                            .child(h_flex().gap(noshape_ui::room(30.)).child(legend_item(crate::assets::icon("legend-release-candidate-pin", 20., cx), "Release candidate", false)).child(legend_item(crate::assets::icon("legend-release-pin", 20., cx), "Release", false)))
-                                            .child(h_flex().gap(noshape_ui::room(30.)).child(legend_item(crate::assets::icon("legend-obsoletion", 20., cx), "Contains obsoletion", false)).child(legend_item(crate::assets::icon("hide-auto-versions", 20., cx), "Automatic version", false))),
+                                            .child(legend(vec![
+                                                legend_item(crate::assets::icon("legend-workspace", 20., cx), "Workspace", false),
+                                                legend_item(crate::assets::icon("legend-version", 20., cx), "Version", false),
+                                                legend_item(crate::assets::icon("legend-change", 20., cx), "Change", true),
+                                                legend_item(crate::assets::icon("legend-release-candidate-pin", 20., cx), "Release candidate", false),
+                                                legend_item(crate::assets::icon("legend-release-pin", 20., cx), "Release", false),
+                                                legend_item(crate::assets::icon("legend-obsoletion", 20., cx), "Contains obsoletion", false),
+                                                legend_item(crate::assets::icon("hide-auto-versions", 20., cx), "Automatic version", false),
+                                            ])),
                                     ))
                             ),
                     )
@@ -2286,6 +2291,18 @@ impl Render for HistoryPanel {
                     .child(crate::ui::help_link("Versions and workspaces", div()).child(crate::assets::icon("help-faint", 16., cx))),
             ))
     }
+}
+
+/// What the graph's signs mean: two columns, centred lines of three, two and two in Classic.
+fn legend(mut items: Vec<Div>) -> Div {
+    let gap = noshape_ui::room(10.);
+    if noshape_ui::floating() {
+        let right = items.split_off(items.len().div_ceil(2));
+        return h_flex().items_start().gap(noshape_ui::room(30.)).children([items, right].map(|column| v_flex().gap(gap).children(column)));
+    }
+    let last = items.split_off(5);
+    let middle = items.split_off(3);
+    v_flex().items_center().gap(gap).children([items, middle, last].map(|line| h_flex().gap(noshape_ui::room(30.)).children(line)))
 }
 
 #[cfg(test)]
