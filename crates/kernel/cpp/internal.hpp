@@ -319,6 +319,7 @@ bool fuse_tree_scaled(const std::vector<TopoDS_Shape>& all, bool parallel, TopoD
 TopoDS_Shape unify_shape(const TopoDS_Shape& s, occ::handle<BRepTools_History>& hist);
 // A hole's cylinder between two rounded rims: the three seams at a vertex both tori's outer loops share, the pieces
 // the old seams split joined (boolean.cpp rim_chain_seams).
+TopoDS_Shape new_pieces_joined(const TopoDS_Shape& s, const TopoDS_Shape& before, occ::handle<BRepTools_History>& hist);
 TopoDS_Shape rim_chain_seams_joined(const TopoDS_Shape& s, occ::handle<BRepTools_History>& hist);
 
 class HistoryBuilder

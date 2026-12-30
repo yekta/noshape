@@ -94,6 +94,7 @@
 #include <Geom_ElementarySurface.hxx>
 #include <Geom_SweptSurface.hxx>
 #include <Geom_RectangularTrimmedSurface.hxx>
+#include <GeomAdaptor_Surface.hxx>
 #include <ShapeUpgrade_UnifySameDomain.hxx>
 #include <TopExp_Explorer.hxx>
 #include <gp_GTrsf.hxx>
@@ -282,7 +283,7 @@ public:
   }
   bool UserBreak() override
   {
-    if (work_step() || budget_spent() || cancelled(myFlag) || myOver)
+    if (work_step() || (t_work != nullptr && t_work->hit) || budget_spent() || cancelled(myFlag) || myOver)
       return true;
     const auto now = std::chrono::steady_clock::now();
     // (A CPU clock is a system call: every 5 ms.)
@@ -568,7 +569,7 @@ extern "C" int noshape_exact_work()
     return 0;
   if (!w->hit && w->exact.fetch_add(1, std::memory_order_relaxed) >= w->exact_limit)
     w->hit = true;
-  return w->hit ? 1 : 0;
+  return w->hit && !w->between ? 1 : 0;
 }
 
 extern "C" int noshape_should_break()
@@ -6327,6 +6328,64 @@ bool one_circle(const TopoDS_Edge& a, const TopoDS_Edge& b)
 thread_local bool t_join_ellipses = false;
 NOSHAPE_THREAD_SCOPE(t_join_ellipses);
 
+// Whether a joined conic's curves on its faces follow it exactly (a Shell's), not as near as OCCT projects them.
+thread_local bool t_join_exact = false;
+NOSHAPE_THREAD_SCOPE(t_join_exact);
+
+// `c`'s curve from `a` to `b` on a cylinder, cone, sphere or torus, through its own points there, at `like`'s periods:
+// OCCT's projection of a whole ellipse on a cylinder is 3 µm off, and the walls with it. Null on other surfaces.
+occ::handle<Geom2d_Curve> curve_on_elementary(const occ::handle<Geom_Curve>& c, double a, double b, const occ::handle<Geom_Surface>& g, const occ::handle<Geom2d_Curve>& like)
+{
+  const GeomAdaptor_Surface s(g);
+  const auto                at = [&](const gp_Pnt& p, double& u, double& v) {
+    switch (s.GetType())
+    {
+      case GeomAbs_Cylinder: ElSLib::Parameters(s.Cylinder(), p, u, v); return true;
+      case GeomAbs_Cone: ElSLib::Parameters(s.Cone(), p, u, v); return true;
+      case GeomAbs_Sphere: ElSLib::Parameters(s.Sphere(), p, u, v); return true;
+      case GeomAbs_Torus: ElSLib::Parameters(s.Torus(), p, u, v); return true;
+      default: return false;
+    }
+  };
+  // The way on the surface at `t`, from the curve's own.
+  const auto way = [&](double t, const gp_Pnt2d& q, gp_Vec2d& d) {
+    gp_Pnt p, o;
+    gp_Vec along, du, dv;
+    c->D1(t, p, along);
+    g->D1(q.X(), q.Y(), o, du, dv);
+    const double uu = du.Dot(du), uv = du.Dot(dv), vv = dv.Dot(dv), det = uu * vv - uv * uv;
+    if (!(det > 1e-12 * uu * vv))
+      return false;
+    const double x = along.Dot(du), y = along.Dot(dv);
+    d = gp_Vec2d((x * vv - y * uv) / det, (y * uu - x * uv) / det);
+    return true;
+  };
+  const int                                    n = 160;
+  occ::handle<NCollection_HArray1<gp_Pnt2d>>   points = new NCollection_HArray1<gp_Pnt2d>(1, n + 1);
+  occ::handle<NCollection_HArray1<double>>     params = new NCollection_HArray1<double>(1, n + 1);
+  for (int i = 0; i <= n; ++i)
+  {
+    const double t = a + (b - a) * i / n;
+    double       u, v;
+    if (!at(c->Value(t), u, v))
+      return {};
+    const gp_Pnt2d last = i == 0 ? like->Value(a) : points->Value(i);
+    if (g->IsUPeriodic())
+      u += std::round((last.X() - u) / g->UPeriod()) * g->UPeriod();
+    if (g->IsVPeriodic())
+      v += std::round((last.Y() - v) / g->VPeriod()) * g->VPeriod();
+    points->SetValue(i + 1, gp_Pnt2d(u, v));
+    params->SetValue(i + 1, t);
+  }
+  gp_Vec2d from, to;
+  if (!way(a, points->Value(1), from) || !way(b, points->Value(n + 1), to))
+    return {};
+  Geom2dAPI_Interpolate through(points, params, false, 1e-12);
+  through.Load(from, to, false);
+  through.Perform();
+  return through.IsDone() ? occ::handle<Geom2d_Curve>(through.Curve()) : occ::handle<Geom2d_Curve>();
+}
+
 // Edges `a` and `b` arcs of one ellipse (a full round's two halves across a strip, cut apart where they met: isaac-ball
 // 3c5c58's Fillet 1 on a tilted plane; live's is one edge).
 bool one_ellipse(const TopoDS_Edge& a, const TopoDS_Edge& b)
@@ -6669,6 +6728,9 @@ TopoDS_Shape join_loop_pieces(const TopoDS_Shape& s, HHist& hist, bool refit = f
         const double   dv   = g->IsVPeriodic() ? std::round((want.Y() - got.Y()) / g->VPeriod()) * g->VPeriod() : 0;
         if (du != 0 || dv != 0)
           pc[k]->Translate(gp_Vec2d(du, dv));
+        if (t_join_exact)
+          if (const occ::handle<Geom2d_Curve> near_ = curve_on_elementary(cc, a, b, g, pc[k]); !near_.IsNull())
+            pc[k] = near_;
         for (int m = 0; m <= 8; ++m)
         {
           const double t = a + (b - a) * m / 8;
@@ -14202,6 +14264,54 @@ OpOut op_join_edges(const OcShape& s)
   HHist              hist;
   const TopoDS_Shape res = legacy_topology() ? s.shape : join_loop_pieces(s.shape, hist);
   return make_result({s.shape}, res, hist.get());
+}
+
+// `s` with the pieces of one curve joined where nothing else meets them (op_join_edges'), those `before` has split there
+// already left as they are (a Shell's: Parasolid's edge is one).
+TopoDS_Shape new_pieces_joined(const TopoDS_Shape& s, const TopoDS_Shape& before, HHist& hist)
+{
+  if (legacy_topology())
+    return s;
+  std::vector<gp_Pnt> split;
+  ShapeAncMap         ve;
+  TopExp::MapShapesAndUniqueAncestors(before, TopAbs_VERTEX, TopAbs_EDGE, ve);
+  for (int i = 1; i <= ve.Extent(); ++i)
+    if (ve(i).Extent() == 2)
+      split.push_back(BRep_Tool::Pnt(TopoDS::Vertex(ve.FindKey(i))));
+  // (Nor two ellipses or hyperbolas a hair apart: they stay two.)
+  const auto apart = [](const TopoDS_Edge& a, const TopoDS_Edge& b) {
+    const BRepAdaptor_Curve ca(a), cb(b);
+    if (ca.GetType() != cb.GetType() || (ca.GetType() != GeomAbs_Ellipse && ca.GetType() != GeomAbs_Hyperbola))
+      return false;
+    const auto off = [](const auto& x, const auto& y) {
+      const double hair = 1e-6 * x.MajorRadius();
+      return x.Location().Distance(y.Location()) > hair || std::abs(x.MajorRadius() - y.MajorRadius()) > hair || std::abs(x.MinorRadius() - y.MinorRadius()) > hair ||
+             !x.Axis().Direction().IsParallel(y.Axis().Direction(), 1e-6) || !x.XAxis().Direction().IsParallel(y.XAxis().Direction(), 1e-6);
+    };
+    return ca.GetType() == GeomAbs_Ellipse ? off(ca.Ellipse(), cb.Ellipse()) : off(ca.Hyperbola(), cb.Hyperbola());
+  };
+  ShapeAncMap now;
+  ShapeIMap   keep;
+  TopExp::MapShapesAndUniqueAncestors(s, TopAbs_VERTEX, TopAbs_EDGE, now);
+  for (int i = 1; i <= now.Extent(); ++i)
+  {
+    if (now(i).Extent() != 2)
+      continue;
+    const TopoDS_Vertex v = TopoDS::Vertex(now.FindKey(i));
+    const TopoDS_Edge   a = TopoDS::Edge(now(i).First()), b = TopoDS::Edge(now(i).Last());
+    if (BRep_Tool::Degenerated(a) || BRep_Tool::Degenerated(b) || apart(a, b) ||
+        std::any_of(split.begin(), split.end(), [&, p = BRep_Tool::Pnt(v)](const gp_Pnt& q) { return p.Distance(q) <= 1e-6 + BRep_Tool::Tolerance(v); }))
+      keep.Add(v);
+  }
+  struct Scope
+  {
+    const ShapeIMap* was = t_unify_keep;
+    explicit Scope(const ShapeIMap* k) { t_join_ellipses = t_join_exact = true, t_unify_keep = k; }
+    ~Scope() { t_join_ellipses = t_join_exact = false, t_unify_keep = was; }
+    Scope(const Scope&)            = delete;
+    Scope& operator=(const Scope&) = delete;
+  } scope(&keep);
+  return join_loop_pieces(s, hist);
 }
 
 OpOut op_unify_edges(const OcShape& s)

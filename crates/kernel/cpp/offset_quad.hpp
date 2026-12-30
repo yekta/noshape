@@ -44,6 +44,17 @@ struct Surf
   gp_Vec2d seam_side{0, 0};
   // (Points over the face's own patch, made when first asked for: the start of a foot with no last one.)
   mutable std::shared_ptr<const std::vector<std::pair<gp_XYZ, gp_Pnt2d>>> grid;
+
+  // A copy for one thread: the last foot and the searches kept here change at each read.
+  Surf for_thread() const
+  {
+    Surf q     = *this;
+    q.has_hint = false;
+    q.nearest.reset();
+    if (q.general && !q.base.IsNull())
+      q.sas = new ShapeAnalysis_Surface(q.base);
+    return q;
+  }
 };
 
 struct OffsetRun
@@ -69,9 +80,9 @@ bool     solve3(const Surf* s[3], gp_XYZ& x, double scale);
 bool     solve_all(const std::vector<const Surf*>& s, gp_XYZ& x, double scale);
 bool     solve_line(const Surf& s, const gp_XYZ& o, const gp_XYZ& d, gp_XYZ& x, double scale);
 // A B-spline surface run on past all four sides by `len`, in its own parameters: by its end spans' polynomials
-// (continued) or along its tangents (linear_extension); null where a side can't be.
+// (continued; `open_only`: not across a closed direction) or along its tangents (linear_extension); null where a side can't be.
 occ::handle<Geom_BSplineSurface> continued_u(const occ::handle<Geom_BSplineSurface>& bs, double len, bool at_end);
-occ::handle<Geom_BSplineSurface> continued(const occ::handle<Geom_BSplineSurface>& bs, double len);
+occ::handle<Geom_BSplineSurface> continued(const occ::handle<Geom_BSplineSurface>& bs, double len, bool open_only = false);
 occ::handle<Geom_BSplineSurface> linear_u(const occ::handle<Geom_BSplineSurface>& bs, double len, bool at_end);
 occ::handle<Geom_BSplineSurface> linear_extension(const occ::handle<Geom_BSplineSurface>& bs, double len);
 } // namespace noshape::quad

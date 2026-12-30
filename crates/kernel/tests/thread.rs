@@ -185,3 +185,17 @@ fn a_nuts_thread_groove_round_six_turns_on_its_bore_cuts_the_groove_out() {
     let root = nut.faces().iter().filter(|f| matches!(f.face_surface(), Ok(Surface::Cylinder { radius, .. }) if (radius / MM - 2.0).abs() < 1e-9)).count();
     assert_eq!(root, 1, "the root one face");
 }
+
+/// SHELL-THREAD-SHEETS: a threaded rod's Shell doesn't cut the offset of its thread, 22 turns, by all its other faces'
+/// (a screw's took three minutes to the same refusal): the sheets that bound no hollow are left out first.
+#[test]
+fn a_threaded_rods_shell_leaves_its_threads_offset_out() {
+    let (core, teeth, clip) = teeth_and_core();
+    let rod = fuse(&core, &common(&teeth, &clip).unwrap().shape).unwrap().shape;
+    let top: Vec<Shape> = rod.faces().into_iter().filter(|f| f.centroid().is_ok_and(|c| c.z > 19.999 * MM)).collect();
+    assert!(!top.is_empty());
+    if let Ok(r) = shell_solid(&rod, &top, 2.0 * MM, ShellSide::Inside, ShellMethod::Auto) {
+        assert!(r.shape.is_valid());
+    }
+    assert!(last_sheet_work() < 200_000, "{} steps", last_sheet_work());
+}
