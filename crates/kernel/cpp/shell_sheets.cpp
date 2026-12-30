@@ -4910,13 +4910,37 @@ bool too_thick(const std::vector<TopoDS_Shape>& cavity, const TopoDS_Shape& soli
   return off > 2e-2 * wall; // (some of it hollows sealed off, solid in the end)
 }
 
-// The opened face at each edge of an opening.
-using OpenedAt = NCollection_DataMap<TopoDS_Shape, TopoDS_Shape, TopTools_ShapeMapHasher>;
+// The opened face at each edge of an opening, and whether the kept face there lies on the part's side of that face's own
+// surface (an outer corner: a chamfer's) or in front of it (an inner one: a tray's floor at its wall's opened inside).
+struct OpenedFace
+{
+  TopoDS_Shape face;
+  bool         outer = false;
+};
+using OpenedAt = NCollection_DataMap<TopoDS_Shape, OpenedFace, TopTools_ShapeMapHasher>;
+
+// Whether two faces meet at an edge in a corner that turns out, away from the part.
+bool outer_corner(const TopoDS_Edge& e, const TopoDS_Face& a, const TopoDS_Face& b)
+{
+  for (TopExp_Explorer x(a, TopAbs_EDGE); x.More(); x.Next())
+    if (x.Current().IsSame(e))
+    {
+      double from, to;
+      BRep_Tool::Range(e, from, to);
+      const double at = 0.5 * (from + to);
+      gp_Pnt       p;
+      gp_Vec       along;
+      BRepAdaptor_Curve(e).D1(at, p, along);
+      const gp_Vec into = gp_Vec(outward_at(e, a, at)).Crossed(along) * (x.Current().Orientation() == TopAbs_REVERSED ? -1 : 1);
+      return into.Dot(gp_Vec(outward_at(e, b, at))) < 0;
+    }
+  return false;
+}
 
 // Whether the cavity comes nearer than the wall to a kept face anywhere on its sides or at their corners (but nearest
 // of all to the opening's edge, where the wall ends: at an `angled` one, with its opened face, not under the kept face
-// run on, as far as that opened face's own surface). By one point a cell first: its others only where a face can come
-// near them, never for the face the side itself is the offset of. (Not on `ending`, the sides where walls end, nor
+// run on, as far as that opened face's own surface, on the side of it where the kept face lies). By one point a cell
+// first: its others only where a face can come near them, never for the face the side itself is the offset of. (Not on `ending`, the sides where walls end, nor
 // `within` the cavity.)
 bool too_thin(const std::vector<TopoDS_Shape>& cavity, const std::vector<Kept>& kept, const Spreads& spread, const ShapeIMap& open_parts, const OpenedAt& angled, const ShapeIMap& ending, const ShapeIMap& within, double t)
 {
@@ -4934,8 +4958,9 @@ bool too_thin(const std::vector<TopoDS_Shape>& cavity, const std::vector<Kept>& 
     if (!dd.IsDone() || dd.NbSolution() == 0 || (dd.Value() < least && !on_its_side(dd, kept[k].face, q, kept[k].beside)))
       return {1e300, false};
     const TopoDS_Shape& on = dd.SupportOnShape2(1);
-    const TopoDS_Shape* const opened = dd.Value() < least ? angled.Seek(on) : nullptr;
-    const double under = opened != nullptr && over_run_on(TopoDS::Face(*opened), q) > 1e-3 * t ? -over_run_on(kept[k].face, q) : 0;
+    const OpenedFace* const opened = dd.Value() < least ? angled.Seek(on) : nullptr;
+    const double over  = opened != nullptr ? over_run_on(TopoDS::Face(opened->face), q) : 0;
+    const double under = over > 1e200 || (opened != nullptr && opened->outer ? -over : over) > 1e-3 * t ? -over_run_on(kept[k].face, q) : 0;
     return {dd.Value(), open_parts.Contains(on) && !(under > 0.02 * t && under < least)};
   };
   const auto thin = [&](const gp_Pnt& q, const std::vector<size_t>& of) {
@@ -7369,9 +7394,11 @@ static bool by_sheets(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
   for (int i = 1; i <= ef.Extent() && !outside; ++i)
     if (ef.FindFromIndex(i).Extent() == 2 && open_parts.Contains(ef.FindKey(i)) && !BRep_Tool::Degenerated(TopoDS::Edge(ef.FindKey(i))) &&
         !smooth_somewhere(TopoDS::Edge(ef.FindKey(i)), TopoDS::Face(ef.FindFromIndex(i).First()), TopoDS::Face(ef.FindFromIndex(i).Last()), 1))
-      angled.Bind(ef.FindKey(i), std::any_of(removed.begin(), removed.end(), [&](const TopoDS_Shape& g) { return g.IsSame(ef.FindFromIndex(i).First()); })
-                                  ? ef.FindFromIndex(i).First()
-                                  : ef.FindFromIndex(i).Last());
+    {
+      const TopoDS_Face first = TopoDS::Face(ef.FindFromIndex(i).First()), last = TopoDS::Face(ef.FindFromIndex(i).Last());
+      const bool        fore  = std::any_of(removed.begin(), removed.end(), [&](const TopoDS_Shape& g) { return g.IsSame(first); });
+      angled.Bind(ef.FindKey(i), {fore ? first : last, outer_corner(TopoDS::Edge(ef.FindKey(i)), fore ? last : first, fore ? first : last)});
+    }
   if (too_thin(cavity, faces_kept, spread, open_parts, angled, ending, within, t))
     return why = "a wall thinner than asked", false;
   lap("not thin");
