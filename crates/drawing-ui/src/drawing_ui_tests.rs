@@ -4923,6 +4923,46 @@ fn in_the_new_look_flag_notes_stands_above_its_fields(cx: &mut TestAppContext) {
     assert!(shape.right() < size.left(), "{shape:?} {size:?}");
 }
 
+/// Note and Cell: the text height stands in its field whole, before the list's arrow.
+#[gpui::test]
+fn in_the_new_look_a_text_height_is_not_cut(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_text_height_is_not_cut", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "text-height-whole");
+    real_sheet(cx, window, &editor);
+    let whole = |cx: &mut TestAppContext, panel: &str, height: String| {
+        draw(cx, window);
+        let texts = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
+        let (bounds, seen) = texts
+            .into_iter()
+            .find_map(|i| match i {
+                gpui_kit::PaintedItem::Text { text, bounds, seen } if text == height => Some((bounds, seen)),
+                _ => None,
+            })
+            .unwrap_or_else(|| panic!("{panel}: {height:?} not drawn"));
+        assert!(bounds.left() >= seen.left() && bounds.right() <= seen.right(), "{panel}: {bounds:?} in {seen:?}");
+    };
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_note_panel(None, [100.0, 100.0], w, cx))).unwrap();
+    let height = cx.update(|cx| match &editor.read(cx).panel {
+        Some(crate::drawing_view::Panel::Note { height, .. }) => height.read(cx).value().to_string(),
+        _ => panic!("the Note panel isn't open"),
+    });
+    whole(cx, "Note", height);
+    cx.update_window(window, |_, _, cx| {
+        editor.update(cx, |e, cx| {
+            e.panel = None;
+            let id = e.current_sheet().next_table_id();
+            e.edit_sheet("Table", cx, |s| s.tables.push(Table::new(id, TableKind::General { cells: vec![vec!["a".into()]], title: None, header: false }, [200.0, 200.0])));
+            e.cell_sel = Some(crate::drawing_cells::CellSel { table: id, a: (0, 0), b: (0, 0) });
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let height = cx.update(|cx| editor.read(cx).cell_panel.as_ref().map(|p| p.height.read(cx).value().to_string())).expect("the Cell panel");
+    whole(cx, "Cell", height);
+}
+
 /// Weld symbol: the leader's arrow ends above the switches under it.
 #[gpui::test]
 fn in_the_new_look_the_weld_arrow_ends_above_its_switches(cx: &mut TestAppContext) {

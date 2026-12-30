@@ -289,7 +289,7 @@ impl DrawingEditor {
             .ml(noshape_ui::spaced(-1.))
             .gap(noshape_ui::between(1.))
             .child(with_menu(font_box, "note-font", true, true, fonts))
-            .child(field(75.).flex().items_center().pr(noshape_ui::spaced(6.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).xsmall().px(noshape_ui::typed_side(4.)))).child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark())));
+            .child(field(75.).flex().items_center().pr(noshape_ui::spaced(6.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).xsmall().px(noshape_ui::typed_side(4.)).pr(noshape_ui::typed_end(4.)))).child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark())));
 
         // Row 2: B I U S, Color, Line spacing, Horizontal alignment, List,
         // Vertical alignment, Note order.

@@ -844,6 +844,11 @@ pub fn typed_side(own: f32) -> Pixels {
     px(if floating() { t.select.left - t.space.xs } else { own })
 }
 
+/// After what is typed where the list's arrow follows it: the arrow brings its own room.
+pub fn typed_end(own: f32) -> Pixels {
+    px(if floating() { t().space.xxs } else { own })
+}
+
 /// An [`input_box`] around what one types, its line in the keyboard's colour while the keyboard is in it.
 pub fn typing_box<E: Styled>(field: E, focused: bool) -> E {
     let field = input_box(field);
