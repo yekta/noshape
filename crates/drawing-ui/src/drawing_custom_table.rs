@@ -503,7 +503,7 @@ impl DrawingEditor {
                 .debug_selector(move || id.into())
                 .map(|d| crate::ui_script::mark(d, || format!("button:{label}")))
                 .relative()
-                .h(noshape_ui::item_height(26.))
+                .h(noshape_ui::md(26.))
                 .when(full, |b| b.flex_1())
                 .when(!full, |b| b.w(noshape_ui::text_width(69.)).flex_none())
                 .justify_center()
@@ -599,10 +599,10 @@ impl DrawingEditor {
             }
             crate::drawing_panels::panel_text(j, text.0)
         });
-        let add_row = h_flex().joined().px(noshape_ui::spaced(4.)).pt(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).child(action("ct-add", "insert", "Add", true, studio_name.is_none(), cx)).when_some(studio_name.clone(), |r, n| r.child(div().flex_1().child(select("ct-studio", n, studio_items))));
+        let add_row = h_flex().joined().px(px(noshape_ui::padded_side(4., 8.))).pt(noshape_ui::spaced(4.)).gap(noshape_ui::between(4.)).child(action("ct-add", "insert", "Add", true, studio_name.is_none(), cx)).when_some(studio_name.clone(), |r, n| r.child(div().flex_1().child(select("ct-studio", n, studio_items))));
         let insert_row = h_flex()
             .joined()
-            .px(noshape_ui::spaced(4.))
+            .px(px(noshape_ui::padded_side(4., 8.)))
             .pt(noshape_ui::spaced(2.))
             .gap(noshape_ui::between(4.))
             .child(action("ct-insert", "table-insert", "Insert", d.studio.is_some(), d.chosen.is_none(), cx))

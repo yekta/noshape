@@ -705,6 +705,9 @@ fn in_the_new_look_both_groups_tiles_are_as_far_under_their_headings(cx: &mut Te
     draw(cx, w);
     let mut gap = |heading: &str, tile: &str| bounds(cx, w, tile).top() - bounds(cx, w, heading).bottom();
     assert_eq!(gap("recent-caption", "recent-tile:0"), gap("folders-caption", "folder-tile:Parts"));
+    if noshape_ui::floating() {
+        assert_eq!(bounds(cx, w, "recent-chevron").center().x, bounds(cx, w, "folders-chevron").center().x, "the two arrows under each other");
+    }
 }
 
 /// The search's magnifier stands in its field, and the buttons beside the list stand on a card of their own, as in every

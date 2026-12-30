@@ -2759,6 +2759,13 @@ fn a_hole_callout_lights_the_holes_it_counts(cx: &mut TestAppContext) {
     let (kind, tol) = fit.unwrap().expect("the palette");
     assert_eq!(kind, noshape_model::drawing::FitType::Clearance);
     assert!(matches!(&tol, noshape_model::drawing::Tolerance::Fit { hole, .. } if hole.is_empty()), "no hole class yet: {tol:?}");
+
+    // The Tolerance list's picture is whole beside the list's arrow.
+    cx.update(|cx| editor.update(cx, |e, cx| e.edit_palette(|d| d.tol = "None", cx)));
+    draw(cx, window);
+    let mut at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (picture, list) = (at("dp-htol-text"), at("dp-htol-tip"));
+    assert!(!noshape_ui::floating() || (picture.left() >= list.left() + px(4.) && picture.right() <= list.right() - noshape_ui::length::slot_sm() - px(4.)), "{picture:?} in {list:?}");
 }
 
 /// Live drw-hole-table-cell-panel 13: a click in a size's merged SIZE cell outlines the whole cell (A1–A3), not the
@@ -4930,6 +4937,75 @@ fn in_the_new_look_the_weld_arrow_ends_above_its_switches(cx: &mut TestAppContex
     let (arrow, all, reference, symmetric) = (at("weld-arrow"), at("weld-all"), at("weld-ref"), at("weld-sym"));
     assert!(arrow.bottom() <= all.top(), "{arrow:?} {all:?}");
     assert_eq!((all.top(), all.right()), (reference.top(), symmetric.right()));
+}
+
+/// The names of Insert view's and Image properties' rows stand in line with the title.
+#[gpui::test]
+fn in_the_new_look_a_panels_names_stand_in_line_with_its_title(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{ViewKind, ViewOrientation};
+    use noshape_scene::drawing_tools::Tool;
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_panels_names_stand_in_line_with_its_title", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "names-in-line");
+    real_sheet(cx, window, &editor);
+    let in_line = |cx: &mut TestAppContext, names: &[&'static str]| {
+        draw(cx, window);
+        let mut at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn")).left();
+        let title = at("dr-title");
+        for name in names {
+            assert_eq!(at(name), title, "{name}");
+        }
+    };
+    let source = cx.update(|cx| editor.read(cx).current_sheet().views.iter().find_map(|v| if let ViewKind::Base { source, .. } = &v.kind { Some(*source) } else { None })).expect("a base view");
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::InsertView { source, orientation: ViewOrientation::Front, part: None }, cx)));
+    in_line(cx, &["dr-name-View orientation", "dr-name-View scale", "dr-name-View simplification"]);
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            e.set_tool(Tool::Select, cx);
+            e.panel = Some(crate::drawing_view::Panel::ImageProps { rows: vec![("Document", "Plate".into()), ("Reference", "photo.png  In progress".into())], tab: None });
+            cx.notify();
+        })
+    });
+    in_line(cx, &["dr-name-Document", "dr-name-Reference"]);
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            e.panel = None;
+            e.set_tool(Tool::Table { kind: noshape_scene::drawing_tools::TableTool::General, view: None, origin: None }, cx);
+        })
+    });
+    draw(cx, window);
+    in_line(cx, &["tt-name-Rows", "tt-name-Columns", "tt-corner-title"]);
+}
+
+/// Aligned section view's three boxes and Custom table's fields end in line, whatever stands beside them.
+#[gpui::test]
+fn in_the_new_look_a_panels_fields_end_in_line(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::{TableTool, Tool};
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_panels_fields_end_in_line", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "fields-in-line");
+    real_sheet(cx, window, &editor);
+    let at = |cx: &mut TestAppContext, id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let view = cx.update(|cx| editor.read(cx).current_sheet().views[0].id);
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::AlignedSection { parent: view, center: None, a: None, b: None }, cx)));
+    draw(cx, window);
+    draw(cx, window);
+    let (center, viewing, revolved, flip) = (at(cx, "da-center"), at(cx, "da-viewing"), at(cx, "da-revolved"), at(cx, "da-flip"));
+    assert_eq!((center.left(), revolved.left()), (viewing.left(), viewing.left()));
+    assert_eq!((center.right(), revolved.right()), (flip.right(), flip.right()), "Flip ends where the boxes do");
+    assert!(viewing.right() < flip.left() && viewing.center().y == flip.center().y, "{viewing:?} {flip:?}");
+
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Table { kind: TableTool::Custom, view: None, origin: None }, cx)));
+    draw(cx, window);
+    draw(cx, window);
+    let (dialog, add, insert) = (at(cx, "dr-custom-dlg"), at(cx, "ct-add"), at(cx, "ct-insert"));
+    assert_eq!((add.left(), insert.left()), (dialog.left() + px(noshape_ui::side_room(0.)), add.left()));
+    assert_eq!((add.right(), insert.right()), (dialog.right() - px(noshape_ui::side_room(0.)), add.right()));
+    assert_eq!(add.size.height, noshape_ui::md(26.), "as high as the lists beside them");
 }
 
 /// Tables: "2 Characters" fits before its arrow, and the shape beside it gives up the room.

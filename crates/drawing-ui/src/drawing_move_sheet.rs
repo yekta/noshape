@@ -332,7 +332,7 @@ impl DrawingEditor {
 
     pub(crate) fn dialog_header(title: &'static str, ok_on: bool, ok: impl Fn(&mut Self, &mut Context<Self>) + 'static, cancel: impl Fn(&mut Self, &mut Context<Self>) + 'static, ids: (&'static str, &'static str), cx: &mut Context<Self>) -> AnyElement {
         noshape_ui::drawing_header()
-            .child(noshape_ui::drawing_title(title))
+            .child(noshape_ui::drawing_title(div().debug_selector(|| "dr-title".into()).child(title)))
             .child(div().id(ids.0).map(|d| noshape_ui::drawing_apply(d, !ok_on)).child(crate::drawing_chrome::ok_check(18.)).when(ok_on, |e| e.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| ok(this, cx)))))
             .child(div().id(ids.1).map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| cancel(this, cx))))
             .into_any_element()
@@ -428,7 +428,7 @@ impl DrawingEditor {
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(Self::dialog_header("Table properties", true, |t, cx| t.close_table_props(true, cx), |t, cx| t.close_table_props(false, cx), ("tp-ok", "tp-close"), cx))
-                .child(div().pl(px(noshape_ui::side_room(11.))).pt(noshape_ui::spaced(14.)).h(noshape_ui::md(34.)).text_size(noshape_ui::text_step(13.33)).map(noshape_ui::corner_title).child("Select fixed corner"))
+                .child(div().pl(px(noshape_ui::side_room(11.))).ml(noshape_ui::text_inset()).pt(noshape_ui::spaced(14.)).h(noshape_ui::md(34.)).text_size(noshape_ui::text_step(13.33)).map(noshape_ui::corner_title).child("Select fixed corner"))
                 .child(h_flex().pl(px(noshape_ui::side_room(16.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::between(24.)).children(corners))
                 .into_any_element(),
         )

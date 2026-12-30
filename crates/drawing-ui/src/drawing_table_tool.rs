@@ -145,7 +145,7 @@ impl DrawingEditor {
             h_flex()
                 .h(px(noshape_ui::line_row(28.)))
                 .pl(px(noshape_ui::padded_side(10., 6.)))
-                .child(div().w(noshape_ui::text_width(67.)).text_size(noshape_ui::text_step(12.)).child(label))
+                .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(67.) - noshape_ui::text_inset()).debug_selector(move || format!("tt-name-{label}")).text_size(noshape_ui::text_step(12.)).child(label))
                 .child(div().w(noshape_ui::text_width(121.)).h(noshape_ui::md(26.)).flex().items_end().border_b_1().border_color(noshape_ui::role::border_divider()).text_size(noshape_ui::text_step(13.33)).map(noshape_ui::input_box).child(Input::new(input).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).appearance(false).small()))
                 .into_any_element()
         };
@@ -154,6 +154,7 @@ impl DrawingEditor {
         Some(
             v_flex()
                 .id("dr-table-tool")
+                .debug_selector(|| "dr-table-tool".into())
                 // Esc (Rows has the focus): closed without placing (live
                 // request 1566, qa DWG-PANEL-ESC-STACK).
                 .capture_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| {
@@ -175,7 +176,7 @@ impl DrawingEditor {
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
                     noshape_ui::padded_header(noshape_ui::drawing_header(), 6.)
-                        .child(noshape_ui::drawing_title("Table"))
+                        .child(noshape_ui::drawing_title(div().debug_selector(|| "dr-title".into()).child("Table")))
                         .child(div().id("tt-ok").map(|d| noshape_ui::drawing_apply(d, !placed)).when(placed, |e| e.cursor_pointer()).child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             // ✓ stays disabled until the table is placed (live 530).
                             if placed {
@@ -199,7 +200,7 @@ impl DrawingEditor {
                     }
                     cx.notify();
                 }))))
-                .child(div().pl(px(noshape_ui::padded_side(11., 6.))).pt(noshape_ui::spaced(4.)).h(noshape_ui::sm(24.)).text_size(noshape_ui::text_step(12.)).map(noshape_ui::corner_title).child("Select fixed corner"))
+                .child(div().pl(px(noshape_ui::padded_side(11., 6.))).ml(noshape_ui::text_inset()).pt(noshape_ui::spaced(4.)).h(noshape_ui::sm(24.)).text_size(noshape_ui::text_step(12.)).map(noshape_ui::corner_title).child(div().debug_selector(|| "tt-corner-title".into()).child("Select fixed corner")))
                 .child(h_flex().pl(px(noshape_ui::padded_side(16., 6.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::between(24.)).children(corners))
                 .into_any_element(),
         )

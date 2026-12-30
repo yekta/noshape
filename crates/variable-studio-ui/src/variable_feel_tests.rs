@@ -545,3 +545,22 @@ fn the_configuration_button_stands_at_the_panels_edge(cx: &mut TestAppContext) {
         }
     }
 }
+
+/// Checkbox / Configuration variable input: the fields' names stand in line with the title.
+#[gpui::test]
+fn in_the_new_look_an_inputs_names_stand_in_line_with_its_title(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_an_inputs_names_stand_in_line_with_its_title", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, view) = studio(cx, "input-names");
+    for (variable, names) in [(false, &["vci-name-name"][..]), (true, &["vci-name-name", "vci-default-name", "vci-min-name", "vci-max-name"][..])] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_input_dialog(variable, w, cx))).unwrap();
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let mut left = |id: &'static str| vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn")).left();
+        let title = left("vci-title");
+        for name in names {
+            assert_eq!(left(name), title, "{name}");
+        }
+    }
+}

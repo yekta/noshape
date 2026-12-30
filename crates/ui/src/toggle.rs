@@ -1,6 +1,6 @@
 use crate::{Glyph, State, apart_down, floating, focus::ring_around, glyph, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Stateful, StatefulInteractiveElement as _, Styled, div, px};
+use gpui_kit::{AnyElement, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Stateful, StatefulInteractiveElement as _, Styled, div, px};
 use noshape_theme::BooleanStyle;
 
 /// A setting that is on or off: a switch at the row's end or a checkbox at its start, as the theme says.
@@ -128,6 +128,14 @@ pub fn toggle_with_field(row: impl IntoElement, field: impl IntoElement) -> Div 
 /// A row that takes the click with a [`toggle_alone`] at its end.
 pub fn ends_with_switch<E: Styled>(row: E) -> E {
     if switches() { row.pr(switch_inset()) } else { row }
+}
+
+/// A [`toggle_alone`] as a setting's field: at the end of its row, in line with every other switch.
+pub fn at_row_end(check: Stateful<Div>) -> AnyElement {
+    if !switches() {
+        return check.into_any_element();
+    }
+    ends_with_switch(div()).w_full().flex().justify_end().child(check).into_any_element()
 }
 
 /// A column of [`toggle`]s right under each other: one height a row in every dialog, `own` between them in Classic.

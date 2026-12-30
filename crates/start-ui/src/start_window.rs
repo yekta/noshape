@@ -3414,7 +3414,7 @@ impl StartView {
                                         .font_weight(noshape_ui::medium())
                                         .text_color(pal.text)
                                         // Only the chevron folds it (live: a click on the word does nothing).
-                                        .child(div().id("folders-chevron").cursor_pointer().map(|d| noshape_ui::row_fold(d, crate::ui::fold_arrow(expanded, os::glyph(if expanded { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text)))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_folders(cx))))
+                                        .child(div().id("folders-chevron").debug_selector(|| "folders-chevron".into()).cursor_pointer().map(|d| noshape_ui::row_fold(d, crate::ui::fold_arrow(expanded, os::glyph(if expanded { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text)))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_folders(cx))))
                                         .child(os::page_icon(os::GLYPH_FOLDER, 20., pal.text, cx))
                                         .child(div().when(!noshape_ui::floating(), |d| d.ml(noshape_ui::spaced(1.))).child(caption)),
                                 )
@@ -3612,7 +3612,8 @@ impl StartView {
                         .gap(px(noshape_ui::icon_gap(7.)))
                         .cursor_pointer()
                         .map(noshape_ui::start_caption)
-                        .child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text)))
+                        .map(|d| noshape_ui::fold_title(d, noshape_ui::caption_side(23.)))
+                        .child(div().debug_selector(|| "recent-chevron".into()).when(noshape_ui::floating(), |d| d.w(noshape_ui::xs(0.)).flex().flex_none().justify_center()).child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text))))
                         .child(os::page_icon(os::GLYPH_RECENT, 20., pal.text, cx))
                         .child(div().when(!noshape_ui::floating(), |d| d.ml(noshape_ui::spaced(1.))).child("Last opened by me"))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

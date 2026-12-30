@@ -218,7 +218,8 @@ impl DrawingEditor {
                         cx.notify();
                     }))
                 })
-                .w(noshape_ui::text_width(194.))
+                .debug_selector(move || id.into())
+                .map(|e| if noshape_ui::floating() { e.w_full().min_w_0() } else { e.w(noshape_ui::text_width(194.)) })
                 .h(noshape_ui::text_line(if done { 47. } else { 26. }))
                 .px(noshape_ui::spaced(6.))
                 .justify_center()
@@ -298,7 +299,7 @@ impl DrawingEditor {
                         .child(query("da-center", "Center", 0, cx))
                         .child(
                             h_flex()
-                                .items_start()
+                                .when(!noshape_ui::floating(), |d| d.items_start())
                                 .gap(noshape_ui::between(3.))
                                 .child(query("da-viewing", "Viewing plane location", 1, cx))
                                 // Flip: the view looks the other way (help
@@ -306,7 +307,9 @@ impl DrawingEditor {
                                 .child(
                                     div()
                                         .id("da-flip")
+                                        .debug_selector(|| "da-flip".into())
                                         .size(noshape_ui::md(26.))
+                                        .flex_none()
                                         .when(noshape_ui::floating(), |d| d.rounded(px(noshape_ui::t().radius.control)))
                                         .flex()
                                         .items_center()
