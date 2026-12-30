@@ -260,7 +260,13 @@ impl Sketch {
         let (own, slot) = (points(self, &path), points(self, &outlines));
         let tied = self.constraints().filter(|c| c.driving).any(|c| {
             let es = c.kind.entities();
-            es.iter().any(|e| own.contains(e)) && (!es.iter().all(|e| own.contains(e) || slot.contains(e)) || !matches!(c.kind, ConstraintKind::Coincident { .. } | ConstraintKind::Tangent { .. } | ConstraintKind::OffsetPair { .. }))
+            // (A drawn half circle's centre is the midpoint of its ends: live2 hm1228-sk-slotclosedw2.)
+            let kept = match c.kind {
+                ConstraintKind::Coincident { .. } | ConstraintKind::Tangent { .. } | ConstraintKind::OffsetPair { .. } | ConstraintKind::Horizontal { b: None, .. } | ConstraintKind::Vertical { b: None, .. } => true,
+                ConstraintKind::MidpointOf { point, .. } => path.iter().any(|m| matches!(self.entity(*m).map(|e| &e.geometry), Some(Geometry::Arc { center, .. }) if *center == point)),
+                _ => false,
+            };
+            es.iter().any(|e| own.contains(e)) && !(kept && es.iter().all(|e| own.contains(e) || slot.contains(e)))
         });
         if tied {
             return false;
