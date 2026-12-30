@@ -13057,11 +13057,20 @@ fn a_use_click_beside_an_edges_middle_takes_it_after_the_edge_lit_there(cx: &mut
 }
 
 /// Live2 hm1230-use-midmap: the middle's reach is a square of 9 px each way from the pointer pixel's centre (qa
-/// USE-EDGE-MIDDLE-12PX-BELOW: a click right below the middle took it at 11 px).
+/// USE-EDGE-MIDDLE-12PX-BELOW: a click right below the middle took it at 11 px). Live's own clicks in hm1220-edgepick-use-iso,
+/// 9 and 12 px below a middle at y 505.71: 8.79 px to the pixel's centre, the point; 11.79 px, the face.
 #[gpui::test]
 fn a_use_clicks_reach_round_an_edges_middle_is_a_square(cx: &mut TestAppContext) {
     // (From the middle to the pointer pixel's centre over the face; points made, lines and arcs used.)
-    for (name, off, want) in [("use-in-the-corner", DVec2::new(8.9, 8.9), (1, 0)), ("use-below-the-square", DVec2::new(0.0, 9.1), (20, 8))] {
+    let (point, face) = ((1, 0), (20, 8));
+    let clicks = [
+        ("use-in-the-corner", DVec2::new(8.9, 8.9), point),
+        ("use-lives-nine-below", DVec2::new(0.0, 8.79), point),
+        ("use-below-the-square", DVec2::new(0.0, 9.1), face),
+        ("use-ten-below", DVec2::new(0.0, 10.0), face),
+        ("use-lives-twelve-below", DVec2::new(0.0, 11.79), face),
+    ];
+    for (name, off, want) in clicks {
         let (window, view, rim) = sketch_on_shelled_rim(cx, name);
         let (edge, _) = close_to_the_rims_edge(cx, window, &view);
         let mid = glam::DVec3::new(0.0, 0.02, 0.03);
