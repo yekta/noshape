@@ -3692,13 +3692,52 @@ bool traced(const TopoDS_Face& sheet, BOPAlgo_Builder& gf, NCollection_List<Topo
     lines.push_back({e, {}, {-1, -1}});
     return path(e, lines.back().p);
   };
+  // A part of the outline whose curve the fuse left a whole turn off, on half a surface that comes round on itself: turned
+  // back. (By its points: OCCT calls an offset surface open whose ends meet.)
+  auto turned_back = [&](Line& l, const std::vector<gp_Pnt2d>& all) {
+    const gp_Pnt2d mid = l.p[l.p.size() / 2];
+    auto           off = [&](const gp_Vec2d& turn) {
+      double d = 1e300;
+      for (const gp_Pnt2d& y : all)
+        d = std::min(d, y.Distance(mid.Translated(turn)));
+      return d;
+    };
+    const double here = off({0, 0});
+    if (here < 0.1)
+      return;
+    TopLoc_Location                 at_l;
+    const occ::handle<Geom_Surface> s = BRep_Tool::Surface(own, at_l);
+    double                          a[2], b[2];
+    s->Bounds(a[0], b[0], a[1], b[1]);
+    auto point = [&](const gp_Pnt2d& q) { return s->Value(u0 + (u1 - u0) * q.X(), v0 + (v1 - v0) * q.Y()); };
+    for (const int way : {0, 1})
+      for (const int sign : {-1, 1})
+      {
+        if (b[way] - a[way] > 1e10)
+          continue;
+        const gp_Vec2d by   = way == 0 ? gp_Vec2d(sign * (b[0] - a[0]), 0) : gp_Vec2d(0, sign * (b[1] - a[1]));
+        const gp_Vec2d turn = gp_Vec2d(by.X() / (u1 - u0), by.Y() / (v1 - v0));
+        double         c0, c1;
+        if (off(turn) > 0.1 * here || point(mid).Distance(point(mid.Translated(turn))) > 1e-6)
+          continue;
+        const occ::handle<Geom2d_Curve> c = curve_in(l.e, own, c0, c1);
+        if (!c.IsNull())
+          BRep_Builder().UpdateEdge(l.e, occ::down_cast<Geom2d_Curve>(c->Translated(by)), own, BRep_Tool::Tolerance(l.e));
+        for (gp_Pnt2d& p : l.p)
+          p.Translate(turn);
+        return;
+      }
+  };
   for (TopExp_Explorer x(own, TopAbs_EDGE); x.More(); x.Next())
   {
     std::vector<gp_Pnt2d> all;
     const bool            back = x.Current().Orientation() == TopAbs_REVERSED;
     if (BRep_Tool::Degenerated(TopoDS::Edge(x.Current())) || !path(TopoDS::Edge(x.Current()), all, back))
       return false;
+    // (All the edge came to: what the fuse's faces lost of it, its history leaves out.)
     NCollection_List<TopoDS_Shape> parts = gf.Modified(x.Current());
+    if (const NCollection_List<TopoDS_Shape>* const im = gf.Images().Seek(x.Current()); im != nullptr && im->Extent() > parts.Extent())
+      parts = *im;
     if (parts.IsEmpty())
       parts.Append(x.Current());
     for (const TopoDS_Shape& s : parts)
@@ -3721,6 +3760,8 @@ bool traced(const TopoDS_Face& sheet, BOPAlgo_Builder& gf, NCollection_List<Topo
         return false;
       if (lines.size() == n)
         continue;
+      if (!seam_in(TopoDS::Edge(s), own))
+        turned_back(lines.back(), all);
       Line&          l = lines.back();
       const gp_Pnt2d q = l.p[l.p.size() / 2];
       size_t         k = 0;

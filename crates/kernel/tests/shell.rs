@@ -997,6 +997,41 @@ fn an_outward_wall_goes_on_past_a_smooth_opening_as_live() {
     }
 }
 
+/// A blind hole's lining is a piece of its own once its mouth's face or its wall is opened outward, and its floor is
+/// walled back over the opened wall, not past it; so is what stands under a boss whose wall is opened. A drilled hole's
+/// cone has its frame at its tip. All by hand.
+#[test]
+fn a_shell_beside_a_blind_hole_or_a_boss() {
+    let mm = 1e-3;
+    let block = bx([0.0; 3], [28.0 * mm, 18.0 * mm, 9.0 * mm]);
+    let rod = |z: f64, r: f64, h: f64| cyl_z(12.0 * mm, 8.0 * mm, z * mm, r * mm, h * mm);
+    let flat = cut(&block, &rod(4.0, 2.5, 6.0)).unwrap().shape;
+    let tip = make_cone(&Plane::from_normal(DVec3::new(12.0, 8.0, 3.5) * mm, DVec3::Z), 0.0, 2.5 * mm, 1.5 * mm, std::f64::consts::TAU).unwrap();
+    let drilled = cut(&block, &fuse(&rod(5.0, 2.5, 5.0), &tip).unwrap().shape).unwrap().shape;
+    let boss = fuse(&block, &rod(9.0, 4.0, 6.0)).unwrap().shape;
+    let disc = make_cylinder(&Plane::from_normal(DVec3::ZERO, DVec3::Z), 10.0 * mm, 12.0 * mm, std::f64::consts::TAU).unwrap();
+    let at = |s: &Shape, x: f64, y: f64, z: f64| faces_where(s, |c| c.distance(DVec3::new(x, y, z) * mm) < 1e-6);
+    let mouth = |s: &Shape| faces_where(s, |c| (c.z - 9.0 * mm).abs() < 1e-9);
+    let check = |name: &str, s: &Shape, rm: &[Shape], side: ShellSide, want: f64, solids: usize, faces: usize| {
+        assert_eq!(rm.len(), 1, "{name}");
+        let r = shell_solid(s, rm, 1.0 * mm, side, ShellMethod::Auto).unwrap().shape;
+        assert!(r.is_valid(), "{name}");
+        let v = vol(&r) * 1e9;
+        assert!((v - want).abs() < 1e-3, "{name}: {v}");
+        assert_eq!((r.count(ShapeType::Solid), r.count(ShapeType::Face)), (solids, faces), "{name}");
+    };
+    use ShellSide::{Inside, Outside};
+    check("a drilled hole's mouth", &drilled, &mouth(&drilled), Outside, 1525.9645, 2, 16);
+    check("a drilled hole's wall", &drilled, &at(&drilled, 12.0, 8.0, 7.0), Outside, 2067.2631, 2, 16);
+    check("a drilled block's bottom", &drilled, &at(&drilled, 14.0, 9.0, 0.0), Outside, 1518.8960, 1, 15);
+    check("a drilled block's bottom, inward", &drilled, &at(&drilled, 14.0, 9.0, 0.0), Inside, 1283.8250, 1, 15);
+    check("a flat hole's mouth", &flat, &mouth(&flat), Outside, 1533.9004, 2, 16);
+    check("a flat hole's wall", &flat, &at(&flat, 12.0, 8.0, 6.5), Outside, 2064.0, 2, 16);
+    check("a boss's wall", &boss, &at(&boss, 12.0, 8.0, 12.0), Outside, 2064.0, 2, 16);
+    check("a boss's wall, inward", &boss, &at(&boss, 12.0, 8.0, 12.0), Inside, 1624.0, 2, 16);
+    check("a cylinder's round side", &disc, &at(&disc, 0.0, 0.0, 6.0), Outside, 628.3185, 2, 6);
+}
+
 /// A plate with rounded edges and twelve holes, `dimples` cut in it, and its bottom's faces: an outward Shell opened
 /// there has its walls go on past the opening.
 fn dimpled_plate(dimples: &[&Shape]) -> (Shape, Vec<Shape>) {

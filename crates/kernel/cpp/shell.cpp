@@ -3599,6 +3599,8 @@ constexpr uint64_t LARGE_SHEET_WORK = 150000;
 // Theirs before the slabs, for an outward wall past its opening: those that build take up to 253,000 steps (a box with
 // filleted edges and holes); a sprocket's teeth, twice this and more, end in no body.
 constexpr uint64_t RIM_WORK = 280000;
+// An outward wall's at last, where nothing else built it.
+constexpr uint64_t OUTER_SHEET_WORK = 2000000;
 // Making the sheets alone, before they are joined, outward or for a large part: those that build take up to 5,000 of these
 // steps.
 constexpr uint64_t SHEETS_MAKING = 15000;
@@ -8213,12 +8215,22 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
     // the frame's plane.
     gp_Pnt P;
     gp_Vec Du, Dv;
-    s.D1(0, 0, P, Du, Dv);
+    q.ax  = q.kind == GeomAbs_Cylinder ? s.Cylinder().Position() : s.Cone().Position();
+    q.ang = q.kind == GeomAbs_Cone ? s.Cone().SemiAngle() : 0.0;
+    if (q.kind == GeomAbs_Cone && s.Cone().RefRadius() < 1e-7)
+    {
+      // (A cone whose frame sits at its tip: the frame moved to the face's wide end.)
+      double u0, u1, v0, v1;
+      BRepTools::UVBounds(f, u0, u1, v0, v1);
+      const double wide = std::abs(v0) > std::abs(v1) ? v0 : v1;
+      s.D1(0, wide, P, Du, Dv);
+      q.ax.Translate(gp_Vec(q.ax.Direction()) * (wide * std::cos(q.ang)));
+    }
+    else
+      s.D1(0, 0, P, Du, Dv);
     const gp_Vec N = Du.Crossed(Dv);
     if (N.Magnitude() < 1e-12)
       return no("a face's normal undefined at its frame");
-    q.ax            = q.kind == GeomAbs_Cylinder ? s.Cylinder().Position() : s.Cone().Position();
-    q.ang           = q.kind == GeomAbs_Cone ? s.Cone().SemiAngle() : 0.0;
     const gp_XYZ O  = q.ax.Location().XYZ(), Z = q.ax.Direction().XYZ(), X = q.ax.XDirection().XYZ();
     const gp_XYZ P1 = P.XYZ() + N.Normalized().XYZ() * d;
     const gp_XYZ G  = Dv.Normalized().XYZ();
@@ -11029,7 +11041,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       {
         // A closed removed face (a hole's wall): its wire is circle, seam, circle, seam; one band per circle, between
         // it and its offset, closed by its own piece of the seam (the circle's corner to its offset's, along the
-        // seam's line and the seam's way). Outward, the offset lies past the face: the circle the other way round.
+        // seam's line and the seam's way). Where the offset lies past the face: the circle the other way round.
         TopoDS_Wire w0;
         int         nw = 0;
         for (TopExp_Explorer x(ff, TopAbs_WIRE); x.More(); x.Next(), ++nw)
@@ -11051,13 +11063,17 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           // The circle's corner and its offset's. The seam's two curves on the face sit at two u (its two uses); the
           // band's piece goes up from the circle on the curve at the u where the circle ends: with that use's
           // orientation, run so that this use starts at the circle.
-          const TopoDS_Edge    circle = TopoDS::Edge(outward ? seq[p].Reversed() : TopoDS_Shape(seq[p]));
           const TopoDS_Vertex  vc = TopExp::FirstVertex(seq[p]);
           const int            iv = verts.FindIndex(vc);
           const TopoDS_Vertex& vo = vx[(size_t)find(iv)];
           const gp_Pnt         pc = BRep_Tool::Pnt(vc), po = BRep_Tool::Pnt(vo);
           if (pc.Distance(po) <= 10 * tol)
             return no("a band's seam vanishes");
+          // (Past the face, or back over it: a blind hole's floor is walled the way its mouth is not.)
+          const TopoDS_Vertex va = TopExp::FirstVertex(sn);
+          const gp_Pnt        other_end = BRep_Tool::Pnt(va.IsSame(vc) ? TopExp::LastVertex(sn) : va);
+          const bool          past = gp_Vec(other_end, pc).Dot(gp_Vec(pc, po)) > 0;
+          const TopoDS_Edge   circle = TopoDS::Edge(past ? seq[p].Reversed() : TopoDS_Shape(seq[p]));
           auto uv_on = [&](const TopoDS_Edge& e, const TopoDS_Face& face, bool start) {
             double                          c0, c1;
             const occ::handle<Geom2d_Curve> pcv = BRep_Tool::CurveOnSurface(e, face, c0, c1);
@@ -11096,7 +11112,7 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
           bw.Closed(true);
           bld.Add(rim, bw);
           BRepLib::SameParameter(piece, 1e3 * tol);
-          const TopoDS_Face band = TopoDS::Face(rim.Oriented(f.Orientation()));
+          const TopoDS_Face band = TopoDS::Face(rim.Oriented(past == outward ? f.Orientation() : TopAbs::Reverse(f.Orientation())));
           bld.Add(shell, band);
           h->AddModified(f, band);
         }
@@ -13637,6 +13653,45 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       ++n;
     return std::make_unique<BRepCheck_Analyzer>(s, true, n > 16);
   };
+  // A closed shell for each run of faces that hang together by their edges.
+  const auto apart = [&](const TopoDS_Shell& all) {
+    ShapeAncMap by_edge;
+    TopExp::MapShapesAndUniqueAncestors(all, TopAbs_EDGE, TopAbs_FACE, by_edge);
+    ShapeIMap fs4;
+    TopExp::MapShapes(all, TopAbs_FACE, fs4);
+    std::vector<int> part(static_cast<size_t>(fs4.Extent()) + 1, 0);
+    int              np = 0;
+    for (int k = 1; k <= fs4.Extent(); ++k)
+    {
+      if (part[(size_t)k] != 0)
+        continue;
+      part[(size_t)k] = ++np;
+      std::vector<int> todo{k};
+      while (!todo.empty())
+      {
+        const int f = todo.back();
+        todo.pop_back();
+        for (TopExp_Explorer x(fs4(f), TopAbs_EDGE); x.More(); x.Next())
+          for (ShapeList::Iterator it(by_edge.FindFromKey(x.Current())); it.More(); it.Next())
+          {
+            const int g = fs4.FindIndex(it.Value());
+            if (g > 0 && part[(size_t)g] == 0)
+              part[(size_t)g] = np, todo.push_back(g);
+          }
+      }
+    }
+    std::vector<TopoDS_Shell> out(static_cast<size_t>(np));
+    for (int q = 1; q <= np; ++q)
+    {
+      TopoDS_Shell& sh = out[(size_t)q - 1];
+      bld.MakeShell(sh);
+      for (TopExp_Explorer x(all, TopAbs_FACE); x.More(); x.Next())
+        if (part[(size_t)fs4.FindIndex(x.Current())] == q)
+          bld.Add(sh, x.Current());
+      sh.Closed(true);
+    }
+    return out;
+  };
   std::unique_ptr<BRepCheck_Analyzer> wan = checked(wall);
   if (!wan->IsValid() && !outward && !hollow)
   {
@@ -13657,50 +13712,39 @@ bool by_quadrics_with(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>
       // for it, a void inside the wall (c2 shell-hang Shell 3 Part 3's 46 mm² chamfer, live 183072.29 mm³).)
       TopoDS_Solid sol;
       bld.MakeSolid(sol);
-      {
-        ShapeAncMap ef4;
-        TopExp::MapShapesAndUniqueAncestors(fixed, TopAbs_EDGE, TopAbs_FACE, ef4);
-        ShapeIMap fs4;
-        TopExp::MapShapes(fixed, TopAbs_FACE, fs4);
-        std::vector<int> part(static_cast<size_t>(fs4.Extent()) + 1, 0);
-        int              np = 0;
-        for (int k = 1; k <= fs4.Extent(); ++k)
-        {
-          if (part[(size_t)k] != 0)
-            continue;
-          part[(size_t)k] = ++np;
-          std::vector<int> todo{k};
-          while (!todo.empty())
-          {
-            const int f = todo.back();
-            todo.pop_back();
-            for (TopExp_Explorer x(fs4(f), TopAbs_EDGE); x.More(); x.Next())
-              for (ShapeList::Iterator it(ef4.FindFromKey(x.Current())); it.More(); it.Next())
-              {
-                const int g = fs4.FindIndex(it.Value());
-                if (g > 0 && part[(size_t)g] == 0)
-                  part[(size_t)g] = np, todo.push_back(g);
-              }
-          }
-        }
-        if (dbg && np > 1)
-          std::fprintf(stderr, "quadrics: repair: the wall in %d shells\n", np);
-        for (int q = 1; q <= np; ++q)
-        {
-          TopoDS_Shell sh;
-          bld.MakeShell(sh);
-          for (TopExp_Explorer x(fixed, TopAbs_FACE); x.More(); x.Next())
-            if (part[(size_t)fs4.FindIndex(x.Current())] == q)
-              bld.Add(sh, x.Current());
-          sh.Closed(true);
-          bld.Add(sol, sh.Oriented(old_shell.Orientation()));
-        }
-      }
+      const std::vector<TopoDS_Shell> all = apart(fixed);
+      if (dbg && all.size() > 1)
+        std::fprintf(stderr, "quadrics: repair: the wall in %zu shells\n", all.size());
+      for (const TopoDS_Shell& sh : all)
+        bld.Add(sol, sh.Oriented(old_shell.Orientation()));
       wall = sol;
       wan  = checked(wall);
       lap("repair");
     }
   }
+  // An outward wall in pieces: a drilled hole's lining, its mouth's face opened, hangs on nothing.
+  if (!wan->IsValid() && outward && !hollow)
+    if (const std::vector<TopoDS_Shell> all = apart(shell); all.size() > 1)
+    {
+      TopoDS_Compound pieces;
+      bld.MakeCompound(pieces);
+      bool each = true;
+      for (const TopoDS_Shell& sh : all)
+      {
+        TopoDS_Solid one;
+        bld.MakeSolid(one);
+        bld.Add(one, sh.Oriented(old_shell.Orientation()));
+        bld.Add(pieces, one);
+        each = each && rough_volume_by_faces(one) > 0;
+      }
+      if (dbg)
+        std::fprintf(stderr, "quadrics: the wall in %zu pieces%s\n", all.size(), each ? "" : ", one inside out");
+      if (each)
+      {
+        wall = pieces;
+        wan  = checked(wall);
+      }
+    }
   HHist h3;
   if (!wan->IsValid() && h2.IsNull())
   {
@@ -18831,15 +18875,15 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   const bool past_opening = outward && method == 0 && !removed.empty() && opens_smoothly(base, removed);
   // (And by a sharp corner where a hollow wall runs on bent: a waisted turned block's lacked 42 of 1137 mm3 by the slabs.)
   const bool bent_corner = outward && method == 0 && !removed.empty() && !past_opening && corner_runs_on_bent(base, removed, thickness);
-  const auto by_sheets = [&](SheetTry which, uint64_t limit = SHEET_WORK) {
-    if (outward && method != 5 && (!(past_opening || bent_corner) || which != SheetTry::Late || std::exchange(rims_tried, true)))
+  const auto by_sheets = [&](SheetTry which, uint64_t limit = SHEET_WORK, bool last = false) {
+    if (outward && method != 5 && !last && (!(past_opening || bent_corner) || which != SheetTry::Late || std::exchange(rims_tried, true)))
       return false;
     std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>> from;
     std::string                                        why;
     // (Bounded by its steps, the same on any machine: a free-form tube's Shell takes 11 s on a Mac, over the budget's 30
     // on a slow one, main's CI on Windows; its time is its own, 300 s only a hang guard.)
-    const ScopedWork work(outward && method != 5 ? RIM_WORK : sheets_left.large ? std::min(limit, LARGE_SHEET_WORK) : limit);
-    if ((outward && method != 5) || sheets_left.large)
+    const ScopedWork work(outward && method != 5 && !last ? RIM_WORK : sheets_left.large ? std::min(limit, LARGE_SHEET_WORK) : limit);
+    if ((outward && method != 5 && !last) || sheets_left.large)
       sheets_left.making = SHEETS_MAKING;
     const SheetTries before = sheets_left;
     const OwnTime    own(300);
@@ -18920,7 +18964,9 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
                        from_unjoined = !joined.IsNull();
                        return by_slabs_retried(from_unjoined ? unjoined : base, from_unjoined ? removed_unjoined : removed, thickness, sign, b);
                      })) ||
-                    ((method == 0 || method == 5) && (sheets_left.all || sheets_left.fewer) && timed("sheets", [&] { return by_sheets(SheetTry::Late); }));
+                    ((method == 5 || (method == 0 && !outward)) && (sheets_left.all || sheets_left.fewer) && timed("sheets", [&] { return by_sheets(SheetTry::Late); })) ||
+                    // (Outward where nothing else builds: a sprocket's tooth tips opened.)
+                    (method == 0 && outward && !removed.empty() && timed("sheets", [&] { return by_sheets(SheetTry::Late, OUTER_SHEET_WORK, true) && !leaves_a_notch(base, removed, b.result, thickness); }));
   t_slab_lines = false;
   if (!done)
     fail_op("shell failed");
