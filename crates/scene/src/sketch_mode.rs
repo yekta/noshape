@@ -6799,8 +6799,14 @@ impl SketchEditor {
         }
         // Each slot its own width: the end cap (the one centred on the first curve's end, live REST "DIAMETER
         // endCap") carries the diameter dimension, the other caps made at once are equal to it (live2
-        // hm1219-sktools2-slot s162: a second slot of the session gets its own Ø20, no EQUAL).
-        let end_point = data.sketch.endpoints(curves[0]).map(|(_, e)| e);
+        // hm1219-sktools2-slot s162: a second slot of the session gets its own Ø20, no EQUAL). One curve's end is where
+        // it was drawn to, a clockwise arc's too (live2 hm1228-sk-slotone, -slotone2).
+        let run_end = |id: EntityId| {
+            let (a, b) = data.sketch.endpoints(id)?;
+            Some(if data.sketch.entity(id)?.clockwise { a } else { b })
+        };
+        let first_end = run_end(curves[0]);
+        let end_point = if curves.len() > 1 { data.sketch.endpoints(curves[0]).map(|(_, e)| e) } else { first_end };
         let lead = caps.iter().position(|c| end_point.is_some() && data.sketch.entity(*c).and_then(|e| e.center()) == end_point).unwrap_or(0);
         for (k, cap) in caps.iter().enumerate() {
             if k != lead {
@@ -6810,11 +6816,7 @@ impl SketchEditor {
             // Live (sketch/1952): "Ø20" straight above the cap's centre at twice the width, its leader radial (vertical).
             // No value box opens for a slot (sketch/307–311). A chain's: that far above the first picked piece's end,
             // whichever cap has the Ø (live2 hm1228-sk-slotends3, -slotends4, -slotuser2).
-            let run_end = |id: EntityId| {
-                let (a, b) = data.sketch.endpoints(id)?;
-                Some(if data.sketch.entity(id)?.clockwise { a } else { b })
-            };
-            let below = if curves.len() > 1 { run_end(curves[0]) } else { None }.or_else(|| data.sketch.entity(*cap)?.center());
+            let below = first_end.or_else(|| data.sketch.entity(*cap)?.center());
             let label = below.and_then(|p| data.sketch.point(p)).map(|p| p + DVec2::Y * self.slot_width * 2.0);
             let _ = add_own_dimension(data, ConstraintKind::Diameter { curve: *cap, value: self.slot_width }, label);
         }
@@ -21258,6 +21260,30 @@ mod tests {
             assert!(on.distance(want) < 1e-6, "case {k}: the Ø on the cap at {on}");
             let l = d.dimension_labels[&diameter.0];
             assert!(v(l[0], l[1]).distance(label) < 1e-6, "case {k}: its label at {l:?}");
+        }
+    }
+
+    /// Live2 hm1228-sk-slotone: the slot of one arc has its Ø, and the label above it, at the end the arc was drawn to,
+    /// clockwise or not.
+    #[test]
+    fn a_slots_width_is_at_the_end_its_arc_was_drawn_to() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for (clockwise, want) in [(true, mm(3.1337, -32.008)), (false, mm(30.0, 0.0))] {
+            let (mut ed, mut d) = editor(Tool::Slot);
+            ed.slot_width = 0.02;
+            let arc = d.sketch.add_arc(mm(-2.5, 0.0), mm(3.1337, -32.008), mm(30.0, 0.0));
+            d.sketch.set_clockwise(arc, clockwise);
+            for at in [mm(20.48, -22.98), mm(24.323, -18.351)] {
+                click(&mut ed, &mut d, at);
+            }
+            let (diameter, cap) = d.sketch.constraints().find_map(|c| match c.kind {
+                ConstraintKind::Diameter { curve, .. } => Some((c.id, curve)),
+                _ => None,
+            }).expect("the slot's width");
+            let on = d.sketch.point(d.sketch.entity(cap).unwrap().center().unwrap()).unwrap();
+            assert!(on.distance(want) < 1e-5, "clockwise {clockwise}: the Ø on the cap at {on}");
+            let l = d.dimension_labels[&diameter.0];
+            assert!(v(l[0], l[1]).distance(want + mm(0.0, 40.0)) < 1e-5, "clockwise {clockwise}: its label at {l:?}");
         }
     }
 
