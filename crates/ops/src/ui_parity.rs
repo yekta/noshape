@@ -641,9 +641,12 @@ mod tests {
             assert!(mass["mass_kg"].as_f64().is_some_and(|m| (m - 0.1884).abs() < 1e-6), "{name}: {mass}");
         }
         for name in ["two-blocks-drawing", "chain92", "variant-asm", "variant-drawing", "variant-views", "held-ell", "held-sub",
-            "cfgasm-drawing", "config-blocks-drawing", "pins-drawn", "two-studios-drawing", "mass-blocks"] {
+            "cfgasm-drawing", "config-blocks-drawing", "pins-drawn", "two-studios-drawing", "mass-blocks", "upd-nest9", "upd-nest10"] {
             built(name);
         }
+        let mut ctx = built("cfg6-drawing");
+        let inputs = call(&mut ctx, "config_list", json!({ "tab": "start three cfg" })).unwrap().to_string();
+        assert!(["Kind", "One", "Two", "Three"].iter().all(|n| inputs.contains(&format!("\"{n}\""))) && !inputs.contains("Default\""), "{inputs}");
         let _ = std::fs::remove_dir_all(dir);
     }
 

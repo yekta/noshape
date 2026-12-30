@@ -1,0 +1,254 @@
+{
+ "name": "hm1230-asm-updundo--t2",
+ "about": "After Update all of a nested assembly's references: does Ctrl+Z do anything, and is Undo on after a reload? (qa 12-30, UPDATE-ALL-NESTED-UNDO)",
+ "area": "assembly",
+ "source": "live2: qa's request",
+ "start": "upd-nest10",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Assembly 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/updrd.js",
+   "label": "menu"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Update all references to latest versions"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/updrd.js",
+   "label": "pressed"
+  },
+  {
+   "do": "shot",
+   "name": "pressed"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/updrd.js",
+   "label": "pressed4"
+  },
+  {
+   "do": "shot",
+   "name": "pressed4"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     528,
+     467
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/updrd.js",
+   "label": "u05"
+  },
+  {
+   "do": "shot",
+   "name": "u05"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/updrd.js",
+   "label": "u2"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/updrd.js",
+   "label": "u5"
+  },
+  {
+   "do": "shot",
+   "name": "u5"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/updrd.js",
+   "label": "u9"
+  },
+  {
+   "do": "shot",
+   "name": "u9"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900
+  },
+  {
+   "do": "hover",
+   "on": {
+    "instance": "Assembly 1 <1>"
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/updrd.js",
+   "label": "updated"
+  },
+  {
+   "do": "shot",
+   "name": "updated"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/updrd.js",
+   "label": "undone1"
+  },
+  {
+   "do": "shot",
+   "name": "undone1"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/updrd.js",
+   "label": "undone5"
+  },
+  {
+   "do": "shot",
+   "name": "undone5"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/updrd.js",
+   "label": "undone-twice"
+  },
+  {
+   "do": "shot",
+   "name": "undone-twice"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/reloadpg.js",
+   "label": "reload"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/updrd.js",
+   "label": "reloaded"
+  },
+  {
+   "do": "shot",
+   "name": "reloaded"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 5000
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/updrd.js",
+   "label": "reloaded-undone"
+  },
+  {
+   "do": "shot",
+   "name": "reloaded-undone"
+  }
+ ]
+}
