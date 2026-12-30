@@ -1,28 +1,30 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-30 05:44
+## State 12-30 07:45
 
-On main: the user's P0 (a sketch open while a variable changes), reference dimensions after reopening, an angle's label beside its corner, sizes typed beside a slot.
+On main today: SKETCH-SECOND-ANGLE-DRIVES (cafbcdbadb). In the land queue: tools/tiers/small-worktree.sh (7ae7dd9b); ui-parity names the entity that is off (f3d83670).
 
-**Order from the lead:** second angle, slot path and offset label go to the queue as soon as each is green, by 13:00 UTC for 0.4.124; the rest is for 0.4.125. Queue when green without asking; ask only when something that is right on main would get worse. Runs on the Macs, one after the other (units skasm-NAME, logs /root/tmp/skasm/NAME.txt, each ends NAMEDONE):
+**Order from the lead:** slot path and offset label go to the queue by 13:00 UTC for 0.4.124, each only if green; the rest is for 0.4.125. Queue when green without asking; ask only when something that is right on main would get worse. One ticket per Mac, several finished branches together in one ticket of 40 minutes at most.
 
-| Branch (agent/skasm-…) | What | Check | Then |
-|---|---|---|---|
-| oppangle, 8e9be4caac | SKETCH-SECOND-ANGLE-DRIVES | ymini2: opp3 | lands alone, first; core's offset cases green |
-| ofslabel, not committed | SKETCH-OFFSET-LABEL-LEAVES-GAP | ymini2: ofl2 | commit, queue |
-| ofsradius, not committed, old base | radius of an offset chain's arc | ymini2: ofr | commit, rebase, replay sk-ofstwice, slotbreak1 to 3 |
-| slotends, not committed, on arcsize | SKETCH-SLOT-ENDS-OVERLAP | ymini2: ends | after arcsize |
-| dropmoved, not committed, on slotrule | SLOT-SIZED-ARC-DRAG-UNSOLVED: a dragged end isn't tied to a curve the drag brought along | ymini2: drm | after slotrule |
-| arclevel, not committed | a line on from an arc's level end | ymini: arl | commit, replay arclevel, arcs, arcprofile, ofschain, hooksnap |
-| slotrule, b5611c5cea | SKETCH-SLOT-FREE-PATH-MOVES, -CLOSED-PATH | ymini: sr5 (recheck; green on the older base) | queue |
-| refusal, not committed | SKETCH-REFUSAL-MESSAGE-STAYS | ymini: ref | commit, queue |
-| arcsize, d87e2becf4, on an older slotrule | sizes beside a sized arc and a free arc | ymini: acs | rebase after slotrule |
-| rim, not committed | SKETCH-ARC-PROFILE-DRAG, the rim | ymini: rim | scene, part-studio-ui, replays of ses-arcprofile and arcrim |
-| player, a9f5bad9eb, on slotrule | the take player plays the scripted drags (slotpin2, slotwide2) | ymini: ply | after slotrule |
+Three runs on ymini2, one after another (units skasm-oflbase, -both, -stk; output /root/tmp/skasm/{oflbase,both,stk}.txt; compare takes with /root/tmp/skasm/tk5/cmp.py NEW OLD…):
 
-Not compiled before their run: rim, slotends, player, dropmoved.
+1. **oflbase**: the 60 offset takes with main's own label code, to compare with the branch's (`ofl`).
+2. **both**, worktree skasm-slotrule, agent/skasm-slotrule: slot path (SKETCH-SLOT-FREE-PATH-MOVES, -CLOSED-PATH) and offset label (SKETCH-OFFSET-LABEL-LEAVES-GAP) on main e4752dbcd9. Each was green alone on an older main (sr5, ofl3). Green: tick the tickets, remove the .tmp files, land both in one job.
+3. **stk**, worktree skasm-arcsize, agent/skasm-stack: nine more fixes on top. Each one's test must fail without it (arclevel's was shown before). A red one is dropped, the rest land together after 2.
 
-**Small worktrees:** tools/tiers/small-worktree.sh (commit e883e3c241 on agent/skasm-tickets) lands once a full part-studio-ui run in a small tree is green (sr5, ref or arl).
+| In the stack | Ticket |
+|---|---|
+| arclevel | SKETCH-LINE-ON-FROM-ARC-LEVEL |
+| refusal | SKETCH-REFUSAL-MESSAGE-STAYS |
+| rim | SKETCH-ARC-PROFILE-DRAG, the rim |
+| player | the take player plays the scripted drags and picks |
+| ofsradius | SKETCH-RADIUS-OF-OFFSET-CHAIN-CENTRE |
+| slotends | SKETCH-SLOT-ENDS-OVERLAP |
+| dropmoved | SLOT-SIZED-ARC-DRAG-UNSOLVED |
+| arcsize | SKETCH-RADIUS-BESIDE-SIZED-ARC, SKETCH-LENGTH-BESIDE-FREE-ARC |
+| negcircle | SKETCH-OFFSET-DEEPER-THAN-CIRCLE (ticked) |
+
+Each is also pushed as agent/skasm-<name>. Peak memory of two part-studio-ui parts side by side: 6266 and 6955 MB.
 
 **Only on the lead's word:** agent/skasm-arm (SKETCH-DIM-CURVE-OWN-POINT, PLAYER-PLANE-UNDO), agent/skasm-desk, SKETCH-SECOND-LINE-VERTICAL-TWICE, SKETCH-UNSOLVABLE-LINE-STRETCHED.
 
@@ -30,7 +32,7 @@ Not compiled before their run: rim, slotends, player, dropmoved.
 
 **Known leftovers:** slotbreak3 s72, slotorder s198 and slotbreak2 t2 s170 (arcsize should fix them), slotbreak5 s246 and s260 (P3 SKETCH-SLOT-UPRIGHT-ARC-LINE-SHIFTS), slot steps at 11 and 12 mm (P3). sk-slotlevel (a free level path stays) agrees with the slot path rule by reading; sr5 replays it.
 
-**Asked of live2:** slot picks swapped, a nearly closed path of lines, a hook ending at its own middle; second takes of arcscusp, closedstay, beadslot2, tilerows. cs-deviation: no code before the REST poles of 12-30.
+**Asked of live2:** three more shapes of a line, arc, line slot with its start level with the Origin (P3); slot picks swapped, a nearly closed path of lines, a hook ending at its own middle; second takes of arcscusp, closedstay, beadslot2, tilerows. cs-deviation: no code before the REST poles of 12-30.
 
 **spark:** one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
 
