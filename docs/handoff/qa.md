@@ -24,7 +24,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 - **After the GO:** compat/after-go-0.4.124.md. Classic after resizing: declined by the user, not measured, by no other route.
 - **One check at a time on this machine, 4 GB:** `bash bin/one.sh <command>`; no output means not measured. vibe2: private documents only inside my slot ticket, one at a time, tickets of 40 minutes at most.
 - **The lead wants messages only for** a decision, a blocker, a finding that touches the release, or a finished table; progress goes here.
-- **Saved documents:** seven more public ones (pubdocs/seven, here and on spark; all open in 0.4.124). Still to add: Infento 1dc32b (Extrude 15 = 88,707.695 mm3) and /root/keep/qa/ringbore-1230.
+- **Saved documents:** 261 public ones, pubdocs here and on spark. Bodies and places on spark: bin/bodies125.sh r5b31 <release CLI> (0.4.124's list is kept).
 - **Never count:** drag16-asm-revolute, ea167-drag-rim, hm1227-asm-chgcfg-large, hm1226-pocket-corner, hm1227-ptvert4 s45 and s72; hm1229-asm-ballreorientc is played as qa-ballreorientc.
 - One take: `bash bin/lane.sh <unit> <display> <out> <take…>`; in one look bin/one124.sh; every later difference: `python3 bin/restdiff.py <ours json>`, or bin/stepdiff.py <live> <ours>.
 - Private documents: this machine and vibe2 only, mode 700, never edited in place.
