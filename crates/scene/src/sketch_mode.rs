@@ -21012,7 +21012,7 @@ mod tests {
                     d.sketch.add_constraint(ConstraintKind::Coincident { a: near, b: free }).unwrap();
                 }
                 let radius = (case == "radius").then(|| d.sketch.add_constraint(ConstraintKind::Radius { curve: upper, value: 0.03 }).unwrap());
-                ed.slot_width = 0.02;
+                ed.slot_width = 0.004;
                 let made = ed.make_slots_in(&mut d, &[upper, lower]).unwrap();
                 let width = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Diameter { .. })).unwrap().id;
                 let type_in = |ed: &mut SketchEditor, d: &mut SketchData, id, to: f64| {
@@ -21021,7 +21021,7 @@ mod tests {
                 if let Some(w) = narrow {
                     type_in(&mut ed, &mut d, width, w);
                 }
-                let half = narrow.unwrap_or(20.0) * 5e-4;
+                let half = narrow.unwrap_or(4.0) * 5e-4;
                 let arcs = |d: &SketchData, ids: &[EntityId]| -> Vec<(DVec2, f64)> {
                     ids.iter().filter_map(|i| d.sketch.curve(*i)).filter_map(|c| if let Curve2::Arc { center, radius, .. } = c { Some((center, radius)) } else { None }).collect()
                 };
