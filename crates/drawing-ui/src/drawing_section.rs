@@ -420,7 +420,7 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 .bg(pal.dialog_bg)
-                .map(|d| noshape_ui::drawing_room(d, 200., 3.))
+                .map(|d| noshape_ui::drawing_room(d, if noshape_ui::floating() { 230. } else { 200. }, 3.))
                 .map(noshape_ui::drawing_card)
                 .text_color(pal.text)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -445,7 +445,7 @@ impl DrawingEditor {
                         .p(noshape_ui::spaced(3.))
                         .when(d.placed.is_none(), |e| e.child(h_flex().map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("ds-vert", "Vertical", 0, cx)).child(tab("ds-horiz", "Horizontal", 1, cx)).child(tab("ds-ang", "Angular", 2, cx))))
                         // Live drawing/20: focused, a 2 px blue underline 2 px higher.
-                        .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::spaced(1.)).h(noshape_ui::md(25.)).capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
+                        .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::spaced(if noshape_ui::floating() { 4. } else { 1. })).h(noshape_ui::md(25.)).capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
                             // The focused label field still lets Esc close the tool.
                             if e.keystroke.key == "escape" {
                                 cx.stop_propagation();
@@ -454,7 +454,7 @@ impl DrawingEditor {
                         })).flex().items_end().map(|d0| if d.label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).appearance(false).small())))
                         .child(
                             h_flex()
-                                .mt(noshape_ui::spaced(5.))
+                                .mt(noshape_ui::spaced(if noshape_ui::floating() { 8. } else { 5. }))
                                 .mb(px(noshape_ui::row_gap(0.) / 2.))
                                 .h(noshape_ui::md(30.))
                                 .child(
@@ -483,6 +483,7 @@ impl DrawingEditor {
                                     div()
                                         .id("ds-flip")
                                         .size(noshape_ui::md(26.))
+                                        .rounded(noshape_ui::field_corner(0.))
                                         .flex()
                                         .items_center()
                                         .justify_center()
@@ -542,6 +543,7 @@ impl DrawingEditor {
                                             div()
                                                 .id("ds-opposite")
                                                 .size(noshape_ui::md(24.))
+                                                .rounded(noshape_ui::field_corner(0.))
                                                 .flex()
                                                 .items_center()
                                                 .justify_center()
@@ -656,6 +658,7 @@ impl DrawingEditor {
                                             div()
                                                 .id("ds-offset-flip")
                                                 .size(noshape_ui::md(24.))
+                                                .rounded(noshape_ui::field_corner(0.))
                                                 .flex()
                                                 .items_center()
                                                 .justify_center()

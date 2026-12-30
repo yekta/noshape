@@ -373,7 +373,7 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .map(|d| noshape_ui::padded(d, 200., if noshape_ui::floating() { 8. } else { 10. }))
+                .map(|d| if noshape_ui::floating() { noshape_ui::padded(d, 240., 8.) } else { noshape_ui::padded(d, 200., 10.) })
                 .pb(px(noshape_ui::side_room(6.)))
                 .bg(pal.dialog_bg)
                 .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
