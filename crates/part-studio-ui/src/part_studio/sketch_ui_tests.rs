@@ -12997,8 +12997,8 @@ fn use_on_a_shelled_boxs_rim_uses_its_outer_loop(cx: &mut TestAppContext) {
 }
 
 /// Live skasm use-mid-1128 (qa FLOW-USE-OWN-FACE-REFUSED: a click on the 7 px rim took its outer edge's midpoint, 3.6
-/// px off): a Use click within ~11.5 px of a model edge's midpoint makes a point there, though only the edge lights (a
-/// line 11.4 px off: the point, 11.7 px: the line); farther along it uses the edge.
+/// px off): a Use click at a model edge's midpoint makes a point there, though only the edge lights; farther along it uses
+/// the edge.
 #[gpui::test]
 fn use_near_a_model_edges_midpoint_makes_a_point_there(cx: &mut TestAppContext) {
     let (window, view, _) = sketch_on_shelled_rim(cx, "use-edge-midpoint");
@@ -13034,7 +13034,7 @@ fn use_near_a_model_edges_midpoint_makes_a_point_there(cx: &mut TestAppContext) 
 }
 
 /// Live2 hm1220-edgepick-use-iso (two takes, qa USE-EDGE-MIDDLE-9PX-BELOW): the edge the pointer was on stays lit over
-/// the face beside its middle, so a Use click 9 px off makes the point; 12 px off, or reached over the face, the face is
+/// the face beside its middle, so a Use click 9 px off makes the point; farther off, or reached over the face, the face is
 /// lit and used.
 #[gpui::test]
 fn a_use_click_beside_an_edges_middle_takes_it_after_the_edge_lit_there(cx: &mut TestAppContext) {
@@ -13053,6 +13053,28 @@ fn a_use_click_beside_an_edges_middle_takes_it_after_the_edge_lit_there(cx: &mut
         let (outline, message, hovered) = use_at(cx, window, &view, beside(px), &rim);
         let lit = hovered.starts_with("hover Some(Edge");
         assert_eq!(((lit, used_points(cx, &view), outline), message), (want, None), "{name}: {hovered}; {}", use_state(cx, &view));
+    }
+}
+
+/// Live2 hm1230-use-midmap: the middle's reach is a square of 9 px each way from the pointer pixel's centre (qa
+/// USE-EDGE-MIDDLE-12PX-BELOW: a click right below the middle took it at 11 px).
+#[gpui::test]
+fn a_use_clicks_reach_round_an_edges_middle_is_a_square(cx: &mut TestAppContext) {
+    // (From the middle to the pointer pixel's centre over the face; points made, lines and arcs used.)
+    for (name, off, want) in [("use-in-the-corner", DVec2::new(8.9, 8.9), (1, 0)), ("use-below-the-square", DVec2::new(0.0, 9.1), (20, 8))] {
+        let (window, view, rim) = sketch_on_shelled_rim(cx, name);
+        let (edge, _) = close_to_the_rims_edge(cx, window, &view);
+        let mid = glam::DVec3::new(0.0, 0.02, 0.03);
+        let at = cx.update(|cx| {
+            let v = view.read(cx);
+            let vp = v.viewport.read(cx);
+            let (o, d) = vp.ray(vp.project(mid).unwrap() + off - 0.5);
+            let ed = v.sketch.as_ref().unwrap();
+            ed.frame.to_world(ed.plane_point(o, d).unwrap())
+        });
+        point_at(cx, window, &view, mid, &edge);
+        let (outline, message, hovered) = use_at(cx, window, &view, at, &rim);
+        assert_eq!(((used_points(cx, &view), outline), message), (want, None), "{name}: {hovered}; {}", use_state(cx, &view));
     }
 }
 
