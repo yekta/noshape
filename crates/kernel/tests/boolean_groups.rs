@@ -578,6 +578,18 @@ fn an_inside_out_solid_is_told() {
     assert!(c.reversed().unwrap().has_inside_out_solid());
 }
 
+/// A part that is inside out is turned round before a split (OCCT left the wall loose in it, uncut).
+#[test]
+fn a_splits_inside_out_pieces_are_turned_round() {
+    let b = make_box_corners(DVec3::ZERO, DVec3::new(10.0, 20.0, 30.0)).unwrap().reversed().unwrap();
+    // (A wall that bends, so that OCCT's splitter makes them.)
+    let wall = make_cylinder(&Plane::xy(), 12.0, 40.0, std::f64::consts::TAU).unwrap().translated(DVec3::new(0.0, 0.0, -5.0)).unwrap();
+    let side = wall.faces().into_iter().find(|f| f.face_plane().unwrap().is_none()).unwrap();
+    let pieces = noshape_kernel::split(&[b], &[side], &Default::default()).unwrap().shape.solids();
+    let volumes: Vec<f64> = pieces.iter().map(|p| p.volume().unwrap()).collect();
+    assert!(volumes.len() == 2 && volumes.iter().all(|v| *v > 0.0) && (volumes.iter().sum::<f64>() - 6000.0).abs() < 1e-6, "{volumes:?}");
+}
+
 /// c2-rings-loft's ring after Extrude 5, the engraving's faces only (the ring's seam taken off them by the unify): the
 /// engraving's edges left in pieces where the seam was, B-splines and ellipses, are one edge each, no vertex there
 /// (live 335 edges and 206 vertices on the ring, 7 more of each on ours).
@@ -682,6 +694,26 @@ fn a_step_up_to_ten_microns_between_two_fused_blocks_is_gone() {
             let v = 2000.0 * mm * mm * mm;
             assert!(u.is_valid() && (u.volume().unwrap() - v).abs() < 1e-6 * v, "{axis} {um} um");
         }
+    }
+}
+
+/// Only a step's face goes: the walls of a foil up to 10 um thick (they stand between two faces that face away from each
+/// other) and the floor of a slot as narrow (its walls face each other) stay, and with them the volume.
+#[test]
+fn a_foils_walls_and_a_narrow_slots_floor_stay() {
+    let _ = set_working_scale(1000.0);
+    let b = |lo: [f64; 3], hi: [f64; 3]| make_box_corners(DVec3::from(lo) * 1e-3, DVec3::from(hi) * 1e-3).unwrap();
+    let block = b([0.0; 3], [40.0, 40.0, 20.0]);
+    for um in [1.0, 5.0, 10.0, 50.0] {
+        let foil = common(&block, &b([10.0, 10.0, 10.0], [60.0, 30.0, 10.0 + um * 1e-3])).unwrap().shape;
+        let v = 600.0 * um * 1e-3 * 1e-9;
+        assert_eq!(counts(&foil), (6, 12, 8), "foil {um} um");
+        assert!(foil.is_valid() && (foil.volume().unwrap() - v).abs() < 1e-3 * v, "foil {um} um: {} of {v}", foil.volume().unwrap());
+    }
+    for um in [5.0, 10.0, 50.0] {
+        let cut = boolean(BooleanOp::Cut, &[block.clone()], &[b([-1.0, 20.0, 10.0], [41.0, 20.0 + um * 1e-3, 21.0])], &BooleanOptions::default()).unwrap().shape;
+        assert_eq!(counts(&cut), (10, 24, 16), "slot {um} um");
+        assert!(cut.is_valid(), "slot {um} um");
     }
 }
 
