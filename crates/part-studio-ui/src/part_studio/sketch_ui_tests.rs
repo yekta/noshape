@@ -20496,8 +20496,8 @@ fn the_strip_follows_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
     draw(&mut cx, window);
     click(&mut cx);
     beside(&mut cx, "opened");
-    // Far past the narrowest, 400, 1000, far past the widest.
-    for (x, width) in [(2190., Some(235.)), (2200. - gap - 400., Some(400.)), (2200. - gap - 1000., Some(1000.)), (3., None)] {
+    // Far past the narrowest, 400, 1000 (each with the splitter's 6 px), far past the widest.
+    for (x, width) in [(2190., Some(235.)), (2200. - gap - 406., Some(400.)), (2200. - gap - 1006., Some(1000.)), (3., None)] {
         let from = cx.debug_bounds("right-panel").expect("the panel");
         let (grip, y) = (f32::from(from.left()) + 2., f32::from(from.center().y));
         cx.simulate_mouse_move(point(px(grip), px(y)), None, Modifiers::default());

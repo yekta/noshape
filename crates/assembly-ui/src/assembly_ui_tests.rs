@@ -9296,7 +9296,8 @@ fn the_strip_follows_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
     let (window, view) = open_assembly_with_front(cx, &path);
     let tab = cx.update(|cx| view.read(cx).tab);
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
-    let gap = if noshape_ui::floating() { noshape_ui::t().shell.side } else { 0. };
+    // (Classic: the open button covers the panel's border.)
+    let gap = if noshape_ui::floating() { noshape_ui::t().shell.side } else { -noshape_ui::t().size.border };
     let near = |a: f32, b: f32| (a - b).abs() <= 1.5;
     // The panel's width, once the strip, the graphics and the bar end where it begins.
     let beside = |cx: &mut gpui_kit::VisualTestContext, at: &str| {
