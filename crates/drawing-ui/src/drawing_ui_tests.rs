@@ -3683,6 +3683,7 @@ fn the_reference_changed_last_is_on_top_in_the_sheets_panel(cx: &mut TestAppCont
 fn a_views_change_configuration_goes_to_its_family(cx: &mut TestAppContext) {
     use noshape_model::document::TabId;
     use noshape_model::drawing::{ViewId, ViewKind, views};
+    use noshape_scene::drawing_tools::Sel;
     SUGGESTED.set(true);
     SETUP.set(Some(|ctx, _| {
         call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
