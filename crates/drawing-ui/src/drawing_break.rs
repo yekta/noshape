@@ -150,6 +150,8 @@ impl DrawingEditor {
                 *x = b;
             }
         });
+        self.dropped_break = Some((PickTarget::BreakLine { view, index }, self.cursor));
+        self.update_hover(cx);
     }
 
     /// ✓: the placed break applied (or the edited one replaced) with the dialog's line type and gap.
