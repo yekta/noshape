@@ -316,7 +316,7 @@ pub fn build_start(ctx: &mut Ctx, path: &Path, start: &Value) -> Result<(), Stri
         call(ctx, "history_switch_branch", json!({ "branch": "Main" })).map_err(|e| format!("start workspace {name}: {e}"))?;
         call(ctx, "history_create_branch", json!({ "name": name })).map_err(|e| format!("start workspace {name}: {e}"))?;
         add_features(ctx, &b["features"])?;
-        add_drawing_notes(ctx, start, &b["drawing_notes"])?;
+        add_drawing_notes(ctx, start, &asm_tab, &b["drawing_notes"])?;
     }
     if !branches.is_empty() {
         call(ctx, "history_switch_branch", json!({ "branch": "Main" }))?;
@@ -329,7 +329,7 @@ pub fn build_start(ctx: &mut Ctx, path: &Path, start: &Value) -> Result<(), Stri
         }
         call(ctx, "release_create", args).map_err(|e| format!("start release {}: {e}", r["name"]))?;
     }
-    add_drawing_notes(ctx, start, &start["drawing_notes"])?;
+    add_drawing_notes(ctx, start, &asm_tab, &start["drawing_notes"])?;
     // A drawing made first: the run opens on the Part Studio, as live's runner opens a whole document.
     if start["drawing"]["first"].as_bool().unwrap_or(false) {
         call(ctx, "tab_activate", json!({ "tab": "Part Studio 1" }))?;
@@ -340,7 +340,7 @@ pub fn build_start(ctx: &mut Ctx, path: &Path, start: &Value) -> Result<(), Stri
     if let Some((name, source, ins)) = linked_view {
         let v = &ins["view"];
         let args = json!({
-            "drawing": drawing_name(start),
+            "drawing": drawing_name(start, &asm_tab),
             "source": ins["source"].as_str().unwrap_or("Part Studio 1"),
             "document": source.to_str().ok_or("path")?,
             "version": ins["version"].as_str().ok_or("linked: insert's version")?,
@@ -371,16 +371,23 @@ fn build_drawing(ctx: &mut Ctx, start: &Value, asm_tab: &str) -> Result<(), Stri
     Ok(())
 }
 
-/// The start drawing's name, as `build_drawing` makes it.
-fn drawing_name(start: &Value) -> String {
+/// The start drawing's tab, as `build_drawing` names it: after its part, its Part Studio or its assembly's tab.
+pub fn drawing_name(start: &Value, asm_tab: &str) -> String {
     let d = &start["drawing"];
-    if d.get("part").is_some_and(Value::is_null) { "Part Studio 1 Drawing 1".to_string() } else { format!("{} Drawing 1", d["part"].as_str().unwrap_or("Part 1")) }
+    let of = if d["assembly"] == true || d["assembly"].is_string() {
+        d["assembly"].as_str().unwrap_or(asm_tab)
+    } else if d.get("part").is_some_and(Value::is_null) {
+        "Part Studio 1"
+    } else {
+        d["part"].as_str().unwrap_or("Part 1")
+    };
+    format!("{of} Drawing 1")
 }
 
 /// `"drawing_notes": [{"text", "position": [x, y]}]` (sheet mm) on the start's drawing, in the workspace the run is in.
-fn add_drawing_notes(ctx: &mut Ctx, start: &Value, notes: &Value) -> Result<(), String> {
+fn add_drawing_notes(ctx: &mut Ctx, start: &Value, asm_tab: &str, notes: &Value) -> Result<(), String> {
     for n in notes.as_array().into_iter().flatten() {
-        call(ctx, "drawing_note", json!({ "drawing": drawing_name(start), "text": n["text"], "position": n["position"] })).map_err(|e| format!("start drawing note: {e}"))?;
+        call(ctx, "drawing_note", json!({ "drawing": drawing_name(start, asm_tab), "text": n["text"], "position": n["position"] })).map_err(|e| format!("start drawing note: {e}"))?;
     }
     Ok(())
 }
@@ -609,6 +616,11 @@ mod tests {
         let built = |name: &str| {
             let mut ctx = Ctx::new();
             build_start(&mut ctx, &dir.join(format!("{name}.noshape")), &starts[name]).unwrap_or_else(|e| panic!("{name}: {e}"));
+            // Its drawing has the name the app looks for when it opens on it.
+            if starts[name].get("drawing").is_some() {
+                let tab = drawing_name(&starts[name], &format!("start {name} asm"));
+                assert!(call(&mut ctx, "drawing_get", json!({ "drawing": tab, "edges": false })).is_ok(), "{name}: no {tab}");
+            }
             ctx
         };
         let instances = |ctx: &mut Ctx, tab: &str| call(ctx, "assembly_list", json!({ "tab": tab })).unwrap()["instances"].as_array().unwrap().clone();

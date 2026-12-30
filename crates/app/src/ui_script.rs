@@ -254,17 +254,8 @@ fn opens_on_tab() -> Option<String> {
     }
     // A drawing made before the start's workspaces (`"first": true`, start merge-drawing): a whole document, opening on
     // its first tab as live's runner does.
-    if let Some(d) = start.get("drawing").filter(|d| d["first"] != true) {
-        // (A drawing of the start's assembly is named after its tab.)
-        // (`"part": null`: of the whole Part Studio.)
-        let of = if d["assembly"] == true {
-            format!("start {name} asm")
-        } else if d.get("part").is_some_and(Value::is_null) {
-            "Part Studio 1".to_string()
-        } else {
-            d["part"].as_str().unwrap_or("Part 1").to_string()
-        };
-        return Some(format!("{of} Drawing 1"));
+    if start.get("drawing").is_some_and(|d| d["first"] != true) {
+        return Some(noshape_ops::ui_parity::drawing_name(&start, &format!("start {name} asm")));
     }
     // A right-clicked tab is not opened: live's runner starts on the Part Studio (exp377-asm-tab's Assembly 1 menu).
     if tab_first.is_some() {
