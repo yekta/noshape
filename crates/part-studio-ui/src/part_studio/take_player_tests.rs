@@ -394,14 +394,19 @@ impl Player {
         draw(cx, self.window);
     }
 
-    /// Clicks a dimension's text, wherever it stands in ours.
-    fn click_value(&mut self, cx: &mut TestAppContext, id: noshape_sketch::ConstraintId, clicks: usize) -> Result<(), String> {
-        let (x, y) = cx.update(|cx| {
+    /// Where a dimension's text stands in ours.
+    fn value_pixel(&self, cx: &mut TestAppContext, id: noshape_sketch::ConstraintId) -> Result<(f64, f64), String> {
+        cx.update(|cx| {
             let v = self.view.read(cx);
             let (x, y) = v.dimension_text_at(id, cx).ok_or("a dimension that isn't shown")?;
             let o = v.viewport.read(cx).origin();
-            Ok::<_, String>((f64::from(x + f32::from(o.x)) - self.shift.0, f64::from(y + f32::from(o.y)) - self.shift.1))
-        })?;
+            Ok((f64::from(x + f32::from(o.x)) - self.shift.0, f64::from(y + f32::from(o.y)) - self.shift.1))
+        })
+    }
+
+    /// Clicks a dimension's text, wherever it stands in ours.
+    fn click_value(&mut self, cx: &mut TestAppContext, id: noshape_sketch::ConstraintId, clicks: usize) -> Result<(), String> {
+        let (x, y) = self.value_pixel(cx, id)?;
         let at = (x.floor(), y.floor());
         self.glide(cx, (at.0 - 12.0, at.1 - 12.0), (x - 12.0, y - 12.0), Some(4), &[16.0; 4], Modifiers::default());
         self.wait(cx, 200);
@@ -493,8 +498,15 @@ impl Player {
             "js" if live["state"]["focus"]["tag"] == "input" && opens_value(s).is_some() => {
                 let opened = opens_value(s).ok_or("a script that opens no value")?;
                 let data = self.view.read_with(cx, |v, cx| v.sketch_data(cx)).ok_or("no sketch")?;
-                let value = data.sketch.constraints().filter(|c| opened(&c.kind)).last();
-                self.edit_value(cx, value.ok_or("a double-click on a value that isn't there")?.id);
+                let mut values: Vec<_> = data.sketch.constraints().filter(|c| opened(&c.kind)).map(|c| c.id).collect();
+                // (Copies of copies: the click opened the one under it, hm1228-sk-ofstwice s111.)
+                if let Some(hit) = pair(&live["js"]["hit"]["px"]) {
+                    let off = |id| self.value_pixel(cx, id).map_or(f64::MAX, |(x, y)| (x - hit.0).hypot(y - hit.1));
+                    let mut far: Vec<_> = values.iter().copied().map(off).zip(values.iter().copied()).collect();
+                    far.sort_by(|a, b| b.0.total_cmp(&a.0));
+                    values = far.into_iter().map(|(_, id)| id).collect();
+                }
+                self.edit_value(cx, *values.last().ok_or("a double-click on a value that isn't there")?);
                 // (The pointer went there: its way on crosses what lies below the value, live2 hm1228-sk-slotside s83.)
                 self.pointer = pair(&live["js"]["px"]).or(self.pointer);
             }
