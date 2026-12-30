@@ -431,6 +431,9 @@ _ours = lambda name="10 Series", text="V2 \u21e8 V2", on=False: _one({"dialog": 
     {"label": "Newer versions available for 0 documents", "kind": "text", "text": ""}, {"label": name, "kind": "boolean", "checked": on, "text": text}]}})
 _live = lambda: _one(json.loads(json.dumps(_refs)))
 assert run.compare(_live(), _ours())[2] is None, run.compare(_live(), _ours())
+# A version's name of two words stays one text.
+_named = json.loads(json.dumps(_refs).replace("\\u21e8 / V2", "\\u21e8 / new version"))
+assert run.compare(_one(_named), _ours(text="V2 \u21e8 new version"))[2] is None, run.compare(_one(_named), _ours(text="V2 \u21e8 new version"))
 for other in (_ours(text="V1 \u21e8 V1"), _ours(on=True), _ours(name="15 Series")):
     assert run.compare(_live(), other)[2] is not None
 # A tab dragged to another's left edge drops where live's recorder released it: on its middle from `dragPx` on.

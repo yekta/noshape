@@ -2490,7 +2490,7 @@ def reference_manager_as_panel(a, b):
         if f.get("kind") == "boolean":
             text.append("[x] " if f.get("checked") else "[ ] ")
         text.append(f.get("label"))
-        text += str(f.get("text") or "").split()
+        text += [t for t in re.split(r"\s+(\u21e8)\s+", str(f.get("text") or "")) if t]
     text.append(db.get("okLabel"))
     return dict(b, dialog={"kind": "panel", "title": "Reference manager", "text": [t for t in text if t is not None]})
 
