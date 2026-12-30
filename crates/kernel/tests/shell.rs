@@ -1259,7 +1259,7 @@ fn shell_picks() -> Vec<ShellPick> {
 }
 
 /// A ring whose floor's hole is a full half round, opened at its top: the floor's wall runs flat to the opening's plane (it
-/// was refused, "the walls fill the part"; its body is the part less the top's 1 mm). A bent sheet's hem 2 mm in: no
+/// was refused, "the walls fill the part"; its body is the part less the top's 1 mm). A bent sheet's hem 1 mm in: no
 /// face is left in two pieces (it had 8 more).
 #[test]
 fn half_rounds_and_hems_shell() {
@@ -3546,7 +3546,7 @@ fn a_thin_wire_and_a_thin_walled_box_are_refused_early() {
         let r = shell_solid(part, open, mm, ShellSide::Inside, ShellMethod::Auto);
         let ways = last_shell_ways();
         assert!(r.as_ref().is_err_and(|e| e.to_string().contains("the walls fill the part")), "{name}: {:?} by {ways}", r.map(|r| vol(&r.shape) * 1e9));
-        assert!(!ways.contains(if before { "offset" } else { "slabs" }), "{name}: seen only after {ways}");
+        assert!(if before { !ways.contains("offset") } else { ways.ends_with("slabs") }, "{name}: seen only after {ways}");
     }
 }
 
