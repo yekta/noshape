@@ -45,6 +45,7 @@ mod offset_loop;
 mod offset_open;
 mod offset_room;
 mod offset_tips;
+mod offset_untied;
 pub mod regions;
 pub mod select;
 pub mod shapes;

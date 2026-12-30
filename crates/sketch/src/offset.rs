@@ -79,7 +79,7 @@ fn frame(c: &Curve2, u: f64) -> (DVec2, DVec2) {
     (der[0], der[1].normalize_or_zero().perp())
 }
 
-fn exact(c: &Curve2) -> bool {
+pub(crate) fn exact(c: &Curve2) -> bool {
     matches!(c, Curve2::Line { .. } | Curve2::Arc { .. } | Curve2::Circle { .. })
 }
 
@@ -504,31 +504,36 @@ fn spline_runs(chain: &[Link], closed: bool, d: f64) -> Vec<Run> {
     if holds(&runs) {
         return runs;
     }
-    Way::FINE.into_iter().map(|way| runs_of(chain, closed, d, way)).find(|r| !r.is_empty() && holds(r)).unwrap_or(runs)
+    Way::FINE.into_iter().map(|way| runs_of(chain, closed, d, way, &[])).find(|r| !r.is_empty() && holds(r)).unwrap_or(runs)
 }
 
 /// The offset of a chain `d` to its left (negative: right), each corner outside it sharp, rounded where the two run on never meet.
 /// Empty when nothing of it is as far as `d` from the whole chain.
 pub(crate) fn offset_runs(chain: &[Link], closed: bool, d: f64) -> Vec<Run> {
+    offset_runs_rounded(chain, closed, d, &[])
+}
+
+/// With the corners after the links `rounded` rounded, as versions up to 0.4.120 made them beside a spline.
+pub(crate) fn offset_runs_rounded(chain: &[Link], closed: bool, d: f64, rounded: &[usize]) -> Vec<Run> {
     // (Just past the radius of a bend the fold is so small that its fitted pieces may miss their crossing: nothing closes.)
     let whole = |runs: &[Run]| !runs.is_empty() && (!closed || runs.iter().all(|r| r.closed));
-    let runs = runs_of(chain, closed, d, Way::PLAIN);
+    let runs = runs_of(chain, closed, d, Way::PLAIN, rounded);
     if whole(&runs) {
         return runs;
     }
-    let again = runs_of(chain, closed, d, Way::TO_CROSSINGS);
+    let again = runs_of(chain, closed, d, Way::TO_CROSSINGS, rounded);
     if runs.is_empty() || whole(&again) { again } else { runs }
 }
 
-fn runs_of(chain: &[Link], closed: bool, d: f64, way: Way) -> Vec<Run> {
-    let pieces = raw_pieces(chain, closed, d, way);
+fn runs_of(chain: &[Link], closed: bool, d: f64, way: Way, rounded: &[usize]) -> Vec<Run> {
+    let pieces = raw_pieces(chain, closed, d, way, rounded);
     // (The fitted pieces lie up to `FIT` off the true offset.)
     let far = d.abs() - 2.0 * fit_tol(d) - 1e-6 * d.abs();
     let links: Vec<Near> = chain.iter().map(|l| Near::new(&l.curve)).collect();
     let clear = |p: DVec2| links.iter().all(|l| l.closest(p).2 >= far);
     let caps: Vec<DVec2> = if closed { Vec::new() } else { chain_ends(chain).into() };
     // Where it runs into the offset on the chain's other side, it ends too.
-    let across = if chain.iter().all(|l| exact(&l.curve)) { Vec::new() } else { raw_pieces(chain, closed, -d, way) };
+    let across = if chain.iter().all(|l| exact(&l.curve)) { Vec::new() } else { raw_pieces(chain, closed, -d, way, rounded) };
     let other: Vec<Prepared> = across.iter().map(|p| Prepared::new(&p.curve)).collect();
     let beside_tip: Vec<DVec2> = chain
         .iter()
@@ -703,7 +708,7 @@ pub(crate) fn run_on_crossings(a: &Curve2, b: &Curve2) -> Vec<DVec2> {
 }
 
 /// Every link's own offset and the corners between them, uncut, in the chain's order.
-fn raw_pieces(chain: &[Link], closed: bool, d: f64, way: Way) -> Vec<Piece> {
+fn raw_pieces(chain: &[Link], closed: bool, d: f64, way: Way, rounded: &[usize]) -> Vec<Piece> {
     let mut lines: Vec<Vec<Piece>> = Vec::with_capacity(chain.len());
     for (n, l) in chain.iter().enumerate() {
         let own = if l.forward { d } else { -d };
@@ -753,7 +758,8 @@ fn raw_pieces(chain: &[Link], closed: bool, d: f64, way: Way) -> Vec<Piece> {
             _ => Some(RunOn::straight(from, ahead)),
         };
         let runs_on = (on(a, k, from, -n0.perp()), on(b, next, to, n1.perp()));
-        if !straight_back(n0, n1)
+        if !rounded.contains(&k)
+            && !straight_back(n0, n1)
             && let (Some(before), Some(after)) = runs_on
             && let Some(tip) = before.meets(&after)
         {

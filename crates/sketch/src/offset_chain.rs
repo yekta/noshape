@@ -25,7 +25,7 @@ pub(crate) struct ChainCopies {
     /// (curve, copy).
     copies: Vec<(EntityId, EntityId)>,
     /// The arcs round the outer corners, by the link before.
-    corners: Vec<(usize, EntityId)>,
+    pub corners: Vec<(usize, EntityId)>,
 }
 
 /// A chain's offset as it was last put in place: its distance, the chain's curves, the copies.

@@ -8,7 +8,7 @@ use crate::constraints::ConstraintKind;
 use crate::entities::Geometry;
 use crate::ids::EntityId;
 use crate::intersect::intersect;
-use crate::offset::{From, JOINT, Link, Near, NothingLeft, Piece, Run, along, offset_runs};
+use crate::offset::{From, JOINT, Link, Near, NothingLeft, Piece, Run, along, offset_runs, offset_runs_rounded};
 use crate::offset_chain::ChainCopies;
 use crate::offset_corner::{End, NewCorner};
 use crate::sketch::Sketch;
@@ -65,13 +65,12 @@ impl Sketch {
             if (was - now).abs() < ON || was.abs() < ON || now == 0.0 {
                 continue;
             }
-            let runs = offset_runs(&g.chain, g.round, was);
-            let on = self.pieces_on(&g, &runs);
+            let (runs, on, rounded) = self.runs_under(&g, was);
             // (Its curves have moved since: left to the solver.)
             if g.curves().any(|c| !on.iter().any(|o| o.0 == c)) {
                 continue;
             }
-            let after = offset_runs(&g.chain, g.round, now);
+            let after = offset_runs_rounded(&g.chain, g.round, now, &rounded);
             // (Past its centre a lone arc has none: left to the solver.)
             if g.chain.len() == 1 && after.is_empty() {
                 continue;
@@ -81,6 +80,21 @@ impl Sketch {
             any = true;
         }
         Ok(any)
+    }
+
+    /// The chain's offset at `d`, what lies on it ([`Self::pieces_on`]) and which of its corners are rounded there though they'd
+    /// be sharp today.
+    fn runs_under(&self, g: &ChainCopies, d: f64) -> (Vec<Run>, Vec<(EntityId, usize)>, Vec<usize>) {
+        let runs = offset_runs(&g.chain, g.round, d);
+        let on = self.pieces_on(g, &runs);
+        let all_on = |on: &[(EntityId, usize)]| g.curves().all(|c| on.iter().any(|o| o.0 == c));
+        if g.corners.is_empty() || all_on(&on) {
+            return (runs, on, Vec::new());
+        }
+        let rounded: Vec<usize> = g.corners.iter().map(|c| c.0).collect();
+        let round = offset_runs_rounded(&g.chain, g.round, d, &rounded);
+        let on_round = self.pieces_on(g, &round);
+        if all_on(&on_round) { (round, on_round, rounded) } else { (runs, on, Vec::new()) }
     }
 
     /// The curves that lie on the offset `runs` of `g`'s chain, and on which piece each does.
@@ -99,7 +113,7 @@ impl Sketch {
         let at = |g: ChainCopies| {
             let forward = if g.chain.iter().find(|l| l.id == g.master.0)?.forward { 1.0 } else { -1.0 };
             let d = forward * self.constraint(g.distance)?.hints.offset_side? * g.value;
-            let on = self.pieces_on(&g, &offset_runs(&g.chain, g.round, d));
+            let on = self.runs_under(&g, d).1;
             Some((g, on.into_iter().map(|o| o.0).collect()))
         };
         self.cut_chains().into_iter().filter_map(at).collect()
