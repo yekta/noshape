@@ -10,11 +10,7 @@ use noshape_units::ExprValue;
 
 /// A fresh input / option id suffix (the panel's ids are not names).
 pub fn rand_id() -> String {
-    use std::sync::atomic::{AtomicU64, Ordering};
-    use std::time::{SystemTime, UNIX_EPOCH};
-    static SEQ: AtomicU64 = AtomicU64::new(0);
-    let n = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos() as u64).unwrap_or(0);
-    format!("{:x}", (n ^ SEQ.fetch_add(1, Ordering::Relaxed)) & 0xffff_ffff_ffff)
+    format!("{:x}", crate::vs_config::unique_stamp() & 0xffff_ffff_ffff)
 }
 
 /// Configure Assembly ▾ / Add configuration input ▾: "List", "Checkbox"
