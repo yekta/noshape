@@ -1,20 +1,19 @@
-# design: current state (2026-12-30 09:35 UTC)
+# design: current state (2026-12-30 09:36 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
 ## 0. Now (before anything below)
 0.4.124 is cut at 17:00 UTC; what goes in must be queued by 13:00 UTC. The lead wants messages only for decisions, blockers, pictures, finished work.
-- **Queued, waiting to land**: 63b0b2d903 (list button's icon), 27583574cc (gap above the tabs, design-foot, stays as it is), 5906376abf (six points,
-  design-even). Landed: sha to the lead. Red: fix that first.
-- **Ground and planes' fills under the tabs** (clip B): worktree design-foot, branch agent/design-strip, d3b16338b7 on 27583574cc. The lead passed it, with
-  the cut at the panels' lower edge (done in the code: `view_in` gone, the view ends where the panels do). May be queued without asking once clippy
-  and tests pass and four new pictures (corner-planes, big-planes, light and dark) match B apart from the cut: then `git fetch`, rebase on origin/main
-  (`--onto` if 27583574cc has landed), guard, land.sh before 13:00 UTC, sha to the lead. one/strip/fetchcut.sh brings the pictures to one/pbig/C.
-- **Click targets, the ten look faults, qa's three additions, the lead's two follow-ups**: worktree design-next, branch agent/design-lit-3, d27bb4283d, not
-  built yet; the pictures of compare, hole callout, print and PDF come with it.
-- **Both run on spark in ticket 3548890** (~/tmp/design/lit/both.sh, output ~/tmp/design/both.out: "DONE-CUT", then "DONE-LIT"), behind qa's timing run.
-  2945982 and 3173489 stopped. 3173471 (base39) and 3173515 (aud38) would test old code: asked the lead to stop and queue them anew on main.
+- **Queued, waiting to land**: 63b0b2d903 (list button's icon), cf93b5abbc (design-foot: the gap above the tabs, d85ef6e4c3, and on it clip B:
+  ground and planes under the tabs, the model ends in line with the panels), 5906376abf (six points, design-even). Landed: sha to the lead.
+  Red: fix that first. If cf93b5abbc isn't in the queue at 10:00, run land.sh again from design-foot.
+- **Click targets, the ten look faults, qa's three additions, the lead's two follow-ups**: worktree design-next, branch agent/design-lit-3.
+  On spark, ticket 3634163 (~/tmp/design/lit/lit.sh, output ~/tmp/design/lit.out, ends "DONE-LIT"): check of all targets, app, pictures (shots-lit),
+  tests, clippy. On ymini2: feature-studio-ui's tests and clippy (~/noshape-host/agents/design-next/lit-small.log). Then: look at the pictures,
+  fix, pictures to the lead, queue (0.4.124 only if queued by 13:00 UTC). Squash message: one/msg-lit.txt, what to recheck: one/lists-1230.md.
+- **Once today's changes are on main**: one/main/base40.sh (all UI tests with New as the default) and one/main/aud40.sh (New against Classic for
+  speed, with pics38's screens) on spark with main's source in ~/agents/design-next/src-main; both pids to the lead.
 - Asked the lead: DRAWING-DIALOGS-ENGLISH after the click targets, or later?
 
 ## 1. Landed 29 and 30 Dec
