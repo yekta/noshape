@@ -3824,12 +3824,61 @@ fn a_views_change_configuration_goes_to_its_family(cx: &mut TestAppContext) {
     from_row(cx, its_row, large, "Huge");
     assert_eq!((shown(cx), rows(cx).len()), ([huge; 3].map(String::from), 1));
     each(cx, true, own);
+    // The replaced views have a row on top; undone they are the last of the one row (live hm1230-drw-replfront2).
+    let others = rows(cx)[0].iter().copied().filter(|v| *v != lone).collect::<Vec<_>>();
+    for (view, changed, kept) in [(lone, vec![lone], others.clone()), (base, others, vec![lone])] {
+        replace(cx, view, true);
+        assert_eq!(rows(cx), [changed.clone(), kept.clone()], "replaced");
+        cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+        draw(cx, window);
+        assert_eq!(rows(cx), [[kept, changed].concat()], "undone");
+    }
     each(cx, false, [(lone, [other; 3]), (base, [other; 3])]);
     let offers = |cx: &mut TestAppContext, view: ViewId| cx.update(|cx| {
         editor.read(cx).view_row_menu(view).iter().filter_map(|m| if let MenuEntry::Item { label, .. } = m { Some(label.to_string()) } else { None }).collect::<Vec<_>>()
     });
     assert_eq!(offers(cx, base), ["Properties...", "Replace...", "Delete"]);
     assert_eq!(offers(cx, projected), ["Properties...", "Delete"]);
+
+    // Live hm1230-drw-rowmulti: a right-click adds its row to the selected ones, whose menu has no Replace...; Delete
+    // takes them all, one Undo brings them back in their order with none selected, and Escape clears them.
+    let click = |cx: &mut TestAppContext, view: ViewId, button: gpui_kit::MouseButton, keys: Modifiers| {
+        draw(cx, window);
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let row = vcx.debug_bounds(Box::leak(format!("sheets-hover:dr-view-0-{}", view.0).into_boxed_str())).expect("the view's row");
+        vcx.simulate_mouse_down(row.center(), button, keys);
+        vcx.simulate_mouse_up(row.center(), button, keys);
+        draw(cx, window);
+    };
+    let selected = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).selection.clone());
+    let before = rows(cx);
+    let all = [Sel::View(base), Sel::View(lone), Sel::View(projected)];
+    let select_all = |cx: &mut TestAppContext| {
+        click(cx, base, gpui_kit::MouseButton::Left, Modifiers::default());
+        click(cx, lone, gpui_kit::MouseButton::Left, Modifiers::secondary_key());
+        assert_eq!(selected(cx), all[..2]);
+        click(cx, projected, gpui_kit::MouseButton::Right, Modifiers::default());
+        assert_eq!(selected(cx), all, "the right-clicked row joins them");
+    };
+    select_all(cx);
+    for view in [base, lone, projected] {
+        assert_eq!(offers(cx, view), ["Properties...", "Delete"]);
+    }
+    let menu = cx.update(|cx| crate::os_menu::open_menu(cx)).expect("the row's menu");
+    assert!(cx.update_window(window, |_, window, cx| menu.update(cx, |m, cx| m.choose("Delete", window, cx))).unwrap());
+    draw(cx, window);
+    assert!(cx.update(|cx| editor.read(cx).current_sheet().view(base).or(editor.read(cx).current_sheet().view(lone)).or(editor.read(cx).current_sheet().view(projected)).is_none()), "all deleted");
+    cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+    draw(cx, window);
+    assert_eq!((rows(cx), selected(cx)), (before, vec![]), "one Undo");
+    select_all(cx);
+    let escape = |cx: &mut TestAppContext| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+        draw(cx, window);
+        selected(cx).len()
+    };
+    assert_eq!([escape(cx), escape(cx)], [3, 0], "the first closes the menu");
 }
 
 /// A tooltip's text with line breaks measures as its widest line (a one-line measure panicked on them).
