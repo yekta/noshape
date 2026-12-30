@@ -670,18 +670,26 @@ pub fn display_name_computed(f: &Feature, shown: &dyn Fn(&str) -> Option<String>
     // (live: a new Measured variable reads "#? = ?"). A typed value shows evaluated in the document's units when the
     // caller can (live parity-open-1120 vl3: "#w = 30 mm" for #h * 3), else as typed.
     let typed = |id: &str| shown(id).or_else(|| f.params.expr(id).map(|e| e.text.clone()));
-    let value = if f.params.is("mode", "MEASURED") || f.params.is("mode", "TABLE") {
-        Some(shown("measuredValue").unwrap_or_else(|| "?".into()))
-    } else {
-        match f.params.get("variableType") {
-            Some(ParamValue::Enum(k)) if k == "ANGLE" => typed("angleValue"),
-            Some(ParamValue::Enum(k)) if k == "NUMBER" => typed("numberValue"),
-            Some(ParamValue::Enum(k)) if k == "ANY" => Some(f.params.text("anyValue").to_string()),
-            _ => typed("lengthValue"),
-        }
+    let value = match variable_value_param(f) {
+        Some("measuredValue") => Some(shown("measuredValue").unwrap_or_else(|| "?".into())),
+        Some(id) => typed(id),
+        None => Some(f.params.text("anyValue").to_string()),
     }
     .unwrap_or_default();
     format!("#{} = {}", if name.trim().is_empty() { "?" } else { name.trim() }, value.trim())
+}
+
+/// The parameter a Variable's row reads its value from (`None`: of type Any, its text).
+pub fn variable_value_param(f: &Feature) -> Option<&'static str> {
+    if f.params.is("mode", "MEASURED") || f.params.is("mode", "TABLE") {
+        return Some("measuredValue");
+    }
+    match f.params.get("variableType") {
+        Some(ParamValue::Enum(k)) if k == "ANGLE" => Some("angleValue"),
+        Some(ParamValue::Enum(k)) if k == "NUMBER" => Some("numberValue"),
+        Some(ParamValue::Enum(k)) if k == "ANY" => None,
+        _ => Some("lengthValue"),
+    }
 }
 
 /// hole.fs `getFeatureName`: "Ø 0.25 in ↧ 0.5 in", "M6x1 THRU",

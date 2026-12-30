@@ -3,6 +3,7 @@
 //! Save command, like Onshape); undo/redo, versions, branches and merges go
 //! through `noshape-store`.
 
+use crate::studio::{Visibility, VisibilityTargets};
 use anyhow::{Context as _, Result};
 use noshape_model::document::{Document, DocumentSettings, META_BLOB, Tab, TabContent, TabId};
 use noshape_model::partstudio::PartStudio;
@@ -178,6 +179,8 @@ pub struct Session {
     seen: MicroversionId,
     /// [`Session::hold_commits`]: the tabs (and settings) edited since, and the first edit's description.
     held: Option<Held>,
+    /// [`Session::draft_visibility`]: what each such Part Studio has stored.
+    drafted: Vec<(TabId, Visibility)>,
 }
 
 #[derive(Default)]
@@ -217,7 +220,7 @@ impl Session {
         if let Some(dir) = noshape_model::regen::crash_guard::dir() {
             note_open(dir, &path);
         }
-        Ok(Self { path, store, doc, branch, undo: UndoStack::new(branch).with_limit(500), viewing: None, active_tab: None, view_only: false, recovered: Vec::new(), protection_lifted: false, seen, held: None })
+        Ok(Self { path, store, doc, branch, undo: UndoStack::new(branch).with_limit(500), viewing: None, active_tab: None, view_only: false, recovered: Vec::new(), protection_lifted: false, seen, held: None, drafted: Vec::new() })
     }
 
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
@@ -241,7 +244,7 @@ impl Session {
         noshape_model::custom::register();
         // Undo works across sessions: rebuild the stack from the history.
         let undo = UndoStack::from_history(&store, branch, 500).unwrap_or_else(|_| UndoStack::new(branch).with_limit(500));
-        let mut s = Self { path, store, doc, branch, undo, viewing: None, active_tab: None, view_only: false, recovered: Vec::new(), protection_lifted: false, seen: head, held: None };
+        let mut s = Self { path, store, doc, branch, undo, viewing: None, active_tab: None, view_only: false, recovered: Vec::new(), protection_lifted: false, seen: head, held: None, drafted: Vec::new() };
         if let Some(dir) = markers {
             s.recovered = s.recover_crashed_features(dir);
             note_open(dir, &s.path);
@@ -517,22 +520,94 @@ impl Session {
             h.description.get_or_insert_with(|| description.to_string());
             return Ok(self.seen);
         }
-        let mut changes: Vec<(String, Option<Vec<u8>>)> = Vec::new();
-        for &t in tabs {
-            changes.push((Document::blob_name(t), self.doc.tab_blob(t)));
+        self.without_drafted(|s| {
+            let mut changes: Vec<(String, Option<Vec<u8>>)> = Vec::new();
+            for &t in tabs {
+                changes.push((Document::blob_name(t), s.doc.tab_blob(t)));
+            }
+            if settings {
+                changes.push((META_BLOB.to_string(), Some(s.doc.settings_blob())));
+            }
+            s.write(changes, description, undo)
+        })
+    }
+
+    /// Hides or shows planes for the open sketch of `tab`: seen in `doc`, stored only with the sketch (live
+    /// hm1229-var-insketch: ✓ stores both in one step; hm1229-var-insketch-cancel: ✗ takes it back). How they were
+    /// before and after, if that differs.
+    pub fn draft_visibility(&mut self, tab: TabId, t: &VisibilityTargets, hidden: bool) -> Option<(Visibility, Visibility)> {
+        if self.read_only() {
+            return None;
         }
-        if settings {
-            changes.push((META_BLOB.to_string(), Some(self.doc.settings_blob())));
+        let ps = studio_mut(&mut self.doc, tab)?;
+        let before = Visibility::of(ps, t);
+        crate::studio::set_visibility(ps, t, hidden);
+        let after = Visibility::of(ps, t);
+        if before == after {
+            return None;
         }
-        self.write(changes, description, undo)
+        self.drafted.push((tab, before.clone()));
+        Some((before, after))
+    }
+
+    /// Whether the open sketch of `tab` hid or showed any of `t`.
+    pub fn drafts_visibility(&self, tab: TabId, t: &VisibilityTargets) -> bool {
+        self.drafted.iter().any(|(d, v)| *d == tab && v.holds_any(t))
+    }
+
+    /// Undo or Redo in the sketch: hidden and shown as in `v`.
+    pub fn put_drafted_visibility(&mut self, tab: TabId, v: &Visibility) {
+        if let Some(ps) = studio_mut(&mut self.doc, tab) {
+            v.put(ps);
+        }
+    }
+
+    /// The next commit of `tab` stores what its sketch hid and showed.
+    pub fn keep_drafted_visibility(&mut self, tab: TabId) {
+        self.drafted.retain(|(t, _)| *t != tab);
+    }
+
+    /// What `tab`'s sketch hid and showed is as stored again.
+    pub fn drop_drafted_visibility(&mut self, tab: TabId) {
+        let Some(ps) = studio_mut(&mut self.doc, tab) else { return };
+        for (_, v) in self.drafted.iter().rev().filter(|(t, _)| *t == tab) {
+            v.put(ps);
+        }
+        self.drafted.retain(|(t, _)| *t != tab);
+    }
+
+    /// `f` on the document as it is stored: what open sketches hid and showed is put back after it.
+    fn without_drafted<R>(&mut self, f: impl FnOnce(&mut Self) -> R) -> R {
+        let drafted = std::mem::take(&mut self.drafted);
+        let mut shown = Vec::new();
+        for (tab, v) in &drafted {
+            if let Some(ps) = studio_mut(&mut self.doc, *tab) {
+                shown.push((*tab, v.now(ps)));
+            }
+        }
+        for (tab, v) in drafted.iter().rev() {
+            if let Some(ps) = studio_mut(&mut self.doc, *tab) {
+                v.put(ps);
+            }
+        }
+        let r = f(self);
+        self.drafted = shown.iter().filter_map(|(tab, v)| Some((*tab, v.now(studio_mut(&mut self.doc, *tab)?)))).collect();
+        for (tab, v) in &shown {
+            if let Some(ps) = studio_mut(&mut self.doc, *tab) {
+                v.put(ps);
+            }
+        }
+        r
     }
 
     /// Commit the whole document as an edit Ctrl+Z can't undo (deleting a
     /// tab, as in Onshape; history restores it).
     pub fn commit_all_not_undoable(&mut self, description: &str) -> Result<MicroversionId> {
         self.ensure_unprotected()?;
-        let changes = self.all_changes()?;
-        self.write(changes, description, Undo::No)
+        self.without_drafted(|s| {
+            let changes = s.all_changes()?;
+            s.write(changes, description, Undo::No)
+        })
     }
 
     /// Commit `changes` (an edit of `doc`) onto the branch head. A head
@@ -614,8 +689,10 @@ impl Session {
     /// foldered) is not undoable, as in Onshape.
     pub fn commit_all(&mut self, description: &str) -> Result<MicroversionId> {
         self.ensure_unprotected()?;
-        let changes = self.all_changes()?;
-        self.write(changes, description, Undo::Yes)
+        self.without_drafted(|s| {
+            let changes = s.all_changes()?;
+            s.write(changes, description, Undo::Yes)
+        })
     }
 
     /// Whether `changes` (against the head) touch nothing but the tab bar:
@@ -671,9 +748,11 @@ impl Session {
     }
 
     fn reload(&mut self, mv: MicroversionId) -> Result<()> {
-        self.doc = Document::from_blobs(&self.store.read_all(mv)?)?;
-        self.seen = mv;
-        Ok(())
+        self.without_drafted(|s| {
+            s.doc = Document::from_blobs(&s.store.read_all(mv)?)?;
+            s.seen = mv;
+            Ok(())
+        })
     }
 
     /// Edits undo/redo may revert from the active tab: those that changed
@@ -798,6 +877,7 @@ impl Session {
     /// [`Session::view_microversion`] with the state read already ([`Session::read_state`] of `at`: `mv`, or the
     /// head for the workspace).
     pub fn view_read(&mut self, mv: Option<MicroversionId>, at: MicroversionId, doc: Document) {
+        self.drafted.clear();
         self.doc = doc;
         self.seen = at;
         self.viewing = mv;
@@ -958,6 +1038,13 @@ impl Session {
             self.reload(outcome.microversion)?;
         }
         Ok(outcome)
+    }
+}
+
+fn studio_mut(doc: &mut Document, tab: TabId) -> Option<&mut PartStudio> {
+    match &mut doc.tab_mut(tab)?.content {
+        TabContent::PartStudio(ps) => Some(ps),
+        _ => None,
     }
 }
 
@@ -1428,6 +1515,51 @@ mod tests {
         b.commit(&[], true, "Edit description").unwrap();
         assert!(!a.sync_external().unwrap(), "a held edit is not reloaded away");
         assert_eq!(a.doc.settings.description, "Held in A");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Planes an open sketch hid are seen in the document but stored only when it is accepted: an edit, an Undo and a
+    /// read of the document meanwhile leave them out, and a cancel shows them again.
+    #[test]
+    fn planes_hidden_by_an_open_sketch_are_stored_only_with_it() {
+        use noshape_model::reference::{DatumPlane, Reference};
+        let dir = std::env::temp_dir().join(format!("noshape-session-drafted-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let path = dir.join("m.noshape");
+        let _ = std::fs::remove_file(&path);
+        let doc = Document::new();
+        let tab = doc.tabs.iter().find(|t| matches!(t.content, TabContent::PartStudio(_))).expect("a Part Studio").id;
+        let mut s = Session::create(&path, doc).unwrap();
+        let [top, front] = [DatumPlane::Top, DatumPlane::Front].map(Reference::Plane);
+        let targets = |p: &Reference| VisibilityTargets { defaults: vec![p.clone()], ..Default::default() };
+        let hidden = |d: &Document| match d.tab(tab).map(|t| &t.content) {
+            Some(TabContent::PartStudio(ps)) => ps.hidden_defaults.clone(),
+            _ => unreachable!(),
+        };
+        let stored = |s: &Session| hidden(&Session::read_state(&s.store, s.head().unwrap()).unwrap());
+        let hide_front = |s: &mut Session| {
+            s.edit_tab(tab, "Hide", |c| {
+                let TabContent::PartStudio(ps) = c else { unreachable!() };
+                crate::studio::set_visibility(ps, &targets(&front), true);
+            })
+            .unwrap();
+        };
+        assert!(s.draft_visibility(tab, &targets(&top), true).is_some());
+        assert!(s.draft_visibility(tab, &targets(&top), true).is_none(), "already hidden");
+        assert!(s.drafts_visibility(tab, &targets(&top)) && !s.drafts_visibility(tab, &targets(&front)));
+        assert_eq!((hidden(&s.doc), stored(&s), s.undo_len()), (vec![top.clone()], vec![], 0));
+        hide_front(&mut s);
+        assert_eq!((hidden(&s.doc).len(), stored(&s)), (2, vec![front.clone()]), "another edit stores its own only");
+        assert!(s.undo().unwrap());
+        assert_eq!((hidden(&s.doc), stored(&s)), (vec![top.clone()], vec![]), "after its Undo");
+        s.drop_drafted_visibility(tab);
+        assert_eq!(hidden(&s.doc), vec![], "cancelled");
+        s.draft_visibility(tab, &targets(&top), true);
+        s.keep_drafted_visibility(tab);
+        s.commit_step(&[tab], "Edit").unwrap();
+        assert_eq!((hidden(&s.doc), stored(&s)), (vec![top.clone()], vec![top.clone()]), "accepted");
+        assert!(s.undo().unwrap());
+        assert_eq!(hidden(&s.doc), vec![]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

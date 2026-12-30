@@ -2744,7 +2744,7 @@ impl PartStudioView {
     pub(super) fn toggle_default_planes(&mut self, cx: &mut Context<Self>) {
         let planes: Vec<Reference> = self.display.planes.iter().map(|p| p.reference.clone()).collect();
         let any_shown = self.display.planes.iter().any(|p| !p.hidden);
-        self.set_visibility(&planes, any_shown, cx);
+        self.hide_or_show(&planes, any_shown, true, cx);
     }
 
     /// Sketch menus' "Show all sketches": every hidden sketch shown.
@@ -3396,13 +3396,32 @@ impl PartStudioView {
 
     /// Hide or show parts, sketches, planes and default geometry.
     pub(super) fn set_visibility(&mut self, targets: &[Reference], hidden: bool, cx: &mut Context<Self>) {
+        self.hide_or_show(targets, hidden, false, cx);
+    }
+
+    /// `with_sketch`: in an open sketch it is the sketch's own, stored or cancelled with it (live hm1229-var-insketch
+    /// for P), as is a later change of the same planes.
+    fn hide_or_show(&mut self, targets: &[Reference], hidden: bool, with_sketch: bool, cx: &mut Context<Self>) {
         // A feature that made parts hides its parts; sketches, planes and
         // connectors hide themselves.
         let t = noshape_ops::studio::visibility_targets(targets, |f| self.display.bodies.iter().filter(|b| b.id.feature == f).map(|b| b.id.clone()).collect(), |r| self.body_of(r));
         if t.is_empty() {
             return;
         }
-        let undo_top = self.doc.read(cx).session.undo_tops().0;
+        let session = &self.doc.read(cx).session;
+        let undo_top = session.undo_tops().0;
+        if self.sketch.is_some() && self.edit.is_some() && !session.read_only() && (with_sketch || session.drafts_visibility(self.tab, &t)) {
+            let change = self.doc.update(cx, |doc, cx| {
+                cx.emit(crate::doc_model::DocEvent::TabChanged(self.tab));
+                doc.session.draft_visibility(self.tab, &t, hidden)
+            });
+            if let (Some((before, after)), Some(e)) = (change, &mut self.edit) {
+                e.history.planes_step(&e.dialog.read(cx).feature, before, after);
+                self.show_plane_visibility(cx);
+                cx.notify();
+            }
+            return;
+        }
         self.doc.update(cx, |doc, cx| {
             doc.edit_studio(self.tab, noshape_ops::studio::visibility_description(hidden), cx, |ps| noshape_ops::studio::set_visibility(ps, &t, hidden));
         });
@@ -3450,6 +3469,16 @@ impl PartStudioView {
             // Planes and the origin are baked into the built scene.
             self.rebuild_scene(cx);
         }
+    }
+
+    /// The planes drawn as the studio has them, without a regeneration.
+    pub(super) fn show_plane_visibility(&mut self, cx: &mut Context<Self>) {
+        let Some((own, features)) = self.studio(cx).map(|s| (s.hidden_defaults.clone(), s.features.iter().filter(|f| f.hidden).map(|f| f.id).collect::<Vec<_>>())) else { return };
+        for p in &mut std::sync::Arc::make_mut(&mut self.display).planes {
+            p.hidden = own.contains(&p.reference)
+                || matches!(&p.reference, Reference::FeaturePlane(f) | Reference::ConstructionPlane { feature: f, .. } if features.contains(f));
+        }
+        self.rebuild_scene(cx);
     }
 
     /// Shift+Y: show hidden selected items, otherwise every hidden part.
