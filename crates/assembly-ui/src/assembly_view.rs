@@ -8032,7 +8032,7 @@ impl AssemblyView {
         // its right edge (the overlay spans the pane too).
         // 14 px down as the Part Studio's (live VC8: the ▾ button at y 218 and its
         // menu at 246 in both).
-        let cube = div().absolute().top(noshape_ui::spaced(14.)).right(px(15.)).child(cube).into_any_element();
+        let cube = div().absolute().top(noshape_ui::spaced(14.)).right(noshape_ui::spaced(15.)).child(cube).into_any_element();
         crate::ui::beside_right_panel(self.pane_docked(), Some(cube), None).into_any_element()
     }
 
