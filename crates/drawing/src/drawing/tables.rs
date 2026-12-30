@@ -1038,26 +1038,33 @@ fn fixed_widths(table: &Table, data: &TableData, auto: Vec<f64>) -> Vec<f64> {
     auto.into_iter().enumerate().map(|(i, w)| data.width_factors.get(i).copied().flatten().map_or(w, |k| (k * h).max(25.4))).collect()
 }
 
-/// A hole table's body row, each further line of its text, and its columns' room beside the text, in text heights (live
-/// holetable-indicator-ansi, drw2-asbu-aux, oht-ht: rows 0.336 in, 0.4923 with two lines; "⌴⌀.551 ↧.197" 1.4404 wide).
+/// A hole table's body row and each further line of its text, in text heights (live
+/// holetable-indicator-ansi, drw2-asbu-aux, oht-ht: rows 0.336 in, 0.4923 with two lines).
 const HOLE_ROW: f64 = 1.8;
 const HOLE_LINE: f64 = 1.3022;
-const HOLE_ROOM: f64 = 0.4226;
+/// The advances live gives a Size column's symbols, in text heights (live2's three small hole tables: "⌀.315 ↧.236" 29.949 mm
+/// wide, "⌴⌀.433 ↧.157" 36.586, "⌵⌀.512 X 90.0°" 38.327).
+const HOLE_SYMBOLS: [(char, f64); 4] = [('⌀', 1.3165), ('↧', 1.2545), ('⌴', 2.1775), ('⌵', 2.219)];
 
 /// Live 2232's BOM columns: each as wide as its widest text (in its own weight) plus a third of its height and the
 /// padding on both sides, at least `min_col`.
 fn text_widths(table: &Table, data: &TableData) -> Vec<f64> {
     let mut w = vec![data.min_col; data.columns()];
     let pad = data.padding[0] * 2.0;
-    let room = if matches!(table.kind, TableKind::Hole { .. }) { HOLE_ROOM } else { 1.0 / 3.0 };
+    let symbols: &[(char, f64)] = if matches!(table.kind, TableKind::Hole { .. }) { &HOLE_SYMBOLS } else { &[] };
     let rows = data.all_rows();
     for (ri, row) in rows.iter().enumerate() {
         for (ci, c) in row.iter().enumerate().take(w.len()) {
             let h = cell_height(table, data, ri, ci);
             let f = table.cell_formats.iter().find(|s| s.row == ri && s.col == ci).map(|s| s.format.clone()).unwrap_or_else(|| data.default_format(ri, ci, rows.len()));
             let family = f.font.as_deref().unwrap_or(font::DEFAULT_FAMILY);
-            let text = c.lines().map(|l| font::text_width_font(l, h, family, f.bold, f.italic)).fold(0.0, f64::max);
-            w[ci] = w[ci].max(text + h * room + pad);
+            let symbol = |c: char| symbols.iter().find(|s| s.0 == c).map(|s| s.1);
+            let width = |l: &str| {
+                let letters: String = l.chars().filter(|&c| symbol(c).is_none()).collect();
+                font::text_width_font(&letters, h, family, f.bold, f.italic) + h * l.chars().filter_map(symbol).sum::<f64>()
+            };
+            let text = c.lines().map(width).fold(0.0, f64::max);
+            w[ci] = w[ci].max(text + h / 3.0 + pad);
         }
     }
     w
@@ -1479,12 +1486,16 @@ mod tests {
         let near = |a: &[f64], b: &[f64], tol: f64| a.len() == b.len() && a.iter().zip(b).all(|(a, b)| (a - b).abs() < tol);
         let (rows, cols) = sizes([["A1", "0.787", "2.165", "⌀.394 THRU", "1"], ["B1", "0.787", "0.591", "⌀.315 THRU\n⌴⌀.551 ↧.197", "1"]]);
         assert!(near(&rows, &[8.3312, 8.5344, 12.5036], 1e-3), "{rows:?}");
-        assert!(near(&cols, &[25.4, 25.4, 25.4, 36.586, 25.4], 0.06), "{cols:?}");
+        assert!(near(&cols, &[25.4, 25.4, 25.4, 36.586, 25.4], 0.02), "{cols:?}");
+        for (size, wide) in [("⌀.394 THRU", 28.969), ("⌀.315 ↧.236", 29.949), ("⌀.260 THRU\n⌴⌀.433 ↧.157", 36.586), ("⌀.260 THRU\n⌵⌀.512 X 90.0°", 38.327)] {
+            let (_, cols) = sizes([["A1", "0.787", "0.787", size, "1"], ["", "", "", "", ""]]);
+            assert!((cols[3] - wide).abs() < 0.02, "{size}: {} for {wide}", cols[3]);
+        }
         // dr454-hole-table's export (0.12 in letters): the rows of A2 and A3.
         let (rows, _) = sizes([["A2", "1.181", "0.394", "", ""], ["A3", "1.969", "0.394", "", ""]]);
         assert!(near(&rows, &[8.3312, 8.5657, 8.6072], 3e-3), "{rows:?}");
         let (_, cols) = sizes([["A1", "10.00", "10.00", "⌀5 THRU\n⌴⌀10 ↧5", "2"], ["A2", "30.00", "10.00", "", ""]]);
-        assert!(near(&cols, &[25.4, 25.4, 25.4, 26.979, 25.4], 0.06), "{cols:?}");
+        assert!(near(&cols, &[25.4, 25.4, 25.4, 26.979, 25.4], 0.02), "{cols:?}");
     }
 
     /// Live2 tables_live2_1013 (dw4-resized): a BOM column dragged narrower than its header wraps it inside the word
