@@ -274,13 +274,17 @@ Played with main's Offset (9f0eadd47c); live's two takes agree in each. All synt
   Cause: there the offset folds over by less than the fit's tolerance, so its two fitted pieces miss their crossing, no loop closes and all of it is dropped. Fix: where nothing
   is left, the crossing is looked for on the exact offset; every other offset is made as before. Two to six lobes and the lopsided loop are right from 1 % below the tightest
   bend's radius to 3 % above it, on every side with such a bend (451 distances), and an offset with really nothing left is still refused.
-- [ ] P2 **EXTRUDE-SPLIT-COPY-ONE-LOOP (core)** (side: ours, the same in v0.4.120; for 0.4.123; waits for live2's `ofsextr`, no code before it) an Extrude of the region inside an
+- [ ] P2 **EXTRUDE-SPLIT-COPY-ONE-LOOP (core)** (side: ours, the same in v0.4.120; waits for live2's take of a straight-sided copy, no code before it) an Extrude of the region inside an
   offset copy keeps ONE loop when a new distance splits the copy in several, and says it is fine. Two 30 mm squares joined by a neck 10 long and 6 wide, 1 mm inside: 1616 mm²; set
   to 4 mm the copy is two squares of 484 mm² and the Extrude takes one of them. A closed spline with a waist (60, 0) (45, 12) (22, 22) (2.5, 4) (-22, 22) (-45, 12) (-60, 0) and
   the same below, 1 mm -> 5 mm: one loop of 1080.5 mm² of two (3358.7 before). Back at 1 mm, or with Undo, the first volume returns. The whole sketch picked is right: it takes the
   ring between the curve and the copy.
   - **The error that stays:** an Extrude on the SECOND loop of that waist at 5 mm, the distance set to 1 mm, where the loops join: Error. Set back to 5 mm, where its loop is there
     again, it stays in Error; only Undo clears it. With the straight-sided shape it keeps going (v0.4.120 too).
+  - **Spline copies stay as they are** (lead, 12-30). live never splits one (`ofsextr`, `ofsextr2`): past its limit the last good copy stays, the dimension keeps the typed number, the
+    sketch warns "Offset failed. One spline generated multiple offset curves.", and the Extrude doesn't change. Ours splits it, and the Extrude can't tell then whether it was made
+    from the whole region or from one loop: the loop that keeps the old curves answers to the same name in both cases.
+  - **Straight-sided copies:** asked live2 (12-30) which pieces the Extrude keeps. If all: when no region has the picked name and several separate ones are each a part of it, take them all.
 
 ## lead 12-27: bugs from the user's agent modelling goggles in FeatureScript (0.4.113; next cut, none new in v0.4.118)
 
