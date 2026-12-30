@@ -734,7 +734,9 @@ impl Sketch {
             let based = self.endpoints(u).filter(|_| placed.is_empty()).and_then(|(s0, s1)| [s0, s1].into_iter().find(on_fixed));
             // (Else a line standing free on an arc keeps the arc: its free end takes the change, live2 hm1228-sk-slotbreak3.)
             let on_arc = if placed.is_empty() && held.is_empty() { self.end_on_an_arc(u, &neighbours) } else { None };
-            let anchor = if end_carried { self.endpoints(u).map(|(s0, _)| s0) } else { based.or(on_arc).or_else(|| self.anchor(u)) };
+            // (One lying apart keeps the end another curve is dimensioned from: live2 hm1229-dim-behindpp.)
+            let measured = if placed.is_empty() && neighbours.is_empty() { self.end_dimensioned_from(u, cons) } else { None };
+            let anchor = if end_carried { self.endpoints(u).map(|(s0, _)| s0) } else { based.or(on_arc).or(measured).or_else(|| self.anchor(u)) };
             let mut done = None;
             // Least change in its own terms: its length and direction kept,
             // then its length only (Parallel turns it, probe p11), then
@@ -1476,6 +1478,20 @@ impl Sketch {
         match (self.coincident_class(a).is_empty(), self.coincident_class(b).is_empty()) {
             (false, true) => Some(a),
             (true, false) => Some(b),
+            _ => None,
+        }
+    }
+
+    /// The one end of a line that a distance to other geometry starts at, its other end free.
+    fn end_dimensioned_from(&self, u: EntityId, cons: &[(crate::ids::ConstraintId, Vec<EntityId>)]) -> Option<EntityId> {
+        if self.kind(u) != Some(EntityKind::Line) {
+            return None;
+        }
+        let (a, b) = self.endpoints(u)?;
+        let measured = |p: EntityId| cons.iter().filter(|(_, us)| us.len() > 1).any(|(c, _)| matches!(self.constraint(*c).map(|k| &k.kind), Some(ConstraintKind::Distance { a, b, .. }) if *a == p || *b == p));
+        match (measured(a), measured(b)) {
+            (true, false) => Some(a),
+            (false, true) => Some(b),
             _ => None,
         }
     }
