@@ -9675,3 +9675,88 @@ fn a_configuration_variable_is_typed_in_the_configurations_box(cx: &mut TestAppC
         assert_eq!(shown(cx), (text.to_string(), Some(value.to_string())), "undo {undo}");
     }
 }
+
+/// The row over the BOM's table at every width of its panel, also in German (live hm1230-bomrow): nothing in it is cut or
+/// leaves; where "Add column" and ⋯ don't fit beside the type they stand on a line of their own, at its two ends.
+#[gpui::test]
+fn the_boms_top_row_takes_a_second_line_in_a_narrow_panel(cx: &mut TestAppContext) {
+    use gpui_kit::Modifiers;
+    const TEST: &str = "the_boms_top_row_takes_a_second_line_in_a_narrow_panel";
+    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
+        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+        return;
+    }
+    let path = pattern_document(cx, "bom-top-row");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update(|cx| view.update(cx, |v, _| v.panel = Some(super::SidePanel::Bom)));
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    cx.simulate_resize(size(px(1600.), px(900.)));
+    let new_look = noshape_ui::floating();
+    let side = if new_look { 12. } else { 6. };
+    let mut cuts = 0;
+    for lang in ["en", "de"] {
+        crate::i18n::set_current(lang);
+        let mut lines_before = 2;
+        let mut one_line_top = None;
+        let mut list_width = px(0.);
+        for width in [235., 260., 300., 340., 380., 420., 480., 717.] {
+            crate::ui::set_right_panel_w(width);
+            cx.update(|window, _| window.refresh());
+            draw(&mut cx, window);
+            let at = format!("{lang}, {width} px");
+            let [pane, more, list, add, caption] =
+                ["docked-pane", "bom-more", "bom-type", "bom-add-column", "bom-type-caption"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("{at}: {id}")));
+            println!("{at}: pane {pane:?} caption {caption:?} list {list:?} add {add:?} more {more:?}");
+            assert!((f32::from(pane.size.width) - width).abs() <= 1.5, "{at}: {pane:?}");
+            assert!((f32::from(pane.right() - more.right()) - side).abs() <= 1.5, "{at}: ⋯ at the right end: {more:?} in {pane:?}");
+            assert!(if lang == "en" { list.size.width == noshape_ui::text_width(120.) } else { list.size.width >= noshape_ui::text_width(120.) }, "{at}: {list:?}");
+            assert!(caption.left() >= pane.left() && caption.right() <= list.left() && list.right() < pane.right(), "{at}: {caption:?} {list:?}");
+            assert!(add.right() <= more.left() && (add.center().y - more.center().y).abs() <= px(1.), "{at}: {add:?} {more:?} on one line");
+            list_width = list.size.width;
+            let one_line = (add.center().y - list.center().y).abs() <= px(1.);
+            if one_line {
+                assert!(list.right() < add.left() && more.left() - add.right() <= px(9.), "{at}: {add:?} beside ⋯, right of {list:?}");
+                assert!(*one_line_top.get_or_insert(list.top()) == list.top(), "{at}: {list:?}");
+            } else {
+                assert!(add.top() >= list.bottom() - px(1.) && add.left() - pane.left() <= px(side + 2.), "{at}: {add:?} under {list:?}, at the left end");
+                let down = f32::from(add.center().y - list.center().y);
+                assert!(new_look || (down - 26.).abs() <= 1., "{at}: 26 px lower, not {down}");
+            }
+            let lines = if one_line { 1 } else { 2 };
+            assert!(lines <= lines_before, "{at}: a wider panel takes no more lines");
+            assert!(lang != "en" || (width > 340. || lines == 2) && (width < 420. || lines == 1), "{at}: {lines} lines");
+            assert!(width < 700. || lines == 1, "{at}: {lines} lines");
+            lines_before = lines;
+            // A cut caption shows all of it when hovered, a whole one nothing.
+            let text = crate::i18n::tr("BOM type:");
+            let whole = px(cx.update(|w, _| crate::ui::text_width(w, &text, f32::from(noshape_ui::text_step(14.))))) + noshape_ui::beside_search() + noshape_ui::spaced(10.);
+            let cut = whole > caption.size.width + px(1.);
+            assert!(!cut || (lang == "de" && width < 300.), "{at}: {caption:?} holds {whole:?}");
+            cuts += u32::from(cut);
+            cx.simulate_mouse_move(caption.center(), None, Modifiers::default());
+            cx.executor().advance_clock(std::time::Duration::from_millis(900));
+            draw(&mut cx, window);
+            draw(&mut cx, window);
+            assert_eq!(cx.debug_bounds("tip-text").is_some(), cut, "{at}: the caption's tooltip");
+            cx.simulate_mouse_move(gpui_kit::point(pane.center().x, pane.bottom() - px(40.)), None, Modifiers::default());
+            draw(&mut cx, window);
+            // Both open their menus where they stand now.
+            for (place, item) in [(add, "Mass"), (more, "Copy table")] {
+                cx.simulate_click(place.center(), Modifiers::default());
+                draw(&mut cx, window);
+                let labels = cx.update(|_, cx| crate::os_menu::open_labels(cx));
+                assert!(labels.iter().any(|l| l == item), "{at}: {item} in {labels:?}");
+                cx.simulate_click(gpui_kit::point(pane.center().x, pane.bottom() - px(40.)), Modifiers::default());
+                assert!(!cx.update(|_, cx| crate::os_menu::is_open(cx)), "{at}: a click beside the menu closes it");
+                draw(&mut cx, window);
+            }
+        }
+        // Its longest name keeps 6 px to the arrow.
+        for kind in ["Structured", "Flattened"] {
+            let text = crate::i18n::tr(kind);
+            let wide = px(cx.update(|w, _| crate::ui::text_width(w, &text, f32::from(noshape_ui::text_step(14.)))));
+            assert!(wide + noshape_ui::spaced(12.) + px(6. + 14.) <= list_width, "{lang}: {text} is {wide:?} wide in {list_width:?}");
+        }
+    }
+    assert!(cuts > 0, "German's caption is cut at the narrowest");
+}
