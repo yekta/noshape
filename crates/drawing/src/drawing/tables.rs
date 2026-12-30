@@ -1045,13 +1045,16 @@ const HOLE_LINE: f64 = 1.3022;
 /// The advances live gives a Size column's symbols, in text heights (live2's three small hole tables: "⌀.315 ↧.236" 29.949 mm
 /// wide, "⌴⌀.433 ↧.157" 36.586, "⌵⌀.512 X 90.0°" 38.327).
 const HOLE_SYMBOLS: [(char, f64); 4] = [('⌀', 1.3165), ('↧', 1.2545), ('⌴', 2.1775), ('⌵', 2.219)];
+/// How much wider live's letters are in a hole table than ours: scaled by the font's cap height (1462), not by its "A" (1468).
+/// (The same five widths: a line's length grows by it, "⌴⌀10 ↧5" to "⌴⌀.433 ↧.157".)
+const HOLE_LETTERS: f64 = 1468.0 / 1462.0;
 
 /// Live 2232's BOM columns: each as wide as its widest text (in its own weight) plus a third of its height and the
 /// padding on both sides, at least `min_col`.
 fn text_widths(table: &Table, data: &TableData) -> Vec<f64> {
     let mut w = vec![data.min_col; data.columns()];
     let pad = data.padding[0] * 2.0;
-    let symbols: &[(char, f64)] = if matches!(table.kind, TableKind::Hole { .. }) { &HOLE_SYMBOLS } else { &[] };
+    let (symbols, letter): (&[(char, f64)], f64) = if matches!(table.kind, TableKind::Hole { .. }) { (&HOLE_SYMBOLS, HOLE_LETTERS) } else { (&[], 1.0) };
     let rows = data.all_rows();
     for (ri, row) in rows.iter().enumerate() {
         for (ci, c) in row.iter().enumerate().take(w.len()) {
@@ -1061,7 +1064,7 @@ fn text_widths(table: &Table, data: &TableData) -> Vec<f64> {
             let symbol = |c: char| symbols.iter().find(|s| s.0 == c).map(|s| s.1);
             let width = |l: &str| {
                 let letters: String = l.chars().filter(|&c| symbol(c).is_none()).collect();
-                font::text_width_font(&letters, h, family, f.bold, f.italic) + h * l.chars().filter_map(symbol).sum::<f64>()
+                letter * font::text_width_font(&letters, h, family, f.bold, f.italic) + h * l.chars().filter_map(symbol).sum::<f64>()
             };
             let text = c.lines().map(width).fold(0.0, f64::max);
             w[ci] = w[ci].max(text + h / 3.0 + pad);
