@@ -1,27 +1,22 @@
-# design: current state (2026-12-30 19:20 UTC)
+# design: current state (2026-12-30 20:40 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
 ## 0. Now (before anything below)
 The lead wants messages only for blockers, pictures where something visible changed, and "queued". No reply needed otherwise.
-- **Click targets, first: on main before the 05:00 UTC release of 31 Dec.** Worktree design-next, branch agent/design-lit-3, 0c39f4ec93 (13 commits on
-  34343a9f34), all tests green, all pictures checked at 200 %. land.sh runs since 19:13. When queued: sha and pictures (one/pfin/shots, sheets one/pfin/g1-g4.png)
-  to the lead, with: no hidden button in the Features row, so its icons are at the end; live's Configurations box is 80 px high in assemblies too
-  (ASM-CONFIG-BOX-GROWS, psui); three small faults seen, fixed with the tolerance editor. After landing: tell look (fold_title, word_button, link_words).
-- **Names beside fields, right after it** (user: "Text is too close to the dropdown button. Have proper gaps"). Worktree design-gap, branch
-  agent/design-labelgap, one commit cec2019fa3 on 3663d65f55, green on the Mac. spark ticket 4158618: ~/tmp/design/gfin.out, ends "DONE-GFIN", pictures in
-  gfin/shots. Then: compare with pfin/shots at 200 % (no name that fitted before may be cut or wrap), rebase on the click targets, guard, land.sh; whole
-  windows of both Configurations panels (sw-cfg, sw-acfg; light and dark), a dialog title, Preferences and drawing properties to the lead with the sha.
-- **Tolerance editor** (DEFAULT-TOLERANCES-TABS-EMPTY, P3): worktree design-dialogs, branch agent/design-dtoltabs on cec2019fa3; behaves as live2 measured
-  (behaviours.md, "tolvs"). Type check and tests: unit design-dtolc on ymini2 -> one/dtolc.log, "DTOLC-DONE" (writes docs/AGENT_API.md there: copy it back).
-  Also in it: the empty Configurations panel's title 4 px lower, a space before "(not recommended)", Graphics preferences' swatches in line. These came after
-  the Mac's copy was made: check app, app-core, assembly-ui, part-studio-ui again. Then spark pictures: scenes in one/dt/scenes (they need a base with
-  live2's 7a500154d7, `ops` in a start).
-- **Tickets to tick when landed**: ASM-CONFIG-VARIABLE-NOT-TYPED, DEFAULT-TOLERANCES-SEARCH-LIST, IMPORT-DIALOG-CHECKBOXES-HIGH,
-  ADJUST-LINESTYLE-HINT-OVER-EDGE, INSERT-IMAGE-DONE-ON-PICTURE; then DEFAULT-TOLERANCES-TABS-EMPTY.
-- **After the click targets are on main**: rsync main to spark ~/agents/design-next/src-main, then two tickets, both pids to the lead:
-  one/main/base41.sh (all UI tests with New as the default, pics38's and scenes50's screens) and one/main/aud40.sh (New against Classic for speed).
+- **Click targets: landed** (b452920e, tickets ticked).
+- **Names beside fields and four small faults: on main before the 05:00 UTC release of 31 Dec (deadline about 01:00).** Worktree design-gap: 630fbaaaee
+  (the gap, agent/design-labelgap) and 8b9f5bb884 (small faults, agent/design-smallfaults) on b452920e. spark: 1,152 tests passed; pictures checked and with
+  the user. land.sh runs since 20:27 (one/landgap.log). Red only from waits that ran out (vibe2 short of memory): queue again at once from the same
+  worktree. Red from a small fault: land agent/design-labelgap alone, the gap is what the user waits for.
+- **Tolerance editor** (DEFAULT-TOLERANCES-TABS-EMPTY, P3): worktree design-dialogs, branch agent/design-dtoltabs, 4cc2071aa0 on 8b9f5bb884. Check on
+  ymini2 since 20:38: unit design-dtole, one/dtole.log, ends "RUN-ENDED" (compare docs/AGENT_API.md with the one it writes). Clean: sync spark
+  ~/agents/design-rows/src-dts, one/dts/commit.sums anew, ticket one/dts/dts.sh, pid to the lead; it also has the three pictures the lead misses (Where
+  used's "Results:", the Release dialog's Configuration icon, the repair bar). Then look at 200 %, land, tick, thank live2.
+- **Once the gap is on main**: rsync main to spark ~/agents/design-next/src-main, then two tickets, both pids to the lead: one/main/base41.sh (all UI
+  tests with New as the default, pics38's and scenes50's screens) and one/main/aud40.sh (New against Classic for speed).
+- **Then the Feature Studio tests**: design-next's fsn.tmp.sh on current main on ymini2 (workspace clippy, feature-studio-ui's tests).
 
 ## 1. Landed 29 and 30 Dec
 3f02304313, b4eec71682 (scratch-file guard), 41888bdf3b, 7e1e1bc5, e6a67c8e, 78719eb8, 542eb0bd16; the third change too.
