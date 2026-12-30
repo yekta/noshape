@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-29 12:12)
+# QA handoff (agent qa; current state only, updated 2026-12-30 03:57)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,21 +7,23 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (12-29 12:12 UTC)
+## START HERE (12-30 03:57 UTC)
 
-- **v0.4.122 is out** (11:32) and checked on the three systems. Everything about it: /root/qa-scratch/compat/checks-0.4.122.md (newest lines last), verdict-0.4.122.md. Sketch Offset there: 58 of 72 right.
-- **The lead's order now** (11:52, 12:07):
-  1. The last 0.4.122 recordings (vibe2, unit qa-recs-early) and one more install check on ymini2 (unit qa-mac122): write only if something fails.
-  2. The 72 Offset cases on the 0.4.123 candidate, reported next to 58: /root/qa-scratch/for-core/offsweep.py.
-  3. **Every dialog, panel and menu on main for 0.4.123** (running). Not yet Drawing properties, Mass, Measure and help: design's stack changes them; open those again once it has landed (design.md section 3).
-  4. The New look run again (below), with a new app on spark: ~/keep/qa/apps/main9f434ac4 (bin/sparkapp.sh). Results so far are of main7200a8fe: 171 of 2326 played, 11 DIFFERS to score.
-- **For the 0.4.123 candidate** (compat/items-0.4.123.txt): the user's paper clip once more, this machine or vibe2 only (bin/clipwidths.py, clipmesh.py; on main 14 of 14 widths are right, 12-29 12:06); the edited crossing spline in the app, other side, 2 and 5 mm (offcrossui.py misses the label on side -1); fillets; the Offset tickets; the arrow's saved value.
-- **How the dialogs are checked:** /root/qa-scratch/dlg123. inv.py lists every tool, right-click and button the recordings open (408, inv.json); `lanes.sh <debug app> <starts.json> <look> <height> <out> <first display> <lanes>` opens each and keeps its picture and boxes; `judge.py <out> [<older app's out>]` names clickable things under 20 px, cut by the window or on top of each other, new ones only; `sheet.py <out> <sheets>` packs what each drew on sheets to look at. The older app is /root/tmp/qa/green44b25a65 (0.4.122's code). What opens only from inside a dialog (left.json) is covered by the recordings of the New look run.
-- **Count again** (psui's readfail fix 213c0cf93c): cfg-mass4, cfginst, asm41-planar, slidersign-facing, hm1225-asm-parallel-limits2, ev1214-asm-drag-part2-held-over-empty. Never count: drag16-asm-revolute, ea167-drag-rim, hm1227-asm-chgcfg-large, hm1227-asm-slidersign-facing before that fix, hm1226-pocket-corner, editlate t1/t2 and -editlate2 from s163, -editlate5 from s164, tworefs/tworefsb steps 90 and 105.
-- A closed slot path with sizes of its own never moves (ours moving is a miss); without sizes it moves in live too.
-- **Memory:** command-line checks here in a scope of 4 GB without swap, apps 9 GB; pause under 6 GB free. vibe2: 3 apps wide, new ticket only with 8 GB free, stop at 84 % disk.
-- Private documents: this machine and vibe2 only (hat8, hat15, hat15b, dock, the paper clip and the others in ~/lead-private), mode 700, never edited in place.
-- The alert waiter is bin/nextalert.sh in the background, started again after each firing. Still by hand: the "by hand" rows of checks-0.4.122.md, takes for the 5 menu gaps, `p1check.sh ... left` (unit qa-left), Mac mini fine mesh (vibe2 ~/tmp/qa/finemesh.py).
+- **0.4.123 is 9b98649263** (verdict GO 03:50, CI green, cut at 04:57). Everything about it: /root/qa-scratch/compat/checks-0.4.122.md (newest lines last), verdict-0.4.123.md. 33cafe0e78 was stopped: SKETCH-OFFSET-TAKES-PLAIN-CIRCLE.
+- **When 0.4.123 is out** (the lead says so): install and update on the three systems, then the published build against v0.4.122 on the saved documents.
+- **For 0.4.124 (17:00), on the newest green** (first e6575cd47c, /root/tmp/qa/greene6575cd4.s):
+  1. core's Offset fix, as soon as it is on main: ev1215-probe-offset-click-space-c-polygon-circle-plain t1, t2 first, then ev1214-probe-sketch-offset-how (s41 to s49 the construction circle), pick-hexagon, space-a and -c takes, a line ending on a normal circle,
+     the 72 offsets (for-core/offsweep.py) and 25 copies (bin/offtrim.py, bin/splitcheck.py).
+  2. psui's Dimension on the Origin (0b38ffe98c): hm1223-userflow6 s416 to s430, the hm1229-dim-origin takes; steps TICKETS names pass when ours takes the Origin. Running: units qa-l1 to qa-l4, results tmp-dblfix/e657.
+  3. skasm's driven dimensions after a variable's change (426d5e5c52): hm1229-dim-drivenopen, hm1229-var takes. Next in unit qa-e657set, results tmp-dblfix/e657v.
+  4. New against Classic without a graphics card (look's shadows 9eb62eb6): spark, unit qa-nl60, 62 recordings; newlook/whole/stepframe.py compares first frames, before it (main9f434ac4) both looks summed 23.1 and 22.9 s over 2,349 steps.
+  5. Then what lands: typed sizes, Properties…, the Shell stack, design's third change (its Hatch, DXF, Tabs, BOM and image picker tickets).
+- **Not evaluated yet:** vibe2's 104 replays on main54c3f024 (72 off beyond known causes; 225 of 329 not played). vibe2's slot is bool's this morning.
+- One take: `bash bin/lane.sh <unit> <display> <out> <take…>` (own unit, 9 GB); `python3 bin/restdiff.py <ours json>` lists every later difference.
+- **Never count:** drag16-asm-revolute, ea167-drag-rim, hm1227-asm-chgcfg-large, hm1226-pocket-corner, hm1227-ptvert4 s45 and s72. A closed slot path with sizes of its own never moves; without sizes it moves in live too.
+- **Memory:** command-line checks here in a scope of 4 GB without swap, apps 9 GB; pause under 6 GB free. vibe2: 3 apps wide, a new ticket only with 8 GB free, stop under 35 GB free disk.
+- Private documents: this machine and vibe2 only, mode 700, never edited in place.
+- The alert waiter is bin/nextalert.sh in the background, started again after each firing.
 
 ## Before New becomes the default: the whole-app check (plan, 12-28 07:46; replaces 12-27's)
 Starts when design's pieces, switch and even are on main and that green is built. New and Classic are the same build, so only the look differs. Scripts and lists:
