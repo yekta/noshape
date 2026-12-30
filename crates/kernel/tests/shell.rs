@@ -993,12 +993,16 @@ fn an_outward_wall_goes_on_past_a_smooth_opening_as_live() {
 /// A plate with rounded edges and twelve holes, `dimples` cut in it, and its bottom's faces: an outward Shell opened
 /// there has its walls go on past the opening.
 fn dimpled_plate(dimples: &[&Shape]) -> (Shape, Vec<Shape>) {
+    drilled_plate(4, 3, dimples)
+}
+
+fn drilled_plate(across: usize, up: usize, dimples: &[&Shape]) -> (Shape, Vec<Shape>) {
     let b = bx([0.0; 3], [0.12, 0.08, 0.012]);
     let round = fillet(&b, &edges_where(&b, |i| (i.start.z - i.end.z).abs() > 0.005), 0.003).unwrap().shape;
     let mut s = fillet(&round, &edges_where(&round, |i| i.start.z.abs() < 1e-9 && i.end.z.abs() < 1e-9), 0.003).unwrap().shape;
-    for k in 0..12 {
-        let (i, j) = ((k % 4) as f64, (k / 4) as f64);
-        s = cut(&s, &cyl_z(0.008 + 0.026 * (i + 0.5), 0.008 + 0.064 / 3.0 * (j + 0.5), -0.001, 0.002, 0.014)).unwrap().shape;
+    for k in 0..across * up {
+        let (i, j) = ((k % across) as f64, (k / across) as f64);
+        s = cut(&s, &cyl_z(0.008 + 0.104 / across as f64 * (i + 0.5), 0.008 + 0.064 / up as f64 * (j + 0.5), -0.001, 0.002, 0.014)).unwrap().shape;
     }
     for d in dimples {
         s = cut(&s, d).unwrap().shape;
@@ -1044,6 +1048,90 @@ fn an_outward_wall_whose_offsets_fail_is_left_to_the_slabs_soon() {
     assert!(last_shell_ways().contains("slabs"), "{}", last_shell_ways());
     let steps = last_sheet_work();
     assert!((1..15_000).contains(&steps), "{steps} steps");
+}
+
+/// A face with many holes costs an outward wall few steps, whether its faces' offsets make the body (the volume worked out
+/// by hand) or fail and leave it to the slabs (cf-point-pattern took half as long again as before).
+#[test]
+fn a_face_with_forty_holes_costs_an_outward_wall_little() {
+    set_working_scale(1000.0).unwrap();
+    let (s, bottom) = drilled_plate(8, 5, &[]);
+    let r = shell_solid(&s, &bottom, 0.001, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+    let (v, steps) = (vol(&r) * 1e9, last_sheet_work());
+    assert!(r.is_valid() && (v - 20115.0766).abs() < 0.01, "{v}");
+    assert!(!last_shell_ways().contains("slabs") && steps < 130_000, "{}, {steps} steps", last_shell_ways());
+}
+
+#[test]
+#[ignore = "T2: ~30 s"]
+fn a_face_with_forty_holes_is_left_to_the_slabs_soon() {
+    set_working_scale(1000.0).unwrap();
+    let top = DVec3::new(0.06, 0.04, 0.012);
+    let ball = make_sphere(&Plane::from_normal(top, DVec3::Z), 0.0015, std::f64::consts::TAU).unwrap();
+    let deep = transform(&ball, &Transform::ScaleXyz { center: top, factors: DVec3::new(1.0, 1.0, 2.0) }, true).unwrap().shape;
+    let (s, bottom) = drilled_plate(8, 5, &[&deep]);
+    let _ = shell_solid(&s, &bottom, 0.001, ShellSide::Outside, ShellMethod::Auto);
+    let steps = last_sheet_work();
+    assert!(last_shell_ways().contains("slabs") && (1..40_000).contains(&steps), "{}, {steps} steps", last_shell_ways());
+}
+
+/// A chain wheel (8 mm pitch, 5 mm rollers, 2.8 mm thick, its teeth's sides rounded off 8 mm): with 16 teeth
+/// c2-config-parts-sprockets' part, 3,302.361 mm³.
+fn chain_wheel(teeth: usize) -> Shape {
+    use std::f64::consts::TAU;
+    let mm = 1e-3;
+    let step = TAU / teeth as f64;
+    let pitch = 4.0 / (0.5 * step).sin();
+    let (tip, roller, flank) = (pitch + 1.5, 2.525, 10.8);
+    // One tooth along +x: its side leaves the roller's arc smoothly and runs to the tip.
+    let gap = DVec2::from_angle(0.5 * step) * pitch;
+    let from = gap - DVec2::from_angle(0.5 * step + 67.1875_f64.to_radians()) * (roller + flank);
+    let foot = from + (gap - from) * (flank / (roller + flank));
+    let x = (tip * tip - flank * flank + from.length_squared()) / (2.0 * from.length());
+    let peak = from.normalize() * x + from.normalize().perp() * (tip * tip - x * x).sqrt();
+    let on_flank = from + ((foot + peak) * 0.5 - from).normalize() * flank;
+    let mirrored = |p: DVec2| DVec2::new(p.x, -p.y);
+    let mut outline = Vec::new();
+    for k in 0..teeth {
+        let at = |p: DVec2| DVec2::from_angle(k as f64 * step).rotate(p) * mm;
+        outline.push(Segment2d::Arc3 { a: at(mirrored(foot)), mid: at(mirrored(on_flank)), b: at(mirrored(peak)) });
+        outline.push(Segment2d::Arc3 { a: at(mirrored(peak)), mid: at(DVec2::X * tip), b: at(peak) });
+        outline.push(Segment2d::Arc3 { a: at(peak), mid: at(on_flank), b: at(foot) });
+        let next = DVec2::from_angle(step).rotate(mirrored(foot));
+        outline.push(Segment2d::Arc3 { a: at(foot), mid: at(gap.normalize() * (pitch - roller)), b: at(next) });
+    }
+    let flat = extrude(&make_face_2d(&Plane::from_normal(DVec3::Z * -2.0 * mm, DVec3::Z), &outline, &[]).unwrap(), DVec3::Z * 4.0 * mm).unwrap().shape;
+    let (inner, past) = (pitch - 2.444414, tip + 1.0);
+    let high = |r: f64| (64.0 - (r - inner) * (r - inner)).sqrt() - 6.6;
+    let p = |r: f64, z: f64| DVec2::new(r, z) * mm;
+    let half = [
+        Segment2d::Line { a: p(0.0, -1.4), b: p(inner, -1.4) },
+        Segment2d::Arc3 { a: p(inner, -1.4), mid: p(0.5 * (inner + past), -high(0.5 * (inner + past))), b: p(past, -high(past)) },
+        Segment2d::Line { a: p(past, -high(past)), b: p(past, high(past)) },
+        Segment2d::Arc3 { a: p(past, high(past)), mid: p(0.5 * (inner + past), high(0.5 * (inner + past))), b: p(inner, 1.4) },
+        Segment2d::Line { a: p(inner, 1.4), b: p(0.0, 1.4) },
+        Segment2d::Line { a: p(0.0, 1.4), b: p(0.0, -1.4) },
+    ];
+    let upright = Plane::new(DVec3::ZERO, -DVec3::Y, DVec3::X);
+    let turned = revolve(&make_face_2d(&upright, &half, &[]).unwrap(), DVec3::ZERO, DVec3::Z, TAU).unwrap().shape;
+    common(&turned, &flat).unwrap().shape
+}
+
+/// Outward the slabs of a chain wheel's tooth asked OCCT for 2 GB of point grids on each thread (7 to 9 GB in all, 170 s and
+/// more), and no body came of it. Its faces' offset sheets build the wall, so that fuse isn't begun.
+#[test]
+#[ignore = "T2: ~80 s"]
+fn an_outward_wall_of_a_chain_wheel_is_built_without_the_slabs_memory() {
+    set_working_scale(1000.0).unwrap();
+    let wheel = chain_wheel(16);
+    assert!((vol(&wheel) * 1e9 - 3302.361).abs() < 0.01, "{}", vol(&wheel) * 1e9);
+    let tip = faces_where(&wheel, |c| c.x > 0.0219 && c.y.abs() < 1e-4);
+    assert_eq!(tip.len(), 1);
+    let r = shell_solid(&wheel, &tip, 0.001, ShellSide::Outside, ShellMethod::Auto).unwrap().shape;
+    assert!(r.is_valid());
+    let (v, steps) = (vol(&r) * 1e9, last_sheet_work());
+    assert!((v - 3204.7405).abs() < 0.05, "{v}");
+    assert!(steps < 2_500_000, "{steps} steps");
 }
 
 /// Three walls meet up to 1.73 times their thickness from a corner: no sign of a wall too thick, whose body then came from

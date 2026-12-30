@@ -3571,6 +3571,9 @@ constexpr uint64_t OFFSET_EXACT     = 15000;    // its exact searches where an e
 constexpr uint64_t POCKET_WORK      = 1500000;  // the pocket cut a slab at a time: 0.1 M
 constexpr uint64_t POCKET_GROWN     = 250000;   // the pocket grown from the openings: none of them builds so
 constexpr uint64_t OUTER_SLABS_WORK = 14000000; // the slabs outward, their fuse and all after it: 9.1 M
+// Outward the slabs' fuse isn't begun when OCCT would keep more than this for each thread, in bytes: the sprocket's 2.2 GB
+// a thread ended in no body after 170 s and 7 to 9 GB; the walls the slabs do build outward ask for 0.7 GB at most.
+constexpr double   SLAB_GRIDS = 1.5e9;
 constexpr uint64_t SLABS_AFTER_OFFSET = 2000000; // the same once the offset ran out of its steps: none of them builds so
 
 void say_work(const char* what, const ScopedWork& work)
@@ -3620,6 +3623,42 @@ private:
 // by_slabs_retried), and how many were built.
 thread_local bool t_slab_overshoot = false;
 thread_local int  t_simple_slabs   = 0;
+// The slabs' fuse outward left undone for the memory its point grids would take: the faces' offset sheets instead.
+thread_local bool t_slab_grids = false;
+// What one thread of OCCT's pair checks keeps for these shapes, in bytes: for each free-form face a grid of its points to
+// project on (Extrema_GenExtPS, 256 bytes a point), kept until the last pair is done.
+static double point_grids(const ShapeList& shapes)
+{
+  // (The grid's lines: at least 44, and `degree` of them in each span of the knots.)
+  const auto lines = [](const NCollection_Array1<double>& knots, int degree, double from, double to) {
+    int spans = 0;
+    for (int i = knots.Lower(); i < knots.Upper(); ++i)
+      if (knots(i) < to - 1e-9 && knots(i + 1) > from + 1e-9)
+        ++spans;
+    return std::max(44, spans * std::max(degree, 1) + 1);
+  };
+  ShapeIMap faces;
+  for (const TopoDS_Shape& s : shapes)
+    for (TopExp_Explorer x(s, TopAbs_FACE); x.More(); x.Next())
+      faces.Add(x.Current());
+  double points = 0;
+  for (int i = 1; i <= faces.Extent(); ++i)
+  {
+    const BRepAdaptor_Surface f(TopoDS::Face(faces(i)));
+    if (f.GetType() <= GeomAbs_Torus)
+      continue;
+    if (f.GetType() != GeomAbs_BSplineSurface)
+    {
+      points += 32 * 32;
+      continue;
+    }
+    const occ::handle<Geom_BSplineSurface> b = f.BSpline();
+    points += double(lines(b->UKnots(), b->UDegree(), f.FirstUParameter(), f.LastUParameter()))
+              * lines(b->VKnots(), b->VDegree(), f.FirstVParameter(), f.LastVParameter());
+  }
+  return points * 256;
+}
+
 // by_slabs_retried's plain attempt: whether a free-form face had a simple slab, and the slabs' fuse was done.
 thread_local bool t_slab_free_form = false;
 thread_local bool t_slab_fused     = false;
@@ -16628,6 +16667,14 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       // 23-31 s and short of a slab). Fewer with free-form ones: OCCT's at once (ours declined each such fuse of the
       // shell corpus, after up to 5.3 s: abf39e20's 40 slabs).
       const bool       many = tools.Extent() >= 64 && t_slab_free_form;
+      if (sign > 0)
+      {
+        const double grids = point_grids(tools);
+        if (dbg)
+          std::fprintf(stderr, "slabs: %d of them, point grids %.0f MB a thread\n", tools.Extent(), grids / 1e6);
+        if (grids > SLAB_GRIDS)
+          return t_slab_grids = true, false;
+      }
       const QuickWhich own  = t_slab_free_form && which == QuickWhich::Either ? QuickWhich::Occt : which;
       const bool       one  = !many && quick_boolean(0, first, rest, bop_parallel(), fu_out, fu_hist, true, own);
       // (Fewer, OCCT's one fuse failing: no fuse two at a time, which failed too on each such Shell of qa's
@@ -18447,6 +18494,7 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   // (The faces' offset sheets: where an offset folds or a tube is free-form before the ways that lose
   // such a face, else after them all; without the sheets that bound no cavity as soon as that may help.)
   SheetTries sheets_left;
+  t_slab_grids = false;
   bool offset_spent = false;
   // (Outward only by a face its neighbour runs into smoothly, a filleted edge's: the wall ends in a flat rim from that edge
   // out, past the opening (live: a box's bottom edges filleted, 7001.2182 mm3), where the slabs cut it off. Before them,
@@ -18456,13 +18504,14 @@ OpOut op_shell_solid_unbudgeted(const OcShape& solid, const OcShapeList& faces, 
   // (And by a sharp corner where a hollow wall runs on bent: a waisted turned block's lacked 42 of 1137 mm3 by the slabs.)
   const bool bent_corner = outward && method == 0 && !removed.empty() && !past_opening && corner_runs_on_bent(base, removed, thickness);
   const auto by_sheets = [&](SheetTry which, uint64_t limit = SHEET_WORK) {
-    if (outward && method != 5 && (!(past_opening || bent_corner) || which != SheetTry::Late || std::exchange(rims_tried, true)))
+    if (outward && method != 5 && !t_slab_grids
+        && (!(past_opening || bent_corner) || which != SheetTry::Late || std::exchange(rims_tried, true)))
       return false;
     std::vector<std::pair<TopoDS_Shape, TopoDS_Shape>> from;
     std::string                                        why;
     // (Bounded by its steps, the same on any machine: a free-form tube's Shell takes 11 s on a Mac, over the budget's 30
     // on a slow one, main's CI on Windows; its time is its own, 300 s only a hang guard.)
-    const ScopedWork work(outward && method != 5 ? RIM_WORK : sheets_left.large ? std::min(limit, LARGE_SHEET_WORK) : limit);
+    const ScopedWork work(outward && method != 5 && !t_slab_grids ? RIM_WORK : sheets_left.large ? std::min(limit, LARGE_SHEET_WORK) : limit);
     if ((outward && method != 5) || sheets_left.large)
       sheets_left.making = SHEETS_MAKING;
     const SheetTries before = sheets_left;
