@@ -3551,21 +3551,22 @@ fn a_thin_wire_and_a_thin_walled_box_are_refused_early() {
 }
 
 /// A drafted housing (qa's c2-housing-draft) opened at its bottom: its 60 slabs' edges run along one another, no union of
-/// them builds. Said once the edges are cut (47,736 steps on Linux), not after the faces (3,319,597); then its faces' offset
-/// sheets build it (1,375,217 steps; right by points).
+/// them builds, and its faces' offset sheets leave walls up to 1.5 mm thick beside its four lugs where 1 mm was asked (3.1 mm3
+/// a lug): refused until those hollows are cut too (SHELL-DRAFTED-HOUSING-LUGS). A build of 12-28 said 1,125.1279 mm3.
 #[test]
 #[ignore = "T2: ~45 s"]
-fn a_drafted_housing_opens_at_its_bottom_once_its_slabs_are_given_up() {
-    const HOUSING_WORK: u64 = 2_400_000;
+fn a_drafted_housing_isnt_opened_at_its_bottom_with_walls_too_thick() {
+    const HOUSING_WORK: u64 = 2_600_000;
     set_working_scale(1000.0).unwrap();
     let part = read_brep(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/shell/housing-draft-input.brep")).unwrap();
     let open = [part.faces()[6].clone()];
     let shelled = || shell_solid(&part, &open, 1e-3, ShellSide::Inside, ShellMethod::Auto);
     let (r, steps) = with_blend_budget(600.0, || with_work_counted("the housing's Shell", HOUSING_WORK, shelled));
-    let r = r.unwrap_or_else(|e| panic!("{e} by {}, {steps} steps", last_shell_ways())).shape;
-    let v = vol(&r) * 1e9;
-    assert!(r.is_valid() && (v - 1125.1279).abs() < 0.02, "{v} mm3 by {}", last_shell_ways());
-    assert!(last_shell_ways().contains("slabs"), "by {}", last_shell_ways());
+    let ways = last_shell_ways();
+    if let Ok(r) = r {
+        panic!("{} mm3 by {ways}: look at the walls beside its lugs", vol(&r.shape) * 1e9);
+    }
+    assert!(ways.contains("slabs") && steps <= HOUSING_WORK, "{steps} steps by {ways}");
 }
 
 /// The same housing opened at its lug's side: the lug's cones have left-handed frames, and OCCT offsets those to the wrong side.
