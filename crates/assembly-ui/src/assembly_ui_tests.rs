@@ -9402,6 +9402,7 @@ fn the_strip_follows_the_edge_of_the_open_panel(cx: &mut TestAppContext) {
         assert!(near(f32::from(pane.left() - strip.right()), gap), "{at}: {strip:?} at {pane:?}");
         assert!(strip.left() >= px(list), "{at}: {strip:?} over the list, {list} px wide");
         assert!(near(graphics, f32::from(pane.left()) - 5.) && bar.right() <= pane.left(), "{at}: the graphics end at {graphics}, {bar:?}, beside {pane:?}");
+        assert!(!noshape_ui::floating() || near(f32::from(bar.right()), f32::from(strip.right())), "{at}: {bar:?} not under {strip:?}");
         f32::from(pane.size.width)
     };
     let toggle_each = |cx: &mut gpui_kit::VisualTestContext, at: &str| {
