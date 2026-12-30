@@ -30,18 +30,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-30 04:00 UTC; older history: git log of this file)
+## NOW (12-30 05:48 UTC; older history: git log of this file)
 - **On main since the 12-29 list:** psui-toolhelp 03263b59bd, the dimension on the Origin 0b38ffe98c (0.4.124). Properties… of a linked assembly and Replicate's message 6d6cb4fa.
-- **P0, first of all: ASM-PANEL-STRIP-DRAGGED** (the strip beside an assembly's right panel; also every other studio's), worktree and branch psui-strip, parked, tests written: one shared
-  layout, app-core `beside_right_panel` / `graphics_share` / `right_share`. Third run (compiles first) pid 14691: ymini agents/psui-fsk9/strip st1.sh, out/st1.log "ST1-DONE" (own tests, red without the fix, clippy, six full crates). Pictures:
-  spark ~/tmp/psui/strip shots3.sh ("SHOTS3-DONE", pics/; take psui-strip-shots). Then rebase, queue ALONE; sha, counts, two whole-window pictures to the lead. Wanted in 0.4.124, cut 17:00. Live's limits asked (REQUESTS 03:20).
-- **Then, in this order (lead 03:01), all rebased and parked, each queued as soon as its Mac run is green (ymini2 agents/psui-m2/out), sha and release line to the lead:**
-  1. psui-otherredo 091bf99102, the other tabs' Redo: or1.log "OR1-DONE", all green so far, part-studio-ui last.
-  2. psui-usemid2, the reach of an edge's middle with Use: NOT to land: live2 03:29: the reach isn't a circle (point at (-9, 9), face at (0, 10)); live2 maps every pixel, then the rule and its tests are written anew.
-  3. psui-idsr, IDs of inputs made at the same moment: um2.log "UM2-DONE" (um3.sh).
-  4. psui-fskeep 60dba99862 (worktree psui-next3): kernel 804, model 112 passed, clippy clean; unit psui-v3 waits for vibe2 to be free (fsk/v3.log "V3-DONE"); only after bool's OK.
-  5. psui-var2 (worktree psui-varuser), four variable tickets in one change: mw8.sh pid 92962 waits on ymini; one line to the lead; last.
-  - psui-small2r (a Ball put straight stays so, the break line lit after a release, a drawing's first-view scale): sm4.log "SM4-DONE"; sha to qa.
+- **In the lead's order (12-30 05:11 to 05:42), each parked as parked/<branch>; a sha and one release line to the lead per landing:**
+  0. **Landed:** the other tabs' Redo 6d33604176 (05:22). **In its check on vibe2:** psui-strip 64611a830c (P0 ASM-PANEL-STRIP-DRAGGED), psui-idsr 7402549c4e behind it.
+  1. psui-stretch 606b8b6c3b (worktree psui-squeeze; VIEW-SQUEEZED-UNTIL-NEXT-PICTURE): the view is drawn 1:1 while a panel opens or is dragged, the cube in a layer of its own. ymini agents/psui-fsk9/out/sq1.log
+     "SQ1-DONE", then pn1.log's "sqx" part. Pictures: spark ~/tmp/psui/stretch pics4.log "PICS4-DONE", folder cube/{classic,new}; look at them at 200 %, send them to the lead (opened, resized, mid-drag; Classic, New).
+     After the strip it is queued alone, by 13:00 UTC, else 0.4.125.
+  2. psui-bomrow a8ab7dbbb0 (ASM-BOM-TOP-ROW-CUT-NEW-LOOK): spark ~/tmp/psui/drag/bom1.log "BOM1-DONE"; then the full crate on a Mac, live2's second take for the width it wraps at, a picture.
+  3. psui-usemid3 daceeef868 (USE-EDGE-MIDDLE-12PX-BELOW): ymini2 agents/psui-m2/out/use5.log "USE5-DONE"; green: queue alone without asking; sha to qa too.
+  4. psui-dragpanels 976c1f788a (worktree psui-varuser): the measure card's distance, the drawing's and Variable Studio's panels draggable, a narrow window; pn1.log "PN1-DONE". design's change of the gap above
+     the tabs (24 to 8 pt, crates/ui shell.rs and pane.rs) goes first; asked for its sha. The drawing's panel by 13:00 UTC, else 0.4.125.
+  5. psui-dockquit 6f91ba275b (.github only): the Dock's Quit in the release check, behind the others; tell qa of the input `dock_quit`.
+  6. psui-small2r b072f9fae6 (worktree psui-ball): a Ball put straight stays so, the break line lit after a release, a drawing's first-view scale (live2 05:27: a fixed share of the sheet); sm5.log "SM5-DONE"; sha to qa.
+  7. psui-fskeep 60dba99862 (worktree psui-next3): kernel 804, model 112 passed, clippy clean; unit psui-v3 waits until vibe2 is idle with 16 GB free (fsk/v3.log "V3-DONE"); only after bool's OK.
+  8. psui-var3 f502cd28fb (worktree psui-small; was psui-var2, now on today's main): the variable tickets; ymini mw8.sh after pn1 (mw8.log "MW8-DONE"); one line to the lead, last to land; then qa plays hm1229-var-insketch and -cancel.
+- MEASURE-DIALOG-OVER-OPEN-PANEL: ours hangs at the place an earlier drag had left in live's lane (279 / 13 px); live2 is asked (REQUESTS 12-30 05:46) for the place without a stored one. The Part Studio's rule is the bottom-right corner.
 - Variables, live's rules (live2): a new row goes directly before the open feature, values at once, the dialog stays; a table row is two Undo steps, Create variable one; Undo in an open sketch goes by time over sketch steps
   and rows in one list, and stops at the state it was opened in; ✗ keeps the rows.
 - Owed after desk: REST-POINTER-AFTER-LOAD with qa's restload2.py, empty cache, with and without the fix in turns (local machine, only when its load is low); replay hm1224-edgemid2.
@@ -54,8 +58,8 @@ docs/DECISIONS.md (read first; it wins over anything here).
   the change), psui-tdgo, psui-a2 (rdm/a2.log "A2-DONE": 28 takes on psui-all2 = nx6 + usemid + linkused, never landed).
 - spark: psui-bom and psui-all share one target; touch the sources (`find crates -type f -exec touch -c {} +`) before building one after the other.
 - **Replays owed for what is on main:** hm1228-drw-massnone / -masssub, hm1227-drw-panelswap-keep, hm1227-asm-rigid-more, rp517-parts-pin, -copy-row-tip, -unsuppress.
-- **psui-fskeep (12-29 19:17: rebased on main as 36ca4d9cde, parked; the C++ is the same as bool read; worktree psui-next3, stays on that branch; 0.4.123; GOGGLES-MODEL-SPEED):** a Feature Studio commit runs only the changed custom features; mass and the
   - Replays owed for tickets closed 12-29: hm1229-asm-ballreorientc, hm1229-asm-ballfixfirst, hm1225-drw-breakdrag (s27, s34).
+- **What psui-fskeep holds (GOGGLES-MODEL-SPEED):** a Feature Studio commit runs only the custom features that use the changed code; mass properties kept; the
   inside-out check once a body; new: faces' volume shares kept between cuts (thrown away when a face's surface, edges, curves or ranges change), a quick inside-out answer that
   judges its own error, Tag's two red fields. **It lands only after bool's review and the V3 proof** (it changes `solid_inside_out`).
   - bool's review of b9c452682e (21:20) asked for changes, made in b2358cf7d9 (parked): dead faces leave the mesh cache and the kept volume shares together (they held each other's); the quick answer
