@@ -1,14 +1,18 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-30 13:55
+## State 12-30 14:20
 
-On main today: the P0 of the rectangle in the wrong place (396ca767be) and the short dimensions' arrowheads (be14bdd407), both for 0.4.124. The revert agent/skasm-slot-rule-out stays until qa has checked them.
+On main: the P0 of the rectangle in the wrong place (396ca767be) and the short dimensions' arrowheads (be14bdd407), both in 0.4.124. The revert agent/skasm-slot-rule-out stays until qa has checked the arrowheads.
 
-**Lead's order (13:33): the same value must give the same sketch every run.** agent/skasm-order (worktree skasm-order), one commit on main: ordered sets for the corners curves share and for a drag's kept points. Unit skasm-order1 on ymini runs the sketch and scene tests, each fix lifted (its test must fail), clippy, then the 300-line sketch's drag and value change before and after in turns; output /root/tmp/skasm/order1.txt. **Queue it alone, and only once the lead says 0.4.124's commit is picked.**
+**The same value must give the same sketch every run (lead, 13:33 and 13:47: queue it alone once its checks are done).** agent/skasm-order 11c3409733 (worktree skasm-order), one commit on main: ordered sets for the corners curves share and for a drag's kept points. The five documents are judged (right answer every run). Unit skasm-order2 on ymini runs the sketch and scene tests, each fix lifted (its test must fail), clippy, then the 300-line sketch's drag and value change before and after in turns; output /root/tmp/skasm/order1.txt. Green: land.sh from skasm-order, lead in five lines, one line to qa, tick SKETCH-ANSWER-CHANGES-BETWEEN-RUNS, remove ymini skasm-keep/ordspeed.
 
-**The offset stack, for 0.4.125:** agent/skasm-stack2 (worktree skasm-arclevel), 28 commits. Unit skasm-stk6 on ymini2 checks it (/root/tmp/skasm/stk6.txt, takes in ymini2 ~/noshape-host/skasm-keep/takes), then skasm-gfx plays the takes that don't match once more with graphics. Then: rebase on main (squash the fixup 150c7a9811, drop c771088974, and 4877ba6042 once skasm-order is on main), one full round with the part-studio-ui parts and the slot replays, land. Tickets are ticked with /root/tmp/skasm/tick3.py <sha>.
-- 5b1b41a84c (SKETCH-DISTANCE-SIGN-CHANGE-TURNS-OVER) goes in only if live's capture agrees (REQUESTS.md 12-30 12:33).
+**The offset stack, for 0.4.125:** agent/skasm-stack3 (worktree skasm-ppat) replaces agent/skasm-stack2 (worktree skasm-arclevel, kept while skasm-gfx uses it). Stack2's round: 515 of 838 takes match, none worse than before, 4 better; scene and clippy clean; the one red sketch test was the test's own fault and is fixed in stack3. Next:
+1. skasm-gfx on ymini2 plays the takes that don't match once more with graphics (/root/tmp/skasm/gfx.txt).
+2. Rebase stack3 on main with skasm-order (drop 124bf233dc), then stk7a.tmp.sh and stk7b.tmp.sh, one ticket at a time, and tk5/worse.py stk7 stk6.
+3. Land; tick with tick3.py.
+- The sign change of a distance (5b1b41a84c, 150c7a9811, only in stack2) waits for live's capture (REQUESTS.md 12-30 12:33).
 - Known exceptions among the takes: feel-hook s240, edgecoin s213, edgemid2 s495, planeedge2 s88, linetwice s45, ofstrim39 s63.
+- **ymini2 agents/skasm-next (12 GB) stays until skasm-gfx, stk7a and stk7b are done,** then it goes, with skasm-arclevel and skasm-ppat there.
 
 **Only on the lead's word:** agent/skasm-arm (SKETCH-DIM-CURVE-OWN-POINT, PLAYER-PLANE-UNDO), agent/skasm-desk, agent/skasm-planekept, SKETCH-SECOND-LINE-VERTICAL-TWICE, SKETCH-UNSOLVABLE-LINE-STRETCHED.
 
