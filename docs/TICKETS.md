@@ -857,6 +857,13 @@ Side: not looked at yet unless the row says so. The step and both values are the
   rests on a tool for 3 s) were partly or wholly English: 160 of their 203 texts had no translation in one or more languages. Checked
   the other tabs too: Part Studio, sketch and assembly tool descriptions are all translated and have such a test; other tabs have no
   help cards. An ordinate dimension's menu row "Add to ordinate dimension group" was English as well.
+- [ ] P2 **DRAWING-DIALOGS-ENGLISH (design)** (side: ours, both looks; found by design 12-30, counted in the source) In every other language
+  a drawing's right-click menu and dialogs are mostly English: about 290 texts have no entry (Drawing properties 158, the views' menu and
+  View properties 97, Styles 24, Sheet properties 13), so "Zeichnungseigenschaften" lists "Dimension location", "Bend lines", "Gap size".
+  Three words are wrong where they are translated: the line style "Solid" shows as "Volumenkörper" (a solid body) and "Center" as
+  "Zentrum" (Drawing properties, Tangent edges and Bend lines), and Hatch's "Scale" as the verb "Skalieren". They need a text of their own
+  for the place, since the tables hold one entry for each English word. Take: own-<code>.tsv in all eight languages, and a test as for the
+  help cards.
 - [x] (78719eb8, 12-29) P3 **GUIDE-WINDOW-ENGLISH (design)** (side: ours; found by design 12-29) The guide that "?" opens is English in every language.
 
 ## design 12-28: buttons that do nothing when clicked
