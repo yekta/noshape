@@ -761,7 +761,7 @@ impl Ruler {
     /// Notes every icon button at rest, which draws nothing yet, that isn't as high as the field beside it.
     /// (One of the smallest step stands beside any size.)
     #[cfg(debug_assertions)]
-    fn measure_beside_fields(&mut self, cx: &mut TestAppContext, window: AnyWindowHandle, quads: &[Quad], scale: f32, what: &str) {
+    fn measure_beside_fields(&mut self, pressed: &[(gpui::PressedItem, Bounds<Pixels>)], quads: &[Quad], scale: f32, what: &str) {
         let (smallest, control) = (self.steps[0].0, self.steps[2].0);
         let is = |a: f32, b: f32| (a - b).abs() < 0.1;
         let fields: Vec<_> = quads.iter().filter_map(|q| {
@@ -770,7 +770,6 @@ impl Ruler {
             let whole = q.bounds.intersect(&q.content_mask.bounds) == q.bounds;
             (drawn && whole && q.corner_radii.top_left.0 > 0. && right - left >= 60. && is(bottom - top, control)).then_some(at)
         }).collect();
-        let pressed = cx.update_window(window, |_, w, _| w.pressed_items()).unwrap();
         for (item, seen) in pressed.iter().filter(|(i, _)| i.clicks) {
             let shape = Bounds::new(item.drawn.origin + item.inset, size(item.drawn.size.width - item.inset.x * 2., item.drawn.size.height - item.inset.y * 2.));
             let [width, height] = [shape.size.width, shape.size.height].map(f32::from);
@@ -844,7 +843,7 @@ impl Ruler {
         });
         self.measure_neighbours(&quads, scale, &names, what);
         #[cfg(debug_assertions)]
-        self.measure_beside_fields(cx, window, &quads, scale, what);
+        self.measure_beside_fields(&cx.update_window(window, |_, w, _| w.pressed_items()).unwrap(), &quads, scale, what);
         let mut items = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
         items.iter_mut().filter_map(|i| if let PaintedItem::Quad(q) = i { Some(q) } else { None }).for_each(as_a_group);
         self.measure_switches(&quads, scale, &names, what);

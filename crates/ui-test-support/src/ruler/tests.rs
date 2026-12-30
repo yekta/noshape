@@ -229,3 +229,23 @@ fn a_pages_sheet_is_no_dialog_however_many_layers_its_shadow_has() {
     let (sheet, dialog) = (at([200., 0., 900., 600.]), at([400., 0., 300., 600.]));
     assert_eq!(over_the_sheet(vec![sheet, sheet, dialog, dialog]), [dialog, dialog]);
 }
+
+/// The icon buttons `high` px high and `gap` px beside a field that aren't as high as it.
+#[cfg(debug_assertions)]
+fn beside_a_field(high: f32, gap: f32) -> usize {
+    let mut ruler = ruler();
+    let place = at([200. + gap, 56. - high / 2., high, high]);
+    let button = gpui::PressedItem { drawn: place, inset: point(px(0.), px(0.)), clicks: true, id: None, made: None };
+    ruler.measure_beside_fields(&[(button, place)], &[card(), shape(1, [8., 40., 192., 32.], 6.)], 1., "test");
+    ruler.neighbours.len()
+}
+
+#[test]
+#[cfg(debug_assertions)]
+fn an_icon_button_not_as_high_as_the_field_beside_it_is_a_fault() {
+    assert_eq!(beside_a_field(28., 8.), 1, "28 px beside 32");
+    assert_eq!(beside_a_field(40., 8.), 1, "40 px beside 32");
+    assert_eq!(beside_a_field(32., 8.), 0, "as high as the field");
+    assert_eq!(beside_a_field(20., 8.), 0, "the smallest step");
+    assert_eq!(beside_a_field(28., 40.), 0, "not beside it");
+}

@@ -880,6 +880,9 @@ fn the_search_panes_row_fits_its_card(cx: &mut TestAppContext) {
     if !noshape_ui::floating() {
         return;
     }
+    let mut ruler = noshape_ui_test_support::ruler::Ruler::new(noshape_ui::steps(), noshape_ui::t().size.item_gap, noshape_ui::t().menu.inset, noshape_ui::typed_sides()).main_buttons(noshape_ui::main_fills());
+    ruler.measure(&mut cx, window.into(), "the search pane");
+    ruler.assert_on_scale();
     cx.simulate_resize(size(px(900.), px(560.)));
     cx.run_until_parked();
     let (text, find, close) = (at(&mut cx, "fss-text"), at(&mut cx, "fss-find"), at(&mut cx, "fss-close"));
