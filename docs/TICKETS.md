@@ -12,6 +12,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 ## lead 12-30: fillets built twice
 - [ ] P2 **FILLET-SECOND-BUILD-COSTS (core)** (side: ours) core's cures build 68 of the full 1 mm and 3 mm sets' fillets a second time, 13 of them for
   nothing; four take 0.10 to 0.16 s longer (names in DECISIONS.md, accepted for one release). Wanted: the first build right, or only the faulty stretch built again.
+- [ ] P1 **FILLET-IMPELLER-TWICE-AS-SLOW (core)** (side: ours) c2-impeller-loft "Fillet Flansch zum Stroemungskanal" takes 4.36 s with the cures, 2.28 s before (qa, 12-30, release builds), same body. Allowed in 0.4.124 only; within 20 % of 2.28 s the release after.
 - [ ] P2 **FILLET-VARIABLE-RUN-LOOSE-END (core)** (side: ours) c2-hunting-knife's Fillet 7, a variable round (0.25 to 3 mm) over a run of three edges, comes out 1 mm³ small and with an edge 0.14 mm short of its corner: 25 faces, 59 edges, 1477.8237 mm³, area 1186.7770 mm², where live has 1478.8212 mm³ and 1187.1147 mm². The same in v0.4.122. Its two long faces should be mirror images: 19.498 and 19.232 mm². Ideas: build it again at another scale when its looseness is over a tenth of its smallest radius, or cut it with the ball's tools (`variable_round`) under the run's one law.
 
 ## qa 12-29: live2's 49 double-click recordings on 614d5a6a45 (none of it new since v0.4.122)

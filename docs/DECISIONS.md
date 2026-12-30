@@ -945,6 +945,9 @@ Fifth, added 12-30: dock's 0.5 mm fillet "USB Pencere R" 0.17 -> 0.30 s (same bo
 Bodies the cures change on purpose, checked by hand calculation (core, 12-30), so no release fault: rust-zero-solid-f197 Part 1 32,264 -> 47,339 mm3
 (Fillet 1 lost a third of the part), cli-shell-gpf Parts 1 to 3 each 0.41 mm3 smaller, dock's rib pattern 22.55 mm3 smaller.
 Any other changed volume comes to the lead by name.
+Added 12-30 10:35 UTC (qa, release builds, seven turns), allowed in 0.4.124 only, and only if the same main without the cures shows the old
+times: c2-impeller-loft "Fillet Flansch zum Stroemungskanal" 2.28 → 4.36 s and "Chamfer Stevenrohr Halterung" 0.28 → 0.40, cli-shell-gpf
+"Chamfer 2" 0.13 → 0.38, cli-fillet-segv "Fillet 4" 0.41 → 0.53. The first one goes back to within 20 % the release after.
 
 **DARK-MODE-NOT-BETA (lead, 12-30).** The New look's account menu says "View in dark mode", without "beta": its dark colours are our own and finished,
 so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-against-Classic runs.
