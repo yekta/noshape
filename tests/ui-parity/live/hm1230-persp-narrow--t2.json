@@ -1,0 +1,3759 @@
+{
+ "scenario": "hm1230-persp-narrow--t2",
+ "recorded": "2026-12-30T07:33:06.213Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "b48df9cca5784b3c75758aca",
+  "start": "block",
+  "startElement": "40a0ffc6dd06ae7f02cd1191",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Extrude 1"
+  },
+  "parts": [
+   "Part 1"
+  ],
+  "partsHeading": "Parts (1)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "key",
+    "key": "f"
+   },
+   "ok": true,
+   "ti": 37312,
+   "pointer": {
+    "at": [
+     1000,
+     20
+    ],
+    "hover": [],
+    "element": "div.navbar-document-and-workspace-names.os-row"
+   },
+   "tdown": 37320,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 39336,
+   "te": 39336,
+   "shot": "hm1230-persp-narrow--t2-s01.png"
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 39830,
+   "state": null,
+   "quick": true,
+   "t": 41340,
+   "te": 41340
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 41340,
+   "state": null,
+   "quick": true,
+   "t": 41746,
+   "te": 41746
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "shot",
+    "name": "flat-wide"
+   },
+   "ok": true,
+   "ti": 41746,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-persp-narrow--t2-flat-wide.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 43915,
+   "te": 43915
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Variable table"
+    }
+   },
+   "ok": true,
+   "ti": 43915,
+   "tmove": 44006,
+   "moves": 2,
+   "mt": [
+    44007,
+    44021,
+    44038,
+    44054,
+    44080,
+    44098,
+    44121,
+    44171,
+    44242,
+    44263,
+    44299,
+    44341,
+    44380,
+    44402,
+    44425,
+    44454,
+    44464,
+    44474,
+    44487,
+    44504,
+    44521,
+    44537,
+    44554,
+    44571,
+    44587,
+    44603,
+    44620,
+    44638,
+    44654,
+    44670,
+    44687,
+    44704,
+    44721,
+    44736,
+    44754,
+    44771,
+    44787,
+    44804,
+    44821,
+    44837,
+    44856,
+    44870,
+    44886,
+    44903,
+    44920,
+    44937,
+    44954,
+    44971,
+    44987,
+    45003,
+    45021,
+    45036,
+    45053,
+    45072,
+    45087,
+    45103,
+    45121,
+    45137,
+    45154,
+    45170,
+    45187,
+    45204,
+    45221,
+    45237,
+    45254,
+    45270,
+    45289,
+    45305,
+    45341,
+    45350,
+    45360,
+    45370,
+    45387,
+    45404,
+    45421,
+    45437,
+    45455,
+    45485,
+    45497,
+    45509,
+    45521,
+    45537,
+    45554,
+    45570,
+    45591,
+    45606,
+    45624,
+    45644,
+    45655,
+    45673,
+    45689,
+    45706,
+    45723,
+    45743,
+    45758,
+    45774,
+    45789,
+    45804,
+    45821,
+    45839,
+    45857,
+    45874,
+    45888,
+    45904,
+    45922,
+    45939,
+    45969,
+    46244
+   ],
+   "tdown": 46244,
+   "at": [
+    1903,
+    576
+   ],
+   "atExact": [
+    1903,
+    576
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 48516,
+   "te": 48516,
+   "shot": "hm1230-persp-narrow--t2-s05.png"
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 48802,
+   "state": null,
+   "quick": true,
+   "t": 51812,
+   "te": 51812
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mspN.js",
+    "label": "narrow"
+   },
+   "ok": true,
+   "ti": 51812,
+   "tmove": 51950,
+   "moves": 2,
+   "mt": [
+    51950,
+    51962,
+    51972,
+    51988,
+    52003,
+    52020,
+    52036,
+    52053,
+    52070,
+    52087,
+    52103,
+    52120,
+    52137,
+    52153,
+    52171,
+    52208,
+    52218,
+    52228,
+    52238,
+    52255,
+    52274,
+    52288,
+    52304,
+    52328,
+    52338,
+    52353,
+    52370,
+    52387,
+    52403,
+    52421,
+    52438,
+    52453,
+    52470,
+    52486,
+    52506,
+    52526,
+    52538,
+    52557,
+    52573,
+    52590,
+    52605,
+    52620,
+    52637,
+    52655,
+    52671,
+    52688,
+    52708,
+    52722,
+    52737,
+    52756,
+    52771,
+    52787,
+    52804,
+    52823,
+    52843,
+    52861,
+    52874,
+    52887,
+    52905,
+    52923,
+    52943,
+    52957,
+    52969,
+    52986,
+    53003,
+    53020,
+    53039,
+    53053,
+    53070,
+    53086,
+    53103,
+    53119,
+    53136,
+    53817,
+    54070,
+    54459,
+    54705,
+    54990,
+    55240,
+    55469,
+    55700,
+    55993,
+    56298,
+    56580,
+    56897
+   ],
+   "tdown": 53572,
+   "tup": 57792,
+   "js": {
+    "from": 1201,
+    "at": 799
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 243.974,
+     "height_mm": 390.887,
+     "mmPerPixel": 0.441182,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 60704,
+   "te": 60704,
+   "shot": "hm1230-persp-narrow--t2-s07.png"
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 61015,
+   "state": null,
+   "quick": true,
+   "t": 61420,
+   "te": 61421
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "shot",
+    "name": "flat-narrow"
+   },
+   "ok": true,
+   "ti": 61421,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-persp-narrow--t2-flat-narrow.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 243.974,
+     "height_mm": 390.887,
+     "mmPerPixel": 0.441182,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 63555,
+   "te": 63555
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "key",
+    "key": "f"
+   },
+   "ok": true,
+   "ti": 63556,
+   "pointer": {
+    "at": [
+     800,
+     740
+    ],
+    "hover": [],
+    "element": "div.os-splitter"
+   },
+   "tdown": 63563,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 215.149,
+     "height_mm": 344.705,
+     "mmPerPixel": 0.389058,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 65500,
+   "te": 65500,
+   "shot": "hm1230-persp-narrow--t2-s10.png"
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 65763,
+   "state": null,
+   "quick": true,
+   "t": 67269,
+   "te": 67269
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 67269,
+   "state": null,
+   "quick": true,
+   "t": 67674,
+   "te": 67674
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "shot",
+    "name": "flat-narrow-fit"
+   },
+   "ok": true,
+   "ti": 67674,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-persp-narrow--t2-flat-narrow-fit.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 215.149,
+     "height_mm": 344.705,
+     "mmPerPixel": 0.389058,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 69800,
+   "te": 69800
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Camera and render options"
+    }
+   },
+   "ok": true,
+   "ti": 69801,
+   "tmove": 69869,
+   "moves": 2,
+   "mt": [
+    69869,
+    69886,
+    69902,
+    69912,
+    69925,
+    69935,
+    69952,
+    69987,
+    69999,
+    70010,
+    70020,
+    70037,
+    70053,
+    70070,
+    70087,
+    70113,
+    70146,
+    70170,
+    70202,
+    70235,
+    70269,
+    70304,
+    70372,
+    70410,
+    70512,
+    70594,
+    70663,
+    70727,
+    70851,
+    70892,
+    71040,
+    71067,
+    71135,
+    71173,
+    71399,
+    71452,
+    71473,
+    71494,
+    71523,
+    71538,
+    71557,
+    71574,
+    71590,
+    71605,
+    71623,
+    71646,
+    71673,
+    71690,
+    71713,
+    71725,
+    71757,
+    72061
+   ],
+   "tdown": 72061,
+   "at": [
+    761,
+    232
+   ],
+   "atExact": [
+    761,
+    232
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "camera-menu",
+     "rows": [
+      "Isometric",
+      "Dimetric",
+      "Trimetric",
+      "Graphics preferences\u2026",
+      "Named views\u2026",
+      "Previous view",
+      "Zoom to fit",
+      "Zoom to window",
+      "Perspective view",
+      "Orient normal to sketch on edit",
+      "Shaded with edges",
+      "Hidden edges removed",
+      "Tangent edges visible",
+      "View in high quality",
+      "Highlight boundary edges",
+      "Section view\u2026"
+     ],
+     "checked": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "highlighted": null
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 215.149,
+     "height_mm": 344.705,
+     "mmPerPixel": 0.389058,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 74196,
+   "te": 74196,
+   "shot": "hm1230-persp-narrow--t2-s14.png"
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 74530,
+   "state": null,
+   "quick": true,
+   "t": 75736,
+   "te": 75737
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Perspective view"
+    }
+   },
+   "ok": true,
+   "ti": 75737,
+   "tmove": 75838,
+   "moves": 3,
+   "mt": [
+    75838,
+    75849,
+    75868,
+    75900,
+    75920,
+    75946,
+    76056,
+    76085,
+    76134,
+    76150,
+    76173,
+    76215,
+    76250,
+    76291,
+    76302,
+    76346,
+    76384,
+    76408,
+    76442,
+    76467,
+    76517,
+    76573,
+    76603,
+    76913,
+    76933,
+    76955,
+    76973,
+    77687
+   ],
+   "tdown": 77687,
+   "at": [
+    672,
+    438
+   ],
+   "atExact": [
+    672,
+    438
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      180.175,
+      -312.072,
+      208.048
+     ],
+     "width_mm": null,
+     "height_mm": null,
+     "mmPerPixel": null,
+     "orthographic": false
+    },
+    "measure": null
+   },
+   "t": 79716,
+   "te": 79716,
+   "shot": "hm1230-persp-narrow--t2-s16.png"
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 80080,
+   "state": null,
+   "quick": true,
+   "t": 82585,
+   "te": 82585
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 82586,
+   "state": null,
+   "quick": true,
+   "t": 82991,
+   "te": 82991
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "shot",
+    "name": "persp-narrow"
+   },
+   "ok": true,
+   "ti": 82991,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-persp-narrow--t2-persp-narrow.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      180.175,
+      -312.072,
+      208.048
+     ],
+     "width_mm": null,
+     "height_mm": null,
+     "mmPerPixel": null,
+     "orthographic": false
+    },
+    "measure": null
+   },
+   "t": 85174,
+   "te": 85174
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "key",
+    "key": "f"
+   },
+   "ok": true,
+   "ti": 85174,
+   "pointer": {
+    "at": [
+     672,
+     438
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 85180,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      237.565,
+      -411.475,
+      274.317
+     ],
+     "width_mm": null,
+     "height_mm": null,
+     "mmPerPixel": null,
+     "orthographic": false
+    },
+    "measure": null
+   },
+   "t": 87170,
+   "te": 87170,
+   "shot": "hm1230-persp-narrow--t2-s20.png"
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 87468,
+   "state": null,
+   "quick": true,
+   "t": 88973,
+   "te": 88973
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 88973,
+   "state": null,
+   "quick": true,
+   "t": 89383,
+   "te": 89383
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "shot",
+    "name": "persp-narrow-fit"
+   },
+   "ok": true,
+   "ti": 89383,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-persp-narrow--t2-persp-narrow-fit.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      237.565,
+      -411.475,
+      274.317
+     ],
+     "width_mm": null,
+     "height_mm": null,
+     "mmPerPixel": null,
+     "orthographic": false
+    },
+    "measure": null
+   },
+   "t": 91681,
+   "te": 91681
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Variable table"
+    }
+   },
+   "ok": true,
+   "ti": 91681,
+   "tmove": 91833,
+   "moves": 2,
+   "mt": [
+    91833,
+    91845,
+    91856,
+    91872,
+    91891,
+    91922,
+    91937,
+    91953,
+    91967,
+    91989,
+    92007,
+    92028,
+    92044,
+    92056,
+    92076,
+    92088,
+    92119,
+    92214,
+    92503
+   ],
+   "tdown": 92503,
+   "at": [
+    783,
+    576
+   ],
+   "atExact": [
+    783,
+    576
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      237.565,
+      -411.475,
+      274.317
+     ],
+     "width_mm": null,
+     "height_mm": null,
+     "mmPerPixel": null,
+     "orthographic": false
+    },
+    "measure": null
+   },
+   "t": 95147,
+   "te": 95147,
+   "shot": "hm1230-persp-narrow--t2-s24.png"
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 95633,
+   "state": null,
+   "quick": true,
+   "t": 98640,
+   "te": 98640
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 98640,
+   "state": null,
+   "quick": true,
+   "t": 99046,
+   "te": 99046
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "shot",
+    "name": "persp-wide"
+   },
+   "ok": true,
+   "ti": 99046,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-persp-narrow--t2-persp-wide.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      237.565,
+      -411.475,
+      274.317
+     ],
+     "width_mm": null,
+     "height_mm": null,
+     "mmPerPixel": null,
+     "orthographic": false
+    },
+    "measure": null
+   },
+   "t": 101238,
+   "te": 101238
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "key",
+    "key": "f"
+   },
+   "ok": true,
+   "ti": 101239,
+   "pointer": {
+    "at": [
+     783,
+     576
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 101250,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      184.913,
+      -320.28,
+      213.52
+     ],
+     "width_mm": null,
+     "height_mm": null,
+     "mmPerPixel": null,
+     "orthographic": false
+    },
+    "measure": null
+   },
+   "t": 103413,
+   "te": 103413,
+   "shot": "hm1230-persp-narrow--t2-s28.png"
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 103754,
+   "state": null,
+   "quick": true,
+   "t": 105271,
+   "te": 105271
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 105271,
+   "state": null,
+   "quick": true,
+   "t": 105680,
+   "te": 105680
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "shot",
+    "name": "persp-wide-fit"
+   },
+   "ok": true,
+   "ti": 105680,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-persp-narrow--t2-persp-wide-fit.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      184.913,
+      -320.28,
+      213.52
+     ],
+     "width_mm": null,
+     "height_mm": null,
+     "mmPerPixel": null,
+     "orthographic": false
+    },
+    "measure": null
+   },
+   "t": 107843,
+   "te": 107843
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Variable table"
+    }
+   },
+   "ok": true,
+   "ti": 107844,
+   "tmove": 107925,
+   "moves": 2,
+   "mt": [
+    107925,
+    107937,
+    107955,
+    107971,
+    107987,
+    108000,
+    108018,
+    108034,
+    108051,
+    108076,
+    108089,
+    108107,
+    108119,
+    108135,
+    108151,
+    108172,
+    108187,
+    108201,
+    108218,
+    108235,
+    108251,
+    108268,
+    108284,
+    108302,
+    108318,
+    108334,
+    108352,
+    108372,
+    108389,
+    108401,
+    108417,
+    108441,
+    108458,
+    108477,
+    108487,
+    108503,
+    108529,
+    108542,
+    108559,
+    108574,
+    108585,
+    108608,
+    108620,
+    108636,
+    108651,
+    108668,
+    108688,
+    108704,
+    108718,
+    108734,
+    108754,
+    108772,
+    108785,
+    108801,
+    108822,
+    108836,
+    108852,
+    108873,
+    108895,
+    108906,
+    108919,
+    108934,
+    108960,
+    108971,
+    108984,
+    109001,
+    109032,
+    109042,
+    109052,
+    109070,
+    109085,
+    109109,
+    109122,
+    109135,
+    109154,
+    109182,
+    109193,
+    109203,
+    109218,
+    109235,
+    109250,
+    109267,
+    109285,
+    109301,
+    109318,
+    109335,
+    109351,
+    109369,
+    109385,
+    109402,
+    109418,
+    109435,
+    109452,
+    109471,
+    109486,
+    109502,
+    109519,
+    109535,
+    109554,
+    109570,
+    109600,
+    109617,
+    109633,
+    109645,
+    109656,
+    109673,
+    109687,
+    109732,
+    109753,
+    109768,
+    109784,
+    109811,
+    110094
+   ],
+   "tdown": 110094,
+   "at": [
+    1903,
+    576
+   ],
+   "atExact": [
+    1903,
+    576
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      184.913,
+      -320.28,
+      213.52
+     ],
+     "width_mm": null,
+     "height_mm": null,
+     "mmPerPixel": null,
+     "orthographic": false
+    },
+    "measure": null
+   },
+   "t": 112572,
+   "te": 112572,
+   "shot": "hm1230-persp-narrow--t2-s32.png"
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 112857,
+   "state": null,
+   "quick": true,
+   "t": 115862,
+   "te": 115862
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 115862,
+   "state": null,
+   "quick": true,
+   "t": 116272,
+   "te": 116272
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "shot",
+    "name": "persp-narrow-again"
+   },
+   "ok": true,
+   "ti": 116272,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-persp-narrow--t2-persp-narrow-again.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      184.913,
+      -320.28,
+      213.52
+     ],
+     "width_mm": null,
+     "height_mm": null,
+     "mmPerPixel": null,
+     "orthographic": false
+    },
+    "measure": null
+   },
+   "t": 118515,
+   "te": 118515
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "key",
+    "key": "f"
+   },
+   "ok": true,
+   "ti": 118515,
+   "pointer": {
+    "at": [
+     1903,
+     576
+    ],
+    "hover": [],
+    "element": "div.tables-container.variable-tables-container"
+   },
+   "tdown": 118536,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      227.419,
+      -393.901,
+      262.601
+     ],
+     "width_mm": null,
+     "height_mm": null,
+     "mmPerPixel": null,
+     "orthographic": false
+    },
+    "measure": null
+   },
+   "t": 120562,
+   "te": 120562,
+   "shot": "hm1230-persp-narrow--t2-s36.png"
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 120896,
+   "state": null,
+   "quick": true,
+   "t": 122401,
+   "te": 122401
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 122401,
+   "state": null,
+   "quick": true,
+   "t": 122807,
+   "te": 122807
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "shot",
+    "name": "persp-narrow-again-fit"
+   },
+   "ok": true,
+   "ti": 122808,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-persp-narrow--t2-persp-narrow-again-fit.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      227.419,
+      -393.901,
+      262.601
+     ],
+     "width_mm": null,
+     "height_mm": null,
+     "mmPerPixel": null,
+     "orthographic": false
+    },
+    "measure": null
+   },
+   "t": 124885,
+   "te": 124885
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Camera and render options"
+    }
+   },
+   "ok": true,
+   "ti": 124885,
+   "tmove": 124952,
+   "moves": 2,
+   "mt": [
+    124952,
+    124966,
+    124983,
+    124993,
+    125005,
+    125017,
+    125033,
+    125054,
+    125070,
+    125083,
+    125100,
+    125117,
+    125134,
+    125150,
+    125167,
+    125184,
+    125200,
+    125216,
+    125250,
+    125259,
+    125267,
+    125283,
+    125300,
+    125316,
+    125333,
+    125349,
+    125367,
+    125383,
+    125400,
+    125417,
+    125433,
+    125450,
+    125466,
+    125483,
+    125500,
+    125517,
+    125534,
+    125549,
+    125566,
+    125583,
+    125613,
+    125622,
+    125634,
+    125651,
+    125668,
+    125685,
+    125700,
+    125728,
+    125736,
+    125762,
+    125771,
+    125796,
+    125817,
+    125838,
+    125847,
+    125856,
+    125865,
+    125883,
+    125913,
+    125924,
+    125933,
+    125950,
+    125967,
+    125996,
+    126005,
+    126026,
+    126035,
+    126050,
+    126066,
+    126083,
+    126099,
+    126117,
+    126143,
+    126152,
+    126166,
+    126184,
+    126199,
+    126216,
+    126233,
+    126250,
+    126266,
+    126283,
+    126300,
+    126316,
+    126334,
+    126350,
+    126366,
+    126382,
+    126400,
+    126417,
+    126445,
+    126453,
+    126467,
+    126483,
+    126500,
+    126516,
+    126533,
+    126550,
+    126566,
+    126583,
+    126600,
+    126616,
+    126633,
+    126651,
+    126668,
+    126685,
+    126702,
+    126717,
+    126733,
+    126751,
+    126767,
+    126783,
+    126800,
+    126829,
+    126847,
+    126864,
+    126881,
+    127277
+   ],
+   "tdown": 127277,
+   "at": [
+    794,
+    232
+   ],
+   "atExact": [
+    794,
+    232
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "camera-menu",
+     "rows": [
+      "Isometric",
+      "Dimetric",
+      "Trimetric",
+      "Graphics preferences\u2026",
+      "Named views\u2026",
+      "Previous view",
+      "Zoom to fit",
+      "Zoom to window",
+      "Perspective view",
+      "Orient normal to sketch on edit",
+      "Shaded with edges",
+      "Hidden edges removed",
+      "Tangent edges visible",
+      "View in high quality",
+      "Highlight boundary edges",
+      "Section view\u2026"
+     ],
+     "checked": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+     ],
+     "disabled": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+     ],
+     "highlighted": null
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      227.419,
+      -393.901,
+      262.601
+     ],
+     "width_mm": null,
+     "height_mm": null,
+     "mmPerPixel": null,
+     "orthographic": false
+    },
+    "measure": null
+   },
+   "t": 129250,
+   "te": 129250,
+   "shot": "hm1230-persp-narrow--t2-s40.png"
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 129544,
+   "state": null,
+   "quick": true,
+   "t": 130752,
+   "te": 130752
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Perspective view"
+    }
+   },
+   "ok": true,
+   "ti": 130752,
+   "tmove": 130837,
+   "moves": 3,
+   "mt": [
+    130837,
+    130846,
+    130865,
+    130899,
+    130910,
+    130941,
+    130985,
+    131015,
+    131052,
+    131066,
+    131096,
+    131138,
+    131168,
+    131198,
+    131223,
+    131252,
+    131299,
+    131355,
+    131375,
+    131387,
+    131428,
+    131465,
+    131493,
+    131794,
+    131803,
+    131818,
+    131835,
+    132551
+   ],
+   "tdown": 132551,
+   "at": [
+    705,
+    438
+   ],
+   "atExact": [
+    705,
+    438
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 287.769,
+     "height_mm": 435.091,
+     "mmPerPixel": 0.491073,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 134534,
+   "te": 134534,
+   "shot": "hm1230-persp-narrow--t2-s42.png"
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 134842,
+   "state": null,
+   "quick": true,
+   "t": 137350,
+   "te": 137350
+  },
+  {
+   "step": 44,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 137350,
+   "state": null,
+   "quick": true,
+   "t": 137762,
+   "te": 137762
+  },
+  {
+   "step": 45,
+   "do": {
+    "do": "shot",
+    "name": "flat-end"
+   },
+   "ok": true,
+   "ti": 137762,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-persp-narrow--t2-flat-end.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 287.769,
+     "height_mm": 435.091,
+     "mmPerPixel": 0.491073,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 139891,
+   "te": 139891
+  },
+  {
+   "step": 46,
+   "do": {
+    "do": "key",
+    "key": "f"
+   },
+   "ok": true,
+   "ti": 139891,
+   "pointer": {
+    "at": [
+     705,
+     438
+    ],
+    "hover": [],
+    "element": "canvas#canvas"
+   },
+   "tdown": 139898,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 215.149,
+     "height_mm": 325.294,
+     "mmPerPixel": 0.367148,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 141879,
+   "te": 141879,
+   "shot": "hm1230-persp-narrow--t2-s46.png"
+  },
+  {
+   "step": 47,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 142247,
+   "state": null,
+   "quick": true,
+   "t": 143754,
+   "te": 143754
+  },
+  {
+   "step": 48,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/pw/mspBack.js",
+    "label": "splitter-back"
+   },
+   "ok": true,
+   "ti": 143754,
+   "tmove": 143865,
+   "moves": 2,
+   "mt": [
+    143865,
+    143877,
+    143891,
+    143900,
+    143917,
+    143933,
+    143953,
+    143968,
+    143983,
+    144000,
+    144018,
+    144037,
+    144050,
+    144068,
+    144087,
+    144100,
+    144116,
+    144133,
+    144155,
+    144166,
+    144184,
+    144202,
+    144223,
+    144237,
+    144258,
+    144270,
+    144285,
+    144301,
+    144330,
+    144340,
+    144351,
+    144367,
+    144395,
+    145056,
+    145292,
+    145512,
+    145727,
+    145971,
+    146242,
+    146478,
+    146734,
+    146965,
+    147230,
+    147487,
+    147734
+   ],
+   "tdown": 144806,
+   "tup": 148773,
+   "js": {
+    "from": 832,
+    "to": 1201,
+    "at": 1200
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 231.662,
+     "height_mm": 215.149,
+     "mmPerPixel": 0.242832,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 151680,
+   "te": 151680,
+   "shot": "hm1230-persp-narrow--t2-s48.png"
+  },
+  {
+   "step": 49,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Variable table"
+    }
+   },
+   "ok": true,
+   "ti": 152089,
+   "tmove": 152228,
+   "moves": 2,
+   "mt": [
+    152228,
+    152239,
+    152250,
+    152273,
+    152298,
+    152310,
+    152335,
+    152351,
+    152362,
+    152376,
+    152389,
+    152401,
+    152426,
+    152441,
+    152454,
+    152468,
+    152510,
+    152800
+   ],
+   "tdown": 152800,
+   "at": [
+    1184,
+    576
+   ],
+   "atExact": [
+    1184,
+    576
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 406.258,
+     "height_mm": 215.149,
+     "mmPerPixel": 0.242832,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 155155,
+   "te": 155155,
+   "shot": "hm1230-persp-narrow--t2-s49.png"
+  },
+  {
+   "step": 50,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 155440,
+   "state": null,
+   "quick": true,
+   "t": 158448,
+   "te": 158448
+  },
+  {
+   "step": 51,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 158448,
+   "state": null,
+   "quick": true,
+   "t": 158855,
+   "te": 158855
+  },
+  {
+   "step": 52,
+   "do": {
+    "do": "shot",
+    "name": "end"
+   },
+   "ok": true,
+   "ti": 158856,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1230-persp-narrow--t2-end.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 1"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 406.258,
+     "height_mm": 215.149,
+     "mmPerPixel": 0.242832,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 161138,
+   "te": 161138
+  }
+ ],
+ "t0_epoch_ms": 1798615949014,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}
