@@ -2526,7 +2526,7 @@ impl Sketch {
                 (Geometry::Point { pos: p }, Geometry::Point { pos: q }) => (*p - *q).length() > 1e-9,
                 _ => false,
             }));
-            let kept = rep.is_solved() && !moved && self.collapsed_lines(&snapshot).is_empty();
+            let kept = rep.is_solved() && !moved && self.collapsed_curves(&snapshot).is_empty();
             let rep = if kept && opts.analyze {
                 *self = at;
                 self.solve_inner(opts)
@@ -2564,7 +2564,7 @@ impl Sketch {
         // collapse a line to a point (Vertical on a Horizontal line) don't
         // solve: the line stays, its constraints are the conflicting ones
         // ("Sketch could not be solved.", red).
-        let collapsed = if opts.allow_collapse { Vec::new() } else { self.collapsed_lines(&snapshot) };
+        let collapsed = if opts.allow_collapse { Vec::new() } else { self.collapsed_curves(&snapshot) };
         if collapsed.is_empty() {
             return rep;
         }
@@ -2668,7 +2668,7 @@ impl Sketch {
         }
         let failed = std::mem::replace(self, carried);
         let rep = self.solve_inner(opts);
-        if rep.is_solved() && self.collapsed_lines(before).is_empty() {
+        if rep.is_solved() && self.collapsed_curves(before).is_empty() {
             return Some(rep);
         }
         *self = failed;
@@ -2718,12 +2718,14 @@ impl Sketch {
         rep
     }
 
-    /// Lines of `before` that have collapsed to a point here. A handle's arm may when a Coincident holds its tip (live
+    /// Lines and circles of `before` that have collapsed to a point here, or a circle past it (live hm1228-sk-ofsarcheld2
+    /// s221: an offset of 5 inside a circle of 15.1 set to 16 isn't solved, the copy stays). A handle's arm may when a Coincident holds its tip (live
     /// sp466-handle-shorten s33: the tip dropped on the spline's start solves; the regeneration calls the spline
     /// degenerate), not as a side effect (live spline-image-1125 (4): the end dropped on its start takes nothing).
-    fn collapsed_lines(&self, before: &Sketch) -> Vec<EntityId> {
+    fn collapsed_curves(&self, before: &Sketch) -> Vec<EntityId> {
         let len = |sk: &Sketch, id| match sk.curve(id) {
             Some(crate::Curve2::Line { a, b }) => Some((b - a).length()),
+            Some(crate::Curve2::Circle { radius, .. }) => Some(radius),
             _ => None,
         };
         let tip_held = |e: &crate::entities::Entity| match e.geometry {
@@ -2731,7 +2733,7 @@ impl Sketch {
             _ => false,
         };
         self.entities()
-            .filter(|e| e.kind() == EntityKind::Line && !tip_held(e))
+            .filter(|e| matches!(e.kind(), EntityKind::Line | EntityKind::Circle) && !tip_held(e))
             .filter(|e| matches!((len(before, e.id), len(self, e.id)), (Some(b), Some(a)) if b > 1e-9 && a <= 1e-9))
             .map(|e| e.id)
             .collect()
@@ -2762,7 +2764,7 @@ impl Sketch {
         if !run_ext(self, opts, &[], false).is_solved() {
             return false;
         }
-        if !opts.allow_collapse && !self.collapsed_lines(&snapshot).is_empty() {
+        if !opts.allow_collapse && !self.collapsed_curves(&snapshot).is_empty() {
             *self = snapshot;
             return false;
         }
@@ -3264,7 +3266,7 @@ impl Sketch {
             let t: Vec<DragTarget> = targets.iter().copied().chain(held[k..].iter().flatten().copied()).collect();
             let mut s = self.clone();
             let r = run(&mut s, &plain, &t);
-            (r.drag_solved && s.targets_met(&t) && s.collapsed_lines(self).is_empty()).then_some((s, r))
+            (r.drag_solved && s.targets_met(&t) && s.collapsed_curves(self).is_empty()).then_some((s, r))
         })
     }
 
@@ -3311,7 +3313,7 @@ impl Sketch {
                 solve_held(&mut s, opts, &held);
                 run_weighted(&mut s, opts, &held, true)
             };
-            if r.drag_solved && s.targets_met(&held) && s.collapsed_lines(start).is_empty() {
+            if r.drag_solved && s.targets_met(&held) && s.collapsed_curves(start).is_empty() {
                 best = Some((s, r));
             } else {
                 held.pop();
@@ -3384,7 +3386,7 @@ impl Sketch {
         if !opts.still.is_empty() {
             let both = SolveOptions { still_across: self.drag_levels(handles), ..opts.clone() };
             let mut trial = self.clone();
-            if !both.still_across.is_empty() && solve_held(&mut trial, &both, &targets) && trial.targets_met(&targets) && trial.collapsed_lines(self).is_empty() {
+            if !both.still_across.is_empty() && solve_held(&mut trial, &both, &targets) && trial.targets_met(&targets) && trial.collapsed_curves(self).is_empty() {
                 opts = both;
             }
         }
@@ -3396,7 +3398,7 @@ impl Sketch {
             if !(solve_held(self, &opts, &targets) && self.targets_met(&targets)) && !opts.still.is_empty() {
                 let slid = start.filleted_end_free(handles, &targets).and_then(|t| {
                     let mut trial = start.clone();
-                    (solve_held(&mut trial, &opts, &t) && trial.targets_met(&t) && trial.collapsed_lines(&start).is_empty()).then_some((trial, t))
+                    (solve_held(&mut trial, &opts, &t) && trial.targets_met(&t) && trial.collapsed_curves(&start).is_empty()).then_some((trial, t))
                 });
                 match slid {
                     Some((trial, t)) => (*self, targets) = (trial, t),
@@ -3409,7 +3411,7 @@ impl Sketch {
         };
         // A drag never satisfies its constraints by collapsing a line (one
         // with Horizontal + Vertical, dragged itself): it doesn't move.
-        let collapsed = self.collapsed_lines(&start);
+        let collapsed = self.collapsed_curves(&start);
         if !collapsed.is_empty() {
             *self = start;
             return self.collapse_report(report, &collapsed);
@@ -3448,7 +3450,7 @@ impl Sketch {
             let solve = |t: &[DragTarget]| {
                 let mut s = start.clone();
                 let r = run(&mut s, &plain, t);
-                (r.drag_solved && s.targets_met(t) && s.collapsed_lines(&start).is_empty()).then_some((s, r))
+                (r.drag_solved && s.targets_met(t) && s.collapsed_curves(&start).is_empty()).then_some((s, r))
             };
             if let Some(mut best) = solve(&targets) {
                 let mut held = targets.clone();
@@ -3496,7 +3498,7 @@ impl Sketch {
             let targets = self.drag_targets(&partial);
             let prev = self.clone();
             let r = run(self, &opts, &targets);
-            if !r.drag_solved || !self.collapsed_lines(&start).is_empty() {
+            if !r.drag_solved || !self.collapsed_curves(&start).is_empty() {
                 *self = prev;
                 break;
             }
@@ -3523,7 +3525,7 @@ impl Sketch {
         let solve = |target: &[DragTarget]| {
             let mut s = start.clone();
             let r = run(&mut s, &plain, target);
-            (r.drag_solved && s.targets_met(target) && s.collapsed_lines(start).is_empty()).then_some((s, r))
+            (r.drag_solved && s.targets_met(target) && s.collapsed_curves(start).is_empty()).then_some((s, r))
         };
         let follow = [(0u8, t.x), (1, t.y)].into_iter().filter_map(|(comp, value)| {
             let target = [DragTarget::Coord { point: *p, comp, value }];
