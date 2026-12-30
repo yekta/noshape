@@ -640,7 +640,9 @@ mod tests {
 
         let mut ctx = built("rigid-sub");
         assert_eq!(instances(&mut ctx, "start rigid-sub asm").len(), 1);
-        assert_eq!(instances(&mut ctx, "start rigid-sub cfg").len(), 1);
+        let held = instances(&mut ctx, "start rigid-sub cfg");
+        assert_eq!(held.len(), 1);
+        assert!(held[0].to_string().contains("Part 2 <1>"), "live holds the round peg: {}", held[0]);
         let inputs = call(&mut ctx, "config_list", json!({ "tab": "start rigid-sub cfg" })).unwrap();
         assert!(inputs.to_string().contains("Flag"), "{inputs}");
 
