@@ -2647,3 +2647,32 @@ fn an_arc_dragged_by_its_centre_keeps_the_end_live_keeps() {
         }
     }
 }
+
+/// An angle beside a sketch's one length: the length typed anew still scales the whole sketch about the Origin its line
+/// stands on (live2 hm1229-dim-behindcorner s74, s84).
+#[test]
+fn a_first_length_scales_beside_an_angle() {
+    let mut sk = Sketch::new();
+    let origin = sk.add_point(DVec2::ZERO);
+    sk.set_external(origin, true).unwrap();
+    let mm = |x: f64, y: f64| v(x, y) * 1e-3;
+    let (foot, top, near, free) = (sk.add_point(DVec2::ZERO), sk.add_point(mm(0.0, 40.0)), sk.add_point(mm(0.0, 40.0)), sk.add_point(mm(25.0172, 14.9828)));
+    let (plumb, slant) = (sk.add_line_between(foot, top).unwrap(), sk.add_line_between(near, free).unwrap());
+    for k in [
+        ConstraintKind::Coincident { a: origin, b: foot },
+        ConstraintKind::Coincident { a: top, b: near },
+        ConstraintKind::Vertical { a: plumb, b: None },
+    ] {
+        sk.add_constraint(k).unwrap();
+    }
+    let length = sk.add_constraint(ConstraintKind::Length { curve: plumb, value: 0.04 }).unwrap();
+    sk.add_constraint(ConstraintKind::Angle { a: plumb, b: slant, value: 45f64.to_radians() }).unwrap();
+    assert!(sk.solve().is_solved());
+    for (typed, live) in [(70.0, (43.78, 26.22)), (15.0, (9.38, 5.62))] {
+        sk.set_dimension_value(length, typed * 1e-3).unwrap();
+        sk.scale_for_edit(length);
+        assert!(sk.solve_with(&sk.dimension_edit_options(length)).is_solved());
+        let at = sk.point(free).unwrap() * 1e3;
+        assert!((at - v(live.0, live.1)).length() < 0.02, "{typed} mm: {at:?}, live {live:?}");
+    }
+}
