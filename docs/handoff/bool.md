@@ -2,31 +2,40 @@
 
 Owner: bool. noshape's own Boolean (crates/brep, rust_boolean.cpp, boolean.cpp's unify), the Shell builder (shell.cpp,
 shell_sheets.cpp, shell_smooth.cpp), Thicken, the speed of Booleans, Shell and Split. Rulings: docs/DECISIONS.md.
-History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-29 22:37 UTC.
+History, and the long state up to 12-27 18:18: docs/handoff/archive/bool.md (grep it by ticket name). Updated 12-30 06:14 UTC.
 Paths c2/… are in /root/bool-scratch; bool-keep on the Macs is ~/noshape-host/bool-keep; g1225 is vibe2 ~/tmp/bool/g1225.
 
-## RESUME HERE (12-29 22:37 UTC)
+## RESUME HERE (12-30 06:14 UTC)
 NEWEST FIRST; WHERE AN OLDER LINE BELOW SAYS OTHERWISE, THIS BLOCK HOLDS.
-NOW. LEAD'S ORDER (12-29 22:21; DECISIONS c5c45aa406): (1) THE STACK LANDS WHEN THE LEAD SAYS GO (~03:00 UTC 12-30, after 0.4.123's commit is fixed), alone; it is for
-   0.4.124 (12-30 17:00). (2) THE CURES (branch bool-next5) land right after as their own change through the whole gate: queued by 13:00, in by 15:00 12-30; if that won't
-   hold, tell the lead at once (then 0.4.124 is cut from before the stack). (3) Send one table: the five documents and their Shells, main against the final version, median
-   processor seconds; below it every body that changed or went back to an error. An Ok that a cure turns into an error: its name to the lead first.
-   THE STACK'S GATE IS DONE, GREEN: gate copy 3200016d77 (tag bool-stack-gate6; frozen stack + main 0a227ce99c); kernel 845 ok; walk 48 documents, 17 differ, all right or
-   allowed; pin 796 and pout 788 picks: no Ok lost, 17 + 90 newly built (89 outward judged one by one: all right, c2/jo); times 37 documents (c2/ss6/g4/times.log).
-   16 refusals of cli-delete-crash (12) and cli-draft-segv (4) look dearer, but there the part itself differs from main's: say so in the report.
-   TO LAND: `bash c2/ss6/landmk.sh 3200016d775b4785f829aad52e10f00a89b47697` prints one commit on today's main (texts filled for 0.4.124; trial 68707145f1: 50 files, clean).
-   Check what landed since in crates/kernel, `git diff origin/main...HEAD | grep -i` for the private device's name (0), check it out in bool-regroup,
-   NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh. Then the lead gets: sha, gate result, "A Shell to the outside now keeps its full wall thickness beside rounded edges."
-   FIVE DOCUMENTS SLOWER WITH THE STACK, allowed on main until 12-30 15:00 only, within 20 % or 0.1 s of main with the cures: cli-suppress-stall 3 and 7, cli-delete-crash 2
-   (a refusal: 2-3 s at most), c2-bottle-split 1, neg972-before-mirror, cli-draft-hang 2 (three rounds in turns). The other named picks: main's time one release later.
-   THE CURES = bool-next5 d828da1a91 (parked/bool-next5wip; bool-newton; sources c2/ss7/cpp38, driver vb/ws.s91; fix32-41). Drivers, cpu s main / final: bottle 0.07 / 0.07,
-   neg972 0.10 / 0.10, suppress-stall 3.8 / 1.1 and 3.6 / 0.95, delete-crash 55.8 / 11.6, draft-hang 28.2 / 31.1. All made-up cases as before (next/fin.s91).
-   RUNNING, by itself: units bool-bfin, bool-bfin2 (program vibe2 trim/cli-fin -> c2/ss6/g4/fin.out; the builds get ended when memory is short, bfin2 tries again), then on
-   vibe2 trim/d5app.sh fin (the five in the app, shcpu.py, three rounds) -> trim/d5app-fin.out "D5APP END"; bool-gfin = the gate (walk, pin, pout, times) ->
-   g4/fin/run.out "GATEFIN END"; if it ended with "no program", start g4/fin/runfin.sh again after "BUILT fin". bool-n9 = whole kernel suite on ymini -> next/n9.log;
-   bool-s91 = made-up rows -> next/fin.s91 "FIN END", next/after91.out "AFTER91 END" (then c2/holes/jow91.out against jow81.out, five/late18.out).
-   LEFT FOR THE CURES: rows against s69/s88 (/tmp/bool-svdiff.py, 0 wanted); no "N of N ... ok" in five/ok{rall,w}.s91.dead; x86 suite (g4/x86/all2.sh); ticket
-   c2/ss7/nexttk.txt (@LATE@; suppress-stall (7.45, -34.07, 19.9) out 1 mm stays 2x, luck of the pairing: ask to keep it named); rows wintk, corntk, asltk; squash.
+NOW. THE STACK IS ON MAIN: c2c706c3c5 (04:38 12-30); the commit before it, 411669647e, is the lead's fallback for 0.4.124 (17:00). bool-ownface: 9505bc590d (05:28).
+   Its gate, for the record: tag bool-stack-gate6, c2/ss6/report.txt (last lines: names FOR QA).
+   THE CURES ARE TWO CHANGES NOW (lead 04:23, 04:44).
+   CHANGE A = bool-curesa 83cfd4ff51 (parked/bool-curesa; bool-newton; driver vb/ws.s103; merge base 71f211e2d7), everything but the early sheets. QUEUED BY 13:00, in by
+   15:00. It holds: refusals known sooner, narrow holes, rounded windows, slanted steps, the outward cell votes (c2/ss7/fix50.py: a cell counts as open only through the
+   opened face itself), five made-up picks in tests/data/shell/picks. fix31 and fix42 stay out.
+   ITS CHECKS: twelve inward parts, 22 outward bodies, 17 named cases: right. Rows, late cases, the 89: unit bool-all103 -> next/after103.out "AFTER103 END". Mac suite: bool-n12 ->
+   next/n12.log "N12DONE". x86 suite: bool-x86a -> g4/x86/all7.out "X86K END". Gate on vibe2: bool-fi6 -> g4/fi6.out (program), g4/fi6/run.out "GATE6 END"; the five
+   documents against 411669647e: vibe2 trim/d5m4-fi6.out "D5M4 END" (table: c2/next/fivetab.py). No commit in bool-newton before both suites have ended.
+   TO LAND A: fill @BACK@ @SLOW@ @DOCS@ in c2/ss7/a/nexttk.txt, check a/landmsg2.txt, `bash c2/ss7/landa.sh 83cfd4ff513ea78c577fd86542fa3c8d0714823c`, check the printed
+   commit out in a worktree, look for the private device's name in the added lines (0), NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh.
+   CHANGE B = the early sheets on top (c2/ss7/cpp48b, driver ws.s99b), own gate, 0.4.125 is soon enough. Open: too-thick check on every path, extra faces merged, fix50 taken over,
+   compat-pattern (25, 20, 14.6179) 1 mm and c2-hgr-riser-weldment (-609.6, 0, 0) 1 mm proved or refused.
+   THE FIVE DOCUMENTS IN THE APP, median cpu s, main 0a227ce99c | A without its last mend: bottle-split 1 0.09 | 0.07; suppress-stall 7 1.01 | 0.96, 3 0.53 | 0.47; neg972 0.06 | 0.05 and 0.11 | 0.13, document
+   0.48 | 0.48; with the older cures draft-hang 2 20.3 | 20.5, delete-crash 1 4.11 (Error) | 1.12 (Ok), 2 1.58 | 5.53, document 7.21 | 8.18.
+   delete-crash 2 is a refusal of 5.5 s where the lead wants 2-3 (sent 06:14; the old builder needs 53 s on the same part, driver, ours 7.3): the lead decides.
+   core's 37a4642470 (parked/core-cures3) checked by me: green (06:07). A and core's sha TOGETHER (driver "both", tabs/tryboth.out): the twelve
+   inward parts give the same bodies as A alone; the later one to land needs this.
+   13:00 REPORT: what is queued; allowed Shells still slower than v0.4.123, by name, both times; the table. An Ok that goes back to an error: its name first.
+   suppress-stall (7.45, -34.07, 19.9) out 1 mm stays 2x (luck of the fuses' pairing): ask to keep it named.
+   AFTER A, IN THIS ORDER: parked/bool-foil2 8fb49940dc (Mac green), parked/bool-sewn2 f1c35629cf on it (kernel on the Mac: 4 red, 373 passed: boolean_groups::round_holes_in_a_
+   lofted_face_have_rims_of_one_edge, bool_patterns::a_cut_leaves_the_corners_of_the_part_it_cuts_as_they_were, shell::a_chamfered_tubes_shell_isnt_lost_with_its_overlap,
+   shell::a_shell_whose_slab_fuse_widens_a_vertex_builds_after_a_step_round_trip), parked/bool-gridcap 7c85b7f6c3 on that (SHELL-NUTS-MEMORY: outward only, grids over 1.5 GB ->
+   sheets; c2/next/grid-mac.sh). All three still sit on the old cures: move them onto A. One gate: outs/g2/go.sh.
+   0057, THE WAY BACK. Originals: /root/keep/bool/occt57/ (patch, LAND.md, go.sh, install.sh, back.sh, and a folder per host with the new libTKBO.a and both sha256 lists). The old
+   library lies beside the new one in each host's OCCT lib folder as libTKBO.a.pre0057. Steps: (1) tell the lead; (2) revert 9f154c8f47 through land.sh and wait until it is
+   on main; (3) vibe2's kit was pruned: copy install.sh and back.sh to vibe2 ~/tmp/bool/p57/kit/ and the folder vibe2/ to ~/tmp/bool/p57/kit/inst/ (other hosts have theirs until I
+   delete them: Macs ~/noshape-host/bool-keep/kit57, spark ~/agents/bool-kit57, same layout); (4) `bash /root/keep/bool/occt57/go.sh back` ("GO BACK on all five"). back.sh
+   replaces only a library whose sha256 it knows and keeps the new one as libTKBO.a.with0057.
    VIBE2 RULES (lead 07:10): a build runs beside landing checks at nice 19, starts at 8 GB free, held below 6 GB (g4/turn.sh); times alone in the slot; all give way to qa.
 A0. THE SHELL STACK. FROZEN: ffd19f4525 = parked/bool-stackmend7; only a fix for something the checks find goes in, and then everything runs again. Main's driver is ws.gg,
    the stack's ws.s38. bool-long13, bool-p308 stay FROZEN while this machine is overloaded: heavy runs only on vibe2 (lead). Named slower ones: DECISIONS 77faf6932f, fea12f8513,
@@ -76,12 +85,15 @@ A0d. GOGGLES-BOOLEANS-SLOW (P1, after the stack and the foil, before new Shell c
       166: 42a-16t, 4a+54t, 57a+70t "a face lost"; 10a, 26a non-manifold. Top vents: 71a, 75a "a face lost" (48 s). DJI logo 6a-79t "a face lost" (28 s).
       Buttons: 6a+48t "nearly through a cone's axis", 9a+456t, 94a, 96a, 102a "a face lost". LEDs 131a-10t "a face lost" (51 s). Strap: 199a "a face lost", 205a non-manifold,
       3 splits both ways. Antennas: 6a, 14a non-manifold, 211a x2 "a face lost", 20a+8t invalid. 
-      MENDED on branch bool-edgesplit (worktree bool-soon, WIP d02c7e1371 + uncommitted: mends 1-15 in crates/brep and rust_boolean.cpp, sections' marcher `samples`).
-      All eight cases that took 26-200 s go to ours now (spl/rec45: b2f743bd c55ac003 5e1a2584 81b6c70a cda7ed3d 000a3b9e 1ef98c8e 353c90ce). Next: against OCCT (unit
-      bool-t24 -> /root/tmp/bool/gog/tr/t24.log "T24 END"), unit tests for mends 7, 9, 10, 12 (probes: units bool-es7 on the Mac, bool-es7s on spark -> c2/next/es7*.log, lines
-      "PR DIFF"), a_boss_on_a_plate_a_hair_off_its_foot is RED (mend 8 at 1.2e-7), then brep gate (every corpus + parity56). They remove their es-* files from bool-soon.
-      bool-nearcyl b0990ba6f7 (parked): brep and kernel tests green, brep gate left. parked/bool-splitsheet cfb464c719: a solid split by an open sheet directly
-      (cures "sweep meets the solid both ways"); suites and gate left. 0060 (c2/o60): same samples, no speed shown.
+      MENDED, ALL ON ONE BRANCH NOW: bool-ours3 (worktree bool-soon) = bool-edgesplit's mends 1-16 + bool-nearcyl + the direct split of a solid by an open sheet. ONE brep gate
+      for all of it (tools/bool/gate.sh <sha>, after the cures' gate) + whole kernel suite. Merges cleanly with main; against bool-next5 only bool_patterns.rs (tests appended).
+      Every recorded Boolean of 162-176 that took 26-200 s is ours now (spl/rec45), also the fuse c0e45823 of 164: 34 s on one core, OCCT 101 s and an invalid body.
+      Against OCCT: equal or as good (5126, 5fcc, e77e: OCCT drops a real detail, leaves faces without area, splits one face in two); 81b6 and cda7 differ by +4 mm3 of 249,440
+      (edge ends 6-38 um apart). Still refused: 3025b039 (point near a boundary); ea1f5687 (a loose section piece 20 um beside an edge pokes out 4 um; 1.6 s, little to win);
+      e978c593 (156 s in OCCT): THE INPUT is invalid already (its edge between two spline faces crosses itself near (-1.61, -51.13, -41.81)), OCCT's result too. Ours and OCCT's are the same shape (175 = 175 faces, the six whose areas differ trimmed the same in 4,000 points each; volumes of such a face mean nothing) -> rule "faults as given" stays.
+      Red kernel test `halter_round_edge_leaving_a_round_inside_its_face`: two curves that part 2.4 um beside their corner were put in the wrong order; mended in arrange.rs
+      `regions` (closure reach) + unit test; the halter case is green (es10). Mend 17 (3025b039, slivers under a micron: on the inner side of the face's own boundary, along_bound) + brep test.  Whether the splits 19-21 go through: unit bool-t25 -> gog/t25/go.out "T25 END".
+      WHAT IS LEFT BY PROFILE (1,832 cpu s): volume integrals of spline faces 25 %: psui's fskeep (kept moments) cures that, the biggest single gain; Bohm 6 %, sample points 4.7 %.
    3. FACE SPLIT: parked/bool-facesplit c2f6a734b1, green on ymini. 162: min_distance 19.8 -> 16.7 s, 161 the same. Unit bool-fspw walks the gate's documents after GATE4 END
       (gogfix/fspw.out "FSPW END <rc>", wants 0 differ). Then land by itself.
    4. Twin Boolean (Common and Cut in one run, crates/brep/src/boolean.rs 8285-8944 as an own fn): only if still worth it after 1-3. line_crossings: little to win, left.
@@ -165,10 +177,12 @@ Limits: at most 3 worktrees, 40 lines of 160 characters per command, the turn en
 
 ## WORKTREES (exactly three)
 - bool-regroup = detached 3200016d77 (tag bool-stack-gate6): the stack's landing and handoff landings (c2/cl/hoNNN.sh) go through it, then back to that commit.
-- bool-soon = branch bool-edgesplit d02c7e1371 + UNCOMMITTED mends of our Boolean (A0d 2).
-- bool-newton = branch bool-next5 d828da1a91 (use refs/heads/bool-next5: a tag has the same name): the cures. Don't switch it while bool-n9 waits.
+- bool-soon = on bool-sewn2 f1c35629cf now; its other branch is bool-ours3 d02e2dc2a1 (parked/bool-ours3; Mac: brep 93/0, bool_patterns 211/0): halter mend (both parts), mend 17, faults as given, dumped_splits_replay (A0d 2).
+- bool-newton = branch bool-curesa 83cfd4ff51: change A. Leave its HEAD alone while bool-n12/bool-x86a run.
 
 ## BRANCHES (all pushed)
+- OCCT patch 0061 (c2/o61, a face whose outline can't be refined crashed OCCT's face test): checked against OCCT's sources and the crash; goes into the next library with
+  0058-0060; only the lead installs. Ticket OCCT-FACE-TEST-EMPTY-OUTLINE.
 - **parked/bool-outside**: see 00a2; also BOOL-FOIL-LOSES-WALLS (tell psui) and SOLID-NEGATIVE-VOLUME (STATUS rows of c2/pile/late3.sh on spark decide
   the script guard). An Ok that turns into an error needs the lead's word. (parked/bool-outside-ci2: older, its CI was cancelled.)
 - **parked/bool-newton**: SHELL-RAIL-OUR-FUSE-SLOW and the slabs our Boolean declines. New tests never compiled; needs

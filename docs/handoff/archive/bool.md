@@ -8689,3 +8689,32 @@ A2. THE OLD STACK (before the mends; its landing notes at the end still hold): b
    If a test is red: mend it first, name it to the lead. Then clippy, rebase, land.
    After landing tell the lead: main's Ok on the jack at 2 mm (11,646.64) is wrong and changes; SHELL-INWARD-WALL-STOPS-SHORT by name for qa;
    neck-to-a-folding-block 0, 2, 5; three-blocks_05/27 outward; the slower ones by name; documents whose volume changes; send qa the slow cases.
+
+## Taken out of the handoff 12-30 06:14 UTC (finished or replaced)
+NOW. LEAD'S ORDER (12-29 22:21; DECISIONS c5c45aa406): (1) THE STACK LANDS WHEN THE LEAD SAYS GO (~03:00 UTC 12-30, after 0.4.123's commit is fixed), alone; it is for
+   0.4.124 (12-30 17:00). (2) THE CURES (branch bool-next5) land right after as their own change through the whole gate: queued by 13:00, in by 15:00 12-30; if that won't
+   hold, tell the lead at once (then 0.4.124 is cut from before the stack). (3) Send one table: the five documents and their Shells, main against the final version, median
+   processor seconds; below it every body that changed or went back to an error. An Ok that a cure turns into an error: its name to the lead first.
+   THE STACK'S GATE IS DONE, GREEN: gate copy 3200016d77 (tag bool-stack-gate6; frozen stack + main 0a227ce99c); kernel 845 ok; walk 48 documents, 17 differ, all right or
+   allowed; pin 796 and pout 788 picks: no Ok lost, 17 + 90 newly built (89 outward judged one by one: all right, c2/jo); times 37 documents (c2/ss6/g4/times.log).
+   16 refusals of cli-delete-crash (12) and cli-draft-segv (4) look dearer, but there the part itself differs from main's: say so in the report.
+   TO LAND: `bash c2/ss6/landmk.sh 3200016d775b4785f829aad52e10f00a89b47697` prints one commit on today's main (texts filled for 0.4.124; trial 68707145f1: 50 files, clean).
+   Check what landed since in crates/kernel, `git diff origin/main...HEAD | grep -i` for the private device's name (0), check it out in bool-regroup,
+   NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh. Then the lead gets: sha, gate result, "A Shell to the outside now keeps its full wall thickness beside rounded edges."
+   FIVE DOCUMENTS SLOWER WITH THE STACK, allowed on main until 12-30 15:00 only, within 20 % or 0.1 s of main with the cures: cli-suppress-stall 3 and 7, cli-delete-crash 2
+   (a refusal: 2-3 s at most), c2-bottle-split 1, neg972-before-mirror, cli-draft-hang 2 (three rounds in turns). The other named picks: main's time one release later.
+   THE CURES = bool-next5 d828da1a91 (parked/bool-next5wip; bool-newton; sources c2/ss7/cpp38, driver vb/ws.s91; fix32-41). Drivers, cpu s main / final: bottle 0.07 / 0.07,
+   neg972 0.10 / 0.10, suppress-stall 3.8 / 1.1 and 3.6 / 0.95, delete-crash 55.8 / 11.6, draft-hang 28.2 / 31.1. All made-up cases as before (next/fin.s91).
+   RUNNING, by itself: units bool-bfin, bool-bfin2 (program vibe2 trim/cli-fin -> c2/ss6/g4/fin.out; the builds get ended when memory is short, bfin2 tries again), then on
+   vibe2 trim/d5app.sh fin (the five in the app, shcpu.py, three rounds) -> trim/d5app-fin.out "D5APP END"; bool-gfin = the gate (walk, pin, pout, times) ->
+   g4/fin/run.out "GATEFIN END"; if it ended with "no program", start g4/fin/runfin.sh again after "BUILT fin". bool-n9 = whole kernel suite on ymini -> next/n9.log;
+   bool-s91 = made-up rows -> next/fin.s91 "FIN END", next/after91.out "AFTER91 END" (then c2/holes/jow91.out against jow81.out, five/late18.out).
+   LEFT FOR THE CURES: rows against s69/s88 (/tmp/bool-svdiff.py, 0 wanted); no "N of N ... ok" in five/ok{rall,w}.s91.dead; x86 suite (g4/x86/all2.sh); ticket
+   c2/ss7/nexttk.txt (@LATE@; suppress-stall (7.45, -34.07, 19.9) out 1 mm stays 2x, luck of the pairing: ask to keep it named); rows wintk, corntk, asltk; squash.
+   VIBE2 RULES (lead 07:10): a build runs beside landing checks at nice 19, starts at 8 GB free, held below 6 GB (g4/turn.sh); times alone in the slot; all give way to qa.
+      MENDED on branch bool-edgesplit (worktree bool-soon, WIP d02c7e1371 + uncommitted: mends 1-15 in crates/brep and rust_boolean.cpp, sections' marcher `samples`).
+      All eight cases that took 26-200 s go to ours now (spl/rec45: b2f743bd c55ac003 5e1a2584 81b6c70a cda7ed3d 000a3b9e 1ef98c8e 353c90ce). Next: against OCCT (unit
+      bool-t24 -> /root/tmp/bool/gog/tr/t24.log "T24 END"), unit tests for mends 7, 9, 10, 12 (probes: units bool-es7 on the Mac, bool-es7s on spark -> c2/next/es7*.log, lines
+      "PR DIFF"), a_boss_on_a_plate_a_hair_off_its_foot is RED (mend 8 at 1.2e-7), then brep gate (every corpus + parity56). They remove their es-* files from bool-soon.
+      bool-nearcyl b0990ba6f7 (parked): brep and kernel tests green, brep gate left. parked/bool-splitsheet cfb464c719: a solid split by an open sheet directly
+      (cures "sweep meets the solid both ways"); suites and gate left. 0060 (c2/o60): same samples, no speed shown.
