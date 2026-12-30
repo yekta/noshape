@@ -72,6 +72,27 @@ pub(crate) struct LayerTarget<'a> {
     pub size: (u32, u32),
     /// What the frame shows round the view.
     pub margin: crate::scene::Margin,
+    pub onto: Onto,
+}
+
+struct Slot {
+    layer_globals: wgpu::Buffer,
+    composite_globals: wgpu::Buffer,
+    layer_bind: wgpu::BindGroup,
+    composite_bind: wgpu::BindGroup,
+    vertices: Growable,
+    indices: Growable,
+    mask_vertices: Growable,
+    quads: Growable,
+}
+
+/// Where a drawing goes.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Onto {
+    /// Over the target's frame.
+    Frame,
+    /// Into an empty picture of its own.
+    Apart,
 }
 
 pub(crate) struct OverlayGpu {
@@ -83,14 +104,10 @@ pub(crate) struct OverlayGpu {
     mask: wgpu::RenderPipeline,
     composite: wgpu::RenderPipeline,
     sampler: wgpu::Sampler,
-    layer_globals: wgpu::Buffer,
-    composite_globals: wgpu::Buffer,
-    layer_bind: wgpu::BindGroup,
-    composite_bind: wgpu::BindGroup,
-    vertices: Growable,
-    indices: Growable,
-    mask_vertices: Growable,
-    quads: Growable,
+    /// A picture of its own ([`Onto::Apart`]): the layer with straight alpha, as a compositor blends pictures.
+    apart: wgpu::RenderPipeline,
+    /// What one drawing writes, for the one over the frame and the one apart: both are drawn in one submission.
+    slots: [Slot; 2],
     /// Uploaded masks by their pixels' address, with the frame they were last used.
     masks: HashMap<usize, (Arc<Vec<u8>>, wgpu::BindGroup, u64)>,
     frame: u64,
@@ -149,13 +166,24 @@ impl OverlayGpu {
         let shadow = pipeline("overlay-shadow", &fill_layout, "vs_shadow", "fs_shadow", &quad_buffers, wgpu::PrimitiveTopology::TriangleStrip, LAYER_SAMPLES);
         let mask = pipeline("overlay-mask", &mask_pipeline_layout, "vs_mask", "fs_mask", &mask_buffers, wgpu::PrimitiveTopology::TriangleStrip, LAYER_SAMPLES);
         let composite = pipeline("overlay-composite", &composite_layout, "vs_composite", "fs_composite", &[], wgpu::PrimitiveTopology::TriangleStrip, 1);
+        let apart = pipeline("overlay-apart", &composite_layout, "vs_composite", "fs_apart", &[], wgpu::PrimitiveTopology::TriangleStrip, 1);
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor { label: Some("overlay-mask"), mag_filter: wgpu::FilterMode::Linear, min_filter: wgpu::FilterMode::Linear, ..Default::default() });
         let uniform = |label| device.create_buffer(&wgpu::BufferDescriptor { label: Some(label), size: std::mem::size_of::<Globals>() as u64, usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST, mapped_at_creation: false });
-        let layer_globals = uniform("overlay-layer-globals");
-        let composite_globals = uniform("overlay-composite-globals");
         let bind = |buffer: &wgpu::Buffer| device.create_bind_group(&wgpu::BindGroupDescriptor { label: Some("overlay-globals"), layout: &globals_layout, entries: &[wgpu::BindGroupEntry { binding: 0, resource: buffer.as_entire_binding() }] });
-        let layer_bind = bind(&layer_globals);
-        let composite_bind = bind(&composite_globals);
+        let slot = || {
+            let (layer_globals, composite_globals) = (uniform("overlay-layer-globals"), uniform("overlay-composite-globals"));
+            Slot {
+                layer_bind: bind(&layer_globals),
+                composite_bind: bind(&composite_globals),
+                layer_globals,
+                composite_globals,
+                vertices: Growable::new(wgpu::BufferUsages::VERTEX),
+                indices: Growable::new(wgpu::BufferUsages::INDEX),
+                mask_vertices: Growable::new(wgpu::BufferUsages::VERTEX),
+                quads: Growable::new(wgpu::BufferUsages::VERTEX),
+            }
+        };
+        let slots = [slot(), slot()];
         Self {
             mask_layout,
             layer_layout,
@@ -164,15 +192,9 @@ impl OverlayGpu {
             shadow,
             mask,
             composite,
+            apart,
             sampler,
-            layer_globals,
-            composite_globals,
-            layer_bind,
-            composite_bind,
-            vertices: Growable::new(wgpu::BufferUsages::VERTEX),
-            indices: Growable::new(wgpu::BufferUsages::INDEX),
-            mask_vertices: Growable::new(wgpu::BufferUsages::VERTEX),
-            quads: Growable::new(wgpu::BufferUsages::VERTEX),
+            slots,
             masks: HashMap::new(),
             frame: 0,
         }
@@ -236,9 +258,9 @@ impl OverlayGpu {
         layer.as_ref().expect("layer")
     }
 
-    /// Draw `draw` and composite it over the target's frame.
+    /// Draw `draw` and composite it over the target's frame, or leave it in a picture of its own.
     pub(crate) fn encode(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, encoder: &mut wgpu::CommandEncoder, target: LayerTarget, draw: &OverlayDraw, shading: TextShading) {
-        let LayerTarget { layer, frame, size: frame_size, margin } = target;
+        let LayerTarget { layer, frame, size: frame_size, margin, onto } = target;
         let Some(b) = draw.bounds else { return };
         // The layer covers the drawing's bounds (+1 px for antialiasing) within the frame.
         // (`draw` counts from the view's corner, the frame from its picture's.)
@@ -262,10 +284,11 @@ impl OverlayGpu {
         };
         let shading_v = [if shading.correct { 1.0 } else { 0.0 }, shading.grayscale_enhanced_contrast, w as f32, h as f32];
         let flags = [if shading.clip_path_pixels { 1.0 } else { 0.0 }, 0.0, 0.0, 0.0];
-        queue.write_buffer(&self.layer_globals, 0, bytemuck::bytes_of(&Globals { origin: [x0 as f32 - left, y0 as f32 - top], size: [layer_size.0 as f32, layer_size.1 as f32], shading: shading_v, gamma_ratios: shading.gamma_ratios, flags }));
-        queue.write_buffer(&self.composite_globals, 0, bytemuck::bytes_of(&Globals { origin: [x0 as f32, y0 as f32], size: [frame_size.0 as f32, frame_size.1 as f32], shading: shading_v, gamma_ratios: shading.gamma_ratios, flags }));
-        let vertices = (!draw.indices.is_empty()).then(|| self.vertices.write(device, queue, bytemuck::cast_slice(&draw.vertices)).clone());
-        let indices = (!draw.indices.is_empty()).then(|| self.indices.write(device, queue, bytemuck::cast_slice(&draw.indices)).clone());
+        let slot = &mut self.slots[onto as usize];
+        queue.write_buffer(&slot.layer_globals, 0, bytemuck::bytes_of(&Globals { origin: [x0 as f32 - left, y0 as f32 - top], size: [layer_size.0 as f32, layer_size.1 as f32], shading: shading_v, gamma_ratios: shading.gamma_ratios, flags }));
+        queue.write_buffer(&slot.composite_globals, 0, bytemuck::bytes_of(&Globals { origin: [x0 as f32, y0 as f32], size: [frame_size.0 as f32, frame_size.1 as f32], shading: shading_v, gamma_ratios: shading.gamma_ratios, flags }));
+        let vertices = (!draw.indices.is_empty()).then(|| slot.vertices.write(device, queue, bytemuck::cast_slice(&draw.vertices)).clone());
+        let indices = (!draw.indices.is_empty()).then(|| slot.indices.write(device, queue, bytemuck::cast_slice(&draw.indices)).clone());
         let quads: Vec<MaskVertex> = draw
             .masks
             .iter()
@@ -275,10 +298,10 @@ impl OverlayGpu {
                 [[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [1.0, 1.0]].map(|[u, v]| MaskVertex { position: [x + u * mw, y + v * mh], uv: [u, v], color: *color })
             })
             .collect();
-        let mask_vertices = (!quads.is_empty()).then(|| self.mask_vertices.write(device, queue, bytemuck::cast_slice(&quads)).clone());
+        let mask_vertices = (!quads.is_empty()).then(|| slot.mask_vertices.write(device, queue, bytemuck::cast_slice(&quads)).clone());
         // Shadows, then quads, in one instance buffer.
         let boxes: Vec<QuadInstance> = draw.shadows.iter().chain(&draw.quads).copied().collect();
-        let box_buffer = (!boxes.is_empty()).then(|| self.quads.write(device, queue, bytemuck::cast_slice(&boxes)).clone());
+        let box_buffer = (!boxes.is_empty()).then(|| slot.quads.write(device, queue, bytemuck::cast_slice(&boxes)).clone());
         let l = layer.as_ref().expect("layer");
         {
             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
@@ -289,7 +312,7 @@ impl OverlayGpu {
                 occlusion_query_set: None,
                 multiview_mask: None,
             });
-            pass.set_bind_group(0, &self.layer_bind, &[]);
+            pass.set_bind_group(0, &slot.layer_bind, &[]);
             if let Some(b) = &box_buffer {
                 let n_shadows = draw.shadows.len() as u32;
                 pass.set_vertex_buffer(0, b.slice(..));
@@ -320,14 +343,14 @@ impl OverlayGpu {
         }
         let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
             label: Some("overlay-composite"),
-            color_attachments: &[Some(wgpu::RenderPassColorAttachment { view: frame, depth_slice: None, resolve_target: None, ops: wgpu::Operations { load: wgpu::LoadOp::Load, store: wgpu::StoreOp::Store } })],
+            color_attachments: &[Some(wgpu::RenderPassColorAttachment { view: frame, depth_slice: None, resolve_target: None, ops: wgpu::Operations { load: if onto == Onto::Frame { wgpu::LoadOp::Load } else { wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT) }, store: wgpu::StoreOp::Store } })],
             depth_stencil_attachment: None,
             timestamp_writes: None,
             occlusion_query_set: None,
             multiview_mask: None,
         });
-        pass.set_pipeline(&self.composite);
-        pass.set_bind_group(0, &self.composite_bind, &[]);
+        pass.set_pipeline(if onto == Onto::Frame { &self.composite } else { &self.apart });
+        pass.set_bind_group(0, &slot.composite_bind, &[]);
         pass.set_bind_group(1, &l.composite, &[]);
         pass.draw(0..4, 0..1);
     }

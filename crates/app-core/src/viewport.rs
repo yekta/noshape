@@ -9,7 +9,7 @@
 //! right-click opens the context menu; left-click selects and left-drag on
 //! empty space box-selects (left→right = window, right→left = crossing).
 
-use crate::gpu::{FrameImage, Gpu};
+use crate::gpu::{FrameImage, Gpu, ReadBack};
 use crate::navigation::{self as nav, Buttons, Inertia, Keys, Mode, ModeResolver, MouseControls, RotateDir, RotationSpeed, StepRotation, Zoom};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -460,7 +460,7 @@ pub struct Viewport {
     /// `project` (called per point by the in-plane labels every frame) needs it.
     scene_bounds: Option<(glam::Vec3, glam::Vec3)>,
     pub style: Style,
-    image: Option<Arc<RenderImage>>,
+    image: Option<ReadBack>,
     /// Frames come back read back ([`FrameImage::Image`], software adapters).
     reads_back: bool,
     /// Show a frame drawn before again from [`Self::frame_cache`] (`NOSHAPE_FRAME_CACHE=1`; off: a click after a frame
@@ -469,7 +469,7 @@ pub struct Viewport {
     /// Read-back full frames kept to show again: a hover cleared back to a frame drawn before draws nothing (live's
     /// software GL clears in 5-7 ms, drift-1120). Each with its [`Viewport::frame_key`] and the scene it drew;
     /// newest last.
-    frame_cache: VecDeque<(u64, Arc<Scene>, Arc<RenderImage>)>,
+    frame_cache: VecDeque<(u64, Arc<Scene>, ReadBack)>,
     /// Frames submitted with a key, for the cache when they come back (seq, key, scene).
     frame_keys: VecDeque<(u64, u64, Arc<Scene>)>,
     /// Images no longer shown nor kept, dropped from GPUI's atlas at the next present or render.
@@ -482,14 +482,17 @@ pub struct Viewport {
     /// sampling them until those frames finish).
     texture_id: ExternalTextureId,
     shown_texture: Option<Arc<PresentTexture>>,
+    /// The same for the view cube's own picture.
+    cube_texture_id: ExternalTextureId,
+    shown_cube: Option<Arc<PresentTexture>>,
     retired_textures: Vec<(Arc<PresentTexture>, u64)>,
     /// Where the picture shown belongs in the window, and the pictures being drawn (seq, place).
     shown_place: Option<Bounds<Pixels>>,
     places: VecDeque<(u64, Bounds<Pixels>)>,
-    /// The camera and frame texture size of the last render: a new frame
-    /// texture of that size for that camera needs no re-render (overlays
+    /// The camera, frame texture size and view cube's size of the last render: new
+    /// textures of these sizes for that camera need no re-render (overlays
     /// such as the view cube follow the camera), only a present.
-    rendered: Option<(Camera, (u32, u32))>,
+    rendered: Option<(Camera, (u32, u32), Option<u32>)>,
     /// The camera last written to the navigation trace (`nav_trace`).
     traced_camera: Option<Camera>,
     /// Screen overlays drawn into the frame (`noshape_render::overlay`): the view
@@ -989,6 +992,8 @@ impl Viewport {
             images_to_drop: Vec::new(),
             target_inputs_epoch: 0,
             texture_id: ExternalTextureId::new(),
+            cube_texture_id: ExternalTextureId::new(),
+            shown_cube: None,
             shown_texture: None,
             retired_textures: Vec::new(),
             shown_place: None,
@@ -1792,19 +1797,24 @@ impl Viewport {
     }
 
     /// Show `image`, the one it replaces dropped from GPUI's atlas unless kept to show again.
-    fn show_image(&mut self, image: Arc<RenderImage>) {
+    fn show_image(&mut self, image: ReadBack) {
         if let Some(old) = self.image.replace(image)
-            && !self.frame_cache.iter().any(|c| Arc::ptr_eq(&c.2, &old))
+            && !self.frame_cache.iter().any(|c| Arc::ptr_eq(&c.2.image, &old.image))
         {
-            self.images_to_drop.push(old);
+            self.drop_images(old);
         }
+    }
+
+    fn drop_images(&mut self, old: ReadBack) {
+        self.images_to_drop.push(old.image);
+        self.images_to_drop.extend(old.cube);
     }
 
     /// Forget the frames kept to show again (the geometry changed).
     fn clear_frame_cache(&mut self) {
         for (_, _, image) in std::mem::take(&mut self.frame_cache) {
-            if !self.image.as_ref().is_some_and(|i| Arc::ptr_eq(i, &image)) {
-                self.images_to_drop.push(image);
+            if !self.image.as_ref().is_some_and(|i| Arc::ptr_eq(&i.image, &image.image)) {
+                self.drop_images(image);
             }
         }
     }
@@ -1815,6 +1825,36 @@ impl Viewport {
         let was = noshape_render::worker::full_frames_only(on || self.full_before_log);
         self.full_before_log = on && if self.frame_log.is_some() { self.full_before_log } else { was };
         self.frame_log = on.then(|| (self.seq, Vec::new()));
+    }
+
+    fn log_frame(&mut self, seq: u64, frame: &ReadBack) {
+        if self.frame_log.as_ref().is_none_or(|l| seq <= l.0) {
+            return;
+        }
+        let shown = self.with_cube(frame);
+        self.frame_log.as_mut().expect("a log").1.push(shown);
+    }
+
+    /// Tests: a frame as it shows in the window, the view cube over it.
+    fn with_cube(&self, frame: &ReadBack) -> Arc<RenderImage> {
+        let (Some(cube), Some(at)) = (&frame.cube, self.cube_place()) else { return frame.image.clone() };
+        let device = |v: Pixels| (f32::from(v) * self.scale).round() as i32;
+        let to = at.origin - self.drawn_place().origin;
+        let [[w, h], [cw, ch]] = [&frame.image, cube].map(|i| [i.size(0).width.0, i.size(0).height.0]);
+        let (mut out, over) = (frame.image.as_bytes(0).expect("its pixels").to_vec(), cube.as_bytes(0).expect("its pixels"));
+        for (y, x) in (0..ch).flat_map(|y| (0..cw).map(move |x| (y, x))) {
+            let (px, py) = (x + device(to.x), y + device(to.y));
+            if !(0..w).contains(&px) || !(0..h).contains(&py) {
+                continue;
+            }
+            let (from, to) = (4 * (y * cw + x) as usize, 4 * (py * w + px) as usize);
+            let a = f32::from(over[from + 3]) / 255.0;
+            for c in 0..3 {
+                out[to + c] = (f32::from(over[from + c]) * a + f32::from(out[to + c]) * (1.0 - a)).round() as u8;
+            }
+        }
+        let buf = image::RgbaImage::from_raw(w as u32, h as u32, out).expect("its size");
+        Arc::new(RenderImage::new(vec![image::Frame::new(buf)]))
     }
 
     /// Tests: the images presented since [`Viewport::record_frames`].
@@ -2491,9 +2531,7 @@ impl Viewport {
             crate::gpu::frame_log("frame_reused");
             self.gpu.adopt(job);
             self.ask_picks_after_frame();
-            if let Some((_, log)) = &mut self.frame_log {
-                log.push(entry.2.clone());
-            }
+            self.log_frame(self.seq, &entry.2);
             self.last_presented = self.seq;
             self.shown_place = Some(self.drawn_place());
             self.show_image(entry.2);
@@ -2639,28 +2677,26 @@ impl Viewport {
                 }
                 match image {
                     FrameImage::Image(image) => {
-                        if let Some((_, log)) = self.frame_log.as_mut().filter(|l| seq > l.0) {
-                            log.push(image.clone());
-                        }
+                        self.log_frame(seq, &image);
                         self.reads_back = true;
                         if let Some((_, key, scene)) = self.frame_keys.iter().find(|k| k.0 == seq).cloned() {
                             // One entry per view: redraws of the same view must not push out the frames before it.
                             if let Some(i) = self.frame_cache.iter().position(|c| c.0 == key && c.1.same_as(&scene))
                                 && let Some((_, _, old)) = self.frame_cache.remove(i)
-                                && !self.image.as_ref().is_some_and(|shown| Arc::ptr_eq(shown, &old))
+                                && !self.image.as_ref().is_some_and(|shown| Arc::ptr_eq(&shown.image, &old.image))
                             {
-                                self.images_to_drop.push(old);
+                                self.drop_images(old);
                             }
                             self.frame_cache.push_back((key, scene, image.clone()));
                             if self.frame_cache.len() > FRAME_CACHE_LEN
                                 && let Some((_, _, old)) = self.frame_cache.pop_front()
                             {
-                                self.images_to_drop.push(old);
+                                self.drop_images(old);
                             }
                         }
                         self.show_image(image);
                     }
-                    FrameImage::Texture(texture) => self.show_texture(texture),
+                    FrameImage::Texture(texture, cube) => self.show_texture(texture, cube),
                 }
                 self.shown_place = place.or(self.shown_place);
                 self.frames_presented += 1;
@@ -2682,7 +2718,7 @@ impl Viewport {
         // With the overlays in the frame and nothing else following the
         // camera, a camera move needs no re-render either.
         let camera = if self.ui_follows_camera { self.camera } else { self.rendered.map_or(self.camera, |r| r.0) };
-        let shown = self.shown_texture.as_ref().map(|t| (camera, (t.width, t.height)));
+        let shown = self.shown_texture.as_ref().map(|t| (camera, (t.width, t.height), self.shown_cube.as_ref().map(|c| c.width)));
         if self.image.is_none() && shown.is_some() && shown == self.rendered {
             noshape_render::perf::record_ms("v.present_only_count", 1.0);
             window.request_present();
@@ -2709,7 +2745,23 @@ impl Viewport {
         if self.cube_origin != Some(origin) {
             self.cube_origin = Some(origin);
             self.sync_overlay(cx);
+            cx.notify();
         }
+    }
+
+    /// The view cube's corner, in the window's device pixels (Onshape: 15 px from the view's top right corner).
+    fn cube_corner(&self) -> [f32; 2] {
+        let (o, sz) = (self.bounds.origin, self.bounds.size);
+        let at = self.cube_origin.unwrap_or(point(o.x + sz.width - px(15. + noshape_render::overlay::view_cube::WIDGET_PX), o.y + px(15.)));
+        [f32::from(at.x) * self.scale, f32::from(at.y) * self.scale]
+    }
+
+    /// Where the view cube's own picture belongs in the window now, whatever place the picture under it was drawn for.
+    pub fn cube_place(&self) -> Option<Bounds<Pixels>> {
+        self.cube?;
+        let (pad, side) = (noshape_render::overlay::cube_picture_pad(self.scale) as f32, noshape_render::overlay::cube_picture_px(self.scale) as f32);
+        let [x, y] = self.cube_corner().map(|v| px((v.floor() - pad) / self.scale));
+        Some(Bounds::new(point(x, y), size(px(side / self.scale), px(side / self.scale))))
     }
 
     /// The plane names in the frame: glyph contours in
@@ -2789,14 +2841,9 @@ impl Viewport {
         let rgba = |c: noshape_theme::Color| [c.r as f32 / 255.0, c.g as f32 / 255.0, c.b as f32 / 255.0, c.a];
         let (cube, axis) = (&crate::theme::view().cube, &crate::theme::view().axis);
         let colors = CubeColors { face: rgba(cube.face), frame: rgba(cube.frame), highlight: rgba(cube.highlight), label: rgba(cube.label), axes: [rgba(axis.x), rgba(axis.y), rgba(axis.z)] };
-        // Where GPUI laid the widget out (Onshape: 15 px from the viewport's
-        // top-right corner), in frame pixels: the frame is drawn at the
-        // viewport's origin snapped like GPUI does (half toward zero).
-        let (o, sz, dpr) = (self.bounds.origin, self.bounds.size, self.scale);
-        let at = self.cube_origin.unwrap_or(point(o.x + sz.width - px(15. + noshape_render::overlay::view_cube::WIDGET_PX), o.y + px(15.)));
-        let snap = |v: f32| (v.abs() - 0.5).ceil().copysign(v);
-        let origin = [f32::from(at.x) * dpr - snap(f32::from(o.x) * dpr), f32::from(at.y) * dpr - snap(f32::from(o.y) * dpr)];
-        log::debug!(target: "overlay", "view cube at {at:?} (GPUI: {:?}), viewport {:?} x{dpr}: frame origin {origin:?}", self.cube_origin, self.bounds);
+        let o = self.bounds.origin;
+        // Its picture is placed at whole pixels ([`Self::cube_place`]): only the rest is drawn.
+        let origin = self.cube_corner().map(|v| v - v.floor());
         let view_cube = self.cube.map(|hover| ViewCube {
             origin,
             hover,
@@ -2805,7 +2852,7 @@ impl Viewport {
             colors,
             solid: crate::icon_roles::new_look().then(crate::view_cube::solid_colors),
         });
-        let overlay = Overlay { world_fills: self.plane_labels.clone(), labels: self.overlay_labels.clone(), window_origin: [f32::from(o.x), f32::from(o.y)], view_cube };
+        let overlay = Overlay { world_fills: self.plane_labels.clone(), labels: self.overlay_labels.clone(), window_origin: [f32::from(o.x), f32::from(o.y)], view_cube, cube_apart: true };
         if self.overlay_sent.as_deref() == Some(&overlay) {
             return;
         }
@@ -2866,12 +2913,18 @@ impl Viewport {
 
     /// Show a frame texture: register it for GPUI and keep the replaced one
     /// until the GPU frames that may sample it have finished.
-    fn show_texture(&mut self, texture: Arc<PresentTexture>) {
-        let size = size(DevicePixels(texture.width as i32), DevicePixels(texture.height as i32));
-        set_external_texture(self.texture_id, Some((Gpu::compositor_texture(&texture), size)));
-        if let Some(old) = self.shown_texture.replace(texture) {
-            self.retired_textures.push((old, gpu_frames_submitted()));
+    fn show_texture(&mut self, texture: Arc<PresentTexture>, cube: Option<Arc<PresentTexture>>) {
+        let register = |id, t: &Arc<PresentTexture>| {
+            let size = size(DevicePixels(t.width as i32), DevicePixels(t.height as i32));
+            set_external_texture(id, Some((Gpu::compositor_texture(t), size)));
+        };
+        register(self.texture_id, &texture);
+        let mut old = vec![self.shown_texture.replace(texture)];
+        if let Some(cube) = cube {
+            register(self.cube_texture_id, &cube);
+            old.push(self.shown_cube.replace(cube));
         }
+        self.retired_textures.extend(old.into_iter().flatten().map(|t| (t, gpu_frames_submitted())));
         self.retired_textures.retain(|(_, frame)| !gpu_frames_completed_through(*frame));
     }
 
@@ -4254,6 +4307,7 @@ impl Drop for Viewport {
     fn drop(&mut self) {
         self.gpu.unregister_target(self.target_id);
         set_external_texture(self.texture_id, None);
+        set_external_texture(self.cube_texture_id, None);
     }
 }
 
@@ -4349,8 +4403,8 @@ impl Render for Viewport {
         let entity = cx.entity();
         let box_rect = self.box_rect.or(self.box_held.map(|(a, b, crossing, _)| (a, b, crossing))).map(|(a, b, crossing)| (a, b, if self.zoom_window { BoxStyle::Zoom } else if crossing { BoxStyle::Crossing } else { BoxStyle::Window }));
         let image = self.image.clone();
-        let texture_id = self.texture_id;
-        self.rendered = self.shown_texture.as_ref().map(|t| (self.camera, (t.width, t.height)));
+        let (texture_id, cube_texture_id) = (self.texture_id, self.cube_texture_id);
+        self.rendered = self.shown_texture.as_ref().map(|t| (self.camera, (t.width, t.height), self.shown_cube.as_ref().map(|c| c.width)));
         self.rasterize_axis_labels(window, cx);
         noshape_render::perf::record_ms("v.render_count", 1.0);
         self.sync_cursor(window, cx);
@@ -4395,16 +4449,21 @@ impl Render for Viewport {
                             // The frame texture, if frames stay on the GPU; else the frame read back.
                             let picture = |window: &mut Window, place: Bounds<Pixels>| {
                                 window.paint_external_texture(place, texture_id);
-                                if let Some(image) = image {
-                                    let _ = window.paint_image(place, place, Corners::default(), image, 0, false);
+                                if let Some(image) = &image {
+                                    let _ = window.paint_image(place, place, Corners::default(), image.image.clone(), 0, false);
                                 }
                             };
-                            let held = entity.read(cx).held_picture();
+                            let (held, cube) = (entity.read(cx).held_picture(), entity.read(cx).cube_place());
                             let picture = |window: &mut Window, place: Bounds<Pixels>, area: Bounds<Pixels>| {
                                 if held.is_some() {
                                     window.paint_quad(fill(area, noshape_ui::paint(noshape_scene::palette::view().background)));
                                 }
                                 picture(window, held.unwrap_or(place));
+                                let Some(at) = cube else { return };
+                                window.paint_external_texture(at, cube_texture_id);
+                                if let Some(cube) = image.as_ref().and_then(|i| i.cube.clone()) {
+                                    let _ = window.paint_image(at, at, Corners::default(), cube, 0, false);
+                                }
                             };
                             if noshape_ui::floating() {
                                 let (place, area) = entity.read(cx).picture_place(window);
@@ -4700,6 +4759,26 @@ mod cube_pictures {
     use noshape_scene::{palette, view_look};
     use std::sync::Arc;
 
+    /// The view cube's own picture has room for all of it, however it is turned.
+    #[test]
+    fn the_cubes_own_picture_holds_all_of_it() {
+        use noshape_render::overlay::{CubeColors, cube_picture_px};
+        let colors = CubeColors { face: [1.0; 4], frame: [1.0; 4], highlight: [1.0; 4], label: [1.0; 4], axes: [[1.0; 4]; 3] };
+        for new_look in [false, true] {
+            for dpr in [1.0f32, 1.25, 1.5, 2.0] {
+                for (right, up) in (0..24).flat_map(|i| (-6..=6).map(move |j| (f64::from(i) * 15.0, f64::from(j) * 14.9))) {
+                    let ((s, c), (up_s, level)) = (right.to_radians().sin_cos(), up.to_radians().sin_cos());
+                    let camera = Camera { rotation: Camera::look_rotation(DVec3::new(-s * level, c * level, -up_s), DVec3::Z), ..Default::default() };
+                    let solid = new_look.then(crate::view_cube::solid_colors);
+                    let cube = ViewCube { origin: [0.99; 2], hover: None, face_labels: cube_face_labels().clone(), axis_labels: None, colors, solid };
+                    let draw = Overlay { view_cube: Some(cube), cube_apart: true, ..Default::default() }.build_cube(&camera, dpr).expect("the cube");
+                    let ([x0, y0, x1, y1], side) = (draw.bounds.expect("something drawn"), cube_picture_px(dpr) as f32);
+                    assert!(x0 >= 0.0 && y0 >= 0.0 && x1 <= side && y1 <= side, "{:?} in {side} at {dpr}, from {right} and {up}, new look: {new_look}", [x0, y0, x1, y1]);
+                }
+            }
+        }
+    }
+
     /// The new look's view cube in six views (rows), at rest and with the pointer on a face, an edge in each direction, a
     /// corner, an edge along the outline and an arrow (columns), light and dark, at 100 % and 200 %: `<NOSHAPE_TEST_OUT>/cube-<look>[@2x].png`.
     #[test]
@@ -4739,7 +4818,7 @@ mod cube_pictures {
                         let colors = noshape_render::overlay::CubeColors { face: none, frame: none, highlight: none, label: none, axes: [none; 3] };
                         let origin = [5.0 * scale as f32; 2];
                         let cube = ViewCube { origin, hover, face_labels: cube_face_labels().clone(), axis_labels: None, colors, solid: Some(crate::view_cube::solid_colors()) };
-                        renderer.set_overlay(9, Some(Arc::new(Overlay { world_fills: Vec::new(), labels: Vec::new(), window_origin: [0.0; 2], view_cube: Some(cube) })));
+                        renderer.set_overlay(9, Some(Arc::new(Overlay { world_fills: Vec::new(), labels: Vec::new(), window_origin: [0.0; 2], view_cube: Some(cube), cube_apart: false })));
                         let ground = palette::background();
                         let style = Style { background_top: ground, background_bottom: ground, ..Style::default() };
                         let camera = Camera { rotation, ..Default::default() };

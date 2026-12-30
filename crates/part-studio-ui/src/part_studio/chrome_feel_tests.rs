@@ -530,6 +530,24 @@ fn the_picture_is_never_stretched_into_another_size(cx: &mut TestAppContext) {
         ([x, y, w, h], [all[0].2.width.0 as f32 / scale, all[0].2.height.0 as f32 / scale])
     };
     let near = |a: f32, b: f32| (a - b).abs() <= 1.;
+    // The view cube is painted over it, whole and at its own size, where its widget is: as far from the view's edge as ever.
+    let from_edge = std::cell::Cell::new(None);
+    let cube = |cx: &mut gpui_kit::VisualTestContext, at: &str| {
+        let (pictures, scale) = cx.update(|w, _| (w.painted_pictures(), w.scale_factor()));
+        let side = noshape_render::overlay::cube_picture_px(scale) as i32;
+        let view = pictures.iter().position(|p| p.0.size.width.0 > 400. * scale && p.0.size.height.0 > 400. * scale).expect("the view's picture");
+        let cubes: Vec<_> = pictures.iter().enumerate().filter(|(_, p)| p.2.width.0 == side && p.2.height.0 == side).collect();
+        assert_eq!(cubes.len(), 1, "{at}: the view cube's picture among {pictures:?}");
+        let (i, (place, shows, _)) = cubes[0];
+        assert!(i > view, "{at}: the view cube under the view's picture");
+        assert!(near(place.size.width.0, side as f32) && near(place.size.height.0, side as f32), "{at}: the view cube scaled to {place:?}");
+        assert!(place.left() >= shows.left() && place.right() <= shows.right() && place.top() >= shows.top() && place.bottom() <= shows.bottom(), "{at}: {place:?} cut off by {shows:?}");
+        let (widget, area) = (cx.debug_bounds("view-cube").expect("its widget"), cx.debug_bounds("viewport-area").expect("the view"));
+        let middle = place.center();
+        assert!(near(middle.x.0 / scale, f32::from(widget.center().x)) && near(middle.y.0 / scale, f32::from(widget.center().y)), "{at}: {place:?} for {widget:?}");
+        let away = f32::from(area.right() - widget.right());
+        assert!(near(from_edge.replace(Some(away)).unwrap_or(away), away), "{at}: {away} from the view's edge");
+    };
     let next = |cx: &mut gpui_kit::VisualTestContext, at: &str| {
         wait_until(cx, window, |cx| !view.read(cx).ui_busy());
         let t = std::time::Instant::now();
@@ -541,6 +559,7 @@ fn the_picture_is_never_stretched_into_another_size(cx: &mut TestAppContext) {
         let area = cx.debug_bounds("viewport-area").expect("the view");
         assert!(cx.read(|cx| viewport.read(cx).held_picture().is_none()), "{at}: the next picture drawn");
         assert!(near(at_[2], own[0]) && near(at_[3], own[1]), "{at}: {own:?} painted at {at_:?}");
+        cube(cx, at);
         assert!(at_[0] <= f32::from(area.left()) + 1. && at_[0] + at_[2] >= f32::from(area.right()) - 1., "{at}: {at_:?} fills {area:?}");
         at_
     };
@@ -549,6 +568,7 @@ fn the_picture_is_never_stretched_into_another_size(cx: &mut TestAppContext) {
         draw(cx, window);
         let (now, own) = painted(cx);
         assert!(near(now[2], own[0]) && near(now[3], own[1]), "{at}: {own:?} stretched to {now:?}");
+        cube(cx, at);
         if new_size {
             assert!(cx.read(|cx| viewport.read(cx).held_picture().is_some()), "{at}: no new picture yet");
             assert!((0..4).all(|i| near(now[i], before[i])), "{at}: {before:?} moved to {now:?}");
@@ -574,12 +594,12 @@ fn the_picture_is_never_stretched_into_another_size(cx: &mut TestAppContext) {
     // (The first move only starts the drag.)
     cx.simulate_mouse_move(point(px(grip - 4.), y), Some(gpui_kit::MouseButton::Left), Modifiers::default());
     before = next(&mut cx, "its splitter held");
-    for by in [60., 160.] {
+    for by in [60., 160., 90., 20., 130.] {
         cx.simulate_mouse_move(point(px(grip - by), y), Some(gpui_kit::MouseButton::Left), Modifiers::default());
         kept(&mut cx, before, classic, &format!("its splitter dragged by {by}"));
         before = next(&mut cx, &format!("its splitter dragged by {by}"));
     }
-    cx.simulate_mouse_up(point(px(grip - 160.), y), gpui_kit::MouseButton::Left, Modifiers::default());
+    cx.simulate_mouse_up(point(px(grip - 130.), y), gpui_kit::MouseButton::Left, Modifiers::default());
 }
 
 /// A sketch tool clicked and left with Escape shows no tooltip again until the pointer has been off its button (live

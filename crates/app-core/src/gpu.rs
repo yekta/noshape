@@ -22,10 +22,17 @@ pub type ViewportFrameResult = (u64, Result<(Frame, FrameImage), String>, f32);
 
 /// How a viewport frame is shown.
 pub enum FrameImage {
-    /// Read back to the CPU; GPUI uploads the image into its atlas.
-    Image(Arc<RenderImage>),
-    /// Left on the GPU; GPUI samples the texture (see the module docs).
-    Texture(Arc<PresentTexture>),
+    /// Read back to the CPU; GPUI uploads the images into its atlas.
+    Image(ReadBack),
+    /// Left on the GPU; GPUI samples the textures (see the module docs): the frame's, and the view cube's.
+    Texture(Arc<PresentTexture>, Option<Arc<PresentTexture>>),
+}
+
+/// A frame read back, and the view cube's own picture ([`noshape_render::overlay::Overlay::cube_apart`]).
+#[derive(Clone)]
+pub struct ReadBack {
+    pub image: Arc<RenderImage>,
+    pub cube: Option<Arc<RenderImage>>,
 }
 /// Answer to [`Gpu::pick`]: (token, pick ids of the requested rectangle).
 pub type PickResult = (u64, Result<Arc<PickBuffer>, String>);
@@ -346,8 +353,11 @@ fn route_frames(r2: Arc<Mutex<Routes>>) -> impl Fn(Completed) + Send + 'static {
         if let Some(tx) = viewport {
             let result = result.map_err(|e| e.to_string()).and_then(|mut frame| {
                 let image = match frame.texture.take() {
-                    Some(texture) => FrameImage::Texture(texture),
-                    None => FrameImage::Image(frame_image(&mut frame)?),
+                    Some(texture) => FrameImage::Texture(texture, frame.cube.take().and_then(|c| c.texture)),
+                    None => {
+                        let cube = frame.cube.take().map(|c| picture(c.side, c.side, c.bgra)).transpose()?;
+                        FrameImage::Image(ReadBack { image: frame_image(&mut frame)?, cube })
+                    }
                 };
                 Ok((frame, image))
             });
@@ -368,8 +378,11 @@ fn route_frames(r2: Arc<Mutex<Routes>>) -> impl Fn(Completed) + Send + 'static {
 /// A read-back frame as a GPUI image (the pixels move, no copy).
 fn frame_image(frame: &mut Frame) -> Result<Arc<RenderImage>, String> {
     let _t = noshape_render::perf::scope("g.image");
-    let bgra = std::mem::take(&mut frame.bgra);
-    let buf = image::RgbaImage::from_raw(frame.width, frame.height, bgra).ok_or_else(|| "frame size mismatch".to_string())?;
+    picture(frame.width, frame.height, std::mem::take(&mut frame.bgra))
+}
+
+fn picture(width: u32, height: u32, bgra: Vec<u8>) -> Result<Arc<RenderImage>, String> {
+    let buf = image::RgbaImage::from_raw(width, height, bgra).ok_or_else(|| "frame size mismatch".to_string())?;
     Ok(Arc::new(RenderImage::new(vec![image::Frame::new(buf)])))
 }
 
