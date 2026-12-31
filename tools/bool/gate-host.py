@@ -75,17 +75,30 @@ RELEASES = f"{HOME}/qa-rel"
 # with OCCT's inputs; here ours' results feed the next step (a slab union unified otherwise changes the Shell's faces).
 SHELLS = f"{CORPORA}/shellcorpus/cases"
 # The shells where ours already differs from OCCT's alone on main (11-19): fixed ones come off.
-# (Live, live2 12-10, faces/edges/vertices without seams (Parasolid has none): 99b55ec9 24/63/40, 39397.65 mm3, ours and
-# OCCT's both as live.)
-# (abf39e203b00b604, lead 12-10: timing only. Main and the branch give the same result; ours' slab fuse of 41 slabs takes
-# 1.1x OCCT's CPU, under the 2x speed rule, so on a loaded host it can cross the Shell's 30 s budget. A fuzz shell, no
-# live time.)
 # (1b21da33027c1317, lead 12-17: main fails it both ways; ours 48 faces 131 edges, OCCT's 48/127, same volume; live 49
 # faces 115 edges 18598.695 mm3, neither as live: P1 SHELL-FAMILY-THIN.)
-# (e1140496de966138, lead 12-17: only OCCT's alone history hash moved; ours, the production path, as on main.)
 # (13655d43da6b7386, lead 12-26: the same body and result; its history's records of faces 19, 5 and 7 moved by 1 um when
 # its slabs' union became ours, inside live's tolerance. A note, not an exemption.)
-SHELLS_KNOWN = set("""99b55ec93fe844a6 abf39e203b00b604 1b21da33027c1317 e1140496de966138""".split())
+SHELLS_KNOWN = {"1b21da33027c1317"}
+# The walls of every Shell the branch builds, over its faces, edges and corners (lead 12-30: twenty outward Shells with a
+# notch down to the hollow at a corner had passed all of the gate): the Shell corpus, and qa's Shell picks as the kernel
+# gets them (NOSHAPE_DUMP_OPS), inward and outward. One with a point under less than 98 % of its wall fails the gate.
+SHELL_PICKS = f"{CORPORA}/shell-picks"
+# The twenty notched bodies themselves (built/) with their cases, and two with walls too thick (thick*): the measuring has
+# to find every one, or it can't be trusted.
+SHELL_NOTCHED = f"{CORPORA}/shell-notched"
+# Shells whose thin points (walls) or thick ones (blocks) are right (each looked at, and why): how many of them there may be.
+# (112, 116: the part itself is broken there, an edge 0.73 mm outside its own flare. 168, 169: the walls' mitred spike off
+# a rib that runs out to nothing. 157, 202, 203: mitred beside free-form faces,
+# which the check can't run on. In the corpus: 1b21da33, bf37be35, 34128ac8 the corner of a needle-sharp tip that stays,
+# up to 0.01 mm off its faces. Faults, each with its ticket: 06c4d99b, 9405eb7d, 84e1d0dc, abf39e20 no wall at the bottom
+# line of a groove that ends in a cusp (SHELL-CUSP-GROOVE); 0fc994fb, 81cca620 a small bevel's wall runs on past the
+# bevel's end, 0.14 mm more wall in a corner (SHELL-BEVEL-WALL-RUNS-ON).)
+WALLS_KNOWN = {"walls 112": 33, "walls 116": 33, "walls 157": 1, "blocks 157": 209, "blocks 168": 175, "blocks 169": 175,
+               "blocks 202": 89, "blocks 203": 89,
+               "walls 1b21da33027c1317": 5, "walls bf37be3515210bc5": 9, "walls 34128ac8edc70e58": 6, "blocks 34128ac8edc70e58": 6,
+               "walls 06c4d99bce09d48c": 662, "walls 9405eb7d5c17bde1": 662, "walls 84e1d0dc1be3fcb5": 1254, "walls abf39e203b00b604": 1254,
+               "blocks 0fc994fb17159c7a": 92, "blocks 81cca6203903c673": 92}
 # Replay cases allowed to differ at the Boolean alone (the lead's ruling each; the feature's final result is pinned by a
 # T1): said, not failed.
 SLAB_VERTEX_OFF_PLANE = (
@@ -666,10 +679,74 @@ def shell_speed_lines(res, version):
 TAKEN = {"same", "equivalent", "as-live", "relabelled", "seams"}
 
 
+def shell_bodies(kbin, dir):
+    """{shell: [(volume in m3, shells) of each body]} of the results in DIR, read with KBIN for both sides alike."""
+    r = subprocess.run([kbin, "shell::shell_bodies_probe", "--exact", "--ignored", "--nocapture"], env=dict(os.environ, SHELL_BODIES=dir), capture_output=True, text=True, timeout=1800)
+    got = {}
+    for w in (l.split() for l in r.stdout.splitlines()):
+        if len(w) == 5 and w[0] == "body":
+            got.setdefault(w[1], []).append((float(w[3]), int(w[4])))
+    return {k: sorted(v) for k, v in got.items()}
+
+
+def hollows_lost(base, new):
+    """The shells that take less out than main's, in words: fewer hollows, or a body over 0.1 % bigger (lead 12-26: one
+    of two hollows was left solid, b64c8b4edacba88f, and only the volume told). Both sides' `shell_bodies`."""
+    lost = {}
+    for k in sorted(set(base) & set(new)):
+        b, n = base[k], new[k]
+        inner = lambda x: sum(s for _, s in x) - len(x)
+        mm3 = lambda x: " + ".join(f"{v * 1e9:.1f}" for v, _ in x)
+        bigger = sum(v for v, _ in n) > sum(v for v, _ in b) * 1.001 if len(b) != len(n) else any(v > u * 1.001 for (u, _), (v, _) in zip(b, n))
+        if bigger or inner(n) < inner(b):
+            lost[k] = f"closed hollows {inner(b)} -> {inner(n)}, bodies {mm3(b)} -> {mm3(n)} mm3"
+    return lost
+
+
+def walls(kbin):
+    """(how many Shells were measured, {shell: its wrong points in words}) of the Shell corpus and the picks, at the app's scale."""
+    many, thin = 0, {}
+    for name, d in (("corpus", SHELLS), ("pick", SHELL_PICKS), ("notched", SHELL_NOTCHED)):
+        if not os.path.isdir(d):
+            if name == "notched" and os.path.isdir(SHELL_PICKS):
+                thin["notched"] = f"{d} is missing: nothing shows that the measuring finds a wrong body"
+            continue
+        env = dict(os.environ, SHELL_CORPUS=d, SHELL_WALLS="1", SHELL_SCALE="1000", **({"SHELL_BUILT": f"{d}/built"} if name == "notched" else {}))
+        r = subprocess.run([kbin, "shell::shell_corpus_probe", "--exact", "--ignored", "--nocapture"], env=env, capture_output=True, text=True, timeout=7200)
+        said = [w for w in (l.split() for l in r.stdout.splitlines()) if len(w) >= 5 and w[0] in ("walls", "blocks")]
+        got = {w[1] for w in said if w[0] == "walls"}
+        if name == "notched":
+            cases = {f[:-4] for f in os.listdir(d) if f.endswith(".txt")}
+            thin.update({f"notched {k}": "a body known wrong isn't found any more" for k in cases - {w[1] for w in said
+                         if int(w[2]) > 0 and w[0] == ("blocks" if w[1].startswith("thick") else "walls")}})
+            continue
+        built = sum(l.startswith("case ") and " ok " in l for l in r.stdout.splitlines())
+        many += len(got)
+        if r.returncode or built != len(got) or not got:
+            thin[f"{name} run"] = f"{len(got)} of {built} measured, exit {r.returncode}"
+        thin.update({f"{name} {w[0]} {w[1]}": f"{w[2]} of {w[3]} points, the worst {w[4]} of the wall {' '.join(w[5:])}"
+                     for w in said if int(w[2]) > WALLS_KNOWN.get(f"{w[0]} {w[1]}", 0)})
+    return many, thin
+
+
+def made_up(kbin):
+    """The made-up bodies' Shells against their table (the kernel's tests/data/shell/hollows): (how many, those not as
+    expected); lead 12-26, in the gate for good."""
+    r = subprocess.run([kbin, "shell::made_up_shells_keep_their_hollows", "--exact", "--ignored", "--nocapture"], capture_output=True, text=True, timeout=3600)
+    n = re.search(r"^HOLLOWS (\d+) Shells, (\d+) not", r.stdout, re.M)
+    wrong = [" ".join(l.split("\t")[1:]) for l in r.stdout.splitlines() if l.startswith("HOLLOWS\t")]
+    return int(n[1]) if n else 0, wrong if r.returncode == 0 or wrong else [f"the run ended with {r.returncode}"]
+
+
 def shells(kbin, out, role):
-    """The Shell corpus with ours and with OCCT's alone: the shells whose results differ, and how many shells."""
+    """The Shell corpus with ours and with OCCT's alone: the shells whose results differ, and how many shells. Ours'
+    results stay in OUT/bodies-ROLE."""
     def run(ours):
         env = dict(os.environ, SHELL_CORPUS=SHELLS)
+        if ours:
+            env["SHELL_RESULTS"] = f"{out}/bodies-{role}"
+            shutil.rmtree(env["SHELL_RESULTS"], ignore_errors=True)
+            os.makedirs(env["SHELL_RESULTS"], mode=0o700)
         if not ours:
             env["NOSHAPE_BOOL_RUST"] = "0"
         log = f"{out}/shells-{role}-{'ours' if ours else 'occt'}.log"
@@ -1000,17 +1077,21 @@ def main():
         slow = sorted(done, key=lambda t: -t["secs"])[:3]
         print(f"gate-host: shards done in {time.time() - t0:.0f} s (longest: {', '.join(f'{t['kind']}-{t['id']} {t['secs']:.0f} s' for t in slow)}; "
               f"most memory: {', '.join(f'{t['kind']}-{t['id']} {t.get('peak_gb', 0):.1f} GB' for t in sorted(done, key=lambda t: -t.get('peak_gb', 0))[:3])})", flush=True)
-    spd, sh, ssp = None, None, None
+    spd, sh, ssp, hollow = None, None, None, {}
     if a.part in (None, "shells"):
         spd = speed(a.speed[0], a.speed[1], a.out, a.speed_threads) if a.speed else None
         ssp = shell_speed(a.release_cli, a.shell_speed[0], a.shell_speed[1], a.out) if a.shell_speed else None
         if a.shells:
             (base_d, _, base_o), (new_d, count, new_o) = shells(a.shells[0], a.out, "base"), shells(a.shells[1], a.out, "new")
             sh = (base_d, new_d, count, base_o, new_o)
+            bodies = [shell_bodies(a.shells[1], f"{a.out}/bodies-{r}") for r in ("base", "new")]
+            hollow = {"lost": hollows_lost(*bodies), "read": [len(b) for b in bodies], "ok": [sum(v != "err" for v in o.values()) for o in (base_o, new_o)]}
+            hollow["made_up"] = made_up(a.shells[1])
+            hollow["walls"] = walls(a.shells[1])
             if ssp:
                 ssp[0].update(corpus_speed(a.shells[0], a.shells[1], a.out))
         if a.part:
-            json.dump({"speed": spd, "shells": sh and [sorted(sh[0]), sorted(sh[1]), sh[2], sh[3], sh[4]], "shell_speed": ssp}, open(f"{a.out}/shells.json", "w"))
+            json.dump({"speed": spd, "shells": sh and [sorted(sh[0]), sorted(sh[1]), sh[2], sh[3], sh[4]], "shell_speed": ssp, "hollow": hollow}, open(f"{a.out}/shells.json", "w"))
             print(f"gate-host: shells and timing done in {time.time() - t0:.0f} s", flush=True)
     if a.part == "verdict":
         try:
@@ -1018,7 +1099,7 @@ def main():
         except (OSError, ValueError):
             j = {}
         spd = {c: tuple(v) for c, v in (j.get("speed") or {}).items()} or None
-        ssp = j.get("shell_speed")
+        ssp, hollow = j.get("shell_speed"), j.get("hollow") or {}
         sh = (set(j["shells"][0]), set(j["shells"][1]), *j["shells"][2:5], {}, {})[:5] if j.get("shells") else (set(), set(), 0, {}, {})
     if a.cmp and a.part in (None, "verdict"):
         missing, have = [], {group(x) for x in corpus_cases().values()} if a.part else set()
@@ -1079,7 +1160,25 @@ def main():
                     verdict = "CHECK"
             if worse:
                 why.append(f"{len(worse)} shells differ from OCCT's alone that didn't on main: {' '.join(worse)}")
-            if (worse or count == 0 and here) and verdict != "FAIL":
+            # (Every built shell's bodies must have been read, or a hollow could be lost unseen.)
+            lost, blind = hollow.get("lost") or {}, count and hollow.get("read") != hollow.get("ok", 0)
+            if lost:
+                why.append(f"{len(lost)} shells take less out than main's: " + "; ".join(f"{k} ({v})" for k, v in lost.items()))
+            if blind:
+                why.append(f"the shells' bodies weren't all read: {hollow.get('read')} of {hollow.get('ok')}")
+            many, off = hollow.get("made_up") or (0, [])
+            if off or count and many < 500:
+                why.append(f"of {many} made-up Shells {len(off)} not as their table has them: " + "; ".join(off[:20]))
+                blind = True
+            if not lost and not blind:
+                info.append(f"shells' hollows: none lost in {(hollow.get('read') or [0, 0])[1]} built shells, nor in {many} made-up ones")
+            measured, thin = hollow.get("walls") or (0, {})
+            if thin or count and not measured:
+                why.append(f"{len(thin)} faults in the walls of {measured} Shells: " + "; ".join(f"{k} ({v})" for k, v in sorted(thin.items())[:20]))
+                blind = True
+            else:
+                info.append(f"shells' walls: all right in {measured} Shells")
+            if (worse or lost or blind or count == 0 and here) and verdict != "FAIL":
                 verdict = "FAIL"
         # (Main's saved documents: none when both sides' suites are one build, which then can't differ.)
         if "base" in roles and roles[b]["obin"] != "-" and roles[n]["obin"] != "-" and roles[b]["suite"] != roles[n]["suite"]:
