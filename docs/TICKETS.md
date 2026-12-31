@@ -1976,7 +1976,7 @@ Each fails alone with the same message on x86 too (vibe2, the land queue's test 
   picks nothing (0). The same takes stopped here before DIM-PLACE too, so this is the screen-square/true-distance pick reach for a shallow slope.
 
 ## qa 12-18 09:2x: a line drawn straight down from a model edge's midpoint takes PERPENDICULAR, live VERTICAL (hm1218-bracket s211); owner skasm
-- [ ] (12-23: part landed, hm1218-bracket s211 is left; 12-26: the take player stopped before it, app replays of hm1218-vperp, -vperp2, -bracket queued on vibe2) **P2 SKETCH-LINE-FROM-EDGE-VERTICAL (skasm)** (qa; hm1218-bracket t1+t2 on green 71d4ef7158, Fillet opening value seeded: 0/2,
+- [ ] (skasm 12-31: s210's cause: live keeps the start edge lit, and so makes the line PERPENDICULAR, only while nothing has been drawn since the sketch opened (hm1218-vperp L1); in hm1218-bracket a corner rectangle comes first, so VERTICAL. Ours counted Lines only. Coded with a test on agent/skasm-pair, its check queued; a rectangle is the only other shape recorded before such a line, the fix takes any) (12-23: part landed, hm1218-bracket s211 is left; 12-26: the take player stopped before it, app replays of hm1218-vperp, -vperp2, -bracket queued on vibe2) **P2 SKETCH-LINE-FROM-EDGE-VERTICAL (skasm)** (qa; hm1218-bracket t1+t2 on green 71d4ef7158, Fillet opening value seeded: 0/2,
   624/678 states, both stop here). Extrude of a 60x40 plate; Sketch 2 on its top face; `l`, click the back edge's midpoint (30,40), click
   (30,30). Live adds MIDPOINT + VERTICAL; ours MIDPOINT + PERPENDICULAR (to the back edge). The opposite case is in ev1211 (row "PERPENDICULAR /
   ours VERTICAL"): together they pin which one live prefers when a line is both vertical and perpendicular to the edge it starts on.
