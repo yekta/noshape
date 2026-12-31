@@ -263,6 +263,20 @@ pub(crate) fn direction_held(sk: &Sketch, l: EntityId) -> bool {
     false
 }
 
+/// Whether a line drawn on from the end `at` of the quarter `arc` is TANGENT where it could be level or upright as well: at
+/// the arc's right, and at its bottom drawn counter-clockwise (live2 hm1230-sk-arccentre s102, -arccentre2 s48, -arccentre3
+/// s50, s98, s146, -arccentre4 s50, s98); not where the arc is held TANGENT (hm1228-sk-ofschain s40, s141).
+fn leaves_quarter_by_tangent(sk: &Sketch, arc: EntityId, at: EntityId) -> bool {
+    let (Some((s, e)), Some(Curve2::Arc { center, radius, .. })) = (sk.endpoints(arc), sk.curve(arc)) else { return false };
+    let out = |p: EntityId| sk.point(p).map(|p| (p - center) / radius);
+    let (Some(first), Some(last)) = (out(s), out(e)) else { return false };
+    if first.distance(last.perp() * -1.0) > AXIS_SLOP || sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Tangent { a, b } if a == arc || b == arc)) {
+        return false;
+    }
+    let from = if at == s { first } else { last };
+    from.distance(DVec2::X) < AXIS_SLOP || (at == e && from.distance(DVec2::NEG_Y) < AXIS_SLOP)
+}
+
 fn excluded(sk: &Sketch, ctx: &InferenceContext, id: EntityId) -> bool {
     // (A spline's handle arm: no inference to or along it.)
     if ctx.exclude.contains(&id) || sk.entity(id).is_some_and(|e| e.handle_of.is_some()) {
@@ -954,6 +968,7 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 let mut slanted: Vec<EntityId> = Vec::new();
                 // Arcs from whose end it leaves level or upright: that direction and the tangent are one.
                 let mut straight: Vec<EntityId> = Vec::new();
+                let mut quarter = false;
                 for e in sk.entities() {
                     if excluded(sk, ctx, e.id) {
                         continue;
@@ -989,7 +1004,13 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                             let tangent = along(dir);
                             if tangent {
                                 if k.is_circular() {
-                                    if dir.x.abs() > AXIS_SLOP && dir.y.abs() > AXIS_SLOP { slanted.push(e.id) } else { straight.push(e.id) }
+                                    if dir.x.abs() > AXIS_SLOP && dir.y.abs() > AXIS_SLOP {
+                                        slanted.push(e.id);
+                                    } else if leaves_quarter_by_tangent(sk, e.id, ap) {
+                                        quarter = true;
+                                    } else {
+                                        straight.push(e.id);
+                                    }
                                 }
                                 push(&mut out, InferenceKind::Tangent, proj_on(dir), Some(e.id), Some(a), vec![AutoConstraint::TangentTo(e.id)], 2);
                             }
@@ -1021,6 +1042,9 @@ pub fn infer(sk: &Sketch, cursor: DVec2, ctx: &InferenceContext) -> Vec<Inferenc
                 let axis = |i: &Inference| i.constraints.iter().any(|c| matches!(c, AutoConstraint::HorizontalLine | AutoConstraint::VerticalLine));
                 if ctx.screen.is_some() && !straight.is_empty() && out.iter().any(axis) {
                     out.retain(|i| !i.constraints.iter().any(|c| matches!(c, AutoConstraint::TangentTo(e) if straight.contains(e))));
+                }
+                if ctx.screen.is_some() && quarter && straight.is_empty() {
+                    out.retain(|i| !axis(i));
                 }
                 // Where the line could be level or upright too, upright wins over the tangent and the tangent over level,
                 // whichever is nearer (live2 hm1223-tanh, -tanv, an arc's tangent 2 degrees off the axis, the pointer 55 px off
@@ -1576,6 +1600,43 @@ mod tests {
         }
     }
 
+    /// Live2 (mm, 0.1459 a pixel): a line drawn on from the end of a Center point arc's quarter is TANGENT at the arc's
+    /// right and at its bottom drawn counter-clockwise, else HORIZONTAL or VERTICAL. A quarter held TANGENT at its other end
+    /// (hm1228-sk-ofschain s40) is not.
+    #[test]
+    fn a_line_on_from_a_centre_point_quarter_is_tangent_at_its_right_and_bottom() {
+        let screen = Some(crate::geom::ScreenMetric(glam::DMat2::from_diagonal(v(1.0, -1.0) / 0.1459)));
+        let (level, upright) = (Some(AutoConstraint::HorizontalLine), Some(AutoConstraint::VerticalLine));
+        // The arc's centre, where it was drawn from and to, the line's end; None: TANGENT.
+        for (name, centre, from, to, end, want) in [
+            ("arccentre s102", v(29.0057, 28.0018), v(-1.0, 0.0), v(0.0, -1.0), v(54.0953, 16.0405), None),
+            ("arccentre2 s48", v(-40.8658, 16.6239), v(-1.0, 0.0), v(0.0, -1.0), v(-15.9221, 4.5168), None),
+            ("arccentre4 s50", v(-51.9519, 20.1248), v(0.0, -1.0), v(1.0, 0.0), v(-39.8448, 32.0861), None),
+            ("arccentre4 s98", v(-13.88, 20.1248), v(0.0, 1.0), v(1.0, 0.0), v(-1.9187, 8.0176), None),
+            ("arccentre s53", v(-40.8658, 18.0826), v(-1.0, 0.0), v(0.0, 1.0), v(-15.9221, 30.1898), level),
+            ("arccentre2 s144", v(-28.9045, -18.9682), v(1.0, 0.0), v(0.0, 1.0), v(-53.9941, -7.0069), level),
+            ("arccentre2 s192", v(43.0092, -19.9893), v(1.0, 0.0), v(0.0, -1.0), v(18.0655, -32.0965), level),
+            ("arccentre4 s146", v(50.0109, 20.1248), v(0.0, -1.0), v(-1.0, 0.0), v(37.9037, 32.0861), upright),
+            ("arccentre4 s194", v(-27.8835, -21.8856), v(0.0, 1.0), v(-1.0, 0.0), v(-39.8448, -33.9928), upright),
+        ] {
+            let mut sk = Sketch::new();
+            let radius = if to.x == 0.0 { (end.y - centre.y).abs() } else { (end.x - centre.x).abs() };
+            let counter_clockwise = from.perp_dot(to) > 0.0;
+            let (a, b) = if counter_clockwise { (from, to) } else { (to, from) };
+            let arc = sk.add_arc(centre, centre + a * radius, centre + b * radius);
+            let (first, last) = sk.endpoints(arc).unwrap();
+            let leaving = if counter_clockwise { last } else { first };
+            let start = sk.point(leaving).unwrap();
+            let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(start), anchor_point: Some(leaving), snap_radius: 7.5, screen, ..Default::default() };
+            let across = (end - start).perp().normalize() * 0.1459;
+            let want = want.unwrap_or(AutoConstraint::TangentTo(arc));
+            for side in [-1.0, 0.0, 1.0] {
+                let all = infer(&sk, end + across * side, &ctx);
+                assert_eq!(all.first().map(|i| i.constraints.clone()), Some(vec![want]), "{name}, {side} px beside: {all:?}");
+            }
+        }
+    }
+
     /// Live2 (mm, 0.2754 a pixel): a line drawn on from an arc's end that is level or upright itself is HORIZONTAL or
     /// VERTICAL, not TANGENT, exactly along it or a pixel beside: hm1229-sk-arclevel s34, s67, hm1218-arcs s95,
     /// hm1224-ses-arcprofile s32, hm1228-sk-ofschain s40, s141.
@@ -1592,9 +1653,13 @@ mod tests {
         ] {
             let mut sk = Sketch::new();
             let arc = sk.add_arc(centre, from, to);
+            if name.starts_with("ofschain") {
+                let before = sk.add_line(from - v(20.0, 0.0), from);
+                sk.add_constraint(ConstraintKind::Tangent { a: before, b: arc }).unwrap();
+            }
             let (_, last) = sk.endpoints(arc).unwrap();
             let start = sk.point(last).unwrap();
-            let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(start), anchor_point: Some(last), snap_radius: 7.5 * 0.2754, screen, ..Default::default() };
+            let ctx = InferenceContext { tool: SketchTool::Line, anchor: Some(start), anchor_point: Some(last), snap_radius: 7.5, screen, ..Default::default() };
             let level = (end - start).y.abs() < 1e-3;
             let (across, want) = if level { (v(0.0, 0.2754), AutoConstraint::HorizontalLine) } else { (v(0.2754, 0.0), AutoConstraint::VerticalLine) };
             for side in [-1.0, 0.0, 1.0] {
