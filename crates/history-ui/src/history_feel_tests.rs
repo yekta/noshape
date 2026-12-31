@@ -300,11 +300,9 @@ impl Render for ComparePanel {
     }
 }
 
-/// Live fc-1120 (10): a face of Main's Extrude 2 (not in V1) clicked in Compare selects its row, whose parameters show
-/// beside "Feature does not exist in target."; a second click deselects it ("Select a feature to compare its
-/// parameters." again).
-#[gpui::test]
-fn a_feature_only_in_the_base_reads_does_not_exist_in_target_beside_its_parameters(cx: &mut TestAppContext) {
+/// Main compared with V1, before which only its Extrude 1 was there: the window, the document, the Part Studio and
+/// Extrude 2.
+fn compare_panel(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<DocModel>, noshape_model::document::TabId, noshape_model::reference::FeatureId) {
     cx.update(gpui_kit::init);
     // (Feature icons only: nothing else above the panel exists here.)
     crate::history_hooks::register(crate::history_hooks::Hooks {
@@ -314,7 +312,7 @@ fn a_feature_only_in_the_base_reads_does_not_exist_in_target_beside_its_paramete
         open_workspace_window: |_, _, _| Ok(()),
         open_compare_window: |_, _, _, _| Ok(()),
     });
-    let dir = noshape_ui_test_support::test_dir("noshape-history-feel-cmp-missing");
+    let dir = noshape_ui_test_support::test_dir(&format!("noshape-history-feel-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("versions.noshape");
     for ext in ["", "-wal", "-shm"] {
@@ -334,7 +332,7 @@ fn a_feature_only_in_the_base_reads_does_not_exist_in_target_beside_its_paramete
         }
     }
     let session = crate::session::Session::open(&path).unwrap();
-    let (window, doc, tab, extrude2) = cx.update(|cx| {
+    cx.update(|cx| {
         let doc = cx.new(|_| DocModel::new(session));
         let (tab, extrude2) = {
             let d = &doc.read(cx).session.doc;
@@ -351,7 +349,15 @@ fn a_feature_only_in_the_base_reads_does_not_exist_in_target_beside_its_paramete
         let d = doc.clone();
         let (w, _) = crate::os_menu::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |_, cx| cx.new(|_| ComparePanel(d, tab))).unwrap();
         (w, doc, tab, extrude2)
-    });
+    })
+}
+
+/// Live fc-1120 (10): a face of Main's Extrude 2 (not in V1) clicked in Compare selects its row, whose parameters show
+/// beside "Feature does not exist in target."; a second click deselects it ("Select a feature to compare its
+/// parameters." again).
+#[gpui::test]
+fn a_feature_only_in_the_base_reads_does_not_exist_in_target_beside_its_parameters(cx: &mut TestAppContext) {
+    let (window, doc, tab, extrude2) = compare_panel(cx, "cmp-missing");
     draw(cx, window);
     let missing = |cx: &mut TestAppContext| VisualTestContext::from_window(window, cx).debug_bounds("compare-missing-target");
     assert!(missing(cx).is_none(), "nothing selected yet");
@@ -364,6 +370,32 @@ fn a_feature_only_in_the_base_reads_does_not_exist_in_target_beside_its_paramete
     cx.update(|cx| crate::compare_mode::select_feature(&doc, None, cx));
     draw(cx, window);
     assert!(missing(cx).is_none(), "deselected");
+    cx.update(|cx| crate::compare_mode::stop(&doc, cx));
+}
+
+/// The compare panel's "Only show differences" is a switch at the end of a row as wide as the panel's others; Classic's
+/// row has its checkbox before the text.
+#[gpui::test]
+fn only_show_differences_has_its_switch_at_the_rows_end(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "only_show_differences_has_its_switch_at_the_rows_end", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, doc, tab, _) = compare_panel(cx, "cmp-only");
+    draw(cx, window);
+    let only = |cx: &mut TestAppContext| cx.update(|cx| crate::compare_mode::ui_state(&doc, Some(tab), cx).unwrap()["only_differences"].clone());
+    assert_eq!(only(cx), json!(true));
+    let row = VisualTestContext::from_window(window, cx).debug_bounds("compare-only-diffs").expect("the setting's row");
+    let (scale, quads, inks) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads(), w.painted_inks())).unwrap();
+    let height = noshape_ui::t().size.xs.height;
+    let track = quads.iter().map(|q| q.bounds.map(|v| px(v.0 / scale))).find(|b| row.contains(&b.center()) && (b.size.height - px(height)).abs() < px(0.5)).expect("the switch");
+    let text = inks.iter().find(|(text, ..)| *text == "Only show differences").expect("the setting's name").1;
+    let inset = noshape_ui::text_inset();
+    assert!((text.left() - row.left() - inset).abs() < px(1.), "the name in {row:?}: {text:?}");
+    assert!(track.right() < row.right() && row.right() - track.right() < inset, "the switch at the end of {row:?}: {track:?}");
+    // The row takes the click over its whole width.
+    let mut shown = VisualTestContext::from_window(window, cx);
+    shown.simulate_click(point(row.center().x, row.center().y), Modifiers::default());
+    assert_eq!(only(cx), json!(false));
     cx.update(|cx| crate::compare_mode::stop(&doc, cx));
 }
 
