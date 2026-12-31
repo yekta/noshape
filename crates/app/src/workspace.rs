@@ -3953,7 +3953,7 @@ mod tab_autoscroll_tests {
     #[test]
     fn a_folder_under_a_dragged_tab_turns_blue_under_a_faded_ghost() {
         let a = super::GHOST_OVER_FOLDER_OPACITY;
-        let c = noshape_ui::t().shell.tab.drop.hex();
+        let c = noshape_scene::palette::shipped("classic-light").expect("Classic").shell.tab.drop.hex();
         let (r, g, b) = ((c >> 16) as f32, ((c >> 8) & 0xff) as f32, (c & 0xff) as f32);
         assert_eq!((r, g, b), (178., 221., 246.));
         let over = |under: f32| (234. * a + under * (1. - a)).round();

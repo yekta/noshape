@@ -21569,6 +21569,9 @@ mod tests {
     /// blue with the others a faint ghost.
     #[test]
     fn transform_handles_light_when_hovered_and_held() {
+        if !crate::in_classic::in_classic(module_path!(), "transform_handles_light_when_hovered_and_held") {
+            return;
+        }
         let (mut ed, mut d) = editor(Tool::Transform);
         let l = d.sketch.add_line(v(0.0, 0.0), v(0.03, 0.0));
         ed.selection.push(l);
@@ -23428,6 +23431,9 @@ mod tests {
     /// reached); an end extended into empty space leaves nothing selected.
     #[test]
     fn an_extend_pick_adds_to_the_selection_and_empty_space_clears_it() {
+        if !crate::in_classic::in_classic(module_path!(), "an_extend_pick_adds_to_the_selection_and_empty_space_clears_it") {
+            return;
+        }
         let (mut ed, mut data) = editor(Tool::Extend);
         data.sketch.add_line(v(0.01, 0.06), v(0.03, 0.06));
         let x = data.sketch.add_line(v(0.05, 0.03), v(0.05, 0.09));
@@ -26250,6 +26256,9 @@ mod tests {
     /// leave the new end plain until the pointer moves; the snap itself is there for the next click.
     #[test]
     fn a_lines_click_shows_no_snap_until_the_pointer_moves() {
+        if !crate::in_classic::in_classic(module_path!(), "a_lines_click_shows_no_snap_until_the_pointer_moves") {
+            return;
+        }
         let (mut ed, mut d) = editor(Tool::Line);
         let squares = |ed: &SketchEditor, d: &SketchData| ed.overlay(d, &UnitPrefs::default()).0.segments.iter().filter(|s| s.color == SNAP_SQUARE_COLOR).count();
         for (p, first) in [(v(0.0, 0.0), true), (v(0.05, 0.02), false), (v(0.03, 0.04), false)] {
@@ -27159,6 +27168,9 @@ mod tests {
     /// yellow-orange square round it; snapped onto a line, no square (its glyph only).
     #[test]
     fn a_snapped_point_or_midpoint_gets_the_square_and_a_curve_none() {
+        if !crate::in_classic::in_classic(module_path!(), "a_snapped_point_or_midpoint_gets_the_square_and_a_curve_none") {
+            return;
+        }
         let (mut ed, mut d) = editor(Tool::Line);
         d.sketch.add_line(v(0.0, 0.0), v(200.0 * PX, 0.0));
         let squares = |ed: &SketchEditor, d: &SketchData| ed.overlay(d, &noshape_units::UnitPrefs::default()).0.segments.iter().filter(|s| s.color == SNAP_SQUARE_COLOR).count();
@@ -27175,6 +27187,9 @@ mod tests {
     /// hover-matrix-1121 sk/inference-on-line-at), there is no mark.
     #[test]
     fn a_hovered_lines_midpoint_gets_the_square_under_an_idle_drawing_tool() {
+        if !crate::in_classic::in_classic(module_path!(), "a_hovered_lines_midpoint_gets_the_square_under_an_idle_drawing_tool") {
+            return;
+        }
         for (tool, started, marked) in [(Tool::CornerRect, false, true), (Tool::Line, false, true), (Tool::Line, true, false), (Tool::Select, false, false)] {
             let (mut ed, mut d) = editor(tool);
             let line = d.sketch.add_line(v(0.0, 0.0), v(200.0 * PX, 0.0));
@@ -27199,6 +27214,9 @@ mod tests {
     /// line; a closed loop has no end dots.
     #[test]
     fn use_draws_the_hovered_edge_as_hovered() {
+        if !crate::in_classic::in_classic(module_path!(), "use_draws_the_hovered_edge_as_hovered") {
+            return;
+        }
         let (mut ed, d) = editor(Tool::Use);
         let units = noshape_units::UnitPrefs::default();
         ed.use_preview = vec![vec![v(0.0, 0.0), v(100.0 * PX, 0.0)]];
@@ -27215,6 +27233,9 @@ mod tests {
     /// under the lit target (the dot through the point's disc, #C3B89C), not over it; elsewhere it stays on top.
     #[test]
     fn the_line_end_dot_goes_under_a_lit_target() {
+        if !crate::in_classic::in_classic(module_path!(), "the_line_end_dot_goes_under_a_lit_target") {
+            return;
+        }
         let (mut ed, mut d) = editor(Tool::Line);
         d.sketch.add_line(v(0.0, 0.0), v(200.0 * PX, 0.0));
         let units = noshape_units::UnitPrefs::default();
@@ -27267,6 +27288,9 @@ mod tests {
     /// Live2 hm1221-userflow4 s36: Tangent arc over a line's end before its first click shows no snap square; Line does.
     #[test]
     fn tangent_arc_shows_no_snap_square_before_its_start() {
+        if !crate::in_classic::in_classic(module_path!(), "tangent_arc_shows_no_snap_square_before_its_start") {
+            return;
+        }
         for (tool, square) in [(Tool::TangentArc, false), (Tool::Line, true)] {
             let (mut ed, mut d) = editor(tool);
             d.sketch.add_line(v(0.0, 0.01), v(0.02, 0.01));
@@ -27369,6 +27393,9 @@ mod tests {
     /// Feel row "Drawing preview": the geometry being drawn is rgb(68,156,205), 2 px (live SKETCH_PREVIEW_COLOR).
     #[test]
     fn geometry_being_drawn_is_lives_preview_blue() {
+        if !crate::in_classic::in_classic(module_path!(), "geometry_being_drawn_is_lives_preview_blue") {
+            return;
+        }
         for tool in [Tool::Line, Tool::Circle, Tool::CornerRect] {
             let (mut ed, mut d) = editor(tool);
             click(&mut ed, &mut d, v(0.0, 0.0));
@@ -27719,6 +27746,9 @@ mod tests {
 
     #[test]
     fn a_hovered_glyph_highlights_orange_and_a_mirrored_pairs_lines_yellow() {
+        if !crate::in_classic::in_classic(module_path!(), "a_hovered_glyph_highlights_orange_and_a_mirrored_pairs_lines_yellow") {
+            return;
+        }
         let (mut ed, mut d) = editor(Tool::Select);
         let a = d.sketch.add_point(v(-0.01, 0.0));
         let b = d.sketch.add_point(v(0.01, 0.0));
@@ -28369,6 +28399,9 @@ mod tests {
     /// Live offset-look-1121 (3): the pointer on the distance label hides the dimension's two arrowheads, not its line.
     #[test]
     fn the_offset_label_hovered_hides_its_arrowheads() {
+        if !crate::in_classic::in_classic(module_path!(), "the_offset_label_hovered_hides_its_arrowheads") {
+            return;
+        }
         let (mut ed, mut d) = editor(Tool::Offset);
         d.sketch.add_line(v(0.01, 0.01), v(0.03, 0.01));
         click(&mut ed, &mut d, v(0.02, 0.01));
@@ -28732,6 +28765,9 @@ mod tests {
     /// included, and their centres and the construction line through them orange.
     #[test]
     fn a_hovered_pattern_glyph_lights_its_circles_yellow_and_its_line_orange() {
+        if !crate::in_classic::in_classic(module_path!(), "a_hovered_pattern_glyph_lights_its_circles_yellow_and_its_line_orange") {
+            return;
+        }
         let (mut ed, mut d) = editor(Tool::Select);
         let c = d.sketch.add_circle(v(0.01, 0.01), 0.002);
         ed.selection = vec![c];
@@ -32803,6 +32839,9 @@ mod tests {
     /// its middle 2 px a greyer orange (live hm1219-sktools-trim).
     #[test]
     fn trims_hovered_piece_is_the_hover_orange_with_a_dot_at_each_crossing() {
+        if !crate::in_classic::in_classic(module_path!(), "trims_hovered_piece_is_the_hover_orange_with_a_dot_at_each_crossing") {
+            return;
+        }
         let (mut ed, mut data) = editor(Tool::Trim);
         let units = UnitPrefs::default();
         let mm = |x: f64, y: f64| v(x, y) * 1e-3;
@@ -33588,6 +33627,9 @@ mod tests {
     /// midpoint; elsewhere on the line no mark at all (the line is lit whole).
     #[test]
     fn split_marks_only_a_lines_middle() {
+        if !crate::in_classic::in_classic(module_path!(), "split_marks_only_a_lines_middle") {
+            return;
+        }
         let (mut ed, mut d) = editor(Tool::Split);
         let line = d.sketch.add_line(v(0.0, 0.0), v(200.0 * PX, 0.0));
         for (at, marked) in [(v(100.0 * PX, 1.0 * PX), true), (v(50.0 * PX, 1.0 * PX), false)] {
@@ -35075,6 +35117,9 @@ mod tests {
     /// clicks stays drawn (qa FEEL-SPLINE-PREVIEW-VANISHES).
     #[test]
     fn a_spline_stays_drawn_with_the_pointer_still_after_a_click() {
+        if !crate::in_classic::in_classic(module_path!(), "a_spline_stays_drawn_with_the_pointer_still_after_a_click") {
+            return;
+        }
         let (mut ed, mut d) = editor(Tool::Spline);
         for p in [v(0.0, 0.0), v(0.02, 0.01), v(0.04, 0.0)] {
             click(&mut ed, &mut d, p);
@@ -35089,6 +35134,9 @@ mod tests {
     /// point aligns with it, and the point placed over the Origin keeps its VERTICAL.
     #[test]
     fn a_splines_placed_points_keep_their_dots_and_alignments() {
+        if !crate::in_classic::in_classic(module_path!(), "a_splines_placed_points_keep_their_dots_and_alignments") {
+            return;
+        }
         let (mut ed, mut d) = editor(Tool::Spline);
         click(&mut ed, &mut d, v(-0.02, 0.0));
         click(&mut ed, &mut d, v(0.0, 0.01));
@@ -35759,6 +35807,9 @@ mod tests {
     /// Live sketch/132: with the Text dialog open only the dash-dot box and its 4 corner points, no text.
     #[test]
     fn the_text_box_is_drawn_without_its_text_while_the_dialog_is_open() {
+        if !crate::in_classic::in_classic(module_path!(), "the_text_box_is_drawn_without_its_text_while_the_dialog_is_open") {
+            return;
+        }
         let (mut ed, mut d) = editor(Tool::Text);
         click(&mut ed, &mut d, v(-0.02, 0.0));
         click(&mut ed, &mut d, v(0.02, 0.01));
@@ -35776,6 +35827,9 @@ mod tests {
     /// and a dash-dot radius to it (dash 30 px first); both go with the start click, leaving the solid arc.
     #[test]
     fn a_center_arc_shows_its_dash_dot_circle_and_radius_until_the_start_click() {
+        if !crate::in_classic::in_classic(module_path!(), "a_center_arc_shows_its_dash_dot_circle_and_radius_until_the_start_click") {
+            return;
+        }
         let units = UnitPrefs::default();
         let (mut ed, mut d) = editor(Tool::CenterArc);
         click(&mut ed, &mut d, v(0.0, 0.0));
@@ -35806,6 +35860,9 @@ mod tests {
     /// does at its end click.
     #[test]
     fn three_point_circles_and_arcs_open_round_before_their_last_point() {
+        if !crate::in_classic::in_classic(module_path!(), "three_point_circles_and_arcs_open_round_before_their_last_point") {
+            return;
+        }
         let units = UnitPrefs::default();
         let blue = |ed: &SketchEditor, d: &SketchData| -> (Vec<[f32; 3]>, Vec<DVec2>) {
             let (lines, points) = ed.overlay(d, &units);
@@ -35866,6 +35923,9 @@ mod tests {
     /// (ptr-20-18). The values sit on the radii's midpoints.
     #[test]
     fn an_ellipse_preview_starts_half_as_high_as_wide() {
+        if !crate::in_classic::in_classic(module_path!(), "an_ellipse_preview_starts_half_as_high_as_wide") {
+            return;
+        }
         let units = UnitPrefs::default();
         let (mut ed, mut d) = editor(Tool::Ellipse);
         let only_ellipse = |ed: &SketchEditor, d: &SketchData, major: DVec2, minor: f64| {
@@ -35934,6 +35994,9 @@ mod tests {
     /// to their heads; the selected line under the X arrow stays on top of its shaft (none drawn along it).
     #[test]
     fn a_transforms_arrows_have_shafts_under_a_lit_line() {
+        if !crate::in_classic::in_classic(module_path!(), "a_transforms_arrows_have_shafts_under_a_lit_line") {
+            return;
+        }
         let (mut ed, mut d) = editor(Tool::Select);
         let l = d.sketch.add_line(v(0.0, 0.0), v(0.01, 0.0));
         ed.selection = vec![l];
@@ -35963,6 +36026,9 @@ mod tests {
     /// /50, live2 hm1221-userflow4 s77, s102).
     #[test]
     fn a_pointer_dot_waits_for_a_drawing_tools_first_click() {
+        if !crate::in_classic::in_classic(module_path!(), "a_pointer_dot_waits_for_a_drawing_tools_first_click") {
+            return;
+        }
         let units = UnitPrefs::default();
         let p = v(0.03, 0.017);
         let dotted = [Tool::Arc3, Tool::CenterArc, Tool::Spline, Tool::Polygon, Tool::Ellipse, Tool::Conic, Tool::Text];
@@ -35982,6 +36048,9 @@ mod tests {
     /// pointer while it sets a 3 point arc's or circle's third point, nor where a shape was just finished until it moves.
     #[test]
     fn no_pointer_dot_at_a_third_point_or_a_finished_shape() {
+        if !crate::in_classic::in_classic(module_path!(), "no_pointer_dot_at_a_third_point_or_a_finished_shape") {
+            return;
+        }
         let units = UnitPrefs::default();
         let dots_at = |ed: &SketchEditor, d: &SketchData, p: DVec2| {
             let at = ed.frame.to_world(p);
@@ -36027,6 +36096,9 @@ mod tests {
     /// yellow (254,203,51) dashes, a Line's rubber band into the guide's (226,188,44) (live2 hm1221-userflow4 s21).
     #[test]
     fn an_inferred_horizontal_rubber_band_is_yellow_dashes() {
+        if !crate::in_classic::in_classic(module_path!(), "an_inferred_horizontal_rubber_band_is_yellow_dashes") {
+            return;
+        }
         let units = UnitPrefs::default();
         let dashed = |ed: &SketchEditor, d: &SketchData| -> Vec<[u8; 4]> {
             ed.overlay(d, &units).0.segments.iter().filter(|s| s.style & LineSegment::INFERRED != 0).map(|s| s.color).collect()
