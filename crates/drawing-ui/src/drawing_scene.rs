@@ -7,8 +7,9 @@
 use crate::drawing_view::sheet_marks;
 use noshape_model::drawing::build::BuiltSheet;
 use noshape_model::drawing::font;
-use noshape_model::drawing::sheet::{LineStyle, dash};
+use noshape_model::drawing::sheet::{LineStyle, SheetGeometry, Text2, dash};
 use noshape_render::{LineData, LineSegment, MeshData};
+use std::borrow::Cow;
 use std::collections::HashSet;
 
 // Onshape draws sheet ink pure black.
@@ -77,14 +78,19 @@ pub fn sheet_lines(built: &BuiltSheet, zoom: f64, dangling_picks: &HashSet<u32>,
     }
     // Texts with symbols the filled font lacks (GD&T) stay stroked, and SHX
     // shape fonts are single strokes.
-    for (ti, t) in g.texts.iter().enumerate().filter(|(ti, t)| font::text_is_stroked(t, g.text_font(*ti))) {
+    for (ti, t) in text_pieces(g).filter(|(ti, t)| font::text_is_stroked(t, g.text_font(*ti))) {
         let color = if dangling_picks.contains(&t.pick) { sheet_marks().dangling.rgb8() } else { g.text_color(ti).map(|c| [c[0], c[1], c[2], 255]).unwrap_or(INK) };
         let width = (t.height * 0.07 * zoom).clamp(1.0, 4.0) as f32;
-        for s in font::text_strokes_font(t, g.text_font(ti)) {
+        for s in font::text_strokes_font(&t, g.text_font(ti)) {
             push(&mut lines, &s, color, t.pick, width);
         }
     }
     lines
+}
+
+/// The sheet's texts in the pieces they are drawn in ([`font::text_pieces`]), each with its text's index.
+fn text_pieces(g: &SheetGeometry) -> impl Iterator<Item = (usize, Cow<'_, Text2>)> {
+    g.texts.iter().enumerate().flat_map(|(ti, t)| font::text_pieces(t, g.text_font(ti)).into_iter().map(move |p| (ti, p)))
 }
 
 /// The lines `range` of the sheet (with their pick ids, or none).
@@ -140,12 +146,12 @@ fn run_on(a: [f64; 2], b: [f64; 2], d: f64) -> [[f64; 2]; 2] {
 /// font): (ink, dangling) meshes, picked with the text's pick id; the texts of the `hidden` picks left out.
 pub fn sheet_text(built: &BuiltSheet, dangling_picks: &HashSet<u32>, hidden: &HashSet<u32>) -> (MeshData, MeshData) {
     let (mut ink, mut red) = (MeshData::default(), MeshData::default());
-    for (ti, t) in built.geometry.texts.iter().enumerate().filter(|(_, t)| !hidden.contains(&t.pick)) {
+    for (ti, t) in text_pieces(&built.geometry).filter(|(_, t)| !hidden.contains(&t.pick)) {
         // Colored texts go to [`sheet_colored`].
-        if t.text.trim().is_empty() || font::text_is_stroked(t, built.geometry.text_font(ti)) || built.geometry.text_color(ti).is_some() {
+        if t.text.trim().is_empty() || font::text_is_stroked(&t, built.geometry.text_font(ti)) || built.geometry.text_color(ti).is_some() {
             continue;
         }
-        let (pts, idx) = font::text_fill_font(t, built.geometry.text_font(ti));
+        let (pts, idx) = font::text_fill_font(&t, built.geometry.text_font(ti));
         let m = if dangling_picks.contains(&t.pick) { &mut red } else { &mut ink };
         let base = m.positions.len() as u32;
         for p in pts {
@@ -248,12 +254,12 @@ pub fn sheet_colored(built: &BuiltSheet) -> (ColoredMeshes, ColoredMeshes) {
         let i = slot(&mut fills, c);
         add(&mut fills[i].0, &f.points, &idx, 0);
     }
-    for (ti, t) in g.texts.iter().enumerate() {
+    for (ti, t) in text_pieces(g) {
         let Some(c) = g.text_color(ti) else { continue };
-        if t.text.trim().is_empty() || font::text_is_stroked(t, g.text_font(ti)) {
+        if t.text.trim().is_empty() || font::text_is_stroked(&t, g.text_font(ti)) {
             continue;
         }
-        let (pts, idx) = font::text_fill_font(t, g.text_font(ti));
+        let (pts, idx) = font::text_fill_font(&t, g.text_font(ti));
         let i = slot(&mut texts, c);
         add(&mut texts[i].0, &pts, &idx, t.pick);
     }
@@ -294,6 +300,26 @@ mod tests {
         let lens: Vec<f64> = d.iter().map(|p| p[p.len() - 1][0] - p[0][0]).collect();
         assert_eq!(lens.len(), 5, "{lens:?}");
         assert!((lens[0] - 4.125).abs() < 1e-9 && (lens[4] - 4.125).abs() < 1e-9 && (lens[2] - 6.35).abs() < 1e-9, "{lens:?}");
+    }
+
+    /// DRW-CALLOUT-FONT-AND-ARROW: a line with a ⌀ was all thin strokes; only a symbol the font lacks still is.
+    #[test]
+    fn a_diameter_sign_keeps_its_line_filled() {
+        use noshape_model::drawing::{Annotation, AnnotationKind, Drawing, Sheet, build::render_sheet, views::{Sources, ViewCache}};
+        let strokes_of = |text: &str| {
+            let kind = AnnotationKind::Note { text: text.into(), height_mm: 3.0, style: Default::default() };
+            let drawing = Drawing { sheets: vec![Sheet { annotations: vec![Annotation { id: 7, kind, position: [80.0, 100.0], ..Default::default() }], ..Default::default() }], ..Default::default() };
+            let built = render_sheet(&drawing, 0, &Sources::new(), &ViewCache::new(), false).unwrap();
+            let pick = built.geometry.texts.iter().find(|t| t.text.contains("THRU")).expect("the note").pick;
+            let none = HashSet::new();
+            let filled = sheet_text(&built, &none, &none).0.pick_ids.iter().filter(|p| **p == pick).count();
+            (sheet_lines(&built, 4.0, &none, &[], (&none, INK), false).segments.iter().filter(|s| s.pick_id == pick).count(), filled)
+        };
+        let (plain, words) = strokes_of("THRU");
+        let (diameter, more) = strokes_of("⌀.197 THRU");
+        assert!(plain == 0 && diameter == 0 && more > words && words > 0, "{plain} {diameter} strokes, {words} {more} filled");
+        let (depth, letters) = strokes_of("↧ THRU");
+        assert!(depth > 0 && letters == words, "the ↧ alone in strokes: {depth}, {letters} filled");
     }
 }
 

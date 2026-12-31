@@ -5,6 +5,7 @@ use super::font;
 use super::SheetLayer;
 use super::cad_layers::CadLayer;
 use super::sheet::{Anchor, ColorSpan, Fill2, FontSpan, LayerSpan, LineStyle, Polyline2, SheetGeometry, Text2, TextFont};
+use std::borrow::Cow;
 use std::fmt::Write as _;
 
 /// Texts with characters outside the PDF/DXF base fonts (GD&T and other
@@ -17,6 +18,11 @@ pub fn needs_strokes(t: &Text2) -> bool {
 /// those as strokes, Type 3 fonts).
 fn stroked(g: &SheetGeometry, ti: usize, t: &Text2) -> bool {
     needs_strokes(t) || g.text_font(ti).is_some_and(|f| super::sheet::is_shx(&f.family))
+}
+
+/// The texts in the pieces they are drawn in ([`font::text_pieces`]), each with its text's index.
+fn text_pieces(g: &SheetGeometry) -> Vec<(usize, Cow<'_, Text2>)> {
+    g.texts.iter().enumerate().flat_map(|(ti, t)| font::text_pieces(t, g.text_font(ti)).into_iter().map(move |p| (ti, p))).collect()
 }
 
 /// Export Drawing dialog settings that change the geometry.
@@ -248,44 +254,46 @@ pub fn prepare(g: &SheetGeometry, o: &ExportOptions) -> SheetGeometry {
         }
         // Its layer stays in the table (live's polyall keeps ANNOTATION_TEXT for the empty view labels).
         out.exploded_layers.push(g.cad_text_layer(i));
-        if !o.strokes && !font::text_is_stroked(&t, g.text_font(i)) {
-            let (pts, idx) = font::text_fill_font(&t, g.text_font(i));
-            for tri in idx.chunks(3).filter(|c| c.len() == 3) {
-                out.fills.push(Fill2 { points: tri.iter().map(|&k| pts[k as usize]).collect() });
-                fc.push(c);
-                fl.push(layer);
-                fk.push(kind);
-                fo.push(obj);
-            }
-        } else if !o.strokes && !g.text_font(i).is_some_and(|f| super::sheet::is_shx(&f.family)) {
-            // A symbol with no outline in our fonts (GD&T ⌖ …): its strokes
-            // filled, as live's outlined text.
-            for st in font::text_strokes_font(&t, g.text_font(i)) {
-                for quad in stroke_quads(&st, stroke_width(&t) / 2.0) {
-                    out.fills.push(Fill2 { points: quad.to_vec() });
+        for t in font::text_pieces(&t, g.text_font(i)) {
+            if !o.strokes && !font::text_is_stroked(&t, g.text_font(i)) {
+                let (pts, idx) = font::text_fill_font(&t, g.text_font(i));
+                for tri in idx.chunks(3).filter(|c| c.len() == 3) {
+                    out.fills.push(Fill2 { points: tri.iter().map(|&k| pts[k as usize]).collect() });
                     fc.push(c);
                     fl.push(layer);
                     fk.push(kind);
                     fo.push(obj);
                 }
-            }
-        } else if !g.text_font(i).is_some_and(|f| super::sheet::is_shx(&f.family)) && font::fill_supported(&t.text) {
-            // CAD files: each glyph's outline, closed (live-opt-drw-polyall).
-            for points in font::text_contours_font(&t, g.text_font(i)) {
-                out.glyph_lines.push(out.lines.len());
-                out.lines.push(Polyline2 { points, style: LineStyle::Thin, closed: true, pick: t.pick });
-                lc.push(c);
-                ll.push(layer);
-                lk.push(kind);
-                lo.push(obj);
-            }
-        } else {
-            for points in font::text_strokes_font(&t, g.text_font(i)).into_iter().filter(|s| s.len() >= 2) {
-                out.lines.push(Polyline2 { points, style: LineStyle::Thin, closed: false, pick: t.pick });
-                lc.push(c);
-                ll.push(layer);
-                lk.push(kind);
-                lo.push(obj);
+            } else if !o.strokes && !g.text_font(i).is_some_and(|f| super::sheet::is_shx(&f.family)) {
+                // A symbol with no outline in our fonts (GD&T ⌖ …): its strokes
+                // filled, as live's outlined text.
+                for st in font::text_strokes_font(&t, g.text_font(i)) {
+                    for quad in stroke_quads(&st, stroke_width(&t) / 2.0) {
+                        out.fills.push(Fill2 { points: quad.to_vec() });
+                        fc.push(c);
+                        fl.push(layer);
+                        fk.push(kind);
+                        fo.push(obj);
+                    }
+                }
+            } else if !g.text_font(i).is_some_and(|f| super::sheet::is_shx(&f.family)) && font::fill_supported(&t.text) {
+                // CAD files: each glyph's outline, closed (live-opt-drw-polyall).
+                for points in font::text_contours_font(&t, g.text_font(i)) {
+                    out.glyph_lines.push(out.lines.len());
+                    out.lines.push(Polyline2 { points, style: LineStyle::Thin, closed: true, pick: t.pick });
+                    lc.push(c);
+                    ll.push(layer);
+                    lk.push(kind);
+                    lo.push(obj);
+                }
+            } else {
+                for points in font::text_strokes_font(&t, g.text_font(i)).into_iter().filter(|s| s.len() >= 2) {
+                    out.lines.push(Polyline2 { points, style: LineStyle::Thin, closed: false, pick: t.pick });
+                    lc.push(c);
+                    ll.push(layer);
+                    lk.push(kind);
+                    lo.push(obj);
+                }
             }
         }
     }
@@ -479,14 +487,15 @@ pub fn to_svg(g: &SheetGeometry) -> String {
         }
     }
     let _ = writeln!(s, "</g>");
-    for (ti, t) in g.texts.iter().enumerate().filter(|(ti, t)| stroked(g, *ti, t)) {
+    let texts = text_pieces(g);
+    for (ti, t) in texts.iter().filter(|(ti, t)| stroked(g, *ti, t)) {
         let w = stroke_width(t);
-        for st in font::text_strokes_font(t, g.text_font(ti)) {
+        for st in font::text_strokes_font(t, g.text_font(*ti)) {
             let pts: Vec<String> = st.iter().map(|p| format!("{:.4},{:.4}", p[0], g.height - p[1])).collect();
-            let _ = writeln!(s, r#"<polyline points="{}" fill="none" stroke="{}" stroke-width="{w:.3}" stroke-linecap="round" stroke-linejoin="round"/>"#, pts.join(" "), hex(g.text_color(ti)));
+            let _ = writeln!(s, r#"<polyline points="{}" fill="none" stroke="{}" stroke-width="{w:.3}" stroke-linecap="round" stroke-linejoin="round"/>"#, pts.join(" "), hex(g.text_color(*ti)));
         }
     }
-    for (ti, t) in g.texts.iter().enumerate().filter(|(ti, t)| !stroked(g, *ti, t)) {
+    for (ti, t) in texts.iter().filter(|(ti, t)| !stroked(g, *ti, t)) {
         let (x, y) = (t.pos[0], g.height - t.pos[1]);
         let anchor = match t.anchor {
             Anchor::BottomLeft | Anchor::TopLeft => "start",
@@ -500,9 +509,9 @@ pub fn to_svg(g: &SheetGeometry) -> String {
         let _ = writeln!(
             s,
             r#"<text x="{x:.4}" y="{y:.4}" {} font-size="{:.3}" fill="{}" text-anchor="{anchor}"{baseline} transform="rotate({:.3} {x:.4} {y:.4})">{}</text>"#,
-            svg_font(g.text_font(ti)),
+            svg_font(g.text_font(*ti)),
             t.height * 1.4,
-            hex(g.text_color(ti)),
+            hex(g.text_color(*ti)),
             -t.angle.to_degrees(),
             esc_xml(&t.text)
         );
@@ -905,7 +914,10 @@ fn pdf_content(g: &SheetGeometry, ocgs: &mut Vec<super::cad_layers::CadLayer>, f
             content.push_str("s\n");
         }
     }
-    for (ti, t) in g.texts.iter().enumerate().filter(|(ti, t)| stroked(g, *ti, t)) {
+    let texts = text_pieces(g);
+    // The embedded drawing font has more letters than the base fonts (Ω, −, …).
+    let stroked = |ti: usize, t: &Text2| font::text_is_stroked(t, g.text_font(ti)) || (needs_strokes(t) && font::text_run(t, g.text_font(ti)).is_none());
+    for (ti, t) in texts.iter().map(|(ti, t)| (*ti, &**t)).filter(|(ti, t)| stroked(*ti, t)) {
         layer(&mut content, Some(g.cad_text_layer(ti)));
         let shx = g.text_font(ti).is_some_and(|f| super::sheet::is_shx(&f.family));
         if shx {
@@ -933,7 +945,7 @@ fn pdf_content(g: &SheetGeometry, ocgs: &mut Vec<super::cad_layers::CadLayer>, f
         }
     }
     // Empty title block cells draw nothing.
-    for (ti, t) in g.texts.iter().enumerate().filter(|(ti, t)| !stroked(g, *ti, t) && !t.text.trim().is_empty()) {
+    for (ti, t) in texts.iter().map(|(ti, t)| (*ti, &**t)).filter(|(ti, t)| !stroked(*ti, t) && !t.text.trim().is_empty()) {
         layer(&mut content, Some(g.cad_text_layer(ti)));
         let size = t.height * 1.4 * pt;
         let _ = writeln!(content, "{} rg", rgb(g.text_color(ti)));

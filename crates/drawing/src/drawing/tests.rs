@@ -5014,11 +5014,38 @@ fn hole_callout_boxes_as_live() {
         assert!((x1 - x0 - live).abs() < if id == 1 { 0.3 } else { 0.05 }, "callout {id}: {} mm wide, live {live}", x1 - x0);
         // Placed left of the hole: the box ends 0.09 in before the click.
         assert!((x1 - (80.0 - 0.09 * inch)).abs() < 1e-9);
+        // Its letters are in the sheet's font, the ⌀ as its Ø (live's DXF: "3X %%c.197 THRU" in Noto Sans).
+        if id == 1 {
+            let pdf = export::pdf_texts(&export::to_pdf(&g));
+            assert_eq!(pdf, ["3X ", "Ø", ".197 THRU", "M6x1.00 THRU"]);
+        }
         if id == 2 {
             assert!((starts[0] - starts[1] - 0.173 * inch).abs() < 0.02 * inch, "{starts:?}");
             assert!((g.texts[0].pos[1] - g.texts[1].pos[1] - 0.199 * inch).abs() < 0.005 * inch);
         }
     }
+}
+
+/// Live's q-callout/callout-40-175.dxf (inches): the leader runs from the shoulder's bend towards the hole's centre and
+/// its arrowhead lies along it.
+#[test]
+fn a_hole_callouts_arrowhead_lies_along_its_leader() {
+    let drawing = Drawing::default();
+    let mm = |x: f64, y: f64| [x * 25.4, y * 25.4];
+    let (bend, tip, center) = (mm(1.7591, 6.8961), mm(2.3656, 6.0181), mm(2.4216, 5.9371));
+    let kind = AnnotationKind::HoleCallout { view: ViewId(1), center: [center[0] / 1000.0, center[1] / 1000.0], radius: 0.197 / 2.0 * 0.0254, leaders: Vec::new() };
+    let s = Sheet { annotations: vec![Annotation { id: 1, kind, position: [bend[0] - 0.18 * 25.4, bend[1]], ..Default::default() }], ..Default::default() };
+    let mut g = sheet::SheetGeometry::new(420.0, 297.0);
+    g.add_annotations(&s, &sheet::PlainEnv { drawing: &drawing, scale: 1000.0 });
+    let near = |a: [f64; 2], b: [f64; 2]| (a[0] - b[0]).hypot(a[1] - b[1]) < 0.02;
+    let leader = g.lines.iter().find(|l| l.points.len() == 3).expect("the leader");
+    assert!(near(leader.points[0], tip) && near(leader.points[1], bend), "{:?}", leader.points);
+    let head = g.fills.iter().find(|f| f.points.iter().any(|p| near(*p, tip))).expect("an arrowhead on the hole");
+    let base: Vec<[f64; 2]> = head.points.iter().copied().filter(|p| !near(*p, tip)).collect();
+    let mid = [(base[0][0] + base[1][0]) / 2.0 - tip[0], (base[0][1] + base[1][1]) / 2.0 - tip[1]];
+    let along = [bend[0] - tip[0], bend[1] - tip[1]];
+    let off = (mid[0] * along[1] - mid[1] * along[0]) / along[0].hypot(along[1]);
+    assert!(base.len() == 2 && off.abs() < 0.02, "the arrowhead's back is {off} mm beside the leader");
 }
 
 /// ANSI radial and diameter dimensions (live asbdt-3, drawing/368): the

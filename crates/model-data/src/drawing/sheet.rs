@@ -1873,15 +1873,15 @@ impl SheetGeometry {
                     let lines = env.hole_callout(a);
                     let h = ah;
                     let t = a.position;
-                    let d = [t[0] - c[0], t[1] - c[1]];
-                    let l = (d[0] * d[0] + d[1] * d[1]).sqrt().max(1e-9);
-                    let u = [d[0] / l, d[1] / l];
-                    // Leader from the circle to a short shoulder at the text.
-                    let on = [c[0] + u[0] * r, c[1] + u[1] * r];
                     let right = t[0] >= c[0];
                     // A 0.18 in shoulder ending at the landing (live's DXF of drw-hole-callout-palette's callout).
                     const SHOULDER: f64 = 0.18 * 25.4;
                     let shoulder = [t[0] + if right { -SHOULDER } else { SHOULDER }, t[1]];
+                    // The leader runs from the shoulder's bend towards the hole's centre, its arrow along it (same DXF).
+                    let d = [shoulder[0] - c[0], shoulder[1] - c[1]];
+                    let l = (d[0] * d[0] + d[1] * d[1]).sqrt().max(1e-9);
+                    let u = [d[0] / l, d[1] / l];
+                    let on = [c[0] + u[0] * r, c[1] + u[1] * r];
                     self.lines.push(Polyline2 { points: vec![on, shoulder, t], style: LineStyle::Thin, closed: false, pick });
                     self.arrow(on, [-u[0], -u[1]], 3.0);
                     // Added leaders: from the same shoulder, an arrow on each hole.

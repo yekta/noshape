@@ -351,6 +351,33 @@ pub fn fill_supported(text: &str) -> bool {
     text.chars().all(|c| (c as u32) < 0x250 || ('\u{370}'..='\u{3ff}').contains(&c) || matches!(c, '\u{2212}' | '\u{2013}' | '\u{2014}' | '\u{2026}' | '\u{2018}'..='\u{201d}'))
 }
 
+/// A text as the pieces it is drawn in, each wholly filled or wholly strokes: beside a symbol only the stroke font has
+/// (⌴ ↧ ⌖ …) the letters stay in the text's font, and a ⌀ is that font's Ø (live's callouts write %%c in Noto Sans).
+pub fn text_pieces<'a>(t: &'a Text2, font: Option<&super::sheet::TextFont>) -> Vec<std::borrow::Cow<'a, Text2>> {
+    use std::borrow::Cow;
+    let one = |c: char| fill_supported(c.encode_utf8(&mut [0u8; 4]));
+    if fill_supported(&t.text) || font.is_some_and(|f| super::sheet::is_shx(&f.family)) || !t.text.chars().any(|c| c == '⌀' || one(c)) {
+        return vec![Cow::Borrowed(t)];
+    }
+    let off = anchor_offset(t.anchor, text_width(&t.text, t.height), t.height);
+    let (c, sn) = (t.angle.cos(), t.angle.sin());
+    let mut out: Vec<(Text2, bool)> = Vec::new();
+    let mut x = off[0];
+    for ch in t.text.chars() {
+        let slot = char_width(ch) * t.height;
+        let (shown, start) = if ch == '⌀' { ('Ø', x + (slot - char_width('Ø') * t.height) / 2.0) } else { (ch, x) };
+        x += slot;
+        match out.last_mut() {
+            Some((piece, plain)) if *plain && ch != '⌀' && one(ch) => piece.text.push(ch),
+            _ => {
+                let pos = [t.pos[0] + start * c - off[1] * sn, t.pos[1] + start * sn + off[1] * c];
+                out.push((Text2 { pos, text: shown.into(), anchor: Anchor::BottomLeft, ..t.clone() }, ch != '⌀' && one(ch)));
+            }
+        }
+    }
+    out.into_iter().filter(|(p, _)| !p.text.trim().is_empty()).map(|(p, _)| Cow::Owned(p)).collect()
+}
+
 /// The text as filled glyphs (Onshape draws sheet text in a filled sans
 /// font), as triangles in sheet coordinates: same cap height, anchor and
 /// angle as [`text_strokes`]. Glyphs are narrowed when they would be wider
@@ -602,6 +629,27 @@ mod tests {
         let ratio = (s1 - s0) / (d1 - d0);
         assert!((1.2..=1.35).contains(&ratio), "cross {ratio} digit heights");
         assert!(((s0 + s1) - (d0 + d1)).abs() < 1e-6, "centred: {s0}..{s1} on {d0}..{d1}");
+    }
+
+    /// NEW-DEFAULT-HOLE-CALLOUT-STACK: a callout's "3X ⌀.197 THRU" was all thin strokes over a filled "M6x1.00 THRU".
+    #[test]
+    fn a_symbol_leaves_the_letters_beside_it_in_their_font() {
+        let of = |text: &str, anchor, angle| Text2 { pos: [10.0, 20.0], height: 3.0, text: text.into(), angle, anchor, pick: 7 };
+        let shown = |t: &Text2| text_pieces(t, None).iter().map(|p| (p.text.clone(), text_is_stroked(p, None))).collect::<Vec<_>>();
+        let plain = |s: &str| (s.to_string(), false);
+        assert_eq!(shown(&of("3X ⌀.197 THRU", Anchor::BottomLeft, 0.0)), [plain("3X "), plain("Ø"), plain(".197 THRU")]);
+        assert_eq!(shown(&of("⌴⌀.433 ↧.157", Anchor::BottomLeft, 0.0)), [("⌴".into(), true), plain("Ø"), plain(".433 "), ("↧".into(), true), plain(".157")]);
+        assert_eq!(shown(&of("SECTION A-A", Anchor::Center, 0.0)), [plain("SECTION A-A")]);
+
+        // Each piece starts where its characters stand in the line, turned with it and kept to its anchor.
+        let t = of("3X ⌀.197 THRU", Anchor::Center, std::f64::consts::FRAC_PI_2);
+        let pieces = text_pieces(&t, None);
+        let whole = text_width(&t.text, 3.0);
+        let along = |p: &Text2| p.pos[1] - (20.0 - whole / 2.0);
+        assert!(along(&pieces[0]).abs() < 1e-9 && pieces.iter().all(|p| (p.pos[0] - 11.5).abs() < 1e-9 && p.pick == 7));
+        assert!((along(&pieces[2]) + text_width(".197 THRU", 3.0) - whole).abs() < 1e-9, "the last piece ends with the line");
+        let (mid, slot) = (along(&pieces[1]) + text_width("Ø", 3.0) / 2.0, text_width("3X ", 3.0) + text_width("⌀", 3.0) / 2.0);
+        assert!((mid - slot).abs() < 1e-9, "the Ø stands in the middle of its place: {mid} {slot}");
     }
 
     #[test]
