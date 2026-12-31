@@ -368,6 +368,17 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   Made-up body with the same fault: disc Ø 7 x 4; hexagon socket 3 mm across flats, corner on x, cut through, then filled again under a cone (0, 1)–(1.7321, 2); countersink cone
   (0, 3)–(1.7321, 4): 135.2080 mm³, 16 faces. A wall at 1 mm: 0.4.124 135.388, 35 faces, the same four stubs; core-second 135.381, 29 faces: the two at z 2.488 stay, so still wrong.
   Live asked 12-31 (REQUESTS.md). Right: no flat stub, the rounds end on the cones.
+- [ ] P1 **FILLET-LOW-RIB-WALL (core)** (side: ours, not new; bool + core 12-31; DECISIONS FILLET-LOW-WALL-MAY-REFUSE) a Fillet on a rib's wall lower than two radii, 3 mm on 5 mm: the round of the top
+  and the round of the foot overlap by 1 mm. **Wrong body today:** block 60 x 40 x 10, rib 20 x 20 x 5 standing free on it, its face x 20 picked: Ok, +4.6823 mm³, 19 faces, a flat fin 14 x 1 mm stays
+  before the wall (0.4.124 and core-second alike). The same rib running through from side to side is refused. In cf-transform-pattern, face (5.548, -37.5958, 27.5), main keeps such a fin and
+  core-second refuses; its copy (5.548, -40.8414, 27.5) is refused by both. A right body exists: the top's round, then a 3 mm ball that rolls on the floor and on that round (+1.7216 mm² of section).
+  Until it is built, the fin must be refused. live2 asked 12-31 (shapes A and B; tool low.py): if live builds it, its numbers are the target.
+- [ ] P2 **FILLET-LOW-POCKET-WALL (core)** (side: ours; bool + core 12-31; P1 if live builds it; DECISIONS FILLET-LOW-WALL-MAY-REFUSE) a 3 mm Fillet on the round wall of a pocket 4 mm high: neg972-before-mirror
+  faces (8.3461, 20, 10), (31.6539, 20, 10) and their six mirrored copies. Main: Ok, +97.8003 mm³, but the corners stay sharp over half their height (36.4 mm³ missing). core-second refuses all eight.
+  A made-up block with the same pocket gives the same numbers. live2 asked 12-31 (shapes C and D).
+- [ ] P3 **FILLET-RUNS-ON-JUST-UNDER-A-DIP (core)** (side: ours, not new; core 12-31) Tangent propagation off, one piece of an edge that a rounded rim dips across: live rounds the other piece too only when the dip is
+  shallower than the radius (behaviours.md 12-31 10:38). Ours does the same, but goes on already a little before: dip 1.608 mm, radius 1.55 and 1.6 mm take both pieces (-20.6884 for 1.55; live and
+  exact: the picked piece alone, -5.19). 1.5 mm is right.
 - [ ] P1 **FILLET-TOP-BETWEEN-DRAFTED-WALLS (core)** (for 0.4.127; side: ours, not new; core 12-31) c2-housing-draft, 1 mm Fillet on one of the four faces (±12.36, ±13.2115, 1.779): one concave edge
   among convex ones. Ok with a wrong body, and nobody is told. 0.4.124: at (-12.36, -13.21) a flat 9.39 mm² facet stands where the outer edge's round belongs, at (-12.36, 13.21) the edge at
   x = -11 has no 1 mm round. With core-second all the long edges are rounded, but a flat underside of 2.79 mm² at (-13.47, -7.47, 3.01) hangs over the outer edge's round; three of the four build,
