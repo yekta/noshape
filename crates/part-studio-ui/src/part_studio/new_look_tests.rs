@@ -1529,3 +1529,21 @@ fn the_tolerance_editors_two_columns_start_on_one_line(cx: &mut TestAppContext) 
     let mut at = |id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).center().y;
     assert_eq!(at("dtol-preview-name"), at("dtol-fold-0"));
 }
+
+#[gpui::test]
+fn where_useds_results_start_under_the_parts_row(cx: &mut TestAppContext) {
+    if !in_theme("where_useds_results_start_under_the_parts_row") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-where-used");
+    view.update(cx, |v, cx| {
+        let part = v.display.bodies[0].id.clone();
+        v.open_where_used(part, cx);
+        let used = noshape_ops::where_used::Use { document: "Fixture".into(), path: "fixture.noshape".into(), element: "Assembly 1".into(), kind: "assembly", version: "Main".into() };
+        v.ui.where_used.as_mut().unwrap().uses = Some(vec![used]);
+        cx.notify();
+    });
+    draw(cx, window);
+    let mut at = |id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).left();
+    assert_eq!(at("wu-results-name"), at("wu-part"));
+}

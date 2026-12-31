@@ -126,7 +126,7 @@ impl PartStudioView {
             h_flex()
                 .pl(noshape_ui::text_inset())
                 .gap(noshape_ui::between(8.))
-                .child(crate::assets::icon("part", 16., cx))
+                .child(div().debug_selector(|| "wu-part".into()).child(crate::assets::icon("part", 16., cx)))
                 .child(div().flex_1().truncate().text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::medium()).child(part.clone()))
                 .child(
                     div()
@@ -170,9 +170,10 @@ impl PartStudioView {
         } else {
             body = body.child(
                 h_flex()
+                    .when(noshape_ui::floating(), |d| d.pl(noshape_ui::text_inset()))
                     .joined()
                     .gap(noshape_ui::between(6.))
-                    .child(noshape_ui::name_beside(div(), noshape_ui::between(6.)).text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::medium()).child("Results:"))
+                    .child(noshape_ui::name_beside(div(), noshape_ui::between(6.)).text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::medium()).debug_selector(|| "wu-results-name".into()).child("Results:"))
                     .child(div().id("wu-refresh").cursor_pointer().map(noshape_ui::quiet_icon).child(crate::ui::glyph("refresh", 14., pal.text_muted)).tooltip(crate::ui::tooltip("Refresh")).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.refresh_where_used(cx))))
                     .child(div().flex_1())
                     .child(
