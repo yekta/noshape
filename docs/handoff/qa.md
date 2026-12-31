@@ -19,8 +19,8 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
      6's core file (logs/*.core) to core too. So far 26 runs without either; 0.4.124: 12 of 19 signal 11, 1 signal 6. The other 19 runs after the cut.
   2. Tab-return timing on the dock document (private, vibe2 only): ~/keep/qa/tabret/tabret.py with v89, v125 and the candidate in turns, 5 rounds.
      20 % and 0.1 s slower than 0.4.125 stops the cut; slower only than 0.4.89 = P1 ticket. NOT COMPLETE = not run.
-- **UPDATE-DOWNLOADS-NEVER-REMOVED (P1, psui):** measured on installed updates: Linux tar.gz 546 MB, macOS 163, Windows 143; the .deb comes with unit
-  qa-updfolder's rerun (after 1337ad7a; compat/updfolder.log). When psui sends the cure's sha: only with the .deb measured set `TIDY_FROM` in
+- **UPDATE-DOWNLOADS-NEVER-REMOVED (P1, psui):** measured on installed updates: Linux tar.gz 546 MB, .deb 156, macOS 163, Windows 143
+  (both runs in compat/updfolder.log). When psui sends the cure's sha: set `TIDY_FROM` in
   .github/release/updates_folder.py to its release, land, run bin/updfolder.sh for it. By hand: a download still waiting survives a restart and isn't
   fetched again. Not in 0.4.126 = doesn't hold it.
 - **Blind guards (looked through 12-31; hosts vibex6 to vibex9 are all gone):**
