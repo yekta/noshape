@@ -3261,6 +3261,34 @@ fn move_face_offset_of_floors_facing_two_ways() {
     }
 }
 
+/// Two parts' tops raised at once, each with its rim rounded: each part is as with its top raised alone, both rims rolled
+/// again at their radii (their old rounds are removed at once, asm-scissor-lift Studio 404ddb's Move face 2).
+#[test]
+fn move_face_raises_two_rounded_parts_at_once() {
+    let mut t = T::new();
+    t.block(0.0, 0.0, 0.02, 0.02, "10 mm");
+    t.block(0.05, 0.0, 0.08, 0.02, "10 mm");
+    let tops = |t: &mut T| -> Vec<Reference> { solids(&t.ok().context).iter().map(|b| face_with_normal(b, DVec3::Z)).collect() };
+    for (top, r) in tops(&mut t).into_iter().zip(["2 mm", "3 mm"]) {
+        t.add("fillet", &[("entities", q(vec![top])), ("radius", e(r))]);
+    }
+    let before = t.ok();
+    let tops = tops(&mut t);
+    let raise = t.add("moveFace", &[("moveFaces", q(tops.clone())), ("offsetDistance", e("5 mm"))]);
+    let both = t.ok();
+    let names = |b: &Body| b.faces.iter().map(|n| (**n).clone()).collect::<std::collections::BTreeSet<_>>();
+    for (k, area) in [0.02 * 0.02, 0.03 * 0.02].into_iter().enumerate() {
+        t.set(raise, "moveFaces", q(vec![tops[k].clone()]));
+        let alone = t.ok();
+        let (was, is, alone) = (solids(&before.context)[k], solids(&both.context)[k], solids(&alone.context)[k]);
+        assert!(is.shape.is_valid());
+        let grown = is.shape.volume().unwrap() - was.shape.volume().unwrap();
+        assert!(near(grown, area * 0.005, 1e-6), "{} mm3 more", grown * 1e9);
+        assert_eq!(is.faces.len(), was.faces.len());
+        assert_eq!(names(is), names(alone), "part {k}");
+    }
+}
+
 #[test]
 fn move_face_offset_and_translate() {
     let mut t = T::new();

@@ -616,7 +616,8 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
     let said = (ev.warnings.clone(), ev.warning_faulty.clone(), ev.refused.clone(), ev.infos.clone());
     let pending = ev.aliases.lock().clone();
     let first = Tweaks::new(false, true);
-    let done = move_face_by(ev, &first).map(|()| left_by(ev, &before, &first));
+    let removals = super::detail_a::Removals::default();
+    let done = move_face_by(ev, &first, &removals).map(|()| left_by(ev, &before, &first));
     if matches!(done, Ok(Left::Good)) || ev.cancelled() {
         return done.map(|_| ());
     }
@@ -629,7 +630,7 @@ pub fn move_face(ev: &mut EvalCtx) -> FResult<()> {
     let kept_aliases = std::mem::replace(&mut *ev.aliases.lock(), pending);
     let kept_said = (std::mem::replace(&mut ev.warnings, said.0), std::mem::replace(&mut ev.warning_faulty, said.1), std::mem::replace(&mut ev.refused, said.2), std::mem::replace(&mut ev.infos, said.3));
     let second = Tweaks::new(true, first.made.get());
-    if move_face_by(ev, &second).is_ok() && left_by(ev, &before, &second) == Left::Good {
+    if move_face_by(ev, &second, &removals).is_ok() && left_by(ev, &before, &second) == Left::Good {
         return Ok(());
     }
     ev.ctx.bodies = kept;
@@ -661,7 +662,19 @@ fn left_by(ev: &EvalCtx, before: &Bodies, by: &Tweaks) -> Left {
     if right(k::volume_change_estimate(&a, &b)) || right(k::volume_change(&a, &b)) { Left::Good } else { Left::WrongVolume }
 }
 
-fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
+/// The fillets moveFace.fs's "Reapply fillet" (default on) removes beside `body`'s moved `faces` and rolls again at their
+/// radii, moved along `dir` or their normals.
+fn fillets_to_reapply(ev: &EvalCtx, body: &Body, faces: &[usize], dir: Option<DVec3>) -> FResult<Vec<usize>> {
+    // (A translation moves only planes along their normals there: curved faces would stay put, c2-config-parts-
+    // screws' Move face 3.)
+    let along = |d: DVec3| faces.iter().filter_map(|f| body.shape.sub_shape(ShapeType::Face, *f).ok()).all(|s| s.face_plane().ok().flatten().is_some_and(|pl| (pl.unit_normal().dot(d).abs() - 1.0).abs() < 1e-6));
+    if !dir.is_none_or(along) || !ev.params.get("reFillet").is_none_or(|_| ev.bool("reFillet")) {
+        return Ok(Vec::new());
+    }
+    super::detail_a::blends_to_reapply(&body.shape, &body.faces, faces, false)
+}
+
+fn move_face_by(ev: &mut EvalCtx, by: &Tweaks, removals: &super::detail_a::Removals) -> FResult<()> {
     let ty = ev.enum_("moveFaceType").to_string();
     // moveFace.fs: the faces are checked before the direction or axis.
     let create = ev.is("outputType", "CREATE");
@@ -695,6 +708,15 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
     // Onshape's texts: the kernel's reason isn't shown.
     let failed_msg = if ty == "OFFSET" { "Could not offset selected faces as requested." } else { "Could not transform selected faces as requested." };
     let moved: Vec<usize> = groups.keys().copied().collect();
+    let moves = up_to || ev.length(if ty == "TRANSLATE" { "translationDistance" } else { "offsetDistance" }).is_ok_and(|d| d.abs() >= 1e-12);
+    if rotation.is_none() && !by.near && moves && groups.len() >= 2 {
+        let removed = |(bi, faces): (&usize, &Vec<usize>)| {
+            let body = &ev.ctx.bodies[*bi];
+            let blends = fillets_to_reapply(ev, body, faces, translate_dir).ok()?;
+            super::detail_a::rolls_again(body, &blends).then(|| (body.shape.clone(), blends))
+        };
+        removals.remove_ahead(groups.iter().filter(|(bi, _)| !ev.ctx.bodies[**bi].shape.is_mesh()).filter_map(removed).collect());
+    }
     for (bi, faces) in groups.into_iter().rev() {
         let body = ev.ctx.bodies[bi].clone();
         let shapes: Vec<Shape> = faces.iter().filter_map(|f| body.shape.sub_shape(ShapeType::Face, *f).ok()).collect();
@@ -793,45 +815,38 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
             continue;
         }
         by.sweep(&shapes, dist, translate_dir);
-        // moveFace.fs "Reapply fillet" (default on): the fillets beside the
-        // moved faces are removed and rolled again at their radii.
-        // (A translation moves only planes along their normals there: curved faces would stay put, c2-config-parts-
-        // screws' Move face 3.)
-        let along_normals = translate_dir.is_none_or(|d| shapes.iter().all(|s| s.face_plane().ok().flatten().is_some_and(|pl| (pl.unit_normal().dot(d).abs() - 1.0).abs() < 1e-6)));
-        if along_normals && ev.params.get("reFillet").is_none_or(|_| ev.bool("reFillet")) {
-            let blends = super::detail_a::blends_to_reapply(&body.shape, &body.faces, &faces, false)?;
-            // Fillets that only end on the moved planes stay in place, longer or shorter (a rail's end: the 12 rounds that
-            // touch each other along it weren't rolled again, a tenth of the end's area too much).
-            let in_place = !blends.is_empty() && translate_dir.is_none() && !super::detail_a::smooth_beside(&body.shape, &faces, &blends)?;
-            by.tried.set(by.tried.get() || in_place);
-            if by.near
-                && in_place
-                && let Some(steps) = tweak_planes_in_turn(&body.shape, &faces, dist, 1..=usize::MAX, by)
-            {
-                by.made.set(true);
-                name_tweaks(ev, bi, steps, failed_msg)?;
-                continue;
-            }
-            if !blends.is_empty() {
-                let td = translate_dir;
-                super::detail_a::reblend(ev, bi, &faces, &blends, failed_msg, |shape, fs| match td {
-                    _ if by.near => {
-                        let moved = if td.is_none() { tweak_planes(shape, fs, dist, by) } else { None };
-                        moved.ok_or_else(|| k::KernelError::OperationFailed(failed_msg.into()))
-                    }
-                    // OCCT's offset, else (invalid: b58244's Move face 6, two notches' floors tilted apart, their rounds
-                    // removed) the planes moved one way at a time.
-                    None => match k::offset_faces(shape, fs, dist) {
-                        Ok(r) if r.shape.is_valid() && r.shape.count(ShapeType::Solid) == 1 => Ok(r),
-                        other => tweak_planes(shape, fs, dist, by).map_or(other, Ok),
-                    },
-                    Some(d) => {
-                        let each: Vec<f64> = fs.iter().map(|s| s.face_plane().ok().flatten().map_or(0.0, |pl| dist * pl.unit_normal().dot(d))).collect();
-                        k::offset_faces_each(shape, fs, &each)
-                    }
-                })?;
-                continue;
-            }
+        let blends = fillets_to_reapply(ev, &body, &faces, translate_dir)?;
+        // Fillets that only end on the moved planes stay in place, longer or shorter (a rail's end: the 12 rounds that
+        // touch each other along it weren't rolled again, a tenth of the end's area too much).
+        let in_place = !blends.is_empty() && translate_dir.is_none() && !super::detail_a::smooth_beside(&body.shape, &faces, &blends)?;
+        by.tried.set(by.tried.get() || in_place);
+        if by.near
+            && in_place
+            && let Some(steps) = tweak_planes_in_turn(&body.shape, &faces, dist, 1..=usize::MAX, by)
+        {
+            by.made.set(true);
+            name_tweaks(ev, bi, steps, failed_msg)?;
+            continue;
+        }
+        if !blends.is_empty() {
+            let td = translate_dir;
+            super::detail_a::reblend(ev, bi, &faces, &blends, failed_msg, removals, |shape, fs| match td {
+                _ if by.near => {
+                    let moved = if td.is_none() { tweak_planes(shape, fs, dist, by) } else { None };
+                    moved.ok_or_else(|| k::KernelError::OperationFailed(failed_msg.into()))
+                }
+                // OCCT's offset, else (invalid: b58244's Move face 6, two notches' floors tilted apart, their rounds
+                // removed) the planes moved one way at a time.
+                None => match k::offset_faces(shape, fs, dist) {
+                    Ok(r) if r.shape.is_valid() && r.shape.count(ShapeType::Solid) == 1 => Ok(r),
+                    other => tweak_planes(shape, fs, dist, by).map_or(other, Ok),
+                },
+                Some(d) => {
+                    let each: Vec<f64> = fs.iter().map(|s| s.face_plane().ok().flatten().map_or(0.0, |pl| dist * pl.unit_normal().dot(d))).collect();
+                    k::offset_faces_each(shape, fs, &each)
+                }
+            })?;
+            continue;
         }
         // Planes facing one way: their offset is a translation along that way, the neighbours re-trimmed in place
         // (c2-impeller-loft's Flansch (vorne) verbreitern: OCCT's offset 0.8 s and invalid, then the booleans).
@@ -1861,7 +1876,7 @@ fn replace_with(ev: &mut EvalCtx, bi: usize, fi_name: &Name, template: &Shape, s
     // its r 12.7 mm fillets to the walls and corners rolled at the new floor).
     let blends = super::detail_a::blends_to_reapply(&body.shape, &body.faces, &[fi], false)?;
     if !blends.is_empty() {
-        return super::detail_a::reblend(ev, bi, &[fi], &blends, REPLACE_FAILED, |shape, fs| replace_by_prism(shape, fs, template));
+        return super::detail_a::reblend(ev, bi, &[fi], &blends, REPLACE_FAILED, &super::detail_a::Removals::default(), |shape, fs| replace_by_prism(shape, fs, template));
     }
     let dir = if s > 0.0 { n } else { -n };
     let plain = k::extrude_up_to(&face, dir, template, 0.0).map_err(kerr("Surface to replace with needs to extend size of faces."))?.shape;
