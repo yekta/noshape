@@ -2831,6 +2831,7 @@ impl PartStudioView {
                         if *click_count >= 2 && d.driving {
                             if let Some(ed) = &mut self.sketch {
                                 ed.pressed_label = Some((cid, additive, false));
+                                ed.pressed_glyph = None;
                             }
                             self.open_dim_edit(cid, window, cx);
                         } else {
@@ -7065,10 +7066,10 @@ impl PartStudioView {
     /// plate over its whole pick square (live2 hm1223-underlabel s292: 8 px off). The press reaches less far than the
     /// hover: a curve 6.5 px off lights and the drag takes the value (live2 hm1224-dimown-radius). Level with the text
     /// only a curve nearer than 4 px wins, and no end: a fillet's arc 4.5 to 5.9 px off and its end 6.5 px off leave a
-    /// drag the value (live2 hm1224-dimfil). A double-click opens the value whatever curve is near (live2
-    /// hm1228-sk-ofsstep s96: a line 3.6 px off).
+    /// drag the value (live2 hm1224-dimfil). A double-click opens the value whatever curve or tile is
+    /// near (live2 hm1228-sk-ofsstep s96: a line 3.6 px off; hm1228-sk-ofsorigloop s74: in a tile's margin).
     pub(super) fn dim_label_yields(&self, id: u64, at: DVec2, clicks: usize, vp: &crate::viewport::Viewport, cx: &App) -> bool {
-        if dim_label_of(id).is_some() && self.glyph_margin_under(at, None).is_some() {
+        if clicks < 2 && dim_label_of(id).is_some() && self.glyph_margin_under(at, None).is_some() {
             return true;
         }
         let Some(ed) = self.sketch.as_ref().filter(|ed| !dims_in_plane(ed, &vp.camera)) else { return false };

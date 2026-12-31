@@ -499,6 +499,27 @@ fn a_constraint_tile_on_a_dimension_value_takes_the_hover_and_the_click(cx: &mut
             wrong.push(format!("{off} px right of the tile's middle: lit {hovered:?}, clicked {selected:?} (live {takes:?})"));
         }
     }
+    for off in [0.0, 14.0, 21.0] {
+        let at = moved + DVec2::new(off, 0.0);
+        pointer.move_to(cx, &view, value + DVec2::new(0.0, 60.0));
+        pointer.move_to(cx, &view, at);
+        let position = pointer.window_point(cx, at);
+        for click_count in [1, 2] {
+            let (button, modifiers) = (gpui_kit::MouseButton::Left, Modifiers::default());
+            let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+            vcx.simulate_event(gpui_kit::MouseDownEvent { position, modifiers, button, click_count, first_mouse: false });
+            vcx.simulate_event(gpui_kit::MouseUpEvent { position, modifiers, button, click_count });
+        }
+        draw(cx, window);
+        let (open, held) = cx.update(|cx| {
+            let ed = view.read(cx).sketch.as_ref().unwrap();
+            (ed.dim_edit.as_ref().map(|e| e.constraint), ed.pressed_glyph.is_some())
+        });
+        if (open, held) != (Some(dim), false) {
+            wrong.push(format!("{off} px right of the tile's middle, double-clicked: the box of {open:?} open, the tile held {held}"));
+        }
+        keys(cx, window, &["escape"]);
+    }
     assert!(wrong.is_empty(), "tile {glyph_cid:?}, width {dim:?}:\n{}", wrong.join("\n"));
 }
 
