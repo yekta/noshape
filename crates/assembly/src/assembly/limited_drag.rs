@@ -79,9 +79,36 @@ impl LimitedDrag {
         (turn_stopped || slide_stopped).then_some(best.pose)
     }
 
+    /// The part at `last` slid in the plane of the screen, unturned, until the held point is under the pointer; `None` when
+    /// that leaves the limits.
+    pub fn kept(&self, last: Frame) -> Option<Frame> {
+        let Free { bounds, .. } = self.free()?;
+        let held = last.transform_point(self.poses[1].inverse().transform_point(self.held));
+        let n = self.view.normalize();
+        let by = self.target - held;
+        let part = Frame::new(last.origin + by - n * by.dot(n), last.rotation);
+        let v = self.values(part);
+        let inside = |i: usize| (bounds[i].0 - LANDED..=bounds[i].1 + LANDED).contains(&v[i + 1]);
+        (0..3).all(inside).then_some(part)
+    }
+
+    /// The part taken from `poses` straight to the pointer, in steps of at most half a millimetre while those are few.
+    pub fn taken_from_start(&self) -> Option<Frame> {
+        let way = self.target - self.held;
+        let steps = (way.length() / 5e-4).ceil().clamp(1.0, 16.0);
+        let held = self.poses[1].inverse().transform_point(self.held);
+        let mut step = LimitedDrag { m: self.m.clone(), ..*self };
+        for i in 1..=steps as usize {
+            step.target = self.held + way * (i as f64 / steps);
+            step.held = step.poses[1].transform_point(held);
+            step.poses[1] = step.slid_on(way / steps)?;
+        }
+        Some(step.poses[1])
+    }
+
     /// The part moved on from `poses` by `slide`, in the plane of the screen: its mate point goes as near there as the
     /// limits and the held point under the pointer let it, the turn free (live hm1228-asm-draglim-parallel).
-    pub fn slid_on(&self, slide: DVec3) -> Option<Frame> {
+    fn slid_on(&self, slide: DVec3) -> Option<Frame> {
         let Free { range, bounds, .. } = self.free()?;
         let at = |turn: f64| {
             let pose = self.turned(turn).0;
@@ -236,18 +263,16 @@ mod tests {
         let over = Frame::new(DVec3::ZERO, DQuat::from_rotation_x(PI));
         let grabbed = DVec3::new(-1.07, 1.91, 0.0) * MM;
         let mut drag = LimitedDrag { m, poses: [Frame::default(), over], held: grabbed, target: grabbed, view };
-        let mut asked = DVec3::ZERO;
+        let mut last = None;
         for &(px, py, x, y, z, turn) in steps {
-            let to = (right * f64::from(px) - up * f64::from(py)) * PIXEL;
-            drag.held = drag.poses[1].transform_point(over.inverse().transform_point(grabbed));
-            drag.target = grabbed + to;
-            let part = drag.slid_on(to - asked).expect("the mate has limits");
+            drag.target = grabbed + (right * f64::from(px) - up * f64::from(py)) * PIXEL;
+            let part = last.and_then(|p| drag.kept(p)).or_else(|| drag.taken_from_start()).expect("the mate has limits");
             let off = (part.origin / MM - DVec3::new(x, y, z)).length();
             assert!(off < 0.3, "{px}, {py}: the mate point is {off:.2} mm from live's, at {} mm", part.origin / MM);
             let ahead = part.rotation * DVec3::X;
             let turned = ahead.y.atan2(ahead.x).to_degrees();
             assert!((turned - turn).abs() < turn_within, "{px}, {py}: turned {turned:.1} deg, live {turn}");
-            (drag.poses[1], asked) = (part, to);
+            last = Some(part);
         }
     }
 
@@ -270,6 +295,23 @@ mod tests {
             (-25, -7, 0.00, -0.43, 1.02, 40.0), (-33, -10, 0.00, -0.60, 1.60, 56.0), (-42, -12, 0.00, -1.03, 2.51, 83.0), (-50, -14, 0.00, -2.29, 3.03, 71.0),
             (-58, -17, 0.00, -3.11, 3.91, 83.0),
         ], 13.0);
+    }
+
+    /// The same take's s66 to s109: on the way back it slides without turning, its held point under the pointer again; where
+    /// that would leave the limits, exactly back on the press, it is in its start pose.
+    #[test]
+    fn a_parallel_drag_back_to_the_press_ends_in_the_start_pose_as_live() {
+        assert_follows(&[
+            (191, 55, 10.00, 0.00, -0.13, -89.1), (18, 5, 0.91, -3.57, 2.94, -89.2), (100, 29, 5.90, -1.58, 1.59, -89.2), (155, 45, 9.18, -0.28, 0.69, -89.2),
+            (191, 55, 10.00, 0.00, 0.04, -89.2), (109, 32, 6.43, -1.34, 1.48, -89.2), (9, 3, 0.35, -3.77, 3.10, -89.2), (0, 0, 0.00, 0.00, 0.00, 0.0),
+        ], 1.0);
+    }
+
+    /// The same take's s128 to s143, live hm1231-asm-parway2 s112 to s114: back on the press inside the limits it keeps its turn.
+    #[test]
+    fn a_parallel_drag_back_inside_its_limits_keeps_its_turn_as_live() {
+        assert_follows(&[(-58, -17, 0.00, -3.11, 3.91, 82.8), (-16, -5, 2.49, -2.12, 3.24, 82.8), (0, 0, 3.53, -1.71, 2.96, 82.8)], 2.0);
+        assert_follows(&[(-41, -12, 0.00, -1.03, 2.51, 83.2), (-25, -7, 1.03, -0.62, 2.23, 83.2), (0, 0, 2.55, -0.01, 1.84, 83.2)], 10.0);
     }
 
     /// Inside the limits it slides without turning (the same take's s158, s162).

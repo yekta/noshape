@@ -208,8 +208,8 @@ pub struct SolveOptions {
     /// pointer's ray through its target (live asm drag probes), not to the
     /// target's depth.
     pub drag_view: Option<DVec3>,
-    /// Where a pointer drag's last step left the dragged part, and that step's target.
-    pub drag_last: Option<(Placement, DVec3)>,
+    /// Where a pointer drag's last step left the dragged part.
+    pub drag_last: Option<Placement>,
     /// Drive a mate's first free value (rotation for revolute/cylindrical,
     /// translation for slider) to a value (animation).
     pub drive: Option<(MateId, f64)>,
@@ -760,8 +760,9 @@ impl Prepared {
         Some(o)
     }
 
-    /// A part that only a Parallel mate with limits holds, to fixed geometry, goes on from the drag's last step (see
-    /// [`LimitedDrag::slid_on`]), in steps small enough that how often the pointer is read makes no difference.
+    /// A part that only a Parallel mate with limits holds, to fixed geometry, slides on from the drag's last step without
+    /// turning while that stays inside the limits. Else it goes from the drag's start straight to the pointer (see
+    /// [`LimitedDrag::slid_on`]), in small steps (live hm1228-asm-draglim-parallel, hm1231-asm-parway2).
     fn parallel_drag(&self, opts: &SolveOptions, from: &[DVec3]) -> Option<SolveOptions> {
         let LoneMate { id, m, frame, off, other, target, g0, n } = self.lone_mate(opts, from)?;
         if m.kind != MateType::Parallel {
@@ -770,20 +771,12 @@ impl Prepared {
         let mut m = m.clone();
         (m.a, m.b) = if m.a == other { (0, 1) } else { (1, 0) };
         let fixed = self.start_of(self.reps[other], opts)?;
-        let (mut part, asked) = opts.drag_last.map_or((frame, g0), |(p, t)| (placement_to_frame(&p), t));
-        let local = frame.inverse().transform_point(g0);
-        let steps = ((target - asked).length() / 5e-4).ceil().clamp(1.0, 16.0);
-        let slide = (target - asked) / steps;
-        let mut drag = LimitedDrag { m, poses: [fixed, part], held: g0, target, view: n };
-        for i in 1..=steps as usize {
-            drag.poses[1] = part.mul(&off.inverse());
-            drag.held = part.transform_point(local);
-            drag.target = asked + slide * i as f64;
-            part = drag.slid_on(slide)?.mul(&off);
-        }
+        let drag = LimitedDrag { m, poses: [fixed, frame.mul(&off.inverse())], held: g0, target, view: n };
+        let last = opts.drag_last.map(|p| placement_to_frame(&p));
+        let part = last.and_then(|p| drag.kept(p.mul(&off.inverse()))).or_else(|| drag.taken_from_start())?;
         let mut o = opts.clone();
         o.drags.clear();
-        o.targets = vec![(id, frame_to_placement(&part))];
+        o.targets = vec![(id, frame_to_placement(&part.mul(&off)))];
         Some(o)
     }
 

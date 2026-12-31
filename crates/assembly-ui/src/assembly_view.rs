@@ -5102,7 +5102,7 @@ impl AssemblyView {
         if d.solved == Some((target, d.value)) {
             return;
         }
-        let last = d.solved.replace((target, d.value)).map(|(t, _)| t);
+        let last = d.solved.replace((target, d.value));
         d.busy = true;
         let prepared = self.result.prepared.clone();
         let start: HashMap<InstanceId, Placement> = self.result.solved.placements.iter().cloned().collect();
@@ -5134,7 +5134,7 @@ impl AssemblyView {
             // (The pointer's ray, along the view: live asm drag probes.)
             _ => match &d.nested {
                 Some(k) => SolveOptions { nested_drags: vec![(k.clone(), d.local, target)], drag_view: Some(d.plane_normal), start: Some(start), nested_start: Some(self.result.solved.nested.clone()), ..Default::default() },
-                None => SolveOptions { drags: vec![(d.top, d.local, target)], drag_view: Some(d.plane_normal), drag_last: last.and_then(|t| Some((*start.get(&d.top)?, t))), start: Some(d.origin.clone()), nested_start: Some(self.result.solved.nested.clone()), ..Default::default() },
+                None => SolveOptions { drags: vec![(d.top, d.local, target)], drag_view: Some(d.plane_normal), drag_last: last.and(start.get(&d.top).copied()), start: Some(d.origin.clone()), nested_start: Some(self.result.solved.nested.clone()), ..Default::default() },
             },
         };
         // From the drag's start: each grabbed point there, then substeps.
