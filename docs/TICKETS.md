@@ -15,7 +15,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [x] (design 12-31) P2 **NEW-DEFAULT-SPEED (design)** New against Classic for speed (run aud40, alone on its machine). Done: no action slower by 20 % and 0.1 s.
   Result: 7 rounds each, no action slower beyond the spread. Whole run, UI-thread CPU: Part Studio 472 ms in Classic, 481 in New; assembly 245 and 238.
 - [x] (design 12-31, read at 100 %, 125 % and 1280 x 720: no fault) P2 **NEW-DEFAULT-WINDOW-SIZES (design)** Whole windows at 100 %, 125 % and 1280 x 720 (run br2), read at 200 %. Done: no cut or overlapping text.
-- [ ] P2 **NEW-DEFAULT-UNSEEN-SCREENS (design)** Compare's result, print and the file previews, never looked at in New: 11 scenes, light and dark (run br2), read at 200 %.
+- [x] (design 12-31, dce96f44c1, read in light and dark: no fault) P2 **NEW-DEFAULT-UNSEEN-SCREENS (design)** Compare's result, print and the file previews, never looked at in New: 11 scenes, light and dark (run br2), read at 200 %.
 - [x] P2 **NEW-DEFAULT-HOLE-CALLOUT-STACK (psui)** The hole callout, and a drawing's two panels side by side: a picture of each in New, light and dark, read at 200 %. Read 12-31: panels, toolbar and marks alike in light and dark; the callout itself is DRW-CALLOUT-FONT-AND-ARROW.
 - [x] P2 **DRW-CALLOUT-FONT-AND-ARROW (psui)** A hole callout's line with a ⌀ is drawn in thin strokes over a filled line (any text with a symbol the font
   lacks), and its arrowhead points past the leader. Live: the whole text in Noto Sans, the arrow along the leader (q-callout/callout-40-175.dxf). Read at 200 % on spark 12-31, light and dark: right. The signs ⌴ ⌵ ↧ stay thin: live's weight for them isn't recorded.
