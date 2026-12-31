@@ -1039,7 +1039,7 @@ impl PartStudioView {
         // Live analysis/82–83 shows it vivid: drawn after the see-through
         // parts (its faces are coplanar with theirs).
         for m in &res.interference_meshes {
-            out.push(Instance::new(Drawable::Mesh(m.clone())).with_color(noshape_scene::view_look::mark_line(crate::theme::lin(0xc71010), crate::theme::view().error.line)).over_transparent().unpickable().layer(34));
+            out.push(Instance::new(Drawable::Mesh(m.clone())).with_color(crate::theme::linear(crate::theme::view().error.overlap)).over_transparent().unpickable().layer(34));
         }
         // Curve joints: a dark ring around a light center; free ends a small red dot.
         let (mut rings, mut centers) = (PointData::default(), PointData::default());
@@ -1099,13 +1099,13 @@ impl PartStudioView {
         let Some(t) = &self.ui.analysis_tool else { return Vec::new() };
         let units = self.doc.read(cx).session.doc.settings.units;
         let fmt_len = |v: f64| noshape_units::format_quantity(noshape_units::Quantity::new(v, noshape_units::Dim::LENGTH), &units);
-        let value = |text: &str, border: u32, offset: [f32; 2], at: DVec3| {
-            let b = crate::overlay_labels::ValueBox { text, text_size: 12., text_color: noshape_ui::role::text_primary().into(), background: noshape_ui::role::surface_panel().into(), border: Some(gpui_kit::rgb(border).into()), pad_x: 3., offset };
+        let value = |text: &str, border: Rgba, offset: [f32; 2], at: DVec3| {
+            let b = crate::overlay_labels::ValueBox { text, text_size: 12., text_color: noshape_ui::role::text_primary().into(), background: noshape_ui::role::surface_panel().into(), border: Some(border.into()), pad_x: 3., offset };
             crate::overlay_labels::value_box(window, cx, &b, at)
         };
         let mut out = Vec::new();
         if let Some((min, max)) = t.result.as_ref().and_then(|r| r.deviation).filter(|_| t.options.minmax_location) {
-            for ((d, a, b), label, color) in [(min, "Min", 0x2858dcu32), (max, "Max", 0xdc3228)] {
+            for ((d, a, b), label, color) in [(min, "Min", noshape_ui::role::analysis_min()), (max, "Max", noshape_ui::role::analysis_max())] {
                 let off = 10.0 + 120.0 * t.options.scale;
                 out.extend(value(&format!("{label}: {}", fmt_len(d)), color, [off, -10.], (a + b) * 0.5));
             }
@@ -1114,7 +1114,7 @@ impl PartStudioView {
             && t.kind == ToolKind::CurveSurface
             && let Some((r, at)) = t.result.as_ref().and_then(|r| r.min_radius)
         {
-            out.extend(value(&format!("R {}", fmt_len(r)), 0xd228c8, [8., -8.], at));
+            out.extend(value(&format!("R {}", fmt_len(r)), noshape_ui::role::analysis_radius(), [8., -8.], at));
         }
         // Dihedral (live 10-27): "Max: …" and "Min: …" once per panel, bold
         // with a light halo, centred 13 px above the tooth tip where each
@@ -1137,11 +1137,10 @@ impl PartStudioView {
                 }
             }
             let angle = |rad: f64| if t.options.radians { format!("{} rad", noshape_units::format_number(rad, 3)) } else { format!("{} deg", noshape_units::format_number(rad.to_degrees(), 2)) };
-            let ink = if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().text.primary) } else { gpui_kit::rgb(0x111111).into() };
             for (name, e) in [("Max", hi), ("Min", lo)] {
                 if let Some((len, at)) = e {
                     let text = format!("{name}: {}", angle(len));
-                    let label = crate::overlay_labels::HaloText { text: &text, text_size: 13.0, color: ink, halo: noshape_ui::role::surface_panel().into(), above: 13.0 };
+                    let label = crate::overlay_labels::HaloText { text: &text, text_size: 13.0, color: noshape_ui::role::analysis_ink().into(), halo: noshape_ui::role::surface_panel().into(), above: 13.0 };
                     out.extend(crate::overlay_labels::halo_text(window, cx, &label, at));
                 }
             }
@@ -1168,7 +1167,7 @@ impl PartStudioView {
         let stepper = |id: &'static str, label: &'static str, value: String, step: fn(&mut ToolOptions, i32), cx: &mut Context<Self>| {
             let btn = |sid: String, glyph: &'static str, d: i32, cx: &mut Context<Self>| {
                 let button = div().id(SharedString::from(sid)).cursor_pointer().text_color(noshape_ui::role::text_secondary()).child(glyph);
-                if floating { noshape_ui::side_button(button, false, false) } else { button.px_1() }.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                if floating { noshape_ui::side_button(button, false, false) } else { button.px(noshape_ui::room(3.5)) }.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(t) = &mut this.ui.analysis_tool {
                         step(&mut t.options, d);
                     }
@@ -1176,7 +1175,7 @@ impl PartStudioView {
                 }))
             };
             h_flex()
-                .gap_1()
+                .gap(noshape_ui::room(3.5))
                 .text_size(noshape_ui::pane_text(12.))
                 .child(div().ml(noshape_ui::text_inset()).flex_1().text_color(noshape_ui::role::text_secondary()).child(label))
                 .child(btn(format!("{id}-m"), "−", -1, cx))
@@ -1239,7 +1238,7 @@ impl PartStudioView {
                 .when(active, |d| d.bg(noshape_ui::role::surface_query()))
                 .map(|d| noshape_ui::answering(d, active))
                 .cursor_pointer()
-                .child(div().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(6.)).pb(px(if empty { 5. } else { 2. })).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33)).text_color(if active { noshape_ui::role::text_label() } else { noshape_ui::role::text_secondary() }).child(caption))
+                .child(div().pt(noshape_ui::spaced(6.)).px(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(if empty { 5. } else { 2. })).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33)).text_color(if active { noshape_ui::role::text_label() } else { noshape_ui::role::text_secondary() }).child(caption))
                 .children(rows)
                 .on_click(click)
         };
@@ -1462,7 +1461,7 @@ impl PartStudioView {
                             cx.notify();
                         })))
                         .child(div().w(noshape_ui::text_width(32.)).h(noshape_ui::md(24.)).flex().items_center().justify_center().child(crate::assets::icon(icons[i], 24., cx)))
-                        .child(div().w(px(if i == 0 { 100. } else { 22. })).text_color(if i == 0 { noshape_ui::role::text_primary() } else { noshape_ui::role::text_secondary() }).child(names[i]));
+                        .child(div().w(noshape_ui::text_width(if i == 0 { 100. } else { 22. })).text_color(if i == 0 { noshape_ui::role::text_primary() } else { noshape_ui::role::text_secondary() }).child(names[i]));
                     if let Some(st) = i.checked_sub(2).and_then(|k| t.tolerance_inputs.get(k)) {
                         row = row.child(div().flex_1().child(st.clone()));
                     }
@@ -1483,7 +1482,7 @@ impl PartStudioView {
                     }
                 };
                 if let Some(st) = t.tolerance_inputs.first() {
-                    body = body.child(setting_row(h_flex().gap_2(), "Stripe count", st.clone(), Vec::new()));
+                    body = body.child(setting_row(h_flex().gap(noshape_ui::room(7.)), "Stripe count", st.clone(), Vec::new()));
                 }
                 let switches = noshape_ui::switch_list(noshape_ui::between(6.))
                     .child(panel_check("at-zflip", "Flip stripes", z.flip, cx.listener(set(|z, v| z.flip = v)), cx))
@@ -1508,7 +1507,7 @@ impl PartStudioView {
                     .gap(noshape_ui::between(6.))
                     .border_1()
                     .rounded(px(noshape_ui::t().radius.small))
-                    .border_color(if picking { noshape_ui::role::accent_fill() } else { gpui_kit::rgb(0xbdbdbd) })
+                    .border_color(if picking { noshape_ui::role::accent_fill() } else { noshape_ui::role::analysis_image_line() })
                     .map(noshape_ui::choice_box)
                     .map(|d| noshape_ui::answering(d, picking))
                     .cursor_pointer()
@@ -1534,7 +1533,7 @@ impl PartStudioView {
                             }
                             this.rebuild_scene(cx);
                         }));
-                    body = body.child(setting_row(h_flex().gap_2(), "Rotation angle", st.clone(), vec![flip.into_any_element()]));
+                    body = body.child(setting_row(h_flex().gap(noshape_ui::room(7.)), "Rotation angle", st.clone(), vec![flip.into_any_element()]));
                 }
                 let switches = noshape_ui::switch_list(noshape_ui::between(6.))
                     .child(panel_check("at-redges", "Show edges", r.show_edges, cx.listener(set(|r, v| r.show_edges = v)), cx))
@@ -1559,12 +1558,12 @@ impl PartStudioView {
                     h_flex()
                         .h(noshape_ui::md(26.))
                         .text_size(noshape_ui::text_step(12.))
-                        .child(div().w(px(29.)).flex_none().text_color(muted).child(label))
+                        .child(div().w(noshape_ui::text_width(29.)).flex_none().text_color(muted).child(label))
                         .child(div().flex_1().h(noshape_ui::md(24.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle())).flex().items_center().justify_end().pr(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(13.33)).text_color(muted).child(value))
                 };
                 if let Some((sel, _)) = &t.units {
                     sel.update(cx, |s, _| s.set_items(vec![("RADIAN".into(), "Radians".into()), ("DEGREE".into(), "Degrees".into())], if o.radians { "RADIAN" } else { "DEGREE" }));
-                    body = body.child(h_flex().when(!floating, |d| d.mt(noshape_ui::spaced(5.))).when(floating, |d| d.gap(noshape_ui::name_gap())).h(noshape_ui::pane_row(28.)).text_size(noshape_ui::pane_text(12.)).child(div().ml(noshape_ui::text_inset()).when(!floating, |d| d.w(px(29.))).flex_none().text_color(muted).child("Units")).child(div().map(|d| if floating { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(156.)) }).child(sel.clone())));
+                    body = body.child(h_flex().when(!floating, |d| d.mt(noshape_ui::spaced(5.))).when(floating, |d| d.gap(noshape_ui::name_gap())).h(noshape_ui::pane_row(28.)).text_size(noshape_ui::pane_text(12.)).child(div().ml(noshape_ui::text_inset()).when(!floating, |d| d.w(noshape_ui::text_width(29.))).flex_none().text_color(muted).child("Units")).child(div().map(|d| if floating { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(156.)) }).child(sel.clone())));
                 }
                 body = body.child(readout("Max", hi)).child(readout("Min", lo)).child(h_flex().when(!floating, |d| d.h(noshape_ui::md(27.))).child(check("at-thr", "Enable threshold display", o.threshold, |o, v| o.threshold = v, cx).when(floating, |d| d.w_full())));
                 if o.threshold {
@@ -1649,7 +1648,7 @@ impl PartStudioView {
                                 .items_center()
                                 .justify_center()
                                 .cursor_pointer()
-                                .bg(gpui_kit::rgb(0x2b9d3a))
+                                .bg(noshape_ui::role::analysis_accept())
                                 .map(|d| noshape_ui::page_accept_box(d, false))
                                 .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)), || "button:ok".into()))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -1663,7 +1662,7 @@ impl PartStudioView {
                             .map(|d| noshape_ui::cancel_box(d, true))
                             .cursor_pointer()
                             // Live (Dihedral, 10-27): the dialog's grey ✕, #333 at 0.5.
-                            .when(kind == ToolKind::Dihedral, |d| d.opacity(0.5).child(noshape_ui::cancel_sign(crate::ui::glyph("close", 21., noshape_ui::role::text_primary()))))
+                            .when(kind == ToolKind::Dihedral, |d| d.opacity(noshape_ui::t().analysis.cancel_opacity).child(noshape_ui::cancel_sign(crate::ui::glyph("close", 21., noshape_ui::role::text_primary()))))
                             .when(kind != ToolKind::Dihedral, |d| d.child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.close_analysis_tool(cx);
@@ -1679,7 +1678,7 @@ impl PartStudioView {
             // stays until it is clicked.
             .when(!dihedral, |d| d.child(
                 h_flex()
-                    .h(px(if stale { 26. } else { 22. }))
+                    .h(noshape_ui::text_line(if stale { 26. } else { 22. }))
                     .flex_none()
                     .pl(noshape_ui::spaced(3.))
                     .pr(noshape_ui::spaced(4.))
@@ -1714,11 +1713,11 @@ impl PartStudioView {
         let gpui_labels = crate::overlay_labels::gpui_labels();
         if gpui_labels && let Some((min, max)) = t.result.as_ref().and_then(|r| r.deviation).filter(|_| t.options.minmax_location) {
             let vp = self.viewport.read(cx);
-            for ((d, a, b), label, color) in [(min, "Min", 0x2858dcu32), (max, "Max", 0xdc3228)] {
+            for ((d, a, b), label, color) in [(min, "Min", noshape_ui::role::analysis_min()), (max, "Max", noshape_ui::role::analysis_max())] {
                 let mid = (a + b) * 0.5;
                 if let Some(sp) = vp.project(mid) {
                     let off = 10.0 + 120.0 * o.scale;
-                    out.push(div().absolute().left(px(sp.x as f32 + off)).top(px(sp.y as f32 - 10.)).px(noshape_ui::spaced(3.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(gpui_kit::rgb(color)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::pointer_note).child(format!("{label}: {}", fmt_len(d))).into_any_element());
+                    out.push(div().absolute().left(px(sp.x as f32 + off)).top(px(sp.y as f32 - 10.)).px(noshape_ui::spaced(3.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(color).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::pointer_note).child(format!("{label}: {}", fmt_len(d))).into_any_element());
                 }
             }
         }
@@ -1729,7 +1728,7 @@ impl PartStudioView {
             && let Some((r, at)) = t.result.as_ref().and_then(|r| r.min_radius)
             && let Some(s) = self.viewport.read(cx).project(at)
         {
-            out.push(div().absolute().left(px(s.x as f32 + 8.)).top(px(s.y as f32 - 8.)).px(noshape_ui::spaced(3.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(gpui_kit::rgb(0xd228c8)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::pointer_note).child(format!("R {}", fmt_len(r))).into_any_element());
+            out.push(div().absolute().left(px(s.x as f32 + 8.)).top(px(s.y as f32 - 8.)).px(noshape_ui::spaced(3.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::analysis_radius()).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::pointer_note).child(format!("R {}", fmt_len(r))).into_any_element());
         }
         // Details (live 18 (c)): over a selected spline, a table 15 px
         // right of and 12 px below the pointer: Deg. / CP / Spans, with U and
@@ -1747,7 +1746,7 @@ impl PartStudioView {
             };
             let mut table = v_flex().text_size(noshape_ui::text_step(14.));
             if sp.v.is_some() {
-                table = table.child(h_flex().child(cell(64., String::new(), true, text)).child(cell(30., "U".into(), true, noshape_ui::role::danger_fill())).child(cell(30., "V".into(), true, gpui_kit::rgb(0x3e94ff))));
+                table = table.child(h_flex().child(cell(64., String::new(), true, text)).child(cell(30., "U".into(), true, noshape_ui::role::danger_fill())).child(cell(30., "V".into(), true, noshape_ui::role::analysis_v())));
             }
             for (name, pick) in [("Deg.", 0usize), ("CP", 1), ("Spans", 2)] {
                 let get = |x: &(usize, usize, usize)| [x.0, x.1, x.2][pick].to_string();
@@ -1766,7 +1765,7 @@ impl PartStudioView {
                     .pb(noshape_ui::spaced(4.))
                     .pr(noshape_ui::spaced(8.))
                     .rounded(noshape_ui::corner(5.))
-                    .bg(gpui_kit::rgba(0xffffffbf))
+                    .bg(noshape_ui::role::analysis_details())
                     .shadow(noshape_ui::control_shadow(1., 4., 0.2))
                     .map(noshape_ui::tip_edge)
                     .map(noshape_ui::tip_under)

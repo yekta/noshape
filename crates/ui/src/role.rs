@@ -337,6 +337,14 @@ roles! {
     release_option_on = release.option_on;
     release_row_hover = release.row_hover;
     release_close = release.close;
+    analysis_accept = analysis.accept;
+    analysis_image_line = analysis.image_line;
+    analysis_ink = analysis.ink;
+    analysis_min = analysis.min;
+    analysis_max = analysis.max;
+    analysis_radius = analysis.radius;
+    analysis_details = analysis.details;
+    analysis_v = analysis.v;
     color_scale_tick_ink = color_scale.tick_ink;
     color_scale_bound = color_scale.bound;
     color_scale_hover = color_scale.hover;

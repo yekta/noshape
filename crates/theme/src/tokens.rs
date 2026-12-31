@@ -94,6 +94,7 @@ tokens! {
         dimension: DimensionLook,
         modal: ModalLook,
         measure: MeasureLook,
+        analysis: AnalysisLook,
         appearance: AppearanceLook,
         section: SectionLook,
         drawing_dialog: DrawingDialog,
@@ -655,6 +656,29 @@ tokens! {
         foot: Color,
         picks: MeasurePicks,
         select: MeasureSelect,
+    }
+}
+tokens! {
+    /// The analysis tools' panels, and what they write in the view.
+    AnalysisLook {
+        /// The panels' ✓.
+        accept: Color,
+        /// How strong Dihedral analysis' ✕ is.
+        cancel_opacity: f32,
+        /// Round the image that is reflected, unless another is being chosen.
+        image_line: Color,
+        /// The largest and the smallest angle of Dihedral analysis.
+        ink: Color,
+        /// Round the smallest deviation.
+        min: Color,
+        /// Round the largest deviation.
+        max: Color,
+        /// Round the smallest radius.
+        radius: Color,
+        /// Behind the details of the curve or face under the pointer.
+        details: Color,
+        /// The V direction's name in them.
+        v: Color,
     }
 }
 choices! {
