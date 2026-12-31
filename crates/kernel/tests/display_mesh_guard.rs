@@ -108,3 +108,19 @@ fn a_stopped_mesh_leaves_no_time_limit_behind() {
         assert!(left.contains("no deadline"), "stopped after {limit} steps: {left}");
     });
 }
+
+/// OCCT's healer read the ends of an edge whose division was stopped before its first point (patch 0059,
+/// PREVIEW-REBUILD-CRASH-IMPELLER). Dividing an edge has steps that can stop when its curves run at different speeds.
+#[test]
+fn a_mesh_stopped_while_it_divides_an_edge_does_not_crash() {
+    let text = crossed_posts();
+    let mut edge = false;
+    let lines = text.lines().map(|line| {
+        let flags = std::mem::replace(&mut edge, line.trim() == "Ed");
+        let words: Vec<&str> = line.split_whitespace().collect();
+        if flags { format!(" {} 0 1 {}", words[0], words[3]) } else { line.to_string() }
+    });
+    stop_at_every_step(&lines.collect::<Vec<_>>().join("\n"), |limit, said| {
+        assert!(!said.contains("crashed"), "stopped after {limit} steps: {said}");
+    });
+}
