@@ -244,7 +244,8 @@ fn section(title: &'static str, extra: Option<AnyElement>) -> Div {
     PreferencesView::heading_at(indent(), title, extra).mt(noshape_ui::room(30.))
 }
 
-/// The account pages' checkbox: 13 px box, 14 px `#333` label.
+/// The account pages' checkbox: 13 px box, 14 px `#333` label. In the new look a switch whose line ends where
+/// the revision scheme's list does.
 fn check(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, enabled: bool) -> Stateful<Div> {
     let line = h_flex()
         .id(id)
@@ -256,7 +257,8 @@ fn check(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, ena
         .map(if enabled { noshape_ui::page_check } else { noshape_ui::page_check_off })
         .map(|d| noshape_ui::off_label(d, !enabled, 0.5));
     let mark = noshape_ui::page_switch(PreferencesView::checkbox_box(on), on);
-    noshape_ui::page_setting(line, noshape_ui::off_mark(mark, !enabled), label.into())
+    let line = noshape_ui::page_setting(line, noshape_ui::off_mark(mark, !enabled), label.into());
+    line.when(noshape_ui::switches(), |d| d.max_w(px(noshape_ui::t().release.scheme_list)))
 }
 
 impl Render for ReleasePrefsView {

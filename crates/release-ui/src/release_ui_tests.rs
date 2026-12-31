@@ -456,6 +456,13 @@ fn every_box_of_company_settings_stands_on_the_scale(cx: &mut TestAppContext) {
         draw(cx, window);
         ruler.measure(cx, window, &format!("{section:?}"));
         ruler.measure_hovered(cx, window, &format!("{section:?}, hovered"), draw);
+        if section == Section::CustomProperties {
+            let mut form = gpui_kit::VisualTestContext::from_window(window, cx);
+            let create = form.debug_bounds("cp-create").expect("the button").center();
+            form.simulate_click(create, gpui_kit::Modifiers::default());
+            draw(cx, window);
+            ruler.measure(cx, window, "a new custom property");
+        }
     }
     ruler.assert_on_scale();
 }
@@ -566,4 +573,63 @@ fn in_the_new_look_the_comment_history_ends_with_its_field(cx: &mut TestAppConte
     let mut at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
     let [link, field] = ["rel-comment-history", "rel-comment"].map(&mut at);
     assert!(link.right() <= field.right(), "{link:?} over {field:?}");
+}
+
+struct PropertiesPage(Entity<crate::custom_props::CustomPropsView>);
+
+impl Render for PropertiesPage {
+    fn render(&mut self, _: &mut Window, _: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+        div().size_full().child(self.0.clone())
+    }
+}
+
+/// What a new custom property applies to: in the new look a switch each, as wide as the fields over them and taking the
+/// click over that whole row; in Classic check boxes side by side.
+#[gpui::test]
+fn a_custom_propertys_targets_take_the_click_over_their_rows(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_custom_propertys_targets_take_the_click_over_their_rows", crate::theme::set_dark) {
+        return;
+    }
+    use noshape_ops::custom_properties::CustomTarget;
+    cx.update(gpui_kit::init);
+    let mut page = None;
+    let window = cx.update(|cx| {
+        let bounds = Bounds { origin: Point::default(), size: size(px(1200.), px(800.)) };
+        let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() };
+        let (window, _) = gpui_kit::open_window(options, cx, |window, cx| {
+            let view = cx.new(|cx| crate::custom_props::CustomPropsView::new(window, cx));
+            page = Some(view.clone());
+            cx.new(|_| PropertiesPage(view))
+        })
+        .unwrap();
+        window
+    });
+    let page = page.unwrap();
+    let place = |cx: &mut TestAppContext, name: &'static str| {
+        draw(cx, window);
+        gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(name).unwrap_or_else(|| panic!("{name} isn't drawn"))
+    };
+    let click = |cx: &mut TestAppContext, at| gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, gpui_kit::Modifiers::default());
+    let create = place(cx, "cp-create").center();
+    click(cx, create);
+    let rows = ["cp-applies-Part", "cp-applies-Assembly", "cp-applies-Drawing"].map(|name| place(cx, name));
+    let switches = noshape_ui::switches();
+    for pair in rows.windows(2) {
+        if switches {
+            assert_eq!((pair[1].left(), pair[1].top()), (pair[0].left(), pair[0].bottom()), "one right under the other");
+        } else {
+            assert!(pair[1].top() == pair[0].top() && pair[1].left() > pair[0].right(), "side by side: {pair:?}");
+        }
+    }
+    for (row, target) in rows.into_iter().zip(CustomTarget::ALL) {
+        if switches {
+            assert_eq!(row.size.width, px(noshape_ui::t().release.property), "as wide as the fields");
+        }
+        let has = |cx: &mut TestAppContext| page.read_with(cx, |page, _| page.form_applies().contains(&target));
+        let before = has(cx);
+        for (share, on) in [(0.05, !before), (0.6, before), (0.97, !before)] {
+            click(cx, gpui_kit::point(row.left() + row.size.width * share, row.center().y));
+            assert_eq!(has(cx), on, "{target:?}, clicked at {share} of its row");
+        }
+    }
 }
