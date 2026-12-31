@@ -479,7 +479,7 @@ impl DrawingEditor {
 #[cfg(test)]
 mod tests {
     use super::HELP;
-    use crate::i18n::{entry, missing, DEFAULT, LANGUAGES};
+    use crate::i18n::{entry, DEFAULT, LANGUAGES};
     use noshape_model::drawing::SheetSize;
 
     /// A card shows in the app's language: its name (which may be the same word) and each of its texts.
@@ -499,13 +499,13 @@ mod tests {
         assert!(untranslated.is_empty(), "add these to crates/app/assets/i18n/own-<code>.tsv:\n{}", untranslated.join("\n"));
     }
 
-    /// The Size lists show "A Portrait" in the app's language (qa 12-31: English in German and Japanese).
+    /// The Size lists name the sheets in English in every language (live hm1231-drw-look-deja, German and Japanese).
     #[test]
-    fn sheet_sizes_with_a_word_are_translated() {
+    fn sheet_sizes_stay_english() {
         let names: Vec<&str> = SheetSize::STANDARD.iter().map(|s| s.list_name()).filter(|n| n.contains(' ')).collect();
         assert_eq!(names, ["A4 Portrait", "A Portrait"]);
-        for name in names {
-            assert!(missing(name).is_empty(), "{name}: {:?}", missing(name));
+        for (code, _) in LANGUAGES {
+            assert_eq!(names.iter().find_map(|name| entry(code, name)), None, "{code}");
         }
     }
 }

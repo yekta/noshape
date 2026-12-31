@@ -209,9 +209,9 @@ impl DrawingEditor {
             let ed = ed.clone();
             // (Found by the shown value, as live's runner names a select: `dropdown: A`, drw-sheet-properties-custom-zones.)
             let shown = current.clone();
-            // The reference is a tab's name, never translated.
-            let named = move |label: &str| id == "sp-ref" && label != "Unassigned";
-            let button = Button::new(id);
+            // The reference is a tab's name; the sizes stay English in every language, "Custom" too (live hm1231-drw-look-deja).
+            let named = move |label: &str| id == "sp-size" || id == "sp-ref" && label != "Unassigned";
+            let button = Button::new(id).debug_selector(move || id.into());
             let button = if named(&current) { button.accessibility_label(current.clone()).child(div().min_w_0().whitespace_nowrap().text_ellipsis().child(crate::ui::user_text(current))) } else { button.label(current) };
             button
                 .map(move |b| crate::ui_script::mark(b, move || format!("dropdown:{shown}")))

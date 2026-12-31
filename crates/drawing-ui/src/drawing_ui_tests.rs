@@ -5972,17 +5972,17 @@ fn in_the_new_look_the_measure_button_stands_beside_an_open_right_panel(cx: &mut
     assert_eq!(at(cx, "dr-measure"), Some(alone), "back in the corner once the panel is closed");
 }
 
-/// The texts painted from here on, in a process of its own: each is looked up as in another language and stays English.
+/// The texts painted from here on, in a process of its own: those looked up as in another language (they stay English),
+/// and those painted as they are.
 fn note_painted_texts() {
     gpui_kit::set_text_translator(Some(|_| None));
     gpui_kit::set_translated_text_log(Some(|text, _, looked_up| {
-        if looked_up {
-            PAINTED.lock().unwrap().insert(text.to_string());
-        }
+        (if looked_up { &PAINTED } else { &PAINTED_AS_IS }).lock().unwrap().insert(text.to_string());
     }));
 }
 
 static PAINTED: std::sync::Mutex<std::collections::BTreeSet<String>> = std::sync::Mutex::new(std::collections::BTreeSet::new());
+static PAINTED_AS_IS: std::sync::Mutex<std::collections::BTreeSet<String>> = std::sync::Mutex::new(std::collections::BTreeSet::new());
 
 /// Each painted text with a word in it is translated in every language. (The tables leave out a text that is spelled
 /// alike in a language, as "Standard" in German; that can't be in the four that have their own letters.)
@@ -5997,6 +5997,38 @@ fn assert_painted_texts_are_translated() {
         missing.iter().any(|code| OWN_LETTERS.contains(code)).then(|| format!("{text:?}: {}", missing.join(" ")))
     }).collect();
     assert!(english.is_empty(), "no translation:\n{}", english.join("\n"));
+}
+
+/// Sheet properties' sizes are never translated, "Custom" neither, closed or in the open list; its other texts are (live
+/// hm1231-drw-look-deja and -dejaiso: the same names in English, German and Japanese).
+#[gpui::test]
+fn sheet_sizes_are_shown_in_english_in_every_language(cx: &mut TestAppContext) {
+    use noshape_model::drawing::SheetSize;
+    if !noshape_ui_test_support::run_alone(module_path!(), "sheet_sizes_are_shown_in_english_in_every_language", None) {
+        return;
+    }
+    let (window, editor) = drawing(cx, "sheet-sizes-english");
+    note_painted_texts();
+    let ansi: &[&str] = &["A", "A Portrait", "B", "C", "D", "Custom"];
+    let iso: &[&str] = &["A4", "A4 Portrait", "A3", "A2", "A1", "A0", "Custom"];
+    let custom = SheetSize::Custom { width_mm: 279.4, height_mm: 215.9 };
+    for (size, units_mm, names) in [(SheetSize::AnsiAPortrait, false, ansi), (custom, false, ansi), (SheetSize::A4Portrait, true, iso)] {
+        cx.update(|cx| editor.update(cx, |e, _| {
+            e.drawing.units_mm = units_mm;
+            e.drawing.sheets[0].size = size;
+        }));
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_sheet_props(0, w, cx))).unwrap();
+        draw(cx, window);
+        press(cx, window, "sp-size");
+        assert_eq!(cx.update(|cx| crate::os_menu::open_labels(cx)), names);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+        draw(cx, window);
+    }
+    let translated = PAINTED.lock().unwrap();
+    assert!(["Sheet properties", "Size", "Include border"].iter().all(|text| translated.contains(*text)), "{translated:?}");
+    assert_eq!(["A Portrait", "A4 Portrait"].map(|text| translated.contains(text)), [false; 2], "a size's name is looked up");
+    // (Format has a "Custom" of its own, which is.)
+    assert_eq!(["A Portrait", "A4 Portrait", "Custom"].map(|text| PAINTED_AS_IS.lock().unwrap().contains(text)), [true; 3], "a size's name as it is");
 }
 
 /// Every item of the drawing's window, and of what its tools open, has one of the five sizes (docs/DESIGN.md).
