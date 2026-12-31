@@ -1221,6 +1221,8 @@ pub struct SketchEditor {
     drag_labels: LabelPlaces,
     /// A geometry drag's release solves the sketch; off: the UI solves a slow sketch's off the UI thread.
     pub solve_on_drop: bool,
+    /// The HORIZONTAL or VERTICAL the last drop took, for [`solve_drop`].
+    pub dropped_level: Option<ConstraintId>,
     /// Curves a dragged point lay on when its drag began: its drop takes nothing on them.
     drag_held: Vec<EntityId>,
     /// A drag pressed outside the selection moves the selection along (live si451-drag-onto-selected): where the
@@ -2475,6 +2477,7 @@ impl SketchEditor {
             drag_origin: None,
             drag_labels: LabelPlaces::default(),
             solve_on_drop: true,
+            dropped_level: None,
             drag_held: Vec::new(),
             drag_with: None,
             drag_rim: DVec2::ZERO,
@@ -9231,6 +9234,7 @@ impl SketchEditor {
                 // a semicircle's centre held on its ends' midpoint, dragged off the axis: no HORIZONTAL added).
                 let stuck = |id: EntityId| drag_origin.as_ref().and_then(|o| o.point(id)).zip(data.sketch.point(id)).is_some_and(|(a, b)| a.distance(b) < self.world_per_px * 0.5);
                 let mut merged_into = None;
+                self.dropped_level = None;
                 let rested = self.drop_rest.take().is_none_or(|r| r.rested());
                 if let (DragHandle::Point(id), Some((target, at, drop))) = (handle, self.drag_snap.take())
                     && !stuck(id)
@@ -9272,7 +9276,8 @@ impl SketchEditor {
                         let _ = data.sketch.drag(&[(DragHandle::Point(id), at)]);
                         let who = level_partner(&data.sketch, id, target, h).unwrap_or(id);
                         let kind = if h { ConstraintKind::Horizontal { a: who, b: Some(target) } } else { ConstraintKind::Vertical { a: who, b: Some(target) } };
-                        !data.sketch.constraints().any(|c| c.kind == kind) && data.sketch.add_constraint(kind).is_ok()
+                        self.dropped_level = if data.sketch.constraints().any(|c| c.kind == kind) { None } else { data.sketch.add_constraint(kind).ok() };
+                        self.dropped_level.is_some()
                     } else if drop == Drop::Midpoint {
                         // The point lands on the midpoint; the line stays.
                         let _ = data.sketch.set_point(id, at);
@@ -9299,7 +9304,7 @@ impl SketchEditor {
                     let merged = data.sketch.clone();
                     // Lines the drop closes onto each other may shrink to a point where it let go (live
                     // sk537-end-onto-own-start: an H+V L's end dropped on its start, both lines collapse there, no error).
-                    if !data.sketch.solve().is_solved()
+                    if !solve_drop(&mut data.sketch, self.dropped_level)
                         && let Some(at) = merged_into
                     {
                         let mut closed = merged;
@@ -15148,6 +15153,24 @@ fn split_from_unmoved(sk: &mut Sketch, ids: &[EntityId]) {
     for (p, curve) in shared {
         let _ = sk.split_point(p, curve);
     }
+}
+
+/// Solves a sketch something was dropped in. The HORIZONTAL or VERTICAL the drop took (`level`) goes out again where the
+/// sketch only solves without it.
+pub fn solve_drop(sk: &mut Sketch, level: Option<ConstraintId>) -> bool {
+    let without = level.and_then(|c| {
+        let mut without = sk.clone();
+        without.remove_constraint(c).is_ok().then_some(without)
+    });
+    if sk.solve().is_solved() {
+        return true;
+    }
+    let Some(mut without) = without else { return false };
+    let solved = without.solve().is_solved();
+    if solved {
+        *sk = without;
+    }
+    solved
 }
 
 /// The two ends of the arc whose centre `center` is, nothing else on any of the three.
@@ -26212,6 +26235,23 @@ mod tests {
         ] {
             let took = &bent_slot_drags(&along, Some([a, b]))[0];
             assert_eq!(took.iter().map(kind).collect::<Vec<_>>(), [what], "{along:?}: {took:?}");
+        }
+    }
+
+    /// qa hm1228-qa-slotv s134: a level a drop took that leaves the sketch unsolvable goes out again; one it solves with stays.
+    #[test]
+    fn a_dropped_level_that_cant_hold_goes_out_again() {
+        for (fixed, kept) in [(true, false), (false, true)] {
+            let mut sk = Sketch::new();
+            let (a, b) = (sk.add_point(v(0.0, 0.0)), sk.add_point(v(0.01, 0.002)));
+            sk.add_constraint(ConstraintKind::Fix { entity: a }).unwrap();
+            if fixed {
+                sk.add_constraint(ConstraintKind::Fix { entity: b }).unwrap();
+            }
+            let level = sk.add_constraint(ConstraintKind::Horizontal { a, b: Some(b) }).unwrap();
+            assert!(solve_drop(&mut sk, Some(level)), "fixed {fixed}: solves");
+            assert_eq!(sk.constraints().any(|c| c.id == level), kept, "fixed {fixed}");
+            assert_eq!(sk.point(b).unwrap().y.abs() < 1e-9, kept, "fixed {fixed}: {}", sk.point(b).unwrap());
         }
     }
 

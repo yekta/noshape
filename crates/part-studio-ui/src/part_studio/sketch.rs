@@ -4681,11 +4681,12 @@ impl PartStudioView {
     /// A slow sketch's dropped drag solves off the UI thread, as a typed dimension's (`commit_dimension`).
     fn solve_dropped(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(mut sketch) = self.sketch_data(cx).map(|d| d.sketch.clone()) else { return };
+        let level = self.sketch.as_ref().and_then(|ed| ed.dropped_level);
         self.regen_seq += 1;
         let seq = self.regen_seq;
         self.begin_pending(seq, window, cx);
         let solve = cx.background_spawn(async move {
-            sketch.solve();
+            crate::sketch_mode::solve_drop(&mut sketch, level);
             sketch
         });
         self.ui.sketch_solve = Some(cx.spawn_in(window, async move |this, cx| {
