@@ -1,16 +1,15 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 18:07
+## State 12-31 19:19
 
-**0.4.126:** my part is accepted (f0818dd14d, the lead 15:03); checks 2 to 5 repeated on qa's build, nothing to report.
-
-**Next, in the lead's order:**
-1. P1 SKETCH-OFFSET-VALUE-DELETED-MOVES-CURVES: queued as 6481fab1 (vibe2 holds new checks until 18:45). When it lands: tick, one line to qa (deleting or un-driving an offset's value on a spline moves nothing any more).
-2. P2 SKETCH-OFFSET-VALUE-GOES-WITH-ITS-CURVE, not committed in worktree skasm-ofsdel (`forget_deleted_links`, `lost_its_chain`): only what hm1231-sk-ofsdelhost3 and -3b show. A closed loop with a line deleted (outward: one copy stays at the old distance) waits on live (hm1231-sk-ofsdelloop, REQUESTS 17:06); its test is /root/tmp/skasm/ofsdel_loop_test.rs. Then delete /root/target-skasm-upright.
-3. agent/skasm-pair (464e86f858 and uncommitted fixes: a double-click on a tile leaves it unselected, as live), for 0.4.127, all commits together, it replaces 968e6fb290 on main. pairq.txt ("PAIRQDONE") is the quick check, then commit, push, the full check pair5.txt on ymini2, rebase, retest, land, one line to qa.
-3b. SKETCH-OFFSET-NEW-VALUE-ON-ITS-LINE and SKETCH-OFFSET-TRIMMED-SPLINE-AND-ARC: live's rules are in the tickets; tests first, own commits, in skasm-ofsdel after item 2.
-4. agent/skasm-rest (cd774ed144) waits for qa's comparison to end (the lead says when vibe2 is free).
-5. Move face A: scissor-lift's studios b58244, 9cbb0e, 2d82a0 and fed22d come out differently, so it can't land; mface2.txt ("MFACE2DONE", after closedv on ymini) names the first Move face that differs in each.
+**Landing for 0.4.127** (the lead 19:09: 0.4.126 is on its own branch, land now; queue each as soon as it's green; only from worktrees on main):
+1. P1 SKETCH-OFFSET-VALUE-DELETED-MOVES-CURVES: 6481fab1 in vibe2's queue. When it lands: tick, one line to qa.
+2. The stack in worktree skasm-closedv (six commits on main: closed slot's width, two level-line ones, the free upright, the small rounding's radius, sketch ops from the shown place). Its check goes on ymini ahead of Move face: ~/noshape-host/skasm-keep/stack.txt, "STACKTESTS", then 1106 takes "STACKDONE" (compare with round1.txt on ymini2 and closedv1.txt there). 76cdd264ff is on main already (18f35d7c34).
+3. P1 SKETCH-VARIABLE-CHANGE-FOLDS-FREE-PART: worktree skasm-freepart, one commit on top of that stack (constructive.rs `flung`). Its check goes on ymini2 ahead of the tile stack's: skasm-keep/fold.txt: qa's 30 groups twice ("GROUPSDONE": none folded, no difference), "FOLDTESTS", takes "FOLDDONE". Green: remove `*.tmp*`, push, land from skasm-freepart (it holds the stack), tick, tell qa.
+4. The tile stack: agent/skasm-pair (464e86f858 and uncommitted fixes: a double-click on a tile leaves it unselected, as live), all commits together, it replaces 968e6fb290 on main. pairq.txt ("PAIRQDONE") is the quick check, then the full one.
+5. SKETCH-OFFSET-VALUE-GOES-WITH-ITS-CURVE (81b24978f9 and more, not committed), -NEW-VALUE-ON-ITS-LINE and -TRIMMED-SPLINE-AND-ARC in skasm-ofsdel; traces run here (dbgloc.sh, dbgloc.txt).
+6. agent/skasm-rest (cd774ed144) waits for qa's comparison to end and rest2 on vibe2.
+7. Move face A: mface2.txt ("MFACE2DONE", after the stack on ymini) names the first Move face that differs in b58244, 9cbb0e, 2d82a0 and fed22d.
 
 On main: slotpx (9af7427027, 58a3a00284), skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f), 1f3a983553 (tools only), textbox (18f35d7c34).
 
