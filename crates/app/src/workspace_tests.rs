@@ -808,6 +808,46 @@ fn a_file_keeps_its_room_on_the_sheet(cx: &mut TestAppContext) {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// In the new look a table's texts keep the inset of every table's cell, and a JSON file's line numbers have the colour
+/// of the code editor's.
+#[gpui::test]
+fn a_files_texts_keep_the_inset_and_its_line_numbers_their_colour(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_files_texts_keep_the_inset_and_its_line_numbers_their_colour", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (w, ws, [_, _, _, c]) = workspace(cx, "file-texts");
+    let dir = noshape_ui_test_support::test_dir("noshape-workspace-file-texts");
+    std::fs::create_dir_all(&dir).unwrap();
+    let (table, json) = (dir.join("sizes.csv"), dir.join("sizes.json"));
+    std::fs::write(&table, "name,width\nplate,40\n").unwrap();
+    std::fs::write(&json, "{\n  \"width\": 40\n}\n").unwrap();
+    let doc = cx.update(|cx| ws.read(cx).doc.clone());
+    cx.update(|cx| crate::workspace::import_picked(doc.clone(), Some(c), w, vec![table, json], cx));
+    cx.run_until_parked();
+    let inks = |tab: &str, cx: &mut TestAppContext| {
+        cx.update_window(w, |_, window, cx| assert!(ws.update(cx, |ws, cx| ws.activate_named(tab, window, cx)), "{tab}")).unwrap();
+        for _ in 0..3 {
+            draw(cx, w);
+        }
+        cx.update_window(w, |_, window, _| window.painted_inks()).unwrap()
+    };
+    let shown = inks("sizes.csv", cx);
+    let grid = VisualTestContext::from_window(w, cx).debug_bounds("file-grid").expect("the table");
+    let at = |text: &str| shown.iter().find(|(t, b, _)| t == text && grid.contains(&b.center())).unwrap_or_else(|| panic!("{text:?} not drawn")).1;
+    let (name, value) = (at("plate"), at("40"));
+    // The numbers' column is 24 px wide at least, here one digit's 7.5 px and the room beside it.
+    let inset = noshape_ui::text_inset();
+    let column = px(7.5) + inset * 2. + px(2.);
+    assert!((name.left() - grid.left() - px(1.) - column.max(px(24.)) - inset).abs() < px(1.), "plate at {name:?} in {grid:?}");
+    assert!(value.left() - name.right() >= inset * 2., "40 at {value:?} beside plate at {name:?}");
+    let shown = inks("sizes.json", cx);
+    let number = |line: &str| shown.iter().find(|(t, ..)| t == line).unwrap_or_else(|| panic!("line {line}'s number")).clone();
+    assert_eq!(number("3").2, noshape_ui::line_number(noshape_ui::role::text_primary()));
+    let sheet = VisualTestContext::from_window(w, cx).debug_bounds("file-json").expect("the file");
+    assert!(number("1").1.top() - sheet.top() >= noshape_ui::file_side(0.), "the first line keeps its room to the sheet's top: {:?} in {sheet:?}", number("1").1);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// A Feature Studio's code sheet keeps its round corners: nothing the editor paints lies over them.
 #[gpui::test]
 fn the_code_sheet_keeps_its_round_corners(cx: &mut TestAppContext) {
