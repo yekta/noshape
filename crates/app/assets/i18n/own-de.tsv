@@ -35,15 +35,23 @@
 5 Characters	5 Zeichen
 A Portrait	A Hochformat
 A banner says when an update is ready; it is installed when you restart Noshape.	Ein Banner zeigt an, wenn ein Update bereit ist; es wird beim Neustart von Noshape installiert.
+A boundary edge can have only one type of continuity constraint.	Eine Begrenzungskante kann nur eine Art von Stetigkeitsbedingung haben.
+A composite part needs at least one body	Ein zusammengesetztes Bauteil benötigt mindestens einen Körper
 A cutting line can have jogs.	Eine Schnittlinie kann Stufen haben.
 A document named "__name__" already exists in this folder	Ein Dokument mit dem Namen „__name__“ ist in diesem Ordner bereits vorhanden
 A label named "__name__" already exists	Eine Bezeichnung mit dem Namen „__name__“ ist bereits vorhanden
 A part number belongs to one type of object. Resetting that type:	Eine Teilenummer gehört zu einem Objekttyp. Das Zurücksetzen dieses Typs:
+A path cannot contain branches.	Ein Pfad darf keine Verzweigungen haben.
 A profile keeps the display settings for this computer. The one you select is used at once.	Ein Profil speichert die Anzeigeeinstellungen für diesen Computer. Das ausgewählte gilt sofort.
 A property named "__name__" already exists.	Eine Eigenschaft mit dem Namen „__name__“ ist bereits vorhanden.
 A protected workspace can't be edited directly. Changes come in from another workspace by merging:	Ein geschützter Arbeitsbereich kann nicht direkt bearbeitet werden. Änderungen kommen durch Zusammenführen aus einem anderen Arbeitsbereich:
+A relation needs two different mates	Eine Beziehung benötigt zwei verschiedene Verknüpfungen
 A section view can only move together with its parent view	Eine Schnittansicht lässt sich nur mit ihrer übergeordneten Ansicht verschieben
+A selected location no longer exists	Eine ausgewählte Position ist nicht mehr vorhanden
+A selected sketch no longer exists	Eine ausgewählte Skizze ist nicht mehr vorhanden
+A selected sketch region no longer exists	Ein ausgewählter Skizzenbereich ist nicht mehr vorhanden
 A software renderer: drawing is slow. Install your graphics card's driver.	Ein Software-Renderer: Die Anzeige ist langsam. Installieren Sie den Treiber Ihrer Grafikkarte.
+A spline needs at least two points	Ein Spline benötigt mindestens zwei Punkte
 A target scope must be selected.	Es muss ein Zielbereich ausgewählt werden.
 A variable named "__name__" already exists. The variable was not overwritten.	Eine Variable mit dem Namen „__name__“ ist bereits vorhanden. Die Variable wurde nicht überschrieben.
 A4 Portrait	A4 Hochformat
@@ -92,6 +100,7 @@ Add to ordinate group	Zur Ordinatengruppe hinzufügen
 Add variables to drive features in the Assembly.	Fügen Sie Variablen hinzu, um Features in der Baugruppe zu steuern.
 Add, change or remove materials in the file, then save it.	Fügen Sie in der Datei Materialien hinzu, ändern oder entfernen Sie sie und speichern Sie die Datei.
 Adds a dimension to any kind of curve.	Bemaßt jede Art von Kurve.
+Adjoining edge not filleted.	Die angrenzende Kante ist nicht verrundet.
 Adjust linestyle	Linienstil anpassen
 Adjust linestyle...	Linienstil anpassen …
 Adjust opacity	Deckkraft anpassen
@@ -121,6 +130,7 @@ All files	Alle Dateien
 All lowercase	Alles in Kleinbuchstaben
 All models	Alle Modelle
 All over	Allseitig
+All profiles must be open or all profiles must be closed.	Entweder müssen alle Profile offen oder alle geschlossen sein.
 All tables	Alle Tabellen
 All targets	Alle Bezugsstellen
 All uppercase	Alles in Großbuchstaben
@@ -130,6 +140,7 @@ Alphabetical A B C skipping I O Q S X Z	Alphabetisch A B C ohne I O Q S X Z
 Aluminium	Aluminium
 An angular section needs two points for its cutting line.	Ein abgewinkelter Schnitt braucht zwei Punkte für seine Schnittlinie.
 An assembly file doesn't hold its parts. Put it in a zip together with every file it uses, then import the zip.	Eine Baugruppendatei enthält ihre Teile nicht. Legen Sie sie mit allen Dateien, die sie verwendet, in ein Zip und importieren Sie das Zip.
+An internal edge cannot be used to create a joint.	Mit einer inneren Kante kann keine Verbindung erstellt werden.
 Anchor:	Anker:
 Angle (deg)	Winkel (Grad)
 Angle (°)	Winkel (°)
@@ -201,7 +212,9 @@ Bevel flare groove	Aufgeweitete HV-Naht
 Bevel groove	HV-Naht
 Bezier	Bézier
 Blue - > Red	Blau → Rot
+Bodies cannot be removed from a closed composite part	Aus einem geschlossenen zusammengesetzten Bauteil können keine Körper entfernt werden
 Bolt circle	Lochkreis
+Boolean needs targets and tools	Die boolesche Operation benötigt Ziele und Werkzeuge
 Boolean parameter	Boolescher Parameter
 Border color	Rahmenfarbe
 Border frame	Begrenzungsrahmen
@@ -209,8 +222,11 @@ Border shape	Form des Rahmens
 Border size	Größe des Rahmens
 Border zone	Begrenzungszone
 Border zones	Begrenzungszonen
+Both radii are zero	Beide Radien sind null
+Both side 1 and side 2 directions are invalid.	Die Richtungen von Seite 1 und Seite 2 sind ungültig.
 Bottom left	Unten links
 Bottom to top	Von unten nach oben
+Boundary edges selected do not form a closed loop.	Die ausgewählten Begrenzungskanten bilden keine geschlossene Kontur.
 Box	Kasten
 Break dimension	Maßlinie unterbrechen
 Break dimension by default	Maßlinie standardmäßig unterbrechen
@@ -220,6 +236,7 @@ Break lines	Bruchlinien
 Break views	Bruchansichten
 Break views can't be created from detail views	Aus Detailansichten lassen sich keine Bruchansichten erstellen
 Break views can't be created on views with angular section lines	Bei Ansichten mit abgewinkelten Schnittlinien lassen sich keine Bruchansichten erstellen
+Bridging curve start and end points must be distinct.	Start- und Endpunkt der Überbrückungskurve müssen verschieden sein.
 Bring points and curves together so they touch.	Bringen Sie Punkte und Kurven zusammen, sodass sie sich berühren.
 Bring to front	In den Vordergrund
 Brings a DXF or DWG file's contents into the drawing as drawing entities.	Übernimmt den Inhalt einer DXF- oder DWG-Datei als Zeichnungselemente in die Zeichnung.
@@ -236,9 +253,28 @@ Can't open tab. The tab does not exist in this document version.	Öffnen der Reg
 Can't open tab. The tab does not exist in this document workspace.	Öffnen der Registerkarte nicht möglich. Die Registerkarte ist in diesem Dokumentarbeitsbereich nicht vorhanden.
 Cannot add __leftType__ and __rightType__.	__leftType__ und __rightType__ können nicht addiert werden.
 Cannot apply __function__ to __foundType__.	__function__ kann nicht auf __foundType__ angewendet werden.
+Cannot bend in that region.	In diesem Bereich kann nicht gebogen werden.
+Cannot bend the face, most likely because it introduces a collision.	Die Fläche kann nicht gebogen werden, wahrscheinlich wegen einer Kollision.
+Cannot connect multiple parts to create a joint.	Mehrere Bauteile können nicht zu einer Verbindung zusammengefügt werden.
+Cannot create a closed composite part that partially overlaps another composite part.	Ein geschlossenes zusammengesetztes Bauteil darf ein anderes nicht teilweise überlappen.
+Cannot create bend at given point.	An diesem Punkt kann keine Biegung erstellt werden.
+Cannot create fill surface between multiple loops.	Zwischen mehreren Konturen kann keine Füllfläche erstellt werden.
+Cannot create flange.	Der Flansch kann nicht erstellt werden.
+Cannot create hem.	Der Blechkantenrand kann nicht erstellt werden.
+Cannot create tangency or curvature constraint for an internal edge.	Für eine innere Kante ist keine Tangenten- oder Krümmungsbedingung möglich.
+Cannot create zero width partial flange.	Ein Teilflansch kann nicht die Breite null haben.
+Cannot extend partial flange beyond base edge.	Ein Teilflansch kann nicht über die Basiskante hinausgehen.
+Cannot find a unique, planar wall to split.	Es wurde keine eindeutige ebene Wand zum Trennen gefunden.
+Cannot fit a gusset for the highlighted edge(s).	An die hervorgehobenen Kanten passt kein Knotenblech.
+Cannot have more than 2500 instances in a pattern.	Ein Muster kann höchstens 2500 Instanzen haben.
 Cannot move the instance into the subassembly because it would create cyclical references	Die Instanz kann nicht in die Unterbaugruppe verschoben werden, da dies zyklische Referenzen erzeugen würde
+Cannot resolve entities.	Die Elemente wurden nicht gefunden.
 Cannot subtract __leftType__ and __rightType__.	__leftType__ und __rightType__ können nicht subtrahiert werden.
+Cannot subtract a part from itself.	Ein Bauteil kann nicht von sich selbst abgezogen werden.
+Cannot trim closed offset curve.	Eine geschlossene Versatzkurve kann nicht getrimmt werden.
 Cannot use __foundType__ as __wantedType__.	__foundType__ kann nicht als __wantedType__ verwendet werden.
+Cannot use faces from more than one part or surface.	Alle Flächen müssen zum selben Bauteil oder zur selben Oberfläche gehören.
+Cannot use faces or regions with inner loops as profiles.	Flächen oder Bereiche mit inneren Konturen können keine Profile sein.
 Cell	Zelle
 Center a part between two faces, such as a tab in a slot. Select the part's two faces first, then the slot's.	Zentrieren Sie ein Bauteil zwischen zwei Flächen, etwa eine Lasche im Schlitz. Wählen Sie erst die zwei Flächen des Bauteils, dann die des Schlitzes.
 Centerlines	Mittellinien
@@ -249,6 +285,7 @@ Centimeter	Zentimeter
 Centimeter per second squared	Zentimeter pro Quadratsekunde
 Centimeters	Zentimeter
 Chamfer dimensions	Fasenbemaßungen
+Chamfer size cannot exceed the gusset size.	Die Fase darf nicht größer als das Knotenblech sein.
 Change configuration...	Konfiguration ändern …
 Change the radius of rounded edges, or remove the rounding. Handy for imported parts.	Ändern Sie den Radius gerundeter Kanten oder entfernen Sie die Rundung. Praktisch bei importierten Bauteilen.
 Change the shape and size of the cutout at one sheet metal corner.	Ändern Sie Form und Größe des Ausschnitts an einer Blechecke.
@@ -423,25 +460,40 @@ Copy sketch geometry to the other side of a line or plane.	Kopieren Sie Skizzeng
 Copy the edges of a part, face or other sketch into this sketch. They stay linked to the original.	Kopieren Sie Kanten eines Bauteils, einer Fläche oder einer anderen Skizze in diese Skizze. Sie bleiben mit dem Original verknüpft.
 Copy view	Ansicht kopieren
 Copy view label	Ansichtsbeschriftung kopieren
+Corners between arcs and other curves must be tangent	Ecken zwischen Bögen und anderen Kurven müssen tangential sein
 Cosmetic threads	Gewindedarstellungen
+Could not create loft with given information. Check profile order, guide/profile intersections or end conditions.	Mit diesen Angaben konnte keine Ausformung erstellt werden. Reihenfolge der Profile, Schnittpunkte von Führungen und Profilen oder Endbedingungen prüfen.
+Could not create revolve with provided bounds. Check input.	Mit diesen Grenzen konnte keine Rotation erstellt werden. Eingaben prüfen.
+Could not create sheet metal loft with the given inputs.	Mit diesen Eingaben konnte keine Blechausformung erstellt werden.
+Could not create valid profiles from selections.	Aus der Auswahl konnten keine gültigen Profile erstellt werden.
 Could not delete: __error__	Löschen nicht möglich: __error__
+Could not determine loft direction.	Die Richtung der Ausformung konnte nicht bestimmt werden.
 Could not empty the trash: __error__	Der Papierkorb konnte nicht geleert werden: __error__
+Could not identify filleted faces.	Es wurden keine verrundeten Flächen gefunden.
+Could not modify selected fillets.	Die ausgewählten Verrundungen konnten nicht geändert werden.
 Could not move the document: __error__	Das Dokument konnte nicht verschoben werden: __error__
 Could not move to trash: __error__	Verschieben in den Papierkorb nicht möglich: __error__
+Could not offset selected faces as requested.	Die ausgewählten Flächen konnten nicht wie angegeben versetzt werden.
 Could not open System check: __error__	Die Systemprüfung konnte nicht geöffnet werden: __error__
 Could not open __name__: __reason__	__name__ konnte nicht geöffnet werden: __reason__
 Could not open document: __error__	Das Dokument konnte nicht geöffnet werden: __error__
 Could not open the FeatureScript library: __error__	Die FeatureScript-Bibliothek konnte nicht geöffnet werden: __error__
 Could not open the document: __reason__	Das Dokument konnte nicht geöffnet werden: __reason__
+Could not pattern selected features.	Die ausgewählten Features konnten nicht gemustert werden.
+Could not pattern selected parts.	Die ausgewählten Bauteile konnten nicht gemustert werden.
 Could not read __name__: __error__	__name__ konnte nicht gelesen werden: __error__
 Could not read the image	Das Bild konnte nicht gelesen werden
 Could not read the image: __error__	Das Bild konnte nicht gelesen werden: __error__
 Could not read the material library: __error__	Die Materialbibliothek konnte nicht gelesen werden: __error__
+Could not replace faces as requested.	Die Flächen konnten nicht wie angegeben ersetzt werden.
 Could not restore: __error__	Wiederherstellen nicht möglich: __error__
 Could not save change: __error__	Änderung konnte nicht gespeichert werden: __error__
 Could not save the notes: __error__	Notizen konnten nicht gespeichert werden: __error__
 Could not save the properties: __error__	Die Eigenschaften konnten nicht gespeichert werden: __error__
 Could not set the document thumbnail: __error__	Dokumentminiaturansicht konnte nicht festgelegt werden: __error__
+Could not transform selected faces as requested.	Die ausgewählten Flächen konnten nicht wie angegeben transformiert werden.
+Could not use selected entities to extrude	Die ausgewählten Elemente können nicht linear ausgetragen werden
+Could not use selected entities to revolve	Die ausgewählten Elemente können nicht rotiert werden
 Count by face	Nach Fläche zählen
 Count by face (Excluding patterns)	Nach Fläche zählen (ohne Muster)
 Count by part	Nach Bauteil zählen
@@ -473,6 +525,7 @@ Create workspace from	Arbeitsbereich erstellen aus
 Create workspace from __name__	Arbeitsbereich erstellen aus __name__
 Create workspace from version to revise your design	Arbeitsbereich aus Version erstellen, um die Konstruktion zu überarbeiten
 Created in drawing	In der Zeichnung erstellt
+Creating multiple Derived features from the same source and configuration is not allowed. Consider editing the previous Derived feature.	Aus derselben Quelle und Konfiguration kann nur ein abgeleitetes Feature erstellt werden. Bearbeiten Sie das vorhandene.
 Crop view (polygon)	Freistellungsansicht (Polygon)
 Crop view (spline)	Freistellungsansicht (Spline)
 Crop views can't be created from detail, break or flat pattern views	Aus Detail-, Bruch- oder Abwicklungsansichten lassen sich keine Freistellungsansichten erstellen
@@ -480,6 +533,7 @@ Crops a view on the sheet to a closed profile.	Beschneidet eine Ansicht auf dem 
 Cross	Kreuz
 Cross circle	Kreuz im Kreis
 Current	Aktuell
+Current selections would create a self-intersecting body.	Mit dieser Auswahl würde sich der Körper selbst schneiden.
 Current state	Aktueller Zustand
 Custom Feature Class ID	Klassen-ID des benutzerdefinierten Features
 Custom class	Eigene Klasse
@@ -522,6 +576,7 @@ Datum size	Bezugspunktgröße
 Datum style	Bezugsstil
 Datum target	Bezugsstelle
 Datum target area	Bezugsstellenbereich
+Decal is not on target face.	Der Aufkleber liegt nicht auf der Zielfläche.
 December	Dezember
 Decimal	Dezimal
 Deg __degree__	Grad __degree__
@@ -557,6 +612,7 @@ Detail views can't be created from detail views	Detailansichten können nicht au
 Diameter and radial dimensions	Durchmesser- und Radiusbemaßungen
 Diameter distance:	Durchmesserabstand:
 Diameter size	Durchmessergröße
+Diameters must be equal.	Die Durchmesser müssen gleich sein.
 Diamond	Raute
 Dimension location	Position der Bemaßung
 Dimension palette	Bemaßungspalette
@@ -658,6 +714,7 @@ Each	Stück
 Edge condition	Kantenzustand
 Edge condition symbols	Symbole für Kantenbedingungen
 Edge extension	Kantenverlängerung
+Edges must form single chain per part.	Die Kanten müssen je Bauteil eine einzige Kette bilden.
 Edit aligned section	Ausgerichteten Schnitt bearbeiten
 Edit aligned section...	Ausgerichteten Schnitt bearbeiten …
 Edit annotation	Anmerkung bearbeiten
@@ -737,16 +794,31 @@ Export rigid subassemblies as a single link	Starre Unterbaugruppen als ein einzi
 Extended lines	Verlängerte Linien
 Extension past line	Überstand über Maßlinie
 Face appearance __number__	Flächendarstellung __number__
+Failed to blend faces.	Die Flächen konnten nicht überblendet werden.
+Failed to chamfer selections.	An der Auswahl konnte keine Fase erstellt werden.
+Failed to create jog transition area.	Der Übergangsbereich des Knicks konnte nicht erstellt werden.
+Failed to create pattern, check input.	Das Muster konnte nicht erstellt werden. Eingaben prüfen.
+Failed to create the shape - offset value for the first direction is too large.	Die Form konnte nicht erstellt werden: Der Versatz der ersten Richtung ist zu groß.
+Failed to create the shape - offset value for the second direction is too large.	Die Form konnte nicht erstellt werden: Der Versatz der zweiten Richtung ist zu groß.
+Failed to extrude selections, check input.	Die Auswahl konnte nicht linear ausgetragen werden. Eingaben prüfen.
+Failed to fillet selections.	Die Auswahl konnte nicht verrundet werden.
 Failed to resolve all instances.	Nicht alle Instanzen konnten aufgelöst werden.
 Failed to resolve display state.	Der Anzeigestatus wurde nicht gefunden.
 Failed to resolve exploded view.	Die Explosionsansicht wurde nicht gefunden.
 Failed to resolve image target tab	Die Registerkarte des Bildes wurde nicht gefunden
 Failed to resolve mate connector coordinate system.	Das Koordinatensystem der Verknüpfungsverbindung konnte nicht aufgelöst werden.
+Failed to resolve mate connector origin.	Der Ursprung der Verknüpfungsverbindung wurde nicht gefunden.
+Failed to resolve mate connector. Secondary axis conflicts with primary axis.	Die Verknüpfungsverbindung konnte nicht bestimmt werden. Die Sekundärachse widerspricht der Primärachse.
 Failed to resolve part.	Bauteil konnte nicht aufgelöst werden.
+Failed to thicken all selections.	Nicht alles Ausgewählte konnte verdickt werden.
+Failed to thicken lofted body, check thickness.	Der ausgeformte Körper konnte nicht verdickt werden. Dicke prüfen.
+Failed to trim some segments.	Einige Segmente konnten nicht getrimmt werden.
 Fastened to origin even though Assembly has fixed part(s)	Am Ursprung befestigt, obwohl die Baugruppe fixierte Bauteile hat
 Faulty parts	Fehlerhafte Bauteile
+Feature Studio has errors: __message__	Das Feature Studio enthält Fehler: __message__
 Feature Studio:	Feature Studio:
 Feature Studios	Feature Studios
+Feature evaluation crashed	Die Berechnung des Features ist abgestürzt
 Feature failed	Feature fehlgeschlagen
 February	Februar
 Feet	Fuß
@@ -849,6 +921,7 @@ Hatch pattern	Schraffurmuster
 Hatches	Schraffuren
 Header row	Kopfzeile
 Header row text	Text der Kopfzeile
+Hems and rolled walls cannot be modified	Blechkantenränder und gerollte Wände können nicht geändert werden
 Hertz	Hertz
 Hex	Hex
 Hexagon	Sechseck
@@ -883,6 +956,7 @@ Hide sketches	Skizzen ausblenden
 Hide threads	Gewinde ausblenden
 Hide/show hidden edges	Verdeckte Kanten ausblenden/anzeigen
 Hides the drawing's inspection items.	Blendet die Prüfobjekte der Zeichnung aus.
+Hole creates invalid geometry.	Die Bohrung erzeugt ungültige Geometrie.
 Hole size	Bohrungsgröße
 Hole table properties	Eigenschaften der Bohrungstabelle
 Hole table properties...	Eigenschaften der Bohrungstabelle …
@@ -959,6 +1033,8 @@ Install command line tool…	Befehlszeilentool installieren …
 Install the noshape command	Den Befehl noshape installieren
 Instance count must be a whole number	Die Instanzanzahl muss eine ganze Zahl sein
 Instance count:	Anzahl der Instanzen:
+Instance is suppressed	Die Instanz ist unterdrückt
+Instance no longer exists	Die Instanz ist nicht mehr vorhanden
 Instance property	Instanzeigenschaft
 Insulation	Isolierung
 Invalid angle	Ungültiger Winkel
@@ -1035,6 +1111,7 @@ Light or dark, as your computer is set.	Hell oder dunkel, wie Ihr Computer einge
 Light text on a dark background.	Heller Text auf dunklem Hintergrund.
 Lights up when the design has changed since the last update. Click it to update the views and properties on every sheet.	Leuchtet, wenn sich die Konstruktion seit der letzten Aktualisierung geändert hat. Klicken Sie darauf, um Ansichten und Eigenschaften auf allen Blättern zu aktualisieren.
 Limit cone maximum angle	Maximalen Kegelwinkel begrenzen
+Limit face must be parallel to face being moved.	Die Grenzfläche muss parallel zur verschobenen Fläche sein.
 Line __line__ , Column __column__	Zeile __line__, Spalte __column__
 Line spacing	Zeilenabstand
 Line style	Linienstil
@@ -1106,8 +1183,11 @@ Mass properties (faces)	Masseneigenschaften (Flächen)
 Mate cannot be added between member of same group.	Zwischen Mitgliedern derselben Gruppe kann keine Verknüpfung hinzugefügt werden.
 Mate cannot resolve mate connectors.	Die Verknüpfung kann ihre Verknüpfungsanschlüsse nicht finden.
 Mate connector (Click to edit)	Verknüpfungsverbindung (zum Bearbeiten klicken)
+Mate connector cannot be defined on multiple instances.	Eine Verknüpfungsverbindung kann nicht auf mehreren Instanzen liegen.
+Mate connector was deleted or is suppressed	Die Verknüpfungsverbindung wurde gelöscht oder ist unterdrückt
 Mate connectors are on same instance.	Die Verknüpfungsverbindungen liegen auf derselben Instanz.
 Mate connectors from Part Studios or subassemblies are edited where they were created.	Verknüpfungsverbindungen aus Part Studios oder Unterbaugruppen werden dort bearbeitet, wo sie erstellt wurden.
+Mate is invalid.	Die Verknüpfung ist ungültig.
 Mate is not consistent.	Die Verknüpfung ist nicht konsistent.
 Mate needs two mate connectors.	Eine Verknüpfung benötigt zwei Verknüpfungsanschlüsse.
 Mate overdefines the assembly.	Die Verknüpfung überdefiniert die Baugruppe.
@@ -1148,6 +1228,7 @@ Min Z distance limit has been applied to __name__	Untergrenze für Z-Abstand ang
 Min index	Min. Index
 Minimum mate limit should be smaller than maximum limit.	Der untere Verknüpfungsgrenzwert muss kleiner als der obere sein.
 Minimum radius: __radius__	Mindestradius: __radius__
+Minor diameter cannot exceed cylinder diameter.	Der Kerndurchmesser darf nicht größer als der Zylinderdurchmesser sein.
 Mirror action	Spiegelaktion
 Mirror sketch	Skizze spiegeln
 Mirror strategy…	Spiegelstrategie…
@@ -1199,6 +1280,7 @@ Name is already in use. New view not saved.	Der Name wird bereits verwendet. Neu
 Name:	Name:
 Named position not found.	Benannte Position nicht gefunden.
 Named view	Benannte Ansicht
+Need at least two parts or surfaces for a Boolean operation.	Für eine boolesche Operation werden mindestens zwei Bauteile oder Oberflächen benötigt.
 Netting	Netz
 Newer version available: __version__	Neuere Version verfügbar: __version__
 Newer versions available for 1 document	Neuere Versionen für 1 Dokument verfügbar
@@ -1219,9 +1301,11 @@ No annotations replicated	Keine Anmerkungen repliziert
 No assemblies in this document.	Keine Baugruppen in diesem Dokument.
 No assemblies match current search.	Keine Baugruppen entsprechen der aktuellen Suche.
 No assembly	Keine Baugruppe
+No available up to next targets.	Für „Bis nächste“ gibt es kein Ziel.
 No closed profile selected	Kein geschlossenes Profil ausgewählt
 No closed profile selected.	Kein geschlossenes Profil ausgewählt.
 No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…	Kein Coding-Agent gefunden (Claude Code, Codex CLI, Claude Desktop). Installieren Sie einen und wählen Sie dann Hilfe › Mit Coding-Agenten verbinden …
+No curves were created	Es wurden keine Kurven erstellt
 No custom properties. Create one to add it to Properties dialogs.	Keine benutzerdefinierten Eigenschaften. Erstellen Sie eine, um sie den Eigenschaften-Dialogen hinzuzufügen.
 No direction lay	Keine Rillenrichtung
 No documents available.	Keine Dokumente verfügbar.
@@ -1237,6 +1321,7 @@ No images in this document	Keine Bilder in diesem Dokument
 No intersections found with current selections.	Mit der aktuellen Auswahl wurden keine Schnittpunkte gefunden.
 No intersections/projections found with current selections.	Mit der aktuellen Auswahl wurden keine Schnittpunkte/Projektionen gefunden.
 No matching labels	Keine passenden Bezeichnungen
+No mate connectors were derived from base Part Studio.	Aus dem Quell-Part-Studio wurden keine Verknüpfungsverbindungen abgeleitet.
 No material assigned.	Kein Material zugewiesen.
 No notes for this release.	Keine Hinweise zu dieser Version.
 No notifications.	Keine Benachrichtigungen.
@@ -1293,6 +1378,7 @@ Nothing selected.	Nichts ausgewählt.
 Nothing to copy	Nichts zu kopieren
 Nothing to export yet	Noch nichts zu exportieren
 Nothing to paste: copy instances first.	Nichts zum Einfügen: Kopieren Sie zuerst Instanzen.
+Nothing was created	Es wurde nichts erstellt
 Noto Sans ( Note )	Noto Sans (Notiz)
 November	November
 Number:	Nummer:
@@ -1307,6 +1393,10 @@ October	Oktober
 Offset cut lines	Versetzte Schnittlinien
 Offset: __value__	Versatz: __value__
 One or more explode step instances are suppressed.	Mindestens eine Instanz des Explosionsschritts ist unterdrückt.
+One or more mates in this relation are invalid.	Mindestens eine Verknüpfung dieser Beziehung ist ungültig.
+One or more mates in this relation are suppressed.	Mindestens eine Verknüpfung dieser Beziehung ist unterdrückt.
+One or more mates in this relation do not exist.	Mindestens eine Verknüpfung dieser Beziehung ist nicht vorhanden.
+Only features before the pattern can be patterned	Nur Features vor dem Muster können gemustert werden
 Only its properties have changed since its last revision.	Seit der letzten Revision haben sich nur die Eigenschaften geändert.
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	Seit der letzten Revision haben sich nur die Eigenschaften geändert. Die Richtlinie Ihres Unternehmens verlangt eine neue Revision.
 Open Feature Studio in linked document	Feature Studio im verknüpften Dokument öffnen
@@ -1322,6 +1412,8 @@ Other joints	Andere Verbindungen
 Other shortcuts already use this combination. If you confirm, they stop working.	Andere Tastenkürzel verwenden diese Kombination bereits. Wenn Sie bestätigen, funktionieren sie nicht mehr.
 Ounce	Unze
 Oval	Oval
+Overlapping chamfers.	Die Fasen überlappen sich.
+Overlapping fillets.	Die Verrundungen überlappen sich.
 Override precision/tolerance	Genauigkeit/Toleranz überschreiben
 Overwritten in another variable table.	In einer anderen Variablentabelle überschrieben.
 Package	Paket
@@ -1330,16 +1422,19 @@ Parallel	Parallel
 Parallel lines	Parallele Linien
 Parallelism	Parallelität
 Parameter group	Parametergruppe
+Parasolid data import failed.	Die Parasolid-Daten konnten nicht importiert werden.
 Parent	Übergeordnet
 Parentheses	Klammern
 Part Studio reference parameter	Parameter für Part-Studio-Referenz
 Part Studio sketches	Part Studio-Skizzen
 Part Studios	Part Studios
+Part import failed.	Das Bauteil konnte nicht importiert werden.
 Part intersections	Bauteilschnittkanten
 Part numbers also go into all of the version's workspaces.	Bauteilnummern werden auch in allen Arbeitsbereichen der Version eingetragen.
 Part numbers also go into the version's workspace, if it has only one.	Bauteilnummern werden auch im Arbeitsbereich der Version eingetragen, wenn sie nur einen hat.
 Part numbers go only into the version being released.	Bauteilnummern werden nur in der freigegebenen Version eingetragen.
 Part property	Bauteileigenschaft
+Parts or Surfaces must be present in the Part Studio.	Das Part Studio muss Bauteile oder Oberflächen enthalten.
 Pascal	Pascal
 Paste as table	Als Tabelle einfügen
 Paste content	Inhalt einfügen
@@ -1399,6 +1494,7 @@ Plastic	Kunststoff
 Playback type	Wiedergabetyp
 Plug or Slot joint	Lochnaht
 Point (dot)	Punkt
+Point profiles can only exist as first or last profiles.	Punkte können nur das erste oder letzte Profil sein.
 Point to line dimension	Bemaßung Punkt zu Linie
 Point-Circle	Punkt-Kreis
 Point-Line	Punkt-Linie
@@ -1436,6 +1532,7 @@ Properties could not be read: __error__	Die Eigenschaften konnten nicht gelesen 
 Properties could not be saved: __error__	Die Eigenschaften konnten nicht gespeichert werden: __error__
 Properties...	Eigenschaften …
 Protuberant	Erhaben
+Provided dimension is too small.	Das angegebene Maß ist zu klein.
 Publish custom features and tables at __name__	Benutzerdefinierte Features und Tabellen veröffentlichen in __name__
 Pull a sketch or a flat face straight out to add or remove material. Lines and curves make surfaces or thin walls.	Ziehen Sie eine Skizze oder ebene Fläche gerade aus, um Material hinzuzufügen oder zu entfernen. Linien und Kurven ergeben Oberflächen oder dünne Wände.
 Pull an assembly apart step by step to show how its parts fit together.	Ziehen Sie eine Baugruppe Schritt für Schritt auseinander, um zu zeigen, wie ihre Bauteile zusammenpassen.
@@ -1459,6 +1556,8 @@ Radian	Radiant
 Radian per second	Radiant pro Sekunde
 Radians	Radiant
 Radius (__unit__)	Radius (__unit__)
+Radius must be positive	Der Radius muss positiv sein
+Radius of fillet on face too large.	Der Radius der Verrundung ist für die Fläche zu groß.
 Radius(__unit__)	Radius(__unit__)
 Ratio to part	Verhältnis zum Bauteil
 Ratio to studio	Verhältnis zum Studio
@@ -1531,6 +1630,7 @@ Resize note	Notizgröße ändern
 Resize table	Tabellengröße ändern
 Resize...	Größe ändern …
 Restoring changes into	Änderungen wiederherstellen in
+Result of sweep intersects itself, adjust path or profile selections.	Die Austragung schneidet sich selbst. Pfad oder Profile anpassen.
 Result: Regeneration complete	Ergebnis: Neuaufbau abgeschlossen
 Results for "__query__"	Ergebnisse für „__query__“
 Return to this dialog at any time by pressing	Öffnen Sie diesen Dialog jederzeit wieder mit
@@ -1549,6 +1649,7 @@ Revision table properties...	Eigenschaften der Revisionstabelle …
 Revision tables	Revisionstabellen
 Revolutions per minute	Umdrehungen pro Minute
 Revolved plane location	Position der gedrehten Ebene
+Rho must be between 0 and 1	Rho muss zwischen 0 und 1 liegen
 Right-click a dimension, a feature or one of its parameters to configure it.	Klicken Sie mit der rechten Maustaste auf eine Bemaßung, ein Feature oder einen seiner Parameter, um es zu konfigurieren.
 Right-click the tab again, choose Update and pick your file.	Klicken Sie erneut mit der rechten Maustaste auf die Registerkarte, wählen Sie Aktualisieren und dann Ihre Datei.
 Right-click the tab and choose Export to get a CSV file, or download a sample.	Klicken Sie mit der rechten Maustaste auf die Registerkarte und wählen Sie Exportieren, um eine CSV-Datei zu erhalten, oder laden Sie ein Beispiel herunter.
@@ -1615,6 +1716,7 @@ Select JSON file	JSON-Datei auswählen
 Select Part Studio	Part Studio auswählen
 Select Variable Studio	Variable Studio auswählen
 Select a BOM	Stückliste auswählen
+Select a CSV file	CSV-Datei auswählen
 Select a DWT	DWT auswählen
 Select a DWT failed: __reason__	DWT-Auswahl fehlgeschlagen: __reason__
 Select a DXF or DWG file	DXF- oder DWG-Datei auswählen
@@ -1627,6 +1729,7 @@ Select a circle that belongs to a hole or thread feature.	Wählen Sie einen Krei
 Select a circle, arc, edge or point to measure from the axis	Kreis, Bogen, Kante oder Punkt auswählen, um von der Achse aus zu messen
 Select a circle, arc, line, circle center or point	Kreis, Bogen, Linie, Kreismittelpunkt oder Punkt auswählen
 Select a composite part	Zusammengesetztes Bauteil auswählen
+Select a curve to edit	Kurve zum Bearbeiten auswählen
 Select a custom table	Benutzerdefinierte Tabelle auswählen
 Select a dimension or annotation or hatch region to change its style	Bemaßung, Anmerkung oder Schraffurbereich auswählen, um den Stil zu ändern
 Select a direction (edge, face or mate connector)	Eine Richtung auswählen (Kante, Fläche oder Verknüpfungsverbindung)
@@ -1637,6 +1740,7 @@ Select a mate connector	Eine Verknüpfungsverbindung auswählen
 Select a mate with degrees of freedom to animate.	Wählen Sie eine Verknüpfung mit Freiheitsgraden zum Animieren aus.
 Select a model point for the depth of the section cut	Modellpunkt für die Tiefe des Schnitts auswählen
 Select a part or assembly	Bauteil oder Baugruppe auswählen
+Select a path to pattern along.	Wählen Sie einen Pfad für das Muster aus.
 Select a plane, a planar face or a straight edge	Eine Ebene, ebene Fläche oder gerade Kante auswählen
 Select a point and a line	Punkt und Linie auswählen
 Select a point on a view's edge to start a leader, or a spot away from edges to place the frame on its own.	Wählen Sie einen Punkt auf der Kante einer Ansicht für eine Hinweislinie aus oder eine Stelle abseits der Kanten, um den Rahmen frei zu platzieren.
@@ -1647,12 +1751,15 @@ Select a point or another circle	Punkt oder weiteren Kreis auswählen
 Select a point that places the cutting line's part on the revolved plane.	Wählen Sie einen Punkt für den Teil der Schnittlinie auf der gedrehten Ebene aus.
 Select a point that places the cutting line's part on the viewing plane.	Wählen Sie einen Punkt für den Teil der Schnittlinie auf der Ansichtsebene aus.
 Select a second entity	Zweites Element auswählen
+Select a seed instance	Ausgangsinstanz auswählen
+Select a single sketch region or face per profile.	Wählen Sie je Profil genau einen Skizzenbereich oder eine Fläche aus.
 Select a sketch line or centerline	Skizzenlinie oder Mittellinie auswählen
 Select a straight edge	Gerade Kante auswählen
 Select a straight edge of a view	Gerade Kante einer Ansicht auswählen
 Select a straight edge to fold about	Gerade Kante auswählen, um die geklappt wird
 Select a straight edge, a point on a curved edge or a spot on the sheet for the symbol to belong to.	Wählen Sie eine gerade Kante, einen Punkt auf einer gekrümmten Kante oder eine Stelle auf dem Blatt aus, zu der das Symbol gehört.
 Select a straight edge, an isometric circle or fillet edge, a centerline or a sketch line.	Wählen Sie eine gerade Kante, einen isometrischen Kreis oder eine Verrundungskante, eine Mittellinie oder eine Skizzenlinie aus.
+Select a sweep path	Austragungspfad auswählen
 Select a vertex	Einen Scheitelpunkt auswählen
 Select a vertex or circle center for the section depth	Scheitelpunkt oder Kreismittelpunkt für die Schnitttiefe auswählen
 Select a view for the scope	Ansicht für den Bereich auswählen
@@ -1668,14 +1775,21 @@ Select an edge, a corner, a sketch entity or a spot on the sheet.	Wählen Sie ei
 Select an entity to associate the symbol	Element auswählen, dem das Symbol zugeordnet wird
 Select an image	Bild auswählen
 Select an image from this workspace, or browse documents for another.	Wählen Sie ein Bild aus diesem Arbeitsbereich oder suchen Sie in anderen Dokumenten danach.
+Select an option for position.	Wählen Sie eine Option für die Position aus.
 Select an origin location for datum target	Ursprungsposition für die Bezugsstelle auswählen
 Select arcs or circles, one at a time or as a pattern.	Wählen Sie Bögen oder Kreise einzeln oder als Muster aus.
+Select at least two profiles, a closed guide curve or a closed path.	Wählen Sie mindestens zwei Profile, eine geschlossene Führungskurve oder einen geschlossenen Pfad aus.
 Select closed profile	Geschlossenes Profil auswählen
+Select curves from a single sketch	Kurven einer einzigen Skizze auswählen
 Select curves or faces	Kurven oder Flächen auswählen
 Select edges in a view to change linestyle	Kanten in einer Ansicht auswählen, um den Linienstil zu ändern
 Select edges in a view to show/hide	Kanten in einer Ansicht zum Anzeigen/Ausblenden auswählen
+Select edges to split.	Wählen Sie Kanten zum Trennen aus.
 Select edges, faces or sketch curves	Kanten, Flächen oder Skizzenkurven auswählen
 Select faces to flatten	Flächen zum Abwickeln auswählen
+Select faces to move.	Wählen Sie Flächen zum Verschieben aus.
+Select faces to offset.	Wählen Sie Flächen zum Versetzen aus.
+Select faces to wrap	Flächen zum Umwickeln auswählen
 Select fixed corner	Feste Ecke auswählen
 Select for replication	Zum Replizieren auswählen
 Select geometry, or a spot on the sheet.	Wählen Sie Geometrie oder eine Stelle auf dem Blatt aus.
@@ -1691,13 +1805,18 @@ Select or create closed profile for hatch region	Geschlossenes Profil für den S
 Select or hover over an instance first.	Wählen Sie zuerst eine Instanz aus oder zeigen Sie darauf.
 Select or hover over an instance to hide it.	Wählen Sie eine Instanz aus oder zeigen Sie darauf, um sie auszublenden.
 Select parts	Bauteile auswählen
+Select parts in the merge scope	Bauteile im Zusammenführungsbereich auswählen
 Select parts in the view or in the list, then move or turn them with the triad.	Wählen Sie Bauteile in der Ansicht oder in der Liste aus und verschieben oder drehen Sie sie mit der Triade.
 Select parts to exclude from cut	Bauteile auswählen, die vom Schnitt ausgeschlossen werden
+Select parts where the rib will be fitted into.	Wählen Sie die Bauteile aus, in die die Rippe eingepasst wird.
 Select point to create isoparametric curve.	Punkt auswählen, um eine isoparametrische Kurve zu erstellen.
 Select points to dimension (Esc to finish)	Zu bemaßende Punkte auswählen (Esc zum Beenden)
 Select required edges to change their style	Kanten auswählen, deren Stil geändert werden soll
 Select revision list	Revisionsliste auswählen
 Select sketch	Skizze auswählen
+Select sketch curves to sweep.	Wählen Sie Skizzenkurven zum Austragen aus.
+Select surfaces or faces to thicken.	Wählen Sie Oberflächen oder Flächen zum Verdicken aus.
+Select target faces	Zielflächen auswählen
 Select target location for datum target	Position der Bezugsstelle auswählen
 Select text file	Textdatei auswählen
 Select text file…	Textdatei auswählen …
@@ -1727,6 +1846,7 @@ Select the origin point: it gets the zero dimension.	Wählen Sie den Ursprungspu
 Select the point the callout points to (in an assembly view: a part, for its BOM item)	Punkt auswählen, auf den die Beschreibung zeigt (in einer Baugruppenansicht: ein Bauteil für seine Stücklistenposition)
 Select the second edge	Zweite Kante auswählen
 Select the second entity	Zweites Element auswählen
+Select the second entity to measure between.	Wählen Sie das zweite Element für die Messung aus.
 Select the second point	Zweiten Punkt auswählen
 Select the second straight edge	Zweite gerade Kante auswählen
 Select the start point.	Wählen Sie den Startpunkt aus.
@@ -1746,8 +1866,13 @@ Select two points or edges, or an arc or circle.	Wählen Sie zwei Punkte oder Ka
 Select two straight edges	Zwei gerade Kanten auswählen
 Select views of a common singular part	Ansichten desselben einzelnen Bauteils auswählen
 Select...	Auswählen ...
+Selected edge is too short	Die ausgewählte Kante ist zu kurz
+Selected entities should lay in parallel planes.	Die ausgewählten Elemente müssen in parallelen Ebenen liegen.
+Selected face is not planar	Die ausgewählte Fläche ist nicht eben
 Selection is invalid.	Die Auswahl ist ungültig.
 Selection-driven array parameter	Auswahlgesteuerter Array-Parameter
+Selections do not enclose a region.	Die Auswahl umschließt keinen Bereich.
+Selections must be unique.	Jede Auswahl darf nur einmal vorkommen.
 Send to back	In den Hintergrund
 Sentence case	Satzanfang groß
 September	September
@@ -1764,6 +1889,10 @@ Set version to	Version festlegen auf
 Setup	Einrichtung
 Shaded view	Schattierte Ansicht
 Sheet border	Blattbegrenzung
+Sheet metal loft failed.	Die Blechausformung konnte nicht erstellt werden.
+Sheet metal model cannot be built.	Das Blechmodell kann nicht erstellt werden.
+Sheet metal model cannot be unfolded.	Das Blechmodell kann nicht entfaltet werden.
+Sheet metal model contains faces that cannot be thickened.	Das Blechmodell enthält Flächen, die nicht verdickt werden können.
 Sheet name	Blattname
 Sheet number	Blattnummer
 Sheet properties	Blatteigenschaften
@@ -1829,6 +1958,8 @@ Show/hide units	Einheiten anzeigen/ausblenden
 Shown	Angezeigt
 Shown as the author in Versions and history. Leave empty to use your account name (__name__).	Wird in „Versionen und Verlauf“ als Autor angezeigt. Leer lassen, um Ihren Kontonamen zu verwenden (__name__).
 Shows the tolerances, dimensions and annotations of a part. Add them in sketches and features, or with the tools above.	Zeigt die Toleranzen, Bemaßungen und Beschriftungen eines Bauteils. Fügen Sie sie in Skizzen und Features oder mit den Werkzeugen oben hinzu.
+Side 1 direction is invalid.	Die Richtung von Seite 1 ist ungültig.
+Side 2 direction is invalid.	Die Richtung von Seite 2 ist ungültig.
 Simplification threshold: Features below this value will be simplified	Schwellenwert für die Vereinfachung: Features unter diesem Wert werden vereinfacht
 Single bevel butt broad root	HY-Naht
 Single unit	Eine Einheit
@@ -1839,6 +1970,7 @@ Sketch a closed profile, or select one.	Skizzieren Sie ein geschlossenes Profil 
 Sketch driven dimensions color	Farbe gesteuerter Skizzenbemaßungen
 Sketch entities	Skizzenelemente
 Sketch geometry	Skizzengeometrie
+Sketch text cannot be empty	Der Skizzentext darf nicht leer sein
 Small zig zag	Kleiner Zickzack
 Snap: first click a face or mate connector on the instance to move.	Fangen: Klicken Sie zuerst auf eine Fläche oder Verknüpfungsverbindung der Instanz, die bewegt werden soll.
 Snap: now click the target face or mate connector.	Einrasten: Klicken Sie jetzt auf die Zielfläche oder den Ziel-Verknüpfungsanschluss.
@@ -1883,6 +2015,7 @@ Standard content component failed to solve. Not found.	Standard-Inhaltskomponent
 Stars	Sterne
 Start from bottom right	Unten rechts beginnen
 Start from top left	Oben links beginnen
+Start or end radius should be greater than 0.	Der Anfangs- oder Endradius muss größer als 0 sein.
 State *	Status *
 Steel	Stahl
 Step a sheet metal wall to the side with two opposite bends along a line.	Versetzen Sie eine Blechwand seitlich durch zwei gegenläufige Biegungen entlang einer Linie.
@@ -1908,6 +2041,7 @@ Suppressed	Unterdrückt
 Surface finish	Oberflächengüte
 Surface finish symbols	Symbole für Oberflächenbeschaffenheit
 Swap parts or subassemblies in this assembly for another one.	Tauschen Sie Bauteile oder Unterbaugruppen in dieser Baugruppe gegen andere aus.
+Sweep path curves are not all connected.	Die Kurven des Austragungspfads sind nicht alle verbunden.
 Switch sheet	Blatt wechseln
 Switch to BOM	Zur Stückliste wechseln
 Switch to Custom tables : __name__	Zu benutzerdefinierten Tabellen wechseln: __name__
@@ -1926,6 +2060,7 @@ Table properties...	Tabelleneigenschaften …
 Table: Item No.	Tabelle: Objektnr.
 Tabs that use __name__:	Registerkarten, die __name__ verwenden:
 Tags	Kennzeichnungen
+Tangent and width mates cannot be used in relations	Tangential- und Breitenverknüpfungen sind in Beziehungen nicht möglich
 Tangent edges hidden	Tangentialkanten ausgeblendet
 Tangent mate needs two entities.	Eine Tangentialverknüpfung benötigt zwei Elemente.
 Taper a whole part so it comes out of a mold. Select its edges, its faces or the part itself.	Schrägen Sie ein ganzes Bauteil an, damit es sich entformen lässt. Wählen Sie seine Kanten, Flächen oder das Bauteil selbst.
@@ -1942,14 +2077,20 @@ Text gap	Textabstand
 Text height	Texthöhe
 Text justification	Textausrichtung
 Th	Do
+The CSV file can't be read	Die CSV-Datei kann nicht gelesen werden
+The Feature Studio defining "__name__" no longer exists	Das Feature Studio, das „__name__“ definiert, ist nicht mehr vorhanden
+The Feature Studio no longer defines "__name__"	Das Feature Studio definiert „__name__“ nicht mehr
 The Release candidate is discarded. Its items go back to the state they had before.	Der Freigabe-Kandidat wird verworfen. Seine Elemente erhalten wieder den Status, den sie vorher hatten.
 The Variable Studio with these tolerances was deleted	Das Variable Studio mit diesen Toleranzen wurde gelöscht
 The copied instances come from another document.	Die kopierten Instanzen stammen aus einem anderen Dokument.
 The document version defining this table could not be opened	Die Dokumentversion, die diese Tabelle definiert, konnte nicht geöffnet werden
 The edges are parallel	Die Kanten sind parallel
+The extrude does not reach its end surface	Die Austragung erreicht ihre Endfläche nicht
 The file can't be read	Die Datei kann nicht gelesen werden
+The file is empty	Die Datei ist leer
 The frame profile isn't in the library.	Das Rahmenprofil ist nicht in der Bibliothek.
 The given faces do not have isoclines for the given direction and angle.	Die angegebenen Flächen haben für die angegebene Richtung und den angegebenen Winkel keine Isoklinen.
+The image file is empty	Die Bilddatei ist leer
 The image is empty	Das Bild ist leer
 The linked document could not be opened.	Das verknüpfte Dokument konnte nicht geöffnet werden.
 The linked document could not be opened: __reason__	Das verknüpfte Dokument konnte nicht geöffnet werden: __reason__
@@ -1965,6 +2106,8 @@ The rule is used for exports in this file format.	Die Regel gilt für Exporte in
 The rule is used for objects of this type.	Die Regel gilt für Objekte dieses Typs.
 The seed needs exactly one mate to follow (or select the mate in the list)	Das Ausgangselement braucht genau eine Verknüpfung, der es folgt (oder wählen Sie die Verknüpfung in der Liste aus)
 The seed needs exactly one mate to match (or select the mate in the list)	Das Ausgangselement braucht genau eine passende Verknüpfung (oder wählen Sie die Verknüpfung in der Liste aus)
+The sketches cannot be parallel.	Die Skizzen dürfen nicht parallel sein.
+The start point lies on the helix axis	Der Startpunkt liegt auf der Achse der Helix
 The style you choose replaces the one from the drawing properties.	Der gewählte Stil ersetzt den Stil aus den Zeichnungseigenschaften.
 The table lists every datum and datum target in the drawing by name.	Die Tabelle listet alle Bezüge und Bezugsstellen der Zeichnung nach Namen auf.
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	Die Tabelle listet die als Prüfpunkte markierten Bemaßungen und Beschriftungen nach ihren Nummern auf.
@@ -2032,6 +2175,7 @@ Toggle stacked visibility	Gestapelte Anzeige ein-/ausschalten
 Tolerance and precision	Toleranz und Genauigkeit
 Tolerance precision	Toleranzgenauigkeit
 Tolerance: __label__	Toleranz: __label__
+Tool entity cannot split the selected part/face.	Das Werkzeug kann das ausgewählte Bauteil oder die Fläche nicht trennen.
 Top level symbols dropdown	Symbolliste der obersten Ebene
 Top right	Oben rechts
 Top to bottom	Von oben nach unten
@@ -2042,13 +2186,17 @@ Translation failed. No visible parts to export	Übersetzung fehlgeschlagen. Kein
 Trim frame segments where they meet. Earlier groups cut the later ones, or a face cuts them all and the longest piece stays.	Trimmen Sie Rahmensegmente an Treffpunkten. Frühere Gruppen schneiden spätere, oder eine Fläche schneidet alle und das längste Stück bleibt.
 Trim two crossing surfaces against each other. You can merge them into one.	Trimmen Sie zwei sich kreuzende Oberflächen gegeneinander. Sie können sie zu einer vereinen.
 Tu	Di
+Tube wall thickness is too large	Die Wandstärke des Rohrs ist zu groß
 Turn sketch lines into thin walls that strengthen a part. They reach out until they meet it.	Machen Sie aus Skizzenlinien dünne Wände, die ein Bauteil versteifen. Sie reichen bis an das Bauteil.
 Turn the edge between two sheet metal walls into a bend or an open seam.	Wandeln Sie die Kante zwischen zwei Blechwänden in eine Biegung oder offene Naht um.
+Two or more points are coincident.	Mindestens zwei Punkte liegen aufeinander.
 Two width mate connectors are required.	Es sind zwei Verknüpfungsanschlüsse für die Breite erforderlich.
 Type and style text in the cell that is active.	Geben Sie Text in die aktive Zelle ein und gestalten Sie ihn.
 U groove	U-Naht
 Unable to apply transform. Instance(s) may be constrained.	Transformation kann nicht angewendet werden. Die Instanzen sind möglicherweise eingeschränkt.
+Unable to find a thread boundary.	Es wurde keine Gewindebegrenzung gefunden.
 Unable to save export rule. Another export rule already exists for that combination of company, object type, category, and file format.	Exportregel kann nicht gespeichert werden. Für diese Kombination aus Firma, Objekttyp, Kategorie und Dateiformat gibt es bereits eine andere Exportregel.
+Unable to trim to specifications.	Mit diesen Angaben kann nicht getrimmt werden.
 Unbreak dimension	Maßlinie wieder verbinden
 Unchecked	Deaktiviert
 Undefined	Nicht definiert
@@ -2071,6 +2219,7 @@ Unsuppress alignment with parent	Unterdrückung der Ausrichtung an übergeordnet
 Up	Nach oben
 Up bend lines	Biegelinien nach oben
 Up to geometry	Bis zur Geometrie
+Up to next termination problem, consider switching it to up to part.	„Bis nächste“ findet kein Ende. „Bis Bauteil“ könnte helfen.
 Update available: v__version__ — downloading __percent__%	Update verfügbar: v__version__ – Download läuft: __percent__ %
 Update every linked part to its latest version or revision. Pinned ones stay as they are.	Aktualisieren Sie alle verknüpften Bauteile auf die neueste Version oder Revision. Angeheftete bleiben unverändert.
 Update file	Datei aktualisieren
@@ -2276,6 +2425,7 @@ not installed (__path__ starts another Noshape)	nicht installiert (__path__ star
 number	Zahl
 required?	erforderlich?
 standard library imports	Importe der Standardbibliothek
+the file contains no supported 2D geometry	die Datei enthält keine unterstützte 2D-Geometrie
 the file data is damaged	die Dateidaten sind beschädigt
 the folder no longer exists.	der Ordner ist nicht mehr vorhanden.
 there isn't enough free disk space.	es ist nicht genug Speicherplatz frei.
