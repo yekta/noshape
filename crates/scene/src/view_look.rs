@@ -2,6 +2,7 @@
 
 use crate::GraphicsPrefs;
 use crate::builder::DisplayMode;
+use crate::look_choice::asked_by_env;
 use crate::palette::{linear, view};
 use noshape_model::display::{BodyDisplay, face_appearance_colors, vertex_colors_of};
 use noshape_model::partstudio::FaceAppearance;
@@ -12,7 +13,7 @@ use std::collections::HashSet;
 use std::sync::LazyLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-/// Whether the app shows the new look (`NOSHAPE_THEME=light|dark`).
+/// Whether the app shows the new look.
 pub fn new_look() -> bool {
     NEW.load(Ordering::Relaxed)
 }
@@ -26,7 +27,7 @@ pub fn label(text: &str) -> noshape_sketch::text::TextLayout {
     if new_look() { noshape_sketch::text::layout_label(text) } else { noshape_sketch::text::layout_text(text, noshape_sketch::text::DEFAULT_FONT, false, false) }
 }
 
-static NEW: LazyLock<AtomicBool> = LazyLock::new(|| AtomicBool::new(matches!(std::env::var("NOSHAPE_THEME").as_deref(), Ok("light" | "dark"))));
+static NEW: LazyLock<AtomicBool> = LazyLock::new(|| AtomicBool::new(asked_by_env().map_or(noshape_theme::NEW_BY_DEFAULT, |(look, _)| look != crate::look_choice::Look::Classic)));
 
 /// A drag handle's stroke: its outline and its middle.
 pub type Stroke = ([u8; 4], [u8; 4]);
@@ -342,6 +343,9 @@ mod tests {
 
     #[test]
     fn classic_is_as_it_was() {
+        if !crate::in_classic::in_classic(module_path!(), "classic_is_as_it_was") {
+            return;
+        }
         for c in noshape_model::regen::PART_COLORS {
             assert_eq!((part_color(c), edge(c)), (c, linear(view().edge.shaded)));
         }
