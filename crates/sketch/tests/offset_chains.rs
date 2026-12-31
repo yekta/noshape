@@ -1990,3 +1990,192 @@ fn a_spline_offsets_value_deleted_or_driven_moves_nothing() {
         }
     }
 }
+
+/// How far a copy is from its source: a line's or an arc's along the whole of it, a spline's at the copy's middle.
+fn pair_gap(sk: &Sketch, source: EntityId, copy: EntityId) -> f64 {
+    let c = sk.curve(copy).unwrap();
+    let (a, b) = c.domain();
+    let p = c.point((a + b) / 2.0);
+    match sk.curve(source).unwrap() {
+        Curve2::Line { a, b } => (b - a).normalize().perp_dot(p - a).abs(),
+        Curve2::Arc { center, radius, .. } => (p.distance(center) - radius).abs(),
+        s => s.closest(p).2,
+    }
+}
+
+/// An offset of 8 mm: its curves with the spline first or last, each one's copy, and the value.
+struct Chained {
+    sk: Sketch,
+    ids: Vec<EntityId>,
+    made: Vec<EntityId>,
+    dim: ConstraintId,
+    what: String,
+}
+
+impl Chained {
+    fn all() -> Vec<Chained> {
+        let names = ["spline, line", "spline, arc", "spline and line round", "Bezier, line"];
+        names.into_iter().flat_map(|n| [(n, false, 1.0), (n, false, -1.0), (n, true, 1.0), (n, true, -1.0)]).map(|(name, line_first, side)| {
+            let mut sk = Sketch::new();
+            let mut ids = SHAPES.iter().find(|s| s.0 == name).unwrap().1(&mut sk);
+            if line_first {
+                ids.reverse();
+            }
+            let made = sk.offset(&ids, side * 8.0 * MM).unwrap();
+            assert!(sk.solve().is_solved(), "{name}");
+            let dim = distance_of(&sk, &made);
+            let copy_of = |id: EntityId| sk.constraints().find_map(|c| match c.kind {
+                ConstraintKind::OffsetPair { source, copy, .. } if source == id => Some(copy),
+                _ => None,
+            });
+            let made = ids.iter().map(|id| copy_of(*id).unwrap()).collect();
+            Chained { sk, ids, made, dim, what: format!("{name}, {} first, {side:+}", if line_first { "line" } else { "spline" }) }
+        }).collect()
+    }
+
+    /// The line's or arc's place in `ids`; the spline is the other.
+    fn plain(&self) -> usize {
+        self.ids.iter().position(|id| matches!(self.sk.curve(*id), Some(Curve2::Line { .. } | Curve2::Arc { .. }))).unwrap()
+    }
+
+    fn shapes(&self, ids: &[EntityId]) -> Vec<(EntityId, Curve2)> {
+        ids.iter().map(|id| (*id, self.sk.curve(*id).unwrap())).collect()
+    }
+
+    /// The end of a curve dragged there in eight steps: whether every step was solved, and how far the end is from the pointer.
+    fn drag_end(&mut self, id: EntityId, by: DVec2) -> (bool, f64) {
+        let end = self.sk.endpoints(id).unwrap().1;
+        let from = self.sk.point(end).unwrap();
+        self.sk.begin_drag(&[(DragHandle::Point(end), from)]);
+        let solved = (1..=8).all(|k| self.sk.drag(&[(DragHandle::Point(end), from + by * k as f64 / 8.0)]).is_solved());
+        (solved && self.sk.solve().is_solved(), self.sk.point(end).unwrap().distance(from + by))
+    }
+
+    /// What isn't as it should be at a distance of `d`: a copy elsewhere, or an original that moved.
+    fn wrong_at(&self, d: f64, before: &[(EntityId, Curve2)]) -> Option<String> {
+        let gaps: Vec<f64> = self.ids.iter().zip(&self.made).map(|(s, c)| pair_gap(&self.sk, *s, *c) / MM).collect();
+        let off = moved(&self.sk, before) / MM;
+        (gaps.iter().any(|g| (g - d).abs() > 1e-3) || off > 1e-3).then(|| format!("{}: at {d} the copies are {gaps:.4?} away, the originals moved {off:.1e}", self.what))
+    }
+}
+
+/// Without its value an offset's lines stay parallel to their copies and its arcs round one centre, whatever is dragged.
+#[test]
+fn a_spline_offset_without_its_value_still_drags() {
+    let mut bad = Vec::new();
+    for (spline, copy) in [(false, true), (false, false), (true, true), (true, false)] {
+        for mut c in Chained::all() {
+            c.sk.remove_constraint(c.dim).unwrap();
+            assert!(c.sk.solve().is_solved(), "{}", c.what);
+            let k = if spline { 1 - c.plain() } else { c.plain() };
+            let (solved, short) = c.drag_end(if copy { c.made[k] } else { c.ids[k] }, at((3.0, -4.0)));
+            let off = match [c.ids[c.plain()], c.made[c.plain()]].map(|id| c.sk.curve(id).unwrap()) {
+                [Curve2::Line { a, b }, Curve2::Line { a: p, b: q }] => (b - a).normalize().perp_dot((q - p).normalize()).abs(),
+                [Curve2::Arc { center, .. }, Curve2::Arc { center: other, .. }] => center.distance(other),
+                _ => f64::INFINITY,
+            };
+            if !solved || short > 1e-6 || off > 1e-6 {
+                bad.push(format!("{}, spline {spline}, copy {copy}: solved {solved}, {short:.1e} from the pointer, {off:.1e} off its curve", c.what));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+#[test]
+fn a_spline_offset_takes_its_value_again_on_its_line() {
+    let mut bad = Vec::new();
+    for mut c in Chained::all().into_iter().filter(|c| !c.what.contains("arc")) {
+        c.sk.remove_constraint(c.dim).unwrap();
+        assert!(c.sk.solve().is_solved(), "{}", c.what);
+        let k = c.plain();
+        let all: Vec<EntityId> = c.ids.iter().chain(&c.made).copied().collect();
+        let before = c.shapes(&all);
+        c.sk.add_constraint(ConstraintKind::Distance { a: c.ids[k], b: c.made[k], value: 8.0 * MM, mode: DistanceMode::default() }).unwrap();
+        let (solved, off) = (c.sk.solve().is_solved(), moved(&c.sk, &before));
+        if !solved || off > 1e-6 {
+            bad.push(format!("{}: solved {solved}, moved {off:.1e}", c.what));
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+#[test]
+fn a_spline_or_its_copy_deleted_leaves_the_rest_of_an_offset() {
+    let mut bad = Vec::new();
+    for copy_first in [true, false] {
+        for mut c in Chained::all() {
+            let k = c.plain();
+            let (spline, copy) = (c.ids[1 - k], c.made[1 - k]);
+            let before = c.shapes(&[c.ids[k], c.made[k]]);
+            for id in if copy_first { [copy, spline] } else { [spline, copy] } {
+                c.sk.remove_entities(&[id]);
+                let (solved, off) = (c.sk.solve().is_solved(), moved(&c.sk, &before));
+                if !solved || off > 1e-6 {
+                    bad.push(format!("{}, copy first {copy_first}: solved {solved}, moved {off:.1e}", c.what));
+                }
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+#[test]
+fn a_spline_offsets_trimmed_copy_keeps_its_place_without_the_value() {
+    let mut bad = Vec::new();
+    for mut c in Chained::all() {
+        let k = 1 - c.plain();
+        let whole = c.sk.curve(c.made[k]).unwrap();
+        let (a, b) = whole.domain();
+        // Across the copy at 0.6 of it; the part to the end its line isn't at goes.
+        let (p, q) = (whole.point(a + 0.6 * (b - a)), whole.point(a + 0.6001 * (b - a)));
+        let across = (q - p).normalize().perp() * 3.0 * MM;
+        let (p1, p2) = (c.sk.add_point(p - across), c.sk.add_point(p + across));
+        c.sk.add_line_between(p1, p2).unwrap();
+        c.sk.trim(c.made[k], whole.point(a + 0.9 * (b - a))).unwrap();
+        let mut solved = c.sk.solve().is_solved();
+        let before = c.shapes(&c.ids);
+        // (Beside an arc a new value leaves one of the copies behind: SKETCH-OFFSET-TRIMMED-SPLINE-AND-ARC.)
+        for d in if c.what.contains("arc") { vec![] } else { vec![5.0, 12.0, 8.0] } {
+            solved &= retype(&mut c.sk, c.dim, d);
+            bad.extend((!solved).then(|| format!("{} at {d}: not solved", c.what)));
+            bad.extend(c.wrong_at(d, &before));
+        }
+        let all: Vec<EntityId> = c.ids.iter().chain(&c.made).copied().collect();
+        let was = c.shapes(&all);
+        c.sk.remove_constraint(c.dim).unwrap();
+        let (solved, off) = (c.sk.solve().is_solved(), moved(&c.sk, &was));
+        if !solved || off > 1e-6 {
+            bad.push(format!("{}, value deleted: solved {solved}, moved {off:.1e}", c.what));
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+#[test]
+fn a_spline_offset_follows_a_variable_and_is_driven_and_driving_again() {
+    let mut bad = Vec::new();
+    for mut c in Chained::all() {
+        let before = c.shapes(&c.ids);
+        for d in [5.0, 12.0, 8.0] {
+            c.sk.set_dimension_value(c.dim, d * MM).unwrap();
+            let options = SolveOptions { constructive: true, ..c.sk.dimension_edit_options(c.dim) };
+            let solved = c.sk.solve_with(&options).is_solved();
+            bad.extend((!solved).then(|| format!("{} at {d}: not solved", c.what)));
+            bad.extend(c.wrong_at(d, &before));
+        }
+        c.sk.set_driving(c.dim, false).unwrap();
+        let line = c.ids[c.plain()];
+        let (solved, short) = c.drag_end(line, at((2.0, 3.0)));
+        if !solved || short > 1e-6 {
+            bad.push(format!("{}, driven: solved {solved}, {short:.1e} from the pointer", c.what));
+        }
+        c.sk.set_driving(c.dim, true).unwrap();
+        let mut solved = c.sk.solve().is_solved();
+        let before = c.shapes(&c.ids);
+        solved &= retype(&mut c.sk, c.dim, 5.0);
+        bad.extend((!solved).then(|| format!("{}, driving again: not solved", c.what)));
+        bad.extend(c.wrong_at(5.0, &before));
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
