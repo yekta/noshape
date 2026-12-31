@@ -84,7 +84,13 @@ const CALLOUT_TOKENS: [(&str, &str, &str); 12] = [
 /// A callout property code as its token ("Table: Item No.").
 fn callout_token(code: &str) -> Option<gpui_kit::component::input::InlineToken> {
     let (g, l, c) = CALLOUT_TOKENS.iter().find(|(_, _, c)| *c == code)?;
-    Some(gpui_kit::component::input::InlineToken::new(c.to_string(), c.to_string()).with_label(format!("{}: {}", crate::i18n::tr(g), crate::i18n::tr(l))))
+    Some(gpui_kit::component::input::InlineToken::new(c.to_string(), c.to_string()).with_label(token_label(g, l)))
+}
+
+/// "Table: Item No."; a BOM table's headings are the table's own text, so live leaves them as they are in every language.
+fn token_label(group: &str, name: &str) -> String {
+    let name = if group == "Table" { name.to_string() } else { crate::i18n::tr(name) };
+    format!("{}: {name}", crate::i18n::tr(group))
 }
 
 /// The byte ranges of the callout codes in `text` (BOM, instance and cut
@@ -275,7 +281,9 @@ impl DrawingEditor {
             btn.os_dropdown_menu(SharedString::from(format!("{id}-dd")), false, move |mut m, _, _| {
                 for (label, token) in &items {
                     let (e, token) = (ed.clone(), token.clone());
-                    m = m.item(crate::os_menu::OsMenuItem::new(*label).on_click(move |_, window, cx| e.update(cx, |t, cx| t.callout_insert(&token, window, cx))));
+                    let row = crate::os_menu::OsMenuItem::new(*label);
+                    let row = if id == "callout-bom" { row.user() } else { row };
+                    m = m.item(row.on_click(move |_, window, cx| e.update(cx, |t, cx| t.callout_insert(&token, window, cx))));
                 }
                 m
             })
@@ -648,5 +656,30 @@ impl DrawingEditor {
     pub(crate) fn callout_centre_state(&self, cx: &App) -> Option<(String, Option<usize>, Option<String>)> {
         let d = self.callout_dlg.as_ref()?;
         Some((d.inputs[CENTRE].read(cx).value().to_string(), d.focused, d.shown.clone()))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{SIZES, token_label};
+    use noshape_model::drawing::CalloutBorder;
+
+    /// Live2 hm1231-drw-look-deja: the Callout dialog with the account in German and in Japanese.
+    #[test]
+    fn the_callouts_words_are_lives_in_german_and_japanese() {
+        if !noshape_ui_test_support::run_alone(module_path!(), "the_callouts_words_are_lives_in_german_and_japanese", None) {
+            return;
+        }
+        let tr = crate::i18n::tr;
+        let borders = |of: &[CalloutBorder]| of.iter().map(|b| tr(b.name())).collect::<Vec<_>>();
+        let shapes = [CalloutBorder::Diamond, CalloutBorder::Flag, CalloutBorder::Hexagon, CalloutBorder::Octagon, CalloutBorder::SplitCircle, CalloutBorder::SquareCircle];
+        crate::i18n::set_current("de");
+        assert_eq!((token_label("Table", "Item No."), token_label("Part", "Part number")), ("Tabelle: Item No.".into(), "Bauteil: Bauteilnummer".into()));
+        assert_eq!(borders(&shapes), ["Diamant", "Kennzeichnung", "Hexagon", "Oktagon", "Geteilter Kreis", "Quadrat - Kreis"]);
+        assert_eq!((tr(SIZES[0].1), tr("Part property")), ("Enger Rahmen".into(), "Bauteil-Eigenschaft".into()));
+        crate::i18n::set_current("ja");
+        assert_eq!(token_label("Table", "Item No."), "テーブル: Item No.");
+        assert_eq!(borders(&shapes), ["ひし形", "フラグ", "六角形", "八角形", "円を分割", "正方形円"]);
+        assert_eq!((tr(SIZES[0].1), tr("Part property")), ("タイトフィット".into(), "パーツのプロパティ".into()));
     }
 }
