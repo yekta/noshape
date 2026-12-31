@@ -377,6 +377,10 @@ fn moves_active_sheet_metal(ev: &EvalCtx) -> bool {
     ev.resolve_faces(ev.query("moveFaces")).into_iter().any(|(b, _)| active(b))
 }
 
+fn tag_naming_empty_fields(ev: &mut EvalCtx) -> FResult<()> {
+    tag(ev).map_err(|e| crate::regen::features::frames::blame_empty_tag_fields(ev, e))
+}
+
 /// Finish flex PCB model: std's pcbEnd marks the bends as unfolded, which the rebuild of the part doesn't read, so our
 /// own Unfold flattens them once std has finished (and rebuilt) the part. A selection std refuses goes to std as it is.
 fn finish_pcb(ev: &mut EvalCtx) -> FResult<()> {
@@ -472,6 +476,9 @@ macro_rules! std_features {
             }
             if type_id == "pcbEnd" {
                 return Some(finish_pcb);
+            }
+            if type_id == "tag" {
+                return Some(tag_naming_empty_fields);
             }
             Some(match type_id {
                 $($name => $f,)*

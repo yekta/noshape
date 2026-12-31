@@ -1370,9 +1370,23 @@ pub fn cutlist(ev: &mut EvalCtx) -> FResult<()> {
     super::refgeom::make_composite(ev, &frames, false, 0)
 }
 
+/// Tag's error with the empty fields live marks (hm1228-ps-tag-emptyred), which std doesn't name: a Frame's Sketch
+/// profile, both parts of a Form.
+pub fn blame_empty_tag_fields(ev: &EvalCtx, mut e: FeatureError) -> FeatureError {
+    let fields: &[_] = if ev.is("tagPurpose", "FRAME") { &["sketch"] } else { &["positivePart", "negativePart"] };
+    if fields.iter().all(|f| ev.query(f).is_empty()) {
+        e.faulty.extend(fields);
+    }
+    e
+}
+
 /// Tag: metadata only (profile tags are read by name from the sketch). Form
 /// tags record the form tool in the context for sheet metal Form.
 pub fn tag(ev: &mut EvalCtx) -> FResult<()> {
+    tag_as_std(ev).map_err(|e| blame_empty_tag_fields(ev, e))
+}
+
+fn tag_as_std(ev: &mut EvalCtx) -> FResult<()> {
     let sketch_of = |r: &Reference| match r {
         Reference::Sketch(f) | Reference::Feature(f) => Some(*f),
         Reference::SketchEntity { sketch, .. } | Reference::SketchRegion { sketch, .. } => Some(*sketch),
