@@ -928,7 +928,7 @@ fn version_dialog_title_w(lead: &str, name: &str, width: f32) -> AnyElement {
 fn title_words(lead: &str, name: &str) -> Vec<AnyElement> {
     let pal = p();
     vec![
-        noshape_ui::modal_word(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::regular()).text_color(pal.text_muted), true).when(noshape_ui::floating(), |d| d.flex_none()).child(lead.to_string()).into_any_element(),
+        noshape_ui::modal_word(div().debug_selector(|| "dialog-title-lead".into()).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::regular()).text_color(pal.text_muted), true).when(noshape_ui::floating(), |d| d.flex_none()).child(lead.to_string()).into_any_element(),
         noshape_ui::modal_word(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::semibold()).text_color(pal.text), false).map(noshape_ui::one_line).child(crate::ui::user_text(name.to_string())).into_any_element(),
     ]
 }
@@ -985,7 +985,7 @@ fn open_publish_dialog(doc: Entity<DocModel>, id: Option<noshape_store::VersionI
     let ready = !checks.is_empty() && checks.iter().all(|(_, ok)| *ok);
     window.open_dialog(cx, move |dialog, _, cx| {
         let (doc, key) = (doc.clone(), key.clone());
-        let pal = p();
+        let (pal, new) = (p(), noshape_ui::floating());
         let rows = checks.iter().map(|(text, ok)| {
             let mark = if *ok {
                 div().size(noshape_ui::length::glyph_lg()).flex_none().text_color(noshape_ui::role::success_fill()).child(gpui_kit::component::Icon::empty().data(os::plain(os::GLYPH_CHECK_BOLD, 16.)).size(noshape_ui::length::glyph_lg()))
@@ -998,15 +998,22 @@ fn open_publish_dialog(doc: Entity<DocModel>, id: Option<noshape_store::VersionI
             .title(version_dialog_title_w("Publish custom features and tables at", &name, 598.))
             .child(
                 v_flex()
-                    .px(noshape_ui::room(15.))
+                    .px(if new { px(noshape_ui::t().modal.pad) + noshape_ui::text_inset() } else { noshape_ui::room(15.) })
                     // The kit leaves 8 px under the title.
                     .pt(noshape_ui::room(4.))
                     .pb(noshape_ui::room(9.))
                     .text_size(noshape_ui::text_step(14.))
                     .line_height(noshape_ui::text_line(21.))
                     .text_color(pal.text)
-                    .child(div().child("Let searches for published FeatureScript find this version's custom features and tables."))
-                    .child(v_flex().mt(noshape_ui::room(9.)).pl(noshape_ui::room(7.)).child(div().h(noshape_ui::text_line(22.)).pl(noshape_ui::room(3.)).font_weight(noshape_ui::bold()).child("Requirements to publish:")).children(rows)),
+                    .child(div().debug_selector(|| "publish-words".into()).child("Let searches for published FeatureScript find this version's custom features and tables."))
+                    .child(
+                        v_flex()
+                            .debug_selector(|| "publish-list".into())
+                            .mt(noshape_ui::room(9.))
+                            .when(!new, |d| d.pl(noshape_ui::room(7.)))
+                            .child(div().h(noshape_ui::text_line(22.)).when(!new, |d| d.pl(noshape_ui::room(3.))).font_weight(noshape_ui::bold()).child("Requirements to publish:"))
+                            .children(rows),
+                    ),
             )
             .footer(
                 os::modal_footer()

@@ -709,3 +709,17 @@ fn in_the_new_look_close_stands_over_the_search_fields_arrow(cx: &mut TestAppCon
     let (close, arrow) = (bounds(cx, window, "hist-close"), bounds(cx, window, "hist-filter-caret"));
     assert_eq!(close.center().x, arrow.center().x, "Close {close:?}, the arrow {arrow:?}");
 }
+
+#[gpui::test]
+fn in_the_new_look_publishs_texts_start_under_its_title(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_publishs_texts_start_under_its_title", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, _view, doc) = panel(cx, "publish-texts");
+    cx.update_window(window, |_, w, cx| super::open_publish_dialog(doc.clone(), None, w, cx)).unwrap();
+    draw(cx, window);
+    let title = bounds(cx, window, "dialog-title-lead").left();
+    for id in ["publish-words", "publish-list"] {
+        assert_eq!(bounds(cx, window, id).left(), title, "{id}");
+    }
+}
