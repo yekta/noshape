@@ -1014,3 +1014,7 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
 - **SHELL-WALL-CUT-SQUARE-5267 (lead, 2026-12-31).** core-second may change bop-pairs-gpf-5267's Shell 4 (Part 6, and its copies in Mirror 9 and Linear pattern 5) from
   13,198.5581 to 13,205.7863 mm³ (25 → 23 faces): main ends one wall square instead of flat in the opened face's plane; the missing wedge is 7.23 mm³ by hand, and main's wall is
   0.176 mm at its thinnest where 1 mm was asked (bool's measurements; not compared with live). This part only.
+- **SHELL-5267-SLOWER (lead, 2026-12-31).** core-second may land although the same Shell 4 then takes 17.4–18.8 s instead of 9.6–10.3 s (processor time, in turns; the slabs way
+  works about 15 s and fails, the sheets way then builds it in 2 s). Main's body there was wrong, so the speed rule doesn't stop it. This Shell only, and only on main: 18.8 s is too near the
+  Shell's 30 s limit, past which a right part turns into an error. Before 0.4.127 is cut either it is back to main's time (+20 % at most), or it is shown to build with the limit set to 20 s.
+  Trying sheets first must be limited to this kind of opening and may not slow any of the 13 Shells of SHELL-SHEETS-TRIED-FIRST-SLOWER or others.
