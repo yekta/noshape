@@ -2,7 +2,6 @@
 //! entity selected, and what a drag shows while the button is held.
 
 use super::*;
-use crate::drawing_view::{DRAWING_HOVER, DRAWING_SELECTED};
 use noshape_render::state;
 
 /// The look `s` gets with `sel` selected and `hover` under the pointer: (a tan label box, an orange one, an on-top
@@ -16,7 +15,7 @@ fn look(cx: &mut TestAppContext, editor: &Entity<DrawingEditor>, s: Sel, sel: &[
             let scene = e.build_scene();
             let boxed = |c: u32| scene.instances.iter().any(|i| i.layer == -4 && i.color == crate::theme::lin(c));
             let flags = e.picks_of(s).iter().fold(0, |f, p| f | scene.states.get(*p as usize).copied().unwrap_or(0));
-            (boxed(DRAWING_HOVER), boxed(DRAWING_SELECTED), scene.instances.iter().any(|i| i.layer == 20), flags)
+            (boxed(crate::drawing_view::sheet_marks().hover.hex()), boxed(crate::drawing_view::sheet_marks().selected.hex()), scene.instances.iter().any(|i| i.layer == 20), flags)
         })
     })
 }
@@ -92,7 +91,7 @@ fn hovering_another_entity_keeps_a_selected_views_orange(cx: &mut TestAppContext
             let edges = picks.iter().filter(|p| scene.states.get(**p as usize).is_some_and(|f| f & state::SELECTED != 0)).count();
             (e.view_frames(), edges, picks.len())
         });
-        assert_eq!(frames, vec![(view, DRAWING_SELECTED)], "{name} hovered: the view's orange frame");
+        assert_eq!(frames, vec![(view, crate::drawing_view::sheet_marks().selected.hex())], "{name} hovered: the view's orange frame");
         assert!(edges > 0 && edges + 2 >= lit, "{name} hovered: the view's edges orange ({edges} of {lit})");
     }
 }
@@ -122,7 +121,7 @@ fn a_dragged_view_is_drawn_orange_while_the_button_is_held(cx: &mut TestAppConte
         }));
     });
     let (frames, orange, all) = during.borrow_mut().take().expect("looked during the drag");
-    assert_eq!(frames, vec![(pl.id, DRAWING_SELECTED)], "while dragged: the orange frame");
+    assert_eq!(frames, vec![(pl.id, crate::drawing_view::sheet_marks().selected.hex())], "while dragged: the orange frame");
     assert!(all > 0 && orange == all, "while dragged: every edge orange ({orange} of {all})");
     assert!(cx.update(|cx| editor.read(cx).selection.is_empty()), "released: not selected");
 }
@@ -146,7 +145,7 @@ fn a_dragged_dimension_is_plain_and_hovered_again_on_release(cx: &mut TestAppCon
         *d.borrow_mut() = Some(cx.update(|cx| {
             let e = ed.read(cx);
             let scene = e.build_scene();
-            let boxed = scene.instances.iter().any(|i| i.layer == -4 && (i.color == crate::theme::lin(DRAWING_HOVER) || i.color == crate::theme::lin(DRAWING_SELECTED)));
+            let boxed = scene.instances.iter().any(|i| i.layer == -4 && (i.color == crate::theme::lin(crate::drawing_view::sheet_marks().hover.hex()) || i.color == crate::theme::lin(crate::drawing_view::sheet_marks().selected.hex())));
             let flags = e.picks_of(dim).iter().fold(0, |f, p| f | scene.states.get(*p as usize).copied().unwrap_or(0));
             (e.dragging_annotation_id(), boxed, flags)
         }));
@@ -161,7 +160,7 @@ fn a_dragged_dimension_is_plain_and_hovered_again_on_release(cx: &mut TestAppCon
         b.geometry.texts.iter().find(|t| picks.contains(&t.pick)).expect("its text").pos
     });
     assert_eq!(lit_at(cx, window, &editor, now), Some(dim), "the pointer on the released text lights it");
-    let tan = cx.update(|cx| editor.read(cx).build_scene().instances.iter().any(|i| i.layer == -4 && i.color == crate::theme::lin(DRAWING_HOVER)));
+    let tan = cx.update(|cx| editor.read(cx).build_scene().instances.iter().any(|i| i.layer == -4 && i.color == crate::theme::lin(crate::drawing_view::sheet_marks().hover.hex())));
     assert!(tan, "released, the pointer on it: the tan hover look");
     assert!(cx.update(|cx| editor.read(cx).selection.is_empty()), "released: not selected");
     lit_at(cx, window, &editor, [5.0, 5.0]);
@@ -394,7 +393,7 @@ fn a_view_label_hovers_with_two_grips_and_a_click_takes_it_alone(cx: &mut TestAp
     let looks = |cx: &mut TestAppContext| cx.update(|cx| {
         let e = editor.read(cx);
         let scene = e.build_scene();
-        let boxed = scene.instances.iter().any(|i| i.layer == -4 && i.color == crate::theme::lin(DRAWING_SELECTED));
+        let boxed = scene.instances.iter().any(|i| i.layer == -4 && i.color == crate::theme::lin(crate::drawing_view::sheet_marks().selected.hex()));
         let grips = scene.instances.iter().any(|i| i.layer == 22);
         (boxed, grips, e.view_frames().iter().any(|f| f.0 == detail))
     });

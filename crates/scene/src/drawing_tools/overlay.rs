@@ -168,6 +168,9 @@ mod vivid_tests {
     /// Live drw-dims-1123 INDEX: the point tools' vertex is a saturated disc in a light rim, other tools' the D21 disc.
     #[test]
     fn a_vivid_disc_is_saturated_in_a_light_rim() {
+        if !crate::in_classic::in_classic(module_path!(), "a_vivid_disc_is_saturated_in_a_light_rim") {
+            return;
+        }
         let o = Overlay { marks: vec![([1.0, 2.0], SnapMark::VividDisc, 0.0), ([3.0, 4.0], SnapMark::Disc, 0.0), ([5.0, 6.0], SnapMark::PickedDisc, 0.0)], ..Default::default() };
         let (_, p) = o.to_render([0, 0, 0, 255]);
         let colours: Vec<([u8; 4], f32)> = p.points.iter().map(|q| (q.color, q.size)).collect();

@@ -463,7 +463,7 @@ fn esc_on_a_selected_view_under_the_pointer_leaves_its_hover_frame(cx: &mut Test
     draw(cx, window);
     let (sel, frames) = cx.update(|cx| (editor.read(cx).selection.clone(), editor.read(cx).view_frames()));
     assert!(sel.is_empty(), "Esc drops the selection");
-    assert_eq!(frames, vec![(view, crate::drawing_view::DRAWING_HOVER)], "the tan hover frame at once");
+    assert_eq!(frames, vec![(view, crate::drawing_view::sheet_marks().hover.hex())], "the tan hover frame at once");
 }
 
 /// qa 11-19 walk: after a Table's ✓ its placement's alignment line and ✕ went on being drawn, the pointer elsewhere.
@@ -661,7 +661,8 @@ fn a_hovered_view_is_framed_in_tan_and_a_click_turns_its_edges_orange(cx: &mut T
     SUGGESTED.set(true);
     let (window, editor) = drawing(cx, "feel-colours");
     real_sheet(cx, window, &editor);
-    assert_eq!((crate::drawing_view::DRAWING_HOVER, crate::drawing_view::DRAWING_SELECTED), (0xccb292, 0xcc925c), "live's tan and orange");
+    let classic = &noshape_scene::palette::shipped("classic-light").expect("Classic").view3d.sheet;
+    assert_eq!((classic.hover.hex(), classic.selected.hex(), classic.related.hex()), (0xccb292, 0xcc925c, 0x90cef1), "live's tan, orange and light blue");
     let pl = cx.update(|cx| editor.read(cx).built.as_ref().and_then(|b| b.placements.first().copied())).expect("a view");
     let inside = [(pl.min[0] + pl.max[0]) / 2.0, (pl.min[1] + pl.max[1]) / 2.0];
     let flags = |cx: &mut TestAppContext, flag: u32| {
@@ -679,36 +680,35 @@ fn a_hovered_view_is_framed_in_tan_and_a_click_turns_its_edges_orange(cx: &mut T
     let (hovered, all) = flags(cx, state::HOVER);
     assert!(all > 0 && hovered == 0, "the hovered view's edges stay as they are (its frame shows): {hovered} of {all}");
     let frames = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).view_frames());
-    assert_eq!(frames(cx), vec![(pl.id, crate::drawing_view::DRAWING_HOVER)], "the hovered view framed in tan");
+    assert_eq!(frames(cx), vec![(pl.id, crate::drawing_view::sheet_marks().hover.hex())], "the hovered view framed in tan");
     let sel = click_at(cx, window, &editor, inside, Modifiers::default());
     assert!(sel.iter().any(|s| view_of(&Some(*s)) == Some(pl.id)), "the click selects the view: {sel:?}");
     let (selected, all) = flags(cx, state::SELECTED);
     assert_eq!(selected, all, "every edge of the view in the selection colour");
     // Live's reader: VIEW right after the click (the selection frame), EDGE once the pointer moves on it (tan).
-    assert_eq!(frames(cx), vec![(pl.id, crate::drawing_view::DRAWING_SELECTED)], "the pointer still where it clicked: the selection frame");
+    assert_eq!(frames(cx), vec![(pl.id, crate::drawing_view::sheet_marks().selected.hex())], "the pointer still where it clicked: the selection frame");
     lit_at(cx, window, &editor, [inside[0] + 0.5, inside[1]]);
-    assert_eq!(frames(cx), vec![(pl.id, crate::drawing_view::DRAWING_HOVER)], "moved on the selected view: framed in tan");
+    assert_eq!(frames(cx), vec![(pl.id, crate::drawing_view::sheet_marks().hover.hex())], "moved on the selected view: framed in tan");
     lit_at(cx, window, &editor, [5.0, 5.0]);
     assert_eq!(flags(cx, state::HOVER).0, 0, "off the view: nothing lit");
-    assert_eq!(frames(cx), vec![(pl.id, crate::drawing_view::DRAWING_SELECTED)], "off it, the selected view framed in orange");
+    assert_eq!(frames(cx), vec![(pl.id, crate::drawing_view::sheet_marks().selected.hex())], "off it, the selected view framed in orange");
     cx.update(|cx| editor.update(cx, |e, _| e.selection.clear()));
     assert!(frames(cx).is_empty(), "nothing selected or hovered: no frame");
     // Clicked on one of its edges (live drw-edge-view-hover-matrix e1, EDGE): the edge stays hovered, the frame tan.
     let on_edge = (0..400).map(|i| [inside[0] - i as f64 * 0.25, inside[1]]).find(|p| matches!(lit_at(cx, window, &editor, *p), Some(Sel::Edge(v, _)) if v == pl.id)).expect("an edge left of the centre");
     click_at(cx, window, &editor, on_edge, Modifiers::default());
-    assert_eq!(frames(cx), vec![(pl.id, crate::drawing_view::DRAWING_HOVER)], "clicked on an edge: the hover frame");
+    assert_eq!(frames(cx), vec![(pl.id, crate::drawing_view::sheet_marks().hover.hex())], "clicked on an edge: the hover frame");
     // (Live drw-hover-1122 s-edge: the edge's click selects the whole view, framed in orange once the pointer leaves.)
     let (selected, all) = flags(cx, state::SELECTED);
     assert_eq!(selected, all, "an edge's click: every edge of the view selected");
     lit_at(cx, window, &editor, [5.0, 5.0]);
-    assert_eq!(frames(cx), vec![(pl.id, crate::drawing_view::DRAWING_SELECTED)], "the pointer gone: framed in orange");
+    assert_eq!(frames(cx), vec![(pl.id, crate::drawing_view::sheet_marks().selected.hex())], "the pointer gone: framed in orange");
 }
 
 /// Live drw/dact-aa-d3, behaviours "drawing Dimension tool": with the Dimension tool a view's edge lights alone, in
 /// orange, 2 px solid and antialiased as every highlighted drawing line (live dh0, dsel3); Select keeps tan.
 #[gpui::test]
 fn the_dimension_tool_lights_a_hovered_edge_alone_in_orange(cx: &mut TestAppContext) {
-    use crate::drawing_view::{DRAWING_HOVER, DRAWING_SELECTED};
     use noshape_render::state;
     use noshape_scene::drawing_tools::{DimTool, Tool};
     SUGGESTED.set(true);
@@ -736,14 +736,14 @@ fn the_dimension_tool_lights_a_hovered_edge_alone_in_orange(cx: &mut TestAppCont
     assert!(matches!(lit, Some(Sel::Edge(..))), "the Dimension tool lights the edge: {lit:?}");
     let (hovered, style) = look(cx);
     assert_eq!(hovered, 1, "the edge alone, not its view");
-    assert_eq!(style.hover_color, crate::theme::lin(DRAWING_SELECTED), "in orange");
+    assert_eq!(style.hover_color, crate::theme::lin(crate::drawing_view::sheet_marks().selected.hex()), "in orange");
     assert_eq!(style.lit_line_px, 3.0, "2 px solid with an antialiased pixel each side");
     cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Select, cx)));
     draw(cx, window);
     let lit = lit_at(cx, window, &editor, mid);
     assert!(view_of(&lit).is_some(), "Select: the edge stands for its view: {lit:?}");
     let (hovered, style) = look(cx);
-    assert_eq!((hovered, style.hover_color), (0, crate::theme::lin(DRAWING_HOVER)), "Select: the view's tan frame, its edges as they are");
+    assert_eq!((hovered, style.hover_color), (0, crate::theme::lin(crate::drawing_view::sheet_marks().hover.hex())), "Select: the view's tan frame, its edges as they are");
 }
 
 /// Live2 place-1118: placing a one-edge dimension (ANSI), its value follows the pointer along the line, inside the
@@ -1820,7 +1820,9 @@ fn a_tool_started_over_a_sections_hatch_keeps_its_change_and_over_a_placed_weld_
 /// 341 px and then scrolls (ANSI's 9 rows 272 px, General's 31 at 341).
 #[gpui::test]
 fn the_hatch_pattern_list_opens_under_its_field_and_scrolls_past_341_px(cx: &mut TestAppContext) {
-    for (standard, height) in [(0, 272.), (2, 341.)] {
+    let new = noshape_ui::floating();
+    let (gap, ansi, general) = if new { (4., 294., 345.) } else { (1., 272., 341.) };
+    for (standard, height) in [(0, ansi), (2, general)] {
         let (window, editor) = drawing(cx, &format!("feel-hatch-list-{standard}"));
         cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_hatch_dialog(None, w, cx))).unwrap();
         cx.update(|cx| {
@@ -1837,7 +1839,9 @@ fn the_hatch_pattern_list_opens_under_its_field_and_scrolls_past_341_px(cx: &mut
         draw(cx, window);
         // (The bounds inside its 1 px border.)
         let list = cx.update(|cx| crate::os_menu::open_bounds(cx)).expect("the list open").dilate(px(1.));
-        assert!((f32::from(list.top() - field.bottom()) - 1.).abs() < 0.5 && (list.left() - field.left()).abs() < px(0.5), "1 px under the field: {list:?} / {field:?}");
+        // New: a list with no room under or over its field stands beside it.
+        let (away, along) = if new && standard == 2 { (list.left() - field.right(), list.top() - field.top()) } else { (list.top() - field.bottom(), list.left() - field.left()) };
+        assert!((f32::from(away) - gap).abs() < 0.5 && along.abs() < px(0.5), "{gap} px from the field: {list:?} / {field:?}");
         assert!((f32::from(list.size.width) - 190.).abs() < 0.5, "190 px wide: {list:?}");
         assert!((f32::from(list.size.height) - height).abs() < 0.5, "standard {standard}: {height} px tall: {list:?}");
     }
@@ -2001,14 +2005,14 @@ fn edit_detail_hides_the_connected_line_and_shows_the_circles_handles(cx: &mut T
     }));
     let (window, editor) = drawing(cx, "feel-detail-edit-connected");
     let detail = cx.update(|cx| editor.read(cx).current_sheet().views.iter().find(|v| matches!(v.kind, noshape_model::drawing::ViewKind::Detail { .. })).map(|v| v.id).expect("the detail"));
-    const BLUE: [u8; 4] = [144, 206, 241, 255];
+    let related_mark = crate::drawing_view::sheet_marks().related.rgb8();
     let look = |cx: &mut TestAppContext| {
         cx.update(|cx| {
             let e = editor.read(cx);
             let b = e.built.clone().expect("built");
             let mut o = crate::drawing_scene::Overlay::default();
             e.detail_circle_overlay(&mut o);
-            (e.hidden_lines(&b).len(), o.dots.iter().filter(|(_, k)| *k == BLUE).count())
+            (e.hidden_lines(&b).len(), o.dots.iter().filter(|(_, k)| *k == related_mark).count())
         })
     };
     draw(cx, window);
@@ -2090,7 +2094,7 @@ fn a_holes_centre_mark_lights_from_its_circle_and_a_press_there_drags_the_view(c
         e.picks_of(mark).iter().filter(|p| scene.states.get(**p as usize).is_some_and(|s| *s & noshape_render::state::HOVER != 0)).count()
     });
     assert!(hovered_arms > 0, "hovered in the selected view: the arms tan");
-    assert_eq!(frames(cx), vec![(view, crate::drawing_view::DRAWING_SELECTED)], "hovered in the selected view: the view's orange frame");
+    assert_eq!(frames(cx), vec![(view, crate::drawing_view::sheet_marks().selected.hex())], "hovered in the selected view: the view's orange frame");
     assert_eq!(cx.update(|cx| editor.read(cx).selection.clone()), vec![Sel::View(view)], "the view stays selected");
     lit_at(cx, window, &editor, [5.0, 5.0]);
     cx.update(|cx| editor.update(cx, |e, _| e.selection.clear()));
@@ -2902,7 +2906,6 @@ fn a_crop_spline_is_drawn_open_and_closes_within_6_px_of_its_first_point(cx: &mu
 /// Live drw-hover-1122: a hovered or selected centerline keeps its dashes in tan / orange, as many pieces as drawn plain.
 #[gpui::test]
 fn a_lit_centerline_stays_dashed(cx: &mut TestAppContext) {
-    use crate::drawing_view::{DRAWING_HOVER, DRAWING_SELECTED};
     use noshape_model::drawing::{Annotation, AnnotationKind};
     SUGGESTED.set(true);
     let (window, editor) = drawing(cx, "feel-centerline-dashed");
@@ -2920,7 +2923,7 @@ fn a_lit_centerline_stays_dashed(cx: &mut TestAppContext) {
         let picks = e.picks_of(Sel::Annotation(id));
         let g = &b.geometry;
         let plain: usize = g.lines.iter().enumerate().filter(|(_, l)| picks.contains(&l.pick)).map(|(i, l)| noshape_model::drawing::sheet::dash(&l.points, l.closed, &g.line_pen(i).1, g.line_dash_phase(i)).len()).sum();
-        (plain, e.tinted_pieces(&b, &picks, DRAWING_HOVER).len(), e.tinted_pieces(&b, &picks, DRAWING_SELECTED).len())
+        (plain, e.tinted_pieces(&b, &picks, crate::drawing_view::sheet_marks().hover.hex()).len(), e.tinted_pieces(&b, &picks, crate::drawing_view::sheet_marks().selected.hex()).len())
     });
     assert!(plain > 2, "the centerline is dashed: {plain} pieces");
     assert_eq!(hovered, plain, "hovered: the same dashes");
@@ -3464,8 +3467,8 @@ fn drawing_keys_as_lives_shortcut_sweep(cx: &mut TestAppContext) {
         assert!(e.measure.is_some() && e.selection.is_empty() && e.status.is_none(), "[: Measure on, selection cleared, no bubble");
     });
     let panel = VisualTestContext::from_window(window, cx).debug_bounds("dr-measure-panel").expect("the Measure panel");
-    let canvas = cx.update(|cx| editor.read(cx).bounds);
-    assert!((panel.left() - canvas.left()).abs() < px(0.5) && (panel.top() - canvas.top()).abs() < px(0.5), "top left: {panel:?} in {canvas:?}");
+    let (canvas, left) = cx.update(|cx| (editor.read(cx).bounds, px(editor.read(cx).dialog_left())));
+    assert!((panel.left() - canvas.left() - left).abs() < px(0.5) && (panel.top() - canvas.top()).abs() < px(0.5), "top left: {panel:?} in {canvas:?}");
     // Its readout (live2 wake-1118 mu-mm-edge-*.png): a 40 mm edge on a millimetre drawing reads "40.00 mm", "1.57 in"
     // in Inches; Show dual unit adds "[1.575 in]" to either; Feet reads a foot as "1.00 ft"; a line lists as "Line 1".
     cx.update(|cx| {
@@ -3862,13 +3865,13 @@ fn a_cutting_line_hovered_frames_its_section_blue_and_its_body_does_not_drag(cx:
         assert_eq!(e.hovered_cut_line(), Some(section), "the cutting line under the pointer");
         e.view_frames()
     });
-    assert_eq!(frames, vec![(section, 0x90cef1)], "its section framed light blue");
+    assert_eq!(frames, vec![(section, crate::drawing_view::sheet_marks().related.hex())], "its section framed light blue");
     // Live2 recheck-1119: tan grips at both ends of each arrow, a light-blue one on the line where it follows the
     // view, the arrows and letters tan; with the parent selected the grips alone.
-    const BLUE: [u8; 4] = [0x90, 0xce, 0xf1, 255];
+    let related_mark = crate::drawing_view::sheet_marks().related.rgb8();
     let looks = |cx: &mut TestAppContext| cx.update(|cx| {
         let l = editor.read(cx).cut_line_looks();
-        (l.lit.len(), l.grips.iter().filter(|g| g.1 != BLUE).count(), l.grips.iter().filter(|g| g.1 == BLUE).map(|g| g.0).collect::<Vec<_>>(), l.ink.indices.len())
+        (l.lit.len(), l.grips.iter().filter(|g| g.1 != related_mark).count(), l.grips.iter().filter(|g| g.1 == related_mark).map(|g| g.0).collect::<Vec<_>>(), l.ink.indices.len())
     });
     let (lit, tan, blue, ink) = looks(cx);
     assert!(lit > 0 && ink > 0, "the line, its arrows and letters tan");
@@ -4804,7 +4807,6 @@ fn a_title_block_click_keeps_a_selected_view(cx: &mut TestAppContext) {
 /// the pointer on it, its edges plain, and the parent is no longer lit (live s06).
 #[gpui::test]
 fn a_just_placed_view_is_lit_under_the_pointer(cx: &mut TestAppContext) {
-    use crate::drawing_view::{DRAWING_HOVER, DRAWING_SELECTED};
     use noshape_render::state;
     SUGGESTED.set(false);
     let (window, editor) = drawing(cx, "feel-place-lit");
@@ -4849,13 +4851,13 @@ fn a_just_placed_view_is_lit_under_the_pointer(cx: &mut TestAppContext) {
     click_sheet(cx, window, &editor, base_at);
     let base = drawn(cx, 1)[0];
     assert!(cx.update(|cx| editor.read(cx).selection.is_empty()), "not selected");
-    assert_eq!(frames(cx), vec![(base, DRAWING_SELECTED)], "the new view framed in orange under the pointer");
+    assert_eq!(frames(cx), vec![(base, crate::drawing_view::sheet_marks().selected.hex())], "the new view framed in orange under the pointer");
     let (on, all) = lit(cx, base, state::SELECTED);
     assert!(all > 0 && on == all, "its edges orange: {on} of {all}");
     let below = [base_at[0], base_at[1] - 90.0];
     click_sheet(cx, window, &editor, below);
     let projected = drawn(cx, 2).into_iter().find(|id| *id != base).expect("the projected view");
-    assert_eq!(frames(cx), vec![(projected, DRAWING_HOVER)], "the placed projected view framed in tan, the parent no longer");
+    assert_eq!(frames(cx), vec![(projected, crate::drawing_view::sheet_marks().hover.hex())], "the placed projected view framed in tan, the parent no longer");
     assert_eq!(lit(cx, projected, state::SELECTED | state::HOVER).0, 0, "its edges plain");
     assert_eq!(lit(cx, base, state::SELECTED | state::HOVER).0, 0, "the parent plain");
 }
@@ -4894,7 +4896,6 @@ fn a_dimension_placed_on_an_edge_leaves_no_dots_on_its_ends(cx: &mut TestAppCont
 /// arrowhead, not the tan overlay.
 #[gpui::test]
 fn a_hovered_balloon_keeps_its_leader_black(cx: &mut TestAppContext) {
-    use crate::drawing_view::{DRAWING_HOVER, DRAWING_SELECTED};
     SUGGESTED.set(true);
     SETUP.set(Some(|ctx, dw| {
         let g = call(ctx, "drawing_get", json!({ "drawing": dw }));
@@ -4911,7 +4912,7 @@ fn a_hovered_balloon_keeps_its_leader_black(cx: &mut TestAppContext) {
         let (b, picks) = (e.built.clone().expect("built"), e.picks_of(Sel::Annotation(a.id)));
         let leader: Vec<Vec<[f64; 2]>> = b.geometry.leader_paths.iter().filter(|(id, ..)| *id == a.id).map(|(_, _, p)| p.points.clone()).collect();
         let lines = |c: u32| e.tinted_lines(&b, &picks, c).into_iter().map(|(_, l)| l.points.clone()).collect::<Vec<_>>();
-        let (hovered, selected) = (lines(DRAWING_HOVER), lines(DRAWING_SELECTED));
+        let (hovered, selected) = (lines(crate::drawing_view::sheet_marks().hover.hex()), lines(crate::drawing_view::sheet_marks().selected.hex()));
         let ring = hovered.iter().any(|l| l.len() > 8);
         (hovered, selected, leader, ring)
     });
@@ -4938,7 +4939,7 @@ fn a_hovered_balloon_keeps_its_leader_black(cx: &mut TestAppContext) {
             let scene = e.build_scene();
             let texts: Vec<u32> = b.geometry.texts.iter().filter(|t| picks.contains(&t.pick)).map(|t| t.pick).collect();
             let lit = texts.iter().any(|p| scene.states.get(*p as usize).is_some_and(|s| s & noshape_render::scene::state::SELECTED != 0));
-            (scene.instances.iter().any(|i| i.layer == -4 && i.color == crate::theme::lin(DRAWING_SELECTED)), lit)
+            (scene.instances.iter().any(|i| i.layer == -4 && i.color == crate::theme::lin(crate::drawing_view::sheet_marks().selected.hex())), lit)
         })
     });
     assert_eq!((boxed, text_lit), (true, false), "an orange box behind a black number");
@@ -5694,7 +5695,7 @@ fn a_dragged_leader_end_lights_the_edge_it_lands_on(cx: &mut TestAppContext) {
     });
     // N: the hovered note's text has no tan box behind it.
     assert_eq!(lit_at(cx, window, &editor, text), Some(Sel::Annotation(id)), "the text lights its note");
-    let tan_box = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).build_scene().instances.iter().any(|i| i.layer == -4 && i.color == crate::theme::lin(0xccb292)));
+    let tan_box = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).build_scene().instances.iter().any(|i| i.layer == -4 && i.color == crate::theme::lin(crate::drawing_view::sheet_marks().hover.hex())));
     assert!(!tan_box(cx), "a hovered note with a leader: no tan box behind its text");
     assert_eq!(click_at(cx, window, &editor, text, Modifiers::default()), vec![Sel::Annotation(id)], "a click selects it");
     // L: its leader's end dragged onto another edge.
@@ -6251,7 +6252,6 @@ fn the_same_pick_twice_stays_picked(cx: &mut TestAppContext) {
 /// Line to line angular, Point to line, Line to line and Radial tan, as Select does.
 #[gpui::test]
 fn edge_hover_colour_follows_the_tool(cx: &mut TestAppContext) {
-    use crate::drawing_view::{DRAWING_HOVER, DRAWING_SELECTED};
     use noshape_scene::drawing_tools::DimTool;
     let (_window, editor) = drawing(cx, "feel-dims-hover-colour");
     let colour = |cx: &mut TestAppContext, tool: Tool| cx.update(|cx| editor.update(cx, |e, _| {
@@ -6260,14 +6260,14 @@ fn edge_hover_colour_follows_the_tool(cx: &mut TestAppContext) {
     }));
     let dim = |kind| Tool::Dimension { kind, picks: vec![] };
     for kind in [DimTool::Linear, DimTool::Diameter, DimTool::Point2, DimTool::Angle3] {
-        assert_eq!(colour(cx, dim(kind)), DRAWING_SELECTED, "{kind:?} orange");
+        assert_eq!(colour(cx, dim(kind)), crate::drawing_view::sheet_marks().selected.hex(), "{kind:?} orange");
     }
     for kind in [DimTool::Angle, DimTool::PointLine, DimTool::LineLine, DimTool::Radius] {
-        assert_eq!(colour(cx, dim(kind)), DRAWING_HOVER, "{kind:?} tan");
+        assert_eq!(colour(cx, dim(kind)), crate::drawing_view::sheet_marks().hover.hex(), "{kind:?} tan");
     }
-    assert_eq!(colour(cx, Tool::HoleCallout { circle: None }), DRAWING_SELECTED, "Hole callout orange");
-    assert_eq!(colour(cx, Tool::Gdt), DRAWING_SELECTED, "GD&T orange");
-    assert_eq!(colour(cx, Tool::Select), DRAWING_HOVER, "Select tan");
+    assert_eq!(colour(cx, Tool::HoleCallout { circle: None }), crate::drawing_view::sheet_marks().selected.hex(), "Hole callout orange");
+    assert_eq!(colour(cx, Tool::Gdt), crate::drawing_view::sheet_marks().selected.hex(), "GD&T orange");
+    assert_eq!(colour(cx, Tool::Select), crate::drawing_view::sheet_marks().hover.hex(), "Select tan");
 }
 
 /// Live drw-dims-1123 centerline.md: a 2 point circle centerline's click on a hole's circle takes the circle's top
@@ -6404,6 +6404,9 @@ mod states;
 /// filled the full 26 px, from their own indent; the hover is 25 px, from the arrow column's end, a reference's whole.
 #[gpui::test]
 fn the_sheets_panels_rows_fill_as_lives(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "the_sheets_panels_rows_fill_as_lives", crate::theme::set_dark) {
+        return;
+    }
     SUGGESTED.set(true);
     let (window, editor) = drawing(cx, "sheets-row-fill");
     real_sheet(cx, window, &editor);

@@ -127,7 +127,11 @@ fn version_rows_open_on_a_click_of_their_name_and_the_graph_column_opens_nothing
     assert_eq!(crate::ui_script::shown_tooltip().as_deref(), Some("Open version V1 block and routing curve"), "grown at ~2.3 s");
     let grown = VisualTestContext::from_window(window, cx).debug_bounds("placed-tooltip").expect("the tooltip");
     assert!((f32::from(grown.size.width) - 300.).abs() < 0.5, "300 px wide: {grown:?}");
-    assert!((f32::from(grown.top()) - (f32::from(tip.top()) - 13.)).abs() < 0.5, "its top 13 px up: {tip:?} -> {grown:?}");
+    if noshape_ui::floating() {
+        assert!((grown.center().y - tip.center().y).abs() < px(1.), "still centred on the row: {tip:?} -> {grown:?}");
+    } else {
+        assert!((f32::from(grown.top()) - (f32::from(tip.top()) - 13.)).abs() < 0.5, "its top 13 px up: {tip:?} -> {grown:?}");
+    }
     click(cx, window, point(v1.origin.x + px(40.), v1.origin.y + px(15.)), 1);
     assert_eq!(viewing(cx), None, "a click in the graph column opens nothing");
     click(cx, window, name, 1);
@@ -218,7 +222,7 @@ fn the_history_scrolls_as_one_under_a_pinned_header(cx: &mut TestAppContext) {
     if let Some(mv) = change {
         let row = VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(format!("hist-change c{mv}").into_boxed_str()));
         if let Some(row) = row {
-            assert_eq!(f32::from(row.size.height), 30., "a change row is 30 px");
+            assert_eq!(f32::from(row.size.height), if noshape_ui::floating() { super::change_h() } else { 30. }, "a change row's height");
         }
     }
 }
@@ -360,7 +364,9 @@ fn a_feature_only_in_the_base_reads_does_not_exist_in_target_beside_its_paramete
     let selected = cx.update(|cx| crate::compare_mode::ui_state(&doc, Some(tab), cx).unwrap()["selected"].clone());
     assert_eq!(selected, json!("Extrude 2"), "Extrude 2's row selected");
     let text = missing(cx).expect("the target's column says the feature is missing");
-    assert!(text.origin.x >= px(198.) && text.size.width > px(150.), "in the right-hand column (after the base's 197 px and the 1 px rule): {text:?}");
+    // (The base's 197 px and the 1 px rule.)
+    let base = if noshape_ui::floating() { crate::compare_mode::BASE_W } else { 198. };
+    assert!(text.origin.x >= px(base) && text.size.width > px(150.), "in the right-hand column: {text:?}");
     cx.update(|cx| crate::compare_mode::select_feature(&doc, None, cx));
     draw(cx, window);
     assert!(missing(cx).is_none(), "deselected");
@@ -502,7 +508,7 @@ fn the_branch_filter_shows_with_a_second_workspace_and_narrows_the_rows(cx: &mut
     draw(cx, window);
     draw(cx, window);
     let button = bounds(cx, window, "hist-branch-filter");
-    assert_eq!((f32::from(button.size.width), f32::from(button.size.height)), (43., 28.));
+    assert_eq!((f32::from(button.size.width), f32::from(button.size.height)), (43., f32::from(noshape_ui::item_height(28.))));
     assert_eq!(view.read_with(cx, |v, _| v.ui_branch_filter()), "Show all branches");
     let pick = |cx: &mut TestAppContext, item: &'static str| {
         let at = bounds(cx, window, "hist-branch-filter").center();

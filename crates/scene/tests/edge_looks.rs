@@ -4,6 +4,9 @@
 //! device pixel ratio 1 and 2; the profile is a pixel column across the top-front edge). The scene is built as the
 //! app builds it (`builder::build`, `with_highlights`).
 
+#[path = "../src/in_classic.rs"]
+mod in_classic;
+
 use glam::DVec2;
 use noshape_model::configuration::ConfigValues;
 use noshape_model::display::StudioDisplay;
@@ -240,6 +243,9 @@ fn print_outline_rows() {
 /// of the face pixel dark, #444648 #344046).
 #[test]
 fn a_curved_outline_at_rest_is_the_band_outside_the_face() {
+    if !in_classic::in_classic(module_path!(), "a_curved_outline_at_rest_is_the_band_outside_the_face") {
+        return;
+    }
     let Some(rows) = outline_rows() else { return };
     let lum = |c: [u8; 3]| 0.2126 * c[0] as f64 + 0.7152 * c[1] as f64 + 0.0722 * c[2] as f64;
     for [l, r] in &rows {
@@ -275,6 +281,9 @@ fn mix(over: [u8; 3], under: [u8; 3], alpha: f32) -> [u8; 3] {
 /// is lit orange with a #FFA90A boundary; a plain edge is a 1 CSS px dark line.
 #[test]
 fn edge_and_face_highlights_look_as_live() {
+    if !in_classic::in_classic(module_path!(), "edge_and_face_highlights_look_as_live") {
+        return;
+    }
     const HOVER: [u8; 3] = [0xFF, 0xC6, 0x85];
     const SELECT: [u8; 3] = [0xFF, 0xA9, 0x0A];
     for dpr in [1.0f32, 2.0] {
@@ -455,6 +464,9 @@ fn a_rebuild_keeps_the_pick_ids_and_follows_renamed_faces() {
 /// (#FFC685), no fill.
 #[test]
 fn a_selected_sketch_region_is_a_pale_fill_inside_an_orange_outline() {
+    if !in_classic::in_classic(module_path!(), "a_selected_sketch_region_is_a_pale_fill_inside_an_orange_outline") {
+        return;
+    }
     const HOVER: [u8; 3] = [0xFF, 0xC6, 0x85];
     const SELECT: [u8; 3] = [0xFF, 0xA9, 0x0A];
     let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
@@ -508,6 +520,9 @@ fn a_selected_sketch_region_is_a_pale_fill_inside_an_orange_outline() {
 /// Ø20 × 20 cylinder in the isometric view, its bottom rim hovered).
 #[test]
 fn a_hovered_rim_shows_its_hidden_back_half() {
+    if !in_classic::in_classic(module_path!(), "a_hovered_rim_shows_its_hidden_back_half") {
+        return;
+    }
     const HOVER: [u8; 3] = [0xFF, 0xC6, 0x85];
     let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
     let units = UnitPrefs::default();

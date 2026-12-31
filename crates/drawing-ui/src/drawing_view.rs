@@ -115,12 +115,6 @@ pub enum Panel {
     ImageProps { rows: Vec<(&'static str, String)>, tab: Option<TabId> },
 }
 
-/// Live's hover tan and selected orange, which Classic draws (live feel/drawing.json "colours").
-#[cfg(test)]
-pub(crate) const DRAWING_HOVER: u32 = 0xccb292;
-#[cfg(test)]
-pub(crate) const DRAWING_SELECTED: u32 = 0xcc925c;
-
 /// The colours of what is hovered, picked or drawn on a sheet.
 pub(crate) fn sheet_marks() -> &'static crate::theme::SheetMarks {
     &crate::theme::view().sheet
