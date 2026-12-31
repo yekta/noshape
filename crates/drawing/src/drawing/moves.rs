@@ -356,8 +356,9 @@ impl HeldViews {
     }
 
     /// Moves the views whose source has changed since so that the model keeps its place on the sheet (live
-    /// hm1228-drw-varviews): a view's position is its new centre. Those whose new source isn't in `sources` yet stay
-    /// held; the others are done. Returns whether a view moved.
+    /// hm1228-drw-varviews): a view's position is its new centre. A Part Studio's view keeps its centre the first time
+    /// (live hm1231-drw-cen-fresh, -old, -reopen). Those whose new source isn't in `sources` yet stay held; the others
+    /// are done. Returns whether a view changed.
     pub fn settle(&mut self, d: &mut Drawing, sources: &views::Sources) -> bool {
         let mut moves = Vec::new();
         self.0.retain(|(i, id, old, from)| {
@@ -365,22 +366,26 @@ impl HeldViews {
             if key == *old {
                 return false;
             }
-            if !sources.contains_key(&key) {
-                return true;
-            }
-            if let Some(to) = model_point(d, s, *id, sources) {
+            let Some(source) = sources.get(&key) else { return true };
+            let first = !source.assembly && s.view(*id).is_some_and(|v| !v.config_changed);
+            if first {
+                moves.push((*i, *id, [0.0; 2]));
+            } else if let Some(to) = model_point(d, s, *id, sources) {
                 let k = views::view_scale(s, *id) * 1000.0;
                 moves.push((*i, *id, views::rotate2([(to[0] - from[0]) * k, (to[1] - from[1]) * k], views::view_rotation(s, *id))));
             }
             false
         });
-        moves.retain(|(_, _, m)| m[0].hypot(m[1]) > 1e-9);
-        for (i, id, m) in &moves {
-            if let Some(v) = d.sheets[*i].view_mut(*id) {
+        let mut changed = false;
+        for (i, id, m) in moves {
+            let Some(v) = d.sheets[i].view_mut(id) else { continue };
+            changed |= !std::mem::replace(&mut v.config_changed, true);
+            if m[0].hypot(m[1]) > 1e-9 {
                 v.position = [v.position[0] + m[0], v.position[1] + m[1]];
+                changed = true;
             }
         }
-        !moves.is_empty()
+        changed
     }
 
     pub fn is_empty(&self) -> bool {

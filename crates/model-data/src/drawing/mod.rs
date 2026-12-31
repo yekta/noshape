@@ -491,6 +491,10 @@ pub struct DrawingView {
     /// when it says nothing (qa4-r5-s11's four views at 1:1, session-drw-1119's Left; the dialog's Top and Right none).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub placed: bool,
+    /// Change configuration… has changed what the view shows: from then on a Part Studio's model keeps its place on the
+    /// sheet, before that the view's centre does (live hm1231-drw-cen-fresh).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub config_changed: bool,
     /// Rotation of the view on the sheet (radians, counter-clockwise).
     #[serde(default)]
     pub rotation: f64,
@@ -871,6 +875,7 @@ impl Default for DrawingView {
             label_suffix: None,
             hide_label: false,
             placed: false,
+            config_changed: false,
             rotation: 0.0,
             crop: None,
             breaks: Vec::new(),
