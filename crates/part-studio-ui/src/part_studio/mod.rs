@@ -2,6 +2,7 @@
 //! 3D viewport with selection, and feature dialogs with live preview.
 
 mod analysis;
+pub(crate) mod renamed_variables;
 mod repair_view;
 mod appearance;
 mod behaviors;
@@ -288,6 +289,8 @@ struct EditSession {
     /// The sketch's model was reached (its plane picked) in this session: the plane's pick undone, the state still
     /// lists an empty sketch (live ud365-undo-in-sketch-after-ok-feature s30).
     sketch_reached: bool,
+    /// The variables' names the draft was written with.
+    seen_variables: renamed_variables::SeenVariables,
 }
 
 /// An edit of the document among a draft's steps.
@@ -749,6 +752,9 @@ impl PartStudioView {
         subs.push(cx.subscribe_in(&doc, window, |this: &mut Self, _, ev: &DocEvent, window, cx| {
             // Any document change may change what the list's caches hold.
             *this.list_cache.get_mut() = ListCache::default();
+            if matches!(ev, DocEvent::TabChanged(_) | DocEvent::TabsChanged | DocEvent::Reloaded) {
+                this.follow_renamed_variables(cx);
+            }
             match ev {
                 DocEvent::TabChanged(t) if *t == this.tab => {
                     if this.edited_is_gone(cx) {
@@ -4470,7 +4476,8 @@ impl PartStudioView {
         self.ui.std_logic_first = (is_new && noshape_model::custom::std_feature::has_editing_logic(&dialog.read(cx).feature.type_id)).then_some(false);
         let doc_undo_at_open = self.doc.read(cx).session.undo_tops().0;
         let tag_part_at_open = (!is_new).then(|| dialog.read(cx).feature.params.0.get(TAG_PART).cloned()).flatten();
-        self.edit = Some(EditSession { dialog, index, is_new, _sub: sub, history, doc_undo_at_open, tag_part_at_open, sketch_reached: false });
+        let seen_variables = renamed_variables::SeenVariables::of(&self.doc.read(cx).session.doc, self.tab);
+        self.edit = Some(EditSession { dialog, index, is_new, _sub: sub, history, doc_undo_at_open, tag_part_at_open, sketch_reached: false, seen_variables });
         // Live ("Panels vs feature dialogs"): opening a feature dialog closes
         // the tool panels (Mass and section properties, Named views) for good;
         // Isolate stays, under the dialog.

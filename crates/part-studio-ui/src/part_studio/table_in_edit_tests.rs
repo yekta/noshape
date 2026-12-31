@@ -83,8 +83,14 @@ pub(super) fn add_row(cx: &mut TestAppContext, window: AnyWindowHandle, view: &E
 
 /// `text` typed in a variable's Value cell, and Enter.
 pub(super) fn set_value(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, name: &str, text: &str) {
+    set_cell(cx, window, view, "value", name, text);
+}
+
+/// `text` typed in a variable's `column` cell (name or value), and Enter.
+fn set_cell(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, column: &str, name: &str, text: &str) {
     let id = row(cx, view, name);
-    let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(format!("pvar-cell:pvar-value-{id}").leak()).expect("the Value cell").center();
+    let cell = format!("pvar-cell:pvar-{column}-{id}");
+    let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(cell.clone().leak()).expect(&cell).center();
     double_click_at(cx, window, at);
     keys(cx, window, &["secondary-a"]);
     let letters: Vec<String> = text.chars().map(|c| if c == ' ' { "space".into() } else { c.to_string() }).collect();
@@ -844,4 +850,145 @@ fn create_variables_value_lists_units_and_functions(cx: &mut TestAppContext) {
     keys(cx, window, &["secondary-a", "5", "space", "m", "m", "enter", "enter"]);
     settle(cx, window, &view);
     assert_eq!(list(cx, &view), "#pitch, Sketch 1, #deep, Extrude 1, Sketch 2, Extrude 2");
+}
+
+/// The open draft's texts in `field` and in the dialog's box for it, then the document's own.
+fn field_texts(cx: &mut TestAppContext, view: &Entity<PartStudioView>, name: &str, field: &str) -> [String; 3] {
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.edit.as_ref().expect("the dialog").dialog.read(cx);
+        let text = |f: &noshape_model::partstudio::Feature| f.params.expr(field).map(|e| e.text.clone()).unwrap_or_default();
+        let stored = v.studio(cx).unwrap().features.iter().find(|f| f.name == name).map(text).unwrap_or_default();
+        [text(&d.feature), d.shown_text(field, cx).unwrap_or_default(), stored]
+    })
+}
+
+fn set_field(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, field: &str, text: &str) {
+    cx.update_window(window, |_, w, cx| {
+        let dialog = view.read(cx).edit.as_ref().expect("the dialog").dialog.clone();
+        dialog.update(cx, |d, cx| d.set_expr_text(field, text, w, cx));
+    })
+    .unwrap();
+    settle(cx, window, view);
+}
+
+/// The table's new name for a variable is in the open dialog's fields and in all its Undo steps, as in the accepted
+/// features; the rename undone, the old one is back. ✓ keeps a depth that works.
+#[gpui::test]
+fn a_variable_renamed_beside_an_open_dialog_is_renamed_in_its_fields_and_steps(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-rename");
+    edit(cx, window, &view, "Extrude 2");
+    set_field(cx, window, &view, "depth", "#pitch+1 mm");
+    accept(cx, window, &view);
+    edit(cx, window, &view, "Extrude 1");
+    set_field(cx, window, &view, "depth", "#pitch");
+    set_field(cx, window, &view, "depth", "#pitch*2");
+    let texts = |cx: &mut TestAppContext| field_texts(cx, &view, "Extrude 1", "depth");
+    assert_eq!(texts(cx), ["#pitch*2", "#pitch*2", "10 mm"]);
+    set_cell(cx, window, &view, "name", "pitch", "gap");
+    assert_eq!(list(cx, &view), "#gap, Sketch 1, Extrude 1, Sketch 2, Extrude 2");
+    assert_eq!(texts(cx), ["#gap*2", "#gap*2", "10 mm"]);
+    assert_eq!(failed(cx, &view), Vec::<String>::new());
+    draft_undo(cx, window, &view, false);
+    assert_eq!((list(cx, &view), texts(cx)), ("#pitch, Sketch 1, Extrude 1, Sketch 2, Extrude 2".into(), ["#pitch*2", "#pitch*2", "10 mm"].map(String::from)));
+    draft_undo(cx, window, &view, true);
+    assert_eq!((list(cx, &view), texts(cx)[0].clone()), ("#gap, Sketch 1, Extrude 1, Sketch 2, Extrude 2".into(), "#gap*2".into()));
+    set_field(cx, window, &view, "depth", "#gap*3");
+    set_cell(cx, window, &view, "name", "gap", "rim");
+    assert_eq!(texts(cx)[..2], ["#rim*3", "#rim*3"]);
+    accept(cx, window, &view);
+    let depths = cx.update(|cx| {
+        let ps = view.read(cx).studio(cx).unwrap();
+        ["Extrude 1", "Extrude 2"].map(|n| ps.features.iter().find(|f| f.name == n).and_then(|f| f.params.expr("depth")).map(|e| e.text.clone()).unwrap_or_default())
+    });
+    assert_eq!(depths, ["#rim*3", "#rim+1 mm"]);
+    assert_eq!(failed(cx, &view), Vec::<String>::new());
+}
+
+/// The same for a dimension of the open sketch, whose steps from before the rename take the new name too.
+#[gpui::test]
+fn a_variable_renamed_beside_an_open_sketch_is_renamed_in_its_dimensions_and_steps(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-rename-sketch");
+    edit(cx, window, &view, "Sketch 1");
+    draw_line(cx, window, &view, (300., 200.), &["7", "enter"]);
+    open_dimension(cx, window, &view);
+    keys(cx, window, &["#", "p", "i", "t", "c", "h", "*", "2", "enter"]);
+    settle(cx, window, &view);
+    let dims = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let d = view.read(cx).sketch_data(cx).expect("the open sketch");
+            d.dimension_exprs.values().map(|e| e.text.clone()).filter(|t| t.contains('#')).collect::<Vec<_>>()
+        })
+    };
+    assert_eq!(dims(cx), ["#pitch*2"]);
+    draw_line(cx, window, &view, (560., 420.), &[]);
+    let drawn = lines(cx, &view);
+    set_cell(cx, window, &view, "name", "pitch", "gap");
+    assert_eq!((dims(cx), lines(cx, &view)), (vec!["#gap*2".to_string()], drawn));
+    draft_undo(cx, window, &view, false);
+    assert_eq!((dims(cx), lines(cx, &view)), (vec!["#pitch*2".to_string()], drawn), "the rename is one step");
+    draft_undo(cx, window, &view, true);
+    set_cell(cx, window, &view, "name", "gap", "rim");
+    accept(cx, window, &view);
+    assert_eq!(failed(cx, &view), Vec::<String>::new());
+    edit(cx, window, &view, "Sketch 1");
+    assert_eq!(dims(cx), ["#rim*2"]);
+}
+
+/// The variable's own dialog open while the table renames it: Name follows, and ✓ doesn't bring the old name back.
+#[gpui::test]
+fn a_variable_renamed_beside_its_own_dialog_keeps_the_new_name_after_ok(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-rename-self");
+    edit(cx, window, &view, "Extrude 1");
+    set_field(cx, window, &view, "depth", "#pitch");
+    accept(cx, window, &view);
+    let id = row(cx, &view, "pitch");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    settle(cx, window, &view);
+    set_cell(cx, window, &view, "name", "pitch", "gap");
+    accept(cx, window, &view);
+    assert_eq!(list(cx, &view), "#gap, Sketch 1, Extrude 1, Sketch 2, Extrude 2");
+    assert_eq!(failed(cx, &view), Vec::<String>::new());
+}
+
+/// A Variable Studio's variable renamed in its own tab, a dialog open here: the field follows; a row added there is no
+/// rename.
+#[gpui::test]
+fn a_variable_studios_rename_reaches_an_open_dialog(cx: &mut TestAppContext) {
+    use noshape_model::document::TabContent;
+    let (window, view) = table_open(cx, "vte-rename-studio");
+    let doc = cx.update(|cx| view.read(cx).doc.clone());
+    let var = |name: &str| noshape_model::variables::VariableDef { name: name.into(), expr: noshape_units::ExprValue::new("20 mm"), kind: Some(noshape_model::variables::VarKind::Length), description: String::new(), description_expr: false, import: None, other_values: Default::default() };
+    let mut studio = None;
+    cx.update(|cx| {
+        doc.update(cx, |d, cx| {
+            let vs = noshape_model::variables::VariableStudio { variables: vec![var("len"), var("wide")], insert_into_all: true, ..Default::default() };
+            d.edit_document("Insert tab", cx, |doc| studio = Some(doc.add_tab("Variable Studio 1", TabContent::VariableStudio(vs))));
+        })
+    });
+    let studio = studio.expect("the Variable Studio");
+    settle(cx, window, &view);
+    edit(cx, window, &view, "Extrude 1");
+    set_field(cx, window, &view, "depth", "#len+#pitch");
+    cx.update(|cx| {
+        doc.update(cx, |d, cx| {
+            d.edit_document("Add variable", cx, |doc| {
+                let Some(TabContent::VariableStudio(s)) = doc.tab_mut(studio).map(|t| &mut t.content) else { panic!("the studio") };
+                s.variables.insert(0, var("first"));
+            })
+        })
+    });
+    settle(cx, window, &view);
+    assert_eq!(field_texts(cx, &view, "Extrude 1", "depth")[0], "#len+#pitch");
+    cx.update(|cx| {
+        doc.update(cx, |d, cx| {
+            d.edit_document("Rename variable", cx, |doc| {
+                noshape_ops::variable_studio::rename_everywhere(doc, studio, 1, "span").expect("renamed");
+            })
+        })
+    });
+    settle(cx, window, &view);
+    assert_eq!(field_texts(cx, &view, "Extrude 1", "depth"), ["#span+#pitch", "#span+#pitch", "10 mm"]);
+    accept(cx, window, &view);
+    assert_eq!(failed(cx, &view), Vec::<String>::new());
 }

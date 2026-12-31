@@ -973,6 +973,22 @@ impl FeatureDialog {
         self.set_value_auto(path, v, cx);
     }
 
+    /// The variable's new name in the draft, the fields that show it made again: not a change of the user's.
+    pub(crate) fn rename_variable(&mut self, r: &crate::part_studio::renamed_variables::Renamed, cx: &mut Context<Self>) {
+        r.apply(&mut self.feature);
+        if let Some((name, _)) = &mut self.var_rename
+            && r.feature == Some(self.feature.id)
+        {
+            *name = r.new.clone();
+            self.remake_input("name");
+        }
+        let renamed = |text: &str| noshape_model::variable_table::rename_in_expr(text, &r.old, &r.new);
+        self.valid_texts.values_mut().chain(self.good_texts.values_mut()).for_each(|t| *t = renamed(t));
+        let fields: Vec<String> = self.inputs.iter().filter(|(_, st)| *st.read(cx).value() != renamed(&st.read(cx).value())).map(|(path, _)| path.clone()).collect();
+        fields.iter().for_each(|path| self.remake_input(path));
+        cx.notify();
+    }
+
     /// The field at `path` is made again from its value: what was typed in the old one is over.
     fn remake_input(&mut self, path: &str) {
         self.inputs.remove(path);

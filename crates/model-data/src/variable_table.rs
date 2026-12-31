@@ -257,27 +257,29 @@ pub fn rename_in_param(v: &mut ParamValue, old: &str, new: &str) {
                 }
             }
         }
-        ParamValue::Sketch(data) => std::sync::Arc::make_mut(data).dimension_exprs.values_mut().for_each(fix),
+        ParamValue::Sketch(data) if data.dimension_exprs.values().any(|e| e.text.contains(&format!("#{old}"))) => {
+            std::sync::Arc::make_mut(data).dimension_exprs.values_mut().for_each(fix)
+        }
         _ => {}
+    }
+}
+
+/// `#old` → `#new` in a feature's parameters and its suppression expression.
+pub fn rename_in_feature(f: &mut Feature, old: &str, new: &str) {
+    f.params.0.values_mut().for_each(|v| rename_in_param(v, old, new));
+    if let Some(e) = &mut f.suppression_expr {
+        *e = rename_in_expr(e, old, new);
     }
 }
 
 /// `#old` → `#new` in every expression of a Part Studio: feature parameters (array items and sketch dimensions
 /// included), suppression expressions, configured values.
 pub fn rename_refs(ps: &mut PartStudio, old: &str, new: &str) {
-    let fix = |v: &mut ParamValue| rename_in_param(v, old, new);
     for f in &mut ps.features {
-        for v in f.params.0.values_mut() {
-            fix(v);
-        }
-        if let Some(e) = &mut f.suppression_expr {
-            *e = rename_in_expr(e, old, new);
-        }
+        rename_in_feature(f, old, new);
     }
     for c in &mut ps.configuration.configured {
-        for v in c.values.values_mut() {
-            fix(v);
-        }
+        c.values.values_mut().for_each(|v| rename_in_param(v, old, new));
     }
 }
 

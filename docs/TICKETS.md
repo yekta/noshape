@@ -196,6 +196,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   drawing_ui_tests/feel.rs `a_tool_started_over_a_sections_hatch_keeps_its_change_and_over_a_placed_weld_drops_the_tick`.
 - [ ] P3 **VAR-RENAMED-UNDER-DRAFT (psui)** (side: ours; live not looked at) a variable renamed in the table while the open, not yet accepted sketch or dialog uses it: the accepted
   features follow the new name, the draft keeps `#old`. Asked of live2: REQUESTS 12-29 22:14 (still open 12-31); not coded before its answer.
+- [x] (lands with this fix: the draft, its fields and its Undo steps take the new name; not a step of its own. After live's toast, "Updated all feature and configuration variable
+  references"; live with an open draft is asked for in live/REQUESTS.md) P3 **VAR-RENAMED-UNDER-DRAFT (psui)** (side: ours; live not looked at) a variable renamed in the table while the
+  open, not yet accepted sketch or dialog uses it: the accepted features follow the new name, the draft keeps `#old`. Tests: part_studio/table_in_edit_tests.rs `a_variable_renamed_…`.
 
 ## qa 12-29: slower in 0.4.122, accepted for the release
 
