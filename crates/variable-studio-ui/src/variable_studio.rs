@@ -1958,7 +1958,7 @@ impl VariableStudioView {
                             .relative()
                             .map(crate::ui::graphics_share)
                             .h_full()
-                            .child(v_flex().id("vars").flex_1().min_h_0().pt(noshape_ui::spaced(5.)).items_center().overflow_y_scroll().child(insert).child(div().h(noshape_ui::spaced(2.))).children(inserted).child(table))
+                            .child(v_flex().id("vars").debug_selector(|| "vs-rows".into()).flex_1().min_h_0().pt(noshape_ui::spaced(5.)).items_center().overflow_y_scroll().child(insert).child(div().h(noshape_ui::spaced(2.))).children(inserted).child(table))
                             .child(footer)
                             .when(panel.is_some(), |d| d.child(crate::ui::right_splitter_outside()))
                             .child(div().debug_selector(|| "vs-config-tab".into()).absolute().right_0().top_0().bottom_0().flex().items_center().child(tab))

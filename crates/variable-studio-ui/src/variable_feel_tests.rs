@@ -817,3 +817,16 @@ fn a_narrow_panels_readonly_table_scrolls_beside_its_name(cx: &mut TestAppContex
     assert_eq!(name_now, name, "Name stays in place");
     assert!((last.right() - table.right()).abs() <= px(1.5), "Description ends with the table: {last:?} in {table:?}");
 }
+
+/// A window made taller in one go (maximised) shows the variables that came into view at once.
+#[gpui::test]
+fn a_taller_window_shows_the_variables_that_came_into_view(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_taller_window_shows_the_variables_that_came_into_view", crate::theme::set_dark) {
+        return;
+    }
+    let names: Vec<String> = (0..100).map(|n| format!("v{n}")).collect();
+    let variables: Vec<_> = names.iter().map(|n| (n.as_str(), "LENGTH", "1 mm")).collect();
+    let (window, _view) = studio_with(cx, "taller", &variables);
+    let rows: Vec<String> = (0..100).map(|n| format!("vs-val-{n}")).collect();
+    noshape_ui_test_support::assert_a_taller_list_shows_its_rows(&mut gpui_kit::VisualTestContext::from_window(window, cx), "vs-rows", &rows, [700., 1700.].map(|h| size(px(1200.), px(h))));
+}

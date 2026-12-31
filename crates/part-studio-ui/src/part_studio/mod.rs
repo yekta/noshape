@@ -6080,7 +6080,7 @@ impl PartStudioView {
             })
             .filter(|(key, _, rows, _)| *key == "Parts" || !rows.is_empty())
             .collect();
-        let mut col = v_flex().size_full().id("parts-area").joined().overflow_y_scroll();
+        let mut col = v_flex().size_full().id("parts-area").debug_selector(|| "parts-area".into()).joined().overflow_y_scroll();
         let show_props = self.show_part_props(cx);
         for (title, key, rows, ids) in sections {
             let collapsed = self.ui.collapsed_sections.contains(key);
