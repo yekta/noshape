@@ -14602,6 +14602,24 @@ fn the_config_filter_help_expands_two_seconds_after_the_box_comes_under_the_poin
     assert_eq!((short, before, after), (true, true, Some(400.)), "(the short tip at 0.45 s, still short at 1.65 s, the supported filters at 2.4 s)");
 }
 
+/// Live hm1228-asm-cfginst: while the Configurations panel shows a part's configured properties, no input is listed.
+#[gpui::test]
+fn a_parts_configured_properties_take_the_inputs_place_in_the_state(cx: &mut TestAppContext) {
+    let (_, view) = studio_with_variables(cx, "cfg-props-state", &[]);
+    let listed = |cx: &mut TestAppContext, properties: bool| {
+        cx.update(|cx| {
+            view.update(cx, |v, cx| {
+                v.ui.cfg_properties_tab = properties;
+                v.ui_config_variables(cx)["configuration"].as_array().map(Vec::len)
+            })
+        })
+    };
+    cx.update(|cx| view.update(cx, |v, cx| v.edit_config("Configure", cx, |ps| drop(noshape_ops::config::add_input(ps, "List")))));
+    assert_eq!(listed(cx, false), None, "the panel is closed");
+    cx.update(|cx| view.update(cx, |v, _| v.right_panel = Some(crate::part_studio::config_panel::RightPanel::Configurations)));
+    assert_eq!((listed(cx, false), listed(cx, true)), (Some(1), Some(0)));
+}
+
 /// Live2 config.json (tableKeys): in the Configurations table, Enter on an edited value commits it and moves the
 /// selection down one row (the cell below framed).
 #[gpui::test]

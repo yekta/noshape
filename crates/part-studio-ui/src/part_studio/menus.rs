@@ -2401,9 +2401,9 @@ impl PartStudioView {
                                 }));
                                 super::analysis_tools::marked_check_as("checkbox:Override".into(), "Mass", check, cx).into_any_element()
                             }
-                            _ => disabled_check("mass-override").into_any_element(),
+                            _ => crate::ui_script::mark(div().child(disabled_check("mass-override")), || "field:Mass".into()).into_any_element(),
                         }, Some(match (&self.ui.mass_override_input, &m.override_part) {
-                            (Some((input, _)), Some((_, true, _))) => noshape_ui::measure_input(div()).relative().flex_1().mr(side(5.))
+                            (Some((input, _)), Some((_, true, _))) => crate::ui_script::mark(noshape_ui::measure_input(div()), || "field:#0".into()).relative().flex_1().mr(side(5.))
                                 // The list open: Esc closes only the list.
                                 .capture_action(cx.listener(|this, _: &gpui_kit::component::input::Escape, _, cx| {
                                     if this.ui.cell_completion.take_if(|c| c.key == MASS_OVERRIDE_KEY).is_some() {
@@ -2415,7 +2415,7 @@ impl PartStudioView {
                             (_, Some((body, true, kg))) => {
                                 let (body, text) = (body.clone(), m.mass.clone().unwrap_or_default());
                                 let kg = *kg;
-                                div().id("mass-override-value").debug_selector(|| "mass-override-value".into()).flex_1().mr(side(5.)).map(noshape_ui::measure_result).text_color(noshape_ui::role::text_primary()).cursor_text().child(text.clone()).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.edit_mass_override(body.clone(), kg, text.clone(), window, cx))).into_any_element()
+                                crate::ui_script::mark(div().id("mass-override-value"), || "field:#0".into()).debug_selector(|| "mass-override-value".into()).flex_1().mr(side(5.)).map(noshape_ui::measure_result).text_color(noshape_ui::role::text_primary()).cursor_text().child(text.clone()).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.edit_mass_override(body.clone(), kg, text.clone(), window, cx))).into_any_element()
                             }
                             _ => precise_value("mass", m.mass.clone().unwrap_or_default(), cx).mr(side(5.)).into_any_element(),
                         })))
