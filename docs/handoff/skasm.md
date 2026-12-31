@@ -10,7 +10,7 @@ On main, for 0.4.126: skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7a
 
 **For 0.4.126 when green and queued by 15:00 UTC, else the next release** (the cut doesn't wait):
 1. agent/skasm-sign (SKETCH-DISTANCE-SHOWN-SIGN): sign.txt on ymini, takes "sign1".
-2. agent/skasm-slotpx, two commits (SKETCH-SLOT-WIDTH-READOUT-SHORT; SKETCH-LINE-PARALLEL-TO-ONE-UNDER-A-VALUE): slotpx2.txt green (scene, ui, takes px1: 85 of 132 match, none worse, better: slotbreak5 t1 t2, ofsd3all t1, ofsorder t1 t2, slotloopsized t1 t2), slotpx3.txt on ymini2 is what is left. Then rebase, sketch and ui tests again, land.
+2. agent/skasm-slotpx, two commits (SKETCH-SLOT-WIDTH-READOUT-SHORT; SKETCH-LINE-PARALLEL-TO-ONE-UNDER-A-VALUE): slotpx2.txt green (scene, ui, takes px1: 85 of 132 match, none worse, better: slotbreak5 t1 t2, ofsd3all t1, ofsorder t1 t2, slotloopsized t1 t2), rebased, its ui test repaired; slotpx4.txt on ymini2 (takes px5) is what is left. Then rebase, sketch and ui tests again, land.
 3. agent/skasm-textbox (SKETCH-EXPRESSION-TEXT-BOX-JUMPS): textbox.txt on ymini after sign.
 
 **agent/skasm-rest (P1, SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX):** the player's fault, see the ticket. rest.txt on ymini2; rest/log.txt (vibe2, ~/agents/skasm-keep/showq/rest) plays 22 takes in Dark with the old and the new resting pixels, none may be worse. Then land, tell the lead and qa: Dark and Light plays from before don't compare with later ones.
