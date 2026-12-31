@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 15:53
+## State 12-31 16:21
 
 **0.4.126:** my part is accepted (f0818dd14d, the lead 15:03); checks 2 to 5 repeated on qa's build, nothing to report.
 
@@ -14,13 +14,13 @@ On main, for 0.4.126: skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7a
 
 On main too: textbox (18f35d7c34).
 
-**Queued for 0.4.126, everything green:** agent/skasm-slotpx e9937a00, agent/skasm-sign 42ebe872. When they land: tick their tickets, one line to qa (slotpx: replay slotgrab and slotgrabsep t1 t2 in the app), remove the worktrees by exact name.
+**Queued for 0.4.126, everything green:** agent/skasm-slotpx e9937a00, agent/skasm-sign 42ebe872. (Checked again since 16:13; the red of 15:58 was the paused host.) Both worktrees and skasm-ofsdel are small now (disk, 16:20): `git sparse-checkout disable` before landing from one. When they land: tick their tickets, one line to qa (slotpx: replay slotgrab and slotgrabsep t1 t2 in the app), remove the worktrees by exact name.
 
 **SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK (P1):** the player's fault, the same as the checkbox P1: see the ticket. agent/skasm-rest fixes both; New as the default waits for it. Plays: /root/tmp/skasm/edge (six.sh, the six starts and the whole recording, with and without the mapping).
 
 **After those on ymini2:** follow (follow.txt: SKETCH-LINE-PARALLEL-TO-A-FOLLOWING-LINE, SKETCH-DROP-LEVEL-STOOD-NEAR; its first commit copies slotpx, rebase it away), rest2 (green), pair (pair3.txt, four commits, the spline's tile and: SKETCH-OFFSET-SPLINE-PAIR-SHOWN, SKETCH-SLOT-END-TILE-ORDER and SKETCH-LINE-FROM-EDGE-VERTICAL; play hm1218-bracket, -vperp, -vperp2, us172-line-snap, us201-mirror-the-used too, /root/tmp/skasm/fev/play.sh here; then replay ofsorigloop and ofssplline t1 t2, and hm1223-feel-flange t1 in the app, Classic).
 **After those on ymini:** remove (remove.txt), closedv (closedv.txt, agent/skasm-closedv, SKETCH-SLOT-CLOSED-WIDTH-VARIABLE: a half circle with a Vertical between its ends; 103 slot takes without (closedv0) and with (closedv1), none may be worse, slotvar t1 must match past s176).
-**Last on ymini2:** agent/skasm-filletr (two commits: SKETCH-FREE-UPRIGHT-COMES-ALONG 51609b3a55 and SKETCH-ROUNDING-RADIUS-UNSOLVED on top), round1.txt ("ROUNDDONE"): 1084 takes with (takes/round1) and without (takes/round0), none may be worse, and the public hanger's sketch snap-v2 ("new" and "old" lines). Its sketch tests and clippy also run here (roundall.txt, load under 14, target /root/target-skasm-upright). Part-studio-ui's full tests are still to run. Lands after 0.4.126; both commits together, agent/skasm-upright is then done.
+**Last on ymini2:** agent/skasm-filletr (two commits: SKETCH-FREE-UPRIGHT-COMES-ALONG 51609b3a55 and SKETCH-ROUNDING-RADIUS-UNSOLVED on top, 2ba5bd74f7: the line sized to the fixed corner now stays, the other turns, as hm1231-sk-roundsmall2; all sketch tests green), round1.txt ("ROUNDDONE"): 1084 takes with (takes/round1) and without (takes/round0), none may be worse, and the public hanger's sketch snap-v2 ("new" and "old" lines). Its sketch tests and clippy also run here (roundall.txt, load under 14, target /root/target-skasm-upright). Part-studio-ui's full tests are still to run. Lands after 0.4.126; both commits together, agent/skasm-upright is then done.
 
 **agent/skasm-rest (P1, SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX):** the player's fault, see the ticket: 44 of 44 right in Dark and Light with the mapped resting pixels. Left: 15 of 22 comparison takes on vibe2 (`~/bin/slot bash ~/agents/skasm-keep/showq/rest/more2.sh`), once bool's ~/tmp/bool/g1225/trim/hold-cs is gone and no gate waits; none may be worse. Then land, tick, tell the lead and qa (Dark and Light runs from before and after don't compare).
 
