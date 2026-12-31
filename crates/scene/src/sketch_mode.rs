@@ -15780,6 +15780,30 @@ fn level_lines(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId]) {
         }
         return;
     }
+    // The Origin, or a line's end on it, and a bare line's end: the line turns as a whole about the Origin (live2
+    // hm1230-sk-par2 s217, s289, hm1231-sk-par8a s158); tied to the end on it, its own end keeps its height (or, tied
+    // level, its x) and the line shifts by the rest (hm1230-sk-par2 s361, s433).
+    let external = |p: EntityId| is_point(sk, p) && sk.entity(p).is_some_and(|x| x.external);
+    let on_origin = |p: EntityId| {
+        is_point(sk, p) && sk.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a == p && external(b)) || (b == p && external(a))))
+    };
+    if let [p, q] = *ids
+        && let Some((about, end)) = [(p, q), (q, p)].into_iter().find(|&(o, _)| external(o) || on_origin(o))
+        && let Some([_, s, e]) = bare_line(sk, end)
+        && let (Some(o), Some(at)) = (sk.point(about), sk.point(end))
+        && at.distance(o) > 1e-12
+    {
+        let d = at - o;
+        let to = if want.dot(d) >= 0.0 { want } else { -want };
+        let turn = DVec2::new(d.x, -d.y).normalize().rotate(to);
+        let shift = if external(about) { DVec2::ZERO } else { to * (to.dot(d) - d.length()) };
+        for x in [s, e] {
+            if let Some(v) = sk.point(x) {
+                let _ = sk.set_point(x, o + turn.rotate(v - o) + shift);
+            }
+        }
+        return;
+    }
     // Two bare lines' ends: the line drawn later turns as a whole about the other's end onto its level, whichever was
     // picked first (live sk544-horizontal-two-points, sk546-drag-horizontal-points: (25.06, 12.18)-(35.02, 20.18) about
     // (15.11, 8.09); live2 hm1225-levelpull s449), and a line about a lone point drawn before it (s367).
@@ -30504,6 +30528,42 @@ mod tests {
                     for (id, at) in [(p, still), (s, mm(after[0], after[1])), (e, mm(after[2], after[3]))] {
                         assert!((sk.point(id).unwrap() - at).length() < 0.01e-3, "{c:?} lone {lone} line first {picked_first}: {:?} {at:?}", sk.point(id));
                     }
+                }
+            }
+        }
+    }
+
+    /// Live2 hm1230-sk-par2 s217, s289, s361, s433 and hm1231-sk-par8a s158: a free line's start made Vertical with the
+    /// Origin, or with a line's start on it, turns the whole line about the Origin, picked in either order.
+    #[test]
+    fn a_lines_end_made_plumb_with_the_origin_turns_the_line_about_it() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for (from, to, on_line, want) in [
+            ([0.2754, -29.8771], [59.2035, -19.4132], false, [[0.0, -29.8784], [59.0221, -19.9580]]),
+            ([0.2754, 10.0508], [49.2904, 44.4715], false, [[0.0, 10.0546], [48.0539, 45.8047]]),
+            ([0.2754, 10.0508], [64.1601, 22.1669], false, [[0.0, 10.0546], [63.5289, 23.9157]]),
+            ([0.2754, 25.1959], [49.2904, 59.6166], true, [[0.0, 25.1959], [48.6359, 60.1501]]),
+            ([0.2754, -29.8771], [59.2035, -19.4132], true, [[0.0, -29.8771], [59.0221, -19.9568]]),
+        ] {
+            for origin_first in [true, false] {
+                let mut sk = Sketch::new();
+                let mut plumb_with = origin_point(&mut sk);
+                if on_line {
+                    let l = sk.add_line(v(0.0, 0.0), mm(49.2904, 34.5583));
+                    let (s, _) = sk.endpoints(l).unwrap();
+                    sk.add_constraint(ConstraintKind::Coincident { a: plumb_with, b: s }).unwrap();
+                    plumb_with = s;
+                }
+                let l = sk.add_line(mm(from[0], from[1]), mm(to[0], to[1]));
+                let (s, e) = sk.endpoints(l).unwrap();
+                let picks = if origin_first { [plumb_with, s] } else { [s, plumb_with] };
+                assert_eq!(apply_constraint(&mut sk, ConstraintTool::Vertical, &picks), Ok(1));
+                assert!(solve_after_constraint(&mut sk, ConstraintTool::Vertical, &picks));
+                assert!(sk.point(plumb_with).unwrap().length() < 1e-9);
+                for (id, w) in [(s, want[0]), (e, want[1])] {
+                    let at = sk.point(id).unwrap();
+                    // (Live's start is read to 0.05 um, 10 mm from the Origin: 0.33 um at an end 66 mm out.)
+                    assert!(at.distance(mm(w[0], w[1])) < 0.4e-6, "on a line {on_line}, Origin first {origin_first}: {at} {w:?}");
                 }
             }
         }
