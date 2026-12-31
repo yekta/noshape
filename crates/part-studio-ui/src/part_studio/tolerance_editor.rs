@@ -573,7 +573,14 @@ impl PartStudioView {
             .gap(noshape_ui::between(12.))
             .border_l_1()
             .border_color(line)
-            .child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Preview"))
+            .child(
+                div()
+                    .debug_selector(|| "dtol-preview-name".into())
+                    .when(noshape_ui::floating(), |d| d.h(noshape_ui::sm(24.)).flex_none().flex().items_center())
+                    .text_size(noshape_ui::text_step(12.))
+                    .text_color(noshape_ui::role::text_secondary())
+                    .child("Preview"),
+            )
             .child(self.render_rules_preview(editor, cx));
         let close = |this: &mut Self, _: &ClickEvent, window: &mut Window, cx: &mut Context<Self>| {
             this.close_tolerance_editor(window, cx);

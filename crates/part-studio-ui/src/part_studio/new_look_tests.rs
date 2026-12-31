@@ -1510,3 +1510,22 @@ fn a_right_panels_name_stands_over_its_texts(cx: &mut TestAppContext) {
         assert_eq!(at("right-panel-name"), at("insp-model"), "default tolerances: {tolerances}");
     }
 }
+
+#[gpui::test]
+fn the_tolerance_editors_two_columns_start_on_one_line(cx: &mut TestAppContext) {
+    if !in_theme("the_tolerance_editors_two_columns_start_on_one_line") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-tolerance-columns");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let tab = v.edit_shop_tolerances(cx);
+            v.open_tolerance_editor(tab, w, cx);
+            v.add_tolerance_type(noshape_model::tolerance_rules::RuleType::Linear, w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let mut at = |id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).center().y;
+    assert_eq!(at("dtol-preview-name"), at("dtol-fold-0"));
+}
