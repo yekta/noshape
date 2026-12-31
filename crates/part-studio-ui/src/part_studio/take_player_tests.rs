@@ -710,13 +710,14 @@ fn left_out(s: &Value) -> Option<&'static str> {
 }
 
 /// Which of the sketch's values a script of live2's double-clicks: a slot's diameter, an Offset's distance, a closed slot's
-/// width.
+/// width, a distance (`dimdbl…`).
 fn opens_value(s: &Value) -> Option<fn(&noshape_sketch::ConstraintKind) -> bool> {
     use noshape_sketch::ConstraintKind as K;
     match s["file"].as_str()?.rsplit('/').next()? {
         "slotdbl.js" => Some(|k| matches!(k, K::Diameter { .. })),
         "ofsdbl.js" | "slotdbl2.js" => Some(|k| matches!(k, K::Distance { .. })),
         "slotdbl3.js" => Some(|k| matches!(k, K::Distance { .. } | K::Diameter { .. })),
+        f if f.starts_with("dimdbl") => Some(|k| matches!(k, K::Distance { .. } | K::HorizontalDistance { .. } | K::VerticalDistance { .. } | K::Length { .. })),
         _ => None,
     }
 }

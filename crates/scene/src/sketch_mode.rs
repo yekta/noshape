@@ -2120,6 +2120,8 @@ pub fn dim_value_text_tol(k: &ConstraintKind, v: f64, units: &UnitPrefs, tol: Op
         }
     };
     let dev = |x: f64| fixed_number(x, dim, units, prec.unwrap_or(if dim == Dim::ANGLE { units.angle_precision } else { units.length_precision }));
+    // No minus on a length's label, typed negative or by its variable (live2 hm1230-sk-dimsigntyped, -dimsignvar).
+    let v = if dim == Dim::LENGTH { v.abs() } else { v };
     let base = format!("{prefix}{}", fmt(v * scale));
     let Some(t) = tol else { return base };
     match t.kind {
@@ -10596,7 +10598,18 @@ impl SketchEditor {
                     data.sketch.set_dimension_value(cid, value).map_err(|e| e.to_string())?;
                     data.dimension_exprs.insert(cid.0, ExprValue::new(text));
                 }
-                // Distances and angles: solve to the mirrored side, then keep it.
+                // So does a distance counted across a line, across or up, its side kept for the next value (live2
+                // hm1230-sk-dimsigntyped: "-10 mm", then -3 on the same side, 10 back on the first).
+                k if data.sketch.is_signed_distance(k) => {
+                    data.sketch.set_dimension_value(cid, value).map_err(|e| e.to_string())?;
+                    data.dimension_exprs.insert(cid.0, ExprValue::new(text));
+                }
+                // Two Points are as far apart either way: the text is kept, no Point moves (live2 hm1231-sk-dimsign-points).
+                k if data.sketch.is_sideless_length(k) => {
+                    data.sketch.set_dimension_value(cid, value.abs()).map_err(|e| e.to_string())?;
+                    data.dimension_exprs.insert(cid.0, ExprValue::new(text));
+                }
+                // Other distances and angles: solve to the mirrored side, then keep it.
                 _ => {
                     data.sketch.set_dimension_value(cid, value).map_err(|e| e.to_string())?;
                     data.sketch.solve();
@@ -11091,8 +11104,12 @@ impl SketchEditor {
     pub fn toggle_driving(&mut self, data: &mut SketchData, cid: ConstraintId) -> Result<(), String> {
         let Some(c) = data.sketch.constraint(cid) else { return Err("Dimension no longer exists".into()) };
         if c.driving {
+            let crossed = c.kind.value().is_some_and(|v| v < 0.0);
             data.sketch.set_driving(cid, false).map_err(|e| e.to_string())?;
             data.dimension_exprs.remove(&cid.0);
+            if crossed {
+                data.sketch.recompute_hints(cid).map_err(|e| e.to_string())?;
+            }
             data.sketch.solve();
             return Ok(());
         }
@@ -17349,6 +17366,52 @@ mod tests {
         assert_eq!(d.sketch.constraint(dist).and_then(|c| c.kind.value()), Some(-0.003), "the value keeps its sign");
         assert_eq!(d.dimension_exprs.get(&dist.0).map(|e| e.text.clone()).as_deref(), Some("-3 mm"), "shown as typed");
         assert!(ed.message.is_none(), "no error");
+    }
+
+    /// Live2 hm1230-sk-dimsigntyped, both takes: a line 10 above the Origin set to -10, -3 and back to 10; -dimsignvar: by
+    /// a variable. The label never shows the minus; made driven and driving again, the line stays where it is.
+    #[test]
+    fn a_distance_typed_negative_keeps_its_sign_and_side() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let origin = d.sketch.add_point(v(0.0, 0.0));
+        d.sketch.add_constraint(ConstraintKind::Fix { entity: origin }).unwrap();
+        let line = d.sketch.add_line(v(0.035, 0.01), v(0.06, 0.01));
+        d.sketch.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+        let dist = d.sketch.add_constraint(ConstraintKind::Distance { a: line, b: origin, value: 0.01, mode: DistanceMode::Minimum }).unwrap();
+        let units = UnitPrefs::default();
+        let shown = |ed: &SketchEditor, d: &SketchData| {
+            let y = d.sketch.endpoints(line).and_then(|(a, _)| d.sketch.point(a)).unwrap().y * 1e3;
+            let label = ed.dimension_labels(d, &units).into_iter().find(|l| l.0 == dist).unwrap().2;
+            ((y * 1e6).round() / 1e6, d.dimension_exprs.get(&dist.0).map(|e| e.text.clone()).unwrap_or_default(), label)
+        };
+        for (typed, y, text, label) in [("-10", -10.0, "-10 mm", "10"), ("-3", -3.0, "-3 mm", "3"), ("10", 10.0, "10 mm", "10"), ("-10", -10.0, "-10 mm", "10")] {
+            ed.apply_dimension(&mut d, dist, typed, &units, &noshape_units::EmptyScope).unwrap();
+            assert_eq!(shown(&ed, &d), (y, text.to_string(), label.to_string()), "{typed} typed");
+        }
+        ed.toggle_driving(&mut d, dist).unwrap();
+        ed.toggle_driving(&mut d, dist).unwrap();
+        let value = d.sketch.constraint(dist).and_then(|c| c.kind.value()).unwrap();
+        assert_eq!(shown(&ed, &d).0, -10.0, "driven, then driving");
+        assert!((value - 0.01).abs() < 1e-9, "measured on this side: {value}");
+        ed.apply_dimension(&mut d, dist, "10", &units, &noshape_units::EmptyScope).unwrap();
+        assert_eq!(shown(&ed, &d).0, -10.0, "10 is this side's now");
+    }
+
+    /// Live2 hm1231-sk-dimsign-points: two Points 20 apart, -20, 20 and -20 typed: the text is kept, no Point moves.
+    #[test]
+    fn a_distance_between_two_points_typed_negative_moves_neither() {
+        let (mut ed, mut d) = editor(Tool::Select);
+        let points = [v(0.000712, -0.022928), v(0.016734, -0.034899)].map(|p| d.sketch.add_point(p));
+        let dist = d.sketch.add_constraint(ConstraintKind::Distance { a: points[0], b: points[1], value: 0.02, mode: DistanceMode::Minimum }).unwrap();
+        let units = UnitPrefs::default();
+        ed.apply_dimension(&mut d, dist, "20", &units, &noshape_units::EmptyScope).unwrap();
+        let places = |d: &SketchData| points.map(|p| d.sketch.point(p).unwrap());
+        let start = places(&d);
+        for (typed, text) in [("-20", "-20 mm"), ("20", "20 mm"), ("-20", "-20 mm")] {
+            ed.apply_dimension(&mut d, dist, typed, &units, &noshape_units::EmptyScope).unwrap();
+            assert_eq!(d.dimension_exprs.get(&dist.0).map(|e| e.text.as_str()), Some(text), "{typed} typed");
+            assert!(places(&d).iter().zip(start).all(|(p, was)| p.distance(was) < 1e-9), "{typed} typed: {:?}", places(&d));
+        }
     }
 
     /// Live ofsspline and ofssprev: a lone spline's copy starts on the right of its drawing direction, whichever end it
