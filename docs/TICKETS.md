@@ -365,10 +365,19 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   Made-up body with the same fault: disc Ø 7 x 4; hexagon socket 3 mm across flats, corner on x, cut through, then filled again under a cone (0, 1)–(1.7321, 2); countersink cone
   (0, 3)–(1.7321, 4): 135.2080 mm³, 16 faces. A wall at 1 mm: 0.4.124 135.388, 35 faces, the same four stubs; core-second 135.381, 29 faces: the two at z 2.488 stay, so still wrong.
   Live asked 12-31 (REQUESTS.md). Right: no flat stub, the rounds end on the cones.
-- [ ] P2 **FILLET-TOP-BETWEEN-DRAFTED-WALLS (core)** (side: ours, not new; core 12-31) c2-housing-draft, 1 mm Fillet on one of the four faces (±12.36, ±13.2115, 1.779): one concave edge
-  among convex ones. 0.4.124 says Ok with wrong bodies: at (-12.36, -13.21) a flat 9.39 mm² facet stands where the outer edge's round belongs, at (-12.36, 13.21) the edge at x = -11 has no
-  1 mm round. With core-second all the long edges are rounded, but a flat underside of 2.79 mm² at (-13.47, -7.47, 3.01) hangs over the outer edge's round; three of the four build,
-  (-12.36, 13.2115) is an Error ("the rounds' Booleans left the part open").
+- [ ] P1 **FILLET-TOP-BETWEEN-DRAFTED-WALLS (core)** (for 0.4.127; side: ours, not new; core 12-31) c2-housing-draft, 1 mm Fillet on one of the four faces (±12.36, ±13.2115, 1.779): one concave edge
+  among convex ones. Ok with a wrong body, and nobody is told. 0.4.124: at (-12.36, -13.21) a flat 9.39 mm² facet stands where the outer edge's round belongs, at (-12.36, 13.21) the edge at
+  x = -11 has no 1 mm round. With core-second all the long edges are rounded, but a flat underside of 2.79 mm² at (-13.47, -7.47, 3.01) hangs over the outer edge's round; three of the four build,
+  (-12.36, 13.2115) is an Error ("the rounds' Booleans left the part open"; allowed: DECISIONS FILLET-DRAFTED-TOP-MAY-REFUSE).
+  The right change, calculated from the planes and the r 15.3 cylinder: -4.361 for the three convex rounds, +0.186 for the concave one over the block, +0.097 and +1.158 where it rolls on round
+  the two convex ones until the side walls end it (live's rule in FILLET-NOTCH-AT-MIXED-CORNER, not yet measured on this shape: the right wall and the cylinder leave a notch of only 44°): -2.920 mm³
+  (±0.02). Material in the wrong place, compared point by point on a 0.05 mm grid:
+  | face | 0.4.124: change, wrong | core-second: change, wrong |
+  |---|---|---|
+  | (-12.36, -13.21) and (12.36, 13.21) | -1.945, 3.46 mm³ | -3.796, 1.46 mm³ |
+  | (12.36, -13.21) | -1.7245, 3.30 | -3.796, 1.46 |
+  | (-12.36, 13.21) | -1.7245, 3.30 | Error |
+  If live leaves the two turns out, the change is -4.175 and the wrong material 2.68 to 2.94 against 0.63. Next: ask live for the same corner with made-up numbers, then end the concave round on the convex ones' surfaces.
 - [ ] P1 **FILLET-STUB-PAST-INNER-FACE (core)** (for 0.4.125; side: ours; qa + core 12-30) goggles display_mesh_fillet, "Vent corners" (feature 99, r 3 mm): since a change between 564a5fe0 and 57a4f915 all four edges are rounded (0.4.123 left the two acute ones sharp, ~222 mm³ short), but at (53.5, -25.5) the round runs past the shell's inner surface to z -16.88 and ends flat: a stub of 15.7 mm³, up to 6.5 mm long. Look for the same after the Mirror. Accepted in 0.4.124 only. Rebuild the shape from numbers for live (the file is private); done when the round ends on the inner surface, in fillet_reach.py too.
 - [ ] P1 **FILLET-ROUND-WITH-A-STRETCH-MISSING (core)** (for 0.4.125: live builds all three made-up shapes of this kind at 1 and 3 mm, live2 12-30, fadecrease-1230; core 12-28 19:05) OCCT's checker lets a round by whose edge ends short of its corner (the vertex's tolerance spans the
   stretch, 85 mm at c2-surf-workshop-knifehandle's face at 1 mm). Such a fillet is an error now where the part's own volume isn't its mesh's (`stretch_missing`); a loose corner
