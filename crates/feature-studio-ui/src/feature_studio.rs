@@ -2401,6 +2401,7 @@ impl Render for FeatureStudioView {
             .child(noshape_ui::code_sheet(div().flex().flex_col().flex_1().min_h_0()).child(
                 div()
                     .id("fs-code")
+                    .debug_selector(|| "fs-code".into())
                     .flex_1()
                     .min_h_0()
                     .relative()
