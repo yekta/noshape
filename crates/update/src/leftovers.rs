@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 const LOCK: &str = "in-use.lock";
+const PREPARING: &str = "prepare.lock";
 const HELPER_LOGS: [&str; 2] = ["update-helper.log", "update-install.log"];
 
 /// Remove the updates in `dir` that the running version `current` doesn't need: its own and older ones (a build that
@@ -29,7 +30,7 @@ pub(crate) fn remove(dir: &Path, old: &dyn Fn(&Version) -> bool) -> Option<usize
     if found.is_empty() {
         return Some(0);
     }
-    let lock = lock_file(dir)?;
+    let lock = lock_file(dir, LOCK)?;
     lock.try_lock().ok()?;
     if helper_runs() {
         return None;
@@ -41,22 +42,42 @@ pub(crate) fn remove(dir: &Path, old: &dyn Fn(&Version) -> bool) -> Option<usize
 
 /// Held as long as an update in `dir` is needed: nothing is removed there meanwhile.
 pub(crate) fn in_use(dir: &Path) -> Option<Arc<File>> {
-    let lock = lock_file(dir)?;
+    let lock = lock_file(dir, LOCK)?;
     lock.lock_shared().ok()?;
     Some(Arc::new(lock))
 }
 
-fn lock_file(dir: &Path) -> Option<File> {
-    File::options().create(true).truncate(false).write(true).read(true).open(dir.join(LOCK)).ok()
+/// Whether a copy of the app holds [`in_use`].
+pub(crate) fn is_in_use(dir: &Path) -> bool {
+    lock_file(dir, LOCK).is_some_and(|lock| lock.try_lock().is_err())
 }
 
-/// The version of a download the updater left (an archive, an unfinished one or the folder it was unpacked into); None
-/// for anything else, links among them.
+/// Held while an update is downloaded and unpacked; waits for another copy of the app that does the same.
+pub(crate) fn preparing(dir: &Path) -> Option<File> {
+    let lock = lock_file(dir, PREPARING)?;
+    lock.lock().ok()?;
+    Some(lock)
+}
+
+/// The mark beside a folder that says its update was unpacked to the end.
+pub(crate) fn unpacked(staged: &Path) -> PathBuf {
+    let mut name = staged.as_os_str().to_owned();
+    name.push(".done");
+    name.into()
+}
+
+fn lock_file(dir: &Path, name: &str) -> Option<File> {
+    File::options().create(true).truncate(false).write(true).read(true).open(dir.join(name)).ok()
+}
+
+/// The version of a download the updater left (an archive, an unfinished one, the folder it was unpacked into or that
+/// folder's mark); None for anything else, links among them.
 fn download_of(entry: &std::fs::DirEntry) -> Option<Version> {
     let (kind, name) = (entry.file_type().ok()?, entry.file_name());
     let name = name.to_str()?;
     let version = match name.strip_prefix("staged-") {
         Some(v) if kind.is_dir() => v,
+        Some(v) if kind.is_file() => v.strip_suffix(".done")?,
         None if kind.is_file() => {
             let v = name.strip_prefix("noshape-")?.split('-').next()?;
             let ours = |archive: String| name == archive || Path::new(name) == unfinished(Path::new(&archive));
