@@ -8121,7 +8121,7 @@ impl PartStudioView {
                     .flex_1()
                     .h(noshape_ui::sm(24.))
                     .ml(noshape_ui::spaced(-5.))
-                    .mr(noshape_ui::spaced(-16.))
+                    .mr(noshape_ui::rename_over())
                     .border_1()
                     .border_color(noshape_ui::role::accent_fill())
                     .bg(noshape_ui::role::surface_panel())

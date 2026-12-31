@@ -1,7 +1,7 @@
 //! Pieces of a studio's side panes that a screen lays out itself: laid over its own look, they leave Classic as it is.
 
 use crate::split::{Whole, held, whole};
-use crate::{apart_across, apart_down, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, t};
+use crate::{apart_across, apart_down, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, spaced, t};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{BoxShadow, Div, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Stateful, Styled, div, hsla, point, px, relative, rgb};
 use noshape_theme::{FieldStyle, TabStyle};
@@ -1083,6 +1083,12 @@ pub fn accept_ink(own: impl Into<Hsla>) -> Hsla {
 /// The field a name in a list or on a tab turns into while it is renamed.
 pub fn rename_box<E: Styled>(field: E) -> E {
     if floating() { field.rounded(px(t().radius.small)).border_color(paint(t().border.focus)) } else { field }
+}
+
+/// How far a feature's rename field goes over its row's right padding: to the list's edge, or in the new look to 2 px
+/// before the row's end.
+pub fn rename_over() -> Pixels {
+    spaced(if floating() { -9. } else { -16. })
 }
 
 /// A short word or number set off beside a name, such as a part's state.
