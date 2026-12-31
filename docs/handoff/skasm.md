@@ -1,23 +1,24 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 08:00
+## State 12-31 09:35
 
-On main for 0.4.126: line2 (9e568b7aba, 05:26) and the slot cure (855771c87f, 07:23). Takes with a held move and a release, and scripted double-clicks, don't compare between a player before and after line2.
+On main: skasm-loop (1c804d1603, 09:11), all of kept2 with it (nothing of kept2 is left to land), line2 (9e568b7aba), the slot cure (855771c87f). For 0.4.126.
 
-**1. The branch to land: agent/skasm-loop** (small worktree skasm-loop, 5360358b76, on main of 07:35), everything for 0.4.126 in one: arctan (arccentre2 s47), turn (the two turn-over P1s, Parallel by the lines' middles), five of kept2 (the player picks a plane, a Dimension's arc to a line's end, a line's end not woken = SKETCH-TOOL-START-WAKES-OWN-ARC-END, a plane tied to a point, real double-clicks), the replay runner's checkbox, origtie (SKETCH-PLUMB-WITH-ORIGIN-TURNS-LINE), SKETCH-SLOT-TOUCHING-CAPS-DRIFT, SKETCH-OFFSET-CHAIN-TWICE-DISTANCE, a corrected cap test.
-- All but the last three run on ymini2 from worktree skasm-arccol (stack.txt: sketch 90 + 462 and scene 785 pass; then ui, clippy, 1103 takes "stack1"); base4.txt plays main's missing 21 takes (mainc54).
-- The whole branch runs on ymini (loopm.txt: sketch, the caps test without its rule must fail, scene, ui, clippy, 224 slot and offset takes "loop1", compared with stack1).
-- Both green and no take worse than main: `git sparse-checkout disable`, copied recordings and *.tmp* files out, rebase, land.sh, tick the tickets, ask qa to sweep the turn-overs again. If the last two fixes make a take worse, land without them.
+**Turn-overs:** 0 of 160 rectangles over 1,760 places (0.4.125: 82 of 160). The sweep: vibe2 ~/agents/skasm-keep/trsweep/trsweep.py (two distances to the origin and a width by variables, drawn 4 ways, on every side; width, sign, both signs and back changed). About a minute per build: `LD_LIBRARY_PATH=/opt/occt/lib NS=$PWD/cli-new python3 trsweep.py $PWD/b`.
 
-**2. agent/skasm-opsplace** (worktree skasm-ops): OPS-SKETCH-EDIT-FROM-STORED-PLACE and SKETCH-EXPRESSION-TEXT-BOX-JUMPS; ops3.txt on ymini after loopm. The first waits for the parity translator's documents and for after 0.4.126; the second is a fault of the app too and can go on its own.
+Takes with a held move and a release, and scripted double-clicks, don't compare between a player before and after line2.
 
-**3. SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX: the replay runner's fault so far as seen.** With the runner's fix ten plays of ten match (showcons.txt); the same with main's runner is showcons2.txt (don't change tools/ in skasm-ops till it ends). Ticked only if main's runner still misses.
+**1. SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX:** never seen here at 1920x1080; qa's plays were at 2200x1200. showq.sh plays it on vibe2 as qa did, with the old runner and the fixed one. showcons3.txt does the same here once the load is under 14. Ticked only if the old runner misses and the fixed one doesn't.
 
-**4. Scene tests on spark** (gapscene.txt): waiting behind design's job; the lead and qa want to hear.
+**2. agent/skasm-opsplace** (worktree skasm-ops): OPS-SKETCH-EDIT-FROM-STORED-PLACE and SKETCH-EXPRESSION-TEXT-BOX-JUMPS; ops3.txt on ymini. The first waits for the parity translator's documents and for after 0.4.126; the second is a fault of the app too and can go on its own.
+
+**3. Two small fixes, each in its own worktree, not committed yet:** agent/skasm-sign (a distance typed negative shows its minus; sign.txt on ymini after ops3, takes "sign1") and agent/skasm-slotpx (the pick at a slotted path's end measured from the pixel's middle; a line crossed by a tool's first move wakes nothing unless the pointer stood on it; slotpx.txt on ymini2, takes "px1"). Commit when green, rebase, land.
+
+**4. Takes of older fixes on main's app** (base7.txt, load under 14): slotvar t1, wildq t1 t2, ofsorigloop t1, ofssplline t1 t2. They match: tick SKETCH-SLOT-CLOSED-WIDTH-VARIABLE, SKETCH-WILD-VALUES-UNSOLVED, SKETCH-OFFSET-VALUE-ON-SPLINE-PICKED-FIRST (all three fixes are on main).
+
+**5. Scene tests on spark** (gapscene.txt): waiting behind design's job; the lead and qa want to hear.
 
 Logs: /root/tmp/skasm/NAME.txt, last line "RC n" (0 also when tests fail: read the results). Units skasm-NAME.
-
-**5. Two small fixes on top of skasm-loop, each in its own worktree, both checked on ymini after ops3:** agent/skasm-sign (a distance typed negative shows its minus; sign.txt, takes "sign1"; not committed yet) and agent/skasm-slotpx (the pick at a slotted path's end measured from the pixel's middle, and a line crossed by a tool's first move wakes nothing unless the pointer stood on it; slotpx.txt, takes "px1"; not committed yet). Commit when green, land after the stack. SKETCH-BEHINDDRAG-END is live's own take: nothing to fix.
 
 **After the release:** a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
 
