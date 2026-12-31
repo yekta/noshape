@@ -25,9 +25,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   Properties draw a check box before its name; DESIGN.md has a switch at the row's end in every panel, dialog and box. Coded with tests (agent/design-boxes).
 - [ ] P3 **PREFERENCES-PAGE-SWITCHES (look)** (12-31; look, New only) Preferences' pages still draw check boxes before their names (`page_check`, preferences_window,
   units, mouse, general, release, revision template, custom properties). DESIGN.md names panels, dialogs and boxes, not pages: make them switches at the row's end, or write there that a page keeps boxes.
-- [ ] P3 **UI-AUDIT-ROLLBACK-DRAG-MISSES (psui)** (design 12-31; side: the script, not the app) tests/perf/ui-audit/audit-part-studio steps 63 and 65 drag the
+- [x] P3 **UI-AUDIT-ROLLBACK-DRAG-MISSES (psui)** (design 12-31; side: the script, not the app) tests/perf/ui-audit/audit-part-studio steps 63 and 65 drag the
   rollback bar while it is scrolled out of view: the press lands on nothing in both looks, so the two drags were never timed. By hand the bar works.
-  The script should scroll to the bar first, or say that it isn't in view.
+  Now the pointer goes to the bar first, which scrolls to it, the bar moves ten rows up and back to the end (Fillet 3, Chamfer 5: rows in view
+  with it), and a timed drag whose start is out of view fails and says so (test `a_drag_from_a_control_out_of_view_says_so`).
 
 ## qa 12-31: only in the New look
 - [ ] (skasm 12-31 14:35: the app's fault, two causes; the second's fix is agent/skasm-dbl, its check queued) P1 **SKETCH-VALUE-DOUBLE-CLICK-DOESNT-OPEN (skasm)** (side: ours; qa 12-31, player of 1f3a983553) A double-click on a dimension's value doesn't open it, where live's opened every time. On 0.4.125

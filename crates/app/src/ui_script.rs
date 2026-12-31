@@ -822,15 +822,23 @@ fn picked_files(step: &Value) -> Vec<PathBuf> {
     step["files"].as_array().into_iter().flatten().filter_map(Value::as_str).map(|f| dir.join(f)).collect()
 }
 
-/// Where to press a control: its centre, or the middle of its visible part across when its centre is outside the clip
-/// of its scrolling containers (a documents row wider than the list in a narrow window: the Windows runner's 1028 px,
-/// whose rows' centres lay under the Details panel, UIS-RCLICK-WINDOWS).
 /// How often a step wheels its control into view. Not for a hover on a menu row: live's runner moves to the row
 /// where it is, under the list's fold too, and nothing lights (live drw-note-insert-property s7, "Total sheets").
 fn wheel_tries(what: &str, target: &Value) -> usize {
     if what == "hover" && target.get("menu").is_some() { 0 } else { 16 }
 }
 
+/// `at`, or an error when the control `name` is scrolled out of its list (`clip`) there.
+fn in_view(name: &str, at: Point<Pixels>, clip: Option<Bounds<Pixels>>) -> Result<Point<Pixels>, String> {
+    if clip.is_some_and(|c| !c.contains(&at)) {
+        return Err(format!("{name} is out of view"));
+    }
+    Ok(at)
+}
+
+/// Where to press a control: its centre, or the middle of its visible part across when its centre is outside the clip
+/// of its scrolling containers (a documents row wider than the list in a narrow window: the Windows runner's 1028 px,
+/// whose rows' centres lay under the Details panel, UIS-RCLICK-WINDOWS).
 fn visible_center(b: Bounds<Pixels>, clip: Option<Bounds<Pixels>>) -> Point<Pixels> {
     let c = b.center();
     let Some(clip) = clip else { return c };
@@ -1411,6 +1419,9 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                     };
                     let as_live = asm.is_some() && ["instance", "triad"].iter().any(|k| target.get(k).is_some());
                     let whole = |p: Point<Pixels>| if as_live { live_held_px(p) } else { p };
+                    // (A timed drag that presses beside its scrolled-away control measures nothing: said, not timed.)
+                    let name = control_name(&target).filter(|_| timing_on());
+                    let from = from.and_then(|a| name.map_or(Ok(a), |n| in_view(&n, a, noshape_app_core::ui_script::clip_of(&n))));
                     let (from, to) = (from.map(whole), to.map(whole));
                     let then = step["then_click"].get("on").map(|on| cx.update(|_, cx| locate(on, &ps, &asm, &drw, cx)).unwrap_or_else(|e| Err(e.to_string()))).transpose();
                     match (from, to, then) {
@@ -2392,6 +2403,16 @@ mod tests {
         assert_eq!(k("shift+e", true), p("shift-e"));
         assert_eq!(k("Control+z", false), p("ctrl-z"));
         assert_eq!(k("Meta+z", true), p("cmd-z"));
+    }
+
+    #[test]
+    fn a_drag_from_a_control_out_of_view_says_so() {
+        use super::{Bounds, in_view, point, px};
+        let list = Bounds::from_corners(point(px(0.), px(100.)), point(px(300.), px(500.)));
+        let (shown, below) = (point(px(150.), px(480.)), point(px(150.), px(620.)));
+        assert_eq!(in_view("button:Rollback bar", shown, Some(list)), Ok(shown));
+        assert_eq!(in_view("button:Rollback bar", below, Some(list)), Err("button:Rollback bar is out of view".into()));
+        assert_eq!(in_view("button:Rollback bar", below, None), Ok(below));
     }
 
     /// Mass properties' Overrides by their group, as live2's recorder names them since 12-10, and by "Override" with an
