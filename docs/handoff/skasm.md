@@ -1,15 +1,17 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 13:36
+## State 12-31 13:45
 
 On main, for 0.4.126: skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f). 1f3a983553 (tools only: a value live's own script double-clicked is opened in the app too).
 
-**Queued for 0.4.126, everything green:** agent/skasm-textbox e7f945bb, agent/skasm-slotpx e9937a00, agent/skasm-sign 42ebe872. When they land: tick their tickets, one line to qa (slotpx: replay slotgrab and slotgrabsep t1 t2 in the app), remove the worktrees by exact name.
+On main too: textbox (18f35d7c34).
+
+**Queued for 0.4.126, everything green:** agent/skasm-slotpx e9937a00, agent/skasm-sign 42ebe872. When they land: tick their tickets, one line to qa (slotpx: replay slotgrab and slotgrabsep t1 t2 in the app), remove the worktrees by exact name.
 
 **SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK (P1):** the player's fault, the same as the checkbox P1: see the ticket. agent/skasm-rest fixes both; New as the default waits for it. Plays: /root/tmp/skasm/edge (six.sh, the six starts and the whole recording, with and without the mapping).
 
 **After those on ymini2:** follow (follow.txt: SKETCH-LINE-PARALLEL-TO-A-FOLLOWING-LINE, SKETCH-DROP-LEVEL-STOOD-NEAR; its first commit copies slotpx, rebase it away), rest2 (rest2.txt), pair (pair3.txt: SKETCH-OFFSET-SPLINE-PAIR-SHOWN; then replay ofsorigloop and ofssplline t1 t2).
-**After those on ymini:** mface (mface.txt), remove (remove.txt).
+**After those on ymini:** mface (mface.txt), remove (remove.txt), closedv (closedv.txt, agent/skasm-closedv, SKETCH-SLOT-CLOSED-WIDTH-VARIABLE: a half circle with a Vertical between its ends; 103 slot takes without (closedv0) and with (closedv1), none may be worse, slotvar t1 must match past s176).
 **Last on ymini2:** agent/skasm-filletr (two commits: SKETCH-FREE-UPRIGHT-COMES-ALONG 51609b3a55 and SKETCH-ROUNDING-RADIUS-UNSOLVED on top), round1.txt ("ROUNDDONE"): 1084 takes with (takes/round1) and without (takes/round0), none may be worse, and the public hanger's sketch snap-v2 ("new" and "old" lines). Its sketch tests and clippy also run here (roundall.txt, load under 14, target /root/target-skasm-upright). Part-studio-ui's full tests are still to run. Lands after 0.4.126; both commits together, agent/skasm-upright is then done.
 
 **agent/skasm-rest (P1, SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX):** the player's fault, see the ticket: 44 of 44 right in Dark and Light with the mapped resting pixels. Left: 15 of 22 comparison takes on vibe2 (`~/bin/slot bash ~/agents/skasm-keep/showq/rest/more2.sh`), once bool's ~/tmp/bool/g1225/trim/hold-cs is gone and no gate waits; none may be worse. Then land, tick, tell the lead and qa (Dark and Light runs from before and after don't compare).
@@ -46,7 +48,7 @@ Logs: /root/tmp/skasm/NAME.txt, last line "RC n" (0 also when tests fail: read t
 
 - 12-31, from the stack's 1103 takes. THREE-LINES-PARALLEL (parked): hm1226-par3g-*, hm1225-par3-free, -picks; in par3g vc2, vd, ve VERTICAL on two ends or on an end and the Origin says the same.
 - Live's own, its takes differ or it failed: ibjoin-3 t3 s163, sktools-fillet s286 to s292 (a second arc on the first), chainarc t3, feel-tilted s97, dim-behindvar t2 s51, behinddrag t1 s149 to s153. Recorder too early: arcrim s34.
-- One take only, no rule: slotends4 s21 and slotstays s63 (an arc 0.5 px off a half circle), sk-diarefuse s105 (another item picked 7.7 px beside a circle's centre), spline-chord s278, tc586 s77, te151-split-arc-plain s21, tilerows t2 s271 (0.04 mm), tie-perpon s53 (which line turns), ofsb-farlast t1 s46.
+- One spot each, no rule: slotends4 s21, slotmix s230 and slotstays s63 (a third click 0.5 px off the half circle gives no Midpoint in live; the mirrored pixels beside the same chords do, 40 others too), sk-diarefuse s105 (another item picked 7.7 px beside a circle's centre), spline-chord s278, tc586 s77, te151-split-arc-plain s21, tilerows t2 s271 (0.04 mm), tie-perpon s53 (which line turns), ofsb-farlast t1 s46.
 - No difference: chmerge-c s29, bk471-* s30 (only the note on ties differs, the states match). lineorder-g s59: 0.04 mm, DRAG-HUNDREDTHS.
 - Live's own: slowcreep (its two takes disagree on whether the point stays selected after a slow drag), slotdrag s124 (it slotted one of the two arcs clicked; its retake slotdrag2 matches ours).
 - arcsgap2 s189: ours' arc ends 2 px off the click's direction, one take, cause unknown. planeedge s18: SKETCH-POINT-PLUMB-WITH-CORNER. arcsgap s299: SKETCH-ARC-END-LEVEL-WITH-POINT-UNDER-IT.
