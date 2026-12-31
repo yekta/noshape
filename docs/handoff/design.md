@@ -37,7 +37,7 @@ What the lead wants from me: any fault that only the New look has; everything el
   DESIGN.md's Bridge line. 046f8d6045: a wrong colour in a user's theme is reported once. 1baeafa7aa (app-core) and f4a0bd355d (part-studio-ui): the last
   typed-in looks are tokens (`[analysis]`, `view3d.axis.x-letter`...), with the values `[bridge-hex]` gave them in each theme; the guard has no allowance left.
   e85169ef1d: Dihedral's cross at full strength in New.
-  dbra: clippy of 14 crates and the small crates' tests green. dbrb 03:12: all green but 4 take_player tests, whose recordings a sparse worktree lacks. dbrc built stale sources; dbrd (one/dbrd.log, ymini)
+  dbrd (Mac, 31 Dec): all green, head fa74722960; the 4 take_player failures are recordings a sparse worktree lacks. Older: dbra: clippy of 14 crates and the small crates' tests green. dbrb 03:12: all green but 4 take_player tests, whose recordings a sparse worktree lacks. dbrc built stale sources; dbrd (one/dbrd.log, ymini)
   runs next (the same 4 will fail): theme with UPDATE_DOCS (copy ymini:~/noshape-host/agents/design-roles/THEMES.new.md to docs/THEMES.md, commit), clippy, app-core, part-studio-ui.
   br2 on spark (pid 3448199, br2.out): 30 scenes before and after (six of them the analysis tools), compared by same.py; then New at 100 %,
   125 % and 1280 x 720, then 11 print, file and Compare scenes. It takes the branch's head (src-br2) once spark ~/tmp/design/brp/after2.sums exists: when dbrd is
@@ -49,9 +49,13 @@ What the lead wants from me: any fault that only the New look has; everything el
   variable makes `run_in_each_theme` tests take themselves for child runs; 144 of the 214 only met the poisoned PAINTED lock). Never repeat it that way.
   Tests of Classic's own looks ask for it with `in_classic(module, test, set_dark)` (before `gpu_pointer()`), so they pass with either default; edited, not compiled yet.
   One real fault of New came out: the tip of a version's cut name, unfolded over the name, stood 3 px too low (app-core ui.rs PlacedTooltip); fixed there.
-  Unexplained: New's low Measure panel doesn't scroll in `the_measure_panel_scrolls_in_a_low_window`; defa prints where the wheel lands.
-  defa runs clippy, then every touched crate with the constant true, then false. A copy with it true is never committed. Next: unit design-defa on ymini2 (one/defa.log), then
-  one/base42/base42.sh on spark in two tickets (1: every app crate, 2: the Part Studio), which turns the constant on in its own copy of the source.
+  defa (06:01): every touched crate green in Classic. With New: history, Feature Studio and app green; the other failures are looked at one by one:
+  Classic's own literals (31 of the scene crate's, some of the drawing and assembly ones), now asked for in Classic, and one real fault of New: the Note panel
+  counted one row for the flag, New has two, so it opened half under the toolbar (drawing_ui.rs `flag_rows`, its test runs in both looks now). A
+  reference's card touched the row's fill: 4 px between them in New. New's low Measure panel does scroll; the test measured the wrong thing.
+  A Classic saved without `lookPicked` counts as never picked, in the app and in ops (tests in theming_tests.rs).
+  Running: unit design-defc on ymini2 (defc.tmp.sh, one/defc.log): clippy, then with the constant true, then false. Green: commit (never with it true),
+  one/base42/send.sh, then one/base42/base42.sh 1 and 2 on spark, a ticket each.
   base41's pictures (light and dark) are looked at: only the seventh and eighth fix above came out of them.
 - **aud40** waits on spark (1452013: New against Classic for speed; aud40.out; counts only if nothing else ran on spark meanwhile, else repeat).
 
