@@ -1559,7 +1559,7 @@ pub fn empty_art(name: &str, classic: impl IntoElement) -> AnyElement {
 /// What an empty panel is for, and under it `link` to the help page `page`. Classic's text is `size` high on lines of
 /// `line`, with the link on the next one.
 pub fn empty_words(gap: f32, (size, line): (f32, f32), words: &'static str, link: &'static str, page: &'static str) -> Div {
-    let side = px(noshape_ui::side_room(6.));
+    let side = px(noshape_ui::side_room(8.));
     let text = v_flex()
         .mt(px(noshape_ui::empty_gap(gap)))
         .w(noshape_ui::text_width(400.) + side * 2.)
@@ -1580,9 +1580,10 @@ pub fn empty_words(gap: f32, (size, line): (f32, f32), words: &'static str, link
         .map(noshape_ui::underlined_words)
         .map(noshape_ui::word_room)
         .cursor_pointer()
-        .child(link)
+        // (In New a flex row, whose text wraps only in a child that may shrink.)
+        .child(div().min_w_0().child(link))
         .on_click(move |_, _, cx| crate::help::open(page, cx));
-    noshape_ui::empty_text(text).child(div().text_center().child(words)).child(more)
+    noshape_ui::empty_text(text).child(div().debug_selector(|| "empty-words".into()).text_center().child(words)).child(more)
 }
 
 /// [`empty_art`] from a small icon instead of a picture.

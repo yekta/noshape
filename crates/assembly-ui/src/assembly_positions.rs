@@ -631,8 +631,8 @@ impl AssemblyView {
                                 .text_size(noshape_ui::text_step(13.33))
                                 .text_color(pal.text_muted)
                                 .debug_selector(|| "np-empty".into())
-                                .child(div().text_center().child("Save where the parts of the assembly stand under a name, so you can go back to that position at any time."))
-                                .child(div().id("np-learn").debug_selector(|| "np-learn".into()).mt(noshape_ui::spaced(4.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_action()).underline().map(noshape_ui::underlined_words).cursor_pointer().child("Learn more about assembly named positions.").on_click(|_, _, cx| noshape_app_core::help::open("Named positions", cx))),
+                                .child(div().debug_selector(|| "empty-words".into()).text_center().child("Save where the parts of the assembly stand under a name, so you can go back to that position at any time."))
+                                .child(div().id("np-learn").debug_selector(|| "np-learn".into()).max_w_full().text_center().mt(noshape_ui::spaced(4.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_action()).underline().map(noshape_ui::underlined_words).cursor_pointer().child("Learn more about assembly named positions.").on_click(|_, _, cx| noshape_app_core::help::open("Named positions", cx))),
                         )
                     })
                     .when(drivers.is_empty() && asm.position_subs.is_empty() && !asm.named_positions.is_empty(), |d| {

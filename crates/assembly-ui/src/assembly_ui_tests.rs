@@ -9788,3 +9788,36 @@ fn the_boms_top_row_takes_a_second_line_in_a_narrow_panel(cx: &mut TestAppContex
         assert_eq!(if one_line { 1 } else { 2 }, lines, "a row of {row} px: {list:?} {add:?}");
     }
 }
+
+/// The words of an assembly's empty panels and the link under them, in the narrowest panel and a wide one, also in German.
+#[gpui::test]
+fn the_words_of_the_empty_panels_wrap_inside_a_narrow_panel(cx: &mut TestAppContext) {
+    const TEST: &str = "the_words_of_the_empty_panels_wrap_inside_a_narrow_panel";
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
+        return;
+    }
+    let path = pattern_document(cx, "empty-panels");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    cx.simulate_resize(size(px(1600.), px(900.)));
+    let mut wrapped = 0;
+    for (panel, name) in [(super::SidePanel::Configurations, "Configurations"), (super::SidePanel::Explode, "Exploded views"), (super::SidePanel::Positions, "Named positions")] {
+        cx.update(|_, cx| view.update(cx, |v, cx| {
+            v.panel = Some(panel);
+            cx.notify();
+        }));
+        for lang in ["en", "de"] {
+            crate::i18n::set_current(lang);
+            for width in [229., 600.] {
+                crate::ui::set_right_panel_w(width);
+                cx.update(|window, _| window.refresh());
+                draw(&mut cx, window);
+                let lines = noshape_ui_test_support::assert_empty_words_stand_inside(&mut cx, "docked-pane", &format!("{name}, {lang}, {width} px"));
+                assert!(width < 300. || lines == 1, "{name}, {lang}, {width} px: {lines} lines");
+                wrapped += usize::from(lines > 1);
+            }
+        }
+        crate::i18n::set_current("en");
+    }
+    assert!(wrapped > 0, "no link wrapped");
+}
