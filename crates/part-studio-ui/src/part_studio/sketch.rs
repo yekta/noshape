@@ -3088,8 +3088,8 @@ impl PartStudioView {
                     if matches!(self.hover, None | Some(Reference::SketchRegion { .. })) {
                         if let Some(edge) = self.model_edge_at(*position, cx) {
                             self.hover = Some(edge);
-                        } else if self.hover.is_none() {
-                            self.hover = self.model_face_at(*position, cx);
+                        } else if self.hover.as_ref().is_none_or(|r| self.own_area(r, cx)) {
+                            self.hover = self.model_face_at(*position, cx).or(self.hover.take());
                         }
                     }
                     // At an edge's midpoint Use makes a point there, though only the edge lights (live skasm use-mid-1128).
@@ -3706,7 +3706,7 @@ impl PartStudioView {
         }
         refs.extend(face);
         let (frame, wpp, cursor) = (ed.frame, ed.world_per_px, ed.cursor.unwrap_or_default());
-        let refs: Vec<Reference> = refs.into_iter().map(|r| self.used_source(r, cx)).collect();
+        let refs: Vec<Reference> = refs.into_iter().flat_map(|r| self.used_sources(r, cx)).collect();
         let Some(ctx) = self.context.clone() else { return true };
         let display = self.display.clone();
         let (mut changed, mut partly) = (false, false);
@@ -3734,12 +3734,24 @@ impl PartStudioView {
     }
 
     /// What a Use of `r` uses: for the sketch's own used curve, its model edge again, a second copy (live
-    /// used22-use-twice), never the sketch itself.
-    fn used_source(&self, r: Reference, cx: &App) -> Reference {
+    /// used22-use-twice), for its own area each used curve's round it; never the sketch itself.
+    fn used_sources(&self, r: Reference, cx: &App) -> Vec<Reference> {
+        let source = |entity: &u32| self.sketch_data(cx).and_then(|d| d.external_refs.get(entity).cloned());
         match &r {
-            Reference::SketchEntity { sketch, entity } if self.sketch.as_ref().is_some_and(|ed| ed.feature == *sketch) => self.sketch_data(cx).and_then(|d| d.external_refs.get(entity).cloned()).unwrap_or(r),
-            _ => self.imprinted_face(&r, cx).unwrap_or(r),
+            Reference::SketchEntity { sketch, entity } if self.sketch.as_ref().is_some_and(|ed| ed.feature == *sketch) => source(entity).into_iter().collect(),
+            Reference::SketchRegion { key, .. } if self.own_area(&r, cx) => {
+                let mut round: Vec<u32> = key.iter().skip(1).map(|k| k >> 1).collect();
+                round.sort_unstable();
+                round.dedup();
+                round.iter().filter_map(source).collect()
+            }
+            _ => vec![self.imprinted_face(&r, cx).unwrap_or(r)],
         }
+    }
+
+    /// Whether `r` is an area of the open sketch's own curves (not a piece of the face the sketch is on).
+    fn own_area(&self, r: &Reference, cx: &App) -> bool {
+        matches!(r, Reference::SketchRegion { sketch, .. } if self.sketch.as_ref().is_some_and(|ed| ed.feature == *sketch)) && self.imprinted_face(r, cx).is_none()
     }
 
     /// The part's face an imprinted piece of the open sketch stands for: live of468-use-face picks the face of a sketch
@@ -3762,18 +3774,22 @@ impl PartStudioView {
 
     /// Use on `r` (the Use tool's click, or the right-clicked edge's menu row).
     fn use_reference(&mut self, r: Reference, window: &mut Window, cx: &mut Context<Self>) {
-        let r = self.used_source(r, cx);
+        let sources = self.used_sources(r, cx);
         let Some(ed) = self.sketch.as_ref() else { return };
         let (frame, wpp, cursor) = (ed.frame, ed.world_per_px, ed.cursor.unwrap_or_default());
-        let mut through = false;
+        // (Its own drawn curves can't be used: live EV1212-SKETCH-KEY-U-OWN-ENTITIES-NO-PROJECT-ERROR.)
+        let mut through = sources.is_empty();
         let (changed, partly) = match self.context.clone() {
             Some(ctx) => {
                 let display = self.display.clone();
                 let model = noshape_ops::sketch_use::Model { context: &ctx, display: &display, frame: &frame };
-                through = model.end_on_through(&r);
+                through |= sources.iter().any(|r| model.end_on_through(r));
                 let changed = self.with_sketch(cx, |ed, data| {
                     let before: std::collections::HashSet<_> = data.sketch.entities().map(|e| e.id).collect();
-                    let changed = noshape_ops::sketch_use::use_reference(data, model, wpp, cursor, &r);
+                    let mut changed = false;
+                    for r in &sources {
+                        changed |= noshape_ops::sketch_use::use_reference(data, model, wpp, cursor, r);
+                    }
                     // In construction mode the used curves are construction (live us162-q-mode).
                     if changed && ed.construction {
                         let new: Vec<_> = data.sketch.entities().filter(|e| !before.contains(&e.id) && e.kind() != noshape_sketch::EntityKind::Point).map(|e| e.id).collect();
@@ -3783,7 +3799,7 @@ impl PartStudioView {
                     }
                     changed
                 }) == Some(true);
-                (changed, changed && model.face_edges_left_out(&r))
+                (changed, changed && sources.iter().any(|r| model.face_edges_left_out(r)))
             }
             None => (false, false),
         };
@@ -5178,7 +5194,10 @@ impl PartStudioView {
         let (o, d) = vp.ray(position);
         let tol = vp.camera.world_per_pixel(vp.size().y) * 6.0;
         let hits = noshape_model::interaction::entities_along_ray(&self.display, o, d, tol, &|_| false, 8);
-        let first = hits.first()?.depth;
+        // (The nearest thing the ray really meets: the list's own order leads with a side face seen almost edge on, whose
+        // plane the ray crosses well before the edge: live2 hm1220-edgepick-use13-tilt s56.)
+        let face = noshape_model::interaction::entities_along_ray(&self.display, o, d, 0.0, &|_| false, 1).first().map(|h| h.depth);
+        let first = hits.iter().filter(|h| matches!(h.reference, Reference::Edge(_))).map(|h| h.depth).chain(face).reduce(f64::min)?;
         // Of the edges there, the nearest on screen (live ev1213-face-sketch-line-start-2p5-off-model-corner: the top
         // edge 3.6 px away, not the side 4.9 px away); of edges as near (meeting at a corner), the one running most
         // nearly across the screen (live sketch-tools-1123 use-convert: on the origin's corner the edge along x; the

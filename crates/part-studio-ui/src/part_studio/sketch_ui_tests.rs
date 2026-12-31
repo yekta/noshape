@@ -13195,6 +13195,75 @@ fn a_use_click_beside_an_edges_middle_takes_it_after_the_edge_lit_there(cx: &mut
     }
 }
 
+/// Live2 hm1220-edgepick-use13-tilt s55: a sketch on the Top plane under a block seen 5° off the top, the top face used:
+/// the sketch's own area then lies under the whole block. A click 2 px over the top's front edge uses that edge; one on
+/// the area itself uses what its lines came from, never the sketch in itself ("Some external references are missing.").
+#[gpui::test]
+fn use_over_the_sketchs_own_area_never_uses_the_sketch_itself(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "use-own-area", Some(start));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = vec![Reference::Plane(DatumPlane::Top)];
+        v.start_feature("sketch", w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.activate_tool(Tool::Use, w, cx);
+        v.viewport.update(cx, |vp, cx| {
+            vp.camera.rotation = noshape_render::Camera::look_rotation(glam::DVec3::new(0.0, 0.087156, -0.996195), glam::DVec3::Y);
+            vp.request_frame(cx);
+        });
+    }))
+    .unwrap();
+    draw(cx, window);
+    let top = cx.update(|cx| {
+        let v = view.read(cx);
+        let body = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        body.face_refs.iter().find(|r| v.frame_of_ref(r).is_some_and(|f| (f.origin.z - 0.01).abs() < 1e-9 && f.normal.z > 0.999)).expect("the top").clone()
+    });
+    let (outline, message, _) = use_at(cx, window, &view, glam::DVec3::new(0.02, 0.015, 0.01), &top);
+    assert_eq!((outline, message), (4, None), "the top face's outline");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let area = cx.update(|cx| {
+        let v = view.read(cx);
+        let id = v.sketch.as_ref().unwrap().feature;
+        let s = v.display.sketches.iter().find(|s| s.feature == id).expect("the open sketch");
+        Reference::SketchRegion { sketch: id, key: s.regions.first().expect("its area").key.clone() }
+    });
+    let state = |cx: &mut TestAppContext| {
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let s = v.display.feature_state(v.sketch.as_ref().unwrap().feature).expect("its state");
+            (s.status, s.message.clone())
+        })
+    };
+    let over_the_edge = cx.update(|cx| {
+        let vp = view.read(cx).viewport.read(cx);
+        glam::DVec3::new(0.013, 2.0 * vp.camera.world_per_pixel(vp.size().y), 0.01)
+    });
+    let (lines, message, hovered) = use_at(cx, window, &view, over_the_edge, &area);
+    assert_eq!((lines, message), (5, None), "2 px over the front edge, the area lit: {hovered}");
+    assert_eq!(state(cx), (noshape_model::display::FeatureStatus::Ok, None), "after the edge");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.use_reference(area.clone(), w, cx))).unwrap();
+    draw(cx, window);
+    let (lines, inner) = cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.sketch_data(cx).unwrap();
+        let id = v.sketch.as_ref().unwrap().feature;
+        let inner = d.external_refs.values().filter(|r| matches!(r, Reference::SketchEntity { sketch, .. } if *sketch == id)).count();
+        (d.sketch.entities().filter(|e| e.external && e.kind() == noshape_sketch::EntityKind::Line).count(), inner)
+    });
+    assert_eq!((lines, inner), (9, 0), "the area's four lines used again, from the block");
+    assert_eq!(state(cx), (noshape_model::display::FeatureStatus::Ok, None), "after the area");
+}
+
 /// Live2 hm1230-use-midmap: the middle's reach is a square of 9 px each way from the pointer pixel's centre (qa
 /// USE-EDGE-MIDDLE-12PX-BELOW: a click right below the middle took it at 11 px). Live's own clicks in hm1220-edgepick-use-iso,
 /// 9 and 12 px below a middle at y 505.71: 8.79 px to the pixel's centre, the point; 11.79 px, the face.
