@@ -38,10 +38,17 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   - The player sends both presses in one frame. A real mouse (xdotool, 60 to 200 ms apart) wasn't conclusive: the value wasn't seen to open in 0.4.124 or 0.4.125, but nothing proves that those clicks arrived.
   - **Cause (skasm 12-31):** both presses reach the app on the value (debugger on 21f3f7706a: clicks 1 and 2, 27 ms apart, `label_at` finds the value), and `dim_label_yields` gives the second one away:
     - a curve near the value took it in 0.4.124 and 0.4.125: 0 of 8 opened there, at both places. Cured by 19d28f0fcb, on main since 12-31 05:26, not in 0.4.125.
-    - the margin of a constraint's tile takes it on main since e29c1d9ee7, new since 0.4.125. Main 1d7615c4d9 at (-32, 48), 720,268 px, from an empty selection: 0 of 10 opened, in the tile's margin each time. One or two px higher,
-      out of the margin, 5 of 5. hm1228-sk-ofsorigloop s74 stands 1 px lower than the short version of it, in the margin, and stays shut.
-    - Live's margin takes the hover and a single click up to 14 px off the tile's middle (hm1230-sk-valtileh, -valtileo), and its double-click in the margin opens the value: only the double-click changes.
-    - Open until qa has counted its 261 double-clicks again: there may be a third cause.
+    - a constraint's tile takes it on main since e29c1d9ee7. Main 1d7615c4d9 at (-32, 48), 720,268 px: 0 of 10 opened; one or two px higher, off the tile's margin, 5 of 5.
+    - That tile isn't there in live: 44158245b1 gives a spline picked first its own Offset tile beside the line's, so ours has two where live shows one; and ours stands at a fixed (+6, +6) px from the
+      spline's middle, live's 38 px right of and 23 px above the pointer (hm1231-sk-ofsloopdbl, 4 of 4 clicks open "8 mm"). An earlier note here said that live's double-click in a tile's margin opens the value: not so, that take has no tile there.
+  - Fixes: 968e6fb290 (the double-click, agent/skasm-dbl), 7331a16c1c (one tile for the pair, agent/skasm-pair); the tile's place beside the pointer is still to do.
+  - The value's own place is a third cause where ours stands elsewhere than live's: SKETCH-SLOT-CLOSED-WIDTH-VALUE-PLACE, and hm1228-sk-ofssplline after ±17 mm (no rule yet).
+  - Open until qa has counted its 261 double-clicks again.
+- [ ] P1 **SKETCH-OFFSET-VALUE-DELETED-MOVES-CURVES (skasm)** (side: ours; skasm 12-31; new since 0.4.125, from 44158245b1) Offset a spline together with a line or an arc that joins it, the spline picked first, 8 mm.
+  Delete the value, or make it driven: the drawn curves and their copies jump (spline and line closing it 4.1 mm, open 4.0, two lines 9.9, an arc 7.1). Nothing should move. In 0.4.125, with the line picked first, and with a lone spline nothing does.
+  - Cause: without its value the spline's distance reads as 0 (`offset_master`, crates/sketch/src/equations.rs), so the line's copy is pulled onto the line. Fix: 921cb42a8f (agent/skasm-ofsdel), its checks running.
+  - Beside it, not part of the fix: the value stands on the first curve picked (here the spline) and goes when that curve or its copy is deleted; the others stay where they are, without a value. 0.4.125 does the same
+    with the line, where its value stood. After deleting the drawn LINE a new value is refused ("Sketch could not be solved.") with the closed loop and the arc; 0.4.125 has no value left there. Live: asked (hm1231-sk-ofsdelhost).
 - [ ] (skasm 12-31 13:35: the player's fault, the app is right; the fix is agent/skasm-rest's, its check queued) P1 **SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK (skasm)** (side: ours, New only; sk552-extend-tool-diag s15; main 21f3f7706a, New light) Sketch on the block's top face, `n`, `f`, Show
   constraints on, `l`, the sketch's first line, level, 13 mm long: New makes it PERPENDICULAR to the face's edge at x=0, Classic and live HORIZONTAL. The line stands alike; the wrong constraint stays.
   - Six starts, (3,6), (3,12), (3,18), (3,24), (5,10), (9,10) mm: New PERPENDICULAR 6 of 6, Classic HORIZONTAL 6 of 6. They lie 17 to 49 px off that edge (0.187 mm a pixel in New, 0.178 in Classic).
