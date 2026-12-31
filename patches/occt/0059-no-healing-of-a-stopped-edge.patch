@@ -1,0 +1,45 @@
+noshape (patch 0059): a mesh that is stopped while it divides an edge leaves that edge without points, and the healer
+read the first and the last of them on both faces beside it: two threads crashed at once (PREVIEW-REBUILD-CRASH-IMPELLER).
+A face with such an edge now counts as failed, as one whose own division failed, and is left out.
+--- a/src/ModelingAlgorithms/TKMesh/BRepMesh/BRepMesh_ModelHealer.cxx
++++ b/src/ModelingAlgorithms/TKMesh/BRepMesh/BRepMesh_ModelHealer.cxx
+@@ -110,6 +110,26 @@
+   return (theRefPoint.SquareDistance(thePoint1) < aSqTol
+           || theRefPoint.SquareDistance(thePoint2) < aSqTol);
+ }
++
++//! Returns True if the discretization of some edge of the face failed or was stopped before its first point.
++bool hasFailedEdge(const IMeshData::IFaceHandle& theDFace)
++{
++  for (int aWireIt = 0; aWireIt < theDFace->WiresNb(); ++aWireIt)
++  {
++    const IMeshData::IWireHandle& aDWire = theDFace->GetWire(aWireIt);
++    for (int aEdgeIt = 0; aEdgeIt < aDWire->EdgesNb(); ++aEdgeIt)
++    {
++      const IMeshData::IEdgeHandle aDEdge = aDWire->GetEdge(aEdgeIt);
++      if (aDEdge->IsSet(IMeshData_Failure)
++          && aDEdge->GetPCurve(theDFace.get(), aDWire->GetEdgeOrientation(aEdgeIt))->ParametersNb()
++               == 0)
++      {
++        return true;
++      }
++    }
++  }
++  return false;
++}
+ } // namespace
+ 
+ //=================================================================================================
+@@ -241,6 +261,12 @@
+       myFaceIntersectingEdges->ChangeFind(theDFace.get());
+     aIntersections.Nullify();
+ 
++    if (hasFailedEdge(theDFace))
++    {
++      theDFace->SetStatus(IMeshData_Failure);
++      return;
++    }
++
+     fixFaceBoundaries(theDFace);
+ 
+     if (!theDFace->IsSet(IMeshData_Failure))
