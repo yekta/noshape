@@ -41,6 +41,8 @@ What the lead wants from me: any fault that only the New look has; everything el
   design-roles-prerebase. Check runs: unit design-dbre on ymini (dbre.tmp.sh, one/dbre.log). Lands after fivefix, dbre and br2.
   look's unlanded stack changes viewport.rs and analysis_tools.rs too: look rebases on ours and keeps our lines.
 - **Step list's other lines**: 12 (Classic's own numbers) moved to "after the switch" (lead, 31 Dec): Classic stays until the user or the lead says otherwise; 13 = base42; 14 = aud40.
+- **Two more tests of the switch** (qa's part F): branch agent/design-switchtests in worktree design-fivefix, on c80adc0642, not committed: "Same as system" turns with the
+  computer (vendor/gpui-pre: `simulate_system_appearance`), an open menu turns with the look. Unit design-sgb runs them on ymini2 after defd (sga.tmp.sh, one/sgb.log). Green: commit, land after fivefix.
 - **New as the default**: branch agent/design-default (worktree design-dialogs, on cbb4cf0ba1, not committed yet): one constant, `noshape_theme::NEW_BY_DEFAULT`
   (false), decides the default everywhere. base41 ran the UI tests with NOSHAPE_THEME=light for the whole process: 214 failures, mostly not real (the
   variable makes `run_in_each_theme` tests take themselves for child runs; 144 of the 214 only met the poisoned PAINTED lock). Never repeat it that way.
@@ -72,7 +74,7 @@ Every line has a ticket in docs/TICKETS.md (section "design 12-31").
 | 8 | Whole windows at 100 %, 125 % and 1280 x 720 | design | NEW-DEFAULT-WINDOW-SIZES | br2's pictures read at 200 %, no cut or overlapping text |
 | 9 | Compare's result, print and the file previews: never looked at in New (there are no publications in the app) | design | NEW-DEFAULT-UNSEEN-SCREENS | 11 scenes, light and dark, at the end of run br2 (queued on spark), read at 200 % |
 | 10 | The hole callout and a drawing's two panels side by side | psui | NEW-DEFAULT-HOLE-CALLOUT-STACK | a picture of each in New, light and dark (coded in psui-callfont, psui's second landing) |
-| 11 | qa's whole-app check, parts B to I (docs/handoff/qa.md "Before New becomes the default") | qa | NEW-DEFAULT-WHOLE-APP-CHECK | qa's line per part: no difference left that only New has (asked qa 31 Dec 06:45 for a line per part; aud40 offered as part H) |
+| 11 | qa's whole-app check, parts B to I (docs/handoff/qa.md "Before New becomes the default") | qa | NEW-DEFAULT-WHOLE-APP-CHECK | qa's line per part: no difference left that only New has (qa 31 Dec: A runs, its 36 lines are the ones settled above; B to E and I not started; F partly, G partly; H lacks opening and orbit, qa runs them on ymini2) |
 | 12 | The default itself: one constant, `noshape_theme::NEW_BY_DEFAULT` (agent/design-default), with a test that an old settings file keeps Classic if it was picked | design | NEW-DEFAULT-SWITCH | the lead or the user says when (its tests are written: fresh profile, Classic picked, Classic without its mark, New without it, picked on the page or by an agent) |
 Doesn't block: the panels' widths by hand (VARIABLE-STUDIO-PANEL-RESIZE and its neighbours, psui) and DEFAULT-TOLERANCES-TABS-EMPTY (design) are in both looks.
 The step list (/root/lead-scratch/design/step5-list.md) was read line by line against main on 31 Dec: 1 to 9, 8a to 8d and 15 are done, with commits.
