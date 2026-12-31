@@ -30,55 +30,45 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-31 05:05 UTC; older history: git log of this file)
+## NOW (12-31 05:58 UTC; older history: git log of this file)
 - **On main today:** psui-dragundo 4a4f9b6b19 (then qa replays hm1228-sk-ofsdragsrc), psui-var4 bdfe7eda4e (replay hm1220-edgepick-use13-tilt), psui-edgerow 861cb4700f, psui-var3 0ef9b5fe7a (qa: hm1229-var-insketch,
   -cancel; replay hm1229-var-infield). All after 0.4.124's commit 88d3d1de71, so in 0.4.125.
 - **Lead 12-30 08:38:** message the lead only for a decision, a blocker, pictures to check, or work that is finished and queued. Progress goes in here. At most 3 worktrees.
-- **Next, each parked as parked/<branch>; a sha and one release line to the lead per landing:**
-  1. **psui-dragpanels** 238a99552a (worktree psui-varuser), on main of 04:15 (12-31), for 0.4.126: the right panels of drawings, assemblies and Variable Studios can be dragged; the narrow window; ASM-BOM-TOP;
-     DIM-POINT-ON-ORIGIN-UNLIT-AFTER-JUMP; in a narrow Configurations panel tabs and buttons cut their names (both studios, a case each at 240 px).
-     Green on ymini / ymini2: variable-studio-ui, app-core, drawing-ui; assembly-ui in full (cw12) but the test under 2. dp27 (tree before the last change): the ruler found the add button touching the "?" and the panel's edge at 240 px in both studios, and Exploded views' and Named positions' buttons
-     4 px lower than the "?"; fixed in 6a77e9d945. dp29 on ymini: green, clippy clean, and red without the fixes. The pictures at 200 % (12-31 04:12) are right (edges at 1201, 805, 1611 px in Classic, New and a Variable Studio) but for one thing: the link under the empty Configurations panel's words stood at the panel's edge once it wrapped. Fixed with a test (169c34a447); dp30 on ymini2 ("DP30-DONE"): green, and red without the fix: LAND without asking.
-     dp30 (04:44) found the last picture fault's cause in our gpui copy: the underline of centred text that wraps began at the box's left edge from the second line on; fixed in vendor/gpui-pre line.rs (d798847930). dp31 on ymini2
-     (05:04) red: the last line's underline still ended by the first line's start; fixed too (238a99552a). dp32 on ymini2 (out/dp32.log, "DP32-DONE"): the variable studio whole, both studios' boxes, clippy, red without each. Green → land.
+- **On main 12-31:** psui-oodland 5da6f578a1 (Change configuration… and `drawing_export` on an out-of-date drawing), for 0.4.126.
+- **Next, one stack, each parked as parked/<branch>; a sha and one release line to the lead per landing. In this order:**
+  1. **psui-dragpanels** 9432eac5db (worktree psui-varuser), for 0.4.126: the right panels of drawings, assemblies and Variable Studios can be dragged; the narrow window; ASM-BOM-TOP; narrow Configurations panels cut their names;
+     the empty panels' words are one component (`empty_words`), 8 px inset, the link centred and wrapping whole, in both looks and German. dp33 on ymini2 (out/dp33.log, "DP33-DONE"). Green → land, then two whole-window
+     pictures (light and dark, New, panel narrow) to the lead: spark panelpics/ppw.log ("PPW-DONE"), pictures in panelpics/picsw.
      Tell the lead then: the ruler has "Configure assembly features" beside the Part Studio's button, and allows a cut name less than one letter more room per side (a check loosened, with its own test).
-  2. **psui-cfgvar** 33e6a01b3d, then **psui-drwrows** 504724760c (worktree psui-cfgvar), stacked on 1: both queue after the 05:00 cut, once 1 is in. Each with a test and its ticket ticked:
-     ASM-CONFIG-BOX-GROWS; ASM-VARIABLE-INPUT-NO-DIALOG; VAR-RELATED-MARK-UNTIL-CLICK; DRW-PANEL-LEFT-HATCH-WELD; the drawing tickets of qa's 12-30 list; the assembly state's `configurations` and `variables`;
-     Insert view's chooser opens with every studio closed (live hm1230-drw-firsta4).
-     Green in full: app-core 162, ops 651 + 126, drawing-ui 322, assembly-ui 403 of 404 (cw12), part-studio-ui 1655 of 1660 (cw10, older tree). The reds: the assembly dialog's Esc test had no key bindings (the test's fault,
-     fixed); the panel's buttons at 240 px (a real fault, fixed in 1); four take_player tests whose recordings weren't on the Mac. cw14 and cw15 (03:01, tree of 3): all green, assembly-ui in full, clippy clean.
-     Twelve of live's recordings on spark: drw/dr4.log ("DR4-DONE") waits behind qa's build.
-     Tell design at the landing: `ui::config_value_field` and `ui::put_back` are gone, their tests kept.
-  3. **psui-varrename** bb6efe6596 (worktree psui-cfgvar), stacked on 2: VAR-RENAMED-UNDER-DRAFT. The open sketch or dialog, its fields and all its Undo steps take a variable's new name (the table's, a Variable Studio's, and
-     the rename undone or redone); also the variable's own dialog. No step of its own. cw13: its four tests pass and fail without the fix, model-data and clippy clean, part-studio-ui 1659 of 1664 (the same five reds as in 2).
-     Live with an open draft isn't recorded: compared with live2's take when it is there. Release line: "Renaming a variable while a sketch or feature is open also renames it there."
-     **psui-oodconfig** 9d03e2a770 (same worktree), stacked on it, two commits: DRW-OUT-OF-DATE-CHANGE-CONFIGURATION (live's takes agree, a second change before the Update too: the other configuration as at the last Update; app and op) and
-     DRW-EXPORT-OP-OUT-OF-DATE (`drawing_export` writes what the sheet shows). cw17 (03:46): both tests red without the fixes, green with them; drawing-ui 325 of 325 ran or ignored, ops 653 + 126 passed; drawing and model-data green in cw16. Clippy again at the landing.
-     Release line: "Changing a view's configuration in an out-of-date drawing shows that configuration as it was at the last update, until Update."
-     **psui-varmark** 61c19c3153 (same worktree), stacked on it: a variable's row in the feature list is marked only while the pointer is over its row of the table (live2's two takes). cw18b on ymini: its tests, again without the fix, part-studio-ui in full, clippy. (04:38: its tests pass, two are red without it; the rest runs)
-     Release line: "A variable's row in the feature list is marked only while the pointer is over the variable in the table."
-     New: DRW-CONFIG-VIEW-CENTRE, asked of live2; not to be built before its answer.
-     spark drw5/dr5.log ("DR5-DONE"): that tree's build and ten takes, TAKE-CONFIGURED-PROPERTIES-NAMES' four among them.
-     **psui-tableundo** 4dff4ac0bf (on main alone): DRW-CUSTOM-TABLE-EMPTY-AFTER-UNDO, a fault on main found by the next one's test: a drawing's custom table stayed empty after Undo of its deletion or of another
-     configuration, until the drawing was opened again. Release line: "Undoing the deletion or the configuration change of a drawing's custom table brings its cells back."
-     **psui-oodtable** bfe14e9e59 (worktree psui-handoff), on psui-varmark, with that fix under it: DRW-OUT-OF-DATE-TABLE-CONFIGURATION, a custom table's own Change configuration… as at the last Update (live2's
-     hm1231-drw-ood-cfgtable t1; a second take is coming, live2 writes only if it differs), app and op. cw20 (04:22): both tests red without the fix; ops 654 + 126 passed; the app's red at its Undo step = the fault above.
-     cw21 on ymini (out/cw21.log, "CW21-DONE"): both branches' tests, the undo one without its fix too, drawing-ui in full, clippy.
-     Release line: "Changing a custom table's configuration in an out-of-date drawing shows that configuration as it was at the last update, until Update."
-     **psui-oodoption** a9969f757e (worktree psui-handoff), on psui-oodtable: DRW-OUT-OF-DATE-NEW-OPTION: Change configuration… in an out-of-date drawing lists the last Update's options (live2's hm1231-drw-ood-cfgnew, one take; the list
-     after Update comes with the second), app and ops, views and custom tables. cw22 on ymini2 (out/cw22.log, "CW22-DONE").
-     Release line: "Change configuration in an out-of-date drawing lists the options as they were at the last update."
-     **psui-sortref** dca5fbe684 (worktree psui-handoff), on psui-oodoption: Sort by reference lists the references as Sort by sheet does, with numbered sheet rows, a row per configuration (live2's hm1228-drw-roworder t2). Test script cw23 ready
-     (ymini2, src dir `pan`, so after DP32-DONE). Release line: "Sort by reference in a drawing's Sheets panel lists the references in the same order as Sort by sheet, with numbered sheets."
-     **NEW-DEFAULT-HOLE-CALLOUT-STACK** read 12-31 (light and dark alike), ticked in **psui-callfont** ba1d86ba8a (worktree psui-cfgvar, on main alone): the pictures showed DRW-CALLOUT-FONT-AND-ARROW, a line with a ⌀ in thin strokes and the arrowhead off the leader;
-     both as live's DXF (q-callout/callout-40-175.dxf) now, on screen, in PDF, SVG and exploded files. cw24 on ymini (out/cw24.log, "CW24-DONE"; its sender waits for cw18b). The ops e2e run follows. ⌴ ⌵ ↧ stay thin: live's weight unknown.
-     Release lines: "Hole callouts, notes and tables with a Ø are drawn in one font." + "A hole callout's arrowhead lies along its leader."
-     **psui-oodland** 0f6193bd9c: psui-oodconfig's two commits alone on main (lead 12-31: land now, not behind the panels); in its check since 04:28. After it lands: rebase the stack, psui-oodconfig falls out.
-  4. psui-dockquit 6f91ba275b (.github only): the Dock's Quit in the release check; tell qa of the input `dock_quit`.
-  5. psui-fskeep 60dba99862: V3's run without the speed-ups ended 23:43 with SIGTERM after 527 s, most likely by vibe2's earlyoom (worked out from the numbers; its log is not readable for us). By default it ends the process it scores worst when less than 10 % of the memory (3 GB of 30, no swap) is
+     Release lines: "The right panels of drawings, assemblies and Variable Studios can be dragged; panel and graphics share a narrow window." + "In a narrow panel, the parts list's top row takes a second line instead of being cut."
+     + "In a narrow Configurations panel, the names of tabs and buttons are cut instead of running out of the panel."
+  2. **psui-cfgvar** 83f9eead22, **psui-drwrows** 7066b193b3: green in full before the last rebase (cw10, cw12, cw14, cw15). ASM-CONFIG-BOX-GROWS; ASM-VARIABLE-INPUT-NO-DIALOG; VAR-RELATED-MARK-UNTIL-CLICK; DRW-PANEL-LEFT-HATCH-WELD;
+     the drawing tickets of qa's 12-30 list. Tell design: `ui::config_value_field` and `ui::put_back` are gone, their tests kept.
+     Release lines: "An assembly's Configurations box keeps its height, scrolls and can be dragged taller; its number fields step with the arrow keys and the wheel." / "Insert view in a drawing opens with the drawing's own part
+     already chosen." + "The Sheets panel lists a section or detail right after the view it comes from." + "After changing a drawing view's configuration, no view stays selected." + "Choosing another tool while Edit hatch is open on
+     a section keeps the hatch's change." + "Adding a configuration variable or checkbox in an assembly opens its dialog with the cursor in Name." + "Insert view's list opens with every Part Studio folded."
+  3. **psui-varrename** 32736d6ea1 (cw13 green): VAR-RENAMED-UNDER-DRAFT; to be compared with live2's take first. "Renaming a variable while a sketch or feature is open also renames it there."
+  4. **psui-varmark** e606d7d12a (cw18b green, 1664 of 1664): "A variable's row in the feature list is marked only while the pointer is over the variable in the table."
+  5. **psui-tableundo** 2b69be5270 (worktree psui-handoff, on main alone, may land before 1; cw21 on ymini, "CW21-DONE"): "Undoing the deletion or the configuration change of a drawing's custom table brings its cells back."
+  6. **psui-oodtable** 0d2c4cbd99: "Changing a custom table's configuration in an out-of-date drawing shows that configuration as it was at the last update, until Update."
+  7. **psui-oodoption** 6a94d7c7cf: "Change configuration in an out-of-date drawing lists the options as they were at the last update." cw22 (05:45): three tests red, all the tests' own fault or a late list, fixed, run again in cw23.
+  8. **psui-sortref** e23fd98040 (replays: a take may click the Sheets panel's rows; chgcfg-large's start): "Sort by reference in a drawing's Sheets panel lists the references in the same order as Sort by sheet, with numbered sheets."
+  9. **psui-listfocus** 35f58bcc53: "A value picked in a drawing's Change configuration keeps the keyboard in its list." + "Tab from the last field of a configuration variable's dialog no longer jumps to a field behind it."
+     Also the replayer's Insert dialog: its fields, Tab and Generate by name (hm1228-asm-insert-cfgvar).
+  10. **psui-redface** 7446983114 (worktree psui-cfgvar, the stack's top): APPEARANCE-OVER-COLOURED-FACE, from live2's four takes: "A coloured face picked together with others offers its own appearance too, and a new appearance starts
+     from its colour." Open: what live's Edit row opens (REQUESTS 05:17); ours opens the face's own appearance. Two faces with different appearances aren't recorded: ours offers Add alone.
+     **cw23** on ymini2 after dp33 (out/cw23.log, "CW23-DONE") runs 6 to 10, each test without its fix too, drawing-ui in full, clippy.
+     spark drw5/dr6.log ("DR6-DONE"), after ppw: the same tree's build, `cargo check --tests` of four crates, 22 takes (takes6) and 12 (takes7: insert-cfgvar, chgcfg-large, appred, appred2, varmark, choosercfg).
+  - **psui-callfont** ba1d86ba8a (checked out nowhere, on main alone): NEW-DEFAULT-HOLE-CALLOUT-STACK, DRW-CALLOUT-FONT-AND-ARROW, as live's DXF. cw24 on ymini ("CW24-DONE"), then the ops e2e run, then land. ⌴ ⌵ ↧ stay thin: live's weight unknown.
+     "Hole callouts, notes and tables with a Ø are drawn in one font." + "A hole callout's arrowhead lies along its leader."
+  - Waiting for live2: DRW-CONFIG-VIEW-CENTRE (three takes), DRAWING-SHEET-SIZE-PORTRAIT-ENGLISH (German words), hm1228-drw-choosercfg3's repeat (psui-chooserpics; choosercfg t1 = t2 say nothing about the pictures: they are
+     the same right after the pick).
+  - Every open ticket of mine that can be coded without a new take is coded (12-31 05:58).
+  - psui-dockquit 6f91ba275b (.github only): the Dock's Quit in the release check; tell qa of the input `dock_quit`.
+  - psui-fskeep 60dba99862: V3's run without the speed-ups ended 23:43 with SIGTERM after 527 s, most likely by vibe2's earlyoom (worked out from the numbers; its log is not readable for us). By default it ends the process it scores worst when less than 10 % of the memory (3 GB of 30, no swap) is
      free; 6.6 GB were free right after our process of 4.3 GB was gone, so 2.2 GB before; the land queue and other builds had started after our wait for 16 GB. If so, no fault of the CLI. (The stop at 11:16 left no such numbers; the same cause fits it.) To be run again
      when vibe2 has nothing else for 20 minutes per step: after qa's release checks and look's and bool's gates (then also gog2 "before 1"). Lands only after bool's OK.
-- **Lead's list of 12-31 ~01:10:** ASM-CONFIG-BOX-GROWS is coded in 2 (80 px, scrolls, splitter, the same box in both studios); ARROW-REDO-AFTER-EARLY-UNDO done in 0.4.123, DRW-OUT-OF-DATE-OTHER-TAB done, HOVER-TEST-EARLY-ANSWER done:
+- **Lead's list of 12-31 ~01:10:** ASM-CONFIG-BOX-GROWS is coded in psui-cfgvar (80 px, scrolls, splitter, the same box in both studios); ARROW-REDO-AFTER-EARLY-UNDO done in 0.4.123, DRW-OUT-OF-DATE-OTHER-TAB done, HOVER-TEST-EARLY-ANSWER done:
   ticked. VAR-RENAMED-UNDER-DRAFT coded in 3. All four of the ~01:49 list are done or coded; what is still open waits for a machine or a take. Replace… and Change configuration… on an out-of-date drawing: both answered by live2 with two takes each; Replace… was right, Change configuration… is fixed in psui-oodconfig. Not recorded: a second Change configuration… before the Update; an option added after the last Update, the same menu on a cut list or custom table. The other open ones wait for a replay on spark, a take of live2 or a landing of 1, 2 or 4.
 - Several landings go one after the other with land-chain.sh.
 - **Replayed on spark (a4):** mistake-asm-fastened-same-instance and mistake-asm-spline-mate-same-part match: ASM-NEW-MATE-TOOLTIP closed. hm1230-measps t1: no fault. hm1226-lock-deleted: no fault; the locked subassembly
@@ -108,8 +98,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
     feature's volume in the goggles and the parity models with the speed-ups off against on, each kept or quick answer checked in full (fsk/proof/).
   - To report to the lead: median before / after, both memory peaks, the ten slowest features. The slow Booleans are GOGGLES-BOOLEANS-SLOW (bool).
   - Private copies: /root/tmp/psui/gog here, ~/tmp/psui/gog on vibe2 (v3.sh deletes that one). Nothing more runs on the lead's machine. Delete both when done.
-- **Coded, tested, parked, each waits for live2's second take:** psui-heldlook (-drw-heldlook t2) on psui-chooserpics
-  (-drw-choosercfg3 repeat); psui-p3s (-asm-insert-redo repeat).
+- **Coded, tested, parked, each waits for live2's second take:** psui-heldlook (-drw-heldlook t2) on psui-chooserpics (-drw-choosercfg3 repeat); psui-p3s (-asm-insert-redo repeat).
 - **On main today:** VIEW-UNDER-BAR (966a428c), entry (956de9be), asmlook, lk2, notecust, hatchorder, frameline, winplace (its ticket stays open until qa has seen the first update from 0.4.122).
 - **Rulings:** a new Gear moves with the first drag (live's dead first drag is its fault; note live2's typed "1" take in live_defects). INSERT-RESULTS-AS-LIST-DEAD
   and ASM-INSERT-CONFIG-NUMBER-FIXED are look's. Older files' Pin slots and X/Y-limited mates keep their old axes until type or connectors change.
