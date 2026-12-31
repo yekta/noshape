@@ -470,10 +470,14 @@ impl PartStudioView {
     /// `variables` (README "config_data", live depth batch 10): the Variable table panel's tables and the
     /// Configuration panel's inputs while it is open, a List's configured columns ("Extrude 1 › Depth") and each row's
     /// values (a cell being typed in as typed).
-    fn ui_config_variables(&self, cx: &App) -> Value {
+    pub(super) fn ui_config_variables(&self, cx: &App) -> Value {
         use noshape_model::configuration::ConfigInputKind as K;
         let open = self.right_panel == Some(super::config_panel::RightPanel::Configurations);
         let configuration = self.studio(cx).filter(|_| open).map(|studio| {
+            // A part's configured properties in the panel take the inputs' place (live hm1228-asm-cfginst).
+            if self.ui.cfg_properties_tab && !studio.configuration.inputs.is_empty() {
+                return Vec::new();
+            }
             let shown = self.shown_configuration(cx).unwrap_or_else(|| studio.configuration.clone());
             let cfg = &shown;
             let typed = |key: &str| self.panel_inputs.get(key).map(|(st, _)| st.read(cx).value().to_string());
