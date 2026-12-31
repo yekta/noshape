@@ -22,7 +22,7 @@ Logs: /root/tmp/skasm/{showcons,stackloc,owed,capsloc,stack,base4,gapscene,opspl
 
 **After the release:** a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
 
-**Asked of live2:** the upright arc slot upside down (shape 9; a quarter turned, 8, stays, so there is no rule yet); second takes of arcscusp, closedstay, beadslot2, tilerows, and SKETCH-UNSOLVABLE-LINE-STRETCHED's four cases.
+**Asked of live2:** second takes of arcscusp, closedstay, beadslot2, tilerows, and SKETCH-UNSOLVABLE-LINE-STRETCHED's four cases.
 
 **spark:** one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
 
