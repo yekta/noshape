@@ -404,6 +404,29 @@ def insert_view_as_live(steps, live):
     return steps if changed else None
 
 
+VALUE_SCRIPTS = re.compile(r"(slotdbl[23]?|ofsdbl|dimdbl\w*)\.js")
+
+
+def opened_values_as_live(steps, live):
+    """A dimension's value that a script of live's runner opened (a double-click on it) as a
+    double-click where the take says the value stood, unless the step has its own `ours`. None when no step opened one."""
+    try:
+        d = json.loads(Path(live).read_text())
+    except (OSError, ValueError, TypeError):
+        return None
+    taken = {s.get("step"): s for s in d.get("steps") or []}
+    out = list(steps)
+    for i, step in enumerate(steps, 1):
+        if not isinstance(step, dict) or step.get("do") != "js" or "ours" in step or not VALUE_SCRIPTS.fullmatch(Path(step.get("file") or "").name):
+            continue
+        take = taken.get(i) or {}
+        js = take.get("js") if isinstance(take.get("js"), dict) else {}
+        at = (js.get("hit") or {}).get("at") or js.get("label")
+        if at and ((take.get("state") or {}).get("focus") or {}).get("tag") == "input":
+            out[i - 1] = dict(step, ours={"do": "dblclick", "on": {"sketch_point": [round(x, 4) for x in at[:2]]}})
+    return out if out != steps else None
+
+
 def hover_rests_as_live(steps, live):
     """A toolbar tool's hover whose description live read (2.5 s or more after the pointer reached the tool: its `t` less
     its `tmove`, 39 takes; it unfolds at 2.2 s) rests that long in ours, at most 3 s. Counted from the pointer's last
@@ -620,7 +643,7 @@ def held_pixels_as_live(steps, live):
 def steps_as_live(steps, live):
     """A scenario's steps as its take (`live`, a file) recorded them, each rewrite over the last. None when none changes."""
     out = None
-    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, insert_view_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live, triad_as_live, held_pixels_as_live):
+    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, insert_view_as_live, opened_values_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live, triad_as_live, held_pixels_as_live):
         out = rewrite(out or steps, live) or out
     return out
 

@@ -250,6 +250,20 @@ with tempfile.TemporaryDirectory() as d:
     live.write_text(json.dumps({"start": {"drawing": None}, "steps": ran}))
     assert run.insert_view_as_live([dict(script)], live) is None
 
+# A value live's own script double-clicked is a double-click where it stood; one it didn't open, or with an `ours`, stays.
+with tempfile.TemporaryDirectory() as d:
+    live = Path(d, "live.json")
+    shown = {"focus": {"tag": "input"}}
+    live.write_text(json.dumps({"steps": [
+        {"step": 1, "js": {"hit": {"at": [44.492653, 12.37, ".label"]}}, "state": shown}, {"step": 2, "js": {"label": [1.5, -2]}, "state": shown},
+        {"step": 3, "js": {"hit": None}, "state": {"focus": None}}, {"step": 4, "js": {"label": [1, 2]}, "state": shown}, {"step": 5, "js": {"label": [1, 2]}, "state": shown},
+        {"step": 6, "js": {"hit": {"at": [-12, 5, "placed"]}}, "state": shown}]}))
+    script = lambda name, **more: dict({"do": "js", "file": f"/a/{name}.js"}, **more)
+    steps = [script("ofsdbl"), script("slotdbl"), script("slotdbl3"), script("slotdbl", ours={"do": "wait"}), script("skcons"), script("dimdbl20b")]
+    opened = run.opened_values_as_live(steps, live)
+    assert [s["ours"]["on"]["sketch_point"] for s in opened[:2] + opened[5:]] == [[44.4927, 12.37], [1.5, -2], [-12, 5]], opened
+    assert opened[2:5] == steps[2:5] and run.opened_values_as_live([steps[4]], live) is None, opened
+
 # A Part Studio's Variable table, never read by live's 11-08 recorder (no `configurations`): none on ours either; read by a
 # newer one, or in a Variable Studio, it counts.
 table = {"tables": [{"title": "Variable Studio 1", "rows": []}]}
