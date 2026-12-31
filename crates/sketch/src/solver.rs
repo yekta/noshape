@@ -22,7 +22,7 @@ use crate::equations::{Builder, Eq, EqKind, Lookup, SlotJoints};
 use crate::geom::Curve2;
 use crate::ids::{ConstraintId, EntityId};
 use crate::linalg::{EnvelopeSolver, neighbours};
-use crate::offset::NothingLeft;
+use crate::offset::{JOINT, NothingLeft};
 use crate::offset_chain::HeldChains;
 use crate::sketch::Sketch;
 use glam::DVec2;
@@ -162,11 +162,13 @@ pub struct SolveOptions {
     pub widths: Vec<ConstraintId>,
     /// An offset's sources: where `light` alone doesn't solve, whatever else hangs on the copies moves before these do.
     pub sources: Vec<EntityId>,
+    /// The dimension being edited, where the lines at its copy go along ([`Sketch::loose_lines`]).
+    pub carries: Option<ConstraintId>,
 }
 
 impl Default for SolveOptions {
     fn default() -> Self {
-        SolveOptions { tolerance: 1e-10, max_iterations: 100, analyze: true, light: Vec::new(), still: Vec::new(), still_across: Vec::new(), allow_collapse: false, constructive: false, unheld: Vec::new(), spare: Vec::new(), least_change: false, by_length: false, widths: Vec::new(), sources: Vec::new() }
+        SolveOptions { tolerance: 1e-10, max_iterations: 100, analyze: true, light: Vec::new(), still: Vec::new(), still_across: Vec::new(), allow_collapse: false, constructive: false, unheld: Vec::new(), spare: Vec::new(), least_change: false, by_length: false, widths: Vec::new(), sources: Vec::new(), carries: None }
     }
 }
 
@@ -1987,6 +1989,15 @@ impl Sketch {
         pieces
     }
 
+    /// Whether an end of `curve` is on another curve's.
+    pub(crate) fn is_joined(&self, curve: EntityId) -> bool {
+        self.endpoints(curve).is_some_and(|(p, q)| {
+            let ends = [p, q];
+            self.entities().any(|e| e.id != curve && self.endpoints(e.id).is_some_and(|(x, y)| ends.contains(&x) || ends.contains(&y)))
+                || self.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if ends.contains(&a) != ends.contains(&b)))
+        })
+    }
+
     /// Options for solving after dimension `cid` got a new value in the
     /// editor: live's least-change placement (`constructive`: with other
     /// dimensions the far side takes all of it, live probes 8 e1–e6), after
@@ -2015,13 +2026,7 @@ impl Sketch {
         // copy moves (live ev1211-offset-side-dim-edit s21: a rectangle's top offset 5 mm in, typed -8: the copy goes
         // 8 mm out, the rectangle stays).
         if let ConstraintKind::Distance { a, b, .. } = c.kind {
-            let joined = |s: EntityId| {
-                c.holds_chain() || self.endpoints(s).is_some_and(|(p, q)| {
-                    let ends = [p, q];
-                    self.entities().any(|e| e.id != s && self.endpoints(e.id).is_some_and(|(x, y)| ends.contains(&x) || ends.contains(&y)))
-                        || self.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if ends.contains(&a) != ends.contains(&b)))
-                })
-            };
+            let joined = |s: EntityId| c.holds_chain() || self.is_joined(s);
             // A free arc drawn counter-clockwise stays when a negative number takes its copy across it (live2
             // hm1228-sk-ofsarcheld s107, -ofsagainst s199); a clockwise one and a circle move themselves (-ofsagainst s143).
             let crossed = |s: EntityId| {
@@ -2043,6 +2048,7 @@ impl Sketch {
             }
             // (An arc and its copy have one centre: it stays.)
             opts.still = kept.iter().filter_map(|id| self.entity(*id)).flat_map(|e| e.point_refs()).collect();
+            opts.carries = Some(cid);
             if !opts.light.is_empty() {
                 opts.sources = kept;
                 return opts;
@@ -2471,6 +2477,17 @@ impl Sketch {
     /// Solves the sketch, the offset copies of its splines, conics and ellipses put on their sources' offset before and
     /// after. A sketch that can't be solved so (a dimension on the copy that moves its source) is solved for them too.
     pub fn solve_with(&mut self, opts: &SolveOptions) -> SolveReport {
+        let lines = opts.carries.map_or(Vec::new(), |d| self.loose_lines(d));
+        let rep = self.solve_new_offsets(opts);
+        for [(near, was), (far, at)] in lines.into_iter().filter(|_| rep.is_solved()) {
+            if let Some(now) = self.point(near).filter(|now| now.distance(was) > JOINT) {
+                let _ = self.set_point(far, at + now - was);
+            }
+        }
+        rep
+    }
+
+    fn solve_new_offsets(&mut self, opts: &SolveOptions) -> SolveReport {
         if self.cache.new_offsets.is_empty() {
             return self.solve_placing(opts);
         }
