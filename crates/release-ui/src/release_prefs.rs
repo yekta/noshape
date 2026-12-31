@@ -799,7 +799,7 @@ mod tests {
     /// In another language the charts' words are translated, and stay inside the places made for the English ones.
     #[test]
     fn the_workflow_charts_speak_the_apps_language() {
-        if noshape_ui_test_support::run_alone(module_path!(), "the_workflow_charts_speak_the_apps_language", None) {
+        if !noshape_ui_test_support::run_alone(module_path!(), "the_workflow_charts_speak_the_apps_language", None) {
             return;
         }
         crate::i18n::set_current("de");
