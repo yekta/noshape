@@ -46,7 +46,7 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 - **Step list's other lines**: 12 (Classic's own numbers) waits until after the switch (lead, 31 Dec): Classic stays until the user or the lead says otherwise.
 
 ## 0b. What still blocks New as the default (against main, 31 Dec)
-Open: 4, 5, 6, 9, 11, 12. Crossed out: done. Every line has a ticket in docs/TICKETS.md (section "design 12-31").
+Open: 4, 5, 6, 11, 12. Crossed out: done. Every line has a ticket in docs/TICKETS.md (section "design 12-31").
 | # | What | Who | Ticket | Proves it done |
 |---|---|---|---|---|
 | 1 | ~~The BOM's top row is cut at the panel's narrowest~~ | done (psui) | ASM-BOM-TOP-ROW-CUT-NEW-LOOK (ticked) | on two lines where it doesn't fit, as live |
@@ -57,10 +57,10 @@ Open: 4, 5, 6, 9, 11, 12. Crossed out: done. Every line has a ticket in docs/TIC
 | 6 | Step line 13, every UI test with New as the default | design | NEW-DEFAULT-UI-TESTS | part 1 done; part 2 red (269), sorted in section 0; done when design-pins is on main and a full spark run is green |
 | 7 | ~~Step line 14, New no slower than Classic~~ | done | NEW-DEFAULT-SPEED (ticked) | |
 | 8 | ~~Whole windows at 100 %, 125 % and 1280 x 720~~ | done | NEW-DEFAULT-WINDOW-SIZES (ticked) | |
-| 9 | Compare's result, print and the file previews | design | NEW-DEFAULT-UNSEEN-SCREENS | tests green and on main (dce96f44c1); the five changed scenes looked at once more with the next green app (needs no ticket) |
+| 9 | ~~Compare's result, print and the file previews~~ | done (dce96f44c1; the five changed scenes read in light and dark with green c1c0d2260b) | NEW-DEFAULT-UNSEEN-SCREENS (ticked) | |
 | 10 | ~~The hole callout and a drawing's two panels side by side~~ | done (psui) | NEW-DEFAULT-HOLE-CALLOUT-STACK (ticked) | |
 | 11 | qa's whole-app check, parts B to I (docs/handoff/qa.md) | qa | NEW-DEFAULT-WHOLE-APP-CHECK | **qa's light and dark runs on spark**; 8 new differences from the light run are with qa for sorting, those that are looks come to me; then qa's line per part |
-| 12 | The default itself: one constant, `noshape_theme::NEW_BY_DEFAULT` | design | NEW-DEFAULT-SWITCH | 0c5c5615f7 on main, agent/design-switch-new made again on it; lines 4, 5, 6, 9, 11 closed, the lead's word |
+| 12 | The default itself: one constant, `noshape_theme::NEW_BY_DEFAULT` | design | NEW-DEFAULT-SWITCH | 0c5c5615f7 on main, agent/design-switch-new made again on it; lines 4, 5, 6, 11 closed, the lead's word |
 Doesn't block: the panels' widths by hand (VARIABLE-STUDIO-PANEL-RESIZE and its neighbours, psui) are in both looks.
 The step list (/root/lead-scratch/design/step5-list.md) was read line by line against main on 31 Dec: 1 to 9, 8a to 8d and 15 are done, with commits.
 
