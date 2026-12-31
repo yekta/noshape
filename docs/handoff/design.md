@@ -1,4 +1,4 @@
-# design: current state (2026-12-30 23:58 UTC)
+# design: current state (2026-12-31 00:25 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -6,16 +6,14 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 ## 0. Now (before anything below)
 What the lead wants from me: the tolerance editor's pictures in light and dark, checked at 200 % (one with an empty class and Save greyed, one with rules
 filled in), never of a build that fails its tests; and any fault only the New look has. The rest goes here.
-- **Tolerance editor** (DEFAULT-TOLERANCES-TABS-EMPTY, P3): worktree design-dialogs, branch agent/design-dtoltabs, thirteen commits on 42ddfa4b, head
-  0ccb0ffda4, plus uncommitted: the three faults the last Mac run showed, fixed, not yet compiled: (1) beside a wide right panel the editor was squeezed
-  and its crosses lay under the panel (a real fault, also on main): it keeps its width and stands over both; (2) a range's cross in line with its type's;
-  (3) Add Items to Release: the list is 500 wide (was 400) with even tabs, no name breaks. Also marks on "Add range" and "Add tolerance type", the greyed
-  lower value on the left, no stray dot under an empty Datums, room over the Characteristics table.
-  Queued on ymini2: unit design-dtolj, one/dtolj.log (clippy of seven crates; tests of ui, theme, release-ui, part-studio-ui).
-  When green: commit, sync spark's src-dts, submit one/dts/dts2.sh (pictures into shots2; also View properties, Revision history, Mass properties' Face
-  tab, the camera menu), look at 200 %, send, land, tick DEFAULT-TOLERANCES-TABS-EMPTY and ASM-ADD-INPUT-ARROW-NO-NAME, thank live2.
-  Pictures with rules filled in exist (one/dts/shots/<theme>/dt-full/07.png) but are of the build with those faults; with an empty class: none yet, the
-  script couldn't press "Add tolerance type" (no mark then).
+- **Tolerance editor** (DEFAULT-TOLERANCES-TABS-EMPTY, P3): worktree design-dialogs, branch agent/design-dtoltabs, fourteen commits on 42ddfa4b, head
+  718530b07f, not landed. Green on ymini2 (one/dtolj.log, 00:24): clippy of seven crates; ui 82, theme 25, release-ui 21, part-studio-ui's 15.
+  The last commit: beside a wide right panel the editor was squeezed and its crosses lay under the panel (also on main): it keeps its width and stands
+  over both; a range's cross in line with its type's; Add Items to Release: the list is 500 wide (was 400) with even tabs.
+  Waits on spark: one/dts/dts2.sh (app built from ~/agents/design-rows/src-dts, output ~/tmp/design/dts2.out, pictures in dts/shots2; also Where used,
+  View properties, Mass properties' Face tab, the camera menu, Release's Configuration and Revision history, Publish FeatureScript, Export Drawing).
+  Then: failed steps first (shots2/out-<theme>-<scene>), look at 200 %, send the lead dt-new (empty class, Save greyed) and dt-full (rules) in light and
+  dark, land, tick DEFAULT-TOLERANCES-TABS-EMPTY and ASM-ADD-INPUT-ARROW-NO-NAME, thank live2.
 - **Feature Studio search tests** landed (805e3e197c); worktrees design-fst and design-gap are gone.
 - **qa's New-look-only list** read, also the light run of 23:37 (674 takes): its four new differences read from the takes, not replayed: none is a fault of
   New. overlap-two-parts-menu-rows, drw-gtol-type-list: fixed points meet another row or field; appearance-two-parts-blue: the caret one letter off after
