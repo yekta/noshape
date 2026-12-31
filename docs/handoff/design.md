@@ -1,4 +1,4 @@
-# design: current state (2026-12-31 06:32 UTC)
+# design: current state (2026-12-31 06:45 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -62,18 +62,18 @@ What the lead wants from me: any fault that only the New look has; everything el
 Every line has a ticket in docs/TICKETS.md (section "design 12-31").
 | # | What | Who | Ticket | Proves it done |
 |---|---|---|---|---|
-| 1 | P2: the BOM's top row is cut at the panel's narrowest | psui | ASM-BOM-TOP-ROW-CUT-NEW-LOOK | the ticket ticked, with a picture at the narrowest width |
-| 2 | Edit appearance: changing only the transparency stores the theme's part colour in the document, so the file depends on the look (appearance.rs:282, 306, `ConfiguredCell` :297) | look | NEW-DEFAULT-APPEARANCE-STORES-THEME | a test: only the transparency changed in New, light and dark, stores the same as in Classic |
+| 1 | P2: the BOM's top row is cut at the panel's narrowest | psui | ASM-BOM-TOP-ROW-CUT-NEW-LOOK | the ticket ticked, with a picture at the narrowest width (coded in psui-dragpanels, psui's next landing) |
+| 2 | Edit appearance: changing only the transparency stores the theme's part colour in the document, so the file depends on the look (appearance.rs:282, 306, `ConfiguredCell` :297) | look | NEW-DEFAULT-APPEARANCE-STORES-THEME | a test: only the transparency changed in New, light and dark, stores the same as in Classic (asked look 31 Dec 06:45, with a way to do it; I take it if look has no room) |
 | 3 | qa's last two lines: the Face tab of Mass properties, the tooltip of a hidden part's row | done (cf6a2863) | NEW-DEFAULT-QA-TWO-LINES (ticked) | qa's own replay in the three looks, after 0.4.125 |
 | 4 | Step line 10, the old colour table | design | NEW-DEFAULT-OLD-COLOURS | dbrb and dbrc green; br2: before and after the same pixel for pixel in Classic, light and dark; on main |
 | 5 | Step line 11, looks typed into the code | design | NEW-DEFAULT-STYLE-GUARD-EMPTY | style_guard.txt has no allowance left (done in agent/design-roles, dbrc checks it); on main |
-| 6 | Step line 13, every UI test with New as the default | design | NEW-DEFAULT-UI-TESTS | base42 (base41's way of asking for New was wrong): no failure without a reason; each fault joins this table |
+| 6 | Step line 13, every UI test with New as the default | design | NEW-DEFAULT-UI-TESTS | base42 (base41's way of asking for New was wrong): no failure without a reason; each fault joins this table (edited tests: run defd on ymini2 first, then base42) |
 | 7 | Step line 14, New no slower than Classic | done | NEW-DEFAULT-SPEED (ticked) | aud40, 7 rounds: no action slower beyond the spread |
 | 8 | Whole windows at 100 %, 125 % and 1280 x 720 | design | NEW-DEFAULT-WINDOW-SIZES | br2's pictures read at 200 %, no cut or overlapping text |
 | 9 | Compare's result, print and the file previews: never looked at in New (there are no publications in the app) | design | NEW-DEFAULT-UNSEEN-SCREENS | 11 scenes, light and dark, at the end of run br2 (queued on spark), read at 200 % |
-| 10 | The hole callout and a drawing's two panels side by side | psui | NEW-DEFAULT-HOLE-CALLOUT-STACK | a picture of each in New, light and dark |
-| 11 | qa's whole-app check, parts B to I (docs/handoff/qa.md "Before New becomes the default") | qa | NEW-DEFAULT-WHOLE-APP-CHECK | qa's line per part: no difference left that only New has |
-| 12 | The default itself: one constant, `noshape_theme::NEW_BY_DEFAULT` (agent/design-default), with a test that an old settings file keeps Classic if it was picked | design | NEW-DEFAULT-SWITCH | the lead or the user says when |
+| 10 | The hole callout and a drawing's two panels side by side | psui | NEW-DEFAULT-HOLE-CALLOUT-STACK | a picture of each in New, light and dark (coded in psui-callfont, psui's second landing) |
+| 11 | qa's whole-app check, parts B to I (docs/handoff/qa.md "Before New becomes the default") | qa | NEW-DEFAULT-WHOLE-APP-CHECK | qa's line per part: no difference left that only New has (asked qa 31 Dec 06:45 for a line per part; aud40 offered as part H) |
+| 12 | The default itself: one constant, `noshape_theme::NEW_BY_DEFAULT` (agent/design-default), with a test that an old settings file keeps Classic if it was picked | design | NEW-DEFAULT-SWITCH | the lead or the user says when (its tests are written: fresh profile, Classic picked, Classic without its mark, New without it, picked on the page or by an agent) |
 Doesn't block: the panels' widths by hand (VARIABLE-STUDIO-PANEL-RESIZE and its neighbours, psui) and DEFAULT-TOLERANCES-TABS-EMPTY (design) are in both looks.
 The step list (/root/lead-scratch/design/step5-list.md) was read line by line against main on 31 Dec: 1 to 9, 8a to 8d and 15 are done, with commits.
 
