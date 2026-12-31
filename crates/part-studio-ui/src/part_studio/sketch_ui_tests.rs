@@ -12747,6 +12747,8 @@ mod sketchtools;
 mod editing;
 #[path = "history_tests.rs"]
 mod history;
+#[path = "table_keys_tests.rs"]
+mod table_keys_tests;
 #[path = "table_in_edit_tests.rs"]
 mod table_in_edit;
 #[path = "dialogs_feel_tests.rs"]

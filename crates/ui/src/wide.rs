@@ -1,6 +1,6 @@
 use gpui_kit::{
     AnyElement, App, Bounds, ContentMask, Element, ElementId, GlobalElementId, InspectorElementId, InteractiveElement as _, IntoElement, LayoutId, ParentElement as _,
-    Pixels, ScrollHandle, StatefulInteractiveElement as _, Styled as _, Window, div, fill, point, px, size,
+    Keystroke, Pixels, ScrollHandle, StatefulInteractiveElement as _, Styled as _, Window, div, fill, point, px, size,
 };
 use std::cell::RefCell;
 use std::panic::Location;
@@ -35,6 +35,50 @@ impl CellInView {
         }
         .max(0.)
     }
+}
+
+/// Where a key takes a table's selected cell (live hm1231-ps-narrowvar, hm1231-ps-narrowcfg, hm1231-asm-narrownp2).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum CellKey {
+    /// ← and → go round in the cell's row.
+    Left,
+    Right,
+    /// Tab and Shift+Tab go through all cells, from row to row.
+    Next,
+    Back,
+}
+
+impl CellKey {
+    pub fn of(key: &Keystroke) -> Option<Self> {
+        let held = &key.modifiers;
+        if held.control || held.alt || held.platform || held.function {
+            return None;
+        }
+        match (key.key.as_str(), held.shift) {
+            ("left", false) => Some(CellKey::Left),
+            ("right", false) => Some(CellKey::Right),
+            ("tab", false) => Some(CellKey::Next),
+            ("tab", true) => Some(CellKey::Back),
+            _ => None,
+        }
+    }
+
+    /// The (row, column) it goes to from `at` in a table of `rows` by `columns` cells over an empty row of one cell.
+    pub fn from(self, at: (usize, usize), rows: usize, columns: usize) -> (usize, usize) {
+        let (row, column) = at;
+        let across = if row < rows { columns } else { 1 };
+        let (cell, cells) = (row * columns + column, rows * columns + 1);
+        match self {
+            CellKey::Left => (row, (column + across - 1) % across),
+            CellKey::Right => (row, (column + 1) % across),
+            CellKey::Next => place((cell + 1) % cells, columns),
+            CellKey::Back => place((cell + cells - 1) % cells, columns),
+        }
+    }
+}
+
+fn place(cell: usize, columns: usize) -> (usize, usize) {
+    (cell / columns, cell % columns)
 }
 
 /// A table of a side panel whose columns may take more than the panel: it scrolls sideways, its first column staying in

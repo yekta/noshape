@@ -796,6 +796,10 @@ impl AssemblyView {
                 crate::os_menu::send_again(&ev.keystroke, window, cx);
                 return;
             }
+            if view.update(cx, |this, cx| this.np_cell_key(&ev.keystroke, window, cx)) {
+                cx.stop_propagation();
+                return;
+            }
             let taken = if ev.keystroke.key == "delete" && ev.keystroke.modifiers.number_of_modifiers() == 0 {
                 view.update(cx, |this, cx| this.bom_clear_selected(window, cx))
             } else {
