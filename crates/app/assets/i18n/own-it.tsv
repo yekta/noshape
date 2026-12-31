@@ -39,15 +39,22 @@ A boundary edge can have only one type of continuity constraint.	Un bordo di con
 A composite part needs at least one body	Una parte composita richiede almeno un corpo
 A cutting line can have jogs.	Una linea di sezione può avere degli sfalsamenti.
 A document named "__name__" already exists in this folder	Esiste già un documento denominato "__name__" in questa cartella
+A face boundary is not closed	Il contorno di una faccia non è chiuso
+A face has no boundary	Una faccia non ha contorno
+A guide has no adjacent faces to match tangent or curvature to.	Una guida non ha facce adiacenti a cui adattare tangenza o curvatura.
 A label named "__name__" already exists	Esiste già un'etichetta denominata "__name__"
 A part number belongs to one type of object. Resetting that type:	Un numero di parte appartiene a un tipo di oggetto. Reimpostare quel tipo:
 A path cannot contain branches.	Un percorso non può avere diramazioni.
+A picked feature cannot be re-run	Una funzione scelta non può essere rieseguita
+A profile has too few points	Un profilo ha troppo pochi punti
+A profile is degenerate	Un profilo è degenere
 A profile keeps the display settings for this computer. The one you select is used at once.	Un profilo conserva le impostazioni dello schermo di questo computer. Quello selezionato viene usato subito.
 A property named "__name__" already exists.	Esiste già una proprietà denominata "__name__".
 A protected workspace can't be edited directly. Changes come in from another workspace by merging:	Un'area di lavoro protetta non può essere modificata direttamente. Le modifiche arrivano da un'altra area di lavoro tramite unione:
 A relation needs two different mates	Una relazione richiede due accoppiamenti diversi
 A section view can only move together with its parent view	Una vista in sezione si sposta solo insieme alla vista padre
 A selected location no longer exists	Una posizione selezionata non esiste più
+A selected normal no longer exists	Una normale selezionata non esiste più
 A selected sketch no longer exists	Uno schizzo selezionato non esiste più
 A selected sketch region no longer exists	Una regione di schizzo selezionata non esiste più
 A software renderer: drawing is slow. Install your graphics card's driver.	Un renderer software: la visualizzazione è lenta. Installa il driver della scheda grafica.
@@ -149,6 +156,7 @@ Angle 2	Angolo 2
 Angle display decimals	Decimali visualizzati per gli angoli
 Angle parameter	Parametro angolo
 Angle precision	Precisione angolo
+Angle thickness is too large	Lo spessore dell'angolare è troppo grande
 Angle unit:	Unità angolo:
 Angle x Length	Angolo x lunghezza
 Angle(deg)	Angolo(gradi)
@@ -205,6 +213,7 @@ Bend notes	Note di piega
 Bend notes (Parts)	Note di piega (parti)
 Bend tangent edges	Bordi tangenti di piega
 Bends	Pieghe
+Bends of 180° or more cannot be unfolded yet	Le pieghe di 180° o più non possono ancora essere spiegate
 Best performance	Prestazioni migliori
 Best quality	Qualità migliore
 Bevel flare groove	Cianfrino svasato a mezzo V
@@ -221,6 +230,7 @@ Border shape	Forma del bordo
 Border size	Dimensione del bordo
 Border zone	Zona del bordo
 Border zones	Zone del bordo
+Both extrude ends can't be up to entities	Le due estremità dell'estrusione non possono arrivare entrambe a entità
 Both radii are zero	Entrambi i raggi sono zero
 Both side 1 and side 2 directions are invalid.	Le direzioni dei lati 1 e 2 non sono valide.
 Bottom left	In basso a sinistra
@@ -254,6 +264,7 @@ Cannot add __leftType__ and __rightType__.	Impossibile sommare __leftType__ e __
 Cannot apply __function__ to __foundType__.	Impossibile applicare __function__ a __foundType__.
 Cannot bend in that region.	Impossibile piegare in quella regione.
 Cannot bend the face, most likely because it introduces a collision.	Impossibile piegare la faccia, probabilmente per una collisione.
+Cannot compute extrude direction	Impossibile determinare la direzione di estrusione
 Cannot connect multiple parts to create a joint.	Impossibile collegare più parti per creare uno spigolo chiuso.
 Cannot create a closed composite part that partially overlaps another composite part.	Una parte composita chiusa non può sovrapporsi in parte a un'altra parte composita.
 Cannot create bend at given point.	Impossibile creare una piega in quel punto.
@@ -295,6 +306,7 @@ Change to symmetrical	Passa a simmetrica
 Change to version	Passa alla versione
 Change to version : __name__	Passa alla versione: __name__
 Changes in	Modifiche in
+Channel web or flange is too thick	L'anima o l'ala del profilo a U è troppo spessa
 Characteristics	Caratteristiche
 Characters	Caratteri
 Check for updates and download them in the background	Cerca gli aggiornamenti e scaricali in background
@@ -414,6 +426,7 @@ Close a gap with a surface. Select the edges or curves around it and how smoothl
 Close the document's window before moving it	Chiudi la finestra del documento prima di spostarlo
 Close the open ends of frame segments with a plate, inside or outside the tube. Set its thickness, size and corners.	Chiudi con una piastra le estremità dei segmenti, dentro o fuori dal tubo. Imposta spessore, dimensioni e angoli.
 Close the other document's window first	Chiudi prima la finestra dell'altro documento
+Closed corners are not supported yet	Gli angoli chiusi non sono ancora supportati
 Closed profiles	Profili chiusi
 Collapse all in list	Comprimi tutto nell'elenco
 Collapse tags	Comprimi tag
@@ -458,6 +471,7 @@ Copy sketch geometry to the other side of a line or plane.	Copia la geometria di
 Copy the edges of a part, face or other sketch into this sketch. They stay linked to the original.	Copia in questo schizzo i bordi di una parte, faccia o altro schizzo. Restano collegati all'originale.
 Copy view	Copia vista
 Copy view label	Copia etichetta vista
+Corner break is only supported at a wall's free corner yet	Per ora l'interruzione dello spigolo è possibile solo nell'angolo libero di una parete
 Corners between arcs and other curves must be tangent	Gli angoli tra archi e altre curve devono essere tangenti
 Cosmetic threads	Filettature cosmetiche
 Could not create loft with given information. Check profile order, guide/profile intersections or end conditions.	Impossibile creare il loft con questi dati. Controlla l'ordine dei profili, le intersezioni tra guide e profili o le condizioni finali.
@@ -468,6 +482,7 @@ Could not delete: __error__	Impossibile eliminare: __error__
 Could not determine loft direction.	Impossibile determinare la direzione del loft.
 Could not empty the trash: __error__	Impossibile svuotare il cestino: __error__
 Could not identify filleted faces.	Nessuna faccia raccordata trovata.
+Could not measure the selected face	Impossibile misurare la faccia selezionata
 Could not modify selected fillets.	Impossibile modificare i raccordi selezionati.
 Could not move the document: __error__	Impossibile spostare il documento: __error__
 Could not move to trash: __error__	Impossibile spostare nel cestino: __error__
@@ -537,6 +552,7 @@ Custom feature "__name__" was added to your toolbar from published version __ver
 Custom feature "__name__" was added to your toolbar from version __version__.	La funzione personalizzata "__name__" è stata aggiunta alla barra strumenti dell'utente dalla versione __version__.
 Custom feature "__name__" was added to your toolbar.	La funzione personalizzata "__name__" è stata aggiunta alla barra strumenti dell'utente.
 Custom feature "__name__" was added to your toolbars.	La funzione personalizzata "__name__" è stata aggiunta alle barre degli strumenti.
+Custom feature type is unknown	Il tipo di funzione personalizzata è sconosciuto
 Custom property __property__ is updated.	La proprietà personalizzata __property__ è stata aggiornata.
 Custom table properties	Proprietà della tabella personalizzata
 Custom table properties...	Proprietà della tabella personalizzata...
@@ -707,10 +723,12 @@ Duplicate cells	Duplica celle
 Duplicate sheet	Duplica foglio
 Dynamic suppression: __expression__	Soppressione dinamica: __expression__
 Each	Ciascuno
+Each profile must be planar	Ogni profilo deve essere piano
 Edge condition	Condizione del bordo
 Edge condition symbols	Simboli condizione bordo
 Edge extension	Estensione bordo
 Edges must form single chain per part.	I bordi devono formare una sola catena per parte.
+Edges of a face's holes cannot be changed yet	I bordi dei fori di una faccia non possono ancora essere modificati
 Edit aligned section	Modifica sezione allineata
 Edit aligned section...	Modifica sezione allineata...
 Edit annotation	Modifica annotazione
@@ -746,6 +764,9 @@ Edit view reference indicator	Modifica indicatore di riferimento della vista
 Edit weld symbol	Modifica simbolo saldatura
 Edit...	Modifica...
 Electric	Elettrico
+End boundary intersects unchamfered edge.	Il limite finale interseca un bordo senza smusso.
+End boundary intersects unfilleted edge.	Il limite finale interseca un bordo senza raccordo.
+End condition must be a surface	La condizione finale deve essere una superficie
 Enter a document description	Inserisci una descrizione del documento
 Enter a name for the document	Inserisci un nome per il documento
 Enter a name.	Inserisci un nome.
@@ -790,10 +811,12 @@ Export rigid subassemblies as a single link	Esporta i sottoassiemi rigidi come u
 Extended lines	Linee estese
 Extension past line	Estensione oltre la linea
 Face appearance __number__	Aspetto della faccia __number__
+Face blend between faces that don't share an edge is not supported yet	La miscela di facce che non condividono un bordo non è ancora supportata
 Failed to blend faces.	Impossibile miscelare le facce.
 Failed to chamfer selections.	Impossibile smussare la selezione.
 Failed to create jog transition area.	Impossibile creare l'area di transizione dello sfalsamento.
 Failed to create pattern, check input.	Impossibile creare la ripetizione. Controlla i dati.
+Failed to create sheet body from source and offset wire.	Impossibile creare una superficie dalla curva di origine e da quella di offset.
 Failed to create the shape - offset value for the first direction is too large.	Impossibile creare la forma: l'offset della prima direzione è troppo grande.
 Failed to create the shape - offset value for the second direction is too large.	Impossibile creare la forma: l'offset della seconda direzione è troppo grande.
 Failed to extrude selections, check input.	Impossibile estrudere la selezione. Controlla i dati.
@@ -874,6 +897,8 @@ Foreshortened diameter dimension	Dimensione diametro ridotta
 Foreshortened radial dimension	Dimensione radiale ridotta
 Form centermarks	Contrassegni del centro della forma
 Form down	Forma verso il basso
+Form must be tagged with at least one part to add or remove.	Nella forma deve essere contrassegnata almeno una parte da aggiungere o rimuovere.
+Form parts to add and remove must intersect sheet metal part and cannot cut side walls, rolled walls, rips, joints, or corners.	Le parti della forma da aggiungere e rimuovere devono intersecare la parte in lamiera e non possono tagliare pareti laterali, pareti calandrate, fessurazioni, giunzioni o angoli.
 Form tear	Forma: strappo
 Form up	Forma verso l'alto
 Format Studio	Formatta Studio
@@ -970,6 +995,8 @@ Horizontally	Orizzontalmente
 Houndstooth	Pied-de-poule
 Hover an annotation and click to place its inspection item. Or pick Automatic and a scope, and click to place them all.	Passa su un'annotazione e fai clic per posizionare il suo elemento di ispezione. Oppure scegli Automatico e un ambito e fai clic per posizionarli tutti.
 Hover over a part or select it to see its mates.	Passa il cursore su una parte o selezionala per vederne gli accoppiamenti.
+I-beam web or flange is too thick	L'anima o l'ala della trave a I è troppo spessa
+IMPRINT needs a destination face	Per l'impronta serve una faccia di destinazione
 ISO (Drawing)	ISO (disegno)
 ISO Basic	ISO di base
 ISO material removal prohibited	ISO, asportazione di materiale vietata
@@ -1033,6 +1060,7 @@ Instance property	Proprietà dell'istanza
 Insulation	Isolamento
 Invalid angle	Angolo non valido
 Invalid count: __text__	Conteggio non valido: __text__
+Invalid custom feature type	Tipo di funzione personalizzata non valido
 Invalid depth	Profondità non valida
 Invalid origin selected. Angle datum target origin must be an arc or circle center.	Origine non valida. L'origine di un target di riferimento angolare deve essere il centro di un arco o di un cerchio.
 Invalid regular expression: __error__	Espressione regolare non valida: __error__
@@ -1044,11 +1072,13 @@ Item parsing	Scomposizione elementi
 J groove	Cianfrino a J
 JSON reference parameter	Parametro di riferimento a JSON
 January	Gennaio
+Jog could not be created with the bend angle direction and target entity selection.	Impossibile creare lo sfalsamento con quella direzione dell'angolo di piega e quella destinazione.
 Jogged section view	Vista in sezione a gradini
 Join a spline or conic to its neighbor so the curve bends equally on both sides.	Unisci una spline o conica a quella vicina in modo che la curva si pieghi ugualmente sui due lati.
 Join a spline or conic to its neighbor with the smoothest transition. The curvature also changes at the same rate on both sides.	Unisci una spline o conica a quella vicina con la transizione più fluida. Anche la curvatura varia allo stesso ritmo sui due lati.
 Join connected edges, sketch lines and curves into one curve.	Unisci in un'unica curva bordi, linee di schizzo e curve collegati.
 Join parts or surfaces, cut one from another, or keep only where they overlap.	Unisci parti o superfici, sottraine una dall'altra o tieni solo dove si sovrappongono.
+Joining walls by side faces is not supported; select the sharp edge where the walls meet	Non è possibile unire le pareti dalle facce laterali; seleziona lo spigolo vivo in cui si incontrano
 Joint spacer	Distanziale del giunto
 Joule	Joule
 July	Luglio
@@ -1130,6 +1160,7 @@ Lock drawing properties	Blocca le proprietà del disegno
 Lock parts together so they move as one.	Blocca le parti insieme perché si muovano come una sola.
 Lock sketch geometry in place.	Blocca sul posto la geometria di schizzo.
 Lock the angle of all jogged dimensions to 45 degrees	Blocca a 45 gradi l'angolo di tutte le dimensioni con sfalsamento
+Loft guides with more than two profiles are not supported yet	Le guide del loft con più di due profili non sono ancora supportate
 Look	Aspetto
 Loop	Ciclo continuo
 Lower Limit	Limite inferiore
@@ -1235,6 +1266,8 @@ Model:	Modello:
 Move a profile along a path to add or remove material. The profile can twist or change size on the way.	Muovi un profilo lungo un percorso per aggiungere o togliere materiale. Il profilo può torcersi o cambiare dimensione lungo il tragitto.
 Move annotation	Sposta annotazione
 Move away from the parent view and click to place (Esc to finish)	Allontanati dalla vista principale e fai clic per posizionare (Esc per terminare)
+Move boundary currently supports Blind moves of curved surfaces only	Per ora Sposta bordo supporta solo Cieco per le superfici curve
+Move boundary currently supports single-face surfaces only	Per ora Sposta bordo supporta solo superfici con una sola faccia
 Move break	Sposta interruzione
 Move by grip	Sposta con la maniglia
 Move cutting line	Sposta linea di taglio
@@ -1268,6 +1301,7 @@ Multi-sheet	Più fogli
 MultiDirectional	Multidirezionale
 Multiple views selected.	Più viste selezionate.
 Must be a number	Deve essere un numero
+Mutual trim works on surfaces only	L'accorciatura mutua funziona solo con le superfici
 Name *	Nome *
 Name exported files automatically. A rule makes the name from the object's properties.	Assegna automaticamente un nome ai file esportati. Una regola compone il nome dalle proprietà dell'oggetto.
 Name is already in use. New view not saved.	Il nome è già in uso. La nuova vista non è stata salvata.
@@ -1335,6 +1369,7 @@ No templates for this standard.	Nessun modello per questo standard.
 No templates. Export a drawing as DWT (Store file in a new tab) to make one.	Nessun modello. Esporta un disegno come DWT (salva il file in una nuova scheda) per crearne uno.
 No text files available.	Nessun file di testo disponibile.
 No tolerances here yet. Add a tolerance type to begin.	Ancora nessuna tolleranza. Aggiungi un tipo di tolleranza per iniziare.
+No unfolded bends in the selection	Nessuna piega spiegata nella selezione
 No unread notifications.	Nessuna notifica non letta.
 Nominal Value	Valore nominale
 Nominal value	Valore nominale
@@ -1363,6 +1398,7 @@ Noshape form tools	Utensili di formatura Noshape
 Noshape frame profiles	Profili cornice Noshape
 Noshape v__version__ is available	Noshape v__version__ è disponibile
 Noshape was started with NOSHAPE_THEME, which decides the look until the next start without it.	Noshape è stato avviato con NOSHAPE_THEME, che decide l'aspetto fino al prossimo avvio senza questa opzione.
+Not a matched pattern	La serie non corrisponde
 Not now	Non ora
 Note color	Colore nota
 Note order	Ordine delle note
@@ -1371,6 +1407,7 @@ Nothing matches this search. Try other words, or use the arrow in the search box
 Nothing selected.	Nessuna selezione.
 Nothing to copy	Niente da copiare
 Nothing to export yet	Ancora niente da esportare
+Nothing to flatten	Niente da appiattire
 Nothing to paste: copy instances first.	Niente da incollare: copia prima le istanze.
 Nothing was created	Non è stato creato nulla
 Noto Sans ( Note )	Noto Sans (nota)
@@ -1384,15 +1421,26 @@ Oblique	Obliqua
 Observers	Osservatori
 Octagon	Ottagono
 October	Ottobre
+Offset curve supports planar faces, and circles around a cylinder's or cone's axis	La curva di offset supporta facce piane e cerchi attorno all'asse di un cilindro o di un cono
 Offset cut lines	Linee di taglio sfalsate
 Offset: __value__	Offset: __value__
 One or more explode step instances are suppressed.	Una o più istanze del passaggio di esplosione sono soppresse.
 One or more mates in this relation are invalid.	Almeno un accoppiamento di questa relazione non è valido.
 One or more mates in this relation are suppressed.	Almeno un accoppiamento di questa relazione è soppresso.
 One or more mates in this relation do not exist.	Almeno un accoppiamento di questa relazione non esiste.
+Only bends between two walls can be unfolded	Si possono spiegare solo le pieghe tra due pareti
+Only edges of planar faces can be changed yet	Per ora si possono modificare solo i bordi di facce piane
 Only features before the pattern can be patterned	Si possono ripetere solo le funzioni che precedono la ripetizione
 Only its properties have changed since its last revision.	Dall'ultima revisione sono cambiate solo le proprietà.
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	Dall'ultima revisione sono cambiate solo le proprietà. I criteri della tua azienda richiedono una nuova revisione.
+Only parts and surfaces can be converted to sheet metal	Solo parti e superfici possono essere convertite in lamiera
+Only planar faces, planes and mate connectors can be used to trim	Per accorciare si possono usare solo facce piane, piani e mate connector
+Only planar guides are valid for Normal/Tangent to guide continuity.	Per la continuità normale o tangente alla guida sono valide solo guide piane.
+Only regular bends can be unfolded (not hems or rolled walls)	Si possono spiegare solo le pieghe normali (non orli o pareti calandrate)
+Only sketch and face edges can be used for normal and tangent ruled surface.	Per una superficie rigata normale o tangente si possono usare solo bordi di schizzi e di facce.
+Only straight edges can be changed yet	Per ora si possono modificare solo i bordi rettilinei
+Only straight edges next to a changed edge can be changed yet	Per ora, accanto a un bordo modificato si possono modificare solo bordi rettilinei
+Only two entities can be selected for distance measurement.	Per misurare una distanza si possono selezionare solo due entità.
 Open Feature Studio in linked document	Apri Feature Studio nel documento collegato
 Open Noshape document	Apri documento Noshape
 Open source software components	Componenti software open source
@@ -1516,6 +1564,8 @@ Profile (Surface)	Profilo (superficie)
 Profile created	Profilo creato
 Profile selected	Profilo selezionato
 Profile style	Stile profilo
+Profiles cannot point directly towards or away from each other.	I profili non possono puntare direttamente l'uno verso l'altro né in direzione opposta.
+Profiles must be edges	I profili devono essere bordi
 Project a curve onto faces, or make the 3D curve that matches two sketches seen from different sides.	Proietta una curva sulle facce, o crea la curva 3D che corrisponde a due schizzi visti da lati diversi.
 Projected views can't be created from detail views	Non è possibile creare viste proiettate da viste di dettaglio
 Projection angle	Angolo di proiezione
@@ -1644,6 +1694,8 @@ Rho must be between 0 and 1	Rho deve essere compreso tra 0 e 1
 Right-click a dimension, a feature or one of its parameters to configure it.	Fai clic con il pulsante destro su una quota, una funzione o un suo parametro per configurarlo.
 Right-click the tab again, choose Update and pick your file.	Fai di nuovo clic con il pulsante destro sulla scheda, scegli Aggiorna e seleziona il tuo file.
 Right-click the tab and choose Export to get a CSV file, or download a sample.	Fai clic con il pulsante destro sulla scheda e scegli Esporta per ottenere un file CSV, oppure scarica un esempio.
+Rip edges must be linear	I bordi della fessurazione devono essere rettilinei
+Rip walls must be planar	Le pareti della fessurazione devono essere piane
 Rolling	Rullatura
 Rotate angle measurement	Ruota misura dell'angolo
 Rotate note	Ruota nota
@@ -1664,6 +1716,7 @@ Rows	Righe
 Rows Equally	Righe uguali
 Sa	Sa
 Same as system	Come il sistema
+Same underlying vertex selected in pair.	Nella coppia è selezionato due volte lo stesso vertice.
 Save where the parts of the assembly stand under a name, so you can go back to that position at any time.	Salva con un nome la posizione delle parti dell'assieme, per tornarci in qualsiasi momento.
 Save which parts, subassemblies and mates are shown or hidden, and switch between these views by name.	Salva quali parti, sottoassiemi e accoppiamenti sono mostrati o nascosti e passa tra queste viste per nome.
 Scale label	Etichetta scala
@@ -1697,6 +1750,7 @@ Section depth	Profondità sezione
 Section plane __number__	Piano di sezione __number__
 Section views	Viste in sezione
 See sheet 1	Vedi foglio 1
+Segments fold back on themselves; a miter is not possible	I segmenti si ripiegano su se stessi; un taglio ad angolo obliquo non è possibile
 Select BOM instances	Seleziona istanze della distinta base
 Select CAD file	Seleziona file CAD
 Select CAD file…	Seleziona file CAD…
@@ -1724,6 +1778,7 @@ Select a curve to edit	Seleziona una curva da modificare
 Select a custom table	Seleziona una tabella personalizzata
 Select a dimension or annotation or hatch region to change its style	Seleziona una dimensione, un'annotazione o una regione di tratteggio per cambiarne lo stile
 Select a direction (edge, face or mate connector)	Seleziona una direzione (bordo, faccia o mate connector)
+Select a face to outline on.	Seleziona una faccia per il contorno.
 Select a hole axis	Seleziona l'asse di un foro
 Select a line, or two points	Seleziona una linea o due punti
 Select a linear edge	Seleziona un bordo lineare
@@ -1769,12 +1824,15 @@ Select an image from this workspace, or browse documents for another.	Seleziona 
 Select an option for position.	Seleziona un'opzione per la posizione.
 Select an origin location for datum target	Seleziona un'origine per il target di riferimento
 Select arcs or circles, one at a time or as a pattern.	Seleziona archi o cerchi, uno alla volta o come serie.
+Select at least three points (vertices) to fit a surface	Seleziona almeno tre punti (vertici) per adattare una superficie
+Select at least two frame groups.	Seleziona almeno due gruppi di cornici.
 Select at least two profiles, a closed guide curve or a closed path.	Seleziona almeno due profili, una curva guida chiusa o un percorso chiuso.
 Select closed profile	Seleziona profilo chiuso
 Select curves from a single sketch	Seleziona curve di un solo schizzo
 Select curves or faces	Seleziona curve o facce
 Select edges in a view to change linestyle	Seleziona i bordi in una vista per cambiare lo stile linea
 Select edges in a view to show/hide	Seleziona in una vista i bordi da mostrare/nascondere
+Select edges or faces to define the path of the thin wall.	Seleziona bordi o facce che definiscano il percorso della parete sottile.
 Select edges to split.	Seleziona i bordi da suddividere.
 Select edges, faces or sketch curves	Seleziona bordi, facce o curve di schizzo
 Select faces to flatten	Seleziona le facce da appiattire
@@ -1860,6 +1918,8 @@ Select...	Seleziona...
 Selected edge is too short	Il bordo selezionato è troppo corto
 Selected entities should lay in parallel planes.	Le entità selezionate devono trovarsi su piani paralleli.
 Selected face is not planar	La faccia selezionata non è piana
+Selected sheet metal entities do not specify a corner.	Le entità di lamiera selezionate non definiscono un angolo.
+Selected target did not contain identical geometry.	La destinazione selezionata non contiene geometria identica.
 Selection is invalid.	La selezione non è valida.
 Selection-driven array parameter	Parametro array basato sulla selezione
 Selections do not enclose a region.	La selezione non racchiude alcuna regione.
@@ -1880,6 +1940,8 @@ Set version to	Imposta versione su
 Setup	Impostazione
 Shaded view	Vista ombreggiata
 Sheet border	Bordo del foglio
+Sheet metal extrude currently supports only the Blind end type	Per ora l'estrusione in lamiera supporta solo il tipo di fine Cieco
+Sheet metal extrude supports lines and arcs only	L'estrusione in lamiera supporta solo linee e archi
 Sheet metal loft failed.	Impossibile creare il loft della lamiera.
 Sheet metal model cannot be built.	Impossibile creare il modello lamiera.
 Sheet metal model cannot be unfolded.	Impossibile dispiegare il modello lamiera.
@@ -1958,6 +2020,7 @@ Single unit (Drawing)	Unità singola (disegno)
 Size columns equally	Uniforma larghezza colonne
 Size rows equally	Uniforma altezza righe
 Sketch a closed profile, or select one.	Disegna un profilo chiuso o selezionane uno.
+Sketch curves must form one connected chain	Le curve dello schizzo devono formare un'unica catena connessa
 Sketch driven dimensions color	Colore dimensioni schizzo guidate
 Sketch entities	Entità di schizzo
 Sketch geometry	Geometria schizzo
@@ -1970,6 +2033,7 @@ Snapped and fastened. Pick another pair, or press Shift+S to leave snap mode.	Ag
 Soft light	Luce morbida
 Solid fill	Riempimento pieno
 Solid lines	Linee continue
+Some Hole directions are not perpendicular to selected inputs.	Alcune direzioni dei fori non sono perpendicolari alla selezione.
 Sort ascending	Ordina crescente
 Sort by reference	Ordina per riferimento
 Sort by sheet	Ordina per foglio
@@ -2050,12 +2114,16 @@ Tabs that use __name__:	Schede che usano __name__:
 Tags	Tag
 Tangent and width mates cannot be used in relations	Gli accoppiamenti tangenti e di larghezza non si possono usare nelle relazioni
 Tangent edges hidden	Spigoli tangenti nascosti
+Tangent joints are only possible between rolled walls	Le giunzioni tangenti sono possibili solo tra pareti calandrate
 Tangent mate needs two entities.	L'accoppiamento tangente richiede due entità.
 Taper a whole part so it comes out of a mold. Select its edges, its faces or the part itself.	Rastrema un'intera parte perché esca dallo stampo. Seleziona i suoi bordi, le sue facce o la parte stessa.
 Target area	Area target
 Target area:	Area target:
 Target hatch pattern	Motivo tratteggio target
+Target instance is not available	L'istanza di destinazione non è disponibile
 Target location	Posizione target
+Target part is not available	La parte di destinazione non è disponibile
+Tee stem or flange is too thick	L'anima o l'ala del profilo a T è troppo spessa
 Text above	Testo sopra
 Text alignment	Allineamento testo
 Text below	Testo sotto
@@ -2069,43 +2137,74 @@ The Feature Studio defining "__name__" no longer exists	Il Feature Studio che de
 The Feature Studio no longer defines "__name__"	Il Feature Studio non definisce più «__name__»
 The Release candidate is discarded. Its items go back to the state they had before.	La versione di pre-rilascio viene scartata. I suoi elementi tornano allo stato che avevano prima.
 The Variable Studio with these tolerances was deleted	Il Variable Studio con queste tolleranze è stato eliminato
+The bend could not be removed	Impossibile rimuovere la piega
+The bend region could not be found	Impossibile trovare la regione della piega
 The copied instances come from another document.	Le istanze copiate provengono da un altro documento.
+The corner break is larger than the corner's sides	L'interruzione dello spigolo è più grande dei lati dell'angolo
+The corner relief would split the part	Lo scarico d'angolo dividerebbe la parte
+The countersink's angle and hole must be positive	L'angolo e il foro della svasatura devono essere positivi
 The document version defining this table could not be opened	Impossibile aprire la versione del documento che definisce questa tabella
+The edge must be on a planar side face	Il bordo deve trovarsi su una faccia laterale piana
 The edges are parallel	I bordi sono paralleli
 The extrude does not reach its end surface	L'estrusione non raggiunge la superficie finale
+The face has no boundary	La faccia non ha contorno
+The feature list is not available	L'elenco delle funzioni non è disponibile
 The file can't be read	Impossibile leggere il file
 The file is empty	Il file è vuoto
+The form's angle and radii must be positive	L'angolo e i raggi della forma devono essere positivi
 The frame profile isn't in the library.	Il profilo del telaio non è nella libreria.
 The given faces do not have isoclines for the given direction and angle.	Le facce indicate non hanno isocline per la direzione e l'angolo indicati.
 The image file is empty	Il file immagine è vuoto
 The image is empty	L'immagine è vuota
+The image no longer exists	L'immagine non esiste più
+The jog angle must be smaller than 180°	L'angolo dello sfalsamento deve essere minore di 180°
+The joint is already a rip	La giunzione è già una fessurazione
+The knockout is too small for its bridges	La pretranciatura è troppo piccola per i suoi ponticelli
 The linked document could not be opened.	Impossibile aprire il documento collegato.
 The linked document could not be opened: __reason__	Impossibile aprire il documento collegato: __reason__
 The look Noshape began with.	L'aspetto originale di Noshape.
+The mate to be matched must mate the seed instance	L'accoppiamento da abbinare deve accoppiare l'istanza di partenza
 The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.	Il nome che riceve il file. Scrivi ${propertyName} per inserire una proprietà. Quelle blu funzionano; quelle rosse non esistono o non sono attive.
+The new curve no longer exists	La nuova curva non esiste più
 The noshape command runs every operation of the app from a terminal, and its MCP server (noshape mcp) for coding agents.	Il comando noshape esegue ogni operazione dell'app da un terminale e avvia il server MCP (noshape mcp) per gli agenti di programmazione.
 The other document's Part Studio has no parts (or could not be read).	Il Part Studio dell'altro documento non contiene parti (o non è stato possibile leggerlo).
 The parent section is not available	La sezione padre non è disponibile
+The part could not be copied	Impossibile copiare la parte
 The profile is not on a view	Il profilo non si trova su una vista
+The profiles need at least one segment	I profili richiedono almeno un segmento
 The projection follows the drawing's standard: third angle projection in ANSI, first angle projection in ISO.	La proiezione segue lo standard del disegno: terzo diedro in ANSI, primo diedro in ISO.
+The relief would split the part	Lo scarico dividerebbe la parte
 The revision list must have at least __count__ revisions.	L'elenco delle revisioni deve contenere almeno __count__ revisioni.
+The rip corner is degenerate	L'angolo della fessurazione è degenere
+The rip walls could not be found	Impossibile trovare le pareti della fessurazione
 The rule is used for exports in this file format.	La regola vale per le esportazioni in questo formato di file.
 The rule is used for objects of this type.	La regola vale per gli oggetti di questo tipo.
+The seed mate must reference a face, edge or vertex	L'accoppiamento di partenza deve fare riferimento a una faccia, un bordo o un vertice
+The seed mate must reference geometry (not a mate connector) to be matched	Per l'abbinamento, l'accoppiamento di partenza deve fare riferimento a geometria (non a un mate connector)
+The seed mate no longer exists	L'accoppiamento di partenza non esiste più
+The seed mate's target geometry is not patterned in its Part Studio	La geometria di destinazione dell'accoppiamento di partenza non è in serie nel suo Part Studio
 The seed needs exactly one mate to follow (or select the mate in the list)	L'origine richiede esattamente un accoppiamento da seguire (oppure seleziona l'accoppiamento nell'elenco)
 The seed needs exactly one mate to match (or select the mate in the list)	L'origine richiede esattamente un accoppiamento da abbinare (oppure seleziona l'accoppiamento nell'elenco)
+The selection contains no frame parts	La selezione non contiene parti di cornice
+The side face at the edge must be perpendicular to the wall	La faccia laterale sul bordo deve essere perpendicolare alla parete
 The sketches cannot be parallel.	Gli schizzi non possono essere paralleli.
+The source Part Studio could not be regenerated (a circular reference)	Impossibile rigenerare il Part Studio di origine (riferimento circolare)
 The start point lies on the helix axis	Il punto iniziale si trova sull'asse dell'elica
 The style you choose replaces the one from the drawing properties.	Lo stile scelto sostituisce quello delle proprietà del disegno.
 The table lists every datum and datum target in the drawing by name.	La tabella elenca per nome tutti i riferimenti e i riferimenti parziali del disegno.
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	La tabella elenca per numero le quote e le annotazioni contrassegnate come elementi di ispezione.
 The table shows which of the document's MBD requirements are in the drawing.	La tabella mostra quali requisiti MBD del documento sono presenti nel disegno.
 The tabs you are moving use other tabs of this workspace. Those tabs move with them.	Le schede che stai spostando usano altre schede di quest'area di lavoro, che vengono spostate insieme a loro.
+The text no longer exists	Il testo non esiste più
 The themes folder can't be opened: __reason__	Impossibile aprire la cartella dei temi: __reason__
 The themes folder can't be opened: there isn't enough free disk space.	Impossibile aprire la cartella dei temi: lo spazio libero su disco non è sufficiente.
 The themes folder can't be opened: you don't have permission to write there.	Impossibile aprire la cartella dei temi: non hai l'autorizzazione per scrivere lì.
+The thickness must be positive	Lo spessore deve essere positivo
 The view cannot be computed	Impossibile calcolare la vista
 The view has no source	La vista non ha un'origine
 The view's source is not available	L'origine della vista non è disponibile
+The wall face must be planar	La faccia della parete deve essere piana
+The walls must meet in a sharp corner to rip	Per la fessurazione le pareti devono incontrarsi in uno spigolo vivo
 There are no other Variable Studios in this document.	Non ci sono altri Variable Studio in questo documento.
 There is a mistake in the theme	C'è un errore nel tema
 There is nothing to export.	Non c'è nulla da esportare.
@@ -2170,6 +2269,7 @@ Total runout	Oscillazione totale
 Total sheets	Totale fogli
 Translate failed: cannot write a temporary file	Conversione non riuscita: impossibile scrivere un file temporaneo
 Translation failed. No visible parts to export	Traduzione non riuscita. Nessuna parte visibile da esportare
+Trim and Imprint require the destination to be defined by a face.	Per accorciare e imprimere, la destinazione deve essere definita da una faccia.
 Trim frame segments where they meet. Earlier groups cut the later ones, or a face cuts them all and the longest piece stays.	Accorcia i segmenti dove si incontrano. I gruppi precedenti tagliano i successivi, o una faccia li taglia tutti e resta il pezzo più lungo.
 Trim two crossing surfaces against each other. You can merge them into one.	Accorcia a vicenda due superfici che si incrociano. Puoi fonderle in una sola.
 Tu	Ma
@@ -2292,6 +2392,7 @@ Workspace protection for __name__	Protezione dell'area di lavoro per __name__
 Workspace protections…	Protezioni dell'area di lavoro…
 Workspace:	Area di lavoro:
 Wrap a sketch or a face around a cylinder or cone. It can add or remove material, make a surface or split the face.	Avvolgi uno schizzo o una faccia su un cilindro o cono. Puoi aggiungere o togliere materiale, creare una superficie o dividere la faccia.
+Wrap produced an unexpected result	L'avvolgimento ha prodotto un risultato imprevisto
 X direction	Direzione X
 X distance	Distanza X
 X position	Posizione X
@@ -2411,10 +2512,12 @@ not installed (__path__ starts another Noshape)	non installato (__path__ avvia u
 number	numero
 required?	richiesta?
 standard library imports	importazioni della libreria standard
+the dimension doesn't lie in that plane	la quota non giace in quel piano
 the file contains no supported 2D geometry	il file non contiene geometria 2D supportata
 the file data is damaged	i dati del file sono danneggiati
 the folder no longer exists.	la cartella non esiste più.
 there isn't enough free disk space.	lo spazio libero su disco non è sufficiente.
+those entities don't make that dimension	quelle entità non formano quella quota
 to navigate	per navigare
 to open	per aprire
 used in Noshape.	utilizzati in Noshape.

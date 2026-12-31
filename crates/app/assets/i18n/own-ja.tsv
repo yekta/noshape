@@ -39,15 +39,22 @@ A boundary edge can have only one type of continuity constraint.	境界エッジ
 A composite part needs at least one body	複合部品には 1 つ以上のボディが必要です
 A cutting line can have jogs.	切断線には折り曲げを付けられます。
 A document named "__name__" already exists in this folder	「__name__」という名前のドキュメントはこのフォルダーに既に存在します
+A face boundary is not closed	面の境界が閉じていません
+A face has no boundary	境界のない面があります
+A guide has no adjacent faces to match tangent or curvature to.	ガイドに、正接または曲率を合わせる隣接面がありません。
 A label named "__name__" already exists	「__name__」という名前のラベルは既に存在します
 A part number belongs to one type of object. Resetting that type:	部品番号は 1 種類のオブジェクトに属します。その種類をリセットすると:
 A path cannot contain branches.	パスに分岐を含めることはできません。
+A picked feature cannot be re-run	選択したフィーチャーを再実行できません
+A profile has too few points	輪郭の点が足りません
+A profile is degenerate	つぶれた輪郭があります
 A profile keeps the display settings for this computer. The one you select is used at once.	プロファイルはこのコンピューターの表示設定を保存します。選択したものがすぐに使われます。
 A property named "__name__" already exists.	「__name__」という名前のプロパティは既に存在します。
 A protected workspace can't be edited directly. Changes come in from another workspace by merging:	保護されたワークスペースは直接編集できません。変更は別のワークスペースからマージします:
 A relation needs two different mates	リレーションには異なる 2 つの合致が必要です
 A section view can only move together with its parent view	断面ビューは親ビューと一緒にのみ移動できます
 A selected location no longer exists	選択した位置はもう存在しません
+A selected normal no longer exists	選択した法線はもう存在しません
 A selected sketch no longer exists	選択したスケッチはもう存在しません
 A selected sketch region no longer exists	選択したスケッチ領域はもう存在しません
 A software renderer: drawing is slow. Install your graphics card's driver.	ソフトウェアレンダラーのため、描画が遅くなります。グラフィックスカードのドライバーをインストールしてください。
@@ -149,6 +156,7 @@ Angle 2	角度 2
 Angle display decimals	角度の小数点以下の桁数
 Angle parameter	角度パラメーター
 Angle precision	角度の精度
+Angle thickness is too large	アングル材の厚さが大きすぎます
 Angle unit:	角度単位:
 Angle x Length	角度 x 長さ
 Angle(deg)	角度(度)
@@ -205,6 +213,7 @@ Bend notes	曲げ注記
 Bend notes (Parts)	曲げ注記 (パーツ)
 Bend tangent edges	曲げの接線エッジ
 Bends	曲げ
+Bends of 180° or more cannot be unfolded yet	180° 以上の曲げはまだ展開できません
 Best performance	パフォーマンス優先
 Best quality	品質優先
 Bevel flare groove	レ形フレア開先
@@ -220,6 +229,7 @@ Border shape	枠の形状
 Border size	枠のサイズ
 Border zone	境界のゾーン
 Border zones	境界のゾーン
+Both extrude ends can't be up to entities	押し出しの両端を要素までにすることはできません
 Both radii are zero	両方の半径がゼロです
 Both side 1 and side 2 directions are invalid.	側面 1 と側面 2 の方向が無効です。
 Bottom left	左下
@@ -253,6 +263,7 @@ Cannot add __leftType__ and __rightType__.	__leftType__と__rightType__は加算
 Cannot apply __function__ to __foundType__.	__function__ を__foundType__に適用できません。
 Cannot bend in that region.	その領域では曲げられません。
 Cannot bend the face, most likely because it introduces a collision.	面を曲げられません。干渉が生じる可能性があります。
+Cannot compute extrude direction	押し出し方向を特定できません
 Cannot connect multiple parts to create a joint.	複数のパーツをつないでジョイントを作成することはできません。
 Cannot create a closed composite part that partially overlaps another composite part.	別の複合部品と一部だけ重なる閉じた複合部品は作成できません。
 Cannot create bend at given point.	指定した点に曲げを作成できません。
@@ -294,6 +305,7 @@ Change to symmetrical	対称に変更
 Change to version	バージョンに変更
 Change to version : __name__	バージョンを変更: __name__
 Changes in	変更箇所
+Channel web or flange is too thick	溝形材のウェブまたはフランジが厚すぎます
 Characteristics	特性
 Characters	文字
 Check for updates and download them in the background	更新を確認し、バックグラウンドでダウンロードする
@@ -413,6 +425,7 @@ Close a gap with a surface. Select the edges or curves around it and how smoothl
 Close the document's window before moving it	移動する前にドキュメントのウィンドウを閉じてください
 Close the open ends of frame segments with a plate, inside or outside the tube. Set its thickness, size and corners.	フレームのセグメントの開いた端を、チューブの内側または外側のプレートでふさぎます。厚さ、サイズ、角を設定できます。
 Close the other document's window first	先に他のドキュメントのウィンドウを閉じてください
+Closed corners are not supported yet	閉じたコーナーにはまだ対応していません
 Closed profiles	閉じた輪郭
 Collapse all in list	リスト内をすべて折りたたむ
 Collapse tags	タグをまとめる
@@ -457,6 +470,7 @@ Copy sketch geometry to the other side of a line or plane.	スケッチのジオ
 Copy the edges of a part, face or other sketch into this sketch. They stay linked to the original.	パーツ、面、ほかのスケッチのエッジをこのスケッチにコピーします。コピーは元とリンクされたままになります。
 Copy view	ビューをコピー
 Copy view label	ビューラベルをコピー
+Corner break is only supported at a wall's free corner yet	コーナー切断は、今のところ壁の自由なコーナーでのみ使用できます
 Corners between arcs and other curves must be tangent	円弧と他の曲線の角は接線でなければなりません
 Cosmetic threads	簡易ねじ山
 Could not create loft with given information. Check profile order, guide/profile intersections or end conditions.	この情報ではロフトを作成できませんでした。輪郭の順序、ガイドと輪郭の交差、または端部条件を確認してください。
@@ -467,6 +481,7 @@ Could not delete: __error__	削除できませんでした: __error__
 Could not determine loft direction.	ロフトの方向を特定できませんでした。
 Could not empty the trash: __error__	ごみ箱を空にできませんでした: __error__
 Could not identify filleted faces.	フィレット面を特定できませんでした。
+Could not measure the selected face	選択した面を測定できませんでした
 Could not modify selected fillets.	選択したフィレットを変更できませんでした。
 Could not move the document: __error__	ドキュメントを移動できませんでした: __error__
 Could not move to trash: __error__	ごみ箱に移動できませんでした: __error__
@@ -536,6 +551,7 @@ Custom feature "__name__" was added to your toolbar from published version __ver
 Custom feature "__name__" was added to your toolbar from version __version__.	カスタムフィーチャー「__name__」がバージョン __version__ からツールバーに追加されました。
 Custom feature "__name__" was added to your toolbar.	カスタムフィーチャー「__name__」がツールバーに追加されました。
 Custom feature "__name__" was added to your toolbars.	カスタムフィーチャー「__name__」がツールバーに追加されました。
+Custom feature type is unknown	カスタムフィーチャーの種類が不明です
 Custom property __property__ is updated.	カスタムプロパティ __property__ が更新されました。
 Custom table properties	カスタムテーブルのプロパティ
 Custom table properties...	カスタムテーブルのプロパティ...
@@ -705,10 +721,12 @@ Duplicate cells	セルを複製
 Duplicate sheet	シートを複製
 Dynamic suppression: __expression__	動的抑制: __expression__
 Each	個
+Each profile must be planar	各輪郭は平面である必要があります
 Edge condition	エッジの状態
 Edge condition symbols	エッジ状態記号
 Edge extension	エッジの延長
 Edges must form single chain per part.	エッジはパーツごとに 1 つのチェーンになっている必要があります。
+Edges of a face's holes cannot be changed yet	面の穴のエッジはまだ変更できません
 Edit aligned section	整列断面を編集
 Edit aligned section...	整列断面を編集...
 Edit annotation	注釈を編集
@@ -744,6 +762,9 @@ Edit view reference indicator	ビュー参照インジケータを編集
 Edit weld symbol	溶接記号を編集
 Edit...	編集...
 Electric	電気
+End boundary intersects unchamfered edge.	終了境界が、面取りされていないエッジと交差しています。
+End boundary intersects unfilleted edge.	終了境界が、フィレットされていないエッジと交差しています。
+End condition must be a surface	端部条件はサーフェスである必要があります
 Enter a document description	ドキュメントの説明を入力
 Enter a name for the document	ドキュメントの名前を入力
 Enter a name.	名前を入力してください。
@@ -788,10 +809,12 @@ Export rigid subassemblies as a single link	剛体サブアセンブリを単一
 Extended lines	延長線
 Extension past line	線からの延長
 Face appearance __number__	面の外観 __number__
+Face blend between faces that don't share an edge is not supported yet	エッジを共有しない面同士の面のブレンドにはまだ対応していません
 Failed to blend faces.	面をブレンドできませんでした。
 Failed to chamfer selections.	選択内容に面取りを作成できませんでした。
 Failed to create jog transition area.	折り曲げの遷移領域を作成できませんでした。
 Failed to create pattern, check input.	パターンを作成できませんでした。入力を確認してください。
+Failed to create sheet body from source and offset wire.	元の曲線とオフセット曲線からサーフェスを作成できませんでした。
 Failed to create the shape - offset value for the first direction is too large.	形状を作成できませんでした。1 番目の方向のオフセット値が大きすぎます。
 Failed to create the shape - offset value for the second direction is too large.	形状を作成できませんでした。2 番目の方向のオフセット値が大きすぎます。
 Failed to extrude selections, check input.	選択内容を押し出せませんでした。入力を確認してください。
@@ -873,6 +896,8 @@ Foreshortened diameter dimension	短縮直径寸法
 Foreshortened radial dimension	短縮半径寸法
 Form centermarks	フォームの中心マーク
 Form down	フォーム下向き
+Form must be tagged with at least one part to add or remove.	フォームには、追加または削除するパーツを 1 つ以上タグ付けする必要があります。
+Form parts to add and remove must intersect sheet metal part and cannot cut side walls, rolled walls, rips, joints, or corners.	追加および削除するフォームのパーツはシートメタルパーツと交差する必要があり、側壁、ロール壁、リッピング、ジョイント、コーナーを切ることはできません。
 Form tear	フォームの切れ目
 Form up	フォーム上向き
 Format cells	セルの書式設定
@@ -968,6 +993,8 @@ Horizontally	水平方向
 Houndstooth	千鳥格子
 Hover an annotation and click to place its inspection item. Or pick Automatic and a scope, and click to place them all.	注釈にポインターを合わせてクリックすると、検査アイテムを配置します。または「自動」と範囲を選び、クリックしてすべて配置します。
 Hover over a part or select it to see its mates.	パーツにカーソルを合わせるか選択すると、その合致が表示されます。
+I-beam web or flange is too thick	I 形材のウェブまたはフランジが厚すぎます
+IMPRINT needs a destination face	刻印には対象の面が必要です
 ISO (Drawing)	ISO (図面)
 ISO Basic	ISO 基本
 ISO material removal prohibited	ISO 除去加工は禁止
@@ -1031,6 +1058,7 @@ Instance property	インスタンスプロパティ
 Insulation	断熱材
 Invalid angle	無効な角度
 Invalid count: __text__	無効な数: __text__
+Invalid custom feature type	カスタムフィーチャーの種類が無効です
 Invalid depth	無効な深さ
 Invalid origin selected. Angle datum target origin must be an arc or circle center.	無効な原点が選択されました。角度付きデータムターゲットの原点は、円弧または円の中心でなければなりません。
 Invalid regular expression: __error__	無効な正規表現: __error__
@@ -1042,11 +1070,13 @@ Item parsing	項目の解析
 J groove	J 形開先
 JSON reference parameter	JSON 参照パラメーター
 January	1 月
+Jog could not be created with the bend angle direction and target entity selection.	この曲げ角度の方向と対象の選択では、折り曲げを作成できませんでした。
 Jogged section view	段付き断面ビュー
 Join a spline or conic to its neighbor so the curve bends equally on both sides.	スプラインや円錐曲線を隣の曲線につなぎ、両側の曲がり方が等しくなるようにします。
 Join a spline or conic to its neighbor with the smoothest transition. The curvature also changes at the same rate on both sides.	スプラインや円錐曲線を隣の曲線に最も滑らかにつなぎます。曲率の変化の割合も両側で等しくなります。
 Join connected edges, sketch lines and curves into one curve.	つながったエッジ、スケッチの線、曲線を 1 本の曲線に結合します。
 Join parts or surfaces, cut one from another, or keep only where they overlap.	パーツやサーフェスを結合する、一方で他方を切り取る、または重なる部分だけを残します。
+Joining walls by side faces is not supported; select the sharp edge where the walls meet	側面で壁を結合することはできません。壁が接する鋭いエッジを選択してください
 Joint spacer	継手スペーサー
 Joule	ジュール
 July	7 月
@@ -1128,6 +1158,7 @@ Lock drawing properties	図面のプロパティをロック
 Lock parts together so they move as one.	パーツをまとめて固定し、一体で動くようにします。
 Lock sketch geometry in place.	スケッチのジオメトリをその位置に固定します。
 Lock the angle of all jogged dimensions to 45 degrees	折り曲げた寸法の角度をすべて 45 度に固定
+Loft guides with more than two profiles are not supported yet	3 つ以上の輪郭を持つロフトのガイドにはまだ対応していません
 Look	外観
 Loop	ループ
 Lower Limit	下限
@@ -1233,6 +1264,8 @@ Model:	モデル:
 Move a profile along a path to add or remove material. The profile can twist or change size on the way.	プロファイルをパスに沿って動かし、材料を追加または除去します。途中でプロファイルをねじったりサイズを変えたりできます。
 Move annotation	注釈を移動
 Move away from the parent view and click to place (Esc to finish)	親ビューから離れた位置でクリックして配置 (Esc で終了)
+Move boundary currently supports Blind moves of curved surfaces only	境界を移動は、曲面では今のところブラインドのみに対応しています
+Move boundary currently supports single-face surfaces only	境界を移動は、今のところ単一面のサーフェスのみに対応しています
 Move break	破断を移動
 Move by grip	グリップで移動
 Move cutting line	切断線を移動
@@ -1266,6 +1299,7 @@ Multi-sheet	複数シート
 MultiDirectional	多方向
 Multiple views selected.	複数のビューが選択されています。
 Must be a number	数値を入力してください
+Mutual trim works on surfaces only	相互トリムはサーフェスでのみ使用できます
 Name *	名前 *
 Name exported files automatically. A rule makes the name from the object's properties.	エクスポートしたファイルに自動で名前を付けます。ルールはオブジェクトのプロパティから名前を作ります。
 Name is already in use. New view not saved.	この名前は既に使用されています。新しいビューは保存されませんでした。
@@ -1333,6 +1367,7 @@ No templates for this standard.	この規格のテンプレートはありませ
 No templates. Export a drawing as DWT (Store file in a new tab) to make one.	テンプレートがありません。図面を DWT としてエクスポート (ファイルを新しいタブに保存) すると作成できます。
 No text files available.	使用できるテキスト ファイルはありません。
 No tolerances here yet. Add a tolerance type to begin.	許容差はまだありません。許容差タイプを追加してください。
+No unfolded bends in the selection	選択に展開された曲げがありません
 No unread notifications.	未読の通知はありません。
 Nominal Value	呼び値
 Nominal value	呼び値
@@ -1361,6 +1396,7 @@ Noshape form tools	Noshape 成形ツール
 Noshape frame profiles	Noshape フレーム輪郭
 Noshape v__version__ is available	Noshape v__version__ が利用可能です
 Noshape was started with NOSHAPE_THEME, which decides the look until the next start without it.	Noshape は NOSHAPE_THEME を指定して起動されました。指定なしで起動するまで、外観はこの設定で決まります。
+Not a matched pattern	一致するパターンではありません
 Not now	後で
 Note color	注記の色
 Note order	注記の順序
@@ -1369,6 +1405,7 @@ Nothing matches this search. Try other words, or use the arrow in the search box
 Nothing selected.	何も選択されていません。
 Nothing to copy	コピーするものがありません
 Nothing to export yet	エクスポートするものがまだありません
+Nothing to flatten	平坦化するものがありません
 Nothing to paste: copy instances first.	貼り付けるものがありません。先にインスタンスをコピーしてください。
 Nothing was created	何も作成されませんでした
 Noto Sans ( Note )	Noto Sans（注記）
@@ -1382,15 +1419,26 @@ Oblique	斜線
 Observers	オブザーバー
 Octagon	八角形
 October	10 月
+Offset curve supports planar faces, and circles around a cylinder's or cone's axis	オフセット曲線は、平面と、円柱または円錐の軸を中心とする円に対応しています
 Offset cut lines	オフセット切断線
 Offset: __value__	オフセット: __value__
 One or more explode step instances are suppressed.	分解ステップのインスタンスが 1 つ以上抑制されています。
 One or more mates in this relation are invalid.	このリレーションの合致の 1 つ以上が無効です。
 One or more mates in this relation are suppressed.	このリレーションの合致の 1 つ以上が抑制されています。
 One or more mates in this relation do not exist.	このリレーションの合致の 1 つ以上が存在しません。
+Only bends between two walls can be unfolded	展開できるのは 2 つの壁の間の曲げのみです
+Only edges of planar faces can be changed yet	今のところ変更できるのは平面のエッジのみです
 Only features before the pattern can be patterned	パターンより前のフィーチャーのみパターン化できます
 Only its properties have changed since its last revision.	前回のリビジョン以降、プロパティのみが変更されています。
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	前回のリビジョン以降、プロパティのみが変更されています。会社のポリシーにより新しいリビジョンが必要です。
+Only parts and surfaces can be converted to sheet metal	シートメタルに変換できるのはパーツとサーフェスのみです
+Only planar faces, planes and mate connectors can be used to trim	トリミングに使用できるのは、平らな面、平面、合致コネクタのみです
+Only planar guides are valid for Normal/Tangent to guide continuity.	ガイドに垂直または正接の連続性には、平面のガイドのみ使用できます。
+Only regular bends can be unfolded (not hems or rolled walls)	展開できるのは通常の曲げのみです (ヘムやロール壁は不可)
+Only sketch and face edges can be used for normal and tangent ruled surface.	垂直および正接のルールドサーフェスには、スケッチと面のエッジのみ使用できます。
+Only straight edges can be changed yet	今のところ変更できるのは直線エッジのみです
+Only straight edges next to a changed edge can be changed yet	今のところ、変更したエッジの隣で変更できるのは直線エッジのみです
+Only two entities can be selected for distance measurement.	距離の測定に選択できる要素は 2 つだけです。
 Open Feature Studio in linked document	リンクされたドキュメントで Feature Studio を開く
 Open Noshape document	Noshape ドキュメントを開く
 Open source software components	オープンソースソフトウェアコンポーネント
@@ -1514,6 +1562,8 @@ Profile (Surface)	面の輪郭度
 Profile created	プロファイルを作成しました
 Profile selected	プロファイルを選択しました
 Profile style	プロファイルのスタイル
+Profiles cannot point directly towards or away from each other.	輪郭同士を真正面または真後ろに向けることはできません。
+Profiles must be edges	輪郭はエッジである必要があります
 Project a curve onto faces, or make the 3D curve that matches two sketches seen from different sides.	曲線を面に投影するか、異なる方向から見た 2 つのスケッチに一致する 3D 曲線を作成します。
 Projected views can't be created from detail views	詳細ビューから投影ビューは作成できません
 Projection angle	投影角
@@ -1642,6 +1692,8 @@ Rho must be between 0 and 1	Rho は 0 から 1 の間にしてください
 Right-click a dimension, a feature or one of its parameters to configure it.	寸法、フィーチャー、またはそのパラメーターを右クリックして構成します。
 Right-click the tab again, choose Update and pick your file.	もう一度タブを右クリックし、[更新] を選んでファイルを指定します。
 Right-click the tab and choose Export to get a CSV file, or download a sample.	タブを右クリックして [エクスポート] を選ぶと CSV ファイルを取得できます。サンプルをダウンロードすることもできます。
+Rip edges must be linear	リッピングのエッジは直線である必要があります
+Rip walls must be planar	リッピングの壁は平面である必要があります
 Rolling	圧延
 Rotate angle measurement	角度の計測を回転
 Rotate note	注記を回転
@@ -1662,6 +1714,7 @@ Rows	行
 Rows Equally	行を均等に
 Sa	土
 Same as system	システムと同じ
+Same underlying vertex selected in pair.	ペアで同じ頂点が選択されています。
 Save where the parts of the assembly stand under a name, so you can go back to that position at any time.	アセンブリのパーツの位置に名前を付けて保存し、いつでもその位置に戻せます。
 Save which parts, subassemblies and mates are shown or hidden, and switch between these views by name.	パーツ、サブアセンブリ、合致の表示と非表示の状態を保存し、名前で表示を切り替えます。
 Scale label	尺度ラベル
@@ -1695,6 +1748,7 @@ Section depth	断面の深さ
 Section plane __number__	セクション平面 __number__
 Section views	断面ビュー
 See sheet 1	シート 1 を参照
+Segments fold back on themselves; a miter is not possible	セグメントが折り返しているため、マイターにできません
 Select BOM instances	部品表のインスタンスを選択
 Select CAD file	CAD ファイルを選択
 Select CAD file…	CAD ファイルを選択…
@@ -1722,6 +1776,7 @@ Select a curve to edit	編集する曲線を選択
 Select a custom table	カスタムテーブルを選択
 Select a dimension or annotation or hatch region to change its style	スタイルを変更する寸法、注釈、ハッチング領域のいずれかを選択
 Select a direction (edge, face or mate connector)	方向を選択（エッジ、面、または合致コネクタ）
+Select a face to outline on.	アウトラインを作成する面を選択してください。
 Select a hole axis	穴の軸を選択
 Select a line, or two points	線または 2 点を選択
 Select a linear edge	直線エッジを選択
@@ -1767,12 +1822,15 @@ Select an image from this workspace, or browse documents for another.	このワ�
 Select an option for position.	位置のオプションを選択してください。
 Select an origin location for datum target	データムターゲットの原点の位置を選択
 Select arcs or circles, one at a time or as a pattern.	円弧または円を、1 つずつ、またはパターンとして選択します。
+Select at least three points (vertices) to fit a surface	サーフェスを当てはめるには、3 つ以上の点 (頂点) を選択してください
+Select at least two frame groups.	フレームグループを 2 つ以上選択してください。
 Select at least two profiles, a closed guide curve or a closed path.	2 つ以上の輪郭、閉じたガイド曲線、または閉じたパスを選択してください。
 Select closed profile	閉じたプロファイルを選択
 Select curves from a single sketch	1 つのスケッチから曲線を選択
 Select curves or faces	曲線または面を選択
 Select edges in a view to change linestyle	線のスタイルを変更するエッジをビュー内で選択
 Select edges in a view to show/hide	ビュー内で表示/非表示にするエッジを選択
+Select edges or faces to define the path of the thin wall.	薄い壁のパスを定義するエッジまたは面を選択してください。
 Select edges to split.	分割するエッジを選択してください。
 Select edges, faces or sketch curves	エッジ、面、またはスケッチの曲線を選択
 Select faces to flatten	フラット化する面を選択
@@ -1858,6 +1916,8 @@ Select...	選択…
 Selected edge is too short	選択したエッジが短すぎます
 Selected entities should lay in parallel planes.	選択したエンティティは平行な平面上にある必要があります。
 Selected face is not planar	選択した面は平面ではありません
+Selected sheet metal entities do not specify a corner.	選択したシートメタル要素ではコーナーを特定できません。
+Selected target did not contain identical geometry.	選択した対象に同一のジオメトリがありません。
 Selection is invalid.	選択が無効です。
 Selection-driven array parameter	選択に基づく配列パラメーター
 Selections do not enclose a region.	選択内容が領域を囲んでいません。
@@ -1878,6 +1938,8 @@ Set version to	バージョンの設定先
 Setup	セットアップ
 Shaded view	シェーディングビュー
 Sheet border	シートの境界
+Sheet metal extrude currently supports only the Blind end type	シートメタルの押し出しは、今のところ終了タイプのブラインドのみに対応しています
+Sheet metal extrude supports lines and arcs only	シートメタルの押し出しは、直線と円弧のみに対応しています
 Sheet metal loft failed.	シートメタルのロフトを作成できませんでした。
 Sheet metal model cannot be built.	シートメタルモデルを作成できません。
 Sheet metal model cannot be unfolded.	シートメタルモデルを展開できません。
@@ -1956,6 +2018,7 @@ Single unit (Drawing)	単一単位 (図面)
 Size columns equally	列の幅を揃える
 Size rows equally	行の高さを揃える
 Sketch a closed profile, or select one.	閉じた輪郭をスケッチするか、選択します。
+Sketch curves must form one connected chain	スケッチ曲線は、つながった 1 つのチェーンになっている必要があります
 Sketch driven dimensions color	スケッチの従動寸法の色
 Sketch entities	スケッチ エンティティ
 Sketch geometry	スケッチジオメトリ
@@ -1968,6 +2031,7 @@ Snapped and fastened. Pick another pair, or press Shift+S to leave snap mode.	�
 Soft light	柔らかい光
 Solid fill	塗りつぶし
 Solid lines	実線
+Some Hole directions are not perpendicular to selected inputs.	一部の穴の方向が、選択した入力に垂直ではありません。
 Sort ascending	昇順で並べ替え
 Sort by constraint	拘束順
 Sort by entity	要素順
@@ -2049,12 +2113,16 @@ Tabs that use __name__:	__name__ を使用しているタブ:
 Tags	タグ
 Tangent and width mates cannot be used in relations	接線合致と幅合致はリレーションに使用できません
 Tangent edges hidden	接線エッジを非表示
+Tangent joints are only possible between rolled walls	正接ジョイントはロール壁の間でのみ使用できます
 Tangent mate needs two entities.	正接合致には 2 つのエンティティが必要です。
 Taper a whole part so it comes out of a mold. Select its edges, its faces or the part itself.	金型から抜けるようにパーツ全体にテーパーを付けます。エッジ、面、またはパーツ自体を選択します。
 Target area	ターゲット領域
 Target area:	ターゲット領域:
 Target hatch pattern	ターゲットのハッチパターン
+Target instance is not available	対象のインスタンスを使用できません
 Target location	ターゲットの位置
+Target part is not available	対象のパーツを使用できません
+Tee stem or flange is too thick	T 形材のウェブまたはフランジが厚すぎます
 Text above	上の文字
 Text alignment	文字の配置
 Text below	下の文字
@@ -2068,43 +2136,74 @@ The Feature Studio defining "__name__" no longer exists	「__name__」を定義�
 The Feature Studio no longer defines "__name__"	Feature Studio に「__name__」の定義はもうありません
 The Release candidate is discarded. Its items go back to the state they had before.	リリース候補は破棄されます。含まれるアイテムは以前の状態に戻ります。
 The Variable Studio with these tolerances was deleted	これらの許容差を含む Variable Studio は削除されました
+The bend could not be removed	曲げを削除できませんでした
+The bend region could not be found	曲げ領域が見つかりませんでした
 The copied instances come from another document.	コピーしたインスタンスは別のドキュメントのものです。
+The corner break is larger than the corner's sides	コーナー切断がコーナーの辺より大きくなっています
+The corner relief would split the part	コーナーリリーフによってパーツが分割されます
+The countersink's angle and hole must be positive	皿穴の角度と穴は正の値である必要があります
 The document version defining this table could not be opened	このテーブルを定義するドキュメントのバージョンを開けませんでした
+The edge must be on a planar side face	エッジは平らな側面上にある必要があります
 The edges are parallel	エッジが平行です
 The extrude does not reach its end surface	押し出しが終端のサーフェスに届きません
+The face has no boundary	面に境界がありません
+The feature list is not available	フィーチャーリストを使用できません
 The file can't be read	ファイルを読み取れません
 The file is empty	ファイルが空です
+The form's angle and radii must be positive	フォームの角度と半径は正の値である必要があります
 The frame profile isn't in the library.	フレームプロファイルがライブラリにありません。
 The given faces do not have isoclines for the given direction and angle.	指定された方向と角度では、指定された面に等傾線がありません。
 The image file is empty	画像ファイルが空です
 The image is empty	画像が空です
+The image no longer exists	画像はもう存在しません
+The jog angle must be smaller than 180°	折り曲げの角度は 180° より小さくする必要があります
+The joint is already a rip	ジョイントは既にリッピングです
+The knockout is too small for its bridges	ノックアウトがブリッジに対して小さすぎます
 The linked document could not be opened.	リンクされたドキュメントを開けませんでした。
 The linked document could not be opened: __reason__	リンクされたドキュメントを開けませんでした: __reason__
 The look Noshape began with.	Noshape の最初からの外観です。
+The mate to be matched must mate the seed instance	一致させる合致は、元のインスタンスを合致させるものである必要があります
 The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.	ファイルに付く名前です。${propertyName} と書くとプロパティが入ります。青は有効、赤は存在しないかアクティブではありません。
+The new curve no longer exists	新しい曲線はもう存在しません
 The noshape command runs every operation of the app from a terminal, and its MCP server (noshape mcp) for coding agents.	noshape コマンドを使うと、アプリのすべての操作をターミナルから実行でき、コーディングエージェント用の MCP サーバー（noshape mcp）も起動できます。
 The other document's Part Studio has no parts (or could not be read).	他のドキュメントの Part Studio にパーツがないか、読み取れませんでした。
 The parent section is not available	親の断面を利用できません
+The part could not be copied	パーツをコピーできませんでした
 The profile is not on a view	プロファイルがビュー上にありません
+The profiles need at least one segment	輪郭には少なくとも 1 つのセグメントが必要です
 The projection follows the drawing's standard: third angle projection in ANSI, first angle projection in ISO.	投影は図面の規格に従います。ANSI は第三角法、ISO は第一角法です。
+The relief would split the part	リリーフによってパーツが分割されます
 The revision list must have at least __count__ revisions.	リビジョンリストには少なくとも __count__ 個のリビジョンが必要です。
+The rip corner is degenerate	リッピングのコーナーがつぶれています
+The rip walls could not be found	リッピングの壁が見つかりませんでした
 The rule is used for exports in this file format.	ルールはこのファイル形式でのエクスポートに使われます。
 The rule is used for objects of this type.	ルールはこの種類のオブジェクトに使われます。
+The seed mate must reference a face, edge or vertex	元の合致は、面、エッジ、または頂点を参照する必要があります
+The seed mate must reference geometry (not a mate connector) to be matched	一致させるには、元の合致が (合致コネクタではなく) ジオメトリを参照している必要があります
+The seed mate no longer exists	元の合致はもう存在しません
+The seed mate's target geometry is not patterned in its Part Studio	元の合致の対象ジオメトリは、その Part Studio でパターン化されていません
 The seed needs exactly one mate to follow (or select the mate in the list)	シードには、従う合致がちょうど 1 つ必要です（またはリストで合致を選択）
 The seed needs exactly one mate to match (or select the mate in the list)	シードには、一致させる合致がちょうど 1 つ必要です（またはリストで合致を選択）
+The selection contains no frame parts	選択にフレームのパーツがありません
+The side face at the edge must be perpendicular to the wall	エッジの側面は壁に垂直である必要があります
 The sketches cannot be parallel.	スケッチを平行にすることはできません。
+The source Part Studio could not be regenerated (a circular reference)	元の Part Studio を再生成できませんでした (循環参照)
 The start point lies on the helix axis	始点がヘリカルの軸上にあります
 The style you choose replaces the one from the drawing properties.	選択したスタイルは、図面のプロパティのスタイルより優先されます。
 The table lists every datum and datum target in the drawing by name.	テーブルには、図面のすべてのデータムとデータムターゲットが名前順に並びます。
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	テーブルには、検査項目にした寸法と注記が番号順に並びます。
 The table shows which of the document's MBD requirements are in the drawing.	テーブルには、ドキュメントの MBD 要件のうち図面にあるものが表示されます。
 The tabs you are moving use other tabs of this workspace. Those tabs move with them.	移動するタブは、このワークスペースの他のタブを使用しています。それらのタブも一緒に移動します。
+The text no longer exists	テキストはもう存在しません
 The themes folder can't be opened: __reason__	テーマのフォルダーを開けませんでした: __reason__
 The themes folder can't be opened: there isn't enough free disk space.	テーマのフォルダーを開けませんでした: ディスクの空き容量が足りません。
 The themes folder can't be opened: you don't have permission to write there.	テーマのフォルダーを開けませんでした: 書き込む権限がありません。
+The thickness must be positive	厚さは正の値である必要があります
 The view cannot be computed	ビューを計算できません
 The view has no source	ビューにソースがありません
 The view's source is not available	ビューのソースを利用できません
+The wall face must be planar	壁の面は平面である必要があります
+The walls must meet in a sharp corner to rip	リッピングするには、壁が鋭いコーナーで接している必要があります
 There are no other Variable Studios in this document.	このドキュメントには他の Variable Studio がありません。
 There is a mistake in the theme	テーマに誤りがあります:
 There is nothing to export.	エクスポートするものがありません。
@@ -2169,6 +2268,7 @@ Total runout	全振れ
 Total sheets	シートの総数
 Translate failed: cannot write a temporary file	変換に失敗しました: 一時ファイルを書き込めません
 Translation failed. No visible parts to export	変換に失敗しました。エクスポートできる表示中のパーツがありません
+Trim and Imprint require the destination to be defined by a face.	トリミングと刻印では、対象を面で定義する必要があります。
 Trim frame segments where they meet. Earlier groups cut the later ones, or a face cuts them all and the longest piece stays.	フレームのセグメントが交わる部分をトリムします。前のグループが後のグループを切るか、面ですべてを切って最も長い部分を残します。
 Trim two crossing surfaces against each other. You can merge them into one.	交差する 2 つのサーフェスを互いにトリムします。1 つに結合することもできます。
 True	真
@@ -2291,6 +2391,7 @@ Workspace protection for __name__	ワークスペース保護: __name__
 Workspace protections…	ワークスペース保護…
 Workspace:	ワークスペース:
 Wrap a sketch or a face around a cylinder or cone. It can add or remove material, make a surface or split the face.	スケッチや面を円柱または円錐に巻き付けます。材料の追加や除去、サーフェスの作成、面の分割ができます。
+Wrap produced an unexpected result	ラップで予期しない結果になりました
 X direction	X 方向
 X distance	X 距離
 X position	X 位置
@@ -2410,10 +2511,12 @@ not installed (__path__ starts another Noshape)	未インストール (__path__ 
 number	数値
 required?	必要?
 standard library imports	標準ライブラリのインポート
+the dimension doesn't lie in that plane	寸法がその平面上にありません
 the file contains no supported 2D geometry	ファイルにサポートされている 2D ジオメトリがありません
 the file data is damaged	ファイルのデータが壊れています
 the folder no longer exists.	フォルダーが存在しません。
 there isn't enough free disk space.	ディスクの空き容量が足りません。
+those entities don't make that dimension	それらの要素ではその寸法を作成できません
 to navigate	で移動
 to open	で開く
 used in Noshape.	(Noshape で使用)
