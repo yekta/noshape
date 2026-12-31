@@ -2100,6 +2100,70 @@ fn a_spline_offset_takes_its_value_again_on_its_line() {
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
+/// Live hm1231-sk-ofsrevalue2 and -ofsrevalue3, -2b and -3b with the line picked last: a spline and a line offset by 8 mm, the
+/// value deleted, then one put on the line and its copy. The sketch's only dimension scales it whole; beside another one the
+/// copies move.
+#[test]
+fn a_new_value_on_an_offsets_line_moves_the_copies_or_scales_the_sketch() {
+    type Ends = [(f64, f64); 2];
+    // At each value: the line, its copy.
+    let alone: [(f64, Ends, Ends); 2] = [
+        (5.0, [(-2.9047, 11.0954), (-15.4682, 21.0774)], [(0.2057, 15.0102), (-12.378, 25.0082)]),
+        (12.0, [(27.6461, -4.8348), (-2.5064, 19.122)], [(35.111, 4.5607), (4.9101, 28.5559)]),
+    ];
+    let line = [(10.1885, 4.2682), (-9.9131, 20.2393)];
+    let beside: [(f64, Ends, Ends); 2] = [(5.0, line, [(13.2939, 8.182), (-6.818, 24.1614)]), (12.0, line, [(17.6485, 13.6627), (-2.4917, 29.6645)])];
+    let mut bad = Vec::new();
+    for (line_first, copy_first, other) in [false, true].into_iter().flat_map(|l| [false, true].map(|c| (l, c))).flat_map(|(l, c)| [false, true].map(|o| (l, c, o))) {
+        let mut sk = Sketch::new();
+        let mut ids = chain(&mut sk, &[(-59.7542, 20.2393), (-9.9131, 20.2393), (10.1885, 4.2682)], &[Draw::Spline(vec![(-39.9279, 32.08), (-24.7829, 30.1525)]), Draw::Line]);
+        let (spline, line) = (ids[0], ids[1]);
+        if line_first {
+            ids.reverse();
+        }
+        let ends = |sk: &Sketch, id: EntityId| {
+            let c = sk.curve(id).unwrap();
+            [c.start_point() / MM, c.end_point() / MM]
+        };
+        let off = |sk: &Sketch, id: EntityId, q: Ends| {
+            let (p, q) = (ends(sk, id), q.map(|q| DVec2::new(q.0, q.1)));
+            (p[0].distance(q[0]).max(p[1].distance(q[1]))).min(p[0].distance(q[1]).max(p[1].distance(q[0])))
+        };
+        let made = [1.0, -1.0].into_iter().find_map(|side| {
+            let mut tried = sk.clone();
+            let made = tried.offset(&ids, side * 8.0 * MM).unwrap();
+            let copies: Vec<EntityId> = [line, spline].iter().filter_map(|id| tried.constraints().find_map(|c| match c.kind {
+                ConstraintKind::OffsetPair { source, copy, .. } if source == *id => Some(copy),
+                _ => None,
+            })).collect();
+            (off(&tried, copies[0], [(15.1651, 10.5318), (-4.9688, 26.5287)]) < 0.05).then(|| {
+                let dim = distance_of(&tried, &made);
+                sk = tried;
+                (dim, copies)
+            })
+        });
+        let (dim, copies) = made.expect("live's copies at 8 mm");
+        if other {
+            let curve = chain(&mut sk, &[(30.0, -29.86), (60.0, -29.86)], &[Draw::Line])[0];
+            sk.add_constraint(ConstraintKind::Length { curve, value: 30.0 * MM }).unwrap();
+        }
+        sk.remove_constraint(dim).unwrap();
+        assert!(sk.solve().is_solved());
+        let (a, b) = if copy_first { (copies[0], line) } else { (line, copies[0]) };
+        let dim = sk.add_constraint(ConstraintKind::Distance { a, b, value: 8.0 * MM, mode: DistanceMode::default() }).unwrap();
+        assert!(sk.solve().is_solved());
+        for (to, at, copy_at) in if other { beside } else { alone } {
+            let solved = retype(&mut sk, dim, to);
+            let gaps = [pair_gap(&sk, line, copies[0]) / MM, pair_gap(&sk, spline, copies[1]) / MM];
+            let apart = ends(&sk, copies[0]).into_iter().flat_map(|p| ends(&sk, copies[1]).map(|q| p.distance(q))).fold(f64::INFINITY, f64::min);
+            if !solved || off(&sk, line, at).max(off(&sk, copies[0], copy_at)) > 0.05 || gaps.iter().any(|g| (g - to).abs() > 1e-3) || apart > 1e-3 {
+                bad.push(format!("line first {line_first}, copy first {copy_first}, other {other}, {to}: solved {solved}, line {:.3?}, copy {:.3?}, gaps {gaps:.4?}, corner {apart:.4}", ends(&sk, line), ends(&sk, copies[0])));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
 /// Live2 hm1231-sk-ofstrimarc3 t1: a spline and an arc offset by 8 mm, an upright line across the spline's copy and the copy's
 /// free part trimmed on it. A new value takes the line along with the copy's end.
 #[test]
