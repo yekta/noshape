@@ -37,6 +37,8 @@ What the lead wants from me: any fault that only the New look has; everything el
   br2 on spark (pid 3448199, br2.out): 30 scenes before and after (six of them the analysis tools), compared by same.py; then New at 100 %,
   125 % and 1280 x 720, then 11 print, file and Compare scenes. It takes the branch's head (src-br2) once spark ~/tmp/design/brp/after2.sums exists: when dbrd is
   green, `mv after2.sums.wait after2.sums` there; else it takes 84d1f38a20. Only Dihedral's cross may differ, in light and dark.
+  Rebased on the newest code: branch agent/design-roles-next, head e7e5254855, on fivefix c80adc0642 (five conflicts, solved by one/br/swap.py); the old head is tag
+  design-roles-prerebase. Check runs: unit design-dbre on ymini (dbre.tmp.sh, one/dbre.log). Lands after fivefix, dbre and br2.
   look's unlanded stack changes viewport.rs and analysis_tools.rs too: look rebases on ours and keeps our lines.
 - **Step list's other lines**: 12 (Classic's own numbers) moved to "after the switch" (lead, 31 Dec): Classic stays until the user or the lead says otherwise; 13 = base42; 14 = aud40.
 - **New as the default**: branch agent/design-default (worktree design-dialogs, on cbb4cf0ba1, not committed yet): one constant, `noshape_theme::NEW_BY_DEFAULT`
@@ -52,7 +54,8 @@ What the lead wants from me: any fault that only the New look has; everything el
   Running: unit design-defc on ymini2 (defc.tmp.sh, one/defc.log): clippy, then with the constant true, then false. Green: commit (never with it true),
   one/base42/send.sh, then one/base42/base42.sh 1 and 2 on spark, a ticket each.
   base41's pictures (light and dark) are looked at: only the seventh and eighth fix above came out of them.
-- **aud40** waits on spark (1452013: New against Classic for speed; aud40.out; counts only if nothing else ran on spark meanwhile, else repeat).
+- **aud40** done (31 Dec 06:12, 7 rounds, slot held alone, load 0.7 to 2.2 of 10 cores with its own app): no action slower beyond the spread. CPU of the whole run:
+  Part Studio 472 ms Classic, 481 New; assembly 245 and 238. Step 65 failed in New only because the row was scrolled out of view: UI-AUDIT-ROLLBACK-DRAG-MISSES (psui).
 
 ## 0b. What still blocks New as the default (against main, 31 Dec)
 Every line has a ticket in docs/TICKETS.md (section "design 12-31").
@@ -64,7 +67,7 @@ Every line has a ticket in docs/TICKETS.md (section "design 12-31").
 | 4 | Step line 10, the old colour table | design | NEW-DEFAULT-OLD-COLOURS | dbrb and dbrc green; br2: before and after the same pixel for pixel in Classic, light and dark; on main |
 | 5 | Step line 11, looks typed into the code | design | NEW-DEFAULT-STYLE-GUARD-EMPTY | style_guard.txt has no allowance left (done in agent/design-roles, dbrc checks it); on main |
 | 6 | Step line 13, every UI test with New as the default | design | NEW-DEFAULT-UI-TESTS | base42 (base41's way of asking for New was wrong): no failure without a reason; each fault joins this table |
-| 7 | Step line 14, New no slower than Classic | design | NEW-DEFAULT-SPEED | aud40 with nothing else on spark: no action slower by 20 % and 0.1 s |
+| 7 | Step line 14, New no slower than Classic | done | NEW-DEFAULT-SPEED (ticked) | aud40, 7 rounds: no action slower beyond the spread |
 | 8 | Whole windows at 100 %, 125 % and 1280 x 720 | design | NEW-DEFAULT-WINDOW-SIZES | br2's pictures read at 200 %, no cut or overlapping text |
 | 9 | Compare's result, print and the file previews: never looked at in New (there are no publications in the app) | design | NEW-DEFAULT-UNSEEN-SCREENS | 11 scenes, light and dark, at the end of run br2 (queued on spark), read at 200 % |
 | 10 | The hole callout and a drawing's two panels side by side | psui | NEW-DEFAULT-HOLE-CALLOUT-STACK | a picture of each in New, light and dark |
