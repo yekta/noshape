@@ -4641,6 +4641,37 @@ fn every_instance_row_tooltips_its_name(cx: &mut TestAppContext) {
     assert_eq!(crate::ui_script::shown_tooltip().as_deref(), Some("Part 2 <1> (Hidden)"));
 }
 
+/// Live asm-hover-hidden-instance-row: a part hidden through its row's menu shows its tooltip as soon as the pointer is
+/// back on the row, also left of the row's middle.
+#[gpui::test]
+fn a_row_hidden_through_its_menu_shows_its_tip_again(cx: &mut TestAppContext) {
+    noshape_ui_test_support::run_in_each_theme(module_path!(), "a_row_hidden_through_its_menu_shows_its_tip_again", crate::theme::set_dark);
+    let path = pattern_document(cx, "row-tip-after-menu");
+    let (window, _view) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let row = vcx.debug_bounds("inst-row Part 2 <1>").expect("Part 2 <1>'s row");
+    vcx.simulate_mouse_move(row.center(), None, gpui_kit::Modifiers::default());
+    vcx.simulate_mouse_down(row.center(), gpui_kit::MouseButton::Right, gpui_kit::Modifiers::default());
+    vcx.simulate_mouse_up(row.center(), gpui_kit::MouseButton::Right, gpui_kit::Modifiers::default());
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let rows = vcx.update(|_, cx| crate::os_menu::open_labels(cx));
+    let hide = vcx.debug_bounds("menu:Hide").unwrap_or_else(|| panic!("Hide drawn: {rows:?}")).center();
+    vcx.simulate_mouse_move(hide, None, gpui_kit::Modifiers::default());
+    vcx.simulate_click(hide, gpui_kit::Modifiers::default());
+    cx.executor().advance_clock(std::time::Duration::from_millis(600));
+    draw(cx, window);
+    assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "the menu closed");
+    crate::ui_script::clear_tooltip();
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let row = vcx.debug_bounds("inst-row Part 2 <1>").expect("Part 2 <1>'s row");
+    vcx.simulate_mouse_move(row.center() - gpui_kit::point(px(40.), px(0.)), None, gpui_kit::Modifiers::default());
+    cx.executor().advance_clock(std::time::Duration::from_millis(600));
+    draw(cx, window);
+    assert_eq!(crate::ui_script::shown_tooltip().as_deref(), Some("Part 2 <1> (Hidden)"), "Hide at {hide:?}, the row at {row:?}");
+}
+
 /// Live asm-export-1150: an assembly's Export is written off the UI thread; the banner that it is done, the bell's
 /// "Export completed" and (Options › Store file in a new tab) the file's tab right after the assembly's come then.
 #[gpui::test]
