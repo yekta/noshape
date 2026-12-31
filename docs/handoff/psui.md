@@ -30,7 +30,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-31 00:26 UTC; older history: git log of this file)
+## NOW (12-31 01:16 UTC; older history: git log of this file)
 - **On main today:** psui-dragundo 4a4f9b6b19 (then qa replays hm1228-sk-ofsdragsrc), psui-var4 bdfe7eda4e (replay hm1220-edgepick-use13-tilt), psui-edgerow 861cb4700f, psui-var3 0ef9b5fe7a (qa: hm1229-var-insketch,
   -cancel; replay hm1229-var-infield). All after 0.4.124's commit 88d3d1de71, so in 0.4.125.
 - **Lead 12-30 08:38:** message the lead only for a decision, a blocker, pictures to check, or work that is finished and queued. Progress goes in here. At most 3 worktrees.
@@ -38,18 +38,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
   1. **psui-dragpanels** cde951bef4 (worktree psui-varuser), on main 80736c0e62, for 0.4.126: the right panels of drawings, assemblies and Variable Studios can be dragged; the narrow window; ASM-BOM-TOP; DIM-POINT-ON-ORIGIN-UNLIT-AFTER-JUMP.
      Tests on ymini before the last commit: variable-studio-ui, app-core, assembly-ui, drawing-ui (318) and part-studio-ui green (out/dp25a.log, dp25b.log) but one, the 12 px between "Default: …" and its button,
      fixed in the last commit. Its recheck on the rebased tree: out/dp26.log. Pictures at 200 %: spark panelpics/ppc5.log ("PP-DONE", picsg/), after qa's checks (about 05:00). Both right: LAND without asking.
-  2. **psui-cfgvar** 13cb6082e9, then **psui-drwrows** 905076a1ea (worktree psui-cfgvar), stacked on 1 and rebased: both queue after the 05:00 cut, once 1 is in. Coded there, each with a test and its ticket ticked:
+  2. **psui-cfgvar** 13cb6082e9, then **psui-drwrows** 5ba91e76bd (worktree psui-cfgvar), stacked on 1 and rebased: both queue after the 05:00 cut, once 1 is in. Coded there, each with a test and its ticket ticked:
      ASM-CONFIG-BOX-GROWS; ASM-VARIABLE-INPUT-NO-DIALOG (assembly-ui `a_new_variable_or_checkbox_input_types_into_its_dialogs_name`, part-studio-ui `a_new_configuration_variable_types_into_name`);
      VAR-RELATED-MARK-UNTIL-CLICK (fails without its fix); DRW-PANEL-LEFT-HATCH-WELD; the drawing tickets of qa's 12-30 list; the assembly state's `configurations` and `variables`;
      new: Insert view's chooser opens with every studio closed (live hm1230-drw-firsta4; ours kept one open from the time before, so the click on it closed it).
-     Green: ops 650 (cw7). Waiting: ymini nf6.log (the dialogs, without the cursor too), ymini2 cw8.log (drawing-ui, the two without-fix checks), then in full on the rebased tree cw9.sh (ymini2: app-core,
-     assembly-ui, ops, clippy) and cw10.sh (ymini: part-studio-ui), sent by /root/psui-scratch/sendrun.sh. Twelve of live's recordings on spark: drw/dr4.log ("DR4-DONE").
+     Before the last fixes: ops 650, the dialogs' tests in the Part Studio with and without the cursor (without: fails), drawing-ui 321 of 322. The one was a real fault (a region only picked in Edit hatch counted as changed),
+     fixed with clippy's two and a missing row in coverage.rs. In full on the fixed tree, queued: cw9 + cw11 (ymini2: app-core, assembly-ui, ops, clippy; drawing-ui, the assembly's dialog without the cursor)
+     and cw10 (ymini: part-studio-ui). Twelve of live's recordings on spark: drw/dr4.log ("DR4-DONE"), built from the fixed tree, waits behind qa's build.
      To ask live2: a value cell only selected, not typed in, then the pointer over the 3D view: does the row stay marked? And a new take of hm1229-drw-firstscale t1 from step 150 (its connection was lost).
      Tell design at the landing: `ui::config_value_field` and `ui::put_back` are gone, their tests kept.
   3. psui-dockquit 6f91ba275b (.github only): the Dock's Quit in the release check; tell qa of the input `dock_quit`.
   4. psui-fskeep 60dba99862: V3's run without the speed-ups ended 23:43 with SIGTERM after 527 s, most likely by vibe2's earlyoom (worked out from the numbers; its log is not readable for us). By default it ends the process it scores worst when less than 10 % of the memory (3 GB of 30, no swap) is
      free; 6.6 GB were free right after our process of 4.3 GB was gone, so 2.2 GB before; the land queue and other builds had started after our wait for 16 GB. If so, no fault of the CLI. (The stop at 11:16 left no such numbers; the same cause fits it.) To be run again
      when vibe2 has nothing else for 20 minutes per step: after qa's release checks and look's and bool's gates (then also gog2 "before 1"). Lands only after bool's OK.
+- **Lead's list of 12-31 ~01:10:** ASM-CONFIG-BOX-GROWS is coded in 2 (80 px, scrolls, splitter, the same box in both studios); ARROW-REDO-AFTER-EARLY-UNDO done in 0.4.123, DRW-OUT-OF-DATE-OTHER-TAB done, HOVER-TEST-EARLY-ANSWER done:
+  ticked. VAR-RENAMED-UNDER-DRAFT: live not known, asked 12-29 22:14, no answer yet. New request: hm1231-drw-ood-othertab. The other open ones wait for a replay on spark, a take of live2 or a landing of 1, 2 or 4.
 - Several landings go one after the other with land-chain.sh.
 - **Replayed on spark (a4):** mistake-asm-fastened-same-instance and mistake-asm-spline-mate-same-part match: ASM-NEW-MATE-TOOLTIP closed. hm1230-measps t1: no fault. hm1226-lock-deleted: no fault; the locked subassembly
   didn't move because the click before (`sketch_point`, live's pixel 1300,800, Part 1's face) misses in ours, and live moves what is selected with a drag from empty space, as ours does. a2 and a3 (12 takes) still wait there.
@@ -85,7 +88,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
   and ASM-INSERT-CONFIG-NUMBER-FIXED are look's. Older files' Pin slots and X/Y-limited mates keep their old axes until type or connectors change.
 - **spark, set aside by the lead:** psui-al, psui-app, psui-ht, psui-entry (en/run.log), 335992 (25 takes, "PLAY-DONE"), psui-nv ("NV-DONE": replay a miss once, then
   file and fix). After the 25 takes: tick per take, land psui-play2n c08d02e05c, tell qa.
-- **Also open at live2:** hm1228-asm-linkedsub-rows, -draw, -used; DRW-OUT-OF-DATE-OTHER-TAB; drw-inversion2;
+- **Also open at live2:** hm1228-asm-linkedsub-rows, -draw, -used; hm1231-drw-ood-othertab; drw-inversion2;
   fblend-side2; rp517-*; hm1229-drw-twops; whether Replace… clears a version picked before.
 - **Replays still owed:** hm1225-drw-breakdrag (s27, s34), hm1226-asm42-seed58, boxhist -n0 -n1 -pp1 -pp2, pointpick, tk3's, hm1221-userflow3 (s109 too), hm1227-cfg-mass4 s8;
   SPLIT-SKETCH-PICKS-WRONG-SKETCH and FILLET-BOX-TAKES-TWO close after replays. The other open psui tickets are coded.
