@@ -690,7 +690,6 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
             .child(dialog_column(f, false, cx))
             .into_any_element(),
     };
-    let d = doc.clone();
     let only = s.only_differences;
     Some(
         v_flex()
@@ -717,43 +716,53 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
             .children(config_section(doc, a, b, s))
             .child(div().px(noshape_ui::side_text(4.)).pt(noshape_ui::room(10.)).pb(noshape_ui::room(4.)).text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Features"))
             .child(div().id("compare-features").flex_1().min_h_0().overflow_y_scroll().child(v_flex().children(feature_rows)))
-            .child(
-                h_flex()
-                    .id("compare-only-diffs")
-                    .map(|d| crate::ui_script::mark(d, || "checkbox:Only show differences".into()))
-                    .h(noshape_ui::item_height(30.))
-                    .flex_none()
-                    .px(noshape_ui::side_text(10.))
-                    .gap(px(if noshape_ui::floating() { noshape_ui::t().tool.label_gap } else { 4. }))
-                    .border_t_1()
-                    .border_b_1()
-                    .border_color(noshape_ui::rule(noshape_ui::role::border_field()))
-                    .map(noshape_ui::line_over)
-                    .map(noshape_ui::line_under)
-                    .cursor_pointer()
-                    .map(noshape_ui::lined_row)
-                    .text_size(noshape_ui::text_step(13.33))
-                    .text_color(pal.text)
-                    .child(
-                        div()
-                            .size(noshape_ui::text_width(13.))
-                            .flex_none()
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .rounded(noshape_ui::mark_corner(2.))
-                            .border_1()
-                            .border_color(if only { noshape_ui::role::border_tick() } else { noshape_ui::role::border_tick_off() })
-                            .bg(if only { noshape_ui::role::border_tick() } else { noshape_ui::role::surface_panel() })
-                            .when(only, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
-                            .map(|d| noshape_ui::check_frame(d, only)),
-                    )
-                    .child("Only show differences")
-                    .on_click(move |_, _, cx| update(&d, cx, |s| s.only_differences = !s.only_differences)),
-            )
+            .child(only_differences(doc, only))
             .child(div().id("compare-params").h(noshape_ui::text_line(460.)).when(noshape_ui::floating(), |d| d.max_h(relative(0.5))).flex_none().overflow_y_scroll().child(params))
             .into_any_element(),
     )
+}
+
+/// "Only show differences" under the features: Classic's checkbox before its text, in the new look a switch at the
+/// row's end.
+fn only_differences(doc: &Entity<DocModel>, only: bool) -> AnyElement {
+    let doc = doc.clone();
+    let turn = move |_: &ClickEvent, _: &mut Window, cx: &mut App| update(&doc, cx, |s| s.only_differences = !s.only_differences);
+    if noshape_ui::floating() {
+        let row = noshape_ui::toggle("compare-only-diffs", "Only show differences", only, false, noshape_ui::State::Idle)
+            .debug_selector(|| "compare-only-diffs".into())
+            .map(|d| crate::ui_script::mark(d, || "checkbox:Only show differences".into()))
+            .on_click(turn);
+        return div().flex_none().px(px(noshape_ui::row_side(0.))).py(px(noshape_ui::t().space.xs)).map(noshape_ui::line_over).map(noshape_ui::line_under).child(row).into_any_element();
+    }
+    h_flex()
+        .id("compare-only-diffs")
+        .map(|d| crate::ui_script::mark(d, || "checkbox:Only show differences".into()))
+        .h(noshape_ui::item_height(30.))
+        .flex_none()
+        .px(noshape_ui::side_text(10.))
+        .gap(noshape_ui::spaced(4.))
+        .border_t_1()
+        .border_b_1()
+        .border_color(noshape_ui::rule(noshape_ui::role::border_field()))
+        .cursor_pointer()
+        .text_size(noshape_ui::text_step(13.33))
+        .text_color(p().text)
+        .child(
+            div()
+                .size(noshape_ui::text_width(13.))
+                .flex_none()
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded(noshape_ui::mark_corner(2.))
+                .border_1()
+                .border_color(if only { noshape_ui::role::border_tick() } else { noshape_ui::role::border_tick_off() })
+                .bg(if only { noshape_ui::role::border_tick() } else { noshape_ui::role::surface_panel() })
+                .when(only, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::check_ink(noshape_ui::role::text_on_accent())))),
+        )
+        .child("Only show differences")
+        .on_click(turn)
+        .into_any_element()
 }
 
 /// "Configurations" with a "Configuration [option ▾]" per list input on
