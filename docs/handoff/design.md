@@ -1,9 +1,9 @@
-# design: current state (2026-12-31 21:41 UTC)
+# design: current state (2026-12-31 21:51 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 0. Now (before anything below), 31 Dec 21:41
+## 0. Now (before anything below), 31 Dec 21:51
 The lead, 31 Dec: the switch stays off until the full run on spark is green (both parts), every line of 0b is closed or crossed out with a reason, and qa's run
 shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list is empty. Rebase agent/design-switch-new on main regularly.
 - **On main** (31 Dec): the dialogs' switches (e89a8b68), translated texts (3c28375b), default tolerances (cf6a2863), eight small New look fixes (f096b94c70), Feature Studio search tests (805e3e197c), 150 error messages (aedb2fd7), the charts' language test, the look constant NEW_BY_DEFAULT = false with the start screen's tests (0c5c5615f7: f914ad093b, 117bac9101 and two more), and the switch tests with Compare's, the previews' and the code sheet's fixes (dce96f44c1: 030bfecace, 9800aa7b4f, 4ece0dc1d2, 9f699cc304, 08eed7d9cd). Lines for users are in
@@ -13,8 +13,9 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 | Branch | Worktree | Head | Run | Log | Machine |
 |---|---|---|---|---|---|
 | agent/design-roles-next: the old colour table goes, and the last looks typed into the code (0b 4, 5) | design-rnext | 1192d47eb4 on main ebeff11a70; style and spawn guards green | not compiled since the rebase: rnxc.tmp.sh first in line on ymini2 (design-rnxc) | one/rnxc.log | **lands as soon as rnxc is green** (lead) |
-| agent/design-calloutprops, the Callout dialog's Part and BOM table property lists as live's (DRW-CALLOUT-PROPERTY-LISTS), and 159 more error messages translated (closes MODEL-ERRORS-ENGLISH) | design-callout | e42eadfb | green (design-callp2: ops 73, clippy 0) | one/callp2.log | **queued** 21:02 |
+| agent/design-calloutprops, the Callout dialog's Part and BOM table property lists as live's (DRW-CALLOUT-PROPERTY-LISTS), and 159 more error messages translated (closes MODEL-ERRORS-ENGLISH) | none | e42eadfb | green (design-callp2: ops 73, clippy 0) | one/callp2.log | **queued** 21:02 |
 | agent/design-listcure, a feature list made taller in one go (a maximised window) shows its last rows at once, in both looks | none | 2020adf0 | its test runs in the land queue, in both looks; design-pinsc shows it fails without the cure | one/land-lc.log | **queued** 21:17, on its own (lead) |
+| agent/design-prefswitch, the settings pages' tick boxes are switches at the line's end in New (Preferences, Company settings, Workspace protection, agent setup; look's commit plus custom properties' three targets; PREFERENCES-PAGE-SWITCHES) | design-callout | 6f7545f4f4 on main fb2c1373a8; both guards green | not compiled: design-prefsw waits on ymini2 behind rnxc (clippy of ui, preferences-ui, release-ui, app; the first three's tests) | one/prefsw-mac.log | then land, tell look to rebase, pictures of every page (scenes dsw-*, ver-protection-enable) in light and dark, Classic unchanged |
 | agent/design-switch-new, New on by default | none (one/swnew.py makes it) | 873c747f9c, on main aea661a189 | its old base green 16:39 (one/swa.log) | - | not landed before the lead's word |
 | agent/design-pins, on top of design-roles-next: the Part Studio's tests, the hover matrix and the 16 click tests run in both looks; the 6 test faults mended; four small New look cures from the dialogs' pictures; one shared test makes each long list taller (features, parts, variables, history, documents, selected documents) | design-switch | 0436cdedce; both guards green | design-pinsc waits on ymini and holds this source: every changed test, clippy of the four crates, then each test once more with what it checks broken (`BREAK` lines: every one must read FAILED) | one/pinsc.log | lands after design-roles-next |
 | base42, every UI test with New as the default | (sources d7cab1fa62) | - | done, **part 2 red** | one/b42p2/part2.log | part 1: 1228 pass, 3 fail, mended in 705c2bb072. Part 2 (Part Studio): 1381 pass, 269 fail: 196 of the hover matrix, 73 others |
@@ -50,7 +51,7 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
   feature list taller sets it off: the window, the parts list below it closed or dragged down. All are cured by the one change.
 - **Step list's other lines**: 12 (Classic's own numbers) waits until after the switch (lead, 31 Dec): Classic stays until the user or the lead says otherwise.
 
-## 0b. What still blocks New as the default (against main, 31 Dec 21:41)
+## 0b. What still blocks New as the default (against main, 31 Dec 21:51)
 **Left: 4 and 5 (one branch), 6, 11, and the switch itself.** Seven of twelve are closed. Every line has a ticket in docs/TICKETS.md (section "design 12-31").
 
 | # | What | State | What closes it |
