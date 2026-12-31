@@ -68,7 +68,7 @@ pub fn show(section: Section, cx: &mut App) {
         ..noshape_ui::window_options()
     };
     match crate::os_menu::open_window(options, cx, |window, cx| {
-        window.set_window_title("Company settings — Noshape");
+        window.set_window_title(&crate::i18n::window_title("Company settings"));
         let view = cx.new(|cx| CompanySettingsView::new(section, window, cx));
         // The ui-parity driver's state of this window: the section shown, the open dialog and menu, the message.
         let weak = view.downgrade();

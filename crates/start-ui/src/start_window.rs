@@ -90,7 +90,7 @@ fn open_new(source: Option<Source>, cx: &mut App) {
         ..noshape_ui::window_options()
     };
     match crate::os_menu::open_window(options, cx, |window, cx| {
-        window.set_window_title("Documents — Noshape");
+        window.set_window_title(&crate::i18n::window_title("Documents"));
         let view = cx.new(|cx| StartView::new(window, cx));
         // The ui-parity driver's documents page (tests/ui-parity/README.md "Documents page and Preferences").
         let weak = view.downgrade();
@@ -1232,7 +1232,7 @@ impl StartView {
         match crate::start_hooks::versions_page(path.clone(), name.clone(), window, cx) {
             Ok(v) => {
                 self.page = Some((path, v));
-                window.set_window_title(&format!("Versions and history of {name}"));
+                window.set_window_title(&crate::i18n::tr_filled(&format!("Versions and history of {name}")));
                 cx.notify();
             }
             Err(e) => Self::notify(window, cx, AlertKind::Error, format!("Could not open document: {e:#}")),
@@ -1242,7 +1242,7 @@ impl StartView {
     /// Back to the list from a Versions and history page.
     fn close_page(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.page.take().is_some() {
-            window.set_window_title("Documents — Noshape");
+            window.set_window_title(&crate::i18n::window_title("Documents"));
             cx.notify();
         }
     }
@@ -2303,7 +2303,7 @@ impl StartView {
                                 .child(gap())
                                 .child(label("Category", false))
                                 // The category picker reads as disabled (one local category).
-                                .child(boxed(h_flex().w_full().text_size(noshape_ui::text_step(14.)).child(div().flex_1().child("Onshape Document")).child(os::glyph(os::GLYPH_CARET, 8., noshape_ui::role::text_secondary())).into_any_element(), 32.).bg(noshape_ui::role::surface_well()))
+                                .child(boxed(h_flex().w_full().text_size(noshape_ui::text_step(14.)).child(div().flex_1().child("Noshape Document")).child(os::glyph(os::GLYPH_CARET, 8., noshape_ui::role::text_secondary())).into_any_element(), 32.).bg(noshape_ui::role::surface_well()))
                                 .child(gap())
                                 .child(label("Library label", false))
                                 .child(boxed(typed(&pe.label), 32.).map(|d| crate::ui_script::mark(d, || "field:Properties › Library label".into()))),

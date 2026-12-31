@@ -231,13 +231,15 @@ impl Lightbox {
                 y - nh / 2.,
             );
             // Label: centred, baseline at y + bbox.height / 4.
-            let _ = write!(s, r##"<text x="{x}" y="{}" text-anchor="middle" font-size="12" font-weight="{}" fill="{}">{}</text>"##, y + 14. / 4., if here { 700 } else { 500 }, name, st.label);
+            let _ = write!(s, r##"<text x="{x}" y="{}" text-anchor="middle" font-size="12" font-weight="{}" fill="{}">{}</text>"##, y + 14. / 4., if here { 700 } else { 500 }, name, escaped(&words(st.label)));
         }
         // Edge labels: on the centre-to-centre path, 125 px from the source,
         // 3 px off it; turned to read left to right when the edge points left.
         for (i, t) in wf.transitions.iter().enumerate() {
             let (a, b) = (pos(t.from), pos(t.to));
             let len = ((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).sqrt();
+            let own = words(t.label);
+            let label = escaped(&own);
             if noshape_ui::floating() {
                 let (l, r) = if b.0 < a.0 { (b, a) } else { (a, b) };
                 let edge = |n: &str, o: &str| {
@@ -246,20 +248,20 @@ impl Lightbox {
                 };
                 let (from, to) = (edge(t.from, t.to), len - edge(t.to, t.from));
                 let mid = if b.0 < a.0 { len - (from + to) / 2. } else { (from + to) / 2. };
-                let start = (mid - crate::ui::text_width(window, t.label, 12.) / 2.).max(0.);
+                let start = (mid - crate::ui::text_width(window, &own, 12.) / 2.).max(0.);
                 let _ = write!(s, r##"<path id="ep_{i}" d="M {} {} L {} {}" fill="none" stroke="none"/>"##, l.0, l.1, r.0, r.1);
-                let _ = write!(s, r##"<text font-size="12" fill="{quiet}" dy="{}"><textPath xlink:href="#ep_{i}" startOffset="{start}">{}</textPath></text>"##, label_dy(b.0 < a.0, 12.), t.label);
+                let _ = write!(s, r##"<text font-size="12" fill="{quiet}" dy="{}"><textPath xlink:href="#ep_{i}" startOffset="{start}">{}</textPath></text>"##, label_dy(b.0 < a.0, 12.), label);
                 continue;
             }
             if b.0 < a.0 {
-                let tw = crate::ui::text_width(window, t.label, 12.);
+                let tw = crate::ui::text_width(window, &own, 12.);
                 let _ = write!(s, r##"<path id="ep_{i}" d="M {} {} L {} {}" fill="none" stroke="none"/>"##, b.0, b.1, a.0, a.1);
                 // Rotating the label 180° about its box keeps the box on the
                 // same side of the edge.
-                let _ = write!(s, r##"<text font-size="12" fill="{quiet}" dy="{}"><textPath xlink:href="#ep_{i}" startOffset="{}">{}</textPath></text>"##, 3. + 12. * (0.927 - 0.244), (len - 125. - tw).max(0.), t.label);
+                let _ = write!(s, r##"<text font-size="12" fill="{quiet}" dy="{}"><textPath xlink:href="#ep_{i}" startOffset="{}">{}</textPath></text>"##, 3. + 12. * (0.927 - 0.244), (len - 125. - tw).max(0.), label);
             } else {
                 let _ = write!(s, r##"<path id="ep_{i}" d="M {} {} L {} {}" fill="none" stroke="none"/>"##, a.0, a.1, b.0, b.1);
-                let _ = write!(s, r##"<text font-size="12" fill="{quiet}" dy="-3"><textPath xlink:href="#ep_{i}" startOffset="125">{}</textPath></text>"##, t.label);
+                let _ = write!(s, r##"<text font-size="12" fill="{quiet}" dy="-3"><textPath xlink:href="#ep_{i}" startOffset="125">{label}</textPath></text>"##);
             }
         }
         s.push_str("</g></svg>");
@@ -296,6 +298,52 @@ static FONTS: std::sync::LazyLock<Arc<resvg::usvg::fontdb::Database>> = std::syn
     db.set_sans_serif_family("Roboto");
     Arc::new(db)
 });
+
+/// The system's fonts with the letters of a language that the app's own fonts don't have, the first that is there.
+fn letters(language: &str) -> &'static [&'static str] {
+    const NOTO: [&str; 3] = ["/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc", "/usr/share/fonts/google-noto-sans-cjk-fonts/NotoSansCJK-Regular.ttc"];
+    const HIRAGINO: &str = "/System/Library/Fonts/Hiragino Sans GB.ttc";
+    match language {
+        "ja" => &[HIRAGINO, "C:/Windows/Fonts/YuGothM.ttc", "C:/Windows/Fonts/msgothic.ttc", NOTO[0], NOTO[1], NOTO[2]],
+        "ko" => &["/System/Library/Fonts/AppleSDGothicNeo.ttc", "C:/Windows/Fonts/malgun.ttf", NOTO[0], NOTO[1], NOTO[2]],
+        "zh-CN" => &[HIRAGINO, "C:/Windows/Fonts/msyh.ttc", NOTO[0], NOTO[1], NOTO[2]],
+        "zh-TW" => &[HIRAGINO, "C:/Windows/Fonts/msjh.ttc", NOTO[0], NOTO[1], NOTO[2]],
+        _ => &[],
+    }
+}
+
+/// The fonts for a diagram in `language`; none when the system has no font with its letters.
+fn fonts(language: &'static str) -> Option<Arc<resvg::usvg::fontdb::Database>> {
+    type Fonts = Option<Arc<resvg::usvg::fontdb::Database>>;
+    static OWN: std::sync::Mutex<Vec<(&str, Fonts)>> = std::sync::Mutex::new(Vec::new());
+    if letters(language).is_empty() {
+        return Some(FONTS.clone());
+    }
+    let mut own = OWN.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((_, fonts)) = own.iter().find(|(l, _)| *l == language) {
+        return fonts.clone();
+    }
+    let fonts = letters(language).iter().find_map(|path| std::fs::read(path).ok()).map(|data| {
+        let mut db = (**FONTS).clone();
+        db.load_font_data(data);
+        Arc::new(db)
+    });
+    own.push((language, fonts.clone()));
+    fonts
+}
+
+/// A diagram's words in the app's language (in English where the system can't draw it).
+pub(crate) fn words(english: &str) -> String {
+    match fonts(crate::i18n::current()) {
+        Some(_) => crate::i18n::tr(english),
+        None => english.to_string(),
+    }
+}
+
+/// `text` as an SVG's text.
+pub(crate) fn escaped(text: &str) -> String {
+    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
+}
 
 /// The colours of a workflow's drawing: its page, the ink on it, the links, their names and the page's frame.
 pub(crate) struct Inks {
@@ -356,7 +404,7 @@ pub(crate) fn state_inks(says: Says) -> StateInks {
 /// an image `w` x `h` at scale `sf`.
 pub(crate) fn rasterize(svg: &str, w: f32, h: f32, sf: f32) -> Option<Arc<RenderImage>> {
     use resvg::{tiny_skia, usvg};
-    let opt = usvg::Options { fontdb: FONTS.clone(), font_family: crate::theme::ui_font().into(), ..Default::default() };
+    let opt = usvg::Options { fontdb: fonts(crate::i18n::current()).unwrap_or_else(|| FONTS.clone()), font_family: crate::theme::ui_font().into(), ..Default::default() };
     let tree = usvg::Tree::from_str(svg, &opt).ok()?;
     let mut pm = tiny_skia::Pixmap::new((w * sf).ceil() as u32, (h * sf).ceil() as u32)?;
     resvg::render(&tree, tiny_skia::Transform::from_scale(sf, sf), &mut pm.as_mut());
@@ -399,7 +447,7 @@ impl super::ReleaseDialog {
             lb.fit(w, h);
             lb.fitted = true;
         }
-        let key = format!("{}:{w}x{h}@{sf}:{:.2},{:.2},{:.4}:{:?}", inks("").page, lb.tx, lb.ty, lb.k, lb.at);
+        let key = format!("{}:{}:{w}x{h}@{sf}:{:.2},{:.2},{:.4}:{:?}", inks("").page, crate::i18n::current(), lb.tx, lb.ty, lb.k, lb.at);
         if lb.image.as_ref().is_none_or(|(k, _)| *k != key) {
             let svg = lb.svg(w, h, window);
             lb.image = rasterize(&svg, w, h, sf).map(|i| (key, i));

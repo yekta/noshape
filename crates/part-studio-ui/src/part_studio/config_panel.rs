@@ -1491,7 +1491,7 @@ impl PartStudioView {
                 .os_dropdown_menu("cfg-filter-menu", false, move |mut menu, _, _| {
                     for (cmd, _, text) in CONFIG_FILTER_COMMANDS {
                         let f = filter.clone();
-                        menu = menu.item(crate::os_menu::OsMenuItem::new(format!("{cmd} – {text}")).on_click(move |_, w, cx| {
+                        menu = menu.item(crate::os_menu::OsMenuItem::new(format!("{cmd} – {}", crate::i18n::tr(text))).on_click(move |_, w, cx| {
                             f.update(cx, |s, cx| {
                                 s.set_value(format!("{cmd} "), w, cx);
                                 s.focus(w, cx);

@@ -128,7 +128,7 @@ impl Template {
 
     /// [`Template::fill`], a type or label value ("Hide other __label__":
     /// "planes") in the language too through `word` (live: "Andere
-    /// „Ebenen“ ausblenden"); names stay as they are.
+    /// „Ebenen“ ausblenden"), and so an error's message; names stay as they are.
     fn fill_with(&self, s: &str, word: impl Fn(&str) -> Option<String>) -> Option<String> {
         let mut rest = s.strip_prefix(self.pieces[0].as_str())?;
         let mut values = Vec::with_capacity(self.names.len());
@@ -150,7 +150,10 @@ impl Template {
         let mut out = self.text.clone();
         for (name, value) in self.names.iter().zip(values) {
             let lower = name.to_lowercase();
-            let typed = (lower == "label" || lower.ends_with("label") || lower.contains("type")).then(|| word(value)).flatten();
+            if (lower == "count" || lower.starts_with("numberof")) && !value.contains(|c: char| c.is_ascii_digit()) {
+                return None;
+            }
+            let typed = (lower.ends_with("label") || lower.contains("type") || lower.ends_with("message") || matches!(lower.as_str(), "error" | "reason" | "warning")).then(|| word(value)).flatten();
             out = out.replace(&format!("__{name}__"), typed.as_deref().unwrap_or(value));
         }
         Some(out)
@@ -177,8 +180,8 @@ impl Formatted {
         // The most specific first: "Edit __name__…" before "Edit __aliasName__".
         for list in templates.values_mut() {
             // Ties: the generic `__name__` before a specific value
-            // ("Delete __name__" → „…“ löschen, not "Delete __companyType__").
-            list.sort_by_key(|t| (std::cmp::Reverse(t.pieces.iter().map(|p| p.chars().count()).sum::<usize>()), !t.names.iter().all(|n| n == "name")));
+            // ("Delete __name__" → „…“ löschen, not "Delete __companyType__"), then by name, so that one always wins.
+            list.sort_by_key(|t| (std::cmp::Reverse(t.pieces.iter().map(|p| p.chars().count()).sum::<usize>()), !t.names.iter().all(|n| n == "name"), std::cmp::Reverse(t.names.clone())));
         }
         Formatted { templates, seen: HashMap::new() }
     }
@@ -202,7 +205,7 @@ fn formatted(code: &'static str, s: &str) -> Option<&'static str> {
         // "Verknüpfungs-Features (2)", "Extrude (shift+e)" → "Linear
         // austragen (shift+e)" (live), when the table has the label alone.
         let (label, suffix) = s.strip_suffix(')')?.rsplit_once(" (")?;
-        (!suffix.is_empty() && suffix.len() <= 16 && !suffix.contains(' ')).then_some(())?;
+        (!suffix.is_empty() && suffix.len() <= 20 && !suffix.contains(' ')).then_some(())?;
         table(code).get(label).map(|t| format!("{t} ({suffix})"))
     });
     // Each distinct text is kept (and its translation leaked) once; the
@@ -429,6 +432,19 @@ pub fn tr(english: &str) -> String {
     table(code).get(english).cloned().unwrap_or_else(|| english.to_string())
 }
 
+/// The UI text for a text with values in it ("3 parts"), by its template, for a place that can't hold it alone.
+pub fn tr_filled(english: &str) -> String {
+    if current() == DEFAULT {
+        return english.to_string();
+    }
+    lookup(english).unwrap_or(english).to_string()
+}
+
+/// A window's title: `place` (a fixed text) and the app's name.
+pub fn window_title(place: &str) -> String {
+    format!("{} — Noshape", tr(place))
+}
+
 /// The entry of `english` in the table of `code`; for tests that guard a screen's texts.
 pub fn entry(code: &'static str, english: &str) -> Option<&'static str> {
     table(code).get(english).map(String::as_str).filter(|t| !t.is_empty())
@@ -493,6 +509,9 @@ mod tests {
         assert_eq!(formatted("de", "Mate features (2)"), Some("Verknüpfungs-Features (2)"));
         assert_eq!(formatted("de", "Extrude (shift+e)"), Some("Linear austragen (shift+e)"));
         assert_eq!(formatted("de", "Mate features\u{a0}"), Some("Verknüpfungs-Features\u{a0}"));
+        assert_eq!(formatted("de", "Redo (ctrl+y/shift+cmd+z)"), Some("Wiederholen (ctrl+y/shift+cmd+z)"));
+        // An error's message is translated inside its line.
+        assert_eq!(formatted("de", "Fillet 1 did not regenerate properly: Error regenerating."), Some("Fillet 1 wurde nicht richtig neu generiert: Fehler beim Neuaufbau."));
     }
 
     #[test]

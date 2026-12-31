@@ -913,7 +913,7 @@ impl DrawingEditor {
                 .text_size(noshape_ui::text_step(14.))
                 .map(noshape_ui::note_box)
                 .text_color(ink)
-                .child(format!("{} change{} since the last version.", d.changes, if d.changes == 1 { "" } else { "s" }))
+                .child(if d.changes == 1 { "1 change since the last version.".to_string() } else { format!("{} changes since the last version.", d.changes) })
                 .child(div().id("dr-ch-other-mkversion").underline().cursor_pointer().child(format!("Create a version in {}.", d.name)).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.create_version_in_other(window, cx))))
                 .into_any_element()
         })

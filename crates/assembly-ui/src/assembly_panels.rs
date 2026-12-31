@@ -2947,7 +2947,7 @@ impl AssemblyView {
             }))
             .child(cell(0, true).justify_center().gap(noshape_ui::between(4.)).when(indent, |d| d.pl(noshape_ui::spaced(22.))).children(chevron).child(crate::assets::icon(if sub { "assembly" } else { "part" }, 20., cx)).child(div().truncate().child(name)))
             // Live: the source workspace ("Main").
-            .child(cell(1, true).justify_center().gap(noshape_ui::between(4.)).child(crate::assets::icon("legend-workspace", 18., cx)).child("Main"))
+            .child(cell(1, true).justify_center().gap(noshape_ui::between(4.)).child(crate::assets::icon("legend-workspace", 18., cx)).child(noshape_store::DEFAULT_BRANCH_NAME))
             // Live: the part's detected symmetry, "Symmetric" / "Non-symmetric" (behaviours "skb (10-23 15:30)" (2)).
             .child({
                 let sym = row.symmetric.unwrap_or(true);
@@ -4116,7 +4116,7 @@ impl AssemblyView {
                         .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).child(crate::ui::user_text(doc_name)))
                         .child(h_flex().gap(noshape_ui::room(3.5)).opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(16.)).map(|d| match version {
                             Some(v) => d.child(crate::ui::user_text(v)),
-                            None => d.child(crate::ui::glyph("branch", 10., pal.text)).child("Main"),
+                            None => d.child(crate::ui::glyph("branch", 10., pal.text)).child(noshape_store::DEFAULT_BRANCH_NAME),
                         })),
                 ),
         );
@@ -5926,7 +5926,7 @@ impl AssemblyView {
                         .when(root, |d| d.child(div().debug_selector(|| "ins-other-root".into()).absolute().left(noshape_ui::spaced(64.)).w(noshape_ui::spaced(12.)).top(noshape_ui::text_line(25.)).h(noshape_ui::strong_line()).bg(blue)))
                         .child(dot)
                 };
-                col = col.child(h_flex().h(noshape_ui::md(36.)).child(node(true, d.versions.is_empty(), false, 0)).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).italic().text_color(noshape_ui::role::text_hint()).child("Main")));
+                col = col.child(h_flex().h(noshape_ui::md(36.)).child(node(true, d.versions.is_empty(), false, 0)).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).italic().text_color(noshape_ui::role::text_hint()).child(noshape_store::DEFAULT_BRANCH_NAME)));
                 let n = d.versions.len();
                 for (i, v) in d.versions.iter().enumerate() {
                     let on = i == d.version;
@@ -6019,7 +6019,7 @@ impl AssemblyView {
                         .map(noshape_ui::page_notice)
                         .text_size(noshape_ui::text_step(14.))
                         .text_color(noshape_ui::role::text_action())
-                        .child(div().px(noshape_ui::spaced(1.)).child(format!("{} change{} since the last version.", d.changes, if d.changes == 1 { "" } else { "s" })))
+                        .child(div().px(noshape_ui::spaced(1.)).child(if d.changes == 1 { "1 change since the last version.".to_string() } else { format!("{} changes since the last version.", d.changes) }))
                         .child(
                             div()
                                 .id("ins-other-create-link")

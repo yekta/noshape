@@ -2173,8 +2173,8 @@ impl SelectItemPanel {
                 .map(noshape_ui::list_item)
                 .map(|r| noshape_ui::answering(r, main_on || !main_pickable))
                 .child(node(true, true, n == 0))
-                .child(div().flex_1().text_size(noshape_ui::text_step(14.)).when(!main_pickable, |d| d.italic().text_color(noshape_ui::role::text_hint())).child("Main"))
-                .tooltip(crate::ui::tooltip("Main"))
+                .child(div().flex_1().text_size(noshape_ui::text_step(14.)).when(!main_pickable, |d| d.italic().text_color(noshape_ui::role::text_hint())).child(noshape_store::DEFAULT_BRANCH_NAME))
+                .tooltip(crate::ui::tooltip(noshape_store::DEFAULT_BRANCH_NAME))
                 .when(main_pickable, |r| {
                     r.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = this.current.as_mut() {
@@ -2704,7 +2704,7 @@ impl Render for SelectItemPanel {
                             .line_height(noshape_ui::text_line(21.6))
                             .map(noshape_ui::note_box)
                             .text_color(noshape_ui::role::text_action())
-                            .child(format!("{changes} change{} since the last version.", if changes == 1 { "" } else { "s" }))
+                            .child(if changes == 1 { "1 change since the last version.".to_string() } else { format!("{changes} changes since the last version.") })
                             .child(
                                 div()
                                     .id("sel-create-version-link")

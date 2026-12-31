@@ -161,7 +161,7 @@ pub fn picker_filter(exts: &[&str]) -> Option<Vec<String>> {
 
 pub fn filtered(dialog: rfd::AsyncFileDialog, name: &str, exts: &[&str]) -> rfd::AsyncFileDialog {
     match picker_filter(exts) {
-        Some(exts) => dialog.add_filter(name, &exts),
+        Some(exts) => dialog.add_filter(crate::i18n::tr(name), &exts),
         None => dialog,
     }
 }
@@ -180,7 +180,7 @@ pub fn request_save_path(title: &'static str, default_name: String, ext: &'stati
     if native_dialogs_available() {
         let name = default_name.clone();
         cx.spawn(async move |cx| {
-            let picked = filtered(rfd::AsyncFileDialog::new().set_title(title).set_directory(start_dir(DialogPurpose::Save)).set_file_name(&name), &ext.to_uppercase(), &[ext])
+            let picked = filtered(rfd::AsyncFileDialog::new().set_title(crate::i18n::tr(title)).set_directory(start_dir(DialogPurpose::Save)).set_file_name(&name), &ext.to_uppercase(), &[ext])
                 .save_file()
                 .await
                 .map(|f| f.path().to_path_buf());
@@ -219,7 +219,7 @@ pub fn request_open_path_for(purpose: DialogPurpose, title: &'static str, filter
     }
     if native_dialogs_available() {
         cx.spawn(async move |cx| {
-            let picked = filtered(rfd::AsyncFileDialog::new().set_title(title).set_directory(start_dir(purpose)), filter_name, exts).pick_file().await.map(|f| f.path().to_path_buf());
+            let picked = filtered(rfd::AsyncFileDialog::new().set_title(crate::i18n::tr(title)).set_directory(start_dir(purpose)), filter_name, exts).pick_file().await.map(|f| f.path().to_path_buf());
             if let Some(p) = picked {
                 remember_choice(purpose, &p);
                 cx.update(|cx| then(p, cx));
@@ -245,7 +245,7 @@ pub fn request_open_paths(title: &'static str, filter_name: &'static str, exts: 
     }
     if native_dialogs_available() {
         cx.spawn(async move |cx| {
-            let picked: Vec<PathBuf> = filtered(rfd::AsyncFileDialog::new().set_title(title).set_directory(start_dir(DialogPurpose::Open)), filter_name, exts).pick_files().await.map(|v| v.iter().map(|f| f.path().to_path_buf()).collect()).unwrap_or_default();
+            let picked: Vec<PathBuf> = filtered(rfd::AsyncFileDialog::new().set_title(crate::i18n::tr(title)).set_directory(start_dir(DialogPurpose::Open)), filter_name, exts).pick_files().await.map(|v| v.iter().map(|f| f.path().to_path_buf()).collect()).unwrap_or_default();
             if let Some(first) = picked.first() {
                 remember_choice(DialogPurpose::Open, first);
                 cx.update(|cx| then(picked, cx));

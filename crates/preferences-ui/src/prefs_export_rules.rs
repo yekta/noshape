@@ -269,7 +269,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
                     .child(label("Convention", "The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.", "er-conv-help", cx).mt(noshape_ui::room(14.)))
                     .child(field_box)
                     // Live er-902: 14 px body text right under the field.
-                    .child(div().map(noshape_ui::bare_text).h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::i18n::tr("__n__ characters remaining").replace("__n__", &remaining.to_string())))
+                    .child(div().map(noshape_ui::bare_text).h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::i18n::tr("__count__ characters remaining").replace("__count__", &remaining.to_string())))
                     .when_some(error, |d, e| d.child(div().map(noshape_ui::bare_text).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child(tr(e)))),
             )
             .footer(

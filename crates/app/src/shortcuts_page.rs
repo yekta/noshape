@@ -52,7 +52,7 @@ pub fn show(opener: Option<Size<Pixels>>, cx: &mut App) {
         ..noshape_ui::window_options()
     };
     match crate::os_menu::open_window(options, cx, |window, cx| {
-        window.set_window_title("Keyboard shortcuts — Noshape");
+        window.set_window_title(&crate::i18n::window_title("Keyboard shortcuts"));
         cx.new(|_| ShortcutsPage { scroll: ScrollHandle::new() })
     }) {
         Ok((handle, _)) => cx.set_global(ShortcutsWindow { handle }),

@@ -380,7 +380,7 @@ impl AddItemsDialog {
                 .text_size(noshape_ui::text_step(14.))
                 .text_color(noshape_ui::role::text_action())
                 .map(noshape_ui::note_box)
-                .child(div().px(noshape_ui::spaced(1.)).child(format!("{n} change{} since the last version.", if n == 1 { "" } else { "s" })))
+                .child(div().px(noshape_ui::spaced(1.)).child(if n == 1 { "1 change since the last version.".to_string() } else { format!("{n} changes since the last version.") }))
                 .child(
                     div()
                         .id("add-other-create-link")
@@ -458,7 +458,7 @@ impl AddItemsDialog {
                 .when(this_doc, |d| d.cursor_pointer())
                 .map(|d| noshape_ui::pane_line(d, this_doc && on_main, this_doc, [noshape_ui::role::accent_outline(), pal.panel_hover]))
                 .child(node(true, s.versions.is_empty()))
-                .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).italic().text_color(noshape_ui::role::text_hint()).child("Main"))
+                .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).italic().text_color(noshape_ui::role::text_hint()).child(noshape_store::DEFAULT_BRANCH_NAME))
                 .when(this_doc, |d| {
                     d.on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         // The workspace is the plain Current document list.

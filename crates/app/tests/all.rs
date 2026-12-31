@@ -3,6 +3,7 @@
 
 mod cli_mode;
 mod i18n_in_use;
+mod i18n_literals;
 mod interface_glyphs;
 mod no_onshape_assets;
 mod quit_signal;

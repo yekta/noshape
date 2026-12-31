@@ -161,7 +161,7 @@ pub fn show(page: Page, cx: &mut App) {
         ..noshape_ui::window_options()
     };
     match crate::os_menu::open_window(options, cx, |window, cx| {
-        window.set_window_title("My account — Noshape");
+        window.set_window_title(&crate::i18n::window_title("My account"));
         let view = cx.new(|cx| PreferencesView::new(page, window, cx));
         // The ui-parity driver's Preferences page (tests/ui-parity/README.md "Documents page and Preferences").
         let weak = view.downgrade();

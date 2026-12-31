@@ -710,8 +710,8 @@ impl PartStudioView {
         let mut col = v_flex().flex_1().min_h_0().child(header);
         if graph {
             // Legend, then Main (italic grey, hollow, not selectable) and the versions.
-            col = col.child(h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::between(10.)).text_size(noshape_ui::text_step(12.)).child("○ Workspace").child("● Version"));
-            col = col.child(h_flex().h(noshape_ui::md(36.)).child(div().w(noshape_ui::length::column()).flex().justify_center().child(div().size(noshape_ui::glyph_step(13.)).rounded(noshape_ui::round()).border(noshape_ui::strong_line()).border_color(blue).bg(crate::theme::p().panel))).child(div().text_size(noshape_ui::text_step(13.33)).italic().text_color(noshape_ui::role::text_quiet()).child("Main")));
+            col = col.child(h_flex().h(noshape_ui::md(30.)).px(noshape_ui::spaced(6.)).gap(noshape_ui::between(10.)).text_size(noshape_ui::text_step(12.)).child(format!("○ {}", crate::i18n::tr("Workspace"))).child(format!("● {}", crate::i18n::tr("Version"))));
+            col = col.child(h_flex().h(noshape_ui::md(36.)).child(div().w(noshape_ui::length::column()).flex().justify_center().child(div().size(noshape_ui::glyph_step(13.)).rounded(noshape_ui::round()).border(noshape_ui::strong_line()).border_color(blue).bg(crate::theme::p().panel))).child(div().text_size(noshape_ui::text_step(13.33)).italic().text_color(noshape_ui::role::text_quiet()).child(noshape_store::DEFAULT_BRANCH_NAME)));
             for (i, v) in d.versions.iter().enumerate() {
                 let on = d.version == Some(i);
                 col = col.child(
@@ -754,7 +754,7 @@ impl PartStudioView {
                     .text_size(noshape_ui::text_step(14.))
                     .map(noshape_ui::note_box)
                     .text_color(noshape_ui::role::text_action())
-                    .child(format!("{n} change{} since the last version.", if n == 1 { "" } else { "s" }))
+                    .child(if n == 1 { "1 change since the last version.".to_string() } else { format!("{n} changes since the last version.") })
                     .child(div().id("cta-create-link").py(noshape_ui::spaced(4.)).flex().justify_center().font_weight(noshape_ui::semibold()).underline().map(noshape_ui::underlined_words).cursor_pointer().child(format!("Create a version in {}.", d.name)).on_click(|_, window, cx| window.dispatch_action(Box::new(crate::actions::CreateVersion), cx))),
             );
         }

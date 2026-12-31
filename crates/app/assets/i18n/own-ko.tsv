@@ -1,9 +1,25 @@
  shows only the inputs that affect Extrude 1.	은(는) Extrude 1에 영향을 주는 입력만 표시합니다.
  shows the inputs that affect Extrude 1, and also those for Extrude 10, Extrude 11 and so on.	은(는) Extrude 1에 영향을 주는 입력과 Extrude 10, Extrude 11 등의 입력도 표시합니다.
+"__name__" already exists in this folder	"__name__"이(가) 이 폴더에 이미 있음
+"__name__" can't be edited: its feature type is not defined (was its Feature Studio deleted?)	"__name__"을(를) 편집할 수 없음: 피처 유형이 정의되지 않았습니다(Feature Studio가 삭제되었습니까?)
 (Drawing)	(도면)
+(Hidden)	(숨김)
+(No selections found)	(선택 항목을 찾을 수 없음)
 (Parent)	(상위)
 (Sheet)	(시트)
+(closed) (__count__ parts)	(닫힘) (파트 __count__개)
+(open) (__count__ parts)	(열림) (파트 __count__개)
+* applies in drawing sketches	* 도면 스케치에 적용
+- None -	- 없음 -
+- none -	- 없음 -
 1 Character	1자
+1 coarse part	파트 1개, 거칠게
+1 face	면 1개
+1 fine part	파트 1개, 미세
+1 medium part	파트 1개, 중간
+1 part	파트 1개
+1 symbol	기호 1개
+1 very fine part	파트 1개, 매우 미세
 2 Characters	2자
 2 point centerline	2점 중심선
 3 Characters	3자
@@ -13,10 +29,15 @@
 5 Characters	5자
 A Portrait	A 세로
 A cutting line can have jogs.	절단선에는 조그를 넣을 수 있습니다.
+A document named "__name__" already exists in this folder	이름이 "__name__"인 문서가 이 폴더에 이미 있음
+A label named "__name__" already exists	이름이 "__name__"인 라벨이 이미 있음
 A part number belongs to one type of object. Resetting that type:	부품 번호는 한 가지 개체 유형에 속합니다. 그 유형을 재설정하면:
 A profile keeps the display settings for this computer. The one you select is used at once.	프로필은 이 컴퓨터의 화면 설정을 보관합니다. 선택한 프로필이 바로 사용됩니다.
+A property named "__name__" already exists.	이름이 "__name__"인 속성이 이미 있습니다.
 A protected workspace can't be edited directly. Changes come in from another workspace by merging:	보호된 작업공간은 직접 편집할 수 없습니다. 변경 내용은 다른 작업공간에서 병합됩니다:
 A section view can only move together with its parent view	단면도는 상위 뷰와 함께만 이동할 수 있습니다
+A target scope must be selected.	대상 범위를 선택해야 합니다.
+A variable named "__name__" already exists. The variable was not overwritten.	이름이 "__name__"인 변수가 이미 있습니다. 변수를 덮어쓰지 않았습니다.
 A4 Portrait	A4 세로
 AEC 8 x 16 Block elev	AEC 블록 8 x 16
 AEC 8 x 8 Block elev	AEC 블록 8 x 8
@@ -61,6 +82,7 @@ Add, change or remove materials in the file, then save it.	파일에서 재질�
 Adds a dimension to any kind of curve.	모든 종류의 곡선에 치수를 추가합니다.
 Adjust linestyle	선 스타일 조정
 Adjust linestyle...	선 스타일 조정...
+Adjust opacity	불투명도 조정
 Align centermark	센터마크 정렬
 Align centermark cancelled: select a straight edge	센터마크 정렬 취소됨: 직선 모서리를 선택하세요
 Align centermark: select a line or edge	센터마크 정렬: 선 또는 모서리 선택
@@ -79,6 +101,7 @@ All around	전체 둘레
 All bend lines	모든 벤드 선
 All dimensions	모든 치수
 All earlier revisions become obsolete and can be released again. You can still see their history.	이전 리비전은 모두 폐기 상태가 되며 다시 릴리스할 수 있습니다. 히스토리는 계속 볼 수 있습니다.
+All files	모든 파일
 All lowercase	모두 소문자
 All over	전체
 All tables	모든 테이블
@@ -90,9 +113,14 @@ Aluminium	알루미늄
 An angular section needs two points for its cutting line.	각도 단면에는 절단선을 위한 점 두 개가 필요합니다.
 An assembly file doesn't hold its parts. Put it in a zip together with every file it uses, then import the zip.	어셈블리 파일에는 부품이 들어 있지 않습니다. 사용하는 모든 파일과 함께 zip으로 묶은 다음 그 zip을 가져오세요.
 Anchor:	앵커:
+Angle (deg)	각도(도)
 Angle (°)	각도(°)
+Angle 1	각도 1
+Angle 2	각도 2
 Angle precision	각도 정밀도
+Angle unit:	각도 단위:
 Angle x Length	각도 x 길이
+Angle(deg)	각도(도)
 Angle:	각도:
 Angular	각도
 Angular cut line	각도 절단선
@@ -104,19 +132,26 @@ Angularity	경사도
 Annotations	주석
 Annotations cannot be replicated to the source view	원본 뷰에는 주석을 복제할 수 없습니다
 Annotations from the model have been disabled on this view.	이 뷰에서는 모델의 주석이 비활성화되었습니다.
+Applies to	적용 대상
 Apply parent view section cut	상위 뷰의 단면 절단 적용
+Approval	승인
+Approval\nrequired?	승인\n필요?
 April	4월
 Arc condition	호 조건
 Arc condition (end __n__)	호 조건(끝 __n__)
 Area size:	영역 크기:
 Arrow style	화살표 스타일
 Arrowhead	화살촉
+Assembly origin	어셈블리 원점
 Assign number	번호 할당
 August	8월
 Auto centerlines (Parts)	자동 중심선(파트)
 Auto centermarks (Parts)	자동 센터마크(파트)
 Automatic inspection items	자동 검사 항목
+Autosize all columns	모든 열 너비 자동 맞춤
+Autosize this column	이 열 너비 자동 맞춤
 Auxiliary	보조
+Auxiliary id	보조 ID
 Auxiliary views	보조도
 Auxiliary views can't be created from detail or break views	상세도 또는 파단도에서 보조도를 생성할 수 없습니다
 BOM : __name__	BOM: __name__
@@ -127,18 +162,22 @@ BOM table properties...	BOM 테이블 속성...
 BOM table property	BOM 테이블 속성
 BOM table reference	BOM 테이블 참조
 BOM tables	BOM 테이블
+Back reference (ctrl+[/cmd+[)	역참조 (ctrl+[/cmd+[)
 Balloon	풍선
 Bead joint	비드 용접
 Bend a sheet metal part along a line.	금속 판재 파트를 선을 따라 구부립니다.
+Bend direction	굽힘 방향
 Bend lines	벤드 선
 Bend lines (Parts)	벤드 선(파트)
 Bend notes	벤드 노트
 Bend notes (Parts)	벤드 노트(파트)
 Bend tangent edges	벤드 접선 모서리
+Bends	굽힘
 Best performance	최고 성능
 Best quality	최고 품질
 Bevel flare groove	플레어 베벨 홈
 Bevel groove	베벨 홈
+Blue - > Red	블루 → 레드
 Bolt circle	볼트 원
 Border color	테두리 색상
 Border frame	경계 프레임
@@ -165,12 +204,19 @@ Broken-out sections can't be created from section, detail or aligned section vie
 Build a frame by running a profile, such as a tube or a beam, along lines and edges. Choose how the corners join and where the ends are trimmed.	튜브나 빔 같은 프로파일을 선과 모서리를 따라 배치하여 프레임을 만듭니다. 코너의 연결 방식과 끝을 트리밍할 위치를 선택합니다.
 Bullets	글머리 기호
 C Length	C 길이
+Calculating thickness	두께 계산 중
 Callouts	설명선
+Cannot add __leftType__ and __rightType__.	__leftType__과(와) __rightType__을(를) 더할 수 없습니다.
+Cannot apply __function__ to __foundType__.	__function__을(를) __foundType__에 적용할 수 없습니다.
+Cannot move the instance into the subassembly because it would create cyclical references	순환 참조가 생성되므로 인스턴스를 하위 어셈블리로 이동할 수 없음
+Cannot subtract __leftType__ and __rightType__.	__leftType__과(와) __rightType__을(를) 뺄 수 없습니다.
+Cannot use __foundType__ as __wantedType__.	__foundType__을(를) __wantedType__(으)로 사용할 수 없습니다.
 Cell	셀
 Center a part between two faces, such as a tab in a slot. Select the part's two faces first, then the slot's.	슬롯 속의 탭처럼 파트를 두 면 사이의 중앙에 배치합니다. 파트의 두 면을 먼저 선택한 다음 슬롯의 두 면을 선택하십시오.
 Centerlines	중심선
 Centermark circle	센터마크 원
 Centermarks	센터마크
+Centiliter	센티리터
 Centimeter	센티미터
 Centimeters	센티미터
 Chamfer dimensions	챔퍼 치수
@@ -183,17 +229,24 @@ Change to asymmetrical	비대칭으로 변경
 Change to symmetrical	대칭으로 변경
 Change to version	버전으로 변경
 Change to version : __name__	버전으로 변경: __name__
+Changes in	변경 위치
 Characteristics	특성
 Characters	문자
 Check their results before you rely on them.	결과를 사용하기 전에 반드시 확인하십시오.
+Checked	선택됨
+Checking recent document history moments…	최근 문서 기록 시점을 확인하는 중…
 Chipping	치핑
 Choose another sheet	다른 시트를 선택하십시오
+Choose columns…	열 선택…
+Choose what it applies to.	적용 대상을 선택하십시오.
 Circle centerline	원 중심선
 Circle-Circle	원-원
 Circle/ellipse/arc __n__	원/타원/호 __n__
 Circular centermark	원형 센터마크
+Circular pattern angle must be positive.	원형 패턴 각도는 양수여야 합니다.
 Circular runout	원주 흔들림
 Classic	클래식
+Clear sort	정렬 지우기
 Click a closed sketch region for the detail profile	상세 프로파일로 사용할 닫힌 스케치 영역 클릭
 Click a corner	모서리 점 클릭
 Click a curve or point to trim it	곡선 또는 점을 클릭하여 자르기
@@ -202,6 +255,7 @@ Click a line end to start the tangent arc	선 끝을 클릭하여 접선 호 시
 Click a point for the leader, or click to place the note	지시선의 점을 클릭하거나 클릭하여 노트 배치
 Click a point on the leg revolved into the view plane	뷰 평면으로 회전되는 쪽 선 위의 점 클릭
 Click a point on the leg the view looks at	뷰가 바라보는 쪽 선 위의 점 클릭
+Click a selection field in the dialog first.	먼저 대화 상자의 선택 필드를 클릭하십시오.
 Click a spline or a Bezier's control lines to add another point to shape it with.	스플라인 또는 베지어의 제어선을 클릭하여 모양을 조정할 점을 추가합니다.
 Click a spline to add a point	스플라인을 클릭하여 점 추가
 Click an edge or an extension line the symbol sits on, or a face for a leader	기호를 놓을 모서리나 치수보조선, 또는 지시선으로 연결할 면 클릭
@@ -290,6 +344,7 @@ Click where the text goes.	텍스트를 놓을 곳을 클릭합니다.
 Clip border to geometry	테두리를 지오메트리에 맞춰 자르기
 Clipboard is empty.	클립보드가 비어 있습니다.
 Close a gap with a surface. Select the edges or curves around it and how smoothly the surface meets each one.	곡면으로 틈을 메웁니다. 둘레의 모서리나 곡선과, 곡면이 각각에 얼마나 부드럽게 이어질지를 선택합니다.
+Close the document's window before moving it	이동하기 전에 문서 창을 닫으십시오
 Close the open ends of frame segments with a plate, inside or outside the tube. Set its thickness, size and corners.	프레임 세그먼트의 열린 끝을 튜브 안쪽이나 바깥쪽의 판으로 막습니다. 두께, 크기, 코너를 설정합니다.
 Closed profiles	닫힌 프로파일
 Collapse tags	태그 축소
@@ -299,7 +354,9 @@ Column Right	오른쪽 열
 Column width	열 너비
 Columns Equally	열 균등
 Comma	쉼표
+Commit Feature Studio	Feature Studio 커밋
 Company settings	회사 설정
+Compare with base ↗	베이스와 비교 ↗
 Concentricity	동심도
 Concrete	콘크리트
 Connect Claude Code	Claude Code 연결
@@ -313,6 +370,8 @@ Connected agents can use Noshape through its MCP server (noshape mcp): ask them 
 Connecting lines	연결선
 Construction geometry	보조 지오메트리
 Content row text	내용 행 텍스트
+Controls how softly light wraps around the parts.	빛이 파트를 얼마나 부드럽게 감싸는지 조정합니다.
+Controls the intensity of the shadow under the parts.	파트 아래 그림자의 강도를 조정합니다.
 Copied 1 cell	셀 1개를 복사했습니다
 Copied __n__ cells	셀 __n__개를 복사했습니다
 Copper	구리
@@ -325,8 +384,18 @@ Copy the edges of a part, face or other sketch into this sketch. They stay linke
 Copy view	뷰 복사
 Copy view label	뷰 레이블 복사
 Cosmetic threads	표시용 나사산
+Could not delete: __error__	삭제할 수 없음: __error__
+Could not empty the trash: __error__	휴지통을 비울 수 없음: __error__
 Could not open __name__: __reason__	__name__을(를) 열 수 없습니다: __reason__
 Could not open the document: __reason__	문서를 열 수 없습니다: __reason__
+Could not read __name__: __error__	__name__을(를) 읽을 수 없음: __error__
+Could not read the image	이미지를 읽을 수 없음
+Could not read the image: __error__	이미지를 읽을 수 없음: __error__
+Could not restore: __error__	복원할 수 없음: __error__
+Could not save change: __error__	변경 사항을 저장할 수 없음: __error__
+Could not save the notes: __error__	메모를 저장할 수 없음: __error__
+Could not save the properties: __error__	속성을 저장할 수 없음: __error__
+Could not set the document thumbnail: __error__	문서 축소판을 설정할 수 없음: __error__
 Count by face	면별 개수
 Count by face (Excluding patterns)	면별 개수(패턴 제외)
 Count by part	파트별 개수
@@ -336,6 +405,7 @@ Count type: __label__	개수 유형: __label__
 Counterbore/Countersink down	카운터보어/카운터싱크 아래
 Counterbore/Countersink up	카운터보어/카운터싱크 위
 Create Drawing:	도면 생성:
+Create Part,\nAssembly,\nor Drawing	파트,\n어셈블리 또는\n드로잉 생성
 Create a version in __name__.	__name__에 버전을 생성합니다.
 Create circle	원 생성
 Create closed polygon	닫힌 다각형 생성
@@ -349,6 +419,7 @@ Crop views can't be created from detail, break or flat pattern views	상세도, 
 Crops a view on the sheet to a closed profile.	시트에 있는 뷰를 닫힌 프로파일에 맞게 자릅니다.
 Cross	십자
 Cross circle	십자 원
+Current	현재
 Current state	현재 상태
 Custom table properties	사용자 지정 테이블 속성
 Custom table properties...	사용자 지정 테이블 속성...
@@ -378,12 +449,14 @@ Dark text on a light background.	밝은 배경에 어두운 글자.
 Dash lines	파선
 Dashed	파선
 Dashes	대시
+Date approved	승인 날짜
 Datum size	기준 크기
 Datum style	기준 스타일
 Datum target	기준 대상
 Datum target area	기준 대상 영역
 December	12월
 Decimal	소수
+Deg __degree__	차수 __degree__
 Delete break	파단 삭제
 Delete hatch	해칭 삭제
 Delete hatch __n__	해칭 __n__ 삭제
@@ -395,7 +468,9 @@ Delete sheet	시트 삭제
 Delete sheets	시트 삭제
 Delete table	테이블 삭제
 Delete view	뷰 삭제
+Deleted feature	삭제된 피처
 Deleting the origin deletes the whole group.	원점을 삭제하면 그룹 전체가 삭제됩니다.
+Density: __density__	밀도: __density__
 Depth of section cut	단면 절단 깊이
 Depth: up to the selected point	깊이: 선택한 점까지
 Describe your document here, or leave notes for others. You can use Markdown.	여기에 문서를 설명하거나 다른 사람을 위한 메모를 남기세요. Markdown을 사용할 수 있습니다.
@@ -417,11 +492,13 @@ Dimension style	치수 스타일
 Dimension units	치수 단위
 Dimensions	치수
 Direction lay	줄무늬 방향
+Discard	삭제
 Display as foreshorten diameter	축소된 지름으로 표시
 Display as regular diameter	일반 지름으로 표시
 Display state	표시 상태
 Distance measures straight from one entity to another. Length adds up the lengths of the entities you select.	거리는 두 요소 사이의 직선 거리를 측정합니다. 길이는 선택한 요소의 길이를 모두 더합니다.
 Distance:	거리:
+Document menu	문서 메뉴
 Dots	점
 Dotted	점선
 Double Circle	이중 원
@@ -437,6 +514,7 @@ Double-click to finish at a point.	두 번 클릭하면 그 점에서 끝납니�
 Double-click to finish the spline.	두 번 클릭하여 스플라인을 끝냅니다.
 Down	아래
 Down bend lines	아래쪽 벤드 선
+Download image failed	이미지 다운로드 실패
 Drag a box and type. You can choose the font and style.	상자를 끌어 만든 다음 입력합니다. 글꼴과 스타일을 선택할 수 있습니다.
 Drag a part onto another one to join them. They snap together at their mate connectors with the mate type you choose.	파트를 다른 파트 위로 끌어 연결합니다. 선택한 메이트 유형으로 메이트 커넥터끼리 스냅됩니다.
 Drag its handle points to reshape the spline.	핸들 점을 끌어 스플라인의 모양을 바꿉니다.
@@ -496,6 +574,7 @@ Dual unit	이중 단위
 Dual unit (Drawing)	이중 단위(도면)
 Duplicate cells	셀 복제
 Duplicate sheet	시트 복제
+Each	개
 Edge condition	모서리 상태
 Edge condition symbols	모서리 조건 기호
 Edge extension	모서리 연장
@@ -535,22 +614,31 @@ Electric	전기
 Enter new inspection item identifier and then select the item to renumber	새 검사 항목 식별자를 입력한 다음 번호를 다시 매길 항목 선택
 Enter the depth in the panel, or click a point that sets the depth (up to entity)	패널에 깊이를 입력하거나 깊이를 정할 점 클릭(요소까지)
 Entities to include	포함할 요소
+Enum	열거형
 Environment maps	환경 맵
 Error	오류
+Error regenerating.	재생성 오류.
 Every Part Studio and Assembly in this workspace can use these variables. New ones can too.	이 작업공간의 모든 Part Studio와 어셈블리에서 이 변수를 사용할 수 있습니다. 새로 만드는 것도 마찬가지입니다.
 Every part and assembly becomes a document of its own. A large assembly can give you more documents than you can keep track of.	모든 파트와 어셈블리가 각각 하나의 문서가 됩니다. 큰 어셈블리는 관리하기 어려울 만큼 많은 문서를 만들 수 있습니다.
 Everything that uses __partStudioName__ will go back to the default value of __inputName__, "__valueOfDefault__".	__partStudioName__을(를) 사용하는 모든 곳에서 __inputName__이(가) 기본값 "__valueOfDefault__"(으)로 돌아갑니다.
 Exclude callouts	설명선 제외
 Exclude from cut	절단에서 제외
 Excluded parts	제외된 파트
+Exit __toolLabel__	__toolLabel__ 종료
+Expand all in list	목록에서 모두 확장
+Expand isolate by distance	거리로 격리 확장
 Explode note	노트 분해
 Explode/Position	분해/위치
 Exploded lines	분해선
 Exploded view	분해도
+Export __count__ Parts	파트 __count__개 내보내기
 Export completed	내보내기 완료
 Export drawing	도면 내보내기
 Export failed	내보내기 실패
+Export flattened surface	전개된 곡면 내보내기
+Export has gaps	내보내기에 누락이 있음
 Export inspection list	검사 목록 내보내기
+Export rigid subassemblies as a single link	강체 하위 어셈블리를 단일 링크로 내보내기
 Extended lines	연장선
 Extension past line	선 너머 연장
 Failed to resolve display state.	표시 상태를 찾을 수 없습니다.
@@ -559,9 +647,11 @@ Failed to resolve image target tab	이미지 탭을 찾을 수 없습니다
 Failed to resolve part.	파트를 확인하지 못했습니다.
 Faulty parts	결함 파트
 Feature Studio:	Feature Studio:
+Feature failed	피처 실패
 February	2월
 Feet	피트
 Feet and inches	피트와 인치
+File size: __size__	파일 크기: __size__
 Fill in the control frames in the dialog.	대화상자에서 공차 기입 틀을 채웁니다.
 Fill in the edge condition in the dialog.	대화상자에서 모서리 조건을 채웁니다.
 Fill in the surface finish in the dialog.	대화상자에서 면 마감을 채웁니다.
@@ -595,6 +685,7 @@ Flip arrows	화살표 뒤집기
 Flip identification line	식별선 뒤집기
 Flip measurement from reference line	참조선에서 측정 뒤집기
 Flip symbol	기호 뒤집기
+Fluid ounce	액량 온스
 Fold over the edge of a sheet metal part to make it stiffer and safe to touch.	금속 판재 파트의 가장자리를 접어 강성을 높이고 안전하게 만질 수 있게 합니다.
 Follow assembly	어셈블리 따르기
 Follow parent	상위 뷰 따르기
@@ -617,19 +708,27 @@ Format cells	셀 서식
 Format painter: select the destinations, then the checkmark	서식 복사: 대상을 선택한 다음 확인 표시 클릭
 Format painter: select the dimension or annotation to copy from	서식 복사: 복사할 치수 또는 주석 선택
 Formats	형식
+Forward reference (ctrl+]/cmd+])	전방 참조 (ctrl+]/cmd+])
+Fr	금
+Gallon	갤런
 Gap distance	간격 거리
 Gap size	간격 크기
 Gaps and extensions	간격 및 연장
+Generating preview	미리보기 생성 중
 Geometric tolerances	기하 공차
 Geometry gap	지오메트리 간격
+Get started by clicking the	시작하려면
 Give a selection a name so other features in this Part Studio can use it.	선택 항목에 이름을 지정하여 이 Part Studio의 다른 피처에서 사용할 수 있게 합니다.
 Give a surface or a face thickness to make it solid.	곡면이나 면에 두께를 주어 솔리드로 만듭니다.
 Give a value a name. Type # and the name in any number field to use it.	값에 이름을 지정합니다. 숫자 필드에 #과 이름을 입력하여 사용합니다.
 Give circles and arcs the same center, or put a point at the center.	원과 호의 중심을 같게 하거나 중심에 점을 놓습니다.
 Glass	유리
+Gram	그램
 Grated area	격자 영역
 Gray	회색
+Grid	그리드
 Grinding	연삭
+Ground shadow	바닥 그림자
 Group annotation	주석 그룹화
 Group parts, surfaces, curves, points or meshes so they act as one part. A closed group hides its pieces, an open one keeps them usable.	파트, 곡면, 곡선, 점 또는 메쉬를 묶어 하나의 파트처럼 다룹니다. 닫힌 그룹은 구성 요소를 숨기고, 열린 그룹은 계속 사용할 수 있게 둡니다.
 Hammering	해머링
@@ -645,6 +744,9 @@ Hidden edges	숨은 모서리
 Hidden line removal failed: __reason__	은선 제거 실패: __reason__
 Hidden lines	은선
 Hidden parts	숨겨진 파트
+Hide all composite parts	모든 합성 파트 숨기기
+Hide all curves	모든 곡선 숨기기
+Hide all surfaces	모든 면 숨기기
 Hide auto centermarks	자동 센터마크 숨기기
 Hide bend lines	벤드 선 숨기기
 Hide bend notes	벤드 노트 숨기기
@@ -662,7 +764,9 @@ Hide shaded view	음영 뷰 숨기기
 Hide sketch points	스케치 점 숨기기
 Hide sketches	스케치 숨기기
 Hide threads	나사산 숨기기
+Hide/show hidden edges	은선 숨기기/표시
 Hides the drawing's inspection items.	도면의 검사 아이템을 숨깁니다.
+Hole size	구멍 크기
 Hole table properties	홀 테이블 속성
 Hole table properties...	홀 테이블 속성...
 Hole tables	홀 테이블
@@ -704,6 +808,7 @@ Indicator	표시기
 Indicator arrowhead	표시기 화살촉
 Indicator lines	표시기 선
 Indicator style	표시기 스타일
+Input propagation for	입력값 전파 대상:
 Insert BOM for __name__ ...	__name__의 BOM 삽입...
 Insert DXF or DWG failed: __reason__	DXF 또는 DWG 삽입 실패: __reason__
 Insert column left	왼쪽에 열 삽입
@@ -716,20 +821,25 @@ Insert sheet	시트 삽입
 Insert symbol	기호 삽입
 Insert view defaults	뷰 삽입 기본값
 Inserted __n__ entities and __m__ notes from __file__	__file__에서 요소 __n__개와 노트 __m__개를 삽입했습니다
+Inserted: __name__	삽입됨: __name__
 Inspection	검사
 Inspection dimension	검사 치수
 Inspection items	검사 항목
 Install command line tool	명령줄 도구 설치
 Install command line tool…	명령줄 도구 설치…
 Install the noshape command	noshape 명령 설치
+Instance count must be a whole number	인스턴스 개수는 정수여야 함
 Instance count:	인스턴스 수:
 Instance property	인스턴스 속성
 Insulation	단열재
 Invalid angle	잘못된 각도
+Invalid count: __text__	잘못된 개수: __text__
 Invalid depth	잘못된 깊이
 Invalid origin selected. Angle datum target origin must be an arc or circle center.	잘못된 원점이 선택되었습니다. 각도 기준 대상의 원점은 호 또는 원의 중심이어야 합니다.
 Iron	철
+Isoparameteric curve	등매개변수 곡선
 Item No.	아이템 번호
+Item has not changed since its last revision.	항목이 마지막 리비전 이후 변경되지 않았습니다.
 Item parsing	항목 분석
 J groove	J형 홈
 January	1월
@@ -741,13 +851,17 @@ Join parts or surfaces, cut one from another, or keep only where they overlap.	�
 Joint spacer	이음 스페이서
 July	7월
 June	6월
+Keep	유지
 Keep a part flat on a plane, where it can slide and turn. The first part you select moves, the second stays.	파트가 평면에 붙은 상태로 미끄러지고 회전하게 합니다. 먼저 선택한 파트가 움직이고 두 번째 파트는 그대로 있습니다.
 Keep clicking to chain more lines.	계속 클릭하면 선이 이어집니다.
 Keep two parts parallel. They can still slide in any direction and turn while parallel.	두 파트를 평행하게 유지합니다. 평행한 상태에서 어느 방향으로든 미끄러지고 회전할 수 있습니다.
 Keep two parts touching at the faces, edges or points you select.	선택한 면, 모서리 또는 점에서 두 파트가 계속 접하도록 합니다.
 Keeps models upright when they come from a program where Y points up, such as SOLIDWORKS, Creo or Inventor.	SOLIDWORKS, Creo, Inventor처럼 Y축이 위를 향하는 프로그램에서 만든 모델의 방향을 유지합니다.
+Kilogram	킬로그램
 Label	레이블
 Labels a hole or thread with a dimensional callout.	구멍이나 나사산에 치수 설명선을 붙입니다.
+Last changed by	마지막 변경자
+Last changed date	마지막 변경 날짜
 Leader	지시선
 Leading and trailing zeros	선행 및 후행 0
 Length leading zeros	길이 선행 0
@@ -759,6 +873,7 @@ Length precision	길이 정밀도
 Length tolerance leading zeros	길이 공차 선행 0
 Length tolerance trailing zeros	길이 공차 후행 0
 Length trailing zeros	길이 후행 0
+Length unit:	길이 단위:
 Length x Angle	길이 x 각도
 Length x Length	길이 x 길이
 Lengthen a line or curve until it meets the next one. If there is none, it ends where you let go.	선이나 곡선을 다음 선이나 곡선에 닿을 때까지 늘립니다. 닿는 것이 없으면 마우스를 놓은 곳에서 끝납니다.
@@ -771,10 +886,12 @@ Let searches for published FeatureScript find this version's custom features and
 Lets every Part Studio and Assembly in this workspace use these variables, including new ones. You don't have to insert them one by one.	이 작업공간의 모든 Part Studio와 어셈블리에서, 새로 만드는 것까지 포함해 이 변수를 사용할 수 있게 합니다. 하나씩 삽입할 필요가 없습니다.
 Lets you release the part number again with another type	부품 번호를 다른 유형으로 다시 릴리스할 수 있습니다
 Letter (8.50 x 11.00 Inches)	Letter(8.50 x 11.00인치)
+Library label	라이브러리 라벨
 Light or dark	밝게 또는 어둡게
 Light or dark, as your computer is set.	컴퓨터 설정에 따라 밝거나 어둡게 표시됩니다.
 Light text on a dark background.	어두운 배경에 밝은 글자.
 Lights up when the design has changed since the last update. Click it to update the views and properties on every sheet.	마지막 업데이트 이후 설계가 바뀌면 켜집니다. 클릭하면 모든 시트의 뷰와 속성을 업데이트합니다.
+Limit cone maximum angle	원뿔 최대 각도 제한
 Line spacing	줄 간격
 Line style	선 스타일
 Line thickness	선 두께
@@ -783,12 +900,15 @@ Line-Circle	선-원
 Line-Line	선-선
 Linear centermark	선형 센터마크
 Linear dimension	선형 치수
+Linear pattern distance must be positive.	선형 패턴 거리는 양수여야 합니다.
 Linestyle	선 스타일
 Link a turning mate to a sliding one, like a gear that rolls along a rack.	랙을 따라 구르는 기어처럼, 회전하는 메이트를 미끄러지는 메이트에 연결합니다.
 Link two sliding mates: when one slides, the other slides at a set ratio.	미끄러지는 두 메이트를 연결합니다. 하나가 미끄러지면 다른 하나가 설정한 비율로 미끄러집니다.
 Link two turning mates like gears: when one turns, the other turns at a set ratio.	회전하는 두 메이트를 기어처럼 연결합니다. 하나가 돌면 다른 하나가 설정한 비율로 돕니다.
 Linked	연결됨
 List the frame segments with their lengths and properties in a table. You can change the properties of any segment.	프레임 세그먼트를 길이 및 속성과 함께 테이블로 나열합니다. 모든 세그먼트의 속성을 변경할 수 있습니다.
+Liter	리터
+Loading documents…	문서를 불러오는 중…
 Location precision	위치 정밀도
 Lock	잠금
 Lock drawing properties	도면 특성 잠금
@@ -796,6 +916,7 @@ Lock parts together so they move as one.	파트를 묶어 하나처럼 움직이
 Lock sketch geometry in place.	스케치 형상을 제자리에 고정합니다.
 Lock the angle of all jogged dimensions to 45 degrees	조그된 모든 치수의 각도를 45도로 고정
 Look	모양
+Loop	반복
 Lower limit	하한
 Lower weld type	아래쪽 용접 유형
 Lowercase letters	소문자
@@ -829,24 +950,41 @@ Makes a view normal to, in line with or aligned to an axis along a selected edge
 Makes all earlier revisions with the old type obsolete	이전 유형의 기존 리비전이 모두 폐기 상태가 됩니다
 Makes an aligned section of a view on the sheet.	시트에 있는 뷰의 정렬 단면을 만듭니다.
 Manual	수동
+Manual entry	수동 입력
 March	3월
 Mark a part as a frame profile, a form tool, a PCB hole or standard content, and give it properties.	파트를 프레임 프로파일, 성형 공구, PCB 구멍 또는 표준 콘텐츠로 지정하고 속성을 부여합니다.
+Mark revision as re-releasable	리비전을 다시 릴리스 가능으로 표시
 Mark size	마크 크기
+Mass properties	질량 특성
+Mate cannot resolve mate connectors.	메이트가 메이트 커넥터를 찾을 수 없습니다.
+Mate needs two mate connectors.	메이트에는 메이트 커넥터 두 개가 필요합니다.
+Mate overdefines the assembly.	메이트가 어셈블리를 과잉 정의합니다.
 Material removal prohibited	재료 제거 금지
 Material removal required	재료 제거 필요
+Max index	최대 인덱스
 Maximum / minimum dimension	최대/최소 치수
 Maximum or minimum dimension	최대 또는 최소 치수
 May	5월
 Measurements (Projected geometry)	측정값(투영된 지오메트리)
 Merge cells	셀 병합
+Merging	병합
+Merging changes into	변경 사항 병합 위치
 Meter	미터
 Meters	미터
 Midpoints and quad points off	중간점 및 사분점 꺼짐
 Midpoints and quad points on	중간점 및 사분점 켜짐
+Milliliter	밀리리터
 Millimeter	밀리미터
 Millimeters	밀리미터
 Millimeters (Drawing)	밀리미터(도면)
+Min index	최소 인덱스
+Minimum mate limit should be smaller than maximum limit.	메이트의 최소 한계는 최대 한계보다 작아야 합니다.
+Minimum radius: __radius__	최소 반경: __radius__
+Mirror action	대칭 작업
+Mirror strategy…	대칭 복사 전략…
 Missing default tolerances	기본 공차 없음
+Mo	월
+Model	모델
 Model:	모델:
 Move a profile along a path to add or remove material. The profile can twist or change size on the way.	프로파일을 경로를 따라 이동시켜 재료를 추가하거나 제거합니다. 이동하면서 프로파일이 비틀리거나 크기가 바뀔 수 있습니다.
 Move annotation	주석 이동
@@ -855,6 +993,7 @@ Move break	파단 이동
 Move by grip	그립으로 이동
 Move cutting line	절단선 이동
 Move detail circle	상세 원 이동
+Move failed: __error__	이동 실패: __error__
 Move from cell to cell with Tab and the other navigation keys.	Tab 키와 다른 이동 키로 셀 사이를 이동합니다.
 Move image	이미지 이동
 Move inspection item	검사 항목 이동
@@ -883,26 +1022,42 @@ Multi-sheet	여러 시트
 MultiDirectional	다방향
 Multiple views selected.	여러 뷰가 선택되었습니다.
 Must be a number	숫자여야 합니다
+Name *	이름 *
 Name exported files automatically. A rule makes the name from the object's properties.	내보낸 파일의 이름을 자동으로 지정합니다. 규칙은 개체의 속성으로 이름을 만듭니다.
+Name:	이름:
+Named position not found.	명명된 위치를 찾을 수 없습니다.
 Named view	명명된 뷰
 Netting	그물
+Newer version available: __version__	새 버전 사용 가능: __version__
 No CAD files available.	사용 가능한 CAD 파일이 없습니다.
 No CSV files available.	사용 가능한 CSV 파일이 없습니다.
 No DXF or DWG files available.	사용 가능한 DXF 또는 DWG 파일이 없습니다.
 No JSON files available.	사용 가능한 JSON 파일이 없습니다.
 No Part Studios available.	사용 가능한 Part Studio가 없습니다.
 No Part Studios in this document.	이 문서에 Part Studio가 없습니다.
+No Part Studios with parts.	파트가 있는 Part Studio가 없습니다.
 No Variable Studios available.	사용 가능한 Variable Studio가 없습니다.
 No annotation is available for copy	복사할 수 있는 주석이 없습니다
 No annotations replicated	복제된 주석이 없습니다
 No assemblies in this document.	이 문서에 어셈블리가 없습니다.
+No assembly	어셈블리 없음
 No closed profile selected	닫힌 프로파일이 선택되지 않았습니다
 No closed profile selected.	닫힌 프로파일이 선택되지 않았습니다.
 No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…	코딩 에이전트(Claude Code, Codex CLI, Claude Desktop)를 찾을 수 없습니다. 하나를 설치한 다음 도움말 › 코딩 에이전트에 연결…을 사용하세요.
 No direction lay	줄무늬 방향 없음
+No documents with this label.	이 라벨이 있는 문서가 없습니다.
+No documents.	문서가 없습니다.
 No features found.	피처를 찾을 수 없습니다.
 No image files available.	사용 가능한 이미지 파일이 없습니다.
+No images in other documents	다른 문서에 이미지 없음
+No images in this document	이 문서에 이미지 없음
+No intersections/projections found with current selections.	현재 선택 항목에서 교차/투영을 찾을 수 없습니다.
+No matching labels	일치하는 라벨 없음
+No material assigned.	지정된 재질 없음.
+No notifications.	알림이 없습니다.
 No parts or sketches match current search.	현재 검색과 일치하는 파트 또는 스케치가 없습니다.
+No pin	고정 안 함
+No recently opened documents.	최근에 연 문서가 없습니다.
 No released assemblies.	릴리즈된 어셈블리가 없습니다.
 No released parts.	릴리즈된 파트가 없습니다.
 No sheets to export	내보낼 시트가 없습니다
@@ -910,28 +1065,48 @@ No templates for this standard.	이 표준에 대한 템플릿이 없습니다.
 No templates. Export a drawing as DWT (Store file in a new tab) to make one.	템플릿이 없습니다. 도면을 DWT로 내보내면(새 탭에 파일 저장) 만들 수 있습니다.
 No text files available.	사용 가능한 텍스트 파일이 없습니다.
 No tolerances here yet. Add a tolerance type to begin.	아직 공차가 없습니다. 공차 유형을 추가하여 시작하세요.
+No unread notifications.	읽지 않은 알림이 없습니다.
 Nominal value	공칭값
 Non 45 degree content	45도가 아닌 내용
 Non 45 degree style	45도가 아닌 스타일
+Non-symmetric	비대칭
+Noshape Assembly	Noshape 어셈블리
 Noshape Default revision table	Noshape 기본 리비전 테이블
+Noshape Document	Noshape 문서
+Noshape Drawing	Noshape 드로잉
+Noshape File	Noshape 파일
+Noshape Material Library	Noshape 재료 라이브러리
+Noshape Part	Noshape 파트
+Noshape Version	Noshape 버전
+Noshape Workspace	Noshape 작업 공간
 Noshape can be used from a terminal and by coding agents through its MCP server (noshape mcp).	Noshape는 터미널에서, 그리고 MCP 서버(noshape mcp)를 통해 코딩 에이전트에서 사용할 수 있습니다.
+Noshape default obsoletion workflow	Noshape 기본 폐기 워크플로
+Noshape default release workflow	Noshape 기본 릴리스 워크플로
+Noshape document	Noshape 문서
+Noshape documents	Noshape 문서
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape는 이 ID로 입력 __inputName__와(과) 그 행을 찾습니다.
 Noshape finds the input __inputName__ by this ID.	Noshape는 이 ID로 입력 __inputName__을(를) 찾습니다.
+Noshape form tools	Noshape 성형 도구
 Noshape frame profiles	Noshape 프레임 프로파일
+Noshape v__version__ is available	Noshape v__version__ 사용 가능
 Noshape was started with NOSHAPE_THEME, which decides the look until the next start without it.	Noshape가 NOSHAPE_THEME 설정으로 시작되었습니다. 이 설정 없이 다시 시작할 때까지 모양은 이 설정을 따릅니다.
 Not now	나중에
 Note color	노트 색상
 Notes	노트
 Nothing matches this search. Try other words, or use the arrow in the search box to search more exactly.	이 검색과 일치하는 항목이 없습니다. 다른 단어를 사용하거나 검색 상자의 화살표로 더 정확하게 검색하세요.
+Nothing selected.	선택한 항목이 없습니다.
 Nothing to copy	복사할 항목이 없습니다
 Noto Sans ( Note )	Noto Sans(노트)
 November	11월
 Number:	번호:
 Numbers	숫자
 Oblique	사선
+Observers	관찰자
 Octagon	팔각형
 October	10월
 Offset cut lines	오프셋 절단선
+Offset: __value__	오프셋: __value__
+One or more explode step instances are suppressed.	분해 단계의 인스턴스가 하나 이상 억제되었습니다.
 Only its properties have changed since its last revision.	마지막 개정 이후 속성만 변경되었습니다.
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	마지막 개정 이후 속성만 변경되었습니다. 회사 정책에 따라 새 개정이 필요합니다.
 Open Feature Studio in linked document	연결된 문서에서 Feature Studio 열기
@@ -941,9 +1116,13 @@ Orange	주황색
 Order	순서
 Ordinate dimension group	세로좌표 치수 그룹
 Ordinate dimensions	세로좌표 치수
+Other joints	기타 조인트
 Other shortcuts already use this combination. If you confirm, they stop working.	다른 단축키가 이미 이 조합을 사용합니다. 확인하면 해당 단축키는 작동하지 않습니다.
+Ounce	온스
 Oval	타원형
 Override precision/tolerance	정밀도/공차 재정의
+Overwritten in another variable table.	다른 변수 테이블에서 덮어썼습니다.
+Package	패키지
 Palette	팔레트
 Parallel lines	평행선
 Parallelism	평행도
@@ -971,7 +1150,9 @@ Pick a horizontal or a vertical break.	수평 또는 수직 파단을 고릅니�
 Pick a part, sheet metal flat pattern, sketch or assembly from this workspace, from a version or from another document.	이 작업공간, 버전 또는 다른 문서에서 부품, 판금 전개도, 스케치 또는 어셈블리를 고릅니다.
 Pick a view of the chosen reference.	고른 참조의 뷰를 고릅니다.
 Pick an end condition.	끝 조건을 고릅니다.
+Pick an origin entity (geometry, an inference point or the assembly origin).	원점 엔티티를 선택하십시오(지오메트리, 추론 점 또는 어셈블리 원점).
 Pick datum or datum target.	기준 또는 기준 대상을 고릅니다.
+Pick geometry or the origin for a mate connector.	메이트 커넥터의 지오메트리 또는 원점을 선택하십시오.
 Pick the Insert DXF or DWG tool.	DXF 또는 DWG 삽입 도구를 고릅니다.
 Pick the Sketch point tool.	스케치 점 도구를 고릅니다.
 Pick the break line style and the gap.	파단선 스타일과 간격을 고릅니다.
@@ -979,10 +1160,14 @@ Pick the fixed corner.	고정할 모서리를 고릅니다.
 Pick the order rows are shown in.	행을 표시할 순서를 고릅니다.
 Pick the profile's shape: circle, rectangle, closed spline or closed polygon.	프로파일의 모양을 고릅니다: 원, 직사각형, 닫힌 스플라인 또는 닫힌 다각형.
 Pick the view's scale.	뷰의 배율을 고릅니다.
+Pin column	열 고정
+Pin left	왼쪽에 고정
+Pin right	오른쪽에 고정
 Pitch scale	피치 축척
 Place an image on a flat or cylindrical face, with the position, size and angle you want.	평면이나 원통면에 원하는 위치, 크기, 각도로 이미지를 배치합니다.
 Place rectangle	직사각형 배치
 Place the break lines in the view.	뷰에 파단선을 배치합니다.
+Placement type	배치 유형
 Places a callout on its own or attached to geometry.	설명선을 단독으로 또는 형상에 붙여 배치합니다.
 Places a centermark, or a pattern of them, at the center of an arc or circle.	호나 원의 중심에 센터마크 또는 센터마크 패턴을 배치합니다.
 Places a custom table.	사용자 지정 테이블을 배치합니다.
@@ -1002,7 +1187,9 @@ Places an edge condition symbol (ISO 13715).	모서리 조건 기호(ISO 13715)�
 Places an image in the drawing.	도면에 이미지를 배치합니다.
 Places the Bill of Materials of an assembly as a table.	어셈블리의 BOM을 테이블로 배치합니다.
 Places the cut list table of a composite part.	복합 부품의 절단 목록 테이블을 배치합니다.
+Planes	평면
 Plastic	플라스틱
+Playback type	재생 유형
 Plug or Slot joint	플러그 또는 슬롯 용접
 Point (dot)	점
 Point to line dimension	점-선 치수
@@ -1010,12 +1197,18 @@ Point-Circle	점-원
 Point-Line	점-선
 Point-Point	점-점
 Polygon	다각형
+Postprocessing thickness analysis	두께 분석 후처리 중
+Pound	파운드
 Precision: __label__	정밀도: __label__
 Press Enter to stop placing dimensions.	Enter 키를 누르면 치수 배치를 마칩니다.
 Press Escape to stop.	Esc 키를 누르면 멈춥니다.
+Press Flatten first	먼저 전개를 누르십시오
+Print failed	인쇄 실패
+Print failed: __error__	인쇄 실패: __error__
 Print failed: __reason__	인쇄하지 못했습니다: __reason__
 Print failed: there isn't enough free disk space.	인쇄하지 못했습니다: 디스크 여유 공간이 부족합니다.
 Print failed: you don't have permission to write there.	인쇄하지 못했습니다: 쓰기 권한이 없습니다.
+Printing	인쇄
 Profile (Line)	선의 윤곽도
 Profile (Surface)	면의 윤곽도
 Profile created	프로파일 생성됨
@@ -1024,6 +1217,8 @@ Profile style	프로파일 스타일
 Project a curve onto faces, or make the 3D curve that matches two sketches seen from different sides.	곡선을 면에 투영하거나, 서로 다른 방향에서 본 두 스케치에 맞는 3D 곡선을 만듭니다.
 Projected views can't be created from detail views	상세도에서 투영도를 생성할 수 없습니다
 Projection angle	투영 각도
+Properties could not be read: __error__	속성을 읽을 수 없음: __error__
+Properties could not be saved: __error__	속성을 저장할 수 없음: __error__
 Properties...	속성...
 Protuberant	돌기형
 Pull a sketch or a flat face straight out to add or remove material. Lines and curves make surfaces or thin walls.	스케치나 평평한 면을 곧게 돌출시켜 재료를 추가하거나 제거합니다. 선과 곡선으로는 곡면이나 얇은 벽을 만듭니다.
@@ -1036,20 +1231,30 @@ Put the name in quotation marks for an exact match: 	정확히 일치시키려�
 Puts the part at the far end of what is already in the holes of the flat face you selected.	선택한 평평한 면의 구멍에 이미 있는 것의 가장 먼 끝에 파트를 놓습니다.
 Puts the part right against the flat face you selected. What is already in the hole moves onto it.	선택한 평평한 면에 바로 닿게 파트를 놓습니다. 구멍에 이미 있는 것은 그 위로 옮겨집니다.
 Puts the parts of each Part Studio into one composite part.	각 Part Studio의 파트를 하나의 합성 파트로 묶습니다.
+Qty	수량
 Quieter colours and rounder shapes, with panels that float over the model.	차분한 색과 둥근 형태에, 패널이 모델 위에 떠 있습니다.
 Radial	방사형
 Radial lines	방사형 선
 Radian	라디안
+Radius (__unit__)	반경(__unit__)
+Radius(__unit__)	반경(__unit__)
 Ratio to part	파트에 대한 비율
 Ratio to studio	Studio에 대한 비율
 Re-attach centerline	중심선 다시 연결
 Re-attach dimension	치수 다시 연결
+Reciprocate	왕복
+Recommended sheet material	권장 판재 재료
+Redo failed: __error__	다시 실행 실패: __error__
 Reference center	참조 중심
 Reference line	참조선
 Reference:	참조:
 References to __partStudioName__ break wherever a row of __inputName__ with a changed ID is used.	ID가 변경된 __inputName__의 행을 사용하는 모든 곳에서 __partStudioName__에 대한 참조가 끊어집니다.
+Refining thickness analysis	두께 분석 미세 조정 중
+Regenerating…	재생성하는 중…
 Region...	영역...
 Relation: __name__	관계: __name__
+Release page	릴리스 페이지
+Released\n(pending)	릴리스됨\n(진행 중)
 Remove all inspection items	모든 검사 항목 제거
 Remove columns	열 제거
 Remove crop	자르기 제거
@@ -1067,6 +1272,7 @@ Remove the piece of a line or curve you click, up to where it meets others. If i
 Rename sheet	시트 이름 바꾸기
 Rename view	뷰 이름 바꾸기
 Rename...	이름 바꾸기...
+Rendering…	표시하는 중…
 Reorder inspection items	검사 항목 순서 변경
 Reorder inspection items...	검사 항목 순서 변경...
 Reorder inspection items: click the items in their new order	검사 항목 순서 변경: 새 순서대로 항목 클릭
@@ -1081,8 +1287,11 @@ Replace	바꾸기
 Replace...	바꾸기...
 Replicate annotations	주석 복제
 Replicate region	영역 복제
+Required for action Submit	제출 작업에 필요함
+Reset columns	열 재설정
 Reset ordinate	세로좌표 재설정
 Reset text position	텍스트 위치 재설정
+Resetting mates had no effect.	메이트를 재설정해도 변경된 것이 없습니다.
 Reshape a curve: simplify it, move its control points, raise its degree or flatten it onto a plane.	곡선의 형태를 바꿉니다. 단순화하거나, 제어점을 옮기거나, 차수를 높이거나, 평면에 납작하게 만듭니다.
 Resize	크기 조정
 Resize cell	셀 크기 조정
@@ -1092,9 +1301,14 @@ Resize centermark	센터마크 크기 조정
 Resize note	노트 크기 조정
 Resize table	테이블 크기 조정
 Resize...	크기 조정...
+Restoring changes into	변경 사항 복원 위치
+Result: Regeneration complete	결과: 재생성 완료
+Results for "__query__"	"__query__" 검색 결과
 Reuse geometry from another Part Studio: parts, surfaces, sketches, curves, planes or mate connectors. It updates when the original changes.	다른 Part Studio에서 파트, 스케치, 곡면, 곡선, 평면 또는 메이트 커넥터를 가져옵니다. 원본이 바뀌면 함께 업데이트됩니다.
 Reverse	반전
+Reverse playback	역방향 재생
 Revert to drawing properties	도면 속성으로 되돌리기
+Review Release: __name__	릴리스 검토: __name__
 Revision callout	리비전 설명선
 Revision callouts	리비전 설명선
 Revision table properties	리비전 테이블 속성
@@ -1121,6 +1335,7 @@ Row Below	아래쪽 행
 Row height	행 높이
 Rows	행
 Rows Equally	행 균등
+Sa	토
 Same as system	시스템과 동일
 Save where the parts of the assembly stand under a name, so you can go back to that position at any time.	어셈블리에서 파트가 있는 위치를 이름으로 저장하여 언제든지 그 위치로 돌아갈 수 있습니다.
 Save which parts, subassemblies and mates are shown or hidden, and switch between these views by name.	어떤 파트, 서브 어셈블리, 메이트를 표시하거나 숨겼는지 저장하고, 이름으로 화면 상태를 전환합니다.
@@ -1141,6 +1356,7 @@ Search image files	이미지 파일 검색
 Search parts or sketches	파트 또는 스케치 검색
 Search results	검색 결과
 Search text files	텍스트 파일 검색
+Search...	검색...
 Section	단면
 Section __label__	단면 __label__
 Section cut failed: __reason__	단면 자르기 실패: __reason__
@@ -1264,9 +1480,11 @@ Select two points	두 점 선택
 Select two points or edges, or an arc or circle.	점이나 모서리 두 개, 또는 호나 원을 선택합니다.
 Select two straight edges	두 직선 모서리 선택
 Select views of a common singular part	동일한 단일 파트의 뷰 선택
+Select...	선택...
 Send to back	맨 뒤로 보내기
 Sentence case	문장의 첫 글자만 대문자
 September	9월
+Sequential part number generation	순차적 부품 번호 생성
 Set a length, distance, angle or radius.	길이, 거리, 각도 또는 반지름을 설정합니다.
 Set a view depth if you want one.	원하면 뷰 깊이를 설정합니다.
 Set the depth.	깊이를 설정합니다.
@@ -1275,6 +1493,7 @@ Set the properties here that differ between configurations. For one value in all
 Set the text's properties from the menu.	메뉴에서 텍스트의 속성을 설정합니다.
 Set up	설정
 Set up Noshape	Noshape 설정
+Setup	설정
 Shaded view	음영 뷰
 Sheet border	시트 경계
 Sheet name	시트 이름
@@ -1286,9 +1505,13 @@ Sheet reference : __name__	시트 참조: __name__
 Sheet scale	시트 축척
 Sheet size	시트 크기
 Sheet zones	시트 구역
+Shortcut	바로 가기
 Shorten or extend a curve by a distance, or up to other geometry.	곡선을 지정한 거리만큼 또는 다른 형상까지 줄이거나 늘립니다.
 Shortens a view on the sheet by taking out a part of it with a regular break.	시트에 있는 뷰의 일부를 일반 파단으로 빼내어 짧게 만듭니다.
 Show Noshape drawing templates	Noshape 도면 템플릿 표시
+Show all composite parts	모든 합성 파트 표시
+Show all curves	모든 곡선 표시
+Show all surfaces	모든 면 표시
 Show annotations from model	모델의 주석 표시
 Show as diameter	지름으로 표시
 Show as radius	반지름으로 표시
@@ -1341,10 +1564,14 @@ Sketch a closed profile, or select one.	닫힌 프로파일을 스케치하거�
 Sketch driven dimensions color	스케치 피구동 치수 색상
 Sketch geometry	스케치 지오메트리
 Small zig zag	작은 지그재그
+Snap: now click the target face or mate connector.	스냅: 이제 대상 면이나 메이트 커넥터를 클릭하십시오.
+Soft light	부드러운 조명
 Solid fill	단색 채우기
 Solid lines	실선
+Sort ascending	오름차순 정렬
 Sort by reference	참조별 정렬
 Sort by sheet	시트별 정렬
+Sort descending	내림차순 정렬
 Source tab name	원본 탭 이름
 Spin a sketch or a flat face around an axis to add or remove material. Lines and curves make surfaces or thin walls.	스케치나 평평한 면을 축 둘레로 회전시켜 재료를 추가하거나 제거합니다. 선과 곡선으로는 곡면이나 얇은 벽을 만듭니다.
 Spline point	스플라인 점
@@ -1373,16 +1600,26 @@ Stamp a shape from the library, such as a louver or a dimple, into sheet metal.	
 Stars	별
 Start from bottom right	오른쪽 아래에서 시작
 Start from top left	왼쪽 위에서 시작
+State *	상태 *
 Steel	강철
 Step a sheet metal wall to the side with two opposite bends along a line.	선을 따라 서로 반대되는 두 벤드를 만들어 금속 판재 벽에 단차를 냅니다.
 Straightness	진직도
 Strikethrough	취소선
+String	문자열
 Structured - Multi level	구조형 - 다중 수준
 Structured - Top level	구조형 - 최상위 수준
 Style:	스타일:
 Styles	스타일
+Su	일
 Subassembly BOM behavior	하위 어셈블리 BOM 동작
+Subassembly BOM behavior *	하위 어셈블리 BOM 동작 *
+Submit requires Approvers	제출하려면 승인자가 필요함
+Successfully added export rule with convention: __convention__	다음 표기 규칙과 함께 내보내기 규칙 추가 성공: __convention__
+Successfully removed export rule with convention: __convention__	다음 표기 규칙과 함께 내보내기 규칙 제거 성공: __convention__
+Successfully replicated __n__/__m__ annotations	주석 __n__/__m__개를 복제함
+Successfully updated export rule with convention: __convention__	다음 표기 규칙과 함께 내보내기 규칙 업데이트 성공: __convention__
 Suppress alignment with parent	상위 뷰와의 정렬 억제
+Suppressed	억제됨
 Surface finish	표면 거칠기
 Surface finish symbols	면 마감 기호
 Swap parts or subassemblies in this assembly for another one.	이 어셈블리의 파트나 서브 어셈블리를 다른 것으로 교체합니다.
@@ -1394,6 +1631,8 @@ Switch to the tab containing __name__	__name__이(가) 있는 탭으로 전환
 Switch to the tab: __name__	탭으로 전환: __name__
 Symmetry	대칭도
 Synchronize breaks from parent	상위 뷰의 파단 동기화
+Syntax error in expression.	식에 구문 오류가 있습니다.
+Tab manager	탭 관리자
 Tab stop alignment: __label__	탭 정렬: __label__
 Table creation failed. For details, open the FeatureScript notices pane and view the table in the Part Studio side pane.	테이블을 생성하지 못했습니다. 자세한 내용은 FeatureScript 알림 창을 열고 Part Studio 측면 창에서 테이블을 확인하세요.
 Table fixed corner	테이블 고정 모서리
@@ -1401,6 +1640,8 @@ Table properties	테이블 속성
 Table properties...	테이블 속성...
 Table: Item No.	테이블: 아이템 번호
 Tags	태그
+Tangent edges hidden	접선 모서리 숨김
+Tangent mate needs two entities.	접선 메이트에는 엔티티 두 개가 필요합니다.
 Taper a whole part so it comes out of a mold. Select its edges, its faces or the part itself.	금형에서 빠지도록 파트 전체에 구배를 줍니다. 모서리, 면 또는 파트 자체를 선택합니다.
 Target area	대상 영역
 Target area:	대상 영역:
@@ -1412,15 +1653,21 @@ Text below	아래쪽 텍스트
 Text gap	텍스트 간격
 Text height	텍스트 높이
 Text justification	텍스트 맞춤
+Th	목
 The Release candidate is discarded. Its items go back to the state they had before.	릴리스 후보자가 폐기됩니다. 포함된 항목은 이전 상태로 돌아갑니다.
 The Variable Studio with these tolerances was deleted	이 공차가 있는 Variable Studio가 삭제되었습니다
+The copied instances come from another document.	복사한 인스턴스는 다른 문서에서 가져온 것입니다.
 The document version defining this table could not be opened	이 테이블을 정의하는 문서 버전을 열 수 없습니다
 The edges are parallel	모서리가 평행합니다
 The file can't be read	파일을 읽을 수 없습니다
+The frame profile isn't in the library.	프레임 프로파일이 라이브러리에 없습니다.
+The image is empty	이미지가 비어 있음
+The linked document could not be opened.	링크된 문서를 열 수 없습니다.
 The linked document could not be opened: __reason__	연결된 문서를 열 수 없습니다: __reason__
 The look Noshape began with.	Noshape의 처음 모양입니다.
 The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.	파일에 붙는 이름입니다. ${propertyName}을 쓰면 속성이 들어갑니다. 파란색은 유효하고, 빨간색은 없거나 활성 상태가 아닙니다.
 The noshape command runs every operation of the app from a terminal, and its MCP server (noshape mcp) for coding agents.	noshape 명령은 앱의 모든 작업을 터미널에서 실행하고, 코딩 에이전트용 MCP 서버(noshape mcp)도 실행합니다.
+The other document's Part Studio has no parts (or could not be read).	다른 문서의 Part Studio에 파트가 없거나 읽을 수 없습니다.
 The parent section is not available	상위 단면을 사용할 수 없습니다
 The profile is not on a view	프로파일이 뷰 위에 없습니다
 The projection follows the drawing's standard: third angle projection in ANSI, first angle projection in ISO.	투영은 도면의 표준을 따릅니다. ANSI는 제3각법, ISO는 제1각법입니다.
@@ -1437,18 +1684,27 @@ The themes folder can't be opened: you don't have permission to write there.	테
 The view cannot be computed	뷰를 계산할 수 없습니다
 The view has no source	뷰에 원본이 없습니다
 The view's source is not available	뷰의 원본을 사용할 수 없습니다
+There are no other Variable Studios in this document.	이 문서에 다른 Variable Studio가 없습니다.
 There is a mistake in the theme	테마에 오류가 있습니다:
 There is nothing to export.	내보낼 항목이 없습니다.
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	이 ID는 FeatureScript에서 입력 __inputName__을(를) 나타냅니다. 사용자 지정 피처가 __partStudioName__을(를) 사용할 때만 변경하십시오.
+These drawings should be updated before creating a version:	버전을 생성하기 전에 이러한 도면을 업데이트해야 합니다:
+These drawings should be updated before creating a version: __names__	버전을 생성하기 전에 이러한 도면을 업데이트해야 합니다: __names__
 These properties are set per item for now (select a dimension, note or table).	현재 이 속성은 항목별로 설정합니다(치수, 노트 또는 테이블을 선택하세요).
+These tabs should be updated:	이 탭을 업데이트해야 함:
 Third angle	3각법
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	이 ID는 FeatureScript에서 입력 __inputName__을(를) 나타냅니다. 사용자 지정 피처가 __partStudioName__을(를) 사용할 때만 변경하십시오.
+This PDF can't be shown: __error__. Download it to open it.	이 PDF를 표시할 수 없음: __error__. 다운로드하여 여십시오.
 This Variable Studio has no default tolerances yet	이 Variable Studio에는 아직 기본 공차가 없습니다
 This field cannot be empty	이 필드는 비워 둘 수 없습니다
 This target	이 대상
 This template has no Noshape sheet format	이 템플릿에는 Noshape 시트 형식이 없습니다
 This template has no drawing properties	이 템플릿에는 도면 속성이 없습니다
 This template has no sheet	이 템플릿에는 시트가 없습니다
+This version could not be read.	이 버전을 읽을 수 없습니다.
+This version has no Variable Studios.	이 버전에는 Variable Studio가 없습니다.
+This will delete workspace __name__.	작업 공간 __name__이(가) 삭제됩니다.
+This will permanently delete all items from your trash; you can't undo this action.	휴지통의 모든 항목이 영구적으로 삭제되며, 이 작업은 실행 취소할 수 없습니다.
 Thread style	나사산 스타일
 Threads	나사산
 Threads (Parts)	나사산(파트)
@@ -1476,16 +1732,21 @@ Top right	오른쪽 위
 Top to bottom	위에서 아래로
 Total runout	온 흔들림
 Total sheets	전체 시트 수
+Translate failed: cannot write a temporary file	변환 실패: 임시 파일을 쓸 수 없음
 Trim frame segments where they meet. Earlier groups cut the later ones, or a face cuts them all and the longest piece stays.	프레임 세그먼트가 만나는 곳을 트리밍합니다. 앞 그룹이 뒤 그룹을 자르거나, 면으로 모두 자르고 가장 긴 조각을 남깁니다.
 Trim two crossing surfaces against each other. You can merge them into one.	교차하는 두 곡면을 서로 트리밍합니다. 하나로 병합할 수 있습니다.
+Tu	화
 Turn sketch lines into thin walls that strengthen a part. They reach out until they meet it.	스케치 선을 파트를 보강하는 얇은 벽으로 만듭니다. 벽은 파트에 닿을 때까지 뻗어 나갑니다.
 Turn the edge between two sheet metal walls into a bend or an open seam.	두 금속 판재 벽 사이의 모서리를 벤드나 열린 이음매로 바꿉니다.
+Two width mate connectors are required.	너비 메이트 커넥터 두 개가 필요합니다.
 Type and style text in the cell that is active.	활성 셀에 텍스트를 입력하고 스타일을 지정합니다.
 U groove	U형 홈
 Unbreak dimension	치수선 다시 잇기
+Unchecked	선택 안 됨
 Undefined	정의되지 않음
 Underline	밑줄
 Underline overridden dimensions	재정의된 치수에 밑줄
+Undo failed: __error__	실행 취소 실패: __error__
 Unfilled	채우지 않음
 Units and precision	단위 및 정밀도
 Unlocked	잠금 해제됨
@@ -1498,14 +1759,19 @@ Unsplit cut list table	절단 목록 테이블 분할 해제
 Unsplit hole table	홀 테이블 분할 해제
 Unsplit table	테이블 분할 해제
 Unsuppress alignment with parent	상위 뷰와의 정렬 억제 해제
+Up	위로
 Up bend lines	위쪽 벤드 선
 Up to geometry	지오메트리까지
 Update every linked part to its latest version or revision. Pinned ones stay as they are.	연결된 모든 파트를 최신 버전 또는 개정으로 업데이트합니다. 고정된 항목은 그대로 유지됩니다.
 Update from this workspace	이 작업공간에서 업데이트
 Update linked document...	연결된 문서 업데이트...
 Update properties from a template...	템플릿에서 속성 업데이트...
+Updates	업데이트
 Updating	업데이트 중
 Updating drawing…	도면 업데이트 중…
+Upload image	이미지 업로드
+Uploaded __when__	업로드됨 __when__
+Uploaded · Translated · Post-processing done · Created __file__	업로드됨 · 변환됨 · 후처리 완료 · __file__ 생성됨
 Upper limit	상한
 Upper weld type	위쪽 용접 유형
 Uppercase letters	대문자
@@ -1516,7 +1782,11 @@ Use view geometry	뷰 지오메트리 사용
 User name	사용자 이름
 V flare groove	V형 플레어 홈
 V groove	V형 홈
+Values	값
+Values, separated by commas	값(쉼표로 구분)
 Variables hold values that sketches and features can share.	변수는 스케치와 피처가 함께 쓸 수 있는 값을 담습니다.
+Versions and history of __name__	__name__의 버전 및 기록
+Versions are view only. Viewing __version__	버전은 보기 전용입니다. __version__을(를) 확인하는 중입니다
 Vertical alignment	세로 맞춤
 Vertical cut line	수직 절단선
 Vertical padding	세로 여백
@@ -1548,7 +1818,9 @@ Views could not be copied between workspaces.	작업 공간 간에 뷰를 복사
 Virtual sharps	가상 샤프
 Visible edges	보이는 모서리
 Visible rows	표시되는 행
+We	수
 Weld symbols	용접 기호
+What's new in Noshape __version__	Noshape __version__의 새로운 기능
 When the model's geometry changes, the broken view follows.	모델의 형상이 바뀌면 파단도도 따라 바뀝니다.
 When the model's geometry changes, the detail view follows.	모델의 형상이 바뀌면 상세도도 따라 바뀝니다.
 Whoever creates a Release candidate chooses its approvers and its observers. Observers are told about each step and are optional; the settings decide whether approvers are.	릴리스 후보자를 만드는 사람이 승인자와 관찰자를 선택합니다. 관찰자는 각 단계를 알림으로 받으며 선택 사항입니다. 승인자가 필수인지는 설정에 따라 정해집니다.
@@ -1556,22 +1828,33 @@ Whole guide	전체 가이드
 Width × height	너비 × 높이
 Wood	목재
 Working…	진행 중…
+Workspace protection for	작업 공간 보호:
+Workspace protection for __name__	작업 공간 보호: __name__
+Workspace protections…	작업공간 보호…
 Workspace:	작업공간:
 Wrap a sketch or a face around a cylinder or cone. It can add or remove material, make a surface or split the face.	스케치나 면을 원통 또는 원추에 감쌉니다. 재료를 추가하거나 제거하고, 곡면을 만들거나 면을 분할할 수 있습니다.
 X direction	X 방향
+X distance	X 거리
 X position	X 위치
 Y direction	Y 방향
+Y distance	Y 거리
 Y position	Y 위치
 Yard	야드
 Yards	야드
 You created this release, so you can reject it now without waiting for the other approvers.	이 릴리스를 만들었으므로 다른 승인자를 기다리지 않고 지금 거부할 수 있습니다.
 Your company requires approvers. As an administrator you can release without them.	회사 설정에서 승인자가 필요합니다. 관리자는 승인자 없이 릴리스할 수 있습니다.
+Z angle	Z 각도
+Z distance	Z 거리
 Zig zag	지그재그
 Zigzag	지그재그
 Zinc	아연
 Zones	구역
 Zoom to sheet	시트에 맞게 확대/축소
+__clock__ Today	오늘 __clock__
+__clock__ Yesterday	어제 __clock__
+__count__ changes since the last version.	마지막 버전 이후 변경 사항 __count__개.
 __count__ dangling annotation(s)	참조가 없는 주석 __count__개
+__count__ items have been restored.	항목 __count__개가 복원되었습니다.
 __fileName__ could not be exported: __reason__	__fileName__을(를) 내보낼 수 없습니다: __reason__
 __fileName__ was exported successfully.	__fileName__을(를) 내보냈습니다.
 __file__ could not be exported: __reason__	__file__ 파일을 내보낼 수 없습니다: __reason__
@@ -1591,13 +1874,51 @@ __n__ changes since the last version.	마지막 버전 이후 변경 사항 __n_
 __n__ content comes from the model	__n__ 내용은 모델에서 가져옵니다
 __n__ inspection items added	검사 항목 __n__개를 추가했습니다
 __n__ of __m__ MBD requirements are not yet visible in any drawing view.	MBD 요구 사항 __m__개 중 __n__개가 아직 어떤 도면 뷰에도 표시되지 않습니다.
+__name__ (Inactive: __reason__)	__name__(비활성: __reason__)
 __name__ (Parent)	__name__(상위)
 __name__ (Sheet)	__name__(시트)
 __name__ (all parts)	__name__(모든 파트)
+__name__ copied.	__name__을(를) 복사했습니다.
+__name__ could not be updated: __error__	__name__을(를) 업데이트할 수 없음: __error__
+__name__ has warning: __warning__	__name__에 경고가 있음: __warning__
+__name__ was exported, but __gaps__	__name__을(를) 내보냈지만 누락이 있습니다: __gaps__
+__name__: Close the document's window before changing its properties	__name__: 속성을 변경하기 전에 문서 창을 닫으십시오
+__name__: Close the document's window before moving it	__name__: 이동하기 전에 문서 창을 닫으십시오
+__name__: Close the document's window before moving it to the trash	__name__: 휴지통으로 이동하기 전에 문서 창을 닫으십시오
+__name__: __missing__ missing selection(s).	__name__: 누락된 선택 항목 __missing__개.
+__names__ could not be read: no answer from the file system in __seconds__ s	__names__을(를) 읽을 수 없음: __seconds__초 동안 파일 시스템의 응답이 없음
+__numberOfParts__ coarse parts	파트 __numberOfParts__개, 거칠게
+__numberOfParts__ fine parts	파트 __numberOfParts__개, 미세
+__numberOfParts__ medium parts	파트 __numberOfParts__개, 중간
+__numberOfParts__ parts	파트 __numberOfParts__개
+__numberOfParts__ very fine parts	파트 __numberOfParts__개, 매우 미세
+__numberOfSymbols__ symbols	기호 __numberOfSymbols__개
+__toolLabel__ help	__toolLabel__ 도움말
+__viewName__ : entity	__viewName__ : 요소
+angle	각도
+area	면적
+beta	베타
+button, or follow the self-paced courses in the	버튼을 클릭하거나 자기 주도 학습 과정을 따라 하십시오:
 checking…	확인 중…
 computing views…	뷰 계산 중…
+cone angle	원뿔 각도
 connected	연결됨
 connecting…	연결 중…
+deleted feature	삭제된 피처
+has been restored.	이(가) 복원되었습니다.
 installing…	설치 중…
+length	길이
 not connected	연결되지 않음
 not installed	설치되지 않음
+number	숫자
+required?	필요?
+the file data is damaged	파일 데이터가 손상됨
+the folder no longer exists.	폴더가 더 이상 존재하지 않습니다.
+there isn't enough free disk space.	디스크 여유 공간이 부족합니다.
+to navigate	탐색
+to open	열기
+used in Noshape.	(Noshape에서 사용)
+volume	부피
+… __n__ more lines (Download for the whole file)	… __n__줄 더 있음(전체 파일은 다운로드)
+… __n__ more pages (Download for the whole file)	… __n__페이지 더 있음(전체 파일은 다운로드)
+… __n__ more rows (Download for the whole file)	… __n__행 더 있음(전체 파일은 다운로드)

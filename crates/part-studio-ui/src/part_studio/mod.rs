@@ -6104,7 +6104,7 @@ impl PartStudioView {
                                 .opacity(0.)
                                 .group_hover("section-head", |d| d.opacity(1.))
                                 .cursor_pointer()
-                                .tooltip(crate::ui::tooltip(format!("{} all {}", if all_hidden { "Show" } else { "Hide" }, title.to_lowercase())))
+                                .tooltip(crate::ui::tooltip(if all_hidden { format!("Show all {}", title.to_lowercase()) } else { format!("Hide all {}", title.to_lowercase()) }))
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     cx.stop_propagation();
                                     let t: Vec<Reference> = ids.iter().cloned().map(Reference::Body).collect();
@@ -6562,7 +6562,7 @@ impl PartStudioView {
         // The name's tooltip right of the row, centred on it, as a feature row's (live list-1119 4; it showed under
         // the pointer); a composite adds "(open|closed) (N parts)" (live dom/partslist-composite-open.txt).
         let tip = match &b.composite {
-            Some(c) => format!("{} ({}) ({} parts)", b.name, if c.closed { "closed" } else { "open" }, c.members.len()),
+            Some(c) => format!("{} {}", b.name, crate::i18n::tr_filled(&if c.closed { format!("(closed) ({} parts)", c.members.len()) } else { format!("(open) ({} parts)", c.members.len()) })),
             None => b.name.clone(),
         };
         // A part with a material adds it in angle brackets (live2 pp467-material-where s12: "Part 1 <ABS>").
@@ -7900,7 +7900,7 @@ impl PartStudioView {
         // overdefined-downstream-1125), its name alone "<name> (Hidden)".
         // A sketch that lost its plane isn't (live ce438-two-level-cascade s35).
         let lost_plane = self.sketch_lost_plane(f);
-        let hidden = if self.feature_hidden(f) && !lost_plane { " (Hidden)" } else { "" };
+        let hidden = if self.feature_hidden(f) && !lost_plane { format!(" {}", crate::i18n::tr("(Hidden)")) } else { String::new() };
         // A Variable's description follows its name (live vd469-description: "#d = 5 mm depth of pocket [Variable]").
         let described = match f.params.text("description").trim() {
             d if f.type_id == "assignVariable" && !d.is_empty() => format!("{name} {d}"),
@@ -7908,6 +7908,12 @@ impl PartStudioView {
         };
         let named = typed(&described, f.feature_type().map(|t| t.name).unwrap_or(""));
         let head = format!("{named}{hidden}");
+        let missing_text = |n: usize| crate::i18n::tr_filled(&noshape_model::regen::missing_text(n));
+        // A lost selection's line under the error, unless it is the error itself.
+        let failed = |m: &str, missing: usize| {
+            let first = crate::i18n::tr_filled(&format!("{named} did not regenerate properly: {m}"));
+            if missing > 0 && m != noshape_model::regen::missing_text(missing) { format!("{first}{hidden}\n{}", missing_text(missing)) } else { format!("{first}{hidden}") }
+        };
         // While its dialog is open, the dialog's error (live errors-1123 count 0: the message, not the bare name, one
         // space after "properly:" where the title's has two).
         let dialog_msg = self.edit.as_ref().filter(|_| editing).and_then(|e| e.dialog.read(cx).title_status()).filter(|s| s.0 == FeatureStatus::Error);
@@ -7916,21 +7922,15 @@ impl PartStudioView {
             // OK with lost picks beside ones that resolve: the name, then "1 missing selection" (live
             // missing-sel-1210, feel/feedback.json "warnings").
             let Some(m) = s.message.clone() else {
-                return (s.status == FeatureStatus::Ok && s.missing > 0).then(|| format!("{head}\n{}", noshape_model::regen::missing_text(s.missing)));
+                return (s.status == FeatureStatus::Ok && s.missing > 0).then(|| format!("{head}\n{}", missing_text(s.missing)));
             };
             match s.status {
                 // Live: unresolved selections add a second line ("1 missing selection").
-                FeatureStatus::Error => {
-                    let more = noshape_model::regen::missing_text(s.missing);
-                    Some(if s.missing > 0 && m != more { format!("{named} did not regenerate properly: {m}{hidden}\n{more}") } else { format!("{named} did not regenerate properly: {m}{hidden}") })
-                }
+                FeatureStatus::Error => Some(failed(&m, s.missing)),
                 // A warning that only lost selections: the name, then "1 missing selection" (live feel/feedback.json
                 // "warnings"); one with its own message reads as an error's (live L27).
-                FeatureStatus::Warning if only_missing_selections(s.status, &m) => Some(format!("{head}\n{m}")),
-                FeatureStatus::Warning => {
-                    let more = noshape_model::regen::missing_text(s.missing);
-                    Some(if s.missing > 0 && m != more { format!("{named} did not regenerate properly: {m}{hidden}\n{more}") } else { format!("{named} did not regenerate properly: {m}{hidden}") })
-                }
+                FeatureStatus::Warning if only_missing_selections(s.status, &m) => Some(format!("{head}\n{}", crate::i18n::tr_filled(&m))),
+                FeatureStatus::Warning => Some(failed(&m, s.missing)),
                 FeatureStatus::Info => None,
                 _ => Some(m),
             }
@@ -7938,10 +7938,7 @@ impl PartStudioView {
         // Its lost selections still add their line (live ms463-extrude-remove-scope-part-gone s44).
         let lost = state.map_or(0, |s| s.missing);
         let msg = dialog_msg
-            .map(|(_, m)| match (m.trim_start(), noshape_model::regen::missing_text(lost)) {
-                (m, more) if lost > 0 && m != more => format!("{named} did not regenerate properly: {m}{hidden}\n{more}"),
-                (m, _) => format!("{named} did not regenerate properly: {m}{hidden}"),
-            })
+            .map(|(_, m)| failed(m.trim_start(), lost))
             .or(regen_msg);
         // A sketch lists no inputs; an under-defined one says so.
         let sketch_tip = (f.type_id == "sketch").then(|| format!("{head}{}", if underdefined { " is not fully defined" } else { "" }));

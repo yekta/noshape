@@ -1,9 +1,25 @@
  shows only the inputs that affect Extrude 1.	 僅顯示影響 Extrude 1 的輸入。
  shows the inputs that affect Extrude 1, and also those for Extrude 10, Extrude 11 and so on.	 顯示影響 Extrude 1 的輸入，以及影響 Extrude 10、Extrude 11 等的輸入。
+"__name__" already exists in this folder	「__name__」已存在於此資料夾中
+"__name__" can't be edited: its feature type is not defined (was its Feature Studio deleted?)	無法編輯「__name__」：其特徵類型未定義（其 Feature Studio 是否已刪除？）
 (Drawing)	（工程圖）
+(Hidden)	（已隱藏）
+(No selections found)	（找不到選取項目）
 (Parent)	（父項）
 (Sheet)	（圖紙）
+(closed) (__count__ parts)	（封閉）（__count__ 個零件）
+(open) (__count__ parts)	（開放）（__count__ 個零件）
+* applies in drawing sketches	* 套用在工程圖草圖中
+- None -	- 無 -
+- none -	- 無 -
 1 Character	1 個字元
+1 coarse part	1 個零件，粗糙
+1 face	1 個面
+1 fine part	1 個零件，精細
+1 medium part	1 個零件，中等
+1 part	1 個零件
+1 symbol	1 個符號
+1 very fine part	1 個零件，非常精細
 2 Characters	2 個字元
 2 point centerline	兩點中心線
 3 Characters	3 個字元
@@ -13,10 +29,15 @@
 5 Characters	5 個字元
 A Portrait	A 直向
 A cutting line can have jogs.	剖切線可以有凸折。
+A document named "__name__" already exists in this folder	此資料夾中已存在名為「__name__」的文件
+A label named "__name__" already exists	名為「__name__」的標籤已存在
 A part number belongs to one type of object. Resetting that type:	零件編號屬於一種物件類型。重設該類型會：
 A profile keeps the display settings for this computer. The one you select is used at once.	設定檔保存此電腦的顯示設定。所選設定檔會立即生效。
+A property named "__name__" already exists.	名為「__name__」的屬性已存在。
 A protected workspace can't be edited directly. Changes come in from another workspace by merging:	受保護的工作區不能直接編輯。變更需從另一個工作區合併進來：
 A section view can only move together with its parent view	剖面視圖只能與其父視圖一起移動
+A target scope must be selected.	必須選取目標範圍。
+A variable named "__name__" already exists. The variable was not overwritten.	名為「__name__」的變數已存在。變數未被覆寫。
 A4 Portrait	A4 直向
 AEC 8 x 16 Block elev	AEC 8 x 16 砌塊
 AEC 8 x 8 Block elev	AEC 8 x 8 砌塊
@@ -61,6 +82,7 @@ Add, change or remove materials in the file, then save it.	在檔案中加入、
 Adds a dimension to any kind of curve.	為任何類型的曲線加入尺寸。
 Adjust linestyle	調整線條樣式
 Adjust linestyle...	調整線條樣式...
+Adjust opacity	調整不透明度
 Align centermark	對齊中心符號線
 Align centermark cancelled: select a straight edge	已取消對齊中心符號線: 請選取直邊線
 Align centermark: select a line or edge	對齊中心符號線: 選取線或邊線
@@ -79,6 +101,7 @@ All around	全周
 All bend lines	所有彎折線
 All dimensions	所有尺寸
 All earlier revisions become obsolete and can be released again. You can still see their history.	所有較早的修訂版都將作廢，並可重新發行。您仍可查看其歷程記錄。
+All files	所有檔案
 All lowercase	全部小寫
 All over	全部
 All tables	所有表格
@@ -90,9 +113,14 @@ Aluminium	鋁
 An angular section needs two points for its cutting line.	帶角度的剖面需要兩個點來決定剖切線。
 An assembly file doesn't hold its parts. Put it in a zip together with every file it uses, then import the zip.	組合件檔案不包含其零件。請將它與使用的所有檔案一起放入 zip，然後匯入該 zip。
 Anchor:	錨點:
+Angle (deg)	角度（度）
 Angle (°)	角度 (°)
+Angle 1	角度 1
+Angle 2	角度 2
 Angle precision	角度精度
+Angle unit:	角度單位:
 Angle x Length	角度 x 長度
+Angle(deg)	角度(度)
 Angle:	角度:
 Angular	角度
 Angular cut line	角度剖切線
@@ -104,19 +132,26 @@ Angularity	傾斜度
 Annotations	註記
 Annotations cannot be replicated to the source view	無法將註記仿製至來源視圖
 Annotations from the model have been disabled on this view.	此視圖已停用模型中的註記。
+Applies to	適用於
 Apply parent view section cut	套用父視圖的剖切
+Approval	核准
+Approval\nrequired?	需要\n核准？
 April	四月
 Arc condition	弧條件
 Arc condition (end __n__)	弧條件（端點 __n__）
 Area size:	區域大小:
 Arrow style	箭頭樣式
 Arrowhead	箭頭
+Assembly origin	組合件原點
 Assign number	指派編號
 August	八月
 Auto centerlines (Parts)	自動中心線（零件）
 Auto centermarks (Parts)	自動中心符號線（零件）
 Automatic inspection items	自動檢驗項目
+Autosize all columns	自動調整所有欄寬
+Autosize this column	自動調整此欄寬
 Auxiliary	輔助
+Auxiliary id	輔助 ID
 Auxiliary views	輔助視圖
 Auxiliary views can't be created from detail or break views	無法從詳細視圖或斷開視圖建立輔助視圖
 BOM : __name__	材料表：__name__
@@ -127,18 +162,22 @@ BOM table properties...	材料表表格屬性...
 BOM table property	材料表表格屬性
 BOM table reference	材料表表格參考
 BOM tables	材料表表格
+Back reference (ctrl+[/cmd+[)	向後參考 (ctrl+[/cmd+[)
 Balloon	零件號球
 Bead joint	銲珠熔接
 Bend a sheet metal part along a line.	沿一條直線彎折鈑金零件。
+Bend direction	彎折方向
 Bend lines	彎折線
 Bend lines (Parts)	彎折線（零件）
 Bend notes	彎折註解
 Bend notes (Parts)	彎折註解（零件）
 Bend tangent edges	彎折相切邊線
+Bends	彎折
 Best performance	最佳效能
 Best quality	最佳品質
 Bevel flare groove	喇叭單斜槽
 Bevel groove	單斜槽
+Blue - > Red	藍色 → 紅色
 Bolt circle	螺栓圓
 Border color	邊框色彩
 Border frame	邊框外框
@@ -165,12 +204,19 @@ Broken-out sections can't be created from section, detail or aligned section vie
 Build a frame by running a profile, such as a tube or a beam, along lines and edges. Choose how the corners join and where the ends are trimmed.	沿直線和邊線掃出管材或樑等輪廓，建構框架。可選擇角落的接合方式和端部的修剪位置。
 Bullets	項目符號
 C Length	C 長度
+Calculating thickness	計算厚度中
 Callouts	標註
+Cannot add __leftType__ and __rightType__.	無法將__leftType__與__rightType__相加。
+Cannot apply __function__ to __foundType__.	無法將 __function__ 套用至__foundType__。
+Cannot move the instance into the subassembly because it would create cyclical references	無法將實例移至子組合件，因為這會建立循環參照
+Cannot subtract __leftType__ and __rightType__.	無法將__leftType__與__rightType__相減。
+Cannot use __foundType__ as __wantedType__.	無法將__foundType__用作__wantedType__。
 Cell	儲存格
 Center a part between two faces, such as a tab in a slot. Select the part's two faces first, then the slot's.	讓零件在兩個面之間置中，例如溝槽中的凸片。先選取該零件的兩個面，再選取溝槽的兩個面。
 Centerlines	中心線
 Centermark circle	帶圓中心符號線
 Centermarks	中心符號線
+Centiliter	釐升
 Centimeter	公分
 Centimeters	公分
 Chamfer dimensions	倒角尺寸
@@ -183,18 +229,25 @@ Change to asymmetrical	改為不對稱
 Change to symmetrical	改為對稱
 Change to version	變更為版本
 Change to version : __name__	變更為版本：__name__
+Changes in	變更位置
 Characteristics	特性
 Characters	字元
 Check their results before you rely on them.	使用其結果前，請先檢查。
+Checked	已勾選
+Checking recent document history moments…	正在檢查最近的文件歷程時刻…
 Chipping	鏨平
 Choose another sheet	請選擇其他圖紙
+Choose columns…	選擇欄…
+Choose what it applies to.	請選擇其適用對象。
 Circle centerline	圓中心線
 Circle-Circle	圓-圓
 Circle/ellipse/arc __n__	圓/橢圓/弧 __n__
 Circular centermark	圓形中心符號線
+Circular pattern angle must be positive.	環狀陣列角度必須為正。
 Circular runout	圓偏轉度
 Class name	類別名稱
 Classic	經典
+Clear sort	清除排序
 Click a closed sketch region for the detail profile	按一下用作詳細視圖輪廓的封閉草圖區域
 Click a corner	按一下一個角點
 Click a curve or point to trim it	按一下曲線或點以修剪
@@ -203,6 +256,7 @@ Click a line end to start the tangent arc	按一下直線端點以開始相切�
 Click a point for the leader, or click to place the note	按一下引線指向的點，或按一下以放置註解
 Click a point on the leg revolved into the view plane	按一下旋轉到檢視平面的線段上的點
 Click a point on the leg the view looks at	按一下視圖所正對的線段上的點
+Click a selection field in the dialog first.	請先按一下對話方塊中的選取欄位。
 Click a spline or a Bezier's control lines to add another point to shape it with.	按一下樣條曲線或貝茲曲線的控制線，即可再新增一個塑形用的點。
 Click a spline to add a point	按一下雲形線以新增點
 Click an edge or an extension line the symbol sits on, or a face for a leader	按一下符號所在的邊線或延伸線，或按一下面以使用引線
@@ -291,6 +345,7 @@ Click where the text goes.	按一下要放置文字的位置。
 Clip border to geometry	將邊框裁剪至幾何
 Clipboard is empty.	剪貼簿是空的。
 Close a gap with a surface. Select the edges or curves around it and how smoothly the surface meets each one.	用曲面封住缺口。選取缺口周圍的邊線或曲線，以及曲面與各邊銜接的平滑程度。
+Close the document's window before moving it	移動文件前請先關閉其視窗
 Close the open ends of frame segments with a plate, inside or outside the tube. Set its thickness, size and corners.	用板件封住框架區段的開口端，可位於管內或管外。可設定厚度、大小和角落。
 Closed profiles	封閉輪廓
 Collapse tags	摺疊標記
@@ -300,7 +355,9 @@ Column Right	右側欄
 Column width	欄寬
 Columns Equally	平均分配欄
 Comma	逗號
+Commit Feature Studio	提交 Feature Studio
 Company settings	公司設定
+Compare with base ↗	與基準比較 ↗
 Concentricity	同心度
 Concrete	混凝土
 Connect Claude Code	連接 Claude Code
@@ -314,6 +371,8 @@ Connected agents can use Noshape through its MCP server (noshape mcp): ask them 
 Connecting lines	連接線
 Construction geometry	建構幾何
 Content row text	內容列文字
+Controls how softly light wraps around the parts.	控制光線環繞零件的柔和程度。
+Controls the intensity of the shadow under the parts.	控制零件下方陰影的強度。
 Copied 1 cell	已複製 1 個儲存格
 Copied __n__ cells	已複製 __n__ 個儲存格
 Copper	銅
@@ -326,8 +385,18 @@ Copy the edges of a part, face or other sketch into this sketch. They stay linke
 Copy view	複製視圖
 Copy view label	複製視圖標籤
 Cosmetic threads	裝飾螺紋
+Could not delete: __error__	無法刪除：__error__
+Could not empty the trash: __error__	無法清空垃圾桶：__error__
 Could not open __name__: __reason__	無法開啟 __name__: __reason__
 Could not open the document: __reason__	無法開啟文件: __reason__
+Could not read __name__: __error__	無法讀取 __name__：__error__
+Could not read the image	無法讀取影像
+Could not read the image: __error__	無法讀取影像：__error__
+Could not restore: __error__	無法還原：__error__
+Could not save change: __error__	無法儲存變更：__error__
+Could not save the notes: __error__	無法儲存備註：__error__
+Could not save the properties: __error__	無法儲存屬性：__error__
+Could not set the document thumbnail: __error__	無法設定文件縮圖：__error__
 Count by face	依面計數
 Count by face (Excluding patterns)	依面計數（不含模式）
 Count by part	依零件計數
@@ -337,6 +406,7 @@ Count type: __label__	計數類型：__label__
 Counterbore/Countersink down	柱坑/錐坑向下
 Counterbore/Countersink up	柱坑/錐坑向上
 Create Drawing:	建立工程圖:
+Create Part,\nAssembly,\nor Drawing	建立零件、\n組合件\n或工程圖
 Create a version in __name__.	在 __name__ 中建立版本。
 Create circle	建立圓
 Create closed polygon	建立封閉多邊形
@@ -350,6 +420,7 @@ Crop views can't be created from detail, break or flat pattern views	無法從�
 Crops a view on the sheet to a closed profile.	將圖頁上的視圖裁剪為封閉輪廓。
 Cross	十字
 Cross circle	十字圓
+Current	目前
 Current state	目前狀態
 Custom table properties	自訂表格屬性
 Custom table properties...	自訂表格屬性...
@@ -379,12 +450,14 @@ Dark text on a light background.	淺色背景上的深色文字。
 Dash lines	虛線
 Dashed	虛線
 Dashes	虛線段
+Date approved	核准日期
 Datum size	基準大小
 Datum style	基準樣式
 Datum target	基準目標
 Datum target area	基準目標區域
 December	十二月
 Decimal	小數
+Deg __degree__	階數 __degree__
 Delete break	刪除斷開
 Delete hatch	刪除剖面線
 Delete hatch __n__	刪除剖面線 __n__
@@ -396,7 +469,9 @@ Delete sheet	刪除圖頁
 Delete sheets	刪除圖頁
 Delete table	刪除表格
 Delete view	刪除視圖
+Deleted feature	已刪除的特徵
 Deleting the origin deletes the whole group.	刪除原點會刪除整個群組。
+Density: __density__	密度：__density__
 Depth of section cut	剖切深度
 Depth: up to the selected point	深度: 直到選取的點
 Describe your document here, or leave notes for others. You can use Markdown.	在此描述您的文件，或為他人留下備註。可以使用 Markdown。
@@ -418,11 +493,13 @@ Dimension style	尺寸樣式
 Dimension units	尺寸單位
 Dimensions	尺寸
 Direction lay	紋理方向
+Discard	捨棄
 Display as foreshorten diameter	顯示為縮短直徑
 Display as regular diameter	顯示為一般直徑
 Display state	顯示狀態
 Distance measures straight from one entity to another. Length adds up the lengths of the entities you select.	「距離」測量兩個圖元之間的直線距離。「長度」將所選圖元的長度相加。
 Distance:	距離:
+Document menu	文件功能表
 Dots	點
 Dotted	點線
 Double Circle	雙圓
@@ -438,6 +515,7 @@ Double-click to finish at a point.	按兩下以在某點結束。
 Double-click to finish the spline.	按兩下以完成樣條。
 Down	向下
 Down bend lines	向下彎折線
+Download image failed	影像下載失敗
 Draft	拔模
 Drag a box and type. You can choose the font and style.	拖曳出方框並輸入文字。可選擇字型和樣式。
 Drag a part onto another one to join them. They snap together at their mate connectors with the mate type you choose.	將零件拖到另一個零件上即可接合。兩者會在結合連接器處依您選擇的結合類型吸附在一起。
@@ -498,6 +576,7 @@ Dual unit	雙重單位
 Dual unit (Drawing)	雙重單位（工程圖）
 Duplicate cells	複製儲存格
 Duplicate sheet	複製圖頁
+Each	個
 Edge condition	邊線狀態
 Edge condition symbols	邊線條件符號
 Edge extension	邊線延伸
@@ -537,22 +616,31 @@ Electric	電氣
 Enter new inspection item identifier and then select the item to renumber	輸入新的檢驗項目識別碼，然後選取要重新編號的項目
 Enter the depth in the panel, or click a point that sets the depth (up to entity)	在面板中輸入深度，或按一下用於決定深度的點（直到圖元）
 Entities to include	要包含的圖元
+Enum	列舉
 Environment maps	環境貼圖
 Error	錯誤
+Error regenerating.	重新產生時發生錯誤。
 Every Part Studio and Assembly in this workspace can use these variables. New ones can too.	此工作區中的每個 Part Studio 和組合件都可以使用這些變數，新建的也可以。
 Every part and assembly becomes a document of its own. A large assembly can give you more documents than you can keep track of.	每個零件和組合件都會成為單獨的文件。大型組合件可能會產生多到難以管理的文件。
 Everything that uses __partStudioName__ will go back to the default value of __inputName__, "__valueOfDefault__".	所有使用 __partStudioName__ 的位置都會將 __inputName__ 還原為預設值「__valueOfDefault__」。
 Exclude callouts	排除標註
 Exclude from cut	從剖切中排除
 Excluded parts	排除的零件
+Exit __toolLabel__	結束__toolLabel__
+Expand all in list	展開清單中的全部項目
+Expand isolate by distance	依距離擴展隔離
 Explode note	分解註解
 Explode/Position	爆炸/位置
 Exploded lines	爆炸線
 Exploded view	爆炸視圖
+Export __count__ Parts	匯出 __count__ 個零件
 Export completed	匯出完成
 Export drawing	匯出工程圖
 Export failed	匯出失敗
+Export flattened surface	匯出展平曲面
+Export has gaps	匯出不完整
 Export inspection list	匯出檢驗清單
+Export rigid subassemblies as a single link	將剛性子組合件匯出為單一連桿
 Extended lines	延伸線
 Extension past line	超出線的延伸
 Failed to resolve display state.	找不到顯示狀態。
@@ -561,9 +649,11 @@ Failed to resolve image target tab	找不到影像所在的頁籤
 Failed to resolve part.	無法解析零件。
 Faulty parts	有問題的零件
 Feature Studio:	Feature Studio:
+Feature failed	特徵失敗
 February	二月
 Feet	英呎
 Feet and inches	英呎和英吋
+File size: __size__	檔案大小： __size__
 Fill in the control frames in the dialog.	在對話方塊中填寫公差框。
 Fill in the edge condition in the dialog.	在對話方塊中填寫邊線條件。
 Fill in the surface finish in the dialog.	在對話方塊中填寫表面加工。
@@ -596,6 +686,7 @@ Flip arrows	反轉箭頭
 Flip identification line	反轉識別線
 Flip measurement from reference line	反轉自參考線的量測
 Flip symbol	反轉符號
+Fluid ounce	液量盎司
 Fold over the edge of a sheet metal part to make it stiffer and safe to touch.	將鈑金零件的邊緣反摺，使其更堅固且不割手。
 Follow assembly	跟隨組合件
 Follow parent	跟隨父視圖
@@ -614,23 +705,32 @@ Form centermarks	成形中心符號線
 Form down	成形向下
 Form tear	成形撕裂
 Form up	成形向上
+Format Studio	格式化 Studio
 Format cells	設定儲存格格式
 Format painter: select the destinations, then the checkmark	複製格式: 選取目的地，然後按一下勾號
 Format painter: select the dimension or annotation to copy from	複製格式: 選取要複製其格式的尺寸或註記
 Formats	格式
+Forward reference (ctrl+]/cmd+])	向前參考 (ctrl+]/cmd+])
+Fr	五
+Gallon	加侖
 Gap distance	間隙距離
 Gap size	間隙大小
 Gaps and extensions	間隙與延伸
+Generating preview	正在產生預覽
 Geometric tolerances	幾何公差
 Geometry gap	幾何間隙
+Get started by clicking the	首先請按一下
 Give a selection a name so other features in this Part Studio can use it.	為選取項目命名，讓此 Part Studio 中的其他特徵使用。
 Give a surface or a face thickness to make it solid.	為曲面或面加上厚度，使其成為實體。
 Give a value a name. Type # and the name in any number field to use it.	為數值命名。在任何數值欄位中輸入 # 和名稱即可使用。
 Give circles and arcs the same center, or put a point at the center.	讓圓和圓弧同心，或將點放在圓心。
 Glass	玻璃
+Gram	公克
 Grated area	格柵區域
 Gray	灰色
+Grid	網格
 Grinding	研磨
+Ground shadow	地面陰影
 Group annotation	將註記設為群組
 Group parts, surfaces, curves, points or meshes so they act as one part. A closed group hides its pieces, an open one keeps them usable.	將零件、曲面、曲線、點或網格群組起來，當作一個零件使用。封閉群組會隱藏其組成件，開放群組則讓它們仍可使用。
 Hammering	錘擊
@@ -646,6 +746,9 @@ Hidden edges	隱藏邊線
 Hidden line removal failed: __reason__	移除隱藏線失敗：__reason__
 Hidden lines	隱藏線
 Hidden parts	隱藏的零件
+Hide all composite parts	隱藏所有複合零件
+Hide all curves	隱藏所有曲線
+Hide all surfaces	隱藏所有曲面
 Hide auto centermarks	隱藏自動中心符號線
 Hide bend lines	隱藏彎折線
 Hide bend notes	隱藏彎折註解
@@ -663,7 +766,9 @@ Hide shaded view	隱藏著色視圖
 Hide sketch points	隱藏草圖點
 Hide sketches	隱藏草圖
 Hide threads	隱藏螺紋
+Hide/show hidden edges	隱藏/顯示隱藏邊線
 Hides the drawing's inspection items.	隱藏工程圖的檢查項目。
+Hole size	孔尺寸
 Hole table properties	鑽孔表格屬性
 Hole table properties...	鑽孔表格屬性...
 Hole tables	鑽孔表格
@@ -705,6 +810,7 @@ Indicator	指示符
 Indicator arrowhead	指示符箭頭
 Indicator lines	指示符線條
 Indicator style	指示符樣式
+Input propagation for	輸入項傳遞衍生
 Insert BOM for __name__ ...	插入 __name__ 的材料表…
 Insert DXF or DWG failed: __reason__	插入 DXF 或 DWG 失敗：__reason__
 Insert column left	在左側插入欄
@@ -717,20 +823,25 @@ Insert sheet	插入圖頁
 Insert symbol	插入符號
 Insert view defaults	插入視圖的預設值
 Inserted __n__ entities and __m__ notes from __file__	已從 __file__ 插入 __n__ 個實體和 __m__ 個註解
+Inserted: __name__	已插入：__name__
 Inspection	檢查
 Inspection dimension	檢驗尺寸
 Inspection items	檢驗項目
 Install command line tool	安裝命令列工具
 Install command line tool…	安裝命令列工具…
 Install the noshape command	安裝 noshape 指令
+Instance count must be a whole number	實例數必須為整數
 Instance count:	實例數:
 Instance property	實例屬性
 Insulation	絕緣
 Invalid angle	無效的角度
+Invalid count: __text__	數量無效：__text__
 Invalid depth	無效的深度
 Invalid origin selected. Angle datum target origin must be an arc or circle center.	選取的原點無效。角度基準目標的原點必須是弧或圓的中心。
 Iron	鐵
+Isoparameteric curve	等參數曲線
 Item No.	項目編號
+Item has not changed since its last revision.	項目自上次修訂後未變更。
 Item parsing	項目解析
 J groove	J 形槽
 January	一月
@@ -742,13 +853,17 @@ Join parts or surfaces, cut one from another, or keep only where they overlap.	�
 Joint spacer	接頭墊塊
 July	七月
 June	六月
+Keep	保留
 Keep a part flat on a plane, where it can slide and turn. The first part you select moves, the second stays.	讓零件貼平在基準面上，可在上面滑動和轉動。先選的零件移動，後選的保持不動。
 Keep clicking to chain more lines.	繼續按一下以連續繪製更多直線。
 Keep two parts parallel. They can still slide in any direction and turn while parallel.	讓兩個零件保持平行。它們仍可朝任意方向滑動，並在保持平行下轉動。
 Keep two parts touching at the faces, edges or points you select.	讓兩個零件在您選取的面、邊線或點保持接觸。
 Keeps models upright when they come from a program where Y points up, such as SOLIDWORKS, Creo or Inventor.	對於來自 Y 軸朝上的程式（如 SOLIDWORKS、Creo 或 Inventor）的模型，保持其直立方向。
+Kilogram	公斤
 Label	標籤
 Labels a hole or thread with a dimensional callout.	用尺寸標註為孔或螺紋加上說明。
+Last changed by	上次變更者
+Last changed date	上次變更日期
 Leader	引線
 Leading and trailing zeros	前置零和後置零
 Length leading zeros	長度前置零
@@ -760,6 +875,7 @@ Length precision	長度精度
 Length tolerance leading zeros	長度公差前置零
 Length tolerance trailing zeros	長度公差後置零
 Length trailing zeros	長度後置零
+Length unit:	長度單位:
 Length x Angle	長度 x 角度
 Length x Length	長度 x 長度
 Lengthen a line or curve until it meets the next one. If there is none, it ends where you let go.	延長直線或曲線，直到碰到下一條。若沒有，則在您放開處結束。
@@ -772,10 +888,12 @@ Let searches for published FeatureScript find this version's custom features and
 Lets every Part Studio and Assembly in this workspace use these variables, including new ones. You don't have to insert them one by one.	讓此工作區中的每個 Part Studio 和組合件（包括新建的）都能使用這些變數，無需逐一插入。
 Lets you release the part number again with another type	允許以另一種類型重新發行該零件編號
 Letter (8.50 x 11.00 Inches)	Letter（8.50 x 11.00 英吋）
+Library label	資料庫標籤
 Light or dark	淺色或深色
 Light or dark, as your computer is set.	依電腦的設定顯示淺色或深色。
 Light text on a dark background.	深色背景上的淺色文字。
 Lights up when the design has changed since the last update. Click it to update the views and properties on every sheet.	設計在上次更新後有變更時會亮起。按一下即可更新每張圖頁上的視圖和屬性。
+Limit cone maximum angle	限制錐體最大角度
 Line spacing	行距
 Line style	線條樣式
 Line thickness	線條粗細
@@ -784,12 +902,15 @@ Line-Circle	線-圓
 Line-Line	線-線
 Linear centermark	線性中心符號線
 Linear dimension	線性尺寸
+Linear pattern distance must be positive.	線性陣列距離必須為正。
 Linestyle	線條樣式
 Link a turning mate to a sliding one, like a gear that rolls along a rack.	將轉動結合與滑動結合連動，就像齒輪沿齒條滾動。
 Link two sliding mates: when one slides, the other slides at a set ratio.	連動兩個滑動結合：一個滑動時，另一個依設定的比例滑動。
 Link two turning mates like gears: when one turns, the other turns at a set ratio.	像齒輪一樣連動兩個轉動結合：一個轉動時，另一個依設定的比例轉動。
 Linked	已連結
 List the frame segments with their lengths and properties in a table. You can change the properties of any segment.	以表格列出框架區段及其長度和屬性。可變更任一區段的屬性。
+Liter	公升
+Loading documents…	正在載入文件…
 Location precision	位置精度
 Lock	鎖定
 Lock drawing properties	鎖定工程圖屬性
@@ -797,6 +918,7 @@ Lock parts together so they move as one.	將零件鎖在一起，使它們一起
 Lock sketch geometry in place.	將草圖幾何固定在原位。
 Lock the angle of all jogged dimensions to 45 degrees	將所有凸折尺寸的角度鎖定為 45 度
 Look	外觀
+Loop	循環
 Lower limit	下限
 Lower weld type	下側熔接類型
 Lowercase letters	小寫字母
@@ -830,24 +952,42 @@ Makes a view normal to, in line with or aligned to an axis along a selected edge
 Makes all earlier revisions with the old type obsolete	使舊類型的所有較早修訂版作廢
 Makes an aligned section of a view on the sheet.	為圖頁上的視圖建立旋轉剖面。
 Manual	手動
+Manual entry	手動輸入
 March	三月
 Mark a part as a frame profile, a form tool, a PCB hole or standard content, and give it properties.	將零件標記為框架輪廓、成形工具、PCB 孔或標準內容，並指定屬性。
+Mark revision as re-releasable	將修訂標記為可重新發行
 Mark size	符號大小
+Mass properties	質量屬性
+Mate cannot resolve mate connectors.	結合無法解析結合連接器。
+Mate needs two mate connectors.	結合需要兩個結合連接器。
+Mate overdefines the assembly.	結合使組合件過度定義。
 Material removal prohibited	禁止移除材料
 Material removal required	需要移除材料
+Max index	最大索引
 Maximum / minimum dimension	最大/最小尺寸
 Maximum or minimum dimension	最大或最小尺寸
 May	五月
 Measurements (Projected geometry)	量測值（投影幾何）
 Merge cells	合併儲存格
+Merging	合併
+Merging changes into	將變更合併至
 Meter	公尺
 Meters	公尺
 Midpoints and quad points off	中點和四分點: 關
 Midpoints and quad points on	中點和四分點: 開
+Milliliter	毫升
 Millimeter	公釐
 Millimeters	公釐
 Millimeters (Drawing)	公釐（工程圖）
+Min index	最小索引
+Minimum mate limit should be smaller than maximum limit.	結合的最小限制應小於最大限制。
+Minimum radius: __radius__	最小半徑：__radius__
+Mirror action	鏡射動作
+Mirror strategy…	鏡射策略…
 Missing default tolerances	缺少預設公差
+Mo	一
+Model	模型
+Model space only	僅模型空間
 Model:	模型:
 Move a profile along a path to add or remove material. The profile can twist or change size on the way.	沿路徑移動輪廓，以增加或移除材料。輪廓可在途中扭轉或改變大小。
 Move annotation	移動註記
@@ -856,6 +996,7 @@ Move break	移動斷開
 Move by grip	以掣點移動
 Move cutting line	移動剖切線
 Move detail circle	移動詳細視圖圓
+Move failed: __error__	移動失敗：__error__
 Move from cell to cell with Tab and the other navigation keys.	用 Tab 鍵和其他瀏覽鍵在儲存格之間移動。
 Move image	移動影像
 Move inspection item	移動檢驗項目
@@ -884,26 +1025,42 @@ Multi-sheet	多圖頁
 MultiDirectional	多方向
 Multiple views selected.	已選取多個視圖。
 Must be a number	必須是數字
+Name *	名稱 *
 Name exported files automatically. A rule makes the name from the object's properties.	自動為匯出的檔案命名。規則根據物件的屬性產生名稱。
+Name:	名稱：
+Named position not found.	找不到已命名的位置。
 Named view	具名視圖
 Netting	網格
+Newer version available: __version__	有較新的版本：__version__
 No CAD files available.	沒有可用的 CAD 檔案。
 No CSV files available.	沒有可用的 CSV 檔案。
 No DXF or DWG files available.	沒有可用的 DXF 或 DWG 檔案。
 No JSON files available.	沒有可用的 JSON 檔案。
 No Part Studios available.	沒有可用的 Part Studio。
 No Part Studios in this document.	此文件中沒有 Part Studio。
+No Part Studios with parts.	沒有包含零件的 Part Studio。
 No Variable Studios available.	沒有可用的 Variable Studio。
 No annotation is available for copy	沒有可複製的註記
 No annotations replicated	未仿製任何註記
 No assemblies in this document.	此文件中沒有組合件。
+No assembly	沒有組合件
 No closed profile selected	未選取封閉輪廓
 No closed profile selected.	未選取封閉輪廓。
 No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…	找不到程式設計代理（Claude Code、Codex CLI、Claude Desktop）。請先安裝一個，然後使用「說明 › 連接程式設計代理…」。
 No direction lay	無紋理方向
+No documents with this label.	沒有帶此標籤的文件。
+No documents.	沒有文件。
 No features found.	找不到特徵。
 No image files available.	沒有可用的影像檔案。
+No images in other documents	其他文件中沒有影像
+No images in this document	此文件中沒有影像
+No intersections/projections found with current selections.	目前的選取項目找不到相交/投影。
+No matching labels	沒有相符的標籤
+No material assigned.	沒有指定材料。
+No notifications.	沒有通知。
 No parts or sketches match current search.	沒有符合目前搜尋的零件或草圖。
+No pin	不固定
+No recently opened documents.	沒有最近開啟的文件。
 No released assemblies.	沒有已發行的組合件。
 No released parts.	沒有已發行的零件。
 No sheets to export	沒有可匯出的圖頁
@@ -911,28 +1068,48 @@ No templates for this standard.	此標準沒有範本。
 No templates. Export a drawing as DWT (Store file in a new tab) to make one.	沒有範本。將工程圖匯出為 DWT（將檔案儲存在新頁籤中）即可建立範本。
 No text files available.	沒有可用的文字檔案。
 No tolerances here yet. Add a tolerance type to begin.	還沒有公差。請先加入公差類型。
+No unread notifications.	沒有未讀通知。
 Nominal value	公稱值
 Non 45 degree content	非 45 度內容
 Non 45 degree style	非 45 度樣式
+Non-symmetric	不對稱
+Noshape Assembly	Noshape 組合件
 Noshape Default revision table	Noshape 預設修訂表格
+Noshape Document	Noshape 文件
+Noshape Drawing	Noshape 工程圖
+Noshape File	Noshape 檔案
+Noshape Material Library	Noshape 材料庫
+Noshape Part	Noshape 零件
+Noshape Version	Noshape 版本
+Noshape Workspace	Noshape 工作區
 Noshape can be used from a terminal and by coding agents through its MCP server (noshape mcp).	Noshape 可以在終端機中使用，也可由程式設計代理透過 MCP 伺服器（noshape mcp）使用。
+Noshape default obsoletion workflow	Noshape 預設淘汰工作流程
+Noshape default release workflow	Noshape 預設發行工作流程
+Noshape document	Noshape 文件
+Noshape documents	Noshape 文件
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape 透過這些 ID 尋找輸入 __inputName__ 及其列。
 Noshape finds the input __inputName__ by this ID.	Noshape 透過此 ID 尋找輸入 __inputName__。
+Noshape form tools	Noshape 成形工具
 Noshape frame profiles	Noshape 框架輪廓
+Noshape v__version__ is available	Noshape v__version__ 現已推出
 Noshape was started with NOSHAPE_THEME, which decides the look until the next start without it.	Noshape 啟動時使用了 NOSHAPE_THEME，外觀由它決定，直到下次不帶該設定啟動。
 Not now	暫時不要
 Note color	註解色彩
 Notes	註解
 Nothing matches this search. Try other words, or use the arrow in the search box to search more exactly.	沒有與此搜尋相符的內容。請嘗試其他字詞，或使用搜尋方塊中的箭頭進行更精確的搜尋。
+Nothing selected.	未選取任何項目。
 Nothing to copy	沒有可複製的內容
 Noto Sans ( Note )	Noto Sans（註解）
 November	十一月
 Number:	編號:
 Numbers	數字
 Oblique	斜線
+Observers	觀察者
 Octagon	八邊形
 October	十月
 Offset cut lines	偏移剖切線
+Offset: __value__	偏移：__value__
+One or more explode step instances are suppressed.	一個或多個爆炸步驟實例已抑制。
 Only its properties have changed since its last revision.	自上次修訂以來只有屬性發生變更。
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	自上次修訂以來只有屬性發生變更。公司原則要求新的修訂。
 Open Feature Studio in linked document	在連結的文件中開啟 Feature Studio
@@ -942,9 +1119,13 @@ Orange	橙色
 Order	順序
 Ordinate dimension group	座標尺寸群組
 Ordinate dimensions	座標尺寸
+Other joints	其他接合
 Other shortcuts already use this combination. If you confirm, they stop working.	其他快速鍵已使用此組合。如果確認，它們將失效。
+Ounce	盎司
 Oval	橢圓形
 Override precision/tolerance	覆寫精度/公差
+Overwritten in another variable table.	已在另一個變數表中覆寫。
+Package	包
 Palette	調色盤
 Parallel lines	平行線
 Parallelism	平行度
@@ -973,7 +1154,9 @@ Pick a horizontal or a vertical break.	選取水平或垂直斷裂。
 Pick a part, sheet metal flat pattern, sketch or assembly from this workspace, from a version or from another document.	從此工作區、某個版本或其他文件中選取零件、鈑金展開圖、草圖或組合件。
 Pick a view of the chosen reference.	選取所選參考的一個視圖。
 Pick an end condition.	選取終止形態。
+Pick an origin entity (geometry, an inference point or the assembly origin).	請選取原點圖元（幾何、推斷點或組合件原點）。
 Pick datum or datum target.	選取基準或基準目標。
+Pick geometry or the origin for a mate connector.	請為結合連接器選取幾何或原點。
 Pick the Insert DXF or DWG tool.	選取「插入 DXF 或 DWG」工具。
 Pick the Sketch point tool.	選取草圖點工具。
 Pick the break line style and the gap.	選取斷裂線樣式和間隙。
@@ -981,10 +1164,14 @@ Pick the fixed corner.	選取固定角。
 Pick the order rows are shown in.	選取各列的顯示順序。
 Pick the profile's shape: circle, rectangle, closed spline or closed polygon.	選取輪廓的形狀：圓、矩形、封閉樣條或封閉多邊形。
 Pick the view's scale.	選取視圖的比例。
+Pin column	固定欄
+Pin left	固定在左側
+Pin right	固定在右側
 Pitch scale	螺距比例
 Place an image on a flat or cylindrical face, with the position, size and angle you want.	將影像放到平面或圓柱面上，位置、大小和角度由您設定。
 Place rectangle	放置矩形
 Place the break lines in the view.	在視圖中放置斷裂線。
+Placement type	放置類型
 Places a callout on its own or attached to geometry.	單獨放置標註，或將其附著到幾何。
 Places a centermark, or a pattern of them, at the center of an arc or circle.	在圓弧或圓的中心放置中心符號線或其複製排列。
 Places a custom table.	放置自訂表格。
@@ -1004,7 +1191,9 @@ Places an edge condition symbol (ISO 13715).	放置邊線條件符號 (ISO 13715
 Places an image in the drawing.	在工程圖中放置影像。
 Places the Bill of Materials of an assembly as a table.	以表格形式放置組合件的材料表。
 Places the cut list table of a composite part.	放置複合零件的切割清單表格。
+Planes	平面
 Plastic	塑膠
+Playback type	播放類型
 Plug or Slot joint	塞孔或塞槽熔接
 Point (dot)	點（圓點）
 Point to line dimension	點到線尺寸
@@ -1012,12 +1201,18 @@ Point-Circle	點-圓
 Point-Line	點-線
 Point-Point	點-點
 Polygon	多邊形
+Postprocessing thickness analysis	後處理厚度分析中
+Pound	磅
 Precision: __label__	精度：__label__
 Press Enter to stop placing dimensions.	按 Enter 鍵停止放置尺寸。
 Press Escape to stop.	按 Esc 鍵停止。
+Press Flatten first	請先按「展平」
+Print failed	列印失敗
+Print failed: __error__	列印失敗：__error__
 Print failed: __reason__	列印失敗：__reason__
 Print failed: there isn't enough free disk space.	列印失敗：磁碟可用空間不足。
 Print failed: you don't have permission to write there.	列印失敗：您沒有寫入權限。
+Printing	列印
 Profile (Line)	線輪廓度
 Profile (Surface)	面輪廓度
 Profile created	已建立輪廓
@@ -1026,6 +1221,8 @@ Profile style	輪廓樣式
 Project a curve onto faces, or make the 3D curve that matches two sketches seen from different sides.	將曲線投影到面上，或依據從不同方向看到的兩個草圖建立對應的 3D 曲線。
 Projected views can't be created from detail views	無法從詳細視圖建立投影視圖
 Projection angle	投影角
+Properties could not be read: __error__	無法讀取屬性：__error__
+Properties could not be saved: __error__	無法儲存屬性：__error__
 Properties...	屬性...
 Protuberant	凸起
 Pull a sketch or a flat face straight out to add or remove material. Lines and curves make surfaces or thin walls.	將草圖或平面筆直拉出，以增加或移除材料。直線和曲線會產生曲面或薄壁。
@@ -1038,20 +1235,30 @@ Put the name in quotation marks for an exact match: 	將名稱放在引號中可
 Puts the part at the far end of what is already in the holes of the flat face you selected.	將零件放在所選平面的孔中已有零件的最外端。
 Puts the part right against the flat face you selected. What is already in the hole moves onto it.	將零件緊貼所選平面放置。孔中已有的零件會移到它上面。
 Puts the parts of each Part Studio into one composite part.	將每個 Part Studio 的零件合併為一個複合零件。
+Qty	數量
 Quieter colours and rounder shapes, with panels that float over the model.	色彩更柔和，形狀更圓潤，面板浮在模型上方。
 Radial	徑向
 Radial lines	徑向線
 Radian	弧度
+Radius (__unit__)	半徑（__unit__）
+Radius(__unit__)	半徑(__unit__)
 Ratio to part	與零件的比率
 Ratio to studio	與 Studio 的比率
 Re-attach centerline	重新附著中心線
 Re-attach dimension	重新附著尺寸
+Reciprocate	往復
+Recommended sheet material	建議的板材
+Redo failed: __error__	重做失敗：__error__
 Reference center	參考中心
 Reference line	參考線
 Reference:	參考:
 References to __partStudioName__ break wherever a row of __inputName__ with a changed ID is used.	凡是使用 __inputName__ 中 ID 已變更之列的位置，對 __partStudioName__ 的參考都會中斷。
+Refining thickness analysis	精化厚度分析中
+Regenerating…	正在重新產生…
 Region...	區域...
 Relation: __name__	關係: __name__
+Release page	發行頁面
+Released\n(pending)	已發行\n（待決中）
 Remove all inspection items	移除所有檢驗項目
 Remove columns	移除欄
 Remove crop	移除裁剪
@@ -1069,6 +1276,7 @@ Remove the piece of a line or curve you click, up to where it meets others. If i
 Rename sheet	重新命名圖頁
 Rename view	重新命名視圖
 Rename...	重新命名...
+Rendering…	正在顯示…
 Reorder inspection items	重新排序檢驗項目
 Reorder inspection items...	重新排序檢驗項目...
 Reorder inspection items: click the items in their new order	重新排序檢驗項目: 依新順序按一下各項目
@@ -1083,8 +1291,11 @@ Replace	取代
 Replace...	取代...
 Replicate annotations	仿製註記
 Replicate region	仿製區域
+Required for action Submit	「提交」動作必填
+Reset columns	重設欄
 Reset ordinate	重設座標尺寸
 Reset text position	重設文字位置
+Resetting mates had no effect.	重設結合沒有效果。
 Reshape a curve: simplify it, move its control points, raise its degree or flatten it onto a plane.	重塑曲線：簡化曲線、移動控制點、提高階數，或將其壓平到基準面上。
 Resize	調整大小
 Resize cell	調整儲存格大小
@@ -1094,9 +1305,14 @@ Resize centermark	調整中心符號線大小
 Resize note	調整註解大小
 Resize table	調整表格大小
 Resize...	調整大小...
+Restoring changes into	將變更還原至
+Result: Regeneration complete	結果：重新產生完成
+Results for "__query__"	「__query__」的結果
 Reuse geometry from another Part Studio: parts, surfaces, sketches, curves, planes or mate connectors. It updates when the original changes.	從另一個 Part Studio 帶入零件、草圖、曲面、曲線、基準面或結合連接器。原始內容變更時會隨之更新。
 Reverse	反轉
+Reverse playback	反向播放
 Revert to drawing properties	還原為工程圖屬性
+Review Release: __name__	檢閱發行：__name__
 Revision callout	修訂版標註
 Revision callouts	修訂版標註
 Revision table properties	修訂版表格屬性
@@ -1123,6 +1339,7 @@ Row Below	下方列
 Row height	列高
 Rows	列
 Rows Equally	平均分配列
+Sa	六
 Same as system	與系統相同
 Save where the parts of the assembly stand under a name, so you can go back to that position at any time.	用名稱儲存組合件中零件所在的位置，以便隨時返回該位置。
 Save which parts, subassemblies and mates are shown or hidden, and switch between these views by name.	儲存零件、次組合件和結合的顯示或隱藏狀態，並依名稱切換這些視圖。
@@ -1143,6 +1360,7 @@ Search image files	搜尋影像檔案
 Search parts or sketches	搜尋零件或草圖
 Search results	搜尋結果
 Search text files	搜尋文字檔案
+Search...	搜尋...
 Section	剖面
 Section __label__	剖面 __label__
 Section cut failed: __reason__	剖切失敗：__reason__
@@ -1266,9 +1484,11 @@ Select two points	選取兩個點
 Select two points or edges, or an arc or circle.	選取兩個點或兩條邊，或者一個圓弧或圓。
 Select two straight edges	選取兩條直邊線
 Select views of a common singular part	選取同一個零件的視圖
+Select...	選取...
 Send to back	移到最下層
 Sentence case	句首大寫
 September	九月
+Sequential part number generation	依序產生零件編號
 Set a length, distance, angle or radius.	設定長度、距離、角度或半徑。
 Set a view depth if you want one.	如有需要，可設定視圖深度。
 Set the depth.	設定深度。
@@ -1277,6 +1497,7 @@ Set the properties here that differ between configurations. For one value in all
 Set the text's properties from the menu.	在功能表中設定文字的屬性。
 Set up	設定
 Set up Noshape	設定 Noshape
+Setup	設定
 Shaded view	著色視圖
 Sheet border	圖頁邊框
 Sheet name	圖紙名稱
@@ -1288,9 +1509,13 @@ Sheet reference : __name__	圖頁參考: __name__
 Sheet scale	圖頁比例
 Sheet size	圖頁大小
 Sheet zones	圖頁區域
+Shortcut	快速鍵
 Shorten or extend a curve by a distance, or up to other geometry.	將曲線縮短或延長一段距離，或到其他幾何為止。
 Shortens a view on the sheet by taking out a part of it with a regular break.	用一般斷裂去掉圖頁上視圖的一部分，使其縮短。
 Show Noshape drawing templates	顯示 Noshape 工程圖範本
+Show all composite parts	顯示所有複合零件
+Show all curves	顯示所有曲線
+Show all surfaces	顯示所有曲面
 Show annotations from model	顯示模型中的註記
 Show as diameter	顯示為直徑
 Show as radius	顯示為半徑
@@ -1343,10 +1568,14 @@ Sketch a closed profile, or select one.	繪製一個封閉輪廓，或選取一�
 Sketch driven dimensions color	草圖從動尺寸色彩
 Sketch geometry	草圖幾何
 Small zig zag	小鋸齒形
+Snap: now click the target face or mate connector.	貼齊：現在按一下目標面或結合連接器。
+Soft light	柔光
 Solid fill	實心填滿
 Solid lines	實線
+Sort ascending	遞增排序
 Sort by reference	依參考排序
 Sort by sheet	依圖頁排序
+Sort descending	遞減排序
 Source tab name	來源分頁名稱
 Spin a sketch or a flat face around an axis to add or remove material. Lines and curves make surfaces or thin walls.	將草圖或平面繞軸旋轉，以增加或移除材料。直線和曲線會產生曲面或薄壁。
 Spline point	不規則曲線點
@@ -1375,16 +1604,26 @@ Stamp a shape from the library, such as a louver or a dimple, into sheet metal.	
 Stars	星形
 Start from bottom right	從右下角開始
 Start from top left	從左上角開始
+State *	狀態 *
 Steel	鋼
 Step a sheet metal wall to the side with two opposite bends along a line.	沿一條直線做兩個反向彎折，讓鈑金壁向旁邊錯開。
 Straightness	真直度
 Strikethrough	刪除線
+String	字串
 Structured - Multi level	結構化 - 多層
 Structured - Top level	結構化 - 最上層
 Style:	樣式:
 Styles	樣式
+Su	日
 Subassembly BOM behavior	子組合件在材料表中的行為
+Subassembly BOM behavior *	子組合件在材料表中的行為 *
+Submit requires Approvers	提交需要核准者
+Successfully added export rule with convention: __convention__	成功地以這個慣例加入匯出規則: __convention__
+Successfully removed export rule with convention: __convention__	成功地以這個慣例移除匯出規則: __convention__
+Successfully replicated __n__/__m__ annotations	已成功複製 __n__/__m__ 個註記
+Successfully updated export rule with convention: __convention__	成功地以這個慣例更新匯出規則: __convention__
 Suppress alignment with parent	抑制與父視圖的對齊
+Suppressed	已抑制
 Surface finish	表面加工
 Surface finish symbols	表面加工符號
 Swap parts or subassemblies in this assembly for another one.	將此組合件中的零件或次組合件換成另一個。
@@ -1396,6 +1635,7 @@ Switch to the tab containing __name__	切換到包含 __name__ 的分頁
 Switch to the tab: __name__	切換至頁籤: __name__
 Symmetry	對稱度
 Synchronize breaks from parent	同步父視圖的斷開
+Syntax error in expression.	運算式中有語法錯誤。
 Tab stop alignment: __label__	定位點對齊：__label__
 Table creation failed. For details, open the FeatureScript notices pane and view the table in the Part Studio side pane.	無法建立表格。如需詳細資料，請開啟 FeatureScript 通知窗格，並在 Part Studio 側窗格中檢視表格。
 Table fixed corner	表格固定角落
@@ -1403,6 +1643,8 @@ Table properties	表格屬性
 Table properties...	表格屬性...
 Table: Item No.	表格：項目編號
 Tags	標記
+Tangent edges hidden	相切邊線已隱藏
+Tangent mate needs two entities.	相切結合需要兩個圖元。
 Taper a whole part so it comes out of a mold. Select its edges, its faces or the part itself.	讓整個零件帶有斜度，以便脫模。可選取它的邊線、面或零件本身。
 Target area	目標區域
 Target area:	目標區域:
@@ -1414,15 +1656,21 @@ Text below	下方文字
 Text gap	文字間隙
 Text height	文字高度
 Text justification	文字對正
+Th	四
 The Release candidate is discarded. Its items go back to the state they had before.	發行候選將被捨棄。其中的項目會恢復到之前的狀態。
 The Variable Studio with these tolerances was deleted	包含這些公差的 Variable Studio 已刪除
+The copied instances come from another document.	複製的實例來自另一個文件。
 The document version defining this table could not be opened	無法開啟定義此表格的文件版本
 The edges are parallel	邊線互相平行
 The file can't be read	無法讀取檔案
+The frame profile isn't in the library.	框架輪廓不在資料庫中。
+The image is empty	影像是空的
+The linked document could not be opened.	無法開啟連結的文件。
 The linked document could not be opened: __reason__	無法開啟連結的文件：__reason__
 The look Noshape began with.	Noshape 最初的外觀。
 The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.	檔案將獲得的名稱。寫入 ${propertyName} 可加入屬性。藍色表示有效；紅色表示不存在或未啟用。
 The noshape command runs every operation of the app from a terminal, and its MCP server (noshape mcp) for coding agents.	noshape 指令可在終端機中執行應用程式的所有操作，也可執行供程式設計代理使用的 MCP 伺服器（noshape mcp）。
+The other document's Part Studio has no parts (or could not be read).	另一文件的 Part Studio 沒有零件（或無法讀取）。
 The parent section is not available	父剖面無法使用
 The profile is not on a view	輪廓不在視圖上
 The projection follows the drawing's standard: third angle projection in ANSI, first angle projection in ISO.	投影遵循工程圖的標準：ANSI 為第三角投影，ISO 為第一角投影。
@@ -1439,18 +1687,27 @@ The themes folder can't be opened: you don't have permission to write there.	無
 The view cannot be computed	無法計算該視圖
 The view has no source	該視圖沒有來源
 The view's source is not available	視圖的來源無法使用
+There are no other Variable Studios in this document.	此文件中沒有其他 Variable Studio。
 There is a mistake in the theme	主題中有錯誤：
 There is nothing to export.	沒有可匯出的內容。
 These IDs name the input __inputName__ in FeatureScript. Change them only if a custom feature uses __partStudioName__.	這些 ID 在 FeatureScript 中表示輸入 __inputName__。僅當自訂特徵使用 __partStudioName__ 時才變更。
+These drawings should be updated before creating a version:	建立版本之前應先更新這些工程圖：
+These drawings should be updated before creating a version: __names__	建立版本之前應先更新這些工程圖：__names__
 These properties are set per item for now (select a dimension, note or table).	目前這些屬性需逐項設定（請選取尺寸、註解或表格）。
+These tabs should be updated:	應更新這些標籤：
 Third angle	第三角
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	此 ID 在 FeatureScript 中表示輸入 __inputName__。僅當自訂特徵使用 __partStudioName__ 時才變更。
+This PDF can't be shown: __error__. Download it to open it.	無法顯示此 PDF：__error__。請下載後開啟。
 This Variable Studio has no default tolerances yet	此 Variable Studio 還沒有預設公差
 This field cannot be empty	此欄位不能空白
 This target	此目標
 This template has no Noshape sheet format	此範本沒有 Noshape 圖紙格式
 This template has no drawing properties	此範本沒有工程圖屬性
 This template has no sheet	此範本沒有圖紙
+This version could not be read.	無法讀取此版本。
+This version has no Variable Studios.	此版本沒有 Variable Studio。
+This will delete workspace __name__.	這將刪除工作區 __name__。
+This will permanently delete all items from your trash; you can't undo this action.	這將永久刪除垃圾桶中的所有項目；此動作無法復原。
 Thread style	螺紋樣式
 Threads	螺紋
 Threads (Parts)	螺紋（零件）
@@ -1478,16 +1735,21 @@ Top right	右上
 Top to bottom	由上到下
 Total runout	總偏轉度
 Total sheets	圖紙總數
+Translate failed: cannot write a temporary file	轉換失敗：無法寫入暫存檔
 Trim frame segments where they meet. Earlier groups cut the later ones, or a face cuts them all and the longest piece stays.	在框架區段相交處修剪。較早的群組會切割較晚的群組，或用一個面切割全部並保留最長的一段。
 Trim two crossing surfaces against each other. You can merge them into one.	讓兩個相交曲面互相修剪。可將它們合併為一個。
+Tu	二
 Turn sketch lines into thin walls that strengthen a part. They reach out until they meet it.	將草圖線段變成強化零件的薄壁。它們會一直延伸到碰到零件為止。
 Turn the edge between two sheet metal walls into a bend or an open seam.	將兩個鈑金壁之間的邊線改為彎折或開放接縫。
+Two width mate connectors are required.	需要兩個寬度結合連接器。
 Type and style text in the cell that is active.	在作用中的儲存格輸入文字並設定樣式。
 U groove	U 形槽
 Unbreak dimension	取消斷開尺寸線
+Unchecked	未勾選
 Undefined	未定義
 Underline	底線
 Underline overridden dimensions	為已覆寫的尺寸加底線
+Undo failed: __error__	復原失敗：__error__
 Unfilled	空心
 Units and precision	單位和精度
 Unlocked	已解除鎖定
@@ -1500,14 +1762,19 @@ Unsplit cut list table	取消分割切割清單表格
 Unsplit hole table	取消分割鑽孔表格
 Unsplit table	取消分割表格
 Unsuppress alignment with parent	取消抑制與父視圖的對齊
+Up	向上
 Up bend lines	向上彎折線
 Up to geometry	直到幾何
 Update every linked part to its latest version or revision. Pinned ones stay as they are.	將所有連結的零件更新到最新版本或修訂版。已釘選的維持不變。
 Update from this workspace	從此工作區更新
 Update linked document...	更新連結的文件...
 Update properties from a template...	從範本更新屬性...
+Updates	更新
 Updating	正在更新
 Updating drawing…	正在更新工程圖…
+Upload image	上傳影像
+Uploaded __when__	已上傳 __when__
+Uploaded · Translated · Post-processing done · Created __file__	已上傳 · 已轉換 · 後處理完成 · 已建立 __file__
 Upper limit	上限
 Upper weld type	上側熔接類型
 Uppercase letters	大寫字母
@@ -1518,7 +1785,11 @@ Use view geometry	使用視圖幾何
 User name	使用者名稱
 V flare groove	喇叭 V 形槽
 V groove	V 形槽
+Values	值
+Values, separated by commas	值，以逗號分隔
 Variables hold values that sketches and features can share.	變數保存草圖和特徵可以共用的值。
+Versions and history of __name__	__name__ 的版本與歷程
+Versions are view only. Viewing __version__	版本是唯檢視的。正在檢視 __version__
 Vertical alignment	垂直對齊
 Vertical cut line	垂直剖切線
 Vertical padding	垂直邊距
@@ -1550,7 +1821,9 @@ Views could not be copied between workspaces.	無法在工作區之間複製視�
 Virtual sharps	虛擬交角
 Visible edges	可見邊線
 Visible rows	可見列
+We	三
 Weld symbols	熔接符號
+What's new in Noshape __version__	Noshape __version__ 的新功能
 When the model's geometry changes, the broken view follows.	模型的幾何變更時，斷裂視圖會隨之變更。
 When the model's geometry changes, the detail view follows.	模型的幾何變更時，詳細視圖會隨之變更。
 Whoever creates a Release candidate chooses its approvers and its observers. Observers are told about each step and are optional; the settings decide whether approvers are.	建立發行候選的人選擇其核准者和觀察者。觀察者會收到每個步驟的通知，且為選用；核准者是否為選用由設定決定。
@@ -1558,22 +1831,33 @@ Whole guide	完整指南
 Width × height	寬 × 高
 Wood	木材
 Working…	處理中…
+Workspace protection for	工作區保護：
+Workspace protection for __name__	工作區保護：__name__
+Workspace protections…	工作區保護…
 Workspace:	工作區:
 Wrap a sketch or a face around a cylinder or cone. It can add or remove material, make a surface or split the face.	將草圖或面包覆到圓柱或圓錐上。可增加或移除材料、產生曲面或分割面。
 X direction	X 方向
+X distance	X 距離
 X position	X 位置
 Y direction	Y 方向
+Y distance	Y 距離
 Y position	Y 位置
 Yard	碼
 Yards	碼
 You created this release, so you can reject it now without waiting for the other approvers.	此發行由您建立，因此您可以立即拒絕它，無需等待其他核准者。
 Your company requires approvers. As an administrator you can release without them.	您的公司要求有核准者。身為管理員，您可以不經核准直接發行。
+Z angle	Z 角度
+Z distance	Z 距離
 Zig zag	鋸齒形
 Zigzag	鋸齒形
 Zinc	鋅
 Zones	區域
 Zoom to sheet	縮放至圖頁
+__clock__ Today	今天 __clock__
+__clock__ Yesterday	昨天 __clock__
+__count__ changes since the last version.	自上一版本以來有 __count__ 項變更。
 __count__ dangling annotation(s)	__count__ 個註記缺少參照
+__count__ items have been restored.	已還原 __count__ 個項目。
 __fileName__ could not be exported: __reason__	無法匯出 __fileName__: __reason__
 __fileName__ was exported successfully.	已成功匯出 __fileName__。
 __file__ could not be exported: __reason__	無法匯出 __file__：__reason__
@@ -1593,13 +1877,51 @@ __n__ changes since the last version.	自上一個版本以來有 __n__ 項變�
 __n__ content comes from the model	__n__ 的內容來自模型
 __n__ inspection items added	已新增 __n__ 個檢驗項目
 __n__ of __m__ MBD requirements are not yet visible in any drawing view.	__m__ 個 MBD 需求中有 __n__ 個尚未顯示在任何工程圖視圖中。
+__name__ (Inactive: __reason__)	__name__（非作用中：__reason__）
 __name__ (Parent)	__name__（父項）
 __name__ (Sheet)	__name__（圖紙）
 __name__ (all parts)	__name__（所有零件）
+__name__ copied.	已複製 __name__。
+__name__ could not be updated: __error__	無法更新 __name__：__error__
+__name__ has warning: __warning__	__name__ 有警告：__warning__
+__name__ was exported, but __gaps__	__name__ 已匯出，但 __gaps__
+__name__: Close the document's window before changing its properties	__name__：變更文件屬性前請先關閉其視窗
+__name__: Close the document's window before moving it	__name__：移動文件前請先關閉其視窗
+__name__: Close the document's window before moving it to the trash	__name__：將文件移至垃圾桶前請先關閉其視窗
+__name__: __missing__ missing selection(s).	__name__：缺少 __missing__ 個選取項目。
+__names__ could not be read: no answer from the file system in __seconds__ s	無法讀取 __names__：檔案系統在 __seconds__ 秒內沒有回應
+__numberOfParts__ coarse parts	__numberOfParts__ 個零件，粗糙
+__numberOfParts__ fine parts	__numberOfParts__ 個零件，精細
+__numberOfParts__ medium parts	__numberOfParts__ 個零件，中等
+__numberOfParts__ parts	__numberOfParts__ 個零件
+__numberOfParts__ very fine parts	__numberOfParts__ 個零件，非常精細
+__numberOfSymbols__ symbols	__numberOfSymbols__ 個符號
+__toolLabel__ help	__toolLabel__說明
+__viewName__ : entity	__viewName__：圖元
+angle	角度
+area	面積
+beta	測試版
+button, or follow the self-paced courses in the	按鈕，或學習自訂進度課程，位於
 checking…	檢查中…
 computing views…	正在計算視圖…
+cone angle	錐角
 connected	已連接
 connecting…	連接中…
+deleted feature	已刪除的特徵
+has been restored.	已還原。
 installing…	安裝中…
+length	長度
 not connected	未連接
 not installed	未安裝
+number	數字
+required?	是否需要？
+the file data is damaged	檔案資料已損毀
+the folder no longer exists.	資料夾已不存在。
+there isn't enough free disk space.	磁碟可用空間不足。
+to navigate	導覽
+to open	開啟
+used in Noshape.	（用於 Noshape）
+volume	體積
+… __n__ more lines (Download for the whole file)	… 還有 __n__ 行（下載以檢視整個檔案）
+… __n__ more pages (Download for the whole file)	… 還有 __n__ 頁（下載以檢視整個檔案）
+… __n__ more rows (Download for the whole file)	… 還有 __n__ 列（下載以檢視整個檔案）
