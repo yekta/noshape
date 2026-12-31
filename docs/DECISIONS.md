@@ -996,9 +996,12 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
 - **SHELL-NEW-WAY-FALLS-BACK (lead, 2026-12-31).** Where the Shell stack's new way builds a body that misses a wall or leaves a fin, that body isn't used: the feature gives what main gives today (its body or its refusal). draft-pool-b184's face (-60, -3.95, 10.441) stays refused until SHELL-TANGENT-OPENING-BESIDE-A-STEP is cured. By a check that holds for any part, never by a document's name. A Shell refused both before and after may take 20 % or 0.3 s longer, whichever is more; the extra tries get a work limit for that, which may not lose a Shell the stack newly builds. 0.4.126 doesn't wait for the Shell stack.
 - **FILLET-SOCKET-WALL-MAY-REFUSE (lead, 2026-12-31).** In 0.4.126 only, a 1 mm Fillet on one wall of the hexagon socket in c2-config-parts-screws' last tab
   (faces (1.299, -0.75, 2.912) and (-1.299, 0.75, 2.912), with and without tangent propagation) may go from Ok to Error: 0.4.124's Ok is a wrong body
-  (four flat stubs at the socket's corners). These four picks only; "never Ok to Error" stands for everything else. FILLET-SOCKET-WALL-ROUND (core) is a P1
+  (four flat stubs at the socket's corners). The socket's other four walls, (-1.299, -0.75), (1.299, 0.75), (0, -1.5) and (0, 1.5) at z 2.912, count the same: twelve picks in all. These only; "never Ok to Error" stands for everything else. FILLET-SOCKET-WALL-ROUND (core) is a P1
   for 0.4.127 if live builds the round, a P2 if live refuses it too.
 - **FILLET-DRAFTED-TOP-MAY-REFUSE (lead, 2026-12-31).** In 0.4.126 only: (a) c2-housing-draft, a 1 mm Fillet on the face (-12.36, 13.2115, 1.779), with and
   without tangent propagation, may go from Ok to Error (0.4.124 left a picked 8 mm edge sharp; FILLET-TOP-BETWEEN-DRAFTED-WALLS, core). (b) The same pick on the
   other three corners may change its body if the new volume is nearer the exact one than 0.4.124's; a corner where it isn't keeps 0.4.124's result.
-  (c) The four picks of FILLET-SOCKET-WALL-MAY-REFUSE may take up to 2.5 s longer than 0.4.124 to refuse; 0.4.127 brings that down with the cure.
+  (c) The twelve picks of FILLET-SOCKET-WALL-MAY-REFUSE may take up to 2.5 s longer than 0.4.124 to refuse; 0.4.127 brings that down with the cure.
+- **FILLET-RUNS-ON-UNPICKED-EDGE (lead, 2026-12-31).** Not accepted: draft-pool-hang-2133's and -b184's 1 mm Fillet on the edge (0, 40.228, 21.33) and the small
+  face beside it (1.143, 40.857), propagation off, which 0.4.124 builds right and core-second builds wrong (the round takes the next, unpicked edge too). core-second
+  lands only with the cure. If live rounds that next edge too on the made-up block, the new body is right and this falls away.
