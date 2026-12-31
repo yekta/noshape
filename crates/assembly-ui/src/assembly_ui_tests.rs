@@ -2249,6 +2249,80 @@ fn a_replicates_copy_keeps_the_number_of_its_first_pick(cx: &mut TestAppContext)
     }
 }
 
+/// Live hm1228-rp517-partstwo and -partsx: with Match faces in parts the copies on the part picked first are numbered first,
+/// and a part taken out again keeps the numbers of all its copies.
+#[gpui::test]
+fn a_part_taken_out_of_a_replicate_keeps_its_copies_numbers(cx: &mut TestAppContext) {
+    use noshape_model::assembly::{Assembly, ScopeEntity};
+    /// Its picks (0, 1: Part 1 <2> and <3>, two matching faces each), and the copies left at the end: the part each is on.
+    type Run = (&'static str, &'static [&'static [usize]], &'static [(usize, &'static str)]);
+    let runs: [Run; 3] = [
+        ("two", &[&[0], &[0, 1]], &[(0, "Part 2 <2>"), (0, "Part 2 <3>"), (1, "Part 2 <4>"), (1, "Part 2 <5>")]),
+        ("turned", &[&[1], &[1, 0]], &[(0, "Part 2 <4>"), (0, "Part 2 <5>"), (1, "Part 2 <2>"), (1, "Part 2 <3>")]),
+        ("out", &[&[0], &[0, 1], &[1]], &[(1, "Part 2 <4>"), (1, "Part 2 <5>")]),
+    ];
+    for (run, picks, want) in runs {
+        let path = two_parts_document(cx, &format!("replicate-part-numbers-{run}"), |ctx| {
+            let face = |ctx: &mut Ctx, instance: &str, z: f64| call(ctx, "assembly_entities", json!({ "tab": "Assembly 1", "instance": instance, "kind": "faces", "normal": [0, 0, z] }))["faces"][0]["id"].clone();
+            let (top, bottom) = (face(ctx, "Part 1 <1>", 1.0), face(ctx, "Part 2 <1>", -1.0));
+            for _ in 0..2 {
+                call(ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": "Part 1" }));
+            }
+            call(ctx, "assembly_mate", json!({ "tab": "Assembly 1", "type": "fastened", "a": { "instance": "Part 2 <1>", "entity": bottom }, "b": { "instance": "Part 1 <1>", "entity": top } }));
+        });
+        let (window, view) = open_assembly_with_front(cx, &path);
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let asm = v.assembly(cx).unwrap().clone();
+                let id = |name: &str| asm.instances.iter().find(|i| i.name == name).unwrap().id;
+                let (seed, parts) = (id("Part 2 <1>"), [id("Part 1 <2>"), id("Part 1 <3>")]);
+                v.open_pattern(super::panels::PatternDialogKind::Replicate, w, cx);
+                let p = v.pattern.as_mut().unwrap();
+                p.seeds = vec![seed];
+                p.mate = Some(asm.mates[0].id);
+                for picked in picks {
+                    v.pattern.as_mut().unwrap().scope_refs = picked.iter().map(|i| ScopeEntity { instance: parts[*i], path: Vec::new(), entity: None }).collect();
+                    v.update_pattern_preview(cx);
+                }
+                let named = |asm: &Assembly| {
+                    let on = |g: &noshape_model::assembly::PatternInstance| parts.iter().position(|p| g.target.as_ref().is_some_and(|t| t.instance == *p)).expect("a picked part");
+                    let mut copies: Vec<(usize, String)> = asm.patterns[0].generated.iter().map(|g| (on(g), asm.instance(g.instance).unwrap().name.clone())).collect();
+                    copies.sort();
+                    copies
+                };
+                let want: Vec<(usize, String)> = want.iter().map(|(i, n)| (*i, n.to_string())).collect();
+                assert_eq!(named(&v.effective(cx).unwrap().0), want, "{run}: the preview's copies");
+                v.accept_pattern(cx);
+                assert_eq!(named(v.assembly(cx).unwrap()), want, "{run}: the copies made");
+            })
+        })
+        .unwrap();
+    }
+}
+
+/// The op numbers the copies as the dialog does: the part named first comes first.
+#[gpui::test]
+fn a_replicate_op_numbers_the_first_parts_copies_first(cx: &mut TestAppContext) {
+    let mut names = Vec::new();
+    two_parts_document(cx, "replicate-op-numbers", |ctx| {
+        let face = |ctx: &mut Ctx, instance: &str, z: f64| call(ctx, "assembly_entities", json!({ "tab": "Assembly 1", "instance": instance, "kind": "faces", "normal": [0, 0, z] }))["faces"][0]["id"].clone();
+        let (top, bottom) = (face(ctx, "Part 1 <1>", 1.0), face(ctx, "Part 2 <1>", -1.0));
+        for _ in 0..2 {
+            call(ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": "Part 1" }));
+        }
+        call(ctx, "assembly_mate", json!({ "tab": "Assembly 1", "type": "fastened", "a": { "instance": "Part 2 <1>", "entity": bottom }, "b": { "instance": "Part 1 <1>", "entity": top } }));
+        let scope = json!([{ "instance": "Part 1 <3>" }, { "instance": "Part 1 <2>" }]);
+        call(ctx, "assembly_pattern", json!({ "tab": "Assembly 1", "kind": "replicate", "seeds": ["Part 2 <1>"], "scope_refs": scope }));
+        let doc = &ctx.doc(None).unwrap().session.doc;
+        let noshape_model::TabContent::Assembly(asm) = &doc.tab(noshape_ops::doc::find_tab(doc, "Assembly 1").unwrap()).unwrap().content else { unreachable!() };
+        let name = |id| asm.instance(id).unwrap().name.clone();
+        names = asm.patterns[0].generated.iter().map(|g| (name(g.target.as_ref().unwrap().instance), name(g.instance))).collect();
+        names.sort();
+    });
+    let want = [("Part 1 <2>", "Part 2 <4>"), ("Part 1 <2>", "Part 2 <5>"), ("Part 1 <3>", "Part 2 <2>"), ("Part 1 <3>", "Part 2 <3>")];
+    assert_eq!(names, want.map(|(a, b)| (a.to_string(), b.to_string())));
+}
+
 /// Live rp133-reedit-individual s26: a re-edited Replicate whose scope is cleared (another match mode) shows no copies.
 #[gpui::test]
 fn a_reedited_replicate_without_its_scope_previews_no_copies(cx: &mut TestAppContext) {
