@@ -3987,6 +3987,89 @@ fn a_placed_custom_table_is_listed_with_the_annotations(cx: &mut TestAppContext)
     assert!(anns.as_array().is_some_and(|a| a.iter().any(|x| x["kind"] == "table")), "{anns}");
 }
 
+/// A custom table with a row for each part's height ("H10"); its Part Studio's block is 10 mm high, 15 with Size: Large.
+fn heights_table(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<DrawingEditor>) {
+    const FS: &str = r#"FeatureScript 3095;
+import(path : "onshape/std/geometry.fs", version : "3095.0");
+annotation { "Table Type Name" : "Part heights" }
+export const partHeights = defineTable(function(context is Context, definition is map) returns Table
+    precondition
+    {
+    }
+    {
+        const columns = [tableColumnDefinition("height", "Height")];
+        var rows = [];
+        for (var body in evaluateQuery(context, qAllModifiableSolidBodies()))
+        {
+            const bounds = evBox3d(context, { "topology" : body, "tight" : true });
+            rows = append(rows, tableRow({ "height" : "H" ~ round((bounds.maxCorner[2] - bounds.minCorner[2]) / millimeter) }));
+        }
+        return table("Heights", columns, rows);
+    });
+"#;
+    SUGGESTED.set(true);
+    SETUP.set(Some(|ctx, drawing| {
+        let studio = "Part Studio 1";
+        call(ctx, "config_add_input", json!({ "tab": studio, "kind": "list", "name": "Size" }));
+        call(ctx, "config_add_option", json!({ "tab": studio, "input": "Size", "name": "Large" }));
+        call(ctx, "config_configure", json!({ "tab": studio, "feature": "Extrude 1", "param": "depth", "input": "Size" }));
+        for (size, depth) in [("Default", "10 mm"), ("Large", "15 mm")] {
+            call(ctx, "config_set_value", json!({ "tab": studio, "feature": "Extrude 1", "param": "depth", "configuration": size, "value": depth }));
+        }
+        call(ctx, "tab_create", json!({ "kind": "featurestudio" }));
+        call(ctx, "featurestudio_edit", json!({ "source": FS }));
+        call(ctx, "featurestudio_commit", json!({}));
+        call(ctx, "drawing_custom_table", json!({ "drawing": drawing, "table": "Part heights", "position": [250, 200] }));
+    }));
+    let (window, editor) = drawing(cx, name);
+    real_sheet(cx, window, &editor);
+    (window, editor)
+}
+
+/// What the first custom table's cell reads: `want` as soon as it does, else what it reads after 8 s.
+fn height_read(cx: &mut TestAppContext, window: AnyWindowHandle, editor: &Entity<DrawingEditor>, want: &str) -> String {
+    let mut cell = String::new();
+    for _ in 0..1500 {
+        geometry_in(cx, window, editor);
+        cell = cx.update(|cx| {
+            let e = editor.read(cx);
+            let key = noshape_model::drawing::tables::custom_table_keys(&e.drawing).into_iter().next()?;
+            let read = e.info.custom_tables.get(&key)?;
+            Some(read.as_ref().as_ref().ok()?.first()?.rows.first()?.text("height").to_string())
+        }).unwrap_or_default();
+        if cell == want {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    cell
+}
+
+/// Undo of a custom table's deletion, or of its other configuration, brings its cells back too: they were computed
+/// before and not again.
+#[gpui::test]
+fn undo_brings_a_custom_tables_cells_back(cx: &mut TestAppContext) {
+    let (window, editor) = heights_table(cx, "table-cells-undo");
+    let doc = cx.update(|cx| editor.read(cx).doc.clone());
+    assert_eq!(height_read(cx, window, &editor, "H10"), "H10");
+    let table = cx.update(|cx| editor.read(cx).current_sheet().tables[0].id);
+    cx.update(|cx| editor.update(cx, |e, cx| {
+        e.selection = vec![crate::drawing_view::Sel::Table(table)];
+        e.delete_selection(cx);
+    }));
+    draw(cx, window);
+    assert!(cx.update(|cx| editor.read(cx).current_sheet().tables.is_empty()), "deleted");
+    cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
+    assert_eq!(height_read(cx, window, &editor, "H10"), "H10", "the deletion undone");
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_table_change_config(table, w, cx))).unwrap();
+    draw(cx, window);
+    pick(cx, window, "change-config-dd-0", "Large");
+    press(cx, window, "change-config-ok");
+    assert_eq!(height_read(cx, window, &editor, "H15"), "H15", "Large");
+    cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
+    assert_eq!(height_read(cx, window, &editor, "H10"), "H10", "the other configuration undone");
+}
+
 #[gpui::test]
 fn a_custom_tables_change_configuration_stores_the_values(cx: &mut TestAppContext) {
     use noshape_model::drawing::{Table, TableKind};
