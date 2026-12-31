@@ -552,7 +552,7 @@ fn rows() -> Vec<Row> {
         } },
         Row { id: "features / rows 26 px apart, filled 24 px high", live: "selected, related and hovered rows 24 px high, 26 px apart (live2 hm1221-userflow4 s16, and every list fill in the feel and asm shots)", gap: false, check: |l, cx| {
             let (a, b) = (l.bounds(cx, "feature:Extrude 1").ok_or("no Extrude 1")?, l.bounds(cx, "feature:Sketch 2").ok_or("no Sketch 2")?);
-            expect((f32::from(b.top() - a.top()), f32::from(a.size.height)), (26., 24.), "(pitch, band)")
+            expect((f32::from(b.top() - a.top()), f32::from(a.size.height)), by_look((26., 24.), (32., 32.)), "(pitch, band)")
         } },
         Row { id: "parts / rows 26 px apart, the clicked row keeps its tooltip", live: "Part 1 and Part 2 26 px apart (24 px band); a click on Part 1 leaves its 'Part 1' tooltip shown (qa wf23b 17 s11)", gap: false, check: |l, cx| {
             let (a, b) = (l.bounds(cx, "part-band:Part 1").ok_or("no Part 1")?, l.bounds(cx, "part-band:Part 2").ok_or("no Part 2")?);
@@ -1537,7 +1537,7 @@ fn rows() -> Vec<Row> {
             let d = l.bounds(cx, "feature-dialog").ok_or("no dialog")?;
             let row = l.bounds(cx, "feature:Extrude 1").ok_or("no row")?;
             let (w, left_of) = (f32::from(d.size.width).round(), d.origin.x > row.origin.x + row.size.width);
-            expect((w, left_of), (220., true), "(width, right of the list)")
+            expect((w, left_of), (by_look(220., noshape_ui::t().form.width), true), "(width, right of the list)")
         } },
         Row { id: "undo / a rename is one step, no toast", live: "Fin -> Fin2 then Ctrl+Z: Fin again; nothing but the change and Undo / Redo's state (live2 doc-level-1117 2)", gap: false, check: |l, cx| {
             rename(l, cx, "Extrude 1");
@@ -2275,7 +2275,10 @@ fn a_list_scrolled_under_a_still_drag_drops_at_its_line(cx: &mut TestAppContext)
     }
     let features: Vec<serde_json::Value> = (1..=60).map(|n| serde_json::json!({ "type": "newSketch", "name": format!("Sketch {n}"), "plane": "Top", "shapes": [{ "corner_rectangle": [[0.0, 0.0], [10.0, 10.0]] }] })).collect();
     let (window, view) = part_studio_from(cx, "fl-autoscroll", Some(serde_json::json!({ "units": "mm", "features": features })));
+    // (Room for Sketch 10 above the parts.)
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1200.), px(by_look(800., 1100.))));
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
     draw(cx, window);
     let l = List { window, view };
     let (from, to) = (l.at(cx, "feature:Sketch 2"), l.at_y(cx, "feature:Sketch 10", 6.));

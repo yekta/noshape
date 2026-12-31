@@ -614,6 +614,9 @@ fn a_dimension_click_on_a_fix_tile_takes_the_tile(cx: &mut TestAppContext) {
 /// plate never does. The lines' places are from the text's middle.
 #[gpui::test]
 fn a_dimensions_value_gives_way_to_a_line_past_its_plate(cx: &mut TestAppContext) {
+    if !in_classics_view_in_both_looks(module_path!(), "a_dimensions_value_gives_way_to_a_line_past_its_plate") {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let (window, view) = sketch_with(cx, "value-plate", Tool::Line);

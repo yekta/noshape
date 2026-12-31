@@ -478,6 +478,7 @@ fn a_sweep_over_the_list_or_the_toolbar_leaves_only_the_resting_ones_tooltip(cx:
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1400.), px(by_look(1200., 1400.))));
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     draw(cx, window);
+    draw(cx, window);
     let place = |cx: &mut TestAppContext, sel: String| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(sel.into_boxed_str())).map(|b| b.center());
     let off = point(px(700.), px(500.));
     let rows: Vec<_> = (1..=12).map(|n| (place(cx, format!("feature:Plane {n}")).expect("its row"), format!("Plane {n}"))).collect();

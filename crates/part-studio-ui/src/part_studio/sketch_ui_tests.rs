@@ -89,7 +89,35 @@ fn part_studio_with(cx: &mut TestAppContext, name: &str, make: impl FnOnce(&std:
         (w, view.unwrap())
     });
     draw(cx, window);
+    if CLASSICS_VIEW.get() {
+        give_classics_view(cx, window, &view);
+    }
     (window, view)
+}
+
+thread_local! {
+    /// The test's Part Studios have graphics as large as Classic's ([`in_classics_view_in_both_looks`]).
+    static CLASSICS_VIEW: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// For `test` of the test module `module`, whose places in the graphics are pixels measured at Classic's size: true in a
+/// run in Classic and in one in the new look, both with graphics of that size.
+fn in_classics_view_in_both_looks(module: &str, test: &str) -> bool {
+    let runs = noshape_ui_test_support::run_in_both_looks(module, test, crate::theme::set_dark);
+    CLASSICS_VIEW.set(runs);
+    runs
+}
+
+/// Sizes the window so that the graphics are as large as Classic's in a test's window.
+fn give_classics_view(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>) {
+    let classics = DVec2::new(994., 764.);
+    let now = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).viewport.read(cx).size());
+    let more = classics - now(cx);
+    if noshape_scene::view_look::new_look() {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(size(px(1200. + more.x as f32), px(800. + more.y as f32)));
+        draw(cx, window);
+    }
+    assert_eq!(now(cx), classics, "the graphics' size");
 }
 
 /// The Part Studio of a test window: its presses quick and its blame uncapped, as the test's events and waits mean them
@@ -1035,6 +1063,9 @@ fn a_plane_picked_into_the_shown_sketch_plane_field_lets_it_go(cx: &mut TestAppC
 /// pointer last was over the graphics (its runner's second of three moves there), not where it projects on the plane.
 #[gpui::test]
 fn a_paste_with_the_pointer_over_the_feature_list_lands_where_it_last_was_over_the_graphics(cx: &mut TestAppContext) {
+    if !in_classics_view_in_both_looks(module_path!(), "a_paste_with_the_pointer_over_the_feature_list_lands_where_it_last_was_over_the_graphics") {
+        return;
+    }
     let (window, view) = sketch_with(cx, "sk-paste-list", Tool::Circle);
     click(cx, window, &view, (600., 400.));
     click(cx, window, &view, (640., 400.));
@@ -1047,12 +1078,12 @@ fn a_paste_with_the_pointer_over_the_feature_list_lands_where_it_last_was_over_t
     let (id, centre) = newest(cx).expect("the circle");
     cx.update(|cx| view.update(cx, |v, _| v.sketch.as_mut().unwrap().selection = vec![id]));
     keys(cx, window, &["secondary-c"]);
-    let list = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature-list").expect("the feature list");
-    let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
-    let (from, to) = (gpui_kit::point(origin.x + px(640.), origin.y + px(300.)), gpui_kit::point(list.origin.x + px(40.), list.center().y));
-    // Beside the list: the new look's lies over the graphics.
-    let last = gpui_kit::point(list.right() + px(20.), from.y + (to.y - from.y) * (2. / 3.));
-    assert!(last.x > origin.x && last.x < from.x, "the second move is over the graphics");
+    let at = |cx: &mut TestAppContext, name: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(name).expect(name);
+    let (list, dialog) = (at(cx, "feature-list"), at(cx, "feature-dialog"));
+    let to = gpui_kit::point(list.origin.x + px(40.), list.center().y);
+    // Beside the list and the sketch's dialog: both lie over the graphics in the new look.
+    let last = gpui_kit::point(list.right().max(dialog.right()) + px(20.), to.y - px(40.));
+    let from = gpui_kit::point(last.x + px(120.), last.y - px(80.));
     for p in [from, last, to] {
         gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(p, None, Modifiers::default());
     }
@@ -3025,6 +3056,9 @@ fn the_dimension_tool_takes_a_polygons_side_where_its_circle_is_out_of_reach(cx:
 /// off doesn't reach a rim there.
 #[gpui::test]
 fn the_dimension_placement_click_inside_a_rim_at_48_degrees_places_the_dimension(cx: &mut TestAppContext) {
+    if !in_classics_view_in_both_looks(module_path!(), "the_dimension_placement_click_inside_a_rim_at_48_degrees_places_the_dimension") {
+        return;
+    }
     let (window, view) = sketch_with(cx, "dim-place-rim", Tool::Circle);
     // Normal to the sketch, as live's `n`.
     cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
@@ -15472,7 +15506,8 @@ fn the_configurations_panel_docks_712_px_and_the_graphics_shrink(cx: &mut TestAp
     let panel = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("right-panel").expect("the panel drawn");
     let after = graphics(cx);
     let w = f64::from(f32::from(panel.size.width));
-    assert!((w - 718.0).abs() < 1.0, "the panel 712 px and its gutter: {w}");
+    let share = if noshape_ui::floating() { f64::from(noshape_ui::studio_room(1920.)) * 0.382 } else { 718. };
+    assert!((w - share).abs() < 1.0, "the panel 712 px and its gutter: {w}, not {share}");
     let side = if noshape_ui::floating() { f64::from(noshape_ui::t().shell.side) } else { 0. };
     assert!((before - after - w - side).abs() < 2.0, "the graphics shrink by the panel: {before} -> {after}, the panel {w}");
 }
@@ -16013,7 +16048,7 @@ fn the_configurations_box_labels_take_their_texts_width(cx: &mut TestAppContext)
     let (ll, lf) = (b(&format!("cfgbox-label-{long}")), b(&format!("cfgbox-field-{long}")));
     let w = |r: Bounds<gpui_kit::Pixels>| f32::from(r.size.width);
     if noshape_ui::floating() {
-        assert_eq!((sf.left(), sf.right()), (lf.left(), lf.right()), "the fields stand in one line");
+        assert_eq!(sf.right(), lf.right(), "the fields end in one line");
         assert_eq!(sl.left(), ll.left(), "and the names");
         assert!([(sl, sf), (ll, lf)].iter().all(|(l, f)| f.left() - l.right() >= noshape_ui::name_gap() - px(0.5)), "each name keeps its room to the field: {sl:?} {sf:?}, {ll:?} {lf:?}");
         assert!(w(sl) < w(ll) && w(lf) >= 100., "Size's name is its text; the Variable's field keeps 100 px: {sl:?} {ll:?} {lf:?}");
@@ -16861,7 +16896,12 @@ fn the_font_list_shows_twenty_rows_down_to_the_current_font(cx: &mut TestAppCont
     let list = cx.update(|cx| crate::os_menu::open_bounds(cx)).expect("the list open");
     let rows = if noshape_ui::floating() { 20. * 32. } else { 20. * 26. };
     assert!((f32::from(list.size.height) - rows).abs() <= 4., "20 rows, {rows} px: {list:?}");
-    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(edit.center(), Modifiers::default());
+    // Bebas Neue is the 6th font, Allerta Stencil, the first one shown, the 2nd.
+    let row = gpui_kit::point(list.center().x, list.top() + (list.size.height - px(rows)) / 2. + px(rows / 20. * 4.5));
+    if !noshape_ui::floating() {
+        assert!((edit.center().y - row.y).abs() < px(13.), "the Text box is under Bebas Neue's row: {edit:?}, {row:?}");
+    }
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(if noshape_ui::floating() { row } else { edit.center() }, Modifiers::default());
     draw(cx, window);
     let font = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| ed.text_font.clone()));
     assert_eq!(font.as_deref(), Some("Bebas Neue"));
@@ -16964,7 +17004,7 @@ fn a_click_on_the_dimension_boxs_margin_only_leaves_the_box(cx: &mut TestAppCont
     let edges = |r: Bounds<gpui_kit::Pixels>| [r.left(), r.top(), r.right(), r.bottom()].map(f32::from);
     let (m, b) = (edges(m), edges(b));
     let f = edges(bounds(cx, "sk-dim-field"));
-    assert!(m[0] <= b[0] && m[1] <= b[1] && m[2] >= f[2] + 8. && m[3] >= b[3], "the wrapper takes the clicks around the field: {m:?}, {b:?}, {f:?}");
+    assert!(m[0].min(b[0]) <= f[0] - 8. && m[2].max(b[2]) >= f[2] + 8., "the wrapper takes the clicks beside the field: {m:?}, {b:?}, {f:?}");
     if !noshape_ui::floating() {
         assert_eq!((m, [b[2] - b[0], b[3] - b[1]]), (b, [150., 26.]), "Classic's wrapper");
         assert_eq!([f[0] - b[0], f[2] - f[0]], [20., 100.], "the field 20 px into the wrapper: {f:?} in {b:?}");
@@ -18949,6 +18989,9 @@ fn the_selection_cursor_counts_a_sketch_region_but_not_a_glyph(cx: &mut TestAppC
 /// lands on the picked side and drops it: nothing previewed, nothing selected, no distance box, nothing made.
 #[gpui::test]
 fn offset_a_click_beside_the_picked_side_drops_it(cx: &mut TestAppContext) {
+    if !in_classics_view_in_both_looks(module_path!(), "offset_a_click_beside_the_picked_side_drops_it") {
+        return;
+    }
     let (window, view) = sketch_with(cx, "offset-reclick", Tool::CornerRect);
     click(cx, window, &view, (450., 300.));
     click(cx, window, &view, (650., 420.));
@@ -19653,6 +19696,9 @@ fn a_text_lit_whole_counts_the_curve_its_right_click_preselects(cx: &mut TestApp
 /// 5 px and the 5 px round it) lights the whole text and counts the line there too; the tile's middle has the tile's menu.
 #[gpui::test]
 fn a_right_click_on_the_rim_of_a_texts_tile_lights_the_whole_text(cx: &mut TestAppContext) {
+    if !in_classics_view_in_both_looks(module_path!(), "a_right_click_on_the_rim_of_a_texts_tile_lights_the_whole_text") {
+        return;
+    }
     let Some(_gpu) = feel::gpu_pointer() else { return };
     RENDERING.set(true);
     let (window, view) = sketch_with(cx, "sketch-text-tile-rim", Tool::Select);

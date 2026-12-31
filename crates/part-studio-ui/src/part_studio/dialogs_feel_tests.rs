@@ -3602,6 +3602,9 @@ fn a_step_under_3_2_px_gives_the_face_beside_it(cx: &mut TestAppContext) {
 /// click on the left crescent unpicks it, the other two regions left as a "Face of Sketch 2" chip each.
 #[gpui::test]
 fn extrude_region_clicks_add_a_holes_inside_and_unpick_a_reopened_crescent(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "extrude_region_clicks_add_a_holes_inside_and_unpick_a_reopened_crescent", crate::theme::set_dark) {
+        return;
+    }
     use noshape_model::params::ParamValue;
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);

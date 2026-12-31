@@ -718,6 +718,9 @@ fn undo_during_a_slow_solve_takes_the_value_back(cx: &mut TestAppContext) {
 /// ✓ right after a slow sketch's drag is let go keeps the drag to its end.
 #[gpui::test]
 fn accepting_right_after_a_slow_drag_keeps_its_end(cx: &mut TestAppContext) {
+    if !in_classics_view_in_both_looks(module_path!(), "accepting_right_after_a_slow_drag_keeps_its_end") {
+        return;
+    }
     let (window, view, length, _, end, px) = slow_line(cx, "slow-drag-accept");
     on_view(cx, window, &view, |v, w, cx| {
         v.with_sketch(cx, |_, data| data.sketch.remove_constraint(length));

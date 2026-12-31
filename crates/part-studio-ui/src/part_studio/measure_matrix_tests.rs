@@ -613,6 +613,9 @@ fn frames_selections_take_the_edge_at_its_midpoint(cx: &mut TestAppContext) {
 /// curve, not the midpoint; on a line's or arc's midpoint it is the midpoint, a spline has none.
 #[gpui::test]
 fn a_shown_sketch_curves_midpoint_takes_a_smaller_square_than_an_edges(cx: &mut TestAppContext) {
+    if !in_classics_view_in_both_looks(module_path!(), "a_shown_sketch_curves_midpoint_takes_a_smaller_square_than_an_edges") {
+        return;
+    }
     let starts: Value = serde_json::from_str(&std::fs::read_to_string(repo().join("tests/ui-parity/starts.json")).unwrap()).unwrap();
     let m = Matrix::open(cx, starts["measure-matrix"].clone());
     let (window, view) = (m.window, m.view.clone());

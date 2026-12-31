@@ -717,6 +717,9 @@ struct Studios {
 /// from". Prints matched / total.
 #[gpui::test]
 fn the_sketch_snaps_matrix_matches_live(cx: &mut TestAppContext) {
+    if !in_classics_view_in_both_looks(module_path!(), "the_sketch_snaps_matrix_matches_live") {
+        return;
+    }
     let rows = rows();
     let studios = {
         let (window, view, top, _) = block_part(cx, "snaps-block");

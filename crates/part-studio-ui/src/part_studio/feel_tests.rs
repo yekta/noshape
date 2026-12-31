@@ -210,6 +210,9 @@ fn translucent_picks_an_edge_behind_a_face(cx: &mut TestAppContext) {
 /// `our_3d_pick_reach_for_edges_and_vertices`.)
 #[gpui::test]
 fn a_click_beside_an_edge_selects_what_is_lit(cx: &mut TestAppContext) {
+    if !in_classics_view_in_both_looks(module_path!(), "a_click_beside_an_edge_selects_what_is_lit") {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     for scale in [1.0, 2.0] {
@@ -1136,6 +1139,9 @@ fn a_part_studio_box_begun_as_a_long_press_takes_the_next_click(cx: &mut TestApp
 /// lights and selects nothing; released, it still selects nothing.
 #[gpui::test]
 fn a_box_drag_ending_over_a_plane_selects_nothing(cx: &mut TestAppContext) {
+    if !in_classics_view_in_both_looks(module_path!(), "a_box_drag_ending_over_a_plane_selects_nothing") {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let (window, view) = part_studio(cx, "box-drag-plane");
@@ -1173,6 +1179,9 @@ fn a_box_drag_ending_over_a_plane_selects_nothing(cx: &mut TestAppContext) {
 /// other plane is near, coming in from outside.
 #[gpui::test]
 fn a_plane_lights_6_px_past_its_edge(cx: &mut TestAppContext) {
+    if !in_classics_view_in_both_looks(module_path!(), "a_plane_lights_6_px_past_its_edge") {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let (window, view) = part_studio(cx, "plane-edge-reach");
@@ -2843,6 +2852,9 @@ fn fillet_clicks_on_three_corners_in_bottom_view_add_the_lit_edges(cx: &mut Test
 /// through it whose far end is nearest the eye: in Trimetric the left top corner its y edge, in Isometric its x edge.
 #[gpui::test]
 fn a_refused_corner_gives_the_edge_whose_far_end_is_nearest(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_refused_corner_gives_the_edge_whose_far_end_is_nearest", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
@@ -3815,6 +3827,9 @@ fn dimension_click(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Enti
 /// the click takes. 8 mm at 3.255 px a mm is hm1223-userflow6 s418: the middle 10.8 px from the Origin; at 9.05, 30 px.
 #[gpui::test]
 fn dimension_beside_the_origin_takes_the_point_nearest_the_pointer(cx: &mut TestAppContext) {
+    if !in_classics_view_in_both_looks(module_path!(), "dimension_beside_the_origin_takes_the_point_nearest_the_pointer") {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let (mut wrong, mut clicks) = (Vec::new(), 0);
@@ -4220,6 +4235,9 @@ fn a_click_with_no_tool_takes_a_part_edges_middle_or_the_edge(cx: &mut TestAppCo
 /// tool on the corner that sits on the sketch origin takes the x edge (readout Length 40), not the y edge or the vertex.
 #[gpui::test]
 fn the_dimension_tool_on_the_origin_corner_takes_the_x_edge(cx: &mut TestAppContext) {
+    if !in_classics_view_in_both_looks(module_path!(), "the_dimension_tool_on_the_origin_corner_takes_the_x_edge") {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();

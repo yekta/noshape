@@ -1915,6 +1915,9 @@ fn a_tangent_arc_from_a_line_end_on_the_origin_with_the_pointer(cx: &mut TestApp
 /// nowhere else. Walked as live: the pointer at E + k per axis on 8 directions.
 #[gpui::test]
 fn a_lines_end_lights_and_starts_a_tangent_arc_in_its_8_px_square(cx: &mut TestAppContext) {
+    if !in_classics_view_in_both_looks(module_path!(), "a_lines_end_lights_and_starts_a_tangent_arc_in_its_8_px_square") {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let (window, view) = sketch_with(cx, "tarc581-square", Tool::Line);
