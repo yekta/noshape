@@ -39,16 +39,21 @@ impl gpui_kit::Render for TestPage {
 
 /// The page listing documents A to E (list view), drawn.
 fn page(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<StartView>) {
+    page_of(cx, name, &["A", "B", "C", "D", "E"].map(String::from))
+}
+
+/// The page listing the documents `names` (list view), drawn.
+fn page_of(cx: &mut TestAppContext, name: &str, names: &[String]) -> (AnyWindowHandle, Entity<StartView>) {
     cx.update(gpui_kit::init);
     cx.update(|cx| cx.bind_keys(super::key_bindings()));
     register_test_hooks();
     let gpu = crate::gpu::Gpu::headless().unwrap();
     cx.update(|cx| cx.set_global(crate::gpu::GpuGlobal(gpu)));
     let dir = noshape_ui_test_support::test_dir(&format!("noshape-start-feel-{name}"));
-    let docs: Vec<DocEntry> = ["A", "B", "C", "D", "E"]
+    let docs: Vec<DocEntry> = names
         .iter()
         .enumerate()
-        .map(|(i, n)| DocEntry { path: dir.join(format!("{n}.noshape")), name: (*n).into(), modified: 1_760_000_000_000 - i as i64 * 60_000, created: 0, modified_by: "me".into(), owner: "me".into(), description: String::new(), workspace: "Main".into(), thumbnail: None, thumbnail_small: None, recent_rank: None, broken: false, trashed: false })
+        .map(|(i, n)| DocEntry { path: dir.join(format!("{n}.noshape")), name: n.clone(), modified: 1_760_000_000_000 - i as i64 * 60_000, created: 0, modified_by: "me".into(), owner: "me".into(), description: String::new(), workspace: "Main".into(), thumbnail: None, thumbnail_small: None, recent_rank: None, broken: false, trashed: false })
         .collect();
     let mut view = None;
     let (window, _) = cx
@@ -286,6 +291,40 @@ fn several_selected_rows_get_their_own_menu_and_panel(cx: &mut TestAppContext) {
     assert!(trash.right() < deselect.left(), "Trash, then Deselect all: {trash:?} {deselect:?}");
     click(cx, w, deselect.center(), Modifiers::none());
     assert!(selected(cx, &view).is_empty(), "Deselect all");
+}
+
+/// A window made taller in one go (maximised) shows the documents that came into view at once.
+#[gpui::test]
+fn a_taller_window_shows_the_documents_that_came_into_view(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_taller_window_shows_the_documents_that_came_into_view", crate::theme::set_dark) {
+        return;
+    }
+    let names: Vec<String> = (0..100).map(|n| format!("D{n}")).collect();
+    let (w, _view) = page_of(cx, "taller", &names);
+    let rows: Vec<String> = names.iter().map(|n| format!("doc-row:{n}")).collect();
+    noshape_ui_test_support::assert_a_taller_list_shows_its_rows(&mut VisualTestContext::from_window(w, cx), "doc-table", &rows, [700., 1700.].map(|h| size(px(1100.), px(h))));
+}
+
+/// The same for the panel's list of the selected documents.
+#[gpui::test]
+fn a_taller_window_shows_the_selected_documents_that_came_into_view(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_taller_window_shows_the_selected_documents_that_came_into_view", crate::theme::set_dark) {
+        return;
+    }
+    let names: Vec<String> = (0..100).map(|n| format!("D{n}")).collect();
+    let (w, view) = page_of(cx, "taller-selected", &names);
+    let at = row_at(cx, w, "D0");
+    click(cx, w, at, Modifiers::none());
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.select_all_rows(cx);
+            v.select_all = false;
+            v.show_selection_panel(false, cx);
+        })
+    });
+    draw(cx, w);
+    let rows: Vec<String> = names.iter().map(|n| format!("sel-row:{n}")).collect();
+    noshape_ui_test_support::assert_a_taller_list_shows_its_rows(&mut VisualTestContext::from_window(w, cx), "doc-panel-body", &rows, [700., 1700.].map(|h| size(px(1100.), px(h))));
 }
 
 /// Live2 feel/documents.json `ghost`: a row moved 4 px is a click, 5 px drags it; the light-blue pill (48 px, the new look's

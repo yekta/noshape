@@ -1037,6 +1037,7 @@ impl StartView {
     fn selection_row(view: &Entity<StartView>, i: usize, (path, name, folder): &(PathBuf, String, bool), cx: &App) -> AnyElement {
         let (v, p1) = (view.clone(), path.clone());
         h_flex()
+            .debug_selector(|| format!("sel-row:{name}"))
             .h(noshape_ui::md(36.))
             .px(noshape_ui::room(10.))
             .gap(px(noshape_ui::icon_gap(8.)))
@@ -2639,7 +2640,7 @@ impl StartView {
                             })),
                     ),
             )
-            .child(div().id("doc-panel-body").flex_1().min_h_0().overflow_y_scroll().child(body))
+            .child(div().id("doc-panel-body").debug_selector(|| "doc-panel-body".into()).flex_1().min_h_0().overflow_y_scroll().child(body))
     }
 
     /// The Properties panel's fields follow the selected document.

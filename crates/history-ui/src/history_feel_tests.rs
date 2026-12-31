@@ -227,6 +227,24 @@ fn the_history_scrolls_as_one_under_a_pinned_header(cx: &mut TestAppContext) {
     }
 }
 
+/// A window made taller in one go (maximised) shows the changes that came into view at once.
+#[gpui::test]
+fn a_taller_window_shows_the_changes_that_came_into_view(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_taller_window_shows_the_changes_that_came_into_view", crate::theme::set_dark) {
+        return;
+    }
+    let (window, view, _doc) = panel_with(cx, "taller", 52);
+    let at = bounds(cx, window, "hist-changes V2").center();
+    click(cx, window, at, 1);
+    let rows: Vec<String> = cx.update(|cx| {
+        let rows = view.read(cx).rows.clone().expect("the history read");
+        rows.iter().find(|r| r.kind == super::RowKind::Version).expect("V2").changes.iter().map(|mv| format!("hist-change c{mv}")).collect()
+    });
+    // The panel lists 50 at a time.
+    assert!(rows.len() >= 50, "V2's changes: {}", rows.len());
+    noshape_ui_test_support::assert_a_taller_list_shows_its_rows(&mut VisualTestContext::from_window(window, cx), "history-rows", &rows, [500., 1200.].map(|h| size(px(1200.), px(h))));
+}
+
 /// qa HISTORY-ROW-NAME-OVERLAP: a name wider than the Name column ends at it (cut with an ellipsis), never over the
 /// Modified column.
 #[gpui::test]
