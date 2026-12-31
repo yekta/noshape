@@ -1797,3 +1797,38 @@ fn caps_that_cannot_cross_are_whole_until_they_do_again() {
         }
     }
 }
+
+/// SKETCH-SLOT-END-TIED-TO-OWN-CORNER: what a dragged end or corner is never tied to, for every kind of slot; the copies the
+/// Offset tool makes on both sides aren't one, nor is a line beside the slot.
+#[test]
+fn a_slot_is_its_path_its_sides_and_its_caps() {
+    let with_points = |sk: &Sketch, curves: &[EntityId]| curves.iter().flat_map(|c| sk.entity(*c).unwrap().point_refs().into_iter().chain([*c])).collect::<std::collections::BTreeSet<_>>();
+    let line = |ax, ay, bx, by| Piece::Line(v(ax, ay), v(bx, by));
+    let bent = Piece::Arc { centre: v(40.0, 10.0), a: v(40.0, 0.0), b: v(50.0, 10.0), clockwise: false };
+    let triangle = [line(0.0, 0.0, 60.0, 0.0), line(60.0, 0.0, 30.0, 50.0), line(30.0, 50.0, 0.0, 0.0)];
+    let spline = || {
+        let mut sk = Sketch::new();
+        let id = sk.add_fit_spline(&[v(0.0, 0.0), v(0.03, 0.02), v(0.06, 0.0)]).unwrap();
+        (sk, vec![id])
+    };
+    let paths = [
+        ("a line", draw(&[line(0.0, 0.0, 40.0, 0.0)], false)),
+        ("an arc", draw(&[bent], false)),
+        ("two lines", draw(&[line(0.0, 0.0, 40.0, 0.0), line(40.0, 0.0, 60.0, 30.0)], false)),
+        ("a line and an arc", draw(&[line(0.0, 0.0, 40.0, 0.0), bent], true)),
+        ("a spline", spline()),
+        ("a triangle", draw(&triangle, false)),
+    ];
+    for (what, (mut sk, path)) in paths {
+        let beside = sk.add_line(v(0.0, -0.05), v(0.04, -0.05));
+        let (curves, _) = sk.slot_chains(&path, 4.0 * MM).unwrap();
+        let own = with_points(&sk, &[path.clone(), curves].concat());
+        for p in own.iter().filter(|e| sk.kind(**e) == Some(EntityKind::Point)) {
+            assert_eq!(sk.own_slots(*p), own, "{what}");
+        }
+        assert!(with_points(&sk, &[beside]).iter().all(|p| sk.own_slots(*p).is_empty()), "{what}");
+    }
+    let (mut sk, path) = draw(&triangle, false);
+    let copies = [2.0, -2.0].map(|d| sk.offset(&path, d * MM).unwrap().created);
+    assert!(with_points(&sk, &path).iter().all(|p| sk.own_slots(*p).is_empty()), "two offsets: {copies:?}");
+}
