@@ -721,10 +721,27 @@ def held_pixels_as_live(steps, live):
     return out if out != steps else None
 
 
+def studio_unfolds_as_live(steps, live):
+    """A click on a row of a drawing chooser whose next click is on another row, as one that unfolds it: ours leaves a
+    Part Studio already open, as a chooser with only one opens (live hm1231-drw-cutprobe2). None when no step is one."""
+    try:
+        d = json.loads(Path(live).read_text())
+    except (OSError, ValueError, TypeError):
+        return None
+    if not (d.get("start") or {}).get("drawing") and not any(s.get("do") == "click" and (s.get("on") or {}).get("tool") == "Insert view" for s in steps if isinstance(s, dict)):
+        return None
+    clicks = [s for s in steps if isinstance(s, dict) and s.get("do") == "click" and isinstance(s.get("on"), dict)]
+    changed = False
+    for step, after in zip(clicks, clicks[1:]):
+        if "list_row" in step["on"] and "list_row" in after["on"] and step["on"] != after["on"]:
+            step["unfold"] = changed = True
+    return steps if changed else None
+
+
 def steps_as_live(steps, live):
     """A scenario's steps as its take (`live`, a file) recorded them, each rewrite over the last. None when none changes."""
     out = None
-    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, insert_view_as_live, opened_values_as_live, insert_dialog_as_live, panel_rows_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live, triad_as_live, held_pixels_as_live):
+    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, insert_view_as_live, opened_values_as_live, insert_dialog_as_live, panel_rows_as_live, studio_unfolds_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live, triad_as_live, held_pixels_as_live):
         out = rewrite(out or steps, live) or out
     return out
 

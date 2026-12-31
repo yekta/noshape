@@ -44,6 +44,19 @@ const F_SURFACES: u8 = 1 << 4;
 const F_CURVES: u8 = 1 << 5;
 const F_FLAT: u8 = 1 << 6;
 
+/// Whether the chooser lists this body under `filter` as a part.
+fn lists_body(filter: u8, b: &noshape_model::regen::context::Body) -> bool {
+    use noshape_model::display::BodyKind;
+    let kind = match (b.kind, &b.composite) {
+        (_, Some(_)) => F_COMPOSITES,
+        (BodyKind::Solid, None) => F_PARTS,
+        (BodyKind::Surface, None) => F_SURFACES,
+        (BodyKind::Wire, None) => F_CURVES,
+        _ => 0,
+    };
+    filter & kind != 0
+}
+
 /// What a picture shows: a part (or the whole studio) or a sketch.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum ThumbOf {
@@ -68,7 +81,7 @@ pub struct ChooserState {
     pub filter: Option<u8>,
     /// Expanded studios.
     pub open: Vec<TabId>,
-    /// Opened from + › Create Drawing…: the only Part Studio with parts starts expanded (live doc-plus-create-drawing-ok).
+    /// Just opened: expands the Part Studio it lists if that is the only one ([`DrawingEditor::expand_only_studio`]).
     pub expand_single: bool,
     /// Opened by + › Create Drawing… (not the Insert view panel's Insert): live's recorder reads it as a dialog of its
     /// own there (doc-plus-create-drawing-ok), else the Insert view panel beside it (drw-insert-view-*, 11-14).
@@ -245,12 +258,57 @@ impl DrawingEditor {
             self.insert.chooser = None;
             self.chooser.search = None;
         }
+        if self.insert.chooser.is_none() {
+            self.fold_studios();
+        }
         self.chooser.composite = true;
         self.chooser.bom = false;
         self.chooser.other = false;
         self.insert.chooser = Some(0);
         self.ensure_sources(false, cx);
         cx.notify();
+    }
+
+    /// A list opens with its studios folded, but for the only one it lists.
+    pub(crate) fn fold_studios(&mut self) {
+        self.chooser.open.clear();
+        self.chooser.expand_single = true;
+    }
+
+    /// Live hm1231-drw-cutprobe2, hm1230-drw-replsame and doc-plus-create-drawing-ok: a list with one Part Studio opens
+    /// with it expanded; with several (hm1230-drw-firsta4) all are folded. Decided once every studio is read.
+    fn expand_only_studio(&mut self, studios: &[TabId], filter: u8) {
+        if !self.chooser.expand_single || self.chooser.bom || self.chooser.studio || self.chooser.other {
+            return;
+        }
+        let mut listed = Vec::new();
+        for id in studios {
+            match self.lists_studio(*id, filter) {
+                Some(true) => listed.push(*id),
+                Some(false) => {}
+                None => return,
+            }
+        }
+        self.chooser.expand_single = false;
+        if let [only] = listed[..]
+            && !self.chooser.open.contains(&only)
+        {
+            self.chooser.open.push(only);
+        }
+    }
+
+    /// Whether the chooser has rows of this studio under `filter`; None until its parts are read.
+    fn lists_studio(&self, id: TabId, filter: u8) -> Option<bool> {
+        if filter & F_STUDIOS != 0 {
+            return Some(true);
+        }
+        let Some(src) = self.chooser_source(id) else {
+            return self.failed_sources.contains(&self.chooser_key(id)).then_some(false);
+        };
+        let context = &src.context;
+        let flat = filter & F_FLAT != 0 && context.bodies.iter().any(|b| context.sheet_metal.contains_key(&b.id));
+        let sketches = filter & F_SKETCHES != 0 && !context.sketches.is_empty();
+        Some(flat || sketches || context.bodies.iter().any(|b| lists_body(filter, b)))
     }
 
     pub fn close_composite_chooser(&mut self) {
@@ -329,6 +387,7 @@ impl DrawingEditor {
         (self.chooser.composite, self.chooser.bom) = (false, false);
         if !self.chooser.studio {
             self.chooser.studio_config.clear();
+            self.chooser.open.clear();
         }
         self.chooser.studio = true;
         self.chooser.other = false;
@@ -718,7 +777,7 @@ impl DrawingEditor {
     /// their defaults (live hm1227-drw-replace-other2).
     pub(crate) fn open_replace_chooser(&mut self, of: Reference, table: bool, assembly: bool, cx: &mut Context<Self>) {
         self.chooser.studio_config.clear();
-        self.chooser.open.clear();
+        self.fold_studios();
         self.chooser.other = false;
         self.insert.replace = Some(of);
         self.insert.replace_scope = ReplaceScope::Reference;
@@ -1181,15 +1240,8 @@ impl DrawingEditor {
         if self.chooser.desc {
             tabs.reverse();
         }
-        if self.chooser.expand_single && other_doc.is_none() {
-            let with_parts: Vec<TabId> = tabs.iter().filter(|t| !t.2).map(|t| t.0).filter(|id| self.sources.get(&self.chooser_key(*id)).is_some_and(|s| !s.context.bodies.is_empty())).collect();
-            if let [only] = with_parts[..] {
-                self.chooser.expand_single = false;
-                if !self.chooser.open.contains(&only) {
-                    self.chooser.open.push(only);
-                }
-            }
-        }
+        let studios: Vec<TabId> = tabs.iter().filter(|t| !t.2).map(|t| t.0).collect();
+        self.expand_only_studio(&studios, self.chooser_filter());
         let tag = other_doc.as_ref().map_or(0, |d| d.tag());
         let pic_of = |id: TabId, what: ThumbOf| self.chooser.thumbs.get(&(tag, id, what)).cloned();
         // Live: blue underlined tabs, 12 px.
@@ -1307,17 +1359,10 @@ impl DrawingEditor {
             let waiting = src.is_none() && !self.failed_sources.contains(&key);
             if let Some(src) = src {
                 for b in src.context.bodies.iter() {
-                    let listed = match (b.kind, &b.composite) {
-                        (_, Some(_)) => filter & F_COMPOSITES != 0,
-                        (noshape_model::display::BodyKind::Solid, None) => filter & F_PARTS != 0,
-                        (noshape_model::display::BodyKind::Surface, None) => filter & F_SURFACES != 0,
-                        (noshape_model::display::BodyKind::Wire, None) => filter & F_CURVES != 0,
-                        _ => false,
-                    };
                     if filter & F_FLAT != 0 && src.context.sheet_metal.contains_key(&b.id) {
                         children.push((format!("Flat pattern of {}", b.name), ThumbOf::Flat(b.id.clone()), Some(b.id.clone()), true, None));
                     }
-                    if listed {
+                    if lists_body(filter, b) {
                         children.push((b.name.clone(), ThumbOf::Part(Some(b.id.clone())), Some(b.id.clone()), false, None));
                     }
                 }
@@ -1343,6 +1388,7 @@ impl DrawingEditor {
                     .debug_selector(move || format!("dr-ch-ps-{id}"))
                     .when(!inputs.is_empty(), |d| d.min_h(noshape_ui::md(31.)))
                     .map(|d| crate::ui_script::mark(d, || format!("list_row:{studio}")))
+                    .when(open, |d| crate::ui_script::mark(d, || format!("open_row:{studio}")))
                     .child(chooser_chevron(open))
                     .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(name)))
                     .when(!inputs.is_empty(), |d| d.child(self.config_buttons(id, cx)))

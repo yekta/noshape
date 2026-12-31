@@ -3560,7 +3560,7 @@ impl Workspace {
                             });
                         }
                         // From "+" › Create Drawing…: choose what to insert first.
-                        None => v.update(cx, |v, cx| v.open_insert_chooser_expanded(cx)),
+                        None => v.update(cx, |v, cx| v.open_create_chooser(cx)),
                     }
                 }
             });

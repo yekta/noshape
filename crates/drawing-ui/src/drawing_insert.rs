@@ -163,9 +163,8 @@ impl DrawingEditor {
         self.choose(s.tab, s.part, s.pinned, s.config, cx);
     }
 
-    /// + › Create Drawing…'s chooser: as [`Self::open_insert_chooser`], the only Part Studio with parts expanded.
-    pub fn open_insert_chooser_expanded(&mut self, cx: &mut Context<Self>) {
-        self.chooser.expand_single = true;
+    /// + › Create Drawing…'s chooser: [`Self::open_insert_chooser`], read as a dialog of its own.
+    pub fn open_create_chooser(&mut self, cx: &mut Context<Self>) {
         self.open_insert_chooser(cx);
         self.chooser.by_create = true;
     }
@@ -174,7 +173,7 @@ impl DrawingEditor {
         self.chooser.by_create = false;
         self.drop_replace();
         if self.insert.chooser.is_none() {
-            self.chooser.open.clear();
+            self.fold_studios();
         }
         self.insert.chooser = Some(self.insert.chooser.unwrap_or(0));
         self.ensure_sources(false, cx);

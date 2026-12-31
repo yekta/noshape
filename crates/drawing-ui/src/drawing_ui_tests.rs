@@ -3574,27 +3574,55 @@ fn insert_view_opens_with_the_drawings_own_source(cx: &mut TestAppContext) {
     }
 }
 
-/// Live hm1230-drw-firsta4: Insert's chooser opens with every studio closed, also one opened the time before.
+/// Part Studio 1's block in a composite part, and with `second` the same in a second Part Studio.
+fn composites(ctx: &mut Ctx, dw: &str, second: bool) {
+    call(ctx, "feature_add", json!({ "tab": "Part Studio 1", "type": "compositePart", "params": { "bodies": ["Part 1"] } }));
+    if second {
+        let tab = call(ctx, "tab_create", json!({ "kind": "partstudio", "name": "Second" }))["tab"]["id"].clone();
+        let sk = call(ctx, "sketch_create", json!({ "tab": tab, "plane": "plane:top" }))["sketch"].clone();
+        let d = call(ctx, "sketch_draw", json!({ "tab": tab, "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [30, 20]] }));
+        let entities = json!([d["regions"][0]["id"]]);
+        call(ctx, "feature_add", json!({ "tab": tab, "type": "extrude", "params": { "entities": entities, "depth": "10 mm" } }));
+        call(ctx, "feature_add", json!({ "tab": tab, "type": "compositePart", "params": { "bodies": ["Part 1"] } }));
+    }
+    call(ctx, "drawing_update", json!({ "drawing": dw }));
+}
+
+/// Insert view's list, Replace…'s and the cut list's open with every studio folded (live hm1230-drw-firsta4,
+/// hm1228-drw-tworefs), but for the only one they list (hm1231-drw-cutprobe2, hm1230-drw-replsame), each time anew.
 #[gpui::test]
-fn inserts_chooser_opens_with_its_studios_closed(cx: &mut TestAppContext) {
-    SUGGESTED.set(true);
-    let (window, editor) = drawing(cx, "chooser-closed-again");
-    real_sheet(cx, window, &editor);
-    let studio = cx.update(|cx| editor.read(cx).drawing_sheet().views.iter().find_map(|v| match &v.kind {
-        noshape_model::drawing::ViewKind::Base { source, .. } => Some(*source),
-        _ => None,
-    }))
-    .expect("a base view");
-    cx.update(|cx| editor.update(cx, |e, cx| e.open_insert_panel(cx)));
-    for time in ["first", "second"] {
-        cx.update(|cx| editor.update(cx, |e, cx| e.open_insert_chooser(cx)));
-        draw(cx, window);
-        assert!(cx.update(|cx| editor.read(cx).chooser.open.is_empty()), "{time} time: closed");
-        press(cx, window, &format!("dr-ch-ps-{studio}"));
-        draw(cx, window);
-        assert_eq!(cx.update(|cx| editor.read(cx).chooser.open.clone()), [studio], "{time} time: its click opens it");
-        press(cx, window, "dr-chooser-close");
-        draw(cx, window);
+fn a_parts_list_opens_with_its_only_studio_unfolded(cx: &mut TestAppContext) {
+    for second in [false, true] {
+        SUGGESTED.set(true);
+        SETUP.set(Some(if second { |ctx, dw| composites(ctx, dw, true) } else { |ctx, dw| composites(ctx, dw, false) }));
+        let (window, editor) = drawing(cx, if second { "chooser-two-studios" } else { "chooser-one-studio" });
+        real_sheet(cx, window, &editor);
+        let studio = cx.update(|cx| editor.read(cx).doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Part Studio 1").expect("Part Studio 1").id);
+        let there = |cx: &mut TestAppContext, id: String| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(id.into_boxed_str())).is_some();
+        for list in ["Insert", "Replace…", "cut list"] {
+            for time in ["first", "second"] {
+                cx.update(|cx| editor.update(cx, |e, cx| match list {
+                    "Insert" => {
+                        e.open_insert_panel(cx);
+                        e.open_insert_chooser(cx);
+                    }
+                    "Replace…" => e.open_replace_chooser(Reference { tab: studio, part: None, version: None }, false, false, cx),
+                    _ => e.open_composite_chooser(cx),
+                }));
+                cx.run_until_parked();
+                draw(cx, window);
+                draw(cx, window);
+                let rows = |cx: &mut TestAppContext| there(cx, format!("dr-ch-c-{studio}-0"));
+                assert!(there(cx, format!("dr-ch-ps-{studio}")), "{list}: the studio's row");
+                assert_eq!(rows(cx), !second, "{list}, {time} time, a second studio: {second}");
+                press(cx, window, &format!("dr-ch-ps-{studio}"));
+                draw(cx, window);
+                assert_eq!(rows(cx), second, "{list}, {time} time: a click turns it");
+                press(cx, window, "dr-chooser-close");
+                draw(cx, window);
+                assert!(cx.update(|cx| editor.read(cx).insert.chooser.is_none()), "{list}: closed");
+            }
+        }
     }
 }
 
@@ -4560,6 +4588,10 @@ fn insert_view_lists_a_configured_studios_inputs_above_its_parts(cx: &mut TestAp
     let r = vcx.debug_bounds(Box::leak(row.clone().into_boxed_str())).expect("the studio's row");
     assert_eq!(r.size.height, noshape_ui::md(31.), "a configured studio's row");
     assert!(vcx.debug_bounds(Box::leak(format!("dr-ch-cfg-last-{studio}").into_boxed_str())).is_some(), "its configuration buttons");
+    assert!(vcx.debug_bounds(Box::leak(list.clone().into_boxed_str())).is_some(), "the only studio opens unfolded");
+    press(cx, window, &row);
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     assert!(vcx.debug_bounds(Box::leak(list.clone().into_boxed_str())).is_none(), "its inputs folded");
     // A press in the list takes the focus from the search box (live drw-insert-view-top-1to1 s2).
     let search = cx.update(|cx| editor.read(cx).chooser.search.clone()).expect("the search box");
@@ -4607,9 +4639,7 @@ fn replace_takes_the_configuration_set_in_the_chooser(cx: &mut TestAppContext) {
         let part = shown(cx).1;
         cx.update(|cx| editor.update(cx, |e, cx| e.open_replace_chooser(Reference { tab: studio, part, version: None }, false, false, cx)));
         draw(cx, window);
-        assert!(cx.update(|cx| editor.read(cx).chooser.open.is_empty()), "the studios closed again (live hm1228-drw-tworefs)");
-        press(cx, window, &format!("dr-ch-ps-{studio}"));
-        draw(cx, window);
+        assert_eq!(cx.update(|cx| editor.read(cx).chooser.open.clone()), [studio], "its only studio unfolded");
         if let Some(size) = size {
             pick(cx, window, &format!("dr-ch-cfg-{studio}-{input}"), size);
         }
@@ -4663,7 +4693,6 @@ fn a_chooser_keeps_a_studios_rows_while_its_configuration_loads(cx: &mut TestApp
     key.config.0.insert(input.clone(), large);
     cx.update(|cx| editor.update(cx, |e, cx| e.open_replace_chooser(Reference { tab: studio, part: None, version: None }, false, false, cx)));
     draw(cx, window);
-    press(cx, window, &format!("dr-ch-ps-{studio}"));
     let there = |cx: &mut TestAppContext, id: String| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(id.into_boxed_str())).is_some();
     let rows = |cx: &mut TestAppContext| (0..4).filter(|i| there(cx, format!("dr-ch-c-{studio}-{i}"))).count();
     let before = rows(cx);
@@ -4712,7 +4741,6 @@ fn a_choosers_pictures_are_of_the_configuration_picked_in_it(cx: &mut TestAppCon
         })
     });
     draw(cx, window);
-    press(cx, window, &format!("dr-ch-ps-{studio}"));
     let pictures = |cx: &mut TestAppContext, made: usize| {
         let mut n = 0;
         for _ in 0..400 {

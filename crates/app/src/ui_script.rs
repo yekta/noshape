@@ -1108,9 +1108,12 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
             // A checkbox step's `set` already shown: live's runner leaves it unclicked and makes no mouse call, the
             // pointer staying where it was (mt102-edge s7: Merge off; live2 NO-CLICK-POINTER, bo128-cross-sub s55).
             let set = target.get("checkbox").and_then(Value::as_str).zip(target.get("set").and_then(Value::as_bool));
+            // An `unfold` click on a drawing chooser's Part Studio that is open: live's document had more of them, folded.
+            let unfolded = step["unfold"].as_bool() == Some(true)
+                && target.get("list_row").and_then(Value::as_str).is_some_and(|row| noshape_app_core::ui_script::bounds_of(&format!("open_row:{row}")).is_some());
             let already = match set {
                 Some((label, on)) if what == "click" => checkbox_checked(&read(cx).await, label) == Some(on),
-                _ => false,
+                _ => unfolded,
             };
             // A `move` by `"rel_px": [dx, dy]` goes that far from where the pointer is, a held drag's button still down
             // (live2 ev1214-session-extrude-manipulators s14: the Depth arrow walked in steps while held), or from where
