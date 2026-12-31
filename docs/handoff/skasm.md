@@ -1,34 +1,36 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 11:50
+## State 12-31 12:35
 
-On main, for 0.4.126: skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f).
+On main, for 0.4.126: skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f). Queued 12:26: agent/skasm-runner f9bbcbd51b (tools only: a value live's own script double-clicked is opened in the app too).
 
-**The slot cure's 59 tests that didn't run on the Mac:** scene tests outside `sketch_mode`, left out by my name filter; none is a GPU or recording test. All 786 scene tests passed since (slotpx2.txt).
+**For 0.4.126 when green and queued by 15:00 UTC, else the next release. Each one lands alone, as soon as it is green:**
+1. agent/skasm-slotpx (SKETCH-SLOT-WIDTH-READOUT-SHORT; SKETCH-LINE-PARALLEL-TO-ONE-UNDER-A-VALUE): takes and 786 scene tests green; ui and clippy rerun in pair2.txt ("PX6DONE", ymini2, unit skasm-pair: a wrapper in the pair ticket).
+2. agent/skasm-textbox 6492671edd (SKETCH-EXPRESSION-TEXT-BOX-JUMPS): textbox.txt ("TEXTBOXDONE", ymini). Its with/without check is first in sign2.txt ("TB" lines, "TBWDONE"): 1 must pass, way 0 and way 1 must each fail.
+3. agent/skasm-sign (SKETCH-DISTANCE-SHOWN-SIGN): sign2.txt ("SIGN2DONE", ymini). sign.txt was green but for my own test's exact float compare.
+Before each land: remove the tree's `*.tmp.*`, `git sparse-checkout disable`, rebase, `git diff --stat`.
 
-**Turn-overs:** 0 of 160 rectangles over 1,760 places (0.4.125: 82 of 160). The sweep: vibe2 ~/agents/skasm-keep/trsweep/trsweep.py.
+**After those on ymini2:** follow (follow.txt: SKETCH-LINE-PARALLEL-TO-A-FOLLOWING-LINE, SKETCH-DROP-LEVEL-STOOD-NEAR; its first commit copies slotpx, rebase it away), rest2 (rest2.txt), pair (pair3.txt: SKETCH-OFFSET-SPLINE-PAIR-SHOWN; then replay ofsorigloop and ofssplline t1 t2).
+**After those on ymini:** mface (mface.txt), remove (remove.txt).
+**On this machine, load under 14:** agent/skasm-upright (SKETCH-FREE-UPRIGHT-COMES-ALONG, upr.txt; target /root/target-skasm-upright).
 
-**For 0.4.126 when green and queued by 15:00 UTC, else the next release** (the cut doesn't wait):
-1. agent/skasm-sign (SKETCH-DISTANCE-SHOWN-SIGN): sign.txt on ymini, takes "sign1".
-2. agent/skasm-slotpx, two commits (SKETCH-SLOT-WIDTH-READOUT-SHORT; SKETCH-LINE-PARALLEL-TO-ONE-UNDER-A-VALUE): slotpx2.txt green (scene, ui, takes px1: 85 of 132 match, none worse, better: slotbreak5 t1 t2, ofsd3all t1, ofsorder t1 t2, slotloopsized t1 t2), rebased, its ui test repaired; slotpx4.txt on ymini2 (takes px5) is what is left. Then rebase, sketch and ui tests again, land. slotpx4 (rebased): the ui test fails without the fix, clippy clean, px5 none worse; slotpx5.txt repeats only the scene and ui totals.
-3. agent/skasm-textbox (SKETCH-EXPRESSION-TEXT-BOX-JUMPS): textbox.txt on ymini after sign.
+**agent/skasm-rest (P1, SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX):** the player's fault, see the ticket: 44 of 44 right in Dark and Light with the mapped resting pixels. Left: 15 of 22 comparison takes on vibe2 (`~/bin/slot bash ~/agents/skasm-keep/showq/rest/more2.sh`), once bool's ~/tmp/bool/g1225/trim/hold-cs is gone and no gate waits; none may be worse. Then land, tick, tell the lead and qa (Dark and Light runs from before and after don't compare).
 
-**agent/skasm-rest (P1, SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX):** the player's fault, see the ticket. rest.txt on ymini2; rest/log.txt (vibe2, ~/agents/skasm-keep/showq/rest) plays 22 takes in Dark with the old and the new resting pixels, none may be worse. Then land, tell the lead and qa: Dark and Light plays from before don't compare with later ones. 12-31: rebased, rest2.txt on ymini2 checks it again; the 15 plays left on vibe2 (more2.sh, log2.txt) wait until bool's gate file ~/tmp/bool/g1225/trim/hold-cs is gone.
-
-**SPEED-ASM-OPEN, Move face: agent/skasm-mface**, see the ticket. mface.txt on ymini after textbox: kernel tests, the scissor lift's studios both ways (`NOSHAPE_OFFSET_OCCT` = OCCT's way), model tests. Before landing: `a_moved_faces_records_are_all_generated` must fail without the records' rule; P0 IMPELLER-MOVE-FACE-2-REF, c2-impeller-loft, c2-sm-hem-plus Transform 1. Core has the fillets. Then agent/skasm-remove (remove.txt, same Mac): fillet removals kept for Move face's second try and run at once for several bodies; 3 tests.
 **SPEED-ASM-OPEN, split with core (12-31):** core has the fillets and the inside-out check after each feature (agent core-ofil8 928560347e: regen/mod.rs near 721, rust_boolean.cpp, noshape_occt.hpp, ffi.rs, shape.rs; don't touch these). core's branches also change offset.cpp and features.cpp: whoever lands second runs the other's Move face and Offset tests after the rebase.
+- A, agent/skasm-mface: the moved faces' own offset before OCCT's (`NOSHAPE_OFFSET_OCCT` = OCCT's way). Before landing: `a_moved_faces_records_are_all_generated` must fail without the conversion, names equal, P0 IMPELLER-MOVE-FACE-2-REF, c2-impeller-loft, c2-sm-hem-plus Transform 1; kernel_robustness, sheetmetal_std, qa_regressions, oracle_p1; tell bool.
+- B, agent/skasm-remove: fillets removed once for both tries, and several bodies' ahead. `a_fillet_is_removed_once_for_both_tries` must fail without the memory. Expected: 404ddb Move face 2 35.9 to about 14 s, 57725f Move face 1 10.5 to about 5 s.
 
-**After agent/skasm-rest on ymini2:** agent/skasm-pair (SKETCH-OFFSET-SPLINE-PAIR-SHOWN, pair.txt; then replay ofsorigloop and ofssplline t1 t2), then agent/skasm-follow (SKETCH-LINE-PARALLEL-TO-A-FOLLOWING-LINE, follow.txt; its first commit is a copy of skasm-slotpx's scene change: rebase it away once that is on main). On top of skasm-follow: SKETCH-DROP-LEVEL-STOOD-NEAR (`DropRest`), checked by the same follow.txt.
+**base10 (12:22, skasm-runner's player on main):** ofsorigloop t1 s56, ofssplline t1 t2 s53 = the spline pair (agent/skasm-pair); slotvar t1 s142 = SKETCH-SLOT-CLOSED-WIDTH-VALUE-PLACE; slotbreak1 t2 s105 0.011 mm in x, not analysed.
 
-**After the release:** agent/skasm-opsplace (ops ef0b733392, OPS-SKETCH-EDIT-FROM-STORED-PLACE; ops3.txt green); a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
+**After the release:** agent/skasm-opsplace (ops ef0b733392, OPS-SKETCH-EDIT-FROM-STORED-PLACE; ops3.txt green); a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97).
 
-**Plays on this machine, load under 14:** base7 (wildq t2, ofsorigloop t1, ofssplline t1 t2), base8 (behinddrag), base9 (ASM-MATE-DRAG-433, ASM-INSERT-TWO-CLICKS-ONE-INSTANCE), base10 (agent/skasm-runner 509d1a1afb: run.py opens a value live's own script double-clicked; it lands when its five takes play on). Matching ones tick SKETCH-SLOT-CLOSED-WIDTH-VARIABLE and SKETCH-OFFSET-VALUE-ON-SPLINE-PICKED-FIRST. wildq s129 (both takes): a new length on the base line moves the free upright with the corner in live (0.28 mm), ours keeps it. Not SKETCH-WILD-VALUES-UNSOLVED's fix (only the base has a new size there, so its rule isn't reached). New or changed, or with or without sizes of its own: asked of live2 (REQUESTS 12-31 10:36). base9: nine of nine match; ASM-MATE-DRAG-433 ticked.
+**The Macs' shared target folders keep stale builds** of `vendor/` too (px6's ui: "leave" missing, from gpui-base of 12-29): a script there compares the checksums of `crates` and `vendor` each run and touches what changed (libcheck.tmp.sh). A "without" check must take the rule out everywhere it stands, and be seen to fail.
 
-Takes with a held move and a release, and scripted double-clicks, don't compare between a player before and after line2.
+Takes with a held move and a release, and scripted double-clicks, don't compare between a player before and after line2 and skasm-runner.
 
 Logs: /root/tmp/skasm/NAME.txt, last line "RC n" (0 also when tests fail: read the results). Units skasm-NAME.
 
-**Asked of live2:** second takes of arcscusp, closedstay, beadslot2, tilerows, and SKETCH-UNSOLVABLE-LINE-STRETCHED's four cases.
+**Asked of live2:** arcbeside5 (ARC-END-LEVEL: distance or crossing), second takes of arcscusp, closedstay, beadslot2, tilerows, and SKETCH-UNSOLVABLE-LINE-STRETCHED's four cases.
 
 **spark:** one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
 
