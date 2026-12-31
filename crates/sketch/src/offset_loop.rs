@@ -78,7 +78,7 @@ impl Sketch {
                 }
                 return false;
             }
-            None => match self.open_offset_placed(cid) {
+            None => match self.open_offset_placed(cid).or_else(|| self.linked_offsets_placed(cid)) {
                 Some(sk) => *self = sk,
                 None => return false,
             },
