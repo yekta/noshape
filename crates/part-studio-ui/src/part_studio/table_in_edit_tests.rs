@@ -4,6 +4,7 @@
 use super::*;
 use noshape_model::reference::FeatureId;
 use noshape_model::ParamValue;
+use gpui_kit::{MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, point};
 
 const START: &str = r#"{ "units": "mm", "features": [
   { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 20]] }] },
@@ -818,6 +819,78 @@ fn planes_hidden_in_an_open_sketch_go_with_it(cx: &mut TestAppContext) {
     assert_eq!(hidden(cx), (3, 3));
     edit(cx, window, &view, "Sketch 1");
     assert_eq!(lines(cx, &view), opened + 1);
+}
+
+/// Sketch 1 (open), Extrude 1 on it and Sketch 2, unused: a row's `hidden` in the list.
+fn sketch_below_the_open_one(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<PartStudioView>) {
+    let mut start: serde_json::Value = serde_json::from_str(START).unwrap();
+    start["features"].as_array_mut().unwrap().truncate(3);
+    let (window, view) = part_studio_from(cx, name, Some(start));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    settle(cx, window, &view);
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.len() == 1);
+    edit(cx, window, &view, "Sketch 1");
+    (window, view)
+}
+
+fn row_hidden(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, name: &str) -> bool {
+    let state = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)).unwrap();
+    state["features"]["rows"].as_array().unwrap().iter().find(|r| r["name"] == name).expect(name)["hidden"].as_bool().unwrap()
+}
+
+/// Live hm1230-hideopen-sk1: Hide other sketches on a sketch below the open one hides the open one, a step of its
+/// dialog: Undo shows it, Redo hides it, and after ✗ the next Undo takes the step before the dialog.
+#[gpui::test]
+fn sketches_hidden_in_an_open_sketch_are_a_step_of_it(cx: &mut TestAppContext) {
+    let (window, view) = sketch_below_the_open_one(cx, "hide-others-open");
+    let other = feature(cx, &view, "Sketch 2");
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let rows = |cx: &mut TestAppContext| (row_hidden(cx, window, &view, "Sketch 1"), row_hidden(cx, window, &view, "Sketch 2"));
+    let hide = |cx: &mut TestAppContext, keep| {
+        cx.update(|cx| view.update(cx, |v, cx| v.hide_sketches(keep, cx)));
+        settle(cx, window, &view);
+    };
+    let before = steps(cx);
+    assert_eq!(rows(cx), (false, false));
+    // Live's list says "Parts (0)": Extrude 1 comes after the open sketch.
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.is_empty());
+    hide(cx, Some(other));
+    assert_eq!((rows(cx), steps(cx)), ((true, false), before), "the open one, no step of the document's");
+    draft_undo(cx, window, &view, false);
+    assert_eq!(rows(cx), (false, false), "Undo in the sketch");
+    draft_undo(cx, window, &view, true);
+    assert_eq!(rows(cx), (true, false), "Redo in the sketch");
+    // Hide all sketches takes the other one too, and hidden ones are no step again.
+    hide(cx, None);
+    hide(cx, None);
+    draft_undo(cx, window, &view, false);
+    assert_eq!(rows(cx), (true, false), "Undo of Hide all sketches");
+    draft_undo(cx, window, &view, true);
+    assert_eq!((rows(cx), steps(cx)), ((true, true), before));
+    cancel(cx, window, &view);
+    assert_eq!((rows(cx), steps(cx)), ((true, false), before), "as before the dialog: Sketch 1, used, hidden");
+    edit(cx, window, &view, "Sketch 1");
+    hide(cx, None);
+    accept(cx, window, &view);
+    assert_eq!((rows(cx), steps(cx)), ((true, true), before + 1), "one step with the sketch");
+    doc_undo(cx, window, &view, false);
+    assert_eq!(rows(cx), (true, false));
+}
+
+/// Live hm1230-hideopen-sk1: the menu of a sketch's row below the open sketch (Add comment left out: cloud).
+#[gpui::test]
+fn a_sketch_row_below_the_open_sketch_has_lives_menu(cx: &mut TestAppContext) {
+    let (window, _view) = sketch_below_the_open_one(cx, "menu-below-open");
+    let row = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature:Sketch 2").expect("Sketch 2's row");
+    let position = point(row.origin.x + px(40.), row.center().y);
+    let mut on = gpui_kit::VisualTestContext::from_window(window, cx);
+    on.simulate_event(MouseMoveEvent { position, pressed_button: None, modifiers: Modifiers::default() });
+    on.simulate_event(MouseDownEvent { button: MouseButton::Right, position, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
+    draw(cx, window);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(MouseUpEvent { button: MouseButton::Right, position, modifiers: Modifiers::default(), click_count: 1 });
+    draw(cx, window);
+    let menu: Vec<String> = cx.update(|cx| crate::os_menu::open_labels(cx)).into_iter().filter(|l| l != "———").collect();
+    assert_eq!(menu, ["Rename", "Hide other sketches", "Hide all sketches", "Section view…", "Suppress", "Dynamic suppression"]);
 }
 
 /// Live hm1229-var-insketch s129, mistake-var-circular-self s10: a variable whose new value doesn't evaluate keeps the

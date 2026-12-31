@@ -292,14 +292,22 @@ struct EditSession {
 /// An edit of the document among a draft's steps.
 struct DocStep {
     at: usize,
-    /// Planes the sketch hid or showed, before and after: not in the document's own history.
-    planes: Option<(Visibility, Visibility)>,
+    /// Planes and sketches the sketch hid or showed, before and after: not in the document's own history.
+    shown: Option<(SketchShows, SketchShows)>,
+}
+
+/// What an open sketch hid or showed, at one time.
+#[derive(Clone)]
+struct SketchShows {
+    stored: Option<Visibility>,
+    /// The sketch itself is hidden here ([`crate::sketch_mode::SketchEditor::hidden_here`]).
+    sketch_hidden: bool,
 }
 
 /// What Undo or Redo takes from beside the draft.
 enum DocEdit {
     Committed,
-    Planes(Visibility),
+    Shown(SketchShows),
 }
 
 /// Snapshots of the draft feature while its dialog is open.
@@ -381,14 +389,14 @@ impl DraftHistory {
         self.push_doc_step(current, None);
     }
 
-    /// Planes the sketch hid or showed: a step as [`Self::doc_step`], of the sketch alone.
-    pub fn planes_step(&mut self, current: &Feature, before: Visibility, after: Visibility) {
+    /// Planes or sketches the sketch hid or showed: a step as [`Self::doc_step`], of the sketch alone.
+    fn visibility_step(&mut self, current: &Feature, before: SketchShows, after: SketchShows) {
         self.push_doc_step(current, Some((before, after)));
     }
 
-    fn push_doc_step(&mut self, current: &Feature, planes: Option<(Visibility, Visibility)>) {
+    fn push_doc_step(&mut self, current: &Feature, shown: Option<(SketchShows, SketchShows)>) {
         self.checkpoint(current);
-        self.doc_steps.push(DocStep { at: self.undo.len(), planes });
+        self.doc_steps.push(DocStep { at: self.undo.len(), shown });
         self.redo.clear();
         self.doc_undone.clear();
     }
@@ -403,8 +411,8 @@ impl DraftHistory {
             false => (&mut self.doc_steps, &mut self.doc_undone, self.undo.len(), self.redo.len()),
         };
         let mut step = from.pop_if(|s| s.at == left)?;
-        let edit = match &step.planes {
-            Some((before, after)) => DocEdit::Planes(if redo { after } else { before }.clone()),
+        let edit = match &step.shown {
+            Some((before, after)) => DocEdit::Shown(if redo { after } else { before }.clone()),
             None => DocEdit::Committed,
         };
         step.at = other;
@@ -3378,12 +3386,14 @@ impl PartStudioView {
     fn draft_undo(&mut self, redo: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.end_sketch_solve(window, cx);
         let beside = self.edit.as_mut().and_then(|e| e.history.take_doc_step(redo, &e.dialog.read(cx).feature));
-        if let Some(DocEdit::Planes(v)) = &beside {
-            self.doc.update(cx, |d, cx| {
-                d.session.put_drafted_visibility(self.tab, v);
-                cx.emit(DocEvent::TabChanged(self.tab));
-            });
-            self.show_plane_visibility(cx);
+        if let Some(DocEdit::Shown(v)) = &beside {
+            if let Some(stored) = &v.stored {
+                self.doc.update(cx, |d, cx| {
+                    d.session.put_drafted_visibility(self.tab, stored);
+                    cx.emit(DocEvent::TabChanged(self.tab));
+                });
+            }
+            self.show_drafted(v, cx);
             cx.notify();
             return;
         }
@@ -4654,7 +4664,7 @@ impl PartStudioView {
             if history.doc_edited {
                 self.doc.update(cx, |d, cx| {
                     d.session.forget_redo_of_tab(self.tab);
-                    for _ in history.doc_undone.iter().filter(|s| s.planes.is_none()) {
+                    for _ in history.doc_undone.iter().filter(|s| s.shown.is_none()) {
                         let _ = d.session.commit_step(&[self.tab], "Cancel");
                     }
                     cx.notify();
@@ -6389,7 +6399,7 @@ impl PartStudioView {
         if f.type_id == "sketch" {
             format!("{:?}", self.sketch_swatch(id, cx)).hash(&mut h);
         }
-        (f.name.as_str(), f.type_id.as_str(), f.suppressed, self.feature_hidden(f), f.suppression_expr.is_some(), self.shown_feature_name(f, cx)).hash(&mut h);
+        (f.name.as_str(), f.type_id.as_str(), f.suppressed, self.feature_hidden(f, cx), f.suppression_expr.is_some(), self.shown_feature_name(f, cx)).hash(&mut h);
         if s.configuration.configured.iter().any(|c| c.feature == id) {
             format!("{:?}", self.current_config(s)).hash(&mut h);
         }
@@ -7168,7 +7178,7 @@ impl PartStudioView {
             let drawn = sketches.iter().any(|f| this.selected_features.contains(f));
             // A suppressed sketch not hidden counts as shown (live2 hm1220-flist-multisel s41: Hide other / all sketches).
             let suppressed_shown = this.studio(cx).is_some_and(|st| {
-                st.features.iter().any(|f| sketches.contains(&f.id) && f.suppressed && !this.feature_hidden(f))
+                st.features.iter().any(|f| sketches.contains(&f.id) && f.suppressed && !this.feature_hidden(f, cx))
             });
             (
                 suppressed_shown || this.display.sketches.iter().any(|s| sketches.contains(&s.feature) && !s.hidden),
@@ -7840,8 +7850,10 @@ impl PartStudioView {
         self.sketch.as_ref().is_some_and(|e| e.hidden_here)
     }
 
-    pub(super) fn feature_hidden(&self, f: &Feature) -> bool {
-        self.display.configured_sketch_hidden.iter().find(|(s, _)| *s == f.id).map_or(f.hidden, |(_, h)| *h)
+    pub(super) fn feature_hidden(&self, f: &Feature, cx: &App) -> bool {
+        // (Hidden or shown by hand since, it follows them no longer.)
+        let follows = |id: FeatureId| self.studio(cx).is_some_and(|s| s.auto_hidden.contains(&id));
+        self.display.configured_sketch_hidden.iter().find(|(s, _)| *s == f.id && follows(*s)).map_or(f.hidden, |(_, h)| *h)
     }
 
     /// A sketch whose plane is gone, drawn nowhere: its row doesn't read hidden (live ce438-two-level-cascade). One in
@@ -7892,7 +7904,7 @@ impl PartStudioView {
         // overdefined-downstream-1125), its name alone "<name> (Hidden)".
         // A sketch that lost its plane isn't (live ce438-two-level-cascade s35).
         let lost_plane = self.sketch_lost_plane(f);
-        let hidden = if self.feature_hidden(f) && !lost_plane { format!(" {}", crate::i18n::tr("(Hidden)")) } else { String::new() };
+        let hidden = if self.feature_hidden(f, cx) && !lost_plane { format!(" {}", crate::i18n::tr("(Hidden)")) } else { String::new() };
         // A Variable's description follows its name (live vd469-description: "#d = 5 mm depth of pocket [Variable]").
         let described = match f.params.text("description").trim() {
             d if f.type_id == "assignVariable" && !d.is_empty() => format!("{name} {d}"),
@@ -7989,7 +8001,7 @@ impl PartStudioView {
         let color = if rolled_back {
             noshape_ui::role::text_rolled_back()
         // Live (ui-parity 11-03): while a feature is edited, the hidden sketch its active field picked reads black.
-        } else if suppressed || (self.feature_hidden(f) && !failing && !((editing && !self.sketch_hidden_here()) || self.edit_uses(f.id, cx) || self.rolled_to(f.id, cx))) {
+        } else if suppressed || (self.feature_hidden(f, cx) && !failing && !((editing && !self.sketch_hidden_here()) || self.edit_uses(f.id, cx) || self.rolled_to(f.id, cx))) {
             noshape_ui::role::text_faint()
         } else {
             // Live L27: a warning's row is red like an error's, unless it only lost selections.
@@ -8006,7 +8018,7 @@ impl PartStudioView {
         let fallback = name_tip.clone();
         let tip = move |cx: &App| view.upgrade().and_then(|v| v.read(cx).row_tip_text(id, cx)).unwrap_or_else(|| fallback.clone());
         let manually_suppressed = f.suppressed;
-        let hidden = self.feature_hidden(f);
+        let hidden = self.feature_hidden(f, cx);
         // Sketches, planes and mate connectors can be hidden from the list.
         let rc = &self.row_ctx;
         // So is a FeatureScript feature that left planes (live 11-02: an eye on its row).
@@ -8728,6 +8740,14 @@ impl PartStudioView {
                     Some(label) => item(label, action(first)),
                 })
             };
+            // A shown sketch below the open one: no folder, rolls or Delete (live hm1230-hideopen-sk1).
+            if rolled_back && !inactive && !hidden && other_sketches && view.read(cx).sketch.is_some() {
+                let m = hide_sketches(menu.item(item("Rename", Box::new(move |this, w, cx| this.start_rename(id, w, cx)))).separator())
+                    .item(item("Section view…", Box::new(move |this, w, cx| this.section_through_all(&[Reference::Sketch(id)], w, cx))).icon_name("menu-section-view"))
+                    .separator()
+                    .item(suppress);
+                return configure(dynamic(m, window, cx), window, cx);
+            }
             // A suppressed feature, by hand or by its expression, and a rolled
             // back one (live qa4 r5 s8 (3), ui 10-25 c (2), s2 rollback
             // follow-up): Rename | Add selection to folder… | Suppress or

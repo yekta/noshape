@@ -309,6 +309,10 @@ impl Visibility {
         Self::of(ps, &VisibilityTargets { bodies: Vec::new(), features, defaults: self.planes.clone() })
     }
 
+    pub fn features(&self) -> impl Iterator<Item = FeatureId> + '_ {
+        self.features.iter().map(|f| f.0)
+    }
+
     pub fn holds_any(&self, t: &VisibilityTargets) -> bool {
         self.planes.iter().any(|p| t.defaults.contains(p)) || self.features.iter().any(|f| t.features.contains(&f.0))
     }
