@@ -2593,6 +2593,7 @@ impl PartStudioView {
         if let Some(plane) = self.dimension_plane(r.as_ref(), vp, cx) {
             (r, pick) = plane.map_or((None, None), |(r, id)| (Some(r), Some(id)));
         }
+        r = self.used_through_own_area(r, vp.read(cx).pointer_position(), cx);
         // Live Onshape: the sketch's own plane (or face) is never
         // pre-highlighted while sketching on it, except a face for
         // Use, which projects its edges (qa5 CTX-USE).
@@ -3734,19 +3735,28 @@ impl PartStudioView {
     }
 
     /// What a Use of `r` uses: for the sketch's own used curve, its model edge again, a second copy (live
-    /// used22-use-twice), for its own area each used curve's round it; never the sketch itself.
+    /// used22-use-twice), for its own area nothing (live2 hm1231-use-ownused, -owndrawn); never the sketch itself.
     fn used_sources(&self, r: Reference, cx: &App) -> Vec<Reference> {
         let source = |entity: &u32| self.sketch_data(cx).and_then(|d| d.external_refs.get(entity).cloned());
         match &r {
             Reference::SketchEntity { sketch, entity } if self.sketch.as_ref().is_some_and(|ed| ed.feature == *sketch) => source(entity).into_iter().collect(),
-            Reference::SketchRegion { key, .. } if self.own_area(&r, cx) => {
-                let mut round: Vec<u32> = key.iter().skip(1).map(|k| k >> 1).collect();
-                round.sort_unstable();
-                round.dedup();
-                round.iter().filter_map(source).collect()
-            }
+            _ if self.own_area(&r, cx) => Vec::new(),
             _ => vec![self.imprinted_face(&r, cx).unwrap_or(r)],
         }
+    }
+
+    /// What Use lights at `position` where `r` is hit: the sketch's own area never lights (live2 hm1231-use-ownused,
+    /// -owndrawn), but the model's edge or face there, which a press takes; nor a piece of the face the sketch is on, but
+    /// the whole face (live2 hm1231-use-facerectb).
+    fn used_through_own_area(&self, r: Option<Reference>, position: DVec2, cx: &App) -> Option<Reference> {
+        let r = r?;
+        if self.sketch.as_ref().is_none_or(|ed| ed.tool != Tool::Use) {
+            return Some(r);
+        }
+        if self.own_area(&r, cx) {
+            return self.model_edge_at(position, cx).or_else(|| self.model_face_at(position, cx));
+        }
+        Some(self.imprinted_face(&r, cx).unwrap_or(r))
     }
 
     /// Whether `r` is an area of the open sketch's own curves (not a piece of the face the sketch is on).
@@ -3774,6 +3784,9 @@ impl PartStudioView {
 
     /// Use on `r` (the Use tool's click, or the right-clicked edge's menu row).
     fn use_reference(&mut self, r: Reference, window: &mut Window, cx: &mut Context<Self>) {
+        if self.own_area(&r, cx) {
+            return;
+        }
         let sources = self.used_sources(r, cx);
         let Some(ed) = self.sketch.as_ref() else { return };
         let (frame, wpp, cursor) = (ed.frame, ed.world_per_px, ed.cursor.unwrap_or_default());
@@ -4942,6 +4955,7 @@ impl PartStudioView {
             Some(plane) => plane.map(|p| p.0),
             None => under,
         };
+        let under = self.used_through_own_area(under, position, cx);
         let use_face = self.sketch.as_ref().is_some_and(|s| s.tool == Tool::Use) && matches!(under, Some(Reference::Face(_)));
         let under = under.filter(|r| !self.parallel_to_sketch_plane(r) && (use_face || !self.is_own_sketch_plane(r, cx)));
         self.hover = under.map(|r| self.middle_with_no_tool(r, position, cx));

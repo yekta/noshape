@@ -13196,8 +13196,8 @@ fn a_use_click_beside_an_edges_middle_takes_it_after_the_edge_lit_there(cx: &mut
 }
 
 /// Live2 hm1220-edgepick-use13-tilt s55: a sketch on the Top plane under a block seen 5° off the top, the top face used:
-/// the sketch's own area then lies under the whole block. A click 2 px over the top's front edge uses that edge; one on
-/// the area itself uses what its lines came from, never the sketch in itself ("Some external references are missing.").
+/// the sketch's own area then lies under the whole block. A click 2 px over the top's front edge uses that edge. One
+/// on the area itself uses nothing and says nothing (live2 hm1231-use-ownused, -owndrawn).
 #[gpui::test]
 fn use_over_the_sketchs_own_area_never_uses_the_sketch_itself(cx: &mut TestAppContext) {
     let start = serde_json::json!({ "units": "mm", "features": [
@@ -13212,11 +13212,14 @@ fn use_over_the_sketchs_own_area_never_uses_the_sketch_itself(cx: &mut TestAppCo
         v.start_feature("sketch", w, cx);
     }))
     .unwrap();
-    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy() && !view.read(cx).viewport.read(cx).animating());
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
         v.activate_tool(Tool::Use, w, cx);
         v.viewport.update(cx, |vp, cx| {
             vp.camera.rotation = noshape_render::Camera::look_rotation(glam::DVec3::new(0.0, 0.087156, -0.996195), glam::DVec3::Y);
+            // (Close enough that the sketch's own used line, 10 mm below the front edge, is out of the pointer's reach.)
+            vp.camera.target = glam::DVec3::new(0.016, 0.008, 0.01);
+            vp.camera.distance = 0.08;
             vp.request_frame(cx);
         });
     }))
@@ -13248,20 +13251,192 @@ fn use_over_the_sketchs_own_area_never_uses_the_sketch_itself(cx: &mut TestAppCo
         let vp = view.read(cx).viewport.read(cx);
         glam::DVec3::new(0.013, 2.0 * vp.camera.world_per_pixel(vp.size().y), 0.01)
     });
+    let (ahead, first, towards) = cx.update(|cx| {
+        let v = view.read(cx);
+        let vp = v.viewport.read(cx);
+        let px = vp.camera.world_per_pixel(vp.size().y);
+        let (o, d) = vp.ray(vp.project(over_the_edge).unwrap());
+        let hits = noshape_model::interaction::entities_along_ray(&v.display, o, d, px * 6.0, &|_| false, 8);
+        let edge = hits.iter().find(|h| matches!(h.reference, Reference::Edge(_))).expect("the front edge").depth;
+        ((edge - hits[0].depth) / px, hits[0].reference.clone(), d)
+    });
+    assert!(ahead > 12.0, "the front face's plane is crossed well before its edge: {ahead:.1} px, {first:?}, towards {towards}");
     let (lines, message, hovered) = use_at(cx, window, &view, over_the_edge, &area);
+    assert!(hovered.starts_with("hover Some(Edge("), "2 px over the front edge that edge lights: {hovered}");
     assert_eq!((lines, message), (5, None), "2 px over the front edge, the area lit: {hovered}");
     assert_eq!(state(cx), (noshape_model::display::FeatureStatus::Ok, None), "after the edge");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.use_reference(area.clone(), w, cx))).unwrap();
     draw(cx, window);
-    let (lines, inner) = cx.update(|cx| {
+    let (lines, inner, message) = cx.update(|cx| {
         let v = view.read(cx);
         let d = v.sketch_data(cx).unwrap();
         let id = v.sketch.as_ref().unwrap().feature;
+        let message = v.sketch.as_ref().unwrap().message.clone();
         let inner = d.external_refs.values().filter(|r| matches!(r, Reference::SketchEntity { sketch, .. } if *sketch == id)).count();
-        (d.sketch.entities().filter(|e| e.external && e.kind() == noshape_sketch::EntityKind::Line).count(), inner)
+        (d.sketch.entities().filter(|e| e.external && e.kind() == noshape_sketch::EntityKind::Line).count(), inner, message)
     });
-    assert_eq!((lines, inner), (9, 0), "the area's four lines used again, from the block");
+    assert_eq!((lines, inner, message), (5, 0, None), "the area adds nothing and says nothing");
     assert_eq!(state(cx), (noshape_model::display::FeatureStatus::Ok, None), "after the area");
+    point_at(cx, window, &view, glam::DVec3::new(0.02, 0.015, 0.01), &area);
+    cx.update(|cx| assert_eq!(view.read(cx).hover.as_ref(), Some(&top), "over the area under the block the top face lights"));
+}
+
+/// Live2 hm1231-use-owndrawn: with Use the sketch's own drawn area doesn't light and a click there adds and says nothing;
+/// with no tool it lights.
+#[gpui::test]
+fn use_neither_lights_nor_takes_the_sketchs_own_drawn_area(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[10, 10], [40, 30]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "use-own-drawn-area", Some(start));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && !view.read(cx).display.sketches.is_empty());
+    let sketch = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Sketch 1").unwrap().id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(sketch, w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, cx| {
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.request_frame(cx);
+    })));
+    draw(cx, window);
+    let area = cx.update(|cx| {
+        let v = view.read(cx);
+        let s = v.display.sketches.iter().find(|s| s.feature == sketch).expect("the open sketch");
+        Reference::SketchRegion { sketch, key: s.regions.first().expect("its area").key.clone() }
+    });
+    let inside = glam::DVec3::new(0.02, 0.018, 0.0);
+    let lit = |cx: &mut TestAppContext| cx.update(|cx| (view.read(cx).hover.clone(), view.read(cx).sketch.as_ref().unwrap().hover_region.is_some()));
+    point_at(cx, window, &view, inside, &area);
+    assert_eq!(lit(cx), (Some(area.clone()), true), "with no tool the area lights");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Use, w, cx))).unwrap();
+    draw(cx, window);
+    let entities = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().count());
+    let before = entities(cx);
+    let p = point_at(cx, window, &view, inside, &area);
+    assert_eq!(lit(cx), (None, false), "with Use it doesn't");
+    click(cx, window, &view, (p.x, p.y));
+    let message = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().message.clone());
+    assert_eq!((entities(cx), message), (before, None), "nor does a click there add or say anything");
+}
+
+/// The sketch's own area lit with no tool, then U and a click with the pointer still: the click uses the block's face
+/// there, not the area.
+#[gpui::test]
+fn use_on_the_lit_own_area_without_a_move_takes_the_face_there(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } },
+        { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "corner_rectangle": [[10, 10], [30, 20]] }] }
+    ] });
+    let (window, view) = part_studio_from(cx, "use-still-own-area", Some(start));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid));
+    let sketch = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Sketch 2").unwrap().id);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(sketch, w, cx))).unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    cx.update(|cx| view.update(cx, |v, cx| v.viewport.update(cx, |vp, cx| {
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.request_frame(cx);
+    })));
+    draw(cx, window);
+    let area = cx.update(|cx| {
+        let v = view.read(cx);
+        let s = v.display.sketches.iter().find(|s| s.feature == sketch).expect("the open sketch");
+        Reference::SketchRegion { sketch, key: s.regions.first().expect("its area").key.clone() }
+    });
+    let used = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).sketch_data(cx).unwrap().sketch.entities().filter(|e| e.external && e.kind() == noshape_sketch::EntityKind::Line).count());
+    let position = point_at(cx, window, &view, glam::DVec3::new(0.02, 0.015, 0.0), &area);
+    assert_eq!((cx.update(|cx| view.read(cx).hover.clone()), used(cx)), (Some(area.clone()), 0), "with no tool the area is lit");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.activate_tool(Tool::Use, w, cx);
+        assert_eq!(v.hover.as_ref(), Some(&area), "still lit as the click comes");
+        let vp = v.viewport.clone();
+        v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
+        v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position, modifiers: Modifiers::default() }, w, cx);
+    }))
+    .unwrap();
+    draw(cx, window);
+    let message = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().message.clone());
+    assert_eq!((used(cx), message), (4, None), "the top face's outline");
+}
+
+/// Live2 hm1231-use-facerectb: a rectangle drawn on a block's top face. With Use the whole face lights and is used, inside
+/// the rectangle and outside it alike; a second click adds its four edges again, without a message. With no tool the
+/// rectangle's area lights inside, the ring round it outside.
+#[gpui::test]
+fn use_beside_and_inside_a_rectangle_on_a_face_takes_the_whole_face(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
+        { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "10 mm", "operationType": "NEW" } }
+    ] });
+    let (window, view) = part_studio_from(cx, "use-face-with-rectangle", Some(start));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid));
+    let top = cx.update(|cx| {
+        let v = view.read(cx);
+        let body = v.display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).unwrap();
+        body.face_refs.iter().find(|r| v.frame_of_ref(r).is_some_and(|f| (f.origin.z - 0.01).abs() < 1e-9 && f.normal.z > 0.999)).expect("the top").clone()
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = vec![top.clone()];
+        v.start_feature("sketch", w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy() && !view.read(cx).viewport.read(cx).animating());
+    let corners = cx.update(|cx| {
+        let f = view.read(cx).sketch.as_ref().unwrap().frame;
+        [glam::DVec3::new(0.011, 0.009, 0.01), glam::DVec3::new(0.029, 0.021, 0.01)].map(|p| f.to_local(p))
+    });
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.with_sketch(cx, |_, d| d.sketch.corner_rectangle(corners[0], corners[1]));
+        v.regen_sync(w, cx);
+        v.viewport.update(cx, |vp, cx| {
+            vp.camera.set_view(noshape_render::StandardView::Top);
+            vp.request_frame(cx);
+        });
+    }))
+    .unwrap();
+    draw(cx, window);
+    let areas = |cx: &mut TestAppContext, when: &str| {
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let sketch = v.sketch.as_ref().unwrap().feature;
+            let mut areas: Vec<_> = v.display.sketches.iter().find(|s| s.feature == sketch).expect("the open sketch").regions.iter().map(|r| (r.area, Reference::SketchRegion { sketch, key: r.key.clone() })).collect();
+            areas.sort_by(|a, b| a.0.total_cmp(&b.0));
+            assert_eq!(areas.len(), 2, "{when}: the rectangle and the ring round it");
+            [areas[0].1.clone(), areas[1].1.clone()]
+        })
+    };
+    let (inside, outside) = (glam::DVec3::new(0.02, 0.013, 0.01), glam::DVec3::new(0.005, 0.006, 0.01));
+    let [rectangle, ring] = areas(cx, "drawn");
+    for (at, area) in [(inside, &rectangle), (outside, &ring)] {
+        point_at(cx, window, &view, at, area);
+        assert_eq!(cx.update(|cx| view.read(cx).hover.clone()).as_ref(), Some(area), "with no tool the area under the pointer lights");
+    }
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Use, w, cx))).unwrap();
+    draw(cx, window);
+    for (place, at) in [("inside", inside), ("outside", outside)] {
+        let area = areas(cx, place)[usize::from(place == "outside")].clone();
+        point_at(cx, window, &view, at, &area);
+        let (lit, region, outline) = cx.update(|cx| {
+            let v = view.read(cx);
+            let ed = v.sketch.as_ref().unwrap();
+            (v.hover.clone(), ed.hover_region.clone(), ed.use_preview.len())
+        });
+        assert_eq!((lit.as_ref(), region, outline), (Some(&top), None, 4), "{place}: the whole face lights by its four edges");
+    }
+    for (place, at, lines) in [("outside", outside, 4), ("outside again", outside, 8), ("inside", inside, 12)] {
+        let area = areas(cx, place)[usize::from(place != "inside")].clone();
+        let (used, message, hovered) = use_at(cx, window, &view, at, &area);
+        assert_eq!((used, message), (lines, None), "{place}: {hovered}");
+    }
+    let from_itself = cx.update(|cx| {
+        let v = view.read(cx);
+        let id = v.sketch.as_ref().unwrap().feature;
+        v.sketch_data(cx).unwrap().external_refs.values().filter(|r| matches!(r, Reference::SketchEntity { sketch, .. } if *sketch == id)).count()
+    });
+    assert_eq!(from_itself, 0, "the rectangle isn't used");
 }
 
 /// Live2 hm1230-use-midmap: the middle's reach is a square of 9 px each way from the pointer pixel's centre (qa
