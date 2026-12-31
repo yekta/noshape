@@ -30,7 +30,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-31 02:50 UTC; older history: git log of this file)
+## NOW (12-31 03:08 UTC; older history: git log of this file)
 - **On main today:** psui-dragundo 4a4f9b6b19 (then qa replays hm1228-sk-ofsdragsrc), psui-var4 bdfe7eda4e (replay hm1220-edgepick-use13-tilt), psui-edgerow 861cb4700f, psui-var3 0ef9b5fe7a (qa: hm1229-var-insketch,
   -cancel; replay hm1229-var-infield). All after 0.4.124's commit 88d3d1de71, so in 0.4.125.
 - **Lead 12-30 08:38:** message the lead only for a decision, a blocker, pictures to check, or work that is finished and queued. Progress goes in here. At most 3 worktrees.
@@ -44,19 +44,22 @@ docs/DECISIONS.md (read first; it wins over anything here).
      ASM-CONFIG-BOX-GROWS; ASM-VARIABLE-INPUT-NO-DIALOG; VAR-RELATED-MARK-UNTIL-CLICK; DRW-PANEL-LEFT-HATCH-WELD; the drawing tickets of qa's 12-30 list; the assembly state's `configurations` and `variables`;
      Insert view's chooser opens with every studio closed (live hm1230-drw-firsta4).
      Green in full: app-core 162, ops 651 + 126, drawing-ui 322, assembly-ui 403 of 404 (cw12), part-studio-ui 1655 of 1660 (cw10, older tree). The reds: the assembly dialog's Esc test had no key bindings (the test's fault,
-     fixed); the panel's buttons at 240 px (a real fault, fixed in 1); four take_player tests whose recordings weren't on the Mac. cw14: the Esc test and the four recordings are green; the 240 px test and assembly-ui in full run again in cw15 on ymini2 with the fix of 1.
+     fixed); the panel's buttons at 240 px (a real fault, fixed in 1); four take_player tests whose recordings weren't on the Mac. cw14 and cw15 (03:01, tree of 3): all green, assembly-ui in full, clippy clean.
      Twelve of live's recordings on spark: drw/dr4.log ("DR4-DONE") waits behind qa's build.
      To ask live2: a value cell only selected, not typed in, then the pointer over the 3D view: does the row stay marked? And a new take of hm1229-drw-firstscale t1 from step 150 (its connection was lost).
      Tell design at the landing: `ui::config_value_field` and `ui::put_back` are gone, their tests kept.
   3. **psui-varrename** 0ae96e57a6 (worktree psui-cfgvar), stacked on 2: VAR-RENAMED-UNDER-DRAFT. The open sketch or dialog, its fields and all its Undo steps take a variable's new name (the table's, a Variable Studio's, and
      the rename undone or redone); also the variable's own dialog. No step of its own. cw13: its four tests pass and fail without the fix, model-data and clippy clean, part-studio-ui 1659 of 1664 (the same five reds as in 2).
      Live with an open draft isn't recorded: compared with live2's take when it is there. Release line: "Renaming a variable while a sketch or feature is open also renames it there."
+     **psui-oodconfig** 821bccc5e1 (same worktree), stacked on it, two commits: DRW-OUT-OF-DATE-CHANGE-CONFIGURATION (live's two takes agree: the other configuration as at the last Update; app and op) and
+     DRW-EXPORT-OP-OUT-OF-DATE (`drawing_export` writes what the sheet shows). Runs on ymini2: cw16 (new tests, again without the fixes, drawing, model-data, clippy), then cw17 (drawing-ui and ops in full).
+     Release line: "Changing a view's configuration in an out-of-date drawing shows that configuration as it was at the last update, until Update."
   4. psui-dockquit 6f91ba275b (.github only): the Dock's Quit in the release check; tell qa of the input `dock_quit`.
   5. psui-fskeep 60dba99862: V3's run without the speed-ups ended 23:43 with SIGTERM after 527 s, most likely by vibe2's earlyoom (worked out from the numbers; its log is not readable for us). By default it ends the process it scores worst when less than 10 % of the memory (3 GB of 30, no swap) is
      free; 6.6 GB were free right after our process of 4.3 GB was gone, so 2.2 GB before; the land queue and other builds had started after our wait for 16 GB. If so, no fault of the CLI. (The stop at 11:16 left no such numbers; the same cause fits it.) To be run again
      when vibe2 has nothing else for 20 minutes per step: after qa's release checks and look's and bool's gates (then also gog2 "before 1"). Lands only after bool's OK.
 - **Lead's list of 12-31 ~01:10:** ASM-CONFIG-BOX-GROWS is coded in 2 (80 px, scrolls, splitter, the same box in both studios); ARROW-REDO-AFTER-EARLY-UNDO done in 0.4.123, DRW-OUT-OF-DATE-OTHER-TAB done, HOVER-TEST-EARLY-ANSWER done:
-  ticked. VAR-RENAMED-UNDER-DRAFT coded in 3. All four of the ~01:49 list are done or coded; what is still open waits for a machine or a take. hm1231-drw-ood-othertab (live2 12-31, one take, the second queued): Replace… on an out-of-date drawing does what ours does (only the replaced view is new, Undo brings the old size back, the same after reopening, Update makes all new); Change configuration… is NOT like it (one take, the second is playing; no code before it): the view shows the new configuration as the drawing was last updated (Large 15, not 35), also after Undo, Redo and reopening; Update makes it new. From reading, ours shows the current state, in the app and the op alike: `views::note_added_sources` stamps every source key an edit brings in with the head. Plan: a key brought in by Change configuration takes the state its old key was made from (`source_states` of the drawing before), a test in drawing-ui and one in ops; the ticket gets a new row. The other open ones wait for a replay on spark, a take of live2 or a landing of 1, 2 or 4.
+  ticked. VAR-RENAMED-UNDER-DRAFT coded in 3. All four of the ~01:49 list are done or coded; what is still open waits for a machine or a take. Replace… and Change configuration… on an out-of-date drawing: both answered by live2 with two takes each; Replace… was right, Change configuration… is fixed in psui-oodconfig. Not recorded: a second Change configuration… before the Update, an option added after the last Update, the same menu on a cut list or custom table. The other open ones wait for a replay on spark, a take of live2 or a landing of 1, 2 or 4.
 - Several landings go one after the other with land-chain.sh.
 - **Replayed on spark (a4):** mistake-asm-fastened-same-instance and mistake-asm-spline-mate-same-part match: ASM-NEW-MATE-TOOLTIP closed. hm1230-measps t1: no fault. hm1226-lock-deleted: no fault; the locked subassembly
   didn't move because the click before (`sketch_point`, live's pixel 1300,800, Part 1's face) misses in ours, and live moves what is selected with a drag from empty space, as ours does. a2 and a3 (12 takes) still wait there.
