@@ -994,14 +994,15 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
   that were refused. Taken under load: the gate takes them again in turns, and more than these times plus 20 % stops it. Any other
   Shell ≥20 % and ≥0.1 s slower comes to the lead by name. SHELL-SHEETS-TRIED-FIRST-SLOWER is a P1 for 0.4.127: back to the old times.
 - **SHELL-NEW-WAY-FALLS-BACK (lead, 2026-12-31).** Where the Shell stack's new way builds a body that misses a wall or leaves a fin, that body isn't used: the feature gives what main gives today (its body or its refusal). draft-pool-b184's face (-60, -3.95, 10.441) stays refused until SHELL-TANGENT-OPENING-BESIDE-A-STEP is cured. By a check that holds for any part, never by a document's name. A Shell refused both before and after may take 20 % or 0.3 s longer, whichever is more; the extra tries get a work limit for that, which may not lose a Shell the stack newly builds. 0.4.126 doesn't wait for the Shell stack.
-- **FILLET-SOCKET-WALL-MAY-REFUSE (lead, 2026-12-31).** In 0.4.126 only, a 1 mm Fillet on one wall of the hexagon socket in c2-config-parts-screws' last tab
+- **FILLET-SOCKET-WALL-MAY-REFUSE (lead, 2026-12-31; extended 15:30).** From the release that brings core-second (0.4.127) until FILLET-SOCKET-WALL-ROUND is done, a 1 mm Fillet on one wall of the hexagon socket in c2-config-parts-screws' last tab
   (faces (1.299, -0.75, 2.912) and (-1.299, 0.75, 2.912), with and without tangent propagation) may go from Ok to Error: 0.4.124's Ok is a wrong body
-  (four flat stubs at the socket's corners). The socket's other four walls, (-1.299, -0.75), (1.299, 0.75), (0, -1.5) and (0, 1.5) at z 2.912, count the same: twelve picks in all. These only; "never Ok to Error" stands for everything else. FILLET-SOCKET-WALL-ROUND (core) is a P1
-  for 0.4.127 if live builds the round, a P2 if live refuses it too.
-- **FILLET-DRAFTED-TOP-MAY-REFUSE (lead, 2026-12-31).** In 0.4.126 only: (a) c2-housing-draft, a 1 mm Fillet on the face (-12.36, 13.2115, 1.779), with and
+  (four flat stubs at the socket's corners). The socket's other four walls, (-1.299, -0.75), (1.299, 0.75), (0, -1.5) and (0, 1.5) at z 2.912, count the same: twelve picks in all. These only; "never Ok to Error" stands for everything else. Live refuses these
+  picks at 1 mm too, so FILLET-SOCKET-WALL-ROUND (core) is a P2.
+- **FILLET-DRAFTED-TOP-MAY-REFUSE (lead, 2026-12-31; extended 15:30).** In the release that brings core-second (0.4.127) only: (a) c2-housing-draft, a 1 mm Fillet on the face (-12.36, 13.2115, 1.779), with and
   without tangent propagation, may go from Ok to Error (0.4.124 left a picked 8 mm edge sharp; FILLET-TOP-BETWEEN-DRAFTED-WALLS, core). (b) The same pick on the
   other three corners may change its body if the new volume is nearer the exact one than 0.4.124's; a corner where it isn't keeps 0.4.124's result.
-  (c) The twelve picks of FILLET-SOCKET-WALL-MAY-REFUSE may take up to 2.5 s longer than 0.4.124 to refuse; 0.4.127 brings that down with the cure.
+  (c) The twelve picks of FILLET-SOCKET-WALL-MAY-REFUSE may take up to 2.5 s longer than 0.4.124 to refuse in 0.4.127; the release after brings that
+  down to the usual 0.3 s (a quicker refusal is enough, no cure needed). core-second doesn't wait for either cure; FILLET-TOP-BETWEEN-DRAFTED-WALLS stays a P1.
 - **FILLET-RUNS-ON-UNPICKED-EDGE (lead, 2026-12-31; settled the same day).** With propagation off, a round also takes the unpicked edge straight across a dip as long as the dip
   is shallower than the radius, as live does (three made-up blocks, radius swept). core-second does the same and is right; 0.4.124, which stops at the picked piece, was wrong.
 - **FILLET-SECOND-BUILD-COSTS, 0.4.126 (lead, 2026-12-31).** 0.4.126 may ship with the crash cures (f8c3922617 and patch 0059) and without core-second. In that case the
