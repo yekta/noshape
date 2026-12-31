@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 07:55
+## State 12-31 08:00
 
 On main for 0.4.126: line2 (9e568b7aba, 05:26) and the slot cure (855771c87f, 07:23). Takes with a held move and a release, and scripted double-clicks, don't compare between a player before and after line2.
 
@@ -16,6 +16,8 @@ On main for 0.4.126: line2 (9e568b7aba, 05:26) and the slot cure (855771c87f, 07
 **4. Scene tests on spark** (gapscene.txt): waiting behind design's job; the lead and qa want to hear.
 
 Logs: /root/tmp/skasm/NAME.txt, last line "RC n" (0 also when tests fail: read the results). Units skasm-NAME.
+
+**5. Two small fixes on top of skasm-loop, each in its own worktree, both checked on ymini after ops3:** agent/skasm-sign (a distance typed negative shows its minus; sign.txt, takes "sign1"; not committed yet) and agent/skasm-slotpx (the pick at a slotted path's end measured from the pixel's middle; slotpx.txt, takes "px1"; not committed yet). Commit when green, land after the stack. SKETCH-BEHINDDRAG-END is live's own take: nothing to fix.
 
 **After the release:** a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
 

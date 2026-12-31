@@ -13971,11 +13971,13 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   Counts with the repeats (12-31, in turns on vibe2, load 52 to 77): 0.4.124 dies in 3 of 6 runs, 0.4.125 (09315529) in 2 of 7; the same as far as so few runs can tell, so an old fault. One of the
   candidate's two ended by abort (signal 6, about 10 s into the repeated dialogs) and not by SIGSEGV; not looked into. vibe2 keeps no core dumps.
 - [ ] P3 **SKETCH-DISTANCE-SHOWN-SIGN (skasm)** (qa 12-31, 09315529 and 0.4.124; side: ours) hm1230-sk-dimsignvar t1, hm1230-sk-dimsigntyped t1 s89 and t2 s89: the geometry agrees with live, the distance's shown
-  value has the other sign.
-- [ ] P3 **SKETCH-BEHINDDRAG-END (skasm)** (qa 12-31, c81955d70b; side: ours) hm1229-dim-behinddrag t1: s153 the dragged end is at y 68.12 in live, 89.85 here (49.85 in 0.4.124); s129 live has 9 constraints, here 8.
-  91 of 97 steps agree (0.4.124: 88).
-- [ ] P3 **SKETCH-SLOT-WIDTH-READOUT-SHORT (skasm)** (qa 12-31, c81955d70b and 0.4.124; side: ours) hm1230-sk-slotgrab t1 and -slotgrabsep t2 (s147 to s154, s209 to s214): the slot width's readout while dragging is
-  0.4 mm less than live's.
+  value has the other sign. Cause (skasm 12-31): ours kept the size and dropped the typed minus. Fix with its test on agent/skasm-sign, its check queued.
+- [ ] P3 **SKETCH-BEHINDDRAG-END (skasm)** (qa 12-31, c81955d70b; side: live's own take, nothing to fix) hm1229-dim-behinddrag t1: s153 the dragged end is at y 68.12 in live, 89.85 here (49.85 in 0.4.124); s129 live has 9 constraints, here 8.
+  91 of 97 steps agree (0.4.124: 88). skasm 12-31: in t1 live's own drag stopped following half way (s149: y 68.12); in t2 the same drag ends at 89.85 in live too, exactly ours, and t2 agrees in every step. Without graphics
+  s129 has live's 9 constraints here as well; still to see once in the app.
+- [ ] P3 **SKETCH-SLOT-WIDTH-READOUT-SHORT (skasm)** (qa 12-31, c81955d70b and 0.4.124; side: ours) hm1230-sk-slotgrab t1, t2 (s209 to s214) and -slotgrabsep t1, t2 (s147 to s154, s209 to s214): filed as the slot width's readout
+  0.4 mm short; the number is the X of the point picked, and ours picks the slot's corner for the path's end, or the reverse, in one pixel. Cause (skasm 12-31): live measures the 3.3 px round the path's end, and which point
+  is nearer, from the middle of the pointer's pixel, ours from its corner, half a pixel up and left. Fix with its test on agent/skasm-slotpx, its check queued.
 - [ ] P1 **SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX (skasm)** (qa 12-31, for 0.4.126; side: ours; old: 0.4.124 and 0.4.125 = 09315529 do the same) hs442-presel-line-dim-toolbar (skasm 12-31: the cause is the replay runner, not the app. In these takes live's Show constraints box was ticked already, so nothing was clicked; ours starts unticked, clicks it, and the way back crosses the upright edge, which wakes it. In the three takes where live really clicked, live gives PERPENDICULAR as well. The runner now starts our app with the box as the take had it: agent/skasm-showcons, ten runs to come.)
   s15, on the top face of the 40 x 30 x 10 block, from above at 0.169 mm/px: `n`, `f`, Show constraints ticked in the sketch's dialog, `l`, clicks at (5, 10) and
   (25, 10). Live's line gets HORIZONTAL, ours mostly PERPENDICULAR: a wrong constraint in ordinary drawing. Counts on vibe2, release apps: 0.4.124 wrong in 7 of 7
