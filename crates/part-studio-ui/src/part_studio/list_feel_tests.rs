@@ -3064,6 +3064,96 @@ fn a_consumed_tool_row_has_no_zoom_to_selection(cx: &mut TestAppContext) {
     assert_eq!(rows.iter().map(|r| (r.0, r.1)).collect::<Vec<_>>(), vec![(false, false), (true, true)], "(Zoom to selection, Add appearance) on Extrude 2, Extrude 3: {rows:?}");
 }
 
+/// Live hm1228-appred, hm1231-appred2: a red face with a feature or another face offers its own appearance beside a new
+/// one, and the new one starts red.
+#[gpui::test]
+fn a_coloured_face_among_several_offers_its_own_appearance_too(cx: &mut TestAppContext) {
+    let l = studio(cx, "fl-red-face-and-more", 1.0);
+    let face = |cx: &mut TestAppContext, part: &str| l.view.update(cx, |v, _| v.display.bodies.iter().find(|b| b.name == part).and_then(|b| b.face_refs.first().cloned())).expect("a face");
+    let (red, plain) = (face(cx, "Part 2"), face(cx, "Part 1"));
+    cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| {
+        v.edit_appearance(crate::part_studio::appearance::EditTarget::Faces(vec![red.clone()], None), w, cx);
+        v.set_edit_color([192, 0, 0], w, cx);
+        v.accept_appearance(cx);
+    })).unwrap();
+    wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+    let two_faces = l.view.update(cx, |v, cx| v.selection_appearance_rows(&[], &[], &[red.clone(), plain], cx));
+    assert_eq!(two_faces.iter().map(|r| r.0.as_str()).collect::<Vec<_>>(), ["Edit face appearance…", "Add appearance to 2 faces…"]);
+    let pick = |cx: &mut TestAppContext, row: &str| {
+        l.view.update(cx, |v, _| v.selection = vec![red.clone()]);
+        l.right_click(cx, "feature:Extrude 1");
+        let rows: Vec<String> = l.menu(cx).into_iter().filter(|r| r.contains("appearance")).collect();
+        assert_eq!(rows, ["Edit selection appearance…", "Add appearance to 2 selections…"]);
+        l.click(cx, &format!("menu:{row}"), Modifiers::default());
+        draw(cx, l.window);
+        let seen = cx.update(|cx| {
+            let v = l.view.read(cx);
+            let edit = v.ui.appearance_edit.as_ref().expect("the editor");
+            (v.appearance_heading(&edit.target, cx).0.to_string(), edit.rgb)
+        });
+        l.keys(cx, "escape");
+        seen
+    };
+    assert_eq!(pick(cx, "Add appearance to 2 selections…"), ("Face appearance 2".to_string(), [192, 0, 0]));
+    assert_eq!(pick(cx, "Edit selection appearance…"), ("Face appearance 1".to_string(), [192, 0, 0]));
+    // Live hm1231-appred3: it opens with the red face alone, in its field and selected; a new colour changes only that
+    // appearance, and one Undo takes it back.
+    l.view.update(cx, |v, _| v.selection = vec![red.clone()]);
+    l.right_click(cx, "feature:Extrude 1");
+    l.click(cx, "menu:Edit selection appearance…", Modifiers::default());
+    draw(cx, l.window);
+    let (items, selection, features) = cx.update(|cx| {
+        let v = l.view.read(cx);
+        (v.appearance_dialog_state(cx).expect("the editor")["feature"]["fields"][0]["items"].clone(), v.selection.clone(), v.selected_features.clone())
+    });
+    assert_eq!((items, selection, features), (serde_json::json!(["Face of Extrude 2"]), vec![red.clone()], Vec::new()));
+    let appearances = |cx: &mut TestAppContext| l.view.update(cx, |v, cx| v.studio(cx).unwrap().appearances.iter().map(|a| (a.target.clone(), a.color)).collect::<Vec<_>>());
+    let before = appearances(cx);
+    cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| { v.set_edit_color([0, 0, 192], w, cx); v.accept_appearance(cx) })).unwrap();
+    wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+    let after = appearances(cx);
+    assert_eq!(after.iter().map(|a| &a.0).collect::<Vec<_>>(), [&noshape_model::partstudio::AppearanceTarget::Faces(vec![red.clone()])]);
+    assert!(after[0].1[0] == 0.0 && after[0].1[2] > 0.4, "blue now: {after:?}");
+    l.undo(cx);
+    wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+    assert_eq!(appearances(cx), before);
+}
+
+/// Live hm1231-appred2 s32-s52: a red and a plain face made blue together: a second appearance, listed under both parts,
+/// while the red one keeps its row; one Undo takes only the new one back.
+#[gpui::test]
+fn an_appearance_over_a_red_face_leaves_the_red_ones_row(cx: &mut TestAppContext) {
+    let l = studio(cx, "fl-blue-over-red-appearance", 1.0);
+    let face = |cx: &mut TestAppContext, part: &str| l.view.update(cx, |v, _| v.display.bodies.iter().find(|b| b.name == part).and_then(|b| b.face_refs.first().cloned())).expect("a face");
+    let (red, plain) = (face(cx, "Part 2"), face(cx, "Part 1"));
+    let add = |cx: &mut TestAppContext, faces: Vec<Reference>, color: [u8; 3]| {
+        cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| {
+            v.edit_appearance(crate::part_studio::appearance::EditTarget::Faces(faces, None), w, cx);
+            v.set_edit_color(color, w, cx);
+            v.accept_appearance(cx);
+        })).unwrap();
+        wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+    };
+    let rows = |cx: &mut TestAppContext| {
+        l.view.update(cx, |v, cx| {
+            v.right_panel = Some(crate::part_studio::config_panel::RightPanel::Appearance);
+            cx.notify();
+        });
+        draw(cx, l.window);
+        cx.update(|cx| l.view.read(cx).ui.appearance_rows.join(" | "))
+    };
+    add(cx, vec![red.clone()], [192, 0, 0]);
+    let before = rows(cx);
+    assert_eq!(before, "Part 1 | Part 2 | Face appearance 1 | 1 selection | Part 3");
+    add(cx, vec![red, plain], [0, 0, 192]);
+    assert_eq!(rows(cx), "Part 1 | Face appearance 2 | 2 selections | Part 2 | Face appearance 1 | 1 selection | Face appearance 2 | 2 selections | Part 3");
+    let colors = l.view.update(cx, |v, cx| v.studio(cx).unwrap().appearances.iter().map(|a| a.color).collect::<Vec<_>>());
+    assert!(colors[0][0] > 0.4 && colors[0][2] == 0.0 && colors[1][0] == 0.0 && colors[1][2] > 0.4, "red stays red: {colors:?}");
+    l.undo(cx);
+    wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+    assert_eq!(rows(cx), before);
+}
+
 /// Live cm375-row-face-sel: a face selected in the graphics counts with the row, "Add appearance to 2 selections…";
 /// both go into one new appearance.
 #[gpui::test]

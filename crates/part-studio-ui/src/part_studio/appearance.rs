@@ -194,17 +194,29 @@ impl PartStudioView {
         color.map_or(noshape_ui::role::text_hint(), |c| rgb([0, 1, 2].iter().fold(0u32, |v, &i| (v << 8) | u32::from(lin_to_srgb(c[i]))))).into()
     }
 
-    /// The face appearance a face shows (its index and faces), for the face menu's "Edit face appearance…" (live
-    /// fa113-reopen-menus s18).
-    pub(super) fn face_appearance_of(&self, face: &Reference, cx: &App) -> Option<EditTarget> {
+    /// The appearance (a face's or a feature's) a face shows: its place in the studio's list.
+    fn appearance_index_of(&self, face: &Reference, cx: &App) -> Option<usize> {
         let s = self.studio(cx)?;
         let own: std::collections::HashSet<FeatureId> = s.features.iter().map(|f| f.id).collect();
         let (b, fi) = self.display.bodies.iter().find_map(|b| b.face_refs.iter().position(|r| r == face).map(|fi| (b, fi)))?;
-        let i = noshape_ops::appearance::face_appearances_of(b, &s.appearances, &own).get(fi).copied().flatten()?;
-        match &s.appearances[i].target {
+        noshape_ops::appearance::face_appearances_of(b, &s.appearances, &own).get(fi).copied().flatten()
+    }
+
+    /// The face appearance a face shows (its index and faces), for the face menu's "Edit face appearance…" (live
+    /// fa113-reopen-menus s18).
+    pub(super) fn face_appearance_of(&self, face: &Reference, cx: &App) -> Option<EditTarget> {
+        let i = self.appearance_index_of(face, cx)?;
+        match &self.studio(cx)?.appearances[i].target {
             AppearanceTarget::Faces(f) => Some(EditTarget::Faces(f.clone(), Some(i))),
             AppearanceTarget::Feature(_) => None,
         }
+    }
+
+    /// The one face appearance found on `faces`; None when they show none, or several.
+    fn shared_face_appearance(&self, faces: &[Reference], cx: &App) -> Option<EditTarget> {
+        let mut found = faces.iter().filter_map(|f| self.face_appearance_of(f, cx));
+        let first = found.next()?;
+        found.all(|t| t == first).then_some(first)
     }
 
     /// Per-vertex colors for the scene: an active analysis map, otherwise
@@ -308,11 +320,13 @@ impl PartStudioView {
                 let cell = noshape_model::configured_properties::table(s, b).and_then(|t| t.rows.get(*row)).and_then(|r| r.values.get("Appearance")).and_then(|v| noshape_model::regen::cell_color(v));
                 (cell.or_else(|| self.display.body(b).map(|d| d.color)).unwrap_or([0.7, 0.7, 0.7, 1.0]), TessQuality::Auto)
             }
-            // A new face appearance starts from the face's colour: its part's (live appearance-face-row-remove: R 157); on no
-            // face, black (live appearance-1123 q1-panel-add-face-appearance-click: 000000).
-            (EditTarget::Faces(faces, None), _) => {
-                let body = faces.iter().find_map(|r| self.display.bodies.iter().find(|b| b.face_refs.contains(r)));
-                (body.map(|b| b.color).unwrap_or([0.0, 0.0, 0.0, 1.0]), TessQuality::Auto)
+            // A new face appearance starts from the first face's colour: its appearance's (live hm1231-appred2 s35: C00000),
+            // else its part's (live appearance-face-row-remove: R 157); on no face, black (live appearance-1123
+            // q1-panel-add-face-appearance-click: 000000).
+            (EditTarget::Faces(faces, None), s) => {
+                let first = faces.iter().find_map(|r| self.display.bodies.iter().find(|b| b.face_refs.contains(r)).map(|b| (r, b)));
+                let own = first.and_then(|(r, _)| self.appearance_index_of(r, cx)).and_then(|i| s.as_ref()?.appearances.get(i)).map(|a| a.color);
+                (own.or_else(|| first.map(|(_, b)| b.color)).unwrap_or([0.0, 0.0, 0.0, 1.0]), TessQuality::Auto)
             }
             _ => ([0.831, 0.44, 0.007, 1.0], TessQuality::Auto),
         };
@@ -739,10 +753,15 @@ impl PartStudioView {
                 Some(own) => ("Edit face appearance…".to_string(), own, None),
                 None => ("Add appearance to face…".to_string(), of_faces(), None),
             }),
-            ([], _) => rows.push((format!("Add appearance to {} faces…", faces.len()), of_faces(), None)),
+            // One of them in a face appearance: that one's row too (live hm1231-appred2 s32, s61).
+            ([], _) => {
+                rows.extend(self.shared_face_appearance(faces, cx).map(|own| ("Edit face appearance…".to_string(), own, None)));
+                rows.push((format!("Add appearance to {} faces…", faces.len()), of_faces(), None));
+            }
             ([one], []) => rows.push(("Add appearance to feature…".to_string(), EditTarget::Feature(*one, None), None)),
             (_, []) => rows.push((format!("Add appearance to {} features…", makers.len()), EditTarget::Features(makers.to_vec()), None)),
             _ => {
+                rows.extend(self.shared_face_appearance(faces, cx).map(|own| ("Edit selection appearance…".to_string(), own, None)));
                 let both: Vec<Reference> = faces.iter().cloned().chain(makers.iter().map(|f| Reference::Feature(*f))).collect();
                 rows.push((format!("Add appearance to {} selections…", both.len()), EditTarget::Faces(both, None), None));
             }
