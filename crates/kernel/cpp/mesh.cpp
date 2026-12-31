@@ -1725,6 +1725,12 @@ std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, b
       Deadline        wall;
       Deadline* const outer = t_deadline;
       wall.at               = deadline_now(wall) + 60;
+      // (Put back when a stop throws out of the mesher as well: `wall` is gone then.)
+      const struct PutBack
+      {
+        Deadline* outer;
+        ~PutBack() { t_deadline = outer; }
+      } put_back{outer};
       if (outer == nullptr)
         t_deadline = &wall;
       const auto stopped = [&] { return wall.hit.load() || (outer != nullptr && outer->hit.load()); };

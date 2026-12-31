@@ -69,3 +69,42 @@ fn planar_faces_mesh_at_display_settings() {
     let copies: Vec<Shape> = (0..5).map(|k| transform(&seed, &Transform::Translate(DVec3::new(0.0, 0.003 * k as f64, 0.0)), false).unwrap().shape).collect();
     assert_closed_and_complete("pattern", &Shape::compound(&copies));
 }
+
+/// Two crossing cylinders as a BREP text, read anew for each mesh: the faces of one already meshed come out of the mesh
+/// cache.
+fn crossed_posts() -> String {
+    let post = make_cylinder(&Plane::new(DVec3::ZERO, DVec3::Z, DVec3::X), 0.02, 0.08, TAU).unwrap();
+    let arm = make_cylinder(&Plane::new(DVec3::Z * 0.04, DVec3::new(1.0, 0.0, 0.2).normalize(), DVec3::Y), 0.012, 0.06, TAU).unwrap();
+    let cross = boolean(BooleanOp::Fuse, &[post], &[arm], &BooleanOptions::default()).unwrap().shape;
+    String::from_utf8(cross.to_brep_bytes().unwrap()).unwrap()
+}
+
+/// OCCT's mesh of the body stopped after each number of steps, as when the next value is typed while a dialog's preview
+/// is drawn: `check` is told what each one said ("" for a whole mesh). The next mesh is whole again.
+fn stop_at_every_step(brep: &str, check: impl Fn(u64, String)) {
+    let fresh = || Shape::from_brep_bytes(brep.as_bytes()).unwrap();
+    let mesh = |s: &Shape| tessellate(s, 0.002, 0.2, false);
+    set_rust_mesh(false);
+    let first = fresh();
+    let (whole, steps) = with_work_counted("the whole mesh", u64::MAX, || mesh(&first).unwrap());
+    let mut stopped = 0;
+    for limit in 0..steps {
+        let s = fresh();
+        let (made, spent) = with_work("a stopped mesh", limit, || mesh(&s));
+        stopped += u64::from(spent);
+        check(limit, made.err().map(|e| e.to_string()).unwrap_or_default());
+    }
+    assert!(steps > 10 && stopped > steps / 2, "{stopped} stopped of {steps}");
+    assert_eq!(mesh(&fresh()).unwrap().triangle_count(), whole.triangle_count());
+    set_rust_mesh(true);
+}
+
+/// A stop left the mesher's own time limit (on its dead frame) as the thread's: the next stop check there read and wrote
+/// whatever the stack held by then, or stopped at once.
+#[test]
+fn a_stopped_mesh_leaves_no_time_limit_behind() {
+    stop_at_every_step(&crossed_posts(), |limit, _| {
+        let left = crash_inside_kernel(14).unwrap_err().to_string();
+        assert!(left.contains("no deadline"), "stopped after {limit} steps: {left}");
+    });
+}
