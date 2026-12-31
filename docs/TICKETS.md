@@ -21,7 +21,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   lacks), and its arrowhead points past the leader. Live: the whole text in Noto Sans, the arrow along the leader (q-callout/callout-40-175.dxf). Read at 200 % on spark 12-31, light and dark: right. The signs ⌴ ⌵ ↧ stay thin: live's weight for them isn't recorded.
 - [ ] P2 **NEW-DEFAULT-WHOLE-APP-CHECK (qa)** Parts B to I of the whole-app check (docs/handoff/qa.md, "Before New becomes the default"). Done: no difference left that only New has.
 - [ ] P2 **NEW-DEFAULT-SWITCH (design)** The default itself, one line in Preferences' settings, with a test that a settings file that picked Classic keeps it. Waits for the lead's or the user's word.
-- [ ] P2 **NEW-DIALOG-SWITCHES (design)** (12-31; look, New only) Import, Workspace protection, Export, Export drawing, the DXF export, Create selection and
+- [x] (design 12-31, e89a8b68) P2 **NEW-DIALOG-SWITCHES (design)** (12-31; look, New only) Import, Workspace protection, Export, Export drawing, the DXF export, Create selection and
   Properties draw a check box before its name; DESIGN.md has a switch at the row's end in every panel, dialog and box. Coded with tests (agent/design-boxes).
 - [ ] P3 **PREFERENCES-PAGE-SWITCHES (look)** (12-31; look, New only) Preferences' pages still draw check boxes before their names (`page_check`, preferences_window,
   units, mouse, general, release, revision template, custom properties). DESIGN.md names panels, dialogs and boxes, not pages: make them switches at the row's end, or write there that a page keeps boxes.
