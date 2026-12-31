@@ -681,6 +681,19 @@ fn the_configuration_panel_is_dragged(cx: &mut TestAppContext) {
         }
         cx.simulate_mouse_up(point(px(x), px(y)), MouseButton::Left, Modifiers::default());
         assert!(near(last, width), "dragged to {x}: {last} px wide, not {width}");
+        // The link under the empty panel's words: each of its lines in the panel's middle, clear of its edges.
+        let panel = cx.debug_bounds("vs-config-panel").expect("the panel");
+        let lines = cx.update(|w, _| {
+            let scale = w.scale_factor();
+            let lines = w.painted_underlines().into_iter().map(|line| (line.bounds.left().0 / scale, line.bounds.right().0 / scale));
+            lines.filter(|line| line.1 > f32::from(panel.left())).collect::<Vec<_>>()
+        });
+        assert!(lines.len() >= if width < 300. { 2 } else { 1 }, "{width} px wide: {lines:?}");
+        for (left, right) in lines {
+            let (before, after) = (left - f32::from(panel.left()), f32::from(panel.right()) - right);
+            // (A line that goes on below ends in a space.)
+            assert!(before >= 6. && (before - after).abs() <= 9., "{width} px wide: a line of the link {before} px from the left and {after} from the right");
+        }
     }
     let mut widths = Vec::new();
     for room in [size(px(1200.), px(800.)), noshape_ui::length::least_window(), size(px(1919.), px(900.))] {
