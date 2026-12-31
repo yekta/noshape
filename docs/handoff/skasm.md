@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 10:40
+## State 12-31 10:46
 
 On main, for 0.4.126: skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f).
 
@@ -15,7 +15,7 @@ On main, for 0.4.126: skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7a
 
 **agent/skasm-rest (P1, SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX):** the player's fault, see the ticket. rest.txt on ymini2; rest/log.txt (vibe2, ~/agents/skasm-keep/showq/rest) plays 22 takes in Dark with the old and the new resting pixels, none may be worse. Then land, tell the lead and qa: Dark and Light plays from before don't compare with later ones.
 
-**SPEED-ASM-OPEN, Move face: agent/skasm-mface**, see the ticket. mface.txt on ymini after textbox: kernel tests, the scissor lift's studios both ways (`NOSHAPE_OFFSET_OCCT` = OCCT's way), model tests. Before landing: `a_moved_faces_records_are_all_generated` must fail without the records' rule; P0 IMPELLER-MOVE-FACE-2-REF, c2-impeller-loft, c2-sm-hem-plus Transform 1. Core has the fillets.
+**SPEED-ASM-OPEN, Move face: agent/skasm-mface**, see the ticket. mface.txt on ymini after textbox: kernel tests, the scissor lift's studios both ways (`NOSHAPE_OFFSET_OCCT` = OCCT's way), model tests. Before landing: `a_moved_faces_records_are_all_generated` must fail without the records' rule; P0 IMPELLER-MOVE-FACE-2-REF, c2-impeller-loft, c2-sm-hem-plus Transform 1. Core has the fillets. Then agent/skasm-remove (remove.txt, same Mac): fillet removals kept for Move face's second try and run at once for several bodies; 3 tests.
 
 **After the release:** agent/skasm-opsplace (ops ef0b733392, OPS-SKETCH-EDIT-FROM-STORED-PLACE; ops3.txt green); a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
 
