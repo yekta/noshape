@@ -14043,7 +14043,7 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   - Wanted too, from the player (psui): record the pointer's path (place and time of each move the app gets) for a few steps before such a click, so that a right
     run and a wrong run can be compared.
   - Done when the take matches in ten runs of ten.
-- [ ] P3 **HOLE-TABLE-PRECISION-GERMAN (design)** (qa 12-31, dab610123a, New light; side: ours) Preferences, language German, a drawing's hole table: the precision menu (`hole-table-precision`) runs 2 px past the panel's
+- [x] (design 12-31, f096b94c70) P3 **HOLE-TABLE-PRECISION-GERMAN (design)** (qa 12-31, dab610123a, New light; side: ours) Preferences, language German, a drawing's hole table: the precision menu (`hole-table-precision`) runs 2 px past the panel's
   edge. English and Japanese fit.
 - [ ] P3 **DRAWING-SHEET-SIZE-PORTRAIT-ENGLISH (psui)** (qa 12-31, 0931552919, German and Japanese; side: not known yet) A drawing, Sheet properties, Size: "A Portrait" stays English in German and Japanese ("A4 Portrait" is built the same
   way). Our tables have "Portrait" ("Hochformat"), not the whole name. Look at live in German first: if live shows it in English too, close this. All other words the 18 recorded drawing dialogs paint are translated.
