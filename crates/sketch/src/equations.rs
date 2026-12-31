@@ -2107,6 +2107,17 @@ impl<'a, L: Lookup> Builder<'a, L> {
         if (source, copy) == (master_source, master_copy) {
             return Ok(());
         }
+        // Its DISTANCE deleted or driven, a spline gives no size: the first line or arc tied to it does.
+        if let Some((ms, mc, on)) = self.sk.unsized_offset_lead(master_source, master_copy) {
+            if copy != mc {
+                return self.offset_pair(source, copy, ms, mc, side * on, c);
+            }
+            if self.kind(source)? == EntityKind::Line {
+                let (ls, lc) = (self.line(source)?, self.line(copy)?);
+                self.lin(Lin::new().pld(1.0, [lc[2], lc[3]], ls).pld(-1.0, [lc[0], lc[1]], ls));
+            }
+            return Ok(());
+        }
         match (self.kind(source)?, self.kind(copy)?) {
             (EntityKind::Line, EntityKind::Line) => {
                 let (ls, lc) = (self.line(source)?, self.line(copy)?);
