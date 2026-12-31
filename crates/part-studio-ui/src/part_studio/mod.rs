@@ -284,6 +284,8 @@ struct EditSession {
     /// An edited Tag's Part to add as opened, till it changes: only then does that part light its creator
     /// (live tg166-tag-reedit).
     tag_part_at_open: Option<ParamValue>,
+    /// The edited feature as the document has it, and the configuration it is shown in.
+    stored: Option<(Feature, noshape_model::configuration::ConfigValues)>,
     /// The sketch's model was reached (its plane picked) in this session: the plane's pick undone, the state still
     /// lists an empty sketch (live ud365-undo-in-sketch-after-ok-feature s30).
     sketch_reached: bool,
@@ -346,6 +348,13 @@ impl DraftHistory {
         if self.undo.is_empty() {
             self.opened = f.clone();
             self.last = f.clone();
+        }
+    }
+
+    /// Variables of the stored feature were renamed, `was` before and `now` after: every state's untouched values follow.
+    fn take_renames(&mut self, was: &Feature, now: &Feature) {
+        for f in [&mut self.opened, &mut self.last].into_iter().chain(&mut self.undo).chain(&mut self.redo) {
+            noshape_model::variable_table::take_renames(f, was, now);
         }
     }
 
@@ -764,6 +773,7 @@ impl PartStudioView {
                         this.message = None;
                     }
                     this.place_edit(cx);
+                    this.take_stored_renames(cx);
                     this.drop_gone_selection(cx);
                     this.schedule_regen(window, cx)
                 }
@@ -778,6 +788,7 @@ impl PartStudioView {
                     let prefix = noshape_model::custom::type_id(*t, "");
                     let is_fs = matches!(doc.tab(*t).map(|t| &t.content), Some(noshape_model::TabContent::FeatureStudio(_)));
                     let uses_fs = is_fs && this.studio(cx).is_some_and(|s| s.features.iter().any(|f| f.type_id.starts_with(&prefix)));
+                    this.take_stored_renames(cx);
                     if is_vars && this.reevaluate_draft_dimensions(cx) {
                         this.refresh_scene(true, cx);
                     }
@@ -790,6 +801,7 @@ impl PartStudioView {
                 // A deleted Variable Studio takes its variables at once (live vi214-tab-delete-confirm s22: Extrude 1
                 // fails right after the Delete tabs box).
                 DocEvent::TabsChanged if noshape_model::variables::element_variables(&this.doc.read(cx).session.doc, this.tab) != this.ui.regen_vars => {
+                    this.take_stored_renames(cx);
                     this.schedule_regen(window, cx)
                 }
                 DocEvent::Reloaded => {
@@ -801,6 +813,7 @@ impl PartStudioView {
                         this.cancel_edit(window, cx);
                     }
                     this.place_edit(cx);
+                    this.take_stored_renames(cx);
                     this.store_undone_changes(cx);
                     this.drop_gone_selection(cx);
                     this.schedule_regen(window, cx)
@@ -981,6 +994,38 @@ impl PartStudioView {
         if let Some(e) = &mut self.edit {
             e.index = at;
         }
+    }
+
+    /// The edited feature as the document has it, with the shown configuration's values.
+    fn stored_feature(&self, id: FeatureId, cx: &App) -> Option<(Feature, noshape_model::configuration::ConfigValues)> {
+        let ps = self.studio(cx)?;
+        let values = self.current_config(ps);
+        Some((ps.configuration.for_editing(ps.feature(id)?, &values), values))
+    }
+
+    /// A variable renamed beside an open dialog or sketch (or that undone) renames it in the stored feature only: what
+    /// the draft has as stored follows, what was typed in it keeps the old name (live hm1229-var-renopened).
+    fn take_stored_renames(&mut self, cx: &mut Context<Self>) {
+        let Some(e) = self.edit.as_ref().filter(|e| e.stored.is_some()) else { return };
+        let dialog = e.dialog.clone();
+        let Some(now) = self.stored_feature(dialog.read(cx).feature.id, cx) else { return };
+        let Some(e) = &mut self.edit else { return };
+        let changed = |was: &Feature| was.params != now.0.params || was.suppression_expr != now.0.suppression_expr;
+        let Some(was) = e.stored.replace(now.clone()).filter(|was| was.1 == now.1 && changed(&was.0)) else { return };
+        e.history.take_renames(&was.0, &now.0);
+        if let Some(old) = &mut self.ui.std_edit_old {
+            noshape_model::variable_table::take_param_renames(old, &was.0.params, &now.0.params, "", &mut Vec::new());
+        }
+        dialog.update(cx, |d, cx| {
+            if let Some((name, _)) = &mut d.var_rename {
+                *name = now.0.params.text("name").to_string();
+            }
+            let mut draft = d.feature.clone();
+            let taken = noshape_model::variable_table::take_renames(&mut draft, &was.0, &now.0);
+            if !taken.is_empty() {
+                d.take_renamed(draft, &taken, cx);
+            }
+        });
     }
 
     /// Whether the edited feature was deleted under its dialog (its own row, in the Variable table).
@@ -1186,7 +1231,7 @@ impl PartStudioView {
                 this.perf_script_note(if refine { "preview result in" } else { "result in" });
                 this.context = Some(result.context.clone());
                 this.take_solved_draft(Some(&studio), cx);
-                this.update_conflicts();
+                this.update_conflicts(cx);
                 // The profile inspector follows a slow sketch's edits too (`regen_sync`).
                 this.update_profile_issues(cx);
                 scene_builder::log_regen_perf(if refine { "preview" } else { "full" }, &result.display, &studio);
@@ -1247,7 +1292,7 @@ impl PartStudioView {
                     }
                     this.end_pending(seq, cx);
                     this.context = Some(fine.context.clone());
-                    this.update_conflicts();
+                    this.update_conflicts(cx);
                     scene_builder::log_regen_perf("refine", &fine.display, &studio);
                     this.note_open_display(true, fine.display.regen_ms);
                     let display = Arc::new(fine.display);
@@ -4473,7 +4518,8 @@ impl PartStudioView {
         self.ui.std_logic_first = (is_new && noshape_model::custom::std_feature::has_editing_logic(&dialog.read(cx).feature.type_id)).then_some(false);
         let doc_undo_at_open = self.doc.read(cx).session.undo_tops().0;
         let tag_part_at_open = (!is_new).then(|| dialog.read(cx).feature.params.0.get(TAG_PART).cloned()).flatten();
-        self.edit = Some(EditSession { dialog, index, is_new, _sub: sub, history, doc_undo_at_open, tag_part_at_open, sketch_reached: false });
+        let stored = (!is_new).then(|| self.stored_feature(dialog.read(cx).feature.id, cx)).flatten();
+        self.edit = Some(EditSession { dialog, index, is_new, _sub: sub, history, doc_undo_at_open, tag_part_at_open, stored, sketch_reached: false });
         // Live ("Panels vs feature dialogs"): opening a feature dialog closes
         // the tool panels (Mass and section properties, Named views) for good;
         // Isolate stays, under the dialog.
@@ -8204,7 +8250,8 @@ impl PartStudioView {
                         })),
                 )
             })
-            .when(hideable && !failed_sketch, |d| {
+            // (None below the open sketch: live hm1230-hideopen-sk2, a click there selects the row.)
+            .when(hideable && !failed_sketch && !(rolled_back && self.sketch.is_some()), |d| {
                 d.child(
                     div()
                         .id(SharedString::from(format!("feat-eye-{}", f.id)))
@@ -10982,7 +11029,7 @@ pub(super) fn default_geometry_menu(menu: crate::os_menu::OsMenu, view: &Entity<
             .item(crate::os_menu::OsMenuItem::new("Size to Part Studio").on_click(move |_, _, cx| vs.update(cx, |this, cx| this.size_plane_to_studio(rs.clone(), cx))));
         m = m.separator();
     }
-    m = m.item(crate::os_menu::OsMenuItem::new(if hidden { "Show" } else { "Hide" }).icon_name(if hidden { "eye" } else { "eye-off" }).on_click(move |_, _, cx| v2.update(cx, |this, cx| this.set_visibility(std::slice::from_ref(&r2), !hidden, cx))));
+    m = m.item(crate::os_menu::OsMenuItem::new(if hidden { "Show" } else { "Hide" }).icon_name(if hidden { "eye" } else { "eye-off" }).on_click(move |_, _, cx| v2.update(cx, |this, cx| this.hide_or_show(std::slice::from_ref(&r2), !hidden, true, cx))));
     if is_plane {
         let (vo, ro, va) = (view.clone(), r.clone(), view.clone());
         let (vz, rz) = (view.clone(), r.clone());

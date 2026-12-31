@@ -94,6 +94,19 @@ pub(super) fn set_value(cx: &mut TestAppContext, window: AnyWindowHandle, view: 
     settle(cx, window, view);
 }
 
+/// `text` typed in a variable's `column` cell (name or value), and Enter.
+fn set_cell(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, column: &str, name: &str, text: &str) {
+    let id = row(cx, view, name);
+    let cell = format!("pvar-cell:pvar-{column}-{id}");
+    let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(cell.clone().leak()).expect(&cell).center();
+    double_click_at(cx, window, at);
+    keys(cx, window, &["secondary-a"]);
+    let letters: Vec<String> = text.chars().map(|c| if c == ' ' { "space".into() } else { c.to_string() }).collect();
+    keys(cx, window, &letters.iter().map(String::as_str).collect::<Vec<_>>());
+    keys(cx, window, &["enter"]);
+    settle(cx, window, view);
+}
+
 fn edit(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, name: &str) {
     let id = feature(cx, view, name);
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
@@ -877,18 +890,71 @@ fn sketches_hidden_in_an_open_sketch_are_a_step_of_it(cx: &mut TestAppContext) {
     assert_eq!(rows(cx), (true, false));
 }
 
+/// A press and release on a list row's name.
+fn press_row(cx: &mut TestAppContext, window: AnyWindowHandle, name: &str, button: MouseButton) {
+    let row = format!("feature:{name}");
+    let row = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(row.leak()).unwrap_or_else(|| panic!("{name}'s row"));
+    let position = point(row.origin.x + px(40.), row.center().y);
+    let mut on = gpui_kit::VisualTestContext::from_window(window, cx);
+    on.simulate_event(MouseMoveEvent { position, pressed_button: None, modifiers: Modifiers::default() });
+    on.simulate_event(MouseDownEvent { button, position, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
+    draw(cx, window);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(MouseUpEvent { button, position, modifiers: Modifiers::default(), click_count: 1 });
+    draw(cx, window);
+}
+
+/// Live hm1230-hideopen-sk2: Hide in a plane's row menu, a sketch open, is the sketch's as P is.
+#[gpui::test]
+fn a_plane_hidden_by_its_row_in_an_open_sketch_goes_with_it(cx: &mut TestAppContext) {
+    let (window, view) = sketch_below_the_open_one(cx, "hide-front-open");
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let front = Reference::Plane(DatumPlane::Front);
+    let hidden = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).display.planes.iter().find(|p| p.reference == front).expect("Front").hidden);
+    let hide = |cx: &mut TestAppContext| {
+        press_row(cx, window, "Front", MouseButton::Right);
+        cx.update_window(window, |_, w, cx| {
+            let menu = crate::os_menu::open_menu(cx).expect("Front's menu");
+            assert!(menu.update(cx, |m, cx| m.choose("Hide", w, cx)), "Hide in {:?}", menu.read(cx).labels());
+        })
+        .unwrap();
+        settle(cx, window, &view);
+    };
+    let before = steps(cx);
+    hide(cx);
+    assert_eq!((hidden(cx), steps(cx)), (true, before), "no step of the document's");
+    draft_undo(cx, window, &view, false);
+    assert!(!hidden(cx), "Undo in the sketch");
+    draft_undo(cx, window, &view, true);
+    assert!(hidden(cx), "Redo in the sketch");
+    cancel(cx, window, &view);
+    assert_eq!((hidden(cx), steps(cx)), (false, before), "shown again after the cancel");
+    edit(cx, window, &view, "Sketch 1");
+    hide(cx);
+    accept(cx, window, &view);
+    assert_eq!((hidden(cx), steps(cx)), (true, before + 1), "accepted: one step");
+    doc_undo(cx, window, &view, false);
+    assert!(!hidden(cx));
+}
+
+/// Live hm1230-hideopen-sk2: a sketch's row below the open sketch has no eye, one above it has.
+#[gpui::test]
+fn a_sketch_row_below_the_open_sketch_has_no_eye(cx: &mut TestAppContext) {
+    let (window, view) = sketch_below_the_open_one(cx, "eye-below-open");
+    let eye = |cx: &mut TestAppContext, name: &str| {
+        let eye = format!("feat-eye-{:?}", feature(cx, &view, name));
+        gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(eye.leak()).is_some()
+    };
+    assert_eq!((eye(cx, "Sketch 1"), eye(cx, "Sketch 2")), (true, false), "Sketch 1 open");
+    cancel(cx, window, &view);
+    edit(cx, window, &view, "Sketch 2");
+    assert_eq!((eye(cx, "Sketch 1"), eye(cx, "Sketch 2")), (true, true), "Sketch 2 open");
+}
+
 /// Live hm1230-hideopen-sk1: the menu of a sketch's row below the open sketch (Add comment left out: cloud).
 #[gpui::test]
 fn a_sketch_row_below_the_open_sketch_has_lives_menu(cx: &mut TestAppContext) {
     let (window, _view) = sketch_below_the_open_one(cx, "menu-below-open");
-    let row = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature:Sketch 2").expect("Sketch 2's row");
-    let position = point(row.origin.x + px(40.), row.center().y);
-    let mut on = gpui_kit::VisualTestContext::from_window(window, cx);
-    on.simulate_event(MouseMoveEvent { position, pressed_button: None, modifiers: Modifiers::default() });
-    on.simulate_event(MouseDownEvent { button: MouseButton::Right, position, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
-    draw(cx, window);
-    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(MouseUpEvent { button: MouseButton::Right, position, modifiers: Modifiers::default(), click_count: 1 });
-    draw(cx, window);
+    press_row(cx, window, "Sketch 2", MouseButton::Right);
     let menu: Vec<String> = cx.update(|cx| crate::os_menu::open_labels(cx)).into_iter().filter(|l| l != "———").collect();
     assert_eq!(menu, ["Rename", "Hide other sketches", "Hide all sketches", "Section view…", "Suppress", "Dynamic suppression"]);
 }
@@ -942,4 +1008,206 @@ fn create_variables_value_lists_units_and_functions(cx: &mut TestAppContext) {
     keys(cx, window, &["secondary-a", "5", "space", "m", "m", "enter", "enter"]);
     settle(cx, window, &view);
     assert_eq!(list(cx, &view), "#pitch, Sketch 1, #deep, Extrude 1, Sketch 2, Extrude 2");
+}
+
+/// The open draft's text in `field` and in the dialog's box for it, then the document's own.
+fn field_texts(cx: &mut TestAppContext, view: &Entity<PartStudioView>, name: &str, field: &str) -> [String; 3] {
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.edit.as_ref().expect("the dialog").dialog.read(cx);
+        let text = |f: &noshape_model::partstudio::Feature| f.params.expr(field).map(|e| e.text.clone()).unwrap_or_default();
+        let stored = v.studio(cx).unwrap().features.iter().find(|f| f.name == name).map(text).unwrap_or_default();
+        [text(&d.feature), d.shown_text(field, cx).unwrap_or_default(), stored]
+    })
+}
+
+fn set_field(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, field: &str, text: &str) {
+    cx.update_window(window, |_, w, cx| {
+        let dialog = view.read(cx).edit.as_ref().expect("the dialog").dialog.clone();
+        dialog.update(cx, |d, cx| d.set_expr_text(field, text, w, cx));
+    })
+    .unwrap();
+    settle(cx, window, view);
+}
+
+/// Whether the open dialog's title is red, and whether its ✓ is off.
+fn title_and_ok(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> (bool, bool) {
+    cx.update(|cx| {
+        let d = view.read(cx).edit.as_ref().expect("the dialog").dialog.read(cx);
+        (d.title_red(), d.ok_blocked())
+    })
+}
+
+fn bodies(cx: &mut TestAppContext, view: &Entity<PartStudioView>) -> usize {
+    cx.update(|cx| view.read(cx).display.bodies.len())
+}
+
+/// Live hm1229-var-renopen, -undo: a new Extrude keeps the "#a" typed in it when the table renames a: an error, no part, ✓
+/// off. Undo takes the rename back, then the depth; Redo the other way.
+#[gpui::test]
+fn a_new_extrude_keeps_the_typed_name_of_a_renamed_variable(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-rename-new");
+    let like = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Extrude 2").unwrap().params.clone());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    settle(cx, window, &view);
+    let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("the dialog");
+    for id in ["entities", "operationType"] {
+        cx.update(|cx| dialog.update(cx, |d, cx| d.set_value(id, like.get(id).expect(id).clone(), cx)));
+        settle(cx, window, &view);
+    }
+    set_field(cx, window, &view, "depth", "25 mm");
+    assert_eq!((bodies(cx, &view), title_and_ok(cx, &view)), (3, (false, false)));
+    set_field(cx, window, &view, "depth", "#pitch");
+    let seen = |cx: &mut TestAppContext| (field_texts(cx, &view, "", "depth")[..2].to_vec(), bodies(cx, &view), title_and_ok(cx, &view));
+    let (typed, before) = (vec!["#pitch".to_string(); 2], vec!["25 mm".to_string(); 2]);
+    assert_eq!(seen(cx), (typed.clone(), 3, (false, false)));
+    set_cell(cx, window, &view, "name", "pitch", "gap");
+    let broken = (typed.clone(), 2, (true, true));
+    assert_eq!(seen(cx), broken, "renamed");
+    draft_undo(cx, window, &view, false);
+    assert_eq!(seen(cx), (typed.clone(), 3, (false, false)), "the rename undone");
+    assert!(cx.update(|cx| value(view.read(cx), "pitch").is_some()));
+    draft_undo(cx, window, &view, false);
+    assert_eq!(seen(cx), (before, 3, (false, false)), "the depth undone");
+    draft_undo(cx, window, &view, true);
+    assert_eq!(seen(cx), (typed, 3, (false, false)), "the depth again");
+    draft_undo(cx, window, &view, true);
+    assert_eq!(seen(cx), broken, "the rename again");
+}
+
+/// Live hm1229-var-renopened, -2: an accepted "#a", its dialog open and the field untouched, follows the rename and ✓ keeps
+/// it; "#b/2" typed there breaks at the next rename, and ✗ leaves the stored one healthy.
+#[gpui::test]
+fn an_untouched_field_follows_a_rename_and_a_typed_one_does_not(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-rename-edit");
+    edit(cx, window, &view, "Extrude 1");
+    set_field(cx, window, &view, "depth", "#pitch");
+    accept(cx, window, &view);
+    edit(cx, window, &view, "Extrude 1");
+    let seen = |cx: &mut TestAppContext| (field_texts(cx, &view, "Extrude 1", "depth"), title_and_ok(cx, &view));
+    let all = |t: &str| [t; 3].map(str::to_string);
+    set_cell(cx, window, &view, "name", "pitch", "gap");
+    assert_eq!(seen(cx), (all("#gap"), (false, false)));
+    draft_undo(cx, window, &view, false);
+    assert_eq!(seen(cx), (all("#pitch"), (false, false)), "the rename undone");
+    draft_undo(cx, window, &view, true);
+    assert_eq!(seen(cx), (all("#gap"), (false, false)), "and again");
+    accept(cx, window, &view);
+    assert_eq!(failed(cx, &view), Vec::<String>::new());
+    edit(cx, window, &view, "Extrude 1");
+    assert_eq!(seen(cx), (all("#gap"), (false, false)), "✓ kept the new name");
+    let shown = bodies(cx, &view);
+    set_field(cx, window, &view, "depth", "#gap/2");
+    set_cell(cx, window, &view, "name", "gap", "rim");
+    assert_eq!(seen(cx), (["#gap/2", "#gap/2", "#rim"].map(str::to_string), (true, true)));
+    assert_eq!(bodies(cx, &view), shown - 1, "its part is gone");
+    cancel(cx, window, &view);
+    assert_eq!((failed(cx, &view), bodies(cx, &view)), (Vec::new(), 2));
+    edit(cx, window, &view, "Extrude 1");
+    assert_eq!(seen(cx), (all("#rim"), (false, false)));
+}
+
+/// Live hm1231-var-renopen-sketch2: the open sketch's new dimension keeps "#a" and its size, red with the title, and says
+/// why; Undo and Redo walk through the rename and the value; ✓ stores it as it is.
+#[gpui::test]
+fn a_new_dimension_keeps_the_typed_name_of_a_renamed_variable(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-rename-sketch");
+    edit(cx, window, &view, "Sketch 1");
+    draw_line(cx, window, &view, (300., 200.), &["7", "enter"]);
+    open_dimension(cx, window, &view);
+    keys(cx, window, &["secondary-a", "#", "p", "i", "t", "c", "h", "enter"]);
+    settle(cx, window, &view);
+    const WHY: &str = "Some dimension expressions could not be evaluated.";
+    // The last dimension's text and mm, whether it is drawn red, the message, the title's red.
+    let seen = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let d = v.sketch_data(cx).expect("the open sketch");
+            let c = d.sketch.constraints().filter(|c| d.dimension_exprs.contains_key(&c.id.0)).last().expect("a dimension");
+            let red = v.sketch.as_ref().is_some_and(|ed| ed.conflicting == [c.id]);
+            let title = v.edit.as_ref().expect("the dialog").dialog.read(cx).title_red();
+            let mm = c.value().map(|v| (v * 1e6).round() / 1e3);
+            (d.dimension_exprs[&c.id.0].text.clone(), mm, red, v.message.as_ref().map(|(_, m)| m.clone()), title)
+        })
+    };
+    let healthy = ("#pitch".to_string(), Some(31.), false, None, false);
+    let broken = ("#pitch".to_string(), Some(31.), true, Some(WHY.to_string()), true);
+    assert_eq!(seen(cx), healthy);
+    set_cell(cx, window, &view, "name", "pitch", "gap");
+    assert_eq!(seen(cx), broken, "renamed");
+    draft_undo(cx, window, &view, false);
+    assert_eq!(seen(cx), healthy, "the rename undone");
+    draft_undo(cx, window, &view, false);
+    let first = seen(cx);
+    assert_eq!((first.1, first.2, first.3, first.4), (Some(7.), false, None, false), "the value undone");
+    draft_undo(cx, window, &view, true);
+    assert_eq!(seen(cx), healthy, "the value again");
+    draft_undo(cx, window, &view, true);
+    assert_eq!(seen(cx), broken, "the rename again");
+    assert!(!title_and_ok(cx, &view).1, "✓ stays on");
+    accept(cx, window, &view);
+    assert_eq!(cx.update(|cx| view.read(cx).message.as_ref().map(|(_, m)| m.clone())), None, "the message goes with the sketch");
+    edit(cx, window, &view, "Sketch 1");
+    assert_eq!(seen(cx), broken, "stored as it is");
+    cancel(cx, window, &view);
+}
+
+/// The variable's own dialog open while the table renames it: an untouched Name follows, and ✓ doesn't bring the old one
+/// back.
+#[gpui::test]
+fn a_variable_renamed_beside_its_own_dialog_keeps_the_new_name_after_ok(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-rename-self");
+    edit(cx, window, &view, "Extrude 1");
+    set_field(cx, window, &view, "depth", "#pitch");
+    accept(cx, window, &view);
+    let id = row(cx, &view, "pitch");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+    settle(cx, window, &view);
+    set_cell(cx, window, &view, "name", "pitch", "gap");
+    accept(cx, window, &view);
+    assert_eq!(list(cx, &view), "#gap, Sketch 1, Extrude 1, Sketch 2, Extrude 2");
+    assert_eq!(failed(cx, &view), Vec::<String>::new());
+}
+
+/// A Variable Studio's variable renamed in its own tab, a dialog open here: the untouched field follows.
+#[gpui::test]
+fn a_variable_studios_rename_reaches_an_open_dialog(cx: &mut TestAppContext) {
+    use noshape_model::document::TabContent;
+    let (window, view) = table_open(cx, "vte-rename-studio");
+    let doc = cx.update(|cx| view.read(cx).doc.clone());
+    let var = |name: &str| noshape_model::variables::VariableDef { name: name.into(), expr: noshape_units::ExprValue::new("20 mm"), kind: Some(noshape_model::variables::VarKind::Length), description: String::new(), description_expr: false, import: None, other_values: Default::default() };
+    let mut studio = None;
+    cx.update(|cx| {
+        doc.update(cx, |d, cx| {
+            let vs = noshape_model::variables::VariableStudio { variables: vec![var("len"), var("wide")], insert_into_all: true, ..Default::default() };
+            d.edit_document("Insert tab", cx, |doc| studio = Some(doc.add_tab("Variable Studio 1", TabContent::VariableStudio(vs))));
+        })
+    });
+    let studio = studio.expect("the Variable Studio");
+    settle(cx, window, &view);
+    edit(cx, window, &view, "Extrude 1");
+    set_field(cx, window, &view, "depth", "#len+#pitch");
+    accept(cx, window, &view);
+    edit(cx, window, &view, "Extrude 1");
+    cx.update(|cx| {
+        doc.update(cx, |d, cx| {
+            d.edit_document("Add variable", cx, |doc| {
+                let Some(TabContent::VariableStudio(s)) = doc.tab_mut(studio).map(|t| &mut t.content) else { panic!("the studio") };
+                s.variables.insert(0, var("first"));
+            })
+        })
+    });
+    settle(cx, window, &view);
+    assert_eq!(field_texts(cx, &view, "Extrude 1", "depth")[0], "#len+#pitch");
+    cx.update(|cx| {
+        doc.update(cx, |d, cx| {
+            d.edit_document("Rename variable", cx, |doc| {
+                noshape_ops::variable_studio::rename_everywhere(doc, studio, 1, "span").expect("renamed");
+            })
+        })
+    });
+    settle(cx, window, &view);
+    assert_eq!(field_texts(cx, &view, "Extrude 1", "depth"), ["#span+#pitch"; 3]);
+    accept(cx, window, &view);
+    assert_eq!(failed(cx, &view), Vec::<String>::new());
 }

@@ -3394,8 +3394,8 @@ impl PartStudioView {
     }
 
     /// `with_sketch`: in an open sketch it is the sketch's own, stored or cancelled with it (live hm1229-var-insketch
-    /// for P, hm1230-hideopen-sk1 for Hide other sketches), as is a later change of the same planes and sketches.
-    fn hide_or_show(&mut self, targets: &[Reference], hidden: bool, with_sketch: bool, cx: &mut Context<Self>) {
+    /// for P, hm1230-hideopen-sk1 for Hide other sketches, -sk2 for a plane's Hide), as is a later change of the same planes and sketches.
+    pub(super) fn hide_or_show(&mut self, targets: &[Reference], hidden: bool, with_sketch: bool, cx: &mut Context<Self>) {
         // A feature that made parts hides its parts; sketches, planes and
         // connectors hide themselves.
         let t = noshape_ops::studio::visibility_targets(targets, |f| self.display.bodies.iter().filter(|b| b.id.feature == f).map(|b| b.id.clone()).collect(), |r| self.body_of(r));

@@ -699,7 +699,7 @@ impl PartStudioView {
         // (The entering regeneration may have come in before the editor existed: its solve is in the context.)
         self.take_solved_draft(None, cx);
         self.place_sketch_frame(plane.as_ref(), cx);
-        self.update_conflicts();
+        self.update_conflicts(cx);
         (self.opts.editing_sketch, self.opts.sketch_plane) = (Some(id), plane);
         self.opts.sketch_normal = self.sketch.as_ref().map(|ed| ed.frame.normal);
         self.viewport.update(cx, |vp, _| vp.tool_captures_left = true);
@@ -747,12 +747,14 @@ impl PartStudioView {
     /// Copy the solver's conflicting constraints into the editor (red glyphs/dims), and show "Sketch could not be
     /// solved." while the edited sketch doesn't solve, clearing it once it does (live errors-1118: the yellow bubble as
     /// an over-constrained sketch opens and after an edit leaves it so; live2 sketch-state (4)).
-    pub(super) fn update_conflicts(&mut self) {
+    pub(super) fn update_conflicts(&mut self, cx: &App) {
+        let unevaluated = self.unevaluated_dimensions(cx);
         let Some(ed) = &mut self.sketch else { return };
         let f = ed.feature;
         let solved = self.context.as_ref().and_then(|c| c.sketches.iter().find(|s| s.feature == f));
         let report = solved.map(|s| &s.report);
         ed.conflicting = report.map(|r| r.conflicting().to_vec()).unwrap_or_default();
+        ed.conflicting.extend(unevaluated);
         let failed = report.is_some_and(|r| !r.is_solved());
         let shown = self.message.as_ref().is_some_and(|(_, m)| m == crate::sketch_mode::SKETCH_NOT_SOLVED);
         let count = solved.map(|s| s.sketch.constraints().count());
@@ -764,6 +766,17 @@ impl PartStudioView {
         } else if !failed && shown {
             self.message = None;
         }
+    }
+
+    /// The open sketch's dimensions whose expression fails, a variable of it renamed or deleted: red with the value they
+    /// had (live hm1231-var-renopen-sketch2).
+    fn unevaluated_dimensions(&self, cx: &App) -> Vec<noshape_sketch::ConstraintId> {
+        let Some(data) = self.sketch_data(cx).filter(|d| d.dimension_exprs.values().any(|e| e.text.contains('#'))) else { return Vec::new() };
+        let units = self.doc.read(cx).session.doc.settings.units;
+        let vars = self.sketch_variables(cx);
+        let fails = |c: &noshape_sketch::Constraint, text: &str| noshape_units::evaluate_as(text, crate::sketch_mode::dim_unit(&c.kind), &units, &vars).is_err();
+        let driving = data.sketch.constraints().filter(|c| c.driving);
+        driving.filter(|c| data.dimension_exprs.get(&c.id.0).is_some_and(|e| e.text.contains('#') && fails(c, &e.text))).map(|c| c.id).collect()
     }
 
     fn ui_mut(&mut self) -> Option<&mut SketchUi> {
@@ -969,7 +982,7 @@ impl PartStudioView {
         self.pending_timer = None;
         self.context = Some(result.context.clone());
         self.take_solved_draft(Some(&studio), cx);
-        self.update_conflicts();
+        self.update_conflicts(cx);
         // Geometry let go is drawn with its fills at once, not built twice.
         self.opts.sketch_dragging = self.sketch.as_ref().is_some_and(|ed| ed.geometry_dragging());
         self.apply_display(Arc::new(result.display), window, cx);

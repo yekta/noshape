@@ -973,6 +973,23 @@ impl FeatureDialog {
         self.set_value_auto(path, v, cx);
     }
 
+    /// The stored feature's variables were renamed: the draft's untouched values are `feature`'s, their fields show them.
+    /// Not an edit: ✓ doesn't enable, no step is made.
+    pub(crate) fn take_renamed(&mut self, feature: Feature, taken: &[noshape_model::variable_table::Renamed], cx: &mut Context<Self>) {
+        self.feature = feature;
+        for r in taken {
+            if self.shown_text(&r.path, cx).as_deref() == Some(r.old.as_str()) {
+                self.remake_input(&r.path);
+            }
+            for texts in [&mut self.baselines, &mut self.valid_texts, &mut self.good_texts] {
+                if let Some(t) = texts.get_mut(&r.path).filter(|t| **t == r.old) {
+                    *t = r.new.clone();
+                }
+            }
+        }
+        cx.notify();
+    }
+
     /// The field at `path` is made again from its value: what was typed in the old one is over.
     fn remake_input(&mut self, path: &str) {
         self.inputs.remove(path);

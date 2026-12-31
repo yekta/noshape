@@ -4,7 +4,7 @@
 //! numeric field creates them too.
 
 use crate::configuration::{ConfigValues, FS_KEYWORDS};
-use crate::params::ParamValue;
+use crate::params::{ParamValue, ParamValues};
 use crate::partstudio::{Feature, PartStudio};
 use crate::reference::FeatureId;
 use noshape_units::{ExprValue, UnitPrefs};
@@ -257,9 +257,90 @@ pub fn rename_in_param(v: &mut ParamValue, old: &str, new: &str) {
                 }
             }
         }
-        ParamValue::Sketch(data) => std::sync::Arc::make_mut(data).dimension_exprs.values_mut().for_each(fix),
+        // (A sketch without the name stays shared.)
+        ParamValue::Sketch(data) if data.dimension_exprs.values().any(|e| e.text.contains(&format!("#{old}"))) => {
+            std::sync::Arc::make_mut(data).dimension_exprs.values_mut().for_each(fix)
+        }
         _ => {}
     }
+}
+
+/// A text of an open draft that took its variable's new name.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Renamed {
+    /// The parameter's path (`depth`, `items.0.depth`).
+    pub path: String,
+    pub old: String,
+    pub new: String,
+}
+
+/// The stored feature went from `was` to `now` under an open draft of it: what the draft still has as stored takes the
+/// variables' new names, what was typed in it stays (live hm1229-var-renopened: ✓ of an untouched Extrude keeps "#b",
+/// "#b/2" typed there is an error once b is c).
+pub fn take_renames(draft: &mut Feature, was: &Feature, now: &Feature) -> Vec<Renamed> {
+    let mut taken = Vec::new();
+    take_param_renames(&mut draft.params, &was.params, &now.params, "", &mut taken);
+    if let (Some(d), Some(w), Some(n)) = (&mut draft.suppression_expr, &was.suppression_expr, &now.suppression_expr)
+        && d == w
+        && only_names_differ(w, n)
+    {
+        *d = n.clone();
+        taken.push(Renamed { path: String::new(), old: w.clone(), new: n.clone() });
+    }
+    if draft.type_id == "assignVariable" {
+        let (w, n) = (was.params.text("name").to_string(), now.params.text("name").to_string());
+        if w != n && draft.params.text("name") == w {
+            draft.params.set("name", ParamValue::Text(n.clone()));
+            taken.push(Renamed { path: "name".into(), old: w, new: n });
+        }
+    }
+    taken
+}
+
+/// [`take_renames`] of a list of values, `at` before their paths.
+pub fn take_param_renames(draft: &mut ParamValues, was: &ParamValues, now: &ParamValues, at: &str, taken: &mut Vec<Renamed>) {
+    for (id, v) in draft.0.iter_mut() {
+        let (Some(w), Some(n)) = (was.get(id), now.get(id)) else { continue };
+        let path = format!("{at}{id}");
+        match (v, w, n) {
+            (ParamValue::Expr(d), ParamValue::Expr(w), ParamValue::Expr(n)) => take_expr_rename(d, w, n, &path, taken),
+            (ParamValue::Array(d), ParamValue::Array(w), ParamValue::Array(n)) if d.len() == w.len() && w.len() == n.len() => {
+                for (k, ((d, w), n)) in d.iter_mut().zip(w).zip(n).enumerate() {
+                    take_param_renames(d, w, n, &format!("{path}.{k}."), taken);
+                }
+            }
+            (ParamValue::Sketch(d), ParamValue::Sketch(w), ParamValue::Sketch(n)) if !std::sync::Arc::ptr_eq(w, n) => {
+                for (id, n) in &n.dimension_exprs {
+                    let Some(w) = w.dimension_exprs.get(id).filter(|w| w.text != n.text) else { continue };
+                    if d.dimension_exprs.get(id).is_some_and(|d| d.text == w.text)
+                        && let Some(d) = std::sync::Arc::make_mut(d).dimension_exprs.get_mut(id)
+                    {
+                        take_expr_rename(d, w, n, &path, taken);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+fn take_expr_rename(draft: &mut ExprValue, was: &ExprValue, now: &ExprValue, path: &str, taken: &mut Vec<Renamed>) {
+    if draft.text != was.text || !only_names_differ(&was.text, &now.text) {
+        return;
+    }
+    *draft = now.clone();
+    taken.push(Renamed { path: path.to_string(), old: was.text.clone(), new: now.text.clone() });
+}
+
+/// Whether two expressions differ in the names of their variables alone.
+fn only_names_differ(a: &str, b: &str) -> bool {
+    let nameless = |t: &str| {
+        let mut parts = t.split('#');
+        let first = parts.next().unwrap_or_default().to_string();
+        let rest = parts.map(|p| p.trim_start_matches(|c: char| c.is_ascii_alphanumeric() || c == '_').to_string());
+        std::iter::once(first).chain(rest).collect::<Vec<_>>()
+    };
+    a != b && nameless(a) == nameless(b)
 }
 
 /// `#old` → `#new` in every expression of a Part Studio: feature parameters (array items and sketch dimensions
