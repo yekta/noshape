@@ -99,7 +99,8 @@ fn every_text_handed_to_the_screen_is_translated() {
     CRATES.iter().for_each(|name| sources(&crates.join(name).join("src"), &mut files));
     let mut texts = std::collections::BTreeMap::new();
     for path in &files {
-        let code = code(&std::fs::read_to_string(path).expect("read a source file"));
+        // (CRLF in a Windows checkout.)
+        let code = code(&std::fs::read_to_string(path).expect("read a source file").replace("\r\n", "\n"));
         for (at, _) in code.match_indices('(') {
             let before = &code[..at];
             let shows = SHOWS.iter().any(|name| before.strip_suffix(name).is_some_and(|b| !b.ends_with(|c: char| c.is_alphanumeric() || c == '_')));
