@@ -25,6 +25,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   Properties draw a check box before its name; DESIGN.md has a switch at the row's end in every panel, dialog and box. Coded with tests (agent/design-boxes).
 - [ ] P3 **PREFERENCES-PAGE-SWITCHES (look)** (12-31; look, New only) Preferences' pages still draw check boxes before their names (`page_check`, preferences_window,
   units, mouse, general, release, revision template, custom properties). DESIGN.md names panels, dialogs and boxes, not pages: make them switches at the row's end, or write there that a page keeps boxes.
+- [ ] P2 **DRW-CALLOUT-PROPERTY-LISTS (design)** (12-31; both looks; side: ours; live2 hm1231-drw-look-deja t1) The Callout dialog's lists are short. Part property has 18 rows in live, in this
+  order: Appearance, Name, Description, Part number, Revision, State, Vendor, Project, Product line, Material, Title 1 to 3, Category, Not revision managed, Exclude from all BOMs, Unit of measure,
+  Mass; ours has 4 (Name, Part number, Material, Description). BOM table property lists the drawing's own BOM table's columns under their headings (Item No., Part Number, Description, Qty.); ours has
+  five fixed rows. Done when both lists are live's, each row writes its value in the callout, and an op takes the same codes. The words in German and Japanese are done on agent/design-errwords.
 - [ ] P3 **MODEL-ERRORS-ENGLISH (design)** (12-31; both looks) 227 less common messages of the model crates stay English in the other languages: 170 a
   user can meet (sheet metal and Move boundary limits, frame sizes, pattern mates), the rest from the sketch solver and file readers. The 150 most
   common ones are done on agent/design-errwords. Done when each message that can reach the screen has a row in own-<code>.tsv and a test reads
