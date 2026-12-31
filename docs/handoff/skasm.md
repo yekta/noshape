@@ -1,18 +1,18 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 12:35
+## State 12-31 13:07
 
-On main, for 0.4.126: skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f). Queued 12:26: agent/skasm-runner f9bbcbd51b (tools only: a value live's own script double-clicked is opened in the app too).
+On main, for 0.4.126: skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f). 1f3a983553 (tools only: a value live's own script double-clicked is opened in the app too).
 
 **For 0.4.126 when green and queued by 15:00 UTC, else the next release. Each one lands alone, as soon as it is green:**
 1. agent/skasm-slotpx (SKETCH-SLOT-WIDTH-READOUT-SHORT; SKETCH-LINE-PARALLEL-TO-ONE-UNDER-A-VALUE): takes and 786 scene tests green; ui and clippy rerun in pair2.txt ("PX6DONE", ymini2, unit skasm-pair: a wrapper in the pair ticket).
-2. agent/skasm-textbox 6492671edd (SKETCH-EXPRESSION-TEXT-BOX-JUMPS): textbox.txt ("TEXTBOXDONE", ymini). Its with/without check is first in sign2.txt ("TB" lines, "TBWDONE"): 1 must pass, way 0 and way 1 must each fail.
+2. agent/skasm-textbox 14b1062100 (SKETCH-EXPRESSION-TEXT-BOX-JUMPS): everything green, seen to fail without the rule in both places; land.sh started 13:04 (land-textbox.txt).
 3. agent/skasm-sign (SKETCH-DISTANCE-SHOWN-SIGN): sign2.txt ("SIGN2DONE", ymini). sign.txt was green but for my own test's exact float compare.
 Before each land: remove the tree's `*.tmp.*`, `git sparse-checkout disable`, rebase, `git diff --stat`.
 
 **After those on ymini2:** follow (follow.txt: SKETCH-LINE-PARALLEL-TO-A-FOLLOWING-LINE, SKETCH-DROP-LEVEL-STOOD-NEAR; its first commit copies slotpx, rebase it away), rest2 (rest2.txt), pair (pair3.txt: SKETCH-OFFSET-SPLINE-PAIR-SHOWN; then replay ofsorigloop and ofssplline t1 t2).
 **After those on ymini:** mface (mface.txt), remove (remove.txt).
-**On this machine, load under 14:** agent/skasm-upright (SKETCH-FREE-UPRIGHT-COMES-ALONG, upr.txt; target /root/target-skasm-upright).
+**Last on ymini2:** agent/skasm-filletr (two commits: SKETCH-FREE-UPRIGHT-COMES-ALONG 51609b3a55 and SKETCH-ROUNDING-RADIUS-UNSOLVED on top), round1.txt ("ROUNDDONE"): 1084 takes with (takes/round1) and without (takes/round0), none may be worse, and the public hanger's sketch snap-v2 ("new" and "old" lines). Its sketch tests and clippy also run here (roundall.txt, load under 14, target /root/target-skasm-upright). Part-studio-ui's full tests are still to run. Lands after 0.4.126; both commits together, agent/skasm-upright is then done.
 
 **agent/skasm-rest (P1, SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX):** the player's fault, see the ticket: 44 of 44 right in Dark and Light with the mapped resting pixels. Left: 15 of 22 comparison takes on vibe2 (`~/bin/slot bash ~/agents/skasm-keep/showq/rest/more2.sh`), once bool's ~/tmp/bool/g1225/trim/hold-cs is gone and no gate waits; none may be worse. Then land, tick, tell the lead and qa (Dark and Light runs from before and after don't compare).
 
