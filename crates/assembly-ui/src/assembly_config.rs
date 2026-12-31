@@ -682,8 +682,14 @@ impl AssemblyView {
                 });
                 let value = self.cfg_cell_text(format!("var-def-{iid}"), default.text.clone(), (noshape_ui::text_step(13.33), noshape_ui::regular()), false, commit, cx);
                 let value_w = crate::ui::col_w(&table, "default", COL_W);
-                section = section.child(h_flex().border_l_1().border_color(grid).map(noshape_ui::table_top).child(head(name_w).relative().child("Name").child(grip("name", NAME_W))).child(head(value_w).relative().child("Default value").child(grip("default", COL_W))));
-                section = section.child(h_flex().border_l_1().border_color(grid).child(cell(name_w).child(format!("#{}", input.id))).child(cell(value_w).child(value)));
+                let grid_rows = v_flex()
+                    .debug_selector({
+                        let iid = iid.clone();
+                        move || format!("acfg-table-{iid}")
+                    })
+                    .child(h_flex().border_l_1().border_color(grid).map(noshape_ui::table_top).child(head(name_w).relative().child("Name").child(grip("name", NAME_W))).child(head(value_w).relative().child("Default value").child(grip("default", COL_W))))
+                    .child(h_flex().border_l_1().border_color(grid).child(cell(name_w).child(format!("#{}", input.id))).child(cell(value_w).child(value)));
+                section = section.child(noshape_ui::wide_table(SharedString::from(format!("acfg-table-{iid}")), grid_rows));
             }
             ConfigInputKind::Text { .. } => {}
             _ => {
@@ -709,7 +715,10 @@ impl AssemblyView {
                     hrow = hrow.child(v_flex().child(head(col_ws[i..i + span].iter().sum()).child(div().truncate().child(fname))).child(sub));
                     i += span;
                 }
-                section = section.child(hrow);
+                let mut grid_rows = v_flex().debug_selector({
+                    let iid = iid.clone();
+                    move || format!("acfg-table-{iid}")
+                }).child(hrow);
                 for (rk, rname) in &rows {
                     let active = *rk == current;
                     let is_list = matches!(input.kind, ConfigInputKind::List { .. });
@@ -789,7 +798,7 @@ impl AssemblyView {
                         // The active configuration's values are bold (live2 config.json cellColours).
                         row = row.child(cell(col_ws[k]).when(active, |d| d.font_weight(noshape_ui::bold())).child(el));
                     }
-                    section = section.child(row);
+                    grid_rows = grid_rows.child(row);
                 }
                 // The italic "Name" row adds a configuration (List).
                 if matches!(input.kind, ConfigInputKind::List { .. }) {
@@ -797,7 +806,7 @@ impl AssemblyView {
                     let commit = Self::add_option_commit(iid.clone());
                     let editing = self.ui.cfg_edit.as_ref().is_some_and(|e| e.key == key);
                     let el = self.cfg_cell_text(key, String::new(), (noshape_ui::text_step(13.33), noshape_ui::regular()), false, commit, cx);
-                    section = section.child(
+                    grid_rows = grid_rows.child(
                         h_flex().border_l_1().border_color(grid).child(
                             cell(name_w)
                                 .relative()
@@ -806,6 +815,7 @@ impl AssemblyView {
                         ),
                     );
                 }
+                section = section.child(noshape_ui::wide_table(SharedString::from(format!("acfg-table-{iid}")), grid_rows));
                 if columns.is_empty() {
                     section = section.child(
                         div().pt(noshape_ui::spaced(5.)).pr(noshape_ui::inset(5.)).child(

@@ -1744,63 +1744,60 @@ impl VariableStudioView {
                     ),
             )
             .when(!collapsed, |t| {
-                t.child(
-                    h_flex()
-                        .border_l_1()
-                        .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
-                        .map(noshape_ui::table_top)
-                        .map(noshape_ui::wide_row)
-                        .when(!noshape_ui::floating(), |d| d.bg(pal.table_header))
-                        .text_size(noshape_ui::text_step(14.))
-                        .font_weight(noshape_ui::bold())
-                        .text_color(pal.text)
-                        .children(["Name", "Variable type", "Value", "Description"].into_iter().enumerate().map(|(c, h)| {
-                            let dragging = self.col_drag.is_some_and(|d| d.0 == c);
-                            cell_div(c)
-                                .bg(if active == Some(c) { pal.table_header_focus } else { pal.table_header })
-                                .map(|d| crate::ui_script::mark(d, move || format!("var_header:{h}")))
-                                .map(noshape_ui::column_title)
-                                .relative()
-                                .child(h)
-                                // Its own tab: a 5 px col-resize handle inside the right edge (as the Part Studio's table).
-                                .when(own_tab, |d| {
-                                    d.child(
-                                        div()
-                                            .id(("vs-col", c))
-                                            .absolute()
-                                            .top_0()
-                                            .bottom_0()
-                                            // Live2 studios.json: the cursor turns only 3-6 px inside the edge.
-                                            .right(noshape_ui::spaced(2.))
-                                            .w(noshape_ui::spaced(4.))
-                                            .cursor(CursorStyle::ResizeColumn)
-                                            .when(dragging, |d| d.bg(noshape_ui::column_grip(noshape_ui::role::border_control())))
-                                            .hover(|d| d.bg(noshape_ui::column_grip(noshape_ui::role::border_control())))
-                                            .on_drag(VsColDrag(c), |d, _, _, cx| cx.new(|_| d.clone())),
-                                    )
-                                })
-                        }))
-                        // The guide follows the pointer (at least 40 px); the width applies on release as an edit.
-                        .on_drag_move(cx.listener(|this, e: &DragMoveEvent<VsColDrag>, _, cx| {
-                            let c = e.drag(cx).0;
-                            let left: f32 = 1. + (0..c).map(col_w).sum::<f32>();
-                            let x = f32::from(e.event.position.x - e.bounds.left()).max(left + crate::ui::VAR_COL_MIN);
-                            if this.col_drag != Some((c, x)) {
-                                this.col_drag = Some((c, x));
-                                cx.notify();
-                            }
-                        }))
-                        .on_drop(cx.listener(|this, d: &VsColDrag, _, cx| {
-                            if let Some((c, x)) = this.col_drag.take().filter(|x| x.0 == d.0) {
-                                let mut ws: [f32; 4] = std::array::from_fn(col_w);
-                                ws[c] = (x - 1. - ws[..c].iter().sum::<f32>()).round().max(crate::ui::VAR_COL_MIN);
-                                this.edit(noshape_ops::variable_studio::RESIZE_COLUMN, cx, |s| s.column_widths = ws.to_vec());
-                            }
+                let head = h_flex()
+                    .border_l_1()
+                    .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
+                    .map(noshape_ui::table_top)
+                    .map(noshape_ui::wide_row)
+                    .when(!noshape_ui::floating(), |d| d.bg(pal.table_header))
+                    .text_size(noshape_ui::text_step(14.))
+                    .font_weight(noshape_ui::bold())
+                    .text_color(pal.text)
+                    .children(["Name", "Variable type", "Value", "Description"].into_iter().enumerate().map(|(c, h)| {
+                        let dragging = self.col_drag.is_some_and(|d| d.0 == c);
+                        cell_div(c)
+                            .bg(if active == Some(c) { pal.table_header_focus } else { pal.table_header })
+                            .map(|d| crate::ui_script::mark(d, move || format!("var_header:{h}")))
+                            .map(noshape_ui::column_title)
+                            .relative()
+                            .child(h)
+                            // Its own tab: a 5 px col-resize handle inside the right edge (as the Part Studio's table).
+                            .when(own_tab, |d| {
+                                d.child(
+                                    div()
+                                        .id(("vs-col", c))
+                                        .absolute()
+                                        .top_0()
+                                        .bottom_0()
+                                        // Live2 studios.json: the cursor turns only 3-6 px inside the edge.
+                                        .right(noshape_ui::spaced(2.))
+                                        .w(noshape_ui::spaced(4.))
+                                        .cursor(CursorStyle::ResizeColumn)
+                                        .when(dragging, |d| d.bg(noshape_ui::column_grip(noshape_ui::role::border_control())))
+                                        .hover(|d| d.bg(noshape_ui::column_grip(noshape_ui::role::border_control())))
+                                        .on_drag(VsColDrag(c), |d, _, _, cx| cx.new(|_| d.clone())),
+                                )
+                            })
+                    }))
+                    // The guide follows the pointer (at least 40 px); the width applies on release as an edit.
+                    .on_drag_move(cx.listener(|this, e: &DragMoveEvent<VsColDrag>, _, cx| {
+                        let c = e.drag(cx).0;
+                        let left: f32 = 1. + (0..c).map(col_w).sum::<f32>();
+                        let x = f32::from(e.event.position.x - e.bounds.left()).max(left + crate::ui::VAR_COL_MIN);
+                        if this.col_drag != Some((c, x)) {
+                            this.col_drag = Some((c, x));
                             cx.notify();
-                        })),
-                )
-                .children(self.col_drag.map(|(_, x)| div().absolute().top(noshape_ui::md(35.)).bottom_0().left(px(x)).w(noshape_ui::hairline()).bg(noshape_ui::role::text_strong())))
-                .child(probe)
+                        }
+                    }))
+                    .on_drop(cx.listener(|this, d: &VsColDrag, _, cx| {
+                        if let Some((c, x)) = this.col_drag.take().filter(|x| x.0 == d.0) {
+                            let mut ws: [f32; 4] = std::array::from_fn(col_w);
+                            ws[c] = (x - 1. - ws[..c].iter().sum::<f32>()).round().max(crate::ui::VAR_COL_MIN);
+                            this.edit(noshape_ops::variable_studio::RESIZE_COLUMN, cx, |s| s.column_widths = ws.to_vec());
+                        }
+                        cx.notify();
+                    }));
+                t.children(self.col_drag.map(|(_, x)| div().absolute().top(noshape_ui::md(35.)).bottom_0().left(px(x)).w(noshape_ui::hairline()).bg(noshape_ui::role::text_strong())))
                 .on_drag_move(cx.listener(|this, e: &DragMoveEvent<VsRowDrag>, _, cx| {
                     let (Some(clip), Some(n)) = (this.rows_clip.get(), this.studio(cx).map(|s| s.variables.len())) else { return };
                     // Outside the table no drop line, and a release there does nothing (live vs-rowdrag-1122).
@@ -1842,11 +1839,13 @@ impl VariableStudioView {
                         cx.stop_propagation();
                     }
                 }))
-                .children(rows)
-                .when(only.is_none(), |t| {
-                    // The add row's other columns are one borderless cell band
-                    // (live dark/dk-961: `#1c1c1c` across them).
-                    t.child(h_flex().child(gpui_kit::base::input::input_frame(add_cell.border_l_1().when(noshape_ui::floating(), |d| d.w(px(col_w(0) + 1.))).when(name_focused, |d| d.border(noshape_ui::strong_line()).border_color(noshape_ui::keyed(noshape_ui::role::accent_fill()))).map(|d| crate::ui_script::mark(d, || "var_cell:Name".into())).child(cell_input(&new_name, if name_focused { 1. } else { 0. })))).child(div().w(px(col_w(1) + col_w(2) + col_w(3))).h(px(row_h())).flex_none().bg(p().bg_senary)))
+                .child({
+                    let grid = v_flex().debug_selector(|| "vs-grid".into()).child(head).child(probe).children(rows).when(only.is_none(), |t| {
+                        // The add row's other columns are one borderless cell band
+                        // (live dark/dk-961: `#1c1c1c` across them).
+                        t.child(h_flex().child(gpui_kit::base::input::input_frame(add_cell.border_l_1().when(noshape_ui::floating(), |d| d.w(px(col_w(0) + 1.))).when(name_focused, |d| d.border(noshape_ui::strong_line()).border_color(noshape_ui::keyed(noshape_ui::role::accent_fill()))).map(|d| crate::ui_script::mark(d, || "var_cell:Name".into())).child(cell_input(&new_name, if name_focused { 1. } else { 0. })))).child(div().w(px(col_w(1) + col_w(2) + col_w(3))).h(px(row_h())).flex_none().bg(p().bg_senary)))
+                    });
+                    if in_panel { noshape_ui::wide_table("vs-grid", grid) } else { grid.into_any_element() }
                 })
             });
         if self.host.is_some() {

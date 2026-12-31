@@ -590,7 +590,7 @@ impl AssemblyView {
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.edit_np_cell(n, 0, String::new(), window, cx)))
                 .into_any_element(),
         });
-        let table = v_flex().items_start().map(|d| noshape_ui::pane_tables(d, 0.)).child(head).child(rows);
+        let table = noshape_ui::wide_table("np-table", v_flex().debug_selector(|| "np-table".into()).items_start().child(head).child(rows));
         crate::ui::right_docked_resizable(v_flex().id("np-pane").relative())
             .w_full()
             .h_full()
@@ -609,7 +609,7 @@ impl AssemblyView {
                         .text_size(noshape_ui::text_step(13.33))
                         .font_weight(noshape_ui::medium())
                         .text_color(noshape_ui::role::accent_fill())
-                        .map(noshape_ui::pane_name)
+                        .map(noshape_ui::boxed_pane_name)
                         .child("Named positions"),
                 ),
             )
@@ -620,7 +620,7 @@ impl AssemblyView {
                     .min_h_0()
                     .overflow_y_scroll()
                     .pt(noshape_ui::spaced(2.))
-                    .child(table)
+                    .child(noshape_ui::pane_tables(div(), 0.).child(table))
                     // Live2 mates.json named_positions_panel: with none yet, what they are for and the help link.
                     .when(asm.named_positions.is_empty(), |d| {
                         d.child(
