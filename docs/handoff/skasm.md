@@ -8,7 +8,7 @@
 3. P1 SKETCH-VARIABLE-CHANGE-FOLDS-FREE-PART: worktree skasm-freepart, one commit on top of that stack (constructive.rs `flung`). Its check goes on ymini2 ahead of the tile stack's: skasm-keep/fold.txt: qa's 30 groups twice ("GROUPSDONE": none folded, no difference), "FOLDTESTS", takes "FOLDDONE". Green: remove `*.tmp*`, push, land from skasm-freepart (it holds the stack), tick, tell qa.
 4. The tile stack: agent/skasm-pair (464e86f858 and uncommitted fixes: a double-click on a tile leaves it unselected, as live), all commits together, it replaces 968e6fb290 on main. pairq.txt ("PAIRQDONE") is the quick check, then the full one.
 5. SKETCH-OFFSET-VALUE-GOES-WITH-ITS-CURVE (81b24978f9 and more, not committed), -NEW-VALUE-ON-ITS-LINE and -TRIMMED-SPLINE-AND-ARC in skasm-ofsdel; traces run here (dbgloc.sh, dbgloc.txt).
-6. agent/skasm-rest (cd774ed144) waits for qa's comparison to end and rest2 on vibe2.
+6. agent/skasm-rest is psui's now (12-31 20:55): it reads rest2's plays on vibe2, lands the branch and ticks both tickets.
 7. Move face A: mface2.txt ("MFACE2DONE", after the stack on ymini) names the first Move face that differs in b58244, 9cbb0e, 2d82a0 and fed22d.
 
 On main: slotpx (9af7427027, 58a3a00284), skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f), 1f3a983553 (tools only), textbox (18f35d7c34).
