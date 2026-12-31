@@ -257,14 +257,17 @@ NOT MEASURED; only PASS counts. v0.4.119 was held because nothing among the 253 
 
 **What a fillet's ball can't reach: `tools/parity/fillet_reach.py`** (core, 12-30; lead: with every change to fillets). A round can leave thin fins on a body that is
 closed and valid and whose volume matches its mesh, so neither check sees them. This one asks of every new point of the skin whether a ball of the
-fillet's radius, clear of the old body, could have stood there; such a point is SUSPECT.
+fillet's radius, clear of the old body, could have stood there; such a point is SUSPECT. So is a stretch of a picked edge that is still sharp in the new body (bool,
+12-31: a pocket's corners rounded only half way up, which every ball can reach). Where a round may stop, the pick's line in `picks.txt` names the
+end: `… alone stops (x, y, z)`.
 - `fillet_reach.py picks <the change's CLI> <docs dir> <mm> <picks.txt> [lanes]`: the picks whose body the gate's replay lists as changed, at 1 and 3 mm (a few seconds each).
 - `fillet_reach.py compare <last release's CLI> <the change's CLI> <docs dir> <mm> [lanes]` finds them itself, on every face and edge of each document's last Part Studio
   (minutes a document, so for a handful of them).
 - `fillet_reach.py ribs <CLI>`: three made-up ribs, two of them the thin ones that had fins behind them; the other two run it first (15 s). Each one's
   volume is checked too. The thin ones still have the notch of FILLET-FOOT-ROUND-BEHIND-A-THIN-RIB and pass with exactly its volume; any other
   volume, the right one too, fails until the mark in `RIBS` is taken out.
-- `python3 tools/parity/test_fillet_reach.py` (30 s) checks the check itself: it finds a planted fin and a cut that is too deep, and leaves two right rounds alone.
+- `python3 tools/parity/test_fillet_reach.py` (30 s) checks the check itself: it finds a planted fin and a cut that is too deep, and leaves two right rounds alone; the same for
+  picked edges left sharp.
 
 No SUSPECT without its reason in the commit; a fault the last release has too gets a ticket. On a shared machine: `systemd-run --scope -p MemoryMax=4G -p MemorySwapMax=0 …`.
 

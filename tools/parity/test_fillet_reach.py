@@ -2,7 +2,7 @@
 """fillet_reach on made-up meshes: a plate with a 3.25 mm rib, 3 mm at the rib's foot. python3 tools/parity/test_fillet_reach.py"""
 import unittest
 import numpy as np
-from fillet_reach import changed, rib_judged, verdict
+from fillet_reach import changed, edges_judged, rib_judged, verdict
 
 
 def prism(outline, y0, y1):
@@ -19,6 +19,15 @@ def round_at(x, z, a0, a1):
 
 BLOCK = [(0, 0), (40, 0), (40, 10), (0, 10)]
 FOOT = [(0, 0), (40, 0), (40, 10), (3.25, 10), (3.25, 30), (0, 30)]
+
+
+def slab(x, y, z):
+    """a box between two corners"""
+    return prism([(x[0], z[0]), (x[1], z[0]), (x[1], z[1]), (x[0], z[1])], *y)
+
+
+TOP = {'surface': 'plane', 'normal': [0, 0, 1], 'centroid': [20, 12, 10], 'area': 960}
+EDGE = {'curve': 'line', 'start': [40, 0, 10], 'end': [40, 24, 10], 'midpoint': [40, 12, 10], 'length': 24}
 
 
 class Reach(unittest.TestCase):
@@ -50,6 +59,25 @@ class Reach(unittest.TestCase):
     def test_a_deeper_cut_than_the_ball_leaves_is_not(self):
         cut = [(0, 0), (40, 0), (40, 4), (34, 10), (0, 10)]
         self.assertRegex(verdict(prism(BLOCK, 0, 24), prism(cut, 0, 24), 3.0), '^SUSPECT taken')
+
+    def test_a_picked_edge_rounded_all_along_is_right(self):
+        after = prism(BLOCK[:2] + round_at(37, 7, 0, np.pi / 2) + BLOCK[3:], 0, 24)
+        self.assertEqual(edges_judged('ok', prism(BLOCK, 0, 24), after, 3.0, EDGE), 'ok')
+
+    def test_a_picked_edge_left_sharp_for_a_stretch_is_not(self):
+        rounded = prism(BLOCK[:2] + round_at(37, 7, 0, np.pi / 2) + BLOCK[3:], 0, 16)
+        after = np.concatenate([rounded, slab((0, 40), (16, 24), (0, 10))])
+        self.assertRegex(edges_judged('ok', prism(BLOCK, 0, 24), after, 3.0, EDGE), r'^SUSPECT 8\.\d+ mm of the picked edges still sharp, \[40\.0, 16')
+        self.assertEqual(edges_judged('ok', prism(BLOCK, 0, 24), after, 3.0, EDGE, [(40, 24, 10)]), 'ok')
+        self.assertRegex(edges_judged('ok', prism(BLOCK, 0, 24), after, 3.0, EDGE, [(40, 0, 10)]), '^SUSPECT 8')
+
+    def test_a_picked_faces_other_edges_count_too(self):
+        after = prism(BLOCK[:2] + round_at(37, 7, 0, np.pi / 2) + BLOCK[3:], 0, 24)
+        self.assertRegex(edges_judged('ok', prism(BLOCK, 0, 24), after, 3.0, TOP), r'^SUSPECT 9\d\.\d+ mm')
+
+    def test_an_edge_the_mesh_lacks_is_not_measured(self):
+        block = prism(BLOCK, 0, 24)
+        self.assertRegex(edges_judged('ok', block, block, 3.0, EDGE | {'start': [39, 0, 10], 'end': [39, 24, 10], 'midpoint': [39, 12, 10]}), '^NOT MEASURED')
 
 
 if __name__ == '__main__':

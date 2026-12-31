@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Did a fillet leave or take material its ball can't have made? (Fins behind a thin rib, 12-30: a closed, valid body whose
 volume matched its mesh.) A concave round only fills what no free ball of its radius reaches, a convex one only takes what no
-ball inside the body reaches: any new skin farther than that is SUSPECT.
+ball inside the body reaches: any new skin farther than that is SUSPECT. So is a stretch of a picked edge (of a picked face's edges) that is still
+sharp in the new body, unless it starts at an end the pick's line names as a stop.
 
   fillet_reach.py ribs <cli>                                          made-up ribs, three of them thin ones that once got fins (picks and compare run it first)
   fillet_reach.py meshes <mm> <before.stl> <after.stl>
-  fillet_reach.py picks <new cli> <docs> <mm> <picks.txt> [lanes]     each line: <document> face|edge (x, y, z) alone|propagation
+  fillet_reach.py picks <new cli> <docs> <mm> <picks.txt> [lanes]     each line: <document> face|edge (x, y, z) alone|propagation [stops (x, y, z)]...
   fillet_reach.py compare <old cli> <new cli> <docs> <mm> [lanes]     every face and edge of each document's last Part Studio
                                                                      (at most 120 faces); checks the ones the new build changes
 
@@ -13,6 +14,8 @@ Prints a line for each checked pick and ends with REACH DONE; exit 1 with a SUSP
 too: look whether the old build has it. Needs numpy and scipy. The documents are copied, never opened in place."""
 import concurrent.futures as cf, glob, json, os, re, shutil, subprocess, sys, tempfile
 import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 
@@ -125,6 +128,143 @@ def reach(before, after, r):
     return P[held], whole.holds(P[held]), len(P)
 
 
+SHARP = 25.0
+
+
+def joints(T):
+    """the lines two triangles meet in: their ends (n, 2, 3), the angle there (180 where not just two meet) the two triangles, whether
+    it is just two, and the ends' numbers"""
+    places, ids = np.unique(T.reshape(-1, 3).round(4) + 0.0, axis=0, return_inverse=True)
+    ids = ids.reshape(-1, 3)
+    n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+    size = np.linalg.norm(n, axis=1)
+    real = np.flatnonzero((size > 1e-12) & (ids[:, 0] != ids[:, 1]) & (ids[:, 1] != ids[:, 2]) & (ids[:, 2] != ids[:, 0]))
+    n = n / np.maximum(size, 1e-300)[:, None]
+    lines = np.sort(np.concatenate([ids[real][:, [i, (i + 1) % 3]] for i in range(3)]), axis=1)
+    owner = np.tile(real, 3)
+    order = np.lexsort(lines.T[::-1])
+    lines, owner = lines[order], owner[order]
+    first = np.flatnonzero(np.r_[True, (lines[1:] != lines[:-1]).any(1)])
+    many = np.diff(np.r_[first, len(lines)])
+    a, b = owner[first], owner[np.minimum(first + 1, len(owner) - 1)]
+    angle = np.degrees(np.arccos(np.clip((n[a] * n[b]).sum(1), -1, 1)))
+    angle[many != 2] = 180
+    return places[lines[first]], angle, np.stack([a, b], 1), many == 2, lines[first]
+
+
+def rim(before, face):
+    """the sharp lines round one face (as query_entities tells it), None where the mesh has no such face"""
+    ends, angle, both, two, _ = joints(before)
+    n = np.cross(before[:, 1] - before[:, 0], before[:, 2] - before[:, 0])
+    size = np.linalg.norm(n, axis=1)
+    on, flat = np.ones(len(before), bool), SHARP
+    if face.get('surface') == 'plane' and face.get('normal'):
+        way, flat = np.array(face['normal'], float), 0.1
+        on = (np.abs((before - np.array(face['centroid'], float)) @ way) < 2e-3).all(1) & (n @ way > 0.99 * size)
+    elif face.get('surface') == 'cylinder' and face.get('axis') and face.get('radius'):
+        out, way = before - np.array(face['axis']['origin'], float), np.array(face['axis']['direction'], float)
+        on = (np.abs(np.linalg.norm(np.cross(out, way), axis=2) - face['radius']) < 2e-3).all(1) & (np.abs(n @ way) < 0.05 * size)
+    elif face.get('surface') == 'torus' and face.get('axis') and face.get('major_radius'):
+        out, way = before - np.array(face['axis']['origin'], float), np.array(face['axis']['direction'], float)
+        high = out @ way
+        across = np.sqrt(np.maximum((out ** 2).sum(2) - high ** 2, 0)) - face['major_radius']
+        on = (np.abs(np.hypot(across, high) - face['minor_radius']) < 2e-3).all(1)
+    join = two & (angle < flat) & on[both].all(1)
+    group = connected_components(coo_matrix((np.ones(join.sum()), both[join].T), shape=(len(before),) * 2), directed=False)[1]
+    area = np.bincount(group, size / 2)
+    middle = np.stack([np.bincount(group, size / 2 * before.mean(1)[:, i]) for i in range(3)], 1) / np.maximum(area, 1e-300)[:, None]
+    wide = face['area'] ** 0.5
+    off = np.maximum(np.abs(area / face['area'] - 1), np.linalg.norm(middle - np.array(face['centroid'], float), axis=1) / wide)
+    if off.min() > 0.08:
+        return None
+    mine = group[both] == off.argmin()
+    return ends[(angle >= SHARP) & (mine[:, 0] != mine[:, 1])]
+
+
+def along(before, edge, bend=SHARP):
+    """the sharp lines of one edge (as query_entities tells it), None where the mesh has no such edge"""
+    ends, angle, _, _, names = joints(before)
+    first, last, middle = (np.array(edge[k], float) for k in ('start', 'end', 'midpoint'))
+    lines, corners = np.flatnonzero(angle >= bend), {}
+    for i in lines:
+        for e in names[i]:
+            corners.setdefault(e, []).append(i)
+    for seed in (i for i in lines if np.linalg.norm(ends[i] - first, axis=1).min() < 2e-3):
+        side = np.linalg.norm(ends[seed] - first, axis=1).argmax()
+        here, at, found, i = ends[seed][side], names[seed][side], [seed], seed
+        while np.linalg.norm(here - last) > 2e-3:
+            way = 2 * here - ends[i].sum(0)
+            on = [(way @ (ends[j].sum(0) - 2 * here) / np.linalg.norm(way) / np.linalg.norm(ends[j][1] - ends[j][0]), j) for j in corners[at] if j != i]
+            if not on or max(on)[1] in found:
+                break
+            i = max(on)[1]
+            found.append(i)
+            side = int(names[i][0] == at)
+            here, at = ends[i][side], names[i][side]
+        path = ends[found]
+        if edge.get('curve') == 'circle':
+            on = (np.abs(np.linalg.norm(path - np.array(edge['center'], float), axis=2) - edge['radius']) < 2e-3).all()
+        else:  # a closed curve's midpoint is its centre
+            on = edge.get('closed') or (np.linalg.norm(path.mean(1) - middle, axis=1) - np.linalg.norm(path[:, 1] - path[:, 0], axis=1) / 2).min() < 1e-3 + 0.06 * edge['length']
+        # the mesh's lines cut a curved edge a little short
+        if on and abs(np.linalg.norm(path[:, 1] - path[:, 0], axis=1).sum() - edge['length']) < 0.03 * edge['length']:
+            return path[angle[found] >= SHARP]
+    if bend == SHARP:  # an edge that is sharp on a part of its way only
+        return along(before, edge, SHARP / 3)
+    smooth = ends[angle < SHARP]
+    smooth = smooth[np.linalg.norm(smooth - first, axis=2).min(1) < 2e-3]
+    way = smooth[:, 1] - smooth[:, 0]
+    if edge.get('curve') == 'line':
+        on = np.linalg.norm(np.cross(way, last - first), axis=1) < 0.01 * np.linalg.norm(way, axis=1) * edge['length']
+    elif edge.get('curve') == 'circle':
+        out = smooth - np.array(edge['center'], float)
+        on = (np.abs(np.linalg.norm(out, axis=2) - edge['radius']) < 2e-3).all(1) & (np.abs(out @ np.array(edge['axis'], float)) < 2e-3).all(1)
+    else:
+        on = np.zeros(len(smooth), bool)
+    return ends[:0] if on.any() else None
+
+
+def left_sharp(picked, after, r, stops=()):
+    """the points of the picked lines where the new body still has a sharp line along them, and the length these stand for; a stretch from one of
+    the ends in `stops` doesn't count"""
+    ends, angle, *_ = joints(after)
+    ends = ends[angle >= SHARP]
+    way, size = picked[:, 1] - picked[:, 0], np.linalg.norm(picked[:, 1] - picked[:, 0], axis=1)
+    many = np.ceil(size / (r / 10)).astype(int)
+    line = np.repeat(np.arange(len(picked)), many)
+    step = np.concatenate([(np.arange(m) + 0.5) / m for m in many]) if len(many) else np.zeros(0)
+    P = picked[line, 0] + step[:, None] * way[line]
+    a, u = ends[:, 0], ends[:, 1] - ends[:, 0]
+    long = np.linalg.norm(u, axis=1)
+    sharp = np.zeros(len(P), bool)
+    for i, p in enumerate(P):
+        t = np.clip(((p - a) * u).sum(1) / long ** 2, 0, 1)
+        near = np.linalg.norm(a + t[:, None] * u - p, axis=1) < 0.015 * r
+        # a line that only crosses the picked one doesn't count
+        sharp[i] = (np.abs(u[near] @ way[line[i]]) > 0.9 * long[near] * size[line[i]]).any()
+    P, share = P[sharp], (size / np.maximum(many, 1))[line][sharp]
+    if not len(P):
+        return P, 0
+    # less than r / 7 in one place is where another line of the new body ends beside the picked one
+    group = connected_components(cKDTree(P).sparse_distance_matrix(cKDTree(P), r / 7), directed=False)[1]
+    real = np.bincount(group, share) > r / 7
+    for stop in stops:
+        real[group[np.linalg.norm(P - np.array(stop, float), axis=1) < r / 5]] = False
+    real = real[group]
+    return P[real], share[real].sum()
+
+
+def edges_judged(text, before, after, r, picked, stops=()):
+    """`text`, the ball's verdict, and that of the picked edge or face: no stretch of a picked edge may stay sharp"""
+    lines = (rim if 'area' in picked else along)(before, picked)
+    if lines is None:
+        return f'NOT MEASURED: no picked edge found in the mesh; {text}'
+    P, long = left_sharp(lines, after, r, stops)
+    if not len(P):
+        return text
+    return f'SUSPECT {long:.2f} mm of the picked edges still sharp, {P.min(0).round(2).tolist()} to {P.max(0).round(2).tolist()}; {text}'
+
+
 def verdict(before, after, r):
     P, inside, looked = reach(before, after, r)
     if not len(P):
@@ -179,12 +319,13 @@ class App:
 
     def places(self):
         """(face|edge, its middle) -> id, only where one alone has that middle"""
-        out = {}
+        out, self.told = {}, {}
         for kind in ('face', 'edge'):
             q = self.op('query_entities', tab=self.tab, kind=kind + 's')
             for e in q.get('entities') or q.get(kind + 's') or []:
                 m = e.get('midpoint') or e.get('centroid') or e.get('center')
                 if m:
+                    self.told[e['id']] = e
                     out.setdefault((kind, tuple(round(x, 4) + 0.0 for x in m)), []).append(e['id'])
         return {k: v[0] for k, v in out.items() if len(v) == 1}
 
@@ -255,7 +396,9 @@ def check(app, name, keys, mm, judge=lambda text, grown: text):
             for i in got[1]:
                 if i not in meshes:
                     meshes[i] = app.mesh([i])
-            good &= say(name, key, judge(verdict(np.concatenate([meshes[i] for i in got[1]]), got[0], float(mm)), got[2]))
+            old = np.concatenate([meshes[i] for i in got[1]])
+            text = edges_judged(verdict(old, got[0], float(mm)), old, got[0], float(mm), app.told[places[key[:2]]], key[3:])
+            good &= say(name, key, judge(text, got[2]))
         except (RuntimeError, OSError, ValueError) as e:
             good = say(name, key, f'NOT MEASURED: {str(e)[:120]}')
     return good
@@ -339,8 +482,9 @@ def main(a):
     if a[:1] == ['picks'] and len(a) in (5, 6):
         old, (new, docs, mm), wanted = None, a[1:4], {}
         for line in open(a[4]):
-            if m := re.match(r'(\S+) (face|edge) \((.*)\) (alone|propagation)', line):
-                wanted.setdefault(m[1], []).append((m[2], tuple(round(float(x), 4) + 0.0 for x in m[3].split(',')), m[4] == 'propagation'))
+            if m := re.match(r'(\S+) (face|edge) \(([^)]*)\) (alone|propagation)((?: stops \([^)]*\))*)', line):
+                at = lambda text: tuple(round(float(x), 4) + 0.0 for x in text.split(','))
+                wanted.setdefault(m[1], []).append((m[2], at(m[3]), m[4] == 'propagation', *map(at, re.findall(r'\(([^)]*)\)', m[5]))))
         jobs, lanes = [(f'{docs}/{d}.noshape', k) for d, k in wanted.items()], a[5:]
     elif a[:1] == ['compare'] and len(a) in (5, 6):
         old, new, docs, mm = a[1:5]
