@@ -5002,3 +5002,19 @@ fn a_failed_bom_export_says_so(cx: &mut TestAppContext) {
     let said = cx.update(|cx| view.read(cx).message.clone()).expect("a message");
     assert!(said.0 && said.1.starts_with("bom.csv could not be exported: "), "{said:?}");
 }
+
+/// A window made taller in one go (maximised) shows the instances that came into view at once.
+#[gpui::test]
+fn a_taller_window_shows_the_instances_that_came_into_view(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_taller_window_shows_the_instances_that_came_into_view", crate::theme::set_dark) {
+        return;
+    }
+    let path = document(cx, "il-taller", |ctx| {
+        for _ in 0..70 {
+            call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
+        }
+    });
+    let (window, _view) = open_from_top(cx, &path, 70);
+    let rows: Vec<String> = (1..=70).map(|n| format!("inst-row Part 1 <{n}>")).collect();
+    noshape_ui_test_support::assert_a_taller_list_shows_its_rows(&mut gpui_kit::VisualTestContext::from_window(window, cx), "asm-list", &rows, [700., 1700.].map(|h| size(px(1200.), px(h))));
+}

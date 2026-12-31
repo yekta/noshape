@@ -379,8 +379,13 @@ impl PartStudioView {
             }).child(div().absolute().left_0().right_0().bottom_0().child(bar))
         });
         let (tops, handle, key) = (self.ui.ct.grid_tops.clone(), scroll.clone(), t.title.clone());
+        // The header and the bar were placed in the panel as last laid out: moved or resized, it is drawn again.
+        let (placed_in, this) = (scroll.bounds(), cx.entity_id());
         let measure = canvas(
-            move |b, _, _| {
+            move |b, _, cx| {
+                if handle.bounds() != placed_in {
+                    cx.defer(move |cx| cx.notify(this));
+                }
                 tops.borrow_mut().insert(key, (f32::from(b.top() - handle.offset().y), f32::from(b.size.height)));
             },
             |_, _, _, _| {},
