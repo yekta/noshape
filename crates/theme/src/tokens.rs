@@ -2599,6 +2599,12 @@ tokens! {
         y: Color,
         /// The Z axis.
         z: Color,
+        /// The X beside the view cube.
+        x_letter: Color,
+        /// The Y beside the view cube.
+        y_letter: Color,
+        /// The Z beside the view cube.
+        z_letter: Color,
     }
 }
 

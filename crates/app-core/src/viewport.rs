@@ -2752,7 +2752,7 @@ impl Viewport {
     /// The view cube's corner, in the window's device pixels (Onshape: 15 px from the view's top right corner).
     fn cube_corner(&self) -> [f32; 2] {
         let (o, sz) = (self.bounds.origin, self.bounds.size);
-        let at = self.cube_origin.unwrap_or(point(o.x + sz.width - px(15. + noshape_render::overlay::view_cube::WIDGET_PX), o.y + px(15.)));
+        let at = self.cube_origin.unwrap_or(point(o.x + sz.width - noshape_ui::spaced(15.) - px(noshape_render::overlay::view_cube::WIDGET_PX), o.y + noshape_ui::spaced(15.)));
         [f32::from(at.x) * self.scale, f32::from(at.y) * self.scale]
     }
 
@@ -2871,14 +2871,15 @@ impl Viewport {
             return;
         }
         let font = Font { weight: noshape_ui::medium(), ..font(crate::theme::ui_font()) };
-        let label = |name: &'static str, rgb: u32| -> Option<noshape_render::overlay::AxisLabel> {
+        let (size, height) = (noshape_ui::text_step(12.), noshape_ui::text_line(16.));
+        let label = |name: &'static str, color: noshape_theme::Color| -> Option<noshape_render::overlay::AxisLabel> {
             use noshape_render::overlay::{Mask, SUBPIXEL_VARIANTS_X};
-            let color: Hsla = gpui_kit::rgb(rgb).into();
+            let color = noshape_ui::paint(color);
             let run = TextRun { len: name.len(), font: font.clone(), color, background_color: None, underline: None, strikethrough: None };
-            let line = window.text_system().shape_line(name.into(), px(12.), &[run], None);
+            let line = window.text_system().shape_line(name.into(), size, &[run], None);
             let glyph_x = line.runs.first()?.glyphs.first()?.position.x;
-            // The glyph on the baseline of the 16 px line (`paint_line`).
-            let baseline = (px(16.) - line.ascent - line.descent) / 2. + line.ascent;
+            // The glyph on the line's baseline (`paint_line`).
+            let baseline = (height - line.ascent - line.descent) / 2. + line.ascent;
             // `round_half_toward_zero`, as `paint_glyph` rounds the glyph's y.
             let by = f32::from(baseline) * scale;
             let base_y = (by.abs() - 0.5).ceil().copysign(by);
@@ -2887,7 +2888,7 @@ impl Viewport {
             let mut masks = Vec::new();
             for k in 0..SUBPIXEL_VARIANTS_X {
                 let at = point(px(k as f32 / (SUBPIXEL_VARIANTS_X as f32 * scale)) - glyph_x, px(0.));
-                let m = window.rasterize_text_line(name.into(), font.clone(), px(12.), px(16.), color, at)?;
+                let m = window.rasterize_text_line(name.into(), font.clone(), size, height, color, at)?;
                 masks.push(Mask { width: m.size.width.0 as u32, height: m.size.height.0 as u32, alpha: Arc::new(m.alpha), offset: [m.origin.x.0, m.origin.y.0 - base_y as i32], density: 1 });
             }
             let c = Rgba::from(color);
@@ -2899,7 +2900,8 @@ impl Viewport {
                 color: [c.r, c.g, c.b, c.a],
             })
         };
-        if let (Some(x), Some(y), Some(z)) = (label("X", 0xcd0000), label("Y", 0x009400), label("Z", 0x0000d0)) {
+        let axis = &crate::theme::view().axis;
+        if let (Some(x), Some(y), Some(z)) = (label("X", axis.x_letter), label("Y", axis.y_letter), label("Z", axis.z_letter)) {
             self.axis_masks = Some((scale, [x, y, z]));
         }
         #[cfg(any(target_os = "linux", target_os = "freebsd"))]
@@ -2960,7 +2962,7 @@ impl Viewport {
     fn bench_tick(&mut self, cx: &mut Context<Self>) -> bool {
         let Some(b) = &mut self.bench else { return false };
         if b.started.is_none() {
-            if self.scene.instances.is_empty() || self.bounds.size.width <= px(1.0) {
+            if self.scene.instances.is_empty() || f32::from(self.bounds.size.width) <= 1.0 {
                 return true;
             }
             if !b.fitted {
