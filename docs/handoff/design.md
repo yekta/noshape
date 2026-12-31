@@ -1,23 +1,21 @@
-# design: current state (2026-12-31 18:57 UTC)
+# design: current state (2026-12-31 19:06 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 0. Now (before anything below), 31 Dec 18:57
+## 0. Now (before anything below), 31 Dec 19:06
 The lead, 31 Dec: the switch stays off until the full run on spark is green (both parts), every line of 0b is closed or crossed out with a reason, and qa's run
 shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list is empty. Rebase agent/design-switch-new on main regularly.
-- **On main**: translated texts (3c28375b); default tolerances (cf6a2863); eight small New look fixes (f096b94c70); Feature Studio search tests (805e3e197c). Lines for users are in
+- **On main**: the dialogs' switches (e89a8b68); translated texts (3c28375b); default tolerances (cf6a2863); eight small New look fixes (f096b94c70); Feature Studio search tests (805e3e197c). Lines for users are in
   /root/lead-scratch/notes/v0.4.126.draft.md.
 - **Coded, no green run yet** (each green: `touch -c`, land, tick, line for users; don't edit a worktree while its run waits):
 
 | Branch | Worktree | Head | Run | Log | Machine |
 |---|---|---|---|---|---|
-| agent/design-switchtests, six commits | design-fivefix | 87b8eb8857 | design-sgj green | one/land-switchtests.log | queued to land 16:19 (vibe2) |
-| agent/design-charttest, the workflow charts' language test in a process of its own | design-charttest | 1fc4489936 | design-charta green | one/land-charttest.log | land.sh running; the sha it queues is in the log. A fault of the test, not of the app |
+| agent/design-switchtests, on design-boxes | design-fivefix | d36be6e9d3 | design-sgj green before the rebase; `switch(Some(on), …)` mended | one/land-switchtests2.log | 87b8eb88 was taken out of the queue (it called boxes' changed function); land.sh runs again |
+| agent/design-charttest, the workflow charts' language test in a process of its own | design-charttest | f4ec34b1 | design-charta green | one/land-charttest.log | queued to land (vibe2) |
 | agent/design-default, the look constant (false) | design-dialogs | 705c2bb072 | not run since the last mend | - | 814c73c5 was taken out of the queue (spawn_guard); this one stands on psui's 3ed1cca4 and is queued only when the lead says that has landed; holds the three start-ui tests base42 part 1 failed |
 | agent/design-roles-next, the old colour table goes | design-rnext | 11ba924852 | design-rnxb green (the six take_player tests need tests/ui-parity, which that worktree leaves out) | one/rnx.log | lands last: rebase with one/takebase.py + one/br/swap.py, type-check again |
-| agent/design-boxes, the dialogs' tick boxes as switches | design-boxes | 5140085af8 | boxes2 green | one/land-boxes.log | queued to land as 5140085a (vibe2; new checks wait for qa's build) |
-| agent/design-words3, half-English texts in the other languages | design-words3 | 4bbffc6849 | design-words3b green | one/words3.log | queued right after design-charttest is (its own test reads the app's language too) |
 | agent/design-errwords, 150 error messages, and the Callout dialog in live's German and Japanese (live2 hm1231-drw-look-deja) | design-errwords | 806061e38c | green | one/errw.log | queued to land (vibe2); holds design-words3 |
 | agent/design-calloutprops, the Callout dialog's Part and BOM table property lists as live's, each with the callout's own part (DRW-CALLOUT-PROPERTY-LISTS) (two commits), and 159 more error messages translated (103, then 56 with names and numbers in them; closes MODEL-ERRORS-ENGLISH: what is left are internal codes and the sketch solver's own messages) | design-callout | 3a4de5e474 | design-callp | one/callp.log | ymini2, starts by itself after design-errw; stands on design-errwords, queued after it. Its docs/AGENT_API.md is made by the run: copy it back from the Mac and commit. Open: live's Appearance row (live2 hm1231-drw-calloutprops) |
 | agent/design-switch-new, the tests with New on | design-switch | 38edc3b184 | design-swa green 16:39 (start-ui 44, scene 797, app-core 162, Preferences 21, theme 25, ui 82, clippy 0) | one/swa.log | done; line 6 of 0b now waits for base42 part 2 only |
@@ -28,9 +26,9 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 - **The 269 failures (the lead's rule)**: only a test that checks Classic's own colours or sizes stays in Classic; what a click takes or what lights up runs in New too.
   Done on design-pins: 15 colour tests, 26 size tests, the chrome, dialogs, fields, list, measure and sketch tools matrices; the hover matrix reads its colours from
   the theme (`the_matrix_in_the_other_look`). One real fault found and mended there: a feature's rename field stood 5 px out of its row in New.
-  Open until base43: about 20 behaviour tests (names: one/base43/some.txt) and the snaps row reach/arc-end/straight. One that passes at Classic's view size: make its
-  click places follow the view. One that still fails: a ticket and a cure, or to psui (picks, panels) or skasm (sketch).
-- **Switch tests**: when on main, tell qa (part F: "Same as system" follows the computer; an open menu follows the look).
+  Open: 16 behaviour tests (open.tmp.names in design-switch). pinsa's last part runs each three ways: Classic; New at Classic's view size; New at its own size. Five of
+  them are already changed so their click places follow the view. One that passes at Classic's view size only: a helper sets that size (its number is the run's VIEW line).
+  One that fails at both: a ticket and a cure, or to psui (picks, panels) or skasm (sketch).
 - **The switch**: agent/design-switch-new (b568a12246), one line with its tests, on the old base; `python3 one/swnew.py <base commit>` makes it again on any base
   that holds the look constant. Never landed before the lead's word. Its line for users: /root/lead-scratch/notes/new-default.draft.md.
 - **Colour table**: look's unlanded stack changes viewport.rs and analysis_tools.rs too: look rebases on ours. Whichever of this and the translations lands second has
@@ -44,7 +42,7 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
   use `run_alone` with sizes and no ruler, so they stay green: a_notes_custom_colours_are_the_users, nothing_covers_an_open_documents_view_after_a_switch,
   an_open_menu_turns_with_the_look (the last two switch the look themselves). To change when both are on main: `run_in_both_looks` and `in_classic` say
   `Some(OnlyTheVariable("classic"))`.
-- **Dialogs' switches** (agent/design-boxes): Import, Workspace protection, Export, Export drawing, the DXF export, Create selection and Properties drew a tick box before its
+- **Dialogs' switches** (landed e89a8b68): Import, Workspace protection, Export, Export drawing, the DXF export, Create selection and Properties drew a tick box before its
   name in New; now the shared switch at the row's end, a dash when the parts differ. Classic keeps its boxes. To do after the run: pictures at 200 % (the orange edited corner in Properties).
   Preferences' pages still have boxes before the names: PREFERENCES-PAGE-SWITCHES (look).
 - **Landing order**: all five fit today's main. Between them agent/design-roles-next has conflicts with design-words (4 files), design-switchtests (2) and
