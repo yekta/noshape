@@ -1,30 +1,29 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 09:50
+## State 12-31 10:40
 
-On main: skasm-loop (1c804d1603, 09:11), all of kept2 with it (nothing of kept2 is left to land), line2 (9e568b7aba), the slot cure (855771c87f). For 0.4.126.
+On main, for 0.4.126: skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f).
 
-**Turn-overs:** 0 of 160 rectangles over 1,760 places (0.4.125: 82 of 160). The sweep: vibe2 ~/agents/skasm-keep/trsweep/trsweep.py (two distances to the origin and a width by variables, drawn 4 ways, on every side; width, sign, both signs and back changed). About a minute per build: `LD_LIBRARY_PATH=/opt/occt/lib NS=$PWD/cli-new python3 trsweep.py $PWD/b`.
+**The slot cure's 59 tests that didn't run on the Mac:** scene tests outside `sketch_mode`, left out by my name filter; none is a GPU or recording test. All 786 scene tests passed since (slotpx2.txt).
+
+**Turn-overs:** 0 of 160 rectangles over 1,760 places (0.4.125: 82 of 160). The sweep: vibe2 ~/agents/skasm-keep/trsweep/trsweep.py.
+
+**For 0.4.126 when green and queued by 15:00 UTC, else the next release** (the cut doesn't wait):
+1. agent/skasm-sign (SKETCH-DISTANCE-SHOWN-SIGN): sign.txt on ymini, takes "sign1".
+2. agent/skasm-slotpx, two commits (SKETCH-SLOT-WIDTH-READOUT-SHORT; SKETCH-LINE-PARALLEL-TO-ONE-UNDER-A-VALUE): slotpx2.txt green (scene, ui, takes px1: 85 of 132 match, none worse, better: slotbreak5 t1 t2, ofsd3all t1, ofsorder t1 t2, slotloopsized t1 t2), slotpx3.txt on ymini2 is what is left. Then rebase, sketch and ui tests again, land.
+3. agent/skasm-textbox (SKETCH-EXPRESSION-TEXT-BOX-JUMPS): textbox.txt on ymini after sign.
+
+**agent/skasm-rest (P1, SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX):** the player's fault, see the ticket. rest.txt on ymini2; rest/log.txt (vibe2, ~/agents/skasm-keep/showq/rest) plays 22 takes in Dark with the old and the new resting pixels, none may be worse. Then land, tell the lead and qa: Dark and Light plays from before don't compare with later ones.
+
+**SPEED-ASM-OPEN, Move face: agent/skasm-mface**, see the ticket. mface.txt on ymini after textbox: kernel tests, the scissor lift's studios both ways (`NOSHAPE_OFFSET_OCCT` = OCCT's way), model tests. Before landing: `a_moved_faces_records_are_all_generated` must fail without the records' rule; P0 IMPELLER-MOVE-FACE-2-REF, c2-impeller-loft, c2-sm-hem-plus Transform 1. Core has the fillets.
+
+**After the release:** agent/skasm-opsplace (ops ef0b733392, OPS-SKETCH-EDIT-FROM-STORED-PLACE; ops3.txt green); a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
+
+**Plays on this machine, load under 14:** base7 (wildq t2, ofsorigloop t1, ofssplline t1 t2), base8 (behinddrag), base9 (ASM-MATE-DRAG-433, ASM-INSERT-TWO-CLICKS-ONE-INSTANCE), base10 (agent/skasm-runner 509d1a1afb: run.py opens a value live's own script double-clicked; it lands when its five takes play on). Matching ones tick SKETCH-SLOT-CLOSED-WIDTH-VARIABLE and SKETCH-OFFSET-VALUE-ON-SPLINE-PICKED-FIRST. wildq s129 (both takes): a new length on the base line moves the free upright with the corner in live, ours keeps it: SKETCH-WILD-VALUES-UNSOLVED's rule is too wide.
 
 Takes with a held move and a release, and scripted double-clicks, don't compare between a player before and after line2.
 
-**1. SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX:** never seen here at 1920x1080; qa's plays were at 2200x1200. showq.sh plays it on vibe2 as qa did, with the old runner and the fixed one. showcons3.txt does the same here once the load is under 14. Ticked only if the old runner misses and the fixed one doesn't.
-
-**2. agent/skasm-opsplace** (worktree skasm-ops): OPS-SKETCH-EDIT-FROM-STORED-PLACE and SKETCH-EXPRESSION-TEXT-BOX-JUMPS; ops3.txt on ymini. The first waits for the parity translator's documents and for after 0.4.126; the second is a fault of the app too and can go on its own.
-
-**3. Two small fixes, each in its own worktree, not committed yet:** agent/skasm-sign (a distance typed negative shows its minus; sign.txt on ymini after ops3, takes "sign1") and agent/skasm-slotpx (the pick at a slotted path's end measured from the pixel's middle; a line crossed by a tool's first move wakes nothing unless the pointer stood on it; slotpx.txt on ymini2, takes "px1"). Commit when green, rebase, land.
-
-**4. Takes of older fixes on main's app** (base7.txt, load under 14): slotvar t1, wildq t1 t2, ofsorigloop t1, ofssplline t1 t2. They match: tick SKETCH-SLOT-CLOSED-WIDTH-VARIABLE, SKETCH-WILD-VALUES-UNSOLVED, SKETCH-OFFSET-VALUE-ON-SPLINE-PICKED-FIRST (all three fixes are on main).
-
-**4b. agent/skasm-runner** (worktree skasm-runner, 509d1a1afb): run.py opens a value live's own script double-clicked (some 320 steps of the slot and Offset takes; until now ours left it shut and the take stopped there, slotvar t1 s142). base10.txt plays five of them in main's app; if they get past those steps, land it.
-
-**4c. The lead's list while machines are busy:** 1 (tool start), 2 (arc level), 5's first (two clicks) are done; 3 (restarted line) is in agent/skasm-slotpx; 4 SPEED-ASM-OPEN: split sent to core, Move face is mine, feat.txt on ymini has the times; ASM-MATE-DRAG-433 waits for base9.txt.
-
-**5. Scene tests on spark** (gapscene.txt): waiting behind design's job; the lead and qa want to hear.
-
 Logs: /root/tmp/skasm/NAME.txt, last line "RC n" (0 also when tests fail: read the results). Units skasm-NAME.
-
-**After the release:** a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
 
 **Asked of live2:** second takes of arcscusp, closedstay, beadslot2, tilerows, and SKETCH-UNSOLVABLE-LINE-STRETCHED's four cases.
 
