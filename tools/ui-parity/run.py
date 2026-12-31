@@ -459,6 +459,25 @@ def panel_rows_as_live(steps, live):
     return steps if changed else None
 
 
+def start_as_live(start, steps, live):
+    """A start with an assembly whose take opens "Assembly 1", the new document's own empty assembly, and not the start's
+    ("start config-blocks asm", which live's older takes renamed): the start with that tab beside it
+    (hm1227-asm-chgcfg-large). None when the take doesn't."""
+    if not isinstance(start, dict) or not start.get("assembly") or start.get("tabs"):
+        return None
+    try:
+        ran = json.loads(Path(live).read_text()).get("steps") or []
+    except (OSError, ValueError, TypeError, AttributeError):
+        return None
+    opened = [i for i, x in enumerate(steps, 1) if isinstance(x, dict) and isinstance(x.get("on"), dict) and x["on"].get("doc_tab") == "Assembly 1"]
+    if not opened:
+        return None
+    rows = [((s.get("state") or {}).get("features") or {}).get("rows") or [] for s in ran if s.get("step") == opened[0]]
+    if [r["name"] for r in (rows[0] if rows else [])] != ["Assembly 1", "Origin", "Mate features (0)"]:
+        return None
+    return dict(start, tabs=[{"name": "Assembly 1", "kind": "assembly"}])
+
+
 def hover_rests_as_live(steps, live):
     """A toolbar tool's hover whose description live read (2.5 s or more after the pointer reached the tool: its `t` less
     its `tmove`, 39 takes; it unfolds at 2.2 s) rests that long in ours, at most 3 s. Counted from the pointer's last
@@ -750,6 +769,15 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
         script = Path(config, Path(scenario).name)
         script.write_text(json.dumps(dict(data, steps=steps)))
         env.setdefault("NOSHAPE_UI_STARTS", str(Path(scenario).with_name("starts.json")))
+    starts = Path(env.get("NOSHAPE_UI_STARTS") or Path(scenario).with_name("starts.json"))
+    if live and starts.exists():
+        known = json.loads(starts.read_text())
+        name = data.get("start")
+        start = start_as_live(known.get(name) if isinstance(name, str) else None, data.get("steps") or [], live)
+        if start:
+            changed = Path(config, "starts.json")
+            changed.write_text(json.dumps(dict(known, **{name: start})))
+            env["NOSHAPE_UI_STARTS"] = str(changed)
     env.update({
         "NOSHAPE_UI_SCRIPT": str(script),
         "NOSHAPE_UI_STATE_OUT": str(out),
