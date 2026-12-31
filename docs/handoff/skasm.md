@@ -1,30 +1,28 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 06:10
+## State 12-31 06:35
 
 On main for 0.4.125: the same value gives the same sketch every run; a slotted path's end (58ac6a2b36); the offset stack (a0a798b1ce); hole table rows (c81955d70b). For 0.4.126: the line2 stack landed 05:26 (9e568b7aba), its tickets are ticked.
 
-**0. agent/skasm-slotgap** (8721e6e7f8 on v0.4.125, for the release only; main has line2's own rule): a chain of lines keeps its inner wall where the gap is narrower than the slot. The overlap rule of ad31e0fbc9 stays for two tangent arcs. Same shapes and constraints as 0.4.124 on 5973 of 6000 chains by chance, the other 27 are tangent two-arc chains. The scene tests wait for spark (gapscene.txt).
-- To check on main: the lead's rule for a slot is the outside plus every hole that is really left (the loop has one, the U with a 12 mm gap has none: a full plate; live's two loose arcs there are its failure). In live's two-arc recordings the middle is filled.
+**0. Slot cure for main: queued as 0ae069d7** (agent/skasm-gapmain, worktree skasm-slotgap). Caps that can't cross are left whole, so the loop with fixed lengths takes 8 and 6 mm (live refuses 8: its failure, the lead 12-31) and keeps its inner wall; the U with a 12 mm gap is a full plate (the lead; live makes two loose arcs). Sketch tests 89 + 461 pass. The release has its own one, 8721e6e7f8 (agent/skasm-slotgap); its scene tests wait for spark (gapscene.txt): tell the lead and qa.
 - **Takes with a held move and a release, and scripted double-clicks, don't compare between a player before and after line2.**
 
-**2. agent/skasm-arctan** (worktree skasm-par, c28e8f9797, one commit on main, needs none of the others): qa's arccentre2 t2 s47. All tests pass; 79 takes: six more match than on main (arccentre, 2 and 4, both takes), none worse. Clippy's 4 errors in
-the new test are fixed; clippy and the sketch tests are green again (12-31 03:43). Lands after line2, so that line2's checks stay valid.
-- No rule, nothing coded (tickets say what is ruled out and which take would settle it): SKETCH-LINE-FROM-TANGENT-ARC-END with SKETCH-LINE-ON-FROM-ARC-LEVEL, LINE-END-ONTO-ELLIPSE-SPOT.
+**1. SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX: the replay runner, not the app.** agent/skasm-showcons (6c9f409cd7, small worktree): the runner starts our app with the box as live's take had it. Ten runs of the ticket's take wait for a quiet moment here (showcons.txt), then it lands.
 
-**3. agent/skasm-turn** (worktree skasm-turn, 9ff053533d, on line2): the two P1s, SKETCH-DISTANCE-SIGN-CHANGE-TURNS-OVER and SKETCH-WIDTH-CHANGE-TURNS-OVER, and Parallel by the lines' middles. Tests pass, 0 of 120 values turn over in our copy of qa's sweep. Still to compare with line2's new takes (tip9). Whole check green on ymini2 (12-31 03:3x: sketch 89 + 458, scene 782 + 12): 665 takes, 253 match, none worse than line2's; hm1226-tie-paron and hm1230-sk-threeptsm, both takes, now agree with live to the end.
+**2. The stack for 0.4.126: agent/skasm-stack-1231** (full worktree skasm-arccol): arctan (arccentre2 s47), turn (the two P1s, Parallel by the lines' middles), five of kept2 (the player picks a plane, a Dimension's arc to a line's end, a line's end not woken, a plane tied to a point, real double-clicks), the slot cure, the runner's fix. Sketch tests: stackloc.txt. Then 178 takes on ymini (stack.lst, stack.tmp.sh) after opsplace; 52 of them have no result from main and are judged against live.
+- kept2 alone was green (05:33: sketch 89 + 458, scene 784, ui 1565, clippy); its first and third part of the takes: none worse than main. The second and fourth run on ymini2 (rep2b, rep4 with base4).
 
-**4. agent/skasm-kept2** (worktree skasm-kept2, c99430204f, on turn): the player picks a plane, a Dimension's arc to a line's end, a line's end not woken (its arc test is not committed yet: fold it into 232d62ab69 once run), a plane tied to a point, the player really double-clicks. Waits on ymini behind tip2: skasm-kept2chk; on ymini2 behind turn3: 1,015 takes in three parts, each with main's program too (rep1 to base3; results kept2n1-3 and mainc5-1-3).
+**3. agent/skasm-origtie** (e376fd2347): SKETCH-PLUMB-WITH-ORIGIN-TURNS-LINE; its check runs on ymini2 (orig.txt). Lands after the stack.
 
-**5. agent/skasm-origtie** (worktree skasm-origtie, one commit on turn): SKETCH-PLUMB-WITH-ORIGIN-TURNS-LINE. Its check (skasm-orig, log orig.txt: scene tests with and without the rule, clippy, 140 takes against turn's) waits on ymini2 behind base3.
+**4. Not committed yet, their tests run after stackloc (owed.txt):** SKETCH-SLOT-TOUCHING-CAPS-DRIFT (worktree skasm-loop), the offset rule in worktree skasm-twice.
 
-**6. agent/skasm-opsplace** (worktree skasm-ops, one commit on main): OPS-SKETCH-EDIT-FROM-STORED-PLACE with its test, not run yet; waits on ymini behind kept2chk (skasm-ops). The parity translator's documents still to run before it lands. For after 0.4.126.
+**5. agent/skasm-opsplace** (worktree skasm-ops, one commit on main): OPS-SKETCH-EDIT-FROM-STORED-PLACE with its test; waits on ymini (opsplace.txt). The parity translator's documents still to run before it lands. For after 0.4.126.
 
-Logs: /root/tmp/skasm/{tip2,turn3,kept2chk,rep1..base3,opsplace}.txt, last line "RC n" (0 also when tests fail: read the results).
+Logs: /root/tmp/skasm/{showcons,stackloc,owed,gapscene,opsplace,orig,rep4,base4,rep2b}.txt, last line "RC n" (0 also when tests fail: read the results).
 
 **After the release:** a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
 
-**Asked of live2:** more shapes of a line, arc, line slot; second takes of arcscusp, closedstay, beadslot2, tilerows, and SKETCH-UNSOLVABLE-LINE-STRETCHED's four cases.
+**Asked of live2:** the upright arc slot a quarter turned and upside down (shapes 8, 9); second takes of arcscusp, closedstay, beadslot2, tilerows, and SKETCH-UNSOLVABLE-LINE-STRETCHED's four cases.
 
 **spark:** one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
 
