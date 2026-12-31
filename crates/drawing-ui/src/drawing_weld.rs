@@ -437,7 +437,7 @@ impl DrawingEditor {
         let middle = div()
             .relative()
             .w(px(WIDTH))
-            .h(noshape_ui::spaced(66.) + under_arrow() + if noshape_ui::floating() { px(noshape_ui::t().size.row + noshape_ui::t().size.item_gap) } else { noshape_ui::text_line(18.) })
+            .h(noshape_ui::spaced(66.) + under_arrow() + if noshape_ui::floating() { noshape_ui::switch_row_height() } else { noshape_ui::text_line(18.) })
             .child(noshape_ui::tab_leaves(div()).absolute().left(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 11. })).top(px(0.)).w(noshape_ui::length::field_md()).h(noshape_ui::text_line(60.) + under_arrow()).child(Textarea::new(&reference).w(noshape_ui::length::field_md()).h(noshape_ui::text_line(60.) + under_arrow())))
             .child(div().absolute().left(noshape_ui::spaced(if noshape_ui::floating() { 6. } else { 11. })).top(noshape_ui::spaced(66.) + under_arrow()).when(noshape_ui::floating(), |d| first(d, 6., 0.)).child(as_wide("weld-ref").label("Reference").checked(s.reference.is_some()).on_click(set(std::rc::Rc::new(|s: &mut WeldSpec| s.reference = if s.reference.is_some() { None } else { Some(String::new()) }), cx))))
             .child(div().absolute().left(noshape_ui::spaced(153.)).top(noshape_ui::spaced(42.)).w(noshape_ui::text_width(252.)).h(noshape_ui::hairline()).bg(ink))

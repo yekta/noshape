@@ -167,8 +167,13 @@ impl DrawingEditor {
         // Above the text (and the note's ruler); below it (a table: below the
         // whole table) when there is no room under the toolbar (qa
         // NOTE-PANEL-UNDER-PROPS: ✓ ✕ hidden).
-        let flag_row = if matches!(self.panel, Some(Panel::Note { .. })) { noshape_ui::md(28.) } else { px(0.) };
-        let panel_h = 28.0 + f64::from(noshape_ui::drawing_bar_more(28.)) + f64::from(noshape_ui::md(30.) * 3. + flag_row + noshape_ui::spaced(8.));
+        // (A switch has a row of its own over the flag's fields.)
+        let flag_rows = match self.panel {
+            Some(Panel::Note { .. }) if noshape_ui::switches() => noshape_ui::switch_row_height() + noshape_ui::md(28.),
+            Some(Panel::Note { .. }) => noshape_ui::md(28.),
+            _ => px(0.),
+        };
+        let panel_h = 28.0 + f64::from(noshape_ui::drawing_bar_more(28.)) + f64::from(noshape_ui::md(30.) * 3. + flag_rows + noshape_ui::spaced(8.));
         let over = b.text_top.min(b.top) - above - 6.0;
         // (Live hm1228-drw-massnone: above while all of it fits, its top on the window's edge.)
         let (top, bottom) = if over - panel_h < -1.0 { (Some((self.cell_table_bottom().unwrap_or(0.0).max(b.top + b.height) + 6.0) as f32), None) } else { (None, Some((self.page_px()[1] - over) as f32)) };
