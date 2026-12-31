@@ -13963,7 +13963,7 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
 - [ ] P1 **UPDATE-DOWNLOADS-NEVER-REMOVED (psui)** (side: ours, old; qa 12-31, on 0.4.125) The app never removes the updates it has downloaded. Each release leaves its archive in the settings
   folder's `updates`, about 160 MB on a Mac, so two releases a day add over 300 MB a day. Seen on a Mac, in a settings folder used only for tests, where updates were downloaded but never
   installed: 7 releases (0.4.118 to 0.4.125), 7 archives and 7 unpacked apps, 3.0 GB. Measured on installed updates, 0.4.124 to 0.4.125 (GitHub run 52951693078), left
-  behind by each: Linux tar.gz 546 MB (archive 186 MB and unpacked app 361 MB, the cure has to remove both), macOS 163 MB, Windows 143 MB; the .deb is not measured yet. In the code: `prepare` removes only a file with a
+  behind by each: Linux tar.gz 546 MB (archive 186 MB and unpacked app 361 MB, the cure has to remove both), Linux .deb 156 MB (run 52955868649), macOS 163 MB, Windows 143 MB. In the code: `prepare` removes only a file with a
   wrong checksum, `unpack` only the same version's folder; the Mac helper moves the unpacked app away but leaves the archive; the Linux helper copies the program and leaves both.
   Wanted: at startup, off the UI thread, archives and `staged-*` folders in `updates` that are not newer than the running version are removed, and after a download every other version's too.
   Never touched: the one that is ready to install, `feed.json`, `reopen.json` and the logs.
