@@ -3939,17 +3939,49 @@ fn the_reference_changed_last_is_on_top_in_the_sheets_panel(cx: &mut TestAppCont
     };
     let part_first = cx.update(|cx| editor.read(cx).current_sheet().views.iter().position(|v| v.id == base.0) < editor.read(cx).current_sheet().views.iter().position(|v| v.id == base.1));
     assert!(part_first, "the assembly's view came in later");
+    // Live hm1228-drw-roworder: "Sort by reference" has the same order, the numbered sheet under each reference.
+    let by_reference = |cx: &mut TestAppContext| {
+        cx.update(|cx| editor.update(cx, |e, _| e.sheets_by_ref = true));
+        draw(cx, window);
+        draw(cx, window);
+        let panel = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("dr-sheets").expect("the Sheets panel");
+        let mut texts = cx.update_window(window, |_, w, _| w.painted_inks()).unwrap();
+        texts.retain(|(text, at, _)| panel.contains(&at.origin) && (text.starts_with("Sheet1") || ["Part Studio 1", "Assembly 1"].contains(&text.as_str())));
+        texts.sort_by(|a, b| a.1.origin.y.partial_cmp(&b.1.origin.y).expect("a number"));
+        cx.update(|cx| editor.update(cx, |e, _| e.sheets_by_ref = false));
+        texts.into_iter().map(|t| t.0).collect::<Vec<_>>()
+    };
+    assert_eq!(by_reference(cx), ["Assembly 1", "Sheet1 (1)", "Part Studio 1", "Sheet1 (1)"]);
     assert!(!part_on_top(cx), "the newest reference is on top");
     cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_change_config(studio, part, None, w, cx))).unwrap();
     draw(cx, window);
     pick(cx, window, "change-config-dd-0", "Large");
     press(cx, window, "change-config-ok");
     assert!(part_on_top(cx), "the changed one goes to the top");
+    assert_eq!(by_reference(cx), ["Part Studio 1", "Sheet1 (1)", "Assembly 1", "Sheet1 (1)"]);
     cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
     cx.run_until_parked();
     let config = cx.update(|cx| editor.read(cx).current_sheet().view(base.0).map(|v| matches!(&v.kind, ViewKind::Base { config, .. } if config.0.is_empty())));
     assert_eq!(config, Some(true), "undone");
     assert!(part_on_top(cx), "and stays there when it's undone");
+    // Live hm1231-drw-roworder2ab, -ba: opened again, the reference inserted last is on top, whatever changed since; another
+    // view of one that is there leaves the rows where they are.
+    let second = cx.update(|cx| editor.update(cx, |e, cx| {
+        let mut v = e.current_sheet().view(base.0).expect("the part's view").clone();
+        v.id = e.current_sheet().next_view_id();
+        let id = v.id;
+        e.edit_sheet("Insert view", cx, |s| s.views.push(v));
+        id
+    }));
+    let path = cx.update(|cx| editor.read(cx).doc.read(cx).session.path.clone());
+    let (_, again) = open_drawing(cx, &path);
+    let rows = cx.update(|cx| {
+        let e = again.read(cx);
+        let s = e.current_sheet();
+        let of = |v: &noshape_model::drawing::DrawingView| [base.0, base.1, second].contains(&v.id).then_some(v.id);
+        e.sheet_references(s, cx).into_iter().map(|(_, vs)| vs.iter().filter_map(of).collect::<Vec<_>>()).collect::<Vec<_>>()
+    });
+    assert_eq!(rows, [vec![base.1], vec![base.0, second]], "the order they were inserted in, the newest on top");
 }
 
 /// Live hm1230-drw-rowsecdet2: in the Sheets panel a section or detail stands right after the view it comes from,

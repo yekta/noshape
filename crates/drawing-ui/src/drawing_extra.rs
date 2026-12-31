@@ -991,39 +991,43 @@ impl DrawingEditor {
                 })
                 .child(div().flex_1())
         };
-        // (reference, views) groups of a sheet, in first-view order.
-        let groups = |this: &Self, s: &Sheet, cx: &App| {
-            let mut g: Vec<(String, Vec<DrawingView>)> = Vec::new();
-            for v in s.real_views() {
-                let r = this.view_reference(s, v.id, cx);
-                match g.iter_mut().find(|(n, _)| *n == r) {
-                    Some((_, vs)) => vs.push(v.clone()),
-                    None => g.push((r, vec![v.clone()])),
-                }
-            }
-            for (_, vs) in &mut g {
-                *vs = tree_order(s, std::mem::take(vs));
-            }
-            g
+        // A sheet's name with its number (an imported model space has none).
+        let numbered = |i: usize, s: &Sheet| match &s.imported {
+            Some(m) if m.model => s.name.clone(),
+            _ => format!("{} ({})", s.name, i + 1 - model_before(i)),
         };
+        // A reference row's texts as live's recorder reads them: its badges before its name. Another document's version
+        // (live 2303) and this one's (live drw-ref-selective-update-pin): "In progress", its version, the name.
+        let badges = |this: &Self, r: &str, pin: Option<noshape_model::drawing::PinnedVersion>| -> Vec<String> {
+            let (name, version) = r.split_once('\u{1}').unwrap_or((r, "In progress"));
+            match pin {
+                Some(p) => vec!["In progress".to_string(), this.ext_info_of(&p).map_or(p.name.clone(), |i| i.0), name.to_string()],
+                None => vec![version.to_string(), name.to_string()],
+            }
+        };
+        let mut text: Vec<String> = Vec::new();
         if by_ref {
-            let mut refs: Vec<(String, Vec<(usize, DrawingView)>)> = Vec::new();
+            // The rows of "Sort by sheet", in its order (live hm1228-drw-roworder), with their sheets under them.
+            type Row = ((String, Vec<(String, String)>), Vec<(usize, DrawingView)>);
+            let mut refs: Vec<Row> = Vec::new();
             for (sheet_i, s) in self.drawing.sheets.iter().enumerate() {
-                for (r, vs) in groups(self, s, cx) {
-                    let entry = match refs.iter().position(|(n, _)| *n == r) {
-                        Some(k) => &mut refs[k].1,
-                        None => {
-                            refs.push((r, Vec::new()));
-                            &mut refs.last_mut().expect("just pushed").1
-                        }
-                    };
-                    entry.extend(vs.into_iter().map(|v| (sheet_i, v)));
+                for (r, vs) in self.sheet_references(s, cx) {
+                    let config = vs.first().and_then(|v| views::view_source(s, v.id)).map(|(k, _)| self.config_selection(k.tab, k.version.as_deref(), &k.config, cx)).unwrap_or_default();
+                    let key = (r, config);
+                    let vs = vs.into_iter().map(|v| (sheet_i, v));
+                    match refs.iter_mut().find(|(k, _)| *k == key) {
+                        Some((_, all)) => all.extend(vs),
+                        None => refs.push((key, vs.collect())),
+                    }
                 }
             }
-            for (k, (r, vs)) in refs.iter().enumerate() {
-                let src = vs.first().and_then(|(si, v)| self.reference_source(&self.drawing.sheets[*si], v.id));
-                let pin = vs.first().and_then(|(si, v)| self.reference_pin(&self.drawing.sheets[*si], v.id));
-                list = list.child(ref_row(self, format!("dr-ref-{k}"), r, src, pin, None, &[], (0, false), cx));
+            for (k, ((r, config), vs)) in refs.iter().enumerate() {
+                let first = vs.first().map(|(si, v)| (&self.drawing.sheets[*si], v.id));
+                let src = first.and_then(|(s, v)| self.reference_source(s, v));
+                let pin = first.and_then(|(s, v)| self.reference_pin(s, v));
+                let shown = first.and_then(|(s, v)| views::view_source(s, v)).map(|(k, _)| k.config);
+                text.extend(badges(self, r, pin.clone()));
+                list = list.child(ref_row(self, format!("dr-ref-{k}"), r, src, pin, shown.as_ref(), config, (0, false), cx));
                 // Its sheets, with their views underneath.
                 let mut last = None;
                 for (sheet_i, v) in vs {
@@ -1035,34 +1039,26 @@ impl DrawingEditor {
                                 .pl(noshape_ui::list_indent(24.))
                                 .text_color(noshape_ui::role::text_secondary())
                                 .child(div().w(noshape_ui::length::slot_sm()).flex_none().flex().items_center().justify_center().child(crate::assets::icon("sheet-page", 18., cx)))
-                                .child(div().flex_1().truncate().child(crate::ui::user_text(s.name.clone()))),
+                                .child(div().flex_1().truncate().child(crate::ui::user_text(numbered(*sheet_i, s)))),
                         );
+                        text.push(numbered(*sheet_i, s));
                     }
                     list = list.child(self.sheet_view_row(&self.drawing.sheets[*sheet_i], v, 44., cx));
+                    text.push(self.view_row_label(&self.drawing.sheets[*sheet_i], v).0);
                 }
             }
         } else {
-            // The tree's texts as live's recorder reads them (a reference's badge before its name).
-            let mut text: Vec<String> = Vec::new();
             for (i, s) in self.drawing.sheets.iter().enumerate() {
                 let active = i == self.sheet;
                 let popup = (self.row_rename.as_ref().map(|r| r.0) == Some(RowRename::Sheet(i))).then(|| self.row_rename_popup(cx));
                 list = list.child(sheet_row(i, s, active, self.sheet_rows.contains(&i), cx).when_some(popup, |row, p| row.child(p)));
-                text.push(match &s.imported {
-                    Some(m) if m.model => s.name.clone(),
-                    _ => format!("{} ({})", s.name, i + 1 - model_before(i)),
-                });
+                text.push(numbered(i, s));
                 // Every sheet lists its references and views (live2 drw-sheet-insert / -duplicate).
                 for (k, (r, vs)) in self.sheet_references(s, cx).iter().enumerate() {
                     let src = vs.first().and_then(|v| self.reference_source(s, v.id));
                     let key = format!("dr-sheet-ref-{i}-{k}");
                     let (name, version) = r.split_once('\u{1}').unwrap_or((r.as_str(), "In progress"));
-                    // Another document's version: "In progress", its version, the name (live 2303).
-                    // (This document's version too: live drw-ref-selective-update-pin.)
-                    match vs.first().and_then(|v| self.reference_pin(s, v.id)) {
-                        Some(p) => text.extend(["In progress".to_string(), self.ext_info_of(&p).map_or(p.name.clone(), |i| i.0), name.to_string()]),
-                        None => text.extend([version.to_string(), name.to_string()]),
-                    }
+                    text.extend(badges(self, r, vs.first().and_then(|v| self.reference_pin(s, v.id))));
                     // A configured source's selection (its views' configuration).
                     let shown = vs.first().and_then(|v| views::view_source(s, v.id)).map(|(k, _)| k.config);
                     let config = match (src.as_ref(), vs.first().and_then(|v| noshape_model::drawing::views::view_source(s, v.id))) {
@@ -1094,14 +1090,14 @@ impl DrawingEditor {
                     text.push(self.sheet_table_label(s, t, cx).0);
                 }
             }
-            // (Not over an open Reference manager or Note editor: live reads that one then.)
-            if self.ref_manager.is_none() && !matches!(self.panel, Some(Panel::Note { .. })) {
-                let read = || serde_json::json!({ "kind": "drawing-panel", "title": text.first(), "text": text });
-                // Replace…'s chooser is read over it (live hm1227-drw-replace-p2), as is Change configuration.
-                match self.change_config.is_some() || self.insert.chooser.is_some() && self.insert.replace.is_some() {
-                    true => crate::ui_script::note_dialog(read),
-                    false => crate::ui_script::note_dialog_pinned(read),
-                }
+        }
+        // (Not over an open Reference manager or Note editor: live reads that one then.)
+        if self.ref_manager.is_none() && !matches!(self.panel, Some(Panel::Note { .. })) {
+            let read = || serde_json::json!({ "kind": "drawing-panel", "title": text.first(), "text": text });
+            // Replace…'s chooser is read over it (live hm1227-drw-replace-p2), as is Change configuration.
+            match self.change_config.is_some() || self.insert.chooser.is_some() && self.insert.replace.is_some() {
+                true => crate::ui_script::note_dialog(read),
+                false => crate::ui_script::note_dialog_pinned(read),
             }
         }
         let tab = |id: &'static str, label: &'static str, selected: bool, cx: &mut Context<Self>| {
