@@ -1,36 +1,65 @@
-# look: handoff (2026-12-30, 05:50 UTC)
+# look: handoff (2026-12-31, 15:35 UTC)
 
-The older text is in docs/handoff/archive/look.md and this file's history. Scratch: `/root/look-scratch` (S below). Thread 79032dce. The new look shows only with `NOSHAPE_THEME=light|dark`.
+Older text: docs/handoff/archive/look.md. Scratch `/root/look-scratch` (S below); its `look-handoff.md` has the details of 30 and 31 December.
+Thread 79032dce. The new look shows only with `NOSHAPE_THEME=light|dark`.
 
-## In flight
-1. **P0: patchy organic surfaces** (lead, 30 Dec 03:17; brief `/root/lead-scratch/relay/patchy-surface-1230/BRIEF.md`, private: this machine and vibe2 only). For 0.4.124: queued by 14:00 UTC; one line by 12:00 if the thin
-   roundings aren't right (then those stay as on main). Worktree look-mesh-gate, branch `agent/look-mesh-land`: `d12b5afb5c` (distance limit by body size), `4e37e93742` (soft shadows without folds), `1821a512a1` (a declined face
-   alone, shared edges' nodes), then uncommitted or on top: `lay_along` (sides across a thin fillet's bend swapped by their normals) and `too_bent`'s `lean` (long low triangles that stand up are cut), test `a_thin_fillet_that_curls_is_cut_by_no_triangle`.
-   Fixed means: both thin roundings no further off than on main, no other face worse; the list of all 344 faces goes to the lead, faces that got worse named (other tabs too).
-   Tools: `S/patchy/b3.sh <name>` (probe on vibe2 -> `zz-<name>`), `ggloc.sh <binary> <name>` (all tabs), `facecmp.py`, `folds.py`, `lean.py`, `where.py`; `t1.sh <host> <log> <filters>` (brep's lib tests).
-   Then: brep mesh tests, clippy; send bool the sha and agree a place on vibe2 (its cures run there until ~13:00); `tools/bool/gate.sh <sha> --jobs 4 --host vibe2` from look-mesh-gate-gate; cli on vibe2, the final list from the
-   app's own exports; pictures (`ant2.sh`, `views.sh`, `gog.sh` on vibe2 `~/agents/look-keep/patchy`), New light and dark for the white pocket (point 8: Onshape 4.8 % pure white, Classic 4.2 %), the user's STEP (point 6), STL/OBJ closed and
-   volumes, repeated times and memory (shell, assembly, usual large documents), pick/hover recordings on curved edges; queue; sha to lead and psui.
-   Tell the lead: point 10 (lens rings) isn't worse than on main; Medium and Coarse previews' 15-30 degree folds still show in the soft shadows.
-   Release note: "large trimmed faces and narrow fillet ends no longer show black, missing or collapsed". Never loosen the "boundary node off the surface" check.
-2. **Docs commit**: FIRST-TURN-SLOW-FRAME (P3), NEW-LOOK-SLOWER-ZOOMED-IN closed, this handoff. Then delete ymini2 `~/noshape-host/look-turn`.
+## Where things stand
+- **0.4.124's mesher is on main again** (take-out `dabfb5b99c`, 31 Dec): picks and fill3 at 0.4.124's times, checked in turns. The fixes come back in two changes, both for 0.4.126.
+- **Shading (`ao.wgsl`) stayed on main.** Looked at with the old mesh on two parts: 4 to 6 of 255 levels lighter at most, no edge or shape changed.
 
-## Next (New-only faults first)
-- **Look stack** `S/stackland`, `agent/look-stack` = `a32a0c59f4`: 82+ commits behind, rebase first; spark's builds need `PKG_CONFIG_PATH` of its sysroot (`/home/noshape/sysroot/usr/lib/aarch64-linux-gnu/pkgconfig`), stop with a clear message
-  if missing; `mut12.py` fixes-out, pictures, reviewer, land; `S/ticket-sketch-ink.md`. `e50f089ceb` changes Classic too (show its cost). Check: clippy finished, how many tests ran, the app is from this run, one picture shows the new tabs.
-- **Hover answers** `9182381aa6` (`S/next`, `agent/look-lit`): rebase only my commit onto main, `litgo.sh`, `mutlit.py`, pictures, land.
-- **Results list** `b1887be7b1` (`S/cards`, `agent/look-list`): `S/listgo.sh`, fix-out check, land; tick INSERT-RESULTS-AS-LIST-DEAD.
-- **Thickness picks** `d24fc747dd` (`S/next2`, `agent/look-thickpick`): "out" must fail, "in" and "scene" pass, clippy; land alone.
-- `cost.sh` (400 round bosses, Remove's dialog open), `whole.sh` before New becomes the default. New must not get slower than New in the release before.
-- `80165a1fe3` on `agent/look-tolerances` waits for live2 (REQUESTS.md, 28 Dec 13:54).
+## 1. Export fixes: branch `agent/look-export-fixes` = `fca94ca8d5` (S/thinland, on main `28975ffffe`)
+STL, OBJ and 3MF only. The view's files (brep `mesh/`, `mesh_rust.cpp`, `mesh_bridge.rs`, model-core) are byte for byte main's.
+- New: brep `export_mesh/`, kernel `mesh_repair.rs`, `mesh_bridge_closed.rs`, `cpp/mesh_rust_closed.cpp`; changed: `nurbs.rs`, kernel `mesh.rs`, `geom.rs`, `cpp/{mesh,geom,common}.cpp`, tests.
+- **Not built or tested yet.** Queued: spark `S/cure-spark.sh` (lines `CU ex-…`, `CU-EXPORT-DONE` in `S/cure-spark.log`); vibe2 `F/gov1.sh` -> `S/bodies/bin/all-ex` (line `BODIES-DONE gov ex`). F = `S/bodies/fix`.
+- Then: the bodies with `all-ex` against `all-baseo` (0.4.124): same triangles, volumes and open sides in the view, same speed in turns; the public STL set (`S/fillet/ets/pub.sh`); brep gate on vibe2; queue; tell the lead.
+- Closes: MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE (part 1), MESH-THIN-TORUS-COARSE, MESH-FILLET-PINCH, MESH-EDGE-PAST-END, STL-OPEN-UNTICKETED. Files `S/tickets-cure.md` (two new P3).
+
+## 2. Smooth surfaces in the view: branch `agent/look-smooth` = `a45c59e54a` (on 1)
+Worked on in `/root/projects/noshape-wt/look-thinround`, `agent/look-ringfix` = `08c9d2b979` **plus uncommitted work** in brep `mesh/mod.rs`, `mesh/tests.rs`.
+Bar (lead): every named pick at 0.4.124's time, no body with more open edges, the whole fillet pick matrix in turns; nothing 20 % and 0.1 s slower; as smooth as in the pictures the user saw.
+- **One body left: "draft"** in the view: 4 open sides (0.4.124: 0), 445 ms (149; limit 249). Both causes are known:
+  - Gap: outline nodes that fall together were closed only on counter-clockwise outlines (`between_merged`).
+  - Time: an edge step too short to be cut used up the face's area budget, so its neighbours were cut three times, a whole mesh each (`coarse_steps`).
+  - First build with both: 0 open where it meshed, but one face fell back to BRepMesh and it took 640 to 778 ms, because the triangles that fill the gap were charged to the long steps.
+    `Outline.merged` now leaves them out. **Not measured yet:** queued on vibe2 (`F/wait-gov.sh cure`, lines `BODIES-DONE gov cure`, `gov tests`; tests' output `F/brt.out`).
+  - Then `bash F/draftcheck.sh cure` (draft, proj, fan1; six qualities), `S/bodies/turns.sh slow.draft 4 4 baseo cure prev,view,very -v`.
+- Measured with `51dd55c5be`: pick matrix 2,300 picks, sum 1,322 s (0.4.124) against 1,311 s, none different, none newly failing. 93 single-run times over the bar must be repeated. fill3: bodies equal, no pick over the bar.
+- Measured with an earlier build: 893 bodies, none with more open edges, gaps coarse 1153 > 80, fine 3769 > 254, view 278 > 112; STL of 16 public documents 5 open > 0; impeller at Coarse at most 904 mm³ off.
+- **To measure again on the final commit:** those 893, the picks, the STL set, the impeller, the pictures; brep gate. Then `python3 S/split/make.py <commit>`, redo branch 2, give qa the commit, land. Closes VIEW-SMOOTH-SURFACES.
+
+## 3. vibe2: what waits, and for whom
+- qa's five crash runs go first in the slot. **I took both my slot tickets back at 15:17** (the repeat of the 93 picks, `S/fillet/matrix-list.sh d fil1`; the app and its pictures, `S/bodies/pics-vibe2.sh`).
+  Start them again only when qa's five are through **and** the cure is final: both should measure the final build. The steps are the last lines of `S/fillet/fill3.sh` and `S/bodies/pics-go.sh`.
+- My two builds stand behind qa's build in the build slot.
+- Before anything starts there: `free -g` (10 GB for a build, 12 for a slot ticket) and no `~/tmp/bool/g1225/trim/hold-cs`.
+
+## 4. Shading against 0.4.124, measured
+`bash S/ao/go.sh`, queued on ymini2 -> `S/ao/verdict.txt`, `S/ao/pics/`, line `AO-DONE` in `S/bodies/log`. Worse means: a corner of 20° or more loses over 30 % of its shade; a 10° fold draws a line;
+a pixel over 3 levels darker; the pass 5 % and 0.1 ms, or the frame 5 % and 0.3 ms slower. Worse -> it comes out too.
+
+## 5. Look stack: S/stackland, `agent/look-stack` = `a3baf7f0a6`, 8 commits on `b5cae7923e` (for 0.4.126)
+Queued on ymini: `S/stk2.sh` -> `S/stk-all.log` (`STK …`, `STK-END`). The first run had clippy and the library tests green and 4 failures from the rebase, fixed in the tip, not seen green yet.
+Then: history-ui's `the_compared_features_stand_under_their_rows` must fail without the fix; app and pictures; icon reviewer (5e628222), me at 200 %; `S/cost.sh`, `S/whole.sh`; land.
+The axis letters and typed-in sizes (point 11) and NEW-DEFAULT-APPEARANCE-STORES-THEME are design's: when rebasing, design's lines win.
+
+## Next, in this order
+1. Thin rounds (`c24a498bb6`): not ready, 4 bodies with more open edges, 13 slower. Whisk (STL-OPEN-BIG-FACE part 2, `S/whisk4.sh`, spark; Part 2 at Fine on vibe2 must have 0 open).
+2. Slit fix `02536726ff` and the STL writer `1d5dd1d6ee`: check what branch 1 already holds, the rest with its own gate, after bool's.
+3. Foam: first picture and orbiting, after qa's checks; not needed for the release; a ticket only if orbiting is noticeably slower.
+4. PREFERENCES-PAGE-SWITCHES (P3): switches at the row's end, `page_check` in `crates/ui/src/page.rs`; after the stack.
+5. FIRST-TURN-SLOW-FRAME (P3), last: `S/nopersist.py`, `S/sampmac.sh`, ymini2.
+6. `80165a1fe3` (`agent/look-tolerances`, default tolerances' search) waits for live2's recording (REQUESTS.md, 28 Dec 13:54).
 
 ## Orders that stay
-- Nothing goes to the user before a separate check of rounding, line widths, parallels and spacing: icon reviewer (thread 5e628222), then me at 200 %, light and dark, whole windows. The lead checks the P0's pictures at 200 % first.
-- Different things keep different icons; solids keep two tones. No typed-in colours, sizes, radii, opacities. Faults in Classic are fixed too.
-- vibe2: one job of mine at a time, 14 GB free first, stop below 8 GB. spark: small jobs through its queue, no private files. Macs only below `~/noshape-host`.
-- Private: goggles, patchy-surface, the dock, the 873 bodies: mode-700 copies on vibe2 or here, deleted when done.
+- Message the lead only for a decision, a blocker, pictures to check, or finished and queued work.
+- Nothing goes to the user before a separate check of rounding, line widths, parallels and spacing: icon reviewer, then me at 200 %, light and dark, whole windows.
+- No test or limit is loosened; never loosen the "boundary node off the surface" check. A new test must be seen red without its fix. Smoothness isn't given up for time without showing the lead the picture.
+- No typed-in colours, sizes, radii or opacities. Faults in Classic are fixed too. New must not get slower than New in the release before.
+- Builds and tests never on this machine; small checks here one at a time under 4 GB. spark: public bodies only, through its queue, one ticket of at most 90 minutes; no Boolean gate, no T2. Macs only below `~/noshape-host`, one ticket each.
+- Timings and gates on vibe2, in turns, four or more rounds. My own CLI builds have no link-time optimisation, the watcher's have: never compare across the two.
+- Private (goggles, patchy-surface, the dock, the 893 bodies, untraced cases): mode-700 copies on vibe2 or here only, deleted when done.
+- Each build on vibe2 sends its own archive (`now-ex.tgz`, `now.tgz`): with one shared name the second overwrites the first while it waits.
 
 ## To clean when landed
-vibe2 `~/agents/look-keep/{dock,three,patchy}`, `~/agents/look-mesh-gate{,-gate}`, `~/tmp/bool-gate/models-look-suite`; spark `~/tmp/look/mesh-app`, `~/agents/{next,next2,look-mesh-gate}`; ymini `~/noshape-host/agents/{next,look-mesh-gate}`;
-ymini2 `look-turn`, `agents/look-mesh-gate`; here `S/{patchy,syn,lit,dock/priv,gog,tabground,icons-venv}`; branches look-hide-try, look-pieces-try, agent/look-cards; tag look-tab-tested; unit look-pass4.
-Mesh tickets to close with the gate's numbers (`tickland.py`, `thinland.py`): MESH-BLACK-BIG-FACE, STL-OPEN-BIG-FACE, MESH-THIN-TORUS-COARSE, MESH-FILLET-PINCH.
+The full lists are in `S/look-handoff.md`. The big ones: vibe2 `~/agents/look-keep`, `~/agents/look-thinround/{target,target-base}`, `~/tmp/look*`; spark `~/agents/{thinland,look-thinround}`; ymini and ymini2 `~/noshape-host/agents/{thinland,stackland}`;
+here `S/bodies/bin`, `S/patchy`, `S/rel/pics`, `S/ao`, `S/split`; branches agent/look-* and look-* whose work is on main.
