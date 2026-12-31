@@ -190,6 +190,7 @@ impl DrawingEditor {
     pub fn ensure_custom_tables(&mut self, cx: &mut Context<Self>) {
         let keys = custom_table_keys(self.display());
         self.info.custom_tables.retain(|k, _| keys.contains(k));
+        self.custom_tables.stamps.retain(|k, _| keys.contains(k)); // computed again when Undo brings the table back
         for key in keys {
             let Some(src) = self.sources.get(&key.source) else { continue };
             let fs_hash = match (&key.fs_version, self.doc.read(cx).session.doc.tab(key.fs).map(|t| &t.content)) {
