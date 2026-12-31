@@ -569,7 +569,7 @@ fn a_replace_left_without_a_pick_replaces_nothing_later(cx: &mut TestAppContext)
     for how in ["close", "escape", "tool"] {
         cx.update(|cx| editor.update(cx, |e, cx| {
             e.set_tool(Tool::Select, cx);
-            e.open_replace_chooser(Reference { tab: source, part: part.clone(), version: None }, false, false, cx);
+            e.open_replace_chooser(Reference { tab: source, part: part.clone(), version: None }, false, cx);
         }));
         draw(cx, window);
         match how {
@@ -661,7 +661,12 @@ fn a_view_replaced_while_out_of_date_stays_as_it_was_replaced(cx: &mut TestAppCo
     deepen(cx, "50 mm");
     assert_eq!(shown(cx, &editor, first), (Some(30.0), Some(30.0), true));
     cx.update(|cx| editor.update(cx, |e, cx| {
-        e.open_replace_chooser(Reference { tab: first, part: None, version: None }, false, true, cx);
+        // Live opens it on Part Studios, though the view shows an assembly (hm1230-drw-replview, -replrow).
+        let view = e.current_sheet().views[0].id;
+        e.open_view_replace_chooser(view, cx);
+        assert_eq!(e.insert.chooser, Some(0), "a view's own");
+        e.open_row_replace_chooser(Reference { tab: first, part: None, version: None }, None, cx);
+        assert_eq!(e.insert.chooser, Some(0), "its row's");
         e.choose_source(second, None, cx);
     }));
     settle(cx, window, &editor);
@@ -1089,7 +1094,7 @@ fn a_released_configurations_view_shows_that_configuration(cx: &mut TestAppConte
         let (tab, part, _, pin) = own(cx);
         cx.update(|cx| editor.update(cx, |e, cx| {
             e.chooser.other_released = false;
-            e.open_replace_chooser(Reference { tab, part, version: pin.map(|p| p.id) }, false, false, cx);
+            e.open_replace_chooser(Reference { tab, part, version: pin.map(|p| p.id) }, false, cx);
             assert!(!e.chooser.other, "at the current document, whatever was picked last");
             if !e.chooser.open.contains(&new) {
                 e.chooser.open.push(new);
@@ -3676,7 +3681,7 @@ fn a_parts_list_opens_with_its_only_studio_unfolded(cx: &mut TestAppContext) {
                         e.open_insert_panel(cx);
                         e.open_insert_chooser(cx);
                     }
-                    "Replace…" => e.open_replace_chooser(Reference { tab: studio, part: None, version: None }, false, false, cx),
+                    "Replace…" => e.open_replace_chooser(Reference { tab: studio, part: None, version: None }, false, cx),
                     _ => e.open_composite_chooser(cx),
                 }));
                 cx.run_until_parked();
@@ -4707,7 +4712,7 @@ fn replace_takes_the_configuration_set_in_the_chooser(cx: &mut TestAppContext) {
     });
     let replace = |cx: &mut TestAppContext, size: Option<&str>| {
         let part = shown(cx).1;
-        cx.update(|cx| editor.update(cx, |e, cx| e.open_replace_chooser(Reference { tab: studio, part, version: None }, false, false, cx)));
+        cx.update(|cx| editor.update(cx, |e, cx| e.open_replace_chooser(Reference { tab: studio, part, version: None }, false, cx)));
         draw(cx, window);
         assert_eq!(cx.update(|cx| editor.read(cx).chooser.open.clone()), [studio], "its only studio unfolded");
         if let Some(size) = size {
@@ -4761,7 +4766,7 @@ fn a_chooser_keeps_a_studios_rows_while_its_configuration_loads(cx: &mut TestApp
     let (studio, input, large) = studio_and_large(cx, &editor);
     let mut key = SourceKey::studio(studio);
     key.config.0.insert(input.clone(), large);
-    cx.update(|cx| editor.update(cx, |e, cx| e.open_replace_chooser(Reference { tab: studio, part: None, version: None }, false, false, cx)));
+    cx.update(|cx| editor.update(cx, |e, cx| e.open_replace_chooser(Reference { tab: studio, part: None, version: None }, false, cx)));
     draw(cx, window);
     let there = |cx: &mut TestAppContext, id: String| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(id.into_boxed_str())).is_some();
     let rows = |cx: &mut TestAppContext| (0..4).filter(|i| there(cx, format!("dr-ch-c-{studio}-{i}"))).count();
@@ -4807,7 +4812,7 @@ fn a_choosers_pictures_are_of_the_configuration_picked_in_it(cx: &mut TestAppCon
     let (studio, input, _) = studio_and_large(cx, &editor);
     cx.update(|cx| {
         editor.update(cx, |e, cx| {
-            e.open_replace_chooser(Reference { tab: studio, part: None, version: None }, false, false, cx);
+            e.open_replace_chooser(Reference { tab: studio, part: None, version: None }, false, cx);
         })
     });
     draw(cx, window);

@@ -490,7 +490,6 @@ impl DrawingEditor {
         let shown = part.clone();
         let of = Reference { tab, part, version: pin.map(|p| p.id.clone()) };
         let (replaced, row_config) = (of.clone(), config.cloned());
-        let assembly = matches!(self.doc.read(cx).session.doc.tab(tab).map(|t| &t.content), Some(noshape_model::document::TabContent::Assembly(_)));
         // (Another document's version: that document opens, at its window.)
         let other_path = other.and_then(|p| crate::derived::ExternalRef::parse(&p.id)).map(|r| r.path);
         let mut out = vec![
@@ -505,7 +504,7 @@ impl DrawingEditor {
                 (None, None) => crate::actions::request_activate_tab(tab, w, cx),
             }),
             MenuEntry::Separator,
-            MenuEntry::item("Replace...", move |t, _, cx| t.open_row_replace_chooser(replaced.clone(), row_config.clone(), assembly, cx)),
+            MenuEntry::item("Replace...", move |t, _, cx| t.open_row_replace_chooser(replaced.clone(), row_config.clone(), cx)),
         ];
         // Live S6: on a configured source's reference row (not on view rows).
         if self.reference_configurable(tab, of.version.as_deref(), cx) {
@@ -583,7 +582,7 @@ impl DrawingEditor {
                     // Live 2240: Properties..., Replace..., Switch to BOM, Delete.
                     let mut entries = vec![MenuEntry::item("Properties...", move |t, _, cx| t.open_table_props(id, cx))];
                     if let Some(of) = listed.clone() {
-                        entries.push(MenuEntry::item("Replace...", move |t, _, cx| t.open_replace_chooser(of.clone(), true, true, cx)));
+                        entries.push(MenuEntry::item("Replace...", move |t, _, cx| t.open_replace_chooser(of.clone(), true, cx)));
                     }
                     if let Some(tab) = source.filter(|_| is_bom) {
                         entries.push(MenuEntry::item("Switch to BOM", move |_, w, cx| crate::actions::request_activate_tab(tab, w, cx)));

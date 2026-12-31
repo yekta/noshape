@@ -774,22 +774,22 @@ impl DrawingEditor {
     }
 
     /// Replace… of a reference, or of a BOM `table`'s on its sheet: the chooser at the current document, its studios at
-    /// their defaults (live hm1227-drw-replace-other2).
-    pub(crate) fn open_replace_chooser(&mut self, of: Reference, table: bool, assembly: bool, cx: &mut Context<Self>) {
+    /// their defaults (live hm1227-drw-replace-other2), on Part Studios even for an assembly's (hm1230-drw-replrow).
+    pub(crate) fn open_replace_chooser(&mut self, of: Reference, table: bool, cx: &mut Context<Self>) {
         self.chooser.studio_config.clear();
         self.fold_studios();
         self.chooser.other = false;
         self.insert.replace = Some(of);
         self.insert.replace_scope = ReplaceScope::Reference;
         self.insert.replace_table = table;
-        self.insert.chooser = Some(assembly as u8);
+        self.insert.chooser = Some(table as u8);
         self.ensure_sources(false, cx);
         cx.notify();
     }
 
     /// Replace… of a Sheets panel row: of the reference's views only those at `config` switch (live hm1230-drw-replrow).
-    pub(crate) fn open_row_replace_chooser(&mut self, of: Reference, config: Option<ConfigValues>, assembly: bool, cx: &mut Context<Self>) {
-        self.open_replace_chooser(of, false, assembly, cx);
+    pub(crate) fn open_row_replace_chooser(&mut self, of: Reference, config: Option<ConfigValues>, cx: &mut Context<Self>) {
+        self.open_replace_chooser(of, false, cx);
         self.insert.replace_scope = config.map_or(ReplaceScope::Reference, ReplaceScope::Row);
     }
 
@@ -797,8 +797,7 @@ impl DrawingEditor {
     /// same configuration (live hm1230-drw-replsame).
     pub(crate) fn open_view_replace_chooser(&mut self, view: ViewId, cx: &mut Context<Self>) {
         let Some(of) = Reference::of(self.current_sheet(), view) else { return };
-        let assembly = matches!(self.doc.read(cx).session.doc.tab(of.tab).map(|t| &t.content), Some(TabContent::Assembly(_)));
-        self.open_replace_chooser(of, false, assembly, cx);
+        self.open_replace_chooser(of, false, cx);
         self.insert.replace_scope = ReplaceScope::View(self.sheet, view);
     }
 
