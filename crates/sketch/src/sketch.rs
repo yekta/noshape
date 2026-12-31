@@ -1646,6 +1646,7 @@ impl Sketch {
 
     /// Changes a dimension value (SI units). Call [`Sketch::solve`] afterwards.
     pub fn set_dimension_value(&mut self, id: ConstraintId, value: f64) -> Result<()> {
+        self.forget_deleted_links(id);
         self.tie_copies_of_long_ago(id);
         self.note_offset_side(id);
         self.note_cut_long_ago(id);
