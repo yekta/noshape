@@ -30,17 +30,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-31 04:48 UTC; older history: git log of this file)
+## NOW (12-31 05:05 UTC; older history: git log of this file)
 - **On main today:** psui-dragundo 4a4f9b6b19 (then qa replays hm1228-sk-ofsdragsrc), psui-var4 bdfe7eda4e (replay hm1220-edgepick-use13-tilt), psui-edgerow 861cb4700f, psui-var3 0ef9b5fe7a (qa: hm1229-var-insketch,
   -cancel; replay hm1229-var-infield). All after 0.4.124's commit 88d3d1de71, so in 0.4.125.
 - **Lead 12-30 08:38:** message the lead only for a decision, a blocker, pictures to check, or work that is finished and queued. Progress goes in here. At most 3 worktrees.
 - **Next, each parked as parked/<branch>; a sha and one release line to the lead per landing:**
-  1. **psui-dragpanels** d798847930 (worktree psui-varuser), on main of 04:15 (12-31), for 0.4.126: the right panels of drawings, assemblies and Variable Studios can be dragged; the narrow window; ASM-BOM-TOP;
+  1. **psui-dragpanels** 238a99552a (worktree psui-varuser), on main of 04:15 (12-31), for 0.4.126: the right panels of drawings, assemblies and Variable Studios can be dragged; the narrow window; ASM-BOM-TOP;
      DIM-POINT-ON-ORIGIN-UNLIT-AFTER-JUMP; in a narrow Configurations panel tabs and buttons cut their names (both studios, a case each at 240 px).
      Green on ymini / ymini2: variable-studio-ui, app-core, drawing-ui; assembly-ui in full (cw12) but the test under 2. dp27 (tree before the last change): the ruler found the add button touching the "?" and the panel's edge at 240 px in both studios, and Exploded views' and Named positions' buttons
      4 px lower than the "?"; fixed in 6a77e9d945. dp29 on ymini: green, clippy clean, and red without the fixes. The pictures at 200 % (12-31 04:12) are right (edges at 1201, 805, 1611 px in Classic, New and a Variable Studio) but for one thing: the link under the empty Configurations panel's words stood at the panel's edge once it wrapped. Fixed with a test (169c34a447); dp30 on ymini2 ("DP30-DONE"): green, and red without the fix: LAND without asking.
      dp30 (04:44) found the last picture fault's cause in our gpui copy: the underline of centred text that wraps began at the box's left edge from the second line on; fixed in vendor/gpui-pre line.rs (d798847930). dp31 on ymini2
-     (out/dp31.log, "DP31-DONE"): the variable studio whole, clippy, red without it. Green → land.
+     (05:04) red: the last line's underline still ended by the first line's start; fixed too (238a99552a). dp32 on ymini2 (out/dp32.log, "DP32-DONE"): the variable studio whole, both studios' boxes, clippy, red without each. Green → land.
      Tell the lead then: the ruler has "Configure assembly features" beside the Part Studio's button, and allows a cut name less than one letter more room per side (a check loosened, with its own test).
   2. **psui-cfgvar** 33e6a01b3d, then **psui-drwrows** 504724760c (worktree psui-cfgvar), stacked on 1: both queue after the 05:00 cut, once 1 is in. Each with a test and its ticket ticked:
      ASM-CONFIG-BOX-GROWS; ASM-VARIABLE-INPUT-NO-DIALOG; VAR-RELATED-MARK-UNTIL-CLICK; DRW-PANEL-LEFT-HATCH-WELD; the drawing tickets of qa's 12-30 list; the assembly state's `configurations` and `variables`;
@@ -68,7 +68,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
      **psui-oodoption** a9969f757e (worktree psui-handoff), on psui-oodtable: DRW-OUT-OF-DATE-NEW-OPTION: Change configuration… in an out-of-date drawing lists the last Update's options (live2's hm1231-drw-ood-cfgnew, one take; the list
      after Update comes with the second), app and ops, views and custom tables. cw22 on ymini2 (out/cw22.log, "CW22-DONE").
      Release line: "Change configuration in an out-of-date drawing lists the options as they were at the last update."
-     **NEW-DEFAULT-HOLE-CALLOUT-STACK**: hcs on spark (`~/tmp/psui/hcs/hcs.log`, "HCS-DONE"; pics/light, pics/dark; starts after ppc5): Sheets and Inspection table open, the callout's palette, Note, Styles, Custom tables, at 200 %. Then tick, or fix what they show.
+     **psui-sortref** dca5fbe684 (worktree psui-handoff), on psui-oodoption: Sort by reference lists the references as Sort by sheet does, with numbered sheet rows, a row per configuration (live2's hm1228-drw-roworder t2). Test script cw23 ready
+     (ymini2, src dir `pan`, so after DP32-DONE). Release line: "Sort by reference in a drawing's Sheets panel lists the references in the same order as Sort by sheet, with numbered sheets."
+     **NEW-DEFAULT-HOLE-CALLOUT-STACK** read 12-31 (light and dark alike), ticked in **psui-callfont** ba1d86ba8a (worktree psui-cfgvar, on main alone): the pictures showed DRW-CALLOUT-FONT-AND-ARROW, a line with a ⌀ in thin strokes and the arrowhead off the leader;
+     both as live's DXF (q-callout/callout-40-175.dxf) now, on screen, in PDF, SVG and exploded files. cw24 on ymini (out/cw24.log, "CW24-DONE"; its sender waits for cw18b). The ops e2e run follows. ⌴ ⌵ ↧ stay thin: live's weight unknown.
+     Release lines: "Hole callouts, notes and tables with a Ø are drawn in one font." + "A hole callout's arrowhead lies along its leader."
      **psui-oodland** 0f6193bd9c: psui-oodconfig's two commits alone on main (lead 12-31: land now, not behind the panels); in its check since 04:28. After it lands: rebase the stack, psui-oodconfig falls out.
   4. psui-dockquit 6f91ba275b (.github only): the Dock's Quit in the release check; tell qa of the input `dock_quit`.
   5. psui-fskeep 60dba99862: V3's run without the speed-ups ended 23:43 with SIGTERM after 527 s, most likely by vibe2's earlyoom (worked out from the numbers; its log is not readable for us). By default it ends the process it scores worst when less than 10 % of the memory (3 GB of 30, no swap) is
