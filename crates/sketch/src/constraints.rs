@@ -630,6 +630,18 @@ impl Sketch {
         })
     }
 
+    /// The first line or arc (its source, copy and side) tied to a spline pair no DISTANCE holds.
+    pub(crate) fn unsized_offset_lead(&self, master_source: EntityId, master_copy: EntityId) -> Option<(EntityId, EntityId, f64)> {
+        let spline = |id: EntityId| matches!(self.kind(id), Some(EntityKind::BSpline | EntityKind::FitSpline | EntityKind::Conic | EntityKind::Ellipse | EntityKind::EllipticalArc));
+        if !spline(master_source) || self.offset_distance(master_source, master_copy).is_some() {
+            return None;
+        }
+        self.constraints().find_map(|c| match c.kind {
+            ConstraintKind::OffsetPair { source, copy, master_source: s, master_copy: m, side } if (s, m) == (master_source, master_copy) && !spline(source) => Some((source, copy, side)),
+            _ => None,
+        })
+    }
+
     /// Radius of a circle/arc.
     pub(crate) fn radius_of(&self, id: EntityId) -> Option<f64> {
         match self.curve(id)? {

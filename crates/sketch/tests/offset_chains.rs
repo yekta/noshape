@@ -1965,3 +1965,28 @@ fn the_distance_is_on_a_spline_picked_first() {
         }
     }
 }
+
+/// The value deleted or driven, nothing moves: the copies stay where they are and the originals too.
+#[test]
+fn a_spline_offsets_value_deleted_or_driven_moves_nothing() {
+    for (name, draw) in SHAPES {
+        for (reverse, drives, side) in [false, true].into_iter().flat_map(|r| [false, true].map(|d| (r, d))).flat_map(|(r, d)| [1.0, -1.0].map(|s| (r, d, s))) {
+            let mut sk = Sketch::new();
+            let mut ids = draw(&mut sk);
+            if reverse {
+                ids.reverse();
+            }
+            let made = sk.offset(&ids, side * 3.0 * MM).unwrap();
+            let dim = distance_of(&sk, &made);
+            let was: Vec<(EntityId, Curve2)> = sk.entities().filter_map(|e| sk.curve(e.id).map(|c| (e.id, c))).collect();
+            if drives {
+                sk.set_driving(dim, false).unwrap();
+            } else {
+                sk.remove_constraint(dim).unwrap();
+            }
+            assert!(sk.solve().is_solved(), "{name}, reversed {reverse}, driven {drives}, {side}");
+            let off = moved(&sk, &was);
+            assert!(off < 1e-6, "{name}, reversed {reverse}, driven {drives}, {side}: moved {off:.1e}");
+        }
+    }
+}
