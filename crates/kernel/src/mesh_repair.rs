@@ -843,4 +843,128 @@ mod tests {
         assert_eq!(redo_faces(&shape, &mut t, &[end], &weld), [end]);
         assert_eq!((open_sides(&t), areas_off(&shape, &t, 1.0, 1e-4, &all, |_| false)), (0, vec![]));
     }
+
+    /// A drum of rim triangles as large as an export's worst ones, each face with its own nodes, `short` between two of the
+    /// rim's points, about `at`; `noise`: how far off 0 the wall's nodes lie where the lids' are at 0.
+    fn drum(short: f64, at: DVec3, noise: f32) -> Tessellation {
+        const MANY: usize = 12;
+        let turn = |k: usize| if k == 1 { short / 4e-3 } else { std::f64::consts::TAU * k as f64 / MANY as f64 };
+        let node = |k: usize, z: f64| (at + DVec3::new(4e-3 * turn(k % MANY).cos(), 4e-3 * turn(k % MANY).sin(), z)).as_vec3().to_array();
+        let mut t = Tessellation::default();
+        let mut face = |points: Vec<[f32; 3]>, triangles: Vec<[u32; 3]>| {
+            let (first_index, first_vertex) = (t.indices.len() as u32, t.positions.len() as u32);
+            t.faces.push(crate::mesh::FaceRange { first_index, index_count: 3 * triangles.len() as u32, first_vertex, vertex_count: points.len() as u32 });
+            t.normals.extend(points.iter().map(|_| [0.0, 0.0, 1.0]));
+            t.positions.extend(points);
+            t.indices.extend(triangles.as_flattened().iter().map(|i| i + first_vertex));
+        };
+        let n = MANY as u32;
+        for (z, up) in [(0.0, false), (2.4e-4, true)] {
+            let points = (0..MANY).map(|k| node(k, z)).chain([(at + DVec3::Z * z).as_vec3().to_array()]).collect();
+            face(points, (0..n).map(|k| if up { [k, (k + 1) % n, n] } else { [(k + 1) % n, k, n] }).collect());
+        }
+        let wall = |p: [f32; 3]| p.map(|c| if c == 0.0 { noise } else { c });
+        let points = (0..MANY).flat_map(|k| [wall(node(k, 0.0)), wall(node(k, 2.4e-4))]).collect();
+        face(points, (0..n).flat_map(|k| { let (a, b) = (2 * k, 2 * ((k + 1) % n)); [[a, b, b + 1], [a, b + 1, a + 1]] }).collect());
+        t
+    }
+
+    /// Every triangle's area, the largest first.
+    fn sizes(triangles: impl Iterator<Item = [[f32; 3]; 3]>) -> Vec<f64> {
+        let of = |t: [[f32; 3]; 3]| {
+            let [a, b, c] = t.map(|p| DVec3::from(p.map(f64::from)));
+            (b - a).cross(c - a).length() / 2.0
+        };
+        let mut all: Vec<f64> = triangles.map(of).collect();
+        all.sort_by(|a, b| b.total_cmp(a));
+        all
+    }
+
+    fn corners(t: &Tessellation) -> impl Iterator<Item = [[f32; 3]; 3]> {
+        t.indices.as_chunks::<3>().0.iter().map(|tri| tri.map(|i| t.positions[i as usize]))
+    }
+
+    const SHORT: [f64; 6] = [1e-4, 1e-6, 1e-8, 1e-9, 1e-10, 0.0];
+
+    /// Two of a rim's points so near that they are one in the file: only the triangles between the two go.
+    #[test]
+    fn merged_points_cost_no_triangle_beside_a_short_step() {
+        for at in [DVec3::ZERO, DVec3::new(0.05, 0.3, -0.02)] {
+            for short in SHORT {
+                let mut t = drum(short, at, 0.0);
+                let before = sizes(corners(&t));
+                let weld = weld(&t);
+                let gone = drop_pinched_triangles(&mut t, &weld);
+                assert_eq!((gone, open_sides(&t)), (if weld[0] == weld[1] { 4 } else { 0 }, 0), "{short} at {at}");
+                assert_eq!(sizes(corners(&t))[..], before[..before.len() - gone], "{short} at {at}");
+            }
+        }
+    }
+
+    /// A fin on a rim's triangle, there and back, goes; the triangle itself stays, whichever comes first.
+    #[test]
+    fn a_dropped_pair_leaves_the_rims_own_triangle() {
+        for short in SHORT {
+            for fin in [[false, true], [true, false]] {
+                for first in [false, true] {
+                    let mut t = drum(short, DVec3::ZERO, 0.0);
+                    let w = weld(&t);
+                    drop_pinched_triangles(&mut t, &w);
+                    let whole = sizes(corners(&t));
+                    let (lid, wall) = (t.faces[1], t.faces[2]);
+                    let tri: [u32; 3] = t.indices[lid.first_index as usize + 6..][..3].try_into().unwrap();
+                    let extra = fin.map(|back| if back { [tri[1], tri[0], tri[2]] } else { tri });
+                    let at = if first { lid.first_index } else { wall.first_index } as usize;
+                    t.indices.splice(at..at, extra.as_flattened().iter().copied());
+                    t.faces[1].index_count += 6;
+                    t.faces[2].first_index += 6;
+                    assert_eq!((drop_cancelling_pairs(&mut t), open_sides(&t)), (2, 0), "{short} {fin:?} {first}");
+                    assert_eq!(sizes(corners(&t)), whole, "{short} {fin:?} {first}");
+                    let normal = |t: [[f32; 3]; 3]| {
+                        let [a, b, c] = t.map(|p| DVec3::from(p.map(f64::from)));
+                        (b - a).cross(c - a)
+                    };
+                    assert!(corners(&t).filter(|t| t.iter().all(|p| p[2] == 2.4e-4)).all(|t| normal(t).z > 0.0), "{short} {fin:?} {first}: one way up");
+                }
+            }
+        }
+    }
+
+    /// The file holds each triangle, and as one closed mesh to a reader that joins equal points only.
+    #[test]
+    fn a_written_stl_holds_every_triangle_and_no_gap() {
+        let path = std::env::temp_dir().join(format!("noshape-stl-whole-{}.stl", std::process::id()));
+        for (at, noise) in [(DVec3::ZERO, 0.0), (DVec3::ZERO, 1e-12), (DVec3::ZERO, -1e-12), (DVec3::new(0.05, 0.3, -0.02), 0.0)] {
+            for (short, format) in SHORT.into_iter().flat_map(|s| [(s, crate::StlFormat::Binary), (s, crate::StlFormat::Ascii)]) {
+                let mut t = drum(short, at, noise);
+                let w = weld(&t);
+                drop_pinched_triangles(&mut t, &w);
+                assert_eq!(open_sides(&t), 0);
+                crate::write_stl_mesh(&t, &path, format).unwrap();
+                let bytes = std::fs::read(&path).unwrap();
+                let read: Vec<[[f32; 3]; 3]> = if bytes.starts_with(b"solid") {
+                    let text = String::from_utf8(bytes).unwrap();
+                    let points: Vec<[f32; 3]> = text.lines().filter_map(|l| l.trim().strip_prefix("vertex ")).map(|l| { let c: Vec<f32> = l.split(' ').map(|x| x.parse().unwrap()).collect(); [c[0], c[1], c[2]] }).collect();
+                    points.as_chunks::<3>().0.to_vec()
+                } else {
+                    assert_eq!(u32::from_le_bytes(bytes[80..84].try_into().unwrap()) as usize, t.triangle_count());
+                    let at = |k: usize| f32::from_le_bytes(bytes[k..k + 4].try_into().unwrap());
+                    (0..t.triangle_count()).map(|i| [0, 1, 2].map(|p| [0, 1, 2].map(|c| at(84 + 50 * i + 12 + 12 * p + 4 * c)))).collect()
+                };
+                assert_eq!(read.len(), t.triangle_count(), "{short} at {at}");
+                let (was, is) = (sizes(corners(&t)), sizes(read.iter().copied()));
+                assert!(was.iter().zip(&is).all(|(a, b)| (a - b).abs() <= 1e-6 * was[0]), "{short} at {at}");
+                let key = |p: [f32; 3]| p.map(|c| (c + 0.0).to_bits());
+                let mut sides = std::collections::HashMap::<_, i32>::new();
+                for [a, b, c] in read {
+                    for (p, q) in [(a, b), (b, c), (c, a)] {
+                        *sides.entry((key(p), key(q))).or_default() += 1;
+                        *sides.entry((key(q), key(p))).or_default() -= 1;
+                    }
+                }
+                assert_eq!(sides.values().filter(|n| **n != 0).count(), 0, "{short} at {at}, {noise} off 0");
+            }
+        }
+        let _ = std::fs::remove_file(&path);
+    }
 }

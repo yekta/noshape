@@ -1274,12 +1274,10 @@ fn tri_normal(a: [f32; 3], b: [f32; 3], c: [f32; 3]) -> [f32; 3] {
 pub fn write_stl_mesh(mesh: &Tessellation, path: &Path, format: StlFormat) -> Result<()> {
     let f = std::fs::File::create(path)?;
     let mut w = std::io::BufWriter::new(f);
-    let tri = |i: usize| {
-        let a = mesh.positions[mesh.indices[3 * i] as usize];
-        let b = mesh.positions[mesh.indices[3 * i + 1] as usize];
-        let c = mesh.positions[mesh.indices[3 * i + 2] as usize];
-        (a, b, c)
-    };
+    // (A round's end lies a rounding off its start at 0: one point here, two to a reader that joins equal ones.)
+    let noise = mesh.noise();
+    let at = |i: usize| mesh.positions[mesh.indices[i] as usize].map(|c| if c.abs() <= noise { 0.0 } else { c });
+    let tri = |i: usize| (at(3 * i), at(3 * i + 1), at(3 * i + 2));
     let n = mesh.triangle_count();
     match format {
         StlFormat::Binary => {
