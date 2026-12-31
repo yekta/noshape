@@ -1180,6 +1180,14 @@ impl Sketch {
         std::iter::once(first).chain(others).collect()
     }
 
+    /// The pair a chain's spline picked first makes with itself: it shapes the copy, and live has only the other curves'
+    /// (hm1228-sk-ofsorigloop: one OFFSET beside the distance). A lone spline's is live's own (hm1228-sk-ofsspline).
+    pub fn is_own_offset_pair(&self, c: &Constraint) -> bool {
+        let ConstraintKind::OffsetPair { source, copy, master_source, master_copy, .. } = c.kind else { return false };
+        let of_another = |o: &Constraint| matches!(o.kind, ConstraintKind::OffsetPair { source: s, master_source, master_copy, .. } if s != source && (master_source, master_copy) == (source, copy));
+        (source, copy) == (master_source, master_copy) && self.constraints().any(of_another)
+    }
+
     /// The points of the Offset tool's splines between their ends.
     pub(crate) fn inside_offset_copies(&self) -> HashSet<EntityId> {
         let copies = self.constraints().filter_map(|c| if let ConstraintKind::OffsetPair { copy, .. } = c.kind { self.entity(copy) } else { None });

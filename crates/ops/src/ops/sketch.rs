@@ -623,7 +623,7 @@ pub(super) fn sketch_state(od: &mut OpenDoc, tab: TabId, id: FeatureId, before: 
     let entities: Vec<Value> = data.sketch.entities().filter(|e| !e.reference_only && before.is_none_or(|b| !b.contains(&e.id) && e.handle_of.is_none())).map(|e| geometry_json(&data, id, e, k)).collect();
     v[if before.is_some() { "created" } else { "entities" }] = json!(entities);
     if before.is_none() {
-        v["constraints"] = json!(data.sketch.constraints().map(|c| constraint_json(&data, id, c, &units)).collect::<Vec<_>>());
+        v["constraints"] = json!(data.sketch.constraints().filter(|c| !data.sketch.is_own_offset_pair(c)).map(|c| constraint_json(&data, id, c, &units)).collect::<Vec<_>>());
         if !data.patterns.is_empty() {
             v["patterns"] = super::sketch_edit::patterns_json(&data, id, k);
         }

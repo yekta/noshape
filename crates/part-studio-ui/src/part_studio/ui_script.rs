@@ -977,7 +977,7 @@ impl PartStudioView {
         let mut told = std::collections::HashSet::new();
         // (A Fix put on the box's sides is the user's: live tx161-fix-drag s32, two FIX.)
         let in_text_box = |c: &noshape_sketch::Constraint| !matches!(c.kind, K::Horizontal { .. } | K::Fix { .. }) && c.kind.entities().iter().all(|e| text_box.contains(e));
-        for c in sk.constraints().filter(|c| c.driving && !in_text_box(c)) {
+        for c in sk.constraints().filter(|c| c.driving && !in_text_box(c) && !sk.is_own_offset_pair(c)) {
             let mm = |v: f64| (v * 1e3 * 1e6).round() / 1e6;
             let typed = |unit: &str| data.dimension_exprs.get(&c.id.0).map(|e| onshape_dimension_expression(&e.text, unit));
             let length = typed(units.length.symbol());

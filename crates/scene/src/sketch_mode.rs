@@ -10775,6 +10775,9 @@ impl SketchEditor {
             if matches!(c.kind, ConstraintKind::Midpoint { .. }) && c.kind.entities().iter().all(|e| text_box.contains(&e.0)) {
                 continue;
             }
+            if sk.is_own_offset_pair(c) {
+                continue;
+            }
             let shown_on = match c.kind {
                 ConstraintKind::Coincident { b, .. } if c.hints.on_cutter && !is_point(sk, b) => vec![b],
                 _ => glyph_entities(sk, &c.kind),
@@ -25810,6 +25813,21 @@ mod tests {
         click(&mut ed, &mut d, v(0.050, 0.0));
         click(&mut ed, &mut d, v(0.070, 0.010));
         assert_eq!(ed.constraint_glyphs(&d).iter().filter(|g| g.icon == "coincident").count(), 4);
+    }
+
+    /// Live hm1228-sk-ofsorigloop s56: a spline and a line round, the spline picked first in Offset, have one OFFSET beside
+    /// the distance; a lone spline has one too (hm1228-sk-ofsspline).
+    #[test]
+    fn an_offset_from_a_spline_shows_one_offset_glyph() {
+        for alone in [false, true] {
+            let (ed, mut d) = editor(Tool::Select);
+            let spline = d.sketch.add_fit_spline(&[v(-0.060, 0.017), v(-0.050, 0.042), v(-0.025, 0.047), v(0.0, 0.017)]).unwrap();
+            let (from, to) = d.sketch.endpoints(spline).unwrap();
+            let line = d.sketch.add_line_between(to, from).unwrap();
+            let picked = if alone { vec![spline] } else { vec![spline, line] };
+            d.sketch.offset(&picked, 0.005).or_else(|_| d.sketch.offset(&picked, -0.005)).unwrap();
+            assert_eq!(ed.constraint_glyphs(&d).iter().filter(|g| g.icon == "offset").count(), 1, "alone: {alone}");
+        }
     }
 
     /// Live construction-btn-1203: a click on a text's glyphs selects the text; the Construction button shows when the
