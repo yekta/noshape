@@ -35,15 +35,23 @@
 5 Characters	5자
 A Portrait	A 세로
 A banner says when an update is ready; it is installed when you restart Noshape.	업데이트가 준비되면 배너로 알려 줍니다. Noshape를 다시 시작하면 설치됩니다.
+A boundary edge can have only one type of continuity constraint.	경계 모서리에는 한 가지 연속성 구속만 지정할 수 있습니다.
+A composite part needs at least one body	합성 파트에는 바디가 하나 이상 필요합니다
 A cutting line can have jogs.	절단선에는 조그를 넣을 수 있습니다.
 A document named "__name__" already exists in this folder	이름이 "__name__"인 문서가 이 폴더에 이미 있음
 A label named "__name__" already exists	이름이 "__name__"인 라벨이 이미 있음
 A part number belongs to one type of object. Resetting that type:	부품 번호는 한 가지 개체 유형에 속합니다. 그 유형을 재설정하면:
+A path cannot contain branches.	경로에는 분기가 있을 수 없습니다.
 A profile keeps the display settings for this computer. The one you select is used at once.	프로필은 이 컴퓨터의 화면 설정을 보관합니다. 선택한 프로필이 바로 사용됩니다.
 A property named "__name__" already exists.	이름이 "__name__"인 속성이 이미 있습니다.
 A protected workspace can't be edited directly. Changes come in from another workspace by merging:	보호된 작업공간은 직접 편집할 수 없습니다. 변경 내용은 다른 작업공간에서 병합됩니다:
+A relation needs two different mates	릴레이션에는 서로 다른 메이트 두 개가 필요합니다
 A section view can only move together with its parent view	단면도는 상위 뷰와 함께만 이동할 수 있습니다
+A selected location no longer exists	선택한 위치가 더 이상 존재하지 않습니다
+A selected sketch no longer exists	선택한 스케치가 더 이상 존재하지 않습니다
+A selected sketch region no longer exists	선택한 스케치 영역이 더 이상 존재하지 않습니다
 A software renderer: drawing is slow. Install your graphics card's driver.	소프트웨어 렌더러라서 화면 표시가 느립니다. 그래픽 카드 드라이버를 설치하세요.
+A spline needs at least two points	스플라인에는 점이 두 개 이상 필요합니다
 A target scope must be selected.	대상 범위를 선택해야 합니다.
 A variable named "__name__" already exists. The variable was not overwritten.	이름이 "__name__"인 변수가 이미 있습니다. 변수를 덮어쓰지 않았습니다.
 A4 Portrait	A4 세로
@@ -92,6 +100,7 @@ Add to ordinate group	세로좌표 그룹에 추가
 Add variables to drive features in the Assembly.	어셈블리의 피처를 제어할 변수를 추가하세요.
 Add, change or remove materials in the file, then save it.	파일에서 재질을 추가, 변경 또는 제거한 다음 저장하세요.
 Adds a dimension to any kind of curve.	모든 종류의 곡선에 치수를 추가합니다.
+Adjoining edge not filleted.	인접한 모서리에 필렛이 없습니다.
 Adjust linestyle	선 스타일 조정
 Adjust linestyle...	선 스타일 조정...
 Adjust opacity	불투명도 조정
@@ -121,6 +130,7 @@ All files	모든 파일
 All lowercase	모두 소문자
 All models	모든 모델
 All over	전체
+All profiles must be open or all profiles must be closed.	프로파일은 모두 열려 있거나 모두 닫혀 있어야 합니다.
 All tables	모든 테이블
 All targets	모든 대상
 All uppercase	모두 대문자
@@ -130,6 +140,7 @@ Alphabetical A B C skipping I O Q S X Z	알파벳순 A B C(I O Q S X Z 제외)
 Aluminium	알루미늄
 An angular section needs two points for its cutting line.	각도 단면에는 절단선을 위한 점 두 개가 필요합니다.
 An assembly file doesn't hold its parts. Put it in a zip together with every file it uses, then import the zip.	어셈블리 파일에는 부품이 들어 있지 않습니다. 사용하는 모든 파일과 함께 zip으로 묶은 다음 그 zip을 가져오세요.
+An internal edge cannot be used to create a joint.	안쪽 모서리로는 조인트를 만들 수 없습니다.
 Anchor:	앵커:
 Angle (deg)	각도(도)
 Angle (°)	각도(°)
@@ -200,7 +211,9 @@ Best quality	최고 품질
 Bevel flare groove	플레어 베벨 홈
 Bevel groove	베벨 홈
 Blue - > Red	블루 → 레드
+Bodies cannot be removed from a closed composite part	닫힌 합성 파트에서는 바디를 제거할 수 없습니다
 Bolt circle	볼트 원
+Boolean needs targets and tools	부울 작업에는 대상과 도구가 필요합니다
 Boolean parameter	부울 매개변수
 Border color	테두리 색상
 Border frame	경계 프레임
@@ -208,8 +221,11 @@ Border shape	테두리 모양
 Border size	테두리 크기
 Border zone	경계 구역
 Border zones	경계 구역
+Both radii are zero	두 반지름이 모두 0입니다
+Both side 1 and side 2 directions are invalid.	측면 1과 측면 2의 방향이 모두 잘못되었습니다.
 Bottom left	왼쪽 아래
 Bottom to top	아래에서 위로
+Boundary edges selected do not form a closed loop.	선택한 경계 모서리가 닫힌 루프를 이루지 않습니다.
 Box	상자
 Break dimension	치수선 끊기
 Break dimension by default	기본적으로 치수선 끊기
@@ -219,6 +235,7 @@ Break lines	파단선
 Break views	파단도
 Break views can't be created from detail views	상세도에서는 갈라서 보기를 만들 수 없습니다
 Break views can't be created on views with angular section lines	각진 단면선이 있는 뷰에는 갈라서 보기를 만들 수 없습니다
+Bridging curve start and end points must be distinct.	브리징 곡선의 시작점과 끝점은 달라야 합니다.
 Bring points and curves together so they touch.	점과 곡선이 서로 닿도록 일치시킵니다.
 Bring to front	맨 앞으로 가져오기
 Brings a DXF or DWG file's contents into the drawing as drawing entities.	DXF 또는 DWG 파일의 내용을 도면 요소로 도면에 가져옵니다.
@@ -235,9 +252,28 @@ Can't open tab. The tab does not exist in this document version.	탭을 열 수 
 Can't open tab. The tab does not exist in this document workspace.	탭을 열 수 없습니다. 이 통합문서 작업공간에 탭이 존재하지 않습니다.
 Cannot add __leftType__ and __rightType__.	__leftType__과(와) __rightType__을(를) 더할 수 없습니다.
 Cannot apply __function__ to __foundType__.	__function__을(를) __foundType__에 적용할 수 없습니다.
+Cannot bend in that region.	그 영역에서는 굽힐 수 없습니다.
+Cannot bend the face, most likely because it introduces a collision.	면을 굽힐 수 없습니다. 충돌이 생기는 것 같습니다.
+Cannot connect multiple parts to create a joint.	여러 파트를 연결해 조인트를 만들 수 없습니다.
+Cannot create a closed composite part that partially overlaps another composite part.	다른 합성 파트와 일부만 겹치는 닫힌 합성 파트는 만들 수 없습니다.
+Cannot create bend at given point.	지정한 점에 벤드를 만들 수 없습니다.
+Cannot create fill surface between multiple loops.	여러 루프 사이에는 채우기 면을 만들 수 없습니다.
+Cannot create flange.	플랜지를 만들 수 없습니다.
+Cannot create hem.	둘러싸기를 만들 수 없습니다.
+Cannot create tangency or curvature constraint for an internal edge.	안쪽 모서리에는 접선이나 곡률 구속을 만들 수 없습니다.
+Cannot create zero width partial flange.	너비가 0인 부분 플랜지는 만들 수 없습니다.
+Cannot extend partial flange beyond base edge.	부분 플랜지는 기준 모서리를 넘어갈 수 없습니다.
+Cannot find a unique, planar wall to split.	분할할 평면 벽을 하나로 정할 수 없습니다.
+Cannot fit a gusset for the highlighted edge(s).	강조된 모서리에는 거싯이 맞지 않습니다.
+Cannot have more than 2500 instances in a pattern.	패턴의 인스턴스는 2500개를 넘을 수 없습니다.
 Cannot move the instance into the subassembly because it would create cyclical references	순환 참조가 생성되므로 인스턴스를 하위 어셈블리로 이동할 수 없음
+Cannot resolve entities.	요소를 찾을 수 없습니다.
 Cannot subtract __leftType__ and __rightType__.	__leftType__과(와) __rightType__을(를) 뺄 수 없습니다.
+Cannot subtract a part from itself.	파트를 자기 자신에서 뺄 수 없습니다.
+Cannot trim closed offset curve.	닫힌 오프셋 곡선은 자를 수 없습니다.
 Cannot use __foundType__ as __wantedType__.	__foundType__을(를) __wantedType__(으)로 사용할 수 없습니다.
+Cannot use faces from more than one part or surface.	둘 이상의 파트나 면에 속한 면은 사용할 수 없습니다.
+Cannot use faces or regions with inner loops as profiles.	안쪽 루프가 있는 면이나 영역은 프로파일로 사용할 수 없습니다.
 Cell	셀
 Center a part between two faces, such as a tab in a slot. Select the part's two faces first, then the slot's.	슬롯 속의 탭처럼 파트를 두 면 사이의 중앙에 배치합니다. 파트의 두 면을 먼저 선택한 다음 슬롯의 두 면을 선택하십시오.
 Centerlines	중심선
@@ -248,6 +284,7 @@ Centimeter	센티미터
 Centimeter per second squared	센티미터 매 초 제곱
 Centimeters	센티미터
 Chamfer dimensions	챔퍼 치수
+Chamfer size cannot exceed the gusset size.	챔퍼 크기는 거싯 크기보다 클 수 없습니다.
 Change configuration...	구성 변경...
 Change the radius of rounded edges, or remove the rounding. Handy for imported parts.	둥근 모서리의 반지름을 변경하거나 라운드를 제거합니다. 가져온 파트에 유용합니다.
 Change the shape and size of the cutout at one sheet metal corner.	금속 판재 코너 하나의 절개부 모양과 크기를 변경합니다.
@@ -421,25 +458,40 @@ Copy sketch geometry to the other side of a line or plane.	스케치 형상을 �
 Copy the edges of a part, face or other sketch into this sketch. They stay linked to the original.	파트, 면 또는 다른 스케치의 모서리를 이 스케치에 복사합니다. 복사본은 원본과 연결된 상태로 유지됩니다.
 Copy view	뷰 복사
 Copy view label	뷰 레이블 복사
+Corners between arcs and other curves must be tangent	호와 다른 곡선 사이의 모퉁이는 접선이어야 합니다
 Cosmetic threads	표시용 나사산
+Could not create loft with given information. Check profile order, guide/profile intersections or end conditions.	이 정보로 로프트를 만들지 못했습니다. 프로파일 순서, 가이드와 프로파일의 교차 또는 끝 조건을 확인하세요.
+Could not create revolve with provided bounds. Check input.	이 범위로 회전을 만들지 못했습니다. 입력을 확인하세요.
+Could not create sheet metal loft with the given inputs.	이 입력으로 금속 판재 로프트를 만들지 못했습니다.
+Could not create valid profiles from selections.	선택 항목으로 유효한 프로파일을 만들지 못했습니다.
 Could not delete: __error__	삭제할 수 없음: __error__
+Could not determine loft direction.	로프트 방향을 결정하지 못했습니다.
 Could not empty the trash: __error__	휴지통을 비울 수 없음: __error__
+Could not identify filleted faces.	필렛 면을 찾지 못했습니다.
+Could not modify selected fillets.	선택한 필렛을 수정하지 못했습니다.
 Could not move the document: __error__	문서를 이동할 수 없습니다: __error__
 Could not move to trash: __error__	휴지통으로 이동할 수 없습니다: __error__
+Could not offset selected faces as requested.	선택한 면을 요청대로 오프셋하지 못했습니다.
 Could not open System check: __error__	시스템 확인을 열 수 없습니다: __error__
 Could not open __name__: __reason__	__name__을(를) 열 수 없습니다: __reason__
 Could not open document: __error__	문서를 열 수 없습니다: __error__
 Could not open the FeatureScript library: __error__	FeatureScript 라이브러리를 열 수 없습니다: __error__
 Could not open the document: __reason__	문서를 열 수 없습니다: __reason__
+Could not pattern selected features.	선택한 피처로 패턴을 만들지 못했습니다.
+Could not pattern selected parts.	선택한 파트로 패턴을 만들지 못했습니다.
 Could not read __name__: __error__	__name__을(를) 읽을 수 없음: __error__
 Could not read the image	이미지를 읽을 수 없음
 Could not read the image: __error__	이미지를 읽을 수 없음: __error__
 Could not read the material library: __error__	재질 라이브러리를 읽을 수 없습니다: __error__
+Could not replace faces as requested.	면을 요청대로 바꾸지 못했습니다.
 Could not restore: __error__	복원할 수 없음: __error__
 Could not save change: __error__	변경 사항을 저장할 수 없음: __error__
 Could not save the notes: __error__	메모를 저장할 수 없음: __error__
 Could not save the properties: __error__	속성을 저장할 수 없음: __error__
 Could not set the document thumbnail: __error__	문서 축소판을 설정할 수 없음: __error__
+Could not transform selected faces as requested.	선택한 면을 요청대로 변환하지 못했습니다.
+Could not use selected entities to extrude	선택한 요소는 돌출에 사용할 수 없습니다
+Could not use selected entities to revolve	선택한 요소는 회전에 사용할 수 없습니다
 Count by face	면별 개수
 Count by face (Excluding patterns)	면별 개수(패턴 제외)
 Count by part	파트별 개수
@@ -471,6 +523,7 @@ Create workspace from	다음에서 작업공간 생성
 Create workspace from __name__	__name__에서 작업공간 생성
 Create workspace from version to revise your design	설계를 개정하려면 버전에서 작업공간 생성
 Created in drawing	도면에서 생성됨
+Creating multiple Derived features from the same source and configuration is not allowed. Consider editing the previous Derived feature.	같은 소스와 구성으로 파생 피처를 여러 개 만들 수 없습니다. 기존 파생 피처를 편집하세요.
 Crop view (polygon)	뷰 자르기(다각형)
 Crop view (spline)	뷰 자르기(스플라인)
 Crop views can't be created from detail, break or flat pattern views	상세도, 갈라서 보기 또는 전개도에서는 뷰를 자를 수 없습니다
@@ -478,6 +531,7 @@ Crops a view on the sheet to a closed profile.	시트에 있는 뷰를 닫힌 �
 Cross	십자
 Cross circle	십자 원
 Current	현재
+Current selections would create a self-intersecting body.	현재 선택으로는 바디가 자기 자신과 교차합니다.
 Current state	현재 상태
 Custom feature "__name__" was added to your toolbar from published version __version__.	사용자 지정 피처 "__name__"이(가) 게시된 버전 __version__에서 툴바에 추가되었습니다.
 Custom feature "__name__" was added to your toolbar from version __version__.	사용자 지정 피처 "__name__"이(가) 버전 __version__에서 툴바에 추가되었습니다.
@@ -518,6 +572,7 @@ Datum size	기준 크기
 Datum style	기준 스타일
 Datum target	기준 대상
 Datum target area	기준 대상 영역
+Decal is not on target face.	데칼이 대상 면 위에 있지 않습니다.
 December	12월
 Decimal	소수
 Deg __degree__	차수 __degree__
@@ -553,6 +608,7 @@ Detail views can't be created from detail views	상세도에서 상세도를 생
 Diameter and radial dimensions	지름 및 반지름 치수
 Diameter distance:	지름 거리:
 Diameter size	지름 크기
+Diameters must be equal.	지름이 같아야 합니다.
 Diamond	마름모
 Dimension location	치수 위치
 Dimension palette	치수 팔레트
@@ -652,6 +708,7 @@ Each	개
 Edge condition	모서리 상태
 Edge condition symbols	모서리 조건 기호
 Edge extension	모서리 연장
+Edges must form single chain per part.	모서리는 파트마다 하나의 체인을 이루어야 합니다.
 Edit aligned section	정렬 단면 편집
 Edit aligned section...	정렬 단면 편집...
 Edit annotation	주석 편집
@@ -731,15 +788,30 @@ Export rigid subassemblies as a single link	강체 하위 어셈블리를 단일
 Extended lines	연장선
 Extension past line	선 너머 연장
 Face appearance __number__	면 모양 __number__
+Failed to blend faces.	면을 블렌드하지 못했습니다.
+Failed to chamfer selections.	선택 항목에 챔퍼를 만들지 못했습니다.
+Failed to create jog transition area.	조그의 전이 영역을 만들지 못했습니다.
+Failed to create pattern, check input.	패턴을 만들지 못했습니다. 입력을 확인하세요.
+Failed to create the shape - offset value for the first direction is too large.	형상을 만들지 못했습니다. 첫 번째 방향의 오프셋 값이 너무 큽니다.
+Failed to create the shape - offset value for the second direction is too large.	형상을 만들지 못했습니다. 두 번째 방향의 오프셋 값이 너무 큽니다.
+Failed to extrude selections, check input.	선택 항목을 돌출하지 못했습니다. 입력을 확인하세요.
+Failed to fillet selections.	선택 항목에 필렛을 만들지 못했습니다.
 Failed to resolve all instances.	일부 부품을 확인하지 못했습니다.
 Failed to resolve display state.	표시 상태를 찾을 수 없습니다.
 Failed to resolve exploded view.	분해도를 찾을 수 없습니다.
 Failed to resolve image target tab	이미지 탭을 찾을 수 없습니다
 Failed to resolve mate connector coordinate system.	메이트 커넥터의 좌표계를 확인하지 못했습니다.
+Failed to resolve mate connector origin.	메이트 커넥터의 원점을 찾지 못했습니다.
+Failed to resolve mate connector. Secondary axis conflicts with primary axis.	메이트 커넥터를 결정하지 못했습니다. 보조 축이 기본 축과 충돌합니다.
 Failed to resolve part.	파트를 확인하지 못했습니다.
+Failed to thicken all selections.	선택 항목 전체를 두껍게 하지 못했습니다.
+Failed to thicken lofted body, check thickness.	로프트 바디를 두껍게 하지 못했습니다. 두께를 확인하세요.
+Failed to trim some segments.	일부 세그먼트를 자르지 못했습니다.
 Fastened to origin even though Assembly has fixed part(s)	어셈블리에 고정된 파트가 있지만 원점에 고정되었습니다
 Faulty parts	결함 파트
+Feature Studio has errors: __message__	Feature Studio에 오류가 있습니다: __message__
 Feature Studio:	Feature Studio:
+Feature evaluation crashed	피처 계산이 비정상 종료되었습니다
 Feature failed	피처 실패
 February	2월
 Feet	피트
@@ -842,6 +914,7 @@ Hatch pattern	해칭 패턴
 Hatches	해치
 Header row	머리글 행
 Header row text	머리글 행 텍스트
+Hems and rolled walls cannot be modified	둘러싸기와 말린 벽은 수정할 수 없습니다
 Hertz	헤르츠
 Hex	Hex
 Hexagon	육각형
@@ -876,6 +949,7 @@ Hide sketches	스케치 숨기기
 Hide threads	나사산 숨기기
 Hide/show hidden edges	은선 숨기기/표시
 Hides the drawing's inspection items.	도면의 검사 아이템을 숨깁니다.
+Hole creates invalid geometry.	홀이 잘못된 형상를 만듭니다.
 Hole size	구멍 크기
 Hole table properties	홀 테이블 속성
 Hole table properties...	홀 테이블 속성...
@@ -951,6 +1025,8 @@ Install command line tool…	명령줄 도구 설치…
 Install the noshape command	noshape 명령 설치
 Instance count must be a whole number	인스턴스 개수는 정수여야 함
 Instance count:	인스턴스 수:
+Instance is suppressed	인스턴스가 억제되었습니다
+Instance no longer exists	인스턴스가 더 이상 존재하지 않습니다
 Instance property	인스턴스 속성
 Insulation	단열재
 Invalid angle	잘못된 각도
@@ -1027,6 +1103,7 @@ Light or dark, as your computer is set.	컴퓨터 설정에 따라 밝거나 어
 Light text on a dark background.	어두운 배경에 밝은 글자.
 Lights up when the design has changed since the last update. Click it to update the views and properties on every sheet.	마지막 업데이트 이후 설계가 바뀌면 켜집니다. 클릭하면 모든 시트의 뷰와 속성을 업데이트합니다.
 Limit cone maximum angle	원뿔 최대 각도 제한
+Limit face must be parallel to face being moved.	한계 면은 이동하는 면과 평행해야 합니다.
 Line __line__ , Column __column__	줄 __line__, 열 __column__
 Line spacing	줄 간격
 Line style	선 스타일
@@ -1098,8 +1175,11 @@ Mass properties (faces)	질량 특성(면)
 Mate cannot be added between member of same group.	같은 그룹의 구성원 사이에는 메이트를 추가할 수 없습니다.
 Mate cannot resolve mate connectors.	메이트가 메이트 커넥터를 찾을 수 없습니다.
 Mate connector (Click to edit)	메이트 커넥터(클릭해서 편집)
+Mate connector cannot be defined on multiple instances.	메이트 커넥터는 여러 인스턴스에 정의할 수 없습니다.
+Mate connector was deleted or is suppressed	메이트 커넥터가 삭제되었거나 억제되었습니다
 Mate connectors are on same instance.	메이트 커넥터가 같은 부품에 있습니다.
 Mate connectors from Part Studios or subassemblies are edited where they were created.	Part Studio 또는 하위 어셈블리의 메이트 커넥터는 만든 곳에서 편집합니다.
+Mate is invalid.	메이트가 잘못되었습니다.
 Mate is not consistent.	메이트가 일관되지 않습니다.
 Mate needs two mate connectors.	메이트에는 메이트 커넥터 두 개가 필요합니다.
 Mate overdefines the assembly.	메이트가 어셈블리를 과잉 정의합니다.
@@ -1140,6 +1220,7 @@ Min Z distance limit has been applied to __name__	다음에 최소 Z 거리 한�
 Min index	최소 인덱스
 Minimum mate limit should be smaller than maximum limit.	메이트의 최소 한계는 최대 한계보다 작아야 합니다.
 Minimum radius: __radius__	최소 반경: __radius__
+Minor diameter cannot exceed cylinder diameter.	안지름은 원통 지름보다 클 수 없습니다.
 Mirror action	대칭 작업
 Mirror sketch	스케치 대칭 복사
 Mirror strategy…	대칭 복사 전략…
@@ -1191,6 +1272,7 @@ Name is already in use. New view not saved.	이미 사용 중인 이름입니다
 Name:	이름:
 Named position not found.	명명된 위치를 찾을 수 없습니다.
 Named view	명명된 뷰
+Need at least two parts or surfaces for a Boolean operation.	부울 작업에는 파트나 면이 두 개 이상 필요합니다.
 Netting	그물
 Newer version available: __version__	새 버전 사용 가능: __version__
 Newer versions available for 1 document	1개의 통합문서에 사용할 수 있는 새 버전이 있습니다
@@ -1211,9 +1293,11 @@ No annotations replicated	복제된 주석이 없습니다
 No assemblies in this document.	이 문서에 어셈블리가 없습니다.
 No assemblies match current search.	현재 검색과 일치하는 어셈블리가 없습니다.
 No assembly	어셈블리 없음
+No available up to next targets.	"다음까지"에 쓸 대상이 없습니다.
 No closed profile selected	닫힌 프로파일이 선택되지 않았습니다
 No closed profile selected.	닫힌 프로파일이 선택되지 않았습니다.
 No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…	코딩 에이전트(Claude Code, Codex CLI, Claude Desktop)를 찾을 수 없습니다. 하나를 설치한 다음 도움말 › 코딩 에이전트에 연결…을 사용하세요.
+No curves were created	곡선이 만들어지지 않았습니다
 No custom properties. Create one to add it to Properties dialogs.	사용자 지정 속성이 없습니다. 하나를 생성하면 속성 대화 상자에 추가됩니다.
 No direction lay	줄무늬 방향 없음
 No documents available.	사용 가능한 문서가 없습니다.
@@ -1229,6 +1313,7 @@ No images in this document	이 문서에 이미지 없음
 No intersections found with current selections.	현재 선택 항목으로 교차를 찾을 수 없습니다.
 No intersections/projections found with current selections.	현재 선택 항목에서 교차/투영을 찾을 수 없습니다.
 No matching labels	일치하는 라벨 없음
+No mate connectors were derived from base Part Studio.	원본 Part Studio에서 파생된 메이트 커넥터가 없습니다.
 No material assigned.	지정된 재질 없음.
 No notes for this release.	이 버전에 대한 설명이 없습니다.
 No notifications.	알림이 없습니다.
@@ -1285,6 +1370,7 @@ Nothing selected.	선택한 항목이 없습니다.
 Nothing to copy	복사할 항목이 없습니다
 Nothing to export yet	아직 내보낼 항목이 없습니다
 Nothing to paste: copy instances first.	붙여넣을 항목이 없습니다. 먼저 부품을 복사하세요.
+Nothing was created	아무것도 만들어지지 않았습니다
 Noto Sans ( Note )	Noto Sans(노트)
 November	11월
 Number:	번호:
@@ -1299,6 +1385,10 @@ October	10월
 Offset cut lines	오프셋 절단선
 Offset: __value__	오프셋: __value__
 One or more explode step instances are suppressed.	분해 단계의 인스턴스가 하나 이상 억제되었습니다.
+One or more mates in this relation are invalid.	이 릴레이션의 메이트 중 하나 이상이 잘못되었습니다.
+One or more mates in this relation are suppressed.	이 릴레이션의 메이트 중 하나 이상이 억제되었습니다.
+One or more mates in this relation do not exist.	이 릴레이션의 메이트 중 하나 이상이 존재하지 않습니다.
+Only features before the pattern can be patterned	패턴보다 앞에 있는 피처만 패턴으로 만들 수 있습니다
 Only its properties have changed since its last revision.	마지막 개정 이후 속성만 변경되었습니다.
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	마지막 개정 이후 속성만 변경되었습니다. 회사 정책에 따라 새 개정이 필요합니다.
 Open Feature Studio in linked document	연결된 문서에서 Feature Studio 열기
@@ -1314,6 +1404,8 @@ Other joints	기타 조인트
 Other shortcuts already use this combination. If you confirm, they stop working.	다른 단축키가 이미 이 조합을 사용합니다. 확인하면 해당 단축키는 작동하지 않습니다.
 Ounce	온스
 Oval	타원형
+Overlapping chamfers.	챔퍼가 겹칩니다.
+Overlapping fillets.	필렛이 겹칩니다.
 Override precision/tolerance	정밀도/공차 재정의
 Overwritten in another variable table.	다른 변수 테이블에서 덮어썼습니다.
 Package	패키지
@@ -1321,15 +1413,18 @@ Palette	팔레트
 Parallel lines	평행선
 Parallelism	평행도
 Parameter group	매개변수 그룹
+Parasolid data import failed.	Parasolid 데이터를 가져오지 못했습니다.
 Parent	상위
 Parentheses	괄호
 Part Studio reference parameter	Part Studio 참조 매개변수
 Part Studio sketches	Part Studio 스케치
+Part import failed.	파트를 가져오지 못했습니다.
 Part intersections	파트 교차선
 Part numbers also go into all of the version's workspaces.	파트 번호는 버전의 모든 작업공간에도 적용됩니다.
 Part numbers also go into the version's workspace, if it has only one.	버전에 작업공간이 하나뿐이면 파트 번호가 그 작업공간에도 적용됩니다.
 Part numbers go only into the version being released.	파트 번호는 릴리스하는 버전에만 적용됩니다.
 Part property	파트 속성
+Parts or Surfaces must be present in the Part Studio.	Part Studio에 파트나 면이 있어야 합니다.
 Pascal	파스칼
 Paste as table	테이블로 붙여넣기
 Paste content	내용 붙여넣기
@@ -1389,6 +1484,7 @@ Plastic	플라스틱
 Playback type	재생 유형
 Plug or Slot joint	플러그 또는 슬롯 용접
 Point (dot)	점
+Point profiles can only exist as first or last profiles.	점 프로파일은 처음이나 마지막에만 올 수 있습니다.
 Point to line dimension	점-선 치수
 Point-Circle	점-원
 Point-Line	점-선
@@ -1425,6 +1521,7 @@ Properties could not be read: __error__	속성을 읽을 수 없음: __error__
 Properties could not be saved: __error__	속성을 저장할 수 없음: __error__
 Properties...	속성...
 Protuberant	돌기형
+Provided dimension is too small.	지정한 치수가 너무 작습니다.
 Publish custom features and tables at __name__	다음 위치에 사용자 지정 피처 및 테이블 게시: __name__
 Pull a sketch or a flat face straight out to add or remove material. Lines and curves make surfaces or thin walls.	스케치나 평평한 면을 곧게 돌출시켜 재료를 추가하거나 제거합니다. 선과 곡선으로는 곡면이나 얇은 벽을 만듭니다.
 Pull an assembly apart step by step to show how its parts fit together.	어셈블리를 단계별로 분해하여 파트가 어떻게 맞물리는지 보여 줍니다.
@@ -1448,6 +1545,8 @@ Radian	라디안
 Radian per second	라디안 매 초
 Radians	라디안
 Radius (__unit__)	반경(__unit__)
+Radius must be positive	반지름은 양수여야 합니다
+Radius of fillet on face too large.	면에 비해 필렛 반지름이 너무 큽니다.
 Radius(__unit__)	반경(__unit__)
 Ratio to part	파트에 대한 비율
 Ratio to studio	Studio에 대한 비율
@@ -1520,6 +1619,7 @@ Resize note	노트 크기 조정
 Resize table	테이블 크기 조정
 Resize...	크기 조정...
 Restoring changes into	변경 사항 복원 위치
+Result of sweep intersects itself, adjust path or profile selections.	스윕 결과가 자기 자신과 교차합니다. 경로나 프로파일 선택을 조정하세요.
 Result: Regeneration complete	결과: 재생성 완료
 Results for "__query__"	"__query__" 검색 결과
 Return to this dialog at any time by pressing	언제든지 이 대화 상자를 다시 열려면 누르세요
@@ -1538,6 +1638,7 @@ Revision table properties...	리비전 테이블 속성...
 Revision tables	리비전 테이블
 Revolutions per minute	분당 회전수
 Revolved plane location	회전 평면 위치
+Rho must be between 0 and 1	Rho는 0에서 1 사이여야 합니다
 Right-click a dimension, a feature or one of its parameters to configure it.	치수, 피처 또는 피처의 매개변수를 마우스 오른쪽 버튼으로 클릭하여 구성하세요.
 Right-click the tab again, choose Update and pick your file.	탭을 다시 마우스 오른쪽 버튼으로 클릭하고 업데이트를 선택한 다음 파일을 고르세요.
 Right-click the tab and choose Export to get a CSV file, or download a sample.	탭을 마우스 오른쪽 버튼으로 클릭하고 내보내기를 선택해 CSV 파일을 받거나 샘플을 다운로드하세요.
@@ -1604,6 +1705,7 @@ Select JSON file	JSON 파일 선택
 Select Part Studio	Part Studio 선택
 Select Variable Studio	Variable Studio 선택
 Select a BOM	BOM 선택
+Select a CSV file	CSV 파일을 선택하세요
 Select a DWT	DWT 선택
 Select a DWT failed: __reason__	DWT 선택 실패: __reason__
 Select a DXF or DWG file	DXF 또는 DWG 파일 선택
@@ -1616,6 +1718,7 @@ Select a circle that belongs to a hole or thread feature.	구멍 또는 나사�
 Select a circle, arc, edge or point to measure from the axis	축에서 측정할 원, 호, 모서리 또는 점 선택
 Select a circle, arc, line, circle center or point	원, 호, 선, 원 중심 또는 점 선택
 Select a composite part	합성 파트 선택
+Select a curve to edit	편집할 곡선을 선택하세요
 Select a custom table	사용자 지정 테이블 선택
 Select a dimension or annotation or hatch region to change its style	스타일을 변경할 치수, 주석 또는 해칭 영역 선택
 Select a direction (edge, face or mate connector)	방향 선택(모서리, 면 또는 메이트 커넥터)
@@ -1626,6 +1729,7 @@ Select a mate connector	메이트 커넥터 선택
 Select a mate with degrees of freedom to animate.	애니메이션할 자유도가 있는 메이트를 선택하세요.
 Select a model point for the depth of the section cut	단면 절단 깊이로 사용할 모델 점 선택
 Select a part or assembly	파트 또는 어셈블리 선택
+Select a path to pattern along.	패턴을 배치할 경로를 선택하세요.
 Select a plane, a planar face or a straight edge	평면, 평평한 면 또는 직선 모서리 선택
 Select a point and a line	점과 선 선택
 Select a point on a view's edge to start a leader, or a spot away from edges to place the frame on its own.	뷰의 모서리에 있는 점을 선택하여 지시선을 시작하거나, 모서리에서 떨어진 곳을 선택하여 틀만 배치합니다.
@@ -1636,12 +1740,15 @@ Select a point or another circle	점 또는 다른 원 선택
 Select a point that places the cutting line's part on the revolved plane.	절단선 중 회전된 평면에 있는 부분의 점을 선택합니다.
 Select a point that places the cutting line's part on the viewing plane.	절단선 중 뷰 평면에 있는 부분의 점을 선택합니다.
 Select a second entity	두 번째 요소 선택
+Select a seed instance	기준 인스턴스를 선택하세요
+Select a single sketch region or face per profile.	프로파일마다 스케치 영역이나 면을 하나만 선택하세요.
 Select a sketch line or centerline	스케치 선 또는 중심선 선택
 Select a straight edge	직선 모서리 선택
 Select a straight edge of a view	뷰의 직선 모서리 선택
 Select a straight edge to fold about	접을 기준이 되는 직선 모서리 선택
 Select a straight edge, a point on a curved edge or a spot on the sheet for the symbol to belong to.	기호를 붙일 직선 모서리, 곡선 모서리의 점 또는 시트의 한 곳을 선택합니다.
 Select a straight edge, an isometric circle or fillet edge, a centerline or a sketch line.	직선 모서리, 등각 원 또는 필렛 모서리, 중심선 또는 스케치 선을 선택합니다.
+Select a sweep path	스윕 경로를 선택하세요
 Select a vertex	꼭지점 선택
 Select a vertex or circle center for the section depth	단면 깊이로 사용할 꼭지점 또는 원 중심 선택
 Select a view for the scope	범위로 사용할 뷰 선택
@@ -1657,14 +1764,21 @@ Select an edge, a corner, a sketch entity or a spot on the sheet.	모서리, 꼭
 Select an entity to associate the symbol	기호를 연결할 요소 선택
 Select an image	이미지 선택
 Select an image from this workspace, or browse documents for another.	이 작업공간의 이미지를 선택하거나 다른 문서에서 찾습니다.
+Select an option for position.	위치 옵션을 선택하세요.
 Select an origin location for datum target	기준 대상의 원점 위치 선택
 Select arcs or circles, one at a time or as a pattern.	호나 원을 하나씩 또는 패턴으로 선택합니다.
+Select at least two profiles, a closed guide curve or a closed path.	둘 이상의 프로파일, 닫힌 가이드 곡선 또는 닫힌 경로를 선택하세요.
 Select closed profile	닫힌 프로파일 선택
+Select curves from a single sketch	하나의 스케치에서 곡선을 선택하세요
 Select curves or faces	곡선 또는 면 선택
 Select edges in a view to change linestyle	선 스타일을 변경할 모서리를 뷰에서 선택
 Select edges in a view to show/hide	뷰에서 표시하거나 숨길 모서리 선택
+Select edges to split.	분할할 모서리를 선택하세요.
 Select edges, faces or sketch curves	모서리, 면 또는 스케치 곡선 선택
 Select faces to flatten	펼칠 면 선택
+Select faces to move.	이동할 면을 선택하세요.
+Select faces to offset.	오프셋할 면을 선택하세요.
+Select faces to wrap	둘러쌀 면을 선택하세요
 Select fixed corner	고정 모서리 선택
 Select for replication	복제할 항목으로 선택
 Select geometry, or a spot on the sheet.	형상 또는 시트의 한 곳을 선택합니다.
@@ -1680,13 +1794,18 @@ Select or create closed profile for hatch region	해칭 영역의 닫힌 프로�
 Select or hover over an instance first.	먼저 부품을 선택하거나 커서를 올리세요.
 Select or hover over an instance to hide it.	숨길 부품을 선택하거나 커서를 올리세요.
 Select parts	파트 선택
+Select parts in the merge scope	병합할 파트를 선택하세요
 Select parts in the view or in the list, then move or turn them with the triad.	뷰나 목록에서 파트를 선택한 다음 3축으로 이동하거나 회전하세요.
 Select parts to exclude from cut	절단에서 제외할 파트 선택
+Select parts where the rib will be fitted into.	리브를 맞춰 넣을 파트를 선택하세요.
 Select point to create isoparametric curve.	등매개변수 곡선을 생성할 점을 선택하세요.
 Select points to dimension (Esc to finish)	치수를 지정할 점 선택(Esc로 완료)
 Select required edges to change their style	스타일을 변경할 모서리 선택
 Select revision list	개정 목록 선택
 Select sketch	스케치 선택
+Select sketch curves to sweep.	스윕할 스케치 곡선을 선택하세요.
+Select surfaces or faces to thicken.	두껍게 할 면을 선택하세요.
+Select target faces	대상 면을 선택하세요
 Select target location for datum target	기준 대상의 위치 선택
 Select text file	텍스트 파일 선택
 Select text file…	텍스트 파일 선택…
@@ -1716,6 +1835,7 @@ Select the origin point: it gets the zero dimension.	원점을 선택합니다. 
 Select the point the callout points to (in an assembly view: a part, for its BOM item)	설명선이 가리킬 점 선택(어셈블리 뷰: BOM 항목을 표시할 파트)
 Select the second edge	두 번째 모서리 선택
 Select the second entity	두 번째 요소 선택
+Select the second entity to measure between.	측정할 두 번째 요소를 선택하세요.
 Select the second point	두 번째 점 선택
 Select the second straight edge	두 번째 직선 모서리 선택
 Select the start point.	시작점을 선택합니다.
@@ -1735,8 +1855,13 @@ Select two points or edges, or an arc or circle.	점이나 모서리 두 개, �
 Select two straight edges	두 직선 모서리 선택
 Select views of a common singular part	동일한 단일 파트의 뷰 선택
 Select...	선택...
+Selected edge is too short	선택한 모서리가 너무 짧습니다
+Selected entities should lay in parallel planes.	선택한 요소는 평행한 평면에 있어야 합니다.
+Selected face is not planar	선택한 면이 평면이 아닙니다
 Selection is invalid.	선택이 올바르지 않습니다.
 Selection-driven array parameter	선택 기반 배열 매개변수
+Selections do not enclose a region.	선택 항목이 영역을 둘러싸지 않습니다.
+Selections must be unique.	같은 항목을 중복해서 선택할 수 없습니다.
 Send to back	맨 뒤로 보내기
 Sentence case	문장의 첫 글자만 대문자
 September	9월
@@ -1753,6 +1878,10 @@ Set version to	버전을 다음으로 설정
 Setup	설정
 Shaded view	음영 뷰
 Sheet border	시트 경계
+Sheet metal loft failed.	금속 판재 로프트를 만들지 못했습니다.
+Sheet metal model cannot be built.	금속 판재 모델을 만들 수 없습니다.
+Sheet metal model cannot be unfolded.	금속 판재 모델을 펼칠 수 없습니다.
+Sheet metal model contains faces that cannot be thickened.	금속 판재 모델에 두껍게 할 수 없는 면이 있습니다.
 Sheet name	시트 이름
 Sheet number	시트 번호
 Sheet properties	시트 속성
@@ -1818,6 +1947,8 @@ Show/hide units	단위 표시/숨기기
 Shown	표시됨
 Shown as the author in Versions and history. Leave empty to use your account name (__name__).	버전 및 기록에 작성자로 표시됩니다. 비워 두면 계정 이름(__name__)을 사용합니다.
 Shows the tolerances, dimensions and annotations of a part. Add them in sketches and features, or with the tools above.	파트의 공차, 치수, 주석을 표시합니다. 스케치와 피처에서 또는 위의 도구로 추가하십시오.
+Side 1 direction is invalid.	측면 1의 방향이 잘못되었습니다.
+Side 2 direction is invalid.	측면 2의 방향이 잘못되었습니다.
 Simplification threshold: Features below this value will be simplified	단순화 임계값: 이 값보다 작은 피처는 단순화됩니다
 Single bevel butt broad root	넓은 루트면 단일 베벨
 Single unit	단일 단위
@@ -1829,6 +1960,7 @@ Sketch driven dimensions color	스케치 피구동 치수 색상
 Sketch entities	스케치 요소
 Sketch fillet	스케치 필렛
 Sketch geometry	스케치 지오메트리
+Sketch text cannot be empty	스케치 텍스트는 비워 둘 수 없습니다
 Small zig zag	작은 지그재그
 Snap: first click a face or mate connector on the instance to move.	스냅: 먼저 이동할 부품의 면 또는 메이트 커넥터를 클릭하세요.
 Snap: now click the target face or mate connector.	스냅: 이제 대상 면이나 메이트 커넥터를 클릭하십시오.
@@ -1870,6 +2002,7 @@ Standard content component failed to solve. Not found.	표준 콘텐츠 구성 �
 Stars	별
 Start from bottom right	오른쪽 아래에서 시작
 Start from top left	왼쪽 위에서 시작
+Start or end radius should be greater than 0.	시작 또는 끝 반지름은 0보다 커야 합니다.
 State *	상태 *
 Steel	강철
 Step a sheet metal wall to the side with two opposite bends along a line.	선을 따라 서로 반대되는 두 벤드를 만들어 금속 판재 벽에 단차를 냅니다.
@@ -1894,6 +2027,7 @@ Suppressed	억제됨
 Surface finish	표면 거칠기
 Surface finish symbols	면 마감 기호
 Swap parts or subassemblies in this assembly for another one.	이 어셈블리의 파트나 서브 어셈블리를 다른 것으로 교체합니다.
+Sweep path curves are not all connected.	스윕 경로의 곡선이 모두 연결되어 있지 않습니다.
 Switch sheet	시트 전환
 Switch to BOM	BOM으로 전환
 Switch to Custom tables : __name__	사용자 지정 테이블로 전환: __name__
@@ -1913,6 +2047,7 @@ Table properties...	테이블 속성...
 Table: Item No.	테이블: 아이템 번호
 Tabs that use __name__:	__name__을(를) 사용하는 탭:
 Tags	태그
+Tangent and width mates cannot be used in relations	접선 메이트와 너비 메이트는 릴레이션에 사용할 수 없습니다
 Tangent edges hidden	접선 모서리 숨김
 Tangent mate needs two entities.	접선 메이트에는 엔티티 두 개가 필요합니다.
 Taper a whole part so it comes out of a mold. Select its edges, its faces or the part itself.	금형에서 빠지도록 파트 전체에 구배를 줍니다. 모서리, 면 또는 파트 자체를 선택합니다.
@@ -1928,14 +2063,20 @@ Text gap	텍스트 간격
 Text height	텍스트 높이
 Text justification	텍스트 맞춤
 Th	목
+The CSV file can't be read	CSV 파일을 읽을 수 없습니다
+The Feature Studio defining "__name__" no longer exists	"__name__"을(를) 정의하는 Feature Studio가 더 이상 존재하지 않습니다
+The Feature Studio no longer defines "__name__"	Feature Studio에 "__name__"의 정의가 더 이상 없습니다
 The Release candidate is discarded. Its items go back to the state they had before.	릴리스 후보자가 폐기됩니다. 포함된 항목은 이전 상태로 돌아갑니다.
 The Variable Studio with these tolerances was deleted	이 공차가 있는 Variable Studio가 삭제되었습니다
 The copied instances come from another document.	복사한 인스턴스는 다른 문서에서 가져온 것입니다.
 The document version defining this table could not be opened	이 테이블을 정의하는 문서 버전을 열 수 없습니다
 The edges are parallel	모서리가 평행합니다
+The extrude does not reach its end surface	돌출이 끝 면에 닿지 않습니다
 The file can't be read	파일을 읽을 수 없습니다
+The file is empty	파일이 비어 있습니다
 The frame profile isn't in the library.	프레임 프로파일이 라이브러리에 없습니다.
 The given faces do not have isoclines for the given direction and angle.	지정한 방향과 각도에서는 지정한 면에 등경사선이 없습니다.
+The image file is empty	이미지 파일이 비어 있습니다
 The image is empty	이미지가 비어 있음
 The linked document could not be opened.	링크된 문서를 열 수 없습니다.
 The linked document could not be opened: __reason__	연결된 문서를 열 수 없습니다: __reason__
@@ -1951,6 +2092,8 @@ The rule is used for exports in this file format.	규칙은 이 파일 형식으
 The rule is used for objects of this type.	규칙은 이 유형의 개체에 사용됩니다.
 The seed needs exactly one mate to follow (or select the mate in the list)	시드에는 따라갈 메이트가 정확히 하나 필요합니다(또는 목록에서 메이트 선택)
 The seed needs exactly one mate to match (or select the mate in the list)	시드에는 일치시킬 메이트가 정확히 하나 필요합니다(또는 목록에서 메이트 선택)
+The sketches cannot be parallel.	스케치는 평행할 수 없습니다.
+The start point lies on the helix axis	시작점이 나선 축 위에 있습니다
 The style you choose replaces the one from the drawing properties.	선택한 스타일이 도면 속성의 스타일을 대신합니다.
 The table lists every datum and datum target in the drawing by name.	테이블에는 도면의 모든 데이텀과 데이텀 대상이 이름순으로 표시됩니다.
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	테이블에는 검사 항목으로 표시한 치수와 주석이 번호순으로 표시됩니다.
@@ -2018,6 +2161,7 @@ Toggle stacked visibility	누적 표시 전환
 Tolerance and precision	공차 및 정밀도
 Tolerance precision	공차 정밀도
 Tolerance: __label__	공차: __label__
+Tool entity cannot split the selected part/face.	이 도구로는 선택한 파트나 면을 분할할 수 없습니다.
 Top level symbols dropdown	최상위 기호 드롭다운
 Top right	오른쪽 위
 Top to bottom	위에서 아래로
@@ -2028,13 +2172,17 @@ Translation failed. No visible parts to export	변환하지 못했습니다. 내
 Trim frame segments where they meet. Earlier groups cut the later ones, or a face cuts them all and the longest piece stays.	프레임 세그먼트가 만나는 곳을 트리밍합니다. 앞 그룹이 뒤 그룹을 자르거나, 면으로 모두 자르고 가장 긴 조각을 남깁니다.
 Trim two crossing surfaces against each other. You can merge them into one.	교차하는 두 곡면을 서로 트리밍합니다. 하나로 병합할 수 있습니다.
 Tu	화
+Tube wall thickness is too large	튜브의 벽 두께가 너무 큽니다
 Turn sketch lines into thin walls that strengthen a part. They reach out until they meet it.	스케치 선을 파트를 보강하는 얇은 벽으로 만듭니다. 벽은 파트에 닿을 때까지 뻗어 나갑니다.
 Turn the edge between two sheet metal walls into a bend or an open seam.	두 금속 판재 벽 사이의 모서리를 벤드나 열린 이음매로 바꿉니다.
+Two or more points are coincident.	둘 이상의 점이 일치합니다.
 Two width mate connectors are required.	너비 메이트 커넥터 두 개가 필요합니다.
 Type and style text in the cell that is active.	활성 셀에 텍스트를 입력하고 스타일을 지정합니다.
 U groove	U형 홈
 Unable to apply transform. Instance(s) may be constrained.	변환을 적용할 수 없습니다. 부품이 구속되어 있을 수 있습니다.
+Unable to find a thread boundary.	나사산의 경계를 찾을 수 없습니다.
 Unable to save export rule. Another export rule already exists for that combination of company, object type, category, and file format.	내보내기 규칙을 저장할 수 없습니다. 회사, 개체 유형, 범주, 파일 형식의 해당 조합에 대한 다른 내보내기 규칙이 이미 있습니다.
+Unable to trim to specifications.	지정한 대로 자를 수 없습니다.
 Unbreak dimension	치수선 다시 잇기
 Unchecked	선택 안 됨
 Undefined	정의되지 않음
@@ -2057,6 +2205,7 @@ Unsuppress alignment with parent	상위 뷰와의 정렬 억제 해제
 Up	위로
 Up bend lines	위쪽 벤드 선
 Up to geometry	지오메트리까지
+Up to next termination problem, consider switching it to up to part.	"다음까지"의 끝을 정할 수 없습니다. "파트까지"를 사용해 보세요.
 Update available: v__version__ — downloading __percent__%	업데이트 사용 가능: v__version__ — 다운로드 중 __percent__%
 Update every linked part to its latest version or revision. Pinned ones stay as they are.	연결된 모든 파트를 최신 버전 또는 개정으로 업데이트합니다. 고정된 항목은 그대로 유지됩니다.
 Update file	파일 업데이트
@@ -2260,6 +2409,7 @@ not installed (__path__ starts another Noshape)	설치되지 않음(__path__이(
 number	숫자
 required?	필요?
 standard library imports	표준 라이브러리 가져오기
+the file contains no supported 2D geometry	파일에 지원되는 2D 형상이 없습니다
 the file data is damaged	파일 데이터가 손상됨
 the folder no longer exists.	폴더가 더 이상 존재하지 않습니다.
 there isn't enough free disk space.	디스크 여유 공간이 부족합니다.

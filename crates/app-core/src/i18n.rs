@@ -603,6 +603,17 @@ mod tests {
         }
     }
 
+    /// A failed feature's row: the sentence around its error and the error itself.
+    #[test]
+    fn a_failed_features_error_is_translated() {
+        let failed = |error: &str| format!("Fillet 1 did not regenerate properly: {error}");
+        assert_eq!(formatted("de", &failed("Failed to fillet selections.")), Some("Fillet 1 wurde nicht richtig neu generiert: Die Auswahl konnte nicht verrundet werden."));
+        for error in ["Overlapping fillets.", "Sheet metal model cannot be unfolded.", "Mate connector was deleted or is suppressed", "The Feature Studio no longer defines \"Slot\""] {
+            assert_eq!(missing(error), Vec::<&str>::new(), "{error}");
+            assert_eq!(missing(&failed(error)), Vec::<&str>::new(), "{error}");
+        }
+    }
+
     #[test]
     fn every_language_has_its_table() {
         for (code, _) in LANGUAGES.iter().filter(|(c, _)| *c != DEFAULT) {
