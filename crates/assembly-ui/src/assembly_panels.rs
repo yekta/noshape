@@ -3321,7 +3321,7 @@ impl AssemblyView {
         let add_button = |id: &'static str, cx: &mut Context<Self>| {
             div()
                 .id(id)
-                .h(noshape_ui::item_height(26.))
+                .h(noshape_ui::md(26.))
                 .px(noshape_ui::spaced(11.))
                 .flex()
                 .items_center()

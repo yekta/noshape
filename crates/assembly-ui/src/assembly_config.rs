@@ -530,6 +530,7 @@ impl AssemblyView {
                 d.child(
                     h_flex()
                         .id(SharedString::from(format!("acfg-configure-{iid}")))
+                        .min_w_0()
                         .h(noshape_ui::item_height(23.))
                         .pl(noshape_ui::spaced(6.))
                         .pr(noshape_ui::spaced(10.))
@@ -543,8 +544,8 @@ impl AssemblyView {
                         .when(picking, |d| d.opacity(noshape_ui::greyed(0.5)))
                         .hover(|d| d.bg(pal.panel_hover))
                         .tooltip(crate::ui::tooltip("Choose instances and mate parameters to be driven by this configuration input"))
-                        .child(crate::ui::glyph("plus", 14., pal.text))
-                        .child(div().text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("Configure assembly features"))
+                        .child(div().flex_none().child(crate::ui::glyph("plus", 14., pal.text)))
+                        .child(noshape_ui::cut_label("Configure assembly features").text_size(noshape_ui::text_step(13.)).text_color(pal.text))
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             if this.ui.cfg_mode.is_none() {
                                 this.start_configure_features(i3.clone(), window, cx);
@@ -558,6 +559,7 @@ impl AssemblyView {
                 let (v, iid) = (view.clone(), iid.clone());
                 div()
                     .id(SharedString::from(format!("acfg-more-{iid}")))
+                    .flex_none()
                     .map(|d| crate::ui_script::mark(d, || format!("config_more:{}", input.name)))
                     .size(noshape_ui::sm(25.))
                     .flex()
@@ -664,6 +666,7 @@ impl AssemblyView {
                 for (rk, rname) in &rows {
                     let active = *rk == current;
                     let is_list = matches!(input.kind, ConfigInputKind::List { .. });
+                    let editing = self.ui.cfg_edit.as_ref().is_some_and(|e| e.key == format!("opt-{iid}-{rk}"));
                     let name_el: AnyElement = if is_list {
                         let (a, b) = (iid.clone(), rk.clone());
                         let commit: CfgCommit = Rc::new(move |this, v, cx| {
@@ -689,6 +692,8 @@ impl AssemblyView {
                                 .map(|d| crate::ui_script::mark(d, || format!("config_row:{rname}")))
                                 .relative()
                                 .cursor_pointer()
+                                .id("acfg-row-name") // without an id nothing is drawn again as the pointer comes
+                                .map(|d| noshape_ui::answering(d, editing))
                                 .pl(noshape_ui::field_side(6.))
                                 .when(active, |d| d.text_color(noshape_ui::role::accent_fill()).child(noshape_ui::row_in_use(3., noshape_ui::role::accent_fill())))
                                 .child(name_el),
@@ -965,6 +970,7 @@ impl AssemblyView {
         let view = cx.entity();
         let main = div()
             .id("acfg-add-input")
+            .min_w_0()
             .h(noshape_ui::md(28.))
             .px(noshape_ui::spaced(10.))
             .flex()
@@ -972,14 +978,15 @@ impl AssemblyView {
             .gap(px(noshape_ui::icon_gap(6.)))
             .cursor_pointer()
             .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
-            .child(crate::assets::icon("cfg-filter-list", 20., cx))
-            .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child("Add configuration input"))
+            .child(div().flex_none().child(crate::assets::icon("cfg-filter-list", 20., cx)))
+            .child(noshape_ui::cut_label("Add configuration input").text_size(noshape_ui::text_step(14.)).text_color(pal.text))
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.add_asm_config_input("List", window, cx)))
             .map(|d| crate::ui_script::mark(d, || "button:Add configuration input to create multiple variants of this assembly".into()));
         let whole: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
         let probe = crate::os_menu::split_place(&whole);
         let caret = div()
             .id("acfg-add-input-more")
+            .flex_none()
             .w(noshape_ui::spaced(22.))
             .h(noshape_ui::md(28.))
             .flex()
@@ -992,7 +999,7 @@ impl AssemblyView {
             .child(crate::ui::glyph("ui-caret-up", 10., pal.text))
             .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::BottomLeft, &whole, window, cx))
             .map(|d| crate::ui_script::mark(d, || "caret:Add configuration input".into()));
-        h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).relative().map(noshape_ui::pane_split).child(main).child(caret).child(probe).into_any_element()
+        h_flex().min_w_0().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).relative().map(noshape_ui::pane_split).child(main).child(caret).child(probe).into_any_element()
     }
 
     /// The Configurations box's fields; making one needs the window, which the box's own drawing hasn't.
@@ -1114,7 +1121,7 @@ impl AssemblyView {
                 .text_color(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::text_primary() })
                 .when(on, |d| d.border_b_2().border_color(noshape_ui::role::accent_fill()))
                 .map(|d| noshape_ui::pane_tab(d, on))
-                .child(label)
+                .map(|d| noshape_ui::tab_label(d, label, id == "acfg-tab-configs"))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.ui.cfg_props_tab = id == "acfg-tab-props";
                     cx.notify();
@@ -1255,7 +1262,7 @@ impl AssemblyView {
                     .border_l_1()
                     .border_color(noshape_ui::role::border_field())
                     .map(noshape_ui::page_foot)
-                    .child(div().flex_1().flex().justify_center().when(!empty, |d| d.child(self.render_add_asm_config_input(cx))))
+                    .child(div().flex_1().min_w_0().px(px(noshape_ui::side_room(10.))).flex().justify_center().when(!empty, |d| d.child(self.render_add_asm_config_input(cx))))
                     .child(div().pr(px(noshape_ui::side_room(10.))).child(crate::ui::help_mark("Configurations", noshape_ui::role::icon_help_faint()))),
             )
             .into_any_element()

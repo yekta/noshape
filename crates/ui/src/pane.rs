@@ -146,6 +146,16 @@ pub fn letter_size(own: f32) -> Pixels {
     px(if floating() { t().font.size.title } else { own })
 }
 
+/// The name in a panel's tab, cut with "…" where the panel is too narrow for it: a tab that `keeps` its width isn't.
+pub fn tab_label(tab: Stateful<Div>, label: &'static str, keeps: bool) -> Stateful<Div> {
+    tab.min_w_0().when(keeps, |d| d.flex_shrink_0()).child(cut_label(label))
+}
+
+/// The name in a button that gives up its room (`min_w_0`) in a narrow panel: cut with "…".
+pub fn cut_label(label: &'static str) -> Div {
+    div().min_w_0().truncate().child(label)
+}
+
 /// One of the tabs in [`page_tabs`].
 pub fn pane_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
     let t = t();

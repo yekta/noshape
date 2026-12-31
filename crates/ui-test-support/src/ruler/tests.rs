@@ -461,10 +461,14 @@ fn uneven(items: Vec<PaintedItem>, pointer: &[[f32; 4]]) -> Vec<&'static str> {
 
 /// A title and two tabs as wide as each other, `top` px down, whose names are `wide` px.
 fn tabs(top: f32, wide: [f32; 2]) -> Vec<&'static str> {
+    named_tabs(top, ["Depth"; 2], wide)
+}
+
+fn named_tabs(top: f32, names: [&str; 2], wide: [f32; 2]) -> Vec<&'static str> {
     let track = PaintedItem::Quad(shape(3, [20., top, 200., 32.], 8.));
     let shown = PaintedItem::Quad(shape(4, [22., top + 2., 97., 28.], 6.));
-    let name = |middle: f32, w: f32| text("Depth", [middle - w / 2., top + 8., w, 16.]);
-    let items = vec![text("Title", [24., 16., 60., 16.]), track, shown, name(70.5, wide[0]), name(169.5, wide[1])];
+    let name = |n: usize, middle: f32| text(names[n], [middle - wide[n] / 2., top + 8., wide[n], 16.]);
+    let items = vec![text("Title", [24., 16., 60., 16.]), track, shown, name(0, 70.5), name(1, 169.5)];
     uneven(items, &[[20., top, 100., 32.], [120., top, 100., 32.]])
 }
 
@@ -474,6 +478,14 @@ fn every_tab_has_the_same_room_beside_its_name_and_8_px_under_the_header() {
     assert_eq!(tabs(56., [40., 70.]), ["tabs without the same room beside every name"]);
     assert_eq!(tabs(56., [160., 160.]), ["tabs that need a wider dialog for 8 px beside every name"]);
     assert_eq!(tabs(50., [60., 60.]), ["tabs that don't begin 8 px under their dialog's header"]);
+}
+
+#[test]
+fn a_tabs_cut_name_leaves_less_than_a_letter_at_each_side() {
+    let cut = |w: f32| named_tabs(56., ["Every part", "Every part's material"], [80., w]);
+    assert!(cut(72.).is_empty(), "\"Every par…\", 4 px more at each side");
+    assert_eq!(cut(60.), ["tabs without the same room beside every name"], "two letters more had fitted");
+    assert_eq!(named_tabs(56., ["Every part", "Material"], [80., 64.]), ["tabs without the same room beside every name"], "whole, not cut");
 }
 
 #[test]

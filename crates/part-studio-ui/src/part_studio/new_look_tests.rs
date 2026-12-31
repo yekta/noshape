@@ -980,6 +980,8 @@ fn every_box_of_the_part_studios_panels_stands_on_the_scale(cx: &mut TestAppCont
     assert_dialogs_on_scale(cx, "new-look-panel-opened", &panels.iter().copied().filter(|(name, _)| words.contains(name)).collect::<Vec<_>>());
     crate::ui::set_right_panel_w(506.);
     assert_dialogs_on_scale(cx, "new-look-panel", &panels);
+    crate::ui::set_right_panel_w(240.);
+    assert_dialogs_on_scale(cx, "new-look-panel-narrow", &panels.iter().copied().filter(|(name, _)| *name == "Configurations").collect::<Vec<_>>());
 }
 
 #[gpui::test]
