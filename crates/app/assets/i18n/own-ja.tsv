@@ -37,6 +37,7 @@ A Portrait	A 縦
 A banner says when an update is ready; it is installed when you restart Noshape.	更新の準備ができるとバナーで知らせます。Noshape を再起動するとインストールされます。
 A boundary edge can have only one type of continuity constraint.	境界エッジに設定できる連続性の拘束は 1 種類だけです。
 A composite part needs at least one body	複合部品には 1 つ以上のボディが必要です
+A custom table must return a Table or TableArray, not __value__	カスタムテーブルは __value__ ではなく Table または TableArray を返す必要があります
 A cutting line can have jogs.	切断線には折り曲げを付けられます。
 A document named "__name__" already exists in this folder	「__name__」という名前のドキュメントはこのフォルダーに既に存在します
 A face boundary is not closed	面の境界が閉じていません
@@ -53,13 +54,21 @@ A property named "__name__" already exists.	「__name__」という名前のプ�
 A protected workspace can't be edited directly. Changes come in from another workspace by merging:	保護されたワークスペースは直接編集できません。変更は別のワークスペースからマージします:
 A relation needs two different mates	リレーションには異なる 2 つの合致が必要です
 A section view can only move together with its parent view	断面ビューは親ビューと一緒にのみ移動できます
+A selected edge no longer exists	選択したエッジが存在しなくなりました
+A selected face no longer exists	選択した面が存在しなくなりました
 A selected location no longer exists	選択した位置はもう存在しません
+A selected mate connector no longer exists	選択した合致コネクタが存在しなくなりました
 A selected normal no longer exists	選択した法線はもう存在しません
+A selected part no longer exists	選択したパーツが存在しなくなりました
+A selected plane no longer exists	選択した平面が存在しなくなりました
+A selected sketch entity no longer exists	選択したスケッチエンティティが存在しなくなりました
 A selected sketch no longer exists	選択したスケッチはもう存在しません
 A selected sketch region no longer exists	選択したスケッチ領域はもう存在しません
+A selected vertex no longer exists	選択した頂点が存在しなくなりました
 A software renderer: drawing is slow. Install your graphics card's driver.	ソフトウェアレンダラーのため、描画が遅くなります。グラフィックスカードのドライバーをインストールしてください。
 A spline needs at least two points	スプラインには 2 つ以上の点が必要です
 A target scope must be selected.	対象範囲を選択する必要があります。
+A tessellated loft needs at least two matched points	テッセレーションロフトには対応する点が 2 つ以上必要です
 A variable named "__name__" already exists. The variable was not overwritten.	「__name__」という名前の変数は既に存在します。変数は上書きされませんでした。
 A4 Portrait	A4 縦
 AEC 8 x 16 Block elev	AEC ブロック 8 x 16
@@ -454,6 +463,7 @@ Connected agents can use Noshape through its MCP server (noshape mcp): ask them 
 Connecting lines	接続線
 Construction geometry	作図ジオメトリ
 Content row text	内容行の文字
+Control point index __index__ is too large (the curve has __count__ control points)	制御点インデックス __index__ が大きすぎます (曲線の制御点は __count__ 個です)
 Controls how softly light wraps around the parts.	光がパーツを包み込む柔らかさを調整します。
 Controls the intensity of the shadow under the parts.	パーツの下の影の強さを調整します。
 Controls the intensity of the soft shadow under the parts.	パーツの下の柔らかい影の強さを調整します。
@@ -591,6 +601,7 @@ Decal is not on target face.	デカールが対象の面上にありません。
 December	12 月
 Decimal	小数
 Deg __degree__	次数 __degree__
+Degenerate tool geometry	ツールのジオメトリが縮退しています
 Degree per second	度毎秒
 Degrees	度
 Delete break	破断を削除
@@ -611,6 +622,7 @@ Density: __density__	密度: __density__
 Depth of section cut	断面カットの深さ
 Depth, tapped depth, tap clearance, and pitch are inconsistent.	深さ、タップ深さ、タップクリアランス、ピッチに矛盾があります。
 Depth: up to the selected point	深さ: 選択した点まで
+Derived parts are not available in this context	このコンテキストでは派生パーツを使用できません
 Describe your document here, or leave notes for others. You can use Markdown.	ここにドキュメントの説明や、他の人へのメモを書きます。Markdown を使用できます。
 Design a new part inside this assembly, with the parts around it as a reference.	周囲のパーツを参照しながら、このアセンブリ内で新しいパーツを設計します。
 Detail	詳細
@@ -810,6 +822,8 @@ Extended lines	延長線
 Extension past line	線からの延長
 Face appearance __number__	面の外観 __number__
 Face blend between faces that don't share an edge is not supported yet	エッジを共有しない面同士の面のブレンドにはまだ対応していません
+Facet __index__ is degenerate	ファセット __index__ が縮退しています
+Facet __index__ is not planar; the ruled sheet metal loft needs matching segments that span planar facets	ファセット __index__ は平面ではありません。ルールドシートメタルロフトには、平面のファセットを張る対応するセグメントが必要です
 Failed to blend faces.	面をブレンドできませんでした。
 Failed to chamfer selections.	選択内容に面取りを作成できませんでした。
 Failed to create jog transition area.	折り曲げの遷移領域を作成できませんでした。
@@ -899,6 +913,7 @@ Form down	フォーム下向き
 Form must be tagged with at least one part to add or remove.	フォームには、追加または削除するパーツを 1 つ以上タグ付けする必要があります。
 Form parts to add and remove must intersect sheet metal part and cannot cut side walls, rolled walls, rips, joints, or corners.	追加および削除するフォームのパーツはシートメタルパーツと交差する必要があり、側壁、ロール壁、リッピング、ジョイント、コーナーを切ることはできません。
 Form tear	フォームの切れ目
+Form tools are not available in this context	このコンテキストではフォームツールを使用できません
 Form up	フォーム上向き
 Format cells	セルの書式設定
 Format painter: select the destinations, then the checkmark	書式のコピー: 適用先を選択し、チェックマークをクリック
@@ -1023,6 +1038,7 @@ Inches	インチ
 Inches (Drawing)	インチ (図面)
 Inches fractional	インチ（分数）
 Include border	境界を含める
+Incorrect input for tool type.	ツールタイプに対する入力が正しくありません。
 Indicator	インジケータ
 Indicator arrowhead	インジケータの矢尻
 Indicator lines	インジケータの線
@@ -1056,6 +1072,8 @@ Instance is suppressed	インスタンスは抑制されています
 Instance no longer exists	インスタンスはもう存在しません
 Instance property	インスタンスプロパティ
 Insulation	断熱材
+Invalid B-spline curve	無効な B スプライン曲線
+Invalid B-spline surface	無効な B スプラインサーフェス
 Invalid angle	無効な角度
 Invalid count: __text__	無効な数: __text__
 Invalid custom feature type	カスタムフィーチャーの種類が無効です
@@ -1258,6 +1276,7 @@ Mirror strategy…	ミラー方法…
 Missing default tolerances	既定の許容差がありません
 Missing entity of __name__	__name__ のエンティティがありません
 Missing mate connector of __name__	__name__ の合致コネクタがありません
+Missing value for __name__	__name__ の値がありません
 Mo	月
 Model	モデル
 Model:	モデル:
@@ -1265,6 +1284,10 @@ Move a profile along a path to add or remove material. The profile can twist or 
 Move annotation	注釈を移動
 Move away from the parent view and click to place (Esc to finish)	親ビューから離れた位置でクリックして配置 (Esc で終了)
 Move boundary currently supports Blind moves of curved surfaces only	境界を移動は、曲面では今のところブラインドのみに対応しています
+Move boundary currently supports Blind, Up to face and Up to vertex only	「境界を移動」は現在、「ブラインド」、「面へ」、「頂点まで」のみをサポートしています
+Move boundary currently supports Up to face and Up to vertex on picked straight edges only	「境界を移動」の「面へ」と「頂点まで」は現在、選択した直線エッジでのみサポートされています
+Move boundary currently supports Up to part with a solid target only	「境界を移動」の「パーツまで」は現在、ターゲットがソリッドの場合のみサポートされています
+Move boundary currently supports an offset from planar target faces only	「境界を移動」は現在、平面のターゲット面からのオフセットのみをサポートしています
 Move boundary currently supports single-face surfaces only	境界を移動は、今のところ単一面のサーフェスのみに対応しています
 Move break	破断を移動
 Move by grip	グリップで移動
@@ -1360,6 +1383,7 @@ No projections found with current selections.	現在の選択では投影が見�
 No recently opened documents.	最近開いたドキュメントはありません。
 No released assemblies.	リリース済みのアセンブリはありません。
 No released parts.	リリース済みのパーツはありません。
+No sheet	シートがありません
 No sheets to export	エクスポートするシートがありません
 No solid parts to compute a center of mass for.	質量中心を計算できるソリッドパーツがありません。
 No tables available.	利用可能なテーブルがありません。
@@ -1434,6 +1458,8 @@ Only its properties have changed since its last revision. Your company's policy 
 Only parts and surfaces can be converted to sheet metal	シートメタルに変換できるのはパーツとサーフェスのみです
 Only planar faces, planes and mate connectors can be used to trim	トリミングに使用できるのは、平らな面、平面、合致コネクタのみです
 Only planar guides are valid for Normal/Tangent to guide continuity.	ガイドに垂直または正接の連続性には、平面のガイドのみ使用できます。
+Only planar profiles are valid for Normal/Tangent to profile end condition.	終了条件「輪郭に垂直」/「輪郭に正接」に使用できるのは平面の輪郭のみです。
+Only planar profiles are valid for Normal/Tangent to profile start condition.	開始条件「輪郭に垂直」/「輪郭に正接」に使用できるのは平面の輪郭のみです。
 Only regular bends can be unfolded (not hems or rolled walls)	展開できるのは通常の曲げのみです (ヘムやロール壁は不可)
 Only sketch and face edges can be used for normal and tangent ruled surface.	垂直および正接のルールドサーフェスには、スケッチと面のエッジのみ使用できます。
 Only straight edges can be changed yet	今のところ変更できるのは直線エッジのみです
@@ -1559,6 +1585,7 @@ Printing	印刷
 Processor	プロセッサ
 Profile (Line)	線の輪郭度
 Profile (Surface)	面の輪郭度
+Profile 1 must bound a wall of the merge scope	プロファイル 1 はマージ範囲の壁の境界である必要があります
 Profile created	プロファイルを作成しました
 Profile selected	プロファイルを選択しました
 Profile style	プロファイルのスタイル
@@ -1653,6 +1680,7 @@ Repeat sketch geometry in one or two straight directions. Set the distance and t
 Replace	置き換え
 Replace...	置き換え...
 Replicate annotations	注釈を複製
+Replicate needs a seed mate on a face or edge with analytic geometry	「複製」には、解析ジオメトリの面またはエッジ上にある元の合致が必要です
 Replicate region	領域を複製
 Required for action Submit	「送信」の操作に必要です
 Reset columns	列をリセット
@@ -1828,6 +1856,8 @@ Select at least two profiles, a closed guide curve or a closed path.	2 つ以上
 Select closed profile	閉じたプロファイルを選択
 Select curves from a single sketch	1 つのスケッチから曲線を選択
 Select curves or faces	曲線または面を選択
+Select direction for end profile tangency.	終了輪郭の正接の方向を選択してください。
+Select direction for start profile tangency.	開始輪郭の正接の方向を選択してください。
 Select edges in a view to change linestyle	線のスタイルを変更するエッジをビュー内で選択
 Select edges in a view to show/hide	ビュー内で表示/非表示にするエッジを選択
 Select edges or faces to define the path of the thin wall.	薄い壁のパスを定義するエッジまたは面を選択してください。
@@ -2093,6 +2123,7 @@ Surface finish	表面仕上げ
 Surface finish symbols	表面粗さ記号
 Swap parts or subassemblies in this assembly for another one.	このアセンブリ内のパーツやサブアセンブリを別のものに入れ替えます。
 Sweep path curves are not all connected.	スイープ パスの曲線がすべてつながっていません。
+Swept profile blends are supported when the spine is parallel to straight blended edges	輪郭をスイープするブレンドは、スパインが直線のブレンドエッジに平行な場合にサポートされます
 Switch sheet	シートを切り替え
 Switch to BOM	部品表に切り替え
 Switch to Custom tables : __name__	カスタムテーブルに切り替え: __name__
@@ -2138,6 +2169,8 @@ The Release candidate is discarded. Its items go back to the state they had befo
 The Variable Studio with these tolerances was deleted	これらの許容差を含む Variable Studio は削除されました
 The bend could not be removed	曲げを削除できませんでした
 The bend region could not be found	曲げ領域が見つかりませんでした
+The bend region could not be separated from its walls	曲げ領域を壁から分離できませんでした
+The bend's end section could not be found	曲げの終了断面が見つかりませんでした
 The copied instances come from another document.	コピーしたインスタンスは別のドキュメントのものです。
 The corner break is larger than the corner's sides	コーナー切断がコーナーの辺より大きくなっています
 The corner relief would split the part	コーナーリリーフによってパーツが分割されます
@@ -2145,17 +2178,22 @@ The countersink's angle and hole must be positive	皿穴の角度と穴は正の
 The document version defining this table could not be opened	このテーブルを定義するドキュメントのバージョンを開けませんでした
 The edge must be on a planar side face	エッジは平らな側面上にある必要があります
 The edges are parallel	エッジが平行です
+The end magnitude can't be zero	終了マグニチュードを 0 にすることはできません
 The extrude does not reach its end surface	押し出しが終端のサーフェスに届きません
 The face has no boundary	面に境界がありません
+The face's boundary could not be offset	面の境界をオフセットできませんでした
 The feature list is not available	フィーチャーリストを使用できません
 The file can't be read	ファイルを読み取れません
 The file is empty	ファイルが空です
+The first row must name the Category, Name and Density columns	最初の行には Category、Name、Density の列名が必要です
+The form has no such tool	フォームにそのツールはありません
 The form's angle and radii must be positive	フォームの角度と半径は正の値である必要があります
 The frame profile isn't in the library.	フレームプロファイルがライブラリにありません。
 The given faces do not have isoclines for the given direction and angle.	指定された方向と角度では、指定された面に等傾線がありません。
 The image file is empty	画像ファイルが空です
 The image is empty	画像が空です
 The image no longer exists	画像はもう存在しません
+The imported file is not available: __path__	インポートしたファイルを使用できません: __path__
 The jog angle must be smaller than 180°	折り曲げの角度は 180° より小さくする必要があります
 The joint is already a rip	ジョイントは既にリッピングです
 The knockout is too small for its bridges	ノックアウトがブリッジに対して小さすぎます
@@ -2170,8 +2208,10 @@ The other document's Part Studio has no parts (or could not be read).	他のド�
 The parent section is not available	親の断面を利用できません
 The part could not be copied	パーツをコピーできませんでした
 The profile is not on a view	プロファイルがビュー上にありません
+The profiles have __first__ and __second__ corners; the ruled sheet metal loft needs the same number of segments in both	プロファイルの角の数が __first__ と __second__ です。ルールドシートメタルロフトでは両方のセグメント数が同じである必要があります
 The profiles need at least one segment	輪郭には少なくとも 1 つのセグメントが必要です
 The projection follows the drawing's standard: third angle projection in ANSI, first angle projection in ISO.	投影は図面の規格に従います。ANSI は第三角法、ISO は第一角法です。
+The refolded part is not connected	再度折り曲げたパーツがつながっていません
 The relief would split the part	リリーフによってパーツが分割されます
 The revision list must have at least __count__ revisions.	リビジョンリストには少なくとも __count__ 個のリビジョンが必要です。
 The rip corner is degenerate	リッピングのコーナーがつぶれています
@@ -2188,6 +2228,8 @@ The selection contains no frame parts	選択にフレームのパーツがあり
 The side face at the edge must be perpendicular to the wall	エッジの側面は壁に垂直である必要があります
 The sketches cannot be parallel.	スケッチを平行にすることはできません。
 The source Part Studio could not be regenerated (a circular reference)	元の Part Studio を再生成できませんでした (循環参照)
+The source Part Studio has no mate connector named "__name__"	ソース Part Studio に「__name__」という名前の合致コネクタはありません
+The start magnitude can't be zero	開始マグニチュードを 0 にすることはできません
 The start point lies on the helix axis	始点がヘリカルの軸上にあります
 The style you choose replaces the one from the drawing properties.	選択したスタイルは、図面のプロパティのスタイルより優先されます。
 The table lists every datum and datum target in the drawing by name.	テーブルには、図面のすべてのデータムとデータムターゲットが名前順に並びます。
@@ -2199,11 +2241,14 @@ The themes folder can't be opened: __reason__	テーマのフォルダーを開�
 The themes folder can't be opened: there isn't enough free disk space.	テーマのフォルダーを開けませんでした: ディスクの空き容量が足りません。
 The themes folder can't be opened: you don't have permission to write there.	テーマのフォルダーを開けませんでした: 書き込む権限がありません。
 The thickness must be positive	厚さは正の値である必要があります
+The unfolded part is not connected	展開したパーツがつながっていません
+The unfolded strip's start section could not be found	展開した帯の開始断面が見つかりませんでした
 The view cannot be computed	ビューを計算できません
 The view has no source	ビューにソースがありません
 The view's source is not available	ビューのソースを利用できません
 The wall face must be planar	壁の面は平面である必要があります
 The walls must meet in a sharp corner to rip	リッピングするには、壁が鋭いコーナーで接している必要があります
+The wrap anchor directions are invalid	ラップのアンカー方向が無効です
 There are no other Variable Studios in this document.	このドキュメントには他の Variable Studio がありません。
 There is a mistake in the theme	テーマに誤りがあります:
 There is nothing to export.	エクスポートするものがありません。
@@ -2293,6 +2338,7 @@ Undo failed: __error__	元に戻せませんでした: __error__
 Undo to remove instances	インスタンスを削除するには元に戻してください
 Unfilled	塗りつぶしなし
 Units and precision	単位と精度
+Unknown library form	不明なライブラリフォーム
 Unlocked	ロック解除
 Unmerge	結合を解除
 Unmerge cells	セルの結合を解除
@@ -2302,6 +2348,7 @@ Unspecified	指定なし
 Unsplit cut list table	カットリストテーブルの分割を解除
 Unsplit hole table	穴テーブルの分割を解除
 Unsplit table	テーブルの分割を解除
+Unsupported import format .__extension__	サポートされていないインポート形式 .__extension__
 Unsuppress alignment with parent	親ビューとの整列の抑制を解除
 Up	上
 Up bend lines	上向きの曲げ線
@@ -2436,6 +2483,7 @@ __free__ free of __total__ (__folder__)	空き __free__ / __total__ (__folder__)
 __itemName__ is not used in any versions.	__itemName__ はどのバージョンでも使用されていません。
 __label__ (Drawing)	__label__（図面）
 __label__ (drawing)	__label__（図面）
+__label__ are not supported yet	__label__はまだサポートされていません
 __label__ patterns	__label__ のパターン
 __label__: This field cannot be empty	__label__: このフィールドは必須です
 __n__ change since the last version.	最後のバージョン以降の変更: __n__ 件
@@ -2451,15 +2499,20 @@ __name__ (Suppressed with expression)	__name__ (式により抑制)
 __name__ (Suppressed)	__name__ (抑制済み)
 __name__ (all parts)	__name__ (すべてのパーツ)
 __name__ In progress __version__	__name__ 進行中 __version__
+__name__ can't be re-applied	__name__ は再適用できません
 __name__ copied.	__name__ をコピーしました。
 __name__ could not be updated: __error__	__name__ を更新できませんでした: __error__
 __name__ has been permanently deleted.	__name__ を完全に削除しました。
 __name__ has been restored.	__name__ を復元しました。
 __name__ has been sent to the trash and will be automatically deleted after 30 days.	__name__ をごみ箱に移動しました。30 日後に自動的に削除されます。
 __name__ has limits	__name__ には制限があります
+__name__ has no parallel faces of a constant thickness	__name__ には一定の厚さの平行な面がありません
+__name__ has no sheet walls	__name__ にはシートメタルの壁がありません
 __name__ has warning: __warning__	__name__ に警告があります: __warning__
 __name__ is already up to date with __source__.	__name__ はすでに __source__ の最新の状態です。
 __name__ is inactive: __reason__.	__name__ は非アクティブです: __reason__。
+__name__ is no longer an active sheet metal model (Finish sheet metal model was applied)	__name__ はアクティブなシートメタルモデルではなくなりました (シートメタルモデル仕上げが適用済み)
+__name__ is not a sheet metal part; select geometry of an active sheet metal model	__name__ はシートメタルパーツではありません。アクティブなシートメタルモデルのジオメトリを選択してください
 __name__ is not configured.	__name__ はコンフィギュレーションされていません。
 __name__ pasted.	__name__ を貼り付けました。
 __name__ release candidate is saved in your release drafts.	リリース候補 __name__ がリリースドラフトに保存されました。
@@ -2511,10 +2564,13 @@ not installed (__path__ starts another Noshape)	未インストール (__path__ 
 number	数値
 required?	必要?
 standard library imports	標準ライブラリのインポート
+the Add before it failed	直前の「追加」が失敗しました
 the dimension doesn't lie in that plane	寸法がその平面上にありません
 the file contains no supported 2D geometry	ファイルにサポートされている 2D ジオメトリがありません
 the file data is damaged	ファイルのデータが壊れています
 the folder no longer exists.	フォルダーが存在しません。
+the part isn't in its Part Studio	パーツがその Part Studio にありません
+the rounds with their mitres aren't one valid solid	丸みと留め継ぎが 1 つの有効なソリッドになりません
 there isn't enough free disk space.	ディスクの空き容量が足りません。
 those entities don't make that dimension	それらの要素ではその寸法を作成できません
 to navigate	で移動

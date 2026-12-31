@@ -37,6 +37,7 @@ A Portrait	A 直向
 A banner says when an update is ready; it is installed when you restart Noshape.	更新就緒時會顯示橫幅；重新啟動 Noshape 時安裝。
 A boundary edge can have only one type of continuity constraint.	一條邊界邊線只能有一種連續性限制。
 A composite part needs at least one body	複合零件至少需要一個本體
+A custom table must return a Table or TableArray, not __value__	自訂表格必須傳回 Table 或 TableArray，而不是 __value__
 A cutting line can have jogs.	剖切線可以有凸折。
 A document named "__name__" already exists in this folder	此資料夾中已存在名為「__name__」的文件
 A face boundary is not closed	某個面的邊界未封閉
@@ -53,13 +54,21 @@ A property named "__name__" already exists.	名為「__name__」的屬性已存�
 A protected workspace can't be edited directly. Changes come in from another workspace by merging:	受保護的工作區不能直接編輯。變更需從另一個工作區合併進來：
 A relation needs two different mates	關係需要兩個不同的結合
 A section view can only move together with its parent view	剖面視圖只能與其父視圖一起移動
+A selected edge no longer exists	所選的某條邊線已不存在
+A selected face no longer exists	所選的某個面已不存在
 A selected location no longer exists	所選位置已不存在
+A selected mate connector no longer exists	所選的某個結合連接器已不存在
 A selected normal no longer exists	所選法線已不存在
+A selected part no longer exists	所選的某個零件已不存在
+A selected plane no longer exists	所選的某個平面已不存在
+A selected sketch entity no longer exists	所選的某個草圖圖元已不存在
 A selected sketch no longer exists	所選草圖已不存在
 A selected sketch region no longer exists	所選草圖區域已不存在
+A selected vertex no longer exists	所選的某個頂點已不存在
 A software renderer: drawing is slow. Install your graphics card's driver.	軟體算繪器：繪製較慢。請安裝顯示卡驅動程式。
 A spline needs at least two points	樣條至少需要兩個點
 A target scope must be selected.	必須選取目標範圍。
+A tessellated loft needs at least two matched points	鑲嵌疊層拉伸至少需要兩個配對點
 A variable named "__name__" already exists. The variable was not overwritten.	名為「__name__」的變數已存在。變數未被覆寫。
 A4 Portrait	A4 直向
 AEC 8 x 16 Block elev	AEC 8 x 16 砌塊
@@ -455,6 +464,7 @@ Connected agents can use Noshape through its MCP server (noshape mcp): ask them 
 Connecting lines	連接線
 Construction geometry	建構幾何
 Content row text	內容列文字
+Control point index __index__ is too large (the curve has __count__ control points)	控制點索引 __index__ 過大（曲線有 __count__ 個控制點）
 Controls how softly light wraps around the parts.	控制光線環繞零件的柔和程度。
 Controls the intensity of the shadow under the parts.	控制零件下方陰影的強度。
 Controls the intensity of the soft shadow under the parts.	控制零件下方柔和陰影的強度。
@@ -592,6 +602,7 @@ Decal is not on target face.	印花不在目標面上。
 December	十二月
 Decimal	小數
 Deg __degree__	階數 __degree__
+Degenerate tool geometry	工具幾何已退化
 Degree per second	度每秒
 Degrees	度
 Delete break	刪除斷開
@@ -612,6 +623,7 @@ Density: __density__	密度：__density__
 Depth of section cut	剖切深度
 Depth, tapped depth, tap clearance, and pitch are inconsistent.	深度、螺紋深度、絲攻間隙和螺距不一致。
 Depth: up to the selected point	深度: 直到選取的點
+Derived parts are not available in this context	衍生零件在此關聯中無法使用
 Describe your document here, or leave notes for others. You can use Markdown.	在此描述您的文件，或為他人留下備註。可以使用 Markdown。
 Design a new part inside this assembly, with the parts around it as a reference.	在此組合件中設計新零件，以周圍的零件作為參考。
 Detail	詳細
@@ -811,6 +823,8 @@ Extended lines	延伸線
 Extension past line	超出線的延伸
 Face appearance __number__	面外觀 __number__
 Face blend between faces that don't share an edge is not supported yet	尚不支援沒有共用邊線的面之間的面混合
+Facet __index__ is degenerate	小平面 __index__ 已退化
+Facet __index__ is not planar; the ruled sheet metal loft needs matching segments that span planar facets	小平面 __index__ 不是平面；直紋鈑金疊層拉伸需要能構成平面小平面的對應線段
 Failed to blend faces.	無法混合面。
 Failed to chamfer selections.	無法對所選項目建立倒角。
 Failed to create jog transition area.	無法建立凸折的過渡區域。
@@ -899,6 +913,7 @@ Form down	成形向下
 Form must be tagged with at least one part to add or remove.	成形必須至少標記一個要加入或移除的零件。
 Form parts to add and remove must intersect sheet metal part and cannot cut side walls, rolled walls, rips, joints, or corners.	要加入和移除的成形零件必須與鈑金零件相交，且不能切割側壁、捲曲壁、裂口、接合或轉角。
 Form tear	成形撕裂
+Form tools are not available in this context	成形工具在此關聯中無法使用
 Form up	成形向上
 Format Studio	格式化 Studio
 Format cells	設定儲存格格式
@@ -1024,6 +1039,7 @@ Inches	英吋
 Inches (Drawing)	英吋（工程圖）
 Inches fractional	英吋分數
 Include border	包含邊框
+Incorrect input for tool type.	工具類型的輸入不正確。
 Indicator	指示符
 Indicator arrowhead	指示符箭頭
 Indicator lines	指示符線條
@@ -1057,6 +1073,8 @@ Instance is suppressed	實例已抑制
 Instance no longer exists	實例已不存在
 Instance property	實例屬性
 Insulation	絕緣
+Invalid B-spline curve	B 雲形線曲線無效
+Invalid B-spline surface	B 雲形線曲面無效
 Invalid angle	無效的角度
 Invalid count: __text__	數量無效：__text__
 Invalid custom feature type	自訂特徵類型無效
@@ -1259,6 +1277,7 @@ Mirror strategy…	鏡射策略…
 Missing default tolerances	缺少預設公差
 Missing entity of __name__	缺少 __name__ 的實體
 Missing mate connector of __name__	缺少 __name__ 的結合連接器
+Missing value for __name__	缺少 __name__ 的值
 Mo	一
 Model	模型
 Model space only	僅模型空間
@@ -1267,6 +1286,10 @@ Move a profile along a path to add or remove material. The profile can twist or 
 Move annotation	移動註記
 Move away from the parent view and click to place (Esc to finish)	移離父視圖並按一下以放置（按 Esc 完成）
 Move boundary currently supports Blind moves of curved surfaces only	移動邊界目前對彎曲曲面僅支援給定深度
+Move boundary currently supports Blind, Up to face and Up to vertex only	「移動邊界」目前僅支援「給定深度」、「成形至面」和「成形至一頂點」
+Move boundary currently supports Up to face and Up to vertex on picked straight edges only	「移動邊界」目前僅在所選直邊線上支援「成形至面」和「成形至一頂點」
+Move boundary currently supports Up to part with a solid target only	「移動邊界」的「成形至零件」目前僅支援實體目標
+Move boundary currently supports an offset from planar target faces only	「移動邊界」目前僅支援從平面目標面偏移
 Move boundary currently supports single-face surfaces only	移動邊界目前僅支援單面曲面
 Move break	移動斷開
 Move by grip	以掣點移動
@@ -1362,6 +1385,7 @@ No projections found with current selections.	目前的選取找不到投影。
 No recently opened documents.	沒有最近開啟的文件。
 No released assemblies.	沒有已發行的組合件。
 No released parts.	沒有已發行的零件。
+No sheet	沒有圖頁
 No sheets to export	沒有可匯出的圖頁
 No solid parts to compute a center of mass for.	沒有可計算質心的實體零件。
 No tables available.	沒有可用的表格。
@@ -1436,6 +1460,8 @@ Only its properties have changed since its last revision. Your company's policy 
 Only parts and surfaces can be converted to sheet metal	只能將零件和曲面轉換為鈑金
 Only planar faces, planes and mate connectors can be used to trim	只能用平的面、平面和結合連接器修剪
 Only planar guides are valid for Normal/Tangent to guide continuity.	只有平面導引可用於垂直或相切於導引的連續性。
+Only planar profiles are valid for Normal/Tangent to profile end condition.	終止條件「垂直於輪廓」/「與輪廓相切」僅支援平面輪廓。
+Only planar profiles are valid for Normal/Tangent to profile start condition.	起始條件「垂直於輪廓」/「與輪廓相切」僅支援平面輪廓。
 Only regular bends can be unfolded (not hems or rolled walls)	只能展開一般彎折（不含摺邊和捲曲壁）
 Only sketch and face edges can be used for normal and tangent ruled surface.	垂直和相切的直紋曲面只能使用草圖邊線和面的邊線。
 Only straight edges can be changed yet	目前只能變更直線邊線
@@ -1562,6 +1588,7 @@ Printing	列印
 Processor	處理器
 Profile (Line)	線輪廓度
 Profile (Surface)	面輪廓度
+Profile 1 must bound a wall of the merge scope	輪廓 1 必須是合併範圍中某個壁的邊界
 Profile created	已建立輪廓
 Profile selected	已選取輪廓
 Profile style	輪廓樣式
@@ -1656,6 +1683,7 @@ Repeat sketch geometry in one or two straight directions. Set the distance and t
 Replace	取代
 Replace...	取代...
 Replicate annotations	仿製註記
+Replicate needs a seed mate on a face or edge with analytic geometry	「仿製」需要來源結合位於具有解析幾何的面或邊線上
 Replicate region	仿製區域
 Required for action Submit	「提交」動作必填
 Reset columns	重設欄
@@ -1831,6 +1859,8 @@ Select at least two profiles, a closed guide curve or a closed path.	選取至�
 Select closed profile	選取封閉輪廓
 Select curves from a single sketch	選取單一草圖中的曲線
 Select curves or faces	選取曲線或面
+Select direction for end profile tangency.	選取終止輪廓相切的方向。
+Select direction for start profile tangency.	選取起始輪廓相切的方向。
 Select edges in a view to change linestyle	在視圖中選取要變更線條樣式的邊線
 Select edges in a view to show/hide	在視圖中選取要顯示/隱藏的邊線
 Select edges or faces to define the path of the thin wall.	請選取邊線或面以定義薄壁的路徑。
@@ -2094,6 +2124,7 @@ Surface finish	表面加工
 Surface finish symbols	表面加工符號
 Swap parts or subassemblies in this assembly for another one.	將此組合件中的零件或次組合件換成另一個。
 Sweep path curves are not all connected.	掃掠路徑的曲線未全部相連。
+Swept profile blends are supported when the spine is parallel to straight blended edges	僅當脊柱與混合的直邊線平行時，才支援掃出輪廓混合
 Switch sheet	切換圖頁
 Switch to BOM	切換至材料表
 Switch to Custom tables : __name__	切換到自訂表格：__name__
@@ -2139,6 +2170,8 @@ The Release candidate is discarded. Its items go back to the state they had befo
 The Variable Studio with these tolerances was deleted	包含這些公差的 Variable Studio 已刪除
 The bend could not be removed	無法移除彎折
 The bend region could not be found	找不到彎折區域
+The bend region could not be separated from its walls	無法將彎折區域與其壁分離
+The bend's end section could not be found	找不到彎折的終止截面
 The copied instances come from another document.	複製的實例來自另一個文件。
 The corner break is larger than the corner's sides	尖角倒鈍大於轉角的邊
 The corner relief would split the part	轉角離隙會將零件分割
@@ -2146,17 +2179,22 @@ The countersink's angle and hole must be positive	錐坑的角度和孔徑必須
 The document version defining this table could not be opened	無法開啟定義此表格的文件版本
 The edge must be on a planar side face	該邊線必須位於平的側面上
 The edges are parallel	邊線互相平行
+The end magnitude can't be zero	結束量值不能為零
 The extrude does not reach its end surface	擠出未到達終止曲面
 The face has no boundary	該面沒有邊界
+The face's boundary could not be offset	無法偏移面的邊界
 The feature list is not available	特徵清單無法使用
 The file can't be read	無法讀取檔案
 The file is empty	檔案是空的
+The first row must name the Category, Name and Density columns	第一列必須包含 Category、Name 和 Density 欄名
+The form has no such tool	該成形沒有此工具
 The form's angle and radii must be positive	成形的角度和半徑必須為正值
 The frame profile isn't in the library.	框架輪廓不在資料庫中。
 The given faces do not have isoclines for the given direction and angle.	指定的面在指定的方向和角度下沒有等傾線。
 The image file is empty	影像檔是空的
 The image is empty	影像是空的
 The image no longer exists	影像已不存在
+The imported file is not available: __path__	匯入的檔案無法使用：__path__
 The jog angle must be smaller than 180°	凸折角度必須小於 180°
 The joint is already a rip	該接合已是裂口
 The knockout is too small for its bridges	敲落孔相對其連接橋過小
@@ -2171,8 +2209,10 @@ The other document's Part Studio has no parts (or could not be read).	另一文�
 The parent section is not available	父剖面無法使用
 The part could not be copied	無法複製零件
 The profile is not on a view	輪廓不在視圖上
+The profiles have __first__ and __second__ corners; the ruled sheet metal loft needs the same number of segments in both	兩個輪廓分別有 __first__ 和 __second__ 個角；直紋鈑金疊層拉伸要求兩者的線段數相同
 The profiles need at least one segment	輪廓至少需要一條線段
 The projection follows the drawing's standard: third angle projection in ANSI, first angle projection in ISO.	投影遵循工程圖的標準：ANSI 為第三角投影，ISO 為第一角投影。
+The refolded part is not connected	重新摺疊的零件未連成一體
 The relief would split the part	離隙會將零件分割
 The revision list must have at least __count__ revisions.	修訂清單必須至少包含 __count__ 個修訂版。
 The rip corner is degenerate	裂口的轉角已退化
@@ -2189,6 +2229,8 @@ The selection contains no frame parts	所選內容不包含框架零件
 The side face at the edge must be perpendicular to the wall	邊線處的側面必須垂直於壁
 The sketches cannot be parallel.	草圖不能平行。
 The source Part Studio could not be regenerated (a circular reference)	無法重新產生來源 Part Studio（循環參考）
+The source Part Studio has no mate connector named "__name__"	來源 Part Studio 中沒有名為「__name__」的結合連接器
+The start magnitude can't be zero	開始量值不能為零
 The start point lies on the helix axis	起點位於螺旋線軸上
 The style you choose replaces the one from the drawing properties.	您選擇的樣式將取代工程圖屬性中的樣式。
 The table lists every datum and datum target in the drawing by name.	表格按名稱列出工程圖中的所有基準和基準目標。
@@ -2200,11 +2242,14 @@ The themes folder can't be opened: __reason__	無法開啟主題資料夾：__re
 The themes folder can't be opened: there isn't enough free disk space.	無法開啟主題資料夾：磁碟可用空間不足。
 The themes folder can't be opened: you don't have permission to write there.	無法開啟主題資料夾：您沒有寫入權限。
 The thickness must be positive	厚度必須為正值
+The unfolded part is not connected	展開的零件未連成一體
+The unfolded strip's start section could not be found	找不到展開條帶的起始截面
 The view cannot be computed	無法計算該視圖
 The view has no source	該視圖沒有來源
 The view's source is not available	視圖的來源無法使用
 The wall face must be planar	壁的面必須是平面
 The walls must meet in a sharp corner to rip	要製作裂口，壁必須在銳角處相接
+The wrap anchor directions are invalid	包覆的錨點方向無效
 There are no other Variable Studios in this document.	此文件中沒有其他 Variable Studio。
 There is a mistake in the theme	主題中有錯誤：
 There is nothing to export.	沒有可匯出的內容。
@@ -2293,6 +2338,7 @@ Undo failed: __error__	復原失敗：__error__
 Undo to remove instances	復原以移除實例
 Unfilled	空心
 Units and precision	單位和精度
+Unknown library form	未知的資料庫成形
 Unlocked	已解除鎖定
 Unmerge	取消合併
 Unmerge cells	取消合併儲存格
@@ -2302,6 +2348,7 @@ Unspecified	未指定
 Unsplit cut list table	取消分割切割清單表格
 Unsplit hole table	取消分割鑽孔表格
 Unsplit table	取消分割表格
+Unsupported import format .__extension__	不支援的匯入格式 .__extension__
 Unsuppress alignment with parent	取消抑制與父視圖的對齊
 Up	向上
 Up bend lines	向上彎折線
@@ -2436,6 +2483,7 @@ __free__ free of __total__ (__folder__)	可用 __free__，共 __total__（__fold
 __itemName__ is not used in any versions.	__itemName__ 未在任何版本中使用。
 __label__ (Drawing)	__label__（工程圖）
 __label__ (drawing)	__label__（工程圖）
+__label__ are not supported yet	尚不支援__label__
 __label__ patterns	__label__ 圖樣
 __label__: This field cannot be empty	__label__: 此欄位不能空白
 __n__ change since the last version.	自上一個版本以來有 __n__ 項變更。
@@ -2451,15 +2499,20 @@ __name__ (Suppressed with expression)	__name__（已透過運算式抑制）
 __name__ (Suppressed)	__name__（已抑制）
 __name__ (all parts)	__name__（所有零件）
 __name__ In progress __version__	__name__ 進行中 __version__
+__name__ can't be re-applied	無法重新套用 __name__
 __name__ copied.	已複製 __name__。
 __name__ could not be updated: __error__	無法更新 __name__：__error__
 __name__ has been permanently deleted.	__name__ 已永久刪除。
 __name__ has been restored.	__name__ 已還原。
 __name__ has been sent to the trash and will be automatically deleted after 30 days.	__name__ 已移至資源回收筒，30 天後將自動刪除。
 __name__ has limits	__name__ 具有限制
+__name__ has no parallel faces of a constant thickness	__name__ 沒有厚度固定的平行面
+__name__ has no sheet walls	__name__ 沒有鈑金壁
 __name__ has warning: __warning__	__name__ 有警告：__warning__
 __name__ is already up to date with __source__.	__name__ 已與 __source__ 保持最新。
 __name__ is inactive: __reason__.	__name__ 未啟用：__reason__。
+__name__ is no longer an active sheet metal model (Finish sheet metal model was applied)	__name__ 不再是作用中的鈑金模型（已套用「完成鈑金模型」）
+__name__ is not a sheet metal part; select geometry of an active sheet metal model	__name__ 不是鈑金零件；請選取作用中鈑金模型的幾何
 __name__ is not configured.	__name__ 未設定組態。
 __name__ pasted.	已貼上 __name__。
 __name__ release candidate is saved in your release drafts.	發行候選 __name__ 已儲存至您的發行草稿中。
@@ -2512,10 +2565,13 @@ number	數字
 of this document to make this material library available for use.	此文件，讓此材料庫可供使用。
 required?	是否需要？
 standard library imports	標準程式庫匯入
+the Add before it failed	前面的「加入」失敗
 the dimension doesn't lie in that plane	該尺寸不在該平面內
 the file contains no supported 2D geometry	檔案不含支援的 2D 幾何圖形
 the file data is damaged	檔案資料已損毀
 the folder no longer exists.	資料夾已不存在。
+the part isn't in its Part Studio	該零件不在其 Part Studio 中
+the rounds with their mitres aren't one valid solid	圓角與其斜接未形成一個有效實體
 there isn't enough free disk space.	磁碟可用空間不足。
 those entities don't make that dimension	這些圖元無法構成該尺寸
 to navigate	導覽

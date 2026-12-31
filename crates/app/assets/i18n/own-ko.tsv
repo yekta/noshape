@@ -37,6 +37,7 @@ A Portrait	A 세로
 A banner says when an update is ready; it is installed when you restart Noshape.	업데이트가 준비되면 배너로 알려 줍니다. Noshape를 다시 시작하면 설치됩니다.
 A boundary edge can have only one type of continuity constraint.	경계 모서리에는 한 가지 연속성 구속만 지정할 수 있습니다.
 A composite part needs at least one body	합성 파트에는 바디가 하나 이상 필요합니다
+A custom table must return a Table or TableArray, not __value__	사용자 정의 테이블은 __value__이(가) 아니라 Table 또는 TableArray를 반환해야 합니다
 A cutting line can have jogs.	절단선에는 조그를 넣을 수 있습니다.
 A document named "__name__" already exists in this folder	이름이 "__name__"인 문서가 이 폴더에 이미 있음
 A face boundary is not closed	면의 경계가 닫혀 있지 않습니다
@@ -53,13 +54,21 @@ A property named "__name__" already exists.	이름이 "__name__"인 속성이 �
 A protected workspace can't be edited directly. Changes come in from another workspace by merging:	보호된 작업공간은 직접 편집할 수 없습니다. 변경 내용은 다른 작업공간에서 병합됩니다:
 A relation needs two different mates	릴레이션에는 서로 다른 메이트 두 개가 필요합니다
 A section view can only move together with its parent view	단면도는 상위 뷰와 함께만 이동할 수 있습니다
+A selected edge no longer exists	선택한 모서리가 더 이상 존재하지 않습니다
+A selected face no longer exists	선택한 면이 더 이상 존재하지 않습니다
 A selected location no longer exists	선택한 위치가 더 이상 존재하지 않습니다
+A selected mate connector no longer exists	선택한 메이트 커넥터가 더 이상 존재하지 않습니다
 A selected normal no longer exists	선택한 법선이 더 이상 존재하지 않습니다
+A selected part no longer exists	선택한 파트가 더 이상 존재하지 않습니다
+A selected plane no longer exists	선택한 평면이 더 이상 존재하지 않습니다
+A selected sketch entity no longer exists	선택한 스케치 요소가 더 이상 존재하지 않습니다
 A selected sketch no longer exists	선택한 스케치가 더 이상 존재하지 않습니다
 A selected sketch region no longer exists	선택한 스케치 영역이 더 이상 존재하지 않습니다
+A selected vertex no longer exists	선택한 꼭지점이 더 이상 존재하지 않습니다
 A software renderer: drawing is slow. Install your graphics card's driver.	소프트웨어 렌더러라서 화면 표시가 느립니다. 그래픽 카드 드라이버를 설치하세요.
 A spline needs at least two points	스플라인에는 점이 두 개 이상 필요합니다
 A target scope must be selected.	대상 범위를 선택해야 합니다.
+A tessellated loft needs at least two matched points	테셀레이션된 로프트에는 일치하는 점이 두 개 이상 필요합니다
 A variable named "__name__" already exists. The variable was not overwritten.	이름이 "__name__"인 변수가 이미 있습니다. 변수를 덮어쓰지 않았습니다.
 A4 Portrait	A4 세로
 AEC 8 x 16 Block elev	AEC 블록 8 x 16
@@ -455,6 +464,7 @@ Connected agents can use Noshape through its MCP server (noshape mcp): ask them 
 Connecting lines	연결선
 Construction geometry	보조 지오메트리
 Content row text	내용 행 텍스트
+Control point index __index__ is too large (the curve has __count__ control points)	제어점 인덱스 __index__이(가) 너무 큽니다(곡선의 제어점은 __count__개입니다)
 Controls how softly light wraps around the parts.	빛이 파트를 얼마나 부드럽게 감싸는지 조정합니다.
 Controls the intensity of the shadow under the parts.	파트 아래 그림자의 강도를 조정합니다.
 Controls the intensity of the soft shadow under the parts.	파트 아래 부드러운 그림자의 강도를 조절합니다.
@@ -592,6 +602,7 @@ Decal is not on target face.	데칼이 대상 면 위에 있지 않습니다.
 December	12월
 Decimal	소수
 Deg __degree__	차수 __degree__
+Degenerate tool geometry	도구 지오메트리가 퇴화되었습니다
 Degree per second	도 매 초
 Degrees	도
 Delete break	파단 삭제
@@ -612,6 +623,7 @@ Density: __density__	밀도: __density__
 Depth of section cut	단면 절단 깊이
 Depth, tapped depth, tap clearance, and pitch are inconsistent.	깊이, 탭 깊이, 탭 여유, 피치가 서로 맞지 않습니다.
 Depth: up to the selected point	깊이: 선택한 점까지
+Derived parts are not available in this context	이 컨텍스트에서는 파생된 파트를 사용할 수 없습니다
 Describe your document here, or leave notes for others. You can use Markdown.	여기에 문서를 설명하거나 다른 사람을 위한 메모를 남기세요. Markdown을 사용할 수 있습니다.
 Design a new part inside this assembly, with the parts around it as a reference.	주변 파트를 참조하여 이 어셈블리 안에서 새 파트를 설계합니다.
 Detail	상세
@@ -810,6 +822,8 @@ Extended lines	연장선
 Extension past line	선 너머 연장
 Face appearance __number__	면 모양 __number__
 Face blend between faces that don't share an edge is not supported yet	모서리를 공유하지 않는 면 사이의 면 블렌드는 아직 지원되지 않습니다
+Facet __index__ is degenerate	패싯 __index__이(가) 퇴화되었습니다
+Facet __index__ is not planar; the ruled sheet metal loft needs matching segments that span planar facets	패싯 __index__이(가) 평면이 아닙니다. 룰드 금속 판재 로프트에는 평면 패싯을 이루는 대응 세그먼트가 필요합니다
 Failed to blend faces.	면을 블렌드하지 못했습니다.
 Failed to chamfer selections.	선택 항목에 챔퍼를 만들지 못했습니다.
 Failed to create jog transition area.	조그의 전이 영역을 만들지 못했습니다.
@@ -898,6 +912,7 @@ Form down	성형 아래로
 Form must be tagged with at least one part to add or remove.	폼에는 추가하거나 제거할 파트가 하나 이상 태그되어 있어야 합니다.
 Form parts to add and remove must intersect sheet metal part and cannot cut side walls, rolled walls, rips, joints, or corners.	추가하고 제거할 폼 파트는 판금 파트와 교차해야 하며 측벽, 롤링 벽, 립, 조인트, 코너를 자를 수 없습니다.
 Form tear	성형 찢기
+Form tools are not available in this context	이 컨텍스트에서는 형태 도구를 사용할 수 없습니다
 Form up	성형 위로
 Format cells	셀 서식
 Format painter: select the destinations, then the checkmark	서식 복사: 대상을 선택한 다음 확인 표시 클릭
@@ -1023,6 +1038,7 @@ Inches	인치
 Inches (Drawing)	인치(도면)
 Inches fractional	인치(분수)
 Include border	경계 포함
+Incorrect input for tool type.	도구 유형에 대한 입력이 잘못되었습니다.
 Indicator	표시기
 Indicator arrowhead	표시기 화살촉
 Indicator lines	표시기 선
@@ -1056,6 +1072,8 @@ Instance is suppressed	인스턴스가 억제되었습니다
 Instance no longer exists	인스턴스가 더 이상 존재하지 않습니다
 Instance property	인스턴스 속성
 Insulation	단열재
+Invalid B-spline curve	잘못된 B-스플라인 곡선
+Invalid B-spline surface	잘못된 B-스플라인 곡면
 Invalid angle	잘못된 각도
 Invalid count: __text__	잘못된 개수: __text__
 Invalid custom feature type	사용자 지정 피처 유형이 잘못되었습니다
@@ -1258,6 +1276,7 @@ Mirror strategy…	대칭 복사 전략…
 Missing default tolerances	기본 공차 없음
 Missing entity of __name__	__name__의 엔티티 누락
 Missing mate connector of __name__	__name__의 메이트 커넥터 누락
+Missing value for __name__	__name__의 값이 없습니다
 Mo	월
 Model	모델
 Model:	모델:
@@ -1265,6 +1284,10 @@ Move a profile along a path to add or remove material. The profile can twist or 
 Move annotation	주석 이동
 Move away from the parent view and click to place (Esc to finish)	상위 뷰에서 멀리 이동하여 클릭으로 배치(Esc로 완료)
 Move boundary currently supports Blind moves of curved surfaces only	경계 이동은 현재 굽은 곡면에서 단방향만 지원합니다
+Move boundary currently supports Blind, Up to face and Up to vertex only	경계 이동은 현재 단방향, 면까지, 꼭지점까지만 지원합니다
+Move boundary currently supports Up to face and Up to vertex on picked straight edges only	경계 이동의 면까지와 꼭지점까지는 현재 선택한 직선 모서리에서만 지원됩니다
+Move boundary currently supports Up to part with a solid target only	경계 이동의 파트까지는 현재 솔리드 대상에서만 지원됩니다
+Move boundary currently supports an offset from planar target faces only	경계 이동은 현재 평면 대상 면에서의 오프셋만 지원합니다
 Move boundary currently supports single-face surfaces only	경계 이동은 현재 면이 하나인 곡면만 지원합니다
 Move break	파단 이동
 Move by grip	그립으로 이동
@@ -1360,6 +1383,7 @@ No projections found with current selections.	현재 선택 항목으로 투영�
 No recently opened documents.	최근에 연 문서가 없습니다.
 No released assemblies.	릴리즈된 어셈블리가 없습니다.
 No released parts.	릴리즈된 파트가 없습니다.
+No sheet	시트가 없습니다
 No sheets to export	내보낼 시트가 없습니다
 No solid parts to compute a center of mass for.	질량 중심을 계산할 솔리드 파트가 없습니다.
 No tables available.	사용 가능한 테이블이 없습니다.
@@ -1434,6 +1458,8 @@ Only its properties have changed since its last revision. Your company's policy 
 Only parts and surfaces can be converted to sheet metal	파트와 곡면만 판금으로 변환할 수 있습니다
 Only planar faces, planes and mate connectors can be used to trim	평평한 면, 평면, 메이트 커넥터만 자르기에 사용할 수 있습니다
 Only planar guides are valid for Normal/Tangent to guide continuity.	가이드에 수직 또는 접선인 연속성에는 평면 가이드만 사용할 수 있습니다.
+Only planar profiles are valid for Normal/Tangent to profile end condition.	끝 조건 프로파일에 수직/프로파일로 접선에는 평면 프로파일만 사용할 수 있습니다.
+Only planar profiles are valid for Normal/Tangent to profile start condition.	시작 조건 프로파일에 수직/프로파일로 접선에는 평면 프로파일만 사용할 수 있습니다.
 Only regular bends can be unfolded (not hems or rolled walls)	일반 벤드만 펼칠 수 있습니다(둘러싸기나 롤링 벽은 제외)
 Only sketch and face edges can be used for normal and tangent ruled surface.	수직 및 접선 룰드 곡면에는 스케치와 면의 모서리만 사용할 수 있습니다.
 Only straight edges can be changed yet	아직 직선 모서리만 변경할 수 있습니다
@@ -1559,6 +1585,7 @@ Printing	인쇄
 Processor	프로세서
 Profile (Line)	선의 윤곽도
 Profile (Surface)	면의 윤곽도
+Profile 1 must bound a wall of the merge scope	프로파일 1은 병합 파트 선택에 있는 벽의 경계여야 합니다
 Profile created	프로파일 생성됨
 Profile selected	프로파일 선택됨
 Profile style	프로파일 스타일
@@ -1653,6 +1680,7 @@ Repeat sketch geometry in one or two straight directions. Set the distance and t
 Replace	바꾸기
 Replace...	바꾸기...
 Replicate annotations	주석 복제
+Replicate needs a seed mate on a face or edge with analytic geometry	복제에는 해석적 지오메트리의 면이나 모서리에 있는 원본 메이트가 필요합니다
 Replicate region	영역 복제
 Required for action Submit	제출 작업에 필요함
 Reset columns	열 재설정
@@ -1828,6 +1856,8 @@ Select at least two profiles, a closed guide curve or a closed path.	둘 이상�
 Select closed profile	닫힌 프로파일 선택
 Select curves from a single sketch	하나의 스케치에서 곡선을 선택하세요
 Select curves or faces	곡선 또는 면 선택
+Select direction for end profile tangency.	끝 프로파일의 접선 방향을 선택하십시오.
+Select direction for start profile tangency.	시작 프로파일의 접선 방향을 선택하십시오.
 Select edges in a view to change linestyle	선 스타일을 변경할 모서리를 뷰에서 선택
 Select edges in a view to show/hide	뷰에서 표시하거나 숨길 모서리 선택
 Select edges or faces to define the path of the thin wall.	얇은 벽의 경로를 정의할 모서리나 면을 선택하세요.
@@ -2092,6 +2122,7 @@ Surface finish	표면 거칠기
 Surface finish symbols	면 마감 기호
 Swap parts or subassemblies in this assembly for another one.	이 어셈블리의 파트나 서브 어셈블리를 다른 것으로 교체합니다.
 Sweep path curves are not all connected.	스윕 경로의 곡선이 모두 연결되어 있지 않습니다.
+Swept profile blends are supported when the spine is parallel to straight blended edges	스윕된 프로파일 블렌드는 스파인이 블렌드할 직선 모서리와 평행할 때 지원됩니다
 Switch sheet	시트 전환
 Switch to BOM	BOM으로 전환
 Switch to Custom tables : __name__	사용자 지정 테이블로 전환: __name__
@@ -2138,6 +2169,8 @@ The Release candidate is discarded. Its items go back to the state they had befo
 The Variable Studio with these tolerances was deleted	이 공차가 있는 Variable Studio가 삭제되었습니다
 The bend could not be removed	벤드를 제거하지 못했습니다
 The bend region could not be found	벤드 영역을 찾지 못했습니다
+The bend region could not be separated from its walls	벤드 영역을 벽에서 분리할 수 없습니다
+The bend's end section could not be found	벤드의 끝 단면을 찾을 수 없습니다
 The copied instances come from another document.	복사한 인스턴스는 다른 문서에서 가져온 것입니다.
 The corner break is larger than the corner's sides	코너 분리가 코너의 변보다 큽니다
 The corner relief would split the part	코너 릴리프로 인해 파트가 분할됩니다
@@ -2145,17 +2178,22 @@ The countersink's angle and hole must be positive	카운터싱크의 각도와 �
 The document version defining this table could not be opened	이 테이블을 정의하는 문서 버전을 열 수 없습니다
 The edge must be on a planar side face	모서리는 평평한 측면에 있어야 합니다
 The edges are parallel	모서리가 평행합니다
+The end magnitude can't be zero	끝 규모는 0일 수 없습니다
 The extrude does not reach its end surface	돌출이 끝 면에 닿지 않습니다
 The face has no boundary	면에 경계가 없습니다
+The face's boundary could not be offset	면의 경계를 오프셋할 수 없습니다
 The feature list is not available	피처 목록을 사용할 수 없습니다
 The file can't be read	파일을 읽을 수 없습니다
 The file is empty	파일이 비어 있습니다
+The first row must name the Category, Name and Density columns	첫 번째 행에 Category, Name, Density 열 이름이 있어야 합니다
+The form has no such tool	형태에 해당 도구가 없습니다
 The form's angle and radii must be positive	폼의 각도와 반지름은 양수여야 합니다
 The frame profile isn't in the library.	프레임 프로파일이 라이브러리에 없습니다.
 The given faces do not have isoclines for the given direction and angle.	지정한 방향과 각도에서는 지정한 면에 등경사선이 없습니다.
 The image file is empty	이미지 파일이 비어 있습니다
 The image is empty	이미지가 비어 있음
 The image no longer exists	이미지가 더 이상 존재하지 않습니다
+The imported file is not available: __path__	가져온 파일을 사용할 수 없습니다: __path__
 The jog angle must be smaller than 180°	조그 각도는 180°보다 작아야 합니다
 The joint is already a rip	조인트가 이미 립입니다
 The knockout is too small for its bridges	녹아웃이 브리지에 비해 너무 작습니다
@@ -2170,8 +2208,10 @@ The other document's Part Studio has no parts (or could not be read).	다른 문
 The parent section is not available	상위 단면을 사용할 수 없습니다
 The part could not be copied	파트를 복사하지 못했습니다
 The profile is not on a view	프로파일이 뷰 위에 없습니다
+The profiles have __first__ and __second__ corners; the ruled sheet metal loft needs the same number of segments in both	프로파일의 코너 수가 __first__개와 __second__개입니다. 룰드 금속 판재 로프트에는 양쪽의 세그먼트 수가 같아야 합니다
 The profiles need at least one segment	프로파일에는 세그먼트가 하나 이상 필요합니다
 The projection follows the drawing's standard: third angle projection in ANSI, first angle projection in ISO.	투영은 도면의 표준을 따릅니다. ANSI는 제3각법, ISO는 제1각법입니다.
+The refolded part is not connected	다시 접은 파트가 연결되어 있지 않습니다
 The relief would split the part	릴리프로 인해 파트가 분할됩니다
 The revision list must have at least __count__ revisions.	개정 목록에는 개정이 __count__개 이상 있어야 합니다.
 The rip corner is degenerate	립 코너가 퇴화되었습니다
@@ -2188,6 +2228,8 @@ The selection contains no frame parts	선택 항목에 프레임 파트가 없�
 The side face at the edge must be perpendicular to the wall	모서리의 측면은 벽에 수직이어야 합니다
 The sketches cannot be parallel.	스케치는 평행할 수 없습니다.
 The source Part Studio could not be regenerated (a circular reference)	원본 Part Studio를 재생성하지 못했습니다(순환 참조)
+The source Part Studio has no mate connector named "__name__"	원본 Part Studio에 이름이 "__name__"인 메이트 커넥터가 없습니다
+The start magnitude can't be zero	시작 규모는 0일 수 없습니다
 The start point lies on the helix axis	시작점이 나선 축 위에 있습니다
 The style you choose replaces the one from the drawing properties.	선택한 스타일이 도면 속성의 스타일을 대신합니다.
 The table lists every datum and datum target in the drawing by name.	테이블에는 도면의 모든 데이텀과 데이텀 대상이 이름순으로 표시됩니다.
@@ -2199,11 +2241,14 @@ The themes folder can't be opened: __reason__	테마 폴더를 열 수 없습니
 The themes folder can't be opened: there isn't enough free disk space.	테마 폴더를 열 수 없습니다: 디스크 여유 공간이 부족합니다.
 The themes folder can't be opened: you don't have permission to write there.	테마 폴더를 열 수 없습니다: 쓰기 권한이 없습니다.
 The thickness must be positive	두께는 양수여야 합니다
+The unfolded part is not connected	펼친 파트가 연결되어 있지 않습니다
+The unfolded strip's start section could not be found	펼친 띠의 시작 단면을 찾을 수 없습니다
 The view cannot be computed	뷰를 계산할 수 없습니다
 The view has no source	뷰에 원본이 없습니다
 The view's source is not available	뷰의 원본을 사용할 수 없습니다
 The wall face must be planar	벽 면은 평면이어야 합니다
 The walls must meet in a sharp corner to rip	립을 만들려면 벽이 날카로운 코너에서 만나야 합니다
+The wrap anchor directions are invalid	둘러싸기의 앵커 방향이 잘못되었습니다
 There are no other Variable Studios in this document.	이 문서에 다른 Variable Studio가 없습니다.
 There is a mistake in the theme	테마에 오류가 있습니다:
 There is nothing to export.	내보낼 항목이 없습니다.
@@ -2292,6 +2337,7 @@ Undo failed: __error__	실행 취소 실패: __error__
 Undo to remove instances	부품을 제거하려면 실행 취소
 Unfilled	채우지 않음
 Units and precision	단위 및 정밀도
+Unknown library form	알 수 없는 라이브러리 형태
 Unlocked	잠금 해제됨
 Unmerge	병합 해제
 Unmerge cells	셀 병합 해제
@@ -2301,6 +2347,7 @@ Unspecified	지정 안 함
 Unsplit cut list table	절단 목록 테이블 분할 해제
 Unsplit hole table	홀 테이블 분할 해제
 Unsplit table	테이블 분할 해제
+Unsupported import format .__extension__	지원되지 않는 가져오기 형식 .__extension__
 Unsuppress alignment with parent	상위 뷰와의 정렬 억제 해제
 Up	위로
 Up bend lines	위쪽 벤드 선
@@ -2435,6 +2482,7 @@ __free__ free of __total__ (__folder__)	__total__ 중 __free__ 사용 가능(__f
 __itemName__ is not used in any versions.	__itemName__은(는) 어떤 버전에서도 사용되지 않습니다.
 __label__ (Drawing)	__label__(도면)
 __label__ (drawing)	__label__(도면)
+__label__ are not supported yet	__label__은(는) 아직 지원되지 않습니다
 __label__ patterns	__label__ 패턴
 __label__: This field cannot be empty	__label__: 이 필드는 비워 둘 수 없습니다
 __n__ change since the last version.	마지막 버전 이후 변경 사항 __n__개.
@@ -2450,15 +2498,20 @@ __name__ (Suppressed with expression)	__name__ (식으로 억제됨)
 __name__ (Suppressed)	__name__ (억제됨)
 __name__ (all parts)	__name__(모든 파트)
 __name__ In progress __version__	__name__ 진행 중 __version__
+__name__ can't be re-applied	__name__을(를) 다시 적용할 수 없습니다
 __name__ copied.	__name__을(를) 복사했습니다.
 __name__ could not be updated: __error__	__name__을(를) 업데이트할 수 없음: __error__
 __name__ has been permanently deleted.	__name__을(를) 영구적으로 삭제했습니다.
 __name__ has been restored.	__name__을(를) 복원했습니다.
 __name__ has been sent to the trash and will be automatically deleted after 30 days.	__name__을(를) 휴지통으로 보냈습니다. 30일 후 자동으로 삭제됩니다.
 __name__ has limits	__name__에 한계가 있음
+__name__ has no parallel faces of a constant thickness	__name__에 두께가 일정한 평행 면이 없습니다
+__name__ has no sheet walls	__name__에 판재 벽이 없습니다
 __name__ has warning: __warning__	__name__에 경고가 있음: __warning__
 __name__ is already up to date with __source__.	__name__은(는) 이미 __source__의 최신 상태입니다.
 __name__ is inactive: __reason__.	__name__이(가) 비활성 상태입니다: __reason__.
+__name__ is no longer an active sheet metal model (Finish sheet metal model was applied)	__name__은(는) 더 이상 활성 금속 판재 모델이 아닙니다(금속 판재 모델 마감이 적용됨)
+__name__ is not a sheet metal part; select geometry of an active sheet metal model	__name__은(는) 금속 판재 파트가 아닙니다. 활성 금속 판재 모델의 지오메트리를 선택하십시오
 __name__ is not configured.	__name__이(가) 구성되지 않았습니다.
 __name__ pasted.	__name__을(를) 붙여넣었습니다.
 __name__ release candidate is saved in your release drafts.	릴리스 후보자 __name__이(가) 릴리스 초안에 저장되었습니다.
@@ -2510,10 +2563,13 @@ not installed (__path__ starts another Noshape)	설치되지 않음(__path__이(
 number	숫자
 required?	필요?
 standard library imports	표준 라이브러리 가져오기
+the Add before it failed	이전의 추가 작업이 실패했습니다
 the dimension doesn't lie in that plane	치수가 해당 평면에 있지 않습니다
 the file contains no supported 2D geometry	파일에 지원되는 2D 형상이 없습니다
 the file data is damaged	파일 데이터가 손상됨
 the folder no longer exists.	폴더가 더 이상 존재하지 않습니다.
+the part isn't in its Part Studio	파트가 해당 Part Studio에 없습니다
+the rounds with their mitres aren't one valid solid	라운드와 연귀가 하나의 유효한 솔리드를 이루지 않습니다
 there isn't enough free disk space.	디스크 여유 공간이 부족합니다.
 those entities don't make that dimension	해당 요소로는 그 치수를 만들 수 없습니다
 to navigate	탐색
