@@ -1,9 +1,9 @@
-# design: current state (2026-12-31 22:47 UTC)
+# design: current state (2026-12-31 22:58 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 0. Now (before anything below), 31 Dec 22:47
+## 0. Now (before anything below), 31 Dec 22:58
 The lead, 31 Dec: the switch stays off until the full run on spark is green (both parts), every line of 0b is closed or crossed out with a reason, and qa's run
 shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list is empty. Rebase agent/design-switch-new on main regularly.
 - **On main** (31 Dec): the dialogs' switches (e89a8b68), translated texts (3c28375b), default tolerances (cf6a2863), eight small New look fixes (f096b94c70), Feature Studio search tests (805e3e197c), 150 error messages (aedb2fd7), the charts' language test, the look constant NEW_BY_DEFAULT = false with the start screen's tests (0c5c5615f7: f914ad093b, 117bac9101 and two more), and the switch tests with Compare's, the previews' and the code sheet's fixes (dce96f44c1: 030bfecace, 9800aa7b4f, 4ece0dc1d2, 9f699cc304, 08eed7d9cd). Lines for users are in
@@ -12,11 +12,10 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 
 | Branch | Worktree | Head | Run | Log | Machine |
 |---|---|---|---|---|---|
-| agent/design-roles-next: the old colour table goes, and the last looks typed into the code (0b 4, 5) | none | 724e0042 | type check and tests green on ymini2 | - | **queued** 22:09 on vibe2 |
-| agent/design-nametool, tools/theme-names.py: rewrites another branch for the new colour names, then rebases it | none | b61ab4f0 | tried on psui's stack (43 commits, no clash) and three of skasm's; look's stack clashes with main by itself first | - | **queued** 22:20. The lead tells the others once psui's rewritten stack compiles (design-names on ymini2, one/names-mac.log; branch agent/design-namestry is a throwaway) |
+| psui's stack through tools/theme-names.py (the script is on main, 2eadba280b), a throwaway to prove it compiles | design-rnext | agent/design-namestry | waits on ymini2 (design-names) | one/names-mac.log | result to the lead, who then tells the others to run it |
 | agent/design-prefswitch, the settings pages' tick boxes are switches at the line's end in New (Preferences, Company settings, Workspace protection, agent setup, custom properties; PREFERENCES-PAGE-SWITCHES) | design-callout | cbef5b1eec | green on ymini2 (tests and clippy) | one/prefsw-mac.log | pictures wait in spark's line (pid 3634013, ~/tmp/design/swpics): read each at 200 %, one light and one dark whole window to the lead, **land only after the lead's answer**, then look rebases |
 | agent/design-switch-new, New on by default | none (one/swnew.py makes it) | 873c747f9c, on main aea661a189 | its old base green 16:39 (one/swa.log) | - | not landed before the lead's word |
-| agent/design-pins, on top of design-roles-next: the Part Studio's tests, the hover matrix and the 16 click tests run in both looks | design-switch | 707c2b6338, the hover matrix's mending not yet committed | design-pinsc: all green in both looks but the hover matrix in New (31 of 290) and one of its tests in Classic on the Mac; 21 broken checks fail as they must, 4 breaks were too weak. design-pinsd on ymini: the mended tests with their pictures, better breaks | one/pinsd.log | after design-roles-next (`git rebase --onto origin/main 1192d47eb4`) |
+| agent/design-pins: the Part Studio's tests, the hover matrix and the 16 click tests run in both looks | design-switch | 707c2b6338, the hover matrix's mending not yet committed | design-pinsc: all green in both looks but the hover matrix in New (31 of 290) and one of its tests in Classic on the Mac; 21 broken checks fail as they must, 4 breaks were too weak. design-pinsd on ymini: the mended tests with their pictures, better breaks | one/pinsd.log | once green: `git rebase --onto origin/main 1192d47eb4`, then land |
 | base42, every UI test with New as the default | (sources d7cab1fa62) | - | done, **part 2 red** | one/b42p2/part2.log | part 1: 1228 pass, 3 fail, mended in 705c2bb072. Part 2 (Part Studio): 1381 pass, 269 fail: 196 of the hover matrix, 73 others |
 | base43, the Part Studio crate on spark, now with design-pins' commit and New on | ~/agents/design-rows/src-44 | 707c2b6338 | in spark's line (pid 1942463), behind qa's release runs. The failures again in New, in Classic and in New at Classic's view size; then ops' prefs. If the source doesn't compile it runs the old version | base43.out, one/base43/get.sh | answers line 6's Part Studio half |
 
@@ -27,8 +26,8 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
   switchable fault behind each changed test (breaks.tmp.list), and the test must then fail in both looks.
 - **The switch**: agent/design-switch-new (873c747f9c), one line with its tests, on today's main; `python3 one/swnew.py <base commit>` makes it again on any base
   that holds the look constant. Never landed before the lead's word. Its line for users: /root/lead-scratch/notes/new-default.draft.md.
-- **Colour table**: look's unlanded stack changes viewport.rs and analysis_tools.rs too: look rebases on ours. Whichever of this and the translations lands second has
-  conflicts: take the other side, then one/br/swap.py. Later: reshoot four Classic scenes (drw-hole-callout-palette, rel-revision-history, analysis-curve-surface, analysis-reflection).
+- **Colour table** landed (ec85344eb4). Branches with old names: `git fetch -q origin && git show origin/main:tools/theme-names.py | python3 -` instead of a rebase, once the lead
+  says so. Later: reshoot four Classic scenes (drw-hole-callout-palette, rel-revision-history, analysis-curve-surface, analysis-reflection).
 - **Own colour's limit**: exactly one of the eight automatic colours picked in a configured cell shows as the theme's in New.
 - **Translations** landed: qa's gochk/words.sh and words.py once on spark with an app that holds 3c28375b (the green one is older), with the workflow charts in German and Japanese.
 - **five.sh done** (spark, 10:47), every picture read at 200 % in light and dark, no fault: hole table in English, German, French, View properties, Where used, Publish
@@ -42,7 +41,7 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
   name in New; now the shared switch at the row's end, a dash when the parts differ. Classic keeps its boxes. Every picture read at 200 % in light and dark; four small
   faults mended on design-pins: the Properties item touched the line above, the edited corner touched a switch's name, Create selection's line was short, the Export
   notes stood 8 px left of the names. Look at those four again with the next green app that holds them.
-- **Landing order**: design-roles-next; design-pins on top of it; design-prefswitch after the lead's answer.
+- **Landing order**: design-pins; design-prefswitch after the lead's answer.
   After a rebase with conflicts: one/takebase.py, then one/br/swap.py.
 - **Lists that build only the rows in view** (lead, 31 Dec): only the feature list kept the last frame's height without drawing again. Versions and history, the variable
   table, the start screen's documents and its selection panel measure as they are painted and draw again; assembly instances and Compare's code are GPUI's own lists, which measure
@@ -50,23 +49,23 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
   feature list taller sets it off: the window, the parts list below it closed or dragged down. All are cured by the one change.
 - **Step list's other lines**: 12 (Classic's own numbers) waits until after the switch (lead, 31 Dec): Classic stays until the user or the lead says otherwise.
 
-## 0b. What still blocks New as the default (against main, 31 Dec 22:47)
-**Left: 4 and 5 (one branch), 6, 11, and the switch itself.** Seven of twelve are closed. Every line has a ticket in docs/TICKETS.md (section "design 12-31").
+## 0b. What still blocks New as the default (against main, 31 Dec 22:58)
+**Left: 6, 11, and the switch itself.** Nine of twelve are closed. Every line has a ticket in docs/TICKETS.md (section "design 12-31").
 
 | # | What | State | What closes it |
 |---|---|---|---|
 | 1 | ~~The BOM's top row is cut at the panel's narrowest~~ | closed (psui): on two lines where it doesn't fit, as live | |
 | 2 | ~~Edit appearance: changing only the transparency stores the theme's part colour~~ | closed: 4a95698ff7 on main | |
 | 3 | ~~qa's two lines: Mass properties' Face tab, a hidden part's tooltip~~ | closed: cf6a2863 on main | |
-| 4 | **The old colour table** (NEW-DEFAULT-OLD-COLOURS) | coded: gone on agent/design-roles-next, both guards green | queued as 724e0042 |
-| 5 | **Looks typed into the code** (NEW-DEFAULT-STYLE-GUARD-EMPTY) | coded: the style guard's list is empty on the same branch | with line 4 |
+| 4 | ~~The old colour table~~ (NEW-DEFAULT-OLD-COLOURS) | closed: ec85344eb4 on main | |
+| 5 | ~~Looks typed into the code~~ (NEW-DEFAULT-STYLE-GUARD-EMPTY) | closed: ec85344eb4, the style guard's list is empty | |
 | 6 | **Every UI test with New as the default** (NEW-DEFAULT-UI-TESTS) | part 1 of 2: 1228 pass, its 3 failures mended on main. Part 2 (Part Studio): 1381 pass, 269 fail, no fault of New among those sorted but two, both mended (a rename field out of its row, the feature list above); the 16 are proven, the hover matrix's last 31 are being sorted | the hover matrix green in New, design-pins landed, then one full run on spark green |
 | 7 | ~~New no slower than Classic~~ | closed: measured (NEW-DEFAULT-SPEED) | |
 | 8 | ~~Whole windows at 100 %, 125 % and 1280 x 720~~ | closed: pictures read | |
 | 9 | ~~Compare's result, print and the file previews~~ | closed: dce96f44c1; five changed scenes read in light and dark with green c1c0d2260b | |
 | 10 | ~~The hole callout and a drawing's two panels side by side~~ | closed (psui) | |
 | 11 | **qa's whole-app check in New, parts B to I** (NEW-DEFAULT-WHOLE-APP-CHECK) | stays with qa, after the player's fix; part F queued after its 0.4.126 work | qa's line per part, no fault that only New has |
-| 12 | **The switch** (NEW-DEFAULT-SWITCH) | ready: one constant, agent/design-switch-new, made again on any base by one/swnew.py | 4, 5, 6 and 11 closed, then the lead's word |
+| 12 | **The switch** (NEW-DEFAULT-SWITCH) | ready: one constant, agent/design-switch-new, made again on any base by one/swnew.py | 6 and 11 closed, then the lead's word |
 
 Doesn't block: the panels' widths by hand (VARIABLE-STUDIO-PANEL-RESIZE and its neighbours, psui) are in both looks.
 The step list (/root/lead-scratch/design/step5-list.md) was read line by line against main on 31 Dec: 1 to 9, 8a to 8d and 15 are done, with commits.
