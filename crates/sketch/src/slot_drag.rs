@@ -470,12 +470,13 @@ impl Sketch {
 
         let mut sk = self.clone();
         let _ = sk.move_line_with_width(cid) || sk.move_path_with_width(cid);
-        let solved = |sk: &mut Sketch| sk.solve_with(&SolveOptions { analyze: false, ..sk.dimension_edit_options(cid) }).is_solved();
-        if !solved(&mut sk) {
-            return None;
-        }
+        let placed = sk.clone();
+        // (Where they only just touch the steps get there slowly, or not at all, and take the rest of the path along a little:
+        // even an unfinished solve tells which end moves, the path is then taken from where it stood.)
+        let _ = sk.solve_with(&SolveOptions { analyze: false, ..sk.dimension_edit_options(cid) });
         let went = |sk: &Sketch, e: &(EntityId, DVec2, DVec2)| sk.point(e.0).map_or(0.0, |p| p.distance(e.1));
         let (stays, moves) = if went(&sk, &a) > went(&sk, &b) { (b, a) } else { (a, b) };
+        sk = placed;
         let (at, from) = (sk.point(stays.0)?, sk.point(moves.0)?);
         let along = (from - at).dot(moves.2);
         let reach = along * along - (from - at).length_squared() + 4.0 * half * half;
@@ -488,7 +489,9 @@ impl Sketch {
         for p in cuts {
             sk.set_point(p, (at + to) * 0.5).ok()?;
         }
-        (solved(&mut sk) && sk.point(moves.0)?.distance(to) < JOINT).then_some(sk)
+        let still = pieces.iter().flat_map(|p| sk.with_points(*p)).collect();
+        let done = sk.solve_with(&SolveOptions { analyze: false, allow_collapse: true, light: slot.curves().collect(), still, ..Default::default() }).is_solved();
+        (done && sk.point(moves.0)?.distance(to) < JOINT).then_some(sk)
     }
 
     /// A new width of a slot round an open path that has no sizes moves the path, as live does (live2 hm1228-sk-slotbreak1,
