@@ -30,15 +30,17 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-31 03:31 UTC; older history: git log of this file)
+## NOW (12-31 05:00 UTC; older history: git log of this file)
 - **On main today:** psui-dragundo 4a4f9b6b19 (then qa replays hm1228-sk-ofsdragsrc), psui-var4 bdfe7eda4e (replay hm1220-edgepick-use13-tilt), psui-edgerow 861cb4700f, psui-var3 0ef9b5fe7a (qa: hm1229-var-insketch,
   -cancel; replay hm1229-var-infield). All after 0.4.124's commit 88d3d1de71, so in 0.4.125.
 - **Lead 12-30 08:38:** message the lead only for a decision, a blocker, pictures to check, or work that is finished and queued. Progress goes in here. At most 3 worktrees.
 - **Next, each parked as parked/<branch>; a sha and one release line to the lead per landing:**
-  1. **psui-dragpanels** 169c34a447 (worktree psui-varuser), on main of 04:15 (12-31), for 0.4.126: the right panels of drawings, assemblies and Variable Studios can be dragged; the narrow window; ASM-BOM-TOP;
+  1. **psui-dragpanels** d798847930 (worktree psui-varuser), on main of 04:15 (12-31), for 0.4.126: the right panels of drawings, assemblies and Variable Studios can be dragged; the narrow window; ASM-BOM-TOP;
      DIM-POINT-ON-ORIGIN-UNLIT-AFTER-JUMP; in a narrow Configurations panel tabs and buttons cut their names (both studios, a case each at 240 px).
      Green on ymini / ymini2: variable-studio-ui, app-core, drawing-ui; assembly-ui in full (cw12) but the test under 2. dp27 (tree before the last change): the ruler found the add button touching the "?" and the panel's edge at 240 px in both studios, and Exploded views' and Named positions' buttons
      4 px lower than the "?"; fixed in 6a77e9d945. dp29 on ymini: green, clippy clean, and red without the fixes. The pictures at 200 % (12-31 04:12) are right (edges at 1201, 805, 1611 px in Classic, New and a Variable Studio) but for one thing: the link under the empty Configurations panel's words stood at the panel's edge once it wrapped. Fixed with a test (169c34a447); dp30 on ymini2 ("DP30-DONE"): green, and red without the fix: LAND without asking.
+     dp30 (04:44) found the last picture fault's cause in our gpui copy: the underline of centred text that wraps began at the box's left edge from the second line on; fixed in vendor/gpui-pre line.rs (d798847930). dp31 on ymini2
+     (out/dp31.log, "DP31-DONE"): the variable studio whole, clippy, red without it. Green → land.
      Tell the lead then: the ruler has "Configure assembly features" beside the Part Studio's button, and allows a cut name less than one letter more room per side (a check loosened, with its own test).
   2. **psui-cfgvar** 33e6a01b3d, then **psui-drwrows** 504724760c (worktree psui-cfgvar), stacked on 1: both queue after the 05:00 cut, once 1 is in. Each with a test and its ticket ticked:
      ASM-CONFIG-BOX-GROWS; ASM-VARIABLE-INPUT-NO-DIALOG; VAR-RELATED-MARK-UNTIL-CLICK; DRW-PANEL-LEFT-HATCH-WELD; the drawing tickets of qa's 12-30 list; the assembly state's `configurations` and `variables`;
@@ -53,14 +55,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
      **psui-oodconfig** 9d03e2a770 (same worktree), stacked on it, two commits: DRW-OUT-OF-DATE-CHANGE-CONFIGURATION (live's takes agree, a second change before the Update too: the other configuration as at the last Update; app and op) and
      DRW-EXPORT-OP-OUT-OF-DATE (`drawing_export` writes what the sheet shows). cw17 (03:46): both tests red without the fixes, green with them; drawing-ui 325 of 325 ran or ignored, ops 653 + 126 passed; drawing and model-data green in cw16. Clippy again at the landing.
      Release line: "Changing a view's configuration in an out-of-date drawing shows that configuration as it was at the last update, until Update."
-     **psui-varmark** 61c19c3153 (same worktree), stacked on it: a variable's row in the feature list is marked only while the pointer is over its row of the table (live2's two takes). cw18b on ymini: its tests, again without the fix, part-studio-ui in full, clippy.
+     **psui-varmark** 61c19c3153 (same worktree), stacked on it: a variable's row in the feature list is marked only while the pointer is over its row of the table (live2's two takes). cw18b on ymini: its tests, again without the fix, part-studio-ui in full, clippy. (04:38: its tests pass, two are red without it; the rest runs)
      Release line: "A variable's row in the feature list is marked only while the pointer is over the variable in the table."
      New: DRW-CONFIG-VIEW-CENTRE, asked of live2; not to be built before its answer.
      spark drw5/dr5.log ("DR5-DONE"): that tree's build and ten takes, TAKE-CONFIGURED-PROPERTIES-NAMES' four among them.
-     **psui-oodtable** 84f3da4ac9 (same worktree), stacked on it: DRW-OUT-OF-DATE-TABLE-CONFIGURATION, a custom table's own Change configuration… as at the last Update (live2's hm1231-drw-ood-cfgtable t1; a second
-     take is coming, live2 writes only if it differs), app and op. cw19 (03:58): drawing 278 passed, clippy clean; both new tests red by their own table code (`box` is a reserved word), fixed. cw20 on ymini2 (queued): both again, with and without the fix, drawing-ui and ops in full. A cut list's own isn't recorded: unchanged.
+     **psui-tableundo** 4dff4ac0bf (on main alone): DRW-CUSTOM-TABLE-EMPTY-AFTER-UNDO, a fault on main found by the next one's test: a drawing's custom table stayed empty after Undo of its deletion or of another
+     configuration, until the drawing was opened again. Release line: "Undoing the deletion or the configuration change of a drawing's custom table brings its cells back."
+     **psui-oodtable** bfe14e9e59 (worktree psui-handoff), on psui-varmark, with that fix under it: DRW-OUT-OF-DATE-TABLE-CONFIGURATION, a custom table's own Change configuration… as at the last Update (live2's
+     hm1231-drw-ood-cfgtable t1; a second take is coming, live2 writes only if it differs), app and op. cw20 (04:22): both tests red without the fix; ops 654 + 126 passed; the app's red at its Undo step = the fault above.
+     cw21 on ymini (out/cw21.log, "CW21-DONE"): both branches' tests, the undo one without its fix too, drawing-ui in full, clippy.
+     Release line: "Changing a custom table's configuration in an out-of-date drawing shows that configuration as it was at the last update, until Update."
+     **psui-oodoption** a9969f757e (worktree psui-handoff), on psui-oodtable: DRW-OUT-OF-DATE-NEW-OPTION: Change configuration… in an out-of-date drawing lists the last Update's options (live2's hm1231-drw-ood-cfgnew, one take; the list
+     after Update comes with the second), app and ops, views and custom tables. cw22 on ymini2 (out/cw22.log, "CW22-DONE").
+     Release line: "Change configuration in an out-of-date drawing lists the options as they were at the last update."
      **NEW-DEFAULT-HOLE-CALLOUT-STACK**: hcs on spark (`~/tmp/psui/hcs/hcs.log`, "HCS-DONE"; pics/light, pics/dark; starts after ppc5): Sheets and Inspection table open, the callout's palette, Note, Styles, Custom tables, at 200 %. Then tick, or fix what they show.
-     **psui-oodland** 0f6193bd9c: psui-oodconfig's two commits alone on main (lead 12-31: land now, not behind the panels); QUEUED 04:12. After it lands: rebase the stack, psui-oodconfig falls out.
+     **psui-oodland** 0f6193bd9c: psui-oodconfig's two commits alone on main (lead 12-31: land now, not behind the panels); in its check since 04:28. After it lands: rebase the stack, psui-oodconfig falls out.
   4. psui-dockquit 6f91ba275b (.github only): the Dock's Quit in the release check; tell qa of the input `dock_quit`.
   5. psui-fskeep 60dba99862: V3's run without the speed-ups ended 23:43 with SIGTERM after 527 s, most likely by vibe2's earlyoom (worked out from the numbers; its log is not readable for us). By default it ends the process it scores worst when less than 10 % of the memory (3 GB of 30, no swap) is
      free; 6.6 GB were free right after our process of 4.3 GB was gone, so 2.2 GB before; the land queue and other builds had started after our wait for 16 GB. If so, no fault of the CLI. (The stop at 11:16 left no such numbers; the same cause fits it.) To be run again
