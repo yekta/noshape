@@ -264,6 +264,19 @@ with tempfile.TemporaryDirectory() as d:
     assert [s["ours"]["on"]["sketch_point"] for s in opened[:2] + opened[5:]] == [[44.4927, 12.37], [1.5, -2], [-12, 5]], opened
     assert opened[2:5] == steps[2:5] and run.opened_values_as_live([steps[4]], live) is None, opened
 
+# A click that unfolds a drawing chooser's Part Studio (the next one is on a row in it) leaves an open one open; the last
+# pick, a click on the same row again and other takes' rows stay plain clicks.
+with tempfile.TemporaryDirectory() as d:
+    live = Path(d, "live.json")
+    live.write_text(json.dumps({"start": {"drawing": {"tab": "D"}}, "steps": []}))
+    row = lambda name: {"do": "click", "on": {"list_row": name}}
+    studio, part = row("Part Studio 1"), row("Part 1")
+    assert run.studio_unfolds_as_live([row("Part Studio 1"), {"do": "wait"}, row("Part 1")], live) == [{**studio, "unfold": True}, {"do": "wait"}, part]
+    assert run.studio_unfolds_as_live([row("Part Studio 1"), row("Part Studio 1")], live) is None
+    assert run.studio_unfolds_as_live([row("Part 1"), {"do": "click", "on": {"button": "ok"}}], live) is None
+    live.write_text(json.dumps({"start": {"drawing": None}, "steps": []}))
+    assert run.studio_unfolds_as_live([row("Part Studio 1"), row("Part 1")], live) is None
+
 # live2's scripts for the Insert dialog: the field's click with its text selected, Tab and Generate; one that only read,
 # or found no field, stays.
 with tempfile.TemporaryDirectory() as d:
