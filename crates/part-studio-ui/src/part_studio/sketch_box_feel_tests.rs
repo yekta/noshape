@@ -527,6 +527,9 @@ fn a_click_on_a_used_lines_middle_selects_the_line_not_its_use_glyph(cx: &mut Te
 /// +24..+39 from the pointer, its —■— glyph 14 x 4 at +22..+35, +27..+30.
 #[gpui::test]
 fn rectangle_on_a_line_shows_lives_point_on_curve_badge(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "rectangle_on_a_line_shows_lives_point_on_curve_badge", crate::theme::set_dark) {
+        return;
+    }
     let (window, view) = sketch_with(cx, "on-curve-badge", Tool::CornerRect);
     cx.update_window(window, |_, _, cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| { data.sketch.add_line(DVec2::new(-30., 8.) * 1e-3, DVec2::new(30., 8.) * 1e-3); }))).unwrap();
     draw(cx, window);
@@ -546,7 +549,9 @@ fn rectangle_on_a_line_shows_lives_point_on_curve_badge(cx: &mut TestAppContext)
     let rel = |p: gpui_kit::Point<gpui_kit::Pixels>| (f32::from(p.x - at.x).round(), f32::from(p.y - at.y).round());
     assert_eq!((rel(b.origin), (f32::from(b.size.width), f32::from(b.size.height))), ((19.0, 24.0), (20.0, 16.0)), "the badge's box from the pointer, live2's");
     let g = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("on-curve-glyph").expect("the —■— glyph");
-    assert_eq!((rel(g.origin), (f32::from(g.size.width), f32::from(g.size.height))), ((22.0, 27.0), (14.0, 4.0)), "the glyph from the pointer, live2's");
+    // Its square with a gap each side.
+    let gap = f32::from(noshape_ui::between(1.));
+    assert_eq!((rel(g.origin), (f32::from(g.size.width), f32::from(g.size.height))), ((23.0 - gap, 27.0), (12.0 + 2.0 * gap, 4.0)), "the glyph from the pointer, live2's");
 }
 
 /// Live2 psui-q-1211 (2c), 24 / 24 shots: at a line's midpoint Rectangle shows the same —■— badge as off it (only an end

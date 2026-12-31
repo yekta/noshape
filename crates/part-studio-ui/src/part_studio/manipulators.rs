@@ -1897,7 +1897,20 @@ mod snap_tests {
     /// Live manip-feel-1118 / dialogs extrude-06: a dragged arrow or arc is one solid blue stroke (#2c61a3), a hovered
     /// one a #134e96 outline round a #a2b9df core (live workflow 02 step 29), at rest a grey halo round a white core.
     #[test]
-    fn a_dragged_handle_is_one_solid_blue_stroke() {
+    fn a_dragged_handle_is_one_solid_stroke() {
+        if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_dragged_handle_is_one_solid_stroke", crate::theme::set_dark) {
+            return;
+        }
+        let [dragged, hovered, idle] = [(true, true), (true, false), (false, false)].map(|(hover, dragging)| handle_style(hover, dragging));
+        assert_eq!(dragged, handle_style(false, true), "dragged, whatever the pointer is over");
+        assert_eq!((dragged.0, dragged.2, dragged.3), (dragged.1, 2.0, 2.0), "one solid stroke");
+        for (look, what) in [(hovered, "hovered"), (idle, "at rest")] {
+            assert!(look.0 != look.1 && (look.2, look.3) == (4.0, 2.0), "{what}: an outline round a line: {look:?}");
+        }
+        assert!(idle.0 != hovered.0 && hovered.1 != dragged.1, "each state in its own colours");
+        if noshape_scene::view_look::new_look() {
+            return;
+        }
         let blue = crate::theme::rgb8(0x2c61a3);
         assert_eq!(handle_style(true, true), (blue, blue, 2.0, 2.0));
         assert_eq!(handle_style(false, true), (blue, blue, 2.0, 2.0));

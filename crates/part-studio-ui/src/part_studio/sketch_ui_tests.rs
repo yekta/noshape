@@ -7121,6 +7121,9 @@ fn block_part(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<P
 /// leaves alone (the bottom) as not.
 #[gpui::test]
 fn a_shelled_face_is_highlighted_as_before(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_shelled_face_is_highlighted_as_before", crate::theme::set_dark) {
+        return;
+    }
     let (window, view, top, bottom) = block_part(cx, "shell-pick");
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
@@ -7146,7 +7149,9 @@ fn a_shelled_face_is_highlighted_as_before(cx: &mut TestAppContext) {
     // Live 11-01: the removed face filled khaki at half (the opening and the rim) under its outline.
     let drawn = cx.update(|cx| view.read(cx).ui.consumed_lines.as_ref().map(|c| c.5.iter().map(|i| (matches!(i.drawable, noshape_render::Drawable::Mesh(_)), i.color[3])).collect::<Vec<_>>()));
     // (The outline twice: as drawn, and its hidden-only clone, so the face's edges show whole: qa FEEL-BEND-FACE-PICKED-LOOK.)
-    assert_eq!(drawn, Some(vec![(true, 0.47), (false, 1.0), (false, 1.0)]), "the removed face's fill, then its outline");
+    let fill = crate::theme::view().highlight.surface.a;
+    assert!(if noshape_scene::view_look::new_look() { (0.4..0.6).contains(&fill) } else { fill == 0.47 }, "about half: {fill}");
+    assert_eq!(drawn, Some(vec![(true, fill), (false, 1.0), (false, 1.0)]), "the removed face's fill, then its outline");
 }
 
 /// Live2 feature-dialogs-1119 (Lo-extrude-open.png): a shown sketch's closed rectangle is filled light grey at rest, as
@@ -7226,6 +7231,9 @@ fn an_extrudes_picked_face_is_tinted_under_its_preview(cx: &mut TestAppContext) 
 /// see-through with no edges, and shows the moved part as it is, opaque in its colour (qa FEEL-TRANSFORM-TRIAD-LOOK).
 #[gpui::test]
 fn a_transforms_old_place_is_a_light_grey_ghost(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_transforms_old_place_is_a_light_grey_ghost", crate::theme::set_dark) {
+        return;
+    }
     let (window, view, _, _) = block_part(cx, "transform-ghost");
     let body = cx.update(|cx| view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part").id.clone());
     cx.update_window(window, |_, w, cx| {
@@ -7245,7 +7253,8 @@ fn a_transforms_old_place_is_a_light_grey_ghost(cx: &mut TestAppContext) {
     let lin = crate::theme::lin;
     let near = |c: [f32; 4], want: [f32; 4], a: f32| (0..3).all(|i| (c[i] - want[i]).abs() < 1e-4) && (c[3] - a).abs() < 1e-4;
     let ghost = shown.bodies.iter().find(|b| b.id.index & (1 << 31) != 0).expect("the old place's ghost");
-    assert!(near(ghost.color, lin(0xc9ced2), 0.6) && ghost.mesh.edges.is_empty(), "the ghost light grey at 0.6 with no edges: {:?}", ghost.color);
+    let grey = if noshape_scene::view_look::new_look() { lin(crate::theme::view().part.first.hex()) } else { lin(0xc9ced2) };
+    assert!(near(ghost.color, grey, 0.6) && ghost.mesh.edges.is_empty(), "the ghost light grey at 0.6 with no edges: {:?}", ghost.color);
     let moved = shown.bodies.iter().find(|b| b.id == body).expect("the moved part");
     let own = cx.update(|cx| view.read(cx).display.bodies.iter().find(|b| b.id == body).map(|b| b.color)).expect("the part");
     assert!(moved.color == own && moved.color[3] == 1.0 && !moved.mesh.edges.is_empty(), "the moved part in its own colour, opaque, with its edges: {:?} (its own {own:?})", moved.color);
@@ -7784,6 +7793,9 @@ fn a_variable_type_list_reads_as_a_select_with_its_type_highlighted(cx: &mut Tes
 /// value in a chip over the row above, as a Variable Studio's.
 #[gpui::test]
 fn an_edited_value_greys_its_header_and_shows_its_value_above(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "an_edited_value_greys_its_header_and_shows_its_value_above", crate::theme::set_dark) {
+        return;
+    }
     let (window, view, _) = rib_variables(cx, "vt-focus-head");
     let column = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).focused_var_column(w, cx)).unwrap();
     assert_eq!(column(cx), None);
@@ -8014,6 +8026,9 @@ fn an_edge_midpoint_lights_up_its_feature(cx: &mut TestAppContext) {
 /// #ffb32e on a selected edge), on the edge or off it on the face beside it.
 #[gpui::test]
 fn a_hovered_edge_midpoint_lights_only_the_point(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_hovered_edge_midpoint_lights_only_the_point", crate::theme::set_dark) {
+        return;
+    }
     let (_window, view, top, _) = block_part(cx, "edge-mid-rest");
     let (edge, on_edge, on_face) = cx.update(|cx| {
         let v = view.read(cx);
@@ -8035,6 +8050,8 @@ fn a_hovered_edge_midpoint_lights_only_the_point(cx: &mut TestAppContext) {
     };
     let hover = &crate::theme::view().point.hover;
     let [disc, ring, centre] = [hover.disc.hex(), hover.ring.hex(), hover.center.hex()];
+    let on_selected = crate::theme::view().point.hover_on_selected.center.hex();
+    assert_ne!(on_selected, centre, "another centre on a selected edge");
     for (pick, at) in [(&on_edge, "on the edge"), (&on_face, "on the face beside it")] {
         let (lit, marker) = look(cx, pick, false);
         assert!(!lit.contains(&edge), "{at}: the edge stays dark ({lit:?})");
@@ -8042,7 +8059,7 @@ fn a_hovered_edge_midpoint_lights_only_the_point(cx: &mut TestAppContext) {
     }
     let (lit, marker) = look(cx, &on_edge, true);
     assert!(!lit.contains(&edge), "on a selected edge: not lit by the hover ({lit:?})");
-    assert_eq!(marker.last(), Some(&(0xffb32e, 5.0, false)), "on a selected edge: a solid orange centre ({marker:?})");
+    assert_eq!(marker.last(), Some(&(on_selected, 5.0, false)), "on a selected edge: a solid orange centre ({marker:?})");
 }
 
 /// A new Extrude on a part's face previews as Add from the first preview: it waits for std's editing logic (which
@@ -16223,7 +16240,10 @@ fn a_reach_lit_end_goes_dark_with_the_move_away(cx: &mut TestAppContext) {
 /// Live rb-followup 11-18 (feel rows "The bar is #b8b8b8 away from the pointer, #c8d9e2 hovered"): the rollback bar is
 /// grey, light blue-grey while the pointer is on it and grey again once it leaves.
 #[gpui::test]
-fn the_rollback_bar_is_grey_and_light_blue_grey_while_hovered(cx: &mut TestAppContext) {
+fn the_rollback_bar_is_grey_and_lights_while_hovered(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_rollback_bar_is_grey_and_lights_while_hovered", crate::theme::set_dark) {
+        return;
+    }
     let (window, view) = one_part(cx, "rb-hover");
     draw(cx, window);
     let grey = noshape_ui::role::rollback_line();
@@ -16246,7 +16266,7 @@ fn the_rollback_bar_is_grey_and_light_blue_grey_while_hovered(cx: &mut TestAppCo
     to(cx, bar.center());
     let on = lit(cx);
     to(cx, bar.center() + gpui_kit::point(px(0.), px(120.)));
-    assert_eq!((away, on, lit(cx)), (grey, gpui_kit::rgb(0xc8d9e2), grey), "the bar away, under the pointer, after it left");
+    assert_eq!((away, on, lit(cx)), (grey, blue, grey), "the bar away, under the pointer, after it left");
 }
 
 /// Live (ps-list-1119 "a hole edge hovered in the graphics"): a hovered edge lights in the graphics and tints no row of

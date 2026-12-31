@@ -881,10 +881,16 @@ pub(super) fn settled_frame(cx: &mut TestAppContext, window: AnyWindowHandle, vi
 /// point hovered an ~11–12 px disc with an #FFC685 rim, selected #FFA90A. (`NOSHAPE_TEST_OUT=<dir>` keeps the frames.)
 #[gpui::test]
 fn sketch_lines_and_points_light_as_live(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "sketch_lines_and_points_light_as_live", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
-    const HOVER: [u8; 3] = [0xFF, 0xC6, 0x85];
-    const SELECT: [u8; 3] = [0xFF, 0xA9, 0x0A];
+    let new = noshape_scene::view_look::new_look();
+    let [hover, select] = [crate::theme::view().highlight.hover, crate::theme::view().highlight.selected].map(|c| [c.rgb8()[0], c.rgb8()[1], c.rgb8()[2]]);
+    if !new {
+        assert_eq!((hover, select), ([0xFF, 0xC6, 0x85], [0xFF, 0xA9, 0x0A]), "live's own");
+    }
     let mut wrong = Vec::new();
     for scale in [1.0f32, 2.0] {
         let (window, view) = sketch_with(cx, &format!("sketch-hl-{scale}"), Tool::CornerRect);
@@ -931,27 +937,30 @@ fn sketch_lines_and_points_light_as_live(cx: &mut TestAppContext) {
         };
         pointer.move_to(cx, &view, mid);
         let (px, w) = settled_frame(cx, window, &view);
-        band(&cut(&px, w, mid + DVec2::new(20.0, 0.0), false), HOVER, "hovered", &mut wrong);
+        band(&cut(&px, w, mid + DVec2::new(20.0, 0.0), false), hover, "hovered", &mut wrong);
         pointer.click(cx, &view, mid);
         pointer.move_to(cx, &view, away);
         let (px, w) = settled_frame(cx, window, &view);
-        band(&cut(&px, w, mid + DVec2::new(20.0, 0.0), false), SELECT, "selected", &mut wrong);
+        band(&cut(&px, w, mid + DVec2::new(20.0, 0.0), false), select, "selected", &mut wrong);
         // The point's disc: from its rim on the left (away from the lines) to the one on the right (within a few levels: a
         // point half a pixel off the row, as one placed at a whole pixel, shades its rim a little).
         let disc = |row: &[[u8; 3]], colour: [u8; 3], what: &str, wrong: &mut Vec<String>| {
-            let rim: Vec<usize> = (0..row.len()).filter(|&i| row[i].iter().zip(colour).all(|(a, b)| a.abs_diff(b) <= 4)).collect();
-            let width = rim.last().zip(rim.first()).map_or(0, |(b, a)| b - a + 1) as f64 / s;
+            let near = |i: usize, within: u8| row[i].iter().zip(colour).all(|(a, b)| a.abs_diff(b) <= within);
+            let rim: Vec<usize> = (0..row.len()).filter(|&i| near(i, 4)).collect();
+            // (In New the line covers its middle too, in the point's colour once selected: twice the disc's free half.)
+            let px = if new { (0..=row.len() / 2).find(|&i| near(i, 16)).map_or(0, |i| 2 * (row.len() / 2 - i) + 1) } else { rim.last().zip(rim.first()).map_or(0, |(b, a)| b - a + 1) };
+            let width = px as f64 / s;
             if !(9.5..=12.5).contains(&width) {
                 wrong.push(format!("{scale}x point {what}: a {width:.1} px disc: {}", show(row)));
             }
         };
         pointer.move_to(cx, &view, corner);
         let (px, w) = settled_frame(cx, window, &view);
-        disc(&cut(&px, w, corner, true), HOVER, "hovered", &mut wrong);
+        disc(&cut(&px, w, corner, true), hover, "hovered", &mut wrong);
         pointer.click(cx, &view, corner);
         pointer.move_to(cx, &view, away);
         let (px, w) = settled_frame(cx, window, &view);
-        disc(&cut(&px, w, corner, true), SELECT, "selected", &mut wrong);
+        disc(&cut(&px, w, corner, true), select, "selected", &mut wrong);
         cx.update_window(window, |_, w, _| w.remove_window()).unwrap();
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
@@ -1815,6 +1824,9 @@ fn marker_row(sprites: &[noshape_render::PointSprite], reach: i32) -> Vec<[u8; 3
 /// darker ring at about 5 px, the orange disc at 9-10 px, nothing past 12 px.
 #[gpui::test]
 fn a_hovered_edge_midpoints_marker_has_lives_pixels(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_hovered_edge_midpoints_marker_has_lives_pixels", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let (_window, view, _top, _) = block_part(cx, "edge-mid-pixels");
     let edge = cx.update(|cx| {
@@ -1827,6 +1839,10 @@ fn a_hovered_edge_midpoints_marker_has_lives_pixels(cx: &mut TestAppContext) {
         [255, 216, 172], [255, 216, 172], [255, 216, 172], [249, 210, 165], [201, 160, 114], [192, 149, 100], [203, 158, 106],
         [217, 169, 114], [237, 186, 128], [247, 193, 132], [249, 194, 132], [157, 140, 120], [115, 115, 115],
     ];
+    let new = noshape_scene::view_look::new_look();
+    let point = &crate::theme::view().point;
+    let of = |own: noshape_theme::Color, live: [u8; 3]| if new { [own.rgb8()[0], own.rgb8()[1], own.rgb8()[2]] } else { live };
+    let (ring, disc) = (of(point.hover.ring, live_plain[5]), of(point.hover.disc, live_plain[9]));
     let mut wrong = Vec::new();
     for selected in [false, true] {
         let sprites = view.update(cx, |v, cx| {
@@ -1837,16 +1853,16 @@ fn a_hovered_edge_midpoints_marker_has_lives_pixels(cx: &mut TestAppContext) {
         let row = marker_row(&sprites, 12);
         eprintln!("marker row (selected {selected}): {row:?}");
         let near = |a: [u8; 3], b: [u8; 3], tol: i32| a.iter().zip(b).all(|(x, y)| (*x as i32 - y as i32).abs() <= tol);
-        let centre = if selected { [255, 179, 46] } else { live_plain[0] };
-        for (dx, want, tol) in [(0, centre, 12), (1, centre, 12), (5, live_plain[5], 30), (9, live_plain[9], 24)] {
+        let centre = if selected { of(point.hover_on_selected.center, [255, 179, 46]) } else { of(point.hover.center, live_plain[0]) };
+        for (dx, want, tol) in [(0, centre, 12), (1, centre, 12), (5, ring, 30), (9, disc, 24)] {
             if !near(row[dx], want, tol) {
-                wrong.push(format!("selected {selected}: {dx} px out {:?}, live {want:?}", row[dx]));
+                wrong.push(format!("selected {selected}: {dx} px out {:?}, not {want:?}", row[dx]));
             }
         }
         if let Some((dx, p)) = row.iter().enumerate().find(|(_, p)| p.iter().all(|c| *c < 60)) {
             wrong.push(format!("selected {selected}: a dark outline pixel {p:?} {dx} px out (live has none)"));
         }
-        if near(row[12], live_plain[9], 30) {
+        if near(row[12], disc, 30) {
             wrong.push(format!("selected {selected}: still orange 12 px out {:?}", row[12]));
         }
     }

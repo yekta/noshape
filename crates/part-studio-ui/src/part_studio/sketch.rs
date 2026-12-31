@@ -10251,14 +10251,25 @@ mod tests {
     /// Live batch 12 sketch-hover-over-a / -c: an over-constraining dimension red #cc0000 on a #d46c74 box; selected
     /// or hovered as any other.
     #[test]
-    fn an_over_constraining_dimension_is_red_on_lives_box() {
+    fn an_over_constraining_dimension_is_red_on_its_box() {
+        if !noshape_ui_test_support::run_in_both_looks(module_path!(), "an_over_constraining_dimension_is_red_on_its_box", crate::theme::set_dark) {
+            return;
+        }
         let mut ed = SketchEditor::new(FeatureId(1), PlaneFrame::TOP);
         let (c, other) = (noshape_sketch::ConstraintId(7), noshape_sketch::ConstraintId(8));
         ed.conflicting.push(c);
-        assert_eq!(dimension_label_colors(&ed, c, true, false), (Some(rgb(0xd46c74)), rgb(0xcd0000)));
-        assert_eq!(dimension_label_colors(&ed, other, true, false), (None, rgb(0x000000)));
+        let (red, plain) = (dimension_label_colors(&ed, c, true, false), dimension_label_colors(&ed, other, true, false));
         ed.selected_constraints.push(c);
-        assert_eq!(dimension_label_colors(&ed, c, true, false), (Some(rgb(0xd5a364)), rgb(0x000000)));
+        let selected = dimension_label_colors(&ed, c, true, false);
+        assert!(red.0.is_some() && plain.0.is_none(), "only the over-constraining one has a box: {red:?} {plain:?}");
+        assert!(red.1.r > 0.6 && red.1.g < 0.2 && red.1.b < 0.2, "in red: {red:?}");
+        assert!(selected.0.is_some() && selected.0 != red.0, "selected in another box: {selected:?}");
+        if view_look::new_look() {
+            return;
+        }
+        assert_eq!(red, (Some(rgb(0xd46c74)), rgb(0xcd0000)));
+        assert_eq!(plain, (None, rgb(0x000000)));
+        assert_eq!(selected, (Some(rgb(0xd5a364)), rgb(0x000000)));
     }
 
     #[test]

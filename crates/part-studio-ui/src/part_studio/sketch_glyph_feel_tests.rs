@@ -670,9 +670,20 @@ fn an_upright_lines_glyph_row_goes_beside_the_walk_onto_it(cx: &mut TestAppConte
 /// Live batch 12 (sketch-hover-glyph-states, -defined, -face): no border in any state, a glyph hovered with another
 /// selected takes the hover, white whether its sketch is under or fully defined, on a face or a plane alike.
 #[test]
-fn a_constraint_glyphs_box_takes_lives_colour_in_each_state() {
+fn a_constraint_glyphs_box_takes_its_colour_in_each_state() {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_constraint_glyphs_box_takes_its_colour_in_each_state", crate::theme::set_dark) {
+        return;
+    }
     use crate::part_studio::sketch::constraint_glyph_colors as c;
     let states = [(false, false), (true, false), (false, true), (true, true)];
+    for (conflict, external) in [(false, false), (true, false), (false, true)] {
+        let [plain, hovered, selected, both] = states.map(|(h, s)| c(conflict, external, s, h).0);
+        assert!(plain != hovered && plain != selected && hovered != selected, "over-defined {conflict}, used {external}: {plain:06x} {hovered:06x} {selected:06x}");
+        assert_eq!(both, selected, "hovered while selected");
+    }
+    if noshape_scene::view_look::new_look() {
+        return;
+    }
     let own: Vec<_> = states.iter().map(|(h, s)| c(false, false, *s, *h)).collect();
     assert_eq!(own, [(0xffffff, 0), (0xfcda7f, 0), (0xfab601, 0), (0xfab601, 0)], "(plain, hovered, selected, sel+hovered)");
     let over: Vec<_> = states.iter().map(|(h, s)| c(true, false, *s, *h)).collect();

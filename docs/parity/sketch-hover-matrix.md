@@ -56,9 +56,9 @@ dimension in a sketch on a face (`sk_a_dimension_on_a_face_is_gold_as_on_a_plane
   over_defined} (in a sketch on the block's top face: also the used face cell), sk_circle_selected_hovered,
   sk_{line,arc,point,circle,region}_on_a_face (the face unchanged round the hover), sk_region_{defined,over_defined}.
   Dimension multi: scene `a_second_dimension_clicked_replaces_the_first`; dimension over: ps-ui
-  `an_over_constraining_dimension_is_red_on_lives_box`; dimension defined: the dimensioned line's colours (#0707d1 /
+  `an_over_constraining_dimension_is_red_on_its_box`; dimension defined: the dimensioned line's colours (#0707d1 /
   #171718) through `sketch_color`. Text defined: live has only the under-defined text (sk_text_none).
-- Glyph: `a_constraint_glyphs_box_takes_lives_colour_in_each_state` (live bundle tokens, live-exploration §1.9: white,
+- Glyph: `a_constraint_glyphs_box_takes_its_colour_in_each_state` (live bundle tokens, live-exploration §1.9: white,
   #fcda7f, #fab601, conflict #d66e74 / #aa252d / #bd3039 with white icons, external blues).
 - After ✓: `model_picks_stay_selected_after_closing_the_sketch` (what is picked of the model in the open sketch, an edge,
   a plane or the Origin, stays selected, alone and beside the sketch's own line: live

@@ -7,6 +7,13 @@ use gpui_kit::{Context, MouseButton, MouseDownEvent, MouseUpEvent, Pixels, Scrol
 
 const NONE: Modifiers = Modifiers { shift: false, control: false, alt: false, platform: false, function: false };
 
+/// The colour of what is picked: live's own in Classic.
+fn selected_rgb() -> [i32; 3] {
+    let [r, g, b, _] = crate::theme::view().highlight.selected.rgb8().map(i32::from);
+    assert!(noshape_scene::view_look::new_look() || [r, g, b] == [0xFF, 0xA9, 0x0A]);
+    [r, g, b]
+}
+
 struct Sm {
     window: AnyWindowHandle,
     view: Entity<PartStudioView>,
@@ -527,9 +534,12 @@ fn a_face_click_leaves_forms_locations_empty(cx: &mut TestAppContext) {
 /// (131,123,85): the orange blended away under the wall). The frame's pixels along the edge, every 5 % of it.
 #[gpui::test]
 fn a_flanges_picked_edge_is_bright_orange_under_its_wall(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_flanges_picked_edge_is_bright_orange_under_its_wall", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = super::feel::gpu_pointer() else { return };
     RENDERING.set(true);
-    const SELECT: [i32; 3] = [0xFF, 0xA9, 0x0A];
+    let select = selected_rgb();
     let start = serde_json::json!({ "units": "mm", "features": [
         { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [60, 40]] }] },
         { "type": "sheetMetalStart", "name": "Sheet metal model 1", "params": { "process": "THICKEN", "regions": ["Sketch 1 region 0"], "thickness": "2 mm", "radius": "2 mm" } },
@@ -559,7 +569,7 @@ fn a_flanges_picked_edge_is_bright_orange_under_its_wall(cx: &mut TestAppContext
             let Some(s) = cx.update(|cx| view.read(cx).viewport.read(cx).project(p)) else { continue };
             let (x, y) = ((s.x * scale).round() as i32, (s.y * scale).round() as i32);
             let r = (3.0 * scale).ceil() as i32;
-            let near = (-r..=r).flat_map(|dy| (-r..=r).map(move |dx| (dx, dy))).filter_map(|(dx, dy)| rgb(x + dx, y + dy)).any(|c| (0..3).all(|i| (c[i] - SELECT[i]).abs() <= 24));
+            let near = (-r..=r).flat_map(|dy| (-r..=r).map(move |dx| (dx, dy))).filter_map(|(dx, dy)| rgb(x + dx, y + dy)).any(|c| (0..3).all(|i| (c[i] - select[i]).abs() <= 24));
             if !near {
                 off.push(format!("x {:.0} mm: {:?}", p.x * 1e3, rgb(x, y)));
             }
@@ -586,9 +596,12 @@ fn a_flanges_picked_edge_is_bright_orange_under_its_wall(cx: &mut TestAppContext
 /// test). Every device px along the middle 80 % of the edge, across it ±3 px.
 #[gpui::test]
 fn a_flanges_picked_edge_is_solid_along_its_wall(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_flanges_picked_edge_is_solid_along_its_wall", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = super::feel::gpu_pointer() else { return };
     RENDERING.set(true);
-    const SELECT: [i32; 3] = [0xFF, 0xA9, 0x0A];
+    let select = selected_rgb();
     let start = serde_json::json!({ "units": "mm", "features": [
         { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [60, 40]] }] },
         { "type": "sheetMetalStart", "name": "Sheet metal model 1", "params": { "process": "THICKEN", "regions": ["Sketch 1 region 0"], "thickness": "2 mm", "radius": "2 mm" } },
@@ -615,7 +628,7 @@ fn a_flanges_picked_edge_is_solid_along_its_wall(cx: &mut TestAppContext) {
     let steps = (b - a).length().round() as i32;
     let gaps: Vec<String> = (0..=steps)
         .map(|k| a + (b - a) * (f64::from(k) / f64::from(steps.max(1))))
-        .filter(|p| !(-3..=3).any(|j| rgb((p.x + n.x * f64::from(j)).round() as i32, (p.y + n.y * f64::from(j)).round() as i32).is_some_and(|c| (0..3).all(|i| (c[i] - SELECT[i]).abs() <= 24))))
+        .filter(|p| !(-3..=3).any(|j| rgb((p.x + n.x * f64::from(j)).round() as i32, (p.y + n.y * f64::from(j)).round() as i32).is_some_and(|c| (0..3).all(|i| (c[i] - select[i]).abs() <= 24))))
         .map(|p| format!("({:.0}, {:.0}) {:?}", p.x, p.y, rgb(p.x.round() as i32, p.y.round() as i32)))
         .collect();
     assert!(gaps.is_empty(), "{} of {} px along the picked edge not bright orange (live solid): {}", gaps.len(), steps + 1, gaps.join(", "));
@@ -657,9 +670,12 @@ fn a_partial_flanges_edge_is_lit_whole_while_edited(cx: &mut TestAppContext) {
 /// outlines that face whole in the selection orange over the preview (ours lit only its front edge).
 #[gpui::test]
 fn a_bends_filled_face_is_outlined_whole(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_bends_filled_face_is_outlined_whole", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = super::feel::gpu_pointer() else { return };
     RENDERING.set(true);
-    const SELECT: [i32; 3] = [0xFF, 0xA9, 0x0A];
+    let select = selected_rgb();
     let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
     let (window, view) = part_studio_from(cx, "sm-bend-face-px", Some(starts["plate-bend"].clone()));
     cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
@@ -694,7 +710,7 @@ fn a_bends_filled_face_is_outlined_whole(cx: &mut TestAppContext) {
             let Some(s) = cx.update(|cx| view.read(cx).viewport.read(cx).project(p)) else { continue };
             let (x, y) = ((s.x * scale).round() as i32, (s.y * scale).round() as i32);
             let r = (3.0 * scale).ceil() as i32;
-            let near = (-r..=r).flat_map(|dy| (-r..=r).map(move |dx| (dx, dy))).filter_map(|(dx, dy)| rgb(x + dx, y + dy)).any(|c| (0..3).all(|i| (c[i] - SELECT[i]).abs() <= 24));
+            let near = (-r..=r).flat_map(|dy| (-r..=r).map(move |dx| (dx, dy))).filter_map(|(dx, dy)| rgb(x + dx, y + dy)).any(|c| (0..3).all(|i| (c[i] - select[i]).abs() <= 24));
             if !near {
                 off.push(format!("({:.0}, {:.0}) mm: {:?}", p.x * 1e3, p.y * 1e3, rgb(x, y)));
             }

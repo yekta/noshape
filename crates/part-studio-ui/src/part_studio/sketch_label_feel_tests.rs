@@ -506,6 +506,9 @@ fn a_constraint_tile_on_a_dimension_value_takes_the_hover_and_the_click(cx: &mut
 /// dimension's label hovers tan #D5BD9E with a line selected (with the Line tool it takes no hover).
 #[gpui::test]
 fn a_glyph_tile_and_a_dimension_label_hover_alike_under_a_selection_or_a_tool(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_glyph_tile_and_a_dimension_label_hover_alike_under_a_selection_or_a_tool", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     RENDERING.set(true);
     let (window, view, spots) = rect_dimensioned(cx, "glyph-dim-hover-states");
@@ -555,9 +558,10 @@ fn a_glyph_tile_and_a_dimension_label_hover_alike_under_a_selection_or_a_tool(cx
         });
         got.push((state, selected, on_tile, colour, on_label));
     }
+    let lit = crate::theme::view().tile.hover.fill.hex();
     assert_eq!(
         got,
-        vec![("none", 0, true, 0xfcda7f, true), ("line selected", 1, true, 0xfcda7f, true), ("Line tool", 0, true, 0xfcda7f, false)],
+        vec![("none", 0, true, lit, true), ("line selected", 1, true, lit, true), ("Line tool", 0, true, lit, false)],
         "(state, selected, the tile lit, its colour, the label lit)"
     );
 }
