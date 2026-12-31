@@ -1295,6 +1295,11 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         if mods != Modifiers::default() {
                             let _ = cx.update(|window, cx| window.dispatch_event(held_keys(Modifiers::default()), cx));
                         }
+                        // A key right after the click, in the same step (`"then"`: live's script that selects a field's text).
+                        if let Some(ks) = step["then"].as_str().and_then(keystroke) {
+                            sleep(cx, 250).await;
+                            let _ = cx.update(|window, cx| window.dispatch_keystroke(ks, cx));
+                        }
                         // A dropdown step picks its entry from the list it opened (a toolbar dropdown: its tool).
                         let pick = step["on"].get("pick").or_else(|| step["on"].get("tool").and(step["on"].get("menu"))).and_then(Value::as_str);
                         let row_key = if step["on"].get("pick").is_some() { "list_row" } else { "menu" };
