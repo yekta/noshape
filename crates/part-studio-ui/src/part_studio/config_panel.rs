@@ -3345,9 +3345,9 @@ impl PartStudioView {
             )
             .child(self.render_inspection_tools(cx))
             .child(section("Datums", n, n))
-            .child(h_flex().border_l_1().border_color(grid).map(noshape_ui::table_top).children(letters.into_iter().map(|l| cell(l, true))))
+            .children((n > 0).then(|| h_flex().border_l_1().border_color(grid).map(noshape_ui::table_top).children(letters.into_iter().map(|l| cell(l, true)))))
             .child(div().h(noshape_ui::spaced(8.)))
-            .child(section("Characteristics", shown.len(), chars.len()).child(self.render_characteristics_tools(cx)))
+            .child(section("Characteristics", shown.len(), chars.len()).when(noshape_ui::floating(), |d| d.mb(px(noshape_ui::t().space.xs))).child(self.render_characteristics_tools(cx)))
             // Hovering a cell darkens its row's Type cell and its column's
             // header (live psb/tl-99a).
             .child(h_flex().border_l_1().border_color(grid).map(noshape_ui::table_top).children(["Type", "Nominal value", "Tolerance", "Upper limit", "Lower limit"].into_iter().enumerate().map(|(col, h)| {

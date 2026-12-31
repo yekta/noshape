@@ -1821,7 +1821,7 @@ The release settings, the numbering schemes and the workflow.
 | `release.config-field` | Their fields. | `140` |  |
 | `release.arrow` | The arrow that opens a Part Studio in Add items, and the one of an item with drawings. | `16` |  |
 | `release.studio-picture` | The room of an item's picture in Add items. | `70` |  |
-| `release.picker` | The list to pick from in Add items. | `400` |  |
+| `release.picker` | The list to pick from in Add items. | `500` |  |
 | `release.picker-tall` | How tall Add items' two lists are. | `510` |  |
 | `release.comments-tall` | How tall a candidate's comments are. | `380` |  |
 | `release.row-side` | Beside an item of the candidate. | `20` |  |

@@ -441,8 +441,8 @@ impl PartStudioView {
                 return l.lower.input.clone().into_any_element();
             }
             let same = l.upper.value(cx).map(|v| typed(row.kind, v.abs(), units)).unwrap_or_default();
-            let side = noshape_ui::typed_side(3.);
-            h_flex().w_full().h(noshape_ui::md(26.)).px(side).opacity(noshape_ui::t().opacity.disabled).map(noshape_ui::input_box).text_size(noshape_ui::text_step(13.33)).child(div().flex_1().min_w_0().truncate().text_right().child(user_text(same))).into_any_element()
+            let side = noshape_ui::field_side(3.);
+            h_flex().w_full().h(noshape_ui::md(26.)).px(side).opacity(noshape_ui::t().opacity.disabled).map(noshape_ui::input_box).text_size(noshape_ui::text_step(13.33)).child(div().flex_1().min_w_0().truncate().when(!noshape_ui::floating(), |d| d.text_right()).child(user_text(same))).into_any_element()
         };
         let toggle = |i: usize, l: &Line| {
             let on = l.symmetrical;
@@ -454,7 +454,7 @@ impl PartStudioView {
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.toggle_symmetrical(id, i, window, cx)))
         };
         let line = || h_flex().w_full().gap(noshape_ui::between(8.));
-        let spare = || div().size(noshape_ui::md(24.)).flex_none();
+        let spare = || div().size(noshape_ui::sm(24.)).flex_none();
         let table_head = |last: bool| {
             let name = |t: &'static str| cell(div()).child(div().ml(noshape_ui::text_inset()).child(t));
             let head = line().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary());
@@ -489,7 +489,7 @@ impl PartStudioView {
             Some(_) => {
                 let single = row.lines.len() < 2;
                 let rows = row.lines.iter().enumerate().map(|(i, l)| {
-                    let remove = x_cell(format!("dtol-range-{id}-{i}"), noshape_ui::md(24.)).map(noshape_ui::quiet_box).map(|d| if noshape_ui::floating() { d.child(crate::ui::glyph("ui-clear", 8., p().icon_tertiary)) } else { d.child("×") }).tooltip(crate::ui::tooltip("Remove")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    let remove = x_cell(format!("dtol-range-{id}-{i}"), noshape_ui::md(24.)).w(noshape_ui::sm(24.)).map(noshape_ui::quiet_box).map(|d| if noshape_ui::floating() { d.child(crate::ui::glyph("ui-clear", 8., p().icon_tertiary)) } else { d.child("×") }).tooltip(crate::ui::tooltip("Remove")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(row) = this.ui.insp.editor.as_mut().and_then(|e| e.row(id)).filter(|r| i < r.lines.len()) {
                             row.lines.remove(i);
                         }
@@ -510,7 +510,8 @@ impl PartStudioView {
                         m.item(OsMenuItem::new(sizes.title()).on_click(move |_, window, cx| view.update(cx, |this, cx| this.add_range(id, sizes, window, cx))))
                     })
                 });
-                let add = h_flex().child(div().debug_selector(move || format!("dtol-add-range-{id}")).child(add)).into_any_element();
+                let add = crate::ui_script::mark(div().debug_selector(move || format!("dtol-add-range-{id}")).child(add), || "button:Add range".into());
+                let add = h_flex().child(add).into_any_element();
                 std::iter::once(table_head(true)).chain(rows).chain([add]).collect()
             }
         };
@@ -528,7 +529,7 @@ impl PartStudioView {
         }))
     }
 
-    pub(super) fn render_tolerance_editor(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub(super) fn render_tolerance_editor(&mut self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let editor = self.ui.insp.editor.as_ref()?;
         let view = cx.entity();
         let side = noshape_ui::side_room(10.);
@@ -577,32 +578,34 @@ impl PartStudioView {
         let close = |this: &mut Self, _: &ClickEvent, window: &mut Window, cx: &mut Context<Self>| {
             this.close_tolerance_editor(window, cx);
         };
-        let frame = v_flex().id("dtol-editor").debug_selector(|| "dtol-editor".into()).occlude().absolute().w(noshape_ui::length::panel_wide() + noshape_ui::length::popup()).max_w_full().max_h_full().text_color(noshape_ui::role::text_primary());
+        // Beside a wide panel the graphics area is narrower than the editor: it keeps its width and stands over both.
+        let (edge, top) = if noshape_ui::floating() { (px(noshape_ui::t().shell.gap), px(0.)) } else { (noshape_ui::spaced(8.), noshape_ui::spaced(4.)) };
+        let tall = self.viewport.read(cx).view_bounds().size.height - top;
+        let frame = v_flex().id("dtol-editor").debug_selector(|| "dtol-editor".into()).occlude().w(noshape_ui::length::panel_wide() + noshape_ui::length::popup()).max_w(window.viewport_size().width - 2. * edge).when(tall > px(0.), |d| d.max_h(tall)).text_color(noshape_ui::role::text_primary());
         let frame = if noshape_ui::floating() {
-            frame.map(noshape_ui::beside_pane).h(noshape_ui::form_height(500.)).bg(noshape_ui::form_fill()).map(noshape_ui::form_edge)
+            frame.h(noshape_ui::form_height(500.)).bg(noshape_ui::form_fill()).map(noshape_ui::form_edge)
         } else {
-            frame.top(noshape_ui::spaced(4.)).right(noshape_ui::spaced(8.)).h(noshape_ui::text_line(560.)).bg(noshape_ui::role::surface_panel()).shadow(noshape_ui::menu_shadow())
+            frame.h(noshape_ui::text_line(560.)).bg(noshape_ui::role::surface_panel()).shadow(noshape_ui::menu_shadow())
         };
-        Some(
-            frame
-                .capture_action(cx.listener(|this, _: &gpui_kit::component::input::Escape, window, cx| {
-                    cx.stop_propagation();
-                    this.close_tolerance_editor(window, cx);
-                }))
-                .child(
-                    noshape_ui::form_header()
-                        .child(div().flex_1().child("Edit default tolerances"))
-                        .child(div().id("dtol-editor-close").map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 12., noshape_ui::role::text_secondary()))).on_click(cx.listener(close))),
-                )
-                .child(h_flex().flex_1().min_h_0().w_full().items_start().child(rules).child(preview))
-                .child(
-                    noshape_ui::form_foot(8.)
-                        .child(add)
-                        .child(div().flex_1())
-                        .child(crate::os_ui::cancel_button("dtol-cancel", "Cancel", cx).on_click(cx.listener(close)))
-                        .child(div().debug_selector(|| "dtol-save".into()).child(crate::os_ui::dimmed(crate::os_ui::primary_button("dtol-save", "Save"), incomplete).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.save_tolerances(window, cx))))),
-                )
-                .into_any_element(),
-        )
+        let editor = frame
+            .capture_action(cx.listener(|this, _: &gpui_kit::component::input::Escape, window, cx| {
+                cx.stop_propagation();
+                this.close_tolerance_editor(window, cx);
+            }))
+            .child(
+                noshape_ui::form_header()
+                    .child(div().flex_1().child("Edit default tolerances"))
+                    .child(div().id("dtol-editor-close").map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 12., noshape_ui::role::text_secondary()))).on_click(cx.listener(close))),
+            )
+            .child(h_flex().flex_1().min_h_0().w_full().items_start().child(rules).child(preview))
+            .child(
+                noshape_ui::form_foot(8.)
+                    .child(crate::ui_script::mark(div().child(add), || "button:Add tolerance type".into()))
+                    .child(div().flex_1())
+                    .child(crate::os_ui::cancel_button("dtol-cancel", "Cancel", cx).on_click(cx.listener(close)))
+                    .child(div().debug_selector(|| "dtol-save".into()).child(crate::os_ui::dimmed(crate::os_ui::primary_button("dtol-save", "Save"), incomplete).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.save_tolerances(window, cx))))),
+            );
+        let placed = deferred(anchored().anchor(Anchor::TopRight).snap_to_window_with_margin(edge).child(editor)).with_priority(0);
+        Some(div().absolute().top(top).right(edge).size_0().child(placed).into_any_element())
     }
 }

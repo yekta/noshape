@@ -3571,6 +3571,9 @@ fn a_variable_studios_default_tolerances_are_edited(cx: &mut TestAppContext) {
 
     click(cx, "dtol-edit");
     assert!(l.bounds(cx, "dtol-empty").is_some());
+    let (editor, window) = (l.bounds(cx, "dtol-editor").unwrap(), cx.update_window(l.window, |_, w, _| w.viewport_size()).unwrap());
+    assert!(editor.left() >= px(0.) && editor.right() <= window.width && editor.bottom() <= window.height, "whole beside a wide panel: {editor:?} in {window:?}");
+    assert!(l.bounds(cx, "dtol-rules").unwrap().right() < editor.right(), "its list doesn't reach past it");
     click(cx, "dtol-save");
     assert!(l.bounds(cx, "dtol-editor").is_some(), "nothing to save");
     add(cx, RuleType::Linear);

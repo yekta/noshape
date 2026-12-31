@@ -9814,7 +9814,7 @@ impl PartStudioView {
         overlay.extend(self.render_variable_input(cx));
         overlay.extend(self.render_datum_dialog(cx));
         overlay.extend(self.render_default_tolerances_picker(cx));
-        overlay.extend(self.render_tolerance_editor(cx));
+        overlay.extend(self.render_tolerance_editor(window, cx));
         overlay.extend(self.render_dynamic_suppression(cx));
         overlay.extend(self.render_insert_go(cx));
         overlay.extend(self.render_regen_panels(cx));
