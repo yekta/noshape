@@ -14394,6 +14394,88 @@ TopoDS_Shape in_front_of(const TopoDS_Shape& s, const gp_Pln& pl, const gp_Dir& 
   return single_solid(cm.Shape());
 }
 
+// Inward by `d` (< 0): what the walls under two rounds `f1` and `f2` of one radius leave open where they meet in their mitre
+// `e` at a corner that turns in: all in front of both rounds' axes, off both thinner rods. Null for anything else.
+TopoDS_Shape between_thinner_rods(const TopoDS_Edge& e, const TopoDS_Face& f1, const TopoDS_Face& f2, double d, SourceMap& sources)
+{
+  const TopoDS_Face faces[2] = {f1, f2};
+  gp_Cylinder       cy[2];
+  for (int i = 0; i < 2; ++i)
+  {
+    const BRepAdaptor_Surface s(faces[i], false);
+    gp_Pnt                    p;
+    gp_Dir                    n;
+    if (s.GetType() != GeomAbs_Cylinder || !inner_point(faces[i], p, n))
+      return TopoDS_Shape();
+    cy[i] = s.Cylinder();
+    const gp_Lin axis(cy[i].Axis());
+    if (gp_Vec(ElCLib::Value(ElCLib::Parameter(axis, p), axis), p).Dot(gp_Vec(n)) <= 0)
+      return TopoDS_Shape();
+  }
+  const double r = cy[0].Radius(), core = r + d;
+  const gp_Lin l0(cy[0].Axis()), l1(cy[1].Axis());
+  if (core < 1e-6 || std::abs(cy[1].Radius() - r) > 1e-9 || l0.Direction().IsParallel(l1.Direction(), 1e-3) || l0.Distance(l1) > 1e-8)
+    return TopoDS_Shape();
+  const gp_Vec a[2] = {gp_Vec(l0.Direction()), gp_Vec(l1.Direction())};
+  gp_Vec       up   = a[0].Crossed(a[1]).Normalized();
+  // Where the axes cross: along the first, up to the plane through the second that stands on both.
+  const gp_Vec over = a[1].Crossed(up);
+  const gp_Pnt A    = l0.Location().Translated(a[0] * (gp_Vec(l0.Location(), l1.Location()).Dot(over) / a[0].Dot(over)));
+
+  const BRepAdaptor_Curve c(e);
+  const gp_Vec            mid(A, c.Value(0.5 * (c.FirstParameter() + c.LastParameter())));
+  if (mid.Dot(up) < 0)
+    up.Reverse();
+  gp_Vec out[2];
+  for (int i = 0; i < 2; ++i)
+  {
+    out[i] = a[i].Crossed(up);
+    if (out[i].Dot(mid) < 0)
+      out[i].Reverse();
+  }
+  const gp_Vec step[2] = {a[1] / a[1].Dot(out[0]), a[0] / a[0].Dot(out[1])};
+  // (A corner that turns in: either round runs on out past the other.)
+  for (int i = 0; i < 2; ++i)
+  {
+    gp_Pnt p;
+    gp_Dir n;
+    if (!inner_point(faces[i], p, n) || gp_Vec(A, p).Dot(out[1 - i]) <= mid.Dot(out[1 - i]) - 1e-9)
+      return TopoDS_Shape();
+  }
+  const double m    = r - 0.5 * d;
+  gp_Pnt       foot = c.Value(c.FirstParameter());
+  if (gp_Vec(A, c.Value(c.LastParameter())).Dot(up) < gp_Vec(A, foot).Dot(up))
+    foot = c.Value(c.LastParameter());
+  const double low = std::min(0.0, 2 * gp_Vec(A, foot).Dot(up));
+
+  BRepBuilderAPI_MakePolygon poly;
+  for (const auto& [x, y] : {std::pair<double, double>{0, 0}, {m, 0}, {m, m}, {0, m}})
+    poly.Add(A.Translated(step[0] * x + step[1] * y + up * low));
+  poly.Close();
+  TopoDS_Shape fill = BRepPrimAPI_MakePrism(BRepBuilderAPI_MakeFace(poly.Wire(), true).Face(), up * (m - low)).Shape();
+  const double along = 2 * (step[0].Magnitude() + step[1].Magnitude()) * m;
+  for (int i = 0; i < 2; ++i)
+  {
+    // (No lower than the round goes: under its foot another face's wall begins.)
+    const gp_Vec to = gp_Vec(A, foot) - a[i] * gp_Vec(A, foot).Dot(a[i]);
+    const gp_Vec front = up - to * (up.Dot(to) / to.SquareMagnitude());
+    if (front.Magnitude() < 1e-6)
+      return TopoDS_Shape();
+    if (std::abs(gp_Vec(A, foot).Dot(up)) > 1e-9)
+      fill = in_front_of(fill, gp_Pln(A, gp_Dir(front)), gp_Dir(front), sources);
+    const TopoDS_Shape rod = BRepPrimAPI_MakeCylinder(gp_Ax2(A.Translated(a[i] * -along), gp_Dir(a[i]), gp_Dir(-out[i])), core, 2 * along).Shape();
+    for (TopExp_Explorer x(rod, TopAbs_FACE); x.More(); x.Next())
+      sources.Bind(x.Current(), Source{faces[i], (uint8_t)REL_GENERATED});
+    BRepAlgoAPI_Cut cut(fill, rod);
+    if (!cut.IsDone() || solid_count(cut.Shape()) != 1)
+      return TopoDS_Shape();
+    pass_sources(fill, cut, sources);
+    pass_sources(rod, cut, sources);
+    fill = single_solid(cut.Shape());
+  }
+  return !fill.IsNull() && BRepCheck_Analyzer(fill).IsValid() && volume_of(fill) > 0 ? fill : TopoDS_Shape();
+}
+
 // `s` less what lies behind cylinder `cy` seen along `n` at `p` on it, as in_front_of.
 TopoDS_Shape in_front_of(const TopoDS_Shape& s, const gp_Cylinder& cy, const gp_Pnt& p, const gp_Dir& n, SourceMap& sources)
 {
@@ -16525,6 +16607,18 @@ bool by_slabs(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remove
       catch (const Standard_Failure&)
       {
       }
+    }
+    if (d < 0 && fill.IsNull() && !r1 && !r2)
+    {
+      try
+      {
+        fill = between_thinner_rods(e, f1, f2, d, src);
+      }
+      catch (const Standard_Failure&)
+      {
+      }
+      if (std::getenv("NOSHAPE_SHELL_DEBUG") && !fill.IsNull())
+        std::fprintf(stderr, "slabs: between two thinner rods: %.6g\n", volume_of(fill));
     }
     if (!fill.IsNull() && !se.IsSame(e))
       for (const Opening& o : trim_by)

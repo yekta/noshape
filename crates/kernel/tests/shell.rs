@@ -1146,6 +1146,29 @@ fn a_floor_about_a_post_opens_outwards() {
     outward_walls("the floor", &s, 0.001, |c| (c.z - 0.02).abs() < 1e-9, 4825.9330, 18);
 }
 
+/// Inwards the notch was at a corner that turns in: between two rounds the walls' mitre there ends smooth. Live's volumes
+/// and faces for the L with 3 mm rounds.
+#[test]
+fn rounds_that_meet_at_a_corner_that_turns_in_have_full_inward_walls() {
+    let pi = std::f64::consts::PI;
+    // The walls (mm) of a part on a right-angled outline of `area` and length `round`, its top edges rounded by `r`: the
+    // part less the hollow 1 mm inside it. (Four corners more turn out than in.)
+    let walls = |area: f64, round: f64, r: f64| {
+        let solid = |area: f64, round: f64, h: f64, r: f64| area * h - round * r * r * (1.0 - pi / 4.0) + 4.0 * r.powi(3) * (5.0 / 3.0 - pi / 2.0);
+        solid(area, round, 20.0, r) - solid(area - round + 4.0, round - 8.0, 18.0, r - 1.0)
+    };
+    let side = |c: DVec3| c.y.abs() < 1e-9;
+    let bottom = |c: DVec3| c.z.abs() < 1e-9;
+    for r in [2.0, 3.0, 5.0] {
+        let ell = rounded_ell(r);
+        let all = walls(825.0, 140.0, r);
+        full_walls(&format!("L, {r} mm, the side at y 0"), &ell, ShellSide::Inside, side, all - 38.0 * (19.0 - r), 28);
+        full_walls(&format!("L, {r} mm, the bottom"), &ell, ShellSide::Inside, bottom, all - 689.0, 27);
+    }
+    let u = rounded_outline(&[[0.0, 0.0], [50.0, 0.0], [50.0, 30.0], [36.0, 30.0], [36.0, 12.0], [15.0, 12.0], [15.0, 34.0], [0.0, 34.0]], 3.0);
+    full_walls("U, the side at y 0", &u, ShellSide::Inside, side, walls(1182.0, 204.0, 3.0) - 48.0 * 16.0, 36);
+}
+
 /// Rounds as wide as the wall, top and bottom, one of them opened: its walls run sharp inside, and no filler belongs at the
 /// corner that turns in (one built inside out made this an error).
 #[test]
