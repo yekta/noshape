@@ -675,7 +675,12 @@ pub fn matched_targets(result: &AssemblyResult, asm: &Assembly, pattern: &Instan
         out.push((away, code, conn, placement));
     }
     // Live numbers the copies outward from the seed (qa mb11: <2> on the nearest hole, <3> on the next).
-    out.sort_by_key(|(away, code, _, _)| (*away, *code));
+    // Of several parts picked for "Match faces in parts", the first one's copies come first (live hm1228-rp517-partsx).
+    let pick = |c: &MateConnectorRef| match scope {
+        Some(ReplicateScope::FacesInParts) => scope_refs.iter().position(|r| r.instance == c.instance && r.path == c.path),
+        _ => None,
+    };
+    out.sort_by_key(|(away, code, conn, _)| (pick(conn), *away, *code));
     Ok(out.into_iter().map(|(_, code, conn, placement)| (code, conn, placement)).collect())
 }
 
