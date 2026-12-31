@@ -31,6 +31,18 @@ pub struct NpCell {
     _sub: Subscription,
 }
 
+/// The selected cell while `focus` has the keyboard: the columns are the name, the driving values, the subassemblies.
+pub struct NpSelected {
+    pub row: usize,
+    pub col: usize,
+    focus: FocusHandle,
+}
+
+/// The value it gives a mate's degree of freedom, 0 until it has one.
+fn driven_value(np: &NamedPosition, mate: MateId, ix: u8) -> f64 {
+    np.mate_values.iter().find(|(m, _)| *m == mate).map_or(0., |(_, v)| v[ix as usize])
+}
+
 /// The value indices a mate type can drive (0 = Rz, 1..3 = Tx / Ty / Tz).
 pub(super) fn driven_dofs(t: MateType) -> &'static [u8] {
     match t {
@@ -382,6 +394,81 @@ impl AssemblyView {
             s.focus(window, cx);
             s.select_all(window, cx);
         });
+        self.hold_np_input(row, col, input, window, cx);
+    }
+
+    /// A key typed on the selected cell starts its edit, the caret after it.
+    fn type_into_np_cell(&mut self, row: usize, col: usize, text: String, window: &mut Window, cx: &mut Context<Self>) {
+        let input = cx.new(|cx| InputState::new(window, cx));
+        input.update(cx, |s, cx| {
+            let end = text.len();
+            s.set_value(text, window, cx);
+            s.focus(window, cx);
+            s.set_selected_range(end..end, cx);
+        });
+        self.hold_np_input(row, col, input, window, cx);
+    }
+
+    pub(super) fn select_np_cell(&mut self, row: usize, col: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let focus = cx.focus_handle();
+        window.focus(&focus, cx);
+        self.ui.np_selected = Some(NpSelected { row, col, focus });
+        cx.notify();
+    }
+
+    fn np_selected(&self, window: &Window) -> Option<&NpSelected> {
+        self.ui.np_selected.as_ref().filter(|c| c.focus.is_focused(window))
+    }
+
+    /// True when the selected cell took the key: ← → Tab Shift+Tab go to another one, Enter and typing edit it.
+    pub(super) fn np_cell_key(&mut self, key: &gpui_kit::Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if self.panel != Some(SidePanel::Positions) || crate::os_menu::is_open(cx) {
+            return false;
+        }
+        let Some((row, col)) = self.np_selected(window).map(|c| (c.row, c.col)) else { return false };
+        let Some(asm) = self.assembly(cx) else { return false };
+        let (rows, drivers) = (asm.named_positions.len(), asm.position_drivers.len());
+        if let Some(step) = noshape_ui::CellKey::of(key) {
+            let (row, col) = step.from((row, col), rows, 1 + drivers + asm.position_subs.len());
+            self.select_np_cell(row, col, window, cx);
+            return true;
+        }
+        let typed = col <= drivers;
+        if let Some(text) = super::bom_panel::typed_text(key) {
+            if typed {
+                self.type_into_np_cell(row, col, text, window, cx);
+            }
+            return true;
+        }
+        if key.modifiers.number_of_modifiers() > 0 {
+            return false;
+        }
+        match key.key.as_str() {
+            "escape" => {
+                self.ui.np_selected = None;
+                window.focus(&self.focus, cx);
+                cx.notify();
+            }
+            "enter" if typed => {
+                let text = self.np_cell_text(row, col, cx);
+                self.edit_np_cell(row, col, text, window, cx);
+            }
+            "backspace" | "delete" if typed => self.type_into_np_cell(row, col, String::new(), window, cx),
+            "enter" | "backspace" | "delete" | "up" | "down" => {}
+            _ => return false,
+        }
+        true
+    }
+
+    /// What a typed cell shows; nothing in the empty last row.
+    fn np_cell_text(&self, row: usize, col: usize, cx: &App) -> String {
+        let Some(asm) = self.assembly(cx) else { return String::new() };
+        let Some(np) = asm.named_positions.get(row) else { return String::new() };
+        let Some((mate, ix)) = col.checked_sub(1).and_then(|c| asm.position_drivers.get(c)) else { return np.name.clone() };
+        self.np_value_text(driven_value(np, *mate, *ix), *ix, cx)
+    }
+
+    fn hold_np_input(&mut self, row: usize, col: usize, input: Entity<InputState>, window: &mut Window, cx: &mut Context<Self>) {
         let sub = cx.subscribe_in(&input, window, move |this: &mut Self, _, ev: &InputEvent, window, cx| match ev {
             InputEvent::PressEnter { .. } => {
                 this.commit_np_cell(cx);
@@ -496,7 +583,15 @@ impl AssemblyView {
         let sub_w: Vec<f32> = subs.iter().map(|s| crate::ui::col_w(T, &sub_key(s), 140.)).collect();
         let wide = noshape_ui::WideTable::new("np-table", window, cx);
         let widths: Vec<f32> = [name_w].iter().chain(&dof_w).chain(&sub_w).copied().collect();
-        wide.show(self.ui.np_cell.as_ref().map(|c| (c.row.to_string(), c.col)), &widths, noshape_ui::CellInView::Edge);
+        let selected = self.np_selected(window).map(|c| (c.row, c.col, c.focus.clone()));
+        let at = self.ui.np_cell.as_ref().map(|c| (c.row, c.col)).or(selected.as_ref().map(|(row, col, _)| (*row, *col)));
+        wide.show(at.map(|(row, col)| (row.to_string(), col)), &widths, noshape_ui::CellInView::Edge);
+        let framed = move |cell: Stateful<Div>, row: usize, col: usize| {
+            let Some((.., focus)) = selected.as_ref().filter(|(r, c, _)| (*r, *c) == (row, col)) else { return cell };
+            // An "Input" context: the assembly's single-key shortcuts stay quiet on a table's cell.
+            let cell = cell.relative().key_context("Input").track_focus(focus).debug_selector(|| "np-selected".into());
+            noshape_ui::cell_frame(cell, |d| d.child(div().absolute().inset_0().border(noshape_ui::strong_line()).border_color(noshape_ui::role::accent_fill())))
+        };
         // Header: Name (spanning both levels) + mate name over DOF label.
         let mut head = h_flex().items_start().border_l_1().border_color(border).bg(head_bg).font_weight(noshape_ui::bold());
         // Live 155 (qa5 NP2): with drivers, "Name" sits in the lower row of a
@@ -542,28 +637,27 @@ impl AssemblyView {
             let name_cell = match editing_cell(r, 0) {
                 Some(st) => gpui_kit::base::input::input_frame(noshape_ui::cell_editor(cell(name_w), true, noshape_ui::role::accent_fill()).px(noshape_ui::spaced(1.)).child(Input::new(&st).appearance(false).text_size(noshape_ui::text_step(13.33)).pl(noshape_ui::spaced(3.))).into_any_element()).into_any_element(),
                 None => {
-                    let n2 = name.clone();
-                    cell(name_w)
+                    let shown = cell(name_w)
                         .relative()
                         .when(applied, |d| d.text_color(noshape_ui::role::accent_fill()).child(noshape_ui::row_in_use(2., noshape_ui::role::accent_fill())))
                         .child(div().truncate().child(crate::ui::user_text(name.clone())))
                         .id(SharedString::from(format!("np-name-{r}")))
-                        .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.edit_np_cell(r, 0, n2.clone(), window, cx)))
-                        .into_any_element()
+                        .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.select_np_cell(r, 0, window, cx)));
+                    framed(shown, r, 0).into_any_element()
                 }
             };
             let mut row = h_flex().child(wide.held(name_cell));
             let mut values = h_flex();
             for (c, (m, ix)) in drivers.iter().enumerate() {
-                let v = np.mate_values.iter().find(|(x, _)| x == m).map(|(_, v)| v[*ix as usize]).unwrap_or(0.0);
-                let text = self.np_value_text(v, *ix, cx);
                 values = values.child(match editing_cell(r, c + 1) {
                     Some(st) => gpui_kit::base::input::input_frame(noshape_ui::cell_editor(cell(dof_w[c]), true, noshape_ui::role::accent_fill()).px(noshape_ui::spaced(1.)).child(Input::new(&st).appearance(false).text_size(noshape_ui::text_step(13.33)).pl(noshape_ui::spaced(3.))).into_any_element()).into_any_element(),
-                    None => cell(dof_w[c])
-                        .id(SharedString::from(format!("np-v-{r}-{c}")))
-                        .child(text.clone())
-                        .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.edit_np_cell(r, c + 1, text.clone(), window, cx)))
-                        .into_any_element(),
+                    None => {
+                        let shown = cell(dof_w[c])
+                            .id(SharedString::from(format!("np-v-{r}-{c}")))
+                            .child(self.np_value_text(driven_value(np, *m, *ix), *ix, cx))
+                            .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.select_np_cell(r, c + 1, window, cx)));
+                        framed(shown, r, c + 1).into_any_element()
+                    }
                 });
             }
             // A subassembly's Position: one of its named positions; none yet is pink with a red outline.
@@ -571,13 +665,12 @@ impl AssemblyView {
                 let s = *s;
                 let picked = np.sub_positions.iter().find(|(x, _)| *x == s).map(|(_, key)| self.sub_named_positions(s, cx).into_iter().find(|(k, _)| k == key).map_or_else(|| key.clone(), |(_, n)| n));
                 let required = picked.is_none();
-                values = values.child(
-                    cell(sub_w[k])
-                        .id(SharedString::from(format!("np-sub-{r}-{k}")))
-                        .when(required, |d| d.bg(pal.error_fill).border_1().border_color(pal.error).tooltip(crate::ui::tooltip("Position is required.")))
-                        .child(div().truncate().child(picked.unwrap_or_default()))
-                        .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| this.open_sub_position_menu(r, s, ev.position(), window, cx))),
-                );
+                let shown = cell(sub_w[k])
+                    .id(SharedString::from(format!("np-sub-{r}-{k}")))
+                    .when(required, |d| d.bg(pal.error_fill).border_1().border_color(pal.error).tooltip(crate::ui::tooltip("Position is required.")))
+                    .child(div().truncate().child(picked.unwrap_or_default()))
+                    .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| this.open_sub_position_menu(r, s, ev.position(), window, cx)));
+                values = values.child(framed(shown, r, 1 + drivers.len() + k));
             }
             row = row.child(wide.passing(values, name_w));
             let target = format!("panel_row:{name}");
@@ -590,13 +683,15 @@ impl AssemblyView {
         let n = asm.named_positions.len();
         rows = rows.child(wide.held(match editing_cell(n, 0) {
             Some(st) => gpui_kit::base::input::input_frame(noshape_ui::cell_editor(cell(name_w), true, noshape_ui::role::accent_fill()).px(noshape_ui::spaced(1.)).child(Input::new(&st).appearance(false).text_size(noshape_ui::text_step(13.33)).pl(noshape_ui::spaced(3.))).into_any_element()).into_any_element(),
-            None => cell(name_w)
-                .id("np-add-row")
-                .italic()
-                .text_color(noshape_ui::role::text_hint())
-                .child("Name")
-                .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.edit_np_cell(n, 0, String::new(), window, cx)))
-                .into_any_element(),
+            None => {
+                let shown = cell(name_w)
+                    .id("np-add-row")
+                    .italic()
+                    .text_color(noshape_ui::role::text_hint())
+                    .child("Name")
+                    .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.select_np_cell(n, 0, window, cx)));
+                framed(shown, n, 0).into_any_element()
+            }
         }));
         let table = wide.table(v_flex().debug_selector(|| "np-table".into()).items_start().child(head).child(rows));
         crate::ui::right_docked_resizable(v_flex().id("np-pane").relative())
