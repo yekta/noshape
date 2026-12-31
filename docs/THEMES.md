@@ -1324,6 +1324,22 @@ The field of what is measured: its name, then a row for each pick.
 | `measure.select.ink` | Text and icons. | `text.primary` |  |
 | `measure.select.arrow` | Arrow. | `text.secondary` |  |
 
+### analysis
+
+The analysis tools' panels, and what they write in the view.
+
+| Key | What it does | Light | Dark |
+|---|---|---|---|
+| `analysis.accept` | The panels' ✓. | `success.fill` |  |
+| `analysis.cancel-opacity` | How strong Dihedral analysis' ✕ is. | `1` |  |
+| `analysis.image-line` | Round the image that is reflected, unless another is being chosen. | `border.control` |  |
+| `analysis.ink` | The largest and the smallest angle of Dihedral analysis. | `text.primary` |  |
+| `analysis.min` | Round the smallest deviation. | `#2858dc` |  |
+| `analysis.max` | Round the largest deviation. | `#dc3228` |  |
+| `analysis.radius` | Round the smallest radius. | `#d228c8` |  |
+| `analysis.details` | Behind the details of the curve or face under the pointer. | `surface.raised` |  |
+| `analysis.v` | The V direction's name in them. | `border.focus` |  |
+
 ### appearance
 
 The appearance editor: colours to choose from, a slider, small fields.
@@ -2269,6 +2285,9 @@ What FeatureScript's debug() shows.
 | `view3d.axis.x` | The X axis. | `#d0413b` | `#ea6a64` |
 | `view3d.axis.y` | The Y axis. | `#2c8f4e` | `#5cbf80` |
 | `view3d.axis.z` | The Z axis. | `#2f66d0` | `#6c97e6` |
+| `view3d.axis.x-letter` | The X beside the view cube. | `danger.text` |  |
+| `view3d.axis.y-letter` | The Y beside the view cube. | `success.fill` |  |
+| `view3d.axis.z-letter` | The Z beside the view cube. | `view3d.sketch.under-defined` |  |
 
 ### view3d.cube
 
