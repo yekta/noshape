@@ -1,27 +1,22 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 19:19
+## State 12-31 21:32
 
-**Landing for 0.4.127** (the lead 19:09: 0.4.126 is on its own branch, land now; queue each as soon as it's green; only from worktrees on main):
-1. P1 SKETCH-OFFSET-VALUE-DELETED-MOVES-CURVES: 6481fab1 in vibe2's queue. When it lands: tick, one line to qa.
-2. The stack in worktree skasm-closedv (six commits on main: closed slot's width, two level-line ones, the free upright, the small rounding's radius, sketch ops from the shown place). Its check goes on ymini ahead of Move face: ~/noshape-host/skasm-keep/stack.txt, "STACKTESTS", then 1106 takes "STACKDONE" (compare with round1.txt on ymini2 and closedv1.txt there). 76cdd264ff is on main already (18f35d7c34).
-3. P1 SKETCH-VARIABLE-CHANGE-FOLDS-FREE-PART: worktree skasm-freepart, one commit on top of that stack (constructive.rs `flung`). Its check goes on ymini2 ahead of the tile stack's: skasm-keep/fold.txt: qa's 30 groups twice ("GROUPSDONE": none folded, no difference), "FOLDTESTS", takes "FOLDDONE". Green: remove `*.tmp*`, push, land from skasm-freepart (it holds the stack), tick, tell qa.
-4. The tile stack: agent/skasm-pair (464e86f858 and uncommitted fixes: a double-click on a tile leaves it unselected, as live), all commits together, it replaces 968e6fb290 on main. pairq.txt ("PAIRQDONE") is the quick check, then the full one.
-5. SKETCH-OFFSET-VALUE-GOES-WITH-ITS-CURVE (81b24978f9 and more, not committed), -NEW-VALUE-ON-ITS-LINE and -TRIMMED-SPLINE-AND-ARC in skasm-ofsdel; traces run here (dbgloc.sh, dbgloc.txt).
-6. agent/skasm-rest is psui's now (12-31 20:55): it reads rest2's plays on vibe2, lands the branch and ticks both tickets.
-7. Move face A: mface2.txt ("MFACE2DONE", after the stack on ymini) names the first Move face that differs in b58244, 9cbb0e, 2d82a0 and fed22d.
+**0.4.126-f:** f5971ae0 (the candidate without a0f2c49758 and 0e25561fe8) is pushed by the lead, its CI runs; qa plays it on vibe2 beside the candidate and 0.4.125 (ticket 264339, then a second part). If it still ties a slot's end to its own corner: version C (0fb0e11c, without 2adb3aee55 only, worktree skasm-126f, probe/126-c) is next; unit skasm-c126 builds it on vibe2 once 17 GB are free and then deletes agents/skasm-126f/target there. If it's clean: stop that unit and delete the target.
 
-On main: slotpx (9af7427027, 58a3a00284), skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f), 1f3a983553 (tools only), textbox (18f35d7c34).
+**Landing for 0.4.127** (each queued as soon as it's green, without waiting for the one before; only from worktrees on main):
+1. SKETCH-SLOT-END-TIED-TO-OWN-CORNER: worktree skasm-ownslot (small: disable sparse before landing). `Sketch::slot_points` gives every point of the slots a point is on; the drop never ties to one, and a level or plumb that can't hold goes out again. ymini: own2.txt ("OWNDONE"), then 126 slot takes with and without the rule, owntakes.txt ("OWNTAKESDONE"). The `woken` filter must be seen red without it, or go. Not covered: a closed slot along a spline (stored like two offsets).
+2. The stack with the offset fixes: worktree skasm-closedv, 06107f3d51, eleven commits on main (closed slot's width, two level-line ones, the free upright, the small rounding's radius, sketch ops from the shown place, five offset fixes). ymini: stackc.txt ("STACKC1DONE" to "STACKC4DONE"); compare takes stackd with stackc, stackc with stack1 and round1.
+3. P1 SKETCH-VARIABLE-CHANGE-FOLDS-FREE-PART: worktree skasm-freepart, 936930c017 (constructive.rs `flung`). ymini2: foldm.txt: qa's 30 groups ("GROUPSDONE", none folded, twice the same), "FOLDTESTS", takes "FOLDDONE". Then tell qa.
+4. The tile stack: worktree skasm-pair (small), 33bb6e6da1 on 464e86f858, all commits together; it replaces 968e6fb290 on main. ymini2 after 3: pair5.txt ("PAIRDONE").
+5. agent/skasm-rest is psui's; unit skasm-rest2 stays running until psui has read it.
+6. SPEED-ASM-OPEN after these, see below.
 
-**In vibe2's queue:** 6481fab1 (item 1). sign is on main (92654456da), ticked, its worktree and Mac copy removed.
+On main: the offset value's delete (e631b893b1), slotpx (9af7427027, 58a3a00284), skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f), 1f3a983553 (tools only), textbox (18f35d7c34).
 
 **Small worktrees:** `git sparse-checkout disable` before landing from one.
 
 **SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK (P1):** the player's fault, the same as the checkbox P1: see the ticket. agent/skasm-rest fixes both; New as the default waits for it. Plays: /root/tmp/skasm/edge (six.sh, the six starts and the whole recording, with and without the mapping).
-
-**After those on ymini2:** follow (follow.txt: SKETCH-LINE-PARALLEL-TO-A-FOLLOWING-LINE, SKETCH-DROP-LEVEL-STOOD-NEAR; its first commit copies slotpx, rebase it away), rest2 (green), pair (pair3.txt, four commits, the spline's tile and: SKETCH-OFFSET-SPLINE-PAIR-SHOWN, SKETCH-SLOT-END-TILE-ORDER and SKETCH-LINE-FROM-EDGE-VERTICAL; play hm1218-bracket, -vperp, -vperp2, us172-line-snap, us201-mirror-the-used too, /root/tmp/skasm/fev/play.sh here; then replay ofsorigloop and ofssplline t1 t2, and hm1223-feel-flange t1 in the app, Classic).
-**After those on ymini:** remove (remove.txt), closedv (closedv.txt, agent/skasm-closedv, SKETCH-SLOT-CLOSED-WIDTH-VARIABLE: a half circle with a Vertical between its ends; 103 slot takes without (closedv0) and with (closedv1), none may be worse, slotvar t1 must match past s176).
-**Last on ymini2:** agent/skasm-filletr (two commits: SKETCH-FREE-UPRIGHT-COMES-ALONG 51609b3a55 and SKETCH-ROUNDING-RADIUS-UNSOLVED on top, 2ba5bd74f7: the line sized to the fixed corner now stays, the other turns, as hm1231-sk-roundsmall2; all sketch tests green), round1.txt ("ROUNDDONE"): 1084 takes with (takes/round1) and without (takes/round0), none may be worse, and the public hanger's sketch snap-v2 ("new" and "old" lines). Its sketch tests and clippy also run here (roundall.txt, load under 14, target /root/target-skasm-upright). Part-studio-ui's full tests are still to run. Lands after 0.4.126; both commits together, agent/skasm-upright is then done.
 
 **agent/skasm-rest (P1, SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX):** the player's fault, see the ticket: 44 of 44 right in Dark and Light with the mapped resting pixels. Left: 15 of 22 comparison takes on vibe2 (`~/bin/slot bash ~/agents/skasm-keep/showq/rest/more2.sh`), once bool's ~/tmp/bool/g1225/trim/hold-cs is gone and no gate waits; none may be worse. Then land, tick, tell the lead and qa (Dark and Light runs from before and after don't compare).
 
