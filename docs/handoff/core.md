@@ -1,6 +1,6 @@
 # core: state
 
-(17:35 12-31 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
+(22:40 12-31 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
 
 ## Landed since 12-28
 - The fillet cures for 0.4.124, last the fins' mend (5b319c775d, the release commit). Every body they change: ticket FILLET-BODIES-CHANGED-0124.
@@ -11,7 +11,9 @@
 1. **P0 PREVIEW-REBUILD-CRASH-IMPELLER** landed at 14:35 on 12-31: 53886cfd2e (patch 0059, the library is on vibe2, here, both Macs and spark) and f473fd29b8. CI run 52983076614 on it at 15:21: Linux build, release build, Test 2 and 3 green; Linux Test 1, macOS and Windows still running, nothing failed. Red because of the library: `cd /root/core-scratch/off/occt59 && bash go.sh back`, then tell the lead. `go.sh`, the kit59 folders and the `.pre0059` libraries stay until the lead says 0.4.126 is published. qa's crash runs of app0059: 26 clean; five more on qa's own app are to come.
 
 ## For 0.4.127
-2. **core-second** 32595fb72c (13 commits) plus the test 9c20b09943 (branch core-dip, green on vibe2): FILLET-IMPELLER-TWICE-AS-SLOW, FILLET-SECOND-BUILD-COSTS, FILLET-STUB-PAST-INNER-FACE, FILLET-TIP-PAST-A-NARROW-FLAT. bool's gate runs on 32595fb72c.
+2. **core-second** b40ca628d4 (14 commits on 2e61f20312) plus the test 9c20b09943 (branch core-dip): FILLET-IMPELLER-TWICE-AS-SLOW, FILLET-SECOND-BUILD-COSTS, FILLET-STUB-PAST-INNER-FACE, FILLET-TIP-PAST-A-NARROW-FLAT, and the four draft-pool Shells the first gate found refused. bool gates b40ca628d4: don't change it.
+   - cli-suppress-segv "Chamfer 4" now builds (accepted by name). Its Part 5 is 52217.9657 mm³ after Chamfer 3, main 52217.9533, by hand 52217.9529: 0.013 mm³ whose cause is inferred, not proven.
+   - Open: motor-mount-jack face (0,0,-3) at 1 mm (refused once; a second refusal is a red for me), and every pick at 3 and 1 mm against main (runs core-pk-sec9-*, core-pk-secbase-*).
    - **Picks that go from working to refused: 32, each face with propagation off and on, mirrored and repeated counterparts tried on both builds. All are allowed by name.**
      | radius | document | faces | picks | before (0.4.124) | ruling |
      |---|---|---|---|---|---|
@@ -32,13 +34,14 @@
      | run | carries |
      |---|---|
      | ymini: core-led15 | FILLET-SEAM-BESIDE-A-CURVED-WALL. led14: right as live, 963 model tests pass, only the new test counted its edges wrongly; corrected |
-     | ymini: core-foot9t | SPEED-ASM-OPEN: opening times of the gear assembly's studios and all saved documents. core-foot9b (kernel, model-core, model tests, clippy) is green |
-     | ymini: core-sharp2 | FILLET-PICKED-EDGE-LEFT-SHARP; on top of it FILLET-ROUND-WALL-ON-ITS-TANGENT-PLANE (`.lugb.patch`, off/lugb), checked against live, with tests for mirrored and repeated lugs |
+     | ymini: core-cuts, -cutsb, -cutsc | SPEED-ASM-OPEN: tests on the new base, opening times in turns, features and parts of the saved documents |
+     | ymini: core-sharp4 | FILLET-PICKED-EDGE-LEFT-SHARP; on top of it FILLET-ROUND-WALL-ON-ITS-TANGENT-PLANE (`.lugb.patch`, off/lugb), checked against live, with tests for mirrored and repeated lugs |
      | ymini: core-pk-sharp-3, -1 | the picks with the sharp-edge guard |
      | ymini2: core-lug4 | FILLET-TOP-BETWEEN-DRAFTED-WALLS (P1). lug3: all 996 other model tests pass, its own failed; cause found (the round wall's seam counted as an edge), corrected. core-second doesn't wait for it |
-     | ymini2: core-boss2 | FILLET-FOOT-ONE-SIDE (P1: a round boss as wide as its plate, Ok with up to 50,210 mm³ cut away) and variable rounds along closed outlines, five commits on core-foot9 |
-     | ymini2: core-low4 | FILLET-LOW-RIB-WALL, FILLET-LOW-POCKET-WALL (3 mm refused, as live), FILLET-SOCKET-EDGE-ENDS, FILLET-POCKET-WALL-FLAT-STRIPS, FILLET-WALL-OF-A-DRAFTED-POCKET (new P1). low3: 950 model tests pass, three of the new ones failed; corrected since. The low walls checked against live, with a test for two ribs (opposite walls, single edges). Touches boolean.cpp (`op_merge_on_surfaces`), so bool's gate |
-     | ymini2: core-pk-sec8-3, -1 | the picks with core-second, the baseline |
+     | ymini2: core-pk-boss-3, -1 | FILLET-FOOT-ONE-SIDE (P1: a round boss as wide as its plate, Ok with up to 50,210 mm³ cut away) and variable rounds along closed outlines, five commits on core-foot9. All its tests are green (model 954, model-core 191, kernel 806, clippy 0); these are its picks |
+     | ymini2: core-low5 | FILLET-LOW-POCKET-WALL, FILLET-SOCKET-EDGE-ENDS, FILLET-POCKET-WALL-FLAT-STRIPS, FILLET-WALL-OF-A-DRAFTED-POCKET, FILLET-SOCKET-WALL-WIDE-COUNTERSINK (live is right by hand: 133.7917 and 133.848 mm³). FILLET-LOW-RIB-WALL is green and committed alone: 2ae718defe, lands after core-second once its picks are clean |
+     | not queued yet | FILLET-ROUND-WITH-A-STRETCH-MISSING on core-mend: at a helical groove's bottom OCCT leaves out a 0.15 mm edge and ends everything at one loose corner. The edge is put back (new corner_edges.cpp); needs bool's gate |
+     | ymini, ymini2: core-pk-sec9-3, -1; core-pk-secbase-3, -1 | the picks with core-second and with main, the baselines |
 
 ## The rest of the fillet stack, each on the one before
 3. **core-ledge** 084ce0f96a (worktree core-arcc): the lead's three P1s of 12-30, FILLET-LEDGE-CUT-OFF, -RUN-ON-CUT-BY-ANOTHER-FACE, -INTO-AN-EARLIER-ROUNDS-SEAM, -CORNER-BESIDE-THIN-WALL, BOOLEAN-INTERSECT-THREE-PARTS, BOOLEAN-SUBTRACT-OFFSET-DROPPED, five of Infento's failures. Three red tests in run led6, all three changed since and not committed: a crease that runs out at 1 mm (its loft is only approximated: run led7 on ymini2 tries a finer tolerance), a lost edge name, Subtract's offset at 9.9 mm.
@@ -48,12 +51,11 @@
    - The inside-out check without the volume (928560347e, for SPEED-ASM-OPEN): 220 saved documents, none differs; no wrongly kept solid in 1050 checks. Needs bool's gate.
    - FILLET-SEAM-BESIDE-A-CURVED-WALL: cause found (cuts a full turn off along a bowed round), cure uncommitted in core-arcc, run core-led14 on ymini. All three written cures (this, the low walls and socket edge, the round beside a round wall) have tests that check live's volume, faces and edges.
 Plan: one replay of all picks and saved documents on the tip instead of one per change.
-8. **core-cuts** bea68dc3ef (core-foot9 rebased on main 1f0faa67d0, same sources), SPEED-ASM-OPEN: ready, two commits, lands right after core-second (2.) and before core-ledge (3.).
+8. **core-cuts** a698086d71 (on b40ca628d4), SPEED-ASM-OPEN, two commits. Goes on top of bool's Shell candidate, one gate for both (lead 21:43).
    - First commit: the search for the nearest point on a face, 2.3 times faster (crates/kernel/cpp/geom.cpp `face_project_point`, used by every fillet, not only this one).
    - Second commit: a cut by many tools that leaves loose pieces of them or a body cut into itself is done right (crates/kernel/cpp/boolean.cpp `op_boolean`), with its test in crates/kernel/tests/boolean_groups.rs.
-   - **crates/brep: not touched. Shared Boolean code: touched (`op_boolean`). So it needs bool's gate**, on the sha that sits on core-second; bool knows, I send the sha when core-second has landed.
-   - Recorded cuts of the gear assembly: 79.5 to 43.2 s of processor time. Three of them change their body: 38cf0bf45f5aa690 112265.3923 to 114038.9960 mm³, fc71a2b95ef55405 22539.9284 to 22540.0431, cdefde6e6cfca9f2 22539.3164 to 22539.4057.
-   - A trial merge with main and core-second has no conflict. core-foot9b on ymini is green (kernel 804, model-core 178, model 944, clippy 0), on core-foot9's base; core-foot9t (times, saved documents) still runs.
+   - **crates/brep: not touched. Shared Boolean code: touched (`op_boolean`). So it needs bool's gate**; the sha goes to the lead when the times and the list of changed features are in.
+   - Recorded cuts of the gear assembly: 79.5 to 43.2 s of processor time. Three of them change their body: 38cf0bf45f5aa690 112265.3923 to 114038.9960 mm³, fc71a2b95ef55405 22539.9284 to 22540.0431, cdefde6e6cfca9f2 22539.3164 to 22539.4057. All three were broken before; accepted by name. Checked with sample points against the plate and its tools: 38cf0bf45f5aa690 is right now (0 of 52,736 wrong; main's was up to 20.6 mm off), fc71a2b95ef55405 right in both, cdefde6e6cfca9f2 broken in both.
    - Next: Fillet 31 of 2d82a0.
 
 ## The sketch line
