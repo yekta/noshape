@@ -9033,7 +9033,7 @@ fn every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale(cx: &mut TestAppC
         return;
     }
     type Open = fn(&mut AssemblyView, InstanceId, noshape_model::assembly::MateId, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>);
-    let dialogs: [(&str, Open); 36] = [
+    let dialogs: [(&str, Open); 37] = [
         ("Instance's name", |v, i, _, w, cx| v.start_row_rename(super::behaviors::RenameRow::Instance(i), w, cx)),
         ("Mate's name", |v, _, m, w, cx| v.start_row_rename(super::behaviors::RenameRow::Feature(m), w, cx)),
         ("Insert", |v, _, _, w, cx| v.toggle_insert(w, cx)),
@@ -9097,8 +9097,13 @@ fn every_box_of_the_assemblys_menu_dialogs_stands_on_the_scale(cx: &mut TestAppC
             crate::ui::RightPane::Model.set_width(400.);
             v.panel = Some(super::SidePanel::Configurations);
         }),
+        ("Configurations, a list's default cut beside its button", |v, _, _, w, cx| {
+            crate::ui::RightPane::Model.set_width(450.);
+            v.panel = Some(super::SidePanel::Configurations);
+            v.add_asm_config_input("List", w, cx);
+        }),
         ("Configurations, a list in a narrow panel", |v, _, _, w, cx| {
-            crate::ui::RightPane::Model.set_width(330.);
+            crate::ui::RightPane::Model.set_width(240.);
             v.panel = Some(super::SidePanel::Configurations);
             v.add_asm_config_input("List", w, cx);
         }),

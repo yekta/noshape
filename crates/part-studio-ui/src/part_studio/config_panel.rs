@@ -579,7 +579,7 @@ impl PartStudioView {
                                 .when(!active, |d| d.border_b_1().border_color(pal.border).text_color(pal.text))
                                 .map(|d| noshape_ui::pane_tab(d, active))
                                 .map(|d| crate::ui_script::mark(d, move || format!("button:{label}")))
-                                .child(label)
+                                .map(|d| noshape_ui::tab_label(d, label, !props))
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     this.ui.cfg_properties_tab = props;
                                     cx.notify();
@@ -619,7 +619,7 @@ impl PartStudioView {
                         .border_t_1()
                         .border_color(noshape_ui::role::border_field())
                         .map(|d| noshape_ui::tables_foot(d, 6.))
-                        .child(div().flex_1().flex().justify_center().children((panel == RightPanel::Variables).then(|| self.variable_panel_footer(cx))).children(if panel == RightPanel::CustomTables { self.custom_tables_footer(cx) } else { None }).children(configured.then(|| self.render_add_config_input(cx))))
+                        .child(div().flex_1().min_w_0().px(noshape_ui::between(8.)).flex().justify_center().children((panel == RightPanel::Variables).then(|| self.variable_panel_footer(cx))).children(if panel == RightPanel::CustomTables { self.custom_tables_footer(cx) } else { None }).children(configured.then(|| self.render_add_config_input(cx))))
                         .child(crate::ui::help_mark(section, noshape_ui::role::icon_help_faint())),
                 )
                 // Add custom tables flyout over the panel's top right (live 639).
@@ -1717,6 +1717,7 @@ impl PartStudioView {
                 d.child(
                     h_flex()
                         .id(SharedString::from(format!("cfg-configure-{iid}")))
+                        .min_w_0()
                         .h(noshape_ui::item_height(23.))
                         .px(noshape_ui::spaced(4.))
                         .gap(noshape_ui::between(2.))
@@ -1729,8 +1730,8 @@ impl PartStudioView {
                         .map(noshape_ui::pane_button)
                         .cursor_pointer()
                         .hover(|d| d.bg(pal.panel_hover))
-                        .child(crate::ui::glyph("plus", 14., pal.text))
-                        .child(div().pr(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("Configure features"))
+                        .child(div().flex_none().child(crate::ui::glyph("plus", 14., pal.text)))
+                        .child(noshape_ui::cut_label("Configure features").pr(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.ui.configure_pick = if this.ui.configure_pick.as_deref() == Some(i3.as_str()) { None } else { Some(i3.clone()) };
                             cx.notify();
@@ -1757,6 +1758,7 @@ impl PartStudioView {
                 let is_variable = matches!(input.kind, ConfigInputKind::Variable { .. });
                 div()
                     .id(SharedString::from(format!("cfg-more-{iid}")))
+                    .flex_none()
                     // The parity suite opens an input's ⋯ by the input's name ({"config_more": "Configuration"}).
                     .map(|d| crate::ui_script::mark(d, || format!("config_more:{}", input.name)))
                     .map(|d| noshape_ui::head_button(d, 25., noshape_ui::spaced(6.), crate::assets::icon("more", 20., cx)))
@@ -3490,6 +3492,7 @@ impl PartStudioView {
         let view = cx.entity();
         let main = div()
             .id("cfg-add-input")
+            .min_w_0()
             .h(noshape_ui::md(28.))
             .px(noshape_ui::spaced(10.))
             .flex()
@@ -3497,14 +3500,15 @@ impl PartStudioView {
             .gap(px(noshape_ui::icon_gap(6.)))
             .cursor_pointer()
             .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
-            .child(crate::assets::icon("cfg-filter-list", 20., cx))
-            .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child("Add configuration input"))
+            .child(div().flex_none().child(crate::assets::icon("cfg-filter-list", 20., cx)))
+            .child(noshape_ui::cut_label("Add configuration input").text_size(noshape_ui::text_step(14.)).text_color(pal.text))
             // Live (dom panel-configurations-full): the button's tooltip.
             .tooltip(crate::ui::tooltip("Add configuration input to create multiple variants of this Part Studio"))
             .map(|d| crate::ui_script::mark(d, || "button:Add configuration input to create multiple variants of this Part Studio".into()))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.add_config_input("List", cx)));
         let caret = div()
             .id("cfg-add-input-more")
+            .flex_none()
             .map(|d| crate::ui_script::mark(d, || "caret:Add configuration input".into()))
             .w(noshape_ui::text_width(22.))
             .h(noshape_ui::md(28.))
@@ -3542,7 +3546,7 @@ impl PartStudioView {
                 // Upward and leftward from the ▾ at the panel's right edge (to the right it ran off the window).
                 crate::os_menu::open_anchored(e.position(), Anchor::BottomRight, menu, window, cx);
             });
-        h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::pane_split).child(main).child(caret).into_any_element()
+        h_flex().min_w_0().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).map(noshape_ui::pane_split).child(main).child(caret).into_any_element()
     }
 
     /// The parameters of `feature` that are configured, and whether the

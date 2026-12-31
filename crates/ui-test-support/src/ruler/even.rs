@@ -10,8 +10,8 @@ const BESIDE_NAME: f32 = 12.;
 /// Narrower fields hold a short value or a sign with less beside it.
 const SHORT_FIELD: f32 = 80.;
 /// Buttons that are filled like a field: their text doesn't begin where a value does.
-const FILLED_BUTTONS: [&str; 10] = [
-    "Add column", "Add condition", "Add configuration input", "Add custom tables", "Configure Assembly", "Configure features",
+const FILLED_BUTTONS: [&str; 11] = [
+    "Add column", "Add condition", "Add configuration input", "Add custom tables", "Configure Assembly", "Configure assembly features", "Configure features",
     "Insert", "Insert into all Part Studios and Assemblies", "Mirror strategy…", "Select CSV file...",
 ];
 /// The letters of a tab's name.
@@ -153,7 +153,14 @@ impl Ruler {
             }
             let said = |rooms: &[f32]| named.iter().zip(rooms).map(|((_, t), room)| format!("{:?} {room:.1}", t.text)).collect::<Vec<_>>().join(", ");
             let at = format!("tabs at {:.0},{:.0}, {:.0} wide", track.place[0], track.place[1], wide(track.place));
-            let laid: Vec<_> = named.iter().map(|(tab, t)| (wide(*tab) - wide(t.place)) / 2.).collect();
+            // A name cut with "…" ends at a whole letter: what is left of the last one isn't room.
+            let letters = |t: &Words| t.text.chars().count().max(1) as f32;
+            let letter = named.iter().map(|(_, t)| wide(t.place) / letters(t)).fold(0., f32::max);
+            let laid: Vec<_> = named.iter().map(|(tab, t)| {
+                let room = (wide(*tab) - wide(t.place)) / 2.;
+                let is_cut = letters(t) * letter > wide(t.place) + 1.;
+                if is_cut && room - BESIDE_TEXT < letter { room.min(BESIDE_TEXT) } else { room }
+            }).collect();
             let drawn: Vec<_> = named.iter().map(|(_, t)| wide(t.place) * drawn_in(t.text, MEDIUM)).collect();
             let rooms: Vec<_> = named.iter().zip(&drawn).map(|((tab, _), w)| (wide(*tab) - w) / 2.).collect();
             let all: f32 = named.iter().map(|(tab, _)| wide(*tab)).sum();
