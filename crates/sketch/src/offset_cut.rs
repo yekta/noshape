@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 use glam::DVec2;
 
 use crate::constraints::ConstraintKind;
-use crate::entities::Geometry;
+use crate::entities::{EntityKind, Geometry};
 use crate::ids::EntityId;
 use crate::intersect::intersect;
 use crate::offset::{From, JOINT, Link, Near, NothingLeft, Piece, Run, along, fit_run_on, offset_runs, offset_runs_rounded};
@@ -201,6 +201,7 @@ impl Sketch {
     fn shift_pieces(&mut self, g: &ChainCopies, on: &[(EntityId, usize)], (pieces, new): (&[Moved], &[Piece]), ds: [f64; 2]) -> Result<(), NothingLeft> {
         let mut ends: Vec<End> = Vec::new();
         let mut shapes: Vec<(EntityId, Curve2)> = Vec::new();
+        let mut carried: Vec<(EntityId, DVec2)> = Vec::new();
         let goes = |k: usize| pieces[k].now.is_none() && matches!(pieces[k].was.from, From::Corner(_));
         for &(id, k) in on.iter().filter(|o| !goes(o.1)) {
             let Moved { was, now: Some(now) } = &pieces[k] else { return Err(NothingLeft) };
@@ -209,7 +210,9 @@ impl Sketch {
             for (p, own) in [s, e].into_iter().zip(&mut own) {
                 let Some(at) = self.point(p) else { return Err(NothingLeft) };
                 let to = self.shifted(at, was, now, g, ds);
-                *own = self.along_its_cutter(p, on, now, to).unwrap_or(to);
+                let line = self.free_cutter(p, on);
+                *own = if line.is_some() { to } else { self.along_its_cutter(p, on, now, to).unwrap_or(to) };
+                carried.extend(line.into_iter().flatten().filter_map(|q| Some((q, self.point(q)? + to - at))));
                 ends.push(End { curve: id, point: p, of: was.from, to: *own });
             }
             shapes.push((id, part_between(&now.curve, own[0], own[1], &c).ok_or(NothingLeft)?));
@@ -232,7 +235,7 @@ impl Sketch {
                 spare.extend(self.put_nurbs(*id, n));
             }
         }
-        for (p, at) in to {
+        for (p, at) in to.into_iter().chain(carried) {
             let _ = self.set_point(p, at);
         }
         self.drop_copies(&[], spare);
@@ -291,6 +294,26 @@ impl Sketch {
             },
         };
         foot + (p - foot) * (ds[1] / ds[0])
+    }
+
+    /// The ends of the line that cut the copy at `p`, where nothing but that cut and its own direction or length holds it: it
+    /// goes along with `p` as it is (live2 hm1231-sk-ofstrimarc3 t1).
+    fn free_cutter(&self, p: EntityId, on: &[(EntityId, usize)]) -> Option<[EntityId; 2]> {
+        let line = self.constraints().filter(|c| c.driving).find_map(|c| match c.kind {
+            ConstraintKind::Coincident { a, b } if a == p || b == p => Some(if a == p { b } else { a }).filter(|l| self.kind(*l) == Some(EntityKind::Line)),
+            _ => None,
+        })?;
+        let (a, b) = self.endpoints(line)?;
+        let of_it = |e: &EntityId| [line, a, b].contains(e);
+        let own = |k: &ConstraintKind| match *k {
+            ConstraintKind::Coincident { a, b } => a == p || b == p,
+            ConstraintKind::Horizontal { a, b } | ConstraintKind::Vertical { a, b } => of_it(&a) && b.as_ref().is_none_or(of_it),
+            ConstraintKind::Length { .. } => true,
+            _ => false,
+        };
+        let held = self.constraints().any(|c| c.driving && c.kind.entities().iter().any(of_it) && !own(&c.kind));
+        let shared = self.entities().any(|e| e.id != line && e.point_refs().iter().any(of_it));
+        (!on.iter().any(|o| o.0 == line) && !self.entity(line)?.external && !held && !shared).then_some([a, b])
     }
 
     /// The place on `now` nearest `at` where the curve that cut the copy at `p` crosses it.
