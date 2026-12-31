@@ -34,7 +34,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   constraints on, `l`, the sketch's first line, level, 13 mm long: New makes it PERPENDICULAR to the face's edge at x=0, Classic and live HORIZONTAL. The line stands alike; the wrong constraint stays.
   - Six starts, (3,6), (3,12), (3,18), (3,24), (5,10), (9,10) mm: New PERPENDICULAR 6 of 6, Classic HORIZONTAL 6 of 6. They lie 17 to 49 px off that edge (0.187 mm a pixel in New, 0.178 in Classic).
   - The app's own dump: no edge is awake just before the first click in either look; just before the second click the x=0 edge is awake in New, none in Classic. The pointer moves away from it between the two.
-  - The way to the start crosses that edge in both looks (one straight move of about 230 to 260 px onto the start). Coming in over the top edge, or from inside the face, New is wrong as well.
+  - The way to the start crosses that edge in both looks (steps of at most 10 px, 34 ms apart; the first dump is taken after that walk and a rest of 0.5 s, so it's not the walk that wakes the edge). Classic held to one core stays HORIZONTAL, 3 of 3. Coming in over the top edge, or from inside the face, New is wrong as well.
   - Classic gives PERPENDICULAR when the pointer rests on the x=0 edge on its way, so the rule is there in both and New reaches it without the rest. Cause not found; `edge_held` / `EDGE_HELD_PX` (54 px) is where I'd look.
   - Beside it, both looks: a later line that starts at (2.5,11) wakes the TOP edge (y=30), 19 mm off. Not compared with live.
   - Cause (skasm 12-31): after the first click the player puts the pointer on live's pixel of that click, (1099, 463), and walks from there to the second point. New's picture sits elsewhere: that pixel lies
