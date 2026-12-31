@@ -2419,6 +2419,27 @@ fn the_context_instances_filter_lists_flat(cx: &mut TestAppContext) {
     assert_eq!(rows(cx), ["hs-root", "hs-inst-2", "hs-more"]);
 }
 
+/// The item of a Properties dialog stands as far from the line above as from the footer's, in Classic on both.
+#[gpui::test]
+fn a_properties_dialogs_item_keeps_off_the_lines_above_and_below(cx: &mut TestAppContext) {
+    use crate::properties_dialog::{ItemCard, MetaSpec, MetaValues, open_properties_with_card};
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_properties_dialogs_item_keeps_off_the_lines_above_and_below", crate::theme::set_dark) {
+        return;
+    }
+    let l = studio(cx, "item-props", 1.0);
+    cx.update_window(l.window, |_, w, cx| {
+        let values = MetaValues { name: "Part Studio 1".into(), ..Default::default() };
+        let spec = MetaSpec { category: "Onshape Part Studio", material: None, computed_mass: None, bom_options: None, drawing_info: None, values };
+        open_properties_with_card(spec, ItemCard { kind: "Part Studio", thumb: None }, |_, _, _| {}, w, cx);
+    })
+    .unwrap();
+    let [name, list, form] = ["meta-item-name", "meta-item-list", "meta-item-form"].map(|id| l.bounds(cx, id).unwrap_or_else(|| panic!("{id} is drawn")));
+    let room = if noshape_ui::floating() { noshape_ui::t().space.sm } else { 0. };
+    for (side, gap) in [("above", list.top() - name.bottom()), ("below", form.bottom() - list.bottom())] {
+        assert!((f32::from(gap) - room).abs() < 0.6, "{gap:?} {side} the item, not {room}");
+    }
+}
+
 #[gpui::test]
 fn several_parts_share_one_properties_dialog(cx: &mut TestAppContext) {
     let l = studio(cx, "multi-props", 1.0);

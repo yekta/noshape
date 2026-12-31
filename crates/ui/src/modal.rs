@@ -114,6 +114,19 @@ pub fn modal_list<E: Styled>(mut list: E) -> E {
     }
 }
 
+/// The same right under a line, which it keeps as far from as from the footer's.
+pub fn modal_list_under_a_line<E: Styled>(list: E) -> E {
+    let mut list = modal_list(list);
+    if !floating() {
+        return list;
+    }
+    let gap = t().space.sm;
+    match crate::own_height(&mut list) {
+        Some(tall) => list.mt(px(gap)).h(px(tall - gap)),
+        None => list.mt(px(gap)),
+    }
+}
+
 /// Its ✕.
 pub fn modal_close(cell: Stateful<Div>) -> Stateful<Div> {
     let look = &t().modal;

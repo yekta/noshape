@@ -1408,6 +1408,7 @@ impl Render for MetaForm {
         // (Beside several parts' list: 41 px from the rule above, the name in its middle, live q2962.)
         let header_row = move |beside_list: bool| {
             div()
+                .debug_selector(move || if beside_list { "meta-form-name" } else { "meta-item-name" }.into())
                 .mt(noshape_ui::spaced(if beside_list { 0. } else { 10. }))
                 .h(noshape_ui::text_line(if beside_list { 41. } else { 31. }))
                 .when(beside_list, |d| d.flex().items_center())
@@ -1425,7 +1426,7 @@ impl Render for MetaForm {
             // The item's name under the title, over a #ccc rule (several parts: over the form, beside their list).
             .when(self.multi.is_none(), |d| d.child(header))
             .child({
-                let scroll = div().id("meta-scroll").h(form_high).overflow_y_scroll().track_scroll(&self.scroll.scroll).p(noshape_ui::modal_side(15.)).child(form);
+                let scroll = div().id("meta-scroll").debug_selector(|| "meta-item-form".into()).h(form_high).overflow_y_scroll().track_scroll(&self.scroll.scroll).p(noshape_ui::modal_side(15.)).child(form);
                 match (&self.multi, &self.card) {
                     (Some(m), _) => v_flex()
                         .w_full()
@@ -1459,7 +1460,7 @@ impl Render for MetaForm {
                         h_flex()
                             .w_full()
                             .items_start()
-                            .child(div().w(noshape_ui::length::pane()).h(form_high).flex_none().bg(noshape_ui::role::surface_quiet()).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).map(noshape_ui::modal_list).child(row))
+                            .child(div().w(noshape_ui::length::pane()).h(form_high).flex_none().bg(noshape_ui::role::surface_quiet()).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).debug_selector(|| "meta-item-list".into()).map(noshape_ui::modal_list_under_a_line).child(row))
                             .child(div().flex_1().min_w_0().child(scroll))
                             .into_any_element()
                     }
