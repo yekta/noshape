@@ -1,4 +1,4 @@
-# design: current state (2026-12-31 06:12 UTC)
+# design: current state (2026-12-31 06:32 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -7,7 +7,7 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 What the lead wants from me: any fault that only the New look has; everything else goes here.
 - **Default tolerances** are on main (cf6a2863, 31 Dec 06:10); tickets DEFAULT-TOLERANCES-TABS-EMPTY, ASM-ADD-INPUT-ARROW-NO-NAME and
   NEW-DEFAULT-QA-TWO-LINES ticked, qa and live2 told. HOLE-TABLE-PRECISION-GERMAN stays open until five.sh's German and French pictures are looked at.
-- **Eight small New look fixes** (two from the lead, six of mine): worktree and branch design-fivefix, rebased on cf6a2863, head c80adc0642, land.sh started 06:10 (one/fiveland.log), a commit and
+- **Eight small New look fixes** (two from the lead, six of mine): worktree and branch design-fivefix, rebased on cf6a2863, head c80adc0642, queued 06:21 as c80adc06 on the land queue, a commit and
   a test each: a right panel's name over its texts; the tolerance editor's Preview heading in line; Where used's "Results:"; Publish dialog's texts;
   View properties' Reference badge; a sixth: the Appearance panel's tabs and rows stood 8 px further in than another panel's tables.
   Seventh and eighth, seen in the pictures of base41: Print setup's "?" stands in the card's corner; a sketch dimension's value and the search text of
@@ -51,7 +51,8 @@ What the lead wants from me: any fault that only the New look has; everything el
   counted one row for the flag, New has two, so it opened half under the toolbar (drawing_ui.rs `flag_rows`, its test runs in both looks now). A
   reference's card touched the row's fill: 4 px between them in New. New's low Measure panel does scroll; the test measured the wrong thing.
   A Classic saved without `lookPicked` counts as never picked, in the app and in ops (tests in theming_tests.rs).
-  Running: unit design-defc on ymini2 (defc.tmp.sh, one/defc.log): clippy, then with the constant true, then false. Green: commit (never with it true),
+  defc (06:30) stopped on one compile error of mine (a second `switch_row`, now `switch_row_height`); no test ran.
+  Running: unit design-defd on ymini2 (defd.tmp.sh, one/defd.log): clippy, then with the constant true, then false. Green: commit (never with it true),
   one/base42/send.sh, then one/base42/base42.sh 1 and 2 on spark, a ticket each.
   base41's pictures (light and dark) are looked at: only the seventh and eighth fix above came out of them.
 - **aud40** done (31 Dec 06:12, 7 rounds, slot held alone, load 0.7 to 2.2 of 10 cores with its own app): no action slower beyond the spread. CPU of the whole run:
