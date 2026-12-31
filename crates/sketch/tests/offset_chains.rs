@@ -2249,3 +2249,64 @@ fn a_copy_whose_curve_is_deleted_goes_along_with_the_offset() {
         assert!(near(now, [(9.3382, 29.1272), (-43.2676, 16.8203)]), "the line's copy came along to {now:.4?}");
     }
 }
+
+/// Live hm1231-sk-ofsdelloop: a line of an offset closed loop or its copy deleted, then the value typed. The copies that have
+/// their curves go to it; the one that hasn't stays joined to them.
+#[test]
+fn a_closed_offset_takes_a_value_after_a_line_or_its_copy_is_deleted() {
+    let mut whole = Sketch::new();
+    let spline = Draw::Spline(vec![(-24.7829, 30.1525), (-39.9279, 32.08)]);
+    let ids = chain(&mut whole, &[(-9.9131, 20.2393), (-59.7542, 20.2393), (-9.9131, -19.964)], &[spline, Draw::Line, Draw::Line]);
+    let ends_of = |sk: &Sketch, id: EntityId| {
+        let c = sk.curve(id).unwrap();
+        [c.start_point() / MM, c.end_point() / MM]
+    };
+    let off = |p: [DVec2; 2], q: [(f64, f64); 2]| {
+        let q = q.map(|q| DVec2::new(q.0, q.1));
+        (p[0].distance(q[0]).max(p[1].distance(q[1]))).min(p[0].distance(q[1]).max(p[1].distance(q[0])))
+    };
+    let at_4 = [[(-66.2264, 20.3208), (-5.9131, -28.3296)], [(-5.9131, -28.3296), (-5.9131, 22.1956)]];
+    let (whole, dim, copies) = [1.0, -1.0]
+        .into_iter()
+        .find_map(|side| {
+            let mut sk = whole.clone();
+            let made = sk.offset(&ids, side * 4.0 * MM).unwrap();
+            assert!(sk.solve().is_solved());
+            let copy_of = |id: EntityId| sk.constraints().find_map(|c| match c.kind {
+                ConstraintKind::OffsetPair { source, copy, .. } if source == id => Some(copy),
+                _ => None,
+            });
+            let copies = [copy_of(ids[1])?, copy_of(ids[2])?];
+            let there = (0..2).all(|k| off(ends_of(&sk, copies[k]), at_4[k]) < 0.02);
+            there.then(|| (sk.clone(), distance_of(&sk, &made), copies))
+        })
+        .expect("live's copies at 4 mm");
+    let upright = [
+        (6.0, [[(-69.4624, 20.3616), (-7.1688, -29.8863)], [(-7.1688, -29.8863), (-4.6852, 23.7742)]]),
+        (2.5, [[(-63.7993, 20.2903), (-4.9714, -27.1621)], [(-4.9714, -27.1621), (-6.8341, 21.0116)]]),
+    ];
+    let slanted = [
+        (6.0, [[(-67.4424, 21.9087), (-3.9131, -28.3296)], [(-3.9131, -28.3296), (-3.9131, 23.1737)]]),
+        (2.5, [[(-65.3143, 19.13), (-7.4131, -28.3296)], [(-7.4131, -28.3296), (-7.4131, 21.462)]]),
+    ];
+    let mut bad = Vec::new();
+    for (name, gone, live) in [("upright", ids[2], &upright), ("slanted", ids[1], &slanted), ("upright's copy", copies[1], &upright), ("slanted's copy", copies[0], &slanted)] {
+        let mut sk = whole.clone();
+        sk.remove_entities(&[gone]);
+        assert!(sk.solve().is_solved(), "{name}");
+        let drawn: Vec<(EntityId, Curve2)> = ids.iter().filter_map(|id| Some((*id, sk.curve(*id)?))).collect();
+        for (d, at) in live {
+            let solved = retype(&mut sk, dim, *d);
+            let gap = pair_gap(&sk, ids[0], sk.constraints().find_map(|c| match c.kind {
+                ConstraintKind::OffsetPair { source, copy, .. } if source == ids[0] => Some(copy),
+                _ => None,
+            }).unwrap()) / MM;
+            let lines: Vec<f64> = (0..2).filter(|k| copies[*k] != gone).map(|k| off(ends_of(&sk, copies[k]), at[k])).collect();
+            let still = moved(&sk, &drawn) / MM;
+            if !solved || (gap - d).abs() > 1e-3 || lines.iter().any(|l| *l > 0.02) || still > 1e-3 {
+                bad.push(format!("{name} deleted, at {d}: solved {solved}, the spline's copy {gap:.4} away, the lines' copies {lines:.4?} from live's, the drawn curves moved {still:.1e}"));
+            }
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
