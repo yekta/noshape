@@ -6,12 +6,17 @@ use noshape_theme::BooleanStyle;
 /// A setting that is on or off: a switch at the row's end or a checkbox at its start, as the theme says.
 pub fn toggle(id: impl Into<ElementId>, label: impl IntoElement, on: bool, focused: bool, state: State) -> Stateful<Div> {
     // Half a point under the middle of an odd row, on a whole one.
-    toggle_with(id, label, on, focused, state, false)
+    toggle_with(id, label, Some(on), focused, state, false)
+}
+
+/// [`toggle`] of several things that don't agree on it: a dash instead of the knob or the check mark.
+pub fn toggle_mixed(id: impl Into<ElementId>, label: impl IntoElement, focused: bool, state: State) -> Stateful<Div> {
+    toggle_with(id, label, None, focused, state, false)
 }
 
 /// [`toggle`] of a dialog: a checkbox in the middle of its row.
 pub fn modal_toggle(id: impl Into<ElementId>, label: impl IntoElement, on: bool) -> Stateful<Div> {
-    toggle_with(id, label, on, false, State::Idle, true)
+    toggle_with(id, label, Some(on), false, State::Idle, true)
 }
 
 /// The label's colour under the pointer; Classic darkens a dialog's (`modal`), not a feature dialog's.
@@ -26,7 +31,8 @@ fn name_lines(name: Div) -> Div {
     name.line_height(px((font.size.body * font.line.normal).round()))
 }
 
-fn toggle_with(id: impl Into<ElementId>, label: impl IntoElement, on: bool, focused: bool, state: State, modal: bool) -> Stateful<Div> {
+/// `on` is `None` where several things don't agree.
+fn toggle_with(id: impl Into<ElementId>, label: impl IntoElement, on: Option<bool>, focused: bool, state: State, modal: bool) -> Stateful<Div> {
     let t = t();
     let drop = if modal { 0. } else { t.size.border };
     let row = line(0.).min_h(px(t.size.row)).text_size(px(t.font.size.body));
@@ -50,6 +56,13 @@ fn item<E: Styled>(row: E) -> E {
 fn switch_inset() -> Pixels {
     let size = &t().size;
     px((size.row - size.xs.height) / 2.)
+}
+
+/// How wide the name in a [`toggle`]'s row of `row` px may be before the switch at its end.
+pub fn toggle_name_width(row: f32) -> f32 {
+    let t = t();
+    let switch = 2. * (t.size.xs.height - t.space.xxs);
+    row - f32::from(crate::text_inset() + crate::name_gap() + switch_inset()) - switch
 }
 
 /// Lights an [`item`] up under the pointer and while it is pressed, as a button; Classic's rows don't.
@@ -107,7 +120,7 @@ pub fn sort_name(cell: Stateful<Div>) -> Stateful<Div> {
 pub fn toggle_alone(id: impl Into<ElementId>, on: bool) -> Stateful<Div> {
     let (row, side) = (line(0.).flex_none().min_h(px(t().size.row)), switch_inset());
     let row = if floating() { row.px(side).mx(-side).rounded(px(t().size.md.radius)) } else { row };
-    lit(row.child(switch(on, State::Idle)).id(id).cursor_pointer())
+    lit(row.child(switch(Some(on), State::Idle)).id(id).cursor_pointer())
 }
 
 /// A [`toggle`] that stands in a line with other things: as wide as it is.
@@ -163,7 +176,7 @@ pub fn toggle_room<E: Styled>(around: E) -> E {
 
 /// A switch a screen draws itself: themes whose settings are switches use theirs.
 pub fn page_switch(own: Div, on: bool) -> Div {
-    if switches() { switch(on, State::Idle) } else { own }
+    if switches() { switch(Some(on), State::Idle) } else { own }
 }
 
 /// Classic's ring around a mark, over its outline.
@@ -173,11 +186,16 @@ fn ring(corner: f32) -> Div {
     div().absolute().top(px(-out)).left(px(-out)).right(px(-out)).bottom(px(-out)).rounded(px(corner + out)).border(px(out)).border_color(paint(t.boolean.ring))
 }
 
-fn switch(on: bool, state: State) -> Div {
+/// What stands for a knob or a check mark where several things don't agree.
+fn dash(wide: f32, ink: noshape_theme::Color) -> Div {
+    div().flex_none().w(px(wide)).h(px(t().size.border_strong)).rounded_full().bg(paint(ink))
+}
+
+fn switch(on: Option<bool>, state: State) -> Div {
     let t = t();
     let height = t.size.xs.height;
     let knob = height - 2. * t.space.xxs;
-    let (track, dot) = match (on, state) {
+    let (track, dot) = match (on != Some(false), state) {
         (true, State::Hover | State::Pressed) => (t.action.hover, t.action.text),
         (true, _) => (t.action.fill, t.action.text),
         (false, State::Hover | State::Pressed) => (t.text.faint, t.surface.panel),
@@ -188,19 +206,23 @@ fn switch(on: bool, state: State) -> Div {
         .flex_none()
         .items_center()
         .relative()
-        .when(on, |d| d.justify_end())
+        .map(|d| match on {
+            Some(true) => d.justify_end(),
+            Some(false) => d,
+            None => d.justify_center(),
+        })
         .w(px(height + knob))
         .h(px(height))
         .p(px(t.space.xxs))
         .rounded_full()
         .bg(paint(track))
-        .child(div().size(px(knob)).rounded_full().bg(paint(dot)).shadow(shadow(|s| &s.control)))
+        .child(if on.is_none() { dash(knob, dot) } else { div().size(px(knob)).rounded_full().bg(paint(dot)).shadow(shadow(|s| &s.control)) })
 }
 
-fn checkbox(on: bool, focused: bool, state: State) -> Div {
+fn checkbox(on: Option<bool>, focused: bool, state: State) -> Div {
     let t = t();
     let (taken, mark) = if floating() { (t.modal.check_on, t.action.text) } else { (t.accent.fill, t.text.on_accent) };
-    let (fill, outline) = match (on, state) {
+    let (fill, outline) = match (on != Some(false), state) {
         (true, _) => (taken, taken),
         (false, State::Hover | State::Pressed) => (t.surface.panel, t.text.primary),
         (false, _) if focused => (t.surface.panel, t.accent.fill),
@@ -217,6 +239,10 @@ fn checkbox(on: bool, focused: bool, state: State) -> Div {
         .border(px(t.size.border))
         .border_color(paint(outline))
         .bg(paint(fill))
-        .children(on.then(|| glyph(Glyph::Check, t.size.icon_small - 2. * t.size.border, paint(mark)).into_any_element()))
+        .children(match on {
+            Some(true) => Some(glyph(Glyph::Check, t.size.icon_small - 2. * t.size.border, paint(mark)).into_any_element()),
+            Some(false) => None,
+            None => Some(dash(t.size.icon_small / 2., mark).into_any_element()),
+        })
         .map(|d| if floating() { ring_around(d, focused) } else { d.when(focused, |d| d.child(ring(t.radius.small))) })
 }

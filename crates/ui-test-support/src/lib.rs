@@ -249,6 +249,42 @@ impl WideTable {
     }
 }
 
+type Shape = gpui::Bounds<gpui::Pixels>;
+
+/// The switch in the row `row`, and its knob: none where the things it speaks for don't agree.
+fn switch_in(cx: &mut gpui::VisualTestContext, row: &'static str) -> (Shape, Shape, Option<Shape>) {
+    let size = &noshape_theme::current().size;
+    let height = gpui::px(size.xs.height);
+    let bounds = cx.debug_bounds(row).unwrap_or_else(|| panic!("{row} not drawn"));
+    let shapes: Vec<_> = cx.filled_shapes().into_iter().map(|(shape, _)| shape).filter(|shape| bounds.contains(&shape.center())).collect();
+    let tracks = shapes.iter().filter(|shape| shape.size.height == height && shape.size.width > height);
+    let track = *tracks.max_by(|a, b| a.right().partial_cmp(&b.right()).unwrap()).unwrap_or_else(|| panic!("{row}: no switch in {shapes:?}"));
+    let knob = shapes.iter().find(|shape| shape.size.height < height && shape.size.height == shape.size.width && track.contains(&shape.center()));
+    (bounds, track, knob.copied())
+}
+
+/// The switch in the row `row` says neither on nor off.
+pub fn assert_switch_is_mixed(cx: &mut gpui::VisualTestContext, row: &'static str) {
+    let (_, track, knob) = switch_in(cx, row);
+    assert_eq!(knob, None, "{row}: {track:?} has a dash");
+}
+
+/// The row `row` of a setting has its switch at its end, and a click just before the switch, where nothing is drawn, turns
+/// it over; one that is mixed turns on.
+pub fn assert_switch_ends_its_row(cx: &mut gpui::VisualTestContext, row: &'static str, draw: impl Fn(&mut gpui::VisualTestContext)) {
+    use gpui::px;
+    let size = &noshape_theme::current().size;
+    let inset = px((size.row - size.xs.height) / 2.);
+    let is_on = |track: Shape, knob: Option<Shape>| knob.is_some_and(|knob| knob.center().x > track.center().x);
+    let (bounds, track, knob) = switch_in(cx, row);
+    assert!((bounds.right() - track.right() - inset).abs() < px(0.5), "{row}: the switch {track:?} stands at the end of {bounds:?}");
+    let on = is_on(track, knob);
+    cx.simulate_click(gpui::point(track.left() - px(6.), track.center().y), gpui::Modifiers::default());
+    draw(cx);
+    let (_, track, knob) = switch_in(cx, row);
+    assert!(knob.is_some() && is_on(track, knob) != on, "{row}: a click before the switch turns it over");
+}
+
 /// Every spot across the left edge of `panel`, from 3 px outside its line to 4 px inside, takes the splitter: the edge
 /// follows the pointer from there.
 pub fn assert_edge_is_taken_everywhere(cx: &mut gpui::VisualTestContext, panel: &'static str, draw: impl Fn(&mut gpui::VisualTestContext)) {
