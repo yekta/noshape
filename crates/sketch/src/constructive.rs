@@ -1283,6 +1283,14 @@ impl Sketch {
         // L-bracket's dimensioned short leg doesn't take the riser's move).
         let sized = |v: EntityId| self.constraints().any(|c| c.driving && matches!(c.kind, ConstraintKind::Length { curve, .. } if curve == v));
         let along = |v: EntityId, d: DVec2| d.length() <= 1e-9 || (!sized(v) && self.placing_line_dir(v).filter(|x| x.length() > 0.0).is_some_and(|dir| dir.normalize().perp_dot(d).abs() <= 1e-9));
+        // A line of no size and no direction comes along whole, unless a length and a distance leave the line before it
+        // nothing but its place across: that one stays (live2 hm1231-sk-wildc1 to -wildc3 against -wildqb).
+        let loose = |w: EntityId| !sized(w) && !self.direction_bound(w);
+        let set_along = |v: EntityId| {
+            let mut its: Vec<EntityId> = self.entity(v).into_iter().flat_map(|e| e.point_refs()).flat_map(|p| std::iter::once(p).chain(self.coincident_class(p))).collect();
+            its.push(v);
+            sized(v) && self.constraints().any(|c| c.driving && c.kind.is_dimension() && !matches!(c.kind, ConstraintKind::Length { .. }) && c.kind.entities().iter().any(|x| its.contains(x)))
+        };
         // The units sharing point p (through a Coincident), but `not`.
         let sharing = |p: EntityId, not: EntityId| -> Vec<(EntityId, EntityId)> {
             self.constraints()
@@ -1337,7 +1345,7 @@ impl Sketch {
                             let (Some(a), Some(b)) = (self.point(wq), self.point(q)) else { return false };
                             ((a - b) - t).dot(n).abs() <= 1e-9
                         } else {
-                            self.kind(w) != Some(EntityKind::Line) || along(w, t)
+                            self.kind(w) != Some(EntityKind::Line) || along(w, t) || (loose(w) && !set_along(v))
                         };
                         if !follows {
                             return false;
