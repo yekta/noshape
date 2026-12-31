@@ -3154,6 +3154,66 @@ fn an_appearance_over_a_red_face_leaves_the_red_ones_row(cx: &mut TestAppContext
     assert_eq!(rows(cx), before);
 }
 
+/// Live hm1231-appred4: a red and a blue face picked together offer an Edit row each beside Add; the new appearance
+/// starts from the first one's red, then theirs is the only row, and one Undo brings the three back. The Edit rows stand
+/// in the order the appearances were made, however the faces are picked, on one part too (hm1231-appred5).
+#[gpui::test]
+fn two_faces_of_different_appearances_offer_to_edit_each(cx: &mut TestAppContext) {
+    use crate::part_studio::appearance::EditTarget;
+    let l = studio(cx, "fl-red-and-blue-face", 1.0);
+    let face = |cx: &mut TestAppContext, part: &str| l.view.update(cx, |v, _| v.display.bodies.iter().find(|b| b.name == part).and_then(|b| b.face_refs.first().cloned())).expect("a face");
+    let (red, blue) = (face(cx, "Part 2"), face(cx, "Part 1"));
+    let green = l.view.update(cx, |v, _| v.display.bodies.iter().find(|b| b.name == "Part 1").and_then(|b| b.face_refs.get(1).cloned())).expect("a second face of Part 1");
+    let add = |cx: &mut TestAppContext, faces: Vec<Reference>, color: Option<[u8; 3]>| {
+        let starts = cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| {
+            v.edit_appearance(EditTarget::Faces(faces, None), w, cx);
+            let starts = v.ui.appearance_edit.as_ref().expect("the editor").rgb;
+            if let Some(color) = color {
+                v.set_edit_color(color, w, cx);
+            }
+            v.accept_appearance(cx);
+            starts
+        })).unwrap();
+        wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+        starts
+    };
+    add(cx, vec![red.clone()], Some([192, 0, 0]));
+    add(cx, vec![blue.clone()], Some([0, 0, 192]));
+    add(cx, vec![green.clone()], Some([0, 192, 0]));
+    let own = |face: &Reference, i: usize| EditTarget::Faces(vec![face.clone()], Some(i));
+    let made = [own(&red, 0), own(&blue, 1), own(&green, 2)];
+    for (picked, edits) in [
+        (vec![&red, &blue], &made[..2]),
+        (vec![&blue, &red], &made[..2]),
+        (vec![&green, &blue], &made[1..]),
+        (vec![&blue, &green], &made[1..]),
+        (vec![&green, &red, &blue], &made[..]),
+    ] {
+        let picked: Vec<Reference> = picked.into_iter().cloned().collect();
+        let rows = l.view.update(cx, |v, cx| v.selection_appearance_rows(&[], &[], &picked, cx));
+        let mut expected: Vec<(String, EditTarget)> = edits.iter().map(|t| ("Edit face appearance…".to_string(), t.clone())).collect();
+        expected.push((format!("Add appearance to {} faces…", picked.len()), EditTarget::Faces(picked, None)));
+        assert_eq!(rows.into_iter().map(|r| (r.0, r.1)).collect::<Vec<_>>(), expected);
+    }
+    // With a feature too (hm1231-appred6): the same rows, worded for a selection.
+    let feature = l.view.update(cx, |v, cx| v.studio(cx).unwrap().features.iter().find(|f| f.name == "Extrude 1").expect("Extrude 1").id);
+    for picked in [[&red, &blue], [&blue, &red]] {
+        let picked: Vec<Reference> = picked.into_iter().cloned().collect();
+        let rows = l.view.update(cx, |v, cx| v.selection_appearance_rows(&[], &[feature], &picked, cx));
+        let mut expected: Vec<(String, EditTarget)> = made[..2].iter().map(|t| ("Edit selection appearance…".to_string(), t.clone())).collect();
+        let all = picked.into_iter().chain([Reference::Feature(feature)]).collect();
+        expected.push(("Add appearance to 3 selections…".to_string(), EditTarget::Faces(all, None)));
+        assert_eq!(rows.into_iter().map(|r| (r.0, r.1)).collect::<Vec<_>>(), expected);
+    }
+    let both = vec![red.clone(), blue.clone()];
+    assert_eq!(add(cx, both.clone(), None), [192, 0, 0], "it starts from the first one's colour");
+    let rows = |cx: &mut TestAppContext| l.view.update(cx, |v, cx| v.selection_appearance_rows(&[], &[], &both, cx)).into_iter().map(|r| (r.0, r.1)).collect::<Vec<_>>();
+    assert_eq!(rows(cx), [("Edit face appearance…".to_string(), EditTarget::Faces(both.clone(), Some(3)))]);
+    l.undo(cx);
+    wait_until(cx, l.window, |cx| !l.view.read(cx).ui_busy());
+    assert_eq!(rows(cx).len(), 3);
+}
+
 /// Live cm375-row-face-sel: a face selected in the graphics counts with the row, "Add appearance to 2 selections…";
 /// both go into one new appearance.
 #[gpui::test]

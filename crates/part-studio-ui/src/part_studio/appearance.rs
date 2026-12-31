@@ -212,11 +212,16 @@ impl PartStudioView {
         }
     }
 
-    /// The one face appearance found on `faces`; None when they show none, or several.
-    fn shared_face_appearance(&self, faces: &[Reference], cx: &App) -> Option<EditTarget> {
-        let mut found = faces.iter().filter_map(|f| self.face_appearance_of(f, cx));
-        let first = found.next()?;
-        found.all(|t| t == first).then_some(first)
+    /// The different face appearances found on `faces`, in the order they were made (live hm1231-appred5).
+    fn face_appearances_on(&self, faces: &[Reference], cx: &App) -> Vec<EditTarget> {
+        let mut found: Vec<EditTarget> = Vec::new();
+        for own in faces.iter().filter_map(|f| self.face_appearance_of(f, cx)) {
+            if !found.contains(&own) {
+                found.push(own);
+            }
+        }
+        found.sort_by_key(|t| if let EditTarget::Faces(_, i) = t { *i } else { None });
+        found
     }
 
     /// Per-vertex colors for the scene: an active analysis map, otherwise
@@ -748,20 +753,21 @@ impl PartStudioView {
         let of_faces = || EditTarget::Faces(faces.to_vec(), None);
         match (makers, faces) {
             ([], []) => {}
-            // A face already in a face appearance edits it (live fa113-reopen-menus s18: "Edit face appearance…").
-            ([], [face]) => rows.push(match self.face_appearance_of(face, cx) {
-                Some(own) => ("Edit face appearance…".to_string(), own, None),
-                None => ("Add appearance to face…".to_string(), of_faces(), None),
-            }),
-            // One of them in a face appearance: that one's row too (live hm1231-appred2 s32, s61).
+            // A row to edit each appearance the faces show, and one to add a new one unless all show the same (live
+            // fa113-reopen-menus s18; hm1231-appred2 s32, s61; hm1231-appred4).
             ([], _) => {
-                rows.extend(self.shared_face_appearance(faces, cx).map(|own| ("Edit face appearance…".to_string(), own, None)));
-                rows.push((format!("Add appearance to {} faces…", faces.len()), of_faces(), None));
+                let own = self.face_appearances_on(faces, cx);
+                let all_in_one = own.len() == 1 && faces.iter().all(|f| self.face_appearance_of(f, cx).is_some());
+                rows.extend(own.into_iter().map(|own| ("Edit face appearance…".to_string(), own, None)));
+                if !all_in_one {
+                    let to = if faces.len() == 1 { "face".to_string() } else { format!("{} faces", faces.len()) };
+                    rows.push((format!("Add appearance to {to}…"), of_faces(), None));
+                }
             }
             ([one], []) => rows.push(("Add appearance to feature…".to_string(), EditTarget::Feature(*one, None), None)),
             (_, []) => rows.push((format!("Add appearance to {} features…", makers.len()), EditTarget::Features(makers.to_vec()), None)),
             _ => {
-                rows.extend(self.shared_face_appearance(faces, cx).map(|own| ("Edit selection appearance…".to_string(), own, None)));
+                rows.extend(self.face_appearances_on(faces, cx).into_iter().map(|own| ("Edit selection appearance…".to_string(), own, None)));
                 let both: Vec<Reference> = faces.iter().cloned().chain(makers.iter().map(|f| Reference::Feature(*f))).collect();
                 rows.push((format!("Add appearance to {} selections…", both.len()), EditTarget::Faces(both, None), None));
             }
