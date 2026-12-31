@@ -402,6 +402,11 @@ impl Session {
         self.edit_tab_as(tab, description, Undo::Yes, f)
     }
 
+    /// [`Self::edit_tab`] as an undo step even when it changes nothing (see [`Self::commit_step`]).
+    pub fn edit_tab_step<R>(&mut self, tab: TabId, description: &str, f: impl FnOnce(&mut noshape_model::document::TabContent) -> R) -> Result<Option<R>> {
+        self.edit_tab_as(tab, description, Undo::EvenUnchanged, f)
+    }
+
     /// [`Self::edit_tab`] that Undo doesn't take back (live: a Variable Studio's Insert into all).
     pub fn edit_tab_not_undoable<R>(&mut self, tab: TabId, description: &str, f: impl FnOnce(&mut noshape_model::document::TabContent) -> R) -> Result<Option<R>> {
         self.edit_tab_as(tab, description, Undo::No, f)

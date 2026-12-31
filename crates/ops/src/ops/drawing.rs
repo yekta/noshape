@@ -244,7 +244,12 @@ pub(super) fn part_arg(od: &mut OpenDoc, source: TabId, a: &Args) -> Result<Opti
 }
 
 /// Commit an edited drawing as the editor does ("<tab> :: <description>").
-pub(super) fn commit(od: &mut OpenDoc, tab: TabId, sheet: usize, mut d: Drawing, description: &str) -> Result<(), OpError> {
+pub(super) fn commit(od: &mut OpenDoc, tab: TabId, sheet: usize, d: Drawing, description: &str) -> Result<(), OpError> {
+    commit_as(od, tab, sheet, d, description, false)
+}
+
+/// [`commit`]; `step`: an undo step even when nothing changed (the app's Change configuration…).
+pub(super) fn commit_as(od: &mut OpenDoc, tab: TabId, sheet: usize, mut d: Drawing, description: &str, step: bool) -> Result<(), OpError> {
     dr::finish_edit(&mut d, sheet);
     // A view added: the model annotations no view shows yet go in it (CR18).
     let views = |d: &Drawing| d.sheets.iter().map(|s| s.views.len()).sum::<usize>();
@@ -253,11 +258,12 @@ pub(super) fn commit(od: &mut OpenDoc, tab: TabId, sheet: usize, mut d: Drawing,
         noshape_model::drawing::mbd::place_model_datums(&mut d, od.doc());
     }
     dr::stamp_sources(&od.session, before, &mut d);
-    od.session.edit_tab(tab, description, |c| {
+    let set = |c: &mut TabContent| {
         if let TabContent::Drawing(x) = c {
             *x = d;
         }
-    })?;
+    };
+    if step { od.session.edit_tab_step(tab, description, set)? } else { od.session.edit_tab(tab, description, set)? };
     Ok(())
 }
 
