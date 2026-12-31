@@ -1,12 +1,12 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 15:40
+## State 12-31 15:53
 
 **0.4.126:** my part is accepted (f0818dd14d, the lead 15:03); checks 2 to 5 repeated on qa's build, nothing to report.
 
 **Next, in the lead's order:**
-1. agent/skasm-ofsdel (P1 SKETCH-OFFSET-VALUE-DELETED-MOVES-CURVES, d1ad6ceb01). In its worktree, not committed: the five checks as tests (tests/offset_chains.rs) and the fix of SKETCH-OFFSET-VALUE-GOES-WITH-ITS-CURVE with two tests. Check: ofsland.txt on ymini ("OFSLANDDONE"), the first thing in ticket skasm-remove. Green: three commits, land together.
-2. agent/skasm-pair, for 0.4.127, all commits together: one tile for the pair, the spline's tile 44 px off the pointer, a double-click beside a tile. Check: pair3.txt. It replaces agent/skasm-dbl (968e6fb290), which goes nowhere.
+1. agent/skasm-ofsdel (P1 SKETCH-OFFSET-VALUE-DELETED-MOVES-CURVES, d1ad6ceb01). In its worktree, not committed: the five checks as tests (tests/offset_chains.rs) and the fix of SKETCH-OFFSET-VALUE-GOES-WITH-ITS-CURVE with two tests, one with live's line-first cases (hm1231-sk-ofsdelhost3b: the source line moves). Check: ofsland.txt on ymini ("OFSLANDDONE"), the first thing in ticket skasm-remove. Green: three commits, land together.
+2. agent/skasm-pair, for 0.4.127, all commits together: one tile for the pair, the spline's tile 40 px off the spot on the curve where it lit, across the last move, straight above after a jump (hm1231-sk-ofsstile2; it stays put while lit), a double-click beside a tile. Check: pair3.txt. It replaces agent/skasm-dbl (968e6fb290), which goes nowhere.
 3. agent/skasm-rest waits for qa's comparison to end.
 4. Move face A: scissor-lift's studios b58244, 9cbb0e, 2d82a0 and fed22d come out differently, so it can't land; mface2.txt ("MFACE2DONE", after closedv on ymini) names the first Move face that differs in each.
 
@@ -18,7 +18,7 @@ On main too: textbox (18f35d7c34).
 
 **SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK (P1):** the player's fault, the same as the checkbox P1: see the ticket. agent/skasm-rest fixes both; New as the default waits for it. Plays: /root/tmp/skasm/edge (six.sh, the six starts and the whole recording, with and without the mapping).
 
-**After those on ymini2:** follow (follow.txt: SKETCH-LINE-PARALLEL-TO-A-FOLLOWING-LINE, SKETCH-DROP-LEVEL-STOOD-NEAR; its first commit copies slotpx, rebase it away), rest2 (rest2.txt), pair (pair3.txt, four commits, the spline's tile and: SKETCH-OFFSET-SPLINE-PAIR-SHOWN, SKETCH-SLOT-END-TILE-ORDER and SKETCH-LINE-FROM-EDGE-VERTICAL; play hm1218-bracket, -vperp, -vperp2, us172-line-snap, us201-mirror-the-used too, /root/tmp/skasm/fev/play.sh here; then replay ofsorigloop and ofssplline t1 t2, and hm1223-feel-flange t1 in the app, Classic).
+**After those on ymini2:** follow (follow.txt: SKETCH-LINE-PARALLEL-TO-A-FOLLOWING-LINE, SKETCH-DROP-LEVEL-STOOD-NEAR; its first commit copies slotpx, rebase it away), rest2 (green), pair (pair3.txt, four commits, the spline's tile and: SKETCH-OFFSET-SPLINE-PAIR-SHOWN, SKETCH-SLOT-END-TILE-ORDER and SKETCH-LINE-FROM-EDGE-VERTICAL; play hm1218-bracket, -vperp, -vperp2, us172-line-snap, us201-mirror-the-used too, /root/tmp/skasm/fev/play.sh here; then replay ofsorigloop and ofssplline t1 t2, and hm1223-feel-flange t1 in the app, Classic).
 **After those on ymini:** remove (remove.txt), closedv (closedv.txt, agent/skasm-closedv, SKETCH-SLOT-CLOSED-WIDTH-VARIABLE: a half circle with a Vertical between its ends; 103 slot takes without (closedv0) and with (closedv1), none may be worse, slotvar t1 must match past s176).
 **Last on ymini2:** agent/skasm-filletr (two commits: SKETCH-FREE-UPRIGHT-COMES-ALONG 51609b3a55 and SKETCH-ROUNDING-RADIUS-UNSOLVED on top), round1.txt ("ROUNDDONE"): 1084 takes with (takes/round1) and without (takes/round0), none may be worse, and the public hanger's sketch snap-v2 ("new" and "old" lines). Its sketch tests and clippy also run here (roundall.txt, load under 14, target /root/target-skasm-upright). Part-studio-ui's full tests are still to run. Lands after 0.4.126; both commits together, agent/skasm-upright is then done.
 
@@ -38,7 +38,7 @@ Takes with a held move and a release, and scripted double-clicks, don't compare 
 
 Logs: /root/tmp/skasm/NAME.txt, last line "RC n" (0 also when tests fail: read the results). Units skasm-NAME.
 
-**Asked of live2:** the tile's place on a spline of another shape, three places (for agent/skasm-pair), second takes of arcscusp, closedstay, beadslot2, tilerows, and SKETCH-UNSOLVABLE-LINE-STRETCHED's four cases.
+**Asked of live2:** a second take of hm1231-sk-ofsstile2, second takes of arcscusp, closedstay, beadslot2, tilerows, and SKETCH-UNSOLVABLE-LINE-STRETCHED's four cases.
 
 **spark:** one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
 
