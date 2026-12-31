@@ -1,9 +1,9 @@
-# design: current state (2026-12-31 19:52 UTC)
+# design: current state (2026-12-31 19:58 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 0. Now (before anything below), 31 Dec 19:52
+## 0. Now (before anything below), 31 Dec 19:58
 The lead, 31 Dec: the switch stays off until the full run on spark is green (both parts), every line of 0b is closed or crossed out with a reason, and qa's run
 shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list is empty. Rebase agent/design-switch-new on main regularly.
 - **On main**: the dialogs' switches (e89a8b68); translated texts (3c28375b); default tolerances (cf6a2863); eight small New look fixes (f096b94c70); Feature Studio search tests (805e3e197c). Lines for users are in
@@ -15,11 +15,11 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 | agent/design-switchtests | design-fivefix | d36be6e9d3 | green | one/land-switchtests2.log | queued to land (vibe2) |
 | agent/design-charttest, the workflow charts' language test in a process of its own | design-charttest | f4ec34b1 | design-charta green | one/land-charttest.log | queued to land (vibe2) |
 | agent/design-default, the look constant (false) | design-dialogs | 0c5c5615f7 | green (ops by guard3/run2.sh) | one/land-default*.log | queued to land (vibe2); holds the three start-ui tests base42 part 1 failed |
-| agent/design-roles-next, the old colour table goes | design-rnext | 11ba924852 | design-rnxb green (the six take_player tests need tests/ui-parity, which that worktree leaves out) | one/rnx.log | lands last: rebase with one/takebase.py + one/br/swap.py, type-check again |
+| agent/design-roles-next, the old colour table goes | design-rnext | rebased on agent/design-pins 19:57 (16 files by hand; old head = tag design-rnext-pre3) | not compiled since the rebase: rnxc.tmp.sh on ymini2 after callp2 (clippy of all UI crates; covers design-pins too), then rnx.tmp.sh | one/rnx.log | lands last |
 | agent/design-errwords, 150 error messages, and the Callout dialog in live's German and Japanese (live2 hm1231-drw-look-deja) | design-errwords | 806061e38c | green | one/errw.log | queued to land (vibe2); holds design-words3 |
-| agent/design-calloutprops, the Callout dialog's Part and BOM table property lists as live's (DRW-CALLOUT-PROPERTY-LISTS), and 159 more error messages translated (closes MODEL-ERRORS-ENGLISH) | design-callout | 3a4de5e474 + two uncommitted files | green but one ops test, mended (tests/e2e.rs and docs/AGENT_API.md: fold into 1a8b6ecee9); again as design-callp2 on ymini2 | one/callp2.log | then rebase --onto the landed errwords, land |
+| agent/design-calloutprops, the Callout dialog's Part and BOM table property lists as live's (DRW-CALLOUT-PROPERTY-LISTS), and 159 more error messages translated (closes MODEL-ERRORS-ENGLISH) | design-callout | af9102d0e3, on agent/design-errwords | green but one ops test, mended and folded in; again as design-callp2 on ymini2 | one/callp2.log | green: rebase --onto the landed errwords, land |
 | agent/design-switch-new, the tests with New on | design-switch | 38edc3b184 | design-swa green 16:39 (start-ui 44, scene 797, app-core 162, Preferences 21, theme 25, ui 82, clippy 0) | one/swa.log | done; line 6 of 0b now waits for base42 part 2 only |
-| agent/design-pins (11 commits), on design-default: the Part Studio's tests and the hover matrix run in both looks; four small New look cures from the dialogs' pictures | design-switch | f2bc7dfd27 | design-pinsb (its source is at 2b3ced3e49) | one/pinsb.log | waiting on ymini. Then hm.tmp.sh on ymini (hover_matrix and the two new tests), pins.tmp.sh (clippy) on ymini2 after callp2 |
+| agent/design-pins (11 commits), on design-default: the Part Studio's tests and the hover matrix run in both looks; four small New look cures from the dialogs' pictures | design-switch | 58b7abeb4b | design-pinsb (its source is at 2b3ced3e49, before the last four commits) | one/pinsb.log | waiting on ymini. Then hm.tmp.sh on ymini (hover_matrix and the two new tests). Its type check is design-roles-next's |
 | base42, every UI test with New as the default | (sources d7cab1fa62) | - | done, **part 2 red** | one/b42p2/part2.log | part 1: 1228 pass, 3 fail, mended in 705c2bb072. Part 2 (Part Studio): 1381 pass, 269 fail: 196 of the hover matrix, 73 others |
 | base43, the 269 once more | the same | - | in spark's line (pid 1942463) | base43.out, one/base43/get.sh | a: all in Classic (the control); b: all in New at Classic's view size; c: 80 of them in New; d: ops' prefs |
 
