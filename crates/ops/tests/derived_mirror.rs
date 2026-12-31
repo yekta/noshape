@@ -58,6 +58,7 @@ fn derived_copy_is_the_mirror_image() {
         nested: Vec::new(),
         nested_deep: Vec::new(),
         best_tessellation: false,
+        library_content: false,
         reference_designator: None,
         unsuppressed_if: None,
         contents: Default::default(),

@@ -409,14 +409,14 @@ fn standard_library(ctx: &mut Ctx, dir: &std::path::Path) {
     standard_document(&folder.join("sub folder").join("large parts.noshape"), true);
     let names = |lib: &Value| -> Vec<String> { lib["types"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap().to_string()).collect() };
     let lib = call(ctx, "documents_standard_library", json!({})).unwrap()["standard_library"].clone();
-    assert_eq!((lib["name"].clone(), names(&lib)), (json!(format!("{} standard content", noshape_store::local_user_name())), vec!["std parts".to_string()]), "{lib}");
+    assert_eq!((lib["name"].clone(), names(&lib)), (json!(format!("{} standard content", noshape_store::local_user_name())), vec!["Spacer block".to_string()]), "{lib}");
     let update = json!({ "library": "standard_content", "update": true });
     assert_eq!(call(ctx, "documents_set_library", update.clone()).unwrap()["up_to_date"], false);
     assert_eq!(call(ctx, "documents_set_library", update).unwrap()["up_to_date"], true);
     let found = |ctx: &mut Ctx, search: &str| names(&call(ctx, "documents_standard_library", json!({ "search": search })).unwrap()["standard_library"]);
-    assert_eq!(found(ctx, ""), ["std parts", "sub folder"]);
-    assert_eq!(found(ctx, "spacer LARGE"), ["std parts", "sub folder"], "an option of Size");
-    assert_eq!(found(ctx, "live std lib"), ["std parts"], "its folder");
+    assert_eq!(found(ctx, ""), ["Spacer block", "sub folder"]);
+    assert_eq!(found(ctx, "spacer LARGE"), ["Spacer block", "sub folder"], "an option of Size");
+    assert_eq!(found(ctx, "live std lib"), ["Spacer block"], "its folder");
     assert!(found(ctx, "washer").is_empty());
 
     let item = lib["types"][0]["content"][0].clone();
@@ -427,10 +427,18 @@ fn standard_library(ctx: &mut Ctx, dir: &std::path::Path) {
     for k in ["document", "version", "source", "part"] {
         insert[k] = item[k].clone();
     }
-    let i = call(&mut user, "assembly_insert", insert).unwrap()["instance"].clone();
+    let i = call(&mut user, "assembly_insert", insert.clone()).unwrap()["instance"].clone();
+    insert["standard_content"] = json!(true);
+    let own = call(&mut user, "assembly_insert", insert.clone()).unwrap();
+    let flags: Vec<Value> = own["instances"].as_array().unwrap().iter().map(|i| i["standard_content"].clone()).collect();
+    assert_eq!(flags, [Value::Null, json!(true)], "a part of another document, then the library's: {own}");
+    let e = call(&mut user, "assembly_insert", json!({ "source": "Part Studio 1", "standard_content": true })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("document"), "{e:?}");
     let top = call(&mut user, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, 1] })).unwrap();
     let z = top["faces"][0]["centroid"][2].as_f64().unwrap();
     assert!((z - 30.).abs() < 1e-6, "the large one is 30 mm high: {top}");
     call(ctx, "documents_set_library", json!({ "library": "standard_content", "clear": true })).unwrap();
+    let e = call(&mut user, "assembly_insert", insert).unwrap_err();
+    assert_eq!((e.param.as_deref(), e.message.contains("standard content library")), (Some("standard_content"), true), "{e:?}");
     assert_eq!(call(ctx, "documents_standard_library", json!({})).unwrap()["standard_library"], Value::Null);
 }

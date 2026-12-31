@@ -3756,7 +3756,7 @@ impl AssemblyView {
             self.edit_standard_instance(top, cx);
             return;
         }
-        if self.own_standard_content(&inst.source).is_some() {
+        if self.own_standard_content(&inst).is_some() {
             self.edit_own_standard(top, cx);
             return;
         }
@@ -6437,19 +6437,12 @@ impl AssemblyView {
     }
 
     pub(super) fn insert_external(&mut self, key: String, only: Option<BodyId>, config: ConfigValues, studio_name: String, cx: &mut Context<Self>) {
-        self.insert_external_then(key, only, config, studio_name, |this, ids, cx| this.start_placing(ids, cx), cx);
+        self.insert_external_then(ExternalPick { key, only, config, studio_name, library_content: false }, |this, ids, cx| this.start_placing(ids, cx), cx);
     }
 
-    /// [`Self::insert_external`], with what becomes of the new instances.
-    pub(super) fn insert_external_then(
-        &mut self,
-        key: String,
-        only: Option<BodyId>,
-        config: ConfigValues,
-        studio_name: String,
-        then: impl FnOnce(&mut Self, Vec<InstanceId>, &mut Context<Self>) + 'static,
-        cx: &mut Context<Self>,
-    ) {
+    /// [`Self::insert_external`], with what becomes of the instances.
+    pub(super) fn insert_external_then(&mut self, pick: ExternalPick, then: impl FnOnce(&mut Self, Vec<InstanceId>, &mut Context<Self>) + 'static, cx: &mut Context<Self>) {
+        let ExternalPick { key, only, config, studio_name, library_content } = pick;
         if self.pick_replacement(InstanceSource::External { key: key.clone(), body: only.clone(), config: config.clone() }, studio_name.clone(), cx) {
             return;
         }
@@ -6480,7 +6473,7 @@ impl AssemblyView {
                     for (body, name) in items {
                         let id = InstanceId(a.next_id());
                         let n = a.next_instance_name(&name);
-                        a.instances.push(Instance { id, name: n, source: InstanceSource::External { key: key.clone(), body, config: config.clone() }, placement: Placement::default(), fixed: false, hidden: false, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: false, contents: Default::default(), reference_designator: None, unsuppressed_if: None });
+                        a.instances.push(Instance { id, name: n, source: InstanceSource::External { key: key.clone(), body, config: config.clone() }, placement: Placement::default(), fixed: false, hidden: false, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: false, library_content, contents: Default::default(), reference_designator: None, unsuppressed_if: None });
                         ids.push(id);
                     }
                     ids
@@ -6531,6 +6524,17 @@ impl AssemblyView {
             .detach();
         }
     }
+}
+
+/// What Insert takes from another document's Part Studio.
+pub(super) struct ExternalPick {
+    pub key: String,
+    /// One part, or else all of them.
+    pub only: Option<BodyId>,
+    pub config: ConfigValues,
+    pub studio_name: String,
+    /// It is content of the user's own standard library.
+    pub library_content: bool,
 }
 
 /// The documents folder (canonical): the top of Owned by me.

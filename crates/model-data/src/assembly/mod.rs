@@ -168,6 +168,9 @@ pub struct Instance {
     /// with the finest tessellation.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub best_tessellation: bool,
+    /// Put in by Insert › Standard content from the user's own library: Edit standard content instance… is for these.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub library_content: bool,
     /// Instance properties… › Reference designator.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reference_designator: Option<String>,
@@ -203,7 +206,7 @@ impl StudioContents {
 
 impl Instance {
     pub fn new(id: InstanceId, name: String, source: InstanceSource, placement: Placement) -> Self {
-        Instance { id, name, source, placement, fixed: false, hidden: false, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: false, reference_designator: None, unsuppressed_if: None, contents: StudioContents::default() }
+        Instance { id, name, source, placement, fixed: false, hidden: false, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: false, library_content: false, reference_designator: None, unsuppressed_if: None, contents: StudioContents::default() }
     }
 }
 
@@ -1700,7 +1703,7 @@ impl Assembly {
             let Some(src) = self.instance(seed).cloned() else { continue };
             let nid = InstanceId(self.next_id());
             let name = self.next_instance_name(Self::base_name(&src.name));
-            self.instances.push(Instance { id: nid, name, source: src.source.clone(), placement: placement.unwrap_or(src.placement), fixed: false, hidden: src.hidden, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: src.best_tessellation, contents: src.contents, reference_designator: None, unsuppressed_if: src.unsuppressed_if.clone() });
+            self.instances.push(Instance { id: nid, name, source: src.source.clone(), placement: placement.unwrap_or(src.placement), fixed: false, hidden: src.hidden, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: src.best_tessellation, library_content: src.library_content, contents: src.contents, reference_designator: None, unsuppressed_if: src.unsuppressed_if.clone() });
             let mut mate_id = None;
             if let (Some(sm), Some(t)) = (&seed_mate, &target) {
                 let mid = MateId(self.next_id());
@@ -1742,6 +1745,7 @@ impl Assembly {
             let name = if keep { None } else { Some(self.next_instance_name(base_name)) };
             if let Some(inst) = self.instance_mut(*i) {
                 inst.source = source.clone();
+                inst.library_content = false;
                 if let Some(name) = name {
                     inst.name = name;
                 }

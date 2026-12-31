@@ -1380,6 +1380,31 @@ impl AssemblyView {
             }
             return out;
         }
+        // Edit standard content open on the user's own content leaves these (live hm1231-asm-mystd13).
+        if self.ui.std.custom.editing.is_some() {
+            const EDITING: [&str; 19] = [
+                "Properties…",
+                "Instance properties…",
+                "Show",
+                "Hide",
+                "Show all instances",
+                "Hide other instances",
+                "Hide all instances",
+                "Show center of mass",
+                "Hide center of mass",
+                "Isolate…",
+                "Make transparent…",
+                "Fix",
+                "Unfix",
+                "Export…",
+                "Zoom to selection",
+                "Use best available tessellation",
+                "Use automatic tessellation setting",
+                "Show mates",
+                "Hide mates",
+            ];
+            return m.into_iter().filter(|e| matches!(e, MenuEntry::Sep) || matches!(e, MenuEntry::Item { label, .. } if EDITING.contains(&label.as_str()))).collect();
+        }
         // Live 1723: a pattern's copy row has a cut-down menu: no center of
         // mass, dynamic suppression, mates, in-context, replace, subassembly,
         // version, folder or Delete items.
@@ -1418,6 +1443,9 @@ impl AssemblyView {
         }
         let targets = self.targets(Some(top));
         let multi = targets.len() > 1;
+        // The user's own standard content: like the app's it has no context, origin connector, reference or drawing entries
+        // (live hm1231-asm-mystd12).
+        let own_standard = self.own_standard_content(&inst).is_some();
         // Dynamically suppressed counts as suppressed (live asm-menu-edit-dynamic-suppression).
         let (fixed, hidden, suppressed) = (inst.fixed, inst.hidden, inst.suppressed || self.result.node(&[inst.id]).is_some_and(|n| n.suppressed));
         let is_asm = matches!(inst.source, InstanceSource::Assembly { .. }) || self.linked_assembly(top).is_some();
@@ -1524,7 +1552,7 @@ impl AssemblyView {
             t.selected = tg.clone();
             t.copy_selection(cx);
         });
-        let drawing = self.instance_drawing_entry(&inst, multi);
+        let drawing = self.instance_drawing_entry(&inst, multi || own_standard);
         let tg = targets.clone();
         // Live (menus/rmb-asm-two-instances-selected, rmb-asm-list-instance): no icon.
         let export = item("Export…", move |t, w, cx| t.open_asm_export(Some(tg.clone()), w, cx));
@@ -1533,7 +1561,7 @@ impl AssemblyView {
         // Graphics (live rmb-asm-two-instances-selected): Edit in context,
         // Find in instance list, Add mate connector…, Replace…, Switch to….
         // Another document's part (live 2464): Edit in context opens that document, unless the reference is pinned.
-        if !multi && !suppressed && matches!(inst.source, InstanceSource::External { body: Some(_), .. }) && !asm.pinned_references.contains(&top) {
+        if !multi && !suppressed && !own_standard && matches!(inst.source, InstanceSource::External { body: Some(_), .. }) && !asm.pinned_references.contains(&top) {
             edit.push(item("Edit in context", move |t, _, cx| t.edit_in_context(top, cx)));
         }
         if !multi && !suppressed && matches!(inst.source, InstanceSource::Part { .. } | InstanceSource::PartStudio { .. }) {
@@ -1587,7 +1615,7 @@ impl AssemblyView {
             }));
         }
         // (Not on standard content: live asm-standard-content-edit-instance.)
-        if !multi && !matches!(inst.source, InstanceSource::Standard { .. }) {
+        if !multi && !own_standard && !matches!(inst.source, InstanceSource::Standard { .. }) {
             edit.push(icon_item("Add mate connector to instance origin…", "add-mate-connector", move |t, w, cx| t.mc_at_instance_origin(top, w, cx)));
         }
         if !suppressed {
@@ -1635,7 +1663,7 @@ impl AssemblyView {
             && let Some(key) = inst.source.external_key().map(|k| k.to_string())
             && let Some(linked) = crate::derived::ExternalRef::parse(&key)
         {
-            if let InstanceSource::External { body: Some(body), .. } = &inst.source {
+            if !own_standard && let InstanceSource::External { body: Some(body), .. } = &inst.source {
                 let (key, body) = (key.clone(), body.clone());
                 where_used = Some(item("Where used…", move |this, _, cx| {
                     let Some((handle, Some(tab))) = this.linked_window(&key, cx) else { return };
@@ -1722,7 +1750,7 @@ impl AssemblyView {
             }
         }
         // (A subassembly of this document too: live asm-menu-dissolve-subassembly.)
-        if matches!(inst.source, InstanceSource::Part { .. } | InstanceSource::PartStudio { .. } | InstanceSource::Assembly { .. } | InstanceSource::External { .. }) {
+        if !own_standard && matches!(inst.source, InstanceSource::Part { .. } | InstanceSource::PartStudio { .. } | InstanceSource::Assembly { .. } | InstanceSource::External { .. }) {
             let tg = targets.clone();
             // Another document's: "Update linked document…", also once it is up to date (live 2464; it opens the
             // Reference manager).
@@ -1732,7 +1760,7 @@ impl AssemblyView {
         }
         m.extend(open_linked);
         // Live 2464: Pin reference (no dialog, no toast); pinned, "Unpin reference" and no Edit in context.
-        if !multi && inst.source.external_key().is_some() {
+        if !multi && !own_standard && inst.source.external_key().is_some() {
             let pinned = asm.pinned_references.contains(&top);
             let pin = move |t: &mut AssemblyView, _: &mut Window, cx: &mut Context<AssemblyView>| {
                 t.edit(noshape_ops::assembly::pin_reference_description(!pinned), cx, |a| noshape_ops::assembly::set_reference_pinned(a, top, !pinned));
@@ -1909,7 +1937,7 @@ impl AssemblyView {
             }
             m.push(MenuEntry::Sub { label: "Lock/follow position to…".into(), children });
         }
-        let own = self.own_standard_content(&inst.source).is_some();
+        let own = self.own_standard_content(inst).is_some();
         if own || matches!(inst.source, InstanceSource::Standard { .. }) {
             m.push(icon_item("Edit standard content instance…", "standard-content", move |t, _, cx| if own { t.edit_own_standard(top, cx) } else { t.edit_standard_instance(top, cx) }));
             // Live asm-standard-content-edit-instance: both selections follow it.

@@ -128,7 +128,9 @@ fn document_content(path: &Path, problems: &mut Vec<String>) -> Option<(String, 
             part: parts.remove(0),
         });
     }
-    Some((info.name, content))
+    // A document with one Part Studio is listed by that one's name (live hm1231-asm-mystd12).
+    let name = if let [only] = &content[..] { only.name.clone() } else { info.name };
+    Some((name, content))
 }
 
 impl StandardItem {
@@ -149,6 +151,11 @@ impl StandardLibrary {
     pub fn same_as(&self, other: &StandardLibrary) -> bool {
         let keys = |l: &StandardLibrary| -> Vec<(String, String)> { l.types.iter().flat_map(|t| t.content.iter().map(|c| (t.name.clone(), c.key.clone()))).collect() };
         self.folder == other.folder && keys(self) == keys(other)
+    }
+
+    /// Whether a Type is a document with one content only, which is picked without a Type (a subfolder with one is a Type).
+    pub fn alone(&self, t: &StandardType) -> bool {
+        matches!(&t.content[..], [only] if only.document.parent() == Some(&self.folder))
     }
 
     /// The Type and content a key is.

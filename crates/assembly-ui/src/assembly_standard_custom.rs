@@ -2,7 +2,7 @@
 //! library ▸ My standard content) with a search, Library › Type › Standard content, the content's configuration, its
 //! picture and Insert.
 
-use super::panels::{OtherConfigured, input_button, slot_of};
+use super::panels::{ExternalPick, OtherConfigured, input_button, slot_of};
 use super::*;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use noshape_model::assembly::{Instance, InstanceId, InstanceSource};
@@ -37,11 +37,10 @@ pub struct CustomContent {
 /// Edit standard content on the user's own content: where it is in the library, and its configuration.
 #[derive(Clone)]
 pub struct CustomEdit {
-    of_type: String,
+    /// `None` for a document's only content, which has no Type row.
+    of_type: Option<String>,
     item: StandardItem,
     configured: OtherConfigured,
-    /// The configuration the instances have.
-    before: ConfigValues,
 }
 
 impl CustomContent {
@@ -87,6 +86,9 @@ impl CustomContent {
         self.editing.as_ref().is_some_and(|e| e.configured.slot == studio) || inserting && self.configured.as_ref().is_some_and(|c| c.slot == studio)
     }
 }
+
+/// What picking a list's n-th entry does.
+type PickNth = Box<dyn Fn(&mut AssemblyView, usize, &mut Context<AssemblyView>)>;
 
 impl AssemblyView {
     pub(super) fn std_custom_on(&mut self) -> bool {
@@ -213,13 +215,27 @@ impl AssemblyView {
 
         let picked = library.find(&self.ui.std.custom.pick).unwrap_or_default();
         let types: Vec<String> = library.types.iter().map(|t| t.name.clone()).collect();
+        // A document's only content is picked among the Types themselves, with no Type row (live hm1231-asm-mystd12).
+        let alone = library.alone(&library.types[picked.0]);
         let content: Vec<String> = library.types[picked.0].content.iter().map(|c| c.name.clone()).collect();
         let title = self.ui.std.custom.title.clone();
         let (by_type, by_content) = (library.clone(), library.clone());
         body = body
             .child(Self::std_row("Library", 26.5, Self::std_select_at("std-custom-library", 181., 0, vec![title], false, |_, _, _| {}, cx)))
-            .child(Self::std_row("Type", 26.5, Self::std_select_at("std-custom-type", 181., picked.0, types, false, move |this, i, cx| this.std_pick_custom(&by_type.types[i].content[0], cx), cx)))
-            .child(Self::std_row("Standard content", 26.5, Self::std_select_at("std-custom-content", 181., picked.1, content, false, move |this, i, cx| this.std_pick_custom(&by_content.types[picked.0].content[i], cx), cx)));
+            .map(|d| {
+                let mut row = |id: &'static str, name: &str, at: usize, names: Vec<String>, pick: PickNth| Self::std_row(name, 26.5, Self::std_select_at(id, 181., at, names, false, pick, cx));
+                let of_type = Box::new(move |this: &mut Self, i: usize, cx: &mut Context<Self>| this.std_pick_custom(&by_type.types[i].content[0], cx));
+                if alone {
+                    return d.child(row("std-custom-content", "Standard content", picked.0, types, of_type));
+                }
+                d.child(row("std-custom-type", "Type", picked.0, types, of_type)).child(row(
+                    "std-custom-content",
+                    "Standard content",
+                    picked.1,
+                    content,
+                    Box::new(move |this, i, cx| this.std_pick_custom(&by_content.types[picked.0].content[i], cx)),
+                ))
+            });
 
         let item = library.types[picked.0].content[picked.1].clone();
         let slot = slot_of(&item.key);
@@ -266,13 +282,18 @@ impl AssemblyView {
             this.clear_selection();
             this.leave_inserted(ids, cx);
         };
-        self.insert_external_then(item.key.clone(), Some(item.part.clone()), config, item.name.clone(), stay, cx);
+        let pick = ExternalPick { key: item.key.clone(), only: Some(item.part.clone()), config, studio_name: item.name.clone(), library_content: true };
+        self.insert_external_then(pick, stay, cx);
     }
 
-    /// Whether an instance's part is content of the user's own library: its Type's name and the content.
-    pub(super) fn own_standard_content(&self, source: &InstanceSource) -> Option<(String, StandardItem)> {
-        let InstanceSource::External { key, body: Some(part), .. } = source else { return None };
-        let of = |l: &StandardLibrary| l.content_of(key, part).map(|(t, c)| (t.name.clone(), c.clone()));
+    /// The Type's name (none for a document's only content) and the content of an instance put in from the user's own
+    /// library; the same part from Other documents is none (live hm1231-asm-mystd12).
+    pub(super) fn own_standard_content(&self, inst: &Instance) -> Option<(Option<String>, StandardItem)> {
+        let InstanceSource::External { key, body: Some(part), .. } = &inst.source else { return None };
+        if !inst.library_content {
+            return None;
+        }
+        let of = |l: &StandardLibrary| l.content_of(key, part).map(|(t, c)| ((!l.alone(t)).then(|| t.name.clone()), c.clone()));
         self.ui.std.custom.library().and_then(|l| of(&l)).or_else(|| standard_library::kept().and_then(|l| of(&l)))
     }
 
@@ -280,36 +301,71 @@ impl AssemblyView {
     /// hm1231-asm-mystd5). The selection when it holds the instance, as far as it is the same part.
     pub(super) fn edit_own_standard(&mut self, top: InstanceId, cx: &mut Context<Self>) {
         let Some(inst) = self.assembly(cx).and_then(|a| a.instance(top)).cloned() else { return };
-        let (Some((of_type, item)), Some(key)) = (self.own_standard_content(&inst.source), inst.source.external_key()) else { return };
-        let same = |i: &Instance| matches!((&i.source, &inst.source), (InstanceSource::External { key: a, body: x, .. }, InstanceSource::External { key: b, body: y, .. }) if a == b && x == y);
+        let (Some((of_type, item)), Some(key)) = (self.own_standard_content(&inst), inst.source.external_key()) else { return };
+        let same = |i: &Instance| matches!((&i.source, &inst.source), (InstanceSource::External { key: a, body: x, .. }, InstanceSource::External { key: b, body: y, .. }) if i.library_content && a == b && x == y);
         let mut ids = vec![top];
         if self.selected.contains(&top)
             && let Some(a) = self.assembly(cx)
         {
             ids = self.selected.iter().copied().filter(|id| a.instance(*id).is_some_and(same)).collect();
         }
-        let (inputs, before) = self.source_configuration(&inst.source, cx);
+        // (✕ takes back what Update does from here on, nothing before it.)
+        self.end_insert_step(cx);
+        let (inputs, values) = self.source_configuration(&inst.source, cx);
         let slot = slot_of(&format!("edit {key}"));
         self.std_forget_values(slot);
-        self.ui.insert_config.insert(slot, before.clone());
+        self.ui.insert_config.insert(slot, values);
         let configured = OtherConfigured { slot, tab: slot, name: item.name.clone(), inputs };
         self.ui.std.custom.title = standard_library::title();
-        self.ui.std.custom.editing = Some(CustomEdit { of_type, item: StandardItem { key: key.to_string(), ..item }, configured, before });
+        self.ui.std.custom.editing = Some(CustomEdit { of_type, item: StandardItem { key: key.to_string(), ..item }, configured });
         self.ui.std.editing = Some(ids);
         self.insert_open = false;
+        cx.notify();
+    }
+
+    /// Whether a value chosen in Edit standard content isn't the instances' yet, and whether all are values.
+    fn std_own_changed(&self, edit: &CustomEdit, cx: &App) -> (bool, bool) {
+        let first = self.ui.std.editing.as_ref().and_then(|ids| self.assembly(cx)?.instance(*ids.first()?));
+        let has = first.map(|i| self.source_configuration(&i.source, cx).1).unwrap_or_default();
+        self.std_custom_changed(edit.configured.slot, &edit.configured.inputs, &has, cx)
+    }
+
+    /// The ✓ is pale and does nothing while a chosen value waits for Update (live hm1231-asm-mystd11).
+    pub(super) fn std_edit_waits(&self, cx: &App) -> bool {
+        self.ui.std.custom.editing.as_ref().is_some_and(|e| self.std_own_changed(e, cx) != (false, true))
+    }
+
+    /// The ✓: what Update did stays, as one step.
+    pub(super) fn std_accept_own(&mut self, cx: &mut Context<Self>) {
+        if self.std_edit_waits(cx) {
+            return;
+        }
+        self.end_insert_step(cx);
+        self.std_edit_closed();
+        cx.notify();
+    }
+
+    /// The ✕ and Escape: what Update did is taken back, with no step and no Redo (live hm1231-asm-mystd11).
+    pub(super) fn std_edit_cancel(&mut self, cx: &mut Context<Self>) {
+        if self.ui.std.custom.editing.is_some() {
+            self.doc.update(cx, |doc, cx| doc.discard_pending(cx));
+        }
+        self.std_edit_closed();
         cx.notify();
     }
 
     /// Edit standard content's rows on the user's own content, all but its configuration locked, its picture, and Update
     /// (under them in the new look), greyed until something changes.
     pub(super) fn render_custom_edit(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<(AnyElement, Option<AnyElement>)> {
-        let CustomEdit { of_type, item, configured, before } = self.ui.std.custom.editing.clone()?;
+        let edit = self.ui.std.custom.editing.clone()?;
+        let on = self.std_own_changed(&edit, cx) == (true, true);
+        let CustomEdit { of_type, item, configured } = edit;
         let locked = |id: &'static str, name: &str, value: String, cx: &mut Context<Self>| Self::std_row(name, 26.5, Self::std_select_at(id, 181., 0, vec![value], true, |_, _, _| {}, cx));
         let title = self.ui.std.custom.title.clone();
         let mut body = v_flex()
             .child(locked("std-source", "Standard content", "Custom standard content".into(), cx))
             .child(locked("std-custom-library", "Library", title, cx))
-            .child(locked("std-custom-type", "Type", of_type, cx))
+            .children(of_type.map(|name| locked("std-custom-type", "Type", name, cx)))
             .child(locked("std-custom-content", "Standard content", item.name.clone(), cx));
         let slot = configured.slot;
         if let Some(rows) = self.render_insert_config(slot, window, cx) {
@@ -317,7 +373,6 @@ impl AssemblyView {
         }
         let shown = self.insert_config_of(slot);
         body = body.child(self.std_custom_picture(&item.key, &item.part, &shown, cx));
-        let on = self.std_custom_changed(slot, &configured.inputs, &before, cx) == (true, true);
         let update = Self::std_button("std-update", "Update")
             .map(|d| crate::ui_script::mark(d, || "button:Update".into()))
             .when(!on, |d| d.opacity(noshape_ui::faded(0.4)))
@@ -329,13 +384,12 @@ impl AssemblyView {
         Some((body.child(buttons.pb(noshape_ui::spaced(5.))).into_any_element(), None))
     }
 
-    /// Update: the instances take the configuration chosen, and keep their mates.
+    /// Update: the instances take the configuration chosen, and keep their mates; the dialog stays, and its ✓ keeps them.
     fn std_update_own(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let (Some(edit), Some(ids)) = (self.ui.std.custom.editing.clone(), self.ui.std.editing.clone()) else { return };
         self.generate_insert(edit.configured.slot, window, cx);
         let config = self.insert_config_of(edit.configured.slot);
-        self.std_edit_closed();
-        self.edit(&noshape_ops::assembly::edit_own_standard_description(&edit.item.name), cx, |a| {
+        self.edit_insert(&noshape_ops::assembly::edit_own_standard_description(&edit.item.name), cx, |a| {
             for id in ids {
                 a.set_instance_config(id, config.clone());
             }
@@ -346,7 +400,9 @@ impl AssemblyView {
     /// The panel's text, as live's recorder reads it (hm1231-asm-mystd5).
     pub(super) fn own_standard_edit_text(&self, cx: &App) -> Option<Vec<String>> {
         let edit = self.ui.std.custom.editing.as_ref()?;
-        let mut text: Vec<String> = ["Standard content", "Library", &self.ui.std.custom.title, "Type", &edit.of_type, "Standard content", &edit.item.name].map(String::from).to_vec();
+        let of_type = edit.of_type.iter().flat_map(|t| ["Type", t]);
+        let rows = ["Standard content", "Library", &self.ui.std.custom.title].into_iter().chain(of_type).chain(["Standard content", &edit.item.name]);
+        let mut text: Vec<String> = rows.map(String::from).collect();
         let shown = Configuration { inputs: edit.configured.inputs.clone(), configured: Vec::new() }.visibility(&self.insert_config_of(edit.configured.slot)).0;
         text.extend(self.insert_config_inputs(edit.configured.slot, cx).into_iter().zip(shown).filter(|(_, v)| v.visible).map(|(i, _)| i.name));
         text.push("Update".into());

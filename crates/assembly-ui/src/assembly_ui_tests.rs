@@ -6814,19 +6814,25 @@ fn another_documents_part_studio_comes_in_the_configuration_picked(cx: &mut Test
     cx.update(|cx| assert!(!view.read(cx).ui.insert_config.contains_key(&tab), "the current document's own choice is untouched"));
 }
 
-/// Custom standard content (live hm1231-asm-mystd, -mystd5): a search finds the user's own content by a configuration
-/// option, a click on the hit picks it, Generate preview makes it ready, and Insert brings its tagged part in at the
-/// Origin, in the configuration picked. Insert opened again starts anew; the instance's menu edits its configuration.
-#[gpui::test]
-fn custom_standard_content_is_found_configured_and_inserted(cx: &mut TestAppContext) {
-    let src = two_parts_document(cx, "std-custom-src", |ctx| {
+/// A document whose Part Studio's tagged part has two sizes, and the user's own library made of it.
+fn own_library(cx: &mut TestAppContext, name: &str) -> (std::path::PathBuf, noshape_ops::standard_library::StandardLibrary) {
+    let src = two_parts_document(cx, name, |ctx| {
         call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
         call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
         let part = call(ctx, "query_parts", json!({ "tab": "Part Studio 1" }))["parts"][1]["id"].clone();
         call(ctx, "feature_add", json!({ "tab": "Part Studio 1", "type": "tag", "params": { "tagPurpose": "STANDARD_CONTENT", "standardContentPart": [part] } }));
         call(ctx, "history_create_version", json!({ "name": "V1" }));
     });
-    let mut library = noshape_ops::standard_library::build(src.parent().unwrap()).expect("one tagged part");
+    let library = noshape_ops::standard_library::build(src.parent().unwrap()).expect("one tagged part");
+    (src, library)
+}
+
+/// Custom standard content (live hm1231-asm-mystd, -mystd5): a search finds the user's own content by a configuration
+/// option, a click on the hit picks it, Generate preview makes it ready, and Insert brings its tagged part in at the
+/// Origin, in the configuration picked. Insert opened again starts anew; the instance's menu edits its configuration.
+#[gpui::test]
+fn custom_standard_content_is_found_configured_and_inserted(cx: &mut TestAppContext) {
+    let (src, mut library) = own_library(cx, "std-custom-src");
     let block = library.types[0].content[0].clone();
     std::fs::copy(&src, src.with_file_name("washer.noshape")).unwrap();
     let key = block.key.replace("asm.noshape", "washer.noshape");
@@ -6940,13 +6946,118 @@ fn custom_standard_content_is_found_configured_and_inserted(cx: &mut TestAppCont
         draw(cx, window);
     };
     choose(cx);
-    cx.update(|cx| view.update(cx, |v, _| v.std_edit_closed()));
+    click(cx, "std-edit-close");
+    assert!(!editing(cx));
     assert_eq!(config(cx), large, "closed without Update, it stays as it was");
     edit(cx);
     choose(cx);
     click(cx, "std-update");
+    assert_eq!(config(cx), small);
+    click(cx, "std-edit-ok");
     assert!(!editing(cx));
     assert_eq!(config(cx), small);
+}
+
+/// Edit standard content on the user's own content (live hm1231-asm-mystd11, -mystd12, -mystd13): Update applies and
+/// the dialog stays; the ✓ waits for Update and keeps it as one step; the ✕ takes it back and leaves no Redo; Undo has
+/// only the Update to take back. The same part from Other documents is an ordinary linked part.
+#[gpui::test]
+fn own_standard_content_is_updated_kept_and_taken_back(cx: &mut TestAppContext) {
+    use noshape_model::assembly::InstanceSource;
+    use noshape_model::configuration::{ConfigInputKind, ConfigValues};
+    let (_, library) = own_library(cx, "std-own-edit-src");
+    let item = library.types[0].content[0].clone();
+    let path = two_parts_document(cx, "std-own-edit", |_| {});
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let ids = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.ui.std.custom.take(Some(library));
+            let before = v.assembly(cx).unwrap().instances.len();
+            for own in [true, false] {
+                let pick = crate::assembly_view::panels::ExternalPick { key: item.key.clone(), only: Some(item.part.clone()), config: Default::default(), studio_name: item.name.clone(), library_content: own };
+                v.insert_external_then(pick, |_, _, _| {}, cx);
+            }
+            before
+        })
+    });
+    cx.run_until_parked();
+    let doc = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.end_insert_step(cx);
+            v.doc.clone()
+        })
+    });
+    draw(cx, window);
+    let instances = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.clone());
+    let [own, linked] = instances(cx)[ids..].iter().map(|i| i.id).collect::<Vec<_>>()[..] else { panic!("two came in") };
+    let labels = |cx: &mut TestAppContext, id| -> Vec<String> {
+        cx.update(|cx| view.read(cx).instance_menu(id, false, cx).into_iter().filter_map(|e| if let super::behaviors::MenuEntry::Item { label, .. } = e { Some(label) } else { None }).collect())
+    };
+    let has = |menu: &[String], l: &str| menu.iter().any(|m| m == l);
+    let (mine, others) = (labels(cx, own), labels(cx, linked));
+    for l in ["Where used…", "Update linked document…", "Edit in context", "Add mate connector to instance origin…"] {
+        assert_eq!((has(&mine, l), has(&others, l)), (false, true), "{l}: {mine:?} {others:?}");
+    }
+    assert!(!mine.iter().any(|l| l.starts_with("Create Drawing of")) && others.iter().any(|l| l.starts_with("Create Drawing of")), "{mine:?} {others:?}");
+    assert_eq!((has(&mine, "Edit standard content instance…"), has(&others, "Edit standard content instance…")), (true, false));
+    assert!(has(&mine, "Open linked document") && has(&mine, "Replace instances…") && has(&mine, "Delete"), "{mine:?}");
+
+    let click = |cx: &mut TestAppContext, what: &'static str| {
+        let to = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(what).unwrap_or_else(|| panic!("{what} shows")).center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(to, gpui_kit::Modifiers::default());
+        cx.run_until_parked();
+        draw(cx, window);
+    };
+    let config = |cx: &mut TestAppContext| match &instances(cx).iter().find(|i| i.id == own).unwrap().source {
+        InstanceSource::External { config, .. } => config.clone(),
+        other => panic!("{other:?}"),
+    };
+    let editing = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.std.custom.editing.is_some());
+    let undo = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).history_state(cx));
+    let held = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).std_undo(false, cx));
+    let open_on_large = |cx: &mut TestAppContext| {
+        cx.update(|cx| view.update(cx, |v, cx| v.edit_own_standard(own, cx)));
+        draw(cx, window);
+        assert_eq!((undo(cx), held(cx)), ((false, false), true), "nothing to undo as it opens");
+        let large = cx.update(|cx| {
+            view.update(cx, |v, cx| {
+                let text = v.own_standard_edit_text(cx).unwrap();
+                assert!(!text.iter().any(|t| t == "Type"), "a document's only content has no Type: {text:?}");
+                let configured = v.ui.std.custom.all_configured().next().unwrap().clone();
+                let ConfigInputKind::List { options, .. } = &configured.inputs[0].kind else { panic!("Size is a list") };
+                let large = ConfigValues([(configured.inputs[0].id.clone(), options[1].id.clone())].into());
+                v.ui.insert_config.insert(configured.slot, large.clone());
+                cx.notify();
+                large
+            })
+        });
+        draw(cx, window);
+        large
+    };
+    let first = config(cx);
+    let large = open_on_large(cx);
+    click(cx, "std-edit-ok");
+    assert!(editing(cx) && config(cx) == first, "the ✓ waits for Update");
+    let short = labels(cx, own);
+    assert!(has(&short, "Properties…") && has(&short, "Isolate…") && has(&short, "Zoom to selection"), "{short:?}");
+    for l in ["Delete", "Replace instances…", "Edit standard content instance…", "Open linked document", "Suppress"] {
+        assert!(!has(&short, l), "{l} while it is edited: {short:?}");
+    }
+    click(cx, "std-update");
+    assert!(editing(cx) && config(cx) == large, "Update applies, and the dialog stays");
+    assert_eq!((undo(cx), held(cx)), ((true, false), false), "Undo has the Update");
+    click(cx, "std-edit-close");
+    assert!(!editing(cx) && config(cx) == first, "the ✕ takes the Update back");
+    assert!(!cx.update(|cx| doc.read(cx).can_redo()), "with no Redo");
+
+    open_on_large(cx);
+    click(cx, "std-update");
+    click(cx, "std-edit-ok");
+    assert!(!editing(cx) && config(cx) == large, "the ✓ keeps it");
+    cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
+    assert_eq!((config(cx), instances(cx).len()), (first, ids + 2), "one step");
+    cx.update(|cx| doc.update(cx, |d, cx| d.redo(cx)));
+    assert_eq!(config(cx), large);
 }
 
 /// The same for another document's configured Assembly: its inputs under its row in the Assemblies tab, inserted with the

@@ -46,6 +46,7 @@ pub fn ops() -> Vec<Op> {
                 opt("version", s(), "With `document`: the name of one of its versions (the dialog lists named versions)."),
                 opt("part_number", s(), "With `document`: View released items: its released part or assembly with this part number, inserted at the version it was released at (no `source` / `part` / `version`)."),
                 opt("revision", s(), "With `part_number`: the revision (default the newest released one; obsoleted ones are not offered)."),
+                opt("standard_content", json!({ "type": "boolean" }), "With `document`: true puts the part in as content of your own library (Insert › Standard content, see documents_standard_library), whose menu edits it as such; default: as a part of another document."),
             ],
             mutates: true,
             destructive: false,
@@ -420,6 +421,9 @@ fn instance_extras(v: &mut Value, i: &noshape_model::assembly::Instance) {
     if i.best_tessellation {
         v["best_tessellation"] = json!(true);
     }
+    if i.library_content {
+        v["standard_content"] = json!(true);
+    }
     if let Some(r) = &i.reference_designator {
         v["reference_designator"] = json!(r);
     }
@@ -433,6 +437,7 @@ fn insert(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         (Some(_), _) if a.get("rigid").is_some() => return Err(OpError::param("rigid", "for a Part Studio of this document (no `document`)")),
         (Some(document), _) => return insert_external(ctx, a, document),
         (None, Some(_)) => return Err(OpError::param("document", "required with `version`")),
+        (None, None) if a.get("standard_content").is_some() => return Err(OpError::param("document", "required with `standard_content`")),
         (None, None) if a.get("part_number").is_some() => return Err(OpError::param("document", "required with `part_number`")),
         (None, None) => {}
     }
@@ -505,18 +510,27 @@ fn insert(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
 /// released item's version.
 fn insert_external(ctx: &mut Ctx, a: &Args, document: &str) -> Result<OpOutput, OpError> {
     let (source, label, item) = features::external_source(a, document)?;
+    let library_content = a.bool_or("standard_content", false)?;
+    if library_content && !is_library_content(&source) {
+        return Err(OpError::param("standard_content", "not a part of your standard content library (see documents_standard_library)"));
+    }
     let (od, tab) = target(ctx, a)?;
     let result = solve(od, tab, &SolveOptions::default())?;
     let id = commit(od, tab, &format!("Insert : {item} (other document)"), &result, |asm| {
         let id = InstanceId(asm.next_id());
         let name = asm.next_instance_name(&label);
-        asm.instances.push(noshape_model::assembly::Instance::new(id, name, source, Placement::default()));
+        asm.instances.push(noshape_model::assembly::Instance { library_content, ..noshape_model::assembly::Instance::new(id, name, source, Placement::default()) });
         id
     })?;
     let mut v = describe(od, tab)?;
     v["instance"] = json!(format!("inst:{}", id.0));
     v["name"] = json!(assembly(od, tab)?.instance(id).map(|i| i.name.clone()));
     Ok(v.into())
+}
+
+fn is_library_content(source: &InstanceSource) -> bool {
+    let InstanceSource::External { key, body: Some(part), .. } = source else { return false };
+    crate::standard_library::load().is_some_and(|l| l.content_of(key, part).is_some())
 }
 
 fn list(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {

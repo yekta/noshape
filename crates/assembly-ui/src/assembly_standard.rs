@@ -806,14 +806,12 @@ impl AssemblyView {
     /// Edit standard content (live 807): 300 px, ✓ ✕, the tab's layout
     /// with the hierarchy locked and [Update]; the help ? at the bottom.
     pub(super) fn render_standard_edit_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        let close = |this: &mut Self, cx: &mut Context<Self>| {
-            this.std_edit_closed();
-            cx.notify();
-        };
+        let own = self.ui.std.custom.editing.is_some();
+        let waits = self.std_edit_waits(cx);
         let head = noshape_ui::form_header()
             .child(noshape_ui::form_title(div()).child("Edit standard content"))
-            .child(div().id("std-edit-ok").map(|d| noshape_ui::accept_box(d, false, false)).cursor_pointer().child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_update(cx))))
-            .child(div().id("std-edit-close").map(|d| noshape_ui::cancel_box(d, true)).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| close(this, cx))));
+            .child(div().id("std-edit-ok").debug_selector(|| "std-edit-ok".into()).map(|d| noshape_ui::accept_box(d, waits, false)).when(!waits, |d| d.cursor_pointer()).child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| if own { this.std_accept_own(cx) } else { this.std_update(cx) })))
+            .child(div().id("std-edit-close").debug_selector(|| "std-edit-close".into()).map(|d| noshape_ui::cancel_box(d, true)).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_edit_cancel(cx))));
         let (content, buttons) = self.render_custom_edit(window, cx).unwrap_or_else(|| self.render_standard_content(true, cx));
         v_flex()
             .id("std-edit-panel")

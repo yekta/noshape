@@ -2545,7 +2545,7 @@ impl AssemblyView {
         let id = self.edit_insert(&format!("Insert : {name}"), cx, |a| {
             let id = InstanceId(a.next_id());
             let n = a.next_instance_name(&name);
-            a.instances.push(Instance { id, name: n, source: InstanceSource::Assembly { assembly: tab, config: config.clone() }, placement: Placement::default(), fixed: false, hidden: false, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: false, contents: Default::default(), reference_designator: None, unsuppressed_if: None });
+            a.instances.push(Instance { id, name: n, source: InstanceSource::Assembly { assembly: tab, config: config.clone() }, placement: Placement::default(), fixed: false, hidden: false, suppressed: false, lock: SubassemblyLock::Flexible, nested: Vec::new(), nested_deep: Vec::new(), best_tessellation: false, library_content: false, contents: Default::default(), reference_designator: None, unsuppressed_if: None });
             id
         });
         if let Some(id) = id {
@@ -3070,6 +3070,11 @@ impl AssemblyView {
         true
     }
 
+    /// Edit standard content holds Undo and Redo, but for the Update of the user's own content.
+    pub(super) fn std_undo(&self, redo: bool, cx: &App) -> bool {
+        self.ui.std.editing.is_some() && (redo || !self.history_state(cx).0)
+    }
+
     /// Undo / redo in an open pattern dialog: its toggles. False when no pattern dialog is open.
     fn pattern_undo(&mut self, redo: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(p) = &mut self.pattern else { return false };
@@ -3176,7 +3181,9 @@ impl AssemblyView {
             // Nor the Dynamic suppression panel (live: Undo off while it is open).
             None if self.ui.dynamic_suppression.is_some() => (false, false),
             // Nor Edit standard content (live asm-standard-content-edit-instance).
-            None if self.ui.std.editing.is_some() => (false, false),
+            None if self.ui.std.editing.is_some() && self.ui.std.custom.editing.is_none() => (false, false),
+            // On the user's own content Undo takes back its Update (live hm1231-asm-mystd11, -mystd13).
+            None if self.ui.std.editing.is_some() => (self.doc.read(cx).has_pending(), false),
             // Nor Animate mate, until it is closed (live asm433-rev-animate-play s13-s25, -slider-animate-limits).
             None if self.anim.is_some() => (false, false),
             // The Insert dialog opens with Undo off, on again from its first pick (live asm26-flow-insert-parts s12).
@@ -8570,8 +8577,7 @@ impl AssemblyView {
             cx.notify();
         } else if self.ui.std.editing.is_some() {
             // Edit standard content closes as its ✕ (live asm-standard-content-edit-instance).
-            self.std_edit_closed();
-            cx.notify();
+            self.std_edit_cancel(cx);
         } else if self.insert_open && self.placing.as_ref().is_some_and(|p| !p.is_empty()) {
             // Live (feel mates insert_dialog): an instance on the pointer goes alone, the dialog stays.
             self.drop_pending_insert(window, cx);
@@ -8776,12 +8782,12 @@ impl AssemblyView {
             .on_action(cx.listener(Self::on_accept))
             // Live 1962: in an open mate dialog Undo / Redo take its connector picks back (the dialog stays).
             .on_action(cx.listener(|this, _: &Undo, window, cx| {
-                if !this.mate_undo(false, window, cx) && !this.mc_undo(false, window, cx) && !this.group_undo(false, cx) && !this.pattern_undo(false, window, cx) && !this.relation_undo(false, window, cx) && this.ui.np_driver.is_none() && this.anim.is_none() {
+                if !this.std_undo(false, cx) && !this.mate_undo(false, window, cx) && !this.mc_undo(false, window, cx) && !this.group_undo(false, cx) && !this.pattern_undo(false, window, cx) && !this.relation_undo(false, window, cx) && this.ui.np_driver.is_none() && this.anim.is_none() {
                     cx.propagate();
                 }
             }))
             .on_action(cx.listener(|this, _: &Redo, window, cx| {
-                if !this.mate_undo(true, window, cx) && !this.mc_undo(true, window, cx) && !this.group_undo(true, cx) && !this.pattern_undo(true, window, cx) && !this.relation_undo(true, window, cx) && !this.redo_dropped_insert(window, cx) && this.ui.np_driver.is_none() && this.anim.is_none() {
+                if !this.std_undo(true, cx) && !this.mate_undo(true, window, cx) && !this.mc_undo(true, window, cx) && !this.group_undo(true, cx) && !this.pattern_undo(true, window, cx) && !this.relation_undo(true, window, cx) && !this.redo_dropped_insert(window, cx) && this.ui.np_driver.is_none() && this.anim.is_none() {
                     cx.propagate();
                 }
             }))
