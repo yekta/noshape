@@ -13942,6 +13942,12 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   app is already new. No old copy keeps running under a new version: Windows doesn't replace a running program. To do: the portable swap waits for the closed copies
   to end and tries again for a few seconds, closing new ones each time; a test on GitHub's Windows runner with a copy started during the swap.
   psui 12-29: done so (`the_portable_swap_closes_a_copy_started_meanwhile`, Windows only). GitHub's Windows runner passed it in four runs, and the old code failed it.
+- [ ] P2 **UPDATE-DOWNLOADS-NEVER-REMOVED (psui)** (side: ours, old; qa 12-31, on 0.4.125) The app never removes the updates it has downloaded. Each release leaves its archive in the settings
+  folder's `updates`, about 160 MB on a Mac, so two releases a day add over 300 MB a day. Seen on a Mac, in a settings folder used only for tests, where updates were downloaded but never
+  installed: 7 releases (0.4.118 to 0.4.125), 7 archives and 7 unpacked apps, 3.0 GB. For updates that are installed this is read in the code, not measured: `prepare` removes only a file with a
+  wrong checksum, `unpack` only the same version's folder; the Mac helper moves the unpacked app away but leaves the archive; the Linux helper copies the program and leaves both.
+  Wanted: at startup, off the UI thread, archives and `staged-*` folders in `updates` that are not newer than the running version are removed, and after a download every other version's too.
+  Never touched: the one that is ready to install, `feed.json`, `reopen.json` and the logs.
 - [x] (design 12-30, b452920e) P2 **ASM-CONFIG-VARIABLE-NOT-TYPED (psui)** (design 12-30, seen in pictures and in the code; side: ours, live to be checked first) An assembly with a configuration
   variable (Configure Assembly ▾ > Configuration variable, "Height", 40 mm): the Configurations box above the instance list shows "Height 40 mm" as plain text, so another
   value can't be typed there; the Part Studio's box has a field for the same input. `assembly_config.rs`, `ConfigInputKind::Variable` / `Text` in the box's rows. Main has it
