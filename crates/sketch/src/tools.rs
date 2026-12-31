@@ -2376,9 +2376,9 @@ enum SlotPart {
     Corner(usize),
 }
 
-/// A slot's outline, counter-clockwise. Where its path comes back so close to itself that the outline would cross itself,
-/// only what is outside is left (live2 hm1228-sk-slotfree s167, -slotbreak2 t2 s77, s185: two tangent arcs, the open ends 9
-/// and 15 mm apart, 20 wide: no cap on the first picked, no inner sides).
+/// A slot's outline, counter-clockwise. Where two tangent arcs come back so close to each other that it would cross itself,
+/// only what is outside is left (live2 hm1228-sk-slotfree s167, -slotbreak2 t2 s77, s185: the open ends 9 and 15 mm apart,
+/// 20 wide: no cap on the first picked, no inner sides).
 struct SlotOutline {
     parts: Vec<(SlotPart, DVec2, DVec2)>,
     /// The joints that are crossings, by the part before them.
@@ -2410,8 +2410,10 @@ impl SlotOutline {
                 whole.push((SlotPart::Cap(1), round(vertices[n], sides[1][n - 1].b, sides[0][n - 1].b)));
             }
         }
-        // The width sits on a cap: an outline without one stays as it is.
-        Self::outside(&whole, h).filter(|o| [0, 1].iter().any(|e| o.ends(SlotPart::Cap(*e)).is_some())).unwrap_or_else(|| Self { parts: whole.iter().map(|(p, c)| (*p, c.a, c.b)).collect(), crossings: Vec::new() })
+        // Only recorded for two arcs joined smoothly; other chains can have a hole inside. The width sits on a cap: an outline
+        // without one stays as it is.
+        let two_arcs = n == 2 && sides[0].iter().all(|s| s.arc.is_some()) && outer_at.iter().all(Option::is_none);
+        two_arcs.then(|| Self::outside(&whole, h)).flatten().filter(|o| [0, 1].iter().any(|e| o.ends(SlotPart::Cap(*e)).is_some())).unwrap_or_else(|| Self { parts: whole.iter().map(|(p, c)| (*p, c.a, c.b)).collect(), crossings: Vec::new() })
     }
 
     /// The outer loop of an outline that crosses itself; none where it doesn't, or where a piece would be left in two.
