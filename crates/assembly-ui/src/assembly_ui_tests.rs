@@ -2300,6 +2300,99 @@ fn a_part_taken_out_of_a_replicate_keeps_its_copies_numbers(cx: &mut TestAppCont
     }
 }
 
+/// Live hm1231-asm-replface-two and -x: with Match edges on face the copies on the face picked first are numbered first, and
+/// a face taken out again keeps the numbers of all its copies. Match faces in features (-replfeatflat-two, -x) does the same.
+#[gpui::test]
+fn a_face_or_feature_taken_out_of_a_replicate_keeps_its_copies_numbers(cx: &mut TestAppContext) {
+    use noshape_model::assembly::{Assembly, ReplicateScope, ScopeEntity};
+    use noshape_model::reference::Reference;
+    /// Its picks (0, 1: the top and the bottom of Part 1 <2>, two matching edges each; or two features, two studs each), and
+    /// the numbers left at the end.
+    type Run = (&'static str, &'static [&'static [usize]], &'static [(usize, &'static str)]);
+    let runs: [Run; 4] = [
+        ("two", &[&[0], &[0, 1]], &[(0, "Part 2 <2>"), (0, "Part 2 <3>"), (1, "Part 2 <4>"), (1, "Part 2 <5>")]),
+        ("turned", &[&[1], &[1, 0]], &[(0, "Part 2 <4>"), (0, "Part 2 <5>"), (1, "Part 2 <2>"), (1, "Part 2 <3>")]),
+        ("turned at once", &[&[1, 0]], &[(0, "Part 2 <4>"), (0, "Part 2 <5>"), (1, "Part 2 <2>"), (1, "Part 2 <3>")]),
+        ("out", &[&[0], &[0, 1], &[1]], &[(1, "Part 2 <4>"), (1, "Part 2 <5>")]),
+    ];
+    for ((run, picks, want), features) in runs.into_iter().flat_map(|r| [(r, false), (r, true)]) {
+        // The faces picked, and what matches the seed's target there: the edges along X, or the tops of the feature's studs.
+        let mut faces: Vec<(Reference, Vec<Reference>)> = Vec::new();
+        let path = two_parts_document(cx, &format!("replicate-numbers-{run}-{features}"), |ctx| {
+            let find = |ctx: &mut Ctx, args: Value| call(ctx, "assembly_entities", args);
+            if features {
+                for x in [5, 25] {
+                    let sk = call(ctx, "sketch_create", json!({ "tab": "Part Studio 1", "plane": "plane:top" }))["sketch"].clone();
+                    let studs = json!([{ "tool": "circle", "points": [[x, 10], [x + 3, 10]] }, { "tool": "circle", "points": [[x + 10, 10], [x + 13, 10]] }]);
+                    let d = call(ctx, "sketch_draw", json!({ "tab": "Part Studio 1", "sketch": sk, "shapes": studs }));
+                    let regions: Vec<Value> = d["regions"].as_array().unwrap().iter().map(|r| r["id"].clone()).collect();
+                    let params = json!({ "entities": regions, "depth": "15 mm", "operationType": "ADD", "defaultScope": true });
+                    call(ctx, "feature_add", json!({ "tab": "Part Studio 1", "type": "extrude", "params": params }));
+                }
+                let foot = find(ctx, json!({ "tab": "Assembly 1", "instance": "Part 2 <1>", "kind": "faces", "normal": [0, 0, -1] }))["faces"][0]["id"].clone();
+                let mut top = |x: i32| find(ctx, json!({ "tab": "Assembly 1", "instance": "Part 1 <1>", "kind": "faces", "at": [[x, 10, 15]] }))["faces"][0]["id"].clone();
+                let stud = top(5);
+                for x in [5, 25] {
+                    let on = [x, x + 10].map(|x| noshape_ops::refs::parse(&top(x)).unwrap()).to_vec();
+                    faces.push((on[0].clone(), on));
+                }
+                call(ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": "Part 1" }));
+                call(ctx, "assembly_mate", json!({ "tab": "Assembly 1", "type": "fastened", "a": { "instance": "Part 2 <1>", "entity": foot }, "b": { "instance": "Part 1 <1>", "entity": stud } }));
+                return;
+            }
+            let edge = find(ctx, json!({ "tab": "Assembly 1", "instance": "Part 1 <1>", "kind": "edges", "direction": [1, 0, 0] }))["edges"][0]["id"].clone();
+            let foot = find(ctx, json!({ "tab": "Assembly 1", "instance": "Part 2 <1>", "kind": "faces", "normal": [0, 0, -1] }))["faces"][0]["id"].clone();
+            call(ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": "Part 1" }));
+            call(ctx, "assembly_mate", json!({ "tab": "Assembly 1", "type": "fastened", "a": { "instance": "Part 2 <1>", "entity": foot }, "b": { "instance": "Part 1 <1>", "entity": edge } }));
+            for z in [1, -1] {
+                let face = find(ctx, json!({ "tab": "Assembly 1", "instance": "Part 1 <2>", "kind": "faces", "normal": [0, 0, z] }))["faces"][0]["id"].clone();
+                let face = noshape_ops::refs::parse(&face).unwrap();
+                faces.push((face, Vec::new()));
+            }
+        });
+        let (window, view) = open_assembly_with_front(cx, &path);
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let asm = v.assembly(cx).unwrap().clone();
+                let id = |name: &str| asm.instances.iter().find(|i| i.name == name).unwrap().id;
+                let (seed, block) = (id("Part 2 <1>"), id("Part 1 <2>"));
+                let body = v.result.occurrences.iter().find(|o| o.path == [block]).and_then(|o| o.context.body(&o.body)).unwrap();
+                let around = body.shape.edge_faces().unwrap();
+                for (face, edges) in faces.iter_mut().filter(|_| !features) {
+                    let i = body.faces.iter().position(|f| Reference::Face((**f).clone()) == *face).unwrap() as u32;
+                    edges.extend(around.iter().zip(&body.edges).filter(|(on, _)| on.contains(&i)).map(|(_, e)| Reference::Edge((**e).clone())));
+                }
+                v.open_pattern(super::panels::PatternDialogKind::Replicate, w, cx);
+                let p = v.pattern.as_mut().unwrap();
+                p.seeds = vec![seed];
+                p.mate = Some(asm.mates[0].id);
+                p.scope = features.then_some(ReplicateScope::FacesInFeatures);
+                for picked in picks {
+                    v.pattern.as_mut().unwrap().scope_refs = picked.iter().map(|i| ScopeEntity { instance: block, path: Vec::new(), entity: Some(faces[*i].0.clone()) }).collect();
+                    v.update_pattern_preview(cx);
+                }
+                let named = |asm: &Assembly| {
+                    let on = |g: &noshape_model::assembly::PatternInstance| {
+                        let target = match &g.target.as_ref().unwrap().reference {
+                            Reference::Implicit { on, .. } => &**on,
+                            r => r,
+                        };
+                        faces.iter().position(|(_, edges)| edges.contains(target)).expect("a match of a pick")
+                    };
+                    let mut copies: Vec<(usize, String)> = asm.patterns[0].generated.iter().map(|g| (on(g), asm.instance(g.instance).unwrap().name.clone())).collect();
+                    copies.sort();
+                    copies
+                };
+                let want: Vec<(usize, String)> = want.iter().map(|(i, n)| (*i, n.to_string())).collect();
+                assert_eq!(named(&v.effective(cx).unwrap().0), want, "{run}, features {features}: the preview's copies");
+                v.accept_pattern(cx);
+                assert_eq!(named(v.assembly(cx).unwrap()), want, "{run}, features {features}: the copies made");
+            })
+        })
+        .unwrap();
+    }
+}
+
 /// The op numbers the copies as the dialog does: the part named first comes first.
 #[gpui::test]
 fn a_replicate_op_numbers_the_first_parts_copies_first(cx: &mut TestAppContext) {

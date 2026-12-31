@@ -323,8 +323,8 @@ pub struct PatternSession {
     /// entity) and "Parts to find match in" (help: Replicate 6–7).
     pub scope: Option<noshape_model::assembly::ReplicateScope>,
     pub scope_refs: Vec<noshape_model::assembly::ScopeEntity>,
-    /// Faces in parts, individual faces or edges: every target matched since the dialog opened, in order (their copies'
-    /// numbers).
+    /// Faces in parts, edges on face, individual faces or edges: every target matched since the dialog opened, in order
+    /// (their copies' numbers).
     pub matched: Vec<u32>,
     /// Matches found (part pattern / replicate) or why there are none.
     pub preview: Option<Result<usize, String>>,
@@ -1795,10 +1795,8 @@ impl AssemblyView {
             self.ui.eval_requested = true;
         }
         use noshape_model::assembly::ReplicateScope;
-        // (Several picks for an edge or feature scope aren't recorded yet.)
-        let numbered = self.pattern.as_ref().is_some_and(|s| {
-            s.kind == PatternDialogKind::Replicate && matches!(self.replicate_scope(s, cx), ReplicateScope::IndividualFaces | ReplicateScope::IndividualEdges | ReplicateScope::FacesInParts)
-        });
+        // (Several picks for a plane scope aren't recorded yet.)
+        let numbered = self.pattern.as_ref().is_some_and(|s| s.kind == PatternDialogKind::Replicate && self.replicate_scope(s, cx) != ReplicateScope::EdgesOnPlane);
         if let Some(s) = &mut self.pattern {
             for (code, _, _) in targets.iter().flatten().filter(|_| numbered) {
                 if !s.matched.contains(code) {

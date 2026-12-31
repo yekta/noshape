@@ -381,8 +381,8 @@ fn face_feature(n: &TopoName) -> Option<FeatureId> {
 
 /// Replicate with a match scope (help: Replicate 6–7): the entities of the
 /// scope's selections that match the seed mate's entity, the seed's own
-/// excluded. (target connector template, code, entity)
-fn scoped_candidates(result: &AssemblyResult, target: &MateConnectorRef, seed_path: &[InstanceId], seed_entity: &Reference, seed_body: &crate::regen::context::Body, scope: ReplicateScope, refs: &[ScopeEntity]) -> Result<Vec<(MateConnectorRef, u32, Reference)>, String> {
+/// excluded. (pick, target connector template, code, entity)
+fn scoped_candidates(result: &AssemblyResult, target: &MateConnectorRef, seed_path: &[InstanceId], seed_entity: &Reference, seed_body: &crate::regen::context::Body, scope: ReplicateScope, refs: &[ScopeEntity]) -> Result<Vec<(usize, MateConnectorRef, u32, Reference)>, String> {
     let face_of = |b: &crate::regen::context::Body, n: &TopoName| b.faces.iter().position(|f| &**f == n).and_then(|i| b.shape.sub_shape(k::ShapeType::Face, i).ok());
     let edge_of = |b: &crate::regen::context::Body, n: &TopoName| b.edges.iter().position(|e| &**e == n).and_then(|i| b.shape.sub_shape(k::ShapeType::Edge, i).ok());
     let sig = match seed_entity {
@@ -394,8 +394,11 @@ fn scoped_candidates(result: &AssemblyResult, target: &MateConnectorRef, seed_pa
     if refs.is_empty() {
         return Err("A target scope must be selected.".into());
     }
-    let mut out: Vec<(MateConnectorRef, u32, Reference)> = Vec::new();
-    for r in refs {
+    // Live numbers the copies of the part, face or feature picked first before the next one's (hm1228-rp517-partsx,
+    // hm1231-asm-replface-x, -replfeatflat-x); several planes aren't recorded.
+    let by_pick = matches!(scope, ReplicateScope::FacesInParts | ReplicateScope::FacesInFeatures | ReplicateScope::EdgesOnFace);
+    let mut out: Vec<(usize, MateConnectorRef, u32, Reference)> = Vec::new();
+    for (i, r) in refs.iter().enumerate() {
         let mut p = vec![r.instance];
         p.extend(r.path.iter().copied());
         let Some(o) = result.occurrences.iter().find(|o| o.path == p) else { continue };
@@ -446,8 +449,8 @@ fn scoped_candidates(result: &AssemblyResult, target: &MateConnectorRef, seed_pa
                 continue;
             }
             let code = (stable_code(&e) ^ (o.path[0].0 as u32).wrapping_mul(0x9e37_79b9)) & 0x7fff_ffff;
-            if !out.iter().any(|(t, _, x)| *x == e && t.instance == tmpl.instance && t.path == tmpl.path) {
-                out.push((tmpl.clone(), code, e));
+            if !out.iter().any(|(_, t, _, x)| *x == e && t.instance == tmpl.instance && t.path == tmpl.path) {
+                out.push((if by_pick { i } else { 0 }, tmpl.clone(), code, e));
             }
         }
     }
@@ -566,8 +569,8 @@ pub fn matched_targets(result: &AssemblyResult, asm: &Assembly, pattern: &Instan
     let body = occ.context.body(&occ.body).ok_or("Target part is not available")?;
     let (entity, inference) = split_reference(&target.reference);
     let name = entity_name(&entity).ok_or("The seed mate must reference a face, edge or vertex")?.clone();
-    // (target connector template, code, entity) candidates.
-    let mut candidates: Vec<(MateConnectorRef, u32, Reference)> = Vec::new();
+    // (pick, target connector template, code, entity) candidates.
+    let mut candidates: Vec<(usize, MateConnectorRef, u32, Reference)> = Vec::new();
     if by_pattern {
         // Faces created by Part Studio patterns as copies of a face the target uses.
         for f in &body.faces {
@@ -576,8 +579,8 @@ pub fn matched_targets(result: &AssemblyResult, asm: &Assembly, pattern: &Instan
                 continue;
             }
             let r = with_name(&entity, substitute(&name, of, f));
-            if !candidates.iter().any(|(_, _, c)| *c == r) {
-                candidates.push((target.clone(), *instance, r));
+            if !candidates.iter().any(|(.., c)| *c == r) {
+                candidates.push((0, target.clone(), *instance, r));
             }
         }
         if candidates.is_empty() {
@@ -632,7 +635,7 @@ pub fn matched_targets(result: &AssemblyResult, asm: &Assembly, pattern: &Instan
                     }
                     if let Some(r) = matching_end_edge(b, fi, seed_owner) {
                         let code = if k == 0 { stable_code(&r) } else { (stable_code(&r) ^ (o.path[0].0 as u32).wrapping_mul(0x9e37_79b9)) & 0x7fff_ffff };
-                        candidates.push((tmpl.clone(), code, r));
+                        candidates.push((0, tmpl.clone(), code, r));
                     }
                 }
                 continue;
@@ -651,7 +654,7 @@ pub fn matched_targets(result: &AssemblyResult, asm: &Assembly, pattern: &Instan
                 if sig_in(b, &r).is_some_and(|s| s.matches(&sig)) {
                     // Codes stay unique per (instance, entity).
                     let code = if k == 0 { stable_code(&r) } else { (stable_code(&r) ^ (o.path[0].0 as u32).wrapping_mul(0x9e37_79b9)) & 0x7fff_ffff };
-                    candidates.push((tmpl.clone(), code, r));
+                    candidates.push((0, tmpl.clone(), code, r));
                 }
             }
         }
@@ -663,7 +666,7 @@ pub fn matched_targets(result: &AssemblyResult, asm: &Assembly, pattern: &Instan
     let seed_pose = result.solved.placement(seed).unwrap_or(seed_place);
     let target_world = result.connector_world(target, units);
     let mut out = Vec::new();
-    for (tmpl, code, r) in candidates {
+    for (pick, tmpl, code, r) in candidates {
         let mut conn = tmpl;
         conn.reference = join_reference(r, inference);
         let Some(w) = result.connector_world(&conn, units) else { continue };
@@ -672,16 +675,11 @@ pub fn matched_targets(result: &AssemblyResult, asm: &Assembly, pattern: &Instan
             super::eval::frame_to_placement(&rel.mul(&super::eval::placement_to_frame(&seed_pose)))
         });
         let away = target_world.map_or(0, |t| (w.origin.distance(t.origin) * 1e7).round() as i64);
-        out.push((away, code, conn, placement));
+        out.push((pick, away, code, conn, placement));
     }
     // Live numbers the copies outward from the seed (qa mb11: <2> on the nearest hole, <3> on the next).
-    // Of several parts picked for "Match faces in parts", the first one's copies come first (live hm1228-rp517-partsx).
-    let pick = |c: &MateConnectorRef| match scope {
-        Some(ReplicateScope::FacesInParts) => scope_refs.iter().position(|r| r.instance == c.instance && r.path == c.path),
-        _ => None,
-    };
-    out.sort_by_key(|(away, code, conn, _)| (pick(conn), *away, *code));
-    Ok(out.into_iter().map(|(_, code, conn, placement)| (code, conn, placement)).collect())
+    out.sort_by_key(|(pick, away, code, ..)| (*pick, *away, *code));
+    Ok(out.into_iter().map(|(_, _, code, conn, placement)| (code, conn, placement)).collect())
 }
 
 /// One matched target: (stable code, target connector, initial placement of the copy).
