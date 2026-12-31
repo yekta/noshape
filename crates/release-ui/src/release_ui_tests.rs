@@ -548,7 +548,9 @@ fn in_the_new_look_a_revision_tables_columns_stand_as_items(cx: &mut TestAppCont
     draw(cx, window);
     draw(cx, window);
     let mut at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
-    let [name, add, first, second, cross] = ["rt-columns-label", "rt-add", "rt-col-0", "rt-col-1", "rt-col-x-1"].map(&mut at);
+    let [note, name, add, first, second, cross] = ["rt-name-note", "rt-columns-label", "rt-add", "rt-col-0", "rt-col-1", "rt-col-x-1"].map(&mut at);
+    // The words under the field start where the text in it does.
+    assert_eq!(note.left(), name.left() + noshape_ui::text_inset());
     assert_eq!(name.center().y, add.center().y);
     assert_eq!(first.left(), name.left());
     assert_eq!(second.left() - first.right(), px(noshape_ui::t().size.item_gap));
