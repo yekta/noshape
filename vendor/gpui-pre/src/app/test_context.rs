@@ -5,8 +5,8 @@ use crate::{
     Keystroke, Modifiers, ModifiersChangedEvent, MouseButton, MouseDownEvent, MouseMoveEvent,
     MouseUpEvent, Pixels, Platform, PlatformTextSystem, Point, Render, Result, SharedString, Size,
     SystemNotification, SystemNotificationResponse, Task, TestDispatcher, TestPlatform,
-    TestScreenCaptureSource, TestWindow, TextSystem, VisualContext, Window, WindowBounds,
-    WindowHandle, WindowOptions, WindowVisibility, app::GpuiMode, window::ElementArenaScope,
+    TestScreenCaptureSource, TestWindow, TextSystem, VisualContext, Window, WindowAppearance,
+    WindowBounds, WindowHandle, WindowOptions, WindowVisibility, app::GpuiMode, window::ElementArenaScope,
 };
 use anyhow::{anyhow, bail};
 use futures::{Stream, StreamExt, channel::oneshot};
@@ -470,6 +470,16 @@ impl TestAppContext {
     /// Simulates the user resizing the window to the new size.
     pub fn simulate_window_resize(&self, window_handle: AnyWindowHandle, size: Size<Pixels>) {
         self.test_window(window_handle).simulate_resize(size);
+    }
+
+    /// NOSHAPE PATCH (agent design): the computer turns light or dark, and every open window hears of it.
+    pub fn simulate_system_appearance(&self, appearance: WindowAppearance) {
+        self.test_platform.appearance.set(appearance);
+        let windows = self.app.borrow().windows();
+        for window in windows {
+            self.test_window(window)
+                .simulate_appearance_change(appearance);
+        }
     }
 
     /// Simulates a change in whether the platform is presenting the window.

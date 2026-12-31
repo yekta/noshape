@@ -58,6 +58,8 @@ pub(crate) struct TestPlatform {
         Option<Box<dyn Fn() -> anyhow::Result<Option<Box<dyn PlatformHeadlessRenderer>>>>>,
     weak: Weak<Self>,
     menus: RefCell<Vec<OwnedMenu>>,
+    /// NOSHAPE PATCH (agent design): what the computer shows (`TestAppContext::simulate_system_appearance`).
+    pub(crate) appearance: Cell<WindowAppearance>,
 }
 
 #[derive(Clone)]
@@ -230,6 +232,7 @@ impl TestPlatform {
             text_system,
             headless_renderer_factory,
             menus: Default::default(),
+            appearance: Cell::new(WindowAppearance::Light),
         })
     }
 
@@ -580,7 +583,7 @@ impl Platform for TestPlatform {
     }
 
     fn window_appearance(&self) -> WindowAppearance {
-        WindowAppearance::Light
+        self.appearance.get()
     }
 
     fn open_url(&self, url: &str) {
