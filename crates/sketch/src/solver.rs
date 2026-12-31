@@ -160,11 +160,14 @@ pub struct SolveOptions {
     pub widths: Vec<ConstraintId>,
     /// An offset's sources: where `light` alone doesn't solve, whatever else hangs on the copies moves before these do.
     pub sources: Vec<EntityId>,
+    /// A step counts as better with each equation taken as the distance that mends it. The plain sum adds a dimension's metres to a
+    /// Tangent's unitless error, which refuses every step of a rounding of 0.2 mm (qa two:62+snap:28).
+    pub by_distance: bool,
 }
 
 impl Default for SolveOptions {
     fn default() -> Self {
-        SolveOptions { tolerance: 1e-10, max_iterations: 100, analyze: true, light: Vec::new(), still: Vec::new(), still_across: Vec::new(), allow_collapse: false, constructive: false, unheld: Vec::new(), spare: Vec::new(), least_change: false, widths: Vec::new(), sources: Vec::new() }
+        SolveOptions { tolerance: 1e-10, max_iterations: 100, analyze: true, light: Vec::new(), still: Vec::new(), still_across: Vec::new(), allow_collapse: false, constructive: false, unheld: Vec::new(), spare: Vec::new(), least_change: false, widths: Vec::new(), sources: Vec::new(), by_distance: false }
     }
 }
 
@@ -888,8 +891,9 @@ impl System {
 
         let x0: Vec<f64> = comp.vars.iter().map(|&pv| self.p.values[pv as usize]).collect();
         let mut x = x0.clone();
-        let cost_of = |r: &[f64]| r.iter().map(|v| v * v).sum::<f64>();
-        let mut cost = cost_of(&r);
+        let mut per = vec![1.0f64; m];
+        let cost_of = |r: &[f64], per: &[f64]| r.iter().zip(per).map(|(v, p)| (v * p) * (v * p)).sum::<f64>();
+        let mut cost = cost_of(&r, &per);
         let mut lambda = 0.0f64;
         let mut iterations = 0;
         let mut stall = 0;
@@ -913,6 +917,13 @@ impl System {
                 break;
             }
             iterations += 1;
+            if opts.by_distance {
+                for (p, row) in per.iter_mut().zip(&rows) {
+                    let gradient = row.iter().map(|(_, v)| v * v).sum::<f64>().sqrt();
+                    *p = if gradient > 0.0 { 1.0 / gradient } else { 1.0 };
+                }
+                cost = cost_of(&r, &per);
+            }
             // assemble A
             solver.clear();
             if min_norm {
@@ -981,7 +992,7 @@ impl System {
                         self.p.values[pv as usize] = x[k] + alpha * dx[k];
                     }
                     self.eval(comp, &cols, &mut r_new, None);
-                    let c_new = cost_of(&r_new);
+                    let c_new = cost_of(&r_new, &per);
                     if c_new < cost {
                         for (k, &pv) in comp.vars.iter().enumerate() {
                             x[k] = self.p.values[pv as usize];
@@ -2953,7 +2964,7 @@ impl Sketch {
     }
 
     /// [`Self::collapsed_curves`], or with `allow_collapse` only the circles solved past their centre: no edit takes those.
-    fn collapsed_beyond(&self, before: &Sketch, opts: &SolveOptions) -> Vec<EntityId> {
+    pub(crate) fn collapsed_beyond(&self, before: &Sketch, opts: &SolveOptions) -> Vec<EntityId> {
         let mut out = self.collapsed_curves(before);
         if opts.allow_collapse {
             out.retain(|c| matches!(self.curve(*c), Some(Curve2::Circle { radius, .. }) if radius < -1e-9));
@@ -2993,7 +3004,7 @@ impl Sketch {
         true
     }
 
-    fn solve_inner(&mut self, opts: &SolveOptions) -> SolveReport {
+    pub(crate) fn solve_inner(&mut self, opts: &SolveOptions) -> SolveReport {
         let dims = self.walk_dims();
         // Nothing to walk (every dimension already measures its value): a
         // failed solve would only be repeated, so solve with conflict
@@ -3023,7 +3034,8 @@ impl Sketch {
             *self = snapshot;
             return run(self, opts, &[]);
         }
-        for steps in [4usize, 16, 64] {
+        for (steps, by_distance) in [(4usize, false), (16, false), (64, false), (4, true), (16, true)] {
+            let quick = SolveOptions { by_distance, ..quick.clone() };
             *self = snapshot.clone();
             let mut ok = true;
             for k in 1..=steps {
