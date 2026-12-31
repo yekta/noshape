@@ -1,0 +1,5144 @@
+{
+ "scenario": "hm1228-appred--t1",
+ "recorded": "2026-12-31T05:06:22.267Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "c4a1cfa3307218c0b58360b8",
+  "workspace": "1675ff05eabd3842e3fdf7bc",
+  "element": "896c0193c4aa55a4e3c6c049",
+  "start": "doc-pin-block",
+  "startElement": "896c0193c4aa55a4e3c6c049",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Sketch 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Extrude 2"
+  },
+  "parts": [
+   "Part 1",
+   "Part 2"
+  ],
+  "partsHeading": "Parts (2)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null,
+  "document": {
+   "workspace": "Main",
+   "history": null,
+   "compare": null,
+   "tabs": [
+    {
+     "name": "Part Studio 1",
+     "kind": "partstudio",
+     "active": true
+    },
+    {
+     "name": "Assembly 1",
+     "kind": "assembly",
+     "active": false
+    }
+   ],
+   "folder": null,
+   "renaming": null,
+   "panel": null,
+   "switcher": null
+  },
+  "variables": null,
+  "featurestudio": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "shot",
+    "name": "start"
+   },
+   "ok": true,
+   "ti": 33070,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-appred--t1-start.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 35343,
+   "te": 35344
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Appearance panel"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 35344,
+   "tmove": 35465,
+   "moves": 2,
+   "mt": [
+    35465,
+    35478,
+    35490,
+    35509,
+    35526,
+    35562,
+    35580,
+    35610,
+    35635,
+    35686,
+    35725,
+    35784,
+    35803,
+    35822,
+    35892,
+    36028,
+    36051,
+    36062,
+    36078,
+    36094,
+    36110,
+    36129,
+    36143,
+    36161,
+    36175,
+    36193,
+    36214,
+    36224,
+    36246,
+    36258,
+    36275,
+    36292,
+    36307,
+    36326,
+    36341,
+    36359,
+    36375,
+    36392,
+    36408,
+    36429,
+    36444,
+    36458,
+    36474,
+    36491,
+    36509,
+    36525,
+    36545,
+    36559,
+    36575,
+    36591,
+    36608,
+    36624,
+    36646,
+    36663,
+    36675,
+    36692,
+    36711,
+    36728,
+    36751,
+    36760,
+    36776,
+    36792,
+    36820,
+    36834,
+    36845,
+    36861,
+    36878,
+    36896,
+    36916,
+    36930,
+    36944,
+    36959,
+    36974,
+    36991,
+    37007,
+    37027,
+    37042,
+    37058,
+    37078,
+    37093,
+    37107,
+    37124,
+    37151,
+    37166,
+    37182,
+    37195,
+    37210,
+    37226,
+    37241,
+    37257,
+    37279,
+    37295,
+    37307,
+    37324,
+    37341,
+    37360,
+    37374,
+    37391,
+    37408,
+    37445,
+    37712
+   ],
+   "tdown": 37712,
+   "at": [
+    1903,
+    444
+   ],
+   "atExact": [
+    1903,
+    444
+   ],
+   "state": null,
+   "quick": true,
+   "t": 38229,
+   "te": 38229
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 38229,
+   "state": null,
+   "quick": true,
+   "t": 39737,
+   "te": 39737
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "face": [
+      62,
+      1,
+      30
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 39737,
+   "tmove": 39796,
+   "moves": 2,
+   "mt": [
+    39796,
+    39808,
+    39826,
+    39851,
+    39865,
+    39886,
+    39898,
+    39911,
+    39927,
+    39956,
+    39969,
+    39977,
+    39994,
+    40013,
+    40035,
+    40047,
+    40062,
+    40079,
+    40094,
+    40111,
+    40126,
+    40142,
+    40159,
+    40174,
+    40195,
+    40209,
+    40224,
+    40243,
+    40259,
+    40275,
+    40291,
+    40308,
+    40324,
+    40343,
+    40358,
+    40377,
+    40391,
+    40408,
+    40425,
+    40453,
+    40465,
+    40474,
+    40491,
+    40507,
+    40525,
+    40545,
+    40557,
+    40585,
+    40606,
+    40616,
+    40626,
+    40645,
+    40658,
+    40678,
+    40692,
+    40708,
+    40725,
+    40763,
+    40779,
+    40793,
+    40810,
+    40834,
+    40853,
+    40864,
+    40875,
+    40893,
+    40907,
+    40924,
+    40945,
+    40958,
+    40987,
+    41008,
+    41037,
+    41118,
+    41214,
+    41264,
+    41390,
+    41519,
+    41648,
+    41799,
+    42033,
+    42080,
+    42579,
+    42618,
+    42717,
+    42755,
+    42781,
+    42814,
+    42846,
+    42893,
+    42922,
+    42953,
+    42981,
+    43006,
+    43058,
+    43095,
+    43339,
+    43649,
+    43707,
+    45240
+   ],
+   "hover": [
+    "JKK"
+   ],
+   "tdown": 45239,
+   "at": [
+    920,
+    479
+   ],
+   "atExact": [
+    920,
+    479
+   ],
+   "state": null,
+   "quick": true,
+   "t": 45558,
+   "te": 45558
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 45558,
+   "state": null,
+   "quick": true,
+   "t": 46765,
+   "te": 46765
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "shot",
+    "name": "menu1"
+   },
+   "ok": true,
+   "ti": 46765,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-appred--t1-menu1.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "appearances",
+      "title": "Appearances",
+      "tabs": [
+       {
+        "label": "Parts and surfaces",
+        "selected": true
+       },
+       {
+        "label": "Sketches and curves",
+        "selected": false
+       }
+      ],
+      "rows": [
+       "Part 1",
+       "Part 2"
+      ],
+      "fields": []
+     }
+    ],
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Edit Extrude 2\u2026",
+      "Edit Sketch 2\u2026",
+      "Show dimensions",
+      "Show dependencies of Extrude 2\u2026",
+      "New sketch\u2026",
+      "Offset plane\u2026",
+      "Extrude\u2026",
+      "Revolve\u2026",
+      "Hide Part 2",
+      "Hide other parts",
+      "Hide all parts",
+      "Curve/surface analysis\u2026",
+      "Isolate\u2026",
+      "Make transparent\u2026",
+      "Section view\u2026",
+      "Copy Part 2",
+      "Create Drawing of Part 2\u2026",
+      "Export as DXF/DWG\u2026",
+      "Export\u2026",
+      "Where used for Part 2\u2026",
+      "Select",
+      "Select other\u2026",
+      "Add comment",
+      "Zoom to fit",
+      "Zoom to selection",
+      "View normal to",
+      "Delete Part 2\u2026",
+      "Delete Extrude 2",
+      "Assign material for Part 2\u2026",
+      "Edit appearance for Part 2\u2026",
+      "Add appearance to face\u2026"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 49073,
+   "te": 49073
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/appmenu.js",
+    "label": "menu1",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 49074,
+   "tdown": 49084,
+   "tmove": 49084,
+   "moves": 1,
+   "mt": [
+    49084,
+    49105,
+    49160,
+    49344,
+    49371,
+    49520,
+    49538,
+    49703,
+    49726,
+    49765,
+    50056,
+    50365,
+    50486,
+    50823,
+    50869,
+    50896,
+    51200,
+    51210,
+    51602,
+    51619,
+    51653
+   ],
+   "js": {
+    "rows": [
+     "Edit appearance for Part 2\u2026",
+     "Add appearance to face\u2026"
+    ],
+    "clicked": "Add appearance to face\u2026"
+   },
+   "state": null,
+   "quick": true,
+   "t": 52341,
+   "te": 52341
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 52342,
+   "state": null,
+   "quick": true,
+   "t": 54519,
+   "te": 54519
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "shot",
+    "name": "dlg-C00000"
+   },
+   "ok": true,
+   "ti": 54519,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-appred--t1-dlg-C00000.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Faces or features"
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "A5A5A5"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "165"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "165"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "165"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Face appearance 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Faces or features",
+        "kind": "query",
+        "items": [
+         "Face of Extrude 2"
+        ],
+        "active": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": [
+     {
+      "id": "appearances",
+      "title": "Appearances",
+      "tabs": [
+       {
+        "label": "Parts and surfaces",
+        "selected": true
+       },
+       {
+        "label": "Sketches and curves",
+        "selected": false
+       }
+      ],
+      "rows": [
+       "Part 1",
+       "Part 2",
+       "Face appearance 1",
+       "1 selection"
+      ],
+      "fields": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "78.540",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    },
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 57374,
+   "te": 57374
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/apprd.js",
+    "label": "dlg-C00000",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 57375,
+   "js": {
+    "menu": [],
+    "chips": [
+     "Face of Extrude 2 \u00d7"
+    ],
+    "dl": [
+     {
+      "c": "appearance-dialog ns-dialog feature-dialog-resize",
+      "t": "Face appearance 1 Faces or features Face of Extrude 2 \u00d7 Palette Mixer A # R G B Custom colors",
+      "v": [
+       "1.00",
+       "A5A5A5",
+       "165",
+       "165",
+       "165"
+      ]
+     },
+     {
+      "c": "feature-dialog-wrapper appearance-dialog-wrapper feature-dia",
+      "t": "Face appearance 1 Faces or features Face of Extrude 2 \u00d7 Palette Mixer A # R G B Custom colors",
+      "v": [
+       "1.00",
+       "A5A5A5",
+       "165",
+       "165",
+       "165"
+      ]
+     },
+     {
+      "c": "appearance-parameter-input appearance-dialog-section",
+      "t": "Faces or features Face of Extrude 2 \u00d7",
+      "v": []
+     },
+     {
+      "c": "appearance-dialog-section-container",
+      "t": "Palette Mixer A # R G B Custom colors",
+      "v": [
+       "1.00",
+       "A5A5A5",
+       "165",
+       "165",
+       "165"
+      ]
+     }
+    ],
+    "panel": [
+     "Part 1",
+     "Part 2",
+     "Face appearance 1 1 selection",
+     "Faces or features Face of Extrude 2 \u00d7",
+     "Faces or features Face of Extrude 2 \u00d7",
+     "Faces or features",
+     "Face of Extrude 2 \u00d7"
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 57396,
+   "te": 57396
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "#"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 57396,
+   "tmove": 57468,
+   "moves": 2,
+   "mt": [
+    57468,
+    57479,
+    57492,
+    57508,
+    57525,
+    57551,
+    57560,
+    57574,
+    57592,
+    57608,
+    57625,
+    57650,
+    57661,
+    57675,
+    57691,
+    57708,
+    57726,
+    57746,
+    57759,
+    57775,
+    57792,
+    57808,
+    57836,
+    57849,
+    57858,
+    57879,
+    57890,
+    57914,
+    57941,
+    57953,
+    57967,
+    58227
+   ],
+   "tdown": 58227,
+   "at": [
+    1014,
+    388
+   ],
+   "atExact": [
+    1014,
+    388
+   ],
+   "state": null,
+   "quick": true,
+   "t": 58276,
+   "te": 58276
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 58277,
+   "state": null,
+   "quick": true,
+   "t": 58697,
+   "te": 58697
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "key",
+    "key": "mod+a",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 58697,
+   "state": null,
+   "quick": true,
+   "t": 58728,
+   "te": 58728
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 58728,
+   "state": null,
+   "quick": true,
+   "t": 58941,
+   "te": 58941
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "type",
+    "text": "C00000",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 58941,
+   "tdown": 58941,
+   "state": null,
+   "quick": true,
+   "t": 60119,
+   "te": 60119
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "key",
+    "key": "Tab",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 60119,
+   "tdown": 60119,
+   "state": null,
+   "quick": true,
+   "t": 60208,
+   "te": 60208
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 60208,
+   "state": null,
+   "quick": true,
+   "t": 61713,
+   "te": 61713
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/apprd.js",
+    "label": "typed-C00000",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 61714,
+   "js": {
+    "menu": [],
+    "chips": [
+     "Face of Extrude 2 \u00d7"
+    ],
+    "dl": [
+     {
+      "c": "appearance-dialog ns-dialog feature-dialog-resize",
+      "t": "Face appearance 1 Faces or features Face of Extrude 2 \u00d7 Palette Mixer A # R G B Custom colors",
+      "v": [
+       "1.00",
+       "C00000",
+       "192",
+       "0",
+       "0"
+      ]
+     },
+     {
+      "c": "feature-dialog-wrapper appearance-dialog-wrapper feature-dia",
+      "t": "Face appearance 1 Faces or features Face of Extrude 2 \u00d7 Palette Mixer A # R G B Custom colors",
+      "v": [
+       "1.00",
+       "C00000",
+       "192",
+       "0",
+       "0"
+      ]
+     },
+     {
+      "c": "appearance-parameter-input appearance-dialog-section",
+      "t": "Faces or features Face of Extrude 2 \u00d7",
+      "v": []
+     },
+     {
+      "c": "appearance-dialog-section-container",
+      "t": "Palette Mixer A # R G B Custom colors",
+      "v": [
+       "1.00",
+       "C00000",
+       "192",
+       "0",
+       "0"
+      ]
+     }
+    ],
+    "panel": [
+     "Part 1",
+     "Part 2",
+     "Face appearance 1 1 selection",
+     "Faces or features Face of Extrude 2 \u00d7",
+     "Faces or features Face of Extrude 2 \u00d7",
+     "Faces or features",
+     "Face of Extrude 2 \u00d7"
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 61741,
+   "te": 61741
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 61741,
+   "tmove": 61812,
+   "moves": 2,
+   "mt": [
+    61812,
+    61823,
+    61846,
+    61860,
+    61907,
+    61924,
+    61973,
+    61992,
+    62011,
+    62034,
+    62048,
+    62086,
+    62117,
+    62152,
+    62174,
+    62206,
+    62284,
+    62313,
+    62349,
+    62408,
+    62441,
+    62484,
+    62508,
+    62539,
+    62592,
+    62604,
+    62623,
+    62703,
+    62727,
+    62864,
+    62964,
+    63008,
+    63135,
+    63414
+   ],
+   "tdown": 63414,
+   "at": [
+    1150,
+    93
+   ],
+   "atExact": [
+    1150,
+    93
+   ],
+   "state": null,
+   "quick": true,
+   "t": 63549,
+   "te": 63549
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 63549,
+   "state": null,
+   "quick": true,
+   "t": 66554,
+   "te": 66554
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "shot",
+    "name": "red"
+   },
+   "ok": true,
+   "ti": 66555,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-appred--t1-red.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "appearances",
+      "title": "Appearances",
+      "tabs": [
+       {
+        "label": "Parts and surfaces",
+        "selected": true
+       },
+       {
+        "label": "Sketches and curves",
+        "selected": false
+       }
+      ],
+      "rows": [
+       "Part 1",
+       "Part 2",
+       "Face appearance 1",
+       "1 selection"
+      ],
+      "fields": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 68699,
+   "te": 68699
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/apprd.js",
+    "label": "red-rows",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 68699,
+   "js": {
+    "menu": [],
+    "chips": [],
+    "dl": [],
+    "panel": [
+     "Part 1",
+     "Part 2",
+     "Face appearance 1 1 selection"
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 68720,
+   "te": 68720
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "key",
+    "key": "Space",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 68720,
+   "tdown": 68720,
+   "state": null,
+   "quick": true,
+   "t": 68791,
+   "te": 68791
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 68792,
+   "state": null,
+   "quick": true,
+   "t": 69497,
+   "te": 69497
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      62,
+      1,
+      30
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 69498,
+   "tmove": 69562,
+   "moves": 2,
+   "mt": [
+    69562,
+    69572,
+    69586,
+    69597,
+    69607,
+    69623,
+    69645,
+    69660,
+    69674,
+    69692,
+    69708,
+    69723,
+    69742,
+    69760,
+    69774,
+    69799,
+    69813,
+    69826,
+    69857,
+    69876,
+    69893,
+    69904,
+    69913,
+    69923,
+    69945,
+    69960,
+    69973,
+    69993,
+    70008,
+    70024,
+    70042,
+    70056,
+    70075,
+    70090,
+    70106,
+    70124,
+    70143,
+    70158,
+    70174,
+    70193,
+    70208,
+    70228,
+    70241,
+    70256,
+    70275,
+    71565
+   ],
+   "hover": [
+    "JKK"
+   ],
+   "tdown": 71565,
+   "at": [
+    920,
+    479
+   ],
+   "atExact": [
+    920,
+    479
+   ],
+   "state": null,
+   "quick": true,
+   "t": 71700,
+   "te": 71700
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 71700,
+   "state": null,
+   "quick": true,
+   "t": 72409,
+   "te": 72409
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      10,
+      10,
+      20
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 72409,
+   "tmove": 72504,
+   "moves": 2,
+   "mt": [
+    72505,
+    72545,
+    72583,
+    72597,
+    72613,
+    72761,
+    73143,
+    73384,
+    73678,
+    73976,
+    74073,
+    74150,
+    74474,
+    74763,
+    75123,
+    75399,
+    76984
+   ],
+   "hover": [
+    "JHK"
+   ],
+   "tdown": 76984,
+   "at": [
+    773,
+    449
+   ],
+   "atExact": [
+    773,
+    449
+   ],
+   "state": null,
+   "quick": true,
+   "t": 77175,
+   "te": 77175
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 77175,
+   "state": null,
+   "quick": true,
+   "t": 77881,
+   "te": 77881
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "face": [
+      10,
+      10,
+      20
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 77881,
+   "tmove": 77937,
+   "moves": 2,
+   "mt": [
+    77937,
+    77964,
+    77988,
+    79284
+   ],
+   "hover": [
+    "JHK"
+   ],
+   "tdown": 79284,
+   "at": [
+    773,
+    449
+   ],
+   "atExact": [
+    773,
+    449
+   ],
+   "state": null,
+   "quick": true,
+   "t": 79773,
+   "te": 79774
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 79774,
+   "state": null,
+   "quick": true,
+   "t": 80977,
+   "te": 80977
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "shot",
+    "name": "two-faces-menu"
+   },
+   "ok": true,
+   "ti": 80978,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-appred--t1-two-faces-menu.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "appearances",
+      "title": "Appearances",
+      "tabs": [
+       {
+        "label": "Parts and surfaces",
+        "selected": true
+       },
+       {
+        "label": "Sketches and curves",
+        "selected": false
+       }
+      ],
+      "rows": [
+       "Part 1",
+       "Part 2",
+       "Face appearance 1",
+       "1 selection"
+      ],
+      "fields": []
+     }
+    ],
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Hide 2 parts",
+      "Curve/surface analysis\u2026",
+      "Isolate\u2026",
+      "Make transparent\u2026",
+      "Section view\u2026",
+      "Check interference\u2026",
+      "Copy 2 items",
+      "Export\u2026",
+      "Clear selection",
+      "Select",
+      "Select other\u2026",
+      "Add comment",
+      "Zoom to fit",
+      "Zoom to selection",
+      "View normal to",
+      "Delete 2 parts\u2026",
+      "Delete 2 features",
+      "Assign material for 2 parts\u2026",
+      "Edit appearance for 2 parts\u2026",
+      "Edit face appearance\u2026",
+      "Add appearance to 2 faces\u2026"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FACE",
+       "owner": "Part 1",
+       "id": "JHK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Parallel dist",
+       "value": "10.000",
+       "units": "mm"
+      }
+     ],
+     "panel": null
+    },
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 83179,
+   "te": 83179
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/appmenu.js",
+    "label": "two-faces-menu",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 83179,
+   "tdown": 83186,
+   "tmove": 83186,
+   "moves": 1,
+   "mt": [
+    83186,
+    83198,
+    83221,
+    83254,
+    83266,
+    83481,
+    83704,
+    83736,
+    83858,
+    83872,
+    84104,
+    84123,
+    84150,
+    84297,
+    84321,
+    84582,
+    84609,
+    84749,
+    84882,
+    84908,
+    85003,
+    85031,
+    85139,
+    85167,
+    85239,
+    85252,
+    85271,
+    85335,
+    85359,
+    85513,
+    85533,
+    85611,
+    85631,
+    85763,
+    85777,
+    86019,
+    86044,
+    86077,
+    86254,
+    86279,
+    86507,
+    86609
+   ],
+   "js": {
+    "rows": [
+     "Edit appearance for 2 parts\u2026",
+     "Edit face appearance\u2026",
+     "Add appearance to 2 faces\u2026"
+    ],
+    "clicked": "Edit appearance for 2 parts\u2026"
+   },
+   "state": null,
+   "quick": true,
+   "t": 87105,
+   "te": 87105
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 87105,
+   "state": null,
+   "quick": true,
+   "t": 88916,
+   "te": 88916
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "shot",
+    "name": "dlg-0000C0"
+   },
+   "ok": true,
+   "ti": 88916,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-appred--t1-dlg-0000C0.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": null,
+     "text": "A5A5A5",
+     "selection": [
+      0,
+      6
+     ],
+     "all": true
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "A5A5A5"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "165"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "165"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "165"
+      },
+      {
+       "label": "Tessellation quality",
+       "kind": "select",
+       "value": "Auto"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Appearance",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": [
+     {
+      "id": "appearances",
+      "title": "Appearances",
+      "tabs": [
+       {
+        "label": "Parts and surfaces",
+        "selected": true
+       },
+       {
+        "label": "Sketches and curves",
+        "selected": false
+       }
+      ],
+      "rows": [
+       "Part 1",
+       "Part 2",
+       "Face appearance 1",
+       "1 selection"
+      ],
+      "fields": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "BODY",
+       "owner": "Part 2",
+       "id": "JKD"
+      },
+      {
+       "kind": "BODY",
+       "owner": "Part 1",
+       "id": "JHD"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 91088,
+   "te": 91088
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/apprd.js",
+    "label": "dlg-0000C0",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 91089,
+   "js": {
+    "menu": [],
+    "chips": [],
+    "dl": [
+     {
+      "c": "appearance-dialog ns-dialog",
+      "t": "Appearance Palette Mixer A # R G B Custom colors Tessellation quality Auto Coarse Medium Fine Very fine 2 fine parts",
+      "v": [
+       "1.00",
+       "A5A5A5",
+       "165",
+       "165",
+       "165"
+      ]
+     },
+     {
+      "c": "feature-dialog-wrapper appearance-dialog-wrapper feature-dia",
+      "t": "Appearance Palette Mixer A # R G B Custom colors Tessellation quality Auto Coarse Medium Fine Very fine 2 fine parts",
+      "v": [
+       "1.00",
+       "A5A5A5",
+       "165",
+       "165",
+       "165"
+      ]
+     },
+     {
+      "c": "appearance-dialog-section-container",
+      "t": "Palette Mixer A # R G B Custom colors Tessellation quality Auto Coarse Medium Fine Very fine 2 fine parts",
+      "v": [
+       "1.00",
+       "A5A5A5",
+       "165",
+       "165",
+       "165"
+      ]
+     },
+     {
+      "c": "appearance-dialog-section",
+      "t": "Palette Mixer A # R G B Custom colors Tessellation quality Auto Coarse Medium Fine Very fine 2 fine parts",
+      "v": [
+       "1.00",
+       "A5A5A5",
+       "165",
+       "165",
+       "165"
+      ]
+     }
+    ],
+    "panel": [
+     "Part 1",
+     "Part 2",
+     "Face appearance 1 1 selection"
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 91119,
+   "te": 91119
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "#"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 91119,
+   "tmove": 91212,
+   "moves": 2,
+   "mt": [
+    91212,
+    91231,
+    91241,
+    91257,
+    91278,
+    91292,
+    91306,
+    91323,
+    91342,
+    91366,
+    91380,
+    91391,
+    91408,
+    91433,
+    91445,
+    91462,
+    91481,
+    91500,
+    91513,
+    91522,
+    91540,
+    91558,
+    91580,
+    91593,
+    91607,
+    91624,
+    91642,
+    91663,
+    91681,
+    91691,
+    91708,
+    91726,
+    91740,
+    91769,
+    91786,
+    91801,
+    91809,
+    91833,
+    91849,
+    91863,
+    91886,
+    91903,
+    91933,
+    91965,
+    91980,
+    92010,
+    92038,
+    92057,
+    92072,
+    92098,
+    92115,
+    92138,
+    92156,
+    92426
+   ],
+   "tdown": 92426,
+   "at": [
+    283,
+    817
+   ],
+   "atExact": [
+    283,
+    817
+   ],
+   "state": null,
+   "quick": true,
+   "t": 92456,
+   "te": 92456
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 92456,
+   "state": null,
+   "quick": true,
+   "t": 92860,
+   "te": 92860
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "key",
+    "key": "mod+a",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 92860,
+   "state": null,
+   "quick": true,
+   "t": 92879,
+   "te": 92879
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 92879,
+   "state": null,
+   "quick": true,
+   "t": 93085,
+   "te": 93085
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "type",
+    "text": "0000C0",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 93085,
+   "tdown": 93086,
+   "state": null,
+   "quick": true,
+   "t": 93690,
+   "te": 93690
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "key",
+    "key": "Tab",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 93690,
+   "tdown": 93690,
+   "state": null,
+   "quick": true,
+   "t": 93712,
+   "te": 93712
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 93712,
+   "state": null,
+   "quick": true,
+   "t": 95217,
+   "te": 95217
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/apprd.js",
+    "label": "typed-0000C0",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 95218,
+   "js": {
+    "menu": [],
+    "chips": [],
+    "dl": [
+     {
+      "c": "appearance-dialog ns-dialog",
+      "t": "Appearance Palette Mixer A # R G B Custom colors Tessellation quality Auto Coarse Medium Fine Very fine 2 fine parts",
+      "v": [
+       "1.00",
+       "0000C0",
+       "0",
+       "0",
+       "192"
+      ]
+     },
+     {
+      "c": "feature-dialog-wrapper appearance-dialog-wrapper feature-dia",
+      "t": "Appearance Palette Mixer A # R G B Custom colors Tessellation quality Auto Coarse Medium Fine Very fine 2 fine parts",
+      "v": [
+       "1.00",
+       "0000C0",
+       "0",
+       "0",
+       "192"
+      ]
+     },
+     {
+      "c": "appearance-dialog-section-container",
+      "t": "Palette Mixer A # R G B Custom colors Tessellation quality Auto Coarse Medium Fine Very fine 2 fine parts",
+      "v": [
+       "1.00",
+       "0000C0",
+       "0",
+       "0",
+       "192"
+      ]
+     },
+     {
+      "c": "appearance-dialog-section",
+      "t": "Palette Mixer A # R G B Custom colors Tessellation quality Auto Coarse Medium Fine Very fine 2 fine parts",
+      "v": [
+       "1.00",
+       "0000C0",
+       "0",
+       "0",
+       "192"
+      ]
+     }
+    ],
+    "panel": [
+     "Part 1",
+     "Part 2",
+     "Face appearance 1 1 selection"
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 95241,
+   "te": 95241
+  },
+  {
+   "step": 44,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 95241,
+   "tmove": 95291,
+   "moves": 2,
+   "mt": [
+    95291,
+    95300,
+    95313,
+    95323,
+    95341,
+    95367,
+    95395,
+    95423,
+    95471,
+    95496,
+    95515,
+    95531,
+    95549,
+    95570,
+    95588,
+    95605,
+    95633,
+    95650,
+    95671,
+    95690,
+    95712,
+    95740,
+    95758,
+    95774,
+    95799,
+    95822,
+    95843,
+    95866,
+    96143
+   ],
+   "tdown": 96142,
+   "at": [
+    419,
+    574
+   ],
+   "atExact": [
+    419,
+    574
+   ],
+   "state": null,
+   "quick": true,
+   "t": 96229,
+   "te": 96229
+  },
+  {
+   "step": 45,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 96229,
+   "state": null,
+   "quick": true,
+   "t": 99233,
+   "te": 99233
+  },
+  {
+   "step": 46,
+   "do": {
+    "do": "shot",
+    "name": "two-faces-done"
+   },
+   "ok": true,
+   "ti": 99233,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-appred--t1-two-faces-done.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "appearances",
+      "title": "Appearances",
+      "tabs": [
+       {
+        "label": "Parts and surfaces",
+        "selected": true
+       },
+       {
+        "label": "Sketches and curves",
+        "selected": false
+       }
+      ],
+      "rows": [
+       "Part 1",
+       "Part 2",
+       "Face appearance 1",
+       "1 selection"
+      ],
+      "fields": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 101300,
+   "te": 101300
+  },
+  {
+   "step": 47,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/apprd.js",
+    "label": "two-faces-rows",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 101300,
+   "js": {
+    "menu": [],
+    "chips": [],
+    "dl": [],
+    "panel": [
+     "Part 1",
+     "Part 2",
+     "Face appearance 1 1 selection"
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 101319,
+   "te": 101319
+  },
+  {
+   "step": 48,
+   "do": {
+    "do": "key",
+    "key": "Space",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 101319,
+   "tdown": 101320,
+   "state": null,
+   "quick": true,
+   "t": 101395,
+   "te": 101395
+  },
+  {
+   "step": 49,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 101395,
+   "state": null,
+   "quick": true,
+   "t": 102100,
+   "te": 102100
+  },
+  {
+   "step": 50,
+   "do": {
+    "do": "key",
+    "key": "mod+z",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 102100,
+   "tdown": 102100,
+   "state": null,
+   "quick": true,
+   "t": 102146,
+   "te": 102146
+  },
+  {
+   "step": 51,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 102146,
+   "state": null,
+   "quick": true,
+   "t": 105651,
+   "te": 105651
+  },
+  {
+   "step": 52,
+   "do": {
+    "do": "shot",
+    "name": "two-faces-undone"
+   },
+   "ok": true,
+   "ti": 105651,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-appred--t1-two-faces-undone.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "appearances",
+      "title": "Appearances",
+      "tabs": [
+       {
+        "label": "Parts and surfaces",
+        "selected": true
+       },
+       {
+        "label": "Sketches and curves",
+        "selected": false
+       }
+      ],
+      "rows": [
+       "Part 1",
+       "Part 2",
+       "Face appearance 1",
+       "1 selection"
+      ],
+      "fields": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 107711,
+   "te": 107711
+  },
+  {
+   "step": 53,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/apprd.js",
+    "label": "two-faces-undone-rows",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 107711,
+   "js": {
+    "menu": [],
+    "chips": [],
+    "dl": [],
+    "panel": [
+     "Part 1",
+     "Part 2",
+     "Face appearance 1 1 selection"
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 107736,
+   "te": 107736
+  },
+  {
+   "step": 54,
+   "do": {
+    "do": "key",
+    "key": "Space",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 107736,
+   "tdown": 107736,
+   "state": null,
+   "quick": true,
+   "t": 107779,
+   "te": 107779
+  },
+  {
+   "step": 55,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 107780,
+   "state": null,
+   "quick": true,
+   "t": 108485,
+   "te": 108485
+  },
+  {
+   "step": 56,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      62,
+      1,
+      30
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 108485,
+   "tmove": 108553,
+   "moves": 2,
+   "mt": [
+    108553,
+    108573,
+    108582,
+    108591,
+    108604,
+    108622,
+    108639,
+    108655,
+    108672,
+    108689,
+    108705,
+    108721,
+    108739,
+    108755,
+    108772,
+    108789,
+    108805,
+    108821,
+    108841,
+    108855,
+    108872,
+    108888,
+    108905,
+    108921,
+    108939,
+    108958,
+    108974,
+    108989,
+    109006,
+    109022,
+    109039,
+    109055,
+    109076,
+    109091,
+    109105,
+    109128,
+    109140,
+    109156,
+    109173,
+    109188,
+    109215,
+    109232,
+    109244,
+    109254,
+    109273,
+    109291,
+    109305,
+    109322,
+    109342,
+    109360,
+    109377,
+    110667
+   ],
+   "hover": [
+    "JKK"
+   ],
+   "tdown": 110667,
+   "at": [
+    920,
+    479
+   ],
+   "atExact": [
+    920,
+    479
+   ],
+   "state": null,
+   "quick": true,
+   "t": 110814,
+   "te": 110814
+  },
+  {
+   "step": 57,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 110815,
+   "state": null,
+   "quick": true,
+   "t": 111522,
+   "te": 111522
+  },
+  {
+   "step": 58,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "feature": "Extrude 1"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 111522,
+   "tmove": 111897,
+   "moves": 2,
+   "mt": [
+    111897,
+    111959,
+    112001,
+    112017,
+    112027,
+    112154,
+    112322,
+    112451,
+    112598,
+    112625,
+    112659,
+    112683,
+    112697,
+    112850,
+    113099,
+    113122,
+    113151,
+    113186,
+    113218,
+    113250,
+    113271,
+    113299,
+    113328,
+    113352,
+    113383,
+    113418,
+    113442,
+    113783,
+    114172,
+    114512,
+    114598,
+    114686,
+    114772,
+    114864,
+    114905,
+    114947,
+    114967,
+    115001,
+    115310,
+    115563,
+    115592,
+    115883,
+    115932,
+    115973,
+    116018,
+    116045,
+    116058,
+    116078,
+    116306,
+    116316,
+    116328,
+    116341,
+    116357,
+    116374,
+    116389,
+    116408,
+    116424,
+    116440,
+    116456,
+    116472,
+    116492,
+    116506,
+    116524,
+    116557,
+    116724,
+    116736,
+    116748,
+    116762,
+    116774,
+    116798,
+    116826,
+    116859,
+    116900,
+    116955,
+    117008,
+    117158,
+    117192,
+    117251,
+    117279,
+    117301,
+    117337,
+    117428,
+    117490,
+    117508,
+    117597,
+    117659,
+    117734,
+    118228
+   ],
+   "tdown": 118228,
+   "at": [
+    70,
+    313
+   ],
+   "atExact": [
+    70,
+    313
+   ],
+   "state": null,
+   "quick": true,
+   "t": 118407,
+   "te": 118407
+  },
+  {
+   "step": 59,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 118408,
+   "state": null,
+   "quick": true,
+   "t": 119618,
+   "te": 119618
+  },
+  {
+   "step": 60,
+   "do": {
+    "do": "shot",
+    "name": "face-feature-menu"
+   },
+   "ok": true,
+   "ti": 119618,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-appred--t1-face-feature-menu.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "appearances",
+      "title": "Appearances",
+      "tabs": [
+       {
+        "label": "Parts and surfaces",
+        "selected": true
+       },
+       {
+        "label": "Sketches and curves",
+        "selected": false
+       }
+      ],
+      "rows": [
+       "Part 1",
+       "Part 2",
+       "Face appearance 1",
+       "1 selection"
+      ],
+      "fields": []
+     }
+    ],
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Rename",
+      "Edit\u2026",
+      "Edit Sketch 1\u2026",
+      "Show dimensions",
+      "Add selection to folder\u2026",
+      "Section view\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Add comment",
+      "Zoom to selection",
+      "Clear selection",
+      "Show dependencies\u2026",
+      "Roll to here",
+      "Edit selection appearance\u2026",
+      "Add appearance to 2 selections\u2026",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "fake-hover context-menu-active"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "78.540",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    },
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 121908,
+   "te": 121908
+  },
+  {
+   "step": 61,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/appmenu.js",
+    "label": "face-feature-menu",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 121908,
+   "tdown": 121915,
+   "tmove": 121915,
+   "moves": 1,
+   "mt": [
+    121915,
+    121927,
+    121944,
+    121954,
+    121973,
+    121988,
+    122012,
+    122023,
+    122041,
+    122059,
+    122083,
+    122100,
+    122151,
+    122172,
+    122190,
+    122212,
+    122264,
+    122275,
+    122336,
+    122354,
+    122415,
+    122432,
+    122447,
+    122509,
+    122520,
+    122594,
+    122614,
+    122640,
+    122654,
+    122668,
+    122696,
+    122715,
+    122772,
+    122798,
+    122850
+   ],
+   "js": {
+    "rows": [
+     "Edit selection appearance\u2026",
+     "Add appearance to 2 selections\u2026"
+    ],
+    "clicked": "Add appearance to 2 selections\u2026"
+   },
+   "state": null,
+   "quick": true,
+   "t": 123043,
+   "te": 123043
+  },
+  {
+   "step": 62,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 123043,
+   "state": null,
+   "quick": true,
+   "t": 124853,
+   "te": 124853
+  },
+  {
+   "step": 63,
+   "do": {
+    "do": "shot",
+    "name": "dlg-0000C0"
+   },
+   "ok": true,
+   "ti": 124853,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-appred--t1-dlg-0000C0.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Faces or features"
+    },
+    "dialog": {
+     "title": "Appearance",
+     "kind": "appearance",
+     "tabs": [
+      {
+       "label": "Palette",
+       "selected": true
+      },
+      {
+       "label": "Mixer",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "A",
+       "kind": "number",
+       "text": "1.00"
+      },
+      {
+       "label": "#",
+       "kind": "number",
+       "text": "C00000"
+      },
+      {
+       "label": "R",
+       "kind": "number",
+       "text": "192"
+      },
+      {
+       "label": "G",
+       "kind": "number",
+       "text": "0"
+      },
+      {
+       "label": "B",
+       "kind": "number",
+       "text": "0"
+      }
+     ],
+     "error": null,
+     "ok": null
+    },
+    "dialogs": [
+     {
+      "title": "Face appearance 2",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Faces or features",
+        "kind": "query",
+        "items": [
+         "Face of Extrude 2",
+         "Extrude 1"
+        ],
+        "active": true,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": [
+     {
+      "id": "appearances",
+      "title": "Appearances",
+      "tabs": [
+       {
+        "label": "Parts and surfaces",
+        "selected": true
+       },
+       {
+        "label": "Sketches and curves",
+        "selected": false
+       }
+      ],
+      "rows": [
+       "Part 1",
+       "Face appearance 2",
+       "7 selections",
+       "Part 2",
+       "Face appearance 1",
+       "1 selection",
+       "Face appearance 2",
+       "7 selections"
+      ],
+      "fields": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Part 2",
+       "id": "JKK"
+      },
+      {
+       "kind": "FEATURE",
+       "owner": "Extrude 1",
+       "id": "FgLX8mpunKWjuQO_0"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": true,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "selected"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": {
+     "readout": [
+      {
+       "name": "Area",
+       "value": "78.540",
+       "units": "mm2"
+      }
+     ],
+     "panel": null
+    },
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 127134,
+   "te": 127134
+  },
+  {
+   "step": 64,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/apprd.js",
+    "label": "dlg-0000C0",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 127135,
+   "js": {
+    "menu": [],
+    "chips": [
+     "Face of Extrude 2 \u00d7",
+     "Extrude 1 \u00d7"
+    ],
+    "dl": [
+     {
+      "c": "appearance-dialog ns-dialog feature-dialog-resize",
+      "t": "Face appearance 2 Faces or features Face of Extrude 2 \u00d7 Extrude 1 \u00d7 Palette Mixer A # R G B Custom colors",
+      "v": [
+       "1.00",
+       "C00000",
+       "192",
+       "0",
+       "0"
+      ]
+     },
+     {
+      "c": "feature-dialog-wrapper appearance-dialog-wrapper feature-dia",
+      "t": "Face appearance 2 Faces or features Face of Extrude 2 \u00d7 Extrude 1 \u00d7 Palette Mixer A # R G B Custom colors",
+      "v": [
+       "1.00",
+       "C00000",
+       "192",
+       "0",
+       "0"
+      ]
+     },
+     {
+      "c": "appearance-parameter-input appearance-dialog-section",
+      "t": "Faces or features Face of Extrude 2 \u00d7 Extrude 1 \u00d7",
+      "v": []
+     },
+     {
+      "c": "appearance-dialog-section-container",
+      "t": "Palette Mixer A # R G B Custom colors",
+      "v": [
+       "1.00",
+       "C00000",
+       "192",
+       "0",
+       "0"
+      ]
+     }
+    ],
+    "panel": [
+     "Part 1",
+     "Face appearance 2 7 selections",
+     "Part 2",
+     "Face appearance 1 1 selection",
+     "Face appearance 2 7 selections",
+     "Faces or features Face of Extrude 2 \u00d7 Extrude 1 \u00d7",
+     "Faces or features Face of Extrude 2 \u00d7 Extrude 1 \u00d7",
+     "Faces or features",
+     "Face of Extrude 2 \u00d7",
+     "Extrude 1 \u00d7"
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 127164,
+   "te": 127165
+  },
+  {
+   "step": 65,
+   "do": {
+    "do": "click",
+    "on": {
+     "field": "#"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 127165,
+   "tmove": 127249,
+   "moves": 2,
+   "mt": [
+    127249,
+    127265,
+    127276,
+    127298,
+    127307,
+    127324,
+    127339,
+    127358,
+    127372,
+    127391,
+    127411,
+    127423,
+    127448,
+    127465,
+    127482,
+    127501,
+    127512,
+    127526,
+    127541,
+    127558,
+    127592,
+    127625,
+    127639,
+    127656,
+    127676,
+    127696,
+    127729,
+    127743,
+    127755,
+    127776,
+    127789,
+    127807,
+    127824,
+    127840,
+    127857,
+    127876,
+    127891,
+    127908,
+    127922,
+    127939,
+    127955,
+    127974,
+    127989,
+    128009,
+    128024,
+    128046,
+    128064,
+    128074,
+    128092,
+    128106,
+    128122,
+    128138,
+    128157,
+    128174,
+    128188,
+    128206,
+    128228,
+    128237,
+    128256,
+    128276,
+    128289,
+    128307,
+    128330,
+    128340,
+    128358,
+    128372,
+    128390,
+    128414,
+    128435,
+    128451,
+    128464,
+    128477,
+    128490,
+    128515,
+    128552,
+    128574,
+    128587,
+    128600,
+    128613,
+    128625,
+    128641,
+    128663,
+    128676,
+    128692,
+    128714,
+    128733,
+    128746,
+    128760,
+    128783,
+    128794,
+    128813,
+    128844,
+    128856,
+    128877,
+    129210
+   ],
+   "tdown": 129210,
+   "at": [
+    1014,
+    412
+   ],
+   "atExact": [
+    1014,
+    412
+   ],
+   "state": null,
+   "quick": true,
+   "t": 129258,
+   "te": 129259
+  },
+  {
+   "step": 66,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 400,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 129259,
+   "state": null,
+   "quick": true,
+   "t": 129669,
+   "te": 129669
+  },
+  {
+   "step": 67,
+   "do": {
+    "do": "key",
+    "key": "mod+a",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 129669,
+   "state": null,
+   "quick": true,
+   "t": 129694,
+   "te": 129694
+  },
+  {
+   "step": 68,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 129694,
+   "state": null,
+   "quick": true,
+   "t": 129930,
+   "te": 129930
+  },
+  {
+   "step": 69,
+   "do": {
+    "do": "type",
+    "text": "0000C0",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 129930,
+   "tdown": 129930,
+   "state": null,
+   "quick": true,
+   "t": 131220,
+   "te": 131220
+  },
+  {
+   "step": 70,
+   "do": {
+    "do": "key",
+    "key": "Tab",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 131220,
+   "tdown": 131220,
+   "state": null,
+   "quick": true,
+   "t": 131669,
+   "te": 131669
+  },
+  {
+   "step": 71,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 131669,
+   "state": null,
+   "quick": true,
+   "t": 133181,
+   "te": 133181
+  },
+  {
+   "step": 72,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/apprd.js",
+    "label": "typed-0000C0",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 133181,
+   "js": {
+    "menu": [],
+    "chips": [
+     "Face of Extrude 2 \u00d7",
+     "Extrude 1 \u00d7"
+    ],
+    "dl": [
+     {
+      "c": "appearance-dialog ns-dialog feature-dialog-resize",
+      "t": "Face appearance 2 Faces or features Face of Extrude 2 \u00d7 Extrude 1 \u00d7 Palette Mixer A # R G B Custom colors",
+      "v": [
+       "1.00",
+       "0000C0",
+       "0",
+       "0",
+       "192"
+      ]
+     },
+     {
+      "c": "feature-dialog-wrapper appearance-dialog-wrapper feature-dia",
+      "t": "Face appearance 2 Faces or features Face of Extrude 2 \u00d7 Extrude 1 \u00d7 Palette Mixer A # R G B Custom colors",
+      "v": [
+       "1.00",
+       "0000C0",
+       "0",
+       "0",
+       "192"
+      ]
+     },
+     {
+      "c": "appearance-parameter-input appearance-dialog-section",
+      "t": "Faces or features Face of Extrude 2 \u00d7 Extrude 1 \u00d7",
+      "v": []
+     },
+     {
+      "c": "appearance-dialog-section-container",
+      "t": "Palette Mixer A # R G B Custom colors",
+      "v": [
+       "1.00",
+       "0000C0",
+       "0",
+       "0",
+       "192"
+      ]
+     }
+    ],
+    "panel": [
+     "Part 1",
+     "Face appearance 2 7 selections",
+     "Part 2",
+     "Face appearance 1 1 selection",
+     "Face appearance 2 7 selections",
+     "Faces or features Face of Extrude 2 \u00d7 Extrude 1 \u00d7",
+     "Faces or features Face of Extrude 2 \u00d7 Extrude 1 \u00d7",
+     "Faces or features",
+     "Face of Extrude 2 \u00d7",
+     "Extrude 1 \u00d7"
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 133203,
+   "te": 133203
+  },
+  {
+   "step": 73,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 133203,
+   "tmove": 133270,
+   "moves": 2,
+   "mt": [
+    133270,
+    133280,
+    133298,
+    133320,
+    133365,
+    133386,
+    133417,
+    133440,
+    133464,
+    133481,
+    133491,
+    133513,
+    133540,
+    133573,
+    133597,
+    133617,
+    133640,
+    133670,
+    133694,
+    133713,
+    133757,
+    133779,
+    133804,
+    133856,
+    133879,
+    133889,
+    133952,
+    133991,
+    134046,
+    134106,
+    134259,
+    134311,
+    134456,
+    134730,
+    134956,
+    135266
+   ],
+   "tdown": 135266,
+   "at": [
+    1150,
+    93
+   ],
+   "atExact": [
+    1150,
+    93
+   ],
+   "state": null,
+   "quick": true,
+   "t": 135387,
+   "te": 135387
+  },
+  {
+   "step": 74,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 135387,
+   "state": null,
+   "quick": true,
+   "t": 138392,
+   "te": 138392
+  },
+  {
+   "step": 75,
+   "do": {
+    "do": "shot",
+    "name": "face-feature-done"
+   },
+   "ok": true,
+   "ti": 138393,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-appred--t1-face-feature-done.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "appearances",
+      "title": "Appearances",
+      "tabs": [
+       {
+        "label": "Parts and surfaces",
+        "selected": true
+       },
+       {
+        "label": "Sketches and curves",
+        "selected": false
+       }
+      ],
+      "rows": [
+       "Part 1",
+       "Face appearance 2",
+       "7 selections",
+       "Part 2",
+       "Face appearance 1",
+       "1 selection",
+       "Face appearance 2",
+       "7 selections"
+      ],
+      "fields": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 140567,
+   "te": 140567
+  },
+  {
+   "step": 76,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/apprd.js",
+    "label": "face-feature-rows",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 140567,
+   "js": {
+    "menu": [],
+    "chips": [],
+    "dl": [],
+    "panel": [
+     "Part 1",
+     "Face appearance 2 7 selections",
+     "Part 2",
+     "Face appearance 1 1 selection",
+     "Face appearance 2 7 selections"
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 140608,
+   "te": 140608
+  },
+  {
+   "step": 77,
+   "do": {
+    "do": "key",
+    "key": "Space",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 140609,
+   "tdown": 140609,
+   "state": null,
+   "quick": true,
+   "t": 140678,
+   "te": 140678
+  },
+  {
+   "step": 78,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 140678,
+   "state": null,
+   "quick": true,
+   "t": 141388,
+   "te": 141388
+  },
+  {
+   "step": 79,
+   "do": {
+    "do": "key",
+    "key": "mod+z",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 141388,
+   "tdown": 141389,
+   "state": null,
+   "quick": true,
+   "t": 141574,
+   "te": 141574
+  },
+  {
+   "step": 80,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 141574,
+   "state": null,
+   "quick": true,
+   "t": 145083,
+   "te": 145083
+  },
+  {
+   "step": 81,
+   "do": {
+    "do": "shot",
+    "name": "face-feature-undone"
+   },
+   "ok": true,
+   "ti": 145083,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-appred--t1-face-feature-undone.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "appearances",
+      "title": "Appearances",
+      "tabs": [
+       {
+        "label": "Parts and surfaces",
+        "selected": true
+       },
+       {
+        "label": "Sketches and curves",
+        "selected": false
+       }
+      ],
+      "rows": [
+       "Part 1",
+       "Part 2",
+       "Face appearance 1",
+       "1 selection"
+      ],
+      "fields": []
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 147373,
+   "te": 147373
+  },
+  {
+   "step": 82,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/apprd.js",
+    "label": "face-feature-undone-rows",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 147374,
+   "js": {
+    "menu": [],
+    "chips": [],
+    "dl": [],
+    "panel": [
+     "Part 1",
+     "Part 2",
+     "Face appearance 1 1 selection"
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 147397,
+   "te": 147397
+  },
+  {
+   "step": 83,
+   "do": {
+    "do": "key",
+    "key": "Space",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 147397,
+   "tdown": 147398,
+   "state": null,
+   "quick": true,
+   "t": 147476,
+   "te": 147476
+  },
+  {
+   "step": 84,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 147476,
+   "state": null,
+   "quick": true,
+   "t": 148106,
+   "te": 148106
+  },
+  {
+   "step": 85,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "face": [
+      62,
+      1,
+      30
+     ]
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 148106,
+   "tmove": 148178,
+   "moves": 2,
+   "mt": [
+    148178,
+    148188,
+    148210,
+    148227,
+    148246,
+    148261,
+    148276,
+    148289,
+    148304,
+    148327,
+    148353,
+    148370,
+    148402,
+    148427,
+    148445,
+    148461,
+    148487,
+    148505,
+    148515,
+    148528,
+    148560,
+    148574,
+    148587,
+    148606,
+    148617,
+    148638,
+    148658,
+    148669,
+    148679,
+    148689,
+    148718,
+    148738,
+    148751,
+    148762,
+    148772,
+    148789,
+    148803,
+    148825,
+    148847,
+    148861,
+    148882,
+    148891,
+    148906,
+    148923,
+    148937,
+    150289
+   ],
+   "hover": [
+    "JKK"
+   ],
+   "tdown": 150289,
+   "at": [
+    920,
+    479
+   ],
+   "atExact": [
+    920,
+    479
+   ],
+   "state": null,
+   "quick": true,
+   "t": 150496,
+   "te": 150496
+  },
+  {
+   "step": 86,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 150497,
+   "state": null,
+   "quick": true,
+   "t": 151705,
+   "te": 151705
+  },
+  {
+   "step": 87,
+   "do": {
+    "do": "shot",
+    "name": "red-face-menu"
+   },
+   "ok": true,
+   "ti": 151705,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-appred--t1-red-face-menu.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "appearances",
+      "title": "Appearances",
+      "tabs": [
+       {
+        "label": "Parts and surfaces",
+        "selected": true
+       },
+       {
+        "label": "Sketches and curves",
+        "selected": false
+       }
+      ],
+      "rows": [
+       "Part 1",
+       "Part 2",
+       "Face appearance 1",
+       "1 selection"
+      ],
+      "fields": []
+     }
+    ],
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Edit Extrude 2\u2026",
+      "Edit Sketch 2\u2026",
+      "Show dimensions",
+      "Show dependencies of Extrude 2\u2026",
+      "New sketch\u2026",
+      "Offset plane\u2026",
+      "Extrude\u2026",
+      "Revolve\u2026",
+      "Hide Part 2",
+      "Hide other parts",
+      "Hide all parts",
+      "Curve/surface analysis\u2026",
+      "Isolate\u2026",
+      "Make transparent\u2026",
+      "Section view\u2026",
+      "Copy Part 2",
+      "Create Drawing of Part 2\u2026",
+      "Export as DXF/DWG\u2026",
+      "Export\u2026",
+      "Where used for Part 2\u2026",
+      "Select",
+      "Select other\u2026",
+      "Add comment",
+      "Zoom to fit",
+      "Zoom to selection",
+      "View normal to",
+      "Delete Part 2\u2026",
+      "Delete Extrude 2",
+      "Assign material for Part 2\u2026",
+      "Edit appearance for Part 2\u2026",
+      "Edit face appearance\u2026"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": true
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 262.974,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null,
+    "document": {
+     "workspace": "Main",
+     "history": null,
+     "compare": null,
+     "tabs": [
+      {
+       "name": "Part Studio 1",
+       "kind": "partstudio",
+       "active": true
+      },
+      {
+       "name": "Assembly 1",
+       "kind": "assembly",
+       "active": false
+      }
+     ],
+     "folder": null,
+     "renaming": null,
+     "panel": null,
+     "switcher": null
+    },
+    "variables": null,
+    "featurestudio": null
+   },
+   "t": 153997,
+   "te": 153997
+  },
+  {
+   "step": 88,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/apprd.js",
+    "label": "red-face-menu",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 153998,
+   "js": {
+    "menu": [
+     "Edit appearance for Part 2\u2026",
+     "Edit face appearance\u2026"
+    ],
+    "chips": [],
+    "dl": [],
+    "panel": [
+     "Part 1",
+     "Part 2",
+     "Face appearance 1 1 selection"
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 154019,
+   "te": 154019
+  },
+  {
+   "step": 89,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 154020,
+   "tdown": 154020,
+   "state": null,
+   "quick": true,
+   "t": 155612,
+   "te": 155612
+  }
+ ],
+ "t0_epoch_ms": 1798693549372,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

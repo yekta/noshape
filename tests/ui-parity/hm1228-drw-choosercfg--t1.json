@@ -1,0 +1,132 @@
+{
+ "name": "hm1228-drw-choosercfg--t1",
+ "about": "Drawing: Insert view's chooser with a configured Part Studio open: the configuration changed there; the parts' rows watched every 25 ms meanwhile",
+ "source": "live2 (psui 12-28 12:27)",
+ "area": "drawing",
+ "start": "config-blocks-drawing",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Insert view"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Insert"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "chooser"
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part Studio 1"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "studio-open"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/chooserrows.js",
+   "label": "rows-small",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b42/js/asmopen.js",
+   "label": "cfg-open",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "cfg-list"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfgwatch.js",
+   "label": "to-large",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "large"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/chooserrows.js",
+   "label": "rows-large",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b42/js/asmopen.js",
+   "label": "cfg-open2",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/dlgclose.js",
+   "label": "close",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

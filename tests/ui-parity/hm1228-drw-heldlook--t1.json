@@ -1,0 +1,532 @@
+{
+ "name": "hm1228-drw-heldlook--t1",
+ "about": "Drawing: a datum's letter under the pointer, held and let go, then an angle in the Isometric view under the pointer, held and let go: what lights each time (shots before and after with nothing under the pointer)",
+ "source": "live2 (psui 12-28 12:16)",
+ "area": "drawing",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Datum"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      0
+     ]
+    }
+   },
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      -8
+     ]
+    }
+   },
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      -8
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "datum"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sheet_point": [
+     240,
+     150
+    ]
+   },
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     240,
+     150
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "datum-rest"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "annotation": "A"
+   },
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hov-letter-along"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "annotation": "A"
+   },
+   "to": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      30,
+      0,
+      -8
+     ]
+    }
+   },
+   "moves": 20,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "letter-along-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "letter-along"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sheet_point": [
+     240,
+     150
+    ]
+   },
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "datum-after"
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     240,
+     150
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Dimension",
+    "menu": "Line to line angular dimension"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_edge": {
+     "view": "Isometric",
+     "at": [
+      20,
+      0,
+      10
+     ]
+    }
+   },
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Isometric",
+     "at": [
+      20,
+      0,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_edge": {
+     "view": "Isometric",
+     "at": [
+      40,
+      15,
+      10
+     ]
+    }
+   },
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Isometric",
+     "at": [
+      40,
+      15,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_point": {
+     "view": "Isometric",
+     "at": [
+      34,
+      6,
+      10
+     ]
+    }
+   },
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "angle-hov"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_point": {
+     "view": "Isometric",
+     "at": [
+      46,
+      -6,
+      10
+     ]
+    }
+   },
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "angle-out"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_point": {
+     "view": "Isometric",
+     "at": [
+      34,
+      6,
+      10
+     ]
+    }
+   },
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Isometric",
+     "at": [
+      34,
+      6,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "angle"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sheet_point": [
+     240,
+     150
+    ]
+   },
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     240,
+     150
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sheet_point": [
+     240,
+     150
+    ]
+   },
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "angle-rest"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_point": {
+     "view": "Isometric",
+     "at": [
+      34,
+      6,
+      10
+     ]
+    }
+   },
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "hov-angle"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "view_point": {
+     "view": "Isometric",
+     "at": [
+      34,
+      6,
+      10
+     ]
+    }
+   },
+   "to": {
+    "view_point": {
+     "view": "Isometric",
+     "at": [
+      28,
+      10,
+      10
+     ]
+    }
+   },
+   "moves": 20,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "angle-in-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "angle-dropped"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sheet_point": [
+     240,
+     150
+    ]
+   },
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "angle-after"
+  }
+ ]
+}

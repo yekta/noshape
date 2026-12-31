@@ -1,0 +1,629 @@
+{
+ "name": "hm1231-ps-varmark--t2",
+ "about": "The mark on a variable's row in the feature list: a cell of the Variable table hovered, only selected, opened without typing, typed in, each followed by the pointer over the empty 3D view, a face and another row, then a click in the view (psui 12-31)",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "part-studio",
+ "start": "vars",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Variable table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "base",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "base"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "var_cell": "width:Value"
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "a-hover-cell",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "a-hover-cell"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "a-view",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "a-view"
+  },
+  {
+   "do": "click",
+   "on": {
+    "var_cell": "width:Value"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "b-selected",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "b-selected"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "feature": "Extrude 1"
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "b-row",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "b-row"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "b-view",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "b-view"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     30,
+     22,
+     10
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "b-face",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "b-face"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "var_cell": "width:Value"
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "b-back",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "b-back"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "b-view2",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "b-view2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "b-clicked",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "b-clicked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "var_cell": "wall_thickness:Value"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "c-selected",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "c-selected"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "c-escape",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "c-escape"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "c-view",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "c-view"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "c-clicked",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "c-clicked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "var_cell": "width:Name"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "d-name",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "d-name"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "d-view",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "d-view"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "d-clicked",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "d-clicked"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "var_cell": "width:Value"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "e-open",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "e-open"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "e-view",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "e-view"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "e-escape",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "e-escape"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "e-view2",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "e-view2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "e-clicked",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "e-clicked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "var_cell": "width:Value"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "f-selected",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "f-selected"
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "32 mm"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "f-typed",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "f-typed"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "f-view",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "f-view"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "f-clicked",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "f-clicked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "var_cell": "width:Value"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "g-first",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "g-first"
+  },
+  {
+   "do": "click",
+   "on": {
+    "var_cell": "wall_thickness:Value"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "g-second",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "g-second"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "empty": true
+   },
+   "ms": 900
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "g-view",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "g-view"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/varlist.js",
+   "label": "g-clicked",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "g-clicked"
+  }
+ ]
+}
