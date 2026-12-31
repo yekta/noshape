@@ -5,9 +5,7 @@
 //! sheet (one edit).
 
 use crate::drawing_view::*;
-use crate::os_ui::OsDropdownExt as _;
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::*;
@@ -32,6 +30,8 @@ pub struct ChangeConfigDlg {
     pub views: Vec<(usize, noshape_model::drawing::ViewId)>,
     /// Variable / text inputs: (input id, field).
     fields: Vec<(String, Entity<InputState>)>,
+    /// List inputs: (input id, its keyboard focus).
+    list_focus: Vec<(String, FocusHandle)>,
 }
 
 impl DrawingEditor {
@@ -165,8 +165,18 @@ impl DrawingEditor {
             let st = cx.new(|cx| InputState::new(window, cx).default_value(shown));
             fields.push((input.id.clone(), st));
         }
-        self.change_config = Some(ChangeConfigDlg { tab: of.tab, part: of.part, version: of.version, values, inputs, table: None, views, fields });
+        let list_focus = inputs.inputs.iter().filter(|i| matches!(i.kind, ConfigInputKind::List { .. })).map(|i| (i.id.clone(), cx.focus_handle().tab_stop(true))).collect();
+        self.change_config = Some(ChangeConfigDlg { tab: of.tab, part: of.part, version: of.version, values, inputs, table: None, views, fields, list_focus });
         cx.notify();
+    }
+
+    /// The panel's list with the keyboard, as live's recorder reads it: a value picked in it leaves it there (live
+    /// hm1230-drw-cfgasm6 s23, -replview s23).
+    pub fn config_list_focus(&self, window: &Window) -> Option<serde_json::Value> {
+        let d = self.change_config.as_ref()?;
+        let (id, _) = d.list_focus.iter().find(|(_, f)| f.is_focused(window))?;
+        let input = d.inputs.inputs.iter().find(|i| i.id == *id)?;
+        Some(serde_json::json!({ "kind": "field", "tag": "input", "label": input.name, "text": "", "selection": [0, 0], "all": false }))
     }
 
     pub(crate) fn close_change_config(&mut self, accept: bool, cx: &mut Context<Self>) {
@@ -288,37 +298,22 @@ impl DrawingEditor {
             match &input.kind {
                 ConfigInputKind::List { options, default } => {
                     let cur = d.values.0.get(&iid).cloned().unwrap_or(default.clone());
-                    let label = options.iter().find(|o| o.id == cur).map(|o| o.name.clone()).unwrap_or_default();
-                    let opts: Vec<(String, String)> = options.iter().map(|o| (o.id.clone(), o.name.clone())).collect();
-                    let ed = ed.clone();
-                    let select = Button::new(("change-config-list", i))
-                        .debug_selector(move || format!("change-config-dd-{i}"))
-                        .label(label.clone())
-                        .ghost()
-                        .xsmall()
-                        .map(|b| if noshape_ui::floating() { b.w_full() } else { b.w(noshape_ui::length::field_lg()) })
-                        .dropdown_caret(true)
-                        .border_b_1()
-                        .border_color(noshape_ui::role::border_divider())
-                        .rounded_none()
-                        .map(noshape_ui::choice_value)
-                        .map(noshape_ui::input_box)
-                        .os_dropdown_menu(SharedString::from(format!("change-config-dd-{i}")), true, move |mut m, _, _| {
-                            for (oid, name) in &opts {
-                                let (e, iid, oid) = (ed.clone(), iid.clone(), oid.clone());
-                                m = m.item(crate::os_menu::OsMenuItem::new(name.clone()).checked(oid == cur).on_click(move |_, _, cx| {
-                                    e.update(cx, |t, cx| {
-                                        if let Some(d) = &mut t.change_config {
-                                            d.values.0.insert(iid.clone(), oid.clone());
-                                        }
-                                        cx.notify();
-                                    })
-                                }));
+                    let at = options.iter().position(|o| o.id == cur).unwrap_or(0);
+                    let (ed, ids) = (ed.clone(), options.iter().map(|o| o.id.clone()).collect::<Vec<_>>());
+                    let names = options.iter().map(|o| o.name.clone()).collect();
+                    let Some((_, focus)) = d.list_focus.iter().find(|(id, _)| *id == iid) else { continue };
+                    let select = crate::os_ui::user_select_field_flat_focusable(SharedString::from(format!("change-config-dd-{i}")), names, at, focus, move |k, _, cx| {
+                        let Some(oid) = ids.get(k).cloned() else { return };
+                        ed.update(cx, |t, cx| {
+                            if let Some(d) = &mut t.change_config {
+                                d.values.0.insert(iid.clone(), oid);
                             }
-                            m
-                        });
-                    let (name, shown) = (input.name.clone(), label);
-                    rows.push(row(input.name.clone(), crate::ui_script::mark(crate::ui_script::mark_first(div().child(select), || format!("dropdown:{shown}")), || format!("config_param:{name}")).into_any_element()));
+                            cx.notify();
+                        })
+                    })
+                    .map(|b| if noshape_ui::floating() { b.w_full() } else { b.w(noshape_ui::length::field_lg()) });
+                    let name = input.name.clone();
+                    rows.push(row(input.name.clone(), crate::ui_script::mark(div().child(select), || format!("config_param:{name}")).into_any_element()));
                 }
                 ConfigInputKind::Checkbox { default } => {
                     let on = d.values.0.get(&iid).map(|v| v == "true").unwrap_or(*default);
@@ -383,7 +378,7 @@ impl DrawingEditor {
                                 .child(crate::drawing_chrome::ok_check(16.))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_change_config(true, cx))),
                         )
-                        .child(div().id("change-config-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_change_config(false, cx)))),
+                        .child(div().id("change-config-close").debug_selector(|| "change-config-close".into()).map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_change_config(false, cx)))),
                 )
                 .child(div().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).child(crate::ui::user_text(document)))
                 .child(h_flex().px(noshape_ui::spaced(10.)).gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(11.)).text_color(grey).child(crate::ui::glyph("branch", 12., grey)).child(crate::ui::user_text(branch)))

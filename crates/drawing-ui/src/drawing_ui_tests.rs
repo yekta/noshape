@@ -3794,6 +3794,38 @@ fn a_second_configuration_change_keeps_the_first_ones_place(cx: &mut TestAppCont
     assert_eq!(undo(cx), start);
 }
 
+/// Live hm1230-drw-cfgasm6 s23-s29 and -replview s23: a value picked in Change configuration leaves the keyboard in its
+/// list, the arrow opens it again, and ✓ or ✕ gives the keyboard back to the sheet.
+#[gpui::test]
+fn a_picked_configuration_leaves_the_keyboard_in_its_list(cx: &mut TestAppContext) {
+    SETUP.set(Some(|ctx, _| {
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
+        call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
+    }));
+    let (window, editor) = drawing(cx, "config-list-focus");
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    geometry_in(cx, window, &editor);
+    let studio = cx.update(|cx| editor.read(cx).doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Part Studio 1").unwrap().id);
+    let part = cx.update(|cx| editor.read(cx).current_sheet().views.iter().find_map(|v| if let noshape_model::drawing::ViewKind::Base { part, .. } = &v.kind { part.clone() } else { None }));
+    let listed = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| editor.read(cx).config_list_focus(w).map(|f| f["label"].clone())).unwrap();
+    let on_sheet = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| editor.read(cx).focus.is_focused(w)).unwrap();
+    for close in ["change-config-ok", "change-config-close"] {
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_change_config(studio, part.clone(), None, w, cx))).unwrap();
+        draw(cx, window);
+        assert_eq!(listed(cx), None, "not before a pick");
+        pick(cx, window, "change-config-dd-0", "Large");
+        assert_eq!(listed(cx), Some(json!("Size")));
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("down");
+        draw(cx, window);
+        assert_eq!(cx.update(|cx| crate::os_menu::open_labels(cx)), ["Default", "Large"], "the arrow opens the list");
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+        draw(cx, window);
+        assert!(cx.update(|cx| editor.read(cx).change_config.is_some()), "Escape closes the list alone");
+        press(cx, window, close);
+        assert!(on_sheet(cx) && listed(cx).is_none(), "{close}: back to the sheet");
+    }
+}
+
 /// Live2 hm1228-drw-varviews: a configuration that hides one of two blocks leaves the other where it is on the sheet, so
 /// the views' centres go to it, each linked view's; one Undo takes back the choice and the places, Redo brings both.
 #[gpui::test]
