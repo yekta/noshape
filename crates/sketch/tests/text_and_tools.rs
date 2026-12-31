@@ -84,6 +84,27 @@ fn length_ratio_constraint() {
     assert!(matches!(back.constraint(c).unwrap().kind, ConstraintKind::LengthRatio { ratio, .. } if (ratio - 0.5).abs() < 1e-15));
 }
 
+/// A text shown as its expression's value: the regeneration makes its box as wide as the value, and the sketch opened
+/// from it takes that width whole, so its next solve leaves the text where it stood.
+#[test]
+fn an_opened_sketch_keeps_an_expression_texts_box_as_its_value_is_wide() {
+    let mut stored = Sketch::new();
+    let tb = stored.add_text_box(v(1.0, 2.0), 0.5, 14.0).unwrap();
+    let mut solved = stored.clone();
+    solved.set_length_ratio(tb.ratio.unwrap(), 0.6).unwrap();
+    solved.set_point(tb.points[1], v(1.3, 2.0)).unwrap();
+    solved.set_point(tb.points[2], v(1.3, 2.5)).unwrap();
+    assert!(solved.solve().is_solved());
+    let mut opened = stored.clone();
+    assert!(opened.adopt_geometry(&solved));
+    opened.add_constraint(ConstraintKind::Length { curve: tb.lines[3], value: 0.5 }).unwrap();
+    assert!(opened.solve().is_solved());
+    for p in tb.points {
+        let (is, was) = (opened.point(p).unwrap(), solved.point(p).unwrap());
+        assert!((is - was).length() < 1e-9, "{is} was {was}");
+    }
+}
+
 #[test]
 fn text_box_scales_with_its_height_and_regenerates_outlines() {
     let mut sk = Sketch::new();

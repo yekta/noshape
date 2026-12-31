@@ -471,7 +471,26 @@ impl Sketch {
     /// Takes `solved`'s geometry for every entity of the same id and kind here (a regeneration's solve of this
     /// sketch); whether anything moved.
     pub fn adopt_geometry(&mut self, solved: &Sketch) -> bool {
-        self.adopt_geometry_where(solved, |_| true) | self.adopt_offset_copies(solved)
+        self.adopt_geometry_where(solved, |_| true) | self.adopt_offset_copies(solved) | self.adopt_length_ratios(solved)
+    }
+
+    /// Takes `solved`'s length ratios: a text's box is as wide there as its expression's value, and the next solve
+    /// would stretch the box taken from it back to the ratio stored here.
+    fn adopt_length_ratios(&mut self, solved: &Sketch) -> bool {
+        let mut changed = false;
+        for (id, c) in self.constraints.iter_mut() {
+            if let (ConstraintKind::LengthRatio { a, b, ratio }, Some(ConstraintKind::LengthRatio { a: sa, b: sb, ratio: s })) = (&mut c.kind, solved.constraints.get(id).map(|s| &s.kind))
+                && (*a, *b) == (*sa, *sb)
+                && *ratio != *s
+            {
+                *ratio = *s;
+                changed = true;
+            }
+        }
+        if changed {
+            self.touch();
+        }
+        changed
     }
 
     /// Puts the offset copies of curves right as `solved` has them: cut into other pieces, those are made here too.
@@ -536,7 +555,10 @@ impl Sketch {
     /// The regeneration's solve as it shows it: its geometry, its dimensions' values and the driven dimensions measured
     /// on it; whether anything changed.
     pub fn adopt_solved(&mut self, solved: &Sketch) -> bool {
-        let changed = self.adopt_geometry_where(solved, |_| true) | self.adopt_values(solved) | self.adopt_offset_copies(solved);
+        let changed = self.adopt_geometry_where(solved, |_| true)
+            | self.adopt_values(solved)
+            | self.adopt_offset_copies(solved)
+            | self.adopt_length_ratios(solved);
         if changed {
             self.update_driven_dimensions();
         }
