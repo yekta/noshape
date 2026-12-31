@@ -13926,3 +13926,16 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
 - [ ] P3 **FILLET-RINGS-LOFT-TANGENT-FAILS (core)** (qa 12-31; side: ours, live not checked) c2-rings-loft (public corpus), Part Studio 1: a Fillet with Tangent propagation on ends in Error, with it off it is Ok, on the
   edge at (6.2548, -7.0229, 10.1647) mm with radius 0.2 mm and on the edge at (4.0, 1.8101, 14.1041) mm with radius 1 mm. Seven rounds each (four with it on, all Error; three with it off, all Ok), the same in 0.4.124, 805e3e197c and c81955d70b, so not new in 0.4.125. The
   other four picks timed beside them are Ok both ways.
+- [ ] P0 **PREVIEW-REBUILD-CRASH-IMPELLER (core)** (qa 12-31; side: ours; released 0.4.124; 0.4.125's geometry code is the same) The app dies (SIGSEGV) a few seconds after c2-impeller-loft
+  (public corpus) has opened, while a dialog's preview is rebuilt: 2 of 3 runs of `NOSHAPE_PERF_SCRIPT=ui-latency` in 0.4.124's release app on a busy machine (load 27 to 32), 0 of 3 in 09315529's so far. Each time
+  two worker threads fail at the same moment, at file offsets 0x13de7c8e and 0x13de7e0b of `noshape-0.4.124-linux-x86_64/noshape` (addresses 0x13de8c8e and 0x13de8e0b, one function, stripped): it asks a curve
+  by virtual calls for its first and its last point (`call *0x28(%rax)`, then the one at 0x50 with that number less one) and reads two doubles through the returned pointer, which is not valid. It then
+  compares squared distances of the ends. Two threads at once suggests a shape that one rebuild still reads while another changes or drops it: a guess, not shown. Repeats in both versions: unit qa-crash, vibe2 ~/keep/qa/a5v2/crash48*.jsonl.
+- [ ] P3 **SKETCH-DISTANCE-SHOWN-SIGN (skasm)** (qa 12-31, 09315529 and 0.4.124; side: ours) hm1230-sk-dimsignvar t1, hm1230-sk-dimsigntyped t1 s89 and t2 s89: the geometry agrees with live, the distance's shown
+  value has the other sign.
+- [ ] P3 **SKETCH-BEHINDDRAG-END (skasm)** (qa 12-31, c81955d70b; side: ours) hm1229-dim-behinddrag t1: s153 the dragged end is at y 68.12 in live, 89.85 here (49.85 in 0.4.124); s129 live has 9 constraints, here 8.
+  91 of 97 steps agree (0.4.124: 88).
+- [ ] P3 **SKETCH-SLOT-WIDTH-READOUT-SHORT (skasm)** (qa 12-31, c81955d70b and 0.4.124; side: ours) hm1230-sk-slotgrab t1 and -slotgrabsep t2 (s147 to s154, s209 to s214): the slot width's readout while dragging is
+  0.4 mm less than live's.
+- [ ] P3 **HOLE-TABLE-PRECISION-GERMAN (design)** (qa 12-31, dab610123a, New light; side: ours) Preferences, language German, a drawing's hole table: the precision menu (`hole-table-precision`) runs 2 px past the panel's
+  edge. English and Japanese fit.
