@@ -3263,6 +3263,92 @@ fn the_keys_of_an_assemblys_configuration_table(cx: &mut TestAppContext) {
     ]);
 }
 
+/// Live hm1231-asm-cfgkeys5: a Checkbox's table shows its states as read-only boxes, the unticked one first, under "Value";
+/// a click on a suppression's box selects its cell as it switches it.
+#[gpui::test]
+fn the_cells_of_an_assemblys_checkbox_table(cx: &mut TestAppContext) {
+    use noshape_model::assembly::config::{param, ConfigTarget};
+    use noshape_model::ParamValue;
+    let path = pattern_document(cx, "cfg-checkbox-keys");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let input = cx
+        .update_window(window, |_, _, cx| {
+            view.update(cx, |v, cx| {
+                let instance = v.assembly(cx).map(|a| a.instances[0].id).unwrap();
+                v.edit("Configure", cx, |a| {
+                    let input = noshape_ops::asm_config::add_input(a, "Checkbox", Some("Pin"));
+                    assert!(noshape_ops::asm_config::configure(a, &input, ConfigTarget::Instance(instance), param::UNSUPPRESSED));
+                });
+                v.panel = Some(super::SidePanel::Configurations);
+                cx.notify();
+                v.asm_configuration(cx).inputs[0].id.clone()
+            })
+        })
+        .unwrap();
+    draw(cx, window);
+    let read = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| {
+            let v = view.read(cx);
+            assert!(v.ui.cfg_edit.is_none(), "nothing is typed in this table");
+            let on = &v.asm_configuration(cx).configured[0].values;
+            let ticked = ["false", "true"].map(|row| if matches!(on.get(row), Some(ParamValue::Bool(true))) { 'x' } else { '-' });
+            let framed = v.ui.cfg_framed.as_ref().filter(|(_, f, _)| f.is_focused(w)).map(|(k, ..)| k.clone());
+            let cell = framed.map_or("none".to_string(), |k| format!("{} {}", k.rsplit('-').next().unwrap(), if k.starts_with("cv-0-") { "box" } else { "value" }));
+            format!("{cell} {}{}", ticked[0], ticked[1])
+        })
+        .unwrap()
+    };
+    let bounds = |cx: &mut TestAppContext, name: String| {
+        gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(name.clone().into_boxed_str())).unwrap_or_else(|| panic!("{name} is drawn"))
+    };
+    let click = |cx: &mut TestAppContext, at| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Default::default());
+        draw(cx, window);
+    };
+    let (unticked, ticked) = (bounds(cx, format!("acfg-row {input} false")), bounds(cx, format!("acfg-row {input} true")));
+    assert!(unticked.top() < ticked.top(), "the unticked state is the first row");
+    assert_eq!(read(cx), "none xx", "both start unsuppressed");
+
+    let name_right = bounds(cx, "acfg-head-name".into()).right();
+    let first_box = bounds(cx, "acv-0-false".into()).center();
+    click(cx, first_box);
+    assert_eq!(read(cx), "false box -x", "a click on the box selects its cell and switches it");
+    click(cx, first_box);
+    assert_eq!(read(cx), "false box xx", "and again");
+    click(cx, gpui_kit::point(name_right - px(30.), unticked.center().y));
+    assert_eq!(read(cx), "false value xx", "a click on the state only selects it");
+
+    for (n, (key, cell)) in [
+        ("7", "false value xx"),
+        ("backspace", "false value xx"),
+        ("right", "false box xx"),
+        ("right", "false value xx"),
+        ("left", "false box xx"),
+        ("left", "false value xx"),
+        ("tab", "false box xx"),
+        ("tab", "true value xx"),
+        ("tab", "true box xx"),
+        ("tab", "false value xx"),
+        ("shift-tab", "true box xx"),
+        ("shift-tab", "true value xx"),
+        ("down", "false value xx"),
+        ("down", "true value xx"),
+        ("up", "false value xx"),
+        ("space", "true value xx"),
+        ("enter", "true value xx"),
+        ("right", "true box xx"),
+        ("space", "true box x-"),
+        ("enter", "true box xx"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes(key);
+        draw(cx, window);
+        assert_eq!(read(cx), cell, "after {key}, step {n}");
+    }
+}
+
 /// Live2 feedback.json (documentLoad): an opening assembly says "Loading studio data…" until its first evaluation is
 /// in (after a moment), and nothing once it is.
 #[gpui::test]

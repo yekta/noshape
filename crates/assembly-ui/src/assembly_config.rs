@@ -691,8 +691,9 @@ impl AssemblyView {
             _ => {
                 let rows: Vec<(String, String)> = match &input.kind {
                     ConfigInputKind::List { options, .. } => options.iter().map(|o| (o.id.clone(), o.name.clone())).collect(),
-                    _ => vec![("true".into(), "Checked".into()), ("false".into(), "Unchecked".into())],
+                    _ => vec![("false".into(), "false".into()), ("true".into(), "true".into())],
                 };
+                let first = if matches!(input.kind, ConfigInputKind::Checkbox { .. }) { "Value" } else { "Name" };
                 let columns: Vec<(usize, acfg::AsmConfiguredParam)> = cfg.configured.iter().cloned().enumerate().filter(|(_, c)| c.input == iid).collect();
                 let col_key = |c: &acfg::AsmConfiguredParam| format!("{:?}-{:?}", c.target, c.param);
                 let col_ws: Vec<f32> = columns.iter().map(|(_, c)| crate::ui::col_w(&table, &col_key(c), COL_W)).collect();
@@ -707,7 +708,7 @@ impl AssemblyView {
                 wide.show(shown, &widths, noshape_ui::CellInView::Whole);
                 // Two-level header: feature name spanning its parameters.
                 let two_level = !columns.is_empty();
-                let mut hrow = h_flex().items_start().border_l_1().border_color(grid).map(noshape_ui::table_top).child(wide.held(head(name_w).relative().debug_selector(|| "acfg-head-name".into()).h(noshape_ui::md(ROW_H) * if two_level { 2. } else { 1. }).child("Name").child(grip("name", NAME_W))));
+                let mut hrow = h_flex().items_start().border_l_1().border_color(grid).map(noshape_ui::table_top).child(wide.held(head(name_w).relative().debug_selector(|| "acfg-head-name".into()).h(noshape_ui::md(ROW_H) * if two_level { 2. } else { 1. }).child(first).child(grip("name", NAME_W))));
                 let mut groups = h_flex().items_start();
                 let mut i = 0;
                 while i < columns.len() {
@@ -734,7 +735,12 @@ impl AssemblyView {
                         let weight = if active { noshape_ui::medium() } else { noshape_ui::regular() };
                         self.cfg_table_text(format!("opt-{iid}-{rk}"), rname.clone(), weight, Self::rename_option_commit(iid.clone(), rk.clone()), cx)
                     } else {
-                        rname.clone().into_any_element()
+                        let own = format!("opt-{iid}-{rk}");
+                        self.cfg_cell_frame(&own, div().flex_1().min_w_0().h_full().flex().items_center())
+                            .id(SharedString::from(format!("acfg-{own}")))
+                            .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.frame_cfg_cell(own.clone(), window, cx)))
+                            .child(noshape_ui::check_state(rk == "true"))
+                            .into_any_element()
                     };
                     let (da, db, vr) = (iid.clone(), rk.clone(), view.clone());
                     let row_selector = format!("acfg-row {iid} {rk}");
@@ -752,6 +758,7 @@ impl AssemblyView {
                                 .id("acfg-row-name") // without an id nothing is drawn again as the pointer comes
                                 .map(|d| noshape_ui::answering(d, editing))
                                 .pl(noshape_ui::field_side(6.))
+                                .when(!is_list, |d| d.bg(noshape_ui::role::part_studio_config_check()))
                                 .when(active, |d| d.text_color(noshape_ui::role::accent_fill()).child(noshape_ui::row_in_use(3., noshape_ui::role::accent_fill())))
                                 .child(name_el),
                         ))
@@ -845,9 +852,10 @@ impl AssemblyView {
             return self
                 .cfg_cell_frame(&cell, div().flex_1().h_full().flex().items_center())
                 .map(noshape_ui::column_mark)
-                .child(crate::ui::os_checkbox(SharedString::from(format!("acv-{ci}-{key}")), "", b).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                .child(crate::ui::os_checkbox(SharedString::from(format!("acv-{ci}-{key}")), "", b).debug_selector(|| format!("acv-{ci}-{key}")).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     let kk = kk.clone();
                     this.edit(noshape_ops::config::EDIT_CONFIGURED_VALUE, cx, |a| noshape_ops::asm_config::set_cell(a, ci, &kk, ParamValue::Bool(!b)));
+                    this.frame_cfg_cell(cell.clone(), window, cx);
                 })))
                 .into_any_element();
         }

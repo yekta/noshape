@@ -1858,19 +1858,7 @@ impl PartStudioView {
                     let name_el: AnyElement = if matches!(input.kind, ConfigInputKind::List { .. }) {
                         self.option_name_cell(&iid, &rows, at, active, window, cx)
                     } else {
-                        // A checkbox's rows show its states as read-only boxes
-                        // (live 433: #999 filled, a white check for true).
-                        div()
-                            .size(noshape_ui::length::glyph_sm())
-                            .ml(noshape_ui::spaced(1.))
-                            .rounded(noshape_ui::corner(3.))
-                            .bg(noshape_ui::role::border_strong())
-                            .flex()
-                            .items_center()
-                            .justify_center()
-                            .when(rk == "true", |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).with_size(noshape_ui::glyph_step(10.)).text_color(noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
-                            .map(|d| noshape_ui::check_locked(d, rk == "true"))
-                            .into_any_element()
+                        noshape_ui::check_state(rk == "true").into_any_element()
                     };
                     let (da, db, vr) = (iid.clone(), rk.clone(), view.clone());
                     let row_selector = format!("cfg-row {iid} {rk}");

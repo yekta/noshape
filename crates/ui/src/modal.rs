@@ -1,4 +1,5 @@
 use crate::{floating, line, paint, semibold, t};
+use gpui_kit::component::{Icon, IconName, Sizable as _};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{AnyElement, Div, FontWeight, Hsla, InteractiveElement, ParentElement as _, Pixels, SharedString, Stateful, Styled, div, px};
 use noshape_theme::FieldStyle;
@@ -251,6 +252,13 @@ pub fn check_mark_square<E: Styled>(mark: E, lines: usize) -> E {
 /// [`check_frame`] of a box that can't be changed.
 pub fn check_locked<E: Styled>(cell: E, on: bool) -> E {
     if floating() { check_frame(cell, on).opacity(t().opacity.disabled) } else { cell }
+}
+
+/// A Checkbox's state in its configurations' table (live 433: filled grey, a white check for true).
+pub fn check_state(on: bool) -> Div {
+    let state = div().size(crate::length::glyph_sm()).ml(crate::spaced(1.)).rounded(crate::corner(3.)).bg(crate::role::border_strong()).flex().items_center().justify_center();
+    let state = state.when(on, |d| d.child(Icon::new(IconName::Check).with_size(crate::glyph_step(10.)).text_color(check_ink(crate::role::text_on_accent()))));
+    check_locked(state, on)
 }
 
 /// The mark in a [`check_frame`] that is on.

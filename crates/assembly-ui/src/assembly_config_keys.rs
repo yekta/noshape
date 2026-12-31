@@ -39,7 +39,7 @@ impl AssemblyView {
         cfg.inputs.iter().find_map(|input| {
             let (named, rows) = match &input.kind {
                 ConfigInputKind::List { options, .. } => (true, options.iter().map(|o| (o.id.clone(), o.name.clone())).collect()),
-                ConfigInputKind::Checkbox { .. } => (false, vec![("true".to_string(), String::new()), ("false".to_string(), String::new())]),
+                ConfigInputKind::Checkbox { .. } => (false, vec![("false".to_string(), String::new()), ("true".to_string(), String::new())]),
                 _ => return None,
             };
             let columns = cfg.configured.iter().enumerate().filter(|(_, c)| c.input == input.id).map(|(ci, _)| ci).collect();
@@ -99,7 +99,7 @@ impl AssemblyView {
         let to = self.typed_cfg_cell(&cell, cx);
         match (typed, to) {
             (CellTyped::Edit, Some((text, commit))) => self.edit_cfg_cell(cell, text, commit, window, cx),
-            (CellTyped::Edit, None) => self.switch_cfg_box(&cell, cx),
+            (CellTyped::Edit, None) => self.switch_cfg_box(&cell, window, cx),
             (CellTyped::Text(text), Some((_, commit))) => {
                 self.edit_cfg_cell(cell, String::new(), commit, window, cx);
                 if let Some(edit) = &self.ui.cfg_edit {
@@ -145,9 +145,8 @@ impl AssemblyView {
     fn cfg_cell_step(&mut self, cell: &str, key: CellKey, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some((table, at)) = self.key_table(cell, cx) else { return false };
         let to = match key {
-            // A Checkbox's rows have no names to go to.
-            CellKey::Left | CellKey::Right | CellKey::Next | CellKey::Back if !table.named => at,
-            _ => key.from_option(at, table.rows.len(), table.columns.len() + 1),
+            _ if table.named => key.from_option(at, table.rows.len(), table.columns.len() + 1),
+            _ => key.from_closed(at, table.rows.len(), table.columns.len() + 1),
         };
         let cell = table.cell(to);
         if to.0 < table.rows.len() {
@@ -158,9 +157,14 @@ impl AssemblyView {
         true
     }
 
-    /// Space and Enter switch the selected box (live hm1231-asm-cfgkeys2).
-    fn switch_cfg_box(&mut self, cell: &str, cx: &mut Context<Self>) {
+    /// Space and Enter switch the selected box (live hm1231-asm-cfgkeys2); on a Checkbox's own state they go to the row
+    /// below (hm1231-asm-cfgkeys5).
+    fn switch_cfg_box(&mut self, cell: &str, window: &mut Window, cx: &mut Context<Self>) {
         let Some((table, (row, column))) = self.key_table(cell, cx) else { return };
+        if column == 0 {
+            self.cfg_cell_step(cell, CellKey::Entered, window, cx);
+            return;
+        }
         let Some((column, (option, _))) = column.checked_sub(1).and_then(|c| table.columns.get(c).copied()).zip(table.rows.get(row)) else { return };
         let Some(ParamValue::Bool(on)) = self.asm_configuration(cx).configured.get(column).and_then(|c| c.values.get(option).cloned()) else { return };
         self.edit(noshape_ops::config::EDIT_CONFIGURED_VALUE, cx, |asm| noshape_ops::asm_config::set_cell(asm, column, option, ParamValue::Bool(!on)));
