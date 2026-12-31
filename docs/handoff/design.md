@@ -14,7 +14,7 @@ What the lead wants from me: any fault that only the New look has; everything el
   View properties' Reference badge; a sixth: the Appearance panel's tabs and rows stood 8 px further in than another panel's tables.
   Seventh and eighth, seen in the pictures of base41: Print setup's "?" stands in the card's corner; a sketch dimension's value and the search text of
   three lists stand in the middle of their boxes.
-  Tests: unit design-sfc on ymini2, one/sfc.log (sfb found the sixth and two faults in my tests). Green and design-dialogs landed: rebase, land.
+  Tests: unit design-sfc on ymini2, one/sfc.log: all green. When 9e5074ed is on main: rebase, land.
   Pictures: one/five/five.sh is on spark (~/tmp/design/five, source ~/agents/design-rows/src-five): queued, pid 549232, five.out; hole table in English, German, French and the five places, light and dark.
 - **Feature Studio search tests** landed (805e3e197c); worktrees design-fst and design-gap are gone.
 - **qa's New-look-only list** (/root/qa-scratch/newlook/whole/maine6575cd4b-light/results.txt, 36 lines): 34 settled, 2 open.
@@ -46,7 +46,11 @@ What the lead wants from me: any fault that only the New look has; everything el
 - **Step list's other lines**: 12 (Classic's own numbers) moved to "after the switch" (lead, 31 Dec): Classic stays until the user or the lead says otherwise; 13 = base42; 14 = aud40.
 - **New as the default**: branch agent/design-default (worktree design-dialogs, on cbb4cf0ba1, not committed yet): one constant, `noshape_theme::NEW_BY_DEFAULT`
   (false), decides the default everywhere. base41 ran the UI tests with NOSHAPE_THEME=light for the whole process: 214 failures, mostly not real (the
-  variable makes `run_in_each_theme` tests take themselves for child runs). Never repeat it that way. Next: unit design-defa on ymini2 (one/defa.log), then
+  variable makes `run_in_each_theme` tests take themselves for child runs; 144 of the 214 only met the poisoned PAINTED lock). Never repeat it that way.
+  Tests of Classic's own looks ask for it with `in_classic(module, test, set_dark)` (before `gpu_pointer()`), so they pass with either default; edited, not compiled yet.
+  One real fault of New came out: the tip of a version's cut name, unfolded over the name, stood 3 px too low (app-core ui.rs PlacedTooltip); fixed there.
+  Unexplained: New's low Measure panel doesn't scroll in `the_measure_panel_scrolls_in_a_low_window`; defa prints where the wheel lands.
+  defa runs clippy, then every touched crate with the constant true, then false. A copy with it true is never committed. Next: unit design-defa on ymini2 (one/defa.log), then
   one/base42/base42.sh on spark in two tickets (1: every app crate, 2: the Part Studio), which turns the constant on in its own copy of the source.
   base41's pictures (light and dark) are looked at: only the seventh and eighth fix above came out of them.
 - **aud40** waits on spark (1452013: New against Classic for speed; aud40.out; counts only if nothing else ran on spark meanwhile, else repeat).
