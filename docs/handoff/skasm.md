@@ -1,13 +1,13 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 22:20
+## State 12-31 23:20
 
-**0.4.126-g:** the own-slot cure alone on it: worktree skasm-126f, agent/skasm-ownslot-126, eaacedfc81 (on 0f990a0ec1). ymini own2.txt: its tests, sketch, scene and clippy green, red without it; part-studio-ui in six parts: owntakes.txt ("UI126DONE"), a red part goes to the lead at once. The Linux app for qa: vibe2 unit skasm-o126 (o126.txt), then `fin126.sh` puts it at agents/skasm-keep/app126/eaacedfc ("COPIED") and deletes that target; then tell the lead. The proof is qa's 40 + 40 drags on that app.
+**0.4.126-g:** the own-slot cure alone on it: worktree skasm-126f (untouched until it is published), agent/skasm-ownslot-126, eaacedfc81 on 0f990a0ec1. All green: its tests (red without it), sketch, scene, clippy, and part-studio-ui in six parts: 1,659 passed, 0 failed, 14 ignored. Ships as it is; known: SLOT-END-PLUMB-WITH-OTHER-END-0.4.126 (DECISIONS). The proof in the app is still qa's 40 + 40 drags.
 
 **Landing for 0.4.127** (each queued as soon as it's green, without waiting for the one before; only from worktrees on main):
-1. SKETCH-SLOT-END-TIED-TO-OWN-CORNER: worktree skasm-ownslot (small: disable sparse before landing), 57439127a1 (`Sketch::own_slots`) and aa00953687 (a level or plumb that can't hold goes out again). ymini: owntakes.txt ("OWNTAKESDONE"), then ownmain.txt ("OWN126DONE"; its sweep looks for a drop place where the test shows qa's HORIZONTAL).
+1. SKETCH-SLOT-END-TIED-TO-OWN-CORNER: worktree skasm-ownslot (small: disable sparse before landing), 57439127a1, aa00953687 and, not committed yet, the narrower rule: level and plumb with the slot's other end are allowed again, as hm1228-sk-slotpin s88 in live (Vertical with the other cap's corner). Never queue aa00953687 without it. Needs: the old fault's drags at both pixels 0 extra, 0 unsolved; drags near the other end; slotpin's test red on aa00953687; the 126 takes. vibe2 own2.txt, ymini ownmain.txt ("OWN126DONE"). One extra constraint in the old drags: numbers to the lead first.
 2. The stack with the offset fixes: worktree skasm-closedv, 06107f3d51, eleven commits on main (closed slot's width, two level-line ones, the free upright, the small rounding's radius, sketch ops from the shown place, five offset fixes). ymini: stackc.txt ("STACKC1DONE" to "STACKC4DONE"); compare takes stackd with stackc, stackc with stack1 and round1.
-3. P1 SKETCH-VARIABLE-CHANGE-FOLDS-FREE-PART: worktree skasm-freepart, detached HEAD on 736fa9c507 (constructive.rs `flung`). ymini2: pair5.txt: qa's 30 groups ("GROUPSDONE", none folded, twice the same), "FOLDTESTS", takes "FOLDDONE". Then tell qa.
+3. P1 SKETCH-VARIABLE-CHANGE-FOLDS-FREE-PART: worktree skasm-freepart, detached HEAD on 736fa9c507 (constructive.rs `flung`), RED: pair5.txt, 7 of qa's 30 groups still fold, all with the hook's rounding 0.2 to 0.35. A plain solve of that rounding alone fails above 0.30, in the walk's first step at any size, so `flung` has nothing to compare with. Next: why no step is accepted there (temporary prints in solver.rs, originals *.fold-kept.rs in /root/tmp/skasm).
 4. The tile stack: worktree skasm-pair (small), 372551028d on 736fa9c507, all commits together; it replaces 968e6fb290 on main. ymini2 after 3: pair6.txt ("PAIRDONE"), pairtakes.txt.
 5. agent/skasm-rest is psui's; unit skasm-rest2 stays running until psui has read it.
 6. SPEED-ASM-OPEN after these, see below.
