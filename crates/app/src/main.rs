@@ -254,8 +254,9 @@ fn fill_kit_theme(cx: &mut App) {
         code.style.editor_line_number = Some(noshape_ui::paint(typing.number));
         code.style.editor_active_line_number = Some(noshape_ui::paint(typing.number_here));
         if noshape_ui::floating() {
-            // The code on the same sheet as its toolbar.
-            code.style.editor_background = Some(noshape_ui::paint(look.surface.panel));
+            // The code on its sheet's own ground, which has the round corners.
+            code.style.editor_background = Some(gpui_kit::transparent_black());
+            code.style.editor_gutter_background = Some(gpui_kit::transparent_black());
         }
         t.highlight_theme = std::sync::Arc::new(code);
     });
