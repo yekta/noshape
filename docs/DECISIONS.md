@@ -1002,13 +1002,12 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
   without tangent propagation, may go from Ok to Error (0.4.124 left a picked 8 mm edge sharp; FILLET-TOP-BETWEEN-DRAFTED-WALLS, core). (b) The same pick on the
   other three corners may change its body if the new volume is nearer the exact one than 0.4.124's; a corner where it isn't keeps 0.4.124's result.
   (c) The twelve picks of FILLET-SOCKET-WALL-MAY-REFUSE may take up to 2.5 s longer than 0.4.124 to refuse; 0.4.127 brings that down with the cure.
-- **FILLET-RUNS-ON-UNPICKED-EDGE (lead, 2026-12-31).** Not accepted: draft-pool-hang-2133's and -b184's 1 mm Fillet on the edge (0, 40.228, 21.33) and the small
-  face beside it (1.143, 40.857), propagation off, which 0.4.124 builds right and core-second builds wrong (the round takes the next, unpicked edge too). core-second
-  lands only with the cure. If live rounds that next edge too on the made-up block, the new body is right and this falls away.
+- **FILLET-RUNS-ON-UNPICKED-EDGE (lead, 2026-12-31; settled the same day).** With propagation off, a round also takes the unpicked edge straight across a dip as long as the dip
+  is shallower than the radius, as live does (three made-up blocks, radius swept). core-second does the same and is right; 0.4.124, which stops at the picked piece, was wrong.
 - **FILLET-SECOND-BUILD-COSTS, 0.4.126 (lead, 2026-12-31).** 0.4.126 may ship with the crash cures (f8c3922617 and patch 0059) and without core-second. In that case the
   slower fillet picks named for 0.4.124 and 0.4.125, and draft-pool-hang-2133's 3 mm pick, stay excused in 0.4.126 too, as long as none is slower than in 0.4.125 by the
   usual rule. The refusals allowed for core-second (socket walls, drafted top) don't apply to a build without it.
-- **FILLET-LOW-WALL-MAY-REFUSE (lead, 2026-12-31).** With core-second, six 3 mm Fillet picks on faces lower than two radii may go Ok → Error, because main's body is wrong in all six:
-  neg972-before-mirror faces (8.3461, 20, 10) and (31.6539, 20, 10) (pocket 4 mm high: the picked corners stay sharp over half their height, 36.4 mm³ missing) and
-  cf-transform-pattern face (5.548, -37.5958, 27.5) (rib wall 5 mm high: a fin 1 mm high with a slot behind it), each with and without propagation. These six only. The rib wall
-  has a right body by hand, so it gets a ticket: P1 if live builds it, else P2; the pocket likewise if live builds it.
+- **FILLET-LOW-WALL-MAY-REFUSE (lead, 2026-12-31).** With core-second, 3 mm Fillet picks on faces lower than two radii may go Ok → Error, because main's body is wrong in all of
+  them: neg972-before-mirror faces (8.3461, 20, 10) and (31.6539, 20, 10) and their six mirrored copies (pocket 4 mm high: the picked corners stay sharp over half their height,
+  36.4 mm³ missing) and cf-transform-pattern face (5.548, -37.5958, 27.5) (rib wall 5 mm high: a fin 1 mm high with a slot behind it), each with and without propagation. These
+  only. Tickets FILLET-LOW-RIB-WALL (P1) and FILLET-LOW-POCKET-WALL (P1 if live builds it, else P2).
