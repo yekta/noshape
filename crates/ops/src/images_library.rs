@@ -40,27 +40,7 @@ pub fn load() -> Option<ImagesLibrary> {
 
 /// Reads `folder`'s documents at their latest versions; Types without an image are left out.
 pub fn build(folder: &Path) -> ImagesLibrary {
-    let mut entries: Vec<PathBuf> = std::fs::read_dir(folder).map(|rd| rd.flatten().map(|e| e.path()).collect()).unwrap_or_default();
-    entries.sort();
-    let mut types = Vec::new();
-    for p in entries {
-        let name = p.file_name().unwrap_or_default().to_string_lossy().to_string();
-        if name.starts_with('.') {
-            continue;
-        }
-        if p.is_dir() {
-            let mut docs = Vec::new();
-            crate::forms_library::collect(&p, &mut Vec::new(), &mut docs);
-            let images = docs.iter().filter_map(|(_, d)| document_images(d)).flat_map(|(_, i)| i).collect();
-            types.push(ImageType { name, images });
-        } else if p.extension().is_some_and(|e| e == "noshape")
-            && let Some((name, images)) = document_images(&p)
-        {
-            types.push(ImageType { name, images });
-        }
-    }
-    types.retain(|t| !t.images.is_empty());
-    types.sort_by_cached_key(|t| t.name.to_lowercase());
+    let types = crate::forms_library::types(folder, document_images).into_iter().map(|(name, images)| ImageType { name, images }).collect();
     ImagesLibrary { folder: folder.to_path_buf(), types }
 }
 

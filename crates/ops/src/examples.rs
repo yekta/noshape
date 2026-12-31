@@ -64,6 +64,7 @@ pub const EXAMPLES: &[(&str, &[&str])] = &[
     ("documents_forms_library", &[r##"{}"##]),
     ("documents_frames_library", &[r##"{}"##]),
     ("documents_images_library", &[r##"{}"##]),
+    ("documents_standard_library", &[r##"{}"##, r##"{"search": "spacer large"}"##]),
     ("tab_move_to_document", &[r##"{"tabs": ["Variable Studio 1"], "name": "Shared variables"}"##, r##"{"tabs": ["Part Studio 2"], "document": "/home/ann/noshape/bracket.noshape"}"##]),
     // features
     ("feature_frame_profiles", &[r##"{}"##, r##"{"standard": "ISO", "profile": "Rectangular tube", "size": "30mm x 30mm x 2mm", "rounded": true}"##]),
