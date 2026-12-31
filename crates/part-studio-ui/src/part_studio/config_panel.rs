@@ -1241,13 +1241,15 @@ impl PartStudioView {
         // Live (164): the tables run flush with the pane (the body has 5 px
         // padding), the first header 2 px under the title's underline, and
         // every table ends with the italic "Name" row.
-        let guide = self.ui.var_col_drag.map(|(_, x)| div().absolute().top(noshape_ui::spaced(35.)).bottom_0().left(px(x)).w(noshape_ui::hairline()).bg(noshape_ui::role::text_strong()));
+        let guide = self.ui.var_col_drag.map(|(_, x)| div().absolute().top_0().bottom_0().left(px(x)).w(noshape_ui::hairline()).bg(noshape_ui::role::text_strong()));
         let own = v_flex()
             .id("var-own-table")
             .relative()
             .child(header)
-            .when(!self.ui.var_folded, |d| d.child(columns).children(rows).child(new_row))
-            .children(guide)
+            .when(!self.ui.var_folded, |d| {
+                let grid = v_flex().debug_selector(|| "pvar-grid".into()).relative().child(columns).children(rows).child(new_row).children(guide);
+                d.child(noshape_ui::wide_table("pvar-grid", grid))
+            })
             .on_drop(cx.listener(move |this, d: &VarColDrag, _, cx| {
                 if let Some((c, x)) = this.ui.var_col_drag.take().filter(|x| x.0 == d.0) {
                     crate::ui::set_var_col_width(c, x - 1. - ws[..c].iter().sum::<f32>());
@@ -1874,8 +1876,12 @@ impl PartStudioView {
                     })
                     .collect();
                 let input_name = input.name.clone();
+                let mut grid_rows = v_flex().debug_selector({
+                    let iid = iid.clone();
+                    move || format!("cfg-table-{iid}")
+                });
                 if columns.is_empty() {
-                    section = section.child(h_flex().border_l_1().border_color(grid).map(noshape_ui::table_top).child(head(name_w).relative().child(first).child(crate::ui::col_grip(&table, "name", NAME_W))));
+                    grid_rows = grid_rows.child(h_flex().border_l_1().border_color(grid).map(noshape_ui::table_top).child(head(name_w).relative().child(first).child(crate::ui::col_grip(&table, "name", NAME_W))));
                 } else {
                     let mut groups = h_flex();
                     let mut params = h_flex();
@@ -1890,7 +1896,7 @@ impl PartStudioView {
                         }
                         k += n;
                     }
-                    section = section.child(
+                    grid_rows = grid_rows.child(
                         h_flex()
                             .border_l_1()
                             .border_color(grid)
@@ -2007,7 +2013,7 @@ impl PartStudioView {
                         let value = self.configured_value_cell(*ci, c, rk, active, window, cx);
                         row = row.child(cell(col_ws[q]).map(|d| config_cell_mark(d, &input_name, rname, &col_names[q])).when(active, |d| d.font_weight(noshape_ui::bold())).child(value));
                     }
-                    section = section.child(row);
+                    grid_rows = grid_rows.child(row);
                 }
                 // The italic "Name" row adds a configuration (List).
                 if matches!(input.kind, ConfigInputKind::List { .. }) {
@@ -2038,7 +2044,7 @@ impl PartStudioView {
                     let tab_from = iid.clone();
                     // Live workflow 14: the Name input taking the keys has the blue focus box (#1651b0, 2 px).
                     let focused = st.read(cx).focus_handle(cx).is_focused(window);
-                    section = section.child(
+                    grid_rows = grid_rows.child(
                         h_flex().border_l_1().border_color(grid).child(
                             cell(name_w)
                                 .map(|d| config_cell_mark(d, &input_name, "", "Name"))
@@ -2055,6 +2061,7 @@ impl PartStudioView {
                         ),
                     );
                 }
+                section = section.child(noshape_ui::wide_table(SharedString::from(format!("cfg-table-{iid}")), grid_rows));
                 if columns.is_empty() {
                     // A List's note says how to configure while it is the only input; a Checkbox's, or one beside other
                     // inputs, is the heading alone (live config-checkbox-toggle, cfg46-pin-switch s10).

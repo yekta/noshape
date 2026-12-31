@@ -1578,3 +1578,46 @@ fn where_useds_results_start_under_the_parts_row(cx: &mut TestAppContext) {
     let at = |id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).left();
     assert_eq!(at("wu-results-name"), at("wu-part"));
 }
+
+/// The configuration and variable tables are wider than a narrow panel: as far from its right side as from its left, there
+/// their columns scroll sideways.
+#[gpui::test]
+fn a_wide_table_keeps_its_room_on_both_sides_of_its_panel(cx: &mut TestAppContext) {
+    use crate::part_studio::config_panel::RightPanel;
+    if !in_theme("a_wide_table_keeps_its_room_on_both_sides_of_its_panel") {
+        return;
+    }
+    let names: Vec<String> = (0..20).map(|n| format!("width_{n}")).collect();
+    let (window, view) = studio_with_variables(cx, "wide-tables", &names.iter().map(|n| (n.as_str(), "30 mm")).collect::<Vec<_>>());
+    let list = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let ids: Vec<_> = v.studio(cx).unwrap().features.iter().filter(|f| f.type_id == "assignVariable").map(|f| f.id).take(3).collect();
+            let mut list = String::new();
+            v.edit_config("Configure", cx, |ps| {
+                list = noshape_ops::config::add_input(ps, "List");
+                for n in 0..12 {
+                    noshape_ops::config::add_option(ps, &list, format!("Option {n}"));
+                }
+                for id in ids {
+                    assert!(noshape_ops::config::configure_parameter(ps, id, "lengthValue", &list));
+                }
+            });
+            list
+        })
+    });
+    let configured: &'static str = format!("cfg-table-{list}").leak();
+    let mut cx = VisualTestContext::from_window(window, cx);
+    crate::ui::set_right_panel_w(crate::ui::RIGHT_PANEL_MIN);
+    let form = &noshape_ui::t().form;
+    for (panel, table, names) in [(RightPanel::Configurations, configured, &[][..]), (RightPanel::Variables, "pvar-grid", &["Variable table"][..])] {
+        cx.simulate_resize(size(px(1200.), px(800.)));
+        cx.update(|_, cx| {
+            view.update(cx, |v, cx| {
+                v.right_panel = Some(panel);
+                cx.notify();
+            })
+        });
+        draw(&mut cx, window);
+        noshape_ui_test_support::WideTable { panel: "right-panel", table, row: table, names, room: form.pad, text: form.pad + form.text_inset }.check(&mut cx, table);
+    }
+}

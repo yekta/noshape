@@ -698,3 +698,38 @@ fn the_configuration_panel_is_dragged(cx: &mut TestAppContext) {
     }
     assert!(widths[..2].iter().all(|(room, w)| near(row(*room) - w - noshape_ui::sheet_sides(), 160.)) && near(widths[2].1, widths[1].1), "{widths:?}");
 }
+
+/// A panel's variable table is wider than a narrow panel: as far from its right side as from its left, there its columns
+/// scroll sideways.
+#[gpui::test]
+fn a_panels_table_keeps_its_room_on_both_sides(cx: &mut TestAppContext) {
+    use gpui_kit::{InteractiveElement as _, StatefulInteractiveElement as _};
+    struct Panel(Entity<VariableStudioView>);
+    impl Render for Panel {
+        fn render(&mut self, _: &mut Window, _: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+            let rows = noshape_ui::pane_tables(div().id("rows").size_full().overflow_y_scroll().restrict_scroll_to_axis(), 0.).child(self.0.clone());
+            div().size_full().flex().child(div().debug_selector(|| "panel".into()).w(px(300.)).h_full().child(rows))
+        }
+    }
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_panels_table_keeps_its_room_on_both_sides", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let names: Vec<String> = (0..20).map(|n| format!("width_{n}")).collect();
+    let (_, view) = studio_with(cx, "panel-room", &names.iter().map(|n| (n.as_str(), "LENGTH", "10 mm")).collect::<Vec<_>>());
+    let window = cx.update(|cx| {
+        let (doc, tab) = {
+            let v = view.read(cx);
+            (v.doc.clone(), v.tab)
+        };
+        gpui_kit::open_window(WindowOptions::default(), cx, |window, cx| {
+            let v = cx.new(|cx| VariableStudioView::new_in_panel(doc, tab, tab, window, cx));
+            cx.new(|_| Panel(v))
+        })
+        .unwrap()
+        .0
+    });
+    draw(cx, window);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let form = &noshape_ui::t().form;
+    noshape_ui_test_support::WideTable { panel: "panel", table: "vs-grid", row: "vs-grid", names: &[], room: form.pad, text: form.pad + form.text_inset }.check(&mut cx, "vs-grid");
+}

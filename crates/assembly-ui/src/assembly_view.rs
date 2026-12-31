@@ -7612,7 +7612,7 @@ impl AssemblyView {
                         .text_size(noshape_ui::text_step(13.33))
                         .font_weight(noshape_ui::medium())
                         .text_color(pal.emphasis)
-                        .map(noshape_ui::pane_name)
+                        .map(noshape_ui::boxed_pane_name)
                         .child("Variable table"),
                 ),
             )

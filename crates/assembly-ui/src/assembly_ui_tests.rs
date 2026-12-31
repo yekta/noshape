@@ -9817,6 +9817,7 @@ fn the_boms_top_row_takes_a_second_line_in_a_narrow_panel(cx: &mut TestAppContex
     cx.simulate_resize(size(px(1600.), px(900.)));
     let new_look = noshape_ui::floating();
     let side = if new_look { 12. } else { 6. };
+    let caption_side = if new_look { noshape_ui::text_inset() } else { px(0.) };
     let mut cuts = 0;
     for lang in ["en", "de"] {
         crate::i18n::set_current(lang);
@@ -9853,7 +9854,7 @@ fn the_boms_top_row_takes_a_second_line_in_a_narrow_panel(cx: &mut TestAppContex
             lines_before = lines;
             // A cut caption shows all of it when hovered, a whole one nothing.
             let text = crate::i18n::tr("BOM type:");
-            let whole = px(cx.update(|w, _| crate::ui::text_width(w, &text, f32::from(noshape_ui::text_step(14.))))) + noshape_ui::beside_search() + noshape_ui::spaced(10.);
+            let whole = px(cx.update(|w, _| crate::ui::text_width(w, &text, f32::from(noshape_ui::text_step(14.))))) + caption_side + noshape_ui::spaced(10.);
             let cut = whole > caption.size.width + px(1.);
             assert!(!cut || (lang == "de" && width < 300.), "{at}: {caption:?} holds {whole:?}");
             cuts += u32::from(cut);
@@ -10099,4 +10100,70 @@ fn the_configurations_box_keeps_its_height_and_scrolls(cx: &mut TestAppContext) 
     let dragged = height(cx);
     assert!((dragged - 180.).abs() < 2., "dragged 100 px down: {dragged}");
     assert!(!cx.update(|cx| view.read(cx).ui.cfg_box.overflows()), "all three show");
+}
+
+/// The new look's tables that are wider than their panel: as far from its right side as from its left, there their columns
+/// scroll sideways; names start where every text on the panel does.
+#[gpui::test]
+fn a_wide_table_keeps_its_room_on_both_sides_of_its_panel(cx: &mut TestAppContext) {
+    use noshape_model::assembly::config::{ConfigTarget, param};
+    use noshape_ui_test_support::WideTable;
+    const TEST: &str = "a_wide_table_keeps_its_room_on_both_sides_of_its_panel";
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), TEST, crate::theme::set_dark).is_some() {
+        return;
+    }
+    let path = pattern_document(cx, "wide-tables");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Revolute, w, cx);
+            let (a, b) = (face_connector(v, "Part 2 <1>", false, cx), face_connector(v, "Part 1 <1>", true, cx));
+            v.deliver_connector(a, w, cx);
+            v.deliver_connector(b, w, cx);
+            v.accept_mate(w, cx);
+        });
+    })
+    .unwrap();
+    cx.executor().advance_clock(std::time::Duration::from_millis(100));
+    cx.run_until_parked();
+    let list = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let mate = v.assembly(cx).unwrap().mates.iter().find(|m| m.name == "Revolute 1").expect("Revolute 1").id;
+            v.open_np_driver(mate, cx);
+            v.toggle_np_driver(mate, 0, cx);
+            v.accept_np_driver(cx);
+            let pattern = v.assembly(cx).unwrap().patterns[0].id;
+            let mut list = String::new();
+            v.edit("Rows", cx, |a| {
+                let first = a.named_positions[0].clone();
+                a.named_positions.extend((2..=30).map(|n| noshape_model::assembly::NamedPosition { name: format!("Named position {n}"), key: None, ..first.clone() }));
+                list = noshape_ops::asm_config::add_input(a, "List", Some("Size"));
+                for n in 0..12 {
+                    noshape_ops::asm_config::add_option(a, &list, &format!("Option {n}"));
+                }
+                assert!(noshape_ops::asm_config::configure(a, &list, ConfigTarget::Pattern(pattern), param::DISTANCE));
+            });
+            v.ui.np_count = 30;
+            list
+        })
+    });
+    let configured: &'static str = format!("acfg-table-{list}").leak();
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    crate::ui::set_right_panel_w(crate::ui::RIGHT_PANEL_MIN);
+    let form = &noshape_ui::t().form;
+    for (panel, table, row, names) in [
+        (super::SidePanel::Bom, "bom-columns", "bom-columns", &["Bill of materials", "BOM type:"][..]),
+        (super::SidePanel::Positions, "np-table", "np-table", &["Named positions"][..]),
+        (super::SidePanel::Configurations, configured, configured, &[][..]),
+    ] {
+        cx.simulate_resize(size(px(1200.), px(800.)));
+        cx.update(|_, cx| {
+            view.update(cx, |v, cx| {
+                v.panel = Some(panel);
+                cx.notify();
+            })
+        });
+        draw(&mut cx, window);
+        WideTable { panel: "docked-pane", table, row, names, room: form.pad, text: form.pad + form.text_inset }.check(&mut cx, table);
+    }
 }

@@ -495,11 +495,12 @@ impl AssemblyView {
                 this.bom_more_menu(point(b.origin.x + b.size.width, b.origin.y + b.size.height), window, cx);
             }));
         const CAPTION: &str = "BOM type:";
+        let caption_side = if noshape_ui::floating() { noshape_ui::text_inset() } else { px(0.) };
         let (caption_cut, this) = (self.ui.bom_caption_cut.clone(), view.entity_id());
         let measured = canvas(
             move |b, window, cx| {
                 let text = crate::ui::text_width(window, &crate::i18n::tr(CAPTION), f32::from(noshape_ui::text_step(14.)));
-                let cut = px(text - 0.5) + noshape_ui::beside_search() + noshape_ui::spaced(10.) > b.size.width;
+                let cut = px(text - 0.5) + caption_side + noshape_ui::spaced(10.) > b.size.width;
                 if caption_cut.replace(cut) != cut {
                     // (A notify while drawing asks for no new frame.)
                     cx.defer(move |cx| cx.notify(this));
@@ -534,7 +535,7 @@ impl AssemblyView {
                             .relative()
                             .min_w_0()
                             .truncate()
-                            .pl(noshape_ui::beside_search())
+                            .pl(caption_side)
                             .pr(noshape_ui::spaced(10.))
                             .when(self.ui.bom_caption_cut.get(), |d| d.tooltip(crate::ui::tooltip(CAPTION)))
                             .child(measured.absolute().top_0().left_0().size_full())
@@ -603,7 +604,7 @@ impl AssemblyView {
                     .os_context_menu(menu),
             );
         }
-        let mut table = v_flex().id("bom-table").debug_selector(|| "bom-table".into()).flex_1().min_h_0().items_start().overflow_scroll().track_scroll(&self.ui.bom_scroll).child(head.flex_none());
+        let mut table = v_flex().id("bom-table").debug_selector(|| "bom-table".into()).flex_1().min_h_0().items_start().overflow_scroll().track_scroll(&self.ui.bom_scroll).child(head.flex_none().debug_selector(|| "bom-columns".into()));
         let mut drawn = 0;
         let mut bring: Option<usize> = None;
         for (r, line) in lines.iter().enumerate() {
@@ -775,13 +776,13 @@ impl AssemblyView {
                         .text_size(noshape_ui::text_step(13.33))
                         .font_weight(noshape_ui::medium())
                         .text_color(pal.emphasis)
-                        .map(noshape_ui::pane_name)
+                        .map(noshape_ui::boxed_pane_name)
                         .child("Bill of materials"),
                 ),
             )
             .child(div().pt(noshape_ui::spaced(4.)).child(header))
             // Live: a horizontal scrollbar once the columns are wider than the pane.
-            .child(noshape_ui::pane_tables(table, 0.))
+            .child(noshape_ui::pane_tables(v_flex().flex_1().min_h_0(), 0.).child(table))
             .child(
                 h_flex()
                     .h(noshape_ui::lg(40.))

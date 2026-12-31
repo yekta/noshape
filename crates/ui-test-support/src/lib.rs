@@ -163,6 +163,78 @@ pub fn assert_empty_words_stand_inside(cx: &mut gpui::VisualTestContext, panel: 
     lines.len()
 }
 
+/// A side panel of the new look and the table in it that is wider than it, by their debug selectors.
+pub struct WideTable {
+    pub panel: &'static str,
+    /// Its columns' row, or all of it.
+    pub table: &'static str,
+    /// What goes up as the panel's rows are scrolled.
+    pub row: &'static str,
+    /// The names that start [`WideTable::text`] px in from the panel's side.
+    pub names: &'static [&'static str],
+    /// The room between the table and the panel's sides, and between a name and the left one (the tokens).
+    pub room: f32,
+    pub text: f32,
+}
+
+impl WideTable {
+    /// The table is as far from the panel's right side as from its left and shows nothing beyond; a sideways wheel
+    /// brings its end there, one down still moves the panel's rows (in a window lowered until they don't fit).
+    pub fn check(&self, cx: &mut gpui::VisualTestContext, at: &str) {
+        use gpui::{Modifiers, PaintedItem, Pixels, ScrollDelta, ScrollWheelEvent, point, px, size};
+        let place = |cx: &mut gpui::VisualTestContext, id: &'static str| cx.debug_bounds(id).unwrap_or_else(|| panic!("{at}: {id}"));
+        let near = |a: Pixels, b: f32| (f32::from(a) - b).abs() <= 1.;
+        let drawn = |cx: &mut gpui::VisualTestContext| {
+            cx.update(|w, cx| {
+                w.refresh();
+                w.draw(cx).clear(cx);
+                (w.scrolled_boxes(), w.painted_in_order())
+            })
+        };
+        let width = cx.update(|w, _| w.viewport_size().width);
+        let low = (10..=40).rev().map(|h| px(h as f32 * 20.)).find(|&height| {
+            cx.simulate_resize(size(width, height));
+            drawn(cx);
+            let boxes = drawn(cx).0;
+            let top = place(cx, self.table).top() + px(20.);
+            boxes.iter().any(|(b, most)| most.y > px(30.) && b.top() < top && b.bottom() > top && b.right() > place(cx, self.panel).left())
+        });
+        assert!(low.is_some(), "{at}: its rows fit in every window");
+        let (boxes, painted) = drawn(cx);
+        let (panel, table) = (place(cx, self.panel), place(cx, self.table));
+        assert!(table.right() > panel.right(), "{at}: {table:?} fits in {panel:?}");
+        let over = |b: &gpui::Bounds<Pixels>| b.top() <= table.top() + px(1.) && b.bottom() > table.top() && b.right() > panel.left();
+        let seen = boxes.iter().filter(|(b, most)| most.x > px(0.5) && over(b)).map(|b| b.0).min_by_key(|b| b.size.width);
+        let seen = seen.unwrap_or_else(|| panic!("{at}: {table:?} doesn't scroll sideways in {panel:?}: {boxes:?}"));
+        assert!(near(seen.left() - panel.left(), self.room) && near(panel.right() - seen.right(), self.room), "{at}: the table shows in {seen:?} of {panel:?}, not {} px from both sides", self.room);
+        for name in self.names {
+            let start = painted.iter().find_map(|i| match i {
+                PaintedItem::Text { text, bounds, .. } if text == name && bounds.left() >= panel.left() => Some(bounds.left()),
+                _ => None,
+            });
+            let start = start.unwrap_or_else(|| panic!("{at}: {name} is painted")) - panel.left();
+            assert!(near(start, self.text), "{at}: {name} starts {start:?} in from the panel's side, not {}", self.text);
+        }
+        let on = point(seen.center().x, table.top() + px(10.));
+        let wheel = |cx: &mut gpui::VisualTestContext, x: f32, y: f32| {
+            cx.simulate_mouse_move(on, None, Modifiers::default());
+            cx.simulate_event(ScrollWheelEvent { position: on, delta: ScrollDelta::Pixels(point(px(x), px(y))), ..Default::default() });
+            drawn(cx);
+        };
+        wheel(cx, -5000., 0.);
+        let end = place(cx, self.table);
+        assert!(near(seen.right() - end.right(), 0.), "{at}: scrolled to its end the table ends at {:?}, its box at {:?}", end.right(), seen.right());
+        assert!(near(end.top() - table.top(), 0.), "{at}: a sideways wheel moves the table by {:?}", end.top() - table.top());
+        wheel(cx, 5000., 0.);
+        assert!(near(place(cx, self.table).left() - table.left(), 0.), "{at}: and back");
+        let before = place(cx, self.row).top();
+        wheel(cx, 0., -20.);
+        let up = before - place(cx, self.row).top();
+        assert!(up > px(0.5), "{at}: a wheel down over the table moves its rows by {up:?}");
+        wheel(cx, 0., 5000.);
+    }
+}
+
 /// Every spot across the left edge of `panel`, from 3 px outside its line to 4 px inside, takes the splitter: the edge
 /// follows the pointer from there.
 pub fn assert_edge_is_taken_everywhere(cx: &mut gpui::VisualTestContext, panel: &'static str, draw: impl Fn(&mut gpui::VisualTestContext)) {
