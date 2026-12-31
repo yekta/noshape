@@ -1941,27 +1941,3 @@ fn the_distance_is_on_the_curve_picked_first() {
         assert_eq!(made.constraints_added.iter().find_map(on), Some(picked[0]), "line first: {line_first}");
     }
 }
-
-/// Live (hm1228-sk-ofssplline, -ofsorigbez, -ofssplclosed, -ofsorigloop): a spline picked first has the DISTANCE, the line or
-/// arc beside it is tied to it, and a new value moves both copies as one made there.
-#[test]
-fn the_distance_is_on_a_spline_picked_first() {
-    for name in ["line, spline at 30", "Bezier, line", "spline and line round", "spline, arc"] {
-        let draw = SHAPES.iter().find(|s| s.0 == name).unwrap().1;
-        for side in [1.0, -1.0] {
-            let mut sk = Sketch::new();
-            let mut ids = draw(&mut sk);
-            if !matches!(sk.kind(ids[0]), Some(EntityKind::BSpline | EntityKind::FitSpline)) {
-                ids.reverse();
-            }
-            let made = sk.offset(&ids, side * 3.0 * MM).unwrap();
-            let dim = distance_of(&sk, &made);
-            assert!(matches!(sk.constraint(dim).unwrap().kind, ConstraintKind::Distance { a, .. } if a == ids[0]), "{name} {side}: on another curve");
-            for to in [5.0, 2.0] {
-                assert!(retype(&mut sk, dim, to), "{name} {side}: {to}");
-                let off = off_a_new_one(&sk, &ids, side * to);
-                assert!(off < 2e-7, "{name} {side}: {off:.1e} off at {to}");
-            }
-        }
-    }
-}

@@ -2230,21 +2230,6 @@ impl Sketch {
         }
     }
 
-    /// A spline of a chain `picked` first gets the DISTANCE, every other copy an OFFSET tied to that pair (live2
-    /// hm1228-sk-ofssplline, -ofsorigbez, -ofssplclosed, -ofsorigloop). False when another curve was.
-    pub(crate) fn link_from_spline(&mut self, copies: &[(EntityId, EntityId)], picked: &[EntityId], d: f64, res: &mut EditResult) -> bool {
-        let Some(&(ms, mc)) = picked.iter().find_map(|id| copies.iter().find(|(s, _)| s == id)) else { return false };
-        if !matches!(self.kind(ms), Some(EntityKind::BSpline | EntityKind::FitSpline)) {
-            return false;
-        }
-        self.link_spline_offset(res, ms, mc, d);
-        for &(source, copy) in copies.iter().filter(|c| c.1 != mc) {
-            let side = self.signed_offset(source, copy).map_or(1.0, f64::signum);
-            self.add_c(res, ConstraintKind::OffsetPair { source, copy, master_source: ms, master_copy: mc, side });
-        }
-        true
-    }
-
     /// A spline, conic or ellipse and its spline copy `d` from it: one OFFSET on the pair, then their DISTANCE, which holds the
     /// copy at that offset (the solver's spline offset needs the OFFSET to find the pair).
     fn link_spline_offset(&mut self, res: &mut EditResult, source: EntityId, copy: EntityId, d: f64) {

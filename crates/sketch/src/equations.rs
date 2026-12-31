@@ -2260,10 +2260,6 @@ impl<'a, L: Lookup> Builder<'a, L> {
             if self.sk.copy_follows(source, copy) {
                 return self.held_copy(source, copy, copy);
             }
-            // (A chain's, once the user has cut a copy: as the chain's other splines.)
-            if c.holds_chain() && c.hints.offset_mark.is_some_and(|m| !m.1) {
-                return Ok(());
-            }
             return self.offset_eqs((&[], OffsetRad::Value(v), v), copy, source, side, false, false);
         }
         let (ka, kb) = (self.kind(a)?, self.kind(b)?);
