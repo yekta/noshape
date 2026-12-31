@@ -61,16 +61,6 @@ pub fn display_deflection(shape: &noshape_kernel::Shape, quality: f64, preview: 
     (diag * quality, auto * quality)
 }
 
-/// How far free-form faces and edges may be off in [`display_deflection`]'s angle-based meshes, of the body's size: half a
-/// pixel on a body 2000 across.
-const FREE_OFF: f64 = 1.0 / 4000.0;
-
-/// `shape` meshed at [`display_deflection`]'s `lin` and `ang`.
-fn display_mesh(shape: &noshape_kernel::Shape, lin: f64, ang: f64) -> noshape_kernel::Result<noshape_kernel::Tessellation> {
-    let free_deflection = if angle_display_mesh() { FREE_OFF * lin } else { 0.0 };
-    noshape_kernel::tessellate_with(shape, &noshape_kernel::MeshOptions { linear_deflection: lin, angular_deflection: ang, free_deflection, ..Default::default() })
-}
-
 /// 0: not decided yet, 1: chord based, 2: angle based.
 static DISPLAY_MESH: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
@@ -115,7 +105,7 @@ pub fn keep_shown<T>(items: impl IntoIterator<Item = T>, shown: &[bool]) -> Vec<
 /// best available tessellation".
 pub fn tessellate_shape(shape: &noshape_kernel::Shape, quality: f64) -> Option<MeshBuffers> {
     let (lin, ang) = display_deflection(shape, quality, false);
-    let t = display_mesh(shape, lin, ang).ok()?;
+    let t = noshape_kernel::tessellate(shape, lin, ang, true).ok()?;
     Some(
         MeshBuffers {
             face_ranges: t.faces.iter().map(|f| (f.first_index, f.index_count)).collect(),
@@ -188,7 +178,7 @@ fn tessellate_body(shape: &noshape_kernel::Shape, name: &str, quality: f64, opts
             let (lin, ang) = display_deflection(shape, quality, opts.preview_meshes);
             let tt = std::time::Instant::now();
             // (Under the run's cancel: a newer edit stops a dense face's mesh within its polls.)
-            let mesh = || display_mesh(shape, lin, ang);
+            let mesh = || noshape_kernel::tessellate(shape, lin, ang, true);
             (opts.cancel.as_ref().map_or_else(mesh, |c| c.scope(mesh)), lin, ang, tt.elapsed())
         },
         || shown_vertices(shape),
@@ -840,42 +830,5 @@ mod plane_override_tests {
         assert!(hidden(DatumPlane::Front));
         assert!(!hidden(DatumPlane::Top));
         assert!(!res.display.show_origin);
-    }
-}
-
-#[cfg(test)]
-mod free_form_tests {
-    use super::*;
-    use glam::DVec3;
-    use noshape_kernel::{Plane, bspline_surface_from_grid, point_distances, thicken};
-
-    /// PATCHY-ORGANIC-SURFACES: the display of a waved, thickened sheet, its waves a fraction of its size: no triangle or
-    /// edge a pixel off in a picture 2000 across it, nor turned from the surface so far that light shows it.
-    #[test]
-    fn a_free_form_body_is_drawn_within_a_pixel() {
-        let (nx, ny, step) = (17, 13, 0.004);
-        let heights: Vec<f64> = (0..nx * ny).map(|k| 0.003 * ((k / ny) as f64 * 0.55).sin() + 0.002 * ((k % ny) as f64 * 0.7).cos()).collect();
-        let sheet = bspline_surface_from_grid(&Plane::xy(), 0.0, step, 0.0, step, &heights, nx, ny, 5, 1e-7).unwrap();
-        let body = thicken(&sheet, 0.002, 0.0).unwrap().shape;
-        let size = body.bounding_box(false).unwrap().diagonal();
-        let m = tessellate_shape(&body, 1.0).unwrap();
-        let at = |i: u32| DVec3::from(m.positions[i as usize].map(f64::from));
-        let (mut off, mut turned) = (0f64, Vec::new());
-        for (f, &(first, count)) in body.faces().iter().zip(&m.face_ranges) {
-            for t in m.indices[first as usize..(first + count) as usize].chunks(3) {
-                let [a, b, c] = [at(t[0]), at(t[1]), at(t[2])];
-                let foot = f.project_point((a + b + c) / 3.0).unwrap();
-                off = off.max(foot.distance);
-                turned.push((b - a).cross(c - a).angle_between(f.normal_at_uv(foot.u, foot.v).unwrap()).to_degrees());
-            }
-        }
-        for (e, line) in body.edges().iter().zip(&m.edges) {
-            let middles: Vec<DVec3> = line.windows(2).map(|q| (DVec3::from(q[0].map(f64::from)) + DVec3::from(q[1].map(f64::from))) / 2.0).collect();
-            off = point_distances(&middles, e).unwrap().into_iter().fold(off, f64::max);
-        }
-        turned.sort_by(f64::total_cmp);
-        let most = turned[turned.len() * 99 / 100];
-        let (of_size, triangles) = (off / size, turned.len());
-        assert!(of_size < 1.0 / 2000.0 && most < 1.5, "{triangles} triangles, 1/{:.0} of the size off, turned {most:.2}° (the most {:.2}°)", 1.0 / of_size, turned[triangles - 1]);
     }
 }

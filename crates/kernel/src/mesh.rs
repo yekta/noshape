@@ -93,12 +93,12 @@ impl Tessellation {
     pub fn welded_positions(&self) -> (Vec<[f32; 3]>, Vec<u32>) {
         let mut at: std::collections::HashMap<[u32; 3], u32> = std::collections::HashMap::new();
         let mut positions = Vec::new();
-        let noise = self.noise();
         let remap = self
             .positions
             .iter()
             .map(|p| {
-                let key = p.map(|c| if c.abs() <= noise { 0 } else { c.to_bits() });
+                // +0.0 makes -0.0 and 0.0 one key.
+                let key = p.map(|c| (c + 0.0).to_bits());
                 *at.entry(key).or_insert_with(|| {
                     positions.push(*p);
                     positions.len() as u32 - 1
@@ -106,11 +106,6 @@ impl Tessellation {
             })
             .collect();
         (positions, remap)
-    }
-
-    /// A coordinate up to this is 0: a round's end comes back at radius * sin(2 pi), beside its start at 0.
-    pub(crate) fn noise(&self) -> f32 {
-        self.positions.iter().flatten().fold(0f32, |m, c| m.max(c.abs())) * f32::EPSILON
     }
 
     /// The triangles over [`Self::welded_positions`]'s vertices, those that
@@ -144,15 +139,11 @@ pub struct MeshOptions {
     /// The shortest edge segment (model units; 0: none): an STL's Minimum facet width.
     #[serde(default)]
     pub min_size: f64,
-    /// `linear_deflection` of the free-form faces and edges (a B-spline's; 0: as the others). The display draws a circle
-    /// by the angle alone, at any size; a large gentle bend would show its facets.
-    #[serde(default)]
-    pub free_deflection: f64,
 }
 
 impl Default for MeshOptions {
     fn default() -> Self {
-        MeshOptions { linear_deflection: 0.1, angular_deflection: 0.5, relative: false, parallel: true, exact: false, min_size: 0.0, free_deflection: 0.0 }
+        MeshOptions { linear_deflection: 0.1, angular_deflection: 0.5, relative: false, parallel: true, exact: false, min_size: 0.0 }
     }
 }
 
@@ -173,7 +164,7 @@ pub fn mesh_cache_faces(linear_deflection: f64, angular_deflection: f64) -> usiz
 pub fn tessellate(shape: &Shape, linear_deflection: f64, angular_deflection: f64, parallel: bool) -> Result<Tessellation> {
     tessellate_with(
         shape,
-        &MeshOptions { linear_deflection, angular_deflection, relative: false, parallel, exact: false, min_size: 0.0, free_deflection: 0.0 },
+        &MeshOptions { linear_deflection, angular_deflection, relative: false, parallel, exact: false, min_size: 0.0 },
     )
 }
 
@@ -189,69 +180,25 @@ pub fn tessellate_with(shape: &Shape, o: &MeshOptions) -> Result<Tessellation> {
 /// without area, opening its edges: lead 11-08 P1, c2-hunting-knife, learning-center-michael); the faces a mesher
 /// folded re-triangulated (a pole's pinched triangles dropped first), then a triangle wound against its neighbours turned.
 pub fn tessellate_closed(shape: &Shape, linear_deflection: f64, angular_deflection: f64) -> Result<Tessellation> {
-    let mut t = tessellate_raw(shape, &MeshOptions { linear_deflection, angular_deflection, relative: false, parallel: true, exact: false, min_size: 0.0, free_deflection: 0.0 })?;
-    let weld = crate::mesh_repair::weld(&t);
-    crate::mesh_repair::drop_pinched_triangles(&mut t, &weld);
-    crate::mesh_repair::drop_pairs_by(&mut t, &weld);
-    crate::mesh_repair::repair_folded_by(shape, &mut t, &weld);
-    crate::mesh_repair::orient_by(&mut t, &weld);
+    let mut t = tessellate_raw(shape, &MeshOptions { linear_deflection, angular_deflection, relative: false, parallel: true, exact: false, min_size: 0.0 })?;
+    crate::mesh_repair::drop_pinched_triangles(&mut t);
+    crate::mesh_repair::drop_cancelling_pairs(&mut t);
+    crate::mesh_repair::repair_folded_faces(shape, &mut t);
+    crate::mesh_repair::orient_by_neighbours(&mut t);
     Ok(t)
 }
 
 /// An export mesh at Onshape's facet tolerances (the STL presets, live 2319: deflections under a micrometre in a file
-/// in metres): as [`tessellate_closed`], by BRepMesh on a copy 1000× up (OCCT's precision and the shape's own
+/// in metres): as [`tessellate_closed`], by BRepMesh alone on a copy 1000× up (OCCT's precision and the shape's own
 /// tolerances sit at 1e-7 m), then back to size. `min_size`: the shortest edge segment (an STL's Minimum facet width).
 pub fn tessellate_export(shape: &Shape, linear_deflection: f64, angular_deflection: f64, min_size: f64) -> Result<Tessellation> {
     const UP: f64 = 1000.0;
     let big = shape.transformed(&crate::Transform::Scale { center: glam::DVec3::ZERO, factor: UP })?;
-    let mut t = tessellate_raw(&big, &MeshOptions { linear_deflection: linear_deflection * UP, angular_deflection, relative: false, parallel: true, exact: true, min_size: min_size * UP, free_deflection: 0.0 })?;
-    // (`linear_deflection` is twice the chord tolerance asked for.)
-    // (Whether any was cut: the nodes are others then.)
-    let within = |shape: &Shape, t: &mut Tessellation, up: f64, these: Option<&[usize]>| crate::mesh_repair::cut_strays(shape, t, linear_deflection / 2.0 * up, these) > 0;
-    let mut weld = crate::mesh_repair::weld(&t);
-    crate::mesh_repair::drop_pinched_triangles(&mut t, &weld);
-    // (Before the pairs: over a thin round's end a triangle lies on the next face's, and without both the end is flat.)
-    if within(&big, &mut t, UP, None) {
-        weld = crate::mesh_repair::weld(&t);
-    }
-    crate::mesh_repair::drop_pairs_by(&mut t, &weld);
-    let folded = crate::mesh_repair::repair_folded_by(&big, &mut t, &weld);
-    if within(&big, &mut t, UP, Some(&folded)) {
-        weld = crate::mesh_repair::weld(&t);
-    }
-    crate::mesh_repair::orient_by(&mut t, &weld);
-    // BRepMesh leaves a face it can't triangulate out, or part of it (a closed B-spline wall, a slit narrower than its
-    // steps), or cuts a narrow one short (a fillet's end, a seventh of it): by the display's mesher then.
-    let open = crate::mesh_repair::open_sides_by(&t, &weld);
-    let mut wrong = Vec::new();
-    if open == 0 {
-        // (Its own area may be what is off, trims that leave the surface: so the face meshed alone tells.)
-        let faces = shape.faces();
-        for fi in crate::mesh_repair::areas_off(shape, &t, UP, linear_deflection / 2.0) {
-            let alone = second(tessellate_closed(&faces[fi], linear_deflection, angular_deflection))?;
-            wrong.extend(alone.filter(|alone| alone.rust_faces == 1).map(|alone| (fi, alone)));
-        }
-        let differs = |t: &Tessellation, (fi, alone): &(usize, Tessellation)| crate::mesh_repair::area_differs((t, *fi), UP * UP, (alone, 0));
-        wrong.retain(|face| differs(&t, face));
-        // (A sliver's triangles folded over: again from its own nodes, the rest of the part as it is.)
-        let these: Vec<usize> = wrong.iter().map(|(fi, _)| *fi).collect();
-        let redone = crate::mesh_repair::redo_faces(&big, &mut t, &these, &weld);
-        if !redone.is_empty() {
-            if within(&big, &mut t, UP, Some(&redone)) {
-                weld = crate::mesh_repair::weld(&t);
-            }
-            crate::mesh_repair::orient_by(&mut t, &weld);
-            wrong.retain(|face| differs(&t, face));
-        }
-    }
-    if let Some(mut ours) = if open > 0 || !wrong.is_empty() { second(tessellate_closed(shape, linear_deflection, angular_deflection))? } else { None } {
-        let ours_open = crate::mesh_repair::open_sides(&ours);
-        let short = || ours.rust_faces == ours.faces.len() && crate::mesh_repair::areas_differ(&t, UP * UP, &ours);
-        if ours_open < open || (ours_open == open && short()) {
-            within(shape, &mut ours, 1.0, None);
-            return Ok(ours);
-        }
-    }
+    let mut t = tessellate_raw(&big, &MeshOptions { linear_deflection: linear_deflection * UP, angular_deflection, relative: false, parallel: true, exact: true, min_size: min_size * UP })?;
+    crate::mesh_repair::drop_pinched_triangles(&mut t);
+    crate::mesh_repair::drop_cancelling_pairs(&mut t);
+    crate::mesh_repair::repair_folded_faces(&big, &mut t);
+    crate::mesh_repair::orient_by_neighbours(&mut t);
     // (Divided in f64: the f32 a mesh at size would have, 20.0 → 0.02 exactly as written.)
     for p in t.positions.iter_mut().chain(t.edge_points.iter_mut()).chain(t.vertices.iter_mut()) {
         for c in p.iter_mut() {
@@ -265,7 +212,7 @@ fn tessellate_raw(shape: &Shape, o: &MeshOptions) -> Result<Tessellation> {
     if shape.is_null() {
         return Err(KernelError::invalid("cannot tessellate a null shape"));
     }
-    let m = ck(ffi::mesh_prepare(shape.raw(), o.linear_deflection, o.angular_deflection, o.relative, o.parallel, o.exact, o.min_size, o.free_deflection))?;
+    let m = ck(ffi::mesh_prepare(shape.raw(), o.linear_deflection, o.angular_deflection, o.relative, o.parallel, o.exact, o.min_size))?;
     let mr = m.as_ref().ok_or_else(|| KernelError::Occt("mesh_prepare returned null".into()))?;
     let c = ck(ffi::mesh_counts(mr))?;
     let mut t = Tessellation {
@@ -353,25 +300,4 @@ pub fn tidy_triangles(t: &mut Tessellation) -> (usize, usize) {
     }
     t.indices = out;
     (turned, dropped)
-}
-
-/// A second mesh, made to do better than one there is: none when it failed or took too long, unless it was cancelled.
-fn second(mesh: Result<Tessellation>) -> Result<Option<Tessellation>> {
-    match mesh {
-        Err(KernelError::OperationFailed(why)) if why.contains("cancelled") => Err(KernelError::OperationFailed(why)),
-        mesh => Ok(mesh.ok()),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_second_mesh_that_fails_leaves_the_first() {
-        let failed = |why: &str| second(Err(KernelError::OperationFailed(why.into())));
-        assert!(matches!(failed("the display mesh took too long"), Ok(None)));
-        assert!(matches!(second(Ok(Tessellation::default())), Ok(Some(_))));
-        assert!(failed("cancelled").is_err(), "a cancelled export stops");
-    }
 }

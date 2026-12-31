@@ -9,15 +9,12 @@
 #include <Geom_BSplineCurve.hxx>
 #include <Geom_BSplineSurface.hxx>
 #include <Geom_BezierCurve.hxx>
-#include <Geom_OffsetSurface.hxx>
 #include <Geom_SurfaceOfLinearExtrusion.hxx>
 #include <Geom_SurfaceOfRevolution.hxx>
 #include <Precision.hxx>
 #include <gp_Ax3.hxx>
 #include <gp_Circ.hxx>
 #include <Geom_Ellipse.hxx>
-#include <Geom_Hyperbola.hxx>
-#include <Geom_Parabola.hxx>
 #include <GeomConvert.hxx>
 #include <BRepTools.hxx>
 #include <NCollection_Array2.hxx>
@@ -55,13 +52,9 @@ occ::handle<Geom_Curve> basis(occ::handle<Geom_Curve> c)
   {
     const occ::handle<Geom_TrimmedCurve> t = occ::down_cast<Geom_TrimmedCurve>(c);
     if (t.IsNull())
-      break;
+      return c;
     c = t->BasisCurve();
   }
-  // (A Bezier curve as the B-spline it is, with its own parameters.)
-  if (const occ::handle<Geom_BezierCurve> b = occ::down_cast<Geom_BezierCurve>(c); !b.IsNull())
-    return GeomConvert::CurveToBSplineCurve(b);
-  return c;
 }
 
 // The input of `brep_mesh` (its slices).
@@ -380,9 +373,9 @@ bool rust_mesh_on()
   return on && brep_mesh_on();
 }
 
-int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeIMap& vertices, const std::vector<char>& fresh, double lin, double ang, double free_lin,
+int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeIMap& vertices, const std::vector<char>& fresh, double lin, double ang,
                     bool parallel, std::vector<char>& taken, std::vector<RustFace>& meshes, std::vector<std::vector<std::array<float, 3>>>& polys,
-                    EdgeNodesOf& nodes_of, const std::function<void(bool)>& unlocked)
+                    const std::function<void(bool)>& unlocked)
 {
   const KernelTimer timer("mesh.rust");
   auto              lap = std::make_unique<KernelTimer>("mesh.rust.in");
@@ -394,19 +387,14 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
   for (int i = 1; i <= vertices.Extent(); ++i)
     push3(in.vertices, BRep_Tool::Pnt(TopoDS::Vertex(vertices(i))).XYZ());
   // Edges: kind (0 line, 1 circle, 3 another curve or none), centre, normal, x direction, radius, parameter
-  // range (13 numbers); 6 an ellipse, 7 a hyperbola: centre, major and minor axis vectors, parameter range; 8 a
-  // parabola: vertex, x and y directions, focal length, parameter range; start and end vertex. Each edge's own slots,
-  // read in parallel (OCCT's pool, as BRepMesh's InParallel under the same lock).
+  // range (13 numbers); 6 an ellipse: centre, major and minor axis vectors, parameter range; start and end vertex. Each edge's own slots, read in parallel (OCCT's pool, as
+  // BRepMesh's InParallel under the same lock).
   sub = std::make_unique<KernelTimer>("mesh.rust.in.edges");
   const int ne = edges.Extent();
-  in.edges.assign(3 * (size_t)ne, 0);
-  // (The third number of each: the first edge of its shape, a pattern's copies' own.)
-  std::unordered_map<const void*, uint32_t> firsts;
-  for (int i = 1; i <= ne; ++i)
-    in.edges[3 * (size_t)(i - 1) + 2] = firsts.try_emplace(edges(i).TShape().get(), (uint32_t)(i - 1)).first->second;
+  in.edges.assign(2 * (size_t)ne, 0);
   in.curves.assign(13 * (size_t)ne, 0.0);
   in_chunks(ne, parallel, [&](int i) {
-    uint32_t*         ev = &in.edges[3 * (size_t)(i - 1)];
+    uint32_t*         ev = &in.edges[2 * (size_t)(i - 1)];
     double*           cv = &in.curves[13 * (size_t)(i - 1)];
     const TopoDS_Edge e  = TopoDS::Edge(edges(i).Oriented(TopAbs_FORWARD));
     TopoDS_Vertex     v1, v2;
@@ -443,23 +431,6 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
       put3(cv + 1, g.Location().XYZ());
       put3(cv + 4, g.XAxis().Direction().XYZ() * g.MajorRadius());
       put3(cv + 7, g.YAxis().Direction().XYZ() * g.MinorRadius());
-    }
-    else if (const occ::handle<Geom_Hyperbola> hy = bc.IsNull() ? occ::handle<Geom_Hyperbola>() : occ::down_cast<Geom_Hyperbola>(bc); !hy.IsNull())
-    {
-      const gp_Hypr g = hy->Hypr().Transformed(loc.Transformation());
-      cv[0]           = 7;
-      put3(cv + 1, g.Location().XYZ());
-      put3(cv + 4, g.XAxis().Direction().XYZ() * g.MajorRadius());
-      put3(cv + 7, g.YAxis().Direction().XYZ() * g.MinorRadius());
-    }
-    else if (const occ::handle<Geom_Parabola> pa = bc.IsNull() ? occ::handle<Geom_Parabola>() : occ::down_cast<Geom_Parabola>(bc); !pa.IsNull())
-    {
-      const gp_Parab g = pa->Parab().Transformed(loc.Transformation());
-      cv[0]            = 8;
-      put3(cv + 1, g.Location().XYZ());
-      put3(cv + 4, g.XAxis().Direction().XYZ());
-      put3(cv + 7, g.YAxis().Direction().XYZ());
-      cv[10] = g.Focal();
     }
     else if (!bc.IsNull() && !occ::down_cast<Geom_BSplineCurve>(bc).IsNull())
       cv[0] = 5; // a B-spline: flattened below, in turn
@@ -507,7 +478,6 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
     // A B-spline face's: each use's edge on it (BRepMesh's own fallback has its own).
     std::vector<occ::handle<Geom2d_BSplineCurve>> pcurves;
     occ::handle<Geom_BSplineSurface>              nurbs;
-    double                                        moved = 0; // how far the face lies from it, along its normal
     occ::handle<Geom_BSplineCurve>                revolved; // a surface of revolution's curve
   };
   std::vector<FaceIn> read(face_of.size());
@@ -525,22 +495,14 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
     const occ::handle<Geom_ConicalSurface>     con = mf ? occ::handle<Geom_ConicalSurface>() : occ::down_cast<Geom_ConicalSurface>(s);
     const occ::handle<Geom_ToroidalSurface>    tor = mf ? occ::handle<Geom_ToroidalSurface>() : occ::down_cast<Geom_ToroidalSurface>(s);
     const occ::handle<Geom_SphericalSurface>   sph = mf ? occ::handle<Geom_SphericalSurface>() : occ::down_cast<Geom_SphericalSurface>(s);
-    const occ::handle<Geom_OffsetSurface>      off = mf ? occ::handle<Geom_OffsetSurface>() : occ::down_cast<Geom_OffsetSurface>(s);
-    const occ::handle<Geom_BSplineSurface>     bss = mf ? occ::handle<Geom_BSplineSurface>() : bspline_of(off.IsNull() ? s : off->BasisSurface(), f);
+    const occ::handle<Geom_BSplineSurface>     bss = mf ? occ::handle<Geom_BSplineSurface>() : bspline_of(s, f);
     r.nurbs                                        = bss;
-    if (!off.IsNull()) // (A mirrored place's scale is negative, and turns the normal.)
-      r.moved = off->Offset() * loc.Transformation().ScaleFactor();
     gp_Ax1                                     rev_axis;
     gp_Ax3                                     rtor_frame;
     double                                     rtor_major = 0, rtor_minor = 0;
     const bool rtor = !mf && tor.IsNull() && bss.IsNull() && revolution_torus(s, rtor_frame, rtor_major, rtor_minor);
     if (!mf && bss.IsNull() && !rtor)
-    {
-      occ::handle<Geom_Surface> of = off.IsNull() ? s : off->BasisSurface();
-      while (const occ::handle<Geom_RectangularTrimmedSurface> t = occ::down_cast<Geom_RectangularTrimmedSurface>(of))
-        of = t->BasisSurface();
-      r.revolved = revolved_curve(of, rev_axis);
-    }
+      r.revolved = revolved_curve(s, rev_axis);
     bool ok = (!pl.IsNull() || !cyl.IsNull() || !con.IsNull() || !tor.IsNull() || rtor || !sph.IsNull() || ((!bss.IsNull() || !r.revolved.IsNull()) && bspline_faces_on())) && (f.Orientation() == TopAbs_FORWARD || f.Orientation() == TopAbs_REVERSED);
     // Its loops, meshed here or not (a face BRepMesh meshes tells which edges it splits its own way).
     for (TopoDS_Iterator wi(f); wi.More(); wi.Next())
@@ -604,20 +566,14 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
       sv[12] = a.Direct() ? 1.0 : 0.0;
     }
     else if (ok && !bss.IsNull())
-    {
-      sv[0] = off.IsNull() ? 5 : 7; // a B-spline: flattened below, in turn (sv[1]: where in in.nurbs)
-      sv[2] = r.moved;
-    }
+      sv[0] = 5; // a B-spline: flattened below, in turn (sv[1]: where in in.nurbs)
     else if (ok && !r.revolved.IsNull())
     {
-      // A surface of revolution: its curve flattened below (sv[1]), the axis' origin and direction, how far beside it.
+      // A surface of revolution: its curve flattened below (sv[1]), the axis' origin and direction.
       const gp_Ax1 a = rev_axis.Transformed(loc.Transformation());
       sv[0]          = 6;
       put3(sv + 2, a.Location().XYZ());
       put3(sv + 5, a.Direction().XYZ());
-      sv[8] = std::abs(r.moved); // (Mirrored, it turns the other way round, and its normal with it.)
-      if (!off.IsNull() && off->Offset() < 0.0)
-        sv[8] = -sv[8];
     }
     else if (ok)
     {
@@ -650,7 +606,7 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
         r.surface[0] = 255;
   }
   for (size_t j = 0; j < read.size(); ++j)
-    if (read[j].surface[0] == 5 || read[j].surface[0] == 7)
+    if (read[j].surface[0] == 5)
     {
       TopLoc_Location loc;
       BRep_Tool::Surface(TopoDS::Face(faces(face_of[j])), loc);
@@ -669,7 +625,7 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
     const uint32_t u0 = (uint32_t)in.uses.size();
     in.uses.insert(in.uses.end(), r.uses.begin(), r.uses.end());
     for (size_t k = 0; k < r.uses.size(); ++k)
-      in.pcurves.push_back(r.surface[0] >= 5 && r.surface[0] <= 7 && k < r.pcurves.size() && !r.pcurves[k].IsNull() ? push_pcurve(in.nurbs, r.pcurves[k]) : -1.0);
+      in.pcurves.push_back((r.surface[0] == 5 || r.surface[0] == 6) && k < r.pcurves.size() && !r.pcurves[k].IsNull() ? push_pcurve(in.nurbs, r.pcurves[k]) : -1.0);
     for (const uint32_t e : r.loop_ends)
       in.loop_uses.push_back(u0 + e);
     in.surfaces.insert(in.surfaces.end(), r.surface.begin(), r.surface.end());
@@ -684,7 +640,7 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
   auto u32s = [](const std::vector<uint32_t>& v) { return rust::Slice<const uint32_t>(v.data(), v.size()); };
   if (unlocked)
     unlocked(true);
-  const bool meshed = brep_mesh(f64s(in.vertices), u32s(in.edges), f64s(in.curves), f64s(in.surfaces), f64s(in.nurbs), u32s(in.face_loops), u32s(in.loop_uses), u32s(in.uses), f64s(in.pcurves), in.linear, in.angular, free_lin, *out);
+  const bool meshed = brep_mesh(f64s(in.vertices), u32s(in.edges), f64s(in.curves), f64s(in.surfaces), f64s(in.nurbs), u32s(in.face_loops), u32s(in.loop_uses), u32s(in.uses), f64s(in.pcurves), in.linear, in.angular, *out);
   if (unlocked)
     unlocked(false);
   // (Cancelled: its faces declined, not left to BRepMesh.)
@@ -727,7 +683,6 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
     int      face = 0; // 0: none
     size_t   at   = 0; // its count in out.use_nodes
     uint32_t base = 0; // the first face's first node
-    uint32_t edge = 0; // the first face's edge (0-based)
   };
   std::vector<PolyFrom> from((size_t)edges.Extent());
   std::vector<int>      ks;
@@ -763,13 +718,11 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
         for (TopoDS_Iterator ei(wi.Value()); ei.More(); ei.Next())
           if (ei.Value().Orientation() != TopAbs_INTERNAL)
             ks.push_back(edges.FindIndex(ei.Value()));
-    uint32_t use = in.loop_uses[in.face_loops[j0]];
     for (const int k : ks)
     {
-      const uint32_t own = in.uses[use++] >> 1;
       // (A face meshed in place before a moved instance: its nodes are the edge's own.)
       if (k > 0 && (from[(size_t)k - 1].face == 0 || (meshes[(size_t)from[(size_t)k - 1].face].moved && !moved)))
-        from[(size_t)k - 1] = {i, at, nbase, own};
+        from[(size_t)k - 1] = {i, at, nbase};
       if (moved && k > 0)
         instance_uses.emplace_back(i, k, at);
       at += 1 + use_nodes[at];
@@ -811,29 +764,6 @@ int rust_mesh_faces(const ShapeIMap& faces, const ShapeIMap& edges, const ShapeI
       poly.push_back({(float)p.X(), (float)p.Y(), (float)p.Z()});
     }
   });
-  std::vector<std::pair<bool, gp_Trsf>> to((size_t)faces.Extent() + 1);
-  for (int i = 1; i <= faces.Extent(); ++i)
-    if (taken[(size_t)i])
-      to[(size_t)i] = {meshes[(size_t)i].moved, meshes[(size_t)i].to};
-  nodes_of = [out, from = std::move(from), to = std::move(to)](int k) {
-    EdgeNodes       r;
-    const PolyFrom& pf = from[(size_t)k - 1];
-    if (pf.face == 0)
-      return r;
-    const uint32_t count = out->use_nodes[pf.at], p0 = out->edge_params[pf.edge];
-    if (out->edge_params[pf.edge + 1] - p0 != count)
-      return r;
-    for (uint32_t c = 0; c < count; ++c)
-    {
-      const size_t node = 3 * (size_t)(pf.base + out->use_nodes[pf.at + 1 + c]);
-      gp_Pnt       p(out->nodes[node], out->nodes[node + 1], out->nodes[node + 2]);
-      if (to[(size_t)pf.face].first)
-        p.Transform(to[(size_t)pf.face].second);
-      r.points.push_back(p);
-      r.params.push_back(out->params[p0 + c]);
-    }
-    return r;
-  };
   return n;
 }
 
