@@ -218,21 +218,20 @@ pub(super) fn add_input(ctx: &mut Ctx, a: &Args) -> Result<crate::registry::OpOu
     }
     let checked = a.bool_or("default", true)?;
     let value = a.get("value").map(|v| text(v, "value")).transpose()?;
-    if a.get("range").is_some() {
-        return Err(OpError::param("range", "assembly configuration variables have no range"));
-    }
+    let range = super::range_arg(a)?;
     edit(od, tab, config::ADD_INPUT, |x| {
         let id = asm_config::add_input(x, label, name.as_deref());
         if let Some(ConfigInputKind::Checkbox { default }) = x.configuration.inputs.iter_mut().find(|i| i.id == id).map(|i| &mut i.kind) {
             *default = checked;
         }
         if kind == "variable"
-            && let Some(ConfigInputKind::Variable { kind: k, default, .. }) = x.configuration.inputs.iter_mut().find(|i| i.id == id).map(|i| &mut i.kind)
+            && let Some(ConfigInputKind::Variable { kind: k, default, min, max }) = x.configuration.inputs.iter_mut().find(|i| i.id == id).map(|i| &mut i.kind)
         {
             *k = vkind;
             if let Some(v) = &value {
                 *default = ExprValue::new(v.clone());
             }
+            (*min, *max) = range.clone().unzip();
         }
         Ok(json!({ "input": id }))
     })
@@ -241,8 +240,9 @@ pub(super) fn add_input(ctx: &mut Ctx, a: &Args) -> Result<crate::registry::OpOu
 pub(super) fn edit_input(ctx: &mut Ctx, a: &Args) -> Result<crate::registry::OpOutput, OpError> {
     let (od, tab) = target(ctx, a)?;
     let id = find_input(asm(od, tab), a.str("input")?, "input")?;
-    if a.get("range").is_some() {
-        return Err(OpError::param("range", "assembly configuration variables have no range"));
+    let range = super::range_arg(a)?;
+    if range.is_some() && a.get("value").is_none() {
+        return Err(OpError::param("range", "give `value` with `range`"));
     }
     let mut out = None;
     if let Some(n) = a.opt_str("name")? {
@@ -255,7 +255,7 @@ pub(super) fn edit_input(ctx: &mut Ctx, a: &Args) -> Result<crate::registry::OpO
     if let Some(v) = a.get("value") {
         let v = text(v, "value")?;
         out = Some(edit(od, tab, config::EDIT_VARIABLE_INPUT, |x| {
-            asm_config::set_variable_default(x, &id, &v);
+            config::edit_variable_input(&mut x.configuration.inputs, &id, ExprValue::new(v), range);
             Ok(json!({ "input": id }))
         })?);
     }

@@ -8230,6 +8230,33 @@ fn assembly_configurations() {
     assert_eq!(l["configured"][0]["param"], "suppressed", "{l}");
 }
 
+/// An assembly's configuration variable has a range, as its "Variable input" dialog gives it (live
+/// hm1230-asm-cfgvarbox4), and is named by its id; Edit definition… changes both.
+#[test]
+fn an_assemblys_configuration_variable_has_a_range() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "asm-config-range.noshape");
+    let tab = "Assembly 1";
+    let input = |ctx: &mut Ctx, at: usize| call(ctx, "config_list", json!({ "tab": tab }))["inputs"][at].clone();
+    let v = call(&mut ctx, "config_add_input", json!({ "tab": tab, "kind": "variable", "name": "Height", "value": "1 mm", "range": ["0 mm", "50 mm"] }));
+    assert_eq!(v["input"], "Height", "{v}");
+    let i = input(&mut ctx, 0);
+    assert_eq!((&i["default"], &i["range"]), (&json!("1 mm"), &json!(["0 mm", "50 mm"])), "{i}");
+    let e = try_call(&mut ctx, "config_activate", json!({ "tab": tab, "values": { "Height": "60 mm" } }));
+    assert!(e.is_err(), "over the maximum: {e:?}");
+    let e = try_call(&mut ctx, "config_edit_input", json!({ "tab": tab, "input": "Height", "range": ["0 mm", "80 mm"] })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("range"));
+    call(&mut ctx, "config_edit_input", json!({ "tab": tab, "input": "Height", "value": "2 mm", "range": ["0 mm", "80 mm"] }));
+    let i = input(&mut ctx, 0);
+    assert_eq!((&i["default"], &i["range"]), (&json!("2 mm"), &json!(["0 mm", "80 mm"])), "{i}");
+    call(&mut ctx, "config_activate", json!({ "tab": tab, "values": { "Height": "60 mm" } }));
+    // The value alone keeps the range.
+    call(&mut ctx, "config_edit_input", json!({ "tab": tab, "input": "Height", "value": "3 mm" }));
+    assert_eq!(input(&mut ctx, 0)["range"], json!(["0 mm", "80 mm"]));
+    let c = call(&mut ctx, "config_add_input", json!({ "tab": tab, "kind": "checkbox", "name": "With lid" }));
+    assert_eq!(c["input"], "With_lid", "{c}");
+}
+
 /// The assembly Configuration panel's row menu (live workflow 24, as the Part Studio's): Duplicate row ("Copy of Lite"
 /// right below it, with its configured values), Set as default, Move up.
 #[test]

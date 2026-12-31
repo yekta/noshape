@@ -452,10 +452,7 @@ fn add_input(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
                 Some(v) => text(v, "value")?,
                 None => "10 mm".to_string(),
             };
-            let range = match a.opt_array("range")? {
-                Some(r) => Some((text(&r[0], "range")?, text(&r[1], "range")?)),
-                None => None,
-            };
+            let range = range_arg(a)?.map(|(lo, hi)| (lo.text, hi.text));
             edit(od, tab, config::ADD_VARIABLE_INPUT, |ps| Ok(json!({ "input": config::add_variable_input(ps, name.trim_start_matches('#'), &vk, &value, range) })))
         }
         "checkbox" => {
@@ -477,6 +474,12 @@ fn add_input(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     }
 }
 
+/// `range`: [min, max] of a configuration variable.
+fn range_arg(a: &Args) -> Result<Option<(noshape_units::ExprValue, noshape_units::ExprValue)>, OpError> {
+    let Some(r) = a.opt_array("range")? else { return Ok(None) };
+    Ok(Some((noshape_units::ExprValue::new(text(&r[0], "range")?), noshape_units::ExprValue::new(text(&r[1], "range")?))))
+}
+
 fn edit_input(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     if vs::is_vs(ctx, a)? {
         return vs::edit_input(ctx, a);
@@ -496,14 +499,11 @@ fn edit_input(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     }
     if let Some(v) = a.get("value") {
         let v = text(v, "value")?;
-        let range = match a.opt_array("range")? {
-            Some(r) => Some((noshape_units::ExprValue::new(text(&r[0], "range")?), noshape_units::ExprValue::new(text(&r[1], "range")?))),
-            None => None,
-        };
+        let range = range_arg(a)?;
         out = Some(edit(od, tab, config::EDIT_VARIABLE_INPUT, |ps| {
             // The panel's default cell, or the Variable dialog with a range.
             match range {
-                Some(r) => config::edit_variable_input(ps, &id, noshape_units::ExprValue::new(v), Some(r)),
+                Some(r) => config::edit_variable_input(&mut ps.configuration.inputs, &id, noshape_units::ExprValue::new(v), Some(r)),
                 None => config::set_variable_default(ps, &id, v),
             }
             Ok(json!({ "input": id }))

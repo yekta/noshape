@@ -54,14 +54,17 @@ pub fn add_input(ps: &mut PartStudio, label: &str) -> String {
     id
 }
 
-/// Live's Checkbox create dialog (CONFIG-INPUT-ID, live 10-27): a required
-/// Name, its FeatureScript id made from it ("My flag" → `My_flag`), and
-/// Default (checked when the dialog opens). Returns its id.
-pub fn add_checkbox_input(ps: &mut PartStudio, name: &str, default: bool) -> String {
-    let taken: Vec<String> = ps.configuration.inputs.iter().map(|i| i.id.clone()).collect();
+/// The "Variable input" and "Checkbox input" dialogs' new input, in a Part Studio or an assembly: its FeatureScript id
+/// is made from its name ("My flag" → `My_flag`; live 10-27, 2458). Returns its id.
+pub fn add_named_input(inputs: &mut Vec<ConfigInput>, name: &str, kind: ConfigInputKind) -> String {
+    let taken: Vec<String> = inputs.iter().map(|i| i.id.clone()).collect();
     let id = fs_identifier(name, &taken);
-    ps.configuration.inputs.push(ConfigInput { id: id.clone(), name: name.to_string(), kind: ConfigInputKind::Checkbox { default }, visible_when: None, excluded: false });
+    inputs.push(ConfigInput { id: id.clone(), name: name.to_string(), kind, visible_when: None, excluded: false });
     id
+}
+
+pub fn add_checkbox_input(ps: &mut PartStudio, name: &str, default: bool) -> String {
+    add_named_input(&mut ps.configuration.inputs, name, ConfigInputKind::Checkbox { default })
 }
 
 pub const ADD_VARIABLE_INPUT: &str = "Add configuration variable";
@@ -76,16 +79,8 @@ pub fn add_variable_input(ps: &mut PartStudio, name: &str, kind: &str, value: &s
         "TEXT" => VariableKind::Text,
         _ => VariableKind::Length,
     };
-    push_variable_input(ps, name.to_string(), vkind, ExprValue::new(value), range.map(|(lo, hi)| (ExprValue::new(lo), ExprValue::new(hi))))
-}
-
-/// The configuration Variable dialog's new input. Returns its id.
-pub fn push_variable_input(ps: &mut PartStudio, name: String, kind: VariableKind, default: ExprValue, range: Option<(ExprValue, ExprValue)>) -> String {
-    let (min, max) = range.map(|(a, b)| (Some(a), Some(b))).unwrap_or((None, None));
-    let taken: Vec<String> = ps.configuration.inputs.iter().map(|i| i.id.clone()).collect();
-    let id = fs_identifier(&name, &taken);
-    ps.configuration.inputs.push(ConfigInput { id: id.clone(), name, kind: ConfigInputKind::Variable { kind, default, min, max }, visible_when: None, excluded: false });
-    id
+    let (min, max) = range.map(|(lo, hi)| (ExprValue::new(lo), ExprValue::new(hi))).unzip();
+    add_named_input(&mut ps.configuration.inputs, name, ConfigInputKind::Variable { kind: vkind, default: ExprValue::new(value), min, max })
 }
 
 pub const RENAME_INPUT: &str = "Rename configuration input";
@@ -115,8 +110,8 @@ pub fn set_variable_default(ps: &mut PartStudio, input: &str, value: String) {
 
 /// The configuration Variable dialog's edit: default and (for a kind
 /// with units) range.
-pub fn edit_variable_input(ps: &mut PartStudio, input: &str, value: ExprValue, range: Option<(ExprValue, ExprValue)>) {
-    if let Some(ConfigInput { kind: ConfigInputKind::Variable { default, min, max, .. }, .. }) = ps.configuration.inputs.iter_mut().find(|i| i.id == input) {
+pub fn edit_variable_input(inputs: &mut [ConfigInput], input: &str, value: ExprValue, range: Option<(ExprValue, ExprValue)>) {
+    if let Some(ConfigInput { kind: ConfigInputKind::Variable { default, min, max, .. }, .. }) = inputs.iter_mut().find(|i| i.id == input) {
         *default = value;
         if let Some((lo, hi)) = range {
             *min = Some(lo);

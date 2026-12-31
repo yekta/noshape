@@ -1079,6 +1079,72 @@ fn a_new_list_input_types_into_its_name_row(cx: &mut TestAppContext) {
     assert_eq!(state["focus"]["kind"], "other", "{}", state["focus"]);
 }
 
+/// Add configuration input › Configuration variable and Checkbox ask in a dialog with the cursor in Name, nothing added
+/// yet (live hm1230-asm-cfgvarbox3 s52, -cfgvarbox4 s10): typed letters land there, no shortcut fires. Edit definition…
+/// opens it again without Name; Esc closes it.
+#[gpui::test]
+fn a_new_variable_or_checkbox_input_types_into_its_dialogs_name(cx: &mut TestAppContext) {
+    use noshape_model::configuration::{ConfigInput, ConfigInputKind};
+    let path = pattern_document(cx, "cfg-input-name");
+    cx.update(|cx| {
+        cx.bind_keys(crate::actions::default_key_bindings());
+        // (The app's window, around the view, binds it.)
+        cx.bind_keys([gpui_kit::KeyBinding::new("escape", crate::actions::Cancel, Some("Assembly && !Input"))]);
+    });
+    let (window, view) = open_assembly_with_front(cx, &path); // the dialog is drawn in the front layer
+    let inputs = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).assembly(cx).map(|a| a.configuration.inputs.clone()).unwrap_or_default());
+    let state = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx));
+    let open = |cx: &mut TestAppContext, what: &'static str| {
+        cx.update_window(window, |_, w, cx| {
+            w.focus(&view.read(cx).focus.clone(), cx);
+            view.update(cx, |v, cx| v.add_asm_config_input(what, w, cx));
+        })
+        .unwrap();
+        draw(cx, window);
+    };
+    open(cx, "Variable");
+    assert!(inputs(cx).is_empty(), "nothing added yet");
+    let s = state(cx);
+    assert_eq!((&s["focus"]["label"], &s["dialog"]["title"], &s["dialog"]["ok"]), (&"Name".into(), &"Variable input".into(), &"disabled".into()), "{s}");
+    // (h, e, i, g, h, t: Hide, … as shortcuts.)
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("Height");
+    draw(cx, window);
+    let s = state(cx);
+    assert_eq!((&s["dialog"]["fields"][0]["text"], &s["dialog"]["ok"]), (&"Height".into(), &"enabled".into()), "{s}");
+    cx.update(|cx| assert!(view.read(cx).mate.is_none() && !view.read(cx).insert_open, "no tool started"));
+    cx.simulate_keystrokes(window, "enter");
+    draw(cx, window);
+    let range = |i: &ConfigInput| match &i.kind {
+        ConfigInputKind::Variable { default, min: Some(lo), max: Some(hi), .. } => [default, lo, hi].map(|v| v.text.clone()),
+        k => panic!("{k:?}"),
+    };
+    let all = inputs(cx);
+    assert_eq!((all.len(), all[0].name.as_str(), all[0].id.as_str()), (1, "Height", "Height"));
+    assert_eq!(range(&all[0]), ["1 mm", "0 mm", "100000 mm"]);
+    assert!(state(cx)["dialog"].is_null(), "closed");
+
+    open(cx, "Checkbox");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("Lid");
+    draw(cx, window);
+    let s = state(cx);
+    assert_eq!((&s["dialog"]["title"], &s["dialog"]["fields"][1]["checked"]), (&"Checkbox input".into(), &true.into()), "{s}");
+    cx.simulate_keystrokes(window, "enter");
+    draw(cx, window);
+    let all = inputs(cx);
+    assert_eq!(all.len(), 2);
+    assert!(all[1].name == "Lid" && matches!(all[1].kind, ConfigInputKind::Checkbox { default: true }), "{:?}", all[1]);
+
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_input_dialog(crate::input_dialog::InputDialogFor::Edit(Box::new(all[0].clone())), w, cx))).unwrap();
+    draw(cx, window);
+    let s = state(cx);
+    assert_eq!((&s["dialog"]["title"], &s["dialog"]["fields"][0]["label"], &s["focus"]["kind"]), (&"Edit Height".into(), &"Default".into(), &"none".into()), "{s}");
+    cx.update_window(window, |_, w, cx| w.focus(&view.read(cx).focus.clone(), cx)).unwrap();
+    cx.simulate_keystrokes(window, "escape");
+    draw(cx, window);
+    assert!(state(cx)["dialog"].is_null(), "closed by Esc");
+    assert_eq!(inputs(cx).len(), 2);
+}
+
 /// The Mate connector dialog's viewport pick is selected and is an undo step of the dialog (live
 /// asm-mate-connector-on-face): Undo takes the pick back, the dialog stays.
 #[gpui::test]

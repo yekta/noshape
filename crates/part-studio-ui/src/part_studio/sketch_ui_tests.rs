@@ -16071,6 +16071,31 @@ fn curve_analysis_in_a_sketch_takes_the_selected_line_only(cx: &mut TestAppConte
     assert_eq!(readout.first().map(|r| r.0.as_str()), Some("Length"), "{readout:?}");
 }
 
+/// A new configuration variable's dialog has the cursor in Name: typed letters land there, no shortcut fires (live
+/// hm1230-asm-cfgvarbox4 s10, the same dialog in an assembly).
+#[gpui::test]
+fn a_new_configuration_variable_types_into_name(cx: &mut TestAppContext) {
+    let (window, view) = studio_with_variables(cx, "cfg-variable-name", &[("width", "30 mm")]);
+    cx.update_window(window, |_, w, cx| {
+        w.focus(&view.read(cx).focus.clone(), cx);
+        view.update(cx, |v, cx| v.open_variable_input(None, w, cx));
+    })
+    .unwrap();
+    draw(cx, window);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("Shelf");
+    draw(cx, window);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        assert_eq!(v.ui.var_input.as_ref().expect("the dialog").0.read(cx).ui_state(cx)["fields"][0]["text"], "Shelf");
+        assert!(v.edit.is_none() && v.sketch.is_none(), "no tool started");
+    });
+    keys(cx, window, &["enter"]);
+    draw(cx, window);
+    let added = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.configuration.inputs.last().cloned())).expect("an input");
+    assert_eq!((added.name.as_str(), added.id.as_str()), ("Shelf", "Shelf"));
+    assert!(cx.update(|cx| view.read(cx).ui.var_input.is_none()), "closed");
+}
+
 /// Live2 session-studio-1119 (shot 31): Add configuration input › Checkbox opens the "Checkbox input" dialog (Name,
 /// Default ticked; ✓ off until named) instead of adding "Checkbox 2" at once; "Rounded" + Enter adds "Rounded
 /// (Default: true)".
@@ -16084,11 +16109,11 @@ fn add_configuration_input_checkbox_opens_its_dialog(cx: &mut TestAppContext) {
     assert_eq!(inputs(cx).len(), before, "nothing added yet");
     cx.update(|cx| {
         let v = view.read(cx);
-        let d = v.ui.var_input.as_ref().expect("the dialog");
+        let d = v.ui.var_input.as_ref().expect("the dialog").0.read(cx);
         assert_eq!(d.checkbox, Some(true), "Default ticked");
     });
     cx.update_window(window, |_, w, cx| {
-        let st = view.read(cx).ui.var_input.as_ref().map(|d| d.name.clone()).expect("its Name");
+        let st = view.read(cx).ui.var_input.as_ref().map(|(d, _)| d.read(cx).name.clone()).expect("its Name");
         st.update(cx, |s, cx| s.set_value("Rounded".to_string(), w, cx));
     })
     .unwrap();

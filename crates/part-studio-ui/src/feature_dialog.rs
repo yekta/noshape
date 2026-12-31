@@ -163,7 +163,7 @@ impl CreateVar {
             _ => noshape_units::Dim::UNITLESS,
         };
         let t = [&self.value, &self.min, &self.max].map(|st| st.read(cx).value().to_string());
-        crate::part_studio::config_var_dialog::range_error(Some(dim), [t[0].as_str(), t[1].as_str(), t[2].as_str()], units)
+        crate::input_dialog::range_error(Some(dim), [t[0].as_str(), t[1].as_str(), t[2].as_str()], units)
     }
 }
 

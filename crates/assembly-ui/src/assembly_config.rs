@@ -11,6 +11,7 @@
 //! toasts. Model: `noshape_model::assembly::config`.
 
 use super::*;
+use crate::input_dialog::{InputDialog, InputDialogEvent, InputDialogFor};
 use gpui_kit::component::input::InputEvent;
 use std::rc::Rc;
 use noshape_model::assembly::config::{self as acfg, ConfigTarget};
@@ -63,14 +64,48 @@ impl AssemblyView {
     }
 
     /// Configure Assembly ▾ / Add configuration input ▾: List, Checkbox,
-    /// Configuration variable (a List is created at once, live 191).
+    /// Configuration variable (a List is created at once, live 191; the others ask in a dialog, hm1230-asm-cfgvarbox3).
     pub(super) fn add_asm_config_input(&mut self, kind: &'static str, window: &mut Window, cx: &mut Context<Self>) {
+        match kind {
+            "Variable" => return self.open_input_dialog(InputDialogFor::Variable, window, cx),
+            "Checkbox" => return self.open_input_dialog(InputDialogFor::Checkbox, window, cx),
+            _ => {}
+        }
         let id = self.edit(noshape_ops::config::ADD_INPUT, cx, |a| noshape_ops::asm_config::add_input(a, kind, None));
         // A new List: the focus is in its italic "Name" add row (live2 2208).
-        if let Some(id) = id.filter(|_| kind == "List") {
+        if let Some(id) = id {
             self.edit_cfg_cell(format!("opt-new-{id}"), String::new(), Self::add_option_commit(id), window, cx);
         }
         cx.notify();
+    }
+
+    pub(super) fn open_input_dialog(&mut self, what: InputDialogFor, window: &mut Window, cx: &mut Context<Self>) {
+        let doc = self.doc.clone();
+        let dialog = cx.new(|cx| InputDialog::new(doc, what, window, cx));
+        let sub = cx.subscribe_in(&dialog, window, |this: &mut Self, _, ev: &InputDialogEvent, window, cx| {
+            this.close_input_dialog(window, cx);
+            match ev {
+                InputDialogEvent::Cancel => {}
+                InputDialogEvent::Add { name, kind } => {
+                    this.edit(noshape_ops::config::ADD_INPUT, cx, |a| noshape_ops::config::add_named_input(&mut a.configuration.inputs, name, kind.clone()));
+                }
+                InputDialogEvent::Edit { input, default, range } => {
+                    this.edit(noshape_ops::config::EDIT_VARIABLE_INPUT, cx, |a| noshape_ops::config::edit_variable_input(&mut a.configuration.inputs, input, default.clone(), range.clone()));
+                }
+            }
+        });
+        self.ui.input_dialog = Some((dialog, sub));
+        cx.notify();
+    }
+
+    /// Closes the input dialog; whether it was open.
+    pub(super) fn close_input_dialog(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if self.ui.input_dialog.take().is_none() {
+            return false;
+        }
+        window.focus(&self.focus, cx);
+        cx.notify();
+        true
     }
 
     /// The italic "Name" row's commit: a configuration (List option) named as typed.
@@ -548,6 +583,7 @@ impl AssemblyView {
                 // Input ⋯: Copy table, Copy input, Rename, Visibility
                 // conditions…, Input propagation…, Delete (live 200).
                 let (v, iid) = (view.clone(), iid.clone());
+                let variable = matches!(input.kind, ConfigInputKind::Variable { .. }).then(|| input.clone());
                 div()
                     .id(SharedString::from(format!("acfg-more-{iid}")))
                     .flex_none()
@@ -560,10 +596,10 @@ impl AssemblyView {
                     .map(noshape_ui::quiet_icon)
                     .child(crate::assets::icon("more", 20., cx))
                     .on_click(move |e: &ClickEvent, window, cx| {
-                        let (v, iid) = (v.clone(), iid.clone());
+                        let (v, iid, variable) = (v.clone(), iid.clone(), variable.clone());
                         let menu = crate::os_menu::OsMenu::build(window, cx, move |m, _, _| {
                             let (v1, v2, v3, r, d, c) = (v.clone(), v.clone(), v.clone(), iid.clone(), iid.clone(), iid.clone());
-                            m.list_no_icons()
+                            let m = m.list_no_icons()
                                 .item(crate::os_menu::OsMenuItem::new("Copy table").on_click(move |_, _, cx| v3.update(cx, |this, cx| this.copy_config_table(&c, cx))))
                                 .item(crate::os_menu::OsMenuItem::new("Copy input").on_click(move |_, _, cx| v1.update(cx, |this, cx| this.copy_config_inputs(Some(&r), cx))))
                                 .item(crate::os_menu::OsMenuItem::new("Rename").on_click({
@@ -584,7 +620,16 @@ impl AssemblyView {
                                             );
                                         })
                                     }
-                                }))
+                                }));
+                            // (Live hm1230-asm-cfgvarbox4.)
+                            let m = match variable.clone() {
+                                Some(i) => m.item(crate::os_menu::OsMenuItem::new("Edit definition…").on_click({
+                                    let v = v.clone();
+                                    move |_, window, cx| v.update(cx, |this, cx| this.open_input_dialog(InputDialogFor::Edit(Box::new(i.clone())), window, cx))
+                                })),
+                                None => m,
+                            };
+                            m
                                 // psb's dialogs, for this input (live 200).
                                 .item(crate::os_menu::OsMenuItem::new("Visibility conditions…").on_click({
                                     let (v, r) = (v.clone(), iid.clone());
