@@ -25,6 +25,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   Properties draw a check box before its name; DESIGN.md has a switch at the row's end in every panel, dialog and box. Coded with tests (agent/design-boxes).
 - [ ] P3 **PREFERENCES-PAGE-SWITCHES (look)** (12-31; look, New only) Preferences' pages still draw check boxes before their names (`page_check`, preferences_window,
   units, mouse, general, release, revision template, custom properties). DESIGN.md names panels, dialogs and boxes, not pages: make them switches at the row's end, or write there that a page keeps boxes.
+- [ ] P3 **MODEL-ERRORS-ENGLISH (design)** (12-31; both looks) 227 less common messages of the model crates stay English in the other languages: 170 a
+  user can meet (sheet metal and Move boundary limits, frame sizes, pattern mates), the rest from the sketch solver and file readers. The 150 most
+  common ones are done on agent/design-errwords. Done when each message that can reach the screen has a row in own-<code>.tsv and a test reads
+  the model crates' `err("…")` as it reads the UI crates' texts.
 - [ ] P3 **UI-AUDIT-ROLLBACK-DRAG-MISSES (psui)** (design 12-31; side: the script, not the app) tests/perf/ui-audit/audit-part-studio steps 63 and 65 drag the
   rollback bar while it is scrolled out of view: the press lands on nothing in both looks, so the two drags were never timed. By hand the bar works.
   The script should scroll to the bar first, or say that it isn't in view.
