@@ -772,8 +772,6 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [ ] P1 **MESH-THIN-TORUS-COARSE (look 12-30: an export of a thin round keeps to the tolerance asked at every quality)** (core 12-28 20:50, v0.4.120's build; side: ours) A thin round's quarter torus stays flat in the STL at every
   REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back with the export fixes, for 0.4.126.
   The fix: 54726c826c, ec533d7f46, f28b9b4219 (all taken out by dabfb5b99c).
-  Cause (look 12-31, from a model of `grid_face` with these sizes, not yet from a run): the grid has rows enough, but it is triangulated in true lengths, where a thin
-  round's cells are long and flat, so an outline node between two columns is joined straight to the other rim: 0.1157 mm off at every setting. In the grid's own indices, as B-splines are done, it keeps to the tolerance.
   resolution: 0.098 mm off at Fine and at Custom 0.03 mm / 2.5°, 0.08 mm at Custom 0.006 mm / 2° (one chord over its quarter circle would be 0.116 off).
   Private dock (this machine and vibe2 only), tab "B - Cakil Tasi", after feature "USB Pencere R", part "B Govde": six torus faces, major radius
   38.595 mm, minor 0.395 mm, 337° round the axis by 90°, 140 mm² each, middles at x -38.32, y 0, z 7.72, 8.28, 5.32, 5.88, 2.92 and 3.48. The STL is
@@ -783,6 +781,13 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   0.03 and 0.0059 / 0.006; v0.4.123 was 0.115 off at everything finer than Coarse. Volume at Fine 23,988.4 (exact 23,986.9, before
   24,013.6). Coarse and Medium are still one chord: that is within what they ask. Test
   a_thin_rounds_export_keeps_to_its_tolerance.
+  Cause (look 12-31, from a model of `grid_face` with these sizes, not yet from a run): the grid has rows enough, but it is triangulated in true lengths, where a thin
+  round's cells are long and flat, so an outline node between two columns is joined straight to the other rim: 0.1157 mm off at every setting. In the grid's own indices, as B-splines are done, it keeps to the tolerance.
+  Not proven until a run on vibe2 shows all three:
+  1. The test above fails on main, about 0.1 mm off at the settings finer than Coarse. (Queued: branch agent/look-thin-torus-test.) That shows the fault, not its cause.
+  2. For that face `grid_face` (mesh.cpp), printed for the run only: it returned true (else BRepMesh made the face), its grid has more than one row (`nv` > 1), rows of
+     inner nodes went in (else they were dropped by the quarter cell's clearance), and triangles still go from rim to rim across them. Any of the first three failing is another cause.
+  3. With only the triangulation's coordinates changed to the grid's indices for this face, same nodes, the test passes. The export fixes passing it is no proof: they replace the whole mesher.
 - [ ] P1 **MESH-FILLET-PINCH (look 12-27, with STL-OPEN-BIG-FACE: the narrow end's edges take finer steps and triangles are laid along the bend; the face there within 1.2 % at medium)** goggles-1227/native/mesh_pinch_fillet.noshape: the mesh collapses where two
   REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back for 0.4.126.
   The fix: 2c33d6aef5, 89b527ec06, 479e24f510 (all taken out by dabfb5b99c).
@@ -1307,7 +1312,19 @@ Side: not looked at yet unless the row says so. The step and both values are the
 - [ ] P3 **FIRST-TURN-SLOW-FRAME (look)** (side: ours, both looks, speed only; look 12-30, measured on a Mac with its graphics card) Large document (407 instances), turning the view for 1,200 frames.
   Started 12 s after the app's launch, one frame is slow: Classic 21 ms in the fourth second, New 29 ms in the third. Started 22 s after launch, none is, in either look (slowest 18 ms). So something runs once
   about 15 to 17 s after launch and one frame waits for it (the window's own work stays at 0.3 ms a frame). Twelve earlier runs: the slowest frame's median was 23 ms in Classic, 29 in New.
-  A single run also had one 27 ms frame in its first second. To do: find what runs then (a saved copy, a cache written, an update check) and keep it off the window's thread and the graphics card.
+  A single run also had one 27 ms frame in its first second.
+  look 12-31, from four runs' logs on that Mac (New, turned from 12 s on) and the code: two separate slow frames, neither cured yet.
+  A. The one 15 to 17 s after launch is not the turn's first. In the run sampled then, the window's thread was in AppKit's saving of the windows' state (`NSPersistentUIFlushScheduler`), which
+     macOS does once by itself; the window's tick came 25 ms late, the renderer was on time. To prove: the app with its windows not restorable (`setRestorable: NO`), four runs or more in turns
+     with today's, no sampling: no frame over 18 ms with it, 23 to 26 without. Whether macOS then forgets anything a user would miss is to be checked before that is the cure.
+  B. The first frame after the wait: 28 to 30 ms from handed over to drawn in all four runs, the second about 20, from the third on 3 to 6. The bench's "slowest frame" leaves it out (it counts from
+     the first frame shown). The wait before it is on the graphics card: our own work for it is as short as later (0.7 to 0.9 ms preparing, 2 to 4 ms handing over).
+     Not the cause, by the logs: shaders (none was built then), the window's textures (in one run all four existed before the wait, its first frame took 29 ms all the same).
+     Likely: the graphics card has slowed down while nothing was drawn for 12 s. In three of the runs the frames of the first half second, which also made textures, took 6 to 13 ms, one 20. Not proven.
+     To prove, no code needed: `NOSHAPE_PERF_BENCH_PREROLL=10` redraws the unmoved view for 10 ticks before the turn (`BENCH FIRST FRAMES` lists 30 frames in all). Slow first still frame and a fast first turned one: the wait. The other way round: the turn.
+     Then `NOSHAPE_PERF_ORBIT_DELAY` 1, 3 and 12: the time should grow with the wait. Read `r.done_ms` in `BENCH FIRST FRAMES`, four runs each in turns, both looks.
+  A real drag does more than the bench, which turns the camera directly: the press drops the hover and, with nothing under the pointer, asks for the depth of what is in view (a pick pass over the
+     whole model) to find the centre; moves are held until the answer (at most 30 of them, or 250 ms once the button is up). To measure: press to the first turned frame shown, on a part and on empty space, moved by input events.
 - [x] (ff416869, look 12-30: the 3D picture leaves out what the cards cover; drawn at one size New and Classic are within 7 %) P2 **NEW-LOOK-SLOWER-ZOOMED-IN (look)** (side: ours, speed only, the New look; before New becomes the default; look 12-29, measured) Without a graphics card, zoomed in 2.5 times
   so that the model fills the view, one picture takes longer in New than in Classic. Small document: moving 158 against 110 ms, at rest 202 against 161. Large document: moving 324 against 258,
   at rest 824 against 673 (vibe2, busy, 2 runs of 4 rounds in turns; `cargo test --profile ui-bench -p noshape-ops --test all frame_gpu_perf::each_part_of_the_look -- --ignored`).
