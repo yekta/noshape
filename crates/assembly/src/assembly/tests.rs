@@ -494,6 +494,47 @@ fn a_cylindrical_drag_turns_to_its_reach_and_slides_the_rest() {
     assert!(turn.abs() < 1e-3 && (lift - 1.495).abs() < 1e-3, "20 px up: {turn}°, {lift} mm");
 }
 
+/// Live hm1228-asm-draglim-parallel t1 s66 to s109: a part dragged past the limits of its Parallel mate and back keeps
+/// its turn while that leaves it inside them, and is in its start pose with the pointer back on the press.
+#[test]
+fn a_drag_past_a_parallels_limits_and_back_to_the_press_ends_in_the_start_pose() {
+    let f = doc_with(vec![block_studio()]);
+    let mut ev = AssemblyEvaluator::new();
+    let (body, r) = body_of(&mut ev, &f.doc, f.studios[0]);
+    let mut m = mate(10, MateType::Parallel, conn(2, face_with(&r, "CapStart"), Inference::Centroid), conn(1, face_with(&r, "CapEnd"), Inference::Centroid));
+    m.limits = ["x", "y"].map(|k| (k.into(), Limits { min: Some(ExprValue::new("0 mm")), max: Some(ExprValue::new("10 mm")) })).to_vec();
+    let asm = Assembly {
+        instances: vec![
+            part_instance(1, "Block <1>", f.studios[0], body.clone(), DVec3::ZERO, true),
+            part_instance(2, "Block <2>", f.studios[0], body, DVec3::new(0.0, 0.0, 0.02), false),
+        ],
+        mates: vec![m],
+        ..Default::default()
+    };
+    let res = ev.evaluate(&f.doc, &asm, &SolveOptions::default(), None);
+    let start: std::collections::HashMap<_, _> = res.solved.placements.iter().cloned().collect();
+    let rest = eval::placement_to_frame(&res.solved.placement(InstanceId(2)).unwrap());
+    let view = DVec3::new(-0.433013, 0.75, -0.5).normalize();
+    let up = DVec3::new(-0.25, 0.433013, 0.866025);
+    let right = view.cross(up);
+    let from = DVec3::new(0.02 - 0.00107, 0.01 + 0.00191, rest.origin.z);
+    let mut last = None;
+    let mut to = |x_px: f64, y_px: f64| {
+        let target = from + (right * x_px - up * y_px) * 0.064755e-3;
+        let opts = SolveOptions { drags: vec![(InstanceId(2), rest.inverse().transform_point(from), target)], drag_view: Some(view), drag_last: last, start: Some(start.clone()), skip_dof: true, ..Default::default() };
+        last = res.prepared.solve_drag(&opts, &[from], true).0.placement(InstanceId(2));
+        let now = eval::placement_to_frame(&last.unwrap());
+        let x = now.rotation * rest.rotation.inverse() * DVec3::X;
+        (x.y.atan2(x.x).to_degrees(), (now.origin - rest.origin).length() * 1e3)
+    };
+    let (out, _) = to(191.0, 55.0);
+    assert!(out.abs() > 5.0, "past the limit it turns: {out}°");
+    let (back, _) = to(100.0, 29.0);
+    assert!((back - out).abs() < 1e-6, "on the way back it only slides: {out}°, then {back}°");
+    let (turn, off) = to(0.0, 0.0);
+    assert!(turn.abs() < 1e-6 && off < 1e-6, "back on the press: {turn}°, {off} mm from the start");
+}
+
 /// Live asm drag probes 4 (request 1870): a block on a Ball to a fixed one
 /// turns as an arcball about the ball's centre: dragged in the top view past
 /// its reach, the grabbed point points at the pointer in plan and tilts by asin(d / R), whatever the distance (d: the
