@@ -988,3 +988,8 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
   unless the user asks. 0.4.124 isn't cut before it is on main.
 - 12-30 12:04 (user) SWITCH-AT-THE-ROW'S-END: New look: a switch always stands at the right end of its row, in line with the
   other controls, never right behind its name (the Configurations panel had it so).
+- 12-31 02:32 SHELL-STACK-SLOWER-NAMED: bool's Shell stack (2f5382696d) may land with these cases slower, in 0.4.126 only: the block with a
+  step, 3 openings, outward (2.22 → 4.69 s, 2.30 → 4.55 s, 0.23 → 0.51 s), its two refusals (2.19 → 3.94 s, 0.20 → 0.30 s), and 8
+  openings of the L with 1 mm rounds, inward (0.53–0.92 → 0.64–1.16 s). Reason: the stack makes 1,194 wrong Shells right and builds 115
+  that were refused. Taken under load: the gate takes them again in turns, and more than these times plus 20 % stops it. Any other
+  Shell ≥20 % and ≥0.1 s slower comes to the lead by name. SHELL-SHEETS-TRIED-FIRST-SLOWER is a P1 for 0.4.127: back to the old times.
