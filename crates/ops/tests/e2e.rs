@@ -5992,6 +5992,53 @@ fn a_section_of_a_rescaled_view_reads_its_scale_as_typed() {
     assert_eq!((&p["scale_label"], &p["scale_shown"]), (&json!(true), &json!("0.3:1")), "{p}");
 }
 
+/// Live hm1229-drw-scaleline: a projected, an auxiliary and an aligned section view of a view with a typed scale
+/// each read that scale, as the views already projected from it do.
+#[test]
+fn every_view_placed_on_a_rescaled_view_reads_its_scale() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "drawing_child_scale.noshape");
+    let d = call(&mut ctx, "drawing_create", json!({ "source": "Part Studio 1", "template": "ISO A3", "suggested_views": true }));
+    let tab = d["drawing"].as_str().unwrap().to_string();
+    let views_of = |ctx: &mut Ctx| call(ctx, "drawing_get", json!({ "drawing": tab }))["views"].as_array().unwrap().clone();
+    let holed = |ctx: &mut Ctx| views_of(ctx).into_iter().find(|v| v["edges"].as_array().is_some_and(|es| es.iter().any(|e| e["type"] == "circle"))).unwrap();
+    let props = |ctx: &mut Ctx, view: &Value| {
+        let p = call(ctx, "drawing_view_properties", json!({ "drawing": tab, "view": view }))["properties"].clone();
+        (p["scale_label"].clone(), p["scale_shown"].clone())
+    };
+    let top = holed(&mut ctx);
+    let edges = top["edges"].as_array().unwrap();
+    let hole = edges.iter().find(|e| e["type"] == "circle").unwrap()["center"].clone();
+    let (x, y) = (num(&hole[0]), num(&hole[1]));
+    let parent = top["id"].clone();
+    let v = call(&mut ctx, "drawing_projected_view", json!({ "drawing": tab, "parent": parent, "position": [x - 100.0, y] }))["view"].clone();
+    assert_eq!(props(&mut ctx, &v).0, json!(false), "at the sheet's scale there is no scale line");
+    call(&mut ctx, "drawing_view_properties", json!({ "drawing": tab, "view": parent, "set": { "scale": "0.3" } }));
+    assert_eq!(props(&mut ctx, &v), (json!(true), json!("0.3:1")), "the view already there follows");
+    let level = holed(&mut ctx)["edges"].as_array().unwrap().iter().filter(|e| e["type"] == "line").find(|e| (num(&e["a"][1]) - num(&e["b"][1])).abs() < 1e-6).cloned().expect("a level edge");
+    let on = [(num(&level["a"][0]) + num(&level["b"][0])) / 2.0, num(&level["a"][1])];
+    let away = if on[1] < y { -45.0 } else { 45.0 };
+    for (tool, args) in [
+        ("drawing_projected_view", json!({ "drawing": tab, "parent": parent, "position": [x + 90.0, y] })),
+        ("drawing_auxiliary_view", json!({ "drawing": tab, "edge": on, "position": [on[0], on[1] + away] })),
+        ("drawing_aligned_section_view", json!({ "drawing": tab, "parent": parent, "center": [x, y], "a": [x + 5.0, y], "b": [x, y + 5.0], "position": [x + 120.0, y - 60.0] })),
+    ] {
+        let v = call(&mut ctx, tool, args)["view"].clone();
+        assert_eq!(props(&mut ctx, &v), (json!(true), json!("0.3:1")), "{tool}");
+    }
+    // The parent's unticked Scale label isn't passed on (live hm1231-drw-scaleline2).
+    call(&mut ctx, "drawing_view_properties", json!({ "drawing": tab, "view": parent, "set": { "scale_label": false } }));
+    assert_eq!((props(&mut ctx, &parent).0, props(&mut ctx, &v).0), (json!(false), json!(true)), "only the parent loses its line");
+    let hole = holed(&mut ctx)["edges"].as_array().unwrap().iter().find(|e| e["type"] == "circle").unwrap()["center"].clone();
+    for (tool, args) in [
+        ("drawing_projected_view", json!({ "drawing": tab, "parent": parent, "position": [x, y + 90.0] })),
+        ("drawing_section_view", json!({ "drawing": tab, "parent": parent, "point": hole, "position": [x + 160.0, y] })),
+    ] {
+        let v = call(&mut ctx, tool, args)["view"].clone();
+        assert_eq!(props(&mut ctx, &v), (json!(true), json!("0.3:1")), "{tool} of a view with no scale line");
+    }
+}
+
 #[test]
 fn drawing_jogged_and_aligned_sections() {
     let mut ctx = Ctx::new();

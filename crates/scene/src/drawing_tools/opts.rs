@@ -105,8 +105,21 @@ pub struct ViewOptions {
 }
 
 impl SheetPick<'_> {
-    /// The view the active view tool would create at the cursor.
+    /// The view the active view tool would create at the cursor. One placed on a rescaled view reads its scale, under its
+    /// label if it has one (live hm1228-drw-sectend-half, hm1229-drw-scaleline); a detail reads its own.
     pub fn pending_view(&self, o: &ViewOptions) -> Option<DrawingView> {
+        let sheet = self.drawing.sheets.get(self.sheet)?;
+        let mut v = self.tools_view(o)?;
+        if !matches!(v.kind, ViewKind::Detail { .. })
+            && let Some(parent) = v.kind.parent_mut().copied()
+            && (views::view_scale(sheet, parent) - sheet.scale).abs() > 1e-12
+        {
+            v.scale_label = Some(true);
+        }
+        Some(v)
+    }
+
+    fn tools_view(&self, o: &ViewOptions) -> Option<DrawingView> {
         let c = self.cursor;
         let sheet = &self.drawing.sheets.get(self.sheet)?;
         let id = sheet.next_view_id();
@@ -207,10 +220,6 @@ impl SheetPick<'_> {
                 // Section view dialog: Show cut geometry only, Section depth.
                 self.apply_section_options(&mut v, o);
                 v.cut_anchor = o.section.as_ref().and_then(|d| d.anchor.clone()).zip(*p0);
-                // A section of a rescaled view reads its scale under its label (live hm1228-drw-sectend-half).
-                if parent.scale_label_shown() && (views::view_scale(sheet, *pid) - sheet.scale).abs() > 1e-12 {
-                    v.scale_label = Some(true);
-                }
                 Some(v)
             }
             Tool::Detail { parent: Some(pid), center: Some(center), radius: Some(r) } => {
