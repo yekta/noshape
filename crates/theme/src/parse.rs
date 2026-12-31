@@ -160,6 +160,7 @@ pub fn parse(file: &str, source: &str, find: &dyn Fn(&str) -> Option<String>) ->
     let mut r = Reader::new(file, entries);
     let theme = Theme::read(&mut r, "");
     r.check_palette();
+    r.check_references();
     r.check_unknown();
     match theme {
         Some(theme) if r.problems.is_empty() => Ok(theme),
@@ -186,6 +187,7 @@ pub(crate) fn parse_own(id: &str, source: &str, find: &dyn Fn(&str) -> Option<St
     let mut r = Reader::new(id, entries);
     let theme = Theme::read(&mut r, "");
     r.check_palette();
+    r.check_references();
     r.check_unknown();
     r.check_limits(id);
     if let Some(theme) = &theme
@@ -236,6 +238,8 @@ pub(crate) struct Reader {
     entries: Entries,
     used: BTreeSet<String>,
     problems: Vec<Problem>,
+    /// Keys whose reference can't be read: the key, what it refers to, why.
+    referring: Vec<(String, String, String)>,
     /// Every colour read, by its key (`tests::classic_draws_v0_4_111s_colours`).
     #[cfg(test)]
     colors: BTreeMap<String, Color>,
@@ -254,8 +258,8 @@ pub(crate) fn colors(name: &str) -> BTreeMap<String, Color> {
 /// Why a value can't be read.
 enum Fault {
     Here(String),
-    /// What it refers to is at fault, and is reported there.
-    Elsewhere,
+    /// What it refers to, by its key, can't be read as what this key needs.
+    Elsewhere(String, String),
     Circle,
 }
 
@@ -281,6 +285,7 @@ impl Reader {
             entries,
             used: BTreeSet::new(),
             problems: Vec::new(),
+            referring: Vec::new(),
             #[cfg(test)]
             colors: BTreeMap::new(),
         }
@@ -305,7 +310,7 @@ impl Reader {
             Ok(value) => return Some(value),
             Err(Fault::Here(message)) => self.note(key, message),
             Err(Fault::Circle) => self.note(key, "refers to itself".into()),
-            Err(Fault::Elsewhere) => {}
+            Err(Fault::Elsewhere(at, message)) => self.referring.push((key.into(), at, message)),
         }
         None
     }
@@ -315,11 +320,11 @@ impl Reader {
         if depth > MAX_REFERENCES {
             return Err(Fault::Circle);
         }
-        let entry = self.entries.get(&format!("palette.{name}")).or_else(|| self.entries.get(name));
-        let value = &entry.ok_or_else(|| format!("there is no \"{name}\" to refer to"))?.value;
-        read(value, depth + 1).map_err(|fault| match (fault, value) {
-            (Fault::Here(_), Value::Text(_)) => Fault::Elsewhere,
-            (fault, _) => fault,
+        let found = [format!("palette.{name}"), name.to_string()].into_iter().find_map(|key| self.entries.get(&key).map(|e| (key, &e.value)));
+        let (at, value) = found.ok_or_else(|| format!("there is no \"{name}\" to refer to"))?;
+        read(value, depth + 1).map_err(|fault| match fault {
+            Fault::Here(message) | Fault::Elsewhere(_, message) => Fault::Elsewhere(at, message),
+            Fault::Circle => Fault::Circle,
         })
     }
 
@@ -411,6 +416,17 @@ impl Reader {
             let (least, most) = limits(&key);
             if let Some(n) = numbers.iter().find(|n| **n > most || (**n < least && **n >= 0.)) {
                 self.note(&key, format!("{n} is out of range ({least} to {most})"));
+            }
+        }
+    }
+
+    /// A mistake is reported once, where it stands: a key that refers to a wrong one says nothing itself. One that refers
+    /// to a right value of another kind (a colour to a number) is at fault.
+    fn check_references(&mut self) {
+        let wrong: BTreeSet<String> = self.problems.iter().map(|p| &p.key).chain(self.referring.iter().map(|(key, ..)| key)).cloned().collect();
+        for (key, at, message) in std::mem::take(&mut self.referring) {
+            if !wrong.contains(&at) {
+                self.note(&key, format!("refers to \"{at}\": {message}"));
             }
         }
     }

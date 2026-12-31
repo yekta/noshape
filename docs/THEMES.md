@@ -298,6 +298,15 @@ Dark is empty where it is as in Light.
 | `surface.drop` | The fill of a mark that shows where a dragged row goes. | `accent.soft` |  |
 | `surface.picked` | A small toggle that is on. | `border.subtle` |  |
 | `surface.veil` | Over what can't be used for the moment. | `surface.panel / 75%` |  |
+| `surface.search` | The search field in the middle of the title bar. | `surface.control` |  |
+| `surface.shade` | Laid over the window behind the sheet of shortcuts. | `black / 20%` |  |
+| `surface.table-head` | The head of a table that is edited cell by cell. | `surface.control` |  |
+| `surface.table-head-on` | The head above the cell being edited. | `border.subtle` |  |
+| `surface.cell` | A cell of such a table. | `surface.panel` |  |
+| `surface.query` | The list in a tool's panel that takes the next pick. | `accent.soft` |  |
+| `surface.title-bar` | The title bar of a window beside the main one. | `surface.control` |  |
+| `surface.tab` | A document tab that isn't open. | `surface.control` |  |
+| `surface.tab-bar` | Behind the document tabs. | `surface.app` |  |
 
 ### state
 
@@ -337,6 +346,8 @@ Fills laid on a surface.
 | `text.heading` | The name of a drawing panel's table and what it holds. | `text.secondary` |  |
 | `text.unit` | A unit or a remark beside a value. | `text.faint` |  |
 | `text.sample` | A sample of the text a sketch will hold. | `text.secondary` |  |
+| `text.rolled-back` | The name of a feature below the rollback bar. | `text.faint` |  |
+| `text.emphasis` | The open tab's name and other words that stand out. | `accent.fill` |  |
 
 ### icon
 
@@ -359,6 +370,8 @@ What an icon file's roles are drawn in.
 | `icon.help-strong` | The same where Classic has a darker one. | `form.foot.help` |  |
 | `icon.help-soft` | Where Classic has a lighter one. | `form.foot.help` |  |
 | `icon.help-faint` | Where Classic has its lightest. | `form.foot.help` |  |
+| `icon.faint` | A small arrow or cross that stands back: a folded group's, a field's clear button. | `text.faint` |  |
+| `icon.art` | The drawing on an empty page. | `surface.control` |  |
 
 ### border
 
@@ -399,6 +412,8 @@ The main button, and whatever is switched on.
 | `action.pressed` | While pressed. | `grey.700` | `grey.300` |
 | `action.text` | Text. | `white` | `grey.900` |
 | `action.hover-dark` | The card about an update: its main button under the pointer. | `action.hover` |  |
+| `action.disabled` | The same button while it can't be used. | `accent.outline` |  |
+| `action.disabled-text` | Its text then. | `surface.panel` |  |
 
 ### accent
 
@@ -1092,6 +1107,7 @@ The bar in the feature list that rolls the part back: under the pointer, and wit
 | `rollback.grip-height` | Grip: height. | `6` |  |
 | `rollback.hover` | While the pointer is on it. | `accent.fill` |  |
 | `rollback.focus` | With the keyboard's focus. | `accent.fill` |  |
+| `rollback.line` | The rollback bar at rest. | `grey.500` |  |
 
 ### notice
 
@@ -2749,4 +2765,4 @@ What only a Part Studio's panels, dialogs and tools have.
 | `part-studio.flat-bend` | A selected bend in the flat view. | `view3d.highlight.selected-fill` |  |
 | `part-studio.custom-line` | Under the head of the lists of custom tables. | `border.subtle` |  |
 
-`[bridge]` and `[bridge-hex]` in the shipped files give the last older screens their colours. They follow the keys above by themselves: leave them out.
+`[bridge-hex]` in the shipped files gives the last older screens their colours. It follows the keys above by itself: leave it out.

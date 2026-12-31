@@ -57,6 +57,7 @@ fn mistakes_name_the_file_line_and_key() {
         ("[radius]\npanel = -1", "mine:3: radius.panel: -1 is negative"),
         ("[panel]\nstyle = \"flying\"", "mine:3: panel.style: expected \"docked\" or \"floating\", found \"flying\""),
         ("[shadow]\npanel = [{ blurr = 3, color = \"#000\" }]", "mine:3: shadow.panel: a shadow has no \"blurr\" (it has x, y, blur, spread and color)"),
+        ("[text]\nprimary = \"space.md\"", "mine:3: text.primary: refers to \"space.md\": expected a colour, found 12"),
         ("[palette]\nred = \"rot\"", "mine:3: palette.red: there is no \"rot\" to refer to"),
         ("[bridge-hex]\n\"#1651b0\" = \"#fff / 50%\"", "mine:3: bridge-hex.#1651b0: must be opaque: the old colour's own opacity stays"),
     ] {
@@ -69,6 +70,14 @@ fn mistakes_name_the_file_line_and_key() {
 fn every_mistake_is_reported() {
     let e = on_classic("[border]\nsubtle = 1\nfocus = 2").unwrap_err();
     assert_eq!(e.problems.iter().map(|p| p.key.as_str()).collect::<Vec<_>>(), ["border.subtle", "border.focus"]);
+}
+
+#[test]
+fn a_mistake_is_reported_once_however_many_keys_refer_to_it() {
+    let e = on_classic("[palette]\nred = 1\n[text]\nprimary = \"red\"\nlink = \"text.primary\"\nlabel = \"text.link / 50%\"").unwrap_err();
+    assert_eq!(e.problems.iter().map(|p| p.key.as_str()).collect::<Vec<_>>(), ["palette.red"]);
+    let e = on_classic("[text]\nprimary = \"space.md\"\nlink = \"text.primary\"").unwrap_err();
+    assert_eq!(e.problems.iter().map(|p| p.key.as_str()).collect::<Vec<_>>(), ["text.primary"]);
 }
 
 #[test]
