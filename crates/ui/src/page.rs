@@ -83,6 +83,11 @@ pub fn field_mark(own: impl IntoElement) -> AnyElement {
     corner_mark(t().warning.fill, t().size.border)
 }
 
+/// The [`field_mark`] over the corner of a whole field, row or switch row, clear of its text. `own` in Classic.
+pub fn edited_mark(own: impl IntoElement) -> AnyElement {
+    if floating() { corner_mark(t().warning.fill, 0.) } else { own.into_any_element() }
+}
+
 /// The [`field_mark`] in the corner of an item's picture: `new`, or there with another item.
 pub fn picture_mark(new: bool) -> AnyElement {
     corner_mark(if new { t().warning.fill } else { t().border.related }, 0.)

@@ -1028,7 +1028,10 @@ fn edited_corner(el: impl IntoElement, on: bool) -> Div {
         .relative()
         .w_full()
         .child(el)
-        .when(on, |d| d.child(div().absolute().top(noshape_ui::spaced(2.)).left(noshape_ui::spaced(2.)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_DIRTY_CORNER, 15., noshape_ui::role::modal_edited()))))
+        .when(on, |d| {
+            let own = div().absolute().top(noshape_ui::spaced(2.)).left(noshape_ui::spaced(2.));
+            d.child(noshape_ui::edited_mark(own.child(crate::os_ui::glyph(crate::os_ui::GLYPH_DIRTY_CORNER, 15., noshape_ui::role::modal_edited()))))
+        })
 }
 
 /// A Bootstrap checkbox row ("☐ Not revision managed").
