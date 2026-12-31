@@ -1517,6 +1517,20 @@ fn a_right_panels_name_stands_over_its_texts(cx: &mut TestAppContext) {
     assert_eq!(panel.right() - tabs.right(), tabs.left() - panel.left(), "as far from both sides");
 }
 
+/// The help mark in Print setup's corner is as far from the card's bottom as from its right side.
+#[gpui::test]
+fn print_setups_help_stands_in_the_cards_corner(cx: &mut TestAppContext) {
+    if !in_theme("print_setups_help_stands_in_the_cards_corner") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-print-setup");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_print(w, cx))).unwrap();
+    draw(cx, window);
+    let mut cx = VisualTestContext::from_window(window, cx);
+    let [card, help] = ["print-setup", "help-Printing"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")));
+    assert_eq!([card.right() - help.right(), card.bottom() - help.bottom()], [px(noshape_ui::t().form.pad); 2]);
+}
+
 #[gpui::test]
 fn the_tolerance_editors_two_columns_start_on_one_line(cx: &mut TestAppContext) {
     if !in_theme("the_tolerance_editors_two_columns_start_on_one_line") {

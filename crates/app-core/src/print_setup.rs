@@ -85,6 +85,7 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
     // (Esc: the studio's Cancel closes the panel first.)
     v_flex()
         .id("print-setup")
+        .debug_selector(|| "print-setup".into())
         .occlude()
         .track_focus(&state.focus)
         .w(px(noshape_ui::t().print.width))

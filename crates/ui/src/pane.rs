@@ -653,10 +653,10 @@ pub fn bar_side(own: f32) -> Pixels {
     if floating() { px(0.) } else { crate::spaced(own) }
 }
 
-/// A small card beside the feature list whose settings Classic sets flush with its edge, at a height of its own.
+/// A small card beside the feature list whose settings Classic sets flush with its edge, at a height of its own. Its last line leaves the room below.
 pub fn page_flyout<E: Styled>(card: E) -> E {
     let card = form_edge(card);
-    if floating() { card.h_auto().pb(px(t().space.sm)) } else { card }
+    if floating() { card.h_auto() } else { card }
 }
 
 /// The settings of a [`page_flyout`], one under the other.
