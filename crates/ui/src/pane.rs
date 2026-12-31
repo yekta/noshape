@@ -790,7 +790,7 @@ pub fn pane_side<E: Styled>(panel: E) -> E {
     if !floating() {
         return panel;
     }
-    pane_round(panel).bg(paint(t().surface.panel)).border_color(gpui_kit::transparent_black()).mr(px(pane_margin())).shadow(shadow(|s| &s.panel))
+    pane_round(panel).bg(paint(t().surface.panel)).border_l_0().mr(px(pane_margin())).shadow(shadow(|s| &s.panel))
 }
 
 /// What stands in a [`pane_side`] with a ground of its own, round where the pane is.

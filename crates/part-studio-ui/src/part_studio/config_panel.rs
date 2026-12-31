@@ -570,7 +570,7 @@ impl PartStudioView {
                                     cx.notify();
                                 }))
                         };
-                        h_flex().map(|d| noshape_ui::side_tabs(d, 6.)).child(tab("cfg-tab-configs", "Configurations", !on, false)).child(tab("cfg-tab-props", "Configured properties", on, true)).into_any_element()
+                        h_flex().map(|d| noshape_ui::side_tabs(d, 5.)).child(tab("cfg-tab-configs", "Configurations", !on, false)).child(tab("cfg-tab-props", "Configured properties", on, true)).into_any_element()
                     } else {
                         div()
                             .h(noshape_ui::md(26.))
@@ -584,7 +584,7 @@ impl PartStudioView {
                             .text_size(noshape_ui::text_step(13.33))
                             .font_weight(noshape_ui::medium())
                             .text_color(pal.emphasis)
-                            .map(|d| noshape_ui::pane_name_in(d, 6.))
+                            .map(|d| noshape_ui::pane_name_in(d, 5.))
                             .child(div().debug_selector(|| "right-panel-name".into()).child(title))
                             .into_any_element()
                     })
@@ -593,7 +593,7 @@ impl PartStudioView {
                 )
                 // Its rows take the keyboard on a right press, as live's focusable rows (`panel_row_focus`, tracked off
                 // the rows: a left click in the panel takes no focus).
-                .child(v_flex().id("right-panel-body").flex_1().p(noshape_ui::spaced(5.)).map(|d| noshape_ui::pane_tables(d, 6.)).gap(noshape_ui::between(7.)).overflow_y_scroll().restrict_scroll_to_axis().track_scroll(&self.ui.ct.panel_scroll).child(div().absolute().size_0().track_focus(&self.panel_row_focus)).child(body))
+                .child(v_flex().id("right-panel-body").flex_1().p(noshape_ui::spaced(5.)).map(|d| noshape_ui::pane_tables(d, 5.)).gap(noshape_ui::between(7.)).overflow_y_scroll().restrict_scroll_to_axis().track_scroll(&self.ui.ct.panel_scroll).child(div().absolute().size_0().track_focus(&self.panel_row_focus)).child(body))
                 .child(
                     h_flex()
                         .h(noshape_ui::lg(40.))
@@ -603,7 +603,7 @@ impl PartStudioView {
                         .bg(noshape_ui::role::surface_well())
                         .border_t_1()
                         .border_color(noshape_ui::role::border_field())
-                        .map(|d| noshape_ui::tables_foot(d, 6.))
+                        .map(|d| noshape_ui::tables_foot(d, 5.))
                         .child(div().flex_1().min_w_0().px(noshape_ui::between(8.)).flex().justify_center().children((panel == RightPanel::Variables).then(|| self.variable_panel_footer(cx))).children(if panel == RightPanel::CustomTables { self.custom_tables_footer(cx) } else { None }).children(configured.then(|| self.render_add_config_input(cx))))
                         .child(crate::ui::help_mark(section, noshape_ui::role::icon_help_faint())),
                 )

@@ -219,7 +219,8 @@ impl WideTable {
         let over = |b: &gpui::Bounds<Pixels>| b.top() <= table.top() + px(1.) && b.bottom() > table.top() && b.right() > panel.left();
         let seen = boxes.iter().filter(|(b, most)| most.x > px(0.5) && over(b)).map(|b| b.0).min_by_key(|b| b.size.width);
         let seen = seen.unwrap_or_else(|| panic!("{at}: {table:?} doesn't scroll sideways in {panel:?}: {boxes:?}"));
-        assert!(near(seen.left() - panel.left(), self.room) && near(panel.right() - seen.right(), self.room), "{at}: the table shows in {seen:?} of {panel:?}, not {} px from both sides", self.room);
+        let (left, right) = (seen.left() - panel.left(), panel.right() - seen.right());
+        assert!((left - right).abs() < px(0.5) && near(left, self.room), "{at}: the table shows in {seen:?} of {panel:?}, not {} px from both sides", self.room);
         for name in self.names {
             let start = painted.iter().find_map(|i| match i {
                 PaintedItem::Text { text, bounds, .. } if text == name && bounds.left() >= panel.left() => Some(bounds.left()),
