@@ -1,64 +1,32 @@
-# design: current state (2026-12-31 06:45 UTC)
+# design: current state (2026-12-31 07:28 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
 ## 0. Now (before anything below)
 What the lead wants from me: any fault that only the New look has; everything else goes here.
-- **Default tolerances** are on main (cf6a2863, 31 Dec 06:10); tickets DEFAULT-TOLERANCES-TABS-EMPTY, ASM-ADD-INPUT-ARROW-NO-NAME and
-  NEW-DEFAULT-QA-TWO-LINES ticked, qa and live2 told. HOLE-TABLE-PRECISION-GERMAN stays open until five.sh's German and French pictures are looked at.
-- **Eight small New look fixes** (two from the lead, six of mine): worktree and branch design-fivefix, rebased on cf6a2863, head c80adc0642, queued 06:21 as c80adc06 on the land queue, a commit and
-  a test each: a right panel's name over its texts; the tolerance editor's Preview heading in line; Where used's "Results:"; Publish dialog's texts;
-  View properties' Reference badge; a sixth: the Appearance panel's tabs and rows stood 8 px further in than another panel's tables.
-  Seventh and eighth, seen in the pictures of base41: Print setup's "?" stands in the card's corner; a sketch dimension's value and the search text of
-  three lists stand in the middle of their boxes.
-  Tests: unit design-sfc on ymini2, one/sfc.log: all green.
-  Pictures: one/five/five.sh is on spark (~/tmp/design/five, source ~/agents/design-rows/src-five): queued, pid 549232, five.out; hole table in English, German, French and the five places, light and dark.
-- **Feature Studio search tests** landed (805e3e197c); worktrees design-fst and design-gap are gone.
-- **qa's New-look-only list** (/root/qa-scratch/newlook/whole/maine6575cd4b-light/results.txt, 36 lines): 34 settled, 2 fixed on main and waiting for qa's own replay (after 0.4.125).
-  Fixed on main since: ver-merge-version, doc-copy-version, ver-open-version-tab-missing, ver-view-version-properties (5e49f679bd), ver-filter-reset
-  (3123360850). No fault of New: camera-menu-tangent-edges-removed, variable-table-row-filter. The rest: a fixed point meets another row, the resting
-  pointer, or the look on purpose.
-  The two: mass-properties-face-tab (09ee3bf216, test 46bbf5d345) and asm-hover-hidden-instance-row (test 4f6d97e098), green in Classic, light and dark.
-- **qa's four new differences of 30 Dec 23:37**: none is a fault to fix.
-  overlap-two-parts-menu-rows and appearance-two-parts-blue s3: New's menu rows are higher, so the menu is pushed over the pointer and lights that row, live's
-  rule (os_menu.rs `hover_at`). appearance-two-parts-blue s4-5: Edit appearance shows the theme's own part colour, on purpose (look, 815ff886e4).
-  drw-gtol-type-list: a fixed point meets another row. asm418-fixed-row-menu-unfix: the fixed mark lies under the pointer, its tooltip is right.
-  For look: with the theme's part colours, changing only the transparency stores that colour in the document (appearance.rs:282, 306, `apply_appearance`),
-  so the file depends on the look; `ConfiguredCell` (:297) shows the raw colour instead of `part_color`.
-- **Step list 10 and 11, colours and sizes typed into the code**: worktree design-roles, branch agent/design-roles, five commits on d5be4fc7b8, not landed.
-  84d1f38a20: `Palette`, `p()` and `[bridge]` are gone, every screen uses roles (`noshape_ui::role`). 55 colours x 6 themes compared: equal, but
-  accent_hover, which only Classic paints. Made by two scripts: on a newer main `git checkout -q -- crates docs`, one/br/tokens.py, one/br/swap.py, then
-  DESIGN.md's Bridge line. 046f8d6045: a wrong colour in a user's theme is reported once. 1baeafa7aa (app-core) and f4a0bd355d (part-studio-ui): the last
-  typed-in looks are tokens (`[analysis]`, `view3d.axis.x-letter`...), with the values `[bridge-hex]` gave them in each theme; the guard has no allowance left.
-  e85169ef1d: Dihedral's cross at full strength in New.
-  dbrd (Mac, 31 Dec): all green, head fa74722960; the 4 take_player failures are recordings a sparse worktree lacks. Older: dbra: clippy of 14 crates and the small crates' tests green. dbrb 03:12: all green but 4 take_player tests, whose recordings a sparse worktree lacks. dbrc built stale sources; dbrd (one/dbrd.log, ymini)
-  runs next (the same 4 will fail): theme with UPDATE_DOCS (copy ymini:~/noshape-host/agents/design-roles/THEMES.new.md to docs/THEMES.md, commit), clippy, app-core, part-studio-ui.
-  br2 on spark (pid 3448199, br2.out): 30 scenes before and after (six of them the analysis tools), compared by same.py; then New at 100 %,
-  125 % and 1280 x 720, then 11 print, file and Compare scenes. It takes the branch's head (src-br2) once spark ~/tmp/design/brp/after2.sums exists: when dbrd is
-  green, `mv after2.sums.wait after2.sums` there; else it takes 84d1f38a20. Only Dihedral's cross may differ, in light and dark.
-  Rebased on the newest code: branch agent/design-roles-next, head e7e5254855, on fivefix c80adc0642 (five conflicts, solved by one/br/swap.py); the old head is tag
-  design-roles-prerebase. Check runs: unit design-dbre on ymini (dbre.tmp.sh, one/dbre.log). Lands after fivefix, dbre and br2.
-  look's unlanded stack changes viewport.rs and analysis_tools.rs too: look rebases on ours and keeps our lines.
-- **Step list's other lines**: 12 (Classic's own numbers) moved to "after the switch" (lead, 31 Dec): Classic stays until the user or the lead says otherwise; 13 = base42; 14 = aud40.
-- **Two more tests of the switch** (qa's part F): branch agent/design-switchtests in worktree design-fivefix, on c80adc0642, not committed: "Same as system" turns with the
-  computer (vendor/gpui-pre: `simulate_system_appearance`), an open menu turns with the look. Unit design-sgb runs them on ymini2 after defd (sga.tmp.sh, one/sgb.log). Green: commit, land after fivefix.
+- **On main**: default tolerances (cf6a2863); eight small New look fixes (f096b94c70); Feature Studio search tests (805e3e197c). Lines for users are in
+  /root/lead-scratch/notes/v0.4.126.draft.md.
+- **Branch agent/design-switchtests** (worktree design-fivefix, on f096b94c70, not landed), a commit and tests each: "Same as system" follows the computer and
+  an open menu follows the look (qa's part F: tell qa when on main); then what the 11 unseen screens showed, all New only: a Feature Studio's code sheet
+  had square corners; Only show differences in Compare is a switch at the row's end; a compared checkbox too; a table file's texts keep their inset, a
+  JSON file's lines their room and the number colour. Run: unit design-sgc on ymini2 (sga.tmp.sh, one/sgb.log), after defd. Green: land.
+  All 11 screens were looked at in light and dark at 200 % with the green app (one/uns/shots); nothing else came out.
 - **New as the default**: branch agent/design-default (worktree design-dialogs, on cbb4cf0ba1, not committed yet): one constant, `noshape_theme::NEW_BY_DEFAULT`
-  (false), decides the default everywhere. base41 ran the UI tests with NOSHAPE_THEME=light for the whole process: 214 failures, mostly not real (the
-  variable makes `run_in_each_theme` tests take themselves for child runs; 144 of the 214 only met the poisoned PAINTED lock). Never repeat it that way.
-  Tests of Classic's own looks ask for it with `in_classic(module, test, set_dark)` (before `gpu_pointer()`), so they pass with either default; edited, not compiled yet.
-  One real fault of New came out: the tip of a version's cut name, unfolded over the name, stood 3 px too low (app-core ui.rs PlacedTooltip); fixed there.
-  defa (06:01): every touched crate green in Classic. With New: history, Feature Studio and app green; the other failures are looked at one by one:
-  Classic's own literals (31 of the scene crate's, some of the drawing and assembly ones), now asked for in Classic, and one real fault of New: the Note panel
-  counted one row for the flag, New has two, so it opened half under the toolbar (drawing_ui.rs `flag_rows`, its test runs in both looks now). A
-  reference's card touched the row's fill: 4 px between them in New. New's low Measure panel does scroll; the test measured the wrong thing.
-  A Classic saved without `lookPicked` counts as never picked, in the app and in ops (tests in theming_tests.rs).
-  defc (06:30) stopped on one compile error of mine (a second `switch_row`, now `switch_row_height`); no test ran.
-  Running: unit design-defd on ymini2 (defd.tmp.sh, one/defd.log): clippy, then with the constant true, then false. Green: commit (never with it true),
-  one/base42/send.sh, then one/base42/base42.sh 1 and 2 on spark, a ticket each.
-  base41's pictures (light and dark) are looked at: only the seventh and eighth fix above came out of them.
-- **aud40** done (31 Dec 06:12, 7 rounds, slot held alone, load 0.7 to 2.2 of 10 cores with its own app): no action slower beyond the spread. CPU of the whole run:
-  Part Studio 472 ms Classic, 481 New; assembly 245 and 238. Step 65 failed in New only because the row was scrolled out of view: UI-AUDIT-ROLLBACK-DRAG-MISSES (psui).
+  (false). Tests of Classic's own looks ask for it with `in_classic(module, test, set_dark)`. Two real faults of New fixed there: a cut name's unfolded tip
+  stood 3 px low; the Note panel opened half under the toolbar. defd (one/defd.log), with the constant true: five tests failed, four of Classic's own sizes
+  and one that read a cached view, all fixed; unit design-defe (one/defe.log) runs those with true and false, after sgc.
+  Green: one/cm42.sh (four commits, never with it true), one/swnew.py agent/design-default (makes branch agent/design-switch-new, the one-line switch with its
+  tests; never landed before the lead's word), one/base42/send.sh, base42.sh 1 and 2 on spark, a ticket each. Never run the UI tests with NOSHAPE_THEME=light
+  for the whole process (base41: 214 false failures). The switch's line for users: /root/lead-scratch/notes/new-default.draft.md.
+- **Step list 10 and 11, colours and sizes typed into the code**: branch agent/design-roles-next (worktree design-roles), head e7e5254855, six commits on
+  c80adc0642. The old colour table is gone, every screen uses roles, the guard has no allowance left; Dihedral's cross is at full strength in New.
+  dbre (Mac, 07:26): all green (its 4 take_player failures are recordings a sparse worktree lacks), docs/THEMES.md is current. Lands after br2 (spark, pid
+  3448199, br2.out): 30 scenes before and after, only Dihedral's cross may differ, in light and dark. Conflicts on a newer main: take the new base, one/br/swap.py.
+  look's unlanded stack changes viewport.rs and analysis_tools.rs too: look rebases on ours and keeps our lines.
+- **five.sh** on spark (pid 549232, five.out): the hole table in English, German, French (then tick HOLE-TABLE-PRECISION-GERMAN) and the eight fixes, light and dark.
+- **qa's New-look-only list**: 36 lines, all settled; seven replays after 0.4.125, then its other parts.
+- **Step list's other lines**: 12 (Classic's own numbers) waits until after the switch (lead, 31 Dec): Classic stays until the user or the lead says otherwise.
 
 ## 0b. What still blocks New as the default (against main, 31 Dec)
 Every line has a ticket in docs/TICKETS.md (section "design 12-31").
@@ -67,12 +35,12 @@ Every line has a ticket in docs/TICKETS.md (section "design 12-31").
 | 1 | P2: the BOM's top row is cut at the panel's narrowest | psui | ASM-BOM-TOP-ROW-CUT-NEW-LOOK | the ticket ticked, with a picture at the narrowest width (coded in psui-dragpanels, psui's next landing) |
 | 2 | Edit appearance: changing only the transparency stores the theme's part colour in the document, so the file depends on the look (appearance.rs:282, 306, `ConfiguredCell` :297) | look | NEW-DEFAULT-APPEARANCE-STORES-THEME | a test: only the transparency changed in New, light and dark, stores the same as in Classic (asked look 31 Dec 06:45, with a way to do it; I take it if look has no room) |
 | 3 | qa's last two lines: the Face tab of Mass properties, the tooltip of a hidden part's row | done (cf6a2863) | NEW-DEFAULT-QA-TWO-LINES (ticked) | qa's own replay in the three looks, after 0.4.125 |
-| 4 | Step line 10, the old colour table | design | NEW-DEFAULT-OLD-COLOURS | dbrb and dbrc green; br2: before and after the same pixel for pixel in Classic, light and dark; on main |
-| 5 | Step line 11, looks typed into the code | design | NEW-DEFAULT-STYLE-GUARD-EMPTY | style_guard.txt has no allowance left (done in agent/design-roles, dbrc checks it); on main |
+| 4 | Step line 10, the old colour table | design | NEW-DEFAULT-OLD-COLOURS | dbre green; br2: before and after the same pixel for pixel in Classic, light and dark; on main |
+| 5 | Step line 11, looks typed into the code | design | NEW-DEFAULT-STYLE-GUARD-EMPTY | style_guard.txt has no allowance left (done in agent/design-roles-next, dbre green); on main |
 | 6 | Step line 13, every UI test with New as the default | design | NEW-DEFAULT-UI-TESTS | base42 (base41's way of asking for New was wrong): no failure without a reason; each fault joins this table (edited tests: run defd on ymini2 first, then base42) |
 | 7 | Step line 14, New no slower than Classic | done | NEW-DEFAULT-SPEED (ticked) | aud40, 7 rounds: no action slower beyond the spread |
 | 8 | Whole windows at 100 %, 125 % and 1280 x 720 | design | NEW-DEFAULT-WINDOW-SIZES | br2's pictures read at 200 %, no cut or overlapping text |
-| 9 | Compare's result, print and the file previews: never looked at in New (there are no publications in the app) | design | NEW-DEFAULT-UNSEEN-SCREENS | 11 scenes, light and dark, at the end of run br2 (queued on spark), read at 200 % |
+| 9 | Compare's result, print and the file previews: never looked at in New (there are no publications in the app) | design | NEW-DEFAULT-UNSEEN-SCREENS | read at 200 % in light and dark on 31 Dec, five faults, all fixed in agent/design-switchtests; on main, then a look at the same scenes |
 | 10 | The hole callout and a drawing's two panels side by side | psui | NEW-DEFAULT-HOLE-CALLOUT-STACK | a picture of each in New, light and dark (coded in psui-callfont, psui's second landing) |
 | 11 | qa's whole-app check, parts B to I (docs/handoff/qa.md "Before New becomes the default") | qa | NEW-DEFAULT-WHOLE-APP-CHECK | qa's line per part: no difference left that only New has (qa 31 Dec: A runs, its 36 lines are the ones settled above; B to E and I not started; F partly, G partly; H lacks opening and orbit, qa runs them on ymini2) |
 | 12 | The default itself: one constant, `noshape_theme::NEW_BY_DEFAULT` (agent/design-default), with a test that an old settings file keeps Classic if it was picked | design | NEW-DEFAULT-SWITCH | the lead or the user says when (its tests are written: fresh profile, Classic picked, Classic without its mark, New without it, picked on the page or by an agent) |
