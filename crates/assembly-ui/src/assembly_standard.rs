@@ -133,7 +133,7 @@ impl AssemblyView {
 
     /// The Size select: a size the server can't build (live) shows its
     /// error toast and leaves everything else as it was.
-    fn std_pick_size(&mut self, size: &str, cx: &mut Context<Self>) {
+    pub(super) fn std_pick_size(&mut self, size: &str, cx: &mut Context<Self>) {
         let spec = self.std_spec();
         if let Some(msg) = standard::component(&spec).and_then(|c| c.failure(size)) {
             self.ui.std.failed_size = Some(size.to_string());
@@ -318,6 +318,8 @@ impl AssemblyView {
     /// Instance menu: Edit standard content instance… (Size and Length).
     pub(super) fn edit_standard_instance(&mut self, top: InstanceId, cx: &mut Context<Self>) {
         self.ui.std.custom.editing = None;
+        // (✕ takes back what Update does from here on, nothing before it.)
+        self.end_insert_step(cx);
         let Some(spec) = self.assembly(cx).and_then(|a| a.instance(top)).and_then(|i| i.source.standard().cloned()) else { return };
         // The selection when it holds the instance (same component only).
         let mut ids = vec![top];
@@ -332,7 +334,7 @@ impl AssemblyView {
         cx.notify();
     }
 
-    /// Edit standard content is gone, by its Update, ✕ or Escape.
+    /// Edit standard content is gone, by its ✓, ✕ or Escape.
     pub(super) fn std_edit_closed(&mut self) {
         self.ui.std.editing = None;
         self.ui.std.props_edit = None;
@@ -340,10 +342,10 @@ impl AssemblyView {
     }
 
     /// Update: the edited instances take the new size / length (mates stay:
-    /// face names do not depend on the size).
+    /// face names do not depend on the size); the dialog stays (live hm1231-asm-stdupd2).
     fn std_update(&mut self, cx: &mut Context<Self>) {
-        let (Some(ids), Some(spec)) = (self.ui.std.editing.take(), self.ui.std.spec.clone()) else { return };
-        self.edit(&noshape_ops::assembly::edit_standard_description(&spec), cx, |a| noshape_ops::assembly::edit_standard(a, &ids, &spec));
+        let (Some(ids), Some(spec)) = (self.ui.std.editing.clone(), self.ui.std.spec.clone()) else { return };
+        self.edit_insert(&noshape_ops::assembly::edit_standard_description(&spec), cx, |a| noshape_ops::assembly::edit_standard(a, &ids, &spec));
         cx.notify();
     }
 
@@ -691,6 +693,7 @@ impl AssemblyView {
         let action = if editing {
             // Live 807: one white [Update] button under the preview.
             Self::std_button("std-update", "Update")
+                .map(|d| crate::ui_script::mark(d, || "button:Update".into()))
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_update(cx)))
                 .into_any_element()
         } else {
@@ -806,11 +809,10 @@ impl AssemblyView {
     /// Edit standard content (live 807): 300 px, ✓ ✕, the tab's layout
     /// with the hierarchy locked and [Update]; the help ? at the bottom.
     pub(super) fn render_standard_edit_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        let own = self.ui.std.custom.editing.is_some();
         let waits = self.std_edit_waits(cx);
         let head = noshape_ui::form_header()
             .child(noshape_ui::form_title(div()).child("Edit standard content"))
-            .child(div().id("std-edit-ok").debug_selector(|| "std-edit-ok".into()).map(|d| noshape_ui::accept_box(d, waits, false)).when(!waits, |d| d.cursor_pointer()).child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| if own { this.std_accept_own(cx) } else { this.std_update(cx) })))
+            .child(div().id("std-edit-ok").debug_selector(|| "std-edit-ok".into()).map(|d| noshape_ui::accept_box(d, waits, false)).when(!waits, |d| d.cursor_pointer()).child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.std_edit_accept(cx))))
             .child(div().id("std-edit-close").debug_selector(|| "std-edit-close".into()).map(|d| noshape_ui::cancel_box(d, true)).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_edit_cancel(cx))));
         let (content, buttons) = self.render_custom_edit(window, cx).unwrap_or_else(|| self.render_standard_content(true, cx));
         v_flex()

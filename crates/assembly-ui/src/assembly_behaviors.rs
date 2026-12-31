@@ -68,7 +68,14 @@ pub fn fill_menu(mut m: OsMenu, entries: Vec<MenuEntry>, view: Entity<AssemblyVi
             }
         }
     }
-    m
+    // Escape in a menu closes an open Edit standard content too (live hm1231-asm-stdupd2).
+    m.after_escape(move |_, cx| {
+        view.update(cx, |this, cx| {
+            if this.ui.std.editing.is_some() {
+                this.std_edit_cancel(cx);
+            }
+        })
+    })
 }
 
 /// Instance row being dragged in the list; `offset` the pointer's in the row.
@@ -1380,8 +1387,8 @@ impl AssemblyView {
             }
             return out;
         }
-        // Edit standard content open on the user's own content leaves these (live hm1231-asm-mystd13).
-        if self.ui.std.custom.editing.is_some() {
+        // Edit standard content leaves these (live hm1231-asm-mystd13, -stdupd2).
+        if self.ui.std.editing.is_some() {
             const EDITING: [&str; 19] = [
                 "Properties…",
                 "Instance properties…",

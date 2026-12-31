@@ -90,8 +90,9 @@ pub(super) struct FrontHost {
 
 impl gpui_kit::Render for FrontHost {
     fn render(&mut self, _: &mut gpui_kit::Window, _: &mut gpui_kit::Context<Self>) -> impl gpui_kit::IntoElement {
-        use gpui_kit::{ParentElement as _, Styled as _};
-        gpui_kit::div().relative().size_full().child(self.view.clone()).child(gpui_kit::div().absolute().top(px(crate::ui::toolbar_h())).left_0().right_0().bottom_0().child(self.front.clone()))
+        use gpui_kit::{InteractiveElement as _, ParentElement as _, Styled as _};
+        // (The app's window: its keys, Escape among them, are the Workspace's.)
+        gpui_kit::div().key_context("Workspace").relative().size_full().child(self.view.clone()).child(gpui_kit::div().absolute().top(px(crate::ui::toolbar_h())).left_0().right_0().bottom_0().child(self.front.clone()))
     }
 }
 
@@ -7144,6 +7145,80 @@ fn own_standard_content_is_updated_kept_and_taken_back(cx: &mut TestAppContext) 
     assert_eq!((config(cx), instances(cx).len()), (first, ids + 2), "one step");
     cx.update(|cx| doc.update(cx, |d, cx| d.redo(cx)));
     assert_eq!(config(cx), large);
+}
+
+/// Edit standard content on one of Onshape's own components (live hm1231-asm-stdupd2): it opens with a pale ✓, Update
+/// applies and the dialog stays, the ✓ keeps it as one step; Escape takes it back with no Redo, the instance's menu open
+/// or not.
+#[gpui::test]
+fn onshapes_standard_content_is_updated_kept_and_taken_back(cx: &mut TestAppContext) {
+    use noshape_model::assembly::standard::{CATALOGUE, StandardSpec};
+    let path = two_parts_document(cx, "std-edit-stays", |_| {});
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let nut = CATALOGUE.iter().find(|c| c.name.starts_with("Hex nut") && c.name.ends_with("ISO 4032")).expect("ISO 4032 in the catalogue");
+    let mut before = StandardSpec::new(nut);
+    before.set_size("M10");
+    let (id, doc) = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let ids = v.edit_insert("Insert", cx, |a| noshape_ops::assembly::insert_standard(a, &before, &[], false, noshape_ops::assembly::Stack::Plain));
+            v.end_insert_step(cx);
+            (ids.unwrap()[0], v.doc.clone())
+        })
+    });
+    draw(cx, window);
+    let size = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).assembly(cx).unwrap().instance(id).unwrap().source.standard().unwrap().size.clone());
+    let editing = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.std.editing.is_some());
+    let undo = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).history_state(cx));
+    let click = |cx: &mut TestAppContext, what: &'static str| {
+        let to = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(what).unwrap_or_else(|| panic!("{what} shows")).center();
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(to, gpui_kit::Modifiers::default());
+        cx.run_until_parked();
+        draw(cx, window);
+    };
+    let updated_to = |cx: &mut TestAppContext, new: &str| {
+        let old = size(cx);
+        cx.update(|cx| view.update(cx, |v, cx| v.edit_standard_instance(id, cx)));
+        draw(cx, window);
+        click(cx, "std-edit-ok");
+        assert_eq!((editing(cx), undo(cx)), (true, (false, false)), "the ✓ waits for Update, and nothing to undo as it opens");
+        cx.update(|cx| view.update(cx, |v, cx| v.std_pick_size(new, cx)));
+        draw(cx, window);
+        click(cx, "std-edit-ok");
+        assert_eq!((editing(cx), undo(cx), size(cx)), (true, (false, false), old), "a size picked waits for Update");
+        click(cx, "std-update");
+        assert_eq!((editing(cx), undo(cx), size(cx).as_str()), (true, (true, false), new), "Update applies, and the dialog stays");
+    };
+
+    updated_to(cx, "M12");
+    for (picked, stays) in [("M16", true), ("M12", false)] {
+        cx.update(|cx| view.update(cx, |v, cx| v.std_pick_size(picked, cx)));
+        draw(cx, window);
+        click(cx, "std-edit-ok");
+        assert_eq!((editing(cx), size(cx).as_str()), (stays, "M12"), "{picked} picked: the ✓ keeps what Update did, never a size it has not");
+    }
+    cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
+    assert_eq!(size(cx), "M10", "one step");
+    cx.update(|cx| doc.update(cx, |d, cx| d.redo(cx)));
+    assert_eq!(size(cx), "M12");
+
+    for with_menu in [false, true] {
+        updated_to(cx, "M10");
+        if with_menu {
+            let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+            let at = vcx.debug_bounds("inst-row Hex nut grade A & B M10x1.5 <1>").expect("the nut's row").center();
+            vcx.simulate_mouse_down(at, gpui_kit::MouseButton::Right, gpui_kit::Modifiers::default());
+            vcx.simulate_mouse_up(at, gpui_kit::MouseButton::Right, gpui_kit::Modifiers::default());
+            draw(cx, window);
+            let labels = cx.update(|cx| crate::os_menu::open_labels(cx));
+            assert!(labels.iter().any(|l| l == "Isolate…") && !labels.iter().any(|l| l == "Delete"), "{labels:?}");
+        }
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+        cx.run_until_parked();
+        draw(cx, window);
+        assert_eq!((editing(cx), size(cx).as_str()), (false, "M12"), "Escape takes the Update back (its menu open: {with_menu})");
+        assert!(cx.update(|cx| crate::os_menu::open_labels(cx)).is_empty(), "no menu stays");
+        assert!(!cx.update(|cx| doc.read(cx).can_redo()), "with no Redo");
+    }
 }
 
 /// The same for another document's configured Assembly: its inputs under its row in the Assemblies tab, inserted with the

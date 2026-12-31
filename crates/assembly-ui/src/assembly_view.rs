@@ -3070,7 +3070,7 @@ impl AssemblyView {
         true
     }
 
-    /// Edit standard content holds Undo and Redo, but for the Update of the user's own content.
+    /// Edit standard content holds Undo and Redo, but for its Update.
     pub(super) fn std_undo(&self, redo: bool, cx: &App) -> bool {
         self.ui.std.editing.is_some() && (redo || !self.history_state(cx).0)
     }
@@ -3180,9 +3180,7 @@ impl AssemblyView {
             None if self.ui.np_driver.is_some() => (false, false),
             // Nor the Dynamic suppression panel (live: Undo off while it is open).
             None if self.ui.dynamic_suppression.is_some() => (false, false),
-            // Nor Edit standard content (live asm-standard-content-edit-instance).
-            None if self.ui.std.editing.is_some() && self.ui.std.custom.editing.is_none() => (false, false),
-            // On the user's own content Undo takes back its Update (live hm1231-asm-mystd11, -mystd13).
+            // Edit standard content has only its Update to take back (live hm1231-asm-mystd11, -mystd13, -stdupd2).
             None if self.ui.std.editing.is_some() => (self.doc.read(cx).has_pending(), false),
             // Nor Animate mate, until it is closed (live asm433-rev-animate-play s13-s25, -slider-animate-limits).
             None if self.anim.is_some() => (false, false),

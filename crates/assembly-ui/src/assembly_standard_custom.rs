@@ -330,13 +330,18 @@ impl AssemblyView {
         self.std_custom_changed(edit.configured.slot, &edit.configured.inputs, &has, cx)
     }
 
-    /// The ✓ is pale and does nothing while a chosen value waits for Update (live hm1231-asm-mystd11).
+    /// The ✓ is pale and does nothing while a chosen value waits for Update (live hm1231-asm-mystd11); on Onshape's
+    /// components until there was an Update at all (hm1231-asm-stdupd2).
     pub(super) fn std_edit_waits(&self, cx: &App) -> bool {
-        self.ui.std.custom.editing.as_ref().is_some_and(|e| self.std_own_changed(e, cx) != (false, true))
+        if let Some(own) = &self.ui.std.custom.editing {
+            return self.std_own_changed(own, cx) != (false, true);
+        }
+        let Some(first) = self.ui.std.editing.as_ref().and_then(|ids| self.assembly(cx)?.instance(*ids.first()?)) else { return false };
+        !self.doc.read(cx).has_pending() || first.source.standard() != self.ui.std.spec.as_ref()
     }
 
     /// The ✓: what Update did stays, as one step.
-    pub(super) fn std_accept_own(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn std_edit_accept(&mut self, cx: &mut Context<Self>) {
         if self.std_edit_waits(cx) {
             return;
         }
@@ -347,9 +352,7 @@ impl AssemblyView {
 
     /// The ✕ and Escape: what Update did is taken back, with no step and no Redo (live hm1231-asm-mystd11).
     pub(super) fn std_edit_cancel(&mut self, cx: &mut Context<Self>) {
-        if self.ui.std.custom.editing.is_some() {
-            self.doc.update(cx, |doc, cx| doc.discard_pending(cx));
-        }
+        self.doc.update(cx, |doc, cx| doc.discard_pending(cx));
         self.std_edit_closed();
         cx.notify();
     }
