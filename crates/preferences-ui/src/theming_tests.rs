@@ -1,10 +1,11 @@
 //! Preferences › Theming in open windows. The look is the process's, so each test runs in one of its own.
 
-use super::{LOOK_AGAIN, ThemingPrefsView, reload, save, show_dark, start};
+use super::{LOOK_AGAIN, ThemingPrefsView, follow_system, reload, save, show_dark, start};
+use crate::os_menu::{OsMenu, OsMenuItem};
 use crate::preferences_hooks::{Hooks, register};
 use crate::preferences_window::ListPrefs;
 use crate::theme::{Look, Shade, p};
-use gpui_kit::{AnyWindowHandle, AppContext as _, Context, Entity, IntoElement, Modifiers, ParentElement as _, Render, Rgba, Styled as _, TestAppContext, VisualTestContext, Window, WindowHandle, div, point, px};
+use gpui_kit::{AnyWindowHandle, AppContext as _, Context, Entity, IntoElement, Modifiers, ParentElement as _, Render, Rgba, Styled as _, TestAppContext, VisualTestContext, Window, WindowAppearance, WindowHandle, div, point, px};
 use noshape_scene::look_choice::themes_folder;
 use noshape_scene::{palette, view_look};
 use noshape_ui_test_support::run_alone;
@@ -158,6 +159,91 @@ fn nothing_covers_an_open_documents_view_after_a_switch(cx: &mut TestAppContext)
     let ground = show(Look::New);
     assert_eq!(ground, [noshape_ui::paint(noshape_ui::t().surface.app).into()], "the ground alone");
     assert_eq!(show(Look::Classic), classic, "back in Classic");
+}
+
+/// Mode "Same as system", in either look: every open window turns with the computer, and so does the next start.
+#[gpui::test]
+fn same_as_system_turns_with_the_computer(cx: &mut TestAppContext) {
+    if !run_alone(module_path!(), "same_as_system_turns_with_the_computer", None) {
+        return;
+    }
+    let app = open(cx);
+    for window in app.others {
+        window.update(cx, |_, window, cx| follow_system(window, cx).detach()).unwrap();
+    }
+    let computer = |dark: bool, cx: &mut TestAppContext| {
+        cx.simulate_system_appearance(if dark { WindowAppearance::Dark } else { WindowAppearance::Light });
+        cx.run_until_parked();
+        let drawn = app.drawn(cx);
+        (drawn.0, drawn.1)
+    };
+    for look in [Look::Classic, Look::New] {
+        cx.update(|cx| save(Some(look.clone()), Shade::System, cx)).unwrap();
+        for dark in [true, false, true] {
+            assert_eq!(computer(dark, cx), (look.clone(), dark), "the computer's mode shows");
+        }
+        crate::theme::show(&look, false).unwrap();
+        cx.update(start).unwrap();
+        assert!(crate::theme::shown() == look && palette::is_dark(), "{look:?}: a start on a dark computer");
+        cx.update(|cx| save(Some(look.clone()), Shade::Light, cx)).unwrap();
+        assert_eq!([computer(false, cx), computer(true, cx)], [(look.clone(), false), (look.clone(), false)], "light, as picked");
+        computer(false, cx);
+    }
+}
+
+/// An agent switches the look while a menu is open: the menu stays, is the one the other look opens, and its rows work.
+#[gpui::test]
+fn an_open_menu_turns_with_the_look(cx: &mut TestAppContext) {
+    if !run_alone(module_path!(), "an_open_menu_turns_with_the_look", None) {
+        return;
+    }
+    open(cx);
+    let document = cx.update(|cx| crate::os_menu::open_window(gpui_kit::WindowOptions::default(), cx, |_, cx| cx.new(|_| Other { drawn: None }))).unwrap().0;
+    let picked = std::rc::Rc::new(std::cell::Cell::new(0));
+    let open_menu = |cx: &mut TestAppContext| {
+        let picked = picked.clone();
+        document
+            .update(cx, |_, window, cx| {
+                let menu = OsMenu::build(window, cx, move |menu, _, _| menu.item(OsMenuItem::new("Rename")).item(OsMenuItem::new("Delete").on_click(move |_, _, _| picked.set(picked.get() + 1))));
+                crate::os_menu::open(point(px(200.), px(150.)), menu, window, cx);
+            })
+            .unwrap();
+        cx.run_until_parked();
+    };
+    let switch = |look: &Look, cx: &mut TestAppContext| {
+        noshape_ops::prefs::set_look(look.clone());
+        cx.update(reload);
+        cx.run_until_parked();
+    };
+    // Its rows' sizes, the way from one to the next, and every fill with its size.
+    let seen = |cx: &mut TestAppContext| {
+        let mut window = VisualTestContext::from_window(document, cx);
+        window.update(|window, _| window.refresh());
+        window.run_until_parked();
+        let rows = ["menu:Rename", "menu:Delete"].map(|row| window.debug_bounds(row).unwrap_or_else(|| panic!("{row} isn't open")));
+        let fills = window.update(|window, _| window.painted_quads().into_iter().map(|q| format!("{:?} {:?}", q.bounds.size, q.background)).collect::<Vec<_>>());
+        (rows[1], (rows.map(|r| r.size), rows[1].origin - rows[0].origin, fills))
+    };
+    for (from, to) in [(Look::Classic, Look::New), (Look::New, Look::Classic)] {
+        switch(&from, cx);
+        open_menu(cx);
+        let before = seen(cx).1;
+        switch(&to, cx);
+        assert!(cx.update(|cx| crate::os_menu::is_open(cx)), "{from:?} to {to:?}: the menu stays");
+        let (delete, turned) = seen(cx);
+        assert_ne!(turned, before, "{from:?} to {to:?}");
+        let times = picked.get();
+        let mut window = VisualTestContext::from_window(document, cx);
+        window.simulate_click(delete.center(), Modifiers::none());
+        window.run_until_parked();
+        assert!(picked.get() == times + 1 && !cx.update(|cx| crate::os_menu::is_open(cx)), "{from:?} to {to:?}: a click picks the row and closes the menu");
+
+        VisualTestContext::from_window(document, cx).simulate_mouse_move(point(px(600.), px(500.)), None, Modifiers::none());
+        open_menu(cx);
+        assert_eq!(turned, seen(cx).1, "{from:?} to {to:?}: as a menu opened in that look");
+        VisualTestContext::from_window(document, cx).simulate_keystrokes("escape");
+        assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "Escape closes it");
+    }
 }
 
 #[gpui::test]
