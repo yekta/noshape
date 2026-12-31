@@ -29,6 +29,15 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   rollback bar while it is scrolled out of view: the press lands on nothing in both looks, so the two drags were never timed. By hand the bar works.
   The script should scroll to the bar first, or say that it isn't in view.
 
+## qa 12-31: only in the New look
+- [ ] P1 **SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK (skasm)** (side: ours, New only; sk552-extend-tool-diag s15; main 21f3f7706a, New light) Sketch on the block's top face, `n`, `f`, Show
+  constraints on, `l`, the sketch's first line, level, 13 mm long: New makes it PERPENDICULAR to the face's edge at x=0, Classic and live HORIZONTAL. The line stands alike; the wrong constraint stays.
+  - Six starts, (3,6), (3,12), (3,18), (3,24), (5,10), (9,10) mm: New PERPENDICULAR 6 of 6, Classic HORIZONTAL 6 of 6. They lie 17 to 49 px off that edge (0.187 mm a pixel in New, 0.178 in Classic).
+  - The app's own dump: no edge is awake just before the first click in either look; just before the second click the x=0 edge is awake in New, none in Classic. The pointer moves away from it between the two.
+  - The way to the start crosses that edge in both looks (one straight move of about 230 to 260 px onto the start). Coming in over the top edge, or from inside the face, New is wrong as well.
+  - Classic gives PERPENDICULAR when the pointer rests on the x=0 edge on its way, so the rule is there in both and New reaches it without the rest. Cause not found; `edge_held` / `EDGE_HELD_PX` (54 px) is where I'd look.
+  - Beside it, both looks: a later line that starts at (2.5,11) wakes the TOP edge (y=30), 19 mm off. Not compared with live.
+
 ## qa 12-30: parts that stand elsewhere than in live (190 public documents, main 670ac926ad; none of it new since v0.4.122)
 - [ ] P2 **SURF-WORKSHOP-PIPE-PATH (core)** (side: ours) c2-surf-workshop-pipe: the pipe's path bends elsewhere. Pipe: live 26,863.944 mm3,
   box [-99.408, -19.137, -7.536] to [19.137, 19.137, 41.465]; ours 28,354.916, [-99.251, -18.506, -10.018] to [18.506, 18.506, 41.437]. Curves 1
