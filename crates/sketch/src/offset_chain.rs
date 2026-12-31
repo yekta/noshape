@@ -23,7 +23,7 @@ pub(crate) struct ChainCopies {
     pub chain: Vec<Link>,
     pub round: bool,
     /// (curve, copy).
-    copies: Vec<(EntityId, EntityId)>,
+    pub(crate) copies: Vec<(EntityId, EntityId)>,
     /// The arcs round the outer corners, by the link before.
     pub corners: Vec<(usize, EntityId)>,
 }
@@ -137,7 +137,8 @@ impl Sketch {
                 let (near, far) = if joined(p) { (p, q) } else if joined(q) { (q, p) } else { return None };
                 let held = |k: &ConstraintKind| k.entities().iter().any(|e| *e == far || *e == id);
                 let free = !self.entities().any(|e| e.id != id && e.point_refs().contains(&far)) && !self.constraints().any(|c| c.driving && held(&c.kind));
-                Some([(near, self.point(near)?), (far, self.point(far)?)]).filter(|_| free)
+                let ends = [(near, self.point(near)?), (far, self.point(far)?)];
+                free.then_some(ends)
             })
             .collect()
     }
