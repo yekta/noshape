@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 06:35
+## State 12-31 06:55
 
 On main for 0.4.125: the same value gives the same sketch every run; a slotted path's end (58ac6a2b36); the offset stack (a0a798b1ce); hole table rows (c81955d70b). For 0.4.126: the line2 stack landed 05:26 (9e568b7aba), its tickets are ticked.
 
@@ -9,8 +9,8 @@ On main for 0.4.125: the same value gives the same sketch every run; a slotted p
 
 **1. SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX: the replay runner, not the app.** agent/skasm-showcons (6c9f409cd7, small worktree): the runner starts our app with the box as live's take had it. Ten runs of the ticket's take wait for a quiet moment here (showcons.txt), then it lands.
 
-**2. The stack for 0.4.126: agent/skasm-stack-1231** (full worktree skasm-arccol): arctan (arccentre2 s47), turn (the two P1s, Parallel by the lines' middles), five of kept2 (the player picks a plane, a Dimension's arc to a line's end, a line's end not woken, a plane tied to a point, real double-clicks), the slot cure, the runner's fix, origtie. Sketch tests: stackloc.txt. Then scene, studio, clippy and 308 takes on ymini2 (stack.txt, unit skasm-stack) after rep2b; 52 of them have no result from main and are judged against live.
-- kept2 alone was green (05:33: sketch 89 + 458, scene 784, ui 1565, clippy); its first and third part of the takes: none worse than main. The second and fourth run on ymini2 (rep2b, rep4 with base4).
+**2. The stack for 0.4.126: agent/skasm-stack-1231** (full worktree skasm-arccol): arctan (arccentre2 s47), turn (the two P1s, Parallel by the lines' middles), five of kept2 (the player picks a plane, a Dimension's arc to a line's end, a line's end not woken, a plane tied to a point, real double-clicks), the slot cure, the runner's fix, origtie. Its sketch tests pass here (stackloc.txt: 462; among them the turn-over sweep, 1280 edits, none turned over). Sketch, scene, studio, clippy and 1103 takes (stack1) are queued on ymini2 (stack.txt, unit skasm-stack), then main's fourth part (base4.txt); takes with no result from main are judged against live. Not pushed yet: the loop test also checks where live cuts the caps (capsloc.txt).
+- kept2 alone was green (05:33: sketch 89 + 458, scene 784, ui 1565, clippy); its first and third part of the takes: none worse than main. The second and fourth run with the stack.
 
 **3. SKETCH-PLUMB-WITH-ORIGIN-TURNS-LINE** is in the stack too (agent/skasm-origtie alone). 140 takes: none worse than without it, par2, 2a, 2b, 3a, 3b and 8a now match live. Its test's limit was tighter than the recording's rounding: 0.4 um now; it passes only once the stack's check says so.
 
@@ -18,11 +18,11 @@ On main for 0.4.125: the same value gives the same sketch every run; a slotted p
 
 **5. agent/skasm-opsplace** (worktree skasm-ops, one commit on main): OPS-SKETCH-EDIT-FROM-STORED-PLACE with its test; waits on ymini (opsplace.txt). The parity translator's documents still to run before it lands. For after 0.4.126.
 
-Logs: /root/tmp/skasm/{showcons,stackloc,owed,stack,gapscene,opsplace,rep4,base4,rep2b}.txt, last line "RC n" (0 also when tests fail: read the results).
+Logs: /root/tmp/skasm/{showcons,stackloc,owed,capsloc,stack,base4,gapscene,opsplace}.txt, last line "RC n" (0 also when tests fail: read the results).
 
 **After the release:** a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
 
-**Asked of live2:** the upright arc slot a quarter turned and upside down (shapes 8, 9); second takes of arcscusp, closedstay, beadslot2, tilerows, and SKETCH-UNSOLVABLE-LINE-STRETCHED's four cases.
+**Asked of live2:** the upright arc slot upside down (shape 9; a quarter turned, 8, stays, so there is no rule yet); second takes of arcscusp, closedstay, beadslot2, tilerows, and SKETCH-UNSOLVABLE-LINE-STRETCHED's four cases.
 
 **spark:** one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
 
