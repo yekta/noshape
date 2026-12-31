@@ -998,3 +998,7 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
   (faces (1.299, -0.75, 2.912) and (-1.299, 0.75, 2.912), with and without tangent propagation) may go from Ok to Error: 0.4.124's Ok is a wrong body
   (four flat stubs at the socket's corners). These four picks only; "never Ok to Error" stands for everything else. FILLET-SOCKET-WALL-ROUND (core) is a P1
   for 0.4.127 if live builds the round, a P2 if live refuses it too.
+- **FILLET-DRAFTED-TOP-MAY-REFUSE (lead, 2026-12-31).** In 0.4.126 only: (a) c2-housing-draft, a 1 mm Fillet on the face (-12.36, 13.2115, 1.779), with and
+  without tangent propagation, may go from Ok to Error (0.4.124 left a picked 8 mm edge sharp; FILLET-TOP-BETWEEN-DRAFTED-WALLS, core). (b) The same pick on the
+  other three corners may change its body if the new volume is nearer the exact one than 0.4.124's; a corner where it isn't keeps 0.4.124's result.
+  (c) The four picks of FILLET-SOCKET-WALL-MAY-REFUSE may take up to 2.5 s longer than 0.4.124 to refuse; 0.4.127 brings that down with the cure.
