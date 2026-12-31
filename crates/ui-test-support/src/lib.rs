@@ -26,24 +26,28 @@ pub fn run_in_each_theme(module: &str, test: &str, set_dark: fn(bool)) -> Option
 const THEME: &str = "NOSHAPE_THEME";
 
 /// Runs `test` of the test module `module` in a process of its own, for a test that changes what the whole process
-/// shares: the look, the saved preferences. `theme`: `NOSHAPE_THEME` there. True inside that run.
-pub fn run_alone(module: &str, test: &str, theme: Option<&str>) -> bool {
+/// shares: the look, the saved preferences. `variable`: `NOSHAPE_THEME` there. True inside that run.
+pub fn run_alone(module: &str, test: &str, variable: Option<OnlyTheVariable>) -> bool {
     const ALONE: &str = "NOSHAPE_TEST_ALONE";
     if std::env::var_os(ALONE).is_some() {
         return true;
     }
     run_again(module, test, |run| {
         run.env(ALONE, "1").env_remove(THEME);
-        run.envs(theme.map(|theme| (THEME, theme)))
+        run.envs(variable.map(|OnlyTheVariable(theme)| (THEME, theme)))
     });
     false
 }
+
+/// `NOSHAPE_THEME` for a run that reads it itself: its tests stay in Classic. For a run in another look:
+/// [`run_in_each_theme`], [`run_in_both_looks`].
+pub struct OnlyTheVariable<'a>(pub &'a str);
 
 /// Runs `test` of the test module `module` in a process of its own for Classic and one for the new look. True inside such
 /// a run, whose look it shows.
 pub fn run_in_both_looks(module: &str, test: &str, set_dark: fn(bool)) -> bool {
     if !run_alone(module, test, None) {
-        run_alone(module, test, Some("light"));
+        run_alone(module, test, Some(OnlyTheVariable("light")));
         return false;
     }
     let asked = std::env::var(THEME).ok();
@@ -54,11 +58,20 @@ pub fn run_in_both_looks(module: &str, test: &str, set_dark: fn(bool)) -> bool {
     true
 }
 
+static LOOK_ASKED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Fails in a test that measures sizes without having asked for a look: it would only ever see Classic's.
+fn assert_look_asked() {
+    let asked = LOOK_ASKED.load(std::sync::atomic::Ordering::Relaxed);
+    assert!(asked, "a test that measures runs in a look it asked for: run_in_each_theme or run_in_both_looks");
+}
+
 /// Fails unless the shipped `theme` is on the screen: a test of the new look that stays in Classic would pass unseen.
 fn assert_shown(theme: &str) {
     let asked = noshape_theme::shipped(theme).unwrap_or_else(|| panic!("no theme called {theme}"));
     let shown = noshape_theme::current();
     assert!(std::ptr::eq(asked, shown), "the test asked for the {theme} theme, and another is shown ({:?}, {:?})", shown.mode, shown.panel.style);
+    LOOK_ASKED.store(true, std::sync::atomic::Ordering::Relaxed);
 }
 
 fn run_again(module: &str, test: &str, set: impl FnOnce(&mut std::process::Command) -> &mut std::process::Command) -> String {
