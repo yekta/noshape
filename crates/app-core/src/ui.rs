@@ -227,13 +227,18 @@ fn html_spaces(text: &SharedString) -> SharedString {
     out.into()
 }
 
-/// [`tooltip`] with some words bold (byte ranges of `text`), as live's "**Submit** requires **Approvers**".
-pub fn bold_tooltip(text: &'static str, bold: &'static [std::ops::Range<usize>]) -> impl Fn(&mut Window, &mut App) -> AnyView + 'static {
+/// [`tooltip`] with the first of each of `bold`'s words bold, as live's "**Submit** requires **Approvers**".
+pub fn bold_tooltip(text: &'static str, bold: &'static [&'static str]) -> impl Fn(&mut Window, &mut App) -> AnyView + 'static {
     move |window, cx| {
-        let words = move |_: &mut Window, _: &mut App| StyledText::new(text).with_highlights(bold.iter().map(|r| (r.clone(), noshape_ui::bold().into())));
+        let words = move |_: &mut Window, _: &mut App| {
+            let shown = crate::i18n::tr(text);
+            let mut places: Vec<_> = bold.iter().filter_map(|word| crate::i18n::place_of(&shown, word)).collect();
+            places.sort_by_key(|place| place.start);
+            StyledText::new(shown).with_highlights(places.into_iter().map(|place| (place, noshape_ui::bold().into())))
+        };
         styled_tooltip(Tooltip::element(move |w, cx| {
             let el = words(w, cx);
-            tip_text(w, text, el)
+            tip_text(w, &crate::i18n::tr(text), el)
         }), Some(text.into()), window, cx)
     }
 }
@@ -404,6 +409,12 @@ pub fn entity_text(text: impl Into<SharedString>) -> StyledText {
 /// as-is like [`user_text`].
 pub fn spec_text(english: &str) -> StyledText {
     StyledText::new(crate::i18n::spec(english))
+}
+
+/// A sentence in the UI language with the name it is about in bold ([`crate::i18n::tr_named`]).
+pub fn text_with_name(sentence: impl Fn(&str) -> String, name: &str) -> StyledText {
+    let (text, places) = crate::i18n::tr_named(sentence, name);
+    StyledText::new(text).with_highlights(places.into_iter().map(|place| (place, noshape_ui::bold().into())))
 }
 
 /// User-authored text (names of documents, tabs, parts, features, sketches,

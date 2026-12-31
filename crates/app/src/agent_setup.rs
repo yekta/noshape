@@ -5,6 +5,7 @@
 //! A click shows the dialog at once (its rows "checking…"), never silence
 //! while background work runs.
 
+use crate::i18n::{LanguageChosen, tr};
 use crate::os_menu::{OsMenu, OsMenuItem};
 use crate::os_ui as os;
 use crate::theme::p;
@@ -41,17 +42,22 @@ pub fn help_items(menu: OsMenu) -> OsMenu {
 pub fn init(cx: &mut App) {
     cx.on_action(|_: &InstallCommandLineTool, cx| in_some_window(Scope::Cli, cx));
     cx.on_action(|_: &ConnectCodingAgents, cx| in_some_window(Scope::Agents, cx));
-    // macOS: the app menu (noshape ▸), where Mac apps put these.
     if cfg!(target_os = "macos") {
-        cx.set_menus(vec![Menu::new("Noshape").items([
-            MenuItem::action("About Noshape", crate::about::ShowAbout),
-            MenuItem::separator(),
-            MenuItem::action("Install Command Line Tool…", InstallCommandLineTool),
-            MenuItem::action("Connect to Coding Agents…", ConnectCodingAgents),
-            MenuItem::separator(),
-            MenuItem::action("Quit Noshape", crate::actions::Quit),
-        ])]);
+        app_menu(cx);
+        cx.observe_global::<LanguageChosen>(app_menu).detach();
     }
+}
+
+/// macOS: the app menu (Noshape ▸), where Mac apps put these.
+fn app_menu(cx: &mut App) {
+    cx.set_menus(vec![Menu::new("Noshape").items([
+        MenuItem::action(tr("About Noshape"), crate::about::ShowAbout),
+        MenuItem::separator(),
+        MenuItem::action(tr("Install Command Line Tool…"), InstallCommandLineTool),
+        MenuItem::action(tr("Connect to Coding Agents…"), ConnectCodingAgents),
+        MenuItem::separator(),
+        MenuItem::action(tr("Quit Noshape"), crate::actions::Quit),
+    ])]);
 }
 
 /// Menu actions arrive while the window they were dispatched to is busy: the dialog opens right after (an update of

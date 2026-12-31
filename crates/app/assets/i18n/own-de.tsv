@@ -2,6 +2,7 @@
  shows the inputs that affect Extrude 1, and also those for Extrude 10, Extrude 11 and so on.	 zeigt die Eingaben, die Extrude 1 beeinflussen, und auch die für Extrude 10, Extrude 11 usw.
 "__name__" already exists in this folder	„__name__“ ist in diesem Ordner bereits vorhanden
 "__name__" can't be edited: its feature type is not defined (was its Feature Studio deleted?)	„__name__“ kann nicht bearbeitet werden: Der Feature-Typ ist nicht definiert (wurde sein Feature Studio gelöscht?)
+"__name__" is not a valid variable name. Use a letter or underscore followed by letters, digits or underscores.	„__name__“ ist kein gültiger Variablenname. Verwenden Sie einen Buchstaben oder Unterstrich, gefolgt von Buchstaben, Ziffern oder Unterstrichen.
 (Drawing)	(Zeichnung)
 (Hidden)	(Ausgeblendet)
 (No selections found)	(Keine Auswahl gefunden)
@@ -22,12 +23,18 @@
 1 very fine part	1 Bauteil, sehr fein
 2 Characters	2 Zeichen
 2 point centerline	2-Punkt-Mittellinie
+2-point centerline	2-Punkt-Mittellinie
+2-point circle centerline	2-Punkt-Kreis-Mittellinie
+2-point linear dimension	2-Punkt-Linearbemaßung
 3 Characters	3 Zeichen
+3-point angular dimension	3-Punkt-Winkelbemaßung
+3-point circle centerline	3-Punkt-Kreis-Mittellinie
 4 Characters	4 Zeichen
 45 degree content	Inhalt bei 45 Grad
 45 degree style	45-Grad-Stil
 5 Characters	5 Zeichen
 A Portrait	A Hochformat
+A banner says when an update is ready; it is installed when you restart Noshape.	Ein Banner zeigt an, wenn ein Update bereit ist; es wird beim Neustart von Noshape installiert.
 A cutting line can have jogs.	Eine Schnittlinie kann Stufen haben.
 A document named "__name__" already exists in this folder	Ein Dokument mit dem Namen „__name__“ ist in diesem Ordner bereits vorhanden
 A label named "__name__" already exists	Eine Bezeichnung mit dem Namen „__name__“ ist bereits vorhanden
@@ -36,6 +43,7 @@ A profile keeps the display settings for this computer. The one you select is us
 A property named "__name__" already exists.	Eine Eigenschaft mit dem Namen „__name__“ ist bereits vorhanden.
 A protected workspace can't be edited directly. Changes come in from another workspace by merging:	Ein geschützter Arbeitsbereich kann nicht direkt bearbeitet werden. Änderungen kommen durch Zusammenführen aus einem anderen Arbeitsbereich:
 A section view can only move together with its parent view	Eine Schnittansicht lässt sich nur mit ihrer übergeordneten Ansicht verschieben
+A software renderer: drawing is slow. Install your graphics card's driver.	Ein Software-Renderer: Die Anzeige ist langsam. Installieren Sie den Treiber Ihrer Grafikkarte.
 A target scope must be selected.	Es muss ein Zielbereich ausgewählt werden.
 A variable named "__name__" already exists. The variable was not overwritten.	Eine Variable mit dem Namen „__name__“ ist bereits vorhanden. Die Variable wurde nicht überschrieben.
 A4 Portrait	A4 Hochformat
@@ -52,6 +60,7 @@ ANSI33 bronze/ brass/ copper	ANSI33 Bronze/Messing/Kupfer
 ANSI34 rubber/ plastic	ANSI34 Gummi/Kunststoff
 ANSI37 lead/ alloys	ANSI37 Blei/Legierungen
 ANSI38 aluminium	ANSI38 Aluminium
+About Noshape	Über Noshape
 Absolute	Absolut
 Add a flat tab to a sheet metal wall, or join two walls with one.	Fügen Sie einer Blechwand eine flache Lasche hinzu oder verbinden Sie damit zwei Wände.
 Add a plane to sketch on or measure from, placed by the geometry you select.	Fügen Sie eine Ebene zum Skizzieren oder Messen hinzu, platziert anhand der gewählten Geometrie.
@@ -72,12 +81,15 @@ Add parts, assemblies, sketches or surfaces from this document or another one, o
 Add revision callout	Revisionsbeschreibung hinzufügen
 Add row	Zeile hinzufügen
 Add sheet	Blatt hinzufügen
+Add space after paragraph	Abstand nach Absatz hinzufügen
+Add space before paragraph	Abstand vor Absatz hinzufügen
 Add stacked callouts	Gestapelte Beschreibungen hinzufügen
 Add stacked callouts...	Gestapelte Beschreibungen hinzufügen …
 Add the drawing in a DXF or DWG file to this sketch.	Fügen Sie die Zeichnung einer DXF- oder DWG-Datei in diese Skizze ein.
 Add the line where a face or surface crosses the sketch plane.	Fügen Sie die Linie hinzu, in der eine Fläche oder Oberfläche die Skizzenebene schneidet.
 Add to ordinate dimension group	Zur Ordinatenbemaßungsgruppe hinzufügen
 Add to ordinate group	Zur Ordinatengruppe hinzufügen
+Add variables to drive features in the Assembly.	Fügen Sie Variablen hinzu, um Features in der Baugruppe zu steuern.
 Add, change or remove materials in the file, then save it.	Fügen Sie in der Datei Materialien hinzu, ändern oder entfernen Sie sie und speichern Sie die Datei.
 Adds a dimension to any kind of curve.	Bemaßt jede Art von Kurve.
 Adjust linestyle	Linienstil anpassen
@@ -95,7 +107,11 @@ Align with dimension line	An Maßlinie ausrichten
 Aligned dimension	Ausgerichtete Bemaßung
 Aligned section failed	Ausgerichteter Schnitt fehlgeschlagen
 Aligned section failed: __reason__	Ausgerichteter Schnitt fehlgeschlagen: __reason__
+All 1 occurrence of __whatType__ found in __tabs__ tabs matching '__filter__'	1 Vorkommen von __whatType__ in __tabs__ Registerkarten, die „__filter__“ entsprechen
+All 1 occurrence of __whatType__ found in all __tabs__ tabs	Alle 1 Vorkommen von __whatType__ in allen __tabs__ Registerkarten
 All MBD requirements are visible in the drawing.	Alle MBD-Anforderungen sind in der Zeichnung sichtbar.
+All __count__ occurrences of __whatType__ found in __tabs__ tabs matching '__filter__'	__count__ Vorkommen von __whatType__ in __tabs__ Registerkarten, die „__filter__“ entsprechen
+All __count__ occurrences of __whatType__ found in all __tabs__ tabs	Alle __count__ Vorkommen von __whatType__ in allen __tabs__ Registerkarten
 All annotations	Alle Anmerkungen
 All around	Umlaufend
 All bend lines	Alle Biegelinien
@@ -103,12 +119,14 @@ All dimensions	Alle Bemaßungen
 All earlier revisions become obsolete and can be released again. You can still see their history.	Alle früheren Revisionen werden obsolet und können erneut freigegeben werden. Ihre Historie bleibt sichtbar.
 All files	Alle Dateien
 All lowercase	Alles in Kleinbuchstaben
+All models	Alle Modelle
 All over	Allseitig
 All tables	Alle Tabellen
 All targets	Alle Bezugsstellen
 All uppercase	Alles in Großbuchstaben
 All views	Alle Ansichten
 All views in a hole table must be of a common singular part	Alle Ansichten einer Bohrungstabelle müssen dasselbe einzelne Bauteil zeigen
+Alphabetical A B C skipping I O Q S X Z	Alphabetisch A B C ohne I O Q S X Z
 Aluminium	Aluminium
 An angular section needs two points for its cutting line.	Ein abgewinkelter Schnitt braucht zwei Punkte für seine Schnittlinie.
 An assembly file doesn't hold its parts. Put it in a zip together with every file it uses, then import the zip.	Eine Baugruppendatei enthält ihre Teile nicht. Legen Sie sie mit allen Dateien, die sie verwendet, in ein Zip und importieren Sie das Zip.
@@ -117,6 +135,8 @@ Angle (deg)	Winkel (Grad)
 Angle (°)	Winkel (°)
 Angle 1	Winkel 1
 Angle 2	Winkel 2
+Angle display decimals	Dezimalstellen für Winkel
+Angle parameter	Winkelparameter
 Angle precision	Winkelgenauigkeit
 Angle unit:	Winkeleinheit:
 Angle x Length	Winkel x Länge
@@ -140,6 +160,7 @@ April	April
 Arc condition	Bogenbedingung
 Arc condition (end __n__)	Bogenbedingung (Ende __n__)
 Area size:	Bereichsgröße:
+Array parameter	Array-Parameter
 Arrow style	Pfeilstil
 Arrowhead	Pfeilspitze
 Assembly origin	Baugruppenursprung
@@ -178,8 +199,10 @@ Best performance	Beste Leistung
 Best quality	Beste Qualität
 Bevel flare groove	Aufgeweitete HV-Naht
 Bevel groove	HV-Naht
+Bezier	Bézier
 Blue - > Red	Blau → Rot
 Bolt circle	Lochkreis
+Boolean parameter	Boolescher Parameter
 Border color	Rahmenfarbe
 Border frame	Begrenzungsrahmen
 Border shape	Form des Rahmens
@@ -205,8 +228,12 @@ Broken-out sections can't be created from section, detail or aligned section vie
 Build a frame by running a profile, such as a tube or a beam, along lines and edges. Choose how the corners join and where the ends are trimmed.	Bauen Sie einen Rahmen, indem ein Profil wie Rohr oder Träger entlang von Linien und Kanten läuft. Eckverbindungen und Endzuschnitt sind wählbar.
 Bullets	Aufzählungszeichen
 C Length	C-Länge
+CSV reference parameter	Parameter für CSV-Referenz
 Calculating thickness	Wanddicke wird berechnet
+Callout text (empty = BOM item)	Hinweistext (leer = Stücklistenposition)
 Callouts	Beschreibungen
+Can't open tab. The tab does not exist in this document version.	Öffnen der Registerkarte nicht möglich. Die Registerkarte ist in dieser Dokumentversion nicht vorhanden.
+Can't open tab. The tab does not exist in this document workspace.	Öffnen der Registerkarte nicht möglich. Die Registerkarte ist in diesem Dokumentarbeitsbereich nicht vorhanden.
 Cannot add __leftType__ and __rightType__.	__leftType__ und __rightType__ können nicht addiert werden.
 Cannot apply __function__ to __foundType__.	__function__ kann nicht auf __foundType__ angewendet werden.
 Cannot move the instance into the subassembly because it would create cyclical references	Die Instanz kann nicht in die Unterbaugruppe verschoben werden, da dies zyklische Referenzen erzeugen würde
@@ -219,6 +246,7 @@ Centermark circle	Zentrumskreuz im Kreis
 Centermarks	Zentrumskreuze
 Centiliter	Zentiliter
 Centimeter	Zentimeter
+Centimeter per second squared	Zentimeter pro Quadratsekunde
 Centimeters	Zentimeter
 Chamfer dimensions	Fasenbemaßungen
 Change configuration...	Konfiguration ändern …
@@ -233,9 +261,11 @@ Change to version : __name__	Wechseln zu Version: __name__
 Changes in	Änderungen in
 Characteristics	Merkmale
 Characters	Zeichen
+Check for updates and download them in the background	Nach Updates suchen und im Hintergrund herunterladen
 Check their results before you rely on them.	Prüfen Sie ihre Ergebnisse, bevor Sie sich darauf verlassen.
 Checked	Aktiviert
 Checking recent document history moments…	Letzte Zeitpunkte im Dokumentverlauf werden geprüft …
+Checking…	Wird geprüft …
 Chipping	Meißeln
 Choose another sheet	Anderes Blatt wählen
 Choose columns…	Spalten auswählen …
@@ -348,7 +378,9 @@ Clipboard is empty.	Die Zwischenablage ist leer.
 Close a gap with a surface. Select the edges or curves around it and how smoothly the surface meets each one.	Schließen Sie eine Lücke mit einer Oberfläche. Wählen Sie die umgebenden Kanten oder Kurven und wie glatt die Oberfläche anschließt.
 Close the document's window before moving it	Schließen Sie das Fenster des Dokuments, bevor Sie es verschieben
 Close the open ends of frame segments with a plate, inside or outside the tube. Set its thickness, size and corners.	Verschließen Sie offene Enden von Rahmensegmenten mit einer Platte, innerhalb oder außerhalb des Rohrs. Dicke, Größe und Ecken sind einstellbar.
+Close the other document's window first	Schließen Sie zuerst das Fenster des anderen Dokuments
 Closed profiles	Geschlossene Profile
+Collapse all in list	Alles in der Liste reduzieren
 Collapse tags	Kennzeichnungen zusammenfassen
 Collapse the Instances list	Die Liste „Instanzen“ ausblenden
 Column Left	Spalte links
@@ -361,9 +393,12 @@ Company settings	Unternehmenseinstellungen
 Compare with base ↗	Mit Basis vergleichen ↗
 Concentricity	Konzentrizität
 Concrete	Beton
+Confirm bezier	Bézierkurve bestätigen
+Confirm spline	Spline bestätigen
 Connect Claude Code	Claude Code verbinden
 Connect Claude Desktop	Claude Desktop verbinden
 Connect Codex CLI	Codex CLI verbinden
+Connect __name__	__name__ verbinden
 Connect to coding agents	Mit Coding-Agenten verbinden
 Connect to coding agents…	Mit Coding-Agenten verbinden …
 Connect two points with a smooth curve. You choose how smoothly it joins at each end.	Verbinden Sie zwei Punkte mit einer glatten Kurve. Sie wählen, wie glatt der Übergang an jedem Ende ist.
@@ -374,9 +409,12 @@ Construction geometry	Konstruktionsgeometrie
 Content row text	Text der Inhaltszeilen
 Controls how softly light wraps around the parts.	Legt fest, wie weich das Licht die Bauteile umgibt.
 Controls the intensity of the shadow under the parts.	Legt fest, wie stark der Schatten unter den Bauteilen ist.
+Controls the intensity of the soft shadow under the parts.	Steuert die Stärke des weichen Schattens unter den Bauteilen.
+Convert __name__ to rip	__name__ in Schlitz umwandeln
 Copied 1 cell	1 Zelle kopiert
 Copied __n__ cells	__n__ Zellen kopiert
 Copper	Kupfer
+Copy Flat pattern of __name__	Abwicklung von __name__ kopieren
 Copy a face or surface at a set distance. A distance of 0 makes an exact copy.	Kopieren Sie eine Fläche oder Oberfläche in festem Abstand. Abstand 0 ergibt eine exakte Kopie.
 Copy a mated part, such as a screw, to every other place with the same geometry.	Kopieren Sie ein verknüpftes Bauteil, etwa eine Schraube, an alle anderen Stellen mit gleicher Geometrie.
 Copy lines and curves at a set distance from the originals.	Kopieren Sie Linien und Kurven in festem Abstand zu den Originalen.
@@ -388,11 +426,17 @@ Copy view label	Ansichtsbeschriftung kopieren
 Cosmetic threads	Gewindedarstellungen
 Could not delete: __error__	Löschen nicht möglich: __error__
 Could not empty the trash: __error__	Der Papierkorb konnte nicht geleert werden: __error__
+Could not move the document: __error__	Das Dokument konnte nicht verschoben werden: __error__
+Could not move to trash: __error__	Verschieben in den Papierkorb nicht möglich: __error__
+Could not open System check: __error__	Die Systemprüfung konnte nicht geöffnet werden: __error__
 Could not open __name__: __reason__	__name__ konnte nicht geöffnet werden: __reason__
+Could not open document: __error__	Das Dokument konnte nicht geöffnet werden: __error__
+Could not open the FeatureScript library: __error__	Die FeatureScript-Bibliothek konnte nicht geöffnet werden: __error__
 Could not open the document: __reason__	Das Dokument konnte nicht geöffnet werden: __reason__
 Could not read __name__: __error__	__name__ konnte nicht gelesen werden: __error__
 Could not read the image	Das Bild konnte nicht gelesen werden
 Could not read the image: __error__	Das Bild konnte nicht gelesen werden: __error__
+Could not read the material library: __error__	Die Materialbibliothek konnte nicht gelesen werden: __error__
 Could not restore: __error__	Wiederherstellen nicht möglich: __error__
 Could not save change: __error__	Änderung konnte nicht gespeichert werden: __error__
 Could not save the notes: __error__	Notizen konnten nicht gespeichert werden: __error__
@@ -403,9 +447,11 @@ Count by face (Excluding patterns)	Nach Fläche zählen (ohne Muster)
 Count by part	Nach Bauteil zählen
 Count by pattern	Nach Muster zählen
 Count by view	Nach Ansicht zählen
+Count parameter	Anzahlparameter
 Count type: __label__	Zählart: __label__
 Counterbore/Countersink down	Stirn-/Formsenkung unten
 Counterbore/Countersink up	Stirn-/Formsenkung oben
+Create Drawing of Flat pattern of __name__…	Zeichnung der Abwicklung von __name__ erstellen …
 Create Drawing:	Zeichnung erstellen:
 Create Part,\nAssembly,\nor Drawing	Bauteil,\nBaugruppe oder\nZeichnung erstellen
 Create a version in __name__.	Version in __name__ erstellen.
@@ -413,7 +459,19 @@ Create circle	Kreis erstellen
 Create closed polygon	Geschlossenes Polygon erstellen
 Create closed profile	Geschlossenes Profil erstellen
 Create closed profile for detail view boundary	Geschlossenes Profil für die Begrenzung der Detailansicht erstellen
+Create document	Dokument erstellen
+Create drawing failed: __error__	Zeichnung konnte nicht erstellt werden: __error__
+Create label	Beschriftung erstellen
+Create new instance	Neue Instanz erstellen
 Create rectangle	Rechteck erstellen
+Create release	Freigabe erstellen
+Create release candidate	Freigabe-Kandidat erstellen
+Create version	Version erstellen
+Create version from	Version erstellen aus
+Create version in	Version erstellen in
+Create workspace from	Arbeitsbereich erstellen aus
+Create workspace from __name__	Arbeitsbereich erstellen aus __name__
+Create workspace from version to revise your design	Arbeitsbereich aus Version erstellen, um die Konstruktion zu überarbeiten
 Created in drawing	In der Zeichnung erstellt
 Crop view (polygon)	Freistellungsansicht (Polygon)
 Crop view (spline)	Freistellungsansicht (Spline)
@@ -425,6 +483,11 @@ Current	Aktuell
 Current state	Aktueller Zustand
 Custom Feature Class ID	Klassen-ID des benutzerdefinierten Features
 Custom class	Eigene Klasse
+Custom feature "__name__" was added to your toolbar from published version __version__.	Das benutzerdefinierte Feature „__name__“ wurde ab der veröffentlichten Version __version__ zu Ihrer Symbolleiste hinzugefügt.
+Custom feature "__name__" was added to your toolbar from version __version__.	Das benutzerdefinierte Feature „__name__“ wurde ab der Version __version__ zu Ihrer Symbolleiste hinzugefügt.
+Custom feature "__name__" was added to your toolbar.	Das benutzerdefinierte Feature „__name__“ wurde zur Symbolleiste hinzugefügt.
+Custom feature "__name__" was added to your toolbars.	Das benutzerdefinierte Feature „__name__“ wurde zu Ihren Symbolleisten hinzugefügt.
+Custom property __property__ is updated.	Die benutzerdefinierte Eigenschaft __property__ wurde aktualisiert.
 Custom table properties	Eigenschaften der benutzerdefinierten Tabelle
 Custom table properties...	Eigenschaften der benutzerdefinierten Tabelle …
 Custom table:	Benutzerdefinierte Tabelle:
@@ -454,6 +517,7 @@ Dash lines	Strichlinien
 Dashed	Gestrichelt
 Dashes	Striche
 Date approved	Genehmigt am
+Date time format	Datums- und Uhrzeitformat
 Datum size	Bezugspunktgröße
 Datum style	Bezugsstil
 Datum target	Bezugsstelle
@@ -461,7 +525,10 @@ Datum target area	Bezugsstellenbereich
 December	Dezember
 Decimal	Dezimal
 Deg __degree__	Grad __degree__
+Degree per second	Grad pro Sekunde
+Degrees	Grad
 Delete break	Bruch löschen
+Delete dimension	Bemaßung löschen
 Delete hatch	Schraffur löschen
 Delete hatch __n__	Schraffur __n__ löschen
 Delete image	Bild löschen
@@ -476,6 +543,7 @@ Deleted feature	Gelöschtes Feature
 Deleting the origin deletes the whole group.	Wird der Ursprung gelöscht, wird die ganze Gruppe gelöscht.
 Density: __density__	Dichte: __density__
 Depth of section cut	Tiefe des Schnitts
+Depth, tapped depth, tap clearance, and pitch are inconsistent.	Tiefe, Gewindetiefe, Gewindefreiraum und Steigung passen nicht zusammen.
 Depth: up to the selected point	Tiefe: bis zum ausgewählten Punkt
 Describe your document here, or leave notes for others. You can use Markdown.	Beschreiben Sie hier Ihr Dokument oder hinterlassen Sie Notizen für andere. Sie können Markdown verwenden.
 Design a new part inside this assembly, with the parts around it as a reference.	Konstruieren Sie ein neues Bauteil in dieser Baugruppe, mit den umliegenden Bauteilen als Referenz.
@@ -497,13 +565,16 @@ Dimension units	Bemaßungseinheiten
 Dimensions	Bemaßungen
 Direction lay	Rillenrichtung
 Discard	Verwerfen
+Disk	Festplatte
 Display as foreshorten diameter	Als verkürzten Durchmesser anzeigen
 Display as regular diameter	Als normalen Durchmesser anzeigen
 Display name	Anzeigename
 Display state	Anzeigestatus
 Distance measures straight from one entity to another. Length adds up the lengths of the entities you select.	Abstand misst gerade von einem Objekt zum anderen. Länge addiert die Längen der ausgewählten Objekte.
+Distance of chamfer on face too large.	Der Abstand der Fase auf der Fläche ist zu groß.
 Distance:	Abstand:
 Document menu	Dokumentmenü
+Documents are stored on this computer in	Dokumente werden auf diesem Computer gespeichert in
 Dots	Punkte
 Dotted	Gepunktet
 Double Circle	Doppelkreis
@@ -563,10 +634,12 @@ Drawing last changed date	Datum der letzten Zeichnungsänderung
 Drawing name	Zeichnungsname
 Drawing part number	Teilenummer der Zeichnung
 Drawing properties	Zeichnungseigenschaften
+Drawing properties panel	Bereich „Zeichnungseigenschaften“
 Drawing properties...	Zeichnungseigenschaften...
 Drawing revision	Zeichnungsrevision
 Drawing state	Zeichnungsstatus
 Drawing units	Zeichnungseinheiten
+Drawings were unable to be added from workspaces: __names__	Zeichnungen konnten aus Arbeitsbereichen nicht hinzugefügt werden: __names__
 Draws a centerline between two points.	Zeichnet eine Mittellinie zwischen zwei Punkten.
 Draws a centerline from two edges.	Zeichnet eine Mittellinie aus zwei Kanten.
 Draws a circle from two clicks.	Zeichnet einen Kreis mit zwei Klicks.
@@ -580,6 +653,7 @@ Dual unit	Zwei Einheiten
 Dual unit (Drawing)	Zwei Einheiten (Zeichnung)
 Duplicate cells	Zellen duplizieren
 Duplicate sheet	Blatt duplizieren
+Dynamic suppression: __expression__	Dynamische Unterdrückung: __expression__
 Each	Stück
 Edge condition	Kantenzustand
 Edge condition symbols	Symbole für Kantenbedingungen
@@ -594,6 +668,7 @@ Edit cell	Zelle bearbeiten
 Edit closed profile	Geschlossenes Profil bearbeiten
 Edit crop	Freistellung bearbeiten
 Edit crop...	Freistellung bearbeiten …
+Edit custom property	Benutzerdefinierte Eigenschaft bearbeiten
 Edit cutting line	Schnittlinie bearbeiten
 Edit datum target	Bezugsstelle bearbeiten
 Edit detail view	Detailansicht bearbeiten
@@ -606,6 +681,7 @@ Edit hatch region...	Schraffurbereich bearbeiten...
 Edit hatch section...	Schraffur des Schnitts bearbeiten...
 Edit hole callout	Bohrungsbeschreibung bearbeiten
 Edit inspection item	Prüfelement bearbeiten
+Edit internal ID…	Interne ID bearbeiten …
 Edit note	Notiz bearbeiten
 Edit note...	Notiz bearbeiten …
 Edit revision table	Revisionstabelle bearbeiten
@@ -617,10 +693,22 @@ Edit view reference indicator	Ansichtsreferenzanzeige bearbeiten
 Edit weld symbol	Schweißsymbol bearbeiten
 Edit...	Bearbeiten …
 Electric	Elektrisch
+Enter a document description	Dokumentbeschreibung eingeben
+Enter a name for the document	Namen für das Dokument eingeben
+Enter a name.	Geben Sie einen Namen ein.
+Enter a value between __min__ and __max__. Current value is __currentValue__.	Geben Sie einen Wert zwischen __min__ und __max__ ein. Der aktuelle Wert ist __currentValue__.
+Enter description	Beschreibung eingeben
+Enter its values.	Geben Sie die Werte ein.
+Enter name	Namen eingeben
 Enter new inspection item identifier and then select the item to renumber	Neue Kennung für das Prüfelement eingeben und dann das neu zu nummerierende Element auswählen
+Enter part number	Bauteilnummer eingeben
+Enter revision	Revision eingeben
 Enter the depth in the panel, or click a point that sets the depth (up to entity)	Tiefe im Bereich eingeben oder einen Punkt anklicken, der die Tiefe festlegt (bis Element)
+Enter valid start and end values.	Geben Sie gültige Start- und Endwerte ein.
+Entities to analyze	Zu analysierende Elemente
 Entities to include	Einzuschließende Elemente
 Enum	Aufzählung
+Enum parameter	Aufzählungsparameter
 Environment maps	Umgebungsbilder
 Error	Fehler
 Error regenerating.	Fehler beim Neuaufbau.
@@ -637,6 +725,7 @@ Explode note	Notiz auflösen
 Explode/Position	Explosion/Position
 Exploded lines	Explosionslinien
 Exploded view	Explosionsansicht
+Export DXF/DWG of Flat pattern of __name__…	DXF/DWG der Abwicklung von __name__ exportieren …
 Export __count__ Parts	__count__ Bauteile exportieren
 Export completed	Export abgeschlossen
 Export drawing	Zeichnung exportieren
@@ -647,12 +736,17 @@ Export inspection list	Prüfliste exportieren
 Export rigid subassemblies as a single link	Starre Unterbaugruppen als ein einziges Glied exportieren
 Extended lines	Verlängerte Linien
 Extension past line	Überstand über Maßlinie
+Face appearance __number__	Flächendarstellung __number__
+Failed to resolve all instances.	Nicht alle Instanzen konnten aufgelöst werden.
 Failed to resolve display state.	Der Anzeigestatus wurde nicht gefunden.
 Failed to resolve exploded view.	Die Explosionsansicht wurde nicht gefunden.
 Failed to resolve image target tab	Die Registerkarte des Bildes wurde nicht gefunden
+Failed to resolve mate connector coordinate system.	Das Koordinatensystem der Verknüpfungsverbindung konnte nicht aufgelöst werden.
 Failed to resolve part.	Bauteil konnte nicht aufgelöst werden.
+Fastened to origin even though Assembly has fixed part(s)	Am Ursprung befestigt, obwohl die Baugruppe fixierte Bauteile hat
 Faulty parts	Fehlerhafte Bauteile
 Feature Studio:	Feature Studio:
+Feature Studios	Feature Studios
 Feature failed	Feature fehlgeschlagen
 February	Februar
 Feet	Fuß
@@ -667,6 +761,8 @@ Filled	Gefüllt
 Filled dot	Gefüllter Punkt
 Fillet joint	Kehlnaht
 Fills closed areas with a hatch.	Füllt geschlossene Bereiche mit einer Schraffur.
+Find symbol	Symbol suchen
+Find usages in workspace	Verwendungen im Arbeitsbereich suchen
 Finish the flexible PCB so you can go on with other features. You can also show it unfolded.	Schließen Sie die flexible Leiterplatte ab, um mit anderen Features weiterzuarbeiten. Sie können sie auch abgewickelt anzeigen.
 Finish the sheet metal so you can go on with other features. What you add afterwards doesn't show in the flat pattern or the table.	Schließen Sie das Blech ab, um mit anderen Features weiterzuarbeiten. Späteres erscheint weder in der flachen Ansicht noch in der Tabelle.
 Fit (Tolerance only)	Passung (nur Toleranz)
@@ -696,6 +792,9 @@ Follow assembly	Baugruppe folgen
 Follow parent	Übergeordneter Ansicht folgen
 Font	Schriftart
 Foot	Fuß
+Foot per second squared	Fuß pro Quadratsekunde
+Foot-pound	Fuß-Pfund
+Foot-pound force	Fuß-Pfund-Kraft
 For a datum target, set its origin, its X and Y directions and its distance.	Legen Sie bei einer Bezugsstelle Ursprung, X- und Y-Richtung und Abstand fest.
 For a leader, select an edge or other geometry to anchor it.	Wählen Sie für eine Hinweislinie eine Kante oder andere Geometrie als Anker aus.
 For a note without a leader, click an empty spot.	Klicken Sie für eine Notiz ohne Hinweislinie auf eine leere Stelle.
@@ -724,13 +823,19 @@ Gaps and extensions	Abstände und Verlängerungen
 Generating preview	Vorschau wird erstellt
 Geometric tolerances	Form- und Lagetoleranzen
 Geometry gap	Geometrieabstand
+Geometry is not supported for tangent mate.	Die Geometrie wird für Tangentialverknüpfungen nicht unterstützt.
 Get started by clicking the	Klicken Sie zum Einstieg auf
+Get started by clicking the __name__ button, or follow the self-paced courses in the 	Klicken Sie zuerst auf __name__ oder folgen Sie den Kursen zum Selbstlernen im 
+Gigapascal	Gigapascal
 Give a selection a name so other features in this Part Studio can use it.	Geben Sie einer Auswahl einen Namen, damit andere Features in diesem Part Studio sie nutzen können.
 Give a surface or a face thickness to make it solid.	Geben Sie einer Oberfläche oder Fläche Dicke, sodass ein Volumenkörper entsteht.
 Give a value a name. Type # and the name in any number field to use it.	Geben Sie einem Wert einen Namen. Geben Sie # und den Namen in ein beliebiges Zahlenfeld ein, um ihn zu nutzen.
 Give circles and arcs the same center, or put a point at the center.	Geben Sie Kreisen und Bögen denselben Mittelpunkt oder setzen Sie einen Punkt ins Zentrum.
 Glass	Glas
 Gram	Gramm
+Gram per cubic centimeter	Gramm pro Kubikzentimeter
+Gram per liter	Gramm pro Liter
+Gram per milliliter	Gramm pro Milliliter
 Grated area	Gitterfläche
 Gray	Grau
 Grid	Raster
@@ -744,6 +849,7 @@ Hatch pattern	Schraffurmuster
 Hatches	Schraffuren
 Header row	Kopfzeile
 Header row text	Text der Kopfzeile
+Hertz	Hertz
 Hex	Hex
 Hexagon	Sechseck
 Hidden	Ausgeblendet
@@ -753,20 +859,24 @@ Hidden lines	Verdeckte Linien
 Hidden parts	Ausgeblendete Bauteile
 Hide all composite parts	Alle zusammengesetzten Bauteile ausblenden
 Hide all curves	Alle Kurven ausblenden
+Hide all planes	Alle Ebenen ausblenden
 Hide all surfaces	Alle Oberflächen ausblenden
 Hide auto centermarks	Automatische Zentrumskreuze ausblenden
 Hide bend lines	Biegelinien ausblenden
 Hide bend notes	Biegenotizen ausblenden
 Hide centerlines	Mittellinien ausblenden
+Hide changes…	Änderungen ausblenden …
 Hide dimension	Bemaßung ausblenden
 Hide faulty parts	Fehlerhafte Bauteile ausblenden
 Hide hidden lines	Verdeckte Linien ausblenden
 Hide offset cut lines	Versetzte Schnittlinien ausblenden
+Hide other planes	Andere Ebenen ausblenden
 Hide part intersections	Bauteilschnittkanten ausblenden
 Hide property background	Hintergrund der Eigenschaft ausblenden
 Hide property placeholder	Platzhalter für Eigenschaft ausblenden
 Hide revision callouts	Revisionsbeschreibungen ausblenden
 Hide revision callouts no longer shown in the table	Revisionsbeschreibungen ausblenden, die nicht mehr in der Tabelle stehen
+Hide selected parts	Ausgewählte Bauteile ausblenden
 Hide shaded view	Schattierte Ansicht ausblenden
 Hide sketch points	Skizzenpunkte ausblenden
 Hide sketches	Skizzen ausblenden
@@ -799,7 +909,12 @@ ISO material removal required	ISO, Materialabtrag erforderlich
 If you want, set a Template, Type, Order or Fixed corner.	Legen Sie bei Bedarf Vorlage, Typ, Reihenfolge oder feste Ecke fest.
 Image properties	Bildeigenschaften
 Image properties...	Bildeigenschaften …
+Image reference parameter	Parameter für Bildreferenz
 Import and export	Import und Export
+Import failed: __file__ could not be read (__error__).	Import fehlgeschlagen: __file__ konnte nicht gelesen werden (__error__).
+Import failed: __reason__	Import fehlgeschlagen: __reason__
+Import failed: the files could not be read in __seconds__ s.	Import fehlgeschlagen: Die Dateien konnten nicht innerhalb von __seconds__ s gelesen werden.
+Import files	Dateien importieren
 Import the DXF or DWG file into a document.	Importieren Sie die DXF- oder DWG-Datei in ein Dokument.
 Import...	Importieren …
 In line	In einer Linie
@@ -808,6 +923,9 @@ In the file, dimensions may be out of scale in views whose scale isn't the sheet
 In the section dialog, pick horizontal, vertical or angular.	Wählen Sie im Schnittdialog horizontal, vertikal oder abgewinkelt.
 In the table dialog set the rows and columns, and a title row and header row if you want them.	Legen Sie im Tabellendialog Zeilen und Spalten fest, bei Bedarf auch eine Titelzeile und eine Kopfzeile.
 Inch	Zoll
+Inch per second squared	Zoll pro Quadratsekunde
+Inch-pound	Zoll-Pfund
+Inch-pound force	Zoll-Pfund-Kraft
 Inches	Zoll
 Inches (Drawing)	Zoll (Zeichnung)
 Inches fractional	Zoll als Bruch
@@ -822,10 +940,12 @@ Insert DXF or DWG failed: __reason__	DXF oder DWG konnte nicht eingefügt werden
 Insert column left	Spalte links einfügen
 Insert column right	Spalte rechts einfügen
 Insert custom table of __name__ ...	Benutzerdefinierte Tabelle von __name__ einfügen …
+Insert drawing property	Zeichnungseigenschaft einfügen
 Insert image failed: __reason__	Bild konnte nicht eingefügt werden: __reason__
 Insert row above	Zeile oberhalb einfügen
 Insert row below	Zeile unterhalb einfügen
 Insert sheet	Blatt einfügen
+Insert sheet reference property	Eigenschaft der Blattreferenz einfügen
 Insert symbol	Symbol einfügen
 Insert view defaults	Standardwerte für das Einfügen von Ansichten
 Inserted __n__ entities and __m__ notes from __file__	__n__ Elemente und __m__ Notizen aus __file__ eingefügt
@@ -833,6 +953,7 @@ Inserted: __name__	Eingefügt: __name__
 Inspection	Prüfung
 Inspection dimension	Prüfmaß
 Inspection items	Prüfelemente
+Install Command Line Tool…	Befehlszeilentool installieren …
 Install command line tool	Befehlszeilentool installieren
 Install command line tool…	Befehlszeilentool installieren …
 Install the noshape command	Den Befehl noshape installieren
@@ -844,12 +965,14 @@ Invalid angle	Ungültiger Winkel
 Invalid count: __text__	Ungültige Anzahl: __text__
 Invalid depth	Ungültige Tiefe
 Invalid origin selected. Angle datum target origin must be an arc or circle center.	Ungültiger Ursprung ausgewählt. Der Ursprung einer Bezugsstelle mit Winkel muss der Mittelpunkt eines Bogens oder Kreises sein.
+Invalid regular expression: __error__	Ungültiger regulärer Ausdruck: __error__
 Iron	Eisen
 Isoparameteric curve	Isoparametrische Kurve
 Item No.	Objektnr.
 Item has not changed since its last revision.	Das Objekt hat sich seit der letzten Revision nicht geändert.
 Item parsing	Aufteilung der Elemente
 J groove	J-Naht
+JSON reference parameter	Parameter für JSON-Referenz
 January	Januar
 Jogged section view	Schnittansicht mit Versatz
 Join a spline or conic to its neighbor so the curve bends equally on both sides.	Verbinden Sie Spline oder Kegelschnitt so mit der Nachbarkurve, dass die Krümmung auf beiden Seiten gleich ist.
@@ -857,8 +980,10 @@ Join a spline or conic to its neighbor with the smoothest transition. The curvat
 Join connected edges, sketch lines and curves into one curve.	Fügen Sie verbundene Kanten, Skizzenlinien und Kurven zu einer Kurve zusammen.
 Join parts or surfaces, cut one from another, or keep only where they overlap.	Vereinigen Sie Bauteile oder Oberflächen, ziehen Sie eines vom anderen ab oder behalten Sie nur die Überschneidung.
 Joint spacer	Abstandhalter der Verbindung
+Joule	Joule
 July	Juli
 June	Juni
+Justify	Blocksatz
 Keep	Beibehalten
 Keep a part flat on a plane, where it can slide and turn. The first part you select moves, the second stays.	Halten Sie ein Bauteil flach auf einer Ebene, wo es gleiten und drehen kann. Das zuerst gewählte bewegt sich, das zweite bleibt.
 Keep clicking to chain more lines.	Klicken Sie weiter, um weitere Linien anzuhängen.
@@ -866,17 +991,25 @@ Keep two parts parallel. They can still slide in any direction and turn while pa
 Keep two parts touching at the faces, edges or points you select.	Halten Sie zwei Bauteile an gewählten Flächen, Kanten oder Punkten in Berührung.
 Keeps models upright when they come from a program where Y points up, such as SOLIDWORKS, Creo or Inventor.	Hält Modelle aufrecht, die aus einem Programm stammen, in dem Y nach oben zeigt, etwa SOLIDWORKS, Creo oder Inventor.
 Kilogram	Kilogramm
+Kilogram per cubic meter	Kilogramm pro Kubikmeter
+Kilohertz	Kilohertz
+Kilojoule	Kilojoule
+Kilonewton	Kilonewton
+Kilopascal	Kilopascal
+Kilopound per square inch	Kilopfund pro Quadratzoll
 Label	Beschriftung
 Labels a hole or thread with a dimensional callout.	Beschriftet eine Bohrung oder ein Gewinde mit den Maßen.
 Last changed by	Zuletzt geändert von
 Last changed date	Zuletzt geändert am
 Leader	Führungslinie
 Leading and trailing zeros	Führende und nachgestellte Nullen
+Length display decimals	Dezimalstellen für Längen
 Length leading zeros	Führende Nullen bei Längen
 Length of the first dash in construction lines.	Länge des ersten Strichs in Konstruktionslinien.
 Length of the first gap in construction lines.	Länge der ersten Lücke in Konstruktionslinien.
 Length of the second dash in construction lines.	Länge des zweiten Strichs in Konstruktionslinien.
 Length of the second gap in construction lines.	Länge der zweiten Lücke in Konstruktionslinien.
+Length parameter	Längenparameter
 Length precision	Längengenauigkeit
 Length tolerance leading zeros	Führende Nullen bei Längentoleranzen
 Length tolerance trailing zeros	Nachgestellte Nullen bei Längentoleranzen
@@ -885,6 +1018,8 @@ Length unit:	Längeneinheit:
 Length x Angle	Länge x Winkel
 Length x Length	Länge x Länge
 Lengthen a line or curve until it meets the next one. If there is none, it ends where you let go.	Verlängern Sie eine Linie oder Kurve bis zur nächsten. Gibt es keine, endet sie dort, wo Sie loslassen.
+Less than 1 GB free: documents may not save.	Weniger als 1 GB frei: Dokumente werden möglicherweise nicht gespeichert.
+Less than 4 GB: large models may be slow.	Weniger als 4 GB: Große Modelle können langsam sein.
 Let a part slide along one axis without turning. The first part you select moves, the second stays.	Lassen Sie ein Bauteil ohne Drehung entlang einer Achse gleiten. Das zuerst gewählte bewegt sich, das zweite bleibt.
 Let a part turn around an axis and slide along it. The first part you select moves, the second stays.	Lassen Sie ein Bauteil um eine Achse drehen und daran entlanggleiten. Das zuerst gewählte bewegt sich, das zweite bleibt.
 Let a part turn around an axis, like a hinge. The first part you select moves, the second stays.	Lassen Sie ein Bauteil wie ein Scharnier um eine Achse drehen. Das zuerst gewählte bewegt sich, das zweite bleibt.
@@ -900,6 +1035,7 @@ Light or dark, as your computer is set.	Hell oder dunkel, wie Ihr Computer einge
 Light text on a dark background.	Heller Text auf dunklem Hintergrund.
 Lights up when the design has changed since the last update. Click it to update the views and properties on every sheet.	Leuchtet, wenn sich die Konstruktion seit der letzten Aktualisierung geändert hat. Klicken Sie darauf, um Ansichten und Eigenschaften auf allen Blättern zu aktualisieren.
 Limit cone maximum angle	Maximalen Kegelwinkel begrenzen
+Line __line__ , Column __column__	Zeile __line__, Spalte __column__
 Line spacing	Zeilenabstand
 Line style	Linienstil
 Line thickness	Linienstärke
@@ -925,6 +1061,7 @@ Lock sketch geometry in place.	Fixieren Sie Skizzengeometrie an ihrem Platz.
 Lock the angle of all jogged dimensions to 45 degrees	Winkel aller geknickten Bemaßungen auf 45 Grad festlegen
 Look	Aussehen
 Loop	Schleife
+Lower Limit	Untergrenze
 Lower limit	Untergrenze
 Lower weld type	Unterer Schweißnahttyp
 Lowercase letters	Kleinbuchstaben
@@ -941,6 +1078,7 @@ Make a smooth shape between two or more profiles. It can add material, remove it
 Make a straight-sided surface that leaves an edge or curve at the angle and length you set.	Erzeugen Sie eine geradlinige Oberfläche, die von Kante oder Kurve im gewählten Winkel und mit gewählter Länge ausgeht.
 Make a surface longer or shorter at its edges.	Verlängern oder verkürzen Sie eine Oberfläche an ihren Rändern.
 Make a surface that follows the curves around its edges.	Erzeugen Sie eine Oberfläche, die den Kurven an ihren Rändern folgt.
+Make isolate	Isolieren
 Make lines horizontal, or line points up horizontally.	Richten Sie Linien horizontal aus oder Punkte waagerecht zueinander.
 Make lines parallel.	Machen Sie Linien parallel.
 Make lines the same length, or circles and arcs the same radius.	Machen Sie Linien gleich lang oder geben Sie Kreisen und Bögen denselben Radius.
@@ -964,33 +1102,58 @@ Mark a part as a frame profile, a form tool, a PCB hole or standard content, and
 Mark revision as re-releasable	Revision als erneut freigebbar markieren
 Mark size	Kreuzgröße
 Mass properties	Masseneigenschaften
+Mass properties (faces)	Masseneigenschaften (Flächen)
+Mate cannot be added between member of same group.	Zwischen Mitgliedern derselben Gruppe kann keine Verknüpfung hinzugefügt werden.
 Mate cannot resolve mate connectors.	Die Verknüpfung kann ihre Verknüpfungsanschlüsse nicht finden.
+Mate connector (Click to edit)	Verknüpfungsverbindung (zum Bearbeiten klicken)
+Mate connectors are on same instance.	Die Verknüpfungsverbindungen liegen auf derselben Instanz.
+Mate connectors from Part Studios or subassemblies are edited where they were created.	Verknüpfungsverbindungen aus Part Studios oder Unterbaugruppen werden dort bearbeitet, wo sie erstellt wurden.
+Mate is not consistent.	Die Verknüpfung ist nicht konsistent.
 Mate needs two mate connectors.	Eine Verknüpfung benötigt zwei Verknüpfungsanschlüsse.
 Mate overdefines the assembly.	Die Verknüpfung überdefiniert die Baugruppe.
+Mate relation	Verknüpfungsbeziehung
 Material removal prohibited	Materialabtrag unzulässig
 Material removal required	Materialabtrag erforderlich
+Max X distance limit has been applied to __name__	Obergrenze für X-Abstand angewendet auf __name__
+Max Y distance limit has been applied to __name__	Obergrenze für Y-Abstand angewendet auf __name__
+Max Z angle limit has been applied to __name__	Obergrenze für Z-Winkel angewendet auf __name__
+Max Z distance limit has been applied to __name__	Obergrenze für Z-Abstand angewendet auf __name__
+Max cone angle has been applied to __name__	Maximaler Kegelwinkel angewendet auf __name__
 Max index	Max. Index
+Max/min dimension	Max-/Min-Bemaßung
 Maximum / minimum dimension	Größt-/Kleinstmaß
 Maximum or minimum dimension	Größt- oder Kleinstmaß
 May	Mai
 Measurements (Projected geometry)	Messwerte (projizierte Geometrie)
+Megapascal	Megapascal
+Memory	Arbeitsspeicher
+Memory and disk	Arbeitsspeicher und Festplatte
 Merge cells	Zellen verbinden
 Merging	Zusammenführen
 Merging changes into	Änderungen zusammenführen in
 Meter	Meter
+Meter per second squared	Meter pro Quadratsekunde
 Meters	Meter
 Midpoints and quad points off	Mittel- und Quadrantenpunkte aus
 Midpoints and quad points on	Mittel- und Quadrantenpunkte ein
 Milliliter	Milliliter
 Millimeter	Millimeter
+Millimeter per second squared	Millimeter pro Quadratsekunde
 Millimeters	Millimeter
 Millimeters (Drawing)	Millimeter (Zeichnung)
+Min X distance limit has been applied to __name__	Untergrenze für X-Abstand angewendet auf __name__
+Min Y distance limit has been applied to __name__	Untergrenze für Y-Abstand angewendet auf __name__
+Min Z angle limit has been applied to __name__	Untergrenze für Z-Winkel angewendet auf __name__
+Min Z distance limit has been applied to __name__	Untergrenze für Z-Abstand angewendet auf __name__
 Min index	Min. Index
 Minimum mate limit should be smaller than maximum limit.	Der untere Verknüpfungsgrenzwert muss kleiner als der obere sein.
 Minimum radius: __radius__	Mindestradius: __radius__
 Mirror action	Spiegelaktion
+Mirror sketch	Skizze spiegeln
 Mirror strategy…	Spiegelstrategie…
 Missing default tolerances	Standardtoleranzen fehlen
+Missing entity of __name__	Fehlendes Element von __name__
+Missing mate connector of __name__	Fehlender Verknüpfungsanschluss von __name__
 Mo	Mo
 Model	Modell
 Model:	Modell:
@@ -1032,11 +1195,17 @@ Multiple views selected.	Mehrere Ansichten ausgewählt.
 Must be a number	Muss eine Zahl sein
 Name *	Name *
 Name exported files automatically. A rule makes the name from the object's properties.	Benennen Sie exportierte Dateien automatisch. Eine Regel bildet den Namen aus den Eigenschaften des Objekts.
+Name is already in use. New view not saved.	Der Name wird bereits verwendet. Neue Ansicht nicht gespeichert.
 Name:	Name:
 Named position not found.	Benannte Position nicht gefunden.
 Named view	Benannte Ansicht
 Netting	Netz
 Newer version available: __version__	Neuere Version verfügbar: __version__
+Newer versions available for 1 document	Neuere Versionen für 1 Dokument verfügbar
+Newer versions available for __count__ documents	Neuere Versionen für __count__ Dokumente verfügbar
+Newton	Newton
+Newton-meter	Newtonmeter
+Newton-millimeter	Newtonmillimeter
 No CAD files available.	Keine CAD-Dateien verfügbar.
 No CSV files available.	Keine CSV-Dateien verfügbar.
 No DXF or DWG files available.	Keine DXF- oder DWG-Dateien verfügbar.
@@ -1048,37 +1217,53 @@ No Variable Studios available.	Keine Variable Studios verfügbar.
 No annotation is available for copy	Keine Anmerkung zum Kopieren verfügbar
 No annotations replicated	Keine Anmerkungen repliziert
 No assemblies in this document.	Keine Baugruppen in diesem Dokument.
+No assemblies match current search.	Keine Baugruppen entsprechen der aktuellen Suche.
 No assembly	Keine Baugruppe
 No closed profile selected	Kein geschlossenes Profil ausgewählt
 No closed profile selected.	Kein geschlossenes Profil ausgewählt.
 No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…	Kein Coding-Agent gefunden (Claude Code, Codex CLI, Claude Desktop). Installieren Sie einen und wählen Sie dann Hilfe › Mit Coding-Agenten verbinden …
+No custom properties. Create one to add it to Properties dialogs.	Keine benutzerdefinierten Eigenschaften. Erstellen Sie eine, um sie den Eigenschaften-Dialogen hinzuzufügen.
 No direction lay	Keine Rillenrichtung
+No documents available.	Keine Dokumente verfügbar.
 No documents with this label.	Keine Dokumente mit dieser Bezeichnung.
 No documents.	Keine Dokumente.
 No features found.	Keine Features gefunden.
+No files available.	Keine Dateien verfügbar.
+No files of this type in this document.	Keine Dateien dieses Typs in diesem Dokument.
+No frame members. Create a Frame feature to get a cut list.	Keine Rahmenelemente. Erstellen Sie ein Rahmen-Feature, um eine Schnittliste zu erhalten.
 No image files available.	Keine Bilddateien verfügbar.
 No images in other documents	Keine Bilder in anderen Dokumenten
 No images in this document	Keine Bilder in diesem Dokument
+No intersections found with current selections.	Mit der aktuellen Auswahl wurden keine Schnittpunkte gefunden.
 No intersections/projections found with current selections.	Mit der aktuellen Auswahl wurden keine Schnittpunkte/Projektionen gefunden.
 No matching labels	Keine passenden Bezeichnungen
 No material assigned.	Kein Material zugewiesen.
+No notes for this release.	Keine Hinweise zu dieser Version.
 No notifications.	Keine Benachrichtigungen.
+No occurrences of __whatType__ found	Keine Vorkommen von __whatType__ gefunden
+No other documents.	Keine anderen Dokumente.
+No other tab of this document uses __name__.	Keine andere Registerkarte dieses Dokuments verwendet __name__.
 No parts or sketches match current search.	Keine Bauteile oder Skizzen entsprechen der aktuellen Suche.
 No pin	Nicht anheften
+No projections found with current selections.	Mit der aktuellen Auswahl wurden keine Projektionen gefunden.
 No recently opened documents.	Keine kürzlich geöffneten Dokumente.
 No released assemblies.	Keine freigegebenen Baugruppen.
 No released parts.	Keine freigegebenen Bauteile.
 No sheets to export	Keine Blätter zum Exportieren
+No solid parts to compute a center of mass for.	Keine Volumenbauteile, für die ein Schwerpunkt berechnet werden kann.
+No tables available.	Keine Tabellen verfügbar.
 No templates for this standard.	Keine Vorlagen für diese Norm.
 No templates. Export a drawing as DWT (Store file in a new tab) to make one.	Keine Vorlagen. Exportieren Sie eine Zeichnung als DWT (Datei in neuer Registerkarte speichern), um eine zu erstellen.
 No text files available.	Keine Textdateien verfügbar.
 No tolerances here yet. Add a tolerance type to begin.	Noch keine Toleranzen. Fügen Sie zuerst einen Toleranztyp hinzu.
 No unread notifications.	Keine ungelesenen Benachrichtigungen.
+Nominal Value	Nennwert
 Nominal value	Nennwert
 Non 45 degree content	Inhalt bei anderen Winkeln als 45 Grad
 Non 45 degree style	Stil bei anderen Winkeln als 45 Grad
 Non-symmetric	Nicht symmetrisch
 Noshape Assembly	Noshape-Baugruppe
+Noshape Default BOM	Noshape-Standardstückliste
 Noshape Default revision table	Noshape-Standard-Revisionstabelle
 Noshape Document	Noshape-Dokument
 Noshape Drawing	Noshape-Zeichnung
@@ -1094,20 +1279,27 @@ Noshape document	Noshape-Dokument
 Noshape documents	Noshape-Dokumente
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape findet die Eingabe __inputName__ und ihre Zeilen über diese IDs.
 Noshape finds the input __inputName__ by this ID.	Noshape findet die Eingabe __inputName__ über diese ID.
+Noshape form library	Noshape-Formbibliothek
 Noshape form tools	Noshape-Formwerkzeuge
 Noshape frame profiles	Noshape-Rahmenprofile
 Noshape v__version__ is available	Noshape v__version__ ist verfügbar
 Noshape was started with NOSHAPE_THEME, which decides the look until the next start without it.	Noshape wurde mit NOSHAPE_THEME gestartet. Das bestimmt das Aussehen, bis Sie Noshape ohne diese Einstellung starten.
 Not now	Nicht jetzt
 Note color	Notizfarbe
+Note order	Reihenfolge der Notizen
 Notes	Notizen
 Nothing matches this search. Try other words, or use the arrow in the search box to search more exactly.	Nichts entspricht dieser Suche. Versuchen Sie andere Wörter oder suchen Sie mit dem Pfeil im Suchfeld genauer.
 Nothing selected.	Nichts ausgewählt.
 Nothing to copy	Nichts zu kopieren
+Nothing to export yet	Noch nichts zu exportieren
+Nothing to paste: copy instances first.	Nichts zum Einfügen: Kopieren Sie zuerst Instanzen.
 Noto Sans ( Note )	Noto Sans (Notiz)
 November	November
 Number:	Nummer:
 Numbers	Zahlen
+Numeric 001 002 003	Numerisch 001 002 003
+Numeric 01 02 03	Numerisch 01 02 03
+Numerical 1 2 3	Numerisch 1 2 3
 Oblique	Schrägstrich
 Observers	Beobachter
 Octagon	Achteck
@@ -1118,6 +1310,8 @@ One or more explode step instances are suppressed.	Mindestens eine Instanz des E
 Only its properties have changed since its last revision.	Seit der letzten Revision haben sich nur die Eigenschaften geändert.
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	Seit der letzten Revision haben sich nur die Eigenschaften geändert. Die Richtlinie Ihres Unternehmens verlangt eine neue Revision.
 Open Feature Studio in linked document	Feature Studio im verknüpften Dokument öffnen
+Open Noshape document	Noshape-Dokument öffnen
+Open source software components	Open-Source-Softwarekomponenten
 Open the folder for your own themes	Ordner für eigene Themen öffnen
 Or take a part from what is already selected.	Oder übernehmen Sie ein Bauteil aus der aktuellen Auswahl.
 Orange	Orange
@@ -1135,8 +1329,10 @@ Palette	Palette
 Parallel	Parallel
 Parallel lines	Parallele Linien
 Parallelism	Parallelität
+Parameter group	Parametergruppe
 Parent	Übergeordnet
 Parentheses	Klammern
+Part Studio reference parameter	Parameter für Part-Studio-Referenz
 Part Studio sketches	Part Studio-Skizzen
 Part Studios	Part Studios
 Part intersections	Bauteilschnittkanten
@@ -1144,6 +1340,7 @@ Part numbers also go into all of the version's workspaces.	Bauteilnummern werden
 Part numbers also go into the version's workspace, if it has only one.	Bauteilnummern werden auch im Arbeitsbereich der Version eingetragen, wenn sie nur einen hat.
 Part numbers go only into the version being released.	Bauteilnummern werden nur in der freigegebenen Version eingetragen.
 Part property	Bauteileigenschaft
+Pascal	Pascal
 Paste as table	Als Tabelle einfügen
 Paste content	Inhalt einfügen
 Paste sheet	Blatt einfügen
@@ -1210,16 +1407,23 @@ Polygon	Polygon
 Position	Position
 Postprocessing thickness analysis	Wanddickenanalyse wird nachbearbeitet
 Pound	Pfund
+Pound per cubic foot	Pfund pro Kubikfuß
+Pound per cubic inch	Pfund pro Kubikzoll
+Pound per square inch	Pfund pro Quadratzoll
+Pound-force	Pfund-Kraft
 Precision: __label__	Genauigkeit: __label__
+Preparing thickness analysis	Dickenanalyse wird vorbereitet
 Press Enter to stop placing dimensions.	Drücken Sie die Eingabetaste, um keine weiteren Bemaßungen zu platzieren.
 Press Escape to stop.	Drücken Sie die Esc-Taste, um aufzuhören.
 Press Flatten first	Klicken Sie zuerst auf „Abwickeln“
+Primitives	Grundkörper
 Print failed	Drucken fehlgeschlagen
 Print failed: __error__	Drucken fehlgeschlagen: __error__
 Print failed: __reason__	Drucken fehlgeschlagen: __reason__
 Print failed: there isn't enough free disk space.	Drucken fehlgeschlagen: es ist nicht genug Speicherplatz frei.
 Print failed: you don't have permission to write there.	Drucken fehlgeschlagen: Sie haben dort keine Schreibrechte.
 Printing	Drucken
+Processor	Prozessor
 Profile (Line)	Profil (Linie)
 Profile (Surface)	Profil (Fläche)
 Profile created	Profil erstellt
@@ -1232,6 +1436,7 @@ Properties could not be read: __error__	Die Eigenschaften konnten nicht gelesen 
 Properties could not be saved: __error__	Die Eigenschaften konnten nicht gespeichert werden: __error__
 Properties...	Eigenschaften …
 Protuberant	Erhaben
+Publish custom features and tables at __name__	Benutzerdefinierte Features und Tabellen veröffentlichen in __name__
 Pull a sketch or a flat face straight out to add or remove material. Lines and curves make surfaces or thin walls.	Ziehen Sie eine Skizze oder ebene Fläche gerade aus, um Material hinzuzufügen oder zu entfernen. Linien und Kurven ergeben Oberflächen oder dünne Wände.
 Pull an assembly apart step by step to show how its parts fit together.	Ziehen Sie eine Baugruppe Schritt für Schritt auseinander, um zu zeigen, wie ihre Bauteile zusammenpassen.
 Purple	Violett
@@ -1243,10 +1448,16 @@ Puts the part at the far end of what is already in the holes of the flat face yo
 Puts the part right against the flat face you selected. What is already in the hole moves onto it.	Setzt das Teil direkt an die ausgewählte ebene Fläche. Was schon in der Bohrung sitzt, rückt darauf.
 Puts the parts of each Part Studio into one composite part.	Fasst die Bauteile jedes Part Studios zu einem zusammengesetzten Bauteil zusammen.
 Qty	Anz.
+Quad & mid snap point	Quadranten- und Mittelpunktfang
+Query parameter	Abfrageparameter
+Quick tab switching	Schneller Registerkartenwechsel
 Quieter colours and rounder shapes, with panels that float over the model.	Ruhigere Farben und rundere Formen, mit Bedienfeldern, die über dem Modell schweben.
+Quit Noshape	Noshape beenden
 Radial	Radial
 Radial lines	Radiale Linien
 Radian	Radiant
+Radian per second	Radiant pro Sekunde
+Radians	Radiant
 Radius (__unit__)	Radius (__unit__)
 Radius(__unit__)	Radius(__unit__)
 Ratio to part	Verhältnis zum Bauteil
@@ -1261,6 +1472,7 @@ Reference line	Referenzlinie
 Reference:	Referenz:
 References to __partStudioName__ break wherever a row of __inputName__ with a changed ID is used.	Verweise auf __partStudioName__ gehen überall verloren, wo eine Zeile von __inputName__ mit geänderter ID verwendet wird.
 Refining thickness analysis	Wanddickenanalyse wird verfeinert
+Regenerating the model: this opens as soon as it is ready.	Das Modell wird neu aufgebaut: Dies öffnet sich, sobald es bereit ist.
 Regenerating…	Neuaufbau läuft …
 Region...	Bereich …
 Relation: __name__	Beziehung: __name__
@@ -1279,14 +1491,20 @@ Remove leaders	Führungslinien entfernen
 Remove node	Knoten entfernen
 Remove rows	Zeilen entfernen
 Remove section	Schnitt entfernen
+Remove space after paragraph	Abstand nach Absatz entfernen
+Remove space before paragraph	Abstand vor Absatz entfernen
 Remove the piece of a line or curve you click, up to where it meets others. If it meets none, all of it goes.	Entfernen Sie das angeklickte Stück einer Linie oder Kurve bis zu den Schnittpunkten mit anderen. Ohne Schnittpunkte verschwindet alles.
+Rename failed: __error__	Umbenennen fehlgeschlagen: __error__
 Rename sheet	Blatt umbenennen
 Rename view	Ansicht umbenennen
 Rename...	Umbenennen …
+Renamed some new variables to avoid name conflicts.	Einige neue Variablen wurden umbenannt, um Namenskonflikte zu vermeiden.
+Renamed variable '__old__' to '__new__'. Updated all feature and configuration variable references.	Variable „__old__“ in „__new__“ umbenannt. Alle Referenzen auf Feature- und Konfigurationsvariablen wurden aktualisiert.
 Rendering…	Wird gezeichnet …
 Reorder inspection items	Prüfelemente neu anordnen
 Reorder inspection items...	Prüfelemente neu anordnen …
 Reorder inspection items: click the items in their new order	Prüfelemente neu anordnen: Elemente in der neuen Reihenfolge anklicken
+Repairs the translation of linear edges (slower).	Repariert die Übersetzung linearer Kanten (langsamer).
 Repeat parts or subassemblies around an axis. Set the angle and the number of copies.	Wiederholen Sie Bauteile oder Unterbaugruppen um eine Achse. Legen Sie Winkel und Anzahl der Kopien fest.
 Repeat parts or subassemblies in up to three straight directions. Set the distance and the number of copies.	Wiederholen Sie Bauteile oder Unterbaugruppen in bis zu drei geraden Richtungen. Legen Sie Abstand und Anzahl der Kopien fest.
 Repeat parts, faces or features along a curve. You can skip single copies.	Wiederholen Sie Bauteile, Flächen oder Features entlang einer Kurve. Einzelne Kopien können ausgelassen werden.
@@ -1315,16 +1533,21 @@ Resize...	Größe ändern …
 Restoring changes into	Änderungen wiederherstellen in
 Result: Regeneration complete	Ergebnis: Neuaufbau abgeschlossen
 Results for "__query__"	Ergebnisse für „__query__“
+Return to this dialog at any time by pressing	Öffnen Sie diesen Dialog jederzeit wieder mit
 Reuse geometry from another Part Studio: parts, surfaces, sketches, curves, planes or mate connectors. It updates when the original changes.	Holen Sie Bauteile, Skizzen, Oberflächen, Kurven, Ebenen oder Verknüpfungsverbindungen aus einem anderen Part Studio. Sie folgen Änderungen am Original.
+Rev __rev__	Rev. __rev__
+Rev __rev__ · __partNumber__	Rev. __rev__ · __partNumber__
 Reverse	Umkehren
 Reverse playback	Wiedergabe umkehren
 Revert to drawing properties	Auf Zeichnungseigenschaften zurücksetzen
+Revert to last revision	Auf letzte Revision zurücksetzen
 Review Release: __name__	Freigabe überprüfen: __name__
 Revision callout	Revisionsbeschreibung
 Revision callouts	Revisionsbeschreibungen
 Revision table properties	Eigenschaften der Revisionstabelle
 Revision table properties...	Eigenschaften der Revisionstabelle …
 Revision tables	Revisionstabellen
+Revolutions per minute	Umdrehungen pro Minute
 Revolved plane location	Position der gedrehten Ebene
 Right-click a dimension, a feature or one of its parameters to configure it.	Klicken Sie mit der rechten Maustaste auf eine Bemaßung, ein Feature oder einen seiner Parameter, um es zu konfigurieren.
 Right-click the tab again, choose Update and pick your file.	Klicken Sie erneut mit der rechten Maustaste auf die Registerkarte, wählen Sie Aktualisieren und dann Ihre Datei.
@@ -1343,6 +1566,7 @@ Round the space between two sets of faces, even where they share no edge.	Runden
 Roundness	Rundheit
 Row Above	Zeile oberhalb
 Row Below	Zeile unterhalb
+Row __row__, column __column__ — fields like {part.name} allowed	Zeile __row__, Spalte __column__ – Felder wie {part.name} sind möglich
 Row height	Zeilenhöhe
 Rows	Zeilen
 Rows Equally	Zeilen gleich hoch
@@ -1360,23 +1584,33 @@ Search DXF or DWG files	DXF- oder DWG-Dateien suchen
 Search JSON files	JSON-Dateien suchen
 Search Part Studios	Part Studios suchen
 Search Variable Studios	Variable Studios suchen
+Search assemblies	Baugruppen suchen
 Search composite parts	Zusammengesetzte Bauteile suchen
+Search documents	Dokumente suchen
 Search entities or features	Objekte oder Features suchen
 Search features	Features suchen
+Search files	Dateien suchen
+Search for symbol "__name__" at __place__	Nach Symbol „__name__“ bei __place__ suchen
 Search image files	Bilddateien suchen
 Search parts or sketches	Bauteile oder Skizzen suchen
 Search results	Suchergebnisse
+Search results in	Suchergebnisse in
+Search tables	Tabellen suchen
 Search text files	Textdateien suchen
 Search...	Suchen ...
 Section	Schnitt
 Section __label__	Schnitt __label__
 Section cut failed: __reason__	Schnitt fehlgeschlagen: __reason__
 Section depth	Schnitttiefe
+Section plane __number__	Schnittebene __number__
 Section views	Schnittansichten
 See sheet 1	Siehe Blatt 1
 Select BOM instances	Stücklisteninstanzen auswählen
 Select CAD file	CAD-Datei auswählen
+Select CAD file…	CAD-Datei auswählen …
 Select CSV file	CSV-Datei auswählen
+Select CSV file...	CSV-Datei auswählen …
+Select DXF or DWG file…	DXF- oder DWG-Datei auswählen …
 Select JSON file	JSON-Datei auswählen
 Select Part Studio	Part Studio auswählen
 Select Variable Studio	Variable Studio auswählen
@@ -1395,11 +1629,15 @@ Select a circle, arc, line, circle center or point	Kreis, Bogen, Linie, Kreismit
 Select a composite part	Zusammengesetztes Bauteil auswählen
 Select a custom table	Benutzerdefinierte Tabelle auswählen
 Select a dimension or annotation or hatch region to change its style	Bemaßung, Anmerkung oder Schraffurbereich auswählen, um den Stil zu ändern
+Select a direction (edge, face or mate connector)	Eine Richtung auswählen (Kante, Fläche oder Verknüpfungsverbindung)
 Select a hole axis	Bohrungsachse auswählen
 Select a line, or two points	Linie oder zwei Punkte auswählen
 Select a linear edge	Lineare Kante auswählen
+Select a mate connector	Eine Verknüpfungsverbindung auswählen
+Select a mate with degrees of freedom to animate.	Wählen Sie eine Verknüpfung mit Freiheitsgraden zum Animieren aus.
 Select a model point for the depth of the section cut	Modellpunkt für die Tiefe des Schnitts auswählen
 Select a part or assembly	Bauteil oder Baugruppe auswählen
+Select a plane, a planar face or a straight edge	Eine Ebene, ebene Fläche oder gerade Kante auswählen
 Select a point and a line	Punkt und Linie auswählen
 Select a point on a view's edge to start a leader, or a spot away from edges to place the frame on its own.	Wählen Sie einen Punkt auf der Kante einer Ansicht für eine Hinweislinie aus oder eine Stelle abseits der Kanten, um den Rahmen frei zu platzieren.
 Select a point on each side of the angle	Auf jedem Schenkel des Winkels einen Punkt auswählen
@@ -1415,6 +1653,7 @@ Select a straight edge of a view	Gerade Kante einer Ansicht auswählen
 Select a straight edge to fold about	Gerade Kante auswählen, um die geklappt wird
 Select a straight edge, a point on a curved edge or a spot on the sheet for the symbol to belong to.	Wählen Sie eine gerade Kante, einen Punkt auf einer gekrümmten Kante oder eine Stelle auf dem Blatt aus, zu der das Symbol gehört.
 Select a straight edge, an isometric circle or fillet edge, a centerline or a sketch line.	Wählen Sie eine gerade Kante, einen isometrischen Kreis oder eine Verrundungskante, eine Mittellinie oder eine Skizzenlinie aus.
+Select a vertex	Einen Scheitelpunkt auswählen
 Select a vertex or circle center for the section depth	Scheitelpunkt oder Kreismittelpunkt für die Schnitttiefe auswählen
 Select a view for the scope	Ansicht für den Bereich auswählen
 Select a view to section	Zu schneidende Ansicht auswählen
@@ -1432,27 +1671,39 @@ Select an image from this workspace, or browse documents for another.	Wählen Si
 Select an origin location for datum target	Ursprungsposition für die Bezugsstelle auswählen
 Select arcs or circles, one at a time or as a pattern.	Wählen Sie Bögen oder Kreise einzeln oder als Muster aus.
 Select closed profile	Geschlossenes Profil auswählen
+Select curves or faces	Kurven oder Flächen auswählen
 Select edges in a view to change linestyle	Kanten in einer Ansicht auswählen, um den Linienstil zu ändern
 Select edges in a view to show/hide	Kanten in einer Ansicht zum Anzeigen/Ausblenden auswählen
+Select edges, faces or sketch curves	Kanten, Flächen oder Skizzenkurven auswählen
+Select faces to flatten	Flächen zum Abwickeln auswählen
 Select fixed corner	Feste Ecke auswählen
 Select for replication	Zum Replizieren auswählen
 Select geometry, or a spot on the sheet.	Wählen Sie Geometrie oder eine Stelle auf dem Blatt aus.
 Select holes, or flat faces with holes, and click Insert to fasten a part in each hole. Or click Insert first and drag the part into place.	Wählen Sie Bohrungen oder ebene Flächen mit Bohrungen aus und klicken Sie auf Einfügen, um in jeder ein Teil zu befestigen. Oder klicken Sie zuerst auf Einfügen und ziehen Sie das Teil an seinen Platz.
 Select image	Bild auswählen
+Select instances to copy.	Wählen Sie Instanzen zum Kopieren aus.
+Select instances to fix or unfix.	Wählen Sie Instanzen zum Fixieren oder Lösen aus.
 Select more points for the spline to pass through.	Wählen Sie weitere Punkte aus, durch die der Spline verlaufen soll.
 Select more points to add them to the group.	Wählen Sie weitere Punkte aus, um sie der Gruppe hinzuzufügen.
 Select one or more cells to change their properties.	Wählen Sie eine oder mehrere Zellen aus, um ihre Eigenschaften zu ändern.
+Select one or more instances.	Wählen Sie eine oder mehrere Instanzen aus.
 Select or create closed profile for hatch region	Geschlossenes Profil für den Schraffurbereich auswählen oder erstellen
+Select or hover over an instance first.	Wählen Sie zuerst eine Instanz aus oder zeigen Sie darauf.
+Select or hover over an instance to hide it.	Wählen Sie eine Instanz aus oder zeigen Sie darauf, um sie auszublenden.
 Select parts	Bauteile auswählen
 Select parts in the view or in the list, then move or turn them with the triad.	Wählen Sie Bauteile in der Ansicht oder in der Liste aus und verschieben oder drehen Sie sie mit der Triade.
 Select parts to exclude from cut	Bauteile auswählen, die vom Schnitt ausgeschlossen werden
+Select point to create isoparametric curve.	Punkt auswählen, um eine isoparametrische Kurve zu erstellen.
 Select points to dimension (Esc to finish)	Zu bemaßende Punkte auswählen (Esc zum Beenden)
 Select required edges to change their style	Kanten auswählen, deren Stil geändert werden soll
+Select revision list	Revisionsliste auswählen
 Select sketch	Skizze auswählen
 Select target location for datum target	Position der Bezugsstelle auswählen
 Select text file	Textdatei auswählen
+Select text file…	Textdatei auswählen …
 Select the BOM to insert.	Wählen Sie die Stückliste aus, die Sie einfügen möchten.
 Select the adjacent edge	Angrenzende Kante auswählen
+Select the axis of pattern	Musterachse auswählen
 Select the axis: a centerline (or automatic centerline) or a straight edge	Achse auswählen: eine Mittellinie (auch automatisch) oder eine gerade Kante
 Select the center of the circle	Kreismittelpunkt auswählen
 Select the center point of the cutting line.	Wählen Sie den Mittelpunkt der Schnittlinie aus.
@@ -1468,6 +1719,8 @@ Select the existing view.	Wählen Sie die vorhandene Ansicht aus.
 Select the first entity (sketch geometry or a view edge)	Erstes Element auswählen (Skizzengeometrie oder Ansichtskante)
 Select the first point	Ersten Punkt auswählen
 Select the first straight edge	Erste gerade Kante auswählen
+Select the instances to pattern (seed)	Instanzen für das Muster auswählen (Ausgangselement)
+Select the mirror plane (planar face or mate connector)	Spiegelebene auswählen (ebene Fläche oder Verknüpfungsverbindung)
 Select the origin (a vertex or circle center)	Ursprung auswählen (Scheitelpunkt oder Kreismittelpunkt)
 Select the origin in the target's view	Ursprung in der Ansicht der Bezugsstelle auswählen
 Select the origin point: it gets the zero dimension.	Wählen Sie den Ursprungspunkt aus: Er erhält die Bemaßung null.
@@ -1486,12 +1739,15 @@ Select the views the table covers and, if you want, an origin within a view.	Wä
 Select three points on the circle (hole centers, end, mid or quad points)	Drei Punkte auf dem Kreis auswählen (Bohrungsmittelpunkte, End-, Mittel- oder Quadrantenpunkte)
 Select two lines or two concentric arcs	Zwei Linien oder zwei konzentrische Bögen auswählen
 Select two lines, or two concentric arcs.	Wählen Sie zwei Linien oder zwei konzentrische Bögen aus.
+Select two mate connectors first.	Wählen Sie zuerst zwei Verknüpfungsverbindungen aus.
 Select two parallel lines	Zwei parallele Linien auswählen
 Select two points	Zwei Punkte auswählen
 Select two points or edges, or an arc or circle.	Wählen Sie zwei Punkte oder Kanten oder einen Bogen oder Kreis aus.
 Select two straight edges	Zwei gerade Kanten auswählen
 Select views of a common singular part	Ansichten desselben einzelnen Bauteils auswählen
 Select...	Auswählen ...
+Selection is invalid.	Die Auswahl ist ungültig.
+Selection-driven array parameter	Auswahlgesteuerter Array-Parameter
 Send to back	In den Hintergrund
 Sentence case	Satzanfang groß
 September	September
@@ -1504,6 +1760,7 @@ Set the properties here that differ between configurations. For one value in all
 Set the text's properties from the menu.	Legen Sie die Eigenschaften des Texts im Menü fest.
 Set up	Einrichten
 Set up Noshape	Noshape einrichten
+Set version to	Version festlegen auf
 Setup	Einrichtung
 Shaded view	Schattierte Ansicht
 Sheet border	Blattbegrenzung
@@ -1522,7 +1779,9 @@ Shortens a view on the sheet by taking out a part of it with a regular break.	Ve
 Show Noshape drawing templates	Noshape-Zeichnungsvorlagen anzeigen
 Show all composite parts	Alle zusammengesetzten Bauteile anzeigen
 Show all curves	Alle Kurven anzeigen
+Show all planes	Alle Ebenen anzeigen
 Show all surfaces	Alle Oberflächen anzeigen
+Show analysis tools	Analysewerkzeuge anzeigen
 Show annotations from model	Anmerkungen aus dem Modell anzeigen
 Show as diameter	Als Durchmesser anzeigen
 Show as radius	Als Radius anzeigen
@@ -1545,9 +1804,13 @@ Show in folder	Im Ordner anzeigen
 Show inspection items	Prüfelemente anzeigen
 Show location data	Positionsdaten anzeigen
 Show offset cut lines	Versetzte Schnittlinien anzeigen
+Show only checkbox inputs	Nur Kontrollkästchen-Eingaben anzeigen
+Show only configuration variable inputs	Nur Konfigurationsvariablen-Eingaben anzeigen
+Show only list inputs	Nur Listeneingaben anzeigen
 Show part intersections	Bauteilschnittkanten anzeigen
 Show revision callouts	Revisionsbeschreibungen anzeigen
 Show second extension line	Zweite Hilfslinie anzeigen
+Show selected parts	Ausgewählte Bauteile einblenden
 Show shaded view	Schattierte Ansicht anzeigen
 Show sketch appearances	Skizzendarstellungen anzeigen
 Show sketch points	Skizzenpunkte anzeigen
@@ -1564,6 +1827,7 @@ Show/hide sketches	Skizzen anzeigen/ausblenden
 Show/hide sketches...	Skizzen anzeigen/ausblenden …
 Show/hide units	Einheiten anzeigen/ausblenden
 Shown	Angezeigt
+Shown as the author in Versions and history. Leave empty to use your account name (__name__).	Wird in „Versionen und Verlauf“ als Autor angezeigt. Leer lassen, um Ihren Kontonamen zu verwenden (__name__).
 Shows the tolerances, dimensions and annotations of a part. Add them in sketches and features, or with the tools above.	Zeigt die Toleranzen, Bemaßungen und Beschriftungen eines Bauteils. Fügen Sie sie in Skizzen und Features oder mit den Werkzeugen oben hinzu.
 Simplification threshold: Features below this value will be simplified	Schwellenwert für die Vereinfachung: Features unter diesem Wert werden vereinfacht
 Single bevel butt broad root	HY-Naht
@@ -1573,9 +1837,13 @@ Size columns equally	Spalten gleich breit
 Size rows equally	Zeilen gleich hoch
 Sketch a closed profile, or select one.	Skizzieren Sie ein geschlossenes Profil oder wählen Sie eines aus.
 Sketch driven dimensions color	Farbe gesteuerter Skizzenbemaßungen
+Sketch entities	Skizzenelemente
 Sketch geometry	Skizzengeometrie
 Small zig zag	Kleiner Zickzack
+Snap: first click a face or mate connector on the instance to move.	Fangen: Klicken Sie zuerst auf eine Fläche oder Verknüpfungsverbindung der Instanz, die bewegt werden soll.
 Snap: now click the target face or mate connector.	Einrasten: Klicken Sie jetzt auf die Zielfläche oder den Ziel-Verknüpfungsanschluss.
+Snap: pick the target on a different instance.	Fangen: Wählen Sie das Ziel auf einer anderen Instanz aus.
+Snapped and fastened. Pick another pair, or press Shift+S to leave snap mode.	Gefangen und fest verknüpft. Wählen Sie ein weiteres Paar aus oder drücken Sie Umschalt+S, um den Fangmodus zu verlassen.
 Soft light	Weiches Licht
 Solid fill	Vollständige Füllung
 Solid lines	Durchgezogene Linien
@@ -1611,6 +1879,7 @@ Stacked with line	Gestapelt mit Linie
 Stacked without line	Gestapelt ohne Linie
 Stagger	Versetzt
 Stamp a shape from the library, such as a louver or a dimple, into sheet metal.	Prägen Sie eine Form aus der Bibliothek, etwa eine Lüftungskieme oder Noppe, in ein Blech.
+Standard content component failed to solve. Not found.	Standard-Inhaltskomponente konnte nicht gelöst werden. Nicht gefunden.
 Stars	Sterne
 Start from bottom right	Unten rechts beginnen
 Start from top left	Oben links beginnen
@@ -1620,6 +1889,7 @@ Step a sheet metal wall to the side with two opposite bends along a line.	Verset
 Straightness	Geradheit
 Strikethrough	Durchgestrichen
 String	Zeichenfolge
+String parameter	Zeichenfolgenparameter
 Structured - Multi level	Strukturiert – Mehrere Ebenen
 Structured - Top level	Strukturiert – Oberste Ebene
 Style:	Stil:
@@ -1627,7 +1897,7 @@ Styles	Stile
 Su	So
 Subassembly BOM behavior	Stücklistenverhalten der Unterbaugruppe
 Subassembly BOM behavior *	Stücklistenverhalten der Unterbaugruppe *
-Submit requires Approvers	Zum Senden sind Genehmiger erforderlich
+Submit requires Approvers	Absenden erfordert Genehmiger
 Successfully added export rule with convention: __convention__	Exportregel hinzugefügt mit Konvention: __convention__
 Successfully removed export rule with convention: __convention__	Exportregel entfernt mit Konvention: __convention__
 Successfully replicated __n__/__m__ annotations	__n__/__m__ Anmerkungen erfolgreich repliziert
@@ -1644,6 +1914,7 @@ Switch to Custom tables : __name__	Zu benutzerdefinierten Tabellen wechseln: __n
 Switch to reference	Zu Referenz wechseln
 Switch to the tab containing __name__	Zum Tab mit __name__ wechseln
 Switch to the tab: __name__	Zur Registerkarte wechseln: __name__
+Symbol - __name__	Symbol - __name__
 Symmetry	Symmetrie
 Synchronize breaks from parent	Brüche der übergeordneten Ansicht synchronisieren
 Syntax error in expression.	Syntaxfehler im Ausdruck.
@@ -1653,6 +1924,7 @@ Table fixed corner	Feste Ecke der Tabelle
 Table properties	Tabelleneigenschaften
 Table properties...	Tabelleneigenschaften …
 Table: Item No.	Tabelle: Objektnr.
+Tabs that use __name__:	Registerkarten, die __name__ verwenden:
 Tags	Kennzeichnungen
 Tangent edges hidden	Tangentialkanten ausgeblendet
 Tangent mate needs two entities.	Eine Tangentialverknüpfung benötigt zwei Elemente.
@@ -1665,6 +1937,7 @@ Text	Text
 Text above	Text oberhalb
 Text alignment	Textausrichtung
 Text below	Text unterhalb
+Text format	Textformat
 Text gap	Textabstand
 Text height	Texthöhe
 Text justification	Textausrichtung
@@ -1676,6 +1949,7 @@ The document version defining this table could not be opened	Die Dokumentversion
 The edges are parallel	Die Kanten sind parallel
 The file can't be read	Die Datei kann nicht gelesen werden
 The frame profile isn't in the library.	Das Rahmenprofil ist nicht in der Bibliothek.
+The given faces do not have isoclines for the given direction and angle.	Die angegebenen Flächen haben für die angegebene Richtung und den angegebenen Winkel keine Isoklinen.
 The image is empty	Das Bild ist leer
 The linked document could not be opened.	Das verknüpfte Dokument konnte nicht geöffnet werden.
 The linked document could not be opened: __reason__	Das verknüpfte Dokument konnte nicht geöffnet werden: __reason__
@@ -1686,8 +1960,11 @@ The other document's Part Studio has no parts (or could not be read).	Das Part S
 The parent section is not available	Der übergeordnete Schnitt ist nicht verfügbar
 The profile is not on a view	Das Profil liegt nicht auf einer Ansicht
 The projection follows the drawing's standard: third angle projection in ANSI, first angle projection in ISO.	Die Projektion folgt der Norm der Zeichnung: Projektionsmethode 3 bei ANSI, Projektionsmethode 1 bei ISO.
+The revision list must have at least __count__ revisions.	Die Revisionsliste muss mindestens __count__ Revisionen enthalten.
 The rule is used for exports in this file format.	Die Regel gilt für Exporte in diesem Dateiformat.
 The rule is used for objects of this type.	Die Regel gilt für Objekte dieses Typs.
+The seed needs exactly one mate to follow (or select the mate in the list)	Das Ausgangselement braucht genau eine Verknüpfung, der es folgt (oder wählen Sie die Verknüpfung in der Liste aus)
+The seed needs exactly one mate to match (or select the mate in the list)	Das Ausgangselement braucht genau eine passende Verknüpfung (oder wählen Sie die Verknüpfung in der Liste aus)
 The style you choose replaces the one from the drawing properties.	Der gewählte Stil ersetzt den Stil aus den Zeichnungseigenschaften.
 The table lists every datum and datum target in the drawing by name.	Die Tabelle listet alle Bezüge und Bezugsstellen der Zeichnung nach Namen auf.
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	Die Tabelle listet die als Prüfpunkte markierten Bemaßungen und Beschriftungen nach ihren Nummern auf.
@@ -1711,20 +1988,31 @@ Third angle	Dritter Winkel
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	Diese ID bezeichnet die Eingabe __inputName__ in FeatureScript. Ändern Sie sie nur, wenn ein benutzerdefiniertes Feature __partStudioName__ verwendet.
 This PDF can't be shown: __error__. Download it to open it.	Diese PDF-Datei kann nicht angezeigt werden: __error__. Laden Sie sie herunter, um sie zu öffnen.
 This Variable Studio has no default tolerances yet	Dieses Variable Studio hat noch keine Standardtoleranzen
+This combination is already in use by __command__. Confirming the changes will disable the shortcut __command__.	Diese Kombination wird bereits von __command__ verwendet. Wenn Sie die Änderungen bestätigen, wird der Tastaturbefehl __command__ deaktiviert.
+This combination is already in use by __name__. Confirming the changes will disable the shortcut __name__.	Diese Tastenkombination wird bereits für __name__ verwendet. Wenn Sie die Änderungen bestätigen, wird das Tastenkürzel für __name__ deaktiviert.
+This document has no versions. Create a version to insert its Variable Studios.	Dieses Dokument hat keine Versionen. Erstellen Sie eine Version, um seine Variable Studios einzufügen.
 This field cannot be empty	Dieses Feld darf nicht leer sein
+This is Noshape's default obsoletion workflow.	Dies ist der Standard-Workflow von Noshape zum Kennzeichnen als veraltet.
+This is Noshape's default release workflow.	Dies ist der Standard-Freigabe-Workflow von Noshape.
+This is a read-only view of history. Return to the workspace to edit.	Dies ist eine schreibgeschützte Ansicht des Verlaufs. Kehren Sie zum Bearbeiten in den Arbeitsbereich zurück.
+This size can't be built.	Diese Größe kann nicht erstellt werden.
 This target	Diese Bezugsstelle
 This template has no Noshape sheet format	Diese Vorlage hat kein Noshape-Blattformat
 This template has no drawing properties	Diese Vorlage enthält keine Zeichnungseigenschaften
 This template has no sheet	Diese Vorlage hat kein Blatt
 This version could not be read.	Diese Version konnte nicht gelesen werden.
 This version has no Variable Studios.	Diese Version enthält keine Variable Studios.
+This will delete workspace __name__ and navigate you to __version__.	Hiermit wird der Arbeitsbereich __name__ gelöscht und Sie werden zu __version__ weitergeleitet.
 This will delete workspace __name__.	Dadurch wird der Arbeitsbereich __name__ gelöscht.
+This will permanently delete __name__ and cannot be undone.	Hiermit wird __name__ endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.
 This will permanently delete all items from your trash; you can't undo this action.	Dadurch werden alle Elemente im Papierkorb endgültig gelöscht. Das lässt sich nicht rückgängig machen.
+This will permanently delete profile __name__ from your preferences and cannot be restored.	Dadurch wird das Profil __name__ dauerhaft aus Ihren Voreinstellungen gelöscht und kann nicht wiederhergestellt werden.
 Thread style	Gewindestil
 Threads	Gewinde
 Threads (Parts)	Gewinde (Bauteile)
 Threshold	Schwellenwert
 Tight Fit	Eng anliegend
+Tight fit	Enge Passung
 Tilt faces by an angle, measured from a plane or a parting line, so the part comes out of a mold.	Neigen Sie Flächen um einen Winkel zu einer Ebene oder Trennlinie, damit sich das Bauteil entformen lässt.
 Titanium	Titan
 Title block	Schriftfeld
@@ -1741,13 +2029,16 @@ Today's date	Heutiges Datum
 Toggle Radius/Diameter dimension	Zwischen Radius- und Durchmesserbemaßung wechseln
 Toggle hole class visibility	Anzeige der Bohrungsklasse ein-/ausschalten
 Toggle stacked visibility	Gestapelte Anzeige ein-/ausschalten
+Tolerance and precision	Toleranz und Genauigkeit
 Tolerance precision	Toleranzgenauigkeit
 Tolerance: __label__	Toleranz: __label__
+Top level symbols dropdown	Symbolliste der obersten Ebene
 Top right	Oben rechts
 Top to bottom	Von oben nach unten
 Total runout	Gesamtlauf
 Total sheets	Blätter insgesamt
 Translate failed: cannot write a temporary file	Übersetzung fehlgeschlagen: Eine temporäre Datei kann nicht geschrieben werden
+Translation failed. No visible parts to export	Übersetzung fehlgeschlagen. Keine sichtbaren Bauteile zum Exportieren
 Trim frame segments where they meet. Earlier groups cut the later ones, or a face cuts them all and the longest piece stays.	Trimmen Sie Rahmensegmente an Treffpunkten. Frühere Gruppen schneiden spätere, oder eine Fläche schneidet alle und das längste Stück bleibt.
 Trim two crossing surfaces against each other. You can merge them into one.	Trimmen Sie zwei sich kreuzende Oberflächen gegeneinander. Sie können sie zu einer vereinen.
 Tu	Di
@@ -1756,12 +2047,15 @@ Turn the edge between two sheet metal walls into a bend or an open seam.	Wandeln
 Two width mate connectors are required.	Es sind zwei Verknüpfungsanschlüsse für die Breite erforderlich.
 Type and style text in the cell that is active.	Geben Sie Text in die aktive Zelle ein und gestalten Sie ihn.
 U groove	U-Naht
+Unable to apply transform. Instance(s) may be constrained.	Transformation kann nicht angewendet werden. Die Instanzen sind möglicherweise eingeschränkt.
+Unable to save export rule. Another export rule already exists for that combination of company, object type, category, and file format.	Exportregel kann nicht gespeichert werden. Für diese Kombination aus Firma, Objekttyp, Kategorie und Dateiformat gibt es bereits eine andere Exportregel.
 Unbreak dimension	Maßlinie wieder verbinden
 Unchecked	Deaktiviert
 Undefined	Nicht definiert
 Underline	Unterstrichen
 Underline overridden dimensions	Überschriebene Bemaßungen unterstreichen
 Undo failed: __error__	Rückgängigmachen fehlgeschlagen: __error__
+Undo to remove instances	Rückgängig machen, um Instanzen zu entfernen
 Unfilled	Ungefüllt
 Units and precision	Einheiten und Genauigkeit
 Unlocked	Entsperrt
@@ -1777,29 +2071,41 @@ Unsuppress alignment with parent	Unterdrückung der Ausrichtung an übergeordnet
 Up	Nach oben
 Up bend lines	Biegelinien nach oben
 Up to geometry	Bis zur Geometrie
+Update available: v__version__ — downloading __percent__%	Update verfügbar: v__version__ – Download läuft: __percent__ %
 Update every linked part to its latest version or revision. Pinned ones stay as they are.	Aktualisieren Sie alle verknüpften Bauteile auf die neueste Version oder Revision. Angeheftete bleiben unverändert.
+Update file	Datei aktualisieren
 Update from this workspace	Aus diesem Arbeitsbereich aktualisieren
+Update linked document	Verknüpftes Dokument aktualisieren
 Update linked document...	Verknüpftes Dokument aktualisieren …
+Update my library	Meine Bibliothek aktualisieren
 Update properties from a template...	Eigenschaften aus einer Vorlage aktualisieren …
 Update to latest	Auf neueste aktualisieren
+Update v__version__ not installed: __error__	Update v__version__ nicht installiert: __error__
+Updated — restart to finish	Aktualisiert – zum Abschließen neu starten
 Updates	Aktualisierungen
 Updating	Wird aktualisiert
 Updating drawing…	Zeichnung wird aktualisiert …
 Upload image	Bild hochladen
 Uploaded __when__	Hochgeladen __when__
 Uploaded · Translated · Post-processing done · Created __file__	Hochgeladen · Übersetzt · Nachbearbeitet · __file__ erstellt
+Upper Limit	Obergrenze
 Upper limit	Obergrenze
 Upper weld type	Oberer Schweißnahttyp
 Uppercase letters	Großbuchstaben
+Use - __name__	Verwendung - __name__
+Use / project edges	Kanten verwenden / projizieren
 Use existing	Vorhandene verwenden
 Use existing Part Studio	Vorhandenes Part Studio verwenden
 Use existing custom table	Vorhandene benutzerdefinierte Tabelle verwenden
+Use the workspace item	Element aus dem Arbeitsbereich verwenden
 Use view geometry	Ansichtsgeometrie verwenden
 User name	Benutzername
 V flare groove	Aufgeweitete V-Naht
 V groove	V-Naht
 Values	Werte
 Values, separated by commas	Werte, durch Kommas getrennt
+Variable Studio reference parameter	Parameter für Variable-Studio-Referenz
+Variable not found, is suppressed, or has not been set.	Die Variable wurde nicht gefunden, ist unterdrückt oder wurde nicht festgelegt.
 Variables hold values that sketches and features can share.	Variablen enthalten Werte, die Skizzen und Features gemeinsam verwenden können.
 Version	Version
 Versions and history of __name__	Versionen und Verlauf von __name__
@@ -1811,6 +2117,7 @@ Vertical to...	Vertikal zu …
 Vertically	Vertikal
 View and region hatches	Ansichts- und Bereichsschraffuren
 View configuration	Konfiguration der Ansicht
+View in dark mode beta	Im Dunkel-Modus anzeigen (Beta)
 View label	Ansichtsbeschriftung
 View label prefix	Präfix der Ansichtsbeschriftung
 View label style	Stil der Ansichtsbeschriftung
@@ -1859,6 +2166,8 @@ Y position	Y-Position
 Yard	Yard
 Yards	Yard
 You created this release, so you can reject it now without waiting for the other approvers.	Sie haben diese Freigabe erstellt und können sie jetzt ablehnen, ohne auf die anderen Genehmigenden zu warten.
+Your action on __name__ is being processed.	Ihre Aktion für __name__ wird verarbeitet.
+Your action on __name__ is being processed. View the status of Releases in Action items.	Ihre Aktion für __name__ wird verarbeitet. Den Status der Freigaben finden Sie unter „Aktionsobjekte“.
 Your company requires approvers. As an administrator you can release without them.	Ihr Unternehmen verlangt Genehmiger. Als Administrator können Sie auch ohne sie freigeben.
 Z angle	Z-Winkel
 Z distance	Z-Abstand
@@ -1869,9 +2178,14 @@ Zones	Zonen
 Zoom to sheet	Auf Blatt zoomen
 __clock__ Today	Heute, __clock__
 __clock__ Yesterday	Gestern, __clock__
+__company__ company settings	Unternehmenseinstellungen von __company__
+__count__ Characters	__count__ Zeichen
 __count__ changes since the last version.	__count__ Änderungen seit der letzten Version.
 __count__ dangling annotation(s)	__count__ Anmerkung(en) ohne Bezug
+__count__ decimals	__count__ Dezimalstellen
 __count__ items have been restored.	__count__ Elemente wurden wiederhergestellt.
+__count__ items have been sent to the trash and will be automatically deleted after 30 days.	__count__ Elemente wurden in den Papierkorb verschoben und werden nach 30 Tagen automatisch gelöscht.
+__count__ threads	__count__ Threads
 __fileName__ could not be exported: __reason__	__fileName__ konnte nicht exportiert werden: __reason__
 __fileName__ was exported successfully.	__fileName__ wurde exportiert.
 __file__ could not be exported: __reason__	__file__ konnte nicht exportiert werden: __reason__
@@ -1879,9 +2193,12 @@ __file__ could not be exported: the file is open in another program.	__file__ ko
 __file__ could not be exported: the folder no longer exists.	__file__ konnte nicht exportiert werden: der Ordner ist nicht mehr vorhanden.
 __file__ could not be exported: there isn't enough free disk space.	__file__ konnte nicht exportiert werden: es ist nicht genug Speicherplatz frei.
 __file__ could not be exported: you don't have permission to write there.	__file__ konnte nicht exportiert werden: Sie haben dort keine Schreibrechte.
+__file__ isn't in the themes folder any more	__file__ befindet sich nicht mehr im Ordner für Designs
 __file__ was exported successfully.	__file__ wurde exportiert.
 __file__ was exported, but the mesh of __part__ has gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ wurde exportiert, aber das Netz von __part__ hat Lücken. Ein Slicer könnte die Datei ablehnen. Eine andere Auflösung kann sie schließen.
 __file__ was exported, but the meshes of __parts__ and __part__ have gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ wurde exportiert, aber die Netze von __parts__ und __part__ haben Lücken. Ein Slicer könnte die Datei ablehnen. Eine andere Auflösung kann sie schließen.
+__free__ free of __total__ (__folder__)	__free__ frei von __total__ (__folder__)
+__itemName__ is not used in any versions.	__itemName__ wird in keinen Versionen verwendet.
 __label__ (Drawing)	__label__ (Zeichnung)
 __label__ (drawing)	__label__ (Zeichnung)
 __label__ patterns	__label__-Muster
@@ -1891,17 +2208,33 @@ __n__ changes since the last version.	__n__ Änderungen seit der letzten Version
 __n__ content comes from the model	Inhalt von __n__ stammt aus dem Modell
 __n__ inspection items added	__n__ Prüfelemente hinzugefügt
 __n__ of __m__ MBD requirements are not yet visible in any drawing view.	__n__ von __m__ MBD-Anforderungen sind noch in keiner Zeichnungsansicht sichtbar.
+__name__  In progress	__name__  Wird bearbeitet
 __name__ (Inactive: __reason__)	__name__ (Inaktiv: __reason__)
 __name__ (Parent)	__name__ (Übergeordnet)
 __name__ (Sheet)	__name__ (Blatt)
+__name__ (Suppressed with expression)	__name__ (mit Ausdruck unterdrückt)
+__name__ (Suppressed)	__name__ (unterdrückt)
 __name__ (all parts)	__name__ (alle Bauteile)
+__name__ In progress __version__	__name__ Wird bearbeitet __version__
 __name__ copied.	__name__ kopiert.
 __name__ could not be updated: __error__	__name__ konnte nicht aktualisiert werden: __error__
+__name__ has been permanently deleted.	__name__ wurde endgültig gelöscht.
+__name__ has been restored.	__name__ wurde wiederhergestellt.
+__name__ has been sent to the trash and will be automatically deleted after 30 days.	__name__ wurde in den Papierkorb verschoben und wird nach 30 Tagen automatisch gelöscht.
+__name__ has limits	__name__ hat Grenzen
 __name__ has warning: __warning__	__name__ hat eine Warnung: __warning__
+__name__ is already up to date with __source__.	__name__ ist mit __source__ bereits auf dem neuesten Stand.
+__name__ is inactive: __reason__.	__name__ ist inaktiv: __reason__.
+__name__ is not configured.	__name__ ist nicht konfiguriert.
+__name__ pasted.	__name__ eingefügt.
+__name__ release candidate is saved in your release drafts.	Der Freigabe-Kandidat __name__ wurde in Ihren Freigabe-Entwürfen gespeichert.
+__name__ updated to the changed geometry.	__name__ wurde an die geänderte Geometrie angepasst.
 __name__ was exported, but __gaps__	__name__ wurde exportiert, aber __gaps__
+__name__. Instance is not primary instance of context.	__name__. Instanz ist keine primäre Kontextinstanz.
 __name__: Close the document's window before changing its properties	__name__: Schließen Sie das Fenster des Dokuments, bevor Sie seine Eigenschaften ändern
 __name__: Close the document's window before moving it	__name__: Schließen Sie das Fenster des Dokuments, bevor Sie es verschieben
 __name__: Close the document's window before moving it to the trash	__name__: Schließen Sie das Fenster des Dokuments, bevor Sie es in den Papierkorb verschieben
+__name__: Close the documents in this folder before moving it to the trash	__name__: Schließen Sie die Dokumente in diesem Ordner, bevor Sie ihn in den Papierkorb verschieben
 __name__: __missing__ missing selection(s).	__name__: __missing__ fehlende Auswahl(en).
 __names__ could not be read: no answer from the file system in __seconds__ s	__names__ konnte nicht gelesen werden: keine Antwort vom Dateisystem innerhalb von __seconds__ s
 __numberOfParts__ coarse parts	__numberOfParts__ Bauteile, grob
@@ -1910,25 +2243,39 @@ __numberOfParts__ medium parts	__numberOfParts__ Bauteile, mittel
 __numberOfParts__ parts	__numberOfParts__ Bauteile
 __numberOfParts__ very fine parts	__numberOfParts__ Bauteile, sehr fein
 __numberOfSymbols__ symbols	__numberOfSymbols__ Symbole
+__tab__ - Line __line__, Column __column__	__tab__ - Zeile __line__, Spalte __column__
 __toolLabel__ help	Hilfe zu „__toolLabel__“
+__total__ (__available__ available)	__total__ (__available__ verfügbar)
 __viewName__ : entity	__viewName__ : Element
 angle	Winkel
 area	Fläche
 beta	Beta
 button, or follow the self-paced courses in the	oder folgen Sie den Kursen zum Selbststudium in der
+by	von
 checking…	wird geprüft …
 computing views…	Ansichten werden berechnet…
 cone angle	Kegelwinkel
 connected	verbunden
 connecting…	wird verbunden …
+couldn't check (__reason__)	Prüfung nicht möglich (__reason__)
+couldn't check (didn't answer in __seconds__ s)	Prüfung nicht möglich (keine Antwort in __seconds__ s)
+couldn't check (no answer in __seconds__ s)	Prüfung nicht möglich (keine Antwort in __seconds__ s)
+couldn't check: __reason__	Prüfung nicht möglich: __reason__
 deleted feature	gelöschtes Feature
+failed: __reason__	fehlgeschlagen: __reason__
 has been restored.	wurde wiederhergestellt.
+installed: __path__	installiert: __path__
+installed: __path__ (new terminals find `noshape`)	installiert: __path__ (neue Terminals finden `noshape`)
+installed: __path__ (not on PATH)	installiert: __path__ (nicht in PATH)
 installing…	wird installiert …
 length	Länge
+no answer in __minutes__ min	keine Antwort in __minutes__ min
 not connected	nicht verbunden
 not installed	nicht installiert
+not installed (__path__ starts another Noshape)	nicht installiert (__path__ startet ein anderes Noshape)
 number	Zahl
 required?	erforderlich?
+standard library imports	Importe der Standardbibliothek
 the file data is damaged	die Dateidaten sind beschädigt
 the folder no longer exists.	der Ordner ist nicht mehr vorhanden.
 there isn't enough free disk space.	es ist nicht genug Speicherplatz frei.
@@ -1939,3 +2286,4 @@ volume	Volumen
 … __n__ more lines (Download for the whole file)	… __n__ weitere Zeilen (Herunterladen für die ganze Datei)
 … __n__ more pages (Download for the whole file)	… __n__ weitere Seiten (Herunterladen für die ganze Datei)
 … __n__ more rows (Download for the whole file)	… __n__ weitere Tabellenzeilen (Herunterladen für die ganze Datei)
+↺ Revert to drawing properties	↺ Auf Zeichnungseigenschaften zurücksetzen

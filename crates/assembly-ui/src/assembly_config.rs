@@ -1146,16 +1146,16 @@ impl AssemblyView {
                     .into_any_element(),
                 None => div().flex_1().into_any_element(),
             };
-            let kinds = [("cfg-filter-list", "list"), ("cfg-filter-checkbox", "checkbox"), ("cfg-filter-variable", "configuration variable")];
+            let kinds = [("cfg-filter-list", "Show only list inputs"), ("cfg-filter-checkbox", "Show only checkbox inputs"), ("cfg-filter-variable", "Show only configuration variable inputs")];
             // (44 px with a 30 px box, as the Part Studio's: live workflow 24 s20.)
             let mut row = h_flex().joined().h(noshape_ui::lg(44.)).gap(noshape_ui::between(6.)).map(noshape_ui::filter_line).px(noshape_ui::inset(4.)).when(!noshape_ui::floating(), |d| d.child(crate::ui::glyph("filter", 16., pal.text))).child(filter_el);
-            for (k, (icon, what)) in kinds.into_iter().enumerate() {
+            for (k, (icon, tip)) in kinds.into_iter().enumerate() {
                 let only = self.ui.cfg_only_kinds[k];
                 row = row.child(
                     noshape_ui::filter_toggle(div().id(SharedString::from(format!("acfg-kind-{k}"))), only, crate::assets::icon(icon, 20., cx), |d| {
                         noshape_ui::icon_tool(d.size(noshape_ui::sm(26.)).rounded(noshape_ui::sm_corner(3.)), true, only, [pal.panel_active, pal.panel_hover])
                     })
-                        .tooltip(crate::ui::tooltip(format!("Show only {what} inputs")))
+                        .tooltip(crate::ui::tooltip(tip))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.ui.cfg_only_kinds[k] = !this.ui.cfg_only_kinds[k];
                             cx.notify();

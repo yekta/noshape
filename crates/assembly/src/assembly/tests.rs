@@ -5724,7 +5724,7 @@ fn as568_o_rings_match_live() {
 }
 
 /// Sizes live lists but can't build (behaviours "skb (10-23 14:00)"): listed
-/// in live's order with the server's message; no geometry.
+/// in live's order with a message; no geometry.
 #[test]
 fn failing_standard_sizes_are_listed_with_live_errors() {
     use super::standard::CATALOGUE;
@@ -5735,7 +5735,7 @@ fn failing_standard_sizes_are_listed_with_live_errors() {
     assert!(c.size("1-8").is_none() && c.failure("7/8-9").is_none());
     let k = CATALOGUE.iter().find(|c| c.name == "DIN 6885-1 Parallel keys").unwrap();
     assert_eq!(k.size_names().last(), Some(&"440mm - 550mm"));
-    assert_eq!(k.failure("440mm - 550mm"), Some("com.belmonttech.service.exception.BTBadRequestException: Feature script error: @stringToNumber: String is not a number"));
+    assert_eq!(k.failure("440mm - 550mm"), Some("This size can't be built."));
 }
 
 /// NAS clinch nuts (live's raw /features): NASM 45938 with self-locking

@@ -168,7 +168,7 @@ impl MousePrefsView {
 /// then Rotate's does (live2 prefs-1118: ticking the box swaps them at once); the 2D column never has it.
 fn table_rows(c: &MouseControls) -> Vec<(&'static str, String, &'static str)> {
     let alt_row = if c.constrained_rotate { 0 } else { 1 };
-    c.preset.table().into_iter().enumerate().map(|(i, (name, d3, d2))| (name, if i == alt_row { format!("Alt + {d3}") } else { d3.to_string() }, d2)).collect()
+    c.preset.table().into_iter().enumerate().map(|(i, (name, d3, d2))| (name, if i == alt_row { format!("Alt + {}", crate::i18n::tr(d3)) } else { d3.to_string() }, d2)).collect()
 }
 
 impl Default for MousePrefsView {

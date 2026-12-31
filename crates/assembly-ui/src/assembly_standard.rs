@@ -443,7 +443,7 @@ impl AssemblyView {
                 self.ui.std.toasts.push("Standard content component failed to solve. Not found.".into());
             }
             Err(_) => {
-                self.ui.std.toasts.push(format!("Standard content component failed to solve. com.belmonttech.service.exception.BTBadRequestException: Feature script error: @stringToNumber: String is not a number {t}"));
+                self.ui.std.toasts.push("Standard content component failed to solve. Enter a valid number.".into());
                 self.ui.std.length_text = Some(t);
             }
         }

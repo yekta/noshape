@@ -895,7 +895,7 @@ impl PreferencesView {
         let alert = (!conflicts.is_empty()).then(|| {
             let names: Vec<&'static str> = conflicts.iter().map(|o| o.name).collect();
             let sentence = match names.as_slice() {
-                [one] => StyledText::new(conflict_text(one)).with_highlights(bold_names(one)).into_any_element(),
+                [one] => crate::ui::text_with_name(conflict_text, &crate::i18n::tr(one)).into_any_element(),
                 _ => v_flex().child(conflict_text("")).children(names.iter().map(|n| div().font_weight(noshape_ui::bold()).child(*n))).into_any_element(),
             };
             h_flex()
@@ -1176,13 +1176,6 @@ fn conflict_text(name: &str) -> String {
     }
 }
 
-/// Bold ranges for the conflict alert's action names.
-fn bold_names(name: &str) -> Vec<(std::ops::Range<usize>, HighlightStyle)> {
-    let text = conflict_text(name);
-    let bold = HighlightStyle { font_weight: Some(noshape_ui::bold()), ..Default::default() };
-    text.match_indices(name).map(|(i, m)| (i..i + m.len(), bold)).collect()
-}
-
 /// The ⓘ popover: "The following keys are not valid entries:".
 fn invalid_keys_popover(cx: &App) -> AnyElement {
     let pal = p();
@@ -1362,7 +1355,8 @@ mod tests {
 
     #[test]
     fn conflict_alert_bolds_both_names() {
-        let ranges = bold_names("Line*");
-        assert_eq!(ranges.len(), 2);
+        let (text, places) = crate::i18n::tr_named(conflict_text, "Line*");
+        assert_eq!(places.len(), 2);
+        assert!(places.iter().all(|place| &text[place.clone()] == "Line*"));
     }
 }

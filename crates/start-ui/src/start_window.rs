@@ -1687,7 +1687,7 @@ impl StartView {
         self.selected = None;
         match sent.as_slice() {
             [] => {}
-            [(name, id)] => Self::toast(window, cx, Toast { kind: os::BubbleKind::Info, bold: Some(name.clone()), text: " has been sent to the trash and will be automatically deleted after 30 days.".into(), restore: vec![id.clone()], brief: true }),
+            [(name, id)] => Self::toast(window, cx, Toast { kind: os::BubbleKind::Info, bold: Some(name.clone()), text: format!("{name} has been sent to the trash and will be automatically deleted after 30 days."), restore: vec![id.clone()], brief: true }),
             many => Self::toast(window, cx, Toast { kind: os::BubbleKind::Info, bold: None, text: trashed_toast(many.len()), restore: many.iter().map(|(_, id)| id.clone()).collect(), brief: true }),
         }
         self.force_rescan(cx);
@@ -1711,7 +1711,7 @@ impl StartView {
         self.trash = crate::start_trash::Trash::load();
         match names.as_slice() {
             [] => return,
-            [name] => Self::toast(window, cx, Toast { kind: os::BubbleKind::Info, bold: Some(name.clone()), text: " has been restored.".into(), restore: Vec::new(), brief: true }),
+            [name] => Self::toast(window, cx, Toast { kind: os::BubbleKind::Info, bold: Some(name.clone()), text: format!("{name} has been restored."), restore: Vec::new(), brief: true }),
             many => Self::toast(window, cx, Toast { kind: os::BubbleKind::Info, bold: None, text: format!("{} items have been restored.", many.len()), restore: Vec::new(), brief: true }),
         }
         self.folders = ScanInput::current().folders;
@@ -1739,7 +1739,7 @@ impl StartView {
                     view.update(cx, |this, cx| match this.trash.delete(&id) {
                         Ok(()) => {
                             this.selected = None;
-                            Self::toast(window, cx, Toast { kind: os::BubbleKind::Info, bold: Some(name), text: " has been permanently deleted.".into(), restore: Vec::new(), brief: false });
+                            Self::toast(window, cx, Toast { kind: os::BubbleKind::Info, text: format!("{name} has been permanently deleted."), bold: Some(name), restore: Vec::new(), brief: false });
                             this.force_rescan(cx);
                         }
                         Err(e) => Self::notify(window, cx, AlertKind::Error, format!("Could not delete: {e:#}")),
@@ -4471,14 +4471,10 @@ impl StartView {
             match &self.source {
                 // Live documents/91: the Create / Learning Center line.
                 Source::Created => {
-                    let lead = "Get started by clicking the ";
-                    let mid = "Create";
-                    let tail = " button, or follow the self-paced courses in the ";
-                    let text = format!("{lead}{mid}{tail}");
                     h_flex()
                         .flex_wrap()
                         .justify_center()
-                        .child(StyledText::new(text).with_highlights([(lead.len()..lead.len() + mid.len(), HighlightStyle { font_weight: Some(noshape_ui::bold()), ..Default::default() })]))
+                        .child(crate::ui::text_with_name(|create| format!("Get started by clicking the {create} button, or follow the self-paced courses in the "), &crate::i18n::tr("Create")))
                         .child(
                             div()
                                 .id("learning-center")
@@ -4700,14 +4696,14 @@ impl Render for StartView {
             .children(cx.try_global::<StartToast>().and_then(|t| t.0.clone()).filter(|(w, _)| *w == window.window_handle().window_id()).map(|(_, t)| {
                 // Onshape: top center, 8 px from the top of the page (over the top bar).
                 let text = match &t.bold {
-                    Some(b) => StyledText::new(format!("{b}{}", t.text)).with_highlights([(0..b.len(), HighlightStyle { font_weight: Some(noshape_ui::bold()), ..Default::default() })]).into_any_element(),
+                    Some(name) => crate::ui::text_with_name(|n| t.text.replacen(name.as_str(), n, 1), name).into_any_element(),
                     None => t.text.clone().into_any_element(),
                 };
                 let close = |_: &ClickEvent, window: &mut Window, cx: &mut App| {
                     cx.default_global::<StartToast>().0 = None;
                     window.refresh();
                 };
-                let said = format!("{}{}{}", t.bold.clone().unwrap_or_default(), t.text, if t.restore.is_empty() { "" } else { " Restore" });
+                let said = format!("{}{}", t.text, if t.restore.is_empty() { "" } else { " Restore" });
                 let bubble = if t.restore.is_empty() {
                     os::message_bubble("start-toast", t.kind, text, close, cx)
                 } else {
@@ -4832,6 +4828,7 @@ fn folder_row_drop_style(st: StyleRefinement, d: &DocsDrag) -> StyleRefinement {
 #[derive(Clone)]
 struct Toast {
     kind: os::BubbleKind,
+    /// The name `text` begins with, drawn in bold.
     bold: Option<String>,
     text: String,
     restore: Vec<String>,

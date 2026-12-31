@@ -66,7 +66,7 @@ pub fn open(window: &mut Window, cx: &mut App) {
         ..noshape_ui::window_options()
     };
     match crate::os_menu::open_window(options, cx, |window, cx| {
-        window.set_window_title("System check — Noshape");
+        window.set_window_title(&format!("{} — Noshape", noshape_app_core::i18n::tr("System check")));
         cx.new(|cx| {
             let mut page = SystemCheckPage { adapter: None, found: None, _read: None };
             page.check(cx);

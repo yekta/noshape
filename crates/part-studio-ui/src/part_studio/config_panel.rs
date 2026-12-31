@@ -1462,7 +1462,7 @@ impl PartStudioView {
         let studio_inputs: Vec<String> = self.studio(cx).map(|s| s.configuration.inputs.iter().map(|i| i.id.clone()).collect()).unwrap_or_default();
         // Filter row: funnel, "Filter inputs", kind toggles, ⋯.
         // Live (183): window-style icons (dark frame with a header band).
-        let kinds = [("cfg-filter-list", "List"), ("cfg-filter-checkbox", "Checkbox"), ("cfg-filter-variable", "Configuration variable")];
+        let kinds = [("cfg-filter-list", "Show only list inputs"), ("cfg-filter-checkbox", "Show only checkbox inputs"), ("cfg-filter-variable", "Show only configuration variable inputs")];
         let mut toggles = h_flex().ml(noshape_ui::inset(9.)).joined().gap(noshape_ui::between(10.)).map(noshape_ui::filter_line);
         // Live: plain icons; clicking one shows only inputs of that kind.
         for (k, (icon, tip)) in kinds.iter().enumerate() {
@@ -1471,7 +1471,7 @@ impl PartStudioView {
                 noshape_ui::filter_toggle(div().id(SharedString::from(format!("cfg-kind-{k}"))), only, crate::assets::icon(icon, 20., cx), |d| {
                     d.size(noshape_ui::sm(26.)).flex().items_center().justify_center().rounded(noshape_ui::sm_corner(3.)).cursor_pointer().when(only, |d| d.bg(pal.panel_active)).hover(|d| d.bg(pal.panel_hover))
                 })
-                    .tooltip(crate::ui::tooltip(format!("Show only {} inputs", tip.to_lowercase())))
+                    .tooltip(crate::ui::tooltip(*tip))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         this.ui.cfg_only_kinds[k] = !this.ui.cfg_only_kinds[k];
                         cx.notify();
@@ -3773,7 +3773,7 @@ fn config_filter_help() -> AnyElement {
     let bold = || HighlightStyle { font_weight: Some(noshape_ui::bold()), ..Default::default() };
     let italic = || HighlightStyle { font_style: Some(FontStyle::Italic), ..Default::default() };
     let items = CONFIG_FILTER_COMMANDS.iter().map(|(cmd, arg, text)| {
-        let line = format!("{cmd} {arg}: {text}");
+        let line = format!("{cmd} {arg}: {}", crate::i18n::tr(text));
         let (b, i) = (0..cmd.len(), cmd.len() + 1..cmd.len() + 1 + arg.len());
         h_flex().items_start().child(div().w(noshape_ui::length::slot_sm()).flex_none().flex().justify_center().child("•")).child(div().flex_1().min_w_0().child(StyledText::new(line).with_highlights([(b, bold()), (i, italic())])))
     });
