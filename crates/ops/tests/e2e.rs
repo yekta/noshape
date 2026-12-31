@@ -6852,6 +6852,48 @@ fn a_custom_tables_configuration_changed_on_an_out_of_date_drawing_is_as_of_its_
     assert_eq!(shown(&mut ctx), is("H40", 40.0, false), "the view's Large undone");
 }
 
+/// Live hm1231-drw-ood-cutlist3: a cut list table's own Change configuration… on an out-of-date drawing gives the
+/// lengths of the last Update; the view beside it stays, until Update.
+#[test]
+fn a_cut_lists_configuration_changed_on_an_out_of_date_drawing_is_as_of_its_last_update() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "drawing_cut_list_config_out_of_date.noshape");
+    let studio = "Part Studio 1";
+    let edges = call(&mut ctx, "query_entities", json!({ "kind": "edges", "curve": "line" }));
+    let upright = edges["edges"].as_array().unwrap().iter().find(|e| num(&e["direction"][2]).abs() > 0.99).expect("an upright edge")["id"].clone();
+    let frame = call(&mut ctx, "feature_add", json!({ "type": "frame", "params": { "profileSketch": "frame-library:ISO/Rectangular tube\tSize=30mm x 30mm x 2mm;Rounded=true", "selections": [upright] } }));
+    assert_eq!(frame["feature_status"]["status"], "Ok", "{frame}");
+    call(&mut ctx, "config_add_input", json!({ "tab": studio, "kind": "list", "name": "Size" }));
+    call(&mut ctx, "config_add_option", json!({ "tab": studio, "input": "Size", "name": "Large" }));
+    call(&mut ctx, "config_configure", json!({ "tab": studio, "feature": "Extrude 1", "param": "depth", "input": "Size" }));
+    let deepen = |ctx: &mut Ctx, size: &str, depth: &str| call(ctx, "config_set_value", json!({ "tab": studio, "feature": "Extrude 1", "param": "depth", "configuration": size, "value": depth }));
+    deepen(&mut ctx, "Large", "30 mm");
+    let tab = call(&mut ctx, "drawing_create", json!({ "template": "ISO A3" }))["drawing"].clone();
+    let view = call(&mut ctx, "drawing_insert_view", json!({ "drawing": tab, "source": studio, "orientation": "front", "scale": 0.5, "position": [100, 150] }))["view"].clone();
+    let id = call(&mut ctx, "drawing_view_table", json!({ "drawing": tab, "kind": "cut_list", "view": view, "position": [300, 200] }))["table"].clone();
+    // The first row's Length, the view's height and whether the drawing is out of date.
+    let shown = |ctx: &mut Ctx| {
+        let g = call(ctx, "drawing_get", json!({ "drawing": tab, "edges": false }));
+        let length = g["tables"].as_array().unwrap().iter().find(|t| t["id"] == id).unwrap()["rows"][0][4].as_str().unwrap_or_default().to_string();
+        let b = &g["views"][0]["bounds"];
+        (length, ((num(&b["max"][1]) - num(&b["min"][1])) / 0.5).round(), g["out_of_date"].as_bool().unwrap())
+    };
+    let is = |length: &str, view: f64, out_of_date: bool| (length.to_string(), view, out_of_date);
+    let change = |ctx: &mut Ctx, size: &str| call(ctx, "drawing_table_properties", json!({ "drawing": tab, "table": id, "configuration": { "Size": size } }));
+    assert_eq!(shown(&mut ctx), is("20 mm", 20.0, false));
+    deepen(&mut ctx, "Default", "40 mm");
+    deepen(&mut ctx, "Large", "50 mm");
+    assert_eq!(shown(&mut ctx), is("20 mm", 20.0, true));
+    change(&mut ctx, "Large");
+    assert_eq!(shown(&mut ctx), is("30 mm", 20.0, true), "Large as at the last Update");
+    call(&mut ctx, "history_undo", json!({}));
+    assert_eq!(shown(&mut ctx), is("20 mm", 20.0, true), "undone");
+    call(&mut ctx, "history_redo", json!({}));
+    assert_eq!(shown(&mut ctx), is("30 mm", 20.0, true), "redone");
+    call(&mut ctx, "drawing_update", json!({ "drawing": tab }));
+    assert_eq!(shown(&mut ctx), is("50 mm", 40.0, false));
+}
+
 /// An out-of-date drawing exports what its sheet shows, as the app's Export does.
 #[test]
 fn an_out_of_date_drawing_exports_as_it_is_shown() {

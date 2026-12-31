@@ -883,6 +883,76 @@ fn a_custom_tables_configuration_changed_while_out_of_date_is_as_of_the_last_upd
     assert_eq!(reads(cx, window, &editor, "H35"), is("H35", false), "updated");
 }
 
+/// Live hm1231-drw-ood-cutlist3: a cut list's own Change configuration… on an out-of-date drawing gives the lengths of
+/// the last Update, also after Undo, Redo and opening the drawing again; Update brings the current ones.
+#[gpui::test]
+fn a_cut_lists_configuration_changed_while_out_of_date_is_as_of_the_last_update(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    SETUP.set(Some(|ctx, drawing| {
+        let studio = "Part Studio 1";
+        let edges = call(ctx, "query_entities", json!({ "tab": studio, "kind": "edges", "curve": "line" }));
+        let upright = edges["edges"].as_array().unwrap().iter().find(|e| e["direction"][2].as_f64().unwrap().abs() > 0.99).expect("an upright edge")["id"].clone();
+        call(ctx, "feature_add", json!({ "tab": studio, "type": "frame", "params": { "profileSketch": "frame-library:ISO/Rectangular tube\tSize=30mm x 30mm x 2mm;Rounded=true", "selections": [upright] } }));
+        call(ctx, "config_add_input", json!({ "tab": studio, "kind": "list", "name": "Size" }));
+        call(ctx, "config_add_option", json!({ "tab": studio, "input": "Size", "name": "Large" }));
+        call(ctx, "config_configure", json!({ "tab": studio, "feature": "Extrude 1", "param": "depth", "input": "Size" }));
+        call(ctx, "config_set_value", json!({ "tab": studio, "feature": "Extrude 1", "param": "depth", "configuration": "Large", "value": "15 mm" }));
+        call(ctx, "drawing_update", json!({ "drawing": drawing }));
+        let view = call(ctx, "drawing_get", json!({ "drawing": drawing, "edges": false }))["views"][0]["id"].clone();
+        call(ctx, "drawing_view_table", json!({ "drawing": drawing, "kind": "cut_list", "view": view, "position": [250, 200] }));
+    }));
+    let (window, editor) = drawing(cx, "cut-list-config-out-of-date");
+    real_sheet(cx, window, &editor);
+    // The cut list's length in mm (`want` as soon as it is, else what it is after 8 s) and whether the drawing is out of
+    // date.
+    let reads = |cx: &mut TestAppContext, window: AnyWindowHandle, editor: &Entity<DrawingEditor>, want: f64| {
+        let mut length = 0.0;
+        for _ in 0..1500 {
+            geometry_in(cx, window, editor);
+            length = cx.update(|cx| {
+                let e = editor.read(cx);
+                let sheet = e.current_sheet();
+                let key = noshape_model::drawing::views::table_source(sheet, sheet.tables.first()?)?;
+                let row = noshape_model::drawing::tables::cut_list_rows(None, e.sources.get(&key)).into_iter().next()?;
+                Some((row.length? * 1e6).round() / 1e3)
+            }).unwrap_or_default();
+            if length == want {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        (length, cx.update(|cx| editor.read(cx).out_of_date))
+    };
+    assert_eq!(reads(cx, window, &editor, 10.0), (10.0, false));
+    let doc = cx.update(|cx| editor.read(cx).doc.clone());
+    cx.update(|cx| {
+        let studio = doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Part Studio 1").expect("the studio").id;
+        doc.update(cx, |d, cx| d.edit_tab(studio, "Edit : Extrude 1", cx, |c| {
+            let noshape_model::TabContent::PartStudio(ps) = c else { unreachable!() };
+            for (v, depth) in ps.configuration.configured[0].values.values_mut().zip(["30 mm", "35 mm"]) {
+                *v = noshape_model::ParamValue::Expr(noshape_units::ExprValue::new(depth));
+            }
+        }));
+    });
+    assert_eq!(reads(cx, window, &editor, 10.0), (10.0, true));
+    let table = cx.update(|cx| editor.read(cx).current_sheet().tables[0].id);
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_table_change_config(table, w, cx))).unwrap();
+    draw(cx, window);
+    pick(cx, window, "change-config-dd-0", "Large");
+    press(cx, window, "change-config-ok");
+    assert_eq!(reads(cx, window, &editor, 15.0), (15.0, true), "Large as at the last Update");
+    cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
+    assert_eq!(reads(cx, window, &editor, 10.0), (10.0, true), "one Undo");
+    cx.update(|cx| doc.update(cx, |d, cx| d.redo(cx)));
+    assert_eq!(reads(cx, window, &editor, 15.0), (15.0, true), "Redo");
+    noshape_ops::drawing::drop_cached_views();
+    let path = cx.update(|cx| doc.read(cx).session.path.clone());
+    let (again_window, again) = open_drawing(cx, &path);
+    assert_eq!(reads(cx, again_window, &again, 15.0), (15.0, true), "opened again");
+    cx.update(|cx| editor.update(cx, |e, cx| e.update_drawing(cx)));
+    assert_eq!(reads(cx, window, &editor, 35.0), (35.0, false), "updated");
+}
+
 /// Live hm1231-drw-cfgsame, -cfgsame2: each ✓ in Change configuration… is an undo step, also with nothing changed, for a
 /// view and for a custom table; for a view also while the first change's geometry is still being made.
 #[gpui::test]

@@ -345,8 +345,8 @@ pub fn note_added_sources(before: &Drawing, drawing: &mut Drawing, at: &str) {
     }
 }
 
-/// Views and custom tables of the out-of-date drawing `before` went to another configuration (live
-/// hm1231-drw-ood-othercfg2, -cfgtable: Large as it was at the last Update): they are made from the state their old one
+/// Views, cut lists and custom tables of the out-of-date drawing `before` went to another configuration (live
+/// hm1231-drw-ood-othercfg2, -cutlist3, -cfgtable: Large as it was at the last Update): they are made from the state their old one
 /// was. `states`: the documents `before`'s changed sources were made from; one that hasn't the new option leaves them to
 /// [`note_added_sources`].
 pub fn keep_source_states(before: &Drawing, drawing: &mut Drawing, states: &[(Document, Vec<SourceKey>)]) {
@@ -355,7 +355,10 @@ pub fn keep_source_states(before: &Drawing, drawing: &mut Drawing, states: &[(Do
     let mut kept: Vec<super::AddedSource> = Vec::new();
     for (was, sheet) in before.sheets.iter().zip(&drawing.sheets) {
         let views = sheet.views.iter().filter_map(|v| Some((view_source(was, v.id)?.0, view_source(sheet, v.id)?.0)));
-        let table = |s: &super::Sheet, id| super::tables::CustomTableKey::of(&s.table(id)?.kind).map(|k| k.source);
+        let table = |s: &super::Sheet, id| {
+            let t = s.table(id)?;
+            super::tables::CustomTableKey::of(&t.kind).map(|k| k.source).or_else(|| table_source(s, t))
+        };
         let tables = sheet.tables.iter().filter_map(|t| Some((table(was, t.id)?, table(sheet, t.id)?)));
         for (old, new) in views.chain(tables) {
             let only_configured = SourceKey { config: old.config.clone(), ..new.clone() } == old;
