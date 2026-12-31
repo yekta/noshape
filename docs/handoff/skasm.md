@@ -1,14 +1,12 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 13:07
+## State 12-31 13:36
 
 On main, for 0.4.126: skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f). 1f3a983553 (tools only: a value live's own script double-clicked is opened in the app too).
 
-**For 0.4.126 when green and queued by 15:00 UTC, else the next release. Each one lands alone, as soon as it is green:**
-1. agent/skasm-slotpx (SKETCH-SLOT-WIDTH-READOUT-SHORT; SKETCH-LINE-PARALLEL-TO-ONE-UNDER-A-VALUE): takes and 786 scene tests green; ui and clippy rerun in pair2.txt ("PX6DONE", ymini2, unit skasm-pair: a wrapper in the pair ticket).
-2. agent/skasm-textbox 14b1062100 (SKETCH-EXPRESSION-TEXT-BOX-JUMPS): everything green, seen to fail without the rule in both places; land.sh started 13:04 (land-textbox.txt).
-3. agent/skasm-sign (SKETCH-DISTANCE-SHOWN-SIGN): sign2.txt ("SIGN2DONE", ymini). sign.txt was green but for my own test's exact float compare.
-Before each land: remove the tree's `*.tmp.*`, `git sparse-checkout disable`, rebase, `git diff --stat`.
+**Queued for 0.4.126, everything green:** agent/skasm-textbox e7f945bb, agent/skasm-slotpx e9937a00, agent/skasm-sign 42ebe872. When they land: tick their tickets, one line to qa (slotpx: replay slotgrab and slotgrabsep t1 t2 in the app), remove the worktrees by exact name.
+
+**SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK (P1):** the player's fault, the same as the checkbox P1: see the ticket. agent/skasm-rest fixes both; New as the default waits for it. Plays: /root/tmp/skasm/edge (six.sh, the six starts and the whole recording, with and without the mapping).
 
 **After those on ymini2:** follow (follow.txt: SKETCH-LINE-PARALLEL-TO-A-FOLLOWING-LINE, SKETCH-DROP-LEVEL-STOOD-NEAR; its first commit copies slotpx, rebase it away), rest2 (rest2.txt), pair (pair3.txt: SKETCH-OFFSET-SPLINE-PAIR-SHOWN; then replay ofsorigloop and ofssplline t1 t2).
 **After those on ymini:** mface (mface.txt), remove (remove.txt).
