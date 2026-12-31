@@ -1,6 +1,6 @@
 # core: state
 
-(16:21 12-31 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
+(17:35 12-31 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
 
 ## Landed since 12-28
 - The fillet cures for 0.4.124, last the fins' mend (5b319c775d, the release commit). Every body they change: ticket FILLET-BODIES-CHANGED-0124.
@@ -31,12 +31,13 @@
    - **P1s with cure and test written, waiting for the Macs** (each its own commit; each then every pick at 1 and 3 mm against core-second with pk2.py and pkdiff.py in /root/core-scratch/off, every pick that goes from working to refused by name to the lead):
      | run | carries |
      |---|---|
-     | ymini: core-foot9 | two cures for SPEED-ASM-OPEN |
      | ymini: core-led14 | FILLET-SEAM-BESIDE-A-CURVED-WALL, core-ledge's three red tests |
+     | ymini: core-foot9b | SPEED-ASM-OPEN, second run. The first was red through one slip in `face_project_point` (flat and round faces), corrected |
      | ymini: core-sharp2 | FILLET-PICKED-EDGE-LEFT-SHARP; on top of it FILLET-ROUND-WALL-ON-ITS-TANGENT-PLANE (`.lugb.patch`, off/lugb) |
      | ymini: core-pk-sharp-3, -1 | the picks with the sharp-edge guard |
-     | ymini2: core-lug3 | FILLET-TOP-BETWEEN-DRAFTED-WALLS (P1). lug2: all 996 other model tests pass, its own fails: the foot round finds only one of its two arcs, so it falls back to the old order. lug3 takes every new arc on the picked edge's wall. core-second doesn't wait for it |
-     | ymini2: core-low3 | FILLET-LOW-RIB-WALL, FILLET-LOW-POCKET-WALL (3 mm refused, as live), FILLET-SOCKET-EDGE-ENDS, and FILLET-POCKET-WALL-FLAT-STRIPS (new P1; its own test `the_rounds_of_a_six_sided_pockets_wall_leave_no_flat_strips_at_its_foot`) |
+     | ymini2: core-lug3 | FILLET-TOP-BETWEEN-DRAFTED-WALLS (P1). lug2: all 996 other model tests pass, its own fails. core-second doesn't wait for it |
+     | ymini2: core-boss | FILLET-FOOT-ONE-SIDE (P1: a round boss as wide as its plate, Ok with up to 50,210 mm³ cut away) and variable rounds along closed outlines, five commits on core-foot9 |
+     | ymini2: core-low4 | FILLET-LOW-RIB-WALL, FILLET-LOW-POCKET-WALL (3 mm refused, as live), FILLET-SOCKET-EDGE-ENDS, FILLET-POCKET-WALL-FLAT-STRIPS, FILLET-WALL-OF-A-DRAFTED-POCKET (new P1). low3: 950 model tests pass, three of the new ones failed; corrected since. Touches boolean.cpp (`op_merge_on_surfaces`), so bool's gate |
      | ymini2: core-pk-sec8-3, -1 | the picks with core-second, the baseline |
 
 ## The rest of the fillet stack, each on the one before
@@ -48,11 +49,11 @@
    - FILLET-SEAM-BESIDE-A-CURVED-WALL: cause found (cuts a full turn off along a bowed round), cure uncommitted in core-arcc, run core-led14 on ymini. All three written cures (this, the low walls and socket edge, the round beside a round wall) have tests that check live's volume, faces and edges.
 Plan: one replay of all picks and saved documents on the tip instead of one per change.
 8. **core-foot9**, SPEED-ASM-OPEN: committed, two commits, lands right after core-second (2.) and before core-ledge (3.).
-   - 8d85b573ea: the search for the nearest point on a face, 2.3 times faster (crates/kernel/cpp/geom.cpp `face_project_point`, used by every fillet, not only this one).
-   - bb8e9df32b: a cut by many tools that leaves loose pieces of them or a body cut into itself is done right (crates/kernel/cpp/boolean.cpp `op_boolean`), with its test in crates/kernel/tests/boolean_groups.rs.
+   - First commit: the search for the nearest point on a face, 2.3 times faster (crates/kernel/cpp/geom.cpp `face_project_point`, used by every fillet, not only this one).
+   - Second commit: a cut by many tools that leaves loose pieces of them or a body cut into itself is done right (crates/kernel/cpp/boolean.cpp `op_boolean`), with its test in crates/kernel/tests/boolean_groups.rs.
    - **crates/brep: not touched. Shared Boolean code: touched (`op_boolean`). So it needs bool's gate**, on the sha that sits on core-second; bool knows, I send the sha when core-second has landed.
    - Recorded cuts of the gear assembly: 79.5 to 43.2 s of processor time. Three of them change their body: 38cf0bf45f5aa690 112265.3923 to 114038.9960 mm³, fc71a2b95ef55405 22539.9284 to 22540.0431, cdefde6e6cfca9f2 22539.3164 to 22539.4057.
-   - A trial merge with main and core-second has no conflict. Not yet run in the real kernel: run core-foot9 on ymini does that (kernel, model-core and model tests, clippy, times of Fillets 9, 13, 26, 6 and 7).
+   - A trial merge with main and core-second has no conflict. The first run in the real kernel was red (one slip, corrected); core-foot9b on ymini is the second (kernel, model-core and model tests, clippy, times of Fillets 9, 13, 26, 6 and 7).
    - Next: Fillet 31 of 2d82a0.
 
 ## The sketch line
@@ -64,7 +65,6 @@ Plan: one replay of all picks and saved documents on the tip instead of one per 
 - Two rounds over a square end wall: live refuses above the wall's width, ours builds them where the body is right.
 
 ## Waiting for live2
-- One whole wall of a plain six-sided and a square pocket picked (FILLET-POCKET-WALL-FLAT-STRIPS, hm1231-pocketwall): does it build or refuse?
 - Which pieces an Extrude keeps when a straight-sided copy splits (EXTRUDE-SPLIT-COPY-ONE-LOOP). For splines it's settled: ours stays as it is.
 
 ## After 0.4.124
