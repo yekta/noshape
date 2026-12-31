@@ -4,6 +4,21 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## design 12-31: what still blocks the New look as the default (the list with its proofs: docs/handoff/design.md 0b)
+- [ ] P2 **NEW-DEFAULT-APPEARANCE-STORES-THEME (look)** (side: ours, New only; read from the source) Edit appearance: changing only the transparency stores the
+  theme's part colour in the document, so the file depends on the look (part_studio/appearance.rs, `ConfiguredCell`). Done: a test that it stores the same in New, light and dark, as in Classic.
+- [ ] P2 **NEW-DEFAULT-QA-TWO-LINES (design)** qa's last two lines, the Face tab of Mass properties and the tooltip of a hidden part's row: tests green in Classic, light and dark, not on main yet.
+- [ ] P2 **NEW-DEFAULT-OLD-COLOURS (design)** The old table of typed-in colours goes (agent/design-roles). Done: on main, and the app before and after the same to the pixel in Classic, light and dark
+  (run br2; only the cross of the Dihedral analysis may differ, in New).
+- [ ] P2 **NEW-DEFAULT-STYLE-GUARD-EMPTY (design)** No look typed into the code: crates/app/tests/style_guard.txt without an allowance (agent/design-roles). Done: on main.
+- [ ] P2 **NEW-DEFAULT-UI-TESTS (design)** Every UI test run with New as the default (run base41). Done: no failure without a reason; each fault gets a ticket of its own.
+- [ ] P2 **NEW-DEFAULT-SPEED (design)** New against Classic for speed (run aud40, alone on its machine). Done: no action slower by 20 % and 0.1 s.
+- [ ] P2 **NEW-DEFAULT-WINDOW-SIZES (design)** Whole windows at 100 %, 125 % and 1280 x 720 (run br2), read at 200 %. Done: no cut or overlapping text.
+- [ ] P2 **NEW-DEFAULT-UNSEEN-SCREENS (design)** Compare's result, print and the file previews, never looked at in New: 11 scenes, light and dark (run br2), read at 200 %.
+- [ ] P2 **NEW-DEFAULT-HOLE-CALLOUT-STACK (psui)** The hole callout, and a drawing's two panels side by side: a picture of each in New, light and dark, read at 200 %.
+- [ ] P2 **NEW-DEFAULT-WHOLE-APP-CHECK (qa)** Parts B to I of the whole-app check (docs/handoff/qa.md, "Before New becomes the default"). Done: no difference left that only New has.
+- [ ] P2 **NEW-DEFAULT-SWITCH (design)** The default itself, one line in Preferences' settings, with a test that a settings file that picked Classic keeps it. Waits for the lead's or the user's word.
+
 ## qa 12-30: parts that stand elsewhere than in live (190 public documents, main 670ac926ad; none of it new since v0.4.122)
 - [ ] P2 **SURF-WORKSHOP-PIPE-PATH (core)** (side: ours) c2-surf-workshop-pipe: the pipe's path bends elsewhere. Pipe: live 26,863.944 mm3,
   box [-99.408, -19.137, -7.536] to [19.137, 19.137, 41.465]; ours 28,354.916, [-99.251, -18.506, -10.018] to [18.506, 18.506, 41.437]. Curves 1
