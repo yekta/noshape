@@ -5325,7 +5325,8 @@ impl SketchEditor {
                     .zip(self.constraint_glyphs(data).into_iter().find(|g| g.constraint == cid && g.entity == entity))
                     .map_or(DVec2::ZERO, |(c, g)| c - g.anchor),
             };
-            self.drag = Some(DragState::Glyph { constraint: cid, entity, start: p, orig, moved: false, additive });
+            // The second click of a double-click deselects it (live2 hm1231-sk-valdbl2 dbl0, dbl14).
+            self.drag = Some(DragState::Glyph { constraint: cid, entity, start: p, orig, moved: false, additive: additive || double_click });
             return EditOutcome::none();
         }
         if self.tool.is_pattern()
@@ -30208,7 +30209,8 @@ mod tests {
 
     /// Live2 glyph-select (11-17): one constraint glyph selected at a time: a click (Shift too) on another replaces it
     /// and Delete takes only that one; a glyph click drops a selected line (and plane) and a line click drops the glyph;
-    /// Shift+click on the selected glyph and a click on empty space deselect it.
+    /// Shift+click on the selected glyph and a click on empty space deselect it. A double-click selects nothing (live2
+    /// hm1231-sk-valdbl2).
     #[test]
     fn constraint_glyphs_select_one_at_a_time_as_lives() {
         let (mut ed, mut d) = editor(Tool::CornerRect);
@@ -30232,6 +30234,11 @@ mod tests {
         assert_eq!(ed.selected_constraints, vec![perp], "Shift+click on another replaces it too");
         glyph(&mut ed, &mut d, (perp, pe), true);
         assert!(ed.selected_constraints.is_empty(), "Shift+click on the selected one deselects it");
+        glyph(&mut ed, &mut d, (par, pa), false);
+        ed.pressed_glyph = Some((par, pa, false));
+        ed.tool_down(&mut d, empty, None, false, true);
+        ed.tool_up(&mut d, empty);
+        assert!(ed.selected_constraints.is_empty() && ed.selection.is_empty(), "a double-click selects nothing");
         glyph(&mut ed, &mut d, (par, pa), false);
         let n = d.sketch.constraints().count();
         assert!(ed.delete_selection(&mut d));
