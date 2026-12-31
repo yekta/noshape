@@ -2100,6 +2100,47 @@ fn a_spline_offset_takes_its_value_again_on_its_line() {
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
+/// Live2 hm1231-sk-ofstrimarc3 t1: a spline and an arc offset by 8 mm, an upright line across the spline's copy and the copy's
+/// free part trimmed on it. A new value takes the line along with the copy's end.
+#[test]
+fn a_free_line_that_trimmed_an_offsets_copy_goes_along_with_it() {
+    for arc_first in [false, true] {
+        let mut sk = Sketch::new();
+        let arc = Draw::Arc { centre: (10.1885, 20.2393), clockwise: true };
+        let mut ids = chain(&mut sk, &[(-59.7542, 20.2393), (-9.9131, 20.2393), (10.1885, 40.341)], &[Draw::Spline(vec![(-39.9279, 32.08), (-24.7829, 30.1525)]), arc]);
+        let (spline, arc) = (ids[0], ids[1]);
+        if arc_first {
+            ids.reverse();
+        }
+        let made = sk.offset(&ids, if arc_first { -8.0 } else { 8.0 } * MM).unwrap();
+        assert!(sk.solve().is_solved());
+        let dim = distance_of(&sk, &made);
+        let copy_of = |id: EntityId| sk.constraints().find_map(|c| match c.kind {
+            ConstraintKind::OffsetPair { source, copy, .. } if source == id => Some(copy),
+            _ => None,
+        });
+        let (spline_copy, arc_copy) = (copy_of(spline).unwrap(), copy_of(arc).unwrap());
+        let line = sk.add_line(at((-26.7104, 36.2105)), at((-26.7104, 41.9932)));
+        sk.add_constraint(ConstraintKind::Vertical { a: line, b: None }).unwrap();
+        sk.trim(spline_copy, at((-50.0, 38.0))).unwrap();
+        assert!(sk.solve().is_solved());
+        let before = [spline, arc].map(|id| (id, sk.curve(id).unwrap()));
+        for (d, corner, top, x, ys) in [(5.0, (-13.3067, 29.075), 45.341, -27.548, [33.3297, 39.1124]), (12.0, (-15.8367, 39.0331), 52.341, -25.5938, [40.0513, 45.834])] {
+            assert!(retype(&mut sk, dim, d), "arc first {arc_first}, {d}");
+            let ends = |id: EntityId| {
+                let c = sk.curve(id).unwrap();
+                [c.start_point() / MM, c.end_point() / MM]
+            };
+            let near = |id: EntityId, p: (f64, f64)| ends(id).iter().any(|e| e.distance(DVec2::new(p.0, p.1)) < 0.02);
+            let what = format!("arc first {arc_first}, {d}: arc {:.3?}, spline {:.3?}, line {:.3?}", ends(arc_copy), ends(spline_copy), ends(line));
+            assert!(near(arc_copy, corner) && near(spline_copy, corner) && near(arc_copy, (10.1885, top)), "{what}");
+            assert!(near(line, (x, ys[0])) && near(line, (x, ys[1])), "{what}");
+            assert!(ends(spline_copy).iter().any(|e| (e.x - x).abs() < 0.02), "{what}");
+            assert!((pair_gap(&sk, spline, spline_copy) / MM - d).abs() < 1e-3 && moved(&sk, &before) < 1e-6, "{what}");
+        }
+    }
+}
+
 #[test]
 fn a_spline_or_its_copy_deleted_leaves_the_rest_of_an_offset() {
     let mut bad = Vec::new();
