@@ -112,7 +112,6 @@ tokens! {
         progress: ProgressLook,
         tooltip: TooltipLook,
         view3d: View3d,
-        bridge: Bridge<Color>,
         /// Typed-in colours of screens not migrated yet, by their Classic light value.
         bridge_hex: HexMap,
         drawing: DrawingLook,
@@ -1220,7 +1219,16 @@ tokens! { SelectFlat { height: f32, side: f32, radius: f32, fill: Color, line: C
 
 tokens! {
     /// The bar in the feature list that rolls the part back: under the pointer, and with the keyboard.
-    RollbackLook { height: f32, radius: f32, grip_width: f32, grip_height: f32, hover: Color, focus: Color }
+    RollbackLook {
+        height: f32,
+        radius: f32,
+        grip_width: f32,
+        grip_height: f32,
+        hover: Color,
+        focus: Color,
+        /// The rollback bar at rest.
+        line: Color,
+    }
 }
 
 tokens! {
@@ -1585,6 +1593,24 @@ tokens! {
         picked: Color,
         /// Over what can't be used for the moment.
         veil: Color,
+        /// The search field in the middle of the title bar.
+        search: Color,
+        /// Laid over the window behind the sheet of shortcuts.
+        shade: Color,
+        /// The head of a table that is edited cell by cell.
+        table_head: Color,
+        /// The head above the cell being edited.
+        table_head_on: Color,
+        /// A cell of such a table.
+        cell: Color,
+        /// The list in a tool's panel that takes the next pick.
+        query: Color,
+        /// The title bar of a window beside the main one.
+        title_bar: Color,
+        /// A document tab that isn't open.
+        tab: Color,
+        /// Behind the document tabs.
+        tab_bar: Color,
     }
 }
 
@@ -1647,6 +1673,10 @@ tokens! {
         unit: Color,
         /// A sample of the text a sketch will hold.
         sample: Color,
+        /// The name of a feature below the rollback bar.
+        rolled_back: Color,
+        /// The open tab's name and other words that stand out.
+        emphasis: Color,
     }
 }
 
@@ -1683,6 +1713,10 @@ tokens! {
         help_soft: Color,
         /// Where Classic has its lightest.
         help_faint: Color,
+        /// A small arrow or cross that stands back: a folded group's, a field's clear button.
+        faint: Color,
+        /// The drawing on an empty page.
+        art: Color,
     }
 }
 
@@ -1744,6 +1778,10 @@ tokens! {
         text: Color,
         /// The card about an update: its main button under the pointer.
         hover_dark: Color,
+        /// The same button while it can't be used.
+        disabled: Color,
+        /// Its text then.
+        disabled_text: Color,
     }
 }
 
@@ -3086,147 +3124,3 @@ tokens! {
     }
 }
 
-macro_rules! bridge {
-    ($($(#[$doc:meta])* $field:ident),* $(,)?) => {
-        /// The roles of today's screens (`theme::p()`), until they are migrated. New code uses the roles above.
-        #[derive(Clone, Copy, Debug, PartialEq)]
-        pub struct Bridge<C> {
-            $($(#[$doc])* pub $field: C),*
-        }
-
-        impl<C: Copy> Bridge<C> {
-            pub fn map<D>(&self, f: impl Fn(C) -> D) -> Bridge<D> {
-                Bridge { $($field: f(self.$field)),* }
-            }
-        }
-
-        impl Token for Bridge<Color> {
-            fn read(r: &mut Reader, key: &str) -> Option<Self> {
-                $(let $field = Color::read(r, &join(key, stringify!($field)));)*
-                Some(Self { $($field: $field?),* })
-            }
-
-            fn list(key: &str, _: &str, out: &mut Vec<Listed>) {
-                out.push(Listed::follows(key));
-            }
-        }
-    };
-}
-
-bridge! {
-    /// Main window and viewport background (`--os-background-primary`).
-    app_bg,
-    /// Panels: feature list, toolbar, dialogs (`--os-panel-background--active`).
-    panel,
-    /// Popovers and menus (`--os-context-menu-background--idle`).
-    panel_raised,
-    /// Hovered buttons and icon buttons (`--os-icon-button-fill--hover`).
-    panel_hover,
-    /// Toggled-on icon buttons (`--os-icon-button-fill--selected`).
-    panel_active,
-    /// Toolbar tool hover (measured live: `#eaeaea`).
-    tool_hover,
-    /// Hover of a split tool group, both halves (`--os-icon-button-fill--hover-group`).
-    tool_hover_group,
-    /// Toolbar tool whose dialog is open (`--os-icon-button-fill--selected`).
-    tool_active,
-    /// Left and right panel rails (`--os-left-panel-background`).
-    rail,
-    /// Keyboard focus ring and focused form fields (`--os-focus`).
-    focus,
-    /// Rollback bar (`#cccccc` at brightness .9).
-    rollback,
-    /// Rolled-back feature rows (`--os-color-noreaster-200`).
-    text_rolled_back,
-    /// Invalid text: failed features, invalid dialog titles (`--os-text-invalid`).
-    text_invalid,
-    /// Feature dialog body (`--os-feature-dialog-background`, white at 95%).
-    dialog_bg,
-    /// Modal dialogs (Create Drawing, Select a part…): opaque white over a
-    /// 50% black backdrop (live drawing/01, assembly/100).
-    modal_bg,
-    modal_backdrop,
-    /// Tool search box (`--os-tool-search-button-fill--idle`).
-    search_fill,
-    /// Info alerts: fill, outline, text (`--os-info-*`).
-    info_fill,
-    info_outline,
-    info_text,
-    /// Error alerts: fill and outline (`--os-error-*`).
-    error_fill,
-    error_outline,
-    /// Warning alerts: fill and outline (`--os-warn-*`).
-    warn_fill,
-    warn_outline,
-    /// Boxed form field outline (`--os-form-field-outline`).
-    field_outline,
-    /// Context menu outline (`--os-context-menu-outline`).
-    menu_outline,
-    /// Inactive panels, the document bar (`--os-navbar-background`).
-    panel_inactive,
-    /// Dividers and panel outlines (`--os-outline-tertiary`).
-    border,
-    /// Input and button outlines (`--os-outline-secondary`).
-    border_strong,
-    /// Primary text (`--os-text-primary`).
-    text,
-    /// Secondary text (`--os-text-secondary`).
-    text_muted,
-    /// Inactive text, rolled-back features (`--os-tree-item-text--inactive`).
-    text_faint,
-    /// Onshape blue (`--os-accent-primary`).
-    accent,
-    /// Active tab titles and other emphasized text (`--os-emphasis-fill`;
-    /// the tab's underline stays `accent`).
-    emphasis,
-    /// Primary button hover (`--os-button-fill-primary--hover`).
-    accent_hover,
-    /// Selected list rows (`--os-tree-item-background--selected`).
-    accent_soft,
-    /// Hovered list rows and menu items (`--os-tree-item-background--hover`).
-    row_hover,
-    /// Table header cells (`--os-background-septenary`: light #eaeaea like
-    /// hovers, but #555 in dark; live dk-928).
-    table_header,
-    /// The column header over the focused or edited cell (live fv-1121 vs1-click: #d7d7d7).
-    table_header_focus,
-    /// `--os-background-senary`: white, #1c1c1c in dark. Table data cells and
-    /// the open panel's strip button (live dk-928, dk-929, dk-961).
-    bg_senary,
-    /// The right strip's other buttons while a panel is open (#eaeaea; dark
-    /// #1c1c1c like every strip button, live dk-929).
-    strip_inactive,
-    /// A disabled primary button on the account pages (Save theme…): fill
-    /// and text: #1651b0 at 40 % (live prefs/00 #a2b9df; dk-904 #283f65 with
-    /// #858585 in dark).
-    button_disabled,
-    button_disabled_text,
-    /// Text links on the account pages ("Learn more about default units.";
-    /// live dk-904: #b2ddf6 in dark).
-    link,
-    /// A selection (query) box while it takes the picks
-    /// (`--os-info-background-secondary`; dark live dk-926).
-    query_active,
-    /// Feature rows related to the selected one, e.g. the sketch of a
-    /// selected extrude (light sampled; dark live dk-926 rgb(9,32,70)).
-    row_related,
-    /// Tooltip fill (`--os-tooltip-fill`).
-    tooltip,
-    /// Bottom tab bar background (`--os-tab-bar-background`).
-    tab_bar,
-    /// Inactive tab (`--os-tab-bar-tab--inactive`).
-    tab_inactive,
-    /// Feature dialog accept check (`--os-feature-dialog-accept--idle`).
-    accept,
-    /// Feature dialog cancel X (`--os-icon-accent-cancel`).
-    cancel,
-    success,
-    warning,
-    error,
-    info,
-    /// Empty-state illustrations: notes, documents (`--os-icon-fill-quinary`, #eee; #555 in dark).
-    illustration,
-    /// Tree expanders and other grey glyphs (`--os-icon-fill-tertiary`, #666; #999 in dark).
-    icon_tertiary,
-    overlay_shadow,
-}

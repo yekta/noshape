@@ -6,7 +6,6 @@
 
 use crate::doc_model::{DocEvent, DocModel};
 use crate::os_ui as os;
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{WindowExt as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -88,9 +87,8 @@ pub fn update(doc: Entity<DocModel>, tab: TabId, window: &mut Window, cx: &mut A
 /// The file contents (help image custom-mat-library-2): every column, OK / Cancel.
 fn confirm(doc: Entity<DocModel>, tab: TabId, lib: MaterialLibrary, window: &mut Window, cx: &mut App) {
     window.open_dialog(cx, move |dialog, _, cx| {
-        let pal = p();
         let header: Vec<String> = ["Category", "Name", "Density [kg/m^3]"].iter().map(|s| s.to_string()).chain(lib.extra_columns.iter().cloned()).collect();
-        let cell = |t: String, bold: bool| preview_cell(div()).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).when(bold, |d| d.font_weight(noshape_ui::bold())).child(t);
+        let cell = |t: String, bold: bool| preview_cell(div()).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).when(bold, |d| d.font_weight(noshape_ui::bold())).child(t);
         let head = h_flex().items_end().children(header.into_iter().map(|h| cell(h, true)));
         let rows = lib.materials.iter().map(|m| {
             h_flex().items_start().child(cell(m.category.clone(), false)).child(cell(m.name.clone(), false)).child(cell(format!("{}", m.density), false)).children(m.extra.iter().map(|e| cell(e.clone(), false)))
@@ -126,7 +124,6 @@ fn preview_cell(cell: Div) -> Div {
 
 impl Render for MaterialLibraryView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let name = self.doc.read(cx).session.doc.tab(self.tab).map(|t| t.name.clone()).unwrap_or_default();
         let q = self.filter.read(cx).value().trim().to_lowercase();
         let (_, per_unit) = DENSITY_UNITS[self.unit.get().min(DENSITY_UNITS.len() - 1)];
@@ -148,11 +145,11 @@ impl Render for MaterialLibraryView {
             .pt(noshape_ui::spaced(12.))
             .pb(room(14.))
             .rounded(px(noshape_ui::t().radius.control))
-            .bg(pal.info_fill)
+            .bg(noshape_ui::role::info_soft())
             .border_1()
-            .border_color(pal.info_outline)
+            .border_color(noshape_ui::role::info_outline())
             .text_size(noshape_ui::text_step(14.))
-            .text_color(pal.info_text)
+            .text_color(noshape_ui::role::info_text())
             .map(noshape_ui::note_box)
             .joined()
             .gap(noshape_ui::between(2.))
@@ -183,7 +180,7 @@ impl Render for MaterialLibraryView {
             }
         }));
         let th = |w: Option<f32>| {
-            let d = h_flex().h(noshape_ui::lg(38.)).px(room(10.)).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_control())).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text);
+            let d = h_flex().h(noshape_ui::lg(38.)).px(room(10.)).border_r_1().border_color(noshape_ui::rule(noshape_ui::role::border_control())).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary());
             match w {
                 Some(w) => d.w(px(w)).flex_none(),
                 None => d.flex_1(),
@@ -202,7 +199,7 @@ impl Render for MaterialLibraryView {
                     .map(noshape_ui::sort_name)
                     .cursor_pointer()
                     .child(div().flex_1().child("Name"))
-                    .child(crate::ui::sort_mark(sort.map(|up| !up), os::glyph(if sort == Some(false) { os::GLYPH_CARET } else { os::GLYPH_CARET_UP }, 8., if sort.is_some() { pal.text } else { pal.text_faint })))
+                    .child(crate::ui::sort_mark(sort.map(|up| !up), os::glyph(if sort == Some(false) { os::GLYPH_CARET } else { os::GLYPH_CARET_UP }, 8., if sort.is_some() { noshape_ui::role::text_primary() } else { noshape_ui::role::text_faint() })))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.sort = match this.sort {
                             None => Some(true),
@@ -215,7 +212,7 @@ impl Render for MaterialLibraryView {
             .child(th(Some(170.)).border_r_0().gap(noshape_ui::between(8.)).child(div().flex_1().child("Density")).child(unit_cell));
         let rows = mats.iter().enumerate().map(|(i, m)| {
             let td = |w: Option<f32>, t: String| {
-                let d = div().h(noshape_ui::item_height(34.)).px(room(10.)).flex().items_center().text_size(noshape_ui::text_step(14.)).text_color(pal.text).truncate().child(t);
+                let d = div().h(noshape_ui::item_height(34.)).px(room(10.)).flex().items_center().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).truncate().child(t);
                 match w {
                     Some(w) => d.w(px(w)).flex_none(),
                     None => d.flex_1().min_w_0(),
@@ -239,7 +236,7 @@ impl Render for MaterialLibraryView {
                     .px(room(6.))
                     .bg(noshape_ui::role::surface_band())
                     .map(|d| noshape_ui::table_title(d, noshape_ui::rule(noshape_ui::role::border_control())))
-                    .child(div().flex_1().text_size(noshape_ui::text_step(16.)).text_color(pal.text).child(crate::ui::user_text(name)))
+                    .child(div().flex_1().text_size(noshape_ui::text_step(16.)).text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(name)))
                     .child(div().w(noshape_ui::text_width(170.)).child(noshape_ui::page_input(Input::new(&self.filter).h(noshape_ui::item_height(if noshape_ui::floating() { 32. } else { 26. })).text_size(noshape_ui::text_step(14.)), false))),
             )
             .child(header)

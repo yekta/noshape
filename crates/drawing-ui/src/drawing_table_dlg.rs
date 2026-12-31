@@ -7,7 +7,6 @@
 
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -421,7 +420,6 @@ impl DrawingEditor {
 
     pub fn render_table_dlg(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.table_dlg.as_ref()?;
-        let pal = p();
         let ink = noshape_ui::role::text_primary();
         let ed = cx.entity();
         let bom = d.kind == TableTool::Bom;
@@ -469,7 +467,7 @@ impl DrawingEditor {
             // Inserting a BOM: its source (live workflows-1123 10 s1).
             let focused = if editing { id == if bom { "table-dlg-template" } else { "table-dlg-order" } } else { bom && id == "table-dlg-source" };
             let value = div().debug_selector(|| format!("{id}-name")).map(noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).map(|v| if names { v.child(crate::ui::user_text(label.clone())) } else { v.child(label.clone()) });
-            Button::new(id).debug_selector(|| id.into()).accessibility_label(label).child(value).ghost().small().w(px(w)).when(noshape_ui::floating(), |b| b.w_full()).h(noshape_ui::md(25.)).dropdown_caret(true).text_color(noshape_ui::role::text_primary()).rounded_none().map(|b| if focused { b.border_b_2().border_color(pal.accent) } else { b.border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())) }).map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), as_select, move |mut m, _, _| {
+            Button::new(id).debug_selector(|| id.into()).accessibility_label(label).child(value).ghost().small().w(px(w)).when(noshape_ui::floating(), |b| b.w_full()).h(noshape_ui::md(25.)).dropdown_caret(true).text_color(noshape_ui::role::text_primary()).rounded_none().map(|b| if focused { b.border_b_2().border_color(noshape_ui::role::accent_fill()) } else { b.border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())) }).map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), as_select, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     let item = crate::os_menu::OsMenuItem::new(l.clone());
@@ -545,7 +543,7 @@ impl DrawingEditor {
                 .cursor_pointer()
                 .border_1()
                 .border_color(noshape_ui::role::drawing_field_line())
-                .when(on, |e| e.border_b_2().border_color(pal.accent))
+                .when(on, |e| e.border_b_2().border_color(noshape_ui::role::accent_fill()))
                 .map(|e| noshape_ui::page_tile(e, on))
                 .child(crate::ui::glyph("table", 20., ink))
                 .child(noshape_ui::corner_dot(top, left, px(dot)).bg(ink))
@@ -626,7 +624,7 @@ impl DrawingEditor {
                 // Live: 295 px with the table's properties, 210 inserting.
                 .w(px(noshape_ui::roomy_width(if editing { 295. } else { 210. }, 4.)))
                 .pb(px(noshape_ui::side_room(6.)))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .text_size(noshape_ui::text_step(12.))
@@ -689,7 +687,7 @@ impl DrawingEditor {
                                 .map(noshape_ui::pane_button)
                                 .cursor_pointer()
                                 .text_size(noshape_ui::text_step(13.))
-                                .hover(|d| d.bg(noshape_ui::button_pointed(pal.row_hover)))
+                                .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::row_hover())))
                                 .child(crate::assets::icon("insert", 14., cx))
                                 .child("Insert")
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_composite_chooser(cx))),
@@ -737,7 +735,7 @@ impl DrawingEditor {
                                     .map(noshape_ui::pane_button)
                                     .cursor_pointer()
                                     .text_size(noshape_ui::text_step(13.))
-                                    .hover(|d| d.bg(noshape_ui::button_pointed(pal.row_hover)))
+                                    .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::row_hover())))
                                     .child(crate::assets::icon("insert", 14., cx))
                                     .child("Insert")
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_bom_chooser(cx))),

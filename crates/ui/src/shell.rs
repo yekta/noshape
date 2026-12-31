@@ -365,7 +365,7 @@ pub fn strip_cell(cell: Stateful<Div>, any: bool, on: bool) -> Stateful<Div> {
 
 /// The [`strip_cell`] that only closes what is open (the Repair panel's wrench).
 pub fn strip_close(cell: Stateful<Div>) -> Stateful<Div> {
-    strip_cell(cell, true, true).border_color(paint(t().bridge.border_strong))
+    strip_cell(cell, true, true).border_color(paint(t().border.control))
 }
 
 /// The button at the graphics area's left edge that hides or shows the list. `None` in the floating look: its is on the [`rail`].

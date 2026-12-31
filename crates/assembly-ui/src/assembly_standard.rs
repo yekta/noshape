@@ -337,10 +337,9 @@ impl AssemblyView {
 
     /// Live's select: white, a 1 px `#d7d7d7` underline, 5 px in, a caret at the right.
     fn std_select(id: impl Into<SharedString>, w: f32, current: String, options: Vec<String>, disabled: bool, on_pick: impl Fn(&mut AssemblyView, &str, &mut Context<AssemblyView>) + 'static, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let id: SharedString = id.into();
         let on_pick = std::rc::Rc::new(on_pick);
-        let ink = if disabled { pal.text_faint } else { pal.text };
+        let ink = if disabled { noshape_ui::role::text_faint() } else { noshape_ui::role::text_primary() };
         let field = if !noshape_ui::floating() {
             div()
                 .id(id.clone())
@@ -387,7 +386,6 @@ impl AssemblyView {
     /// plain text box (no arrow, no unit; the component's unit), committed on
     /// blur (Enter does nothing); a click makes it a field.
     fn std_length_box(&mut self, current: String, disabled: bool, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let newer = noshape_ui::floating();
         let base = div().id("std-length").w(noshape_ui::text_width(146.)).h(noshape_ui::md(26.)).flex_none().flex().items_center().pl(noshape_ui::spaced(2.)).pr(noshape_ui::spaced(20.)).border_b_1().text_size(noshape_ui::text_step(12.));
         if let Some((input, _)) = &self.ui.std.length_edit {
@@ -400,7 +398,7 @@ impl AssemblyView {
         let shown = self.ui.std.length_text.clone().unwrap_or(current);
         let own = |base: Stateful<Div>| base.border_color(noshape_ui::role::border_subtle()).bg(if disabled { noshape_ui::role::surface_well() } else { noshape_ui::role::surface_panel() });
         let el = if newer { noshape_ui::read_field(None).id("std-length") } else { own(base) }
-            .text_color(if disabled { pal.text_faint } else { pal.text })
+            .text_color(if disabled { noshape_ui::role::text_faint() } else { noshape_ui::role::text_primary() })
             .child(div().flex_1().min_w_0().truncate().child(shown.clone()));
         if disabled {
             return el.into_any_element();
@@ -772,7 +770,6 @@ impl AssemblyView {
     /// Edit standard content (live 807): 300 px, ✓ ✕, the tab's layout
     /// with the hierarchy locked and [Update]; the help ? at the bottom.
     pub(super) fn render_standard_edit_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let close = |this: &mut Self, cx: &mut Context<Self>| {
             this.ui.std.editing = None;
             this.ui.std.props_edit = None;
@@ -788,9 +785,9 @@ impl AssemblyView {
             .when(noshape_ui::floating(), |d| d.min_h_0())
             .occlude()
             .w(noshape_ui::length::pane())
-            .bg(pal.dialog_bg)
+            .bg(noshape_ui::role::form_fill())
             .map(noshape_ui::form_edge)
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .child(head)
             .child(div().id("std-edit-room").when(noshape_ui::floating(), |d| d.min_h_0().overflow_y_scroll()).child(content))
             .children(buttons)

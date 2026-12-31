@@ -4,7 +4,6 @@
 
 use crate::assets::icon_path;
 use crate::os_ui as os;
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use crate::os_menu::OsMenuItem;
 use crate::os_ui::OsDropdownExt as _;
@@ -244,7 +243,6 @@ fn text_of(e: &Option<ExprValue>) -> String {
 
 /// A mate connector's axis button, `on` while its axis is turned. A theme without fills underlines the hovered one.
 pub(crate) fn axis_tool(id: &'static str, icon: AnyElement, tip: &'static str, on: bool) -> Stateful<Div> {
-    let pal = p();
     div()
         .id(id)
         .debug_selector(move || id.into())
@@ -255,8 +253,8 @@ pub(crate) fn axis_tool(id: &'static str, icon: AnyElement, tip: &'static str, o
         .cursor_pointer()
         .border_b_1()
         .border_color(gpui_kit::transparent_white())
-        .hover(|d| d.bg(pal.panel_hover).border_color(noshape_ui::hover_line(gpui_kit::transparent_white(), pal.accent)))
-        .when(on, |d| d.bg(pal.panel_active))
+        .hover(|d| d.bg(noshape_ui::role::state_hover()).border_color(noshape_ui::hover_line(gpui_kit::transparent_white(), noshape_ui::role::accent_fill())))
+        .when(on, |d| d.bg(noshape_ui::role::state_pressed()))
         .tooltip(crate::ui::tooltip(tip))
         .child(icon)
 }
@@ -1151,7 +1149,6 @@ impl MateDialog {
     /// slots are its rows; it is the active box while one of them takes the
     /// next pick.
     fn query_box(&self, id: &'static str, label: &'static str, fields: &[usize], cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let active = self.box_active(fields);
         let mut rows = Vec::new();
         for &field in fields {
@@ -1175,9 +1172,9 @@ impl MateDialog {
                         }
                     }))
                     .when(bold, |d| d.font_weight(noshape_ui::bold()))
-                    .when(lost.is_some() || unresolved, |d| d.text_color(pal.text_invalid))
+                    .when(lost.is_some() || unresolved, |d| d.text_color(noshape_ui::role::danger_text()))
                     .when(self.dimmed.contains(&field), |d| d.text_color(noshape_ui::role::text_hint()))
-                    .hover(|d| d.bg(pal.row_hover))
+                    .hover(|d| d.bg(noshape_ui::role::row_hover()))
                     // The connector glyph opens the connector for editing.
                     .when(self.mate_type != MateType::Tangent, |d| {
                         d.child(
@@ -1256,7 +1253,6 @@ impl MateDialog {
 
 impl Render for MateDialog {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let t = self.mate_type;
         // Mate type: Onshape's select (live assembly/36): open, the list
         // hangs under the emptied field, plain rows, the current type blue.
@@ -1310,11 +1306,11 @@ impl Render for MateDialog {
                     .flex()
                     .items_center()
                     .border_b_1()
-                    .border_color(pal.border)
+                    .border_color(noshape_ui::role::border_subtle())
                     .map(noshape_ui::choice_box)
                     .cursor_pointer()
                     .tooltip(crate::ui::tooltip("Rotation axis"))
-                    .child(h_flex().w_full().child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(label)).child(os::glyph(os::GLYPH_CARET, 8., noshape_ui::role::text_primary())))
+                    .child(h_flex().w_full().child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(label)).child(os::glyph(os::GLYPH_CARET, 8., noshape_ui::role::text_primary())))
                     .os_dropdown_menu("mate-rot-axis-dd", true, move |mut menu, _, _| {
                         for (k, l) in ["Rotate about X", "Rotate about Y", "Rotate about Z"].into_iter().enumerate() {
                             let v = view.clone();
@@ -1380,7 +1376,7 @@ impl Render for MateDialog {
                         div()
                             .flex_1()
                             .border_b_1()
-                            .border_color(pal.border)
+                            .border_color(noshape_ui::role::border_subtle())
                             // Live E11: min above max turns both pink (#f9ebec, 2 px #bd3039).
                             .when(pink, |d| d.bg(noshape_ui::role::danger_soft()).border_b_2().border_color(noshape_ui::role::danger_fill()))
                             .map(noshape_ui::input_box)
@@ -1424,9 +1420,9 @@ impl Render for MateDialog {
             .track_focus(&self.focus)
             // Onshape feature dialog frame (§3.9): white at 95%, no border or
             // radius, shadow 0 5 10 rgba(0,0,0,.2).
-            .bg(pal.dialog_bg)
+            .bg(noshape_ui::role::form_fill())
             .map(|d| noshape_ui::narrow_form(d, 220.))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .on_action(cx.listener(|_, _: &crate::actions::Accept, _, cx| cx.emit(MateDialogEvent::Accept)))
             .on_action(cx.listener(|_, _: &crate::actions::Cancel, _, cx| cx.emit(MateDialogEvent::Cancel)))
             .on_action(cx.listener(|this, _: &crate::actions::FlipPrimaryAxis, _, cx| this.flip(cx)))
@@ -1440,7 +1436,7 @@ impl Render for MateDialog {
                             .flex_1()
                             
                             
-                            .text_color(if regen_error.is_some() { pal.text_invalid } else { pal.text })
+                            .text_color(if regen_error.is_some() { noshape_ui::role::danger_text() } else { noshape_ui::role::text_primary() })
                             .truncate()
                             .child(crate::ui::user_text(self.name.clone()))
                             // Live: the title's tooltip is the name, the regeneration error, or why it is inactive
@@ -1540,8 +1536,8 @@ impl Render for MateDialog {
                                         .items_center()
                                         .justify_center()
                                         .cursor_pointer()
-                                        .hover(|d| d.bg(pal.panel_hover))
-                                        .when(self.animating, |d| d.bg(pal.panel_active))
+                                        .hover(|d| d.bg(noshape_ui::role::state_hover()))
+                                        .when(self.animating, |d| d.bg(noshape_ui::role::state_pressed()))
                                         // Live: `ns-mate-play`, the play-dialog icon.
                                         .tooltip(crate::ui::tooltip("Animate mate degree of freedom"))
                                         .child(crate::assets::icon("play-dialog", 20., cx))
@@ -1570,7 +1566,7 @@ impl Render for MateDialog {
                                     .border_color(noshape_ui::role::border_control())
                                     .rounded(noshape_ui::corner(3.5))
                                     .text_size(noshape_ui::text_step(12.25))
-                                    .text_color(crate::theme::p().text)
+                                    .text_color(noshape_ui::role::text_primary())
                                     .cursor_pointer()
                                     .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_strip())))
                                     .map(noshape_ui::pane_button)

@@ -5,7 +5,6 @@
 //! Active properties show at the bottom of the Properties dialogs of what
 //! they apply to and in drawings' Insert property lists (drawing.md A15).
 
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -109,7 +108,6 @@ impl CustomPropsView {
 
     fn render_form(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let f = self.form.as_ref()?;
-        let pal = p();
         let row = |label: &'static str, field: AnyElement| h_flex().gap(noshape_ui::after_name(10.)).child(div().w(noshape_ui::length::setting()).text_size(noshape_ui::text_step(14.)).child(label)).child(div().w(px(noshape_ui::t().release.property)).child(field));
         let field = |st: &Entity<InputState>| noshape_ui::page_input(Input::new(st).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(14.)), false).into_any_element();
         let kinds: Vec<String> = KINDS.iter().map(|s| s.to_string()).collect();
@@ -189,7 +187,7 @@ impl CustomPropsView {
                             cx.notify();
                         }))),
                 )
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .into_any_element(),
         )
     }
@@ -219,13 +217,12 @@ fn column(cell: gpui_kit::Div, width: f32) -> gpui_kit::Div {
 
 impl Render for CustomPropsView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let head = |t: &'static str, w: f32| div().w(px(w)).map(|d| column(d, w)).child(t);
         let mut table = v_flex().child(
             h_flex().h(noshape_ui::item_height(32.)).px(noshape_ui::room(8.)).gap(noshape_ui::room(8.)).border_b_1().border_color(noshape_ui::role::text_primary()).text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).map(noshape_ui::page_head).child(head("Name", 200.)).child(head("Type", 90.)).child(head("Applies to", 200.)).child(head("State", 80.)).child(head("Description", 260.)).when(noshape_ui::floating(), |d| d.child(div().w(px(ACTIONS_W)).flex_none())),
         );
         if self.list.is_empty() {
-            table = table.child(noshape_ui::empty_line(div().p(noshape_ui::room(10.)).when(noshape_ui::floating(), |d| d.px(px(noshape_ui::t().space.sm))).text_size(noshape_ui::text_step(14.)).text_color(pal.text_muted)).child("No custom properties. Create one to add it to Properties dialogs."));
+            table = table.child(noshape_ui::empty_line(div().p(noshape_ui::room(10.)).when(noshape_ui::floating(), |d| d.px(px(noshape_ui::t().space.sm))).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_secondary())).child("No custom properties. Create one to add it to Properties dialogs."));
         }
         for (i, q) in self.list.iter().enumerate() {
             let cell = |s: String, w: f32| div().w(px(w)).map(|d| column(d, w)).truncate().text_size(noshape_ui::text_step(14.)).child(s);
@@ -245,7 +242,7 @@ impl Render for CustomPropsView {
                     .child(cell(q.state.label().into(), 80.))
                     .child(cell(q.description.clone(), 260.))
                     .map(|row| {
-                        let edit = div().id(("cp-edit", i)).text_size(noshape_ui::text_step(13.)).text_color(pal.accent).cursor_pointer().child("Edit").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.open_form(Some(i), window, cx)));
+                        let edit = div().id(("cp-edit", i)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::accent_fill()).cursor_pointer().child("Edit").on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.open_form(Some(i), window, cx)));
                         let delete = div().id(("cp-delete", i)).pl(noshape_ui::room(10.)).text_size(noshape_ui::text_step(13.)).text_color(if noshape_ui::floating() { noshape_ui::paint(noshape_ui::t().danger.text) } else { noshape_ui::role::text_invalid().into() }).cursor_pointer().child("Delete").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if i < this.list.len() {
                                 this.list.remove(i);
@@ -265,7 +262,7 @@ impl Render for CustomPropsView {
                     .h(noshape_ui::item_height(32.))
                     .gap(noshape_ui::room(12.))
                     .border_b_1()
-                    .border_color(pal.text)
+                    .border_color(noshape_ui::role::text_primary())
                     .map(noshape_ui::page_section)
                     .child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).map(noshape_ui::page_section_name).child("Custom properties"))
                     .child(div().flex_1())

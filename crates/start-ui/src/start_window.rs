@@ -8,7 +8,6 @@ use crate::actions::{CloseWindow, NewDocument, OpenDocument};
 use crate::start_library::{self as lib, DocEntry, Library, ScanInput};
 use crate::os_ui as os;
 use gpui_kit::component::Disableable as _;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use crate::os_menu::{OsContextMenuExt as _, OsMenu, OsMenuItem};
@@ -263,8 +262,7 @@ struct ColDrag(usize, SharedString);
 
 impl Render for ColDrag {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
-        div().px(noshape_ui::room(8.)).py(noshape_ui::room(4.)).bg(pal.panel).border_1().border_color(crate::theme::rgba(noshape_ui::t().start.tile.line)).shadow(noshape_ui::small_shadow()).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(|d| noshape_ui::drag_pill(d, false)).child(self.1.clone())
+        div().px(noshape_ui::room(8.)).py(noshape_ui::room(4.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(crate::theme::rgba(noshape_ui::t().start.tile.line)).shadow(noshape_ui::small_shadow()).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(|d| noshape_ui::drag_pill(d, false)).child(self.1.clone())
     }
 }
 
@@ -966,10 +964,9 @@ impl StartView {
     /// Live (feel/documents.json `rightPanelForN`, docs-f1-shift-range): "⌄ N selections", a bordered list of the
     /// rows (each with its ✕), Trash and Deselect all, then "⌄ Labels" with the label checklist for all of them.
     fn render_selection_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let items = self.frame_selection_items();
         let view = cx.entity();
-        let heading = |label: String| noshape_ui::bare_text(h_flex()).h(noshape_ui::md(32.)).gap(px(noshape_ui::icon_gap(8.))).text_size(noshape_ui::text_step(17.33)).font_weight(noshape_ui::semibold()).text_color(pal.text).map(noshape_ui::page_section_name).child(crate::ui::fold_arrow(true, os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text))).child(label);
+        let heading = |label: String| noshape_ui::bare_text(h_flex()).h(noshape_ui::md(32.)).gap(px(noshape_ui::icon_gap(8.))).text_size(noshape_ui::text_step(17.33)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_section_name).child(crate::ui::fold_arrow(true, os::glyph(os::GLYPH_CHEVRON_DOWN, 12., noshape_ui::role::text_primary()))).child(label);
         // Only the rows in sight are built (2,000 selected took ~15 ms of layout a frame); the others are one spacer.
         let sel_row_h = f32::from(noshape_ui::md(36.));
         let built = rows_of(self.sel_clip.get(), 100., sel_row_h);
@@ -1011,7 +1008,7 @@ impl StartView {
             list.push(spacer(skipped));
         }
         let rows = v_flex().mt(noshape_ui::room(6.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(0.)).map(noshape_ui::page_frame).children(list);
-        let button = |id: &'static str| h_flex().id(id).debug_selector(move || id.into()).h(noshape_ui::md(32.)).px(noshape_ui::room(10.)).gap(px(noshape_ui::icon_gap(6.))).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_control()).bg(noshape_ui::role::surface_panel()).map(|d| noshape_ui::pane_push(d, true)).cursor_pointer().text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(move |d| crate::ui_script::mark(d, move || format!("button:{}", if id == "sel-trash" { "Trash" } else { "Deselect all" })));
+        let button = |id: &'static str| h_flex().id(id).debug_selector(move || id.into()).h(noshape_ui::md(32.)).px(noshape_ui::room(10.)).gap(px(noshape_ui::icon_gap(6.))).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_control()).bg(noshape_ui::role::surface_panel()).map(|d| noshape_ui::pane_push(d, true)).cursor_pointer().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(move |d| crate::ui_script::mark(d, move || format!("button:{}", if id == "sel-trash" { "Trash" } else { "Deselect all" })));
         let (v1, v2) = (view.clone(), view.clone());
         let docs: Vec<PathBuf> = items.iter().filter(|i| !i.2).map(|i| i.0.clone()).collect();
         v_flex()
@@ -1023,7 +1020,7 @@ impl StartView {
                 h_flex()
                     .mt(noshape_ui::room(14.))
                     .justify_between()
-                    .child(button("sel-trash").child(os::page_icon(os::GLYPH_TRASH, 16., pal.text, cx)).child("Trash").on_click(move |_, window, cx| v1.update(cx, |t, cx| t.trash_selected(window, cx))))
+                    .child(button("sel-trash").child(os::page_icon(os::GLYPH_TRASH, 16., noshape_ui::role::text_primary(), cx)).child("Trash").on_click(move |_, window, cx| v1.update(cx, |t, cx| t.trash_selected(window, cx))))
                     .child(button("sel-deselect").child("Deselect all").on_click(move |_, _, cx| v2.update(cx, |t, cx| t.deselect_all(cx)))),
             )
             .child(div().mt(noshape_ui::room(20.)).child(heading("Labels".into())))
@@ -1038,7 +1035,6 @@ impl StartView {
 
     /// A row of the "N selections" list: icon, name, ✕.
     fn selection_row(view: &Entity<StartView>, i: usize, (path, name, folder): &(PathBuf, String, bool), cx: &App) -> AnyElement {
-        let pal = p();
         let (v, p1) = (view.clone(), path.clone());
         h_flex()
             .h(noshape_ui::md(36.))
@@ -1046,8 +1042,8 @@ impl StartView {
             .gap(px(noshape_ui::icon_gap(8.)))
             .when(i > 0, |d| d.border_t_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).map(noshape_ui::line_over))
             .text_size(noshape_ui::text_step(14.))
-            .text_color(pal.text)
-            .child(os::page_icon(if *folder { os::GLYPH_FOLDER } else { os::GLYPH_DOCUMENT }, 18., pal.text, cx))
+            .text_color(noshape_ui::role::text_primary())
+            .child(os::page_icon(if *folder { os::GLYPH_FOLDER } else { os::GLYPH_DOCUMENT }, 18., noshape_ui::role::text_primary(), cx))
             .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(name.clone())))
             .child(div().id(("sel-remove", i)).cursor_pointer().map(noshape_ui::close_box).child(os::glyph(os::GLYPH_CLOSE, 14., noshape_ui::role::text_secondary())).on_click(move |_, _, cx| v.update(cx, |t, cx| t.deselect(&p1, cx))))
             .into_any_element()
@@ -1112,7 +1108,6 @@ impl StartView {
         let shown = Rc::new(std::cell::Cell::new(false));
         window.open_dialog(cx, move |dialog, _, cx| {
             let (loc, view, items) = (location.clone(), view.clone(), items.clone());
-            let pal = p();
             let s2 = shown.clone();
             // Live (docs-move-dialog): "N items will be moved." and Show details under the folders.
             let count = h_flex()
@@ -1122,8 +1117,8 @@ impl StartView {
                 .gap(noshape_ui::room(14.))
                 .bg(noshape_ui::role::surface_group())
                 .text_size(noshape_ui::text_step(14.))
-                .child(div().font_weight(noshape_ui::bold()).text_color(pal.text).child(format!("{} items will be moved.", items.len())))
-                .child(div().id("move-details").cursor_pointer().text_color(pal.info_text).hover(|d| d.underline()).child(if shown.get() { "Hide details" } else { "Show details" }).on_click(move |_, window, _| {
+                .child(div().font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child(format!("{} items will be moved.", items.len())))
+                .child(div().id("move-details").cursor_pointer().text_color(noshape_ui::role::info_text()).hover(|d| d.underline()).child(if shown.get() { "Hide details" } else { "Show details" }).on_click(move |_, window, _| {
                     s2.set(!s2.get());
                     window.refresh();
                 }));
@@ -1605,13 +1600,12 @@ impl StartView {
     /// The bordered list of the items a trash dialog acts on (live
     /// documents/70): 1 px `#ccc`, one row per item with its icon.
     fn selection_box(items: &[(PathBuf, String, bool)], cx: &App) -> Div {
-        let pal = p();
         div().mt(noshape_ui::room(14.)).ml(noshape_ui::room(10.)).py(noshape_ui::room(6.)).px(noshape_ui::room(22.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(0.)).map(noshape_ui::page_frame).children(items.iter().map(|(_, name, folder)| {
             h_flex()
                 .gap(px(noshape_ui::icon_gap(8.)))
                 .text_size(noshape_ui::text_step(14.))
-                .text_color(pal.text)
-                .child(os::page_icon(if *folder { os::GLYPH_FOLDER } else { os::GLYPH_DOCUMENT }, 18., pal.text, cx))
+                .text_color(noshape_ui::role::text_primary())
+                .child(os::page_icon(if *folder { os::GLYPH_FOLDER } else { os::GLYPH_DOCUMENT }, 18., noshape_ui::role::text_primary(), cx))
                 .child(crate::ui::user_text(name.to_string()))
         }))
     }
@@ -1630,7 +1624,6 @@ impl StartView {
         let shown = Rc::new(std::cell::Cell::new(false));
         let count = trash_question(items.len());
         window.open_dialog(cx, move |dialog, _, cx| {
-            let pal = p();
             let (view, items, count) = (view.clone(), items.clone(), count.clone());
             let s2 = shown.clone();
             os::modal_doc_page(dialog, "Send to trash", 598.)
@@ -1640,12 +1633,12 @@ impl StartView {
                             h_flex().map(noshape_ui::bare_text)
                                 .gap(noshape_ui::room(10.))
                                 .text_size(noshape_ui::text_step(14.))
-                                .child(div().font_weight(noshape_ui::bold()).text_color(pal.text).child(count))
+                                .child(div().font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child(count))
                                 .child(
                                     div()
                                         .id("trash-details")
                                         .cursor_pointer()
-                                        .text_color(pal.info_text)
+                                        .text_color(noshape_ui::role::info_text())
                                         .hover(|d| d.underline())
                                         .child(if shown.get() { "Hide details" } else { "Show details" })
                                         .on_click(move |_, window, _| {
@@ -1725,12 +1718,11 @@ impl StartView {
         let Some(item) = self.trash.get(&id).cloned() else { return };
         let view = cx.entity();
         window.open_dialog(cx, move |dialog, _, cx| {
-            let pal = p();
             let (view, id, name) = (view.clone(), id.clone(), item.name.clone());
             os::modal_doc_page(dialog, "Delete forever?", 598.)
                 .child(
                     os::modal_body()
-                        .child(div().map(noshape_ui::bare_text).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("1 selection will be permanently deleted from your trash; you can't undo this action."))
+                        .child(div().map(noshape_ui::bare_text).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("1 selection will be permanently deleted from your trash; you can't undo this action."))
                         .child(Self::selection_box(&[(PathBuf::new(), item.name.clone(), item.folder)], cx)),
                 )
                 .footer(os::modal_footer().child(os::modal_ok(os::danger_button("ok", "Delete forever", cx))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
@@ -1757,10 +1749,9 @@ impl StartView {
         }
         let view = cx.entity();
         window.open_dialog(cx, move |dialog, _, cx| {
-            let pal = p();
             let view = view.clone();
             os::modal_doc_page(dialog, "Empty trash?", 598.)
-                .child(noshape_ui::modal_words_body().child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("This will permanently delete all items from your trash; you can't undo this action.")))
+                .child(noshape_ui::modal_words_body().child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("This will permanently delete all items from your trash; you can't undo this action.")))
                 .footer(os::modal_footer().child(os::modal_ok(os::danger_button("ok", "Empty trash", cx))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
                 .on_ok(move |_, window, cx| {
                     view.update(cx, |this, cx| {
@@ -1874,9 +1865,8 @@ impl StartView {
         let title = parts.next().unwrap_or_default();
         let problems: Vec<String> = parts.collect();
         window.open_dialog(cx, move |dialog, _, cx| {
-            let pal = p();
             os::modal_doc_page(dialog, title.clone(), 598.)
-                .child(noshape_ui::modal_words_body().gap(noshape_ui::room(12.)).children(problems.iter().map(|t| div().text_size(noshape_ui::text_step(13.)).text_color(pal.text).child(t.clone()))))
+                .child(noshape_ui::modal_words_body().gap(noshape_ui::room(12.)).children(problems.iter().map(|t| div().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child(t.clone()))))
                 .footer(os::modal_footer().child(os::modal_cancel(os::cancel_button("close", "Close", cx))))
         });
     }
@@ -2052,7 +2042,6 @@ impl StartView {
     /// `labels` is passed in: the Details panel draws this while the view is
     /// being rendered, so it can't read the view.
     fn label_checklist(view: &Entity<StartView>, framed: bool, paths: &[PathBuf], search: &Entity<InputState>, labels: &lib::Labels, cx: &App) -> AnyElement {
-        let pal = p();
         let labels = labels.clone();
         let query = search.read(cx).value().trim().to_lowercase();
         // Without a frame round them the field and the labels begin where the panel's picture does.
@@ -2072,7 +2061,7 @@ impl StartView {
             )),
         );
         if labels.labels.is_empty() {
-            col = col.child(div().pt(noshape_ui::room(6.)).pb(noshape_ui::room(34.)).text_center().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child("You have no labels yet"));
+            col = col.child(div().pt(noshape_ui::room(6.)).pb(noshape_ui::room(34.)).text_center().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child("You have no labels yet"));
         }
         for (k, l) in labels.labels.iter().enumerate().filter(|(_, l)| query.is_empty() || l.to_lowercase().contains(&query)) {
             // Several documents: ticked when all have it; a click gives it to all, or takes it from all.
@@ -2095,8 +2084,8 @@ impl StartView {
             .gap(px(noshape_ui::icon_gap(6.)))
             .pl(if noshape_ui::floating() { side(15.) + px(noshape_ui::t().search.left) } else { side(20.) })
             .cursor_pointer()
-            .child(div().debug_selector(|| "label-create-icon".into()).child(os::label_add_icon(20., pal.text, cx)))
-            .child(div().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(pal.text).child("Create new label"))
+            .child(div().debug_selector(|| "label-create-icon".into()).child(os::label_add_icon(20., noshape_ui::role::text_primary(), cx)))
+            .child(div().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child("Create new label"))
             .on_click(move |_, window, cx| v.update(cx, |t, cx| t.create_label(Some(p2.clone()), window, cx)));
         // In the new look the row lights up under the line, not with it.
         let create = if noshape_ui::floating() {
@@ -2110,11 +2099,10 @@ impl StartView {
     /// The Labels section of the left nav: "Labels" with its caret and the
     /// create-label button, then one row per label when expanded.
     fn render_labels_nav(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let open = self.labels_open;
         let nav = &noshape_ui::t().start.nav;
         let after = noshape_ui::floating();
-        let arrow = |here: bool| here.then(|| crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 10., pal.text)));
+        let arrow = |here: bool| here.then(|| crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 10., noshape_ui::role::text_primary())));
         let mut col = v_flex().joined().child(
             h_flex()
                 .id("nav-labels")
@@ -2125,12 +2113,12 @@ impl StartView {
                 .joined()
                 .gap(px(noshape_ui::icon_gap(4.)))
                 .children(arrow(!after))
-                .child(os::page_icon(os::GLYPH_LABEL, 20., pal.text, cx))
+                .child(os::page_icon(os::GLYPH_LABEL, 20., noshape_ui::role::text_primary(), cx))
                 .child(h_flex().flex_1().gap(px(nav.gap)).child("Labels").children(arrow(after)))
                 .child(
                     div()
                         .id("nav-label-add")
-                        .map(|d| noshape_ui::row_end(d, px(0.), noshape_ui::room(8.), os::label_add_icon(20., pal.text, cx)))
+                        .map(|d| noshape_ui::row_end(d, px(0.), noshape_ui::room(8.), os::label_add_icon(20., noshape_ui::role::text_primary(), cx)))
                         .tooltip(crate::ui::tooltip("Create label"))
                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             cx.stop_propagation();
@@ -2227,7 +2215,6 @@ impl StartView {
     /// description, Created by, Last modified by) or Versions and history.
     fn render_doc_panel(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let panel = self.panel?;
-        let pal = p();
         let many = self.many_selected();
         if many && !self.select_all && panel == DocPanel::Details {
             let body = self.render_selection_panel(cx);
@@ -2252,7 +2239,7 @@ impl StartView {
                 .ml(noshape_ui::text_inset())
                 .mt(noshape_ui::room(11.))
                 .gap(px(noshape_ui::icon_gap(4.)))
-                .child(noshape_ui::start_panel_icon(div()).flex_none().child(os::page_icon(os::GLYPH_DOCUMENT, 20., pal.text, cx)))
+                .child(noshape_ui::start_panel_icon(div()).flex_none().child(os::page_icon(os::GLYPH_DOCUMENT, 20., noshape_ui::role::text_primary(), cx)))
                 .child(noshape_ui::start_panel_name(div()).truncate().child(crate::ui::user_text(name)))
         };
         // Live documents/24: a section is 53 px with one value (label and value
@@ -2271,18 +2258,18 @@ impl StartView {
                 if d.notes.trim().is_empty() {
                     v_flex()
                         .child(name_row(d.name.clone()))
-                        .child(v_flex().items_center().pt(px(noshape_ui::empty_top(43.))).gap(px(noshape_ui::empty_gap(20.))).child(crate::ui::empty_art("notes-empty", svg().path(crate::assets::icon_path("notes-empty")).size(px(noshape_ui::t().start.panel.notes_art)).text_color(if gpui_kit::hex_theme_active() { crate::theme::p().illustration } else { noshape_ui::role::surface_bar() }))).child(noshape_ui::empty_text(div().text_size(noshape_ui::text_step(14.67)).text_color(noshape_ui::role::text_secondary())).child("No notes available")))
+                        .child(v_flex().items_center().pt(px(noshape_ui::empty_top(43.))).gap(px(noshape_ui::empty_gap(20.))).child(crate::ui::empty_art("notes-empty", svg().path(crate::assets::icon_path("notes-empty")).size(px(noshape_ui::t().start.panel.notes_art)).text_color(if gpui_kit::hex_theme_active() { noshape_ui::role::icon_art() } else { noshape_ui::role::surface_bar() }))).child(noshape_ui::empty_text(div().text_size(noshape_ui::text_step(14.67)).text_color(noshape_ui::role::text_secondary())).child("No notes available")))
                         .into_any_element()
                 } else {
                     v_flex()
                         .child(name_row(d.name.clone()))
-                        .child(v_flex().px(px(noshape_ui::start_panel_side(15.))).ml(noshape_ui::text_inset()).pt(noshape_ui::room(15.)).gap(noshape_ui::room(6.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).children(d.notes.lines().map(|l| div().child(l.to_string()))))
+                        .child(v_flex().px(px(noshape_ui::start_panel_side(15.))).ml(noshape_ui::text_inset()).pt(noshape_ui::room(15.)).gap(noshape_ui::room(6.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).children(d.notes.lines().map(|l| div().child(l.to_string()))))
                         .into_any_element()
                 }
             }
             (Some(_), Some(d)) if panel == DocPanel::Properties => match &self.props {
                 Some(pe) => {
-                    let label = |t: &'static str, required: bool| h_flex().h(noshape_ui::sm(26.)).items_end().pb(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_name).child(t).when(required, |d| d.child(div().ml(noshape_ui::room(4.)).text_color(noshape_ui::role::text_invalid()).child("*")));
+                    let label = |t: &'static str, required: bool| h_flex().h(noshape_ui::sm(26.)).items_end().pb(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_name).child(t).when(required, |d| d.child(div().ml(noshape_ui::room(4.)).text_color(noshape_ui::role::text_invalid()).child("*")));
                     let boxed = |el: AnyElement, h: f32| div().h(px(h)).border_1().border_color(noshape_ui::role::border_control()).rounded(px(noshape_ui::t().radius.control)).px(noshape_ui::field_side(10.)).map(noshape_ui::input_box).flex().items_center().child(el);
                     // In the new look only the box keeps room beside the text, as beside a dropdown's value.
                     let typed = |st: &Entity<InputState>| Input::new(st).appearance(false).text_size(noshape_ui::text_step(14.)).when(noshape_ui::floating(), |i| i.px(px(0.))).into_any_element();
@@ -2319,7 +2306,7 @@ impl StartView {
                         .h(noshape_ui::md(32.))
                         .mt(noshape_ui::room(13.))
                         .gap(px(noshape_ui::icon_gap(4.)))
-                        .child(os::page_icon(os::GLYPH_DOCUMENT, 20., pal.text, cx))
+                        .child(os::page_icon(os::GLYPH_DOCUMENT, 20., noshape_ui::role::text_primary(), cx))
                         .child(noshape_ui::start_panel_name(div()).truncate().child(crate::ui::user_text(d.name.clone()))),
                 )
                 .child(
@@ -2332,7 +2319,7 @@ impl StartView {
                         .items_center()
                         .justify_center()
                         .children(e.thumbnail.clone().map(|t| gpui_kit::img(t).w(px(noshape_ui::t().start.panel.picture_width)).h(px(noshape_ui::t().start.panel.picture_high)).object_fit(ObjectFit::Contain)))
-                        .when(noshape_ui::floating() && e.thumbnail.is_none(), |d| d.child(os::page_icon(os::GLYPH_DOCUMENT, 40., pal.text_faint, cx))),
+                        .when(noshape_ui::floating() && e.thumbnail.is_none(), |d| d.child(os::page_icon(os::GLYPH_DOCUMENT, 40., noshape_ui::role::text_faint(), cx))),
                 )
                 .child(section("Owner", vec!["me".into()]))
                 .child(section("Document description", if d.description.is_empty() { vec![] } else { vec![d.description.clone()] }))
@@ -2353,7 +2340,7 @@ impl StartView {
                                 .map(noshape_ui::start_panel_heading)
                                 .map(|d| noshape_ui::fold_title(d, noshape_ui::text_inset()))
                                 .when(noshape_ui::floating(), |d| d.h(noshape_ui::xs(20.)).rounded(px(noshape_ui::t().size.xs.radius)))
-                                .child(noshape_ui::tree_sign(div()).debug_selector(|| "details-labels-arrow".into()).child(crate::ui::fold_arrow(self.details_labels_open, os::glyph(if self.details_labels_open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text))))
+                                .child(noshape_ui::tree_sign(div()).debug_selector(|| "details-labels-arrow".into()).child(crate::ui::fold_arrow(self.details_labels_open, os::glyph(if self.details_labels_open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., noshape_ui::role::text_primary()))))
                                 .child("Document labels")
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.details_labels_open = !this.details_labels_open;
@@ -2405,7 +2392,7 @@ impl StartView {
                                             .items_center()
                                             .justify_center()
                                             .cursor_pointer()
-                                            .map(|d| noshape_ui::field_end(d, 0., os::glyph(os::GLYPH_CARET, 10., if filter.is_active() { pal.accent } else { pal.text })))
+                                            .map(|d| noshape_ui::field_end(d, 0., os::glyph(os::GLYPH_CARET, 10., if filter.is_active() { noshape_ui::role::accent_fill() } else { noshape_ui::role::text_primary() })))
                                             .on_click(toggle_filter),
                                     ),
                             )
@@ -2522,9 +2509,9 @@ impl StartView {
                         };
                         graph = graph.child(dot);
                         let name_el = if r.workspace {
-                            div().px(noshape_ui::room(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(pal.accent).bg(noshape_ui::role::border_pane()).map(|d| noshape_ui::lane_name(d, None)).font_weight(noshape_ui::medium()).child(crate::ui::user_text(r.name.clone()))
+                            div().px(noshape_ui::room(3.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::accent_fill()).bg(noshape_ui::role::border_pane()).map(|d| noshape_ui::lane_name(d, None)).font_weight(noshape_ui::medium()).child(crate::ui::user_text(r.name.clone()))
                         } else {
-                            div().font_weight(noshape_ui::medium()).text_color(pal.text).child(crate::ui::user_text(r.name.clone()))
+                            div().font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(r.name.clone()))
                         };
                         let open = self.history_open.contains(&(path.clone(), i));
                         let selected = self.history_sel.as_ref() == Some(&(path.clone(), i));
@@ -2535,7 +2522,7 @@ impl StartView {
                                 .id(SharedString::from(format!("vh-changes-{i}")))
                                 .gap(px(noshape_ui::icon_gap(3.)))
                                 .cursor_pointer()
-                                .child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text_muted)))
+                                .child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., noshape_ui::role::text_secondary())))
                                 .child(if open { "Hide changes…" } else { "Show changes…" })
                                 .map(noshape_ui::check_item)
                                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -2549,7 +2536,7 @@ impl StartView {
                         });
                         let changes = open.then(|| {
                             v_flex().pt(noshape_ui::room(4.)).gap(noshape_ui::room(2.)).text_size(noshape_ui::text_step(12.)).children(r.changes.iter().map(|lib::HistoryChange { description: desc, author, time: t, .. }| {
-                                h_flex().gap(noshape_ui::room(6.)).child(div().w(px(noshape_ui::t().start.panel.what)).flex_none().truncate().text_color(pal.text).child(desc.clone())).child(div().truncate().child(format!("{} · {}", who(author), lib::format_onshape_time(*t))))
+                                h_flex().gap(noshape_ui::room(6.)).child(div().w(px(noshape_ui::t().start.panel.what)).flex_none().truncate().text_color(noshape_ui::role::text_primary()).child(desc.clone())).child(div().truncate().child(format!("{} · {}", who(author), lib::format_onshape_time(*t))))
                             }))
                         });
                         out.push(h_flex()
@@ -2557,7 +2544,7 @@ impl StartView {
                             .min_h(noshape_ui::xl(50.))
                             .items_stretch()
                             .text_size(noshape_ui::text_step(14.))
-                            .text_color(pal.text_muted)
+                            .text_color(noshape_ui::role::text_secondary())
                             .when(selected, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
                             .tooltip(crate::ui::tooltip(tip))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -2584,7 +2571,7 @@ impl StartView {
                 })))
                 // The legend (live documents/116, as the document's panel).
                 .child({
-                    let legend = |icon: &'static str, label: &'static str, faint: bool, cx: &mut Context<Self>| h_flex().gap(px(noshape_ui::icon_gap(4.))).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(if faint { pal.text_faint } else { pal.text }).child(crate::assets::icon(icon, 20., cx)).child(label);
+                    let legend = |icon: &'static str, label: &'static str, faint: bool, cx: &mut Context<Self>| h_flex().gap(px(noshape_ui::icon_gap(4.))).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(if faint { noshape_ui::role::text_faint() } else { noshape_ui::role::text_primary() }).child(crate::assets::icon(icon, 20., cx)).child(label);
                     v_flex()
                         .flex_none()
                         .items_center()
@@ -2605,7 +2592,7 @@ impl StartView {
                         noshape_ui::bare_text(h_flex())
                             .h(noshape_ui::md(32.))
                             .gap(px(noshape_ui::icon_gap(4.)))
-                            .child(os::page_icon(self.selected.as_deref().map_or(os::GLYPH_FOLDER, |f| self.folder_glyph(f)), 20., pal.text, cx))
+                            .child(os::page_icon(self.selected.as_deref().map_or(os::GLYPH_FOLDER, |f| self.folder_glyph(f)), 20., noshape_ui::role::text_primary(), cx))
                             .child(noshape_ui::start_panel_name(div()).truncate().child(crate::ui::user_text(name))),
                     )
                     .child(div().h(noshape_ui::spaced(8.)))
@@ -2620,7 +2607,7 @@ impl StartView {
                 .items_center()
                 .pt(px(noshape_ui::empty_top(35.)))
                 .gap(px(noshape_ui::empty_gap(24.)))
-                .child(crate::ui::empty_art("documents-empty", svg().path(crate::assets::icon_path("documents-empty")).w(px(noshape_ui::t().start.panel.art_width)).h(px(noshape_ui::t().start.panel.art_high)).text_color(crate::theme::p().illustration)))
+                .child(crate::ui::empty_art("documents-empty", svg().path(crate::assets::icon_path("documents-empty")).w(px(noshape_ui::t().start.panel.art_width)).h(px(noshape_ui::t().start.panel.art_high)).text_color(noshape_ui::role::icon_art())))
                 .child(noshape_ui::empty_text(div().text_center().text_size(noshape_ui::text_step(14.67)).text_color(noshape_ui::role::text_secondary())).child("Select a document or folder to view its details"))
                 .into_any_element(),
         };
@@ -2630,7 +2617,6 @@ impl StartView {
 
     /// The right panel's frame: its title bar with ✕, the scrolling body.
     fn doc_panel_frame(&self, title: &'static str, body: AnyElement, cx: &mut Context<Self>) -> Div {
-        let pal = p();
         v_flex()
             .w(px(noshape_ui::t().start.panel.width - noshape_ui::start_panel_margins()))
             .h_full()
@@ -2639,13 +2625,13 @@ impl StartView {
             .child(
                 h_flex()
                     .map(noshape_ui::start_panel_title)
-                    .child(div().flex_1().when(!noshape_ui::floating(), |d| d.text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text)).child(title))
+                    .child(div().flex_1().when(!noshape_ui::floating(), |d| d.text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary())).child(title))
                     .child(
                         div()
                             .id("doc-panel-close")
                             .cursor_pointer()
                             .map(noshape_ui::close_box)
-                            .child(os::glyph(os::GLYPH_CLOSE, 16., pal.text_faint))
+                            .child(os::glyph(os::GLYPH_CLOSE, 16., noshape_ui::role::text_faint()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.panel = None;
                                 this.save_prefs();
@@ -2887,7 +2873,6 @@ impl StartView {
     /// Onshape documents page top bar: 40 px `#eaeaea`, logo at the left,
     /// the search box (390 px, with its square search button) centered.
     fn render_title_bar(&self, search_focused: bool, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let look = &noshape_ui::t().start;
         noshape_ui::title_bar(|bar| bar.h(px(crate::ui::navbar_h())).bg(crate::theme::rgba(look.bar)).border_b_1().border_color(crate::theme::rgba(look.bar_line)))
             .child(
@@ -2934,7 +2919,7 @@ impl StartView {
                                                 .items_center()
                                                 .justify_center()
                                                 .cursor_pointer()
-                                                .map(|d| noshape_ui::start_search_more(d, os::glyph(os::GLYPH_CARET, 9., pal.text)))
+                                                .map(|d| noshape_ui::start_search_more(d, os::glyph(os::GLYPH_CARET, 9., noshape_ui::role::text_primary())))
                                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                                     this.adv_open = !this.adv_open;
                                                     cx.notify();
@@ -2952,7 +2937,7 @@ impl StartView {
                                         .justify_center()
                                         .cursor_pointer()
                                         .map(noshape_ui::start_search_go)
-                                        .child(os::page_icon(os::GLYPH_SEARCH, 17., pal.text, cx))
+                                        .child(os::page_icon(os::GLYPH_SEARCH, 17., noshape_ui::role::text_primary(), cx))
                                         .on_click({
                                             let search = self.search.clone();
                                             move |_, window, cx| search.update(cx, |s, cx| s.focus(window, cx))
@@ -3138,7 +3123,6 @@ impl StartView {
     /// px / 500), "Recently opened", "Trash"…; the Trash adds Onshape's
     /// notice and "Empty trash…" (live documents/69).
     fn render_header(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let (glyph, root) = match &self.source {
             Source::Recent => (os::GLYPH_RECENT, "Recently opened".to_string()),
             Source::Created => (os::GLYPH_CREATED, "Created by me".to_string()),
@@ -3172,7 +3156,7 @@ impl StartView {
                 .gap(noshape_ui::room(5.))
                 .map(noshape_ui::start_title)
                 .child("Search results in")
-                .child(div().font_weight(noshape_ui::semibold()).text_color(pal.accent).child(place))
+                .child(div().font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::accent_fill()).child(place))
                 .into_any_element();
         }
         let in_folder = !crumbs.is_empty();
@@ -3182,7 +3166,7 @@ impl StartView {
             .pl(noshape_ui::room(20.))
             .gap(px(noshape_ui::icon_gap(6.)))
             .map(noshape_ui::start_title)
-            .child(os::page_icon(glyph, 18., pal.text, cx))
+            .child(os::page_icon(glyph, 18., noshape_ui::role::text_primary(), cx))
             .child(
                 // Live dom/documents-folder-row: parent crumbs 16 px / 400
                 // `#666`, the leaf 16 px / 500 `#333`, blue › between them.
@@ -3201,14 +3185,14 @@ impl StartView {
                         d.font_weight(noshape_ui::regular())
                             .text_color(crate::theme::rgba(noshape_ui::t().start.quiet))
                             .cursor_pointer()
-                            .hover(|d| d.text_color(pal.accent))
+                            .hover(|d| d.text_color(noshape_ui::role::accent_fill()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.set_source(Source::All, cx)))
                     }),
             );
         let last = crumbs.len().saturating_sub(1);
         for (i, c) in crumbs.into_iter().enumerate() {
             let target = c.clone();
-            row = row.child(os::glyph(os::GLYPH_CHEVRON_RIGHT, 14., pal.accent)).child(os::page_icon(os::GLYPH_FOLDER, 18., pal.text, cx)).child(
+            row = row.child(os::glyph(os::GLYPH_CHEVRON_RIGHT, 14., noshape_ui::role::accent_fill())).child(os::page_icon(os::GLYPH_FOLDER, 18., noshape_ui::role::text_primary(), cx)).child(
                 div().id(("crumb", i)).map(|d| {
                     let name = folder_label(&c);
                     crate::ui_script::mark(d, move || format!("crumb:{name}"))
@@ -3216,7 +3200,7 @@ impl StartView {
                     d.font_weight(noshape_ui::regular())
                         .text_color(crate::theme::rgba(noshape_ui::t().start.quiet))
                         .cursor_pointer()
-                        .hover(|d| d.text_color(pal.accent))
+                        .hover(|d| d.text_color(noshape_ui::role::accent_fill()))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_source(Source::Folder(target.clone()), cx)))
                 }),
             );
@@ -3231,7 +3215,7 @@ impl StartView {
                         .justify_center()
                         .gap(noshape_ui::room(8.))
                         .text_size(noshape_ui::text_step(14.))
-                        .text_color(pal.text)
+                        .text_color(noshape_ui::role::text_primary())
                         .child("Documents in the trash will be automatically deleted after 30 days.")
                         .child(os::page_secondary_button("empty-trash", "Empty trash…", cx).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.confirm_empty_trash(window, cx)))),
                 )
@@ -3277,7 +3261,6 @@ impl StartView {
     /// selects, double-click opens), then the divider with its collapse
     /// handle.
     fn render_folders(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let pal = p();
         if !matches!(self.source, Source::All | Source::Folder(_) | Source::Trash) {
             return None;
         }
@@ -3319,7 +3302,7 @@ impl StartView {
                     .px(noshape_ui::room(8.))
                     .gap(px(noshape_ui::icon_gap(8.)))
                     .map(|d| noshape_ui::start_tile(d, true, selected, hovered))
-                    .child(os::page_icon(self.folder_glyph(&f), 20., pal.text, cx))
+                    .child(os::page_icon(self.folder_glyph(&f), 20., noshape_ui::role::text_primary(), cx))
                     .child(self.inline_rename_field(&f, cx).unwrap_or_else(|| div().flex_1().min_w_0().child(label).into_any_element()))
                     // Its Send to trash in a white pill at the right end (live's Share is cloud-only).
                     .when(hovered && trashable, |d| {
@@ -3334,7 +3317,7 @@ impl StartView {
                                     .cursor_pointer()
                                     .tooltip(crate::ui::tooltip("Send to trash"))
                                     .map(noshape_ui::quiet_icon)
-                                    .child(os::page_icon(os::GLYPH_TRASH, 20., pal.text, cx))
+                                    .child(os::page_icon(os::GLYPH_TRASH, 20., noshape_ui::role::text_primary(), cx))
                                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                                         cx.stop_propagation();
                                         this.confirm_trash(vec![(f.clone(), name.clone(), true)], window, cx);
@@ -3414,16 +3397,16 @@ impl StartView {
                                         .gap(px(noshape_ui::icon_gap(7.)))
                                         .text_size(noshape_ui::text_step(14.))
                                         .font_weight(noshape_ui::medium())
-                                        .text_color(pal.text)
+                                        .text_color(noshape_ui::role::text_primary())
                                         // Only the chevron folds it (live: a click on the word does nothing).
-                                        .child(div().id("folders-chevron").debug_selector(|| "folders-chevron".into()).cursor_pointer().map(|d| noshape_ui::row_fold(d, crate::ui::fold_arrow(expanded, os::glyph(if expanded { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text)))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_folders(cx))))
-                                        .child(os::page_icon(os::GLYPH_FOLDER, 20., pal.text, cx))
+                                        .child(div().id("folders-chevron").debug_selector(|| "folders-chevron".into()).cursor_pointer().map(|d| noshape_ui::row_fold(d, crate::ui::fold_arrow(expanded, os::glyph(if expanded { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., noshape_ui::role::text_primary())))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.toggle_folders(cx))))
+                                        .child(os::page_icon(os::GLYPH_FOLDER, 20., noshape_ui::role::text_primary(), cx))
                                         .child(div().debug_selector(|| "folders-name".into()).when(!noshape_ui::floating(), |d| d.ml(noshape_ui::spaced(1.))).child(caption)),
                                 )
                                 .child(div().flex_1())
                                 .when(expanded, |d| d.child(self.render_view_toggles(cx))),
                         )
-                        .when(expanded && !has_tiles, |d| d.child(div().pl(noshape_ui::room(16.)).pt(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(empty_text)))
+                        .when(expanded && !has_tiles, |d| d.child(div().pl(noshape_ui::room(16.)).pt(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(empty_text)))
                         .when(expanded && has_tiles, |d| match folder_rows {
                             Some(rows) => d.child(rows),
                             None => d.child(div().pb(noshape_ui::room(10.)).child(tiles)),
@@ -3452,7 +3435,7 @@ impl StartView {
                         .child(noshape_ui::start_split_line())
                         .child(
                             div().absolute().left_0().right_0().top_0().flex().justify_center().child(
-                                noshape_ui::start_split_button(div().id("folders-toggle"), os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text).when(expanded, |i| i.rotate(gpui_kit::percentage(0.5))))
+                                noshape_ui::start_split_button(div().id("folders-toggle"), os::glyph(os::GLYPH_CHEVRON_DOWN, 12., noshape_ui::role::text_primary()).when(expanded, |i| i.rotate(gpui_kit::percentage(0.5))))
                                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                                     .on_click(toggle),
                             ),
@@ -3476,7 +3459,6 @@ impl StartView {
     /// documents/97): Name | Modified | Modified by, a folder icon per row;
     /// the headers sort.
     fn render_folder_rows(&self, tiles: &[(PathBuf, Option<String>)], cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let sort = self.folder_sort;
         let head = |id: &'static str, label: &'static str, w: f32, active: bool, desc: bool, next: FolderSort, cx: &mut Context<Self>| {
             h_flex()
@@ -3490,7 +3472,7 @@ impl StartView {
                 .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_quiet())))
                 .map(noshape_ui::start_head_cell)
                 .child(label)
-                .when(active, |d| d.child(os::glyph(os::GLYPH_CARET, 9., pal.text_muted).when(!desc, |i| i.rotate(gpui_kit::percentage(0.5)))))
+                .when(active, |d| d.child(os::glyph(os::GLYPH_CARET, 9., noshape_ui::role::text_secondary()).when(!desc, |i| i.rotate(gpui_kit::percentage(0.5)))))
                 .child(div().flex_1())
                 .child(noshape_ui::start_head_divider())
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -3521,7 +3503,7 @@ impl StartView {
                     .id(("folder-row", i))
                     .h(noshape_ui::lg(42.))
                     .map(|r| noshape_ui::start_row(r, selected))
-                    .child(h_flex().w(px(noshape_ui::t().start.table.name)).flex_none().pl(noshape_ui::room(16.)).gap(px(noshape_ui::icon_gap(10.))).child(os::page_icon(self.folder_glyph(f), 20., pal.text, cx)).child(div().min_w_0().truncate().child(crate::ui::user_text(name))))
+                    .child(h_flex().w(px(noshape_ui::t().start.table.name)).flex_none().pl(noshape_ui::room(16.)).gap(px(noshape_ui::icon_gap(10.))).child(os::page_icon(self.folder_glyph(f), 20., noshape_ui::role::text_primary(), cx)).child(div().min_w_0().truncate().child(crate::ui::user_text(name))))
                     .child(div().w(px(noshape_ui::t().start.table.column)).flex_none().pl(noshape_ui::room(16.)).child(lib::format_onshape_time(modified)))
                     .child(div().w(px(noshape_ui::t().start.table.column)).flex_none().pl(noshape_ui::room(16.)).child("me"))
                     .when(trash_id.is_none(), |r| {
@@ -3560,7 +3542,6 @@ impl StartView {
         if self.source != Source::All {
             return None;
         }
-        let pal = p();
         let mut recent: Vec<DocEntry> = self.docs.iter().filter(|d| d.recent_rank.is_some() && !d.trashed).cloned().collect();
         if recent.is_empty() {
             return None;
@@ -3615,8 +3596,8 @@ impl StartView {
                         .cursor_pointer()
                         .map(noshape_ui::start_caption)
                         .map(|d| noshape_ui::fold_title(d, noshape_ui::caption_side(23.)))
-                        .child(div().debug_selector(|| "recent-chevron".into()).when(noshape_ui::floating(), |d| d.w(noshape_ui::xs(0.)).flex().flex_none().justify_center()).child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., pal.text))))
-                        .child(os::page_icon(os::GLYPH_RECENT, 20., pal.text, cx))
+                        .child(div().debug_selector(|| "recent-chevron".into()).when(noshape_ui::floating(), |d| d.w(noshape_ui::xs(0.)).flex().flex_none().justify_center()).child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_EXPANDED } else { os::GLYPH_COLLAPSED }, 10., noshape_ui::role::text_primary()))))
+                        .child(os::page_icon(os::GLYPH_RECENT, 20., noshape_ui::role::text_primary(), cx))
                         .child(div().debug_selector(|| "recent-name".into()).when(!noshape_ui::floating(), |d| d.ml(noshape_ui::spaced(1.))).child("Last opened by me"))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.recent_open = !this.recent_open;
@@ -3651,7 +3632,7 @@ impl StartView {
                         .w(noshape_ui::length::slot_lg())
                         .h(noshape_ui::item_height(28.))
                         .map(|d| noshape_ui::start_switch(d, false))
-                        .child(os::page_icon(os::GLYPH_SORT, 20., p().text, cx))
+                        .child(os::page_icon(os::GLYPH_SORT, 20., noshape_ui::role::text_primary(), cx))
                         .os_dropdown_menu("folder-sort-dd", false, move |m, _, _| {
                             let item = |label: &'static str, k: FolderSort| {
                                 let v = view.clone();
@@ -3681,7 +3662,6 @@ impl StartView {
 
     /// `group`: the row's or the tile's it lies on, `on` that it's picked.
     fn thumbnail(&self, d: &DocEntry, w: f32, h: f32, group: &'static str, on: bool, cx: &App) -> AnyElement {
-        let pal = p();
         // Onshape document thumbnails: the model on white; documents
         // without one show the gray document glyph.
         let base = div().w(px(w)).h(px(h)).flex_none().overflow_hidden();
@@ -3701,8 +3681,8 @@ impl StartView {
                     .justify_center()
                     .when(noshape_ui::floating(), |d| noshape_ui::start_picture(d, group, on))
                     .child(match d.broken {
-                        true => Icon::new(IconName::TriangleAlert).size(px(size)).text_color(pal.warning).into_any_element(),
-                        false => os::page_icon(os::GLYPH_DOCUMENT, size, pal.text_faint, cx),
+                        true => Icon::new(IconName::TriangleAlert).size(px(size)).text_color(noshape_ui::role::warning_fill()).into_any_element(),
+                        false => os::page_icon(os::GLYPH_DOCUMENT, size, noshape_ui::role::text_faint(), cx),
                     })
                     .into_any_element()
             }
@@ -3728,17 +3708,16 @@ impl StartView {
     }
 
     fn open_badge() -> AnyElement {
-        let pal = p();
         h_flex()
             .gap(noshape_ui::room(3.5))
             .px(noshape_ui::room(5.))
             .rounded(px(noshape_ui::t().radius.control))
-            .bg(pal.info_fill)
+            .bg(noshape_ui::role::info_soft())
             .border_1()
-            .border_color(pal.info_outline)
+            .border_color(noshape_ui::role::info_outline())
             .map(noshape_ui::name_chip)
             .text_size(noshape_ui::text_step(11.))
-            .text_color(pal.info_text)
+            .text_color(noshape_ui::role::info_text())
             .child("Open")
             .into_any_element()
     }
@@ -3916,7 +3895,6 @@ impl StartView {
     /// optional column (checkbox, grip to drag the order, name). Ticking
     /// applies at once; Esc / a click outside closes it.
     fn render_add_columns(&self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let probe = self.cols_anchor.clone();
         let button = h_flex()
             .id("add-columns")
@@ -3929,8 +3907,8 @@ impl StartView {
             .cursor_pointer()
             .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_band())))
             .text_size(noshape_ui::text_step(14.))
-            .text_color(pal.text)
-            .child(os::page_icon(os::GLYPH_PLUS, 14., pal.text, cx))
+            .text_color(noshape_ui::role::text_primary())
+            .child(os::page_icon(os::GLYPH_PLUS, 14., noshape_ui::role::text_primary(), cx))
             .child("Add")
             .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -3952,13 +3930,13 @@ impl StartView {
                 .justify_center()
                 .rounded(noshape_ui::mark_corner(4.))
                 .border_1()
-                .border_color(if checked || partial { pal.accent } else { noshape_ui::role::part_studio_check_line() })
-                .bg(if checked || partial { pal.accent } else { noshape_ui::role::surface_panel() })
+                .border_color(if checked || partial { noshape_ui::role::accent_fill() } else { noshape_ui::role::part_studio_check_line() })
+                .bg(if checked || partial { noshape_ui::role::accent_fill() } else { noshape_ui::role::surface_panel() })
                 .map(|d| noshape_ui::check_frame(d, checked || partial))
                 .when(checked, |d| d.child(crate::ui::glyph("check", 11., noshape_ui::on_accent(noshape_ui::role::text_on_accent()))))
                 .when(partial && !checked, |d| d.child(div().w(noshape_ui::dot(8.)).h(noshape_ui::strong_line()).bg(noshape_ui::check_ink(noshape_ui::role::surface_panel()))))
         };
-        let mut panel = v_flex().w(px(noshape_ui::t().start.table.columns_menu)).py(noshape_ui::room(4.)).bg(pal.panel).border_1().border_color(crate::theme::rgba(noshape_ui::t().start.tile.line)).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu).child(
+        let mut panel = v_flex().w(px(noshape_ui::t().start.table.columns_menu)).py(noshape_ui::room(4.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(crate::theme::rgba(noshape_ui::t().start.tile.line)).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu).child(
             h_flex()
                 .h(noshape_ui::lg(40.))
                 .px(noshape_ui::room(8.))
@@ -3970,7 +3948,7 @@ impl StartView {
                     this.save_prefs();
                     cx.notify();
                 })))
-                .child(div().w(px(noshape_ui::t().start.table.columns_search)).map(|d| crate::ui_script::mark(d, || "field:Search…".into())).child(os::search_field(&self.col_search, noshape_ui::page_input(os::input_h(Input::new(&self.col_search).prefix(os::page_icon(os::GLYPH_SEARCH, 14., pal.text_muted, cx)), 32.).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::room(7.)), false), cx))),
+                .child(div().w(px(noshape_ui::t().start.table.columns_search)).map(|d| crate::ui_script::mark(d, || "field:Search…".into())).child(os::search_field(&self.col_search, noshape_ui::page_input(os::input_h(Input::new(&self.col_search).prefix(os::page_icon(os::GLYPH_SEARCH, 14., noshape_ui::role::text_secondary(), cx)), 32.).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::room(7.)), false), cx))),
         );
         for (i, (c, shown)) in self.columns.clone().into_iter().enumerate() {
             if !q.is_empty() && !c.label().to_lowercase().contains(&q) {
@@ -3988,7 +3966,7 @@ impl StartView {
                     .px(noshape_ui::room(8.))
                     .gap(noshape_ui::room(8.))
                     .text_size(noshape_ui::text_step(14.))
-                    .text_color(pal.text)
+                    .text_color(noshape_ui::role::text_primary())
                     .when(noshape_ui::floating(), |d| noshape_ui::lit(noshape_ui::list_item(d)).cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle_column(i, cx))))
                     .child(check)
                     .child(
@@ -4000,7 +3978,7 @@ impl StartView {
                             })
                             .opacity(noshape_ui::muted(0.7))
                             .cursor_grab()
-                            .child(os::page_icon(os::GLYPH_GRIP, 16., pal.text, cx))
+                            .child(os::page_icon(os::GLYPH_GRIP, 16., noshape_ui::role::text_primary(), cx))
                             .on_drag(ColDrag(i, c.label().into()), |d, _, _, cx| cx.new(|_| d.clone())),
                     )
                     .child(c.label())
@@ -4078,7 +4056,6 @@ impl StartView {
     /// Modified / Modified by / Owned by, a part's Part number and Revision.
     /// A double click opens the document at the item's tab.
     fn hit_rows(&self, hits: &[(DocEntry, crate::start_search::Hit)], pins: &Pins, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let pal = p();
         let me = self.me.clone();
         let who = move |name: &str| if name.is_empty() || me.iter().any(|m| m == name) { "me".to_string() } else { name.to_string() };
         let needle = self.adv_query.as_ref().map(|q| q.name.trim().to_lowercase()).filter(|n| !n.is_empty()).unwrap_or_else(|| self.query.trim().to_lowercase());
@@ -4137,7 +4114,7 @@ impl StartView {
                             .child(self.thumbnail(d, 64.0, noshape_ui::md(36.).into(), PIN_ROW, false, cx))
                             .child(div().flex_none().child(crate::assets::icon(icon, 16., cx)))
                             .child(name)
-                            .child(h_flex().flex_none().gap(px(noshape_ui::icon_gap(1.))).text_size(noshape_ui::text_step(11.)).text_color(pal.text).child(os::page_icon(os::GLYPH_WORKSPACE, 14., pal.text, cx)).child(crate::ui::user_text(h.at.clone())))
+                            .child(h_flex().flex_none().gap(px(noshape_ui::icon_gap(1.))).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_primary()).child(os::page_icon(os::GLYPH_WORKSPACE, 14., noshape_ui::role::text_primary(), cx)).child(crate::ui::user_text(h.at.clone())))
                             .children(state.map(|s| div().flex_none().px(noshape_ui::room(4.)).rounded(px(noshape_ui::t().radius.control)).bg(noshape_ui::role::start_state()).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_secondary()).child(s))),
                     )
                     .children(pins.center.iter().map(col_cell))
@@ -4161,7 +4138,6 @@ impl StartView {
     }
 
     fn render_list(&self, docs: &[DocEntry], cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let cols = self.shown_cols();
         // Live documents/131-135, docver-1121: a search adds Part number, Revision and State.
         let searching = !self.query.trim().is_empty() || self.adv_query.is_some();
@@ -4285,7 +4261,7 @@ impl StartView {
                                 name
                                     .min_w(noshape_ui::xs(0.))
                                     .truncate()
-                                    .text_color(if d.broken { pal.warning } else { pal.text })
+                                    .text_color(if d.broken { noshape_ui::role::warning_fill() } else { noshape_ui::role::text_primary() })
                                     .when(noshape_ui::floating() && !d.trashed, |name| name.hover(|name| name.underline()))
                                     // A search's match bold in the name (live2 doc-feel-1119 L08).
                                     .child(crate::ui::user_text(d.name.clone()).with_highlights(bold_match(&d.name, &self.query)))
@@ -4303,7 +4279,7 @@ impl StartView {
                             }))
                             // The workspace chip (live documents-list: 14 px workspace icon, 11 px name).
                             .when(!d.workspace.is_empty(), |r| {
-                                r.child(h_flex().flex_none().ml(-px(noshape_ui::t().start.table.branch_pull)).gap(px(noshape_ui::icon_gap(1.))).text_size(noshape_ui::text_step(11.)).text_color(pal.text).child(os::page_icon(os::GLYPH_WORKSPACE, 14., pal.text, cx)).child(crate::ui::user_text(d.workspace.clone())))
+                                r.child(h_flex().flex_none().ml(-px(noshape_ui::t().start.table.branch_pull)).gap(px(noshape_ui::icon_gap(1.))).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_primary()).child(os::page_icon(os::GLYPH_WORKSPACE, 14., noshape_ui::role::text_primary(), cx)).child(crate::ui::user_text(d.workspace.clone())))
                             })
                             .when(open, |r| r.child(Self::open_badge())),
                     )
@@ -4314,7 +4290,7 @@ impl StartView {
                     .when(alone && !d.trashed, |r| {
                         let (d3, d4) = (d.clone(), d.clone());
                         // (Scripts name them "Send to trash" / "Labels".)
-                        let icon = |id: &'static str, glyph: &'static [u8], name: &'static str, tip: &'static str| div().id(id).debug_selector(move || format!("row-icon:{name}")).map(|d| crate::ui_script::mark(d, move || format!("row_icon:{name}"))).size(noshape_ui::xs(20.)).flex_none().cursor_pointer().tooltip(crate::ui::tooltip(tip)).child(os::page_icon(glyph, 20., pal.text, cx));
+                        let icon = |id: &'static str, glyph: &'static [u8], name: &'static str, tip: &'static str| div().id(id).debug_selector(move || format!("row-icon:{name}")).map(|d| crate::ui_script::mark(d, move || format!("row_icon:{name}"))).size(noshape_ui::xs(20.)).flex_none().cursor_pointer().tooltip(crate::ui::tooltip(tip)).child(os::page_icon(glyph, 20., noshape_ui::role::text_primary(), cx));
                         // Over the row's right end in view (before its right-pinned cells), however far it scrolls sideways.
                         r.child(
                             h_flex()
@@ -4510,14 +4486,13 @@ impl StartView {
 
     /// Bottom strip: small text (Onshape's footer), without a line of its own where the page is made of cards.
     fn render_footer(&self) -> AnyElement {
-        let pal = p();
         h_flex()
             .h(noshape_ui::sm(28.))
             .flex_none()
             .px(noshape_ui::room(20.))
-            .when(!noshape_ui::floating(), |d| d.border_t_1().border_color(pal.border))
+            .when(!noshape_ui::floating(), |d| d.border_t_1().border_color(noshape_ui::role::border_subtle()))
             .text_size(noshape_ui::text_step(11.))
-            .text_color(pal.text_muted)
+            .text_color(noshape_ui::role::text_secondary())
             // The folder in the OS's own form, a link that opens it in Explorer / Finder / the file manager.
             .child(h_flex().flex_1().min_w_0().child("Documents are stored on this computer in\u{a0}").child(folder_link("documents-folder", crate::file_dialogs::documents_dir(), false)))
             // Live documents/90: the build, in parentheses, at the right end.
@@ -4576,7 +4551,6 @@ impl Render for StartView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // The window has drawn: the viewport's shaders compile now.
         noshape_render::worker::release_prewarm();
-        let pal = p();
         // Onshape: "Search in Owned by me" (the current place).
         let placeholder = format!("Search in {}", self.source_title());
         if self.placeholder != placeholder {
@@ -4599,7 +4573,7 @@ impl Render for StartView {
         v_flex()
             .size_full()
             .bg(crate::theme::rgba(noshape_ui::t().start.side))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .key_context(CONTEXT)
             .track_focus(&self.focus)
             // Dragged rows: off any target until one under the pointer says so as it is drawn (the ghost's icon).
@@ -4770,7 +4744,6 @@ impl Render for DocsDrag {
     /// top-left 10 px left of and 8 px above the pointer: the move icon over a target (⊘ elsewhere), then the name in
     /// bold, or "N items".
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let label = match self.items.as_slice() {
             [(_, name, _)] => name.clone(),
             many => format!("{} items", many.len()),
@@ -4786,9 +4759,9 @@ impl Render for DocsDrag {
                 .shadow(noshape_ui::menu_shadow())
                 .text_size(noshape_ui::text_step(14.))
                 .font_weight(noshape_ui::bold())
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .map(|d| noshape_ui::drag_pill(d, false))
-                .child(os::glyph(if self.over.get() { GLYPH_DRAG_MOVE } else { GLYPH_DRAG_NO }, 18., noshape_ui::on_accent(pal.text)))
+                .child(os::glyph(if self.over.get() { GLYPH_DRAG_MOVE } else { GLYPH_DRAG_NO }, 18., noshape_ui::on_accent(noshape_ui::role::text_primary())))
                 .child(crate::ui::user_text(label)),
         )
     }
@@ -4873,15 +4846,14 @@ struct PropsEdit {
 /// About): its rows that work offline, Keyboard shortcuts and About, around the app's (Install command line tool…,
 /// Connect to coding agents…), as a document's Help menu has them.
 pub fn help_menu(cx: &App) -> AnyElement {
-    let pal = p();
-    let variant = ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).foreground(pal.text.into()).hover(pal.border.into()).active(pal.border.into()).shadow(false);
+    let variant = ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).foreground(noshape_ui::role::text_primary().into()).hover(noshape_ui::role::border_subtle().into()).active(noshape_ui::role::border_subtle().into()).shadow(false);
     Button::new("start-help-menu")
         .custom(variant)
         .h(noshape_ui::md(30.))
         .px(noshape_ui::room(4.))
         .rounded(px(noshape_ui::t().radius.control))
         .map(noshape_ui::title_bar_menu)
-        .child(crate::ui::help_face(os::glyph(os::GLYPH_CARET, 8., pal.text), cx))
+        .child(crate::ui::help_face(os::glyph(os::GLYPH_CARET, 8., noshape_ui::role::text_primary()), cx))
         .os_dropdown_menu(HELP_MENU, false, |m, _, _| crate::start_hooks::help_items(m))
         .debug_selector(|| HELP_MENU.into())
         .into_any_element()
@@ -4891,10 +4863,9 @@ pub fn help_menu(cx: &App) -> AnyElement {
 pub const HELP_MENU: &str = "start-help-menu-dd";
 
 fn user_menu(cx: &App) -> AnyElement {
-    let pal = p();
     let name = noshape_store::local_user_name();
     let company = name.clone();
-    let variant = ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).foreground(pal.text.into()).hover(pal.border.into()).active(pal.border.into()).shadow(false);
+    let variant = ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).foreground(noshape_ui::role::text_primary().into()).hover(noshape_ui::role::border_subtle().into()).active(noshape_ui::role::border_subtle().into()).shadow(false);
     Button::new("user-menu")
         .map(|d| crate::ui_script::mark(d, || "button:Account menu".into()))
         .custom(variant)
@@ -4906,7 +4877,7 @@ fn user_menu(cx: &App) -> AnyElement {
             h_flex()
                 .gap(px(noshape_ui::icon_gap(5.)))
                 .child(crate::assets::icon("user-avatar", 22., cx))
-                .child(os::opens_menu(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).max_w(px(noshape_ui::t().start.panel.account)).truncate().child(crate::ui::user_text(name)), 5., os::menu_caret(pal.text))),
+                .child(os::opens_menu(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).max_w(px(noshape_ui::t().start.panel.account)).truncate().child(crate::ui::user_text(name)), 5., os::menu_caret(noshape_ui::role::text_primary()))),
         )
         .os_dropdown_menu("user-menu-dd", false, move |m, _, _| {
             // Live (Professional, live rel-settings): My account · <company> company settings · View support tickets ·
@@ -4928,14 +4899,13 @@ fn user_menu(cx: &App) -> AnyElement {
 
 /// A 28x26 view toggle (list / grid): `#eaeaea` when on.
 fn view_toggle(id: &'static str, glyph: &'static [u8], tip: &'static str, selected: bool, cx: &App) -> Stateful<Div> {
-    let pal = p();
     div()
         .id(id)
         .map(|d| crate::ui_script::mark(d, move || format!("button:{tip}")))
         .w(noshape_ui::sm(28.))
         .h(noshape_ui::sm(26.))
         .map(|d| noshape_ui::start_switch(d, selected))
-        .child(os::page_icon(glyph, 18., pal.text, cx))
+        .child(os::page_icon(glyph, 18., noshape_ui::role::text_primary(), cx))
         .tooltip(crate::ui::tooltip(tip))
 }
 
@@ -5066,7 +5036,7 @@ pub fn folder_link(id: &'static str, path: PathBuf, reveal: bool) -> Stateful<Di
         .truncate()
         .cursor_pointer()
         .when(noshape_ui::floating(), |d| d.line_height(noshape_ui::xs(20.)))
-        .text_color(p().link)
+        .text_color(noshape_ui::role::text_link())
         .hover(|d| d.underline())
         .child(crate::file_dialogs::display_path(&path))
         .on_click(move |_, _, cx| open_in_file_manager(&path, reveal, cx))
@@ -5199,7 +5169,6 @@ impl Location {
     /// the current place, above the list of its folders (click a folder to
     /// go into it; the place shown is the destination).
     pub fn render(&self, cx: &App) -> AnyElement {
-        let pal = p();
         let chosen = self.chosen.borrow().clone();
         let at_root = chosen == self.root;
         let children = self.children(&chosen);
@@ -5214,7 +5183,7 @@ impl Location {
             // A click selects the folder (it takes the keyboard), a double-click goes into it (live docs-new-doc-location).
             list = list.child(
                 os::row_states(h_flex().id(SharedString::from(format!("loc-{i}"))).map(|d| crate::ui_script::mark(d, || format!("list_row:{}", folder_label(f)))).focusable().h(noshape_ui::md(30.)).px(noshape_ui::room(8.)).gap(px(noshape_ui::icon_gap(7.))).rounded(px(noshape_ui::t().radius.control)).cursor_pointer().text_size(noshape_ui::text_step(14.)), picked.as_ref() == Some(f))
-                    .child(os::page_icon(os::GLYPH_FOLDER, 18., pal.text, cx))
+                    .child(os::page_icon(os::GLYPH_FOLDER, 18., noshape_ui::role::text_primary(), cx))
                     .child(div().flex_1().min_w_0().truncate().child(folder_label(f)))
                     .on_click(move |e, window, _| {
                         if e.click_count() >= 2 {
@@ -5246,7 +5215,7 @@ impl Location {
                             window.refresh();
                         }
                     })
-                    .child(os::page_icon(os::GLYPH_FOLDER, 18., pal.text, cx))
+                    .child(os::page_icon(os::GLYPH_FOLDER, 18., noshape_ui::role::text_primary(), cx))
                     .child(div().flex_1().min_w_0().map(|d| crate::ui_script::mark(d, || "field:New folder name".into())).child(Input::new(&st).appearance(false).text_size(noshape_ui::text_step(14.)))),
             );
         }
@@ -5263,7 +5232,7 @@ impl Location {
         v_flex()
             .h(px(noshape_ui::t().start.places))
             .border_1()
-            .border_color(pal.border_strong)
+            .border_color(noshape_ui::role::border_control())
             .rounded(px(noshape_ui::t().radius.popup))
             .map(noshape_ui::page_frame)
             .child(
@@ -5274,21 +5243,21 @@ impl Location {
                     .joined()
                     .gap(noshape_ui::room(12.))
                     .map(|d| noshape_ui::line_below(d, os::modal_rule()))
-                    .child(div().id("loc-home").map(|d| crate::ui_script::mark(d, || "button:Home".into())).cursor_pointer().map(noshape_ui::quiet_icon).child(os::page_icon(os::GLYPH_HOME, 20., pal.text, cx)).on_click(go(self.root.clone())))
+                    .child(div().id("loc-home").map(|d| crate::ui_script::mark(d, || "button:Home".into())).cursor_pointer().map(noshape_ui::quiet_icon).child(os::page_icon(os::GLYPH_HOME, 20., noshape_ui::role::text_primary(), cx)).on_click(go(self.root.clone())))
                     .child(
                         div()
                             .id("loc-back")
                             .map(|d| crate::ui_script::mark(d, || "button:Back".into()))
                             .when(!at_root || picked.is_some(), |d| d.cursor_pointer().map(noshape_ui::quiet_icon).on_click(go(parent)))
                             .when(noshape_ui::floating(), |d| noshape_ui::icon_square(d, 0., 0.))
-                            .child(os::page_icon(os::GLYPH_BACK, 18., pal.text, cx)),
+                            .child(os::page_icon(os::GLYPH_BACK, 18., noshape_ui::role::text_primary(), cx)),
                     )
                     .child(
                         h_flex()
                             .gap(px(noshape_ui::icon_gap(5.)))
                             .text_size(noshape_ui::text_step(14.))
                             .font_weight(noshape_ui::semibold())
-                            .child(os::page_icon(if at_root { os::GLYPH_OWNED } else { os::GLYPH_FOLDER }, 18., pal.text, cx))
+                            .child(os::page_icon(if at_root { os::GLYPH_OWNED } else { os::GLYPH_FOLDER }, 18., noshape_ui::role::text_primary(), cx))
                             .child(self.shown()),
                     )
                     .child(div().flex_1())
@@ -5332,7 +5301,7 @@ impl Location {
                             .cursor_pointer()
                             .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_band())))
                             .tooltip(crate::ui::tooltip("Sort"))
-                            .child(os::page_icon(os::GLYPH_SORT, 20., pal.text, cx))
+                            .child(os::page_icon(os::GLYPH_SORT, 20., noshape_ui::role::text_primary(), cx))
                             .os_dropdown_menu("loc-sort-dd", false, move |m, _, _| {
                                 let item = |label: &'static str, k: FolderSort| {
                                     let sort = sort.clone();
@@ -5374,7 +5343,6 @@ impl LabelPick {
     /// as chips and the "Search labels" input (gray and disabled while there
     /// are no labels); while it has focus, the matching labels list under it.
     fn render(&self, search: &Entity<InputState>, window: &Window, cx: &App) -> AnyElement {
-        let pal = p();
         let none = self.all.is_empty();
         let chosen = self.chosen.borrow().clone();
         let query = search.read(cx).value().trim().to_lowercase();
@@ -5400,10 +5368,10 @@ impl LabelPick {
                     .rounded(noshape_ui::sm_corner(noshape_ui::t().radius.control))
                     .bg(noshape_ui::role::start_label())
                     .text_size(noshape_ui::text_step(13.33))
-                    .text_color(pal.text)
-                    .child(os::page_icon(os::GLYPH_LABEL, 14., pal.text, cx))
+                    .text_color(noshape_ui::role::text_primary())
+                    .child(os::page_icon(os::GLYPH_LABEL, 14., noshape_ui::role::text_primary(), cx))
                     .child(l.clone())
-                    .child(div().id(("new-doc-label-x", k)).cursor_pointer().map(|d| if noshape_ui::floating() { os::chip_x(d, noshape_ui::room(6.)) } else { d.child(os::glyph(os::GLYPH_CLOSE, 10., pal.text_muted)) }).on_click(move |_, window, _| {
+                    .child(div().id(("new-doc-label-x", k)).cursor_pointer().map(|d| if noshape_ui::floating() { os::chip_x(d, noshape_ui::room(6.)) } else { d.child(os::glyph(os::GLYPH_CLOSE, 10., noshape_ui::role::text_secondary())) }).on_click(move |_, window, _| {
                         c.borrow_mut().retain(|x| *x != l2);
                         window.refresh();
                     })),
@@ -5415,7 +5383,7 @@ impl LabelPick {
         if focused && !none {
             let mut list = noshape_ui::under(v_flex().absolute(), 36.).left_0().right_0().py(noshape_ui::room(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).bg(noshape_ui::role::surface_panel()).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu);
             if matches.is_empty() {
-                list = list.child(noshape_ui::empty_line(div().h(noshape_ui::md(27.)).px(noshape_ui::room(10.)).flex().items_center().text_size(noshape_ui::text_step(14.)).text_color(pal.text_muted)).child("No matching labels"));
+                list = list.child(noshape_ui::empty_line(div().h(noshape_ui::md(27.)).px(noshape_ui::room(10.)).flex().items_center().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_secondary())).child("No matching labels"));
             }
             for (k, l) in matches.into_iter().enumerate() {
                 let (c, st) = (self.chosen.clone(), search.clone());
@@ -5427,10 +5395,10 @@ impl LabelPick {
                         .gap(px(noshape_ui::icon_gap(6.)))
                         .cursor_pointer()
                         .text_size(noshape_ui::text_step(14.))
-                        .text_color(pal.text)
+                        .text_color(noshape_ui::role::text_primary())
                         .map(noshape_ui::menu_row)
                         .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_band())))
-                        .child(os::page_icon(os::GLYPH_LABEL, 16., pal.text, cx))
+                        .child(os::page_icon(os::GLYPH_LABEL, 16., noshape_ui::role::text_primary(), cx))
                         .child(l.clone())
                         .on_mouse_down(MouseButton::Left, move |_, window, cx| {
                             c.borrow_mut().push(l.clone());
@@ -5532,7 +5500,7 @@ fn prompt_name(prompt: NamePrompt, window: &mut Window, cx: &mut App, then: impl
                                 .child(Input::new(&state).appearance(false).text_size(noshape_ui::text_step(14.)).px(noshape_ui::typed_side(0.))),
                         )
                     })
-                    .when_some(hint.clone(), |d, h| d.child(div().map(noshape_ui::bare_text).text_size(noshape_ui::text_step(12.)).text_color(p().text_muted).child(h)))
+                    .when_some(hint.clone(), |d, h| d.child(div().map(noshape_ui::bare_text).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(h)))
                     .when_some(labels.clone().zip(label_search.clone()), |d, (l, st)| d.child(div().pt(noshape_ui::room(6.)).child(os::field_label("Document labels"))).child(l.render(&st, window, cx)))
                     .when_some(location.clone(), |d, loc| d.child(div().pt(noshape_ui::room(6.)).child(os::field_label(loc.0))).child(loc.1.render(cx))),
             )
@@ -5591,7 +5559,7 @@ impl Render for ThumbPopover {
             .map(noshape_ui::page_card)
             .map(|d| match &self.img {
                 Some(img) => d.child(gpui_kit::img(img.clone()).size_full().object_fit(ObjectFit::Contain)),
-                None => d.child(icon(os::GLYPH_DOCUMENT).size(noshape_ui::lg(40.)).text_color(p().text_faint)),
+                None => d.child(icon(os::GLYPH_DOCUMENT).size(noshape_ui::lg(40.)).text_color(noshape_ui::role::text_faint())),
             });
         // The arrow: white, outlined on its two slanted sides, over the box's bottom edge.
         let tip = canvas(

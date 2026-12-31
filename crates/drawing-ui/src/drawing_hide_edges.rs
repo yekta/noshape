@@ -6,7 +6,6 @@
 //! (black). ✓ applies, ✕ / Esc cancels.
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
@@ -77,7 +76,6 @@ impl DrawingEditor {
 
     pub fn render_hide_edges(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         self.hide_edges.as_ref()?;
-        let pal = p();
         Some(
             v_flex()
                 .id("dr-hide-edges")
@@ -86,7 +84,7 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .map(|d| noshape_ui::padded(d, 260., 10.))
                 .pb(noshape_ui::spaced(8.))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
                 .map(noshape_ui::page_dialog)
                 .text_color(noshape_ui::role::text_primary())
@@ -97,7 +95,7 @@ impl DrawingEditor {
                     noshape_ui::padded_header(noshape_ui::drawing_bar(28., 10.), 10.)
                         .child(noshape_ui::drawing_title("Show/hide edges"))
                         .child(div().id("he-ok").map(|d| noshape_ui::drawing_apply(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_hide_edges(true, cx))))
-                        .child(div().id("he-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., pal.cancel))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_hide_edges(false, cx)))),
+                        .child(div().id("he-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., noshape_ui::role::danger_fill()))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_hide_edges(false, cx)))),
                 )
                 .child(div().mx(noshape_ui::text_inset()).px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).child("Select edges in a view to show/hide"))
                 .into_any_element(),

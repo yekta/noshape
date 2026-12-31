@@ -337,7 +337,7 @@ fn the_focused_cells_column_header_turns_grey(cx: &mut TestAppContext) {
     keys(cx, window, &["escape", "left"]);
     assert_eq!(active(cx), Some(1), "the left arrow: the Variable type header");
     if noshape_ui_test_support::in_classic(module_path!(), "the_focused_cells_column_header_turns_grey", crate::theme::set_dark) {
-        assert_eq!(crate::theme::p().table_header_focus, gpui_kit::rgb(0xd7d7d7), "live's grey");
+        assert_eq!(noshape_ui::role::surface_table_head_on(), gpui_kit::rgb(0xd7d7d7), "live's grey");
     }
 }
 

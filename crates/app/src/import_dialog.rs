@@ -24,7 +24,6 @@
 
 use crate::doc_model::{DocEvent, DocModel};
 use crate::os_ui as os;
-use crate::theme::p;
 use gpui_kit::component::{WindowExt as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -152,7 +151,6 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
     let unit = noshape_ops::import::ImportChoice::defaults(&paths).unit;
     let choice = Rc::new(Cell::new(Choice { appearances: true, unit, ..Default::default() }));
     window.open_dialog(cx, move |dialog, window, cx| {
-        let pal = p();
         let c = choice.get();
         // The new look's check boxes have their names in plain text, as every other dialog's.
         let label_weight = if noshape_ui::floating() { noshape_ui::regular() } else { noshape_ui::semibold() };
@@ -181,8 +179,8 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                 .map(|d| noshape_ui::page_tile(d, selected))
                 .cursor_pointer()
                 .child(picture)
-                .child(div().px(noshape_ui::spaced(4.)).text_center().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(title))
-                .children(note.map(|n| div().debug_selector(move || format!("{id}-note")).when(noshape_ui::floating(), |d| d.px(px(noshape_ui::t().space.md))).text_center().text_size(noshape_ui::text_step(10.)).text_color(pal.text).child(n)))
+                .child(div().px(noshape_ui::spaced(4.)).text_center().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child(title))
+                .children(note.map(|n| div().debug_selector(move || format!("{id}-note")).when(noshape_ui::floating(), |d| d.px(px(noshape_ui::t().space.md))).text_center().text_size(noshape_ui::text_step(10.)).text_color(noshape_ui::role::text_primary()).child(n)))
                 .on_click(move |_, window, _| {
                     choice.set(Choice { combine, split, ..choice.get() });
                     window.refresh();
@@ -222,8 +220,8 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                         .text_size(noshape_ui::text_step(14.))
                         .line_height(noshape_ui::text_line(21.))
                         .whitespace_nowrap()
-                        .when(!bold.is_empty(), |d| d.child(div().font_weight(label_weight).text_color(pal.text).child(bold)))
-                        .when(!grey.is_empty(), |d| d.child(div().when(noshape_ui::floating() && beside, |d| d.ml(px(noshape_ui::t().space.xs))).text_color(pal.text_muted).child(grey)))
+                        .when(!bold.is_empty(), |d| d.child(div().font_weight(label_weight).text_color(noshape_ui::role::text_primary()).child(bold)))
+                        .when(!grey.is_empty(), |d| d.child(div().when(noshape_ui::floating() && beside, |d| d.ml(px(noshape_ui::t().space.xs))).text_color(noshape_ui::role::text_secondary()).child(grey)))
                 };
                 v_flex()
                     .flex_1()
@@ -318,7 +316,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                         let ch = choice.clone();
                         os::note_modal_select("Units", MESH_UNITS.get(c.unit).map_or("", |(n, _)| n));
                         d.child(
-                            v_flex().gap(noshape_ui::between(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Units")).child(noshape_app_core::ui_script::mark(div().w(noshape_ui::text_width(212.)), || "dropdown:Units".into()).child(crate::os_ui::select_field(
+                            v_flex().gap(noshape_ui::between(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child("Units")).child(noshape_app_core::ui_script::mark(div().w(noshape_ui::text_width(212.)), || "dropdown:Units".into()).child(crate::os_ui::select_field(
                                 "imp-units",
                                 MESH_UNITS.iter().map(|(n, _)| n.to_string()).collect(),
                                 c.unit,

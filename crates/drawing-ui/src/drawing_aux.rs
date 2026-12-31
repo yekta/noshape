@@ -5,7 +5,6 @@
 //! follows the cursor along the fold direction; a click places it.
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -98,7 +97,6 @@ impl DrawingEditor {
     /// the chip "Edge ×", Show view reference indicator), with ✓ and ✕.
     pub fn render_aux_edit(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (_, d) = self.aux_edit.as_ref()?;
-        let pal = p();
         let (mode, reverse, show, picked) = (d.mode, d.reverse, d.show_ref, d.anchor.is_some());
         let field_text = match mode {
             1 => "Select a sketch line or centerline",
@@ -125,8 +123,8 @@ impl DrawingEditor {
                 .text_size(noshape_ui::text_step(13.33))
                 .cursor_pointer()
                 .border_b_1()
-                .when(on, |d| d.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(noshape_ui::medium()))
-                .when(!on, |d| d.border_color(noshape_ui::role::border_divider()).text_color(pal.text))
+                .when(on, |d| d.border_b_2().border_color(noshape_ui::role::accent_fill()).text_color(noshape_ui::role::text_emphasis()).font_weight(noshape_ui::medium()))
+                .when(!on, |d| d.border_color(noshape_ui::role::border_divider()).text_color(noshape_ui::role::text_primary()))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -142,10 +140,10 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::drawing_room(d, 240., 3.))
                 .map(noshape_ui::drawing_card)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -161,7 +159,7 @@ impl DrawingEditor {
                 .child(
                     v_flex()
                         .p(noshape_ui::spaced(3.))
-                        .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::spaced(1.)).border_b_1().border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).appearance(false).small().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).pl(noshape_ui::typed_side(3.)))))
+                        .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::spaced(1.)).border_b_1().border_color(noshape_ui::role::accent_fill()).map(noshape_ui::input_box).child(Input::new(&d.label).appearance(false).small().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).pl(noshape_ui::typed_side(3.)))))
                         .child(h_flex().mt(noshape_ui::spaced(3.)).map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("auxe-normal", "Normal", 0, cx)).child(tab("auxe-inline", "In line", 1, cx)).child(tab("auxe-axis", "Axis", 2, cx)))
                         .child(
                             h_flex()
@@ -177,7 +175,7 @@ impl DrawingEditor {
                                         .items_center()
                                         .text_size(noshape_ui::text_step(12.))
                                         .border_1()
-                                        .border_color(if picked { noshape_ui::role::border_frame() } else { pal.accent })
+                                        .border_color(if picked { noshape_ui::role::border_frame() } else { noshape_ui::role::accent_fill() })
                                         .when(!picked, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::pane_picks(d, !picked))
                                         .child(field_text),
                                 )
@@ -238,7 +236,6 @@ impl DrawingEditor {
 
     pub fn render_aux_dlg(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.aux_dlg.as_ref()?;
-        let pal = p();
         let (mode, reverse, show) = (d.mode, d.reverse, d.show_ref);
         let tab = |id: &'static str, label: &'static str, m: u8, cx: &mut Context<Self>| {
             let on = mode == m;
@@ -252,8 +249,8 @@ impl DrawingEditor {
                 .text_size(noshape_ui::text_step(13.33))
                 .cursor_pointer()
                 .border_b_1()
-                .when(on, |d| d.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(noshape_ui::medium()))
-                .when(!on, |d| d.border_color(noshape_ui::role::border_divider()).text_color(pal.text))
+                .when(on, |d| d.border_b_2().border_color(noshape_ui::role::accent_fill()).text_color(noshape_ui::role::text_emphasis()).font_weight(noshape_ui::medium()))
+                .when(!on, |d| d.border_color(noshape_ui::role::border_divider()).text_color(noshape_ui::role::text_primary()))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -288,10 +285,10 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::drawing_room(d, 240., 3.))
                 .map(noshape_ui::drawing_card)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -309,7 +306,7 @@ impl DrawingEditor {
                 .child(
                     v_flex()
                         .p(noshape_ui::spaced(3.))
-                        .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::spaced(1.)).border_b_1().border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&d.label).appearance(false).small().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).pl(noshape_ui::typed_side(3.)))))
+                        .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::spaced(1.)).border_b_1().border_color(noshape_ui::role::accent_fill()).map(noshape_ui::input_box).child(Input::new(&d.label).appearance(false).small().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).pl(noshape_ui::typed_side(3.)))))
                         .child(h_flex().mt(noshape_ui::spaced(3.)).map(|d| noshape_ui::tabs_at(d, 0.)).child(tab("aux-normal", "Normal", 0, cx)).child(tab("aux-inline", "In line", 1, cx)).child(tab("aux-axis", "Axis", 2, cx)))
                         .child(
                             h_flex()
@@ -325,7 +322,7 @@ impl DrawingEditor {
                                         .items_center()
                                         .text_size(noshape_ui::text_step(12.))
                                         .border_1()
-                                        .border_color(if picked { noshape_ui::role::border_frame() } else { pal.accent })
+                                        .border_color(if picked { noshape_ui::role::border_frame() } else { noshape_ui::role::accent_fill() })
                                         .when(!picked, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::pane_picks(d, !picked))
                                         .child(field_text),
                                 )

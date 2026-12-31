@@ -5,7 +5,6 @@
 //! Remove (all) inspection item(s), and the "Inspection list" CSV.
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputState};
 use crate::os_ui::OsDropdownExt as _;
@@ -299,7 +298,6 @@ impl DrawingEditor {
 
     pub fn render_inspection_dlg(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.inspection.as_ref()?;
-        let pal = p();
         let (automatic, scope) = (d.automatic, d.scope);
         let reorder = d.reorder.clone();
         let edit = d.edit.as_ref().map(|e| e.1.clone());
@@ -319,8 +317,8 @@ impl DrawingEditor {
                 .text_size(noshape_ui::text_step(13.33))
                 .cursor_pointer()
                 .border_b_1()
-                .when(on, |e| e.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(noshape_ui::medium()))
-                .when(!on, |e| e.border_color(noshape_ui::role::border_divider()).text_color(pal.text))
+                .when(on, |e| e.border_b_2().border_color(noshape_ui::role::accent_fill()).text_color(noshape_ui::role::text_emphasis()).font_weight(noshape_ui::medium()))
+                .when(!on, |e| e.border_color(noshape_ui::role::border_divider()).text_color(noshape_ui::role::text_primary()))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -503,10 +501,10 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::drawing_room(d, if noshape_ui::floating() { 456. } else { 420. }, 3.))
                 .map(noshape_ui::drawing_card)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())

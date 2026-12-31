@@ -18,7 +18,6 @@
 //! The state is per document window (a global keyed by the DocModel).
 
 use crate::doc_model::DocModel;
-use crate::theme::p;
 use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -383,7 +382,6 @@ pub fn content_override(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<
 /// toolbar row (live 953: 372 px, white, `#ccc` border, rounded below).
 pub fn render_bar(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
     let s = session(doc, cx)?;
-    let pal = p();
     let word = |t: String, c: Rgba| div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(c).when(noshape_ui::floating(), |d| d.flex_none()).child(t);
     // The names are links (live dom ui2-compare: "Go to 'Main'").
     let link = |id: &'static str, t: String, side: Side, own: Rgba| {
@@ -429,7 +427,7 @@ pub fn render_bar(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
                     .text_size(noshape_ui::text_step(13.))
                     .text_color(noshape_ui::role::text_on_accent())
                     .cursor_pointer()
-                    .map(|d| noshape_ui::page_primary(d, true, Some(p().accent_hover.into())))
+                    .map(|d| noshape_ui::page_primary(d, true, Some(noshape_ui::role::action_hover().into())))
                     .child("Reverse compare")
                     .on_click(move |_, _, cx| reverse(&d, cx)),
             )
@@ -442,7 +440,7 @@ pub fn render_bar(doc: &Entity<DocModel>, cx: &App) -> Option<AnyElement> {
                     .flex_none()
                     .cursor_pointer()
                     .map(noshape_ui::close_box)
-                    .text_color(pal.text_muted)
+                    .text_color(noshape_ui::role::text_secondary())
                     .child(crate::assets::icon("help-filled", 22., cx))
                     .on_click(|_, _, cx| noshape_app_core::help::open("Compare", cx)),
             )
@@ -563,7 +561,6 @@ pub fn ui_state(doc: &Entity<DocModel>, tab: Option<TabId>, cx: &App) -> Option<
 /// feature list. `tab` must be a Part Studio on both sides.
 pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyElement> {
     let s = session(doc, cx)?;
-    let pal = p();
     let target = target_document(doc, cx)?;
     let (Some(TabContent::PartStudio(a)), Some(TabContent::PartStudio(b))) = (s.base.tab(tab).map(|t| &t.content), target.tab(tab).map(|t| &t.content)) else { return None };
     // Each side in its chosen configuration.
@@ -613,7 +610,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
             // The base row points the way it moved, the target row back.
             let moved_glyph = r.moved.map(|m| if m.down == m.at_base { GLYPH_MOVED_DOWN } else { GLYPH_MOVED_UP });
             // Live cp-922: base icon at x 6, "≠" centred at 181, target icon at 204.
-            let (ink, faint) = if noshape_ui::floating() { (pal.text, pal.text_muted) } else { (noshape_ui::role::text_strong(), noshape_ui::role::border_control()) };
+            let (ink, faint) = if noshape_ui::floating() { (noshape_ui::role::text_primary(), noshape_ui::role::text_secondary()) } else { (noshape_ui::role::text_strong(), noshape_ui::role::border_control()) };
             let name = |show: bool, w: Option<f32>| {
                 let c = h_flex().gap(px(noshape_ui::icon_gap(4.))).min_w_0();
                 let c = match w {
@@ -640,7 +637,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                 .when(!noshape_ui::floating(), |d| d.border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_rule())))
                 .text_size(noshape_ui::text_step(13.))
                 .cursor_pointer()
-                .map(|d| noshape_ui::pane_line(d, on, true, [noshape_ui::role::compare_base_row(), pal.panel_hover]))
+                .map(|d| noshape_ui::pane_line(d, on, true, [noshape_ui::role::compare_base_row(), noshape_ui::role::state_hover()]))
                 .map(noshape_ui::side_line)
                 .child(name(in_base, Some(BASE_W)))
                 .child(
@@ -680,7 +677,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
         })
         .collect();
     let params: AnyElement = match &selected {
-        None => noshape_ui::empty_line(div().pt(noshape_ui::room(12.)).w_full().flex().justify_center().text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(pal.text)).child("Select a feature to compare its parameters.").into_any_element(),
+        None => noshape_ui::empty_line(div().pt(noshape_ui::room(12.)).w_full().flex().justify_center().text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary())).child("Select a feature to compare its parameters.").into_any_element(),
         // Two read-only feature dialogs side by side, base | target (live cp-921).
         Some(f) => h_flex()
             .items_start()
@@ -715,7 +712,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
                     .child(side(s.target_label.clone(), noshape_ui::role::danger_fill(), units_label(&s.target))),
             )
             .children(config_section(doc, a, b, s))
-            .child(div().px(noshape_ui::side_text(4.)).pt(noshape_ui::room(10.)).pb(noshape_ui::room(4.)).text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Features"))
+            .child(div().px(noshape_ui::side_text(4.)).pt(noshape_ui::room(10.)).pb(noshape_ui::room(4.)).text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child("Features"))
             .child(div().id("compare-features").flex_1().min_h_0().overflow_y_scroll().child(v_flex().children(feature_rows)))
             .child(only_differences(doc, only))
             .child(div().id("compare-params").h(noshape_ui::text_line(460.)).when(noshape_ui::floating(), |d| d.max_h(relative(0.5))).flex_none().overflow_y_scroll().child(params))
@@ -747,7 +744,7 @@ fn only_differences(doc: &Entity<DocModel>, only: bool) -> AnyElement {
         .border_color(noshape_ui::rule(noshape_ui::role::border_field()))
         .cursor_pointer()
         .text_size(noshape_ui::text_step(13.33))
-        .text_color(p().text)
+        .text_color(noshape_ui::role::text_primary())
         .child(
             div()
                 .size(noshape_ui::text_width(13.))
@@ -773,7 +770,7 @@ fn config_section(doc: &Entity<DocModel>, a: &noshape_model::partstudio::PartStu
     if a.configuration.inputs.is_empty() && b.configuration.inputs.is_empty() {
         return None;
     }
-    let (pal, new) = (p(), noshape_ui::floating());
+    let new = noshape_ui::floating();
     let column = |ps: &noshape_model::partstudio::PartStudio, values: &noshape_model::configuration::ConfigValues, base: bool| {
         let mut col = if new { compare_side(base).gap(px(noshape_ui::row_gap(2.))) } else { v_flex().w(noshape_ui::text_width(190.)).gap(noshape_ui::room(2.)) };
         for input in &ps.configuration.inputs {
@@ -810,7 +807,7 @@ fn config_section(doc: &Entity<DocModel>, a: &noshape_model::partstudio::PartStu
                     .border_color(noshape_ui::role::border_field())
                     .cursor_pointer()
                     .text_size(noshape_ui::text_step(13.))
-                    .text_color(pal.text)
+                    .text_color(noshape_ui::role::text_primary())
                     .map(|d| noshape_ui::page_select(d, 110., false))
                     .child(div().flex_1().min_w_0().truncate().child(label))
                     .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 7., noshape_ui::role::text_secondary()))
@@ -824,7 +821,7 @@ fn config_section(doc: &Entity<DocModel>, a: &noshape_model::partstudio::PartStu
                     .joined()
                     .gap(noshape_ui::room(6.))
                     .text_size(noshape_ui::text_step(12.))
-                    .child(div().flex_none().text_color(pal.text_muted).child(name))
+                    .child(div().flex_none().text_color(noshape_ui::role::text_secondary()).child(name))
                     .child(value("value".into()))
                     .on_click(pick)
                     .into_any_element()
@@ -839,7 +836,7 @@ fn config_section(doc: &Entity<DocModel>, a: &noshape_model::partstudio::PartStu
             .border_b_1()
             .border_color(noshape_ui::rule(noshape_ui::role::border_field()))
             .map(noshape_ui::line_under)
-            .child(div().when(new, |d| d.pl(noshape_ui::side_text(0.))).pt(noshape_ui::room(6.)).pb(noshape_ui::room(2.)).text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Configurations"))
+            .child(div().when(new, |d| d.pl(noshape_ui::side_text(0.))).pt(noshape_ui::room(6.)).pb(noshape_ui::room(2.)).text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child("Configurations"))
             .child(h_flex().items_start().map(|d| if new { d.joined() } else { d.gap(noshape_ui::room(7.)) }).child(column(a, &s.base_config, true)).child(column(b, &s.target_config, false)))
             .into_any_element(),
     )
@@ -857,7 +854,6 @@ fn compare_side(base: bool) -> Div {
 /// from the other side has a `#fab601` outline.
 fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
     use noshape_model::compare::ParamShape;
-    let pal = p();
     let new = noshape_ui::floating();
     let wide = |d: Div| if new { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(197.)).flex_none() };
     let side = |p: &noshape_model::compare::ParamCompare| if base { p.base.clone() } else { p.target.clone() };
@@ -872,7 +868,7 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
             .text_center()
             .text_size(noshape_ui::text_step(13.))
             .font_weight(noshape_ui::semibold())
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .child(if base { "Feature does not exist in base." } else { "Feature does not exist in target." })
             .into_any_element();
     };
@@ -945,7 +941,7 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
                         .items_center()
                         .justify_center()
                         .text_size(noshape_ui::text_step(12.))
-                        .text_color(pal.text)
+                        .text_color(noshape_ui::role::text_primary())
                         .when(on, |d| d.font_weight(noshape_ui::semibold()).child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(if changed { noshape_ui::role::border_editing() } else { noshape_ui::role::text_hint() })))
                         .when(!on, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle())))
                         .child(o.clone())
@@ -960,7 +956,7 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
                     .px(noshape_ui::spaced(6.))
                     .gap(noshape_ui::spaced(6.))
                     .text_size(noshape_ui::text_step(13.33))
-                    .text_color(pal.text)
+                    .text_color(noshape_ui::role::text_primary())
                     .child(
                         div()
                             .size(noshape_ui::text_width(13.))
@@ -979,13 +975,13 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
                 .px(noshape_ui::room(6.))
                 .justify_between()
                 .text_size(noshape_ui::text_step(14.))
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .child(div().min_w_0().truncate().child(p.label.clone()))
                 .child(boxed(noshape_units::localize(&v), Some(100.), changed).justify_end())
                 .into_any_element(),
         })
     });
-    let head = div().h(noshape_ui::lg(35.)).flex().items_center().text_size(noshape_ui::name_size(15.)).text_color(pal.text);
+    let head = div().h(noshape_ui::lg(35.)).flex().items_center().text_size(noshape_ui::name_size(15.)).text_color(noshape_ui::role::text_primary());
     let line = noshape_ui::rule(noshape_ui::role::border_subtle());
     let head = if new {
         let inset = noshape_ui::text_inset();

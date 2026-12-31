@@ -4,7 +4,6 @@
 //! it, Backspace clears it, Tab goes to the next; a calendar button. Its value is a whole date and time or nothing;
 //! partly filled, it shows pink.
 
-use crate::theme::p;
 use chrono::{Datelike as _, NaiveDate, NaiveDateTime, NaiveTime};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -221,7 +220,6 @@ impl DateTimeField {
     }
 
     fn render_calendar(&self, (year, month): (i32, u32), cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let first = NaiveDate::from_ymd_opt(year, month, 1).unwrap_or_default();
         let lead = first.weekday().num_days_from_sunday() as i64;
         let shift = |y: i32, m: u32, by: i32| {
@@ -242,7 +240,7 @@ impl DateTimeField {
                 cx.notify();
             }))
         };
-        let mut grid = v_flex().gap(noshape_ui::between(2.)).child(h_flex().children(["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(|d| div().w(noshape_ui::length::slot_lg()).text_center().text_color(pal.text_muted).child(d))));
+        let mut grid = v_flex().gap(noshape_ui::between(2.)).child(h_flex().children(["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(|d| div().w(noshape_ui::length::slot_lg()).text_center().text_color(noshape_ui::role::text_secondary()).child(d))));
         let chosen = match self.s.seg {
             [Some(m), Some(d), Some(y), ..] => NaiveDate::from_ymd_opt(y as i32, m, d),
             _ => None,
@@ -262,10 +260,10 @@ impl DateTimeField {
                         .justify_center()
                         .rounded(px(noshape_ui::t().radius.control)).map(|d| noshape_ui::icon_square(d, 28., 24.))
                         .cursor_pointer()
-                        .when(!inside, |d| d.text_color(pal.text_muted))
-                        .when(chosen == Some(date), |d| d.bg(pal.accent).text_color(noshape_ui::on_accent(noshape_ui::role::surface_panel())))
+                        .when(!inside, |d| d.text_color(noshape_ui::role::text_secondary()))
+                        .when(chosen == Some(date), |d| d.bg(noshape_ui::role::accent_fill()).text_color(noshape_ui::on_accent(noshape_ui::role::surface_panel())))
                         .map(noshape_ui::apart_both)
-                        .hover(|d| d.bg(pal.row_hover))
+                        .hover(|d| d.bg(noshape_ui::role::row_hover()))
                         .child(date.day().to_string())
                         .on_click(cx.listener(move |t, _: &ClickEvent, _, cx| t.pick_day(date, cx))),
                 );
@@ -284,7 +282,7 @@ impl DateTimeField {
             .shadow(noshape_ui::popup_shadow(4., 10., 0.2))
             .map(noshape_ui::page_popover)
             .text_size(noshape_ui::text_step(12.))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .on_mouse_down_out(cx.listener(|t, _: &MouseDownEvent, _, cx| {
                 t.calendar = None;
                 cx.notify();
@@ -297,7 +295,6 @@ impl DateTimeField {
 
 impl Render for DateTimeField {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let focused = self.focus.is_focused(window);
         if !focused {
             self.s.typed.clear();
@@ -322,14 +319,14 @@ impl Render for DateTimeField {
                         .id(SharedString::from(format!("dtf-seg-{i}")))
                         .rounded(noshape_ui::mark_corner(2.))
                         .when(on, |d| d.bg(noshape_ui::role::field_part()).text_color(noshape_ui::on_accent(noshape_ui::role::surface_panel())))
-                        .when(!on && self.s.seg[i].is_none(), |d| d.text_color(pal.text_muted))
+                        .when(!on && self.s.seg[i].is_none(), |d| d.text_color(noshape_ui::role::text_secondary()))
                         .child(shown)
                         .on_mouse_down(MouseButton::Left, cx.listener(move |t, _: &MouseDownEvent, window, cx| {
                             cx.stop_propagation();
                             t.select(i, window, cx);
                         })),
                 )
-                .when(!sep.is_empty(), |d| d.child(div().text_color(pal.text_muted).child(*sep)));
+                .when(!sep.is_empty(), |d| d.child(div().text_color(noshape_ui::role::text_secondary()).child(*sep)));
         }
         let calendar = self.calendar.map(|m| self.render_calendar(m, cx));
         h_flex()

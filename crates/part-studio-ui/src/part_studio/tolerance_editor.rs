@@ -3,7 +3,6 @@
 use super::PartStudioView;
 use crate::os_menu::OsMenuItem;
 use crate::quantity_field::{QuantityEvent, QuantityInput, QuantitySpec};
-use crate::theme::p;
 use crate::ui::user_text;
 use gpui_kit::component::button::Button;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
@@ -207,7 +206,7 @@ impl PartStudioView {
         }
         let button = div().id("dtol-edit").debug_selector(|| "dtol-edit".into()).size(noshape_ui::md(26.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).cursor_pointer();
         let button = button
-            .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(p().row_hover)))
+            .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(noshape_ui::role::row_hover())))
             .map(noshape_ui::quiet_icon)
             .map(|d| crate::ui_script::mark(d, || "button:Edit default tolerances".into()))
             .child(crate::assets::icon("edit-pencil", 16., cx))
@@ -448,7 +447,7 @@ impl PartStudioView {
             let on = l.symmetrical;
             let name = format!("dtol-both-{id}-{i}");
             let button = div().id(SharedString::from(name.clone())).debug_selector(move || name).size(noshape_ui::md(26.)).flex_none().flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).cursor_pointer();
-            noshape_ui::pane_toggle(button.when(on, |d| d.bg(p().accent_soft)), on)
+            noshape_ui::pane_toggle(button.when(on, |d| d.bg(noshape_ui::role::state_selected())), on)
                 .child(text(div()).child(if on { "±" } else { "+/-" }))
                 .tooltip(crate::ui::tooltip(if on { "Change to asymmetrical" } else { "Change to symmetrical" }))
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.toggle_symmetrical(id, i, window, cx)))
@@ -489,7 +488,7 @@ impl PartStudioView {
             Some(_) => {
                 let single = row.lines.len() < 2;
                 let rows = row.lines.iter().enumerate().map(|(i, l)| {
-                    let remove = x_cell(format!("dtol-range-{id}-{i}"), noshape_ui::md(24.)).w(noshape_ui::sm(24.)).map(noshape_ui::quiet_box).map(|d| if noshape_ui::floating() { d.child(crate::ui::glyph("ui-clear", 8., p().icon_tertiary)) } else { d.child("×") }).tooltip(crate::ui::tooltip("Remove")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    let remove = x_cell(format!("dtol-range-{id}-{i}"), noshape_ui::md(24.)).w(noshape_ui::sm(24.)).map(noshape_ui::quiet_box).map(|d| if noshape_ui::floating() { d.child(crate::ui::glyph("ui-clear", 8., noshape_ui::role::icon_faint())) } else { d.child("×") }).tooltip(crate::ui::tooltip("Remove")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(row) = this.ui.insp.editor.as_mut().and_then(|e| e.row(id)).filter(|r| i < r.lines.len()) {
                             row.lines.remove(i);
                         }

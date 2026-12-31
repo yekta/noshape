@@ -8,7 +8,6 @@
 
 use crate::os_ui as os;
 use crate::preferences_window::PreferencesView;
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{Disableable as _, WindowExt as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -61,13 +60,12 @@ impl RevisionToolsView {
     fn confirm_reset(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let view = cx.entity();
         window.open_dialog(cx, move |dialog, _, cx| {
-            let pal = p();
             let view = view.clone();
             os::modal_doc_page(dialog, "Reset part number type", 590.)
                 .child(
                     os::modal_body()
                         .child(crate::ui::alert(crate::ui::AlertKind::Warning).py(noshape_ui::room(12.)).text_size(noshape_ui::text_step(14.)).child(crate::assets::icon("warning", 18., cx)).child("This action cannot be undone."))
-                        .child(div().map(noshape_ui::bare_text).pt(noshape_ui::room(6.)).text_color(pal.text).child("All earlier revisions become obsolete and can be released again. You can still see their history.")),
+                        .child(div().map(noshape_ui::bare_text).pt(noshape_ui::room(6.)).text_color(noshape_ui::role::text_primary()).child("All earlier revisions become obsolete and can be released again. You can still see their history.")),
                 )
                 .footer(os::modal_footer().child(os::modal_ok(os::danger_button("ok", "Reset part number type", cx))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
                 .on_ok(move |_, _, cx| {
@@ -101,8 +99,7 @@ const COLS: [(&str, f32); 9] = [("Part number", 110.), ("Type", 52.), ("Revision
 
 impl Render for RevisionToolsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
-        let label = |t: &'static str| div().pt(noshape_ui::room(16.)).pb(noshape_ui::room(6.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(t);
+        let label = |t: &'static str| div().pt(noshape_ui::room(16.)).pb(noshape_ui::room(6.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child(t);
         let can_find = self.kind.is_some() && !self.part_number.read(cx).value().trim().is_empty();
         let kinds: Vec<String> = std::iter::once(String::new()).chain(KINDS.iter().map(|k| kind_label(*k).to_string())).collect();
         let view = cx.entity();
@@ -112,7 +109,7 @@ impl Render for RevisionToolsView {
                 cx.notify();
             })
         });
-        let bullet = |t: &'static str| h_flex().pl(noshape_ui::room(18.)).gap(noshape_ui::room(10.)).child(div().size(noshape_ui::dot(5.)).rounded(noshape_ui::round()).bg(pal.text)).child(t);
+        let bullet = |t: &'static str| h_flex().pl(noshape_ui::room(18.)).gap(noshape_ui::room(10.)).child(div().size(noshape_ui::dot(5.)).rounded(noshape_ui::round()).bg(noshape_ui::role::text_primary())).child(t);
         // A part number with no revisions: no table, no message, no Reset button (live revtools-1121).
         let table = self.found.as_ref().filter(|(_, _, rows)| !rows.is_empty()).map(|(number, kind, rows)| {
             let cell = |w: f32, t: SharedString| div().w(px(w)).flex_none().px(noshape_ui::room(6.)).truncate().child(t);
@@ -137,7 +134,7 @@ impl Render for RevisionToolsView {
             v_flex()
                 .mt(noshape_ui::spaced(36.))
                 .text_size(noshape_ui::text_step(14.))
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .child(header)
                 .children(body)
                 .child(
@@ -158,7 +155,7 @@ impl Render for RevisionToolsView {
                     v_flex()
                         .pl(noshape_ui::room(15.))
                         .text_size(noshape_ui::text_step(14.))
-                        .text_color(pal.text)
+                        .text_color(noshape_ui::role::text_primary())
                         .child(div().pt(noshape_ui::room(10.)).child("A part number belongs to one type of object. Resetting that type:"))
                         .child(bullet("Makes all earlier revisions with the old type obsolete"))
                         .child(bullet("Lets you release the part number again with another type"))

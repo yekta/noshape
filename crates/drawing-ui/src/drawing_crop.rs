@@ -7,7 +7,6 @@
 //! menu › Edit crop reopens the dialog on its crop.
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -209,7 +208,6 @@ impl DrawingEditor {
 
     pub fn render_crop_dlg(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.crop_dlg.as_ref()?;
-        let pal = p();
         let (shape, pending) = (d.shape, d.pending.is_some());
         let mut tools = h_flex().joined().pl(noshape_ui::spaced(4.)).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(3.)).gap(noshape_ui::between(2.));
         for (i, (tip, icon)) in SHAPES.iter().enumerate() {
@@ -301,7 +299,7 @@ impl DrawingEditor {
             field.when(!noshape_ui::floating(), |f| f.py(noshape_ui::spaced(3.))).child(noshape_ui::picks_hint(div()).child("Edit closed profile")).child(
                 h_flex()
                     .h(noshape_ui::md(22.)).map(noshape_ui::pane_pick)
-                    .child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child("Profile"))
+                    .child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child("Profile"))
                     .child(div().id("crop-profile-clear").px(noshape_ui::spaced(4.)).cursor_pointer().text_color(noshape_ui::role::text_hint()).map(|d| noshape_ui::take_out(d, px(noshape_ui::t().space.xs))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.crop_dlg {
                             d.pending = None;
@@ -331,10 +329,10 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::drawing_room(d, 200., 3.))
                 .map(noshape_ui::drawing_card)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())

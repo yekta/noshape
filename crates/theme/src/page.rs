@@ -100,5 +100,5 @@ pub fn page() -> String {
             let _ = writeln!(page, "| `{}` | {}{choices} | {} | {} |", token.key, token.says, value(&light, &token.key), in_dark(&token.key));
         }
     }
-    page + "\n`[bridge]` and `[bridge-hex]` in the shipped files give the last older screens their colours. They follow the keys above by themselves: leave them out.\n"
+    page + "\n`[bridge-hex]` in the shipped files gives the last older screens their colours. It follows the keys above by itself: leave it out.\n"
 }

@@ -9,7 +9,6 @@
 use crate::doc_model::{DocEvent, DocModel};
 use crate::feature_studio::{Notice, studio_notices};
 use crate::os_ui as os;
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -26,7 +25,7 @@ fn edge(own: f32) -> Pixels {
 
 /// The text of a studio that says nothing, and of an empty console.
 fn idle_ink() -> Rgba {
-    if noshape_ui::floating() { p().text_faint } else { noshape_ui::role::border_control() }
+    if noshape_ui::floating() { noshape_ui::role::text_faint() } else { noshape_ui::role::border_control() }
 }
 
 /// A row's room to the card's edges.
@@ -141,7 +140,6 @@ impl FsNoticesPanel {
     /// Studio, std's source ↗, the Part Studio).
     fn monitor_item(&self, id: String, e: noshape_model::custom::run::MonitorEntry, cx: &mut Context<Self>) -> AnyElement {
         use noshape_model::custom::run::StackLink;
-        let pal = p();
         let mark = format!("notice:{}", e.message);
         let open = !self.folded.contains(&id);
         let picked = self.picked.as_deref() == Some(id.as_str());
@@ -154,9 +152,9 @@ impl FsNoticesPanel {
                 .h(noshape_ui::sm(22.))
                 .cursor_pointer()
                 .map(|d| noshape_ui::pane_line(d, picked, true, [noshape_ui::role::typing_notice_on(), noshape_ui::role::surface_quiet()]))
-                .child(div().w(noshape_ui::text_width(38.)).flex_none().pl(noshape_ui::room(23.)).child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 10., pal.text))))
+                .child(div().w(noshape_ui::text_width(38.)).flex_none().pl(noshape_ui::room(23.)).child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 10., noshape_ui::role::text_primary()))))
                 .child(div().w(noshape_ui::length::slot_lg()).flex_none().pl(noshape_ui::room(5.)).child(crate::assets::icon(notice_icon(e.severity == Severity::Error, e.severity == Severity::Info), 16., cx)))
-                .child(div().flex_1().min_w_0().truncate().px(noshape_ui::room(5.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(e.message.clone()))
+                .child(div().flex_1().min_w_0().truncate().px(noshape_ui::room(5.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(e.message.clone()))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if !this.folded.remove(&key) {
                         this.folded.insert(key.clone());
@@ -185,13 +183,13 @@ impl FsNoticesPanel {
                             .w(noshape_ui::text_width(16.))
                             .flex_none()
                             .text_size(noshape_ui::text_step(12.))
-                            .text_color(pal.text_muted)
-                            .child(crate::ui::written_sign("↗", pal.text_muted))
+                            .text_color(noshape_ui::role::text_secondary())
+                            .child(crate::ui::written_sign("↗", noshape_ui::role::text_secondary()))
                             .tooltip(crate::ui::tooltip("Definition is in a linked reference external to this workspace")),
                     )
                 })
                 .child(div().min_w(noshape_ui::text_width(45.)).flex_none().px(noshape_ui::room(5.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_quiet()).child(pos))
-                .child(div().px(noshape_ui::room(5.)).text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::light()).text_color(pal.text).child(place))
+                .child(div().px(noshape_ui::room(5.)).text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::light()).text_color(noshape_ui::role::text_primary()).child(place))
                 .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| match &link {
                     StackLink::Studio(t, line, col) => cx.emit(FsNoticesEvent::Goto(*t, *line, *col)),
                     StackLink::Std(m, line, col) => cx.emit(FsNoticesEvent::OpenStd(m.clone(), *line, *col)),
@@ -204,7 +202,6 @@ impl FsNoticesPanel {
     }
 
     fn header(&self, id: TabId, icon: &'static str, name: String, gray: bool, monitor: bool, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let open = !self.collapsed.contains(&id);
         let text = if gray { idle_ink() } else { noshape_ui::role::text_secondary() };
         let doc = self.doc.clone();
@@ -232,7 +229,7 @@ impl FsNoticesPanel {
                         .joined()
                         .gap(px(noshape_ui::icon_gap(5.)))
                         .rounded(px(noshape_ui::t().radius.control))
-                        .hover(|d| d.bg(noshape_ui::pointed(pal.border)))
+                        .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::border_subtle())))
                         .child(os::page_icon(os::GLYPH_PULSE, 20., noshape_ui::role::text_secondary(), cx))
                         .child(os::opens_menu(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_secondary()).child("Monitor"), noshape_ui::icon_gap(5.), os::menu_caret(noshape_ui::role::accent_fill())))
                         // Live 2361: a dropdown of Monitor and Profile for this studio.
@@ -340,7 +337,6 @@ impl FsNoticesPanel {
 
 impl Render for FsNoticesPanel {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let filter = NoticeFilter::parse(self.filter.read(cx).value().trim());
         // Monitor output: the filter's words.
         let text_ok = |m: &str| {
@@ -370,16 +366,16 @@ impl Render for FsNoticesPanel {
                             .child(
                                 h_flex()
                                     .h(noshape_ui::xl(44.) / 2.)
-                                    .child(div().w(noshape_ui::text_width(38.)).flex_none().pl(noshape_ui::room(23.)).child(crate::ui::fold_arrow(true, os::glyph(os::GLYPH_CHEVRON_DOWN, 10., pal.text))))
+                                    .child(div().w(noshape_ui::text_width(38.)).flex_none().pl(noshape_ui::room(23.)).child(crate::ui::fold_arrow(true, os::glyph(os::GLYPH_CHEVRON_DOWN, 10., noshape_ui::role::text_primary()))))
                                     .child(div().w(noshape_ui::length::slot_lg()).flex_none().pl(noshape_ui::room(5.)).child(crate::assets::icon(notice_icon(n.error, n.info), 16., cx)))
-                                    .child(div().flex_1().min_w_0().truncate().px(noshape_ui::room(5.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(n.message.clone())),
+                                    .child(div().flex_1().min_w_0().truncate().px(noshape_ui::room(5.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(n.message.clone())),
                             )
                             .child(
                                 h_flex()
                                     .h(noshape_ui::xl(44.) / 2.)
                                     .pl(noshape_ui::spaced(66.))
                                     .child(div().w(noshape_ui::text_width(45.)).flex_none().px(noshape_ui::room(5.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_quiet()).child(format!("{line}:{col}")))
-                                    .child(div().px(noshape_ui::room(5.)).text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::light()).text_color(pal.text).child(crate::ui::user_text(name.clone()))),
+                                    .child(div().px(noshape_ui::room(5.)).text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::light()).text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(name.clone()))),
                             )
                             .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| cx.emit(FsNoticesEvent::Goto(tab, line, col)))),
                     );
@@ -399,7 +395,7 @@ impl Render for FsNoticesPanel {
                     body = body.child(row_room().child(self.monitor_item(format!("fst-{studio}-{i}"), e, cx)));
                 }
                 if !g.output.is_empty() {
-                    body = body.child(v_flex().border_t_1().border_color(noshape_ui::rule(noshape_ui::role::surface_band())).map(noshape_ui::line_over).pl(edge(24.)).pr(edge(4.).max(noshape_ui::spaced(8.))).py(noshape_ui::room(8.)).font_family(noshape_ui::mono("monospace")).text_size(noshape_ui::text_step(13.33)).children(g.output.lines().map(|l| div().whitespace_nowrap().text_color(pal.text).child(l.to_string())).collect::<Vec<_>>()));
+                    body = body.child(v_flex().border_t_1().border_color(noshape_ui::rule(noshape_ui::role::surface_band())).map(noshape_ui::line_over).pl(edge(24.)).pr(edge(4.).max(noshape_ui::spaced(8.))).py(noshape_ui::room(8.)).font_family(noshape_ui::mono("monospace")).text_size(noshape_ui::text_step(13.33)).children(g.output.lines().map(|l| div().whitespace_nowrap().text_color(noshape_ui::role::text_primary()).child(l.to_string())).collect::<Vec<_>>()));
                 }
             }
             sections.push(v_flex().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_band())).map(noshape_ui::line_under).child(head).child(body).into_any_element());
@@ -434,7 +430,7 @@ impl Render for FsNoticesPanel {
                     // Live 75: the console font (`"monospace"` does not resolve here).
                     .font_family(cx.theme().mono_font_family.clone())
                     .text_size(noshape_ui::text_step(13.33))
-                    .children(printed.lines().map(|l| div().whitespace_nowrap().text_color(pal.text).child(l.to_string())).collect::<Vec<_>>())
+                    .children(printed.lines().map(|l| div().whitespace_nowrap().text_color(noshape_ui::role::text_primary()).child(l.to_string())).collect::<Vec<_>>())
                     .child(div().text_color(idle_ink()).child(text))
             });
             sections.push(v_flex().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_band())).map(noshape_ui::line_under).child(head).child(body).children(result).into_any_element());
@@ -460,11 +456,11 @@ impl Render for FsNoticesPanel {
                     .border_b_1()
                     .border_color(noshape_ui::rule(noshape_ui::role::surface_band()))
                     .map(noshape_ui::line_under)
-                    .child(noshape_ui::name_beside(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text), false), noshape_ui::room(6.)).child("FeatureScript notices"))
-                    .child(div().id("fsn-filter").debug_selector(|| "fsn-filter".into()).map(|d| crate::ui_script::mark(d, || "button:Filter FeatureScript notices".into())).size(noshape_ui::item_height(30.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::quiet_box).tooltip(crate::ui::tooltip("Filter FeatureScript notices")).cursor_pointer().child(crate::ui::glyph("filter", 20., pal.text)).on_click(cx.listener(|this, e: &ClickEvent, window, cx| this.open_filter_menu(e.position(), window, cx))))
+                    .child(noshape_ui::name_beside(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()), false), noshape_ui::room(6.)).child("FeatureScript notices"))
+                    .child(div().id("fsn-filter").debug_selector(|| "fsn-filter".into()).map(|d| crate::ui_script::mark(d, || "button:Filter FeatureScript notices".into())).size(noshape_ui::item_height(30.)).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::quiet_box).tooltip(crate::ui::tooltip("Filter FeatureScript notices")).cursor_pointer().child(crate::ui::glyph("filter", 20., noshape_ui::role::text_primary())).on_click(cx.listener(|this, e: &ClickEvent, window, cx| this.open_filter_menu(e.position(), window, cx))))
                     .child(div().w(noshape_ui::text_width(902.)).map(|d| crate::ui_script::mark(d, || "field:Filter notices".into())).child(crate::os_ui::search_field(&self.filter, noshape_ui::page_input(crate::os_ui::input_h(Input::new(&self.filter), noshape_ui::md(30.).into()).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::room(5.)), false), cx)))
                     .child(div().flex_1())
-                    .child(div().id("fsn-close").cursor_pointer().map(noshape_ui::close_box).child(os::glyph(os::GLYPH_CLOSE, 16., pal.text_muted)).on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(FsNoticesEvent::Close)))),
+                    .child(div().id("fsn-close").cursor_pointer().map(noshape_ui::close_box).child(os::glyph(os::GLYPH_CLOSE, 16., noshape_ui::role::text_secondary())).on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(FsNoticesEvent::Close)))),
             )
             .child(v_flex().id("fsn-list").flex_1().min_h_0().overflow_y_scroll().children(sections))
     }

@@ -4,7 +4,6 @@
 //! Reference (+ link to the reference tab).
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use crate::os_ui::OsDropdownExt as _;
@@ -205,7 +204,6 @@ impl DrawingEditor {
         let st = self.sheet_props.as_ref()?;
         let si = st.sheet;
         let sheet = self.drawing.sheets.get(si)?.clone();
-        let pal = p();
         let ed = cx.entity();
         let dropdown = |id: &'static str, current: String, items: Vec<(String, bool, Act)>| {
             let ed = ed.clone();
@@ -239,7 +237,7 @@ impl DrawingEditor {
         let row = |label: &'static str, body: AnyElement, extra: Option<AnyElement>| {
             h_flex()
                 .h(px(noshape_ui::line_row(28.)))
-                .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(85.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(label))
+                .child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(85.)).flex_none().pl(noshape_ui::inset(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(label))
                 .child(div().flex_1().min_w_0().child(body))
                 .child(div().w(noshape_ui::md(26.)).ml(px(noshape_ui::padded_side(2., noshape_ui::t().space.xs))).flex_none().children(extra))
         };
@@ -267,7 +265,7 @@ impl DrawingEditor {
             }
             menu
         }).when(noshape_ui::floating(), |b| b.mr(px(-noshape_ui::t().space.xxs)));
-        let scale_field = h_flex().border_b_1().border_color(pal.accent).map(noshape_ui::combo_box).map(noshape_ui::line_height).child(div().flex_1().child(Input::new(&st.scale).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).appearance(false).small())).child(scale_menu).into_any_element();
+        let scale_field = h_flex().border_b_1().border_color(noshape_ui::role::accent_fill()).map(noshape_ui::combo_box).map(noshape_ui::line_height).child(div().flex_1().child(Input::new(&st.scale).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).appearance(false).small())).child(scale_menu).into_any_element();
         // Format: "Custom" (DWTs come from the picker button); a picked DWT
         // lists {the DWT, Custom} and Custom detaches it (live z2, 2084).
         let noop: Act = std::rc::Rc::new(|_: &mut DrawingEditor, _: &mut Window, _: &mut Context<DrawingEditor>| {});
@@ -464,10 +462,10 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::drawing_room(d, 299., 3.))
                 .map(noshape_ui::drawing_card)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())

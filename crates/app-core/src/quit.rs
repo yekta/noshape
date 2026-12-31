@@ -88,7 +88,7 @@ pub fn when_stored(cx: &mut App, then: impl FnOnce(&mut App) + 'static) {
 /// While a quit waits: "Saving…" over a window, which takes no more clicks.
 pub fn waiting(cx: &App) -> Option<Div> {
     cx.try_global::<Quit>().filter(|q| q.then.is_some())?;
-    let row = div().flex().items_center().gap(noshape_ui::between(7.)).px(noshape_ui::spaced(12.)).py(noshape_ui::spaced(8.)).bg(crate::theme::p().dialog_bg);
+    let row = div().flex().items_center().gap(noshape_ui::between(7.)).px(noshape_ui::spaced(12.)).py(noshape_ui::spaced(8.)).bg(noshape_ui::role::form_fill());
     let note = noshape_ui::progress_note(row).child(noshape_ui::spinner(noshape_ui::t().progress.small)).child("Saving…");
     Some(div().absolute().inset_0().flex().items_center().justify_center().occlude().debug_selector(|| "quit-waits".into()).child(note))
 }

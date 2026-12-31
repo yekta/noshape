@@ -15,7 +15,6 @@
 //! The host keeps one `OsSelect` per field, calls [`OsSelect::set_items`] when
 //! rendering and listens for [`OsSelectEvent::Picked`].
 
-use crate::theme::p;
 use gpui_kit::component::ActiveTheme as _;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{h_flex, scroll::ScrollableElement as _, v_flex};
@@ -280,7 +279,6 @@ impl OsSelect {
     }
 
     fn render_closed(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let found = self.items.iter().find(|(id, _)| *id == self.current).map(|(_, l)| l.clone());
         let missing = found.is_none().then(|| self.missing.clone()).flatten();
         let label = found.or_else(|| missing.clone()).unwrap_or_default();
@@ -319,9 +317,9 @@ impl OsSelect {
         let shown = label.to_string();
         noshape_ui::on_tint(self.tinted, || noshape_ui::dropdown_box(crate::ui_script::mark_first(el, || format!("dropdown:{shown}")), self.height, focused, false, self.hover_underline))
             .cursor_pointer()
-            .child(div().flex_1().min_w_0().text_size(px(noshape_ui::t().font.size.body)).text_color(if missing.is_some() { pal.error } else { pal.text }).when(missing.is_some(), |d| d.italic()).truncate().map(|d| if self.translated { d.child(crate::ui::user_text(label)) } else { d.child(label) }))
+            .child(div().flex_1().min_w_0().text_size(px(noshape_ui::t().font.size.body)).text_color(if missing.is_some() { noshape_ui::role::form_error() } else { noshape_ui::role::text_primary() }).when(missing.is_some(), |d| d.italic()).truncate().map(|d| if self.translated { d.child(crate::ui::user_text(label)) } else { d.child(label) }))
             // Live: the 8x4 bootstrap caret, 6 px from the end.
-            .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
+            .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary()))
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.open(window, cx)))
             .into_any_element()
     }

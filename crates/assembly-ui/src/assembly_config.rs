@@ -337,7 +337,6 @@ impl AssemblyView {
     // ------------------------------------------------------------ panel
 
     fn render_asm_config_empty(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let border = noshape_ui::rule(noshape_ui::role::border_control());
         let view = cx.entity();
         let main = div()
@@ -348,9 +347,9 @@ impl AssemblyView {
             .items_center()
             .gap(px(noshape_ui::icon_gap(6.)))
             .cursor_pointer()
-            .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
+            .map(|d| noshape_ui::pane_half(d, true, noshape_ui::role::state_hover()))
             .child(crate::assets::icon("cfg-filter-list", 20., cx))
-            .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child("Configure Assembly"))
+            .child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child("Configure Assembly"))
             // Live (dom/assembly-panel-configuration).
             .tooltip(crate::ui::tooltip("Add configuration input to create multiple variants of this assembly"))
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.add_asm_config_input("List", window, cx)))
@@ -368,14 +367,14 @@ impl AssemblyView {
             .border_l_1()
             .border_color(border)
             .cursor_pointer()
-            .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
-            .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
+            .map(|d| noshape_ui::pane_half(d, false, noshape_ui::role::state_hover()))
+            .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary()))
             .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::TopLeft, &whole, window, cx))
             .map(|d| crate::ui_script::mark(d, || "caret:Add configuration input".into()));
         v_flex()
             .items_center()
             .pt(noshape_ui::spaced(8.))
-            .child(h_flex().rounded(noshape_ui::corner(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).relative().map(noshape_ui::pane_split).child(main).child(caret).child(probe))
+            .child(h_flex().rounded(noshape_ui::corner(5.25)).border_1().border_color(border).bg(noshape_ui::role::surface_panel()).relative().map(noshape_ui::pane_split).child(main).child(caret).child(probe))
             .child(div().mt(px(noshape_ui::empty_top(105.))).child(crate::ui::empty_art("config-illustration", crate::assets::icon("config-illustration", 160., cx))))
             .child(crate::ui::empty_words(18., (14., 21.), "Make variants of an assembly, with other parts, mates or patterns, or without some of them.", "Learn more about assembly configurations.", "Configurations"))
             .into_any_element()
@@ -518,7 +517,6 @@ impl AssemblyView {
     }
 
     fn render_asm_config_input(&mut self, cfg: &acfg::AsmConfiguration, input: &ConfigInput, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let grid = noshape_ui::rule(noshape_ui::role::border_control());
         let iid = input.id.clone();
         let folded = self.ui.cfg_folded.contains(&iid);
@@ -553,7 +551,7 @@ impl AssemblyView {
             .child(
                 div()
                     .id(SharedString::from(format!("acfg-fold-{iid}")))
-                    .map(|d| noshape_ui::title_fold(d, noshape_ui::length::slot_xs(), noshape_ui::spaced(6.), crate::ui::fold_arrow(!folded, crate::ui::glyph(if folded { "ui-chevron-right" } else { "ui-chevron-down" }, 10., pal.text))))
+                    .map(|d| noshape_ui::title_fold(d, noshape_ui::length::slot_xs(), noshape_ui::spaced(6.), crate::ui::fold_arrow(!folded, crate::ui::glyph(if folded { "ui-chevron-right" } else { "ui-chevron-down" }, 10., noshape_ui::role::text_primary()))))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if !this.ui.cfg_folded.remove(&i1) {
                             this.ui.cfg_folded.insert(i1.clone());
@@ -572,17 +570,17 @@ impl AssemblyView {
                         .pl(noshape_ui::spaced(6.))
                         .pr(noshape_ui::spaced(10.))
                         .gap(noshape_ui::between(2.))
-                        .bg(if picking { pal.panel_active } else { pal.panel })
+                        .bg(if picking { noshape_ui::role::state_pressed() } else { noshape_ui::role::surface_panel() })
                         .border_1()
                         .border_color(grid)
                         .rounded(noshape_ui::corner(3.5))
                         .map(|d| noshape_ui::pane_switch(d, picking))
                         .cursor_pointer()
                         .when(picking, |d| d.opacity(noshape_ui::greyed(0.5)))
-                        .hover(|d| d.bg(pal.panel_hover))
+                        .hover(|d| d.bg(noshape_ui::role::state_hover()))
                         .tooltip(crate::ui::tooltip("Choose instances and mate parameters to be driven by this configuration input"))
-                        .child(div().flex_none().child(crate::ui::glyph("plus", 14., pal.text)))
-                        .child(noshape_ui::cut_label("Configure assembly features").text_size(noshape_ui::text_step(13.)).text_color(pal.text))
+                        .child(div().flex_none().child(crate::ui::glyph("plus", 14., noshape_ui::role::text_primary())))
+                        .child(noshape_ui::cut_label("Configure assembly features").text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()))
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             if this.ui.cfg_mode.is_none() {
                                 this.start_configure_features(i3.clone(), window, cx);
@@ -826,7 +824,7 @@ impl AssemblyView {
                             cell(name_w)
                                 .relative()
                                 .child(el)
-                                .when(!editing, |d| d.child(div().absolute().left(noshape_ui::field_side(6.)).top_0().bottom_0().flex().items_center().italic().text_size(noshape_ui::text_step(14.)).text_color(pal.text_faint).child("Name"))),
+                                .when(!editing, |d| d.child(div().absolute().left(noshape_ui::field_side(6.)).top_0().bottom_0().flex().items_center().italic().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_faint()).child("Name"))),
                         )),
                     );
                 }
@@ -837,12 +835,12 @@ impl AssemblyView {
                             v_flex()
                                 .p(noshape_ui::spaced(14.))
                                 .rounded(noshape_ui::corner(5.25))
-                                .bg(pal.info_fill)
+                                .bg(noshape_ui::role::info_soft())
                                 .border_1()
-                                .border_color(pal.info_outline)
+                                .border_color(noshape_ui::role::info_outline())
                                 .text_size(noshape_ui::text_step(14.))
                                 .line_height(noshape_ui::text_line(21.))
-                                .text_color(pal.info_text)
+                                .text_color(noshape_ui::role::info_text())
                                 .map(noshape_ui::note_box)
                                 .child(div().font_weight(noshape_ui::bold()).child("No assembly features are configured"))
                                 .child("Right click patterns, mates, or instances to configure them."),
@@ -1037,7 +1035,6 @@ impl AssemblyView {
     }
 
     fn render_add_asm_config_input(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let border = noshape_ui::rule(noshape_ui::role::border_control());
         let view = cx.entity();
         let main = div()
@@ -1049,9 +1046,9 @@ impl AssemblyView {
             .items_center()
             .gap(px(noshape_ui::icon_gap(6.)))
             .cursor_pointer()
-            .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
+            .map(|d| noshape_ui::pane_half(d, true, noshape_ui::role::state_hover()))
             .child(div().flex_none().child(crate::assets::icon("cfg-filter-list", 20., cx)))
-            .child(noshape_ui::cut_label("Add configuration input").text_size(noshape_ui::text_step(14.)).text_color(pal.text))
+            .child(noshape_ui::cut_label("Add configuration input").text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()))
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.add_asm_config_input("List", window, cx)))
             .map(|d| crate::ui_script::mark(d, || "button:Add configuration input to create multiple variants of this assembly".into()));
         let whole: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
@@ -1068,11 +1065,11 @@ impl AssemblyView {
             .border_l_1()
             .border_color(border)
             .cursor_pointer()
-            .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
-            .child(crate::ui::glyph("ui-caret-up", 10., pal.text))
+            .map(|d| noshape_ui::pane_half(d, false, noshape_ui::role::state_hover()))
+            .child(crate::ui::glyph("ui-caret-up", 10., noshape_ui::role::text_primary()))
             .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::BottomLeft, &whole, window, cx))
             .map(|d| crate::ui_script::mark(d, || "caret:Add configuration input".into()));
-        h_flex().min_w_0().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).relative().map(noshape_ui::pane_split).child(main).child(caret).child(probe).into_any_element()
+        h_flex().min_w_0().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(noshape_ui::role::surface_panel()).relative().map(noshape_ui::pane_split).child(main).child(caret).child(probe).into_any_element()
     }
 
     /// The docked 712 px Configuration panel.
@@ -1091,7 +1088,6 @@ impl AssemblyView {
     }
 
     pub(super) fn render_asm_config_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let cfg = self.asm_configuration(cx);
         let empty = cfg.inputs.is_empty();
         let tab = |id: &'static str, label: &'static str, on: bool, cx: &mut Context<Self>| {
@@ -1151,7 +1147,7 @@ impl AssemblyView {
                             .relative()
                             .h(noshape_ui::item_height(30.))
                             .border_1()
-                            .border_color(pal.border_strong)
+                            .border_color(noshape_ui::role::border_control())
                             .rounded(px(noshape_ui::t().radius.small))
                             .flex()
                             .items_center()
@@ -1163,12 +1159,12 @@ impl AssemblyView {
             };
             let kinds = [("cfg-filter-list", "Show only list inputs"), ("cfg-filter-checkbox", "Show only checkbox inputs"), ("cfg-filter-variable", "Show only configuration variable inputs")];
             // (44 px with a 30 px box, as the Part Studio's: live workflow 24 s20.)
-            let mut row = h_flex().joined().h(noshape_ui::lg(44.)).gap(noshape_ui::between(6.)).map(noshape_ui::filter_line).px(noshape_ui::inset(4.)).when(!noshape_ui::floating(), |d| d.child(crate::ui::glyph("filter", 16., pal.text))).child(filter_el);
+            let mut row = h_flex().joined().h(noshape_ui::lg(44.)).gap(noshape_ui::between(6.)).map(noshape_ui::filter_line).px(noshape_ui::inset(4.)).when(!noshape_ui::floating(), |d| d.child(crate::ui::glyph("filter", 16., noshape_ui::role::text_primary()))).child(filter_el);
             for (k, (icon, tip)) in kinds.into_iter().enumerate() {
                 let only = self.ui.cfg_only_kinds[k];
                 row = row.child(
                     noshape_ui::filter_toggle(div().id(SharedString::from(format!("acfg-kind-{k}"))), only, crate::assets::icon(icon, 20., cx), |d| {
-                        noshape_ui::icon_tool(d.size(noshape_ui::sm(26.)).rounded(noshape_ui::sm_corner(3.)), true, only, [pal.panel_active, pal.panel_hover])
+                        noshape_ui::icon_tool(d.size(noshape_ui::sm(26.)).rounded(noshape_ui::sm_corner(3.)), true, only, [noshape_ui::role::state_pressed(), noshape_ui::role::state_hover()])
                     })
                         .tooltip(crate::ui::tooltip(tip))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -1228,7 +1224,7 @@ impl AssemblyView {
             }
             // Live2 config.json: a kind toggle (or the filter) leaving no input shows "No results found".
             if shown == 0 {
-                col = col.child(noshape_ui::empty_line(div().px(noshape_ui::spaced(10.)).py(noshape_ui::spaced(12.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text_muted)).child("No results found"));
+                col = col.child(noshape_ui::empty_line(div().px(noshape_ui::spaced(10.)).py(noshape_ui::spaced(12.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_secondary())).child("No results found"));
             }
             col.into_any_element()
         };
@@ -1308,7 +1304,6 @@ impl AssemblyView {
     /// dom/panel-configuration-left-box.txt): one "Configuration ▾ Default"
     /// row per input.
     pub(super) fn render_asm_config_box(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let pal = p();
         let cfg = self.asm_configuration(cx);
         if cfg.inputs.is_empty() {
             return None;
@@ -1332,7 +1327,7 @@ impl AssemblyView {
                     .items_center()
                     .justify_center()
                     .cursor_pointer()
-                    .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
+                    .map(|d| noshape_ui::pane_half(d, true, noshape_ui::role::state_hover()))
                     .child(crate::assets::icon("configuration-visibiliity", 20., cx))
                     .tooltip(crate::ui::tooltip("Modify visibility conditions"))
                     // Live: the Configuration visibility conditions dialog for
@@ -1350,13 +1345,13 @@ impl AssemblyView {
                     .border_l_1()
                     .border_color(border)
                     .cursor_pointer()
-                    .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
+                    .map(|d| noshape_ui::pane_half(d, false, noshape_ui::role::state_hover()))
                     .child(crate::ui::menu_arrow("ui-dropdown-arrow", 10., noshape_ui::role::text_secondary()))
                     .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(view.clone(), e.position(), Anchor::TopLeft, &whole, window, cx)),
             );
         let title = h_flex()
             .justify_between()
-            .child(div().debug_selector(|| "acfgbox-title".into()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Configurations"))
+            .child(div().debug_selector(|| "acfgbox-title".into()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("Configurations"))
             .child(div().debug_selector(|| "acfgbox-split".into()).child(split));
         let mut rows = Vec::new();
         // Visibility conditions: hidden inputs and options don't show.
@@ -1393,7 +1388,7 @@ impl AssemblyView {
                 }
                 ConfigInputKind::Variable { .. } | ConfigInputKind::Text { .. } => match self.ui.cfg_fields.render(&iid) {
                     Some(field) => field,
-                    None => div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(current).into_any_element(),
+                    None => div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(current).into_any_element(),
                 },
             };
             rows.push(crate::config_box::row(input, None, control));

@@ -9,7 +9,6 @@
 
 use crate::os_menu::{OsMenu, OsMenuItem};
 use crate::os_ui as os;
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -464,12 +463,11 @@ fn field_box(id: impl Into<ElementId>) -> Stateful<Div> {
 
 impl Render for AdvancedSearch {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let view = cx.entity();
         // The ui-parity driver's `{"field": label}` (the unlabelled "Latest" select under Results from: "Results at").
         let row = |label: &'static str, field: AnyElement| {
             let name = if label.is_empty() { "Results at" } else { label };
-            h_flex().h(noshape_ui::lg(40.)).px(noshape_ui::room(4.)).child(div().w(px(noshape_ui::t().start.search.names)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(label)).child(crate::ui_script::mark(div().flex_1().min_w_0().child(field), || format!("field:{name}")))
+            h_flex().h(noshape_ui::lg(40.)).px(noshape_ui::room(4.)).child(div().w(px(noshape_ui::t().start.search.names)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(label)).child(crate::ui_script::mark(div().flex_1().min_w_0().child(field), || format!("field:{name}")))
         };
         let input = |st: &Entity<InputState>| gpui_kit::base::input::input_frame(field_box(SharedString::from(format!("adv-{}", st.entity_id()))).child(Input::new(st).appearance(false).text_size(px(if noshape_ui::floating() { noshape_ui::t().font.size.body } else { 12. }))).into_any_element()).into_any_element();
         // Select lists hang under their field: each field records its bounds.
@@ -492,7 +490,7 @@ impl Render for AdvancedSearch {
                 .pl(noshape_ui::room(8.))
                 .cursor_pointer()
                 .map(|d| noshape_ui::page_select(d, 238., false))
-                .child(div().flex_1().min_w_0().truncate().when(placeholder, |d| d.italic().text_color(pal.text_faint)).child(text))
+                .child(div().flex_1().min_w_0().truncate().when(placeholder, |d| d.italic().text_color(noshape_ui::role::text_faint())).child(text))
                 .child(if noshape_ui::floating() { os::select_arrow() } else { os::glyph(os::GLYPH_CARET, 9., noshape_ui::role::text_secondary()) })
         };
         let types_text = if self.types.is_empty() { "All".to_string() } else { self.types.join(", ") };
@@ -578,7 +576,7 @@ impl Render for AdvancedSearch {
                     cx.notify();
                 });
                 if noshape_ui::switches() {
-                    let name = div().text_size(noshape_ui::text_step(12.)).text_color(pal.text).child(c);
+                    let name = div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(c);
                     let switch = crate::ui::os_checkbox_focused(id.clone(), name, *on, false).debug_selector(move || id.to_string()).on_click(click);
                     h_flex().flex_1().min_w_0().h(noshape_ui::lg(40.)).px(noshape_ui::room(4.)).child(crate::ui_script::mark(switch.flex_1(), || format!("field:{c}")))
                 } else {
@@ -590,7 +588,7 @@ impl Render for AdvancedSearch {
             added = added.child(
                 h_flex()
                     .child(line)
-                    .child(div().id(SharedString::from(format!("adv-x-{i}"))).cursor_pointer().map(|d| noshape_ui::pane_flip(d, false)).child(os::glyph(os::GLYPH_CLOSE, 12., pal.text_faint)).on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
+                    .child(div().id(SharedString::from(format!("adv-x-{i}"))).cursor_pointer().map(|d| noshape_ui::pane_flip(d, false)).child(os::glyph(os::GLYPH_CLOSE, 12., noshape_ui::role::text_faint())).on_click(cx.listener(move |t, _: &ClickEvent, _, cx| {
                         if i < t.extra.len() {
                             t.extra.remove(i);
                         }
@@ -609,7 +607,7 @@ impl Render for AdvancedSearch {
             .shadow(noshape_ui::popup_shadow(6., 12., 0.2))
             .map(noshape_ui::page_popover)
             .pt(noshape_ui::room(8.))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .child(v_flex().mx(noshape_ui::room(6.)).child(row("Type", type_field)).child(row("Name", input(&self.name))).child(row("Description", input(&self.description))))
             .child(group().child(row("Part number", input(&self.part_number))).child(row("State", state_field)).child(row("Revision", input(&self.revision))))
             .child(group().child(added).child(row("Add criteria", add_field)))

@@ -343,7 +343,6 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
         }
         let s = st.borrow().clone();
         let f = s.format;
-        let pal = crate::theme::p();
         // The rows below the file name, in order; spacing depends on the
         // neighbours (live document/80-81): a field is 34 px with its label
         // above, the first checkbox under a field 12 px down, consecutive
@@ -495,13 +494,13 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                     .border_1()
                     .border_color(if empty { noshape_ui::role::text_missing() } else { noshape_ui::role::border_control() })
                     .rounded(noshape_ui::corner(4.))
-                    .bg(pal.panel)
+                    .bg(noshape_ui::role::surface_panel())
                     .map(noshape_ui::input_box)
                     .child(Input::new(&file).appearance(false).text_size(noshape_ui::text_step(14.))),
                 || "field:File name".to_string(),
             ))
             .when(empty, |d| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_missing()).child("Valid file name is required.")))
-            .when(f == PartFormat::Obj, |d| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("(OBJ names using spaces may not be supported by other systems)")));
+            .when(f == PartFormat::Obj, |d| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("(OBJ names using spaces may not be supported by other systems)")));
         let mut prev_check = false;
         for row in rows {
             let st = st.clone();
@@ -533,7 +532,7 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                         div()
                             .mt(noshape_ui::spaced(mt))
                             .child(crate::os_ui::field_label(label.clone()))
-                            .child(crate::ui_script::mark(div().mt(noshape_ui::under_label(FIELD_MT)).h(noshape_ui::item_height(34.)).px(noshape_ui::spaced(1.)).flex().items_center().border_1().border_color(border).rounded(noshape_ui::corner(4.)).bg(pal.panel).map(noshape_ui::input_box).child(Input::new(&input).appearance(false).text_size(noshape_ui::text_step(14.))), move || format!("field:{label}")))
+                            .child(crate::ui_script::mark(div().mt(noshape_ui::under_label(FIELD_MT)).h(noshape_ui::item_height(34.)).px(noshape_ui::spaced(1.)).flex().items_center().border_1().border_color(border).rounded(noshape_ui::corner(4.)).bg(noshape_ui::role::surface_panel()).map(noshape_ui::input_box).child(Input::new(&input).appearance(false).text_size(noshape_ui::text_step(14.))), move || format!("field:{label}")))
                             .when_some(error, |d, e| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_missing()).child(e))),
                     )
                 }
@@ -657,14 +656,13 @@ fn check_mt(prev_check: bool, id: &str) -> f32 {
 }
 
 fn checkbox_row(id: &'static str, label: &'static str, on: bool, disabled: bool) -> Stateful<Div> {
-    let pal = crate::theme::p();
     crate::ui_script::mark(h_flex(), move || format!("checkbox:{label}"))
         .debug_selector(move || id.into())
         .id(id)
         .h(noshape_ui::md(27.))
         .gap(noshape_ui::check_gap(8.))
         .text_size(noshape_ui::text_step(14.))
-        .text_color(pal.text)
+        .text_color(noshape_ui::role::text_primary())
         .child(
             div()
                 .size(noshape_ui::length::glyph_md())
@@ -674,8 +672,8 @@ fn checkbox_row(id: &'static str, label: &'static str, on: bool, disabled: bool)
                 .justify_center()
                 .rounded(noshape_ui::corner(3.))
                 .border_1()
-                .border_color(if disabled { noshape_ui::role::part_studio_check_off_line() } else if on { pal.accent } else { noshape_ui::role::part_studio_check_line() })
-                .bg(if disabled { noshape_ui::role::part_studio_check_off() } else if on { pal.accent } else { noshape_ui::role::surface_panel() })
+                .border_color(if disabled { noshape_ui::role::part_studio_check_off_line() } else if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::part_studio_check_line() })
+                .bg(if disabled { noshape_ui::role::part_studio_check_off() } else if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::surface_panel() })
                 .when(on, |d| d.child(crate::ui::glyph("check", 10., noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
                 .map(|d| if disabled { noshape_ui::check_locked(d, on) } else { noshape_ui::check_frame(d, on) }),
         )

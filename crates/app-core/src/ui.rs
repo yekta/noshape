@@ -3,7 +3,6 @@
 //! tooltips. Measurements and colors follow docs/ONSHAPE_UI_SPEC.md.
 
 use crate::assets;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::component::{ActiveTheme as _, Icon, Sizable as _, h_flex, v_flex};
@@ -20,7 +19,7 @@ pub fn logo(id: &'static str, cx: &App) -> Stateful<Div> {
 }
 /// The "?" of a title bar's Help menu with its arrow (Classic's windows have their `own`).
 pub fn help_face(own: impl IntoElement, cx: &App) -> Div {
-    let arrow = if noshape_ui::floating() { crate::os_ui::menu_caret(p().text).into_any_element() } else { own.into_any_element() };
+    let arrow = if noshape_ui::floating() { crate::os_ui::menu_caret(noshape_ui::role::text_primary()).into_any_element() } else { own.into_any_element() };
     crate::os_ui::opens_menu(assets::icon("help", 20., cx), 6., arrow)
 }
 /// Feature / sketch / assembly / drawing toolbar (§3.2).
@@ -930,7 +929,7 @@ fn caret_cell(id: impl Into<ElementId>, arrow: impl IntoElement) -> Button {
 /// The 18 px dropdown caret cell next to a split tool (§3.2).
 pub fn tool_caret(id: impl Into<ElementId>, _: &App) -> Button {
     // Live: the 10 x 6 `expanded` sprite at 1:1, about 2 px thick.
-    caret_cell(id, menu_arrow("tool-caret", 10., p().text))
+    caret_cell(id, menu_arrow("tool-caret", 10., noshape_ui::role::text_primary()))
 }
 
 /// A tool in a split tool's menu ([`crate::os_ui::tool_menu`]), with its keys ("shift-f").
@@ -1051,7 +1050,6 @@ pub fn search_tools_toggle(id: impl Into<ElementId>, open: bool) -> Stateful<Div
 
 /// [`search_tools_toggle`], without its keys where the toolbar has no room for them.
 pub fn search_tools_box(id: impl Into<ElementId>, open: bool, keys: bool) -> Stateful<Div> {
-    let pal = p();
     // Live (part-studio/00): 19 px keys on the box's fill, 1 px #aaa with a
     // 2 px bottom edge, side by side ("alt/⌥" 35 px, "c" 17 px), 3 px after
     // the label, 2 px under the box's middle (text 1 px lower still).
@@ -1066,9 +1064,9 @@ pub fn search_tools_box(id: impl Into<ElementId>, open: bool, keys: bool) -> Sta
             .flex()
             .items_center()
             .justify_center()
-            .map(|d| if floating { noshape_ui::key_fill(d) } else { d.pt(noshape_ui::spaced(2.)).relative().top(noshape_ui::spaced(2.)).rounded(px(noshape_ui::t().radius.small)).border_1().border_b_2().border_color(pal.field_outline) })
+            .map(|d| if floating { noshape_ui::key_fill(d) } else { d.pt(noshape_ui::spaced(2.)).relative().top(noshape_ui::spaced(2.)).rounded(px(noshape_ui::t().radius.small)).border_1().border_b_2().border_color(noshape_ui::role::border_control()) })
             .text_size(noshape_ui::text_step(11.))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .child(t)
     };
     h_flex()
@@ -1078,10 +1076,10 @@ pub fn search_tools_box(id: impl Into<ElementId>, open: bool, keys: bool) -> Sta
         .px(noshape_ui::spaced(10.))
         .gap(px(after))
         .rounded(px(noshape_ui::t().tool.radius))
-        .bg(if open { pal.border } else { pal.search_fill })
-        .map(|d| if open { noshape_ui::answering(d, false) } else { d.hover(|d| d.bg(pal.border)) })
+        .bg(if open { noshape_ui::role::border_subtle() } else { noshape_ui::role::surface_search() })
+        .map(|d| if open { noshape_ui::answering(d, false) } else { d.hover(|d| d.bg(noshape_ui::role::border_subtle())) })
         .cursor_pointer()
-        .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(if open { "Close search" } else { "Search tools…" }))
+        .child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(if open { "Close search" } else { "Search tools…" }))
         .when(open, |d| d.child(chip("escape", None)))
         .when(!open && keys, |d| d.child(h_flex().gap(px(between)).child(chip("alt/⌥", Some(35.))).child(chip("c", Some(17.)))))
 }
@@ -1196,7 +1194,6 @@ pub fn edited_weight() -> gpui_kit::FontWeight {
 
 /// A tree row with the standard hover / selected fills (§3.4).
 pub fn tree_row(id: impl Into<ElementId>, selected: bool) -> Stateful<Div> {
-    let pal = p();
     list_band(h_flex().id(id))
         .flex_none()
         .pl(noshape_ui::tree_side(5., 0))
@@ -1204,8 +1201,8 @@ pub fn tree_row(id: impl Into<ElementId>, selected: bool) -> Stateful<Div> {
         .gap(noshape_ui::tree_gap(3.))
         .text_size(px(ROW_TEXT))
         .text_color(row_ink(selected))
-        .when(selected, |d| d.bg(pal.accent_soft))
-        .when(!selected, |d| d.hover(|d| d.bg(pal.row_hover)))
+        .when(selected, |d| d.bg(noshape_ui::role::state_selected()))
+        .when(!selected, |d| d.hover(|d| d.bg(noshape_ui::role::row_hover())))
 }
 
 /// A tree icon: 17 px at 0.8 opacity in a 20 px cell (§3.4).
@@ -1340,7 +1337,7 @@ pub fn fold_arrow(open: bool, own: impl IntoElement) -> AnyElement {
 }
 
 fn fold_glyph(open: bool) -> Svg {
-    glyph(if open { "expander-down" } else { "expander-right" }, 14., p().icon_tertiary)
+    glyph(if open { "expander-down" } else { "expander-right" }, 14., noshape_ui::role::icon_faint())
 }
 
 /// How a column is sorted, beside its name: `down` once it sorts, None while it only can. One for all in the new look, Classic's `own`.
@@ -1348,13 +1345,13 @@ pub fn sort_mark(down: Option<bool>, own: impl IntoElement) -> AnyElement {
     if !noshape_ui::floating() {
         return own.into_any_element();
     }
-    let ink = if down.is_some() { p().text_muted } else { p().text_faint };
+    let ink = if down.is_some() { noshape_ui::role::text_secondary() } else { noshape_ui::role::text_faint() };
     glyph(if down == Some(true) { "sort-desc" } else { "sort-asc" }, noshape_ui::t().size.icon_small, ink).into_any_element()
 }
 
 /// The grey of a [`fold_arrow`], for one that also shows an error or that it is off.
 pub fn fold_ink(own: impl Into<Hsla>) -> Hsla {
-    if noshape_ui::floating() { p().icon_tertiary.into() } else { own.into() }
+    if noshape_ui::floating() { noshape_ui::role::icon_faint().into() } else { own.into() }
 }
 
 /// A dialog's disabled green ✓ button (after `.bg(accept)`). Live: the button at
@@ -1447,7 +1444,7 @@ pub fn finder_key(name: impl Into<SharedString>) -> Div {
         .bg(noshape_ui::role::surface_quiet())
         .map(noshape_ui::key_chip)
         .text_size(noshape_ui::text_step(11.))
-        .text_color(p().text)
+        .text_color(noshape_ui::role::text_primary())
         .child(name.into())
 }
 
@@ -1460,7 +1457,7 @@ pub fn finder_help(highlight: Stateful<Div>) -> Div {
         .bg(noshape_ui::role::surface_well())
         .map(noshape_ui::finder_foot)
         .text_size(noshape_ui::text_step(12.))
-        .text_color(p().text_muted)
+        .text_color(noshape_ui::role::text_secondary())
         .child(div().when(noshape_ui::floating(), |d| d.min_w_0().line_height(relative(noshape_ui::t().font.line.normal))).child("Return to this dialog at any time by pressing"))
         .child(div().w(noshape_ui::spaced(3.)))
         .child(finder_key("alt/⌥").debug_selector(|| "tool-search-key".into()))
@@ -1598,16 +1595,15 @@ pub fn menu_arrow(classic: &str, size: f32, color: impl Into<Hsla>) -> Svg {
 
 /// [`menu_arrow`] where Classic draws the drawing toolbar's own blue arrow.
 pub fn tool_arrow(cx: &App) -> AnyElement {
-    if noshape_ui::floating() { menu_arrow("drawing-tool-caret", 12., p().text).into_any_element() } else { assets::icon("drawing-tool-caret", 12., cx) }
+    if noshape_ui::floating() { menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary()).into_any_element() } else { assets::icon("drawing-tool-caret", 12., cx) }
 }
 
 /// Colors of an alert (§4.9): fill, outline, text.
 pub fn alert_colors(kind: AlertKind) -> (Rgba, Rgba, Rgba) {
-    let pal = p();
     match kind {
-        AlertKind::Info => (pal.info_fill, pal.info_outline, pal.info_text),
-        AlertKind::Warning => (pal.warn_fill, pal.warn_outline, pal.text),
-        AlertKind::Error => (pal.error_fill, pal.error_outline, pal.text),
+        AlertKind::Info => (noshape_ui::role::info_soft(), noshape_ui::role::info_outline(), noshape_ui::role::info_text()),
+        AlertKind::Warning => (noshape_ui::role::warning_soft(), noshape_ui::role::warning_outline(), noshape_ui::role::text_primary()),
+        AlertKind::Error => (noshape_ui::role::danger_soft(), noshape_ui::role::danger_outline(), noshape_ui::role::text_primary()),
     }
 }
 
@@ -1672,7 +1668,7 @@ pub fn row_eye(id: impl Into<ElementId>, hidden: bool, room: impl Into<Pixels>, 
         let eye = noshape_ui::icon_square(Button::new(id).icon(Icon::empty().path(sign)).ghost().xsmall(), 20., 20.);
         return eye.when_some(tip, |b, tip| b.tooltip(tip)).on_click(on_click).into_any_element();
     }
-    let sign = svg().path(sign).size(noshape_ui::eye_size(14.)).text_color(p().text);
+    let sign = svg().path(sign).size(noshape_ui::eye_size(14.)).text_color(noshape_ui::role::text_primary());
     noshape_ui::row_end(div().id(id), px(0.), room, sign).when_some(tip, |d, t| d.tooltip(tooltip(t))).on_click(on_click).into_any_element()
 }
 

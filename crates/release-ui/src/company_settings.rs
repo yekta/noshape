@@ -7,7 +7,6 @@
 //! webhooks and the other cloud sections have no local counterpart).
 
 use crate::actions::CloseWindow;
-use crate::theme::p;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -132,7 +131,6 @@ impl CompanySettingsView {
     }
 
     fn render_bar(&self) -> AnyElement {
-        let pal = p();
         h_flex()
             .h(px(BAR_H))
             .flex_none()
@@ -141,14 +139,13 @@ impl CompanySettingsView {
             .bg(noshape_ui::role::surface_quiet())
             .text_size(noshape_ui::text_step(18.))
             .map(|d| if noshape_ui::floating() { noshape_ui::page_bar(d.bg(transparent_black())) } else { d })
-            .child(div().text_color(pal.text_muted).child("Company settings"))
-            .child(crate::ui::glyph("ui-chevron-right", 12., pal.text_muted))
-            .child(div().font_weight(noshape_ui::medium()).text_color(pal.text).child(self.section.label()))
+            .child(div().text_color(noshape_ui::role::text_secondary()).child("Company settings"))
+            .child(crate::ui::glyph("ui-chevron-right", 12., noshape_ui::role::text_secondary()))
+            .child(div().font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(self.section.label()))
             .into_any_element()
     }
 
     fn render_nav(&self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let rows = Section::ALL.into_iter().map(|s| {
             let active = s == self.section;
             if noshape_ui::floating() {
@@ -166,8 +163,8 @@ impl CompanySettingsView {
                 .relative()
                 .text_size(noshape_ui::text_step(15.))
                 .cursor_pointer()
-                .when(active, |d| d.font_weight(noshape_ui::semibold()).text_color(pal.accent).child(div().absolute().left_0().top_0().bottom_0().w(px(noshape_ui::t().release.nav_mark)).bg(pal.accent)))
-                .when(!active, |d| d.text_color(pal.text).hover(|d| d.text_color(pal.accent)))
+                .when(active, |d| d.font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::accent_fill()).child(div().absolute().left_0().top_0().bottom_0().w(px(noshape_ui::t().release.nav_mark)).bg(noshape_ui::role::accent_fill())))
+                .when(!active, |d| d.text_color(noshape_ui::role::text_primary()).hover(|d| d.text_color(noshape_ui::role::accent_fill())))
                 .child(s.label())
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.go_to(s, cx)))
         });
@@ -186,7 +183,6 @@ impl CompanySettingsView {
 
 impl Render for CompanySettingsView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         crate::assets::set_scale_factor(window.scale_factor());
         let page: AnyElement = match self.section {
             Section::NumberingSchemes => self.numbering.clone().into_any_element(),
@@ -198,7 +194,7 @@ impl Render for CompanySettingsView {
             .size_full()
             .bg(noshape_ui::role::surface_panel())
             .map(noshape_ui::page_ground)
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .track_focus(&self.focus)
             .on_action(cx.listener(|_, _: &CloseWindow, window, _| window.remove_window()))
             .child(crate::preferences_window::account_title_bar(cx))

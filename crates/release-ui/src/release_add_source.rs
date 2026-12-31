@@ -11,7 +11,6 @@
 use super::{AddItemsDialog, Entry, META_KEY, release_log};
 use crate::derived::{ExternalRef, VersionChoice, external_context, external_doc_info, external_snapshot};
 use crate::doc_model::DocModel;
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -292,7 +291,6 @@ impl AddItemsDialog {
     /// The title row of the source document: name and ⑂ workspace or
     /// version, "Create version…" and "Version graph" (bundle template).
     pub(super) fn render_title_row(&mut self, this_name: String, branch: String, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let (name, sub, graph) = match &self.source {
             Some(s) => (s.name.clone(), s.chosen().map(|v| v.label.clone()).unwrap_or(branch), s.graph),
             None => (this_name, branch, false),
@@ -310,7 +308,7 @@ impl AddItemsDialog {
                 .border_color(noshape_ui::role::border_control())
                 .cursor_pointer()
                 .when(on, |d| d.bg(noshape_ui::role::surface_band()))
-                .hover(|d| d.bg(pal.panel_hover))
+                .hover(|d| d.bg(noshape_ui::role::state_hover()))
                 .map(|d| noshape_ui::pane_switch(d, on))
                 .child(crate::assets::icon(icon, 20., cx))
                 .tooltip(crate::ui::tooltip(tip))
@@ -333,7 +331,7 @@ impl AddItemsDialog {
                         .map(noshape_ui::quiet_icon)
                         .cursor_pointer()
                         .tooltip(crate::ui::tooltip("Go to document filters"))
-                        .child(crate::ui::glyph("chevron-left", 16., pal.text))
+                        .child(crate::ui::glyph("chevron-left", 16., noshape_ui::role::text_primary()))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.source = None;
                             this.collapsed.clear();
@@ -345,8 +343,8 @@ impl AddItemsDialog {
                 v_flex()
                     .flex_1()
                     .min_w_0()
-                    .child(div().truncate().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(crate::ui::user_text(name)))
-                    .child(h_flex().gap(noshape_ui::room(3.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child(crate::assets::icon("version-graph", 12., cx)).child(sub)),
+                    .child(div().truncate().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(name)))
+                    .child(h_flex().gap(noshape_ui::room(3.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_secondary()).child(crate::assets::icon("version-graph", 12., cx)).child(sub)),
             )
             .child(square("add-create-version", "version", "Create version…", false, cx).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.create_version(window, cx))))
             .child(square("add-version-graph", "version-graph", "Version graph", graph, cx).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -422,7 +420,6 @@ impl AddItemsDialog {
     /// this document's can be picked) and the versions, newest first.
     pub(super) fn render_graph(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let s = self.source.as_ref().filter(|s| s.graph)?;
-        let pal = p();
         let blue = noshape_ui::role::accent_fill();
         let node = |hollow: bool, last: bool| {
             div()
@@ -441,12 +438,12 @@ impl AddItemsDialog {
                 .pl(noshape_ui::room(6.))
                 .gap(noshape_ui::room(4.))
                 .text_size(noshape_ui::text_step(11.))
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .border_b_1()
                 .border_color(noshape_ui::rule(noshape_ui::role::surface_well()))
-                .child(div().size(noshape_ui::dot(9.)).rounded(noshape_ui::round()).border_1().border_color(pal.text))
+                .child(div().size(noshape_ui::dot(9.)).rounded(noshape_ui::round()).border_1().border_color(noshape_ui::role::text_primary()))
                 .child("Workspace")
-                .child(div().ml(noshape_ui::room(4.)).size(noshape_ui::dot(7.)).rounded(noshape_ui::round()).bg(pal.text))
+                .child(div().ml(noshape_ui::room(4.)).size(noshape_ui::dot(7.)).rounded(noshape_ui::round()).bg(noshape_ui::role::text_primary()))
                 .child("Version"),
         );
         let this_doc = s.this_doc;
@@ -456,7 +453,7 @@ impl AddItemsDialog {
                 .id("add-graph-main")
                 .h(noshape_ui::item_height(36.))
                 .when(this_doc, |d| d.cursor_pointer())
-                .map(|d| noshape_ui::pane_line(d, this_doc && on_main, this_doc, [noshape_ui::role::accent_outline(), pal.panel_hover]))
+                .map(|d| noshape_ui::pane_line(d, this_doc && on_main, this_doc, [noshape_ui::role::accent_outline(), noshape_ui::role::state_hover()]))
                 .child(node(true, s.versions.is_empty()))
                 .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).italic().text_color(noshape_ui::role::text_hint()).child(noshape_store::DEFAULT_BRANCH_NAME))
                 .when(this_doc, |d| {
@@ -476,9 +473,9 @@ impl AddItemsDialog {
                     .id(SharedString::from(format!("add-graph-v-{i}")))
                     .h(noshape_ui::item_height(36.))
                     .cursor_pointer()
-                    .map(|r| noshape_ui::pane_line(r, on, true, [noshape_ui::role::accent_outline(), pal.panel_hover]))
+                    .map(|r| noshape_ui::pane_line(r, on, true, [noshape_ui::role::accent_outline(), noshape_ui::role::state_hover()]))
                     .child(node(false, i + 1 == n))
-                    .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).map(noshape_ui::one_line).child(crate::ui::user_text(v.label.clone())))
+                    .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::one_line).child(crate::ui::user_text(v.label.clone())))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(s) = &mut this.source {
                             s.choose(Some(i));
@@ -494,7 +491,6 @@ impl AddItemsDialog {
     /// Other documents before a document is opened: the search row, the
     /// filters, a filter's (or the search's) documents.
     pub(super) fn render_browser(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let blue = noshape_ui::role::accent_fill();
         let searching = self.browse.query.is_some();
         let has_text = !self.browse.url.read(cx).value().trim().is_empty();
@@ -537,8 +533,8 @@ impl AddItemsDialog {
                         .gap(px(noshape_ui::icon_gap(6.)))
                         .cursor_pointer()
                         .text_size(noshape_ui::text_step(14.67))
-                        .text_color(pal.text)
-                        .map(|d| noshape_ui::pane_line(d, false, true, [pal.panel_hover; 2]))
+                        .text_color(noshape_ui::role::text_primary())
+                        .map(|d| noshape_ui::pane_line(d, false, true, [noshape_ui::role::state_hover(); 2]))
                         .child(crate::assets::icon(icon, 20., cx))
                         .child(label.to_string())
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -559,8 +555,8 @@ impl AddItemsDialog {
                 .cursor_pointer()
                 .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_well()))
                 .map(|d| noshape_ui::fold_title(d, noshape_ui::room(6.)))
-                .child(crate::ui::glyph("chevron-left", 14., pal.text))
-                .child(div().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(pal.text).child(match (filter, &query) {
+                .child(crate::ui::glyph("chevron-left", 14., noshape_ui::role::text_primary()))
+                .child(div().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(match (filter, &query) {
                     (Some(c), _) => FILTERS[c].0.to_string(),
                     (_, Some(q)) => format!("Results for \"{q}\""),
                     _ => String::new(),
@@ -585,7 +581,7 @@ impl AddItemsDialog {
             _ => docs.sort_by_key(|d| std::cmp::Reverse(d.modified)),
         }
         if docs.is_empty() && self.browse.docs.as_ref().is_some_and(|d| !d.is_empty()) {
-            col = col.child(noshape_ui::empty_line(div().pl(noshape_ui::room(10.)).h(noshape_ui::item_height(28.)).flex().items_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::semibold()).text_color(pal.text)).child("No documents found"));
+            col = col.child(noshape_ui::empty_line(div().pl(noshape_ui::room(10.)).h(noshape_ui::item_height(28.)).flex().items_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary())).child("No documents found"));
         }
         for (i, d) in docs.into_iter().enumerate() {
             let path = d.path.clone();
@@ -599,10 +595,10 @@ impl AddItemsDialog {
                     .h(noshape_ui::xl(51.))
                     .pl(noshape_ui::room(2.))
                     .cursor_pointer()
-                    .map(|d| noshape_ui::pane_line(d, false, true, [pal.panel_hover; 2]))
+                    .map(|d| noshape_ui::pane_line(d, false, true, [noshape_ui::role::state_hover(); 2]))
                     .tooltip(crate::ui::user_tooltip(d.name.clone()))
                     .child(div().w(px(noshape_ui::t().release.found)).h(noshape_ui::lg(40.)).flex_none().flex().items_center().justify_center().child(thumb))
-                    .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(pal.text).child(crate::ui::user_text(d.name.clone())))
+                    .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(d.name.clone())))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.pick_document(path.clone(), cx))),
             );
         }

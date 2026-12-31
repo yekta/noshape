@@ -9,7 +9,7 @@
 //! outside); the host drops it and takes the focus back.
 
 use crate::shortcuts::{self, KeyStyle, SheetRow, Tab};
-use crate::theme::{p, with_alpha};
+use crate::theme::with_alpha;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::component::{h_flex, v_flex};
@@ -73,11 +73,11 @@ pub fn legend(cx: &App) -> Div {
         .gap_x(noshape_ui::room(14.))
         .px(noshape_ui::room(8.))
         .py(noshape_ui::room(6.))
-        .when(!floating, |d| d.border_1().border_color(p().text).rounded(px(noshape_ui::t().radius.control)))
+        .when(!floating, |d| d.border_1().border_color(noshape_ui::role::text_primary()).rounded(px(noshape_ui::t().radius.control)))
         // A narrow window has it in two lines.
         .when(floating, |d| d.min_w_0().flex_wrap().justify_center().gap_y(noshape_ui::room(4.)))
         .text_size(noshape_ui::text_step(14.))
-        .text_color(p().text)
+        .text_color(noshape_ui::role::text_primary())
         .child(entry(chip(KeyStyle::Customized), "Customized"))
         .child(entry(chip(KeyStyle::Default), "Noshape default"))
         .child(entry(chip(KeyStyle::Disabled), "Disabled"))
@@ -127,7 +127,6 @@ impl ShortcutSheet {
 
 impl Render for ShortcutSheet {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let query = self.query.clone();
         let tab = self.tab.min(Tab::SHEET.len() - 1);
         let (new, modal) = (noshape_ui::floating(), &noshape_ui::t().modal);
@@ -141,7 +140,7 @@ impl Render for ShortcutSheet {
             let mut row = h_flex().gap(noshape_ui::room(4.)).justify_end();
             for (i, group) in r.keys.iter().enumerate() {
                 if i > 0 {
-                    row = row.child(div().px(noshape_ui::room(2.)).text_size(noshape_ui::text_step(16.)).text_color(pal.text).child("/"));
+                    row = row.child(div().px(noshape_ui::room(2.)).text_size(noshape_ui::text_step(16.)).text_color(noshape_ui::role::text_primary()).child("/"));
                 }
                 for k in group {
                     row = row.child(key_chip(k.clone(), r.style));
@@ -167,7 +166,7 @@ impl Render for ShortcutSheet {
                     h_flex()
                         .flex_1()
                         .text_size(noshape_ui::text_step(14.))
-                        .text_color(pal.text)
+                        .text_color(noshape_ui::role::text_primary())
                         .child(r.name)
                         .children(name_mark(&r, cx)),
                 )
@@ -183,11 +182,11 @@ impl Render for ShortcutSheet {
                     .cursor_pointer()
                     .text_size(noshape_ui::text_step(14.))
                     .relative()
-                    .text_color(if on { pal.emphasis } else { pal.text })
+                    .text_color(if on { noshape_ui::role::text_emphasis() } else { noshape_ui::role::text_primary() })
                     .when(on, |d| d.font_weight(noshape_ui::medium()))
                     .child(t.label())
                     // Live: the active tab's 2 px underline sits on the bar's 1 px line.
-                    .when(on, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::spaced(3.)).bg(pal.emphasis)))
+                    .when(on, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::spaced(3.)).bg(noshape_ui::role::text_emphasis())))
             };
             cell.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 this.tab = i;
@@ -207,7 +206,7 @@ impl Render for ShortcutSheet {
             .flex()
             .justify_center()
             .pt(noshape_ui::room(26.))
-            .bg(with_alpha(pal.overlay_shadow, 0.5))
+            .bg(with_alpha(noshape_ui::role::surface_shade(), 0.5))
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
                 if ev.keystroke.key == "escape" {
                     this.close(cx);
@@ -232,7 +231,7 @@ impl Render for ShortcutSheet {
                             .px(noshape_ui::room(10.))
                             .joined()
                             .gap(noshape_ui::room(6.))
-                            .when(!new, |d| d.border_b_1().border_color(pal.border))
+                            .when(!new, |d| d.border_b_1().border_color(noshape_ui::role::border_subtle()))
                             .map(noshape_ui::modal_top)
                             // Live (menus/616): #555 (#d7d7d7 in dark, 2446), 12 px in.
                             .child(noshape_ui::modal_word(div().when(!new, |d| d.ml(noshape_ui::room(2.))).text_size(noshape_ui::text_step(19.)).text_color(noshape_ui::role::modal_title_quiet()), false).child("Keyboard shortcuts"))
@@ -329,7 +328,7 @@ impl Render for ShortcutSheet {
                                 cx.notify();
                             })),
                     )
-                    .child(div().flex_none().p(noshape_ui::room(10.)).map(|d| noshape_ui::line_above(d, pal.border)).flex().justify_center().child(legend(cx))),
+                    .child(div().flex_none().p(noshape_ui::room(10.)).map(|d| noshape_ui::line_above(d, noshape_ui::role::border_subtle())).flex().justify_center().child(legend(cx))),
             );
         // Drawn over everything in the window, from its top-left corner.
         deferred(anchored().position(point(px(0.), px(0.))).child(sheet)).with_priority(8)

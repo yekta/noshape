@@ -4,7 +4,7 @@ use super::{LOOK_AGAIN, ThemingPrefsView, follow_system, reload, save, show_dark
 use crate::os_menu::{OsMenu, OsMenuItem};
 use crate::preferences_hooks::{Hooks, register};
 use crate::preferences_window::ListPrefs;
-use crate::theme::{Look, Shade, p};
+use crate::theme::{Look, Shade};
 use gpui_kit::{AnyWindowHandle, AppContext as _, Context, Entity, IntoElement, Modifiers, ParentElement as _, Render, Rgba, Styled as _, TestAppContext, VisualTestContext, Window, WindowAppearance, WindowHandle, div, point, px};
 use noshape_scene::look_choice::themes_folder;
 use noshape_scene::{palette, view_look};
@@ -26,7 +26,7 @@ struct Other {
 }
 impl Render for Other {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        self.drawn = Some((crate::theme::shown(), palette::is_dark(), p().text, noshape_theme::current().radius.md));
+        self.drawn = Some((crate::theme::shown(), palette::is_dark(), noshape_ui::role::text_primary(), noshape_theme::current().radius.md));
         div().size_full()
     }
 }

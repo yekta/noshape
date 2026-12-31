@@ -4,7 +4,6 @@
 
 use super::PartStudioView;
 use crate::os_ui as os;
-use crate::theme::p;
 use gpui_kit::component::Disableable as _;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::input::{Input, InputState};
@@ -107,7 +106,6 @@ impl FsIdsDialog {
 
 impl Render for FsIdsDialog {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let grid = noshape_ui::rule(noshape_ui::role::border_control());
         let multiple = !self.options.is_empty();
         let new_id = self.new_id(cx);
@@ -117,7 +115,7 @@ impl Render for FsIdsDialog {
         let errors = id_error(&new_id).is_some() || self.options.iter().any(|(_, _, st)| id_error(&st.read(cx).value()).is_some());
         // A duplicate only disables the button (live 10-20 n: no message).
         let can_confirm = self.duplicate(cx).is_none() && (id_change || option_change) && !errors;
-        let cell = |w: f32| h_flex().w(px(w)).h(noshape_ui::md(34.)).flex_none().when(noshape_ui::floating() && w > 200., |d| d.flex_grow(1.)).px(noshape_ui::field_side(4.)).border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.)).text_color(pal.text);
+        let cell = |w: f32| h_flex().w(px(w)).h(noshape_ui::md(34.)).flex_none().when(noshape_ui::floating() && w > 200., |d| d.flex_grow(1.)).px(noshape_ui::field_side(4.)).border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary());
         let head = |w: f32, t: &str| cell(w).bg(noshape_ui::table_head(noshape_ui::role::surface_band())).map(noshape_ui::column_title).font_weight(noshape_ui::bold()).child(t.to_string());
         // An id cell: editable; while invalid only its tooltip says why (live
         // 10-20 n: no red text or border).
@@ -127,7 +125,7 @@ impl Render for FsIdsDialog {
             let err = id_error(&value);
             let focused = st.read(cx).focus_handle(cx).is_focused(window);
             cell(300.)
-                .when(focused, |d| d.border_1().border_color(pal.accent))
+                .when(focused, |d| d.border_1().border_color(noshape_ui::role::accent_fill()))
                 .child(div().id(SharedString::from(format!("fsid-{}", st.entity_id()))).flex_1().when_some(err, |d, e| d.tooltip(crate::ui::tooltip(e))).child(Input::new(st).appearance(false).when(noshape_ui::floating(), |field| field.px(px(0.))).text_size(noshape_ui::text_step(13.33))))
         };
         let table = |title: &str, name_head: &str, rows: Vec<(String, AnyElement)>| {
@@ -153,7 +151,7 @@ impl Render for FsIdsDialog {
         } else {
             None
         };
-        let warning = warning_text.map(|text| h_flex().gap(noshape_ui::between(12.)).px(noshape_ui::spaced(16.)).py(noshape_ui::spaced(14.)).rounded(noshape_ui::corner(4.)).bg(pal.warn_fill).border_1().border_color(pal.warn_outline).map(noshape_ui::page_notice).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child(crate::assets::icon("warning", 24., cx)).child(div().flex_1().min_w_0().child(text)));
+        let warning = warning_text.map(|text| h_flex().gap(noshape_ui::between(12.)).px(noshape_ui::spaced(16.)).py(noshape_ui::spaced(14.)).rounded(noshape_ui::corner(4.)).bg(noshape_ui::role::warning_soft()).border_1().border_color(noshape_ui::role::warning_outline()).map(noshape_ui::page_notice).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child(crate::assets::icon("warning", 24., cx)).child(div().flex_1().min_w_0().child(text)));
         let on_confirm = self.on_confirm.clone();
         // The parity suite's modal: each row's name and id as inputs, the buttons and the headings (live
         // config-input-menu-edit-ids).
@@ -176,7 +174,7 @@ impl Render for FsIdsDialog {
                     .pb(noshape_ui::spaced(12.))
                     .gap(noshape_ui::between(8.))
                     .child(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()), false).child(title))
-                    .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(info)),
+                    .child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(info)),
             )
             .child(div().h(noshape_ui::hairline()).bg(os::modal_rule()))
             .child(v_flex().p(noshape_ui::spaced(16.)).gap(noshape_ui::between(12.)).child(table("Input ID", "Name", id_rows)).when(multiple, |d| d.child(table("Row IDs", "Row name", option_rows))))

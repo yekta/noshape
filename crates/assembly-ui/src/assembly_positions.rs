@@ -565,7 +565,6 @@ impl AssemblyView {
 
     /// The 712 px Named positions pane.
     pub(super) fn render_np_pane(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let Some(asm) = self.assembly(cx).cloned() else { return div().into_any_element() };
         self.ui.np_count = asm.named_positions.len();
         let border = noshape_ui::rule(noshape_ui::role::border_control());
@@ -667,7 +666,7 @@ impl AssemblyView {
                 let required = picked.is_none();
                 let shown = cell(sub_w[k])
                     .id(SharedString::from(format!("np-sub-{r}-{k}")))
-                    .when(required, |d| d.bg(pal.error_fill).border_1().border_color(pal.error).tooltip(crate::ui::tooltip("Position is required.")))
+                    .when(required, |d| d.bg(noshape_ui::role::danger_soft()).border_1().border_color(noshape_ui::role::form_error()).tooltip(crate::ui::tooltip("Position is required.")))
                     .child(div().truncate().child(picked.unwrap_or_default()))
                     .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| this.open_sub_position_menu(r, s, ev.position(), window, cx)));
                 values = values.child(framed(shown, r, 1 + drivers.len() + k));
@@ -732,7 +731,7 @@ impl AssemblyView {
                                 .px(noshape_ui::spaced(40.))
                                 .items_center()
                                 .text_size(noshape_ui::text_step(13.33))
-                                .text_color(pal.text_muted)
+                                .text_color(noshape_ui::role::text_secondary())
                                 .debug_selector(|| "np-empty".into())
                                 .child(div().debug_selector(|| "empty-words".into()).text_center().child("Save where the parts of the assembly stand under a name, so you can go back to that position at any time."))
                                 .child(div().id("np-learn").debug_selector(|| "np-learn".into()).max_w_full().text_center().mt(noshape_ui::spaced(4.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_action()).underline().map(noshape_ui::underlined_words).cursor_pointer().child("Learn more about assembly named positions.").on_click(|_, _, cx| noshape_app_core::help::open("Named positions", cx))),
@@ -747,11 +746,11 @@ impl AssemblyView {
                                 .px(noshape_ui::spaced(14.))
                                 .py(noshape_ui::spaced(13.))
                                 .rounded(px(noshape_ui::t().radius.control))
-                                .bg(pal.info_fill)
+                                .bg(noshape_ui::role::info_soft())
                                 .border_1()
-                                .border_color(pal.info_outline)
+                                .border_color(noshape_ui::role::info_outline())
                                 .text_size(noshape_ui::text_step(14.))
-                                .text_color(pal.info_text)
+                                .text_color(noshape_ui::role::info_text())
                                 .map(noshape_ui::note_box)
                                 .map(noshape_ui::side_note)
                                 .child(div().font_weight(noshape_ui::bold()).child("Capture variants of the assembly as named positions"))
@@ -832,7 +831,6 @@ impl AssemblyView {
     /// The 220 px "Driving mate selector" dialog.
     pub(super) fn render_np_driver(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.ui.np_driver.as_ref()?;
-        let pal = p();
         let asm = self.assembly(cx)?.clone();
         let answers = |row: Stateful<Div>| noshape_ui::pane_line(row, false, noshape_ui::floating(), [gpui_kit::transparent_black(); 2]);
         let mut list = v_flex().pb(noshape_ui::spaced(2.));
@@ -913,7 +911,7 @@ impl AssemblyView {
         }
         Some(
             v_flex()
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::narrow_form(d, 220.))
                 .child(
                     noshape_ui::narrow_header()

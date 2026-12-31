@@ -3,7 +3,6 @@
 //! checkbox and its Version graph on Selective update, and Update all / Update selected.
 
 use crate::os_ui::{GLYPH_CLOSE, glyph};
-use crate::theme::p;
 use gpui_kit::component::{Icon, IconName, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -115,7 +114,6 @@ impl ReferencePanel {
     }
 
     pub fn render(self, act: OnReference, cx: &App) -> AnyElement {
-        let pal = p();
         let (tab, enabled, info) = (self.tab, self.enabled(), self.info());
         let on = |a: ReferenceAct| {
             let act = act.clone();
@@ -175,7 +173,7 @@ impl ReferencePanel {
         v_flex()
             .map(|d| noshape_ui::padded(d, 330., 3.))
             .h(noshape_ui::form_height(404.))
-            .bg(pal.dialog_bg)
+            .bg(noshape_ui::role::form_fill())
             .map(noshape_ui::form_edge)
             .child(
                 noshape_ui::padded_header(noshape_ui::form_header(), 3.)

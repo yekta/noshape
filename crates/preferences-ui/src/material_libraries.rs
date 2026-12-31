@@ -9,7 +9,6 @@
 //! preferences.
 
 use crate::os_ui as os;
-use crate::theme::p;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -100,7 +99,6 @@ impl AddLibraryDialog {
 
 impl Render for AddLibraryDialog {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let nav = FILTERS.iter().enumerate().map(|(i, label)| {
             let on = self.filter == i;
             h_flex()
@@ -112,9 +110,9 @@ impl Render for AddLibraryDialog {
                 .when(noshape_ui::floating(), |d| noshape_ui::page_pick(d, on))
                 .child(match noshape_ui::floating() {
                     true => crate::assets::icon(ICONS[i], 20., cx),
-                    false => os::glyph([GLYPH_ONSHAPE, os::GLYPH_OWNED, os::GLYPH_RECENT, os::GLYPH_CREATED, GLYPH_SHARED, GLYPH_PUBLIC][i], 20., if on { pal.accent } else { pal.text }).into_any_element(),
+                    false => os::glyph([GLYPH_ONSHAPE, os::GLYPH_OWNED, os::GLYPH_RECENT, os::GLYPH_CREATED, GLYPH_SHARED, GLYPH_PUBLIC][i], 20., if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::text_primary() }).into_any_element(),
                 })
-                .child(div().text_size(noshape_ui::text_step(14.67)).when(on, |d| d.font_weight(noshape_ui::semibold()).text_color(pal.accent)).when(!on, |d| d.text_color(pal.text)).map(noshape_ui::page_label).child(*label))
+                .child(div().text_size(noshape_ui::text_step(14.67)).when(on, |d| d.font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::accent_fill())).when(!on, |d| d.text_color(noshape_ui::role::text_primary())).map(noshape_ui::page_label).child(*label))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.filter = i;
                     this.selected = None;
@@ -135,7 +133,7 @@ impl Render for AddLibraryDialog {
                 .cursor_pointer()
                 .map(|d| match noshape_ui::floating() {
                     true => noshape_ui::page_pick(d, on),
-                    false => d.text_size(noshape_ui::text_step(14.)).text_color(pal.text).when(on, |d| d.bg(noshape_ui::role::prefs_library_on())).when(!on, |d| d.hover(|d| d.bg(pal.row_hover))),
+                    false => d.text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).when(on, |d| d.bg(noshape_ui::role::prefs_library_on())).when(!on, |d| d.hover(|d| d.bg(noshape_ui::role::row_hover()))),
                 })
                 .child(cell(lib))
                 .child(cell(doc))
@@ -159,7 +157,7 @@ impl Render for AddLibraryDialog {
                             .pl(noshape_ui::room(20.))
                             .pr(noshape_ui::room(10.))
                             .pt(noshape_ui::room(9.))
-                            .child(h_flex().h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).map(noshape_ui::page_head).child(cell("Library".into())).child(cell("Document".into())).child(cell("Owner".into())))
+                            .child(h_flex().h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_head).child(cell("Library".into())).child(cell("Document".into())).child(cell("Owner".into())))
                             .child(div().id("matlib-rows").max_h(px(noshape_ui::t().prefs.library_rows)).overflow_y_scroll().children(table_rows)),
                     ),
             )

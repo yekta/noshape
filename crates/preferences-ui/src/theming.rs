@@ -4,7 +4,7 @@
 use crate::preferences_window::{ListPrefs, PreferencesView};
 use crate::export_store::reason;
 use crate::prefs_general::{help, section, toast, toast_error, tr};
-use crate::theme::{Look, Shade, p};
+use crate::theme::{Look, Shade};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -240,7 +240,7 @@ impl ThemingPrefsView {
                     .h(noshape_ui::text_line(21.))
                     .gap(noshape_ui::room(8.))
                     .text_size(noshape_ui::text_step(14.))
-                    .text_color(p().text)
+                    .text_color(noshape_ui::role::text_primary())
                     .map(if enabled { noshape_ui::page_check } else { noshape_ui::page_check_off })
                     .child(noshape_ui::page_radio(on, || radio(on)))
                     .child(label)
@@ -376,13 +376,13 @@ impl Render for ThemingPrefsView {
             })
             .collect();
         crate::ui_script::set_section("Theming");
-        let part = |title: &str| div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::medium()).text_color(p().text).map(noshape_ui::page_name).child(tr(title));
+        let part = |title: &str| div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_name).child(tr(title));
         let folder = h_flex().child(
             div()
                 .id("pref-themes-folder")
                 .debug_selector(|| "pref-themes-folder".into())
                 .text_size(noshape_ui::text_step(13.33))
-                .text_color(p().link)
+                .text_color(noshape_ui::role::text_link())
                 .map(noshape_ui::page_link)
                 .map(noshape_ui::bare_text)
                 .map(noshape_ui::link_words)
@@ -390,7 +390,7 @@ impl Render for ThemingPrefsView {
                 .child(tr("Open the folder for your own themes"))
                 .on_click(|_, _, cx| open_folder(cx)),
         );
-        let env = asked_by_env().map(|_| div().text_size(noshape_ui::text_step(12.)).text_color(p().text).map(noshape_ui::page_note).child(tr("Noshape was started with NOSHAPE_THEME, which decides the look until the next start without it.")));
+        let env = asked_by_env().map(|_| div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_note).child(tr("Noshape was started with NOSHAPE_THEME, which decides the look until the next start without it.")));
         section(
             "Theming",
             None,

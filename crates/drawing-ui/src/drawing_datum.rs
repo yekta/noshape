@@ -16,7 +16,6 @@
 
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, scroll::ScrollableElement as _, v_flex};
@@ -453,7 +452,6 @@ impl DrawingEditor {
         let empty = d.label_text.is_empty();
         let texts: Vec<&str> = [(!d.rows.is_empty(), "Opposite direction"), (!d.rows.is_empty(), "Precision"), (empty, "This field cannot be empty")].into_iter().filter_map(|(on, t)| on.then_some(t)).collect();
         crate::ui_script::note_dialog(|| crate::drawing_panels::panel_text(serde_json::json!({ "kind": "drawing-panel", "title": "Datum", "texts": texts }), datum_dlg_texts(d)));
-        let pal = p();
         let ink = noshape_ui::role::text_primary();
         let ed = cx.entity();
         let blue = noshape_ui::role::accent_fill();
@@ -933,7 +931,7 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .map(|d| noshape_ui::padded(d, 265., 8.))
                 .pb(px(noshape_ui::side_room(6.)))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

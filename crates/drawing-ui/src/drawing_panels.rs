@@ -7,7 +7,6 @@
 //! to CSV).
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use crate::os_ui::OsDropdownExt as _;
@@ -78,7 +77,6 @@ impl DrawingEditor {
     }
 
     pub fn render_panel_strip(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let open = self.right_panel_width() > 0.;
         let btn = |id: &'static str, icon: &'static str, tip: &'static str, panel: Option<RightPanel>, on: bool, cx: &mut Context<Self>| {
             div()
@@ -92,11 +90,11 @@ impl DrawingEditor {
                 .flex()
                 .items_center()
                 .justify_center()
-                .bg(if on { pal.row_hover } else { pal.panel })
-                .hover(|d| d.bg(pal.panel_hover))
+                .bg(if on { noshape_ui::role::row_hover() } else { noshape_ui::role::surface_panel() })
+                .hover(|d| d.bg(noshape_ui::role::state_hover()))
                 .cursor_pointer()
                 .border_1()
-                .border_color(pal.border_strong)
+                .border_color(noshape_ui::role::border_control())
                 .map(|d| noshape_ui::edge_cell(d, on))
                 .child(crate::assets::icon(icon, 20., cx))
                 .map(|d| crate::ui::with_side_bar_tip(d, tip, noshape_ui::TipBar::Strip))
@@ -153,7 +151,6 @@ impl DrawingEditor {
         // Live's empty sections (live2 drw-inspection-table-export-csv).
         const DATUMS_EMPTY: (&str, &str) = ("Add datums or datum targets to build an inspection table", "The table lists every datum and datum target in the drawing by name.");
         const CHARS_EMPTY: (&str, &str) = ("Add drawing annotations and dimensions to build an inspection table", "The table lists the dimensions and annotations you mark as inspection items, by their numbers.");
-        let pal = p();
         let only = self.insp_table.current_sheet_only;
         let sheet = self.sheet + 1;
         let is_datum = |r: &noshape_model::drawing::inspection::InspectionRow| {
@@ -174,7 +171,7 @@ impl DrawingEditor {
         .h(noshape_ui::md(26.))
         .text_size(noshape_ui::text_step(13.));
         let ed3 = ed.clone();
-        let more = Button::new("it-more").ghost().small().h(noshape_ui::sm(21.)).child(crate::ui::glyph("more", 14., pal.text_muted)).os_dropdown_menu("it-more-dd", false, move |m, _, _| {
+        let more = Button::new("it-more").ghost().small().h(noshape_ui::sm(21.)).child(crate::ui::glyph("more", 14., noshape_ui::role::text_secondary())).os_dropdown_menu("it-more-dd", false, move |m, _, _| {
             let e = ed3.clone();
             m.item(crate::os_menu::OsMenuItem::new("Export to CSV").on_click(move |_, w, cx| e.update(cx, |t, cx| t.export_inspection_list(false, w, cx))))
         });
@@ -264,7 +261,7 @@ impl DrawingEditor {
                         .border_t_1()
                         .border_color(rule)
                         .map(|d| noshape_ui::pane_line(d, on, noshape_ui::floating(), [noshape_ui::role::drawing_row_on(); 2]))
-                    .when(on, |d| d.text_color(pal.accent))
+                    .when(on, |d| d.text_color(noshape_ui::role::accent_fill()))
                         // Cross-highlight: the row and its item on the sheet.
                         .on_hover(cx.listener(move |this, hovered: &bool, _, cx| {
                             if *hovered || this.insp_table.hover == Some(rk) {
@@ -514,7 +511,6 @@ impl DrawingEditor {
 
     pub fn render_right_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let panel = self.right_panel?;
-        let pal = p();
         let title = match panel {
             RightPanel::InspectionTable => "Inspection table",
             RightPanel::Styles => "Styles",
@@ -536,9 +532,9 @@ impl DrawingEditor {
                 .w(px(panel_w()))
                 .bg(noshape_ui::role::surface_stripe())
                 .border_l_1()
-                .border_color(pal.border)
+                .border_color(noshape_ui::role::border_subtle())
                 .map(noshape_ui::pane_side)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .occlude()
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))

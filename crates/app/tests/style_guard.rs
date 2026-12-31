@@ -8,7 +8,7 @@ type Counts = BTreeMap<String, usize>;
 
 const KINDS: [(&str, &str); 11] = [
     ("ring", "noshape_ui::focus_ring, or cell_frame in a table"),
-    ("colour", "a role of the theme, e.g. noshape_theme::current().text.muted, or theme::p() on a screen that still has the old look"),
+    ("colour", "a role of the theme: noshape_ui::role::text_primary()"),
     ("size", "noshape_theme::current().size, .space or .font.size"),
     ("height", "a component of noshape_ui, or a step: noshape_theme::current().size.sm.height"),
     ("radius", "noshape_theme::current().radius"),

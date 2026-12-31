@@ -4,7 +4,6 @@
 //! positions it, and only ✓ creates it (✗ / Esc discards).
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -28,7 +27,7 @@ pub(crate) fn corner_tile(id: impl Into<ElementId>, corner: TableCorner, on: boo
         .cursor_pointer()
         .border_1()
         .border_color(noshape_ui::role::border_frame())
-        .when(on && !noshape_ui::floating(), |e| e.bg(noshape_ui::role::surface_strip()).border_color(noshape_ui::role::border_field()).child(div().absolute().left(-noshape_ui::hairline()).right(-noshape_ui::hairline()).bottom(-noshape_ui::hairline()).h(noshape_ui::strong_line()).bg(p().accent)))
+        .when(on && !noshape_ui::floating(), |e| e.bg(noshape_ui::role::surface_strip()).border_color(noshape_ui::role::border_field()).child(div().absolute().left(-noshape_ui::hairline()).right(-noshape_ui::hairline()).bottom(-noshape_ui::hairline()).h(noshape_ui::strong_line()).bg(noshape_ui::role::accent_fill())))
         .map(|e| noshape_ui::page_tile(e, on))
         .child(crate::ui::glyph("table", 20., ink))
         .child(noshape_ui::corner_dot(top, left, noshape_ui::spaced(2.)).bg(ink))
@@ -120,7 +119,6 @@ impl DrawingEditor {
         let d = self.table_tool.as_ref()?;
         // (The panel's texts in reading order for the ui-parity runner, as live's recorder reads them: live 2146.)
         crate::ui_script::note_dialog(|| serde_json::json!({ "kind": "drawing-panel", "title": "Table", "text": ["Table", "Rows", "Columns", "Title row", "Header row", "Select fixed corner"] }));
-        let pal = p();
         let ink = noshape_ui::role::text_primary();
         let corner = d.corner;
         let corners: Vec<AnyElement> = CORNERS
@@ -167,7 +165,7 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 .pb(px(noshape_ui::side_room(3.)))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::padded(d, 200., 6.))
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)

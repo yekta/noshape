@@ -2,7 +2,6 @@
 
 use crate::date_time_field::DateTimeField;
 use crate::os_ui as os;
-use crate::theme::p;
 use gpui_kit::component::Disableable as _;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{h_flex, v_flex};
@@ -79,7 +78,6 @@ pub fn history_search(id: &'static str, typed: &Entity<InputState>, filter: &Ent
 
 impl Render for HistoryFilterPanel {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let edit = self.edit.clone();
         // (The new look's letters are wider: a date and its time need more room.)
         let field_w = if noshape_ui::floating() { 190. } else { 148. };
@@ -111,7 +109,7 @@ impl Render for HistoryFilterPanel {
                 .cursor_pointer()
                 .text_size(noshape_ui::text_step(14.))
                 .map(|d| noshape_ui::page_select(d, field_w, false))
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .child(div().flex_1().min_w_0().truncate().child(text))
                 .child(if noshape_ui::floating() { os::select_arrow() } else { os::glyph(os::GLYPH_CARET, 10., noshape_ui::role::text_secondary()) })
         };
@@ -190,7 +188,7 @@ impl Render for HistoryFilterPanel {
             .id("hist-filter-panel")
             .occlude()
             .w(px(LABELS + field_w))
-            .bg(pal.panel)
+            .bg(noshape_ui::role::surface_panel())
             .border_1()
             .border_color(noshape_ui::role::border_subtle())
             .rounded(px(noshape_ui::t().radius.popup))
@@ -198,7 +196,7 @@ impl Render for HistoryFilterPanel {
             .map(noshape_ui::page_popover)
             .px(px(inset))
             .when(new, |d| d.py(px(inset)))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .on_mouse_down_out(cx.listener(|t, _: &MouseDownEvent, _, cx| {
                 if !crate::os_menu::is_open(cx) {
                     t.open = false;
@@ -228,7 +226,7 @@ impl Render for HistoryFilterPanel {
                                     .text_size(noshape_ui::text_step(12.25))
                                     .text_color(noshape_ui::role::text_hint())
                                     .map(|d| noshape_ui::off_label(d, !any_kind, 0.4))
-                                    .when(any_kind, |d| d.cursor_pointer().text_color(pal.text))
+                                    .when(any_kind, |d| d.cursor_pointer().text_color(noshape_ui::role::text_primary()))
                                     .map(|d| noshape_ui::pane_push(d, true))
                                     .child("Clear")
                                     .on_click(cx.listener(|t, _: &ClickEvent, _, cx| {

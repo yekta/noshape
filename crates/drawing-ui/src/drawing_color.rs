@@ -5,7 +5,6 @@
 
 use crate::drawing_view::*;
 use crate::os_menu::OsContextMenuExt as _;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
@@ -163,7 +162,6 @@ impl DrawingEditor {
 
     pub fn render_color_dialog(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.color_dlg.as_ref()?;
-        let pal = p();
         let (color, mixer, mix) = (d.color, d.mixer, d.mix);
         let swatch = |id: SharedString, c: [u8; 3], size: f32, cx: &mut Context<Self>| {
             div()
@@ -171,7 +169,7 @@ impl DrawingEditor {
                 .size(px(size))
                 .bg(rgba(c))
                 .border_1()
-                .border_color(if c == color { pal.accent } else { noshape_ui::role::border_field() })
+                .border_color(if c == color { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_field() })
                 .map(|d| noshape_ui::swatch_button(d, rgb_hex(c)))
                 .cursor_pointer()
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.pick_color(c, w, cx)))
@@ -186,7 +184,7 @@ impl DrawingEditor {
                 .items_center()
                 .text_size(noshape_ui::text_step(12.))
                 .cursor_pointer()
-                .when(on, |d| d.border_b_2().border_color(pal.accent).text_color(pal.emphasis))
+                .when(on, |d| d.border_b_2().border_color(noshape_ui::role::accent_fill()).text_color(noshape_ui::role::text_emphasis()))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -251,7 +249,7 @@ impl DrawingEditor {
                 .flex()
                 .items_center()
                 .justify_center()
-                .bg(pal.modal_backdrop)
+                .bg(noshape_ui::role::surface_backdrop())
                 .occlude()
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
@@ -259,12 +257,12 @@ impl DrawingEditor {
                 .child(
                     v_flex()
                         .w(noshape_ui::text_width(330.))
-                        .bg(pal.modal_bg)
+                        .bg(noshape_ui::role::surface_panel())
                         .rounded(px(noshape_ui::t().radius.popup))
                         .shadow(noshape_ui::dialog_shadow(6., 18., 0.25))
                         .map(noshape_ui::page_modal)
-                        .text_color(pal.text)
-                        .child(h_flex().h(noshape_ui::md(36.)).px(px(noshape_ui::side_room(10.))).border_b_1().border_color(noshape_ui::seam(pal.border)).child(div().flex_1().text_size(noshape_ui::text_step(15.)).child("Color")))
+                        .text_color(noshape_ui::role::text_primary())
+                        .child(h_flex().h(noshape_ui::md(36.)).px(px(noshape_ui::side_room(10.))).border_b_1().border_color(noshape_ui::seam(noshape_ui::role::border_subtle())).child(div().flex_1().text_size(noshape_ui::text_step(15.)).child("Color")))
                         .child(h_flex().px(noshape_ui::spaced(6.)).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::first_tabs(d, 12., px(0.))).child(tab("cd-tab-pal", "Palette", !mixer, false, cx)).child(tab("cd-tab-mix", "Mixer", mixer, true, cx)))
                         .child(body)
                         .child(

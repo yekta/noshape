@@ -4,7 +4,6 @@
 //! tabs, system). Both sit in the 380 px left split under a 37 px header.
 
 use crate::doc_model::DocModel;
-use crate::theme::p;
 use gpui_kit::component::input::{TextareaState, Textarea};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -23,7 +22,6 @@ pub struct ShowRegenTimes;
 /// Onshape's document-panel header: 37 px, 1 px `#d7d7d7` lines above and
 /// below, 5 px padding, the title 14 px bold.
 fn panel_header(title: &'static str) -> Div {
-    let pal = p();
     h_flex()
         .h(noshape_ui::text_line(37.))
         .flex_none()
@@ -32,12 +30,12 @@ fn panel_header(title: &'static str) -> Div {
         .border_t_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
         .map(noshape_ui::side_header)
         .joined()
-        .child(div().flex_1().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(title))
+        .child(div().flex_1().text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child(title))
 }
 
 /// A 20 px header icon with a tooltip.
 fn header_icon(id: &'static str, icon: &'static str, tip: &'static str) -> Stateful<Div> {
-    div().id(id).map(|d| noshape_app_core::ui_script::mark(d, move || format!("button:{tip}"))).size(noshape_ui::length::glyph_xl()).flex_none().cursor_pointer().map(noshape_ui::quiet_icon).child(crate::ui::glyph(icon, 20., p().text)).tooltip(crate::ui::tooltip(tip))
+    div().id(id).map(|d| noshape_app_core::ui_script::mark(d, move || format!("button:{tip}"))).size(noshape_ui::length::glyph_xl()).flex_none().cursor_pointer().map(noshape_ui::quiet_icon).child(crate::ui::glyph(icon, 20., noshape_ui::role::text_primary())).tooltip(crate::ui::tooltip(tip))
 }
 
 /// The panels' background (live `#f5f5f5`).
@@ -115,7 +113,6 @@ fn read_notes(doc: &Entity<DocModel>, cx: &App) -> String {
 
 impl Render for NotesPanel {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let link = |id: &'static str, label: &'static str| {
             div()
                 .id(id)
@@ -139,7 +136,7 @@ impl Render for NotesPanel {
                     this.editor = None;
                     cx.notify();
                 })))
-                .child(header_icon("notes-preview", "show-preview", "Show preview").when(self.preview && !noshape_ui::floating(), |d| d.bg(pal.panel_active).rounded(px(noshape_ui::t().radius.control))).map(|d| noshape_ui::page_toggle(d, self.preview)).on_click(cx.listener(|this, _, _, cx| {
+                .child(header_icon("notes-preview", "show-preview", "Show preview").when(self.preview && !noshape_ui::floating(), |d| d.bg(noshape_ui::role::state_pressed()).rounded(px(noshape_ui::t().radius.control))).map(|d| noshape_ui::page_toggle(d, self.preview)).on_click(cx.listener(|this, _, _, cx| {
                     this.preview = !this.preview;
                     cx.notify();
                 })))
@@ -174,7 +171,7 @@ impl Render for NotesPanel {
                 .items_center()
                 .gap(px(noshape_ui::empty_gap(20.)))
                 .child(crate::ui::empty_art("notes-empty", svg().path(crate::assets::icon_path("notes-empty")).size(noshape_ui::text_width(140.)).text_color(noshape_ui::role::empty_notes())))
-                .child(noshape_ui::empty_text(div().text_size(noshape_ui::text_step(14.67)).line_height(noshape_ui::text_line(22.)).text_color(pal.text_muted)).child("Instructions, description, or notes for this document"))
+                .child(noshape_ui::empty_text(div().text_size(noshape_ui::text_step(14.67)).line_height(noshape_ui::text_line(22.)).text_color(noshape_ui::role::text_secondary())).child("Instructions, description, or notes for this document"))
                 .into_any_element(),
             None => markdown(&self.notes).into_any_element(),
         };
@@ -191,8 +188,7 @@ impl Render for NotesPanel {
 /// The Markdown subset the notes show: headings, bullet and numbered
 /// lists, paragraphs, **bold**, *italic* and `code`.
 pub(crate) fn markdown(src: &str) -> Div {
-    let pal = p();
-    let mut out = v_flex().px(noshape_ui::panel_side(15.)).py(noshape_ui::spaced(15.)).gap(noshape_ui::between(8.)).text_color(pal.text);
+    let mut out = v_flex().px(noshape_ui::panel_side(15.)).py(noshape_ui::spaced(15.)).gap(noshape_ui::between(8.)).text_color(noshape_ui::role::text_primary());
     let mut para: Vec<String> = Vec::new();
     let flush = |out: Div, para: &mut Vec<String>| {
         if para.is_empty() {
@@ -309,7 +305,6 @@ impl PerformancePanel {
     /// A section: chevron, 20 px icon, 14.67 px title, an optional state
     /// icon at the right, its body, a 1 px `#aaaaaa` line under it.
     fn section(&self, key: &'static str, icon: &'static str, title: &'static str, state: Option<&'static str>, body: Vec<AnyElement>, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let open = !self.folded.contains(key);
         v_flex()
             .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_control()))
@@ -321,9 +316,9 @@ impl PerformancePanel {
                     .when(noshape_ui::floating(), |d| d.flex_none())
                     .map(|d| noshape_ui::fold_title(d, px(0.)))
                     .cursor_pointer()
-                    .child(div().size(noshape_ui::length::glyph_xl()).p(noshape_ui::spaced(4.)).when(noshape_ui::floating(), |d| d.ml(-px(noshape_ui::t().space.xs))).child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text))))
-                    .child(crate::ui::glyph(icon, 20., pal.text))
-                    .child(div().flex_1().pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.67)).line_height(noshape_ui::text_line(22.)).text_color(pal.text).child(title))
+                    .child(div().size(noshape_ui::length::glyph_xl()).p(noshape_ui::spaced(4.)).when(noshape_ui::floating(), |d| d.ml(-px(noshape_ui::t().space.xs))).child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., noshape_ui::role::text_primary()))))
+                    .child(crate::ui::glyph(icon, 20., noshape_ui::role::text_primary()))
+                    .child(div().flex_1().pl(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(14.67)).line_height(noshape_ui::text_line(22.)).text_color(noshape_ui::role::text_primary()).child(title))
                     .children(state.map(|s| div().w(noshape_ui::text_width(60.)).flex().justify_center().child(crate::assets::icon(s, 20., cx))))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         if !this.folded.remove(key) {
@@ -339,7 +334,6 @@ impl PerformancePanel {
     /// A sub-section heading: 13.33 px medium, with a chevron when it
     /// unfolds (`key`) and an optional state icon at the right.
     fn sub_heading(&self, key: Option<&'static str>, label: String, state: Option<&'static str>, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let open = key.is_some_and(|k| self.opened.contains(k));
         h_flex()
             .id(SharedString::from(format!("perf-sub-{label}")))
@@ -351,7 +345,7 @@ impl PerformancePanel {
                 d.map(|d| noshape_ui::fold_title(d, noshape_ui::spaced(10.)))
                     .min_h(noshape_ui::md(26.))
                     .cursor_pointer()
-                    .child(div().size(noshape_ui::length::glyph_xl()).p(noshape_ui::spaced(4.)).child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., pal.text))))
+                    .child(div().size(noshape_ui::length::glyph_xl()).p(noshape_ui::spaced(4.)).child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 12., noshape_ui::role::text_primary()))))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         if !this.opened.remove(k) {
                             this.opened.insert(k);
@@ -359,7 +353,7 @@ impl PerformancePanel {
                         cx.notify();
                     }))
             })
-            .child(div().flex_1().when(!noshape_ui::floating(), |d| d.pt(noshape_ui::spaced(4.))).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(15.)).text_color(pal.text).child(label))
+            .child(div().flex_1().when(!noshape_ui::floating(), |d| d.pt(noshape_ui::spaced(4.))).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(15.)).text_color(noshape_ui::role::text_primary()).child(label))
             .children(state.map(|s| div().w(noshape_ui::text_width(60.)).flex().justify_center().child(crate::assets::icon(s, 20., cx))))
             .into_any_element()
     }
@@ -367,7 +361,6 @@ impl PerformancePanel {
     /// Onshape's sortable two-column table: 250 px, `#aaaaaa` lines,
     /// a 35 px `#f5f5f5` bold header, 26 px rows striped at 2% black.
     fn table(&self, key: &'static str, head: &'static str, rows: &[(String, usize)], cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let (by_name, desc) = self.sort.get(key).copied().unwrap_or((false, true));
         let mut rows = rows.to_vec();
         rows.sort_by(|a, b| {
@@ -387,7 +380,7 @@ impl PerformancePanel {
                 .map(noshape_ui::sort_name)
                 .cursor_pointer()
                 .child(div().flex_1().px(noshape_ui::room(6.)).child(label))
-                .child(div().size(noshape_ui::item_height(30.)).flex().items_center().justify_center().children(icon.map(|i| crate::ui::sort_mark(Some(desc), crate::ui::glyph(i, 20., pal.text)))))
+                .child(div().size(noshape_ui::item_height(30.)).flex().items_center().justify_center().children(icon.map(|i| crate::ui::sort_mark(Some(desc), crate::ui::glyph(i, 20., noshape_ui::role::text_primary())))))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     let (n, d) = this.sort.get(key).copied().unwrap_or((false, true));
                     this.sort.insert(key, if n == name_col { (n, !d) } else { (name_col, true) });
@@ -406,7 +399,7 @@ impl PerformancePanel {
                     .border_1()
                     .border_r_0()
                     .border_color(frame)
-                    .text_color(pal.text)
+                    .text_color(noshape_ui::role::text_primary())
                     .child(h_flex().h(noshape_ui::item_height(35.)).bg(noshape_ui::head_fill(noshape_ui::role::surface_quiet())).border_b_1().border_color(line).text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(head_cell(name_id, head, 149., true, cx)).child(head_cell(count_id, "Count", 100., false, cx)))
                     .children(rows.into_iter().enumerate().map(|(i, (name, n))| {
                         let cell = |w: f32, text: String| div().w(px(w)).h(noshape_ui::item_height(26.)).when(noshape_ui::floating(), |d| d.h_full()).px(noshape_ui::room(6.)).py(noshape_ui::spaced(2.)).border_r_1().border_color(line).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(21.6)).when(noshape_ui::floating(), |d| d.flex().items_center()).child(text);
@@ -419,7 +412,6 @@ impl PerformancePanel {
 
 impl Render for PerformancePanel {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let snap = self.snap.clone();
         let mut sections: Vec<AnyElement> = Vec::new();
         if let Some(tab) = &snap.tab {
@@ -437,7 +429,7 @@ impl Render for PerformancePanel {
                             .px(noshape_ui::spaced(5.))
                             .cursor_pointer()
                             .map(noshape_ui::quiet_icon)
-                            .child(crate::ui::glyph("regen-timer", 20., pal.text))
+                            .child(crate::ui::glyph("regen-timer", 20., noshape_ui::role::text_primary()))
                             .tooltip(crate::ui::tooltip("Show regeneration times"))
                             .on_click(cx.listener(|_, _, _, cx| cx.emit(ShowRegenTimes))),
                     )
@@ -517,7 +509,7 @@ impl Render for PerformancePanel {
             .size_full()
             .bg(panel_bg())
             .map(noshape_ui::side_body)
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .child(panel_header("Performance").child(header_icon("perf-close", "close", "Close").map(noshape_ui::header_end).on_click(cx.listener(|_, _, _, cx| cx.emit(ClosePanel)))))
             .child(v_flex().id("perf-body").flex_1().min_h_0().overflow_y_scroll().pl(noshape_ui::panel_side(0.)).pr(noshape_ui::panel_side(15.)).children(sections))
             .child(panel_footer("Performance", cx))
@@ -576,7 +568,6 @@ impl WhereUsedPanel {
 impl Render for WhereUsedPanel {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         use noshape_model::TabContent;
-        let pal = p();
         let doc = &self.doc.read(cx).session.doc;
         let (name, users) = self.users(cx);
         let users: Vec<(noshape_model::document::TabId, String, &'static str)> = users
@@ -594,7 +585,7 @@ impl Render for WhereUsedPanel {
             .collect();
         let close = header_icon("whereused-close", "close", "Close").map(noshape_ui::header_end).on_click(cx.listener(|_, _, _, cx| cx.emit(ClosePanel)));
         let mut body = v_flex().joined().px(noshape_ui::panel_side(10.)).py(noshape_ui::spaced(8.)).gap(noshape_ui::between(2.)).child(
-            div().pb(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child(if users.is_empty() {
+            div().pb(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_secondary()).child(if users.is_empty() {
                 format!("No other tab of this document uses {name}.")
             } else {
                 format!("Tabs that use {name}:")
@@ -611,13 +602,13 @@ impl Render for WhereUsedPanel {
                     .rounded(noshape_ui::corner(noshape_ui::t().radius.small))
                     .cursor_pointer()
                     .map(|d| noshape_ui::apart_down(d, 0.))
-                    .hover(|d| d.bg(pal.panel_hover))
+                    .hover(|d| d.bg(noshape_ui::role::state_hover()))
                     .child(crate::assets::icon(icon, 16., cx))
-                    .child(div().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).truncate().child(crate::ui::user_text(tab_name)))
+                    .child(div().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).truncate().child(crate::ui::user_text(tab_name)))
                     .on_click(cx.listener(move |_, _, _, cx| cx.emit(OpenTab(id)))),
             );
         }
-        v_flex().size_full().bg(pal.panel).map(noshape_ui::side_body).child(panel_header("Where used").child(close)).child(body)
+        v_flex().size_full().bg(noshape_ui::role::surface_panel()).map(noshape_ui::side_body).child(panel_header("Where used").child(close)).child(body)
     }
 }
 

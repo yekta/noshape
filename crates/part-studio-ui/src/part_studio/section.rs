@@ -9,7 +9,6 @@
 
 use super::PartStudioView;
 use crate::scene_builder::PickKind;
-use crate::theme::p;
 use glam::DVec3;
 use gpui_kit::component::Sizable as _;
 use gpui_kit::*;
@@ -646,8 +645,7 @@ impl PartStudioView {
         }
         let (anchor, _, offset) = self.section_box_anchor(cx)?;
         let text = self.section_value_text(cx)?;
-        let pal = p();
-        let b = crate::overlay_labels::ValueBox { text: &text, text_size: 13.33, text_color: pal.text.into(), background: noshape_ui::role::surface_panel().into(), border: Some(noshape_ui::role::accent_fill().into()), pad_x: f32::from(noshape_ui::field_side(3.)), offset };
+        let b = crate::overlay_labels::ValueBox { text: &text, text_size: 13.33, text_color: noshape_ui::role::text_primary().into(), background: noshape_ui::role::surface_panel().into(), border: Some(noshape_ui::role::accent_fill().into()), pad_x: f32::from(noshape_ui::field_side(3.)), offset };
         crate::overlay_labels::value_box(window, cx, &b, anchor)
     }
 
@@ -655,7 +653,7 @@ impl PartStudioView {
     pub(super) fn render_section_value(&self, cx: &App) -> Option<AnyElement> {
         let (_, s, off) = self.section_box_anchor(cx)?;
         let text = self.section_value_text(cx)?;
-        Some(section_box(s, off).flex().items_center().justify_end().px(noshape_ui::field_side(3.)).text_size(noshape_ui::text_step(13.33)).text_color(p().text).child(text).into_any_element())
+        Some(section_box(s, off).flex().items_center().justify_end().px(noshape_ui::field_side(3.)).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).child(text).into_any_element())
     }
 
     /// The offset box as a field (qa5 AN3; live: the arrow's value box takes

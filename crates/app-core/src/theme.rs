@@ -1,14 +1,10 @@
 //! The theme in effect, for GPUI: the values are the theme files' (`noshape-theme`, docs/DESIGN.md).
 
-use std::sync::atomic::{AtomicPtr, Ordering};
-use std::sync::{LazyLock, Mutex, OnceLock};
+use std::sync::{Mutex, OnceLock};
 
 use gpui_kit::Rgba;
 use noshape_scene::look_choice::{asked_by_env, own_look};
 use noshape_theme::{Color, Mode, PanelStyle, Theme};
-
-/// The roles of screens that aren't migrated yet (a theme file's `[bridge]`).
-pub type Palette = noshape_theme::Bridge<Rgba>;
 
 /// The 3D view's colours (shared with the headless scene builder).
 pub use noshape_scene::look_choice::{Look, Shade};
@@ -27,42 +23,16 @@ pub fn rgba(c: Color) -> Rgba {
     Rgba { a: c.a, ..rgb_const(c.hex()) }
 }
 
-/// A theme as the UI reads it. One is made per theme change and kept: `p()` hands out `'static` references.
-struct Installed {
-    palette: Palette,
-    /// What stays light in dark mode.
-    light: Palette,
-    hex: Vec<(u32, u32)>,
-}
-
-impl Installed {
-    fn new(theme: &Theme, light: &Theme) -> Installed {
-        Installed { palette: theme.bridge.map(rgba), light: light.bridge.map(rgba), hex: theme.bridge_hex.0.clone() }
-    }
-}
-
 fn shipped(name: &str) -> &'static Theme {
     noshape_theme::shipped(name).expect("the theme ships with the app")
 }
 
-static LIGHT: LazyLock<Installed> = LazyLock::new(|| Installed::new(shipped("light"), shipped("light")));
-static DARK: LazyLock<Installed> = LazyLock::new(|| Installed::new(shipped("dark"), shipped("light")));
-static CLASSIC_LIGHT: LazyLock<Installed> = LazyLock::new(|| Installed::new(shipped("classic-light"), shipped("classic-light")));
-static CLASSIC_DARK: LazyLock<Installed> = LazyLock::new(|| Installed::new(shipped("classic-dark"), shipped("classic-light")));
-
-static INSTALLED: AtomicPtr<Installed> = AtomicPtr::new(std::ptr::null_mut());
-
-fn installed() -> &'static Installed {
-    // SAFETY: only `install` stores a pointer, and it takes a `&'static Installed`.
-    unsafe { INSTALLED.load(Ordering::Acquire).as_ref() }.unwrap_or_else(|| if noshape_theme::NEW_BY_DEFAULT { &LIGHT } else { &CLASSIC_LIGHT })
-}
-
-fn install(theme: &'static Theme, light: &'static Theme, look: &'static Installed) {
+fn install(theme: &'static Theme, light: &'static Theme) {
     noshape_theme::set_current(theme);
     noshape_theme::set_light_part(light);
     noshape_scene::view_look::set_new_look(theme.panel.style == PanelStyle::Floating);
-    INSTALLED.store(std::ptr::from_ref(look).cast_mut(), Ordering::Release);
-    gpui_kit::set_hex_theme((!look.hex.is_empty()).then_some(&look.hex[..]), theme.mode == Mode::Dark);
+    let hex = &theme.bridge_hex.0[..];
+    gpui_kit::set_hex_theme((!hex.is_empty()).then_some(hex), theme.mode == Mode::Dark);
 }
 
 /// Hover, pressed, selected, focused and disabled show at once: the component library's own springs and fades between
@@ -73,20 +43,6 @@ pub fn states_at_once(cx: &mut gpui_kit::App) {
     for spring in [&mut motion.spring_control, &mut motion.spring_move] {
         *spring = gpui_kit::base::Spring::new(std::time::Duration::ZERO);
     }
-}
-
-/// The light palette, whatever the theme: what stays light in dark mode
-/// (the drawing editor and its dialogs, as live's drawing iframe).
-pub fn light() -> &'static Palette {
-    &installed().light
-}
-
-/// The palette in effect: dark while Preferences › Theming › Dark mode is on,
-/// except inside `gpui_kit::with_light_colors` (parts that stay light, as a
-/// drawing's canvas does in Onshape).
-pub fn p() -> &'static Palette {
-    let look = installed();
-    if gpui_kit::hex_theme_active() { &look.palette } else { &look.light }
 }
 
 /// The look in effect; None before the first [`show`].
@@ -102,10 +58,10 @@ pub fn shown() -> Look {
 /// Err: why the user's own theme can't be shown, with the key at fault; what is on the screen stays.
 pub fn show(look: &Look, dark: bool) -> Result<(), String> {
     match (look, dark) {
-        (Look::New, true) => install(shipped("dark"), shipped("light"), &DARK),
-        (Look::New, false) => install(shipped("light"), shipped("light"), &LIGHT),
-        (Look::Classic, true) => install(shipped("classic-dark"), shipped("classic-light"), &CLASSIC_DARK),
-        (Look::Classic, false) => install(shipped("classic-light"), shipped("classic-light"), &CLASSIC_LIGHT),
+        (Look::New, true) => install(shipped("dark"), shipped("light")),
+        (Look::New, false) => install(shipped("light"), shipped("light")),
+        (Look::Classic, true) => install(shipped("classic-dark"), shipped("classic-light")),
+        (Look::Classic, false) => install(shipped("classic-light"), shipped("classic-light")),
         (Look::Own(file), _) => show_own(read_own(file)?),
     }
     *SHOWN.lock().unwrap_or_else(|e| e.into_inner()) = Some(look.clone());
@@ -136,7 +92,7 @@ fn installed_first(families: &mut [String], fonts: &[String]) {
     }
 }
 
-/// Shows a theme of the user's own. Every change of it is kept for good: `p()` and `current()` hand out `'static`
+/// Shows a theme of the user's own. Every change of it is kept for good: `current()` hands out `'static`
 /// references.
 pub fn show_own(theme: Theme) {
     if *noshape_theme::current() == theme {
@@ -144,7 +100,7 @@ pub fn show_own(theme: Theme) {
     }
     let theme: &'static Theme = Box::leak(Box::new(theme));
     let light = if theme.mode == Mode::Dark { shipped("light") } else { theme };
-    install(theme, light, Box::leak(Box::new(Installed::new(theme, light))));
+    install(theme, light);
 }
 
 /// Dark mode on or off in the look in effect. A theme of the user's own has only its own mode: the other one is the
@@ -154,8 +110,7 @@ pub fn set_dark(on: bool) {
     let own_mode = |file: &str| read_own(file).is_ok_and(|t| (t.mode == Mode::Dark) == on);
     match &look {
         Look::Own(file) if !own_mode(file) => {
-            let (theme, installed) = if on { ("dark", &DARK) } else { ("light", &LIGHT) };
-            install(shipped(theme), shipped("light"), installed);
+            install(shipped(if on { "dark" } else { "light" }), shipped("light"));
         }
         _ => {
             // Only a file changed at this very moment can fail here; what is on the screen then stays.
@@ -218,7 +173,7 @@ mod font_tests {
 mod dark_tests {
     #[test]
     fn the_dark_hex_table_keeps_shadows_and_accept() {
-        let hex = &super::CLASSIC_DARK.hex;
+        let hex = &super::shipped("classic-dark").bridge_hex.0;
         // Black (shadows) and the ✓ green stay as they are.
         assert!(!hex.iter().any(|(from, _)| *from == 0x000000 || *from == 0x009400));
         assert!(hex.contains(&(0xffffff, 0x333333)) && hex.contains(&(0x333333, 0xffffff)));
@@ -228,7 +183,7 @@ mod dark_tests {
 #[cfg(test)]
 mod white_guard {
     /// Fills follow the theme: a bare `white()` background stays white in
-    /// dark mode (use a palette role, `theme::light()` for what stays light,
+    /// dark mode (use a role, inside `gpui_kit::with_light_colors` for what stays light,
     /// or `rgb_static` for a colour that is white in both themes).
     #[test]
     fn no_bare_white_backgrounds() {

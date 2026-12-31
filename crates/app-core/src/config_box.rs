@@ -66,7 +66,7 @@ fn label(input: &ConfigInput) -> Div {
         .debug_selector(|| format!("cfgbox-label-{}", input.id))
         .min_w_0()
         .text_size(noshape_ui::text_step(12.))
-        .text_color(crate::theme::p().text_muted)
+        .text_color(noshape_ui::role::text_secondary())
         .child(crate::ui::user_text(input.name.clone()))
 }
 
@@ -160,7 +160,7 @@ impl ConfigBox {
             .pr(noshape_ui::nudge(5.))
             .mb(px(noshape_ui::row_gap(0.)))
             .border_b_1()
-            .border_color(crate::theme::p().border)
+            .border_color(noshape_ui::role::border_subtle())
             .child(title.flex_none().pl(name_side()).pr(px(end())).pt(noshape_ui::nudge(5.)).pb(px(noshape_ui::row_gap(0.))).h(px(title_h())))
             .child(pane)
             // Live (dom/cursor-rows.json): the line under the block is a `row-resize` splitter (≈8 px). Its least is

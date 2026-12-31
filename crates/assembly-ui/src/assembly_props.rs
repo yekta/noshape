@@ -412,13 +412,12 @@ impl AssemblyView {
     /// with ✓ ✕, one "Unsuppressed if" expression row, and `?`.
     pub(super) fn render_dynamic_suppression(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (_, st, _) = self.ui.dynamic_suppression.as_ref()?;
-        let pal = p();
         let field = crate::os_ui::input_h(Input::new(st).appearance(false).text_size(noshape_ui::text_step(13.33)), 25.);
         Some(
             v_flex()
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::narrow_form(d, noshape_ui::feature_room(220.)))
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 // Esc from the expression (unedited: its field passes it on) closes the panel as anywhere else (live
                 // asm-menu-dynamic-suppression-edit-expression).
                 .on_action(cx.listener(|this, _: &gpui_kit::component::input::Escape, window, cx| this.on_cancel(&crate::actions::Cancel, window, cx)))
@@ -1224,7 +1223,6 @@ impl AssemblyView {
     /// The 220 px "Origin of new Part Studio" dialog.
     pub(super) fn render_ps_in_context_dialog(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let origin = *self.ui.ps_in_context.as_ref()?;
-        let pal = p();
         let label = origin.chip(|id| self.assembly(cx).and_then(|a| a.connector(id).map(|c| c.name.clone())));
         let chip = label.map(|label| h_flex()
             .h(noshape_ui::md(24.))
@@ -1249,7 +1247,7 @@ impl AssemblyView {
             ));
         Some(
             v_flex()
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::narrow_form(d, 220.))
                 .child(
                     noshape_ui::narrow_header()

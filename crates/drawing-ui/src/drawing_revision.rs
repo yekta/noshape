@@ -7,7 +7,6 @@
 
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -308,7 +307,6 @@ impl DrawingEditor {
 
     pub fn render_revision_dlg(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.revision_dlg.as_ref()?;
-        let pal = p();
         let ed = cx.entity();
         let select = |id: &'static str, items: [(&'static str, bool); 2], set: fn(&mut RevisionDlg, usize)| {
             let ed = ed.clone();
@@ -377,10 +375,10 @@ impl DrawingEditor {
                 .relative()
                 .cursor_pointer()
                 .border_1()
-                .border_color(if on { pal.accent } else { noshape_ui::role::drawing_anchor_line() })
+                .border_color(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::drawing_anchor_line() })
                 .when(on, |e| e.bg(noshape_ui::role::drawing_anchor_on()))
                 .map(|d| noshape_ui::page_tile(d, on))
-                .child(div().absolute().size(noshape_ui::dot(6.)).bg(if on { pal.accent } else { noshape_ui::role::drawing_anchor_dot() }).when(top, |e| e.top(noshape_ui::spaced(2.))).when(!top, |e| e.bottom(noshape_ui::spaced(2.))).when(left, |e| e.left(noshape_ui::spaced(2.))).when(!left, |e| e.right(noshape_ui::spaced(2.))))
+                .child(div().absolute().size(noshape_ui::dot(6.)).bg(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::drawing_anchor_dot() }).when(top, |e| e.top(noshape_ui::spaced(2.))).when(!top, |e| e.bottom(noshape_ui::spaced(2.))).when(left, |e| e.left(noshape_ui::spaced(2.))).when(!left, |e| e.right(noshape_ui::spaced(2.))))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(d) = &mut this.revision_dlg {
                         d.corner = k;
@@ -405,10 +403,10 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::drawing_room(d, if noshape_ui::floating() { 260. } else { 250. }, 3.))
                 .map(noshape_ui::drawing_card)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -433,7 +431,7 @@ impl DrawingEditor {
                             }))),
                         )
                         .child(row("Fixed corner", h_flex().gap(noshape_ui::between(4.)).children(corners).into_any_element()))
-                        .when(inserting, |v| v.child(div().mx(noshape_ui::text_inset()).px(noshape_ui::inset(6.)).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Click in the drawing to place the table"))),
+                        .when(inserting, |v| v.child(div().mx(noshape_ui::text_inset()).px(noshape_ui::inset(6.)).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Click in the drawing to place the table"))),
                 )
                 .into_any_element(),
         )

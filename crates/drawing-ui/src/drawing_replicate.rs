@@ -10,7 +10,6 @@
 //! circle center at the mapped spot; the others are skipped.
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -204,7 +203,6 @@ impl DrawingEditor {
 
     pub fn render_replicate_dlg(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.replicate_dlg.as_ref()?;
-        let pal = p();
         let ink = noshape_ui::role::text_primary();
         let (ready, placing, select) = match d {
             ReplicateDlg::Create { rect, select, .. } => (rect.is_some(), false, *select),
@@ -254,7 +252,7 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 .pb(noshape_ui::spaced(3.))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::drawing_room(d, 200., 3.))
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)

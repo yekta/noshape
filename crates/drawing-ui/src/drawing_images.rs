@@ -5,7 +5,6 @@
 //! borders (all images), Move to sheet ▸ and Delete.
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -217,7 +216,6 @@ impl DrawingEditor {
             }
             serde_json::json!({ "kind": "drawing-panel", "title": "Image properties", "text": text })
         });
-        let pal = p();
         let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(26.)).pl(px(noshape_ui::side_room(9.))).pr(px(noshape_ui::side_room(6.))).child(div().ml(noshape_ui::text_inset()).mr(noshape_ui::name_gap()).w(noshape_ui::text_width(76.)).flex_none().whitespace_nowrap().text_size(noshape_ui::text_step(11.)).debug_selector(move || format!("dr-name-{label}")).child(label)).child(body).into_any_element();
         let mut body: Vec<AnyElement> = Vec::new();
         for (k, v) in rows {
@@ -229,7 +227,7 @@ impl DrawingEditor {
                 Some(n) => (n.to_string(), true),
                 None => (v, false),
             };
-            let link = div().id("dr-image-ref").text_size(noshape_ui::text_step(12.)).text_color(pal.accent).child(crate::ui::user_text(name)).when_some(tab, |l, t| l.cursor_pointer().on_click(move |_, w, cx| crate::actions::request_activate_tab(t, w, cx)));
+            let link = div().id("dr-image-ref").text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::accent_fill()).child(crate::ui::user_text(name)).when_some(tab, |l, t| l.cursor_pointer().on_click(move |_, w, cx| crate::actions::request_activate_tab(t, w, cx)));
             body.push(row("Reference", h_flex().gap(noshape_ui::between(6.)).child(crate::assets::icon("image", 18., cx)).child(link).into_any_element()));
             if in_progress {
                 body.push(h_flex().ml(noshape_ui::text_inset()).pl(px(noshape_ui::side_room(9.) + 74.)).pt(noshape_ui::spaced(3.)).pb(noshape_ui::spaced(4.)).child(div().h(noshape_ui::sm(22.)).px(noshape_ui::spaced(3.)).flex().items_center().rounded(px(noshape_ui::t().radius.small)).bg(noshape_ui::role::surface_chip()).text_size(noshape_ui::text_step(12.)).map(noshape_ui::page_badge).child("In progress")).into_any_element());
@@ -250,7 +248,7 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .w(noshape_ui::text_width(295.))
                 .pb(noshape_ui::spaced(6.))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(noshape_ui::drawing_card)
                 .text_color(noshape_ui::role::text_primary())
                 .text_size(noshape_ui::text_step(12.))

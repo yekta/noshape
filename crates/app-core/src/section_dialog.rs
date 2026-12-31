@@ -10,7 +10,6 @@
 //! became that select, the Standard | Intersection tabs are new).
 //! The host view keeps the state and handles each [`Action`].
 
-use crate::theme::p;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -118,7 +117,6 @@ pub fn select_focused(select: Option<&Entity<crate::os_select::OsSelect>>, windo
 /// The dialog for `view`; `on` runs each action on it. `key` names the
 /// panel for dragging and its saved position (`ui::panel_title`).
 pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on: fn(&mut V, Action, &mut Window, &mut Context<V>), cx: &App) -> AnyElement {
-    let pal = p();
     let act = |a: Action| {
         let v = view.clone();
         move |_: &ClickEvent, w: &mut Window, cx: &mut App| v.update(cx, |this, cx| on(this, a, w, cx))
@@ -135,8 +133,8 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
         let (row, cross) = if noshape_ui::floating() {
             (crate::os_ui::query_row(id, label), crate::os_ui::query_x(cross))
         } else {
-            let row = h_flex().id(id).h(noshape_ui::text_line(22.)).px(noshape_ui::spaced(6.)).text_size(noshape_ui::pane_text(12.)).text_color(pal.text).child(div().flex_1().min_w_0().truncate().child(label));
-            (row, cross.child(crate::ui::glyph("ui-clear", 9., pal.icon_tertiary)))
+            let row = h_flex().id(id).h(noshape_ui::text_line(22.)).px(noshape_ui::spaced(6.)).text_size(noshape_ui::pane_text(12.)).text_color(noshape_ui::role::text_primary()).child(div().flex_1().min_w_0().truncate().child(label));
+            (row, cross.child(crate::ui::glyph("ui-clear", 9., noshape_ui::role::icon_faint())))
         };
         row.when(bold, |d| d.font_weight(noshape_ui::bold()))
             .child(
@@ -170,7 +168,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
             .when(empty, |d| d.justify_center())
             .map(|d| noshape_ui::section_field(d, on_field))
             .cursor_pointer()
-            .child(div().px(noshape_ui::spaced(6.)).when(empty, |d| d.text_size(noshape_ui::text_step(12.))).when(!empty, |d| d.pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(10.))).text_color(pal.text_muted).child(caption))
+            .child(div().px(noshape_ui::spaced(6.)).when(empty, |d| d.text_size(noshape_ui::text_step(12.))).when(!empty, |d| d.pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(10.))).text_color(noshape_ui::role::text_secondary()).child(caption))
             .children(rows)
             .on_click(act(Action::ItemsActive(items)))
             .map(|d| crate::ui_script::mark(d, || mark_name))
@@ -191,10 +189,10 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                 .flex()
                 .items_center()
                 .text_size(noshape_ui::text_step(14.))
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .cursor_pointer()
                 .map(noshape_ui::list_item)
-                .hover(|d| d.bg(pal.row_hover))
+                .hover(|d| d.bg(noshape_ui::role::row_hover()))
                 .child(label)
                 .on_click(act(Action::PopupPick(i)))
         };
@@ -229,16 +227,16 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                                     .border_color(inks.line)
                                     .cursor_pointer()
                                     .child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(inks.ink).child("Select a plane"))
-                                    .child(crate::ui::glyph("ui-caret-down", 12., pal.text))
+                                    .child(crate::ui::glyph("ui-caret-down", 12., noshape_ui::role::text_primary()))
                                     .on_click(act(Action::PopupList)),
                             )
                             .when(pp.list_open, |d| {
                                 d.child(v_flex().absolute().top(noshape_ui::spaced(27.)).left_0().w(noshape_ui::text_width(203.)).map(noshape_ui::section_plane_list).child(opt(0, "Top")).child(opt(1, "Front")).child(opt(2, "Right")))
                             }),
                     )
-                    .child(button("sec-pop-flip", "Flip plane", Action::PopupFlip).border_1().border_color(frame).hover(|d| d.bg(pal.panel_hover)).map(noshape_ui::pane_button).child(crate::assets::icon("flip-direction", 20., cx)))
+                    .child(button("sec-pop-flip", "Flip plane", Action::PopupFlip).border_1().border_color(frame).hover(|d| d.bg(noshape_ui::role::state_hover())).map(noshape_ui::pane_button).child(crate::assets::icon("flip-direction", 20., cx)))
                     .child(button("sec-pop-ok", "Commit current plane", Action::PopupCommit).bg(inks.accept).child(crate::assets::icon("dialog-ok", 20., cx)))
-                    .child(button("sec-pop-cancel", "Cancel", Action::PopupCancel).border_1().border_color(frame).hover(|d| d.bg(pal.panel_hover)).map(noshape_ui::pane_button).child(crate::assets::icon("dialog-cancel", 20., cx))),
+                    .child(button("sec-pop-cancel", "Cancel", Action::PopupCancel).border_1().border_color(frame).hover(|d| d.bg(noshape_ui::role::state_hover())).map(noshape_ui::pane_button).child(crate::assets::icon("dialog-cancel", 20., cx))),
             )
     });
     v_flex()
@@ -248,11 +246,11 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
         .children(popup)
         .child(crate::ui::panel_probe(key))
         .w(noshape_ui::dialog_width(220.))
-        .bg(pal.dialog_bg)
+        .bg(noshape_ui::role::form_fill())
         .map(noshape_ui::form_edge)
         .child(
             noshape_ui::form_header()
-                .child(crate::ui::panel_title(key, noshape_ui::form_title(div()).text_color(pal.text).child("Section view")))
+                .child(crate::ui::panel_title(key, noshape_ui::form_title(div()).text_color(noshape_ui::role::text_primary()).child("Section view")))
                 .child(crate::ui_script::mark(div().id("sec-ok").map(|d| noshape_ui::accept_box(d, false, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx))).on_click(act(Action::Accept)), || "button:ok".into()))
                 .child(crate::ui_script::mark(div().id("sec-cancel").map(|d| noshape_ui::cancel_box(d, true)).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(act(Action::Cancel)), || "button:cancel".into())),
         )
@@ -271,7 +269,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                             .id("sec-view-plane")
                             .map(|d| noshape_ui::field_button(d, 0.))
                             .cursor_pointer()
-                            .when(!floating, |d| d.hover(|d| d.bg(pal.panel_hover)))
+                            .when(!floating, |d| d.hover(|d| d.bg(noshape_ui::role::state_hover())))
                             .map(|d| noshape_ui::beside_picks(noshape_ui::pane_flip(d, false)))
                             .tooltip(crate::ui::tooltip("Select default plane"))
                             .child(crate::assets::icon("plane", 20., cx))

@@ -2793,7 +2793,7 @@ fn a_suppressed_mate_row_is_grey_and_its_tooltip_says_suppressed(cx: &mut TestAp
         let m = v.assembly(cx).unwrap().mates[0].clone();
         assert_eq!(v.mate_tooltip(&m).lines().next(), Some("Fastened 1 (Suppressed)"));
     });
-    assert_eq!(super::feature_row_color(true, true, false), crate::theme::p().text_faint, "grey as an inactive row");
+    assert_eq!(super::feature_row_color(true, true, false), noshape_ui::role::text_faint(), "grey as an inactive row");
 }
 
 /// Interaction-feel "Failed mate's marks" (live2 errors-1118/1119): a Fastened mate between two fixed parts that it

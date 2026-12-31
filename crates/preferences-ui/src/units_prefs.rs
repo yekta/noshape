@@ -8,7 +8,6 @@
 
 pub use crate::user_units::{UserUnits, apply, current, new_document, save, time_24h};
 use crate::user_units::{DECIMALS, OTHER_DECIMALS};
-use crate::theme::p;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -95,7 +94,6 @@ impl UnitsPrefsView {
     /// A browser `<select>` (live: 34 px, 1 px `#aaa`, radius 5.25, `#777` arrow) whose
     /// list is the native-select menu right under it.
     fn select(&mut self, c: Choice, field: String, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let bounds = self.bounds.entry(c.id).or_default().clone();
         let open = self.open.as_ref().is_some_and(|(id, _)| *id == c.id);
         let label = c.options.get(c.at).cloned().unwrap_or_default();
@@ -120,7 +118,7 @@ impl UnitsPrefsView {
             .bg(noshape_ui::role::surface_panel())
             .cursor_pointer()
             .text_size(noshape_ui::text_step(14.))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .map(|d| noshape_ui::page_select(d, width, open))
             .child(div().flex_1().min_w_0().truncate().child(label))
             // Chrome's select arrow: an 8 × 5 `#777` triangle (live prefs/01).
@@ -171,9 +169,8 @@ pub(crate) fn shown_label(english: &str) -> String {
 
 impl Render for UnitsPrefsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let changed = self.edited != self.saved;
-        let label = |t: String| div().h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_name).child(t);
+        let label = |t: String| div().h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_name).child(t);
         let mut rows: Vec<AnyElement> = Vec::new();
         for (i, (name, unit, dec)) in self.rows().into_iter().enumerate() {
             let (unit, dec) = (self.select(unit, format!("Units › {name}"), cx), self.select(dec, format!("Units › {name} › Display decimals"), cx));
@@ -200,9 +197,9 @@ impl Render for UnitsPrefsView {
                     .h(noshape_ui::item_height(32.))
                     .pl(noshape_ui::room(15.))
                     .border_b_1()
-                    .border_color(pal.text)
+                    .border_color(noshape_ui::role::text_primary())
                     .map(noshape_ui::page_section)
-                    .child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_section_name).child("Units")),
+                    .child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_section_name).child("Units")),
             )
             .child(
                 v_flex()
@@ -213,13 +210,13 @@ impl Render for UnitsPrefsView {
                             // Live: 16 px (wider than the 14 px labels).
                             .text_size(noshape_ui::pane_text(16.))
                             .line_height(noshape_ui::text_line(24.))
-                            .text_color(pal.text)
+                            .text_color(noshape_ui::role::text_primary())
                             .when(noshape_ui::floating(), |d| d.flex_wrap())
                             .child("Change the default units for all newly created documents. Units for existing documents are not changed.\u{a0}")
                             .child(
                                 div()
                                     .id("units-learn-more")
-                                    .text_color(crate::theme::p().link)
+                                    .text_color(noshape_ui::role::text_link())
                                     .underline()
                                     .map(noshape_ui::underlined_words)
                                     .cursor_pointer()
@@ -288,7 +285,6 @@ impl Default for DecimalPrefsView {
 
 impl Render for DecimalPrefsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let (on, changed) = (self.edited, self.edited != self.saved);
         v_flex()
             .mb(noshape_ui::section_gap(38.))
@@ -297,9 +293,9 @@ impl Render for DecimalPrefsView {
                     .h(noshape_ui::item_height(32.))
                     .pl(noshape_ui::room(15.))
                     .border_b_1()
-                    .border_color(pal.text)
+                    .border_color(noshape_ui::role::text_primary())
                     .map(noshape_ui::page_section)
-                    .child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_section_name).child("Decimal format")),
+                    .child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_section_name).child("Decimal format")),
             )
             .child(
                 v_flex()
@@ -317,7 +313,7 @@ impl Render for DecimalPrefsView {
                             .gap(noshape_ui::check_gap(3.))
                             .cursor_pointer()
                             .text_size(noshape_ui::text_step(14.))
-                            .text_color(pal.text)
+                            .text_color(noshape_ui::role::text_primary())
                             .map(noshape_ui::page_check)
                             .child(crate::os_ui::checkbox_box(on))
                             .child("Use comma as decimal separator")

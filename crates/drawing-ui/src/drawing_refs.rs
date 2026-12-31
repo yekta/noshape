@@ -9,7 +9,6 @@
 //! The panel stays open after an update, listing what is still behind.
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -315,7 +314,6 @@ impl DrawingEditor {
             crate::ui_script::note_list(None);
         }
         let m = self.ref_manager.as_ref()?;
-        let pal = p();
         let tab = m.tab;
         let blue = noshape_ui::role::accent_fill();
         let ink = noshape_ui::role::text_primary();
@@ -449,7 +447,7 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .map(|d| noshape_ui::padded(d, 330., 3.))
                 .h(noshape_ui::text_line(430.))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .text_color(ink)
                 .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
                 .map(noshape_ui::page_dialog)
@@ -474,7 +472,7 @@ impl DrawingEditor {
                                 .justify_center()
                                 .map(noshape_ui::page_cancel_box)
                                 .cursor_pointer()
-                                .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 12., pal.text_muted)))
+                                .child(noshape_ui::cancel_sign(crate::ui::glyph("close", 12., noshape_ui::role::text_secondary())))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.ref_manager = None;
                                     cx.notify();

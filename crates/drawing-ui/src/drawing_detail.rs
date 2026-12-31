@@ -7,7 +7,6 @@
 //! to place the detail view.
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputState};
 use crate::os_ui::OsDropdownExt as _;
@@ -383,7 +382,6 @@ impl DrawingEditor {
 
     pub fn render_detail_dlg(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.detail_dlg.as_ref()?;
-        let pal = p();
         let (shape, style, show, clip, scale, editing) = (d.shape, d.style, d.show_profile, d.clip_border, d.scale, d.edit.is_some());
         let ed = cx.entity();
         // Parent scale for the default (twice the parent's).
@@ -550,10 +548,10 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 .pb(noshape_ui::spaced(3.))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::drawing_room(d, if noshape_ui::floating() { 230. } else { 200. }, 3.))
                 .map(noshape_ui::drawing_card)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -601,7 +599,7 @@ impl DrawingEditor {
                             f.when(!noshape_ui::floating(), |f| f.py(noshape_ui::spaced(3.))).child(noshape_ui::picks_hint(div()).child(field_text)).child(
                                 h_flex()
                                     .h(noshape_ui::md(22.)).map(noshape_ui::pane_pick)
-                                    .child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child("Profile"))
+                                    .child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child("Profile"))
                                     // × drops the profile: the field asks for a closed profile to pick, no shape pressed
                                     // (live2 drw-detail-id-profile-tips s16: "Select closed profile", no tool).
                                     .child(div().id("dd-profile-clear").debug_selector(|| "dd-profile-clear".into()).px(noshape_ui::spaced(4.)).cursor_pointer().text_color(noshape_ui::role::text_hint()).map(|d| noshape_ui::take_out(d, px(noshape_ui::t().space.xs))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

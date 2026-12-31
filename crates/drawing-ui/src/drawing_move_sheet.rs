@@ -8,7 +8,6 @@
 
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -340,7 +339,6 @@ impl DrawingEditor {
 
     pub fn render_move_sheet(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.move_sheet.as_ref()?;
-        let pal = p();
         let ed = cx.entity();
         let names: Vec<String> = self.drawing.sheets.iter().map(|s| s.name.clone()).collect();
         let cur = names.get(d.sheet).cloned().unwrap_or_default();
@@ -376,7 +374,7 @@ impl DrawingEditor {
                 .left(px(at[0] as f32))
                 .top(px(at[1] as f32))
                 .w(px(noshape_ui::roomy_width(223., 4.)))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(noshape_ui::drawing_card)
                 .text_color(noshape_ui::role::text_primary())
                 .text_size(noshape_ui::text_step(12.))
@@ -397,7 +395,6 @@ impl DrawingEditor {
             crate::ui_script::note_dialog(|| serde_json::json!({ "kind": "drawing-panel", "title": "Table properties", "text": ["Table properties", "Select fixed corner"] }));
         }
         let d = self.table_props.as_ref()?;
-        let pal = p();
         let ink = noshape_ui::role::text_primary();
         let id = d.table;
         let corner = self.current_sheet().table(id).map(|t| t.corner).unwrap_or(TableCorner::TopRight);
@@ -420,7 +417,7 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .w(noshape_ui::text_width(200.))
                 .pb(px(noshape_ui::side_room(3.)))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .text_size(noshape_ui::text_step(12.))

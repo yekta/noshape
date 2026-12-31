@@ -88,14 +88,13 @@ impl PartStudioView {
     pub(super) fn render_pending_overlay(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         self.pending_for(cx).filter(|d| *d >= OVERLAY_DELAY)?;
         let p = self.pending.as_ref()?;
-        let pal = crate::theme::p();
         // Live: the 50 px box 40 px above the bottom, centred (live2 11-18); while a dialog opens, its centre where
         // the 1879×973 capture had it (105 px up) with the text centred 49 px under it.
         let row = |bottom: f32| div().absolute().left_0().right_0().bottom(px(bottom)).flex().justify_center();
         let spinner = self.pending_spinner.get_or_insert_with(|| cx.new(|_| Spinner)).clone();
         let mut layer = div().absolute().top_0().left_0().size_full().child(row(if p.opening.is_some() { 80. } else { 40. }).child(div().debug_selector(|| "pending-spinner".into()).child(spinner)));
         if let Some(name) = p.opening.clone() {
-            layer = layer.child(row(47.).child(div().h(noshape_ui::text_line(18.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(format!("Opening {name}…"))));
+            layer = layer.child(row(47.).child(div().h(noshape_ui::text_line(18.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(format!("Opening {name}…"))));
         }
         Some(layer.into_any_element())
     }

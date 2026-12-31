@@ -22,7 +22,6 @@
 
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
@@ -470,7 +469,6 @@ impl DrawingEditor {
             st.update(cx, |s, cx| s.set_value(t, window, cx));
         }
         let d = self.palette.as_ref()?;
-        let pal = p();
         let ink = noshape_ui::role::text_primary();
         let ed = cx.entity();
         let at = d.at.unwrap_or_else(|| self.palette_at(d.id));
@@ -526,7 +524,7 @@ impl DrawingEditor {
                 .h(px(h))
                 .border_1()
                 .border_color(match on {
-                    true if noshape_ui::floating() => pal.accent.into(),
+                    true if noshape_ui::floating() => noshape_ui::role::accent_fill().into(),
                     true => Hsla::from(noshape_ui::role::drawing_search_focus()),
                     false => noshape_ui::role::drawing_search_line().into(),
                 })
@@ -1090,7 +1088,7 @@ impl DrawingEditor {
                 // Live: 1 px body padding, rows 2 px apart (hole callouts 3).
                 .p(noshape_ui::spaced(if hole { 3. } else { 1. }))
                 .gap(gap(if hole { 3. } else { 2. }))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 // Live 15: 6 px corners, 1 px grey border.
                 .rounded(noshape_ui::corner(6.))
                 .border_1()

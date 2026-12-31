@@ -5,7 +5,6 @@
 //! /root/onshape-research/live/documents/ and docs/ONSHAPE_UI_SPEC.md §4.
 
 use crate::os_menu::OsMenu;
-use crate::theme::p;
 
 /// A click callback shared between menu rows (`os_menu::OsMenuItem::Item`).
 pub type ClickHandler = std::rc::Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
@@ -395,7 +394,7 @@ pub fn modal_words(width: f32, height: f32, words: impl IntoIterator<Item = AnyE
         modal_cross("modal-close")
     } else {
         let mark = Icon::empty().data(GLYPH_CLOSE).size(noshape_ui::length::glyph_lg());
-        div().flex_none().child(DialogClose::new().child(div().id("modal-close").size(px(look.close)).flex().items_center().justify_center().cursor_pointer().text_color(p().text_faint).child(mark)))
+        div().flex_none().child(DialogClose::new().child(div().id("modal-close").size(px(look.close)).flex().items_center().justify_center().cursor_pointer().text_color(noshape_ui::role::text_faint()).child(mark)))
     };
     noshape_ui::modal_header().when(!floating, |d| d.w(px(width - 2.)).h(px(height))).gap(px(look.gap)).children(words).child(div().flex_1()).child(cross)
 }
@@ -435,24 +434,22 @@ pub fn label_help(topic: &'static str, own: Div) -> Div {
 /// An info box ("No additional folders"): `#def1fb`, outline `#b2ddf6`,
 /// text `#094174`.
 pub fn info_box(text: impl Into<SharedString>) -> Div {
-    let pal = p();
     let text: SharedString = text.into();
     let said = text.to_string();
     // Live's recorder reads every alert as the page's `message`.
-    crate::ui_script::mark_message(div().px(noshape_ui::spaced(14.)).py(noshape_ui::spaced(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.info_text).map(noshape_ui::note_box).child(text), || said)
+    crate::ui_script::mark_message(div().px(noshape_ui::spaced(14.)).py(noshape_ui::spaced(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(noshape_ui::role::info_soft()).border_1().border_color(noshape_ui::role::info_outline()).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::info_text()).map(noshape_ui::note_box).child(text), || said)
 }
 
 /// [`info_box`] whose text ends in a bold, underlined link right after its last word (live upload-only-1118: "…to process
 /// the import.Learn more"); a click on the link calls `on_click`.
 pub fn info_box_link(id: impl Into<ElementId>, text: &str, link: &str, on_click: impl Fn(&mut Window, &mut App) + 'static) -> Div {
-    let pal = p();
     let said = format!("{text}{link}");
     let (text, link) = (crate::i18n::tr(text), crate::i18n::tr(link));
     let at = text.len()..text.len() + link.len();
     let style = HighlightStyle { font_weight: Some(noshape_ui::semibold()), underline: Some(UnderlineStyle { thickness: noshape_ui::hairline(), color: None, wavy: false }), ..Default::default() };
     let styled = StyledText::new(format!("{text}{link}")).with_highlights([(at.clone(), style)]);
     let text = InteractiveText::new(id, styled).on_click(vec![at], move |_, window, cx| on_click(window, cx));
-    crate::ui_script::mark_message(div().px(noshape_ui::spaced(14.)).py(noshape_ui::spaced(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.info_text).map(noshape_ui::note_box).child(text), || said)
+    crate::ui_script::mark_message(div().px(noshape_ui::spaced(14.)).py(noshape_ui::spaced(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(noshape_ui::role::info_soft()).border_1().border_color(noshape_ui::role::info_outline()).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::info_text()).map(noshape_ui::note_box).child(text), || said)
 }
 
 /// A dialog's checkbox, or switch. Add `.on_click`.
@@ -547,7 +544,6 @@ pub fn param_row(label: impl Into<SharedString>, field: impl IntoElement) -> Div
     if noshape_ui::floating() {
         return noshape_ui::form_field(Some(label.into_any_element()), None, noshape_ui::param_value(div().w_full()).child(field), Vec::new()).pt(px(noshape_ui::row_gap(0.)));
     }
-    let pal = p();
     // Live (dom dialog-animate): 26 px rows, the label 5 px in. A 220 px
     // dialog's rows fill a 194 px first column (x 246–440), the 26 px right
     // column left for a row's icon (dom/dialog-reflection-analysis.txt: the
@@ -559,7 +555,7 @@ pub fn param_row(label: impl Into<SharedString>, field: impl IntoElement) -> Div
         .pl(noshape_ui::inset(5.))
         .pr(noshape_ui::inset(3.))
         .gap(noshape_ui::between(6.))
-        .child(div().flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(label))
+        .child(div().flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
         .child(noshape_ui::param_value(div().flex_1().min_w_0()).child(field))
 }
 
@@ -582,7 +578,6 @@ pub fn param_row_plain(label: impl Into<SharedString>, field: impl IntoElement) 
     if noshape_ui::floating() {
         return noshape_ui::form_field(Some(label.into_any_element()), None, field, Vec::new()).pt(px(noshape_ui::row_gap(0.)));
     }
-    let pal = p();
     h_flex()
         .flex_none()
         .w(noshape_ui::row_width(194.))
@@ -590,7 +585,7 @@ pub fn param_row_plain(label: impl Into<SharedString>, field: impl IntoElement) 
         .pl(noshape_ui::inset(5.))
         .pr(noshape_ui::inset(3.))
         .gap(noshape_ui::between(6.))
-        .child(div().flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(label))
+        .child(div().flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
         .child(div().flex_1().min_w_0().h(noshape_ui::md(26.)).child(field))
 }
 
@@ -614,8 +609,7 @@ pub fn query_field(id: impl Into<ElementId>, label: impl Into<SharedString>, tip
     if noshape_ui::floating() {
         return named_box(id, label, tip, picking != Picking::Active).child(noshape_ui::picks_box("picks", picking, rows));
     }
-    let pal = p();
-    plain_box(id, label, tip, picking == Picking::Active, rows).when(picking == Picking::Error, |d| d.bg(pal.error_fill).border_color(pal.error))
+    plain_box(id, label, tip, picking == Picking::Active, rows).when(picking == Picking::Error, |d| d.bg(noshape_ui::role::danger_soft()).border_color(noshape_ui::role::form_error()))
 }
 
 /// A [`query_box`] of what was found, not picked: its rows ([`result_row`]) are a list.
@@ -683,13 +677,13 @@ pub fn result_note(id: impl Into<ElementId>, text: impl Into<SharedString>) -> S
 
 /// [`noshape_ui::pick_x`] with its sign, `room` from the chip's end.
 pub fn chip_x(cell: Stateful<Div>, room: impl Into<Pixels>) -> Stateful<Div> {
-    noshape_ui::pick_x(cell, room, crate::ui::glyph("ui-clear", 8., p().icon_tertiary))
+    noshape_ui::pick_x(cell, room, crate::ui::glyph("ui-clear", 8., noshape_ui::role::icon_faint()))
 }
 
 /// The × at the end of a row as high as a field.
 pub fn row_x(cell: Stateful<Div>) -> Stateful<Div> {
     let t = noshape_ui::t();
-    noshape_ui::end_button(cell, t.size.control, t.radius.control, px(0.), crate::ui::glyph("ui-clear", 8., p().icon_tertiary))
+    noshape_ui::end_button(cell, t.size.control, t.radius.control, px(0.), crate::ui::glyph("ui-clear", 8., noshape_ui::role::icon_faint()))
 }
 
 /// The × that takes a [`query_row`] out. Live: a 16.67 px "×" (#666), 5 px padding.
@@ -697,13 +691,12 @@ pub fn query_x(cell: Stateful<Div>) -> Stateful<Div> {
     if noshape_ui::floating() {
         return chip_x(cell, noshape_ui::spaced(4.));
     }
-    cell.px(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(16.67)).text_color(p().text_muted).child("×")
+    cell.px(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(16.67)).text_color(noshape_ui::role::text_secondary()).child("×")
 }
 
 /// Hover/selected styling of a plain clickable row.
 pub fn row_states(d: Stateful<Div>, selected: bool) -> Stateful<Div> {
-    let pal = p();
-    d.map(noshape_ui::list_item).when(selected, |d| d.bg(pal.accent_soft)).when(!selected, |d| d.hover(|d| d.bg(pal.row_hover)))
+    d.map(noshape_ui::list_item).when(selected, |d| d.bg(noshape_ui::role::state_selected())).when(!selected, |d| d.hover(|d| d.bg(noshape_ui::role::row_hover())))
 }
 
 

@@ -6,7 +6,6 @@
 
 use crate::navigation::{MouseControls, Preset};
 use crate::preferences_window::PreferencesView;
-use crate::theme::p;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -60,7 +59,6 @@ impl MousePrefsView {
     }
 
     fn checkbox(id: &'static str, label: &'static str, on: bool) -> Stateful<Div> {
-        let pal = p();
         let name = crate::ui_script::note_control(label, "checkbox", serde_json::json!(on));
         h_flex()
             .id(id)
@@ -70,7 +68,7 @@ impl MousePrefsView {
             .cursor_pointer()
             .text_size(noshape_ui::text_step(14.))
             .line_height(noshape_ui::text_line(21.))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .map(noshape_ui::page_check)
             .child(PreferencesView::checkbox_box(on))
             .child(label)
@@ -80,7 +78,6 @@ impl MousePrefsView {
     /// native list right under it (170 px, 27 px rows, the highlighted row
     /// blue with white text), drawn by `os_menu` in this window.
     fn select(&self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let current = self.edited.preset;
         let bounds = self.field_bounds.clone();
         div()
@@ -103,7 +100,7 @@ impl MousePrefsView {
             .bg(noshape_ui::role::surface_panel())
             .cursor_pointer()
             .text_size(noshape_ui::text_step(14.))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .map(|d| noshape_ui::page_select(d, SELECT_W, self.open.is_some()))
             .child(div().flex_1().min_w_0().truncate().child(current.label()))
             .child(crate::os_ui::select_arrow())
@@ -135,7 +132,6 @@ impl MousePrefsView {
     }
 
     fn table(&self) -> AnyElement {
-        let pal = p();
         let header = |text: &'static str| {
             div()
                 .w(px(COL_W))
@@ -157,7 +153,7 @@ impl MousePrefsView {
         });
         v_flex()
             .w(px(TABLE_W))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .child(h_flex().text_size(noshape_ui::name_size(16.)).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(div().w(px(COL_W))).child(header("3D Part & Assembly")).child(header("2D Drawing")))
             .children(rows)
             .into_any_element()
@@ -179,7 +175,6 @@ impl Default for MousePrefsView {
 
 impl Render for MousePrefsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let changed = self.edited != self.saved;
         let e = self.edited;
         crate::ui_script::set_section("Mouse controls");
@@ -197,15 +192,15 @@ impl Render for MousePrefsView {
                     .h(noshape_ui::item_height(32.))
                     .pl(noshape_ui::room(15.))
                     .border_b_1()
-                    .border_color(pal.text)
+                    .border_color(noshape_ui::role::text_primary())
                     .map(noshape_ui::page_section)
-                    .child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_section_name).child("Mouse controls")),
+                    .child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_section_name).child("Mouse controls")),
             )
             .child(
                 v_flex()
                     .pl(noshape_ui::room(15.))
                     .pt(noshape_ui::room(15.))
-                    .child(div().h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_name).child("View settings"))
+                    .child(div().h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_name).child("View settings"))
                     .child(div().mt(noshape_ui::room(10.)).child(select))
                     .child(div().mt(noshape_ui::room(25.)).child(self.table()))
                     .child(

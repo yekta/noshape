@@ -6,7 +6,6 @@
 //! Studio, DXF / DWG → Drawing).
 
 use crate::doc_model::DocModel;
-use crate::theme::p;
 use gpui_kit::component::button::Button;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::input::{Input, InputState};
@@ -468,7 +467,6 @@ fn uploaded_label(secs: i64) -> String {
 
 impl Render for FileTabView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let Some(f) = self.file(cx) else { return div().size_full().into_any_element() };
         let (doc, tab) = (self.doc.clone(), self.tab);
         let doc2 = doc.clone();
@@ -490,7 +488,7 @@ impl Render for FileTabView {
                     .p(noshape_ui::file_side(8.))
                     .whitespace_normal()
                     .children(text.lines().take(LINE_LIMIT).map(|l| div().min_h(noshape_ui::text_line(16.)).child(crate::ui::user_text(l.to_string()))))
-                    .when(text.lines().count() > LINE_LIMIT, |d| d.child(div().pt(noshape_ui::spaced(8.)).text_color(pal.text_muted).child(format!("… {} more lines (Download for the whole file)", text.lines().count() - LINE_LIMIT))))
+                    .when(text.lines().count() > LINE_LIMIT, |d| d.child(div().pt(noshape_ui::spaced(8.)).text_color(noshape_ui::role::text_secondary()).child(format!("… {} more lines (Download for the whole file)", text.lines().count() - LINE_LIMIT))))
                     .into_any_element(),
                 // A read-only code view (live's Ace editor): line numbers,
                 // JSON colours, the text as written.
@@ -541,7 +539,7 @@ impl Render for FileTabView {
                                 .children(rows.iter().enumerate().map(|(i, r)| {
                                     h_flex().child(cell(num_w).bg(head).justify_center().child((i + 1).to_string())).children(widths.iter().enumerate().map(|(c, w)| cell(*w).child(crate::ui::user_text(r.get(c).cloned().unwrap_or_default()))))
                                 }))
-                                .when(*total > rows.len(), |d| d.child(div().pt(noshape_ui::spaced(8.)).text_color(pal.text_muted).child(format!("… {} more rows (Download for the whole file)", total - rows.len())))),
+                                .when(*total > rows.len(), |d| d.child(div().pt(noshape_ui::spaced(8.)).text_color(noshape_ui::role::text_secondary()).child(format!("… {} more rows (Download for the whole file)", total - rows.len())))),
                         )
                         .into_any_element()
                 }
@@ -564,12 +562,12 @@ impl Render for FileTabView {
                     .joined()
                     .gap(noshape_ui::between(10.))
                     .items_center()
-                    .bg(crate::theme::p().panel)
+                    .bg(noshape_ui::role::surface_panel())
                     .rounded(noshape_ui::corner(5.))
                     .border_1()
                     .border_color(noshape_ui::role::border_frame())
                     .map(noshape_ui::page_card)
-                    .text_color(pal.text)
+                    .text_color(noshape_ui::role::text_primary())
                     .child(crate::assets::icon(file_icon(&f), 100., cx))
                     .child(div().pt(noshape_ui::spaced(16.)).text_size(noshape_ui::text_step(20.)).font_weight(noshape_ui::semibold()).map(noshape_ui::page_section_name).text_center().child(crate::ui::user_text(f.file_name.clone())))
                     .child(div().text_size(noshape_ui::text_step(12.)).child(f.type_label()))
@@ -651,7 +649,6 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
     let here = doc.read(cx).session.path.clone();
     let here = std::fs::canonicalize(&here).unwrap_or(here);
     window.open_dialog(cx, move |dialog, window, cx| {
-        let pal = p();
         let q = search.read(cx).value().to_lowercase();
         let st = state.read(cx);
         let other = st.other;
@@ -671,7 +668,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                 .text_size(noshape_ui::text_step(12.))
                 .cursor_pointer()
                 .when(on, |d| d.text_color(noshape_ui::role::accent_fill()).font_weight(noshape_ui::medium()).when(!noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(noshape_ui::role::accent_fill()))))
-                .when(!on, |d| d.text_color(pal.text))
+                .when(!on, |d| d.text_color(noshape_ui::role::text_primary()))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(move |_, _, cx| {
@@ -714,7 +711,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                 None => {
                     let docs: Vec<_> = st.docs.iter().flatten().filter(|d| !d.broken && !d.trashed && d.path != here && d.name.to_lowercase().contains(&q)).cloned().collect();
                     if st.docs.as_ref().is_some_and(|d| d.is_empty()) {
-                        list = list.child(noshape_ui::empty_list_line(div().p(noshape_ui::spaced(12.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted)).child("Loading documents…"));
+                        list = list.child(noshape_ui::empty_list_line(div().p(noshape_ui::spaced(12.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_secondary())).child("Loading documents…"));
                     }
                     for (i, d) in docs.into_iter().enumerate() {
                         let (open, search) = (state.clone(), search.clone());
@@ -722,7 +719,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                             row(SharedString::from(format!("pick-doc-{i}")))
                                 .child(crate::assets::icon("document", 18., cx))
                                 .child(div().flex_1().truncate().child(crate::ui::user_text(d.name.clone())))
-                                .child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(d.owner.clone()))
+                                .child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(d.owner.clone()))
                                 .on_click(move |_, window, cx| {
                                     // The search then filters its files.
                                     search.update(cx, |s, cx| s.set_value("", window, cx));
@@ -760,10 +757,10 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                 .collect()
         };
         if files.is_empty() && !other {
-            list = list.child(noshape_ui::empty_list_line(div().p(noshape_ui::spaced(12.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted)).child("No files available."));
+            list = list.child(noshape_ui::empty_list_line(div().p(noshape_ui::spaced(12.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_secondary())).child("No files available."));
         }
         if files.is_empty() && other && st.opened.is_some() {
-            list = list.child(noshape_ui::empty_list_line(div().p(noshape_ui::spaced(12.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted)).child("No files of this type in this document."));
+            list = list.child(noshape_ui::empty_list_line(div().p(noshape_ui::spaced(12.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_secondary())).child("No files of this type in this document."));
         }
         let mut texts: Vec<String> = vec![title.into(), "Current document".into(), "Other documents".into()];
         let names: Vec<String> = files.iter().map(|(_, n, _)| n.clone()).collect();
@@ -780,7 +777,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                     .px(noshape_ui::spaced(6.))
                     .gap(noshape_ui::between(10.))
                     .text_size(noshape_ui::text_step(13.))
-                    .text_color(pal.text)
+                    .text_color(noshape_ui::role::text_primary())
                     .cursor_pointer()
                     .map(noshape_ui::list_item)
                     .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))
@@ -805,8 +802,8 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
             .pr(noshape_ui::spaced(6.))
             .when(!noshape_ui::floating(), |d| d.border_b_1().border_color(noshape_ui::role::border_subtle()))
             .map(noshape_ui::list_header)
-            .child(noshape_ui::header_name(div(), 0., 13., noshape_ui::medium()).text_color(pal.text).child(title))
-            .child(div().flex_none().child(gpui_kit::component::dialog::DialogClose::new().child(div().id("pick-close").map(|d| if noshape_ui::floating() { noshape_ui::page_cancel_box(d) } else { d.size(noshape_ui::length::glyph_xl()).flex().items_center().justify_center().text_color(pal.text_faint).hover(|d| d.text_color(pal.text_muted)) }).cursor_pointer().child(noshape_ui::cancel_sign(gpui_kit::component::Icon::empty().data(crate::os_ui::plain(crate::os_ui::GLYPH_MODAL_CLOSE, 14.)).size(noshape_ui::length::glyph_md()))))));
+            .child(noshape_ui::header_name(div(), 0., 13., noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(title))
+            .child(div().flex_none().child(gpui_kit::component::dialog::DialogClose::new().child(div().id("pick-close").map(|d| if noshape_ui::floating() { noshape_ui::page_cancel_box(d) } else { d.size(noshape_ui::length::glyph_xl()).flex().items_center().justify_center().text_color(noshape_ui::role::text_faint()).hover(|d| d.text_color(noshape_ui::role::text_secondary())) }).cursor_pointer().child(noshape_ui::cancel_sign(gpui_kit::component::Icon::empty().data(crate::os_ui::plain(crate::os_ui::GLYPH_MODAL_CLOSE, 14.)).size(noshape_ui::length::glyph_md()))))));
         let (doc_name, branch) = {
             let d = doc.read(cx);
             (d.name(), d.session.store.branch(d.session.branch).map(|b| b.name).unwrap_or_else(|_| "Main".into()))
@@ -825,8 +822,8 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                 .flex_1()
                 .min_w_0()
                 .pl(noshape_ui::text_inset())
-                .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).text_color(pal.text).child(crate::ui::user_text(doc_name)))
-                .child(h_flex().gap(noshape_ui::room(3.5)).opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(15.6)).text_color(pal.text).child(crate::ui::glyph("branch", 10., pal.text)).child(branch)),
+                .child(div().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).line_height(noshape_ui::text_line(19.)).text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(doc_name)))
+                .child(h_flex().gap(noshape_ui::room(3.5)).opacity(noshape_ui::muted(0.5)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(15.6)).text_color(noshape_ui::role::text_primary()).child(crate::ui::glyph("branch", 10., noshape_ui::role::text_primary())).child(branch)),
         );
         let search_row = div().flex_none().px(px(noshape_ui::side_room(6.))).py(noshape_ui::line_room(6.)).child(crate::os_ui::search_field(&search, Input::new(&search).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(13.)), cx));
         dialog
@@ -839,7 +836,7 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
             .gap_0()
             .rounded_none()
             .border_0()
-            .bg(pal.panel)
+            .bg(noshape_ui::role::surface_panel())
             .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
             .map(noshape_ui::page_dialog)
             .child(
@@ -860,9 +857,9 @@ fn pick(doc: Entity<DocModel>, spec: PickSpec, window: &mut Window, cx: &mut App
                             .border_t_1()
                             .border_color(noshape_ui::rule(noshape_ui::role::surface_band()))
                             .text_size(noshape_ui::text_step(13.))
-                            .text_color(pal.text)
+                            .text_color(noshape_ui::role::text_primary())
                             .cursor_pointer()
-                            .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(pal.panel_hover)))
+                            .when(!noshape_ui::floating(), |d| d.hover(|d| d.bg(noshape_ui::role::state_hover())))
                             .map(noshape_ui::foot_item)
                             .child(gpui_kit::component::Icon::empty().data(GLYPH_UPLOAD).size(noshape_ui::glyph_step(13.)))
                             .child("Import…")

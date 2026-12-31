@@ -7,7 +7,6 @@
 //! 1735): Mark all as read · Expand all · Delete all. Kept for the app's
 //! session.
 
-use crate::theme::p;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -180,8 +179,8 @@ pub fn bell_button(open: bool, toggle: impl Fn(&mut Window, &mut App) + 'static,
         .rounded(px(noshape_ui::t().radius.control))
         .items_center()
         .cursor_pointer()
-        .hover(|d| d.bg(p().border))
-        .when(open, |d| d.bg(p().border))
+        .hover(|d| d.bg(noshape_ui::role::border_subtle()))
+        .when(open, |d| d.bg(noshape_ui::role::border_subtle()))
         .map(|d| crate::ui_script::mark(d, || "button:Notifications".into()))
         .tooltip(crate::ui::tooltip("Notifications"))
         .child(crate::assets::icon("bell", 20., cx))
@@ -195,7 +194,6 @@ pub fn bell_button(open: bool, toggle: impl Fn(&mut Window, &mut App) + 'static,
 /// The panel under the bell: header, then the items (a click opens one and
 /// marks it read).
 pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> AnyElement {
-    let pal = p();
     let look = &noshape_ui::t().progress;
     let blue = noshape_ui::role::accent_fill();
     let (items, only_unread) = cx.try_global::<Notifications>().map_or((Vec::new(), false), |n| (n.items.clone(), n.only_unread));
@@ -203,7 +201,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
     let shown: Vec<Notification> = items.into_iter().filter(|i| !only_unread || i.unread).collect();
     let mut list = v_flex().id("notifications-list").flex_1().min_h_0().overflow_y_scroll();
     if shown.is_empty() {
-        list = list.child(noshape_ui::empty_line(div().p(noshape_ui::spaced(16.)).px(noshape_ui::card_side_room(16.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted)).child(if only_unread { "No unread notifications." } else { "No notifications." }));
+        list = list.child(noshape_ui::empty_line(div().p(noshape_ui::spaced(16.)).px(noshape_ui::card_side_room(16.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_secondary())).child(if only_unread { "No unread notifications." } else { "No notifications." }));
     }
     for n in shown {
         let id = n.id;
@@ -215,23 +213,23 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 .gap(noshape_ui::between(4.))
                 .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_well()))
                 .cursor_pointer()
-                .hover(|d| d.bg(pal.row_hover))
+                .hover(|d| d.bg(noshape_ui::role::row_hover()))
                 .child(
                     h_flex()
                         .gap(noshape_ui::between(6.))
                         .child(div().size(noshape_ui::dot(7.)).flex_none().rounded(noshape_ui::round()).when(n.unread, |d| d.bg(blue)))
-                        .child(crate::ui::fold_arrow(n.open, crate::ui::glyph(if n.open { "ui-caret-down" } else { "ui-caret-right" }, 9., pal.text)))
+                        .child(crate::ui::fold_arrow(n.open, crate::ui::glyph(if n.open { "ui-caret-down" } else { "ui-caret-right" }, 9., noshape_ui::role::text_primary())))
                         .when(n.failed, |d| d.child(div().size(noshape_ui::length::glyph_md()).flex_none().rounded(noshape_ui::round()).bg(noshape_ui::role::progress_failed()).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::on_accent(noshape_ui::role::text_on_accent())).child("i")))
-                        .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(crate::ui::user_text(n.title.clone())))
-                        .child(div().flex_none().text_size(noshape_ui::text_step(11.)).text_color(pal.text_muted).child(time_label(n.time, now))),
+                        .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(n.title.clone())))
+                        .child(div().flex_none().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_secondary()).child(time_label(n.time, now))),
                 )
                 // A job's steps: done ✓ green, running "…" grey, failed ✕ red; the link row last (live).
                 .when(n.open && !n.steps.is_empty(), |d| {
                     // A long step (a failure's reason) wraps.
-                    let step_row = |glyph: &'static str, color: noshape_theme::Color, text: String| h_flex().items_start().pl(noshape_ui::spaced(28.)).gap(noshape_ui::between(6.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child(step_sign(glyph, color)).child(div().flex_1().min_w_0().child(crate::ui::user_text(text)));
+                    let step_row = |glyph: &'static str, color: noshape_theme::Color, text: String| h_flex().items_start().pl(noshape_ui::spaced(28.)).gap(noshape_ui::between(6.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child(step_sign(glyph, color)).child(div().flex_1().min_w_0().child(crate::ui::user_text(text)));
                     d.children(n.steps.iter().map(|s| match s.state {
                         StepState::Done => step_row("✓", look.done, s.text.clone()),
-                        StepState::Running => step_row("…", look.waiting, s.text.clone()).text_color(pal.text_muted),
+                        StepState::Running => step_row("…", look.waiting, s.text.clone()).text_color(noshape_ui::role::text_secondary()),
                         StepState::Failed => step_row("✕", look.failed, s.text.clone()),
                     }))
                     .when_some(n.link.clone(), |d, text| {
@@ -263,10 +261,10 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 // An import's steps (" · " apart) are rows with a green ✓ (live).
                 .when(n.open && n.steps.is_empty() && n.body.contains(" · "), |d| {
                     d.children(n.body.split(" · ").map(|step| {
-                        h_flex().pl(noshape_ui::spaced(28.)).gap(noshape_ui::between(6.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child(if noshape_ui::floating() { step_sign("✓", look.done) } else { div().text_color(noshape_ui::paint(look.done)).font_weight(noshape_ui::bold()).child("✓") }).child(crate::ui::user_text(step.to_string()))
+                        h_flex().pl(noshape_ui::spaced(28.)).gap(noshape_ui::between(6.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child(if noshape_ui::floating() { step_sign("✓", look.done) } else { div().text_color(noshape_ui::paint(look.done)).font_weight(noshape_ui::bold()).child("✓") }).child(crate::ui::user_text(step.to_string()))
                     }))
                 })
-                .when(n.open && n.steps.is_empty() && !n.body.contains(" · "), |d| d.child(div().pl(noshape_ui::spaced(28.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child(crate::ui::user_text(n.body.clone()))))
+                .when(n.open && n.steps.is_empty() && !n.body.contains(" · "), |d| d.child(div().pl(noshape_ui::spaced(28.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(n.body.clone()))))
                 .on_click(move |_, _, cx| {
                     update(cx, |s| {
                         if let Some(i) = s.items.iter_mut().find(|i| i.id == id) {
@@ -281,7 +279,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
         .id("notifications-panel")
         .w(noshape_ui::length::panel())
         .h(noshape_ui::text_line(420.))
-        .bg(pal.panel)
+        .bg(noshape_ui::role::surface_panel())
         .border_1()
         .border_color(noshape_ui::role::border_subtle())
         .rounded(px(noshape_ui::t().radius.popup))
@@ -296,7 +294,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                 .joined()
                 .gap(noshape_ui::between(8.))
                 .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
-                .child(div().flex_1().text_size(noshape_ui::name_size(16.)).font_weight(noshape_ui::medium()).text_color(pal.text).child("Notifications"))
+                .child(div().flex_1().text_size(noshape_ui::name_size(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child("Notifications"))
                 .child(
                     h_flex()
                         .id("notifications-unread")
@@ -304,7 +302,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                         .when(noshape_ui::switches(), |d| d.flex_row_reverse())
                         .cursor_pointer()
                         .text_size(noshape_ui::text_step(12.))
-                        .text_color(pal.text)
+                        .text_color(noshape_ui::role::text_primary())
                         .child(noshape_ui::page_switch(div().w(noshape_ui::text_width(26.)).h(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).bg(if only_unread { blue } else { noshape_ui::role::border_swatch() }).child(div().size(noshape_ui::length::glyph_xs()).mt(noshape_ui::spaced(2.)).rounded(noshape_ui::round()).bg(noshape_ui::role::text_on_accent()).when(only_unread, |d| d.ml(noshape_ui::spaced(14.))).when(!only_unread, |d| d.ml(noshape_ui::spaced(2.)))), only_unread))
                         .child("Only show unread")
                         .map(noshape_ui::check_item)
@@ -319,10 +317,10 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                         .justify_center()
                         .cursor_pointer()
                         .rounded(noshape_ui::sm_corner(3.))
-                        .hover(|d| d.bg(pal.row_hover))
+                        .hover(|d| d.bg(noshape_ui::role::row_hover()))
                         .text_size(noshape_ui::text_step(14.))
-                        .text_color(pal.text_muted)
-                        .child(crate::ui::written_sign("⋯", pal.text_muted))
+                        .text_color(noshape_ui::role::text_secondary())
+                        .child(crate::ui::written_sign("⋯", noshape_ui::role::text_secondary()))
                         .on_click(|_, window, cx| {
                             let menu = crate::os_menu::OsMenu::build(window, cx, |m, _, _| {
                                 let item = |label: &'static str, f: fn(&mut Notifications)| crate::os_menu::OsMenuItem::new(label).on_click(move |_, _, cx| update(cx, f));
@@ -334,7 +332,7 @@ pub fn panel(on_close: impl Fn(&mut Window, &mut App) + 'static, cx: &App) -> An
                             crate::os_menu::open_anchored(window.mouse_position(), Anchor::TopRight, menu, window, cx);
                         }),
                 )
-                .child(div().id("notifications-close").size(noshape_ui::length::glyph_xl()).flex().items_center().justify_center().cursor_pointer().map(noshape_ui::quiet_icon).child(crate::ui::glyph("close", 12., pal.text_muted)).on_click(move |_, window, cx| on_close(window, cx))),
+                .child(div().id("notifications-close").size(noshape_ui::length::glyph_xl()).flex().items_center().justify_center().cursor_pointer().map(noshape_ui::quiet_icon).child(crate::ui::glyph("close", 12., noshape_ui::role::text_secondary())).on_click(move |_, window, cx| on_close(window, cx))),
         )
         .child(list)
         .into_any_element()

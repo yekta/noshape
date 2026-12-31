@@ -5,7 +5,6 @@
 use crate::drawing_sketch::{SkCon, SkTool};
 use crate::drawing_view::*;
 use noshape_scene::drawing_tools::{MEASURE_UNITS, Measured, measure_pick_names, measure_rows};
-use crate::theme::p;
 use gpui_kit::*;
 use crate::os_ui::OsDropdownExt as _;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
@@ -71,7 +70,6 @@ impl DrawingEditor {
     /// The window being dragged (canvas-local pixels).
     pub fn render_zoom_window(&self) -> Option<AnyElement> {
         let Some(Some((a, b))) = self.zoom_window else { return None };
-        let pal = p();
         Some(
             div()
                 .absolute()
@@ -80,8 +78,8 @@ impl DrawingEditor {
                 .w(px((b[0] - a[0]).abs() as f32))
                 .h(px((b[1] - a[1]).abs() as f32))
                 .border_1()
-                .border_color(pal.accent)
-                .bg(crate::theme::with_alpha(pal.accent, 0.08))
+                .border_color(noshape_ui::role::accent_fill())
+                .bg(crate::theme::with_alpha(noshape_ui::role::accent_fill(), 0.08))
                 .into_any_element(),
         )
     }
@@ -365,7 +363,6 @@ impl DrawingEditor {
     /// The Measure panel with what the picks measure.
     pub fn render_measure(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let picks = self.measure.as_ref()?;
-        let pal = p();
         let (lengths, relation) = measure_rows(picks);
         let rows: Vec<(&str, String)> = lengths.into_iter().map(|(k, m)| (k, match m {
             Measured::Length(m) => self.measure_text(m),
@@ -427,10 +424,10 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::drawing_room(d, 220., 3.))
                 .map(noshape_ui::drawing_card)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())

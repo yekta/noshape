@@ -7795,7 +7795,11 @@ fn an_edited_value_greys_its_header_and_shows_its_value_above(cx: &mut TestAppCo
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     let chip = vcx.debug_bounds("pvar-old-value").expect("the value's chip");
     assert!(chip.bottom() <= cell.top() && chip.top() >= cell.top() - px(34.), "over the row above: {chip:?} {cell:?}");
-    assert_eq!(crate::theme::p().table_header_focus, gpui_kit::rgb(0xd7d7d7));
+    let greyed = noshape_ui::role::surface_table_head_on();
+    assert_ne!(greyed, noshape_ui::role::surface_table_head(), "the header greyed");
+    if !noshape_scene::view_look::new_look() {
+        assert_eq!(greyed, gpui_kit::rgb(0xd7d7d7));
+    }
 }
 
 /// The user's 11-02: `#ri` in a Value cell lists the variables above it that match, with their values; ↓ and Enter
@@ -16222,8 +16226,12 @@ fn a_reach_lit_end_goes_dark_with_the_move_away(cx: &mut TestAppContext) {
 fn the_rollback_bar_is_grey_and_light_blue_grey_while_hovered(cx: &mut TestAppContext) {
     let (window, view) = one_part(cx, "rb-hover");
     draw(cx, window);
-    let grey = crate::theme::p().rollback;
-    assert_eq!(grey, gpui_kit::rgb(0xb8b8b8), "the bar's grey");
+    let grey = noshape_ui::role::rollback_line();
+    let blue = crate::theme::rgba(noshape_ui::t().rollback.hover);
+    assert_ne!(blue, grey, "it lights");
+    if !noshape_scene::view_look::new_look() {
+        assert_eq!((grey, blue), (gpui_kit::rgb(0xb8b8b8), gpui_kit::rgb(0xc8d9e2)), "Classic's greys");
+    }
     let lit = |cx: &mut TestAppContext| cx.update(|cx| {
         let v = view.read(cx);
         crate::part_studio::rollback_bar_colour(false, v.ui.rollback_hovered.is_some(), grey)

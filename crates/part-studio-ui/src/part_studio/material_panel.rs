@@ -12,7 +12,6 @@
 
 use super::PartStudioView;
 use super::material_data::ONSHAPE_MATERIALS;
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -403,7 +402,6 @@ impl PartStudioView {
     }
 
     pub(super) fn render_material_panel(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let pal = p();
         let libraries: Vec<String> = self.material_sources(cx).into_iter().map(|(_, n)| n).collect();
         let m = self.ui.material_panel.as_ref()?;
         let (custom, variable, library, list_open, lib_open) = (m.custom, m.variable, m.library, m.list_open, m.lib_open);
@@ -448,9 +446,9 @@ impl PartStudioView {
                 .justify_center()
                 .text_size(noshape_ui::text_step(12.))
                 .cursor_pointer()
-                .when(on, |d| d.text_color(pal.accent).font_weight(noshape_ui::medium()))
-                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(pal.accent)))
-                .when(!on, |d| d.text_color(pal.text))
+                .when(on, |d| d.text_color(noshape_ui::role::accent_fill()).font_weight(noshape_ui::medium()))
+                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(noshape_ui::role::accent_fill())))
+                .when(!on, |d| d.text_color(noshape_ui::role::text_primary()))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(name)
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -469,7 +467,7 @@ impl PartStudioView {
         if variable {
             // One field, 226 x 26, outlined red while it names no material variable: empty (live2
             // ev1213-material-variable-tab-no-variables) or a length one (-type-length-variable); Noshape has none.
-            let input = crate::ui_script::mark(div().relative().flex_1().border_1().map(noshape_ui::setting_box).border_color(pal.error_outline), || "field:Variable".into()).children(var_list);
+            let input = crate::ui_script::mark(div().relative().flex_1().border_1().map(noshape_ui::setting_box).border_color(noshape_ui::role::danger_outline()), || "field:Variable".into()).children(var_list);
             body = body.child(entry("Variable", gpui_kit::base::input::input_frame(input.child(Input::new(&var_field).text_size(noshape_ui::text_step(13.33)).appearance(false))).into_any_element()));
         } else if custom {
             for (i, st) in custom_fields.iter().enumerate() {
@@ -567,7 +565,7 @@ impl PartStudioView {
                     .pl(px(noshape_ui::padded_side(8., noshape_ui::t().space.md - noshape_ui::t().size.border)))
                     .pr(noshape_ui::spaced(6.))
                     .border_1()
-                    .border_color(pal.accent)
+                    .border_color(noshape_ui::role::accent_fill())
                     .text_size(noshape_ui::text_step(14.))
                     .capture_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
                         let rows = this.material_rows(cx);
@@ -602,7 +600,7 @@ impl PartStudioView {
                             div()
                                 .id("mat-search-clear")
                                 .cursor_pointer()
-                                .map(|d| if noshape_ui::floating() { crate::os_ui::field_x(d, noshape_ui::t().size.border, f32::from(noshape_ui::spaced(6.))) } else { d.child(crate::ui::glyph("close", 12., pal.accent)) })
+                                .map(|d| if noshape_ui::floating() { crate::os_ui::field_x(d, noshape_ui::t().size.border, f32::from(noshape_ui::spaced(6.))) } else { d.child(crate::ui::glyph("close", 12., noshape_ui::role::accent_fill())) })
                                 .on_mouse_down(MouseButton::Left, cx.listener(move |_, _: &MouseDownEvent, window, cx| {
                                     s2.update(cx, |s, cx| s.set_value("", window, cx));
                                     cx.stop_propagation();
@@ -625,7 +623,7 @@ impl PartStudioView {
                         // search keeps the keyboard).
                         .child(crate::ui_script::mark(div().flex_1().truncate().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()), || "button:Select box activate".into()).child(picked.as_ref().map(|e| e.name.clone()).unwrap_or_else(|| "- None -".into())))
                         // Live (assign-material-01): Onshape's 8 x 4 select caret, as in os_select.
-                        .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
+                        .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary()))
                         // Closed, the search stays in the tree, unseen, keeping the keyboard after a pick (live
                         // material-library-pick-abs-cancel: a field, its text empty); typing opens the list.
                         // Esc there cancels the dialog unapplied (live2 parts-list-1118 f4).
@@ -705,7 +703,7 @@ impl PartStudioView {
             match &picked {
                 // Live (assign-material-03): hidden while the list is open.
                 None if list_open => {}
-                None => body = body.child(div().ml(noshape_ui::text_inset()).h(noshape_ui::text_line(22.)).pl(px(noshape_ui::padded_side(2., 5.))).flex().items_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("No material assigned")),
+                None => body = body.child(div().ml(noshape_ui::text_inset()).h(noshape_ui::text_line(22.)).pl(px(noshape_ui::padded_side(2., 5.))).flex().items_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child("No material assigned")),
                 Some(e) => {
                     for (i, v) in units.values(e).into_iter().enumerate() {
                         // (Clicked as fields by live material-library-property-fields.)
@@ -731,9 +729,9 @@ impl PartStudioView {
                 .map(|d| noshape_ui::padded(d, if noshape_ui::floating() { 288. } else { 280. }, 5.))
                 .h(noshape_ui::form_height(339.))
                 .pb(noshape_ui::spaced(12.))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(noshape_ui::form_edge)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .child(
                     noshape_ui::padded_header(noshape_ui::form_header(), 5.)
                         .child(crate::ui::panel_title("ps-material", noshape_ui::form_title(div()).child("Material")))

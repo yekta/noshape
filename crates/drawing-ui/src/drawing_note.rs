@@ -10,7 +10,6 @@
 
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
-use crate::theme::p;
 use gpui_kit::component::input::{Input, TextareaState};
 use gpui_kit::component::{Sizable as _, h_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -175,7 +174,6 @@ impl DrawingEditor {
             Some(Panel::Cell { input, note: Some(n), .. }) => (input.clone(), n.height.clone(), n.style.clone(), true),
             _ => return Vec::new(),
         };
-        let pal = p();
         let ed = cx.entity();
         let text = input.read(cx).value().to_string();
         let cursor = input.read(cx).cursor();
@@ -214,7 +212,7 @@ impl DrawingEditor {
                 .border_color(if on { Hsla::from(noshape_ui::role::border_switched()) } else { gpui_kit::transparent_black() })
                 .when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                 .map(|d| noshape_ui::page_toggle(d, on))
-                .when(!on, |d| d.hover(|d| d.bg(pal.row_hover)))
+                .when(!on, |d| d.hover(|d| d.bg(noshape_ui::role::row_hover())))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(crate::assets::icon(icon, 20., cx))
         };
@@ -229,7 +227,7 @@ impl DrawingEditor {
                 .rounded(px(noshape_ui::t().radius.small))
                 .map(noshape_ui::button_scale)
                 .opacity(if enabled { noshape_ui::whole(0.95) } else { noshape_ui::faded(0.3) })
-                .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(pal.row_hover)))
+                .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::role::row_hover())))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(div().size(noshape_ui::sm(28.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx)))
                 .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_strong()))
@@ -399,7 +397,7 @@ impl DrawingEditor {
             .map(noshape_ui::button_scale)
             .opacity(noshape_ui::whole(0.95))
             .cursor_pointer()
-            .hover(|d| d.bg(pal.row_hover))
+            .hover(|d| d.bg(noshape_ui::role::row_hover()))
             .tooltip(crate::ui::tooltip("Insert symbol"))
             .child(div().size(noshape_ui::sm(28.)).flex().items_center().justify_center().text_size(noshape_ui::text_step(17.)).text_color(noshape_ui::role::text_primary()).child("Ø"))
             .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_strong()));

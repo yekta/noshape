@@ -11,7 +11,6 @@
 //! - footer: ☐ Show items already in toolbar · Save · Reset to default ·
 //!   Cancel (Save and Reset at 25 % until there is something to do).
 
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -269,13 +268,12 @@ pub fn panel<V: 'static>(
     cx: &mut Context<V>,
 ) -> Option<AnyElement> {
     let c = field(view)?;
-    let pal = p();
     let root = v_flex()
         .id("tb-custom-panel")
         .occlude()
         .w(noshape_ui::length::finder())
         .bg(noshape_ui::role::surface_quiet())
-        .text_color(pal.text)
+        .text_color(noshape_ui::role::text_primary())
         .shadow(noshape_ui::cast(5., 10.))
         .map(noshape_ui::page_modal)
         // Dropping a toolbar tool here takes it out of the toolbar.

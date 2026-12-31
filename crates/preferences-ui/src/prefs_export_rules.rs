@@ -5,7 +5,6 @@
 
 use crate::os_ui as os;
 use crate::preferences_window::PreferencesView;
-use crate::theme::p;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::input::{Input, InputEvent, InputState, Position};
 use gpui_kit::component::{h_flex, v_flex};
@@ -33,7 +32,6 @@ pub struct ExportRulesPrefsView;
 
 impl Render for ExportRulesPrefsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let rules = saved_rules();
         crate::ui_script::set_section("User export rules");
         crate::ui_script::note_control("Rules", "list", serde_json::json!(rules.iter().map(|r| serde_json::json!([r.element.label(), r.format, r.template])).collect::<Vec<_>>()));
@@ -46,7 +44,7 @@ impl Render for ExportRulesPrefsView {
         let view = cx.entity();
         let body: AnyElement = if rules.is_empty() {
             // Live (prefs/1919): the note 43 px under the rule, the button 107.
-            div().pl(px(if noshape_ui::floating() { 0. } else { 6. })).pt(noshape_ui::room(16.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::empty_line).child(tr("You have not added any export rules.")).into_any_element()
+            div().pl(px(if noshape_ui::floating() { 0. } else { 6. })).pt(noshape_ui::room(16.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::empty_line).child(tr("You have not added any export rules.")).into_any_element()
         } else {
             // Live 1877: Scope | Format | Convention | [Edit] [Remove], creation order.
             let cell = |w: f32, t: SharedString| div().w(px(w)).flex_none().px(noshape_ui::room(10.)).truncate().child(t);
@@ -54,7 +52,7 @@ impl Render for ExportRulesPrefsView {
                 true => noshape_ui::page_row_button(div().id(id)).child(label),
                 false => div().id(id).h(noshape_ui::item_height(24.)).px(noshape_ui::room(8.)).flex().items_center().rounded(noshape_ui::corner(3.)).bg(noshape_ui::role::accent_fill()).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_on_accent()).cursor_pointer().child(label),
             };
-            let mut table = v_flex().mr(noshape_ui::room(15.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::page_label).child(h_flex().h(noshape_ui::lg(44.)).border_b_1().border_color(noshape_ui::role::border_rule()).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(cell(180., tr("Scope"))).child(cell(220., tr("Format"))).child(div().flex_1().px(noshape_ui::room(10.)).child(tr("Convention"))));
+            let mut table = v_flex().mr(noshape_ui::room(15.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_label).child(h_flex().h(noshape_ui::lg(44.)).border_b_1().border_color(noshape_ui::role::border_rule()).font_weight(noshape_ui::bold()).map(noshape_ui::page_head).child(cell(180., tr("Scope"))).child(cell(220., tr("Format"))).child(div().flex_1().px(noshape_ui::room(10.)).child(tr("Convention"))));
             for (i, r) in rules.iter().enumerate() {
                 let (v1, v2) = (view.clone(), view.clone());
                 table = table.child(
@@ -135,7 +133,6 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
     }
     // Live (prefs-export-rule-add): nothing has the keyboard when it opens (typing goes nowhere).
     window.open_dialog(cx, move |dialog, _, cx| {
-        let pal = p();
         let (scope, format_ix, complete) = {
             let e = state.borrow();
             (e.scope, e.format, e.complete)
@@ -152,7 +149,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
                 .gap(noshape_ui::room(7.))
                 .text_size(noshape_ui::text_step(14.))
                 .font_weight(noshape_ui::bold())
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .map(noshape_ui::bare_text)
                 .child(tr(t))
                 .child(div().id(id).child(crate::assets::icon("help-gray", 18., cx)).tooltip(crate::ui::tooltip(tr(tip))))
@@ -186,7 +183,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
             .map(|d| noshape_ui::page_input(d, error.is_some()))
             .font_family(mono.clone())
             .text_size(noshape_ui::text_step(12.))
-            .child(div().absolute().top_0().bottom_0().left(noshape_ui::spaced(17.)).right(noshape_ui::spaced(6.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_color(pal.text).child(overlay))
+            .child(div().absolute().top_0().bottom_0().left(noshape_ui::spaced(17.)).right(noshape_ui::spaced(6.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_color(noshape_ui::role::text_primary()).child(overlay))
             .child(Input::new(&conv).appearance(false).text_color(gpui_kit::transparent_black()).font_family(mono).text_size(noshape_ui::text_step(12.)).pl(noshape_ui::room(16.)).h(noshape_ui::md(38.)));
         // The completion list under the field.
         let candidates = completions(&text, conv.read(cx).cursor(), scope);
@@ -269,7 +266,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
                     .child(label("Convention", "The name the file gets. Write ${propertyName} to put a property in it. Blue ones work; red ones don't exist or aren't active.", "er-conv-help", cx).mt(noshape_ui::room(14.)))
                     .child(field_box)
                     // Live er-902: 14 px body text right under the field.
-                    .child(div().map(noshape_ui::bare_text).h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::i18n::tr("__count__ characters remaining").replace("__count__", &remaining.to_string())))
+                    .child(div().map(noshape_ui::bare_text).h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(crate::i18n::tr("__count__ characters remaining").replace("__count__", &remaining.to_string())))
                     .when_some(error, |d, e| d.child(div().map(noshape_ui::bare_text).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child(tr(e)))),
             )
             .footer(

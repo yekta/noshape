@@ -7,7 +7,6 @@
 //! (and saves) them, ✕ restores the values the dialog opened with.
 
 use crate::graphics_prefs::{self, GraphicsPrefs};
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -258,7 +257,6 @@ impl GraphicsPrefsDialog {
     }
 
     fn render_row(&mut self, row: Row, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         match row {
             Row::Num(n) => {
                 let st = self.input(n, window, cx);
@@ -269,8 +267,8 @@ impl GraphicsPrefsDialog {
                             .pl(noshape_ui::spaced(5.))
                             .pr(noshape_ui::spaced(4.))
                             .gap(noshape_ui::check_gap(6.))
-                            .child(noshape_ui::name_beside(div().flex_1().min_w_0(), noshape_ui::check_gap(6.)).text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(n.label))
-                            .child(gpui_kit::base::input::input_frame(div().w(noshape_ui::text_width(95.)).flex_none().border_b_1().border_color(pal.border).hover(|d| d.border_color(pal.accent)).map(noshape_ui::input_box).child(Input::new(&st).small().appearance(false).text_size(noshape_ui::text_step(14.)).when(noshape_ui::numbers_at_end(), |i| i.text_align(TextAlign::Right)))))
+                            .child(noshape_ui::name_beside(div().flex_1().min_w_0(), noshape_ui::check_gap(6.)).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(n.label))
+                            .child(gpui_kit::base::input::input_frame(div().w(noshape_ui::text_width(95.)).flex_none().border_b_1().border_color(noshape_ui::role::border_subtle()).hover(|d| d.border_color(noshape_ui::role::accent_fill())).map(noshape_ui::input_box).child(Input::new(&st).small().appearance(false).text_size(noshape_ui::text_step(14.)).when(noshape_ui::numbers_at_end(), |i| i.text_align(TextAlign::Right)))))
                             .child(Self::info(n.hint)),
                     )
                     .when(n.slider, |d| d.child(self.slider(n, cx)))
@@ -285,7 +283,7 @@ impl GraphicsPrefsDialog {
                     .pr(noshape_ui::spaced(4.))
                     .gap(noshape_ui::check_gap(6.))
                     // Long labels wrap (live: "Section interference / color").
-                    .child(div().flex_1().max_w(noshape_ui::text_width(150.)).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(22.)).text_color(pal.text_muted).child(c.label))
+                    .child(div().flex_1().max_w(noshape_ui::text_width(150.)).text_size(noshape_ui::text_step(13.33)).line_height(noshape_ui::text_line(22.)).text_color(noshape_ui::role::text_secondary()).child(c.label))
                     .child(div().flex_1().min_w((noshape_ui::name_gap() - noshape_ui::check_gap(6.) * 2.).max(px(0.))))
                     .child(
                         div()
@@ -328,7 +326,6 @@ impl GraphicsPrefsDialog {
         let key = self.picker?;
         let rows = GENERAL.iter().chain(SKETCH.iter()).flat_map(|(_, r)| r.iter());
         let Some(Row::Color(c)) = rows.copied().find(|r| matches!(r, Row::Color(c) if c.key == key)) else { return None };
-        let pal = p();
         let current = (c.get)(&graphics_prefs::get(cx));
         let swatches = PICKER.iter().map(|&hex| {
             div()
@@ -336,7 +333,7 @@ impl GraphicsPrefsDialog {
                 .size(noshape_ui::length::glyph_xl())
                 .rounded(px(noshape_ui::t().radius.control))
                 .border_1()
-                .border_color(if hex == current { pal.accent } else { noshape_ui::role::border_control() })
+                .border_color(if hex == current { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_control() })
                 .bg(rgb(hex))
                 .map(|d| noshape_ui::swatch_button(d, hex))
                 .cursor_pointer()
@@ -350,12 +347,12 @@ impl GraphicsPrefsDialog {
                 .gap(noshape_ui::between(6.))
                 .bg(noshape_ui::role::surface_panel())
                 .border_1()
-                .border_color(pal.border)
+                .border_color(noshape_ui::role::border_subtle())
                 .rounded(noshape_ui::corner(4.))
                 .map(noshape_ui::page_popover)
-                .child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(c.label))
+                .child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(c.label))
                 .child(div().flex().flex_wrap().gap(noshape_ui::between(4.)).children(swatches))
-                .children(self.hex.as_ref().map(|(st, _)| h_flex().gap(noshape_ui::between(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Hex")).child(gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(pal.border).map(noshape_ui::input_box).child(Input::new(st).small().appearance(false))))))
+                .children(self.hex.as_ref().map(|(st, _)| h_flex().gap(noshape_ui::between(6.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Hex")).child(gpui_kit::base::input::input_frame(div().flex_1().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(Input::new(st).small().appearance(false))))))
                 .into_any_element(),
         )
     }
@@ -363,7 +360,6 @@ impl GraphicsPrefsDialog {
 
 impl Render for GraphicsPrefsDialog {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let current = graphics_prefs::get(cx);
         let changed = current != self.opened;
         let groups: &[(&str, &[Row])] = if self.sketch_tab { SKETCH } else { GENERAL };
@@ -379,7 +375,7 @@ impl Render for GraphicsPrefsDialog {
                     .map(|d| noshape_ui::fold_title(d, noshape_ui::text_inset()))
                     .cursor_pointer()
                     .child(div().w(noshape_ui::length::slot_sm()).flex().justify_center().child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 14., noshape_ui::role::text_primary()))))
-                    .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(name))
+                    .child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(name))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if !this.collapsed.remove(name) {
                             this.collapsed.insert(name);
@@ -388,7 +384,7 @@ impl Render for GraphicsPrefsDialog {
                     })),
             );
             if open {
-                let mut group = v_flex().relative().pt(noshape_ui::apart(noshape_ui::t().size.item_gap / 2.)).pl(noshape_ui::spaced(24.)).child(div().absolute().left(noshape_ui::spaced(10.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(pal.border));
+                let mut group = v_flex().relative().pt(noshape_ui::apart(noshape_ui::t().size.item_gap / 2.)).pl(noshape_ui::spaced(24.)).child(div().absolute().left(noshape_ui::spaced(10.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle()));
                 for row in rows.iter().filter(|r| r.shown()) {
                     let key = match row {
                         Row::Num(n) => n.key,
@@ -413,8 +409,8 @@ impl Render for GraphicsPrefsDialog {
                 .justify_center()
                 .text_size(noshape_ui::text_step(13.33))
                 .cursor_pointer()
-                .when(on, |d| d.text_color(pal.emphasis).font_weight(noshape_ui::medium()).border_b_2().border_color(pal.accent))
-                .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(pal.border))
+                .when(on, |d| d.text_color(noshape_ui::role::text_emphasis()).font_weight(noshape_ui::medium()).border_b_2().border_color(noshape_ui::role::accent_fill()))
+                .when(!on, |d| d.text_color(noshape_ui::role::text_primary()).border_b_1().border_color(noshape_ui::role::border_subtle()))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -430,9 +426,9 @@ impl Render for GraphicsPrefsDialog {
             .track_focus(&self.focus)
             .w(noshape_ui::text_width(330. + 2. * noshape_ui::side_room(0.)))
             .max_h(noshape_ui::page_dialog_height(720., window))
-            .bg(pal.dialog_bg)
+            .bg(noshape_ui::role::form_fill())
             .map(noshape_ui::form_edge)
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .on_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| match e.keystroke.key.as_str() {
                 "escape" => this.cancel(cx),
                 "enter" => this.accept(cx),
@@ -482,9 +478,9 @@ impl Render for GraphicsPrefsDialog {
                             .border_color(if defaults { noshape_ui::role::border_divider() } else { noshape_ui::role::border_control() })
                             .map(noshape_ui::pane_button)
                             .text_size(noshape_ui::text_step(12.))
-                            .text_color(if !defaults || noshape_ui::floating() { pal.text } else { noshape_ui::role::border_field() })
+                            .text_color(if !defaults || noshape_ui::floating() { noshape_ui::role::text_primary() } else { noshape_ui::role::border_field() })
                             .when(defaults && noshape_ui::floating(), |d| d.opacity(noshape_ui::greyed(1.)))
-                            .when(!defaults, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(pal.panel_hover))))
+                            .when(!defaults, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::state_hover()))))
                             .child("Reset to default")
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.update(|g| *g = GraphicsPrefs::default(), cx);

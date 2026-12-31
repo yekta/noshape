@@ -582,7 +582,6 @@ impl PartStudioView {
         if !self.insert_go_open() {
             return None;
         }
-        let pal = p();
         let items = self.insert_go_items();
         let name = |r: &Reference| match r {
             Reference::Body(b) => self.display.body(b).map(|b| b.name.clone()).unwrap_or_default(),
@@ -637,9 +636,9 @@ impl PartStudioView {
                 .id("insert-go")
                 .occlude()
                 .map(|d| noshape_ui::form_placed(d, 0., 3.))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::narrow_form(d, 220.))
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .child(
                     noshape_ui::narrow_header()
                         .child(noshape_ui::form_title(div()).truncate().child("Select items to insert"))
@@ -761,7 +760,6 @@ impl PartStudioView {
         } else if !flat && more {
             tree = tree.child(h_flex().id("hs-more").debug_selector(|| "hs-more".into()).h(noshape_ui::md(26.)).flex_none().pl(noshape_ui::spaced(28.)).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).child("..."));
         }
-        let pal = crate::theme::p();
         let as_list = c.hs_flat;
         Some(
             v_flex()
@@ -794,7 +792,7 @@ impl PartStudioView {
                         .px(px(noshape_ui::side_room(6.)))
                         .gap(noshape_ui::between(6.))
                         .map(noshape_ui::filter_line)
-                        .when(!noshape_ui::floating(), |d| d.child(div().id("hs-filter-btn").tooltip(crate::ui::tooltip("Filter assembly contents")).child(crate::ui::glyph("filter", 18., pal.text))))
+                        .when(!noshape_ui::floating(), |d| d.child(div().id("hs-filter-btn").tooltip(crate::ui::tooltip("Filter assembly contents")).child(crate::ui::glyph("filter", 18., noshape_ui::role::text_primary()))))
                         .child(div().id("hs-filter").debug_selector(|| "hs-filter".into()).flex_1().when(noshape_ui::floating(), |d| d.tooltip(crate::ui::tooltip("Filter assembly contents"))).child({
                             let own = div().h(noshape_ui::item_height(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(crate::os_ui::cleared(crate::ui::input_with_placeholder(&filter, "Filter by name", cx)).appearance(false).text_size(noshape_ui::text_step(12.)).h(noshape_ui::item_height(26.)).pl(noshape_ui::typed_side(5.)));
                             crate::os_ui::filter_field(&filter, true, own, cx)
@@ -981,7 +979,6 @@ impl PartStudioView {
         let tab = self.tab;
         let stale: HashSet<u32> = cx.try_global::<crate::assembly_context::StaleContexts>().map(|g| g.0.iter().filter(|(t, _)| *t == tab).map(|(_, id)| *id).collect()).unwrap_or_default();
         let any_stale = contexts.iter().any(|c| stale.contains(&c.0));
-        let pal = p();
         let view = cx.entity();
         let renaming = self.ui.context_rename.clone();
         let current = active.and_then(|id| contexts.iter().find(|c| c.0 == id).cloned());
@@ -1105,7 +1102,7 @@ impl PartStudioView {
                         .gap(noshape_ui::between(5.))
                         .text_size(noshape_ui::text_step(13.))
                         .font_weight(noshape_ui::bold())
-                        .text_color(pal.text)
+                        .text_color(noshape_ui::role::text_primary())
                         .child("Assembly contexts")
                         .when(any_stale, |d| d.child(div().id("ctx-stale-dot").size(noshape_ui::dot(6.)).rounded(noshape_ui::round()).bg(noshape_ui::role::part_studio_stale()).tooltip(crate::ui::tooltip("Update available for a context.")))),
                 )

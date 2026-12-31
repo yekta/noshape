@@ -2,7 +2,6 @@
 //! the Material panel, with Remove, and [Add material library…] (Help:
 //! "Manage my material libraries in account preferences"; live prefs/05).
 
-use crate::theme::p;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -18,8 +17,7 @@ impl MaterialLibrariesView {
 /// A Preferences section: the page's 18 px / 500 heading over a 1 px `#333`
 /// rule from the content edge, the section's content 15 px in (live prefs/04–05).
 fn heading(title: &'static str) -> Div {
-    let pal = p();
-    v_flex().pl(noshape_ui::room(15.)).child(h_flex().ml(noshape_ui::spaced(-15.)).h(noshape_ui::item_height(32.)).pl(noshape_ui::room(15.)).border_b_1().border_color(pal.text).map(noshape_ui::page_section).child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_section_name).child(title)))
+    v_flex().pl(noshape_ui::room(15.)).child(h_flex().ml(noshape_ui::spaced(-15.)).h(noshape_ui::item_height(32.)).pl(noshape_ui::room(15.)).border_b_1().border_color(noshape_ui::role::text_primary()).map(noshape_ui::page_section).child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_section_name).child(title)))
 }
 
 /// Material libraries table: three 425 px columns (cells 22 px in; they
@@ -29,7 +27,6 @@ const LIB_COL: f32 = 425.;
 
 impl Render for MaterialLibrariesView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let libs = crate::material_libraries::added();
         crate::ui_script::set_section("Material libraries");
         let mut listed: Vec<String> = Vec::new();
@@ -65,7 +62,7 @@ impl Render for MaterialLibrariesView {
                         .text_size(noshape_ui::text_step(12.))
                         .text_color(noshape_ui::role::text_on_accent())
                         .cursor_pointer()
-                        .hover(|d| d.bg(p().accent_hover)),
+                        .hover(|d| d.bg(noshape_ui::role::action_hover())),
                 })
                 .child("Remove")
                 .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| {
@@ -78,7 +75,7 @@ impl Render for MaterialLibrariesView {
         // the cells line up with their titles at every width.
         let action = || h_flex().flex_none().w(px(noshape_ui::t().prefs.action));
         // Live (prefs/1919): rows 42 px, the text 43 px under the header's.
-        let row = |name: String, document: String, owner: String, button: Stateful<Div>| h_flex().h(noshape_ui::lg(42.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::page_label).child(cell(name)).child(cell(document)).child(cell(owner)).child(div().flex_1()).child(action().justify_end().child(button));
+        let row = |name: String, document: String, owner: String, button: Stateful<Div>| h_flex().h(noshape_ui::lg(42.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_label).child(cell(name)).child(cell(document)).child(cell(owner)).child(div().flex_1()).child(action().justify_end().child(button));
         let mut lib_rows: Vec<AnyElement> = Vec::new();
         if crate::material_libraries::onshape_listed() {
             let b = remove("matlib-remove-onshape".into(), "Noshape Material Library", cx, Box::new(|| crate::material_libraries::set_onshape_listed(false)));
@@ -109,7 +106,7 @@ impl Render for MaterialLibrariesView {
                             .mt(noshape_ui::room(19.))
                             // Live: the table stops 15 px before the rule's end.
                             .mr(noshape_ui::room(15.))
-                            .child(h_flex().h(noshape_ui::lg(44.)).border_b_1().border_color(noshape_ui::role::prefs_head_line()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).map(noshape_ui::page_head).child(cell("Library".into())).child(cell("Document".into())).child(cell("Owner".into())).child(div().flex_1()).child(action()))
+                            .child(h_flex().h(noshape_ui::lg(44.)).border_b_1().border_color(noshape_ui::role::prefs_head_line()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_head).child(cell("Library".into())).child(cell("Document".into())).child(cell("Owner".into())).child(div().flex_1()).child(action()))
                             .children(lib_rows),
                     )
                     // Live (prefs/05): [Add material library…] under the table

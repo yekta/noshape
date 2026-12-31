@@ -7,7 +7,6 @@
 //! Show all | Select | Zoom to fit | Delete annotation.
 
 use super::PartStudioView;
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -346,7 +345,6 @@ impl PartStudioView {
     /// the feature dialog's place.
     pub(super) fn render_datum_dialog(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let e = self.ui.datum_edit.as_ref()?;
-        let pal = p();
         let ok = e.placed.is_some() && !e.letter.read(cx).value().trim().is_empty();
         Some(
             v_flex()
@@ -357,7 +355,7 @@ impl PartStudioView {
                 .bg(noshape_ui::role::surface_panel())
                 .shadow(noshape_ui::menu_shadow())
                 .map(noshape_ui::page_dialog)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .on_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| match e.keystroke.key.as_str() {
                     "enter" => {
                         cx.stop_propagation();
@@ -375,7 +373,7 @@ impl PartStudioView {
                         .map(|d| noshape_ui::line_over_fields(d, noshape_ui::role::border_subtle()))
                         .map(noshape_ui::list_header)
                         .child(noshape_ui::header_name(div(), 6., 13., noshape_ui::medium()).child("Datum"))
-                        .child(crate::ui_script::mark(div().id("datum-ok"), || "button:ok".into()).size(noshape_ui::item_height(28.)).flex().items_center().justify_center().bg(pal.accept).when(!ok, crate::ui::disabled_accept).map(|d| noshape_ui::page_accept_box(d, !ok)).when(ok || !noshape_ui::floating(), |d| d.cursor_pointer()).child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., noshape_ui::role::text_on_accent()))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.commit_datum(cx))))
+                        .child(crate::ui_script::mark(div().id("datum-ok"), || "button:ok".into()).size(noshape_ui::item_height(28.)).flex().items_center().justify_center().bg(noshape_ui::role::success_fill()).when(!ok, crate::ui::disabled_accept).map(|d| noshape_ui::page_accept_box(d, !ok)).when(ok || !noshape_ui::floating(), |d| d.cursor_pointer()).child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., noshape_ui::role::text_on_accent()))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.commit_datum(cx))))
                         .child(crate::ui_script::mark(div().id("datum-cancel"), || "button:cancel".into()).size(noshape_ui::item_height(28.)).flex().items_center().justify_center().map(noshape_ui::page_cancel_box).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., noshape_ui::role::text_refused()))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_datum_tool(cx)))),
                 )
                 .child(div().p(px(noshape_ui::side_room(3.))).child(gpui_kit::base::input::input_frame(div().border_b_1().border_color(noshape_ui::role::border_subtle()).map(noshape_ui::input_box).child(Input::new(&e.letter).small().appearance(false).text_size(noshape_ui::text_step(13.33))))))

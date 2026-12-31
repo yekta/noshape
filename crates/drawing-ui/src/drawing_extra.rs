@@ -9,7 +9,6 @@ use noshape_model::configuration::ConfigValues;
 use noshape_model::document::TabId;
 use crate::drawing_scene::Overlay;
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState, Textarea};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -110,13 +109,12 @@ fn sheets_row(id: impl Into<SharedString>, fill: SheetsFill) -> Stateful<Div> {
     let hover_mark = format!("sheets-hover:{id}");
     // The new look fills it as every list row.
     let floating = noshape_ui::floating();
-    let pal = p();
     let hover = match (floating, fill.selected) {
-        (true, true) => pal.accent_soft,
-        (true, false) => pal.row_hover,
+        (true, true) => noshape_ui::role::state_selected(),
+        (true, false) => noshape_ui::role::row_hover(),
         _ => hover,
     };
-    let base = base.map(|(color, mark)| (if floating && fill.selected { pal.accent_soft } else { color }, mark));
+    let base = base.map(|(color, mark)| (if floating && fill.selected { noshape_ui::role::state_selected() } else { color }, mark));
     h_flex()
         .id(id)
         .relative()
@@ -126,7 +124,7 @@ fn sheets_row(id: impl Into<SharedString>, fill: SheetsFill) -> Stateful<Div> {
         .pr(noshape_ui::spaced(3.))
         .gap(noshape_ui::between(3.))
         .text_size(px(crate::ui::ROW_TEXT))
-        .text_color(p().text)
+        .text_color(noshape_ui::role::text_primary())
         .when_some(base, |d, (color, mark)| {
             let place = div().absolute();
             let place = if floating { noshape_ui::row_fill(place) } else { place.left(px(left)).right(noshape_ui::hairline()).top_0().bottom_0() };
@@ -720,7 +718,6 @@ impl DrawingEditor {
     /// closed: only a label (live2 2180: click, double-click and right-click do nothing; the sheets are in the
     /// Sheets panel). The canvas draws it under its tool dialogs, which cover it.
     pub fn render_sheet_tabs(&mut self, _cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let name = self.drawing.sheets.get(self.sheet).map(|s| s.name.clone()).unwrap_or_default();
         let label = name.clone();
         // The runner's `sheet_tab` is the Sheets panel's row while the panel is open.
@@ -736,7 +733,7 @@ impl DrawingEditor {
             .flex()
             .items_center()
             .text_size(noshape_ui::text_step(13.))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .bg(noshape_ui::role::drawing_sheet_tip())
             .map(noshape_ui::sheet_name)
             .child(crate::ui::user_text(name));
@@ -749,7 +746,6 @@ impl DrawingEditor {
         if noshape_ui::floating() {
             return None;
         }
-        let pal = p();
         let toggle = div()
             .id("dr-sheets-toggle")
             .debug_selector(|| "dr-sheets-toggle".into())
@@ -762,11 +758,11 @@ impl DrawingEditor {
             .flex()
             .items_center()
             .justify_center()
-            .bg(pal.panel)
+            .bg(noshape_ui::role::surface_panel())
             .border_1()
-            .border_color(pal.border_strong)
+            .border_color(noshape_ui::role::border_control())
             .cursor_pointer()
-            .hover(|d| d.bg(pal.panel_hover))
+            .hover(|d| d.bg(noshape_ui::role::state_hover()))
             .child(crate::assets::icon("sheet", 20., cx));
         let left = px(if self.sheets_open { SHEETS_W } else { 0. });
         Some(div().absolute().top_0().bottom_0().left(left).flex().items_center().child(toggle))
@@ -787,7 +783,6 @@ impl DrawingEditor {
         }
         const W: f32 = SHEETS_W;
         let blue = noshape_ui::role::drawing_focus();
-        let pal = p();
         let si = self.sheet;
         let by_ref = self.sheets_by_ref;
         let mut list = gpui_kit::component::v_flex().id("dr-sheets").debug_selector(|| "dr-sheets".into()).flex_1().min_h_0().px(px(noshape_ui::t().shell.list_side)).pt(noshape_ui::spaced(2.)).overflow_y_scroll();
@@ -1123,7 +1118,7 @@ impl DrawingEditor {
                 .cursor_pointer()
                 .when(selected, |d| d.text_color(blue).font_weight(noshape_ui::medium()))
                 .when(selected && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(blue)))
-                .when(!selected, |d| d.text_color(pal.text))
+                .when(!selected, |d| d.text_color(noshape_ui::role::text_primary()))
                 .map(|d| noshape_ui::pane_tab(d, selected))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -2315,11 +2310,10 @@ impl DrawingEditor {
     /// the row's height, green ✓ and red ✕, one field).
     fn row_rename_popup(&self, cx: &mut Context<Self>) -> AnyElement {
         let Some((_, st)) = &self.row_rename else { return div().into_any_element() };
-        let pal = p();
         let body = gpui_kit::component::v_flex()
             .id("dr-row-rename")
             .w(noshape_ui::text_width(205.))
-            .bg(pal.dialog_bg)
+            .bg(noshape_ui::role::form_fill())
             .map(noshape_ui::drawing_card)
             .text_color(noshape_ui::role::text_primary())
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -2584,13 +2578,11 @@ impl DrawingEditor {
     }
 
     pub fn label_row(label: &str, el: AnyElement) -> AnyElement {
-        let pal = p();
-        h_flex().gap(noshape_ui::after_name(7.)).items_center().child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(84.)).text_size(noshape_ui::text_step(10.5)).text_color(pal.text_muted).child(label.to_string())).child(el).into_any_element()
+        h_flex().gap(noshape_ui::after_name(7.)).items_center().child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(84.)).text_size(noshape_ui::text_step(10.5)).text_color(noshape_ui::role::text_secondary()).child(label.to_string())).child(el).into_any_element()
     }
 
     /// Title and rows of the panels defined here.
     pub fn extra_panel_rows(&mut self, cx: &mut Context<Self>) -> Option<(&'static str, Vec<AnyElement>)> {
-        let pal = p();
         let panel = self.panel.as_ref()?;
         Some(match panel {
             Panel::SheetName { input, .. } => ("Rename sheet", vec![Input::new(input).small().w(noshape_ui::length::field_wide()).map(noshape_ui::kit_field).into_any_element()]),
@@ -2598,7 +2590,7 @@ impl DrawingEditor {
             Panel::Cell { input, row, col, .. } => (
                 "Edit cell",
                 vec![
-                    div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_faint).child(if *row == usize::MAX { "Title".to_string() } else { format!("Row {}, column {} — fields like {{part.name}} allowed", row + 1, col + 1) }).into_any_element(),
+                    div().text_size(noshape_ui::text_step(10.5)).text_color(noshape_ui::role::text_faint()).child(if *row == usize::MAX { "Title".to_string() } else { format!("Row {}, column {} — fields like {{part.name}} allowed", row + 1, col + 1) }).into_any_element(),
                     // Tab / Enter: the next cell, Shift+Tab: the previous one,
                     // Alt+Enter: a new line in this cell.
                     div()

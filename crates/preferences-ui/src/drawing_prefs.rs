@@ -5,7 +5,6 @@
 //! in `preferences.json` with the other page settings (`ListPrefs`).
 
 use crate::preferences_window::ListPrefs;
-use crate::theme::p;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -47,7 +46,6 @@ impl DrawingPrefsView {
     /// The browser `<select>`: closed, the value and a ▼; open, the native
     /// list right under it, drawn by `os_menu` in this window.
     fn select(&self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let current = self.edited;
         let bounds = self.field_bounds.clone();
         let label = OPTIONS.iter().find(|o| o.1 == current).map_or("", |o| o.0);
@@ -71,7 +69,7 @@ impl DrawingPrefsView {
             .bg(noshape_ui::role::surface_panel())
             .cursor_pointer()
             .text_size(noshape_ui::text_step(14.))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .map(|d| noshape_ui::page_select(d, SELECT_W, self.open.is_some()))
             .child(div().flex_1().min_w_0().truncate().child(label))
             .child(crate::os_ui::select_arrow())
@@ -110,7 +108,6 @@ impl DrawingPrefsView {
 
 impl Render for DrawingPrefsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let changed = self.edited != self.saved;
         crate::ui_script::set_section("Drawings");
         let select = self.select(cx);
@@ -120,15 +117,15 @@ impl Render for DrawingPrefsView {
                     .h(noshape_ui::item_height(32.))
                     .pl(noshape_ui::room(15.))
                     .border_b_1()
-                    .border_color(pal.text)
+                    .border_color(noshape_ui::role::text_primary())
                     .map(noshape_ui::page_section)
-                    .child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_section_name).child("Drawings")),
+                    .child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_section_name).child("Drawings")),
             )
             .child(
                 v_flex()
                     .pl(noshape_ui::room(15.))
                     .pt(noshape_ui::room(16.))
-                    .child(div().h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(pal.text).map(noshape_ui::page_name).child("Background color of model space (imported DWG and DXF files)"))
+                    .child(div().h(noshape_ui::text_line(21.)).text_size(noshape_ui::text_step(14.)).line_height(noshape_ui::text_line(21.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_name).child("Background color of model space (imported DWG and DXF files)"))
                     .child(div().mt(noshape_ui::room(9.)).child(select))
                     .child(
                         h_flex().mt(noshape_ui::room(24.)).child(

@@ -227,7 +227,6 @@ impl AssemblyView {
     pub(super) fn render_mass_dialog(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let Some(ui) = &self.ui.mass else { return vec![] };
         let (faces, warning_closed, override_on, override_input) = (ui.faces, ui.warning_closed, ui.override_on, ui.override_input.clone());
-        let pal = p();
         let units = self.units(cx);
         // Off the UI thread (big imported parts take seconds): the values blank until they arrive.
         let variance_on = self.ui.mass.as_ref().is_some_and(|m| m.variance);
@@ -290,9 +289,9 @@ impl AssemblyView {
                 .mt(noshape_ui::spaced(5.))
                 .mb(px(0.))
                 .child(noshape_ui::measure_picks_name(empty).when(!noshape_ui::floating(), |d| d.h_auto()).when(empty && !noshape_ui::floating(), |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).line_height(noshape_ui::text_line(13.33))).child(label.to_string()))
-                .children(items.into_iter().map(|t| noshape_ui::measure_pick(div(), 0).when(!noshape_ui::floating(), |d| d.pr(noshape_ui::spaced(6.))).when(invalid, |d| d.text_color(pal.text_invalid)).child(div().flex_1().truncate().child(t)).child(div().px(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(16.67)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::take_sign))))
+                .children(items.into_iter().map(|t| noshape_ui::measure_pick(div(), 0).when(!noshape_ui::floating(), |d| d.pr(noshape_ui::spaced(6.))).when(invalid, |d| d.text_color(noshape_ui::role::danger_text())).child(div().flex_1().truncate().child(t)).child(div().px(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(16.67)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::take_sign))))
         };
-        let value = |v: String| noshape_ui::measure_result(div().flex_1().mr(side(5.))).text_color(pal.text).child(v);
+        let value = |v: String| noshape_ui::measure_result(div().flex_1().mr(side(5.))).text_color(noshape_ui::role::text_primary()).child(v);
         let value_row = |label: &'static str, v: String| h_flex().h(noshape_ui::measure_tall(28.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).pr(noshape_ui::spaced(5.)).child(label)).child(value(v));
         // Override: a greyed box (live 737–738), white for the assembly's Mass (739).
         // Greyed ones only show the tooltip "Override" (live 728).
@@ -307,7 +306,7 @@ impl AssemblyView {
                 .pl(noshape_ui::spaced(4.))
                 .gap(noshape_ui::check_gap(4.))
                 .text_size(noshape_ui::measure_text())
-                .text_color(pal.text_muted)
+                .text_color(noshape_ui::role::text_secondary())
                 .when(!enabled, |d| d.tooltip(crate::ui::tooltip("Override")))
                 .child(div().size(noshape_ui::glyph_step(12.)).rounded(noshape_ui::corner(3.)).when(enabled, |d| d.bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::text_quiet())).when(!enabled, |d| d.bg(noshape_ui::role::border_strong())).map(|d| if enabled { noshape_ui::check_frame(d, false) } else { noshape_ui::check_locked(d, false) }))
                 .child("Override")
@@ -372,7 +371,7 @@ impl AssemblyView {
             for (r, names) in [["Lxx", "Lxy"], ["Lyx", "Lyy"]].iter().enumerate() {
                 let mut row = h_flex().h(noshape_ui::measure_tall(28.)).pl(noshape_ui::measure_text_side(5.)).pr(side(5.)).gap(noshape_ui::between(8.));
                 for (k, n) in names.iter().enumerate() {
-                    row = row.child(h_flex().flex_1().gap(noshape_ui::between(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(v(m.map(|m| m[r][k] / f4)))));
+                    row = row.child(h_flex().flex_1().gap(noshape_ui::between(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(noshape_ui::role::text_primary()).child(v(m.map(|m| m[r][k] / f4)))));
                 }
                 body = body.child(row);
             }
@@ -387,7 +386,7 @@ impl AssemblyView {
             state_fields.extend([toggle(format!("Polar moment of inertia ({len_sym}⁴)")), n("Lzz", v(section.as_ref().map(|s| s.polar / f4)))]);
             body = body.child(h_flex().h(noshape_ui::measure_tall(29.)).child(noshape_ui::measure_name(div()).pl(noshape_ui::measure_text_side(5.)).child(format!("Polar moment of inertia ({len_sym}⁴)")))).child(
                 h_flex().h(noshape_ui::measure_tall(28.)).pl(noshape_ui::measure_text_side(5.)).pr(side(5.)).gap(noshape_ui::between(8.)).child(
-                    h_flex().w(noshape_ui::text_width(200.)).gap(noshape_ui::between(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child("Lzz")).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(v(section.as_ref().map(|s| s.polar / f4)))),
+                    h_flex().w(noshape_ui::text_width(200.)).gap(noshape_ui::between(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child("Lzz")).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(noshape_ui::role::text_primary()).child(v(section.as_ref().map(|s| s.polar / f4)))),
                 ),
             );
         } else {
@@ -464,7 +463,7 @@ impl AssemblyView {
                         None => iv(grid[r][k]),
                     };
                     state_fields.push(json!({ "label": n, "kind": "number", "text": text, "focused": false, "state": "ok" }));
-                    row = row.child(h_flex().flex_1().gap(noshape_ui::between(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(pal.text).child(text)));
+                    row = row.child(h_flex().flex_1().gap(noshape_ui::between(4.)).child(noshape_ui::measure_name(div()).w(noshape_ui::length::slot_md()).child(*n)).child(noshape_ui::measure_result(div().flex_1()).h(noshape_ui::xs(22.)).text_color(noshape_ui::role::text_primary()).child(text)));
                 }
                 body = body.child(row);
             }
@@ -482,12 +481,12 @@ impl AssemblyView {
                 .child(crate::ui::panel_probe("asm-mass"))
                 .w(noshape_ui::length::panel_wide())
                 .when(noshape_ui::floating(), |d| d.min_h_0())
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(noshape_ui::form_edge)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .child(
                     noshape_ui::form_header()
-                        .child(crate::ui::panel_title("asm-mass", noshape_ui::form_title(div()).when(not_coplanar, |d| d.text_color(pal.text_invalid)).child("Mass and section properties")).when(not_coplanar, |d| d.tooltip(crate::ui::tooltip("Face selections are not coplanar"))))
+                        .child(crate::ui::panel_title("asm-mass", noshape_ui::form_title(div()).when(not_coplanar, |d| d.text_color(noshape_ui::role::danger_text())).child("Mass and section properties")).when(not_coplanar, |d| d.tooltip(crate::ui::tooltip("Face selections are not coplanar"))))
                         // Live: the ✓ is pale (op .2) until the Mass override is in play.
                         .child(
                             div()
@@ -612,7 +611,6 @@ impl AssemblyView {
     /// The 220 px Zebra stripes dialog (live dom/dialog-zebra-stripes.txt).
     pub(super) fn render_zebra_dialog(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.ui.zebra_dialog.as_ref()?;
-        let pal = p();
         let (flip, edges) = (d.settings.flip, d.settings.show_edges);
         let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut ZebraSettings), cx: &mut Context<Self>| {
             crate::os_ui::param_checkbox(id, label, on).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -627,9 +625,9 @@ impl AssemblyView {
             v_flex()
                 .id("azebra-dialog")
                 .occlude()
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::narrow_form(d, 220.))
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .child(
                     noshape_ui::narrow_header()
                         .child(noshape_ui::form_title(div()).child("Zebra stripes"))

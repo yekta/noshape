@@ -5,7 +5,6 @@
 //! button (and the toolbar's Insert view) opens.
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use crate::os_ui::OsDropdownExt as _;
@@ -350,12 +349,11 @@ impl DrawingEditor {
     /// The Insert view panel while a base view follows the cursor.
     pub fn render_insert_view_panel(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let Tool::InsertView { source, orientation, part } = self.tool.clone() else { return None };
-        let pal = p();
         let ed = cx.entity();
         // "(Sheet)" once the sheet has had a view (documents from before the
         // flag have views without it).
         let (sheet_scale, scale_shown) = (self.drawing_sheet().scale, self.drawing_sheet().scale_shown || !self.drawing_sheet().views.is_empty());
-        let label = |text: &'static str| div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(105.)).mr(noshape_ui::name_gap()).flex_none().text_size(noshape_ui::text_step(12.)).text_color(pal.text).debug_selector(move || format!("dr-name-{text}")).child(text);
+        let label = |text: &'static str| div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(105.)).mr(noshape_ui::name_gap()).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).debug_selector(move || format!("dr-name-{text}")).child(text);
         // Items from `user_from` on are user content (parts, named views,
         // positions, display states): never translated.
         let select = |id: &'static str, current: String, items: Vec<(String, bool, Act)>, user_from: usize| {
@@ -513,9 +511,9 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 .w(px(insert_view_width()))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(noshape_ui::drawing_card)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())

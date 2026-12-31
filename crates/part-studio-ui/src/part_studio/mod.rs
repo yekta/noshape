@@ -69,7 +69,6 @@ use crate::feature_dialog::{DialogEvent, FeatureDialog, RefLabeler};
 use crate::gpu::Gpu;
 use crate::scene_builder::{self, BuiltScene, GpuCache, PickKind, SceneOptions};
 use noshape_scene::sketch_split::SplitFor;
-use crate::theme::p;
 use crate::viewport::{Viewport, ViewportEvent};
 use gpui_kit::component::{Icon, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -5264,7 +5263,7 @@ impl PartStudioView {
             .rounded(noshape_ui::corner(3.5))
             .cursor_pointer()
             .text_size(noshape_ui::text_step(13.))
-            .text_color(p().text)
+            .text_color(noshape_ui::role::text_primary())
             .map(|d| noshape_ui::pane_push(d, true))
             .child("Done")
             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
@@ -5436,7 +5435,6 @@ impl PartStudioView {
     /// A viewed change (`change`, its description): [Restore to Main] [Return to Main] after the text, no Custom
     /// features or (?).
     fn render_version_bar(&mut self, text: String, change: Option<String>, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let (branch, viewing) = {
             let s = &self.doc.read(cx).session;
             (s.store.branch(s.branch).map(|b| b.name).unwrap_or_else(|_| "Main".into()), s.viewing)
@@ -5456,7 +5454,7 @@ impl PartStudioView {
             .border_color(noshape_ui::role::border_control())
             .bg(noshape_ui::role::surface_panel())
             .cursor_pointer()
-            .hover(|d| d.bg(noshape_ui::button_pointed(pal.row_hover)))
+            .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::row_hover())))
             .text_size(noshape_ui::text_step(13.))
             .map(noshape_ui::pane_button)
             .child(crate::assets::icon("add-custom-features", 18., cx))
@@ -5489,7 +5487,7 @@ impl PartStudioView {
                 .border_color(noshape_ui::role::border_control())
                 .bg(noshape_ui::role::surface_panel())
                 .cursor_pointer()
-                .hover(|d| d.bg(noshape_ui::button_pointed(pal.row_hover)))
+                .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::row_hover())))
                 .text_size(noshape_ui::text_step(12.))
                 .map(noshape_ui::pane_button)
                 .child(format!("Restore to {branch}"))
@@ -5512,7 +5510,7 @@ impl PartStudioView {
             .child(
                 crate::ui::tool_button("tb-custom-features", "custom-feature", false, cx)
                     .w(px(crate::ui::TOOL_CELL + crate::ui::tool_caret_w()))
-                    .child(crate::ui::menu_arrow("tool-caret", 10., p().text))
+                    .child(crate::ui::menu_arrow("tool-caret", 10., noshape_ui::role::text_primary()))
                     .child(canvas(move |b, _, _| b2.set(b), |_, _, _, _| {}).absolute().size_full())
                     .tooltip("Custom features in this workspace")
                     .map(|d| crate::ui_script::mark(d, || "button:Custom features in this workspace".into()))
@@ -5690,7 +5688,6 @@ impl PartStudioView {
 
     fn render_feature_list(&mut self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         self.refresh_outdated_linked(cx);
-        let pal = p();
         // The model is only borrowed (not cloned): walk it into what the rows
         // are, then build them.
         let Some(studio) = self.studio(cx) else { return div().into_any_element() };
@@ -5741,7 +5738,7 @@ impl PartStudioView {
         // Default geometry. Filtered, the rows the query keeps stay and each
         // run of the others is one "..." row (live 10-27: ":hidden" lists
         // Top, Front and Right).
-        let dg_ellipsis = || div().h(px(crate::ui::row_h())).flex_none().pl(noshape_ui::tree_side(23., 1)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::bold()).text_color(pal.text).child("...").into_any_element();
+        let dg_ellipsis = || div().h(px(crate::ui::row_h())).flex_none().pl(noshape_ui::tree_side(23., 1)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("...").into_any_element();
         let mut dg_gap = false;
         for (label, r) in DEFAULT_GEOMETRY {
             let hidden = hidden_defaults.contains(&r);
@@ -5774,7 +5771,7 @@ impl PartStudioView {
                 // Live (part-studio/16): the hover band spans the list (x 40
                 // to 239); the indent is inside the row.
                 row
-                    .when((lit || self.ui.menu_ref.as_ref() == Some(&r)) && !selected, |d| d.bg(pal.row_hover))
+                    .when((lit || self.ui.menu_ref.as_ref() == Some(&r)) && !selected, |d| d.bg(noshape_ui::role::row_hover()))
                     .mr(px(noshape_ui::list_end()))
                     .pl(noshape_ui::tree_side(23., 1))
                     // Live: the eye's center 19 px from the row's end.
@@ -5782,7 +5779,7 @@ impl PartStudioView {
                     .group("dg-row")
                     // Onshape: hidden default geometry is listed in gray, and
                     // so is all of it while parts are isolated (qa5 KB3).
-                    .when(dimmed, |d| d.text_color(pal.text_faint))
+                    .when(dimmed, |d| d.text_color(noshape_ui::role::text_faint()))
                     .child(crate::ui::tree_icon(icon, dimmed, cx))
                     .child(match renaming {
                         Some(st) => div().flex_1().child(gpui_kit::component::input::Input::new(&st).xsmall().map(noshape_ui::name_field)).into_any_element(),
@@ -5877,7 +5874,7 @@ impl PartStudioView {
             rows.push(
                 crate::ui::tree_row("dg-folder", false)
                     .mr(px(noshape_ui::list_end()))
-                    .when(related, |d| crate::ui::related_line(d.bg(pal.row_related)))
+                    .when(related, |d| crate::ui::related_line(d.bg(noshape_ui::role::state_related())))
                     .child(crate::ui::caret(open))
                     .child("Default geometry")
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -5886,7 +5883,7 @@ impl PartStudioView {
                     }))
                     // Live (qa4 round 5 s2 rollback follow-up (3)): the bar
                     // dropped over the group lands at the top slot.
-                    .when(!open, |d| self.rollback_line(d, true, |l| l, cx).drag_over::<RollbackDrag>(|s, _, _, _| noshape_ui::drop_edge(s, |s| s.border_b_2().border_color(p().accent))))
+                    .when(!open, |d| self.rollback_line(d, true, |l| l, cx).drag_over::<RollbackDrag>(|s, _, _, _| noshape_ui::drop_edge(s, |s| s.border_b_2().border_color(noshape_ui::role::accent_fill()))))
                     .on_drop(cx.listener(|this, _: &RollbackDrag, _, cx| this.drop_rollback(Some(0), cx)))
                     .on_drop(cx.listener(|this, d: &FeatureDrag, _, cx| this.drop_on_default_geometry(d, cx)))
                     .into_any_element(),
@@ -5900,21 +5897,21 @@ impl PartStudioView {
                         // 11-18, expanded or collapsed).
                         .children(dg_rows)
                         .group("dg-rows")
-                        .drag_over::<RollbackDrag>(|s, _, _, _| noshape_ui::drop_edge(s, |s| s.border_b_2().border_color(p().accent)))
+                        .drag_over::<RollbackDrag>(|s, _, _, _| noshape_ui::drop_edge(s, |s| s.border_b_2().border_color(noshape_ui::role::accent_fill())))
                         .on_drop(cx.listener(|this, _: &RollbackDrag, _, cx| this.drop_rollback(Some(0), cx)))
                         .on_drop(cx.listener(|this, d: &FeatureDrag, _, cx| this.drop_on_default_geometry(d, cx)))
                         // The clamped line keeps the hollow dot at its left end (qa FEEL-ROLLBACK-CLAMP-HOVER, live x~47).
-                        .when(cx.has_active_drag() && !noshape_ui::floating(), |d| d.child(rollback_drop_dot(pal.accent).bottom(noshape_ui::spaced(-2.)).group_drag_over::<RollbackDrag>("dg-rows", |s| s.visible())))
+                        .when(cx.has_active_drag() && !noshape_ui::floating(), |d| d.child(rollback_drop_dot(noshape_ui::role::accent_fill()).bottom(noshape_ui::spaced(-2.)).group_drag_over::<RollbackDrag>("dg-rows", |s| s.visible())))
                         .map(|d| self.rollback_line(d, true, |l| l.at_edge(), cx))
                         // Live: the line ends in a 9 px tick; drawn over the rows.
-                        .child(noshape_ui::list_guide(div().absolute().left(noshape_ui::spaced(9.)).top(noshape_ui::spaced(2.)).bottom(noshape_ui::hairline()).w(noshape_ui::hairline()).bg(pal.border)))
-                        .child(noshape_ui::list_guide(div().absolute().left(noshape_ui::spaced(5.)).bottom(noshape_ui::hairline()).w(noshape_ui::spaced(9.)).h(noshape_ui::hairline()).bg(pal.border)))
+                        .child(noshape_ui::list_guide(div().absolute().left(noshape_ui::spaced(9.)).top(noshape_ui::spaced(2.)).bottom(noshape_ui::hairline()).w(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle())))
+                        .child(noshape_ui::list_guide(div().absolute().left(noshape_ui::spaced(5.)).bottom(noshape_ui::hairline()).w(noshape_ui::spaced(9.)).h(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle())))
                         .into_any_element(),
                 );
             }
         }
 
-        let ellipsis = || div().h(px(crate::ui::row_h())).flex_none().pl(noshape_ui::tree_title(5.)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::bold()).text_color(pal.text).child("...").into_any_element();
+        let ellipsis = || div().h(px(crate::ui::row_h())).flex_none().pl(noshape_ui::tree_title(5.)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("...").into_any_element();
         // Live (qa4 r5 s8 (6), ui 10-25 c): rows in a folder are indented
         // 19 px per level, with a 1 px #d7d7d7 guide under each enclosing
         // folder's chevron (9 px in from its row).
@@ -6025,7 +6022,7 @@ impl PartStudioView {
                 .flex_1()
                 .min_h(noshape_ui::item_height(32.))
                 .map(|d| self.rollback_line(d, false, |l| l.at_edge(), cx))
-                .drag_over::<RollbackDrag>(|s, _, _, _| noshape_ui::drop_edge(s, |s| s.border_t_2().border_color(p().accent)))
+                .drag_over::<RollbackDrag>(|s, _, _, _| noshape_ui::drop_edge(s, |s| s.border_t_2().border_color(noshape_ui::role::accent_fill())))
                 .on_drop(cx.listener(|this, _: &RollbackDrag, _, cx| this.drop_rollback(None, cx)))
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                     // Clicking empty list space keeps the selection (live 1990 6.29); a new folder's highlight goes.
@@ -6051,7 +6048,6 @@ impl PartStudioView {
     /// The parts list under the features, in its own cached slice (see
     /// `PsSlices`).
     fn render_parts_list(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let display = self.display.clone();
         // Rows of parts no longer shown leave the row cache.
         self.part_row_cache.retain(|id, _| display.body(id).is_some());
@@ -6073,7 +6069,7 @@ impl PartStudioView {
                 for b in &bodies {
                     if noshape_model::interaction::filter_row(&self.ui.filter_query, &b.name, b.hidden) == Some(false) {
                         if !std::mem::replace(&mut gap, true) {
-                            rows.push(div().h(px(crate::ui::row_h())).flex_none().pl(noshape_ui::tree_side(23., 1)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::bold()).text_color(pal.text).child("…").into_any_element());
+                            rows.push(div().h(px(crate::ui::row_h())).flex_none().pl(noshape_ui::tree_side(23., 1)).flex().items_center().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("…").into_any_element());
                         }
                         continue;
                     }
@@ -6106,7 +6102,7 @@ impl PartStudioView {
                             div()
                                 .id(SharedString::from(format!("{key}-eye")))
                                 .map(|d| {
-                                    let sign = svg().path(icon_path(if all_hidden { "eye-off" } else { "eye" })).size(noshape_ui::eye_size(12.25)).text_color(pal.text_faint);
+                                    let sign = svg().path(icon_path(if all_hidden { "eye-off" } else { "eye" })).size(noshape_ui::eye_size(12.25)).text_color(noshape_ui::role::text_faint());
                                     noshape_ui::row_end(d, px(0.), noshape_ui::spaced(3.), sign)
                                 })
                                 .opacity(0.)
@@ -6164,7 +6160,6 @@ impl PartStudioView {
     /// list's cached slices, so the filter box's keystrokes and caret blinks
     /// leave the rows cached.
     fn render_feature_list_head(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let pal = p();
         let editing_id = self.edit.as_ref().map(|e| e.dialog.read(cx).feature.id);
         let Some(studio) = self.studio(cx) else { return Vec::new() };
         let filtered = self.filtered(cx);
@@ -6197,7 +6192,7 @@ impl PartStudioView {
                 .w(noshape_ui::text_width(30.))
                 .h(noshape_ui::md(26.))
                 .rounded(px(noshape_ui::t().radius.control))
-                .map(|d| noshape_ui::icon_tool(d, true, on, [pal.panel_active, pal.panel_hover]))
+                .map(|d| noshape_ui::icon_tool(d, true, on, [noshape_ui::role::state_pressed(), noshape_ui::role::state_hover()]))
                 .child(crate::assets::icon(icon, 20., cx))
         };
         let mut head: Vec<AnyElement> = config_box.into_iter().chain(contexts_section).collect();
@@ -6293,7 +6288,7 @@ impl PartStudioView {
                         None => format!("Features ({n_features})"),
                     };
                     let named = format!("features-title {title}");
-                    noshape_ui::name_beside(div().debug_selector(move || named), px(noshape_ui::t().space.xs)).min_w_0().truncate().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::medium()).text_color(pal.text).child(title)
+                    noshape_ui::name_beside(div().debug_selector(move || named), px(noshape_ui::t().space.xs)).min_w_0().truncate().text_size(px(crate::ui::ROW_TEXT)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(title)
                 })
                 .child(div().flex_1())
                 // Live (navigation/301): a version keeps only the timer.
@@ -6530,7 +6525,6 @@ impl PartStudioView {
 
     fn render_part_row(&self, b: &noshape_model::display::BodyDisplay, cx: &mut Context<Self>) -> AnyElement {
         let show_props = self.show_part_props(cx);
-        let pal = p();
         let r = Reference::Body(b.id.clone());
         let (selected, related) = self.part_row_flags(b, cx);
         let new = self.part_row_new(b, cx);
@@ -6589,10 +6583,10 @@ impl PartStudioView {
             .mr(px(noshape_ui::list_end()))
             .group("part-row")
             // Live `related-highlight`: #ECF0F4 with a 1 px #90CEF1 line under it.
-            .when(related, |d| crate::ui::related_line(d.bg(pal.row_related)))
-            .when(menu_open && !selected, |d| d.bg(pal.row_hover))
+            .when(related, |d| crate::ui::related_line(d.bg(noshape_ui::role::state_related())))
+            .when(menu_open && !selected, |d| d.bg(noshape_ui::role::row_hover()))
             .when(renaming, |d| d.bg(noshape_ui::sheet(noshape_ui::role::surface_panel())))
-            .when(hidden, |d| d.text_color(pal.text_faint))
+            .when(hidden, |d| d.text_color(noshape_ui::role::text_faint()))
             .child(crate::ui::tree_icon(part_icon, hidden, cx))
             .child(match self.ui.part_renaming.as_ref().filter(|(x, ..)| *x == b.id).map(|(_, st, _)| st.clone()) {
                 // Live: a white input with a 1 px rgb(22,81,176) border, 13.33 px.
@@ -6977,7 +6971,6 @@ impl PartStudioView {
 
     /// The popup itself: "Folder name", or "Rename" for a part.
     fn name_prompt(&mut self, cx: &mut Context<Self>) -> Option<Stateful<Div>> {
-        let pal = p();
         let (st, target, _) = self.folder_prompt.as_ref()?;
         let title = if matches!(target, FolderTarget::Part(_) | FolderTarget::Appearance(_)) { "Rename" } else { "Folder name" };
         let popup = v_flex()
@@ -6997,7 +6990,7 @@ impl PartStudioView {
             }))
             .child(
                 noshape_ui::narrow_header()
-                    .child(noshape_ui::form_title(div()).text_color(pal.text).child(title))
+                    .child(noshape_ui::form_title(div()).text_color(noshape_ui::role::text_primary()).child(title))
                     .child(div().id("folder-ok").map(|d| noshape_ui::accept_box(d, false, false)).cursor_pointer().child(noshape_ui::accept_sign(crate::ui::glyph("check", 16., noshape_ui::role::text_on_accent()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.commit_folder_prompt(window, cx))))
                     .child(div().id("folder-cancel").map(|d| noshape_ui::cancel_box(d, false)).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., noshape_ui::role::text_refused()))).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                         this.folder_prompt = None;
@@ -7006,7 +6999,7 @@ impl PartStudioView {
                         cx.notify();
                     }))),
             )
-            .child(div().my(noshape_ui::spaced(6.)).mx(noshape_ui::inset(6.)).border_1().border_color(pal.accent).map(noshape_ui::input_box).map(|d| crate::ui_script::mark(d, move || format!("field:{title}"))).child(gpui_kit::component::input::Input::new(st).small().appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_strong()).pl(noshape_ui::spaced(6.))));
+            .child(div().my(noshape_ui::spaced(6.)).mx(noshape_ui::inset(6.)).border_1().border_color(noshape_ui::role::accent_fill()).map(noshape_ui::input_box).map(|d| crate::ui_script::mark(d, move || format!("field:{title}"))).child(gpui_kit::component::input::Input::new(st).small().appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_strong()).pl(noshape_ui::spaced(6.))));
         Some(popup)
     }
 
@@ -7036,7 +7029,6 @@ impl PartStudioView {
     /// Show | Hide other planes, Hide all planes | Section view… | Zoom to selection, View normal to).
     fn render_construction_plane_row(&self, r: Reference, cx: &mut Context<Self>) -> AnyElement {
         let Some(pl) = self.display.planes.iter().find(|p| p.reference == r) else { return div().h(px(crate::ui::row_h())).into_any_element() };
-        let pal = p();
         // Live 11-02: the eye, tooltip and menu follow the plane's own state ("Plane 1 (Hidden)"), the grey its
         // being drawn (not while its feature is hidden).
         let dimmed = pl.hidden;
@@ -7056,14 +7048,14 @@ impl PartStudioView {
             .flex_none()
             .gap(noshape_ui::between(3.))
             .text_size(px(crate::ui::ROW_TEXT))
-            .text_color(pal.text)
-            .bg(if selected { pal.accent_soft } else { noshape_ui::role::row_plane() });
+            .text_color(noshape_ui::role::text_primary())
+            .bg(if selected { noshape_ui::role::state_selected() } else { noshape_ui::role::row_plane() });
         crate::ui::with_list_row_tooltip(row, tip)
             .pl(noshape_ui::tree_side(23., 1))
             .mr(px(noshape_ui::list_end()))
             .pr(noshape_ui::spaced(11.))
             .group("cpl-row")
-            .when(dimmed, |d| d.text_color(pal.text_faint))
+            .when(dimmed, |d| d.text_color(noshape_ui::role::text_faint()))
             .child(div().flex_none().child(crate::ui::tree_icon("plane", dimmed, cx)))
             .child(div().flex_1().truncate().child(crate::ui::user_text(name)))
             .child({
@@ -7370,8 +7362,8 @@ impl PartStudioView {
             .relative()
             .mr(px(noshape_ui::list_end()))
             // Live `related-highlight`: #ECF0F4 with a 1 px #90CEF1 line under it.
-            .when(fresh, |d| crate::ui::related_line(d.bg(p().row_related)))
-            .when(self.ui.menu_folder == Some(id) && !selected, |d| d.bg(p().row_hover))
+            .when(fresh, |d| crate::ui::related_line(d.bg(noshape_ui::role::state_related())))
+            .when(self.ui.menu_folder == Some(id) && !selected, |d| d.bg(noshape_ui::role::row_hover()))
             .child(
                 div()
                     .id(SharedString::from(format!("folder-chev-{id}")))
@@ -7395,8 +7387,8 @@ impl PartStudioView {
                     .flex_1()
                     .when(!noshape_ui::floating(), |d| d.ml(noshape_ui::spaced(-2.)))
                     .truncate()
-                    .when(suppressed, |d| d.italic().line_through().text_color(p().text_faint))
-                    .when(rolled_back, |d| d.italic().text_color(p().text_rolled_back))
+                    .when(suppressed, |d| d.italic().line_through().text_color(noshape_ui::role::text_faint()))
+                    .when(rolled_back, |d| d.italic().text_color(noshape_ui::role::text_rolled_back()))
                     .child(crate::ui::user_text(format!("{} ({})", fd.name, self.studio(cx).map(|s| s.folder_count(id)).unwrap_or(0))))
                     .into_any_element(),
             })
@@ -7441,9 +7433,9 @@ impl PartStudioView {
                     _ if dragged_along && d.folder.is_none() => s,
                     // A folder that can't go in: a red line on the row's top edge, no box (live2 11-14).
                     Some((f, 1)) if f == id && d.refused.contains(&id) => noshape_ui::drop_edge(s, |s| s.border_t_2().border_color(noshape_ui::role::row_refused())),
-                    Some((f, 0)) if f == id => noshape_ui::drop_edge(s, |s| s.border_t_2().border_color(p().accent)),
-                    Some((f, 2)) if f == id => noshape_ui::drop_edge(s, |s| s.border_b_2().border_color(p().accent)),
-                    _ => noshape_ui::drop_into(s, |s| s.bg(noshape_ui::role::row_drop()).border_1().border_color(p().accent)),
+                    Some((f, 0)) if f == id => noshape_ui::drop_edge(s, |s| s.border_t_2().border_color(noshape_ui::role::accent_fill())),
+                    Some((f, 2)) if f == id => noshape_ui::drop_edge(s, |s| s.border_b_2().border_color(noshape_ui::role::accent_fill())),
+                    _ => noshape_ui::drop_into(s, |s| s.bg(noshape_ui::role::row_drop()).border_1().border_color(noshape_ui::role::accent_fill())),
                 }
             })
             .when_some(self.ui.folder_line.get().filter(|(f, ..)| *f == id && cx.has_active_drag() && noshape_ui::floating() && self.ui.feature_drop_x.get().is_some()), |d, (_, after, refused)| {
@@ -7468,7 +7460,7 @@ impl PartStudioView {
             }))
             .drag_over::<RollbackDrag>({
                 let drop = self.ui.folder_drop.clone();
-                move |s, _, _, _| noshape_ui::drop_edge(s, |s| if drop.get() == Some((id, 2)) { s.border_b_2().border_color(p().accent) } else { s.border_t_2().border_color(p().accent) })
+                move |s, _, _, _| noshape_ui::drop_edge(s, |s| if drop.get() == Some((id, 2)) { s.border_b_2().border_color(noshape_ui::role::accent_fill()) } else { s.border_t_2().border_color(noshape_ui::role::accent_fill()) })
             })
             .on_drop(cx.listener(move |this, _: &RollbackDrag, _, cx| {
                 let below = this.ui.folder_drop.take().is_some_and(|(f, z)| f == id && z == 2);
@@ -7732,7 +7724,6 @@ impl PartStudioView {
     }
 
     fn render_editing_placeholder(&self, slot: (usize, f32), cx: &App) -> AnyElement {
-        let pal = p();
         let name = self.placeholder_name(cx);
         let icon = self.edit.as_ref().map(|e| feature_icon(&e.dialog.read(cx).feature.type_id)).unwrap_or_else(|| icon_path("part"));
         // Hovered, its error as a feature row's (live: a new feature failing in its dialog, the custom knurl):
@@ -7746,10 +7737,10 @@ impl PartStudioView {
         let row = crate::ui::tree_row("editing-placeholder", true)
             .debug_selector(|| "feature:new".into())
             .mr(px(noshape_ui::list_end()))
-            .bg(pal.accent_soft)
+            .bg(noshape_ui::role::state_selected())
             .when(self.edit.as_ref().is_some_and(|e| self.row_ctx.related.contains(&e.dialog.read(cx).feature.id)), crate::ui::related_line)
             .font_weight(crate::ui::edited_weight())
-            .when(self.edit_title_red(cx), |d| d.text_color(pal.text_invalid))
+            .when(self.edit_title_red(cx), |d| d.text_color(noshape_ui::role::danger_text()))
             // A custom feature's new row shows its initials box, red while it fails (live wf23 12 s3, 13 s10/11).
             .child(match self.edit.as_ref().filter(|e| noshape_model::custom::is_custom(&e.dialog.read(cx).feature.type_id)).map(|_| type_name) {
                 Some(t) => crate::ui::initials_row_icon(t, self.edit_invalid(cx), true).debug_selector(|| "feature-new-initials".into()).into_any_element(),
@@ -7769,7 +7760,6 @@ impl PartStudioView {
     }
 
     fn render_rollback_bar(&self, index: usize, window: &Window, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         // Light blue once a click gave it the keyboard, until the selection
         // changes; selecting a row leaves it gray (live 31, 32).
         let focused = self.ui.list_focus.is_focused(window) && self.ui.rollback_keyboard.as_ref() == Some(&self.selected_features);
@@ -7803,7 +7793,7 @@ impl PartStudioView {
                     cx.notify();
                 }
             }))
-            .child(noshape_ui::rollback_line(rollback_bar_colour(focused, self.ui.rollback_hovered == Some(index), pal.rollback)))
+            .child(noshape_ui::rollback_line(rollback_bar_colour(focused, self.ui.rollback_hovered == Some(index), noshape_ui::role::rollback_line())))
             // Live (ps-feel2-1118): the drag starts past 6 px (no drop line at 6, one at 9).
             .drag_threshold(ROLLBACK_DRAG_PX)
             .on_drag(RollbackDrag, {
@@ -7982,7 +7972,6 @@ impl PartStudioView {
     }
 
     fn render_feature_row(&self, i: usize, f: &Feature, rolled_back: bool, editing: bool, slot: (usize, f32), cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let related = self.row_ctx.related.contains(&f.id);
         let shown = self.row_shown_feature(f, cx);
         let f = shown.as_ref().unwrap_or(f);
@@ -8004,13 +7993,13 @@ impl PartStudioView {
         // Live 1714: a failed (red) feature's menu has no Zoom to selection.
         let errored = status == FeatureStatus::Error;
         let color = if rolled_back {
-            pal.text_rolled_back
+            noshape_ui::role::text_rolled_back()
         // Live (ui-parity 11-03): while a feature is edited, the hidden sketch its active field picked reads black.
         } else if suppressed || (self.feature_hidden(f) && !failing && !((editing && !self.sketch_hidden_here()) || self.edit_uses(f.id, cx) || self.rolled_to(f.id, cx))) {
-            pal.text_faint
+            noshape_ui::role::text_faint()
         } else {
             // Live L27: a warning's row is red like an error's, unless it only lost selections.
-            if row_reads_red(status, state.and_then(|s| s.message.as_deref())) { pal.text_invalid } else { crate::ui::row_ink(selected || editing) }
+            if row_reads_red(status, state.and_then(|s| s.message.as_deref())) { noshape_ui::role::danger_text() } else { crate::ui::row_ink(selected || editing) }
         };
         let underdefined = !rolled_back && state.is_some_and(|s| s.underdefined);
         let id = f.id;
@@ -8066,13 +8055,13 @@ impl PartStudioView {
             .pl(noshape_ui::tree_side(4., 0))
             .mr(px(noshape_ui::list_end()))
             .pr(noshape_ui::spaced(11.))
-            .when(self.row_hover_filled(id, cx) && !(selected || editing), |d| d.bg(pal.row_hover))
+            .when(self.row_hover_filled(id, cx) && !(selected || editing), |d| d.bg(noshape_ui::role::row_hover()))
             .group("feature-row")
             .relative()
             // Rollback drop line (live part-studio/30): a small hollow blue
             // circle at its left end, shown while the bar is dragged over
             // (only built during a drag: its start redraws every row).
-            .when(cx.has_active_drag() && !noshape_ui::floating(), |d| d.child(rollback_drop_dot(pal.accent).top(noshape_ui::spaced(-2.) + crate::ui::band_edge()).group_drag_over::<RollbackDrag>("feature-row", |s| s.visible())))
+            .when(cx.has_active_drag() && !noshape_ui::floating(), |d| d.child(rollback_drop_dot(noshape_ui::role::accent_fill()).top(noshape_ui::spaced(-2.) + crate::ui::band_edge()).group_drag_over::<RollbackDrag>("feature-row", |s| s.visible())))
             .map(|d| self.rollback_line(d, self.ui.feature_drop.get() == Some((i, true)), |l| l, cx))
             // The same dot on a feature drag's line, top or bottom edge (F33).
             .when(cx.has_active_drag() && !noshape_ui::floating(), |d| {
@@ -8086,7 +8075,7 @@ impl PartStudioView {
                         .size(noshape_ui::dot(6.))
                         .rounded(noshape_ui::round())
                         .border(noshape_ui::strong_line())
-                        .border_color(pal.accent)
+                        .border_color(noshape_ui::role::accent_fill())
                         // Live featurelist-gaps: rgb(202, 216, 237) inside the ring.
                         .bg(noshape_ui::role::surface_drop())
                         .when(self.ui.feature_drop_x.get().is_none() || self.ui.feature_drop.get().is_none_or(|(r, _)| r != i), |d| d.invisible()),
@@ -8095,7 +8084,7 @@ impl PartStudioView {
             .text_color(color)
             // Onshape (part-studio/31, 92): rolled back and suppressed rows are italic.
             .when(rolled_back || suppressed, |d| d.italic())
-            .when(related && !selected && !editing, |d| d.bg(pal.row_related))
+            .when(related && !selected && !editing, |d| d.bg(noshape_ui::role::state_related()))
             .when(related, crate::ui::related_line)
             .when(editing, |d| d.font_weight(crate::ui::edited_weight()))
             // Live 10-27 (`pending-regen`): edited while regeneration is paused.
@@ -8393,7 +8382,7 @@ impl PartStudioView {
                 let drop = self.ui.feature_drop.clone();
                 move |s, _, _, _| {
                     noshape_ui::drop_edge(s, |s| {
-                        let s = s.border_color(p().accent);
+                        let s = s.border_color(noshape_ui::role::accent_fill());
                         if drop.get() == Some((i, true)) { s.border_b_2() } else { s.border_t_2() }
                     })
                 }
@@ -8457,7 +8446,7 @@ impl PartStudioView {
                 if noshape_ui::floating() {
                     return d.child(noshape_ui::list_drop_line(after));
                 }
-                let d = d.border_color(p().accent);
+                let d = d.border_color(noshape_ui::role::accent_fill());
                 if after { d.border_b_2() } else { d.border_t_2() }
             })
             .on_drop(cx.listener(move |this, d: &FeatureDrag, _, cx| {
@@ -8991,7 +8980,6 @@ impl PartStudioView {
     /// What the feature dialog covers: plane names and the graphics
     /// preferences dialog.
     fn render_viewport_underlay(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let pal = p();
         let mut out = Vec::new();
         // Plane names are drawn by the scene (scene_builder: in the plane,
         // hidden by parts in front, live selection/02); in-plane text the
@@ -8999,7 +8987,7 @@ impl PartStudioView {
         let mut fills = Vec::new();
         // Inspection datums: black, the selected one in the selection
         // color.
-        let sel = Rgba::from(Hsla::from(pal.accent));
+        let sel = Rgba::from(Hsla::from(noshape_ui::role::accent_fill()));
         let ink = if noshape_scene::view_look::new_look() { crate::theme::rgba(crate::theme::view().dimension.callout) } else { Rgba::default() };
         for (contours, selected) in self.annotation_contours(cx) {
             let color = if selected { [sel.r, sel.g, sel.b, 1.0] } else { [ink.r, ink.g, ink.b, 1.0] };
@@ -9298,7 +9286,7 @@ fn drag_pill(at: Point<Pixels>) -> gpui_kit::Div {
         .px(noshape_ui::spaced(10.))
         .py(noshape_ui::spaced(5.))
         .rounded(noshape_ui::round())
-        .bg(p().accent)
+        .bg(noshape_ui::role::accent_fill())
         .text_size(noshape_ui::text_step(14.))
         .line_height(noshape_ui::text_line(21.))
         .font_weight(noshape_ui::medium())
@@ -9852,7 +9840,6 @@ impl PartStudioView {
 impl Render for PartStudioView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let _t = noshape_render::perf::scope("ps.render");
-        let pal = p();
         let list = (!self.ui.list_collapsed).then_some(self.tab);
         let open = self.right_panel_open();
         crate::ui::fit_right_panel(&mut self.right_fit, open, list, noshape_ui::pane_margin(), true, window);
@@ -10412,7 +10399,7 @@ impl Render for PartStudioView {
                                     // 200 px (5 px short of the panel border), the "Parts (N)" row
                                     // right under it; the drag target is 5 px around it.
                                     .child(
-                                        noshape_ui::list_split(div().mr(px(noshape_ui::list_end())).flex_none(), pal.border).child(
+                                        noshape_ui::list_split(div().mr(px(noshape_ui::list_end())).flex_none(), noshape_ui::role::border_subtle()).child(
                                             div()
                                                 .id("parts-separator")
                                                 .absolute()
@@ -10442,7 +10429,7 @@ impl Render for PartStudioView {
                             .relative()
                             // The new look clips the marks alone: a dialog's shadow runs out over the strip beside it.
                             .when(!noshape_ui::floating(), |d| d.overflow_hidden())
-                            .bg(noshape_ui::ground_fill(pal.app_bg))
+                            .bg(noshape_ui::ground_fill(noshape_ui::role::surface_app()))
                             // Resizing the dialog by its right edge (width only, min 220).
                             .on_drag_move(cx.listener(|this, e: &DragMoveEvent<crate::feature_dialog::DialogResize>, _, cx| {
                                 let origin = behaviors::feature_dialog_pos();

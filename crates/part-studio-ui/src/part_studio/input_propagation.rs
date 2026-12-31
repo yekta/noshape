@@ -9,7 +9,6 @@
 
 use super::PartStudioView;
 use crate::os_ui as os;
-use crate::theme::p;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -335,9 +334,8 @@ const NO_MATCH: &str = "No input in the current tab matches any references.";
 
 impl Render for PropagationDialog {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let grid = noshape_ui::rule(noshape_ui::role::border_control());
-        let cell = |w: f32| h_flex().w(px(w)).h(noshape_ui::item_height(36.)).px(noshape_ui::field_side(4.)).border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.)).text_color(pal.text);
+        let cell = |w: f32| h_flex().w(px(w)).h(noshape_ui::item_height(36.)).px(noshape_ui::field_side(4.)).border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary());
         let everything: std::rc::Rc<dyn Fn(usize, usize) -> bool> = std::rc::Rc::new(|_, _| true);
         let mut head = h_flex().bg(noshape_ui::table_head(noshape_ui::role::surface_band())).child(
             cell(298.)
@@ -402,7 +400,7 @@ impl Render for PropagationDialog {
             .child(div().pt(noshape_ui::spaced(10.)).pb(noshape_ui::spaced(18.)).map(|d| {
                 if self.rows.is_empty() {
                     d.child(
-                        div().mx(noshape_ui::modal_side(10.)).p(noshape_ui::spaced(14.)).rounded(noshape_ui::corner(5.25)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.text).map(noshape_ui::note_box).child(NO_MATCH),
+                        div().mx(noshape_ui::modal_side(10.)).p(noshape_ui::spaced(14.)).rounded(noshape_ui::corner(5.25)).bg(noshape_ui::role::info_soft()).border_1().border_color(noshape_ui::role::info_outline()).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::note_box).child(NO_MATCH),
                     )
                 } else {
                     d.child(table)
@@ -416,7 +414,6 @@ impl PropagationDialog {
     /// Footer: ?, "N new inputs to propagate", Confirm (disabled at 0).
     fn render_footer(&self, cx: &mut Context<Self>) -> AnyElement {
         use gpui_kit::component::Disableable as _;
-        let pal = p();
         let picked = self.picked();
         let n = picked.len();
         let on_confirm = self.on_confirm.clone();
@@ -429,7 +426,7 @@ impl PropagationDialog {
             .border_color(os::modal_rule())
             .child(crate::assets::icon("help", 20., cx))
             .child(div().flex_1())
-            .when(!self.rows.is_empty(), |d| d.child(noshape_ui::name_beside(div(), px(noshape_ui::t().modal.foot_gap)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(format!("{n} new input{} to propagate", if n == 1 { "" } else { "s" }))))
+            .when(!self.rows.is_empty(), |d| d.child(noshape_ui::name_beside(div(), px(noshape_ui::t().modal.foot_gap)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(format!("{n} new input{} to propagate", if n == 1 { "" } else { "s" }))))
             .child(os::primary_button("prop-confirm", "Confirm").disabled(n == 0).on_click(move |_, window, cx| {
                 on_confirm(picked.clone(), window, cx);
                 window.close_dialog(cx);

@@ -130,10 +130,9 @@ pub fn invalid_field(el: gpui_kit::Stateful<gpui_kit::Div>, invalid: bool) -> gp
 /// The red of a field whose value doesn't evaluate: a line all round in the new look, Classic's two under it.
 fn invalid_box(field: gpui_kit::Stateful<gpui_kit::Div>) -> gpui_kit::Stateful<gpui_kit::Div> {
     use gpui_kit::{ParentElement as _, Styled as _, div, px};
-    let pal = crate::theme::p();
-    let mut field = field.relative().bg(pal.error_fill).border_color(pal.error);
+    let mut field = field.relative().bg(noshape_ui::role::danger_soft()).border_color(noshape_ui::role::form_error());
     if !noshape_ui::floating() {
-        return field.border_b_1().child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(pal.error));
+        return field.border_b_1().child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(noshape_ui::role::form_error()));
     }
     let field = if field.style().corner_radii.top_left.is_some() { field } else { field.rounded(noshape_ui::corner(0.)) };
     field.border(px(noshape_ui::t().size.border))
@@ -515,7 +514,6 @@ impl gpui_kit::Render for QuantityInput {
         use gpui_kit::component::input::{Escape, Input, MoveDown, MoveUp};
         use gpui_kit::prelude::FluentBuilder as _;
         use gpui_kit::*;
-        let pal = crate::theme::p();
         let focused = self.state.read(cx).focus_handle(cx).is_focused(window);
         let text = self.state.read(cx).value().to_string();
         let invalid_tip = (!self.committed.trim().is_empty()).then(|| self.evaluate(&self.committed).err()).flatten();
@@ -531,18 +529,18 @@ impl gpui_kit::Render for QuantityInput {
         let tip = self.spec.label.as_ref().filter(|_| !focused && !invalid).map(|l| format!("{l}: {}", shown.as_deref().unwrap_or(&self.committed)).trim_end().to_string());
         let shift = StepMods { shift: true, ctrl: false };
         let companion = !invalid && self.companion_focused(window);
-        let line = if invalid { pal.error } else if focused || companion { pal.accent } else { pal.border };
+        let line = if invalid { noshape_ui::role::form_error() } else if focused || companion { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_subtle() };
         let field = div()
             .id("qty-field")
             .w_full()
             .relative()
             .border_b_1()
-            .border_color(if invalid { pal.error } else { pal.border })
-            .hover(|d| d.border_color(noshape_ui::hover_line(line, pal.accent)))
-            .when(companion, |d| d.border_color(pal.accent))
+            .border_color(if invalid { noshape_ui::role::form_error() } else { noshape_ui::role::border_subtle() })
+            .hover(|d| d.border_color(noshape_ui::hover_line(line, noshape_ui::role::accent_fill())))
+            .when(companion, |d| d.border_color(noshape_ui::role::accent_fill()))
             // Live: the focused field has a 2 px blue underline (a 1 px
             // border plus a 1 px line above it).
-            .when(focused && !invalid && !self.spec.canvas, |d| d.border_color(pal.accent).when(noshape_ui::fields_underlined(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(pal.accent))))
+            .when(focused && !invalid && !self.spec.canvas, |d| d.border_color(noshape_ui::role::accent_fill()).when(noshape_ui::fields_underlined(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(noshape_ui::role::accent_fill()))))
             .child(div().w_full().when(shown.is_some(), |d| d.opacity(0.)).child(Input::new(&self.state).small().appearance(false).text_size(tsize).px(side).text_align(if under_name { TextAlign::Left } else { TextAlign::Right })))
             .when_some(shown, |d, c| {
                 d.child(
@@ -555,7 +553,7 @@ impl gpui_kit::Render for QuantityInput {
                         .items_center()
                         .when(!under_name, |d| d.justify_end())
                         .text_size(tsize)
-                        .text_color(pal.text)
+                        .text_color(noshape_ui::role::text_primary())
                         .cursor_text()
                         .child(c)
                         .on_mouse_down(MouseButton::Left, move |_, window, cx| st_click.update(cx, |s, cx| s.focus(window, cx))),
@@ -566,11 +564,11 @@ impl gpui_kit::Render for QuantityInput {
         let tip = own_tip.clone().or(tip.map(SharedString::from));
         let invalid_tip = invalid_tip.filter(|_| invalid).map(|tip| own_tip.unwrap_or(SharedString::new_static(tip)));
         let field = match invalid_tip {
-            Some(_) if canvas => field.relative().bg(pal.error_fill),
+            Some(_) if canvas => field.relative().bg(noshape_ui::role::danger_soft()),
             Some(tip) => field
                 .relative()
-                .bg(pal.error_fill)
-                .when(noshape_ui::fields_underlined(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(pal.error)))
+                .bg(noshape_ui::role::danger_soft())
+                .when(noshape_ui::fields_underlined(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(noshape_ui::role::form_error())))
                 .when(!tip.is_empty(), |d| d.tooltip(crate::ui::tooltip(tip))),
             None => field.when_some(tip, |d, t| d.debug_selector(|| format!("value {t}")).tooltip(crate::ui::tooltip(t))),
         };

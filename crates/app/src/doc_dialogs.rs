@@ -5,7 +5,6 @@
 
 use crate::doc_model::{DocEvent, DocModel};
 use crate::os_ui as os;
-use crate::theme::p;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::input::{InputState, Textarea, TextareaState};
 use gpui_kit::component::{h_flex, v_flex};
@@ -44,14 +43,13 @@ pub fn document_details(doc: Entity<DocModel>, window: &mut Window, cx: &mut App
     window.subscribe(&desc_st, cx, |_, _: &gpui_kit::component::input::InputEvent, window, _| window.refresh()).detach();
     let focus = desc_st.clone();
     window.open_dialog(cx, move |dialog, _, cx| {
-        let pal = p();
         let (d, doc, nrm2, saved) = (desc_st.clone(), doc.clone(), nrm.clone(), desc_saved.clone());
         let changed = desc_st.read(cx).value().as_ref() != desc_saved.as_str() || nrm.get() != nrm_saved;
         os::modal(dialog, "Document details", 600.)
             .child(
                 os::modal_body()
                     .map(noshape_ui::tab_leaves)
-                    .child(h_flex().map(noshape_ui::bare_text).gap(noshape_ui::between(6.)).child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Enter a document description:")).child(div().text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Maximum of 10000 characters")))
+                    .child(h_flex().map(noshape_ui::bare_text).gap(noshape_ui::between(6.)).child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child("Enter a document description:")).child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Maximum of 10000 characters")))
                     .child({
                         os::note_modal_input(Some("Enter a document description"), &desc_st.read(cx).value());
                         noshape_ui::page_input(Textarea::new(&desc_st).h(noshape_ui::text_line(96.)).text_size(noshape_ui::text_step(14.)), false)
@@ -88,14 +86,13 @@ pub fn document_details(doc: Entity<DocModel>, window: &mut Window, cx: &mut App
 pub fn restore_deleted_workspaces(doc: Entity<DocModel>, window: &mut Window, cx: &mut App) {
     let picked: Rc<std::cell::RefCell<Vec<noshape_store::BranchId>>> = Rc::default();
     window.open_dialog(cx, move |dialog, _, cx| {
-        let pal = p();
         let deleted: Vec<noshape_store::BranchInfo> = doc.read(cx).session.store.graph().map(|g| g.branches.into_iter().filter(|b| b.deleted).collect()).unwrap_or_default();
         // Live ws-1118 r0: an info box, then a table ☐ | Name | Deleted by | Deleted at ("2:33 AM Today").
         let rows: Vec<AnyElement> = if deleted.is_empty() {
             vec![os::info_box("No deleted workspaces found in this document.").into_any_element()]
         } else {
             let by = doc.read(cx).session.store.author().to_string();
-            let line = |r: gpui_kit::Div| r.h(noshape_ui::item_height(36.)).flex_none().items_center().border_b_1().border_color(pal.border).text_size(noshape_ui::text_step(14.)).text_color(pal.text);
+            let line = |r: gpui_kit::Div| r.h(noshape_ui::item_height(36.)).flex_none().items_center().border_b_1().border_color(noshape_ui::role::border_subtle()).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary());
             let head = line(h_flex()).debug_selector(|| "restore-ws-head".into()).font_weight(noshape_ui::bold()).child(div().w(noshape_ui::text_width(34.)).flex_none()).child(div().w(noshape_ui::text_width(183.)).flex_none().child("Name")).child(div().w(noshape_ui::text_width(183.)).flex_none().child("Deleted by")).child(div().flex_1().child("Deleted at"));
             let mut rows = vec![os::info_box("Workspaces can be restored within 30 days of deletion.").into_any_element(), head.into_any_element()];
             rows.extend(deleted.into_iter().map(|b| {
@@ -306,10 +303,9 @@ impl WorkspaceUnits {
     fn select(&self, label: String, w: f32, options: Vec<String>, current: usize, set: impl Fn(&mut noshape_units::UnitPrefs, usize) + 'static, cx: &mut Context<Self>) -> AnyElement {
         use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants as _};
         use crate::os_ui::OsDropdownExt as _;
-        let pal = p();
         let view = cx.entity();
         let set = Rc::new(set);
-        let plain = ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).foreground(pal.text.into()).hover(pal.panel_hover.into()).active(pal.panel_active.into()).shadow(false);
+        let plain = ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).foreground(noshape_ui::role::text_primary().into()).hover(noshape_ui::role::state_hover().into()).active(noshape_ui::role::state_pressed().into()).shadow(false);
         let shown = options.get(current).cloned().unwrap_or_default();
         let id = SharedString::from(format!("wu-{label}"));
         let id2 = id.clone();
@@ -339,7 +335,7 @@ impl WorkspaceUnits {
                     .rounded_none()
                     .justify_start()
                     .pl(noshape_ui::spaced(6.))
-                    .child(h_flex().w(px(w - 12.)).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(shown)).child(os::glyph(os::GLYPH_CARET, 7., pal.text)))
+                    .child(h_flex().w(px(w - 12.)).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).child(shown)).child(os::glyph(os::GLYPH_CARET, 7., noshape_ui::role::text_primary())))
                     .os_dropdown_menu(SharedString::from(format!("{id2}-dd")), true, move |mut m, _, _| {
                         for (i, o) in options.iter().enumerate() {
                             let (view, set) = (view.clone(), set.clone());
@@ -357,15 +353,14 @@ impl WorkspaceUnits {
     }
 
     fn row(&self, key: &'static str, label: String, unit: AnyElement, decimals: AnyElement) -> AnyElement {
-        let pal = p();
         h_flex()
             .id(key)
             .px(px(noshape_ui::side_room(10.)))
             .pb(noshape_ui::card_gap(10.))
             .gap(noshape_ui::card_gap(3.))
             .items_end()
-            .child(v_flex().child(div().debug_selector({ let l = label.clone(); move || format!("wu-name-{l}") }).ml(noshape_ui::text_inset()).pl(noshape_ui::inset(5.)).pt(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(label)).child(unit))
-            .child(v_flex().child(div().ml(noshape_ui::text_inset()).pl(noshape_ui::inset(5.)).pt(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Display decimals")).child(decimals))
+            .child(v_flex().child(div().debug_selector({ let l = label.clone(); move || format!("wu-name-{l}") }).ml(noshape_ui::text_inset()).pl(noshape_ui::inset(5.)).pt(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label)).child(unit))
+            .child(v_flex().child(div().ml(noshape_ui::text_inset()).pl(noshape_ui::inset(5.)).pt(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Display decimals")).child(decimals))
             .into_any_element()
     }
 }
@@ -373,7 +368,6 @@ impl WorkspaceUnits {
 impl Render for WorkspaceUnits {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         use noshape_units::{AngleUnit, LENGTH_UNITS_SHOWN, OTHER_UNITS, OTHER_UNITS_SHOWN};
-        let pal = p();
         let d = self.draft;
         // New's larger "Display decimals" ends inside its own field.
         let (unit_w, decimals_w) = if noshape_ui::floating() { (200., 110.) } else { (210., 100.) };
@@ -435,8 +429,8 @@ impl Render for WorkspaceUnits {
                     .gap(noshape_ui::between(6.))
                     .map(|d| noshape_ui::fold_title(d, noshape_ui::spaced(noshape_ui::side_room(4.))))
                     .cursor_pointer()
-                    .child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text)))
-                    .child(div().text_size(noshape_ui::name_size(16.)).text_color(pal.text).child(titles[g]))
+                    .child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., noshape_ui::role::text_primary())))
+                    .child(div().text_size(noshape_ui::name_size(16.)).text_color(noshape_ui::role::text_primary()).child(titles[g]))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         this.collapsed[g] = !this.collapsed[g];
                         cx.notify();
@@ -459,7 +453,7 @@ impl Render for WorkspaceUnits {
                     .bg(noshape_ui::role::surface_panel())
                     .map(|d| noshape_ui::line_over_fields(d, noshape_ui::role::border_subtle()))
                     .map(noshape_ui::list_header)
-                    .child(noshape_ui::header_name(div(), 6., 13., noshape_ui::medium()).text_color(pal.text).child("Workspace units"))
+                    .child(noshape_ui::header_name(div(), 6., 13., noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child("Workspace units"))
                     .child(
                         div()
                             .id("wu-ok")
@@ -722,7 +716,6 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
         (tabs.iter().filter_map(name_of).collect::<Vec<String>>(), refs, ref_names, noshape_ops::tab_move::used_elsewhere(d, &tabs))
     };
     window.open_dialog(cx, move |dialog, _, cx| {
-        let pal = p();
         let other = state.borrow().other;
         let tab = |id: &'static str, label: &'static str, on: bool, to_other: bool| {
             let st = state.clone();
@@ -732,8 +725,8 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
                 .py(noshape_ui::spaced(8.))
                 .text_size(noshape_ui::text_step(14.))
                 .cursor_pointer()
-                .text_color(if on { pal.accent } else { pal.text })
-                .when(on, |d| d.border_b_2().border_color(pal.accent))
+                .text_color(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::text_primary() })
+                .when(on, |d| d.border_b_2().border_color(noshape_ui::role::accent_fill()))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .map(|d| noshape_app_core::ui_script::mark(d, || format!("button:{label}")))
                 .child(label)
@@ -759,10 +752,10 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
                         .gap(noshape_ui::between(6.))
                         .text_size(noshape_ui::text_step(14.))
                         .cursor_pointer()
-                        .when(on, |d| d.bg(pal.accent_soft))
+                        .when(on, |d| d.bg(noshape_ui::role::state_selected()))
                         .map(noshape_ui::list_item)
                         .when(!on, |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft()))))
-                        .child(os::page_icon(os::GLYPH_DOCUMENT, 18., pal.text_muted, cx))
+                        .child(os::page_icon(os::GLYPH_DOCUMENT, 18., noshape_ui::role::text_secondary(), cx))
                         .child(div().flex_1().truncate().child(crate::ui::user_text(name.clone())))
                         .map(|d| noshape_app_core::ui_script::mark(d, move || format!("list_row:{name}")))
                         .on_click(move |_, window, _| {
@@ -781,7 +774,7 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
             let s = state.borrow();
             (s.all_refs, s.details)
         };
-        let moved = v_flex().map(noshape_ui::bare_text).pt(noshape_ui::spaced(8.)).gap(noshape_ui::between(2.)).child(div().text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child(count)).children(names.iter().map(|n| div().pl(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(14.)).child(crate::ui::user_text(n.clone()))));
+        let moved = v_flex().map(noshape_ui::bare_text).pt(noshape_ui::spaced(8.)).gap(noshape_ui::between(2.)).child(div().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_secondary()).child(count)).children(names.iter().map(|n| div().pl(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(14.)).child(crate::ui::user_text(n.clone()))));
         let references: Option<AnyElement> = if !ref_names.is_empty() {
             let n = ref_names.len();
             let line = if n == 1 { "1 referenced tab will be moved".to_string() } else { format!("{n} referenced tabs will be moved") };
@@ -796,12 +789,12 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
                             .map(noshape_ui::bare_text)
                             .gap(noshape_ui::between(6.))
                             .text_size(noshape_ui::text_step(13.))
-                            .child(div().text_color(pal.text_muted).child(line))
+                            .child(div().text_color(noshape_ui::role::text_secondary()).child(line))
                             .child(
                                 div()
                                     .id("mtd-details")
                                     .cursor_pointer()
-                                    .text_color(pal.accent)
+                                    .text_color(noshape_ui::role::accent_fill())
                                     .child(if details { "Hide details" } else { "Show details" })
                                     .map(|d| noshape_app_core::ui_script::mark(d, || if details { "button:Hide details".into() } else { "button:Show details".into() }))
                                     .on_click(move |_, window, _| {

@@ -356,8 +356,7 @@ fn rows_light_and_select_in_lives_blues() {
     if !noshape_ui_test_support::in_classic(module_path!(), "rows_light_and_select_in_lives_blues", crate::theme::set_dark) {
         return;
     }
-    let pal = noshape_app_core::theme::light();
-    assert_eq!((pal.row_hover, pal.accent_soft), (noshape_app_core::theme::rgb_const(0xdef1fb), noshape_app_core::theme::rgb_const(0xb2ddf6)));
+    assert_eq!((noshape_ui::role::row_hover(), noshape_ui::role::state_selected()), (noshape_app_core::theme::rgb_const(0xdef1fb), noshape_app_core::theme::rgb_const(0xb2ddf6)));
 }
 
 /// Live docs-page-gaps-1122: a dragged row is its selected blue faded to rgb(216,238,250).
@@ -366,7 +365,7 @@ fn a_dragged_row_fades_to_lives_light_blue() {
     if !noshape_ui_test_support::in_classic(module_path!(), "a_dragged_row_fades_to_lives_light_blue", crate::theme::set_dark) {
         return;
     }
-    let blue = noshape_app_core::theme::light().accent_soft;
+    let blue = gpui_kit::with_light_colors(noshape_ui::role::state_selected);
     let a = super::DRAGGED_ROW_OPACITY;
     let over_white = |c: f32| (255. * (c * a + (1. - a))).round();
     let got = [over_white(blue.r), over_white(blue.g), over_white(blue.b)];

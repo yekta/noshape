@@ -3,7 +3,6 @@
 //! dimension or annotation, then every destination; the checkmark closes.
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
@@ -55,7 +54,6 @@ impl DrawingEditor {
 
     pub fn render_painter(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let st = self.painter?;
-        let pal = p();
         let check = |id: &'static str, label: &'static str, on: bool, f: fn(&mut PaintOptions, bool), cx: &mut Context<Self>| {
             div().map(|d| noshape_ui::switch_row(d, 26.)).px(noshape_ui::inset(6.)).flex().items_center().child(crate::drawing_chrome::DrCheckbox::new(id).label(label).checked(on).on_click(cx.listener(move |this, v: &bool, _, cx| {
                 if let Some(p) = &mut this.painter {
@@ -72,10 +70,10 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::drawing_room(d, 250., 3.))
                 .map(noshape_ui::drawing_card)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())

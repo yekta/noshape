@@ -4,7 +4,6 @@
 use super::PartStudioView;
 use super::feature_icon;
 use crate::scene_builder::DisplayMode;
-use crate::theme::p;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::*;
@@ -131,7 +130,6 @@ impl PartStudioView {
     pub(super) fn render_palette(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (st, _) = self.palette.as_ref()?;
         let st = st.clone();
-        let pal = p();
         let items = self.palette_items(cx);
         let sel = self.ui.palette_sel.min(items.len().saturating_sub(1));
         let info = |item: &PaletteItem| -> (SharedString, String, Option<&'static str>, String) {
@@ -160,7 +158,7 @@ impl PartStudioView {
                     .px(noshape_ui::spaced(4.))
                     .gap(noshape_ui::between(6.))
                     .cursor_pointer()
-                    .map(|d| noshape_ui::pane_line(d, i == sel, true, [pal.accent_soft, pal.row_hover]))
+                    .map(|d| noshape_ui::pane_line(d, i == sel, true, [noshape_ui::role::state_selected(), noshape_ui::role::row_hover()]))
                     .map(noshape_ui::finder_row)
                     .when(!noshape_ui::floating(), |d| d.rounded(px(noshape_ui::t().radius.small)))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
@@ -170,7 +168,7 @@ impl PartStudioView {
                         }
                     }))
                     .child(crate::assets::icon(&icon, 20., cx))
-                    .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::pane_text(14.)).text_color(pal.text).child(label))
+                    .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::pane_text(14.)).text_color(noshape_ui::role::text_primary()).child(label))
                     .children(shortcut.map(|s| h_flex().map(noshape_ui::finder_keys).children(s.split(['-', '+']).filter(|k| !k.is_empty()).map(|k| crate::ui::finder_key(k.to_lowercase())))))
                     .on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| this.run_palette(it.clone(), window, cx)))
                     .into_any_element()
@@ -186,8 +184,8 @@ impl PartStudioView {
                 .pt(noshape_ui::spaced(4.))
                 .gap(noshape_ui::between(10.))
                 .map(noshape_ui::finder_detail)
-                .child(h_flex().gap(noshape_ui::between(6.)).child(crate::assets::icon(&icon, 28., cx)).child(div().text_size(noshape_ui::name_size(18.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(name)))
-                .child(div().text_size(noshape_ui::pane_text(14.)).when(!noshape_ui::floating(), |d| d.line_height(noshape_ui::text_line(21.))).text_color(pal.text).child(crate::ui::tool_description(&desc)))
+                .child(h_flex().gap(noshape_ui::between(6.)).child(crate::assets::icon(&icon, 28., cx)).child(div().text_size(noshape_ui::name_size(18.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child(name)))
+                .child(div().text_size(noshape_ui::pane_text(14.)).when(!noshape_ui::floating(), |d| d.line_height(noshape_ui::text_line(21.))).text_color(noshape_ui::role::text_primary()).child(crate::ui::tool_description(&desc)))
         });
         // Live (menus/tool-search-export.png, bundle CommandSuggestions):
         // "Did you mean:" + pill buttons for the synonyms of the search (the
@@ -203,7 +201,7 @@ impl PartStudioView {
                 .pb(noshape_ui::spaced(24.))
                 .gap(noshape_ui::between(10.))
                 .map(noshape_ui::finder_guesses)
-                .child(div().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Did you mean:"))
+                .child(div().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("Did you mean:"))
                 .children(suggested.into_iter().enumerate().map(|(i, tool)| {
                     let name = tool.trim();
                     div()
@@ -219,7 +217,7 @@ impl PartStudioView {
                         .cursor_pointer()
                         .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_band())))
                         .text_size(noshape_ui::text_step(12.))
-                        .text_color(pal.text)
+                        .text_color(noshape_ui::role::text_primary())
                         .map(noshape_ui::pane_button)
                         .child(name.to_string())
                         .on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| {
@@ -270,7 +268,7 @@ impl PartStudioView {
                                 .relative()
                                 .rounded(noshape_ui::corner(2.))
                                 .border_1()
-                                .border_color(pal.focus)
+                                .border_color(noshape_ui::role::border_focus())
                                 .map(noshape_ui::field_step)
                                 .debug_selector(|| "tool-search-field".into())
                                 .map(noshape_ui::input_box)
@@ -278,11 +276,11 @@ impl PartStudioView {
                         ),
                 )
                 .when(recents && nothing, |d| {
-                    d.child(div().debug_selector(|| "tool-search-start".into()).h(noshape_ui::lg(42.)).flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Start typing to search tools"))
+                    d.child(div().debug_selector(|| "tool-search-start".into()).h(noshape_ui::lg(42.)).flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("Start typing to search tools"))
                 })
                 .children(suggestions.filter(|_| !self.palette_query.trim().is_empty()))
                 .when(!self.palette_query.trim().is_empty() && nothing, |d| {
-                    d.child(noshape_ui::empty_line(div().h(noshape_ui::lg(42.)).flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).text_color(pal.text)).child("No items match your search"))
+                    d.child(noshape_ui::empty_line(div().h(noshape_ui::lg(42.)).flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).text_color(noshape_ui::role::text_primary())).child("No items match your search"))
                 })
                 .when(!nothing, |d| d.child(
                     h_flex()
@@ -296,7 +294,7 @@ impl PartStudioView {
                                 .flex_none()
                                 .when(!noshape_ui::floating(), |d| d.gap(noshape_ui::between(2.)))
                                 // Live 10-27: a bold "Recently used" centred over the rows.
-                                .when(recents, |d| d.child(div().debug_selector(|| "tool-search-recent".into()).h(noshape_ui::text_line(22.)).flex_none().flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Recently used")))
+                                .when(recents, |d| d.child(div().debug_selector(|| "tool-search-recent".into()).h(noshape_ui::text_line(22.)).flex_none().flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("Recently used")))
                                 .children(rows),
                         )
                         .children((!noshape_ui::floating()).then(|| div().w(noshape_ui::hairline()).ml(noshape_ui::spaced(12.)).h(noshape_ui::text_line(142.)).bg(noshape_ui::role::border_field())))

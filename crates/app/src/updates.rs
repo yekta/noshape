@@ -9,7 +9,6 @@
 //! at once (AGENTS.md).
 
 use crate::os_ui as os;
-use crate::theme::p;
 use crate::window_place::OpenDocument;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::{h_flex, v_flex};
@@ -270,7 +269,6 @@ pub fn reopen_list(path: &std::path::Path) -> Vec<OpenDocument> {
 fn whats_new(window: &mut Window, cx: &mut App) {
     let Some(release) = cx.global::<Updates>().release.clone() else { return };
     window.open_dialog(cx, move |dialog, _, cx| {
-        let pal = p();
         let notes = if release.notes.trim().is_empty() { "No notes for this release.".to_string() } else { release.notes.clone() };
         let page = release.page.clone();
         os::modal(dialog, format!("What's new in Noshape {}", release.version()), 640.)
@@ -283,7 +281,7 @@ fn whats_new(window: &mut Window, cx: &mut App) {
                     .pt(noshape_ui::spaced(4.))
                     .pb(noshape_ui::spaced(12.))
                     .text_size(noshape_ui::text_step(14.))
-                    .text_color(pal.text)
+                    .text_color(noshape_ui::role::text_primary())
                     .child(v_flex().map(noshape_ui::bare_text).gap(noshape_ui::between(4.)).children(notes.lines().map(|l| div().min_h(noshape_ui::spaced(8.)).child(l.to_string())))),
             )
             .footer(

@@ -6,7 +6,7 @@
 //! native "Select a view" list (picking one goes there) and a 30 x 30 ⊗;
 //! the help row. The host keeps the views and handles each [`Action`].
 
-use crate::theme::{p, with_alpha};
+use crate::theme::with_alpha;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -53,7 +53,6 @@ pub enum Action {
 /// The dialog for `view`, its name field `input`; `on` runs each action on
 /// it. `key` names the panel for dragging and its saved position.
 pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'static str, view: &Entity<V>, on: fn(&mut V, Action, &mut Window, &mut Context<V>), cx: &mut App) -> AnyElement {
-    let pal = p();
     let act = |a: Action| {
         let v = view.clone();
         move |_: &ClickEvent, w: &mut Window, cx: &mut App| v.update(cx, |this, cx| on(this, a.clone(), w, cx))
@@ -89,7 +88,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
             .rounded(noshape_ui::corner(3.5))
             .map(noshape_ui::pane_button)
             .cursor_pointer()
-            .hover(|d| d.bg(noshape_ui::button_pointed(pal.panel_hover)))
+            .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::state_hover())))
             .child(icon)
     };
     // Live display-modes-1125: the "+" is disabled (#999) while the name is empty or only spaces, #333 once typed;
@@ -104,7 +103,7 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
         .map(|d| noshape_ui::padded(d, 265., 5.))
         .bg(with_alpha(noshape_ui::role::surface_panel(), 0.95))
         .map(noshape_ui::form_edge)
-        .text_color(pal.text)
+        .text_color(noshape_ui::role::text_primary())
         .child(
             noshape_ui::padded_header(noshape_ui::form_header(), 5.)
                 .child(crate::ui::panel_title(key, noshape_ui::form_title(div()).child("Named views")))
@@ -134,12 +133,12 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                         .h(noshape_ui::item_height(if floating { 30. } else { 27. }))
                         .pt(noshape_ui::spaced(3.))
                         .border_b_1()
-                        .border_color(pal.accent)
+                        .border_color(noshape_ui::role::accent_fill())
                         .map(|d| crate::ui_script::mark(d, || "field:New view name".into()))
                         .map(noshape_ui::input_box)
                         .when(floating, |d| d.top_0().pt_0().flex().flex_col().justify_center())
                         .child(crate::ui::input_with_placeholder(input, "New view name", cx).appearance(false).small().text_size(noshape_ui::typed_size(13.33)).pl(noshape_ui::typed_side(3.)))
-                        .when(!floating, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(pal.accent))),
+                        .when(!floating, |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::hairline()).bg(noshape_ui::role::accent_fill()))),
                 )
                 .child(square("nv-add", crate::ui::glyph("add-button", 20., add_color).into_any_element(), add_border).tooltip(crate::ui::tooltip("Add view")).on_click(act(Action::Add))),
         )

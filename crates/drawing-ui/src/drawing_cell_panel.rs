@@ -11,7 +11,6 @@
 use crate::drawing_cells::CellSel;
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -106,7 +105,6 @@ impl DrawingEditor {
         let height = self.cell_panel.as_ref().filter(|p| p.sel == cs)?.height.clone();
         let t = self.current_sheet().table(cs.table)?.clone();
         let l = self.built.as_ref()?.table_layout(cs.table)?.clone();
-        let pal = p();
         let (r0, r1, c0, c1) = (*cs.rows().start(), *cs.rows().end(), *cs.cols().start(), *cs.cols().end());
         let single = r0 == r1 && c0 == c1;
         let first = t.shown_cell_format(r0, c0);
@@ -136,7 +134,7 @@ impl DrawingEditor {
                 .map(noshape_ui::pane_button)
                 .when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                 .opacity(if enabled { noshape_ui::whole(0.95) } else { noshape_ui::faded(0.3) })
-                .when(enabled && !on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(pal.row_hover))))
+                .when(enabled && !on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::row_hover()))))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(crate::assets::icon(icon, 20., cx))
         };
@@ -151,7 +149,7 @@ impl DrawingEditor {
                 .rounded(px(noshape_ui::t().radius.small))
                 .map(noshape_ui::button_scale)
                 .opacity(if enabled { noshape_ui::whole(0.95) } else { noshape_ui::faded(0.3) })
-                .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(pal.row_hover)))
+                .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::role::row_hover())))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(div().size(noshape_ui::sm(28.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx)))
                 .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_strong()))
@@ -434,7 +432,7 @@ impl DrawingEditor {
                 .left(px(left))
                 .bottom(px(bottom))
                 .map(|d| noshape_ui::drawing_room(d, 590., 4.))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(noshape_ui::drawing_card)
                 .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

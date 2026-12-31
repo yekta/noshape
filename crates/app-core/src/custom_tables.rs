@@ -5,7 +5,6 @@
 //! from a document version through Add custom tables ("My custom tables",
 //! kept per user, available in every document).
 
-use crate::theme::p;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -121,9 +120,8 @@ pub fn badge(name: &str) -> Div {
 /// "Workspace custom tables" (grey 13 px headings), items with their badge;
 /// the chosen one light blue. `pick` gets the clicked table.
 pub fn table_list(id: &'static str, mine: &[TableRef], workspace: &[TableRef], chosen: Option<&TableRef>, width: f32, pick: impl Fn(TableRef, &mut Window, &mut App) + 'static) -> AnyElement {
-    let pal = p();
     let pick = std::rc::Rc::new(pick);
-    let mut list = v_flex().id(id).w(px(width)).max_h(noshape_ui::text_line(400.)).overflow_y_scroll().py(noshape_ui::spaced(2.)).bg(crate::theme::p().panel).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::popup_shadow(3., 6., 0.2)).map(noshape_ui::page_menu);
+    let mut list = v_flex().id(id).w(px(width)).max_h(noshape_ui::text_line(400.)).overflow_y_scroll().py(noshape_ui::spaced(2.)).bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::popup_shadow(3., 6., 0.2)).map(noshape_ui::page_menu);
     for (heading, items) in [("My custom tables", mine), ("Workspace custom tables", workspace)] {
         if items.is_empty() {
             continue;
@@ -144,7 +142,7 @@ pub fn table_list(id: &'static str, mine: &[TableRef], workspace: &[TableRef], c
                     .gap(noshape_ui::between(5.))
                     .cursor_pointer()
                     .text_size(noshape_ui::text_step(14.))
-                    .text_color(pal.text)
+                    .text_color(noshape_ui::role::text_primary())
                     .when(on, |d| d.bg(noshape_ui::role::accent_soft()))
                     .map(noshape_ui::menu_row)
                     .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))

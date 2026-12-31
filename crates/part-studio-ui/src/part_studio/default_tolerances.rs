@@ -10,7 +10,6 @@ use super::PartStudioView;
 use super::behaviors::{IsolateMode, Isolation};
 use super::tolerance_editor::ToleranceEditor;
 use crate::select_item::{LibraryRow, PanelMode, PanelSetup, SelectItemEvent, SelectItemPanel, library_keys, library_results};
-use crate::theme::p;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -98,7 +97,6 @@ impl InspectionView {
 /// A 26 px icon button of the panel; `pressed` is Onshape's light-blue
 /// pressed look.
 fn icon_button(id: &'static str, icon: &'static str, pressed: bool, cx: &App) -> Stateful<Div> {
-    let pal = p();
     div()
         .id(id)
         .size(noshape_ui::md(26.))
@@ -109,7 +107,7 @@ fn icon_button(id: &'static str, icon: &'static str, pressed: bool, cx: &App) ->
         .rounded(px(noshape_ui::t().radius.control))
         .cursor_pointer()
         .when(pressed, |d| d.bg(noshape_ui::role::part_studio_tolerance_on()).border_1().border_color(noshape_ui::role::part_studio_tolerance_on_line()))
-        .when(!pressed, |d| d.hover(|d| d.bg(pal.row_hover)))
+        .when(!pressed, |d| d.hover(|d| d.bg(noshape_ui::role::row_hover())))
         .map(|d| noshape_ui::page_toggle(d, pressed))
         .child(crate::assets::icon(icon, 20., cx))
 }
@@ -174,7 +172,6 @@ impl PartStudioView {
     /// entire Part Studio" while isolated) and the default tolerances field
     /// or chip (live 598, 599-click-copy).
     pub(super) fn render_insp_model_tools(&mut self, part: Option<noshape_model::reference::BodyId>, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let isolated = self.ui.isolate.is_some();
         let isolate = icon_button("insp-isolate", "isolate", isolated, cx)
             .tooltip(crate::ui::tooltip(if isolated { "Show entire Part Studio" } else { "Isolate active part" }))
@@ -200,7 +197,7 @@ impl PartStudioView {
                 .rounded(px(noshape_ui::t().radius.small))
                 .map(noshape_ui::choice_box)
                 .text_size(noshape_ui::text_step(13.33))
-                .text_color(if applied.is_empty() { noshape_ui::role::text_invalid() } else { pal.text })
+                .text_color(if applied.is_empty() { noshape_ui::role::text_invalid() } else { noshape_ui::role::text_primary() })
                 .child(crate::assets::icon("insp-default-tol", noshape_ui::field_sign(18.), cx))
                 .child(match &applied {
                     AppliedTolerances::Studio { name, .. } => h_flex()
@@ -243,7 +240,7 @@ impl PartStudioView {
                 .cursor_pointer()
                 .text_size(noshape_ui::text_step(13.33))
                 .text_color(noshape_ui::role::text_hint())
-                .hover(|d| d.border_color(noshape_ui::hover_line(noshape_ui::role::border_field(), pal.accent)))
+                .hover(|d| d.border_color(noshape_ui::hover_line(noshape_ui::role::border_field(), noshape_ui::role::accent_fill())))
                 .map(noshape_ui::pane_button)
                 .child(crate::assets::icon("insp-default-tol", noshape_ui::field_sign(18.), cx))
                 .child("Select default tolerances…"),
@@ -360,7 +357,6 @@ impl PartStudioView {
     /// tolerances, Types ▾, Show derived tolerances (pressed by default) |
     /// Reset filters (greyed until a filter changes).
     pub(super) fn render_characteristics_tools(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let v = &self.ui.insp;
         let hide = v.hide_default;
         let filtered = v.filtered();
@@ -385,17 +381,17 @@ impl PartStudioView {
             .gap(noshape_ui::between(4.))
             .rounded(px(noshape_ui::t().radius.control))
             .border_1()
-            .border_color(if types_open { pal.accent } else { noshape_ui::role::border_swatch() })
+            .border_color(if types_open { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_swatch() })
             // Live 10-21 c: a ticked type turns the button blue with a count
             // badge.
             .bg(if ticked.is_empty() { noshape_ui::role::surface_panel() } else { noshape_ui::role::part_studio_tolerance_on() })
             .map(|d| noshape_ui::pane_push(d, ticked.is_empty() && !types_open))
             .cursor_pointer()
             .text_size(noshape_ui::text_step(12.))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .child("Types")
             .when(!ticked.is_empty(), |d| {
-                d.child(div().min_w(noshape_ui::text_width(16.)).h(noshape_ui::text_line(16.)).px(noshape_ui::spaced(4.)).rounded(noshape_ui::round()).bg(pal.accent).text_color(noshape_ui::on_accent(noshape_ui::role::text_on_accent())).text_size(noshape_ui::text_step(11.)).flex().items_center().justify_center().child(ticked.len().to_string()))
+                d.child(div().min_w(noshape_ui::text_width(16.)).h(noshape_ui::text_line(16.)).px(noshape_ui::spaced(4.)).rounded(noshape_ui::round()).bg(noshape_ui::role::accent_fill()).text_color(noshape_ui::on_accent(noshape_ui::role::text_on_accent())).text_size(noshape_ui::text_step(11.)).flex().items_center().justify_center().child(ticked.len().to_string()))
             })
             .child(crate::ui::menu_arrow("ui-caret-down", 6., noshape_ui::role::text_secondary()))
             .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
@@ -414,12 +410,12 @@ impl PartStudioView {
                             .py(noshape_ui::spaced(2.))
                             .bg(noshape_ui::role::surface_panel())
                             .border_1()
-                            .border_color(pal.menu_outline)
+                            .border_color(noshape_ui::role::menu_edge())
                             .shadow(noshape_ui::menu_shadow())
                             .map(noshape_ui::page_menu)
                             .children(CHARACTERISTIC_TYPES.iter().map(|t| {
                                 let t: &'static str = t;
-                                div().px(noshape_ui::menu_side()).child(crate::os_ui::checkbox(SharedString::from(format!("insp-type-{t}")), t, ticked.contains(&t)).h(noshape_ui::md(32.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                                div().px(noshape_ui::menu_side()).child(crate::os_ui::checkbox(SharedString::from(format!("insp-type-{t}")), t, ticked.contains(&t)).h(noshape_ui::md(32.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                     let list = &mut this.ui.insp.types;
                                     if let Some(i) = list.iter().position(|x| *x == t) {
                                         list.remove(i);
@@ -451,7 +447,7 @@ impl PartStudioView {
             .items_center()
             .justify_center()
             .when(!filtered, |d| d.opacity(noshape_ui::faded(0.4)))
-            .when(filtered, |d| d.cursor_pointer().hover(|d| d.bg(pal.row_hover)))
+            .when(filtered, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::role::row_hover())))
             .child(crate::assets::icon("reset-default", 20., cx))
             .tooltip(crate::ui::tooltip("Reset filters"))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -482,12 +478,11 @@ impl PartStudioView {
     }
 
     fn tolerance_groups(groups: Vec<ann::ToleranceGroup>) -> AnyElement {
-        let pal = p();
         let row = |l: AnyElement, r: String, bold: bool| {
             h_flex()
                 .h(noshape_ui::xs(21.))
                 .text_size(noshape_ui::text_step(14.))
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .child(div().flex_1().flex().justify_end().pr(noshape_ui::spaced(10.)).when(bold, |d| d.font_weight(noshape_ui::semibold())).child(l))
                 .child(div().flex_1().pl(noshape_ui::spaced(10.)).child(r))
         };
@@ -518,7 +513,6 @@ impl PartStudioView {
         if noshape_ui::floating() {
             return Some(self.tolerances_card(cx));
         }
-        let pal = p();
         let tab = self.ui.insp.picker_tab;
         let applied = self.applied_default_tolerances(cx).unwrap_or_default();
         let precision = applied == ann::PRECISION_STANDARD;
@@ -533,8 +527,8 @@ impl PartStudioView {
                 .cursor_pointer()
                 .text_size(noshape_ui::text_step(12.))
                 .line_height(noshape_ui::text_line(22.))
-                .text_color(if tab == i { pal.accent } else { pal.text })
-                .when(tab == i, |d| d.border_b_2().border_color(pal.accent))
+                .text_color(if tab == i { noshape_ui::role::accent_fill() } else { noshape_ui::role::text_primary() })
+                .when(tab == i, |d| d.border_b_2().border_color(noshape_ui::role::accent_fill()))
                 .map(|d| noshape_ui::pane_tab(d, tab == i))
                 .child(l1)
                 .child(l2)
@@ -550,7 +544,7 @@ impl PartStudioView {
                 .joined()
                 .gap(noshape_ui::between(8.))
                 .text_size(noshape_ui::text_step(11.))
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .child(label)
                 .child(
                     h_flex()
@@ -598,7 +592,7 @@ impl PartStudioView {
                 // Live: with the Precision type, a stacked "Default
                 // tolerances" label over a select of the two types.
                 .when(precision, |d| {
-                    d.child(div().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(11.)).text_color(pal.text).child("Default tolerances"))
+                    d.child(div().px(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_primary()).child("Default tolerances"))
                         .child(select("dtol-type", "", ann::PRECISION_STANDARD.into(), ann::TOLERANCE_TYPES.to_vec(), cx))
                 })
                 .child(h_flex().mt(noshape_ui::spaced(16.)).justify_center().child(crate::assets::icon("insp-default-tol", 140., cx)))
@@ -617,7 +611,7 @@ impl PartStudioView {
                 .bg(noshape_ui::role::surface_panel())
                 .shadow(noshape_ui::menu_shadow())
                 .map(noshape_ui::page_dialog)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .child(
                     h_flex()
                         .h(noshape_ui::md(30.))

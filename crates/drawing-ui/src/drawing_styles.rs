@@ -9,7 +9,6 @@
 
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
@@ -118,7 +117,6 @@ impl DrawingEditor {
     /// Angle, Color; Revert puts the drawing's ANSI31 and color back.
     fn render_hatch_styles(&mut self, h: HatchRegion, cx: &mut Context<Self>) -> AnyElement {
         use noshape_model::drawing::hatch_pat::{self, GROUPS};
-        let pal = p();
         let ed = cx.entity();
         let select = |id: &'static str, label: String, icons: bool, items: Vec<(String, bool, HatchEdit, Option<String>)>| -> AnyElement {
             let ed = ed.clone();
@@ -138,7 +136,7 @@ impl DrawingEditor {
             })
             .into_any_element()
         };
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(noshape_ui::spaced(12.)).child(div().flex_1().mr(noshape_ui::name_gap()).text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(noshape_ui::spaced(12.)).child(div().flex_1().mr(noshape_ui::name_gap()).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(label)).child(body).into_any_element();
         let groups: Vec<(String, bool, HatchEdit, Option<String>)> = GROUPS
             .iter()
             .enumerate()
@@ -213,7 +211,6 @@ impl DrawingEditor {
     fn render_sketch_styles(&mut self, first: u32, cx: &mut Context<Self>) -> AnyElement {
         use noshape_model::drawing::sheet_sketch::{SketchLine, SketchStyle};
         type SkEdit = std::rc::Rc<dyn Fn(&mut SketchStyle)>;
-        let pal = p();
         let ed = cx.entity();
         let cur = self.current_sheet().sketch.style(noshape_sketch::EntityId(first));
         let select = |id: &'static str, label: String, items: Vec<(String, bool, SkEdit)>| -> AnyElement {
@@ -227,7 +224,7 @@ impl DrawingEditor {
             })
             .into_any_element()
         };
-        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(noshape_ui::spaced(12.)).child(div().flex_1().mr(noshape_ui::name_gap()).text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(noshape_ui::md(33.)).px(noshape_ui::spaced(12.)).child(div().flex_1().mr(noshape_ui::name_gap()).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(label)).child(body).into_any_element();
         let lines: Vec<(String, bool, SkEdit)> = SketchLine::ALL.iter().map(|&l| (crate::i18n::word("line", l.name()).to_string(), cur.line == l, std::rc::Rc::new(move |x: &mut SketchStyle| x.line = l) as SkEdit)).collect();
         let colors: Vec<(String, bool, SkEdit)> = crate::drawing_drawprops::COLORS
             .iter()

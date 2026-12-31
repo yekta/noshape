@@ -3,7 +3,6 @@
 
 use crate::doc_model::{DocEvent, DocModel};
 use crate::os_ui as os;
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::component::{h_flex, v_flex};
@@ -847,7 +846,7 @@ fn invalid_name(typed: &str) -> bool {
 }
 
 fn cell_div(c: usize) -> Div {
-    let cell = div().w(px(col_w(c))).h(px(row_h())).flex_none().flex().items_center().bg(p().bg_senary).border_r_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_control()));
+    let cell = div().w(px(col_w(c))).h(px(row_h())).flex_none().flex().items_center().bg(noshape_ui::role::surface_cell()).border_r_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_control()));
     if c == 3 { noshape_ui::last_cell(cell, col_w(3)) } else { cell }
 }
 
@@ -855,7 +854,6 @@ fn cell_div(c: usize) -> Div {
 /// colour at the right and Onshape's select list under the cell. Every variable table
 /// draws it alike, a Variable Studio's or a Part Studio's own (live psb/t-807).
 pub fn type_cell(id: impl Into<ElementId>, options: Vec<String>, current: usize, on_select: impl Fn(usize, &mut Window, &mut App) + 'static) -> Div {
-    let pal = p();
     let bounds: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
     let probe = bounds.clone();
     let on_select = std::rc::Rc::new(on_select);
@@ -866,7 +864,7 @@ pub fn type_cell(id: impl Into<ElementId>, options: Vec<String>, current: usize,
         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
         // Live (psb/t-807, dark/dk-961): an 8 x 4 solid ▾, 16 px under the
         // row's top rule, its right end 6 px from the cell's right rule.
-        .child(div().absolute().right(noshape_ui::spaced(5.)).top(px(noshape_ui::padded_side(13., (noshape_ui::t().size.md.height - noshape_ui::arrow_size()) / 2.))).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::arrow_ink(pal.text.into()))))
+        .child(div().absolute().right(noshape_ui::spaced(5.)).top(px(noshape_ui::padded_side(13., (noshape_ui::t().size.md.height - noshape_ui::arrow_size()) / 2.))).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::arrow_ink(noshape_ui::role::text_primary().into()))))
         .child(
             // A plain cell (a kit Button centres its label): text 7 px in, as live.
             div()
@@ -877,7 +875,7 @@ pub fn type_cell(id: impl Into<ElementId>, options: Vec<String>, current: usize,
                 .cursor_pointer()
                 .pl(noshape_ui::field_side(7.))
                 .pt(noshape_ui::nudge(2.))
-                .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(label))
+                .child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(label))
                 .on_click(move |_, window, cx| {
                     let (options, on_select, b) = (options.clone(), on_select.clone(), bounds.get());
                     // Onshape's select list (live, document/16).
@@ -971,8 +969,7 @@ impl VariableStudioView {
     /// checkbox (307x35, `#aaa` outline, left corners 5.25) and a `?` menu
     /// button (49x35).
     fn render_footer(&self, on: bool, configured: bool, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
-        let variant = ButtonCustomVariant::new(cx).color(noshape_ui::role::surface_panel().into()).foreground(pal.text.into()).hover(pal.panel_hover.into()).active(pal.panel_active.into()).shadow(false);
+        let variant = ButtonCustomVariant::new(cx).color(noshape_ui::role::surface_panel().into()).foreground(noshape_ui::role::text_primary().into()).hover(noshape_ui::role::state_hover().into()).active(noshape_ui::role::state_pressed().into()).shadow(false);
         // Live: `svg-icon-comments-checked-checkbox` (green #009400, the tick overshoots the box).
         let check = if noshape_ui::floating() {
             crate::os_ui::checkbox_box(on).into_any_element()
@@ -1038,10 +1035,10 @@ impl VariableStudioView {
                     .border_1()
                     .when(!self.help_open, |b| b.border_l_0())
                     .bg(noshape_ui::role::surface_panel())
-                    .border_color(if self.help_open { pal.accent } else { noshape_ui::role::border_control() })
+                    .border_color(if self.help_open { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_control() })
                     .map(noshape_ui::pane_button)
                     // ▴: the popover opens upward (live document/12, 42).
-                    .child(h_flex().gap(noshape_ui::between(4.)).child(crate::assets::icon("help", 20., cx)).child(os::glyph(os::GLYPH_CARET_UP, 7., pal.text)))
+                    .child(h_flex().gap(noshape_ui::between(4.)).child(crate::assets::icon("help", 20., cx)).child(os::glyph(os::GLYPH_CARET_UP, 7., noshape_ui::role::text_primary())))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                         this.help_open = !this.help_open;
                         cx.notify();
@@ -1056,7 +1053,6 @@ impl VariableStudioView {
     /// `#def1fb` / `#b2ddf6`, `#094174`): bold title, text, "Learn more about
     /// Variable Studios" (opens noshape's README; Onshape's help is cloud).
     fn render_help(&self, on: bool, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let (title, body) = if on {
             ("This Variable Studio is automatically referenced in this workspace", "Every Part Studio and Assembly in this workspace can use these variables. New ones can too.")
         } else {
@@ -1088,12 +1084,12 @@ impl VariableStudioView {
                         v_flex()
                             .p(noshape_ui::spaced(14.))
                             .gap(noshape_ui::between(21.))
-                            .bg(pal.info_fill)
+                            .bg(noshape_ui::role::info_soft())
                             .border_1()
-                            .border_color(pal.info_outline)
+                            .border_color(noshape_ui::role::info_outline())
                             .rounded(noshape_ui::corner(5.25))
                             .text_size(noshape_ui::text_step(14.))
-                            .text_color(pal.info_text)
+                            .text_color(noshape_ui::role::info_text())
                             .map(noshape_ui::note_box)
                             .child(div().font_weight(noshape_ui::bold()).child(title))
                             .child(div().child(body))
@@ -1138,7 +1134,6 @@ impl Render for VariableStudioView {
 
 impl VariableStudioView {
     fn render_view(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         if !cx.has_active_drag() {
             self.row_drop = None;
         }
@@ -1171,7 +1166,7 @@ impl VariableStudioView {
             Some(wide) => wide.cell(c, cell, col_w(0)).into_any_element(),
             None => cell,
         };
-        let plain = noshape_ui::plain_look(ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).foreground(pal.text.into()).hover(gpui_kit::transparent_white()).active(gpui_kit::transparent_white()).shadow(false));
+        let plain = noshape_ui::plain_look(ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).foreground(noshape_ui::role::text_primary().into()).hover(gpui_kit::transparent_white()).active(gpui_kit::transparent_white()).shadow(false));
         let mut rows: Vec<AnyElement> = Vec::new();
         // In a panel, a reference to single variables shows only those.
         let host_refs = self.host_refs(cx);
@@ -1217,7 +1212,7 @@ impl VariableStudioView {
                     .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
                     .bg(noshape_ui::sheet(noshape_ui::role::surface_panel()))
                     .text_size(noshape_ui::text_step(14.))
-                    .text_color(pal.text_muted)
+                    .text_color(noshape_ui::role::text_secondary())
                     .child(text(0, v.name.clone()))
                     .child(text(1, kind.to_string()))
                     .child(text(2, value))
@@ -1301,7 +1296,7 @@ impl VariableStudioView {
                         .px(noshape_ui::field_side(7.))
                         .gap(noshape_ui::between(4.))
                         .child(div().flex_1().min_w_0().truncate().child(text))
-                        .child(div().id(("vs-edit", i)).map(|d| crate::ui_script::mark(d, || "button:Edit import".into())).flex_none().map(|d| noshape_ui::cell_icon(d, noshape_ui::field_side(7.), crate::ui::glyph("edit", 14., pal.text_muted))).cursor_pointer().tooltip(crate::ui::tooltip("Edit")).on_click(move |_, window, cx| crate::variable_import::open(doc.clone(), tab, i, window, cx)))
+                        .child(div().id(("vs-edit", i)).map(|d| crate::ui_script::mark(d, || "button:Edit import".into())).flex_none().map(|d| noshape_ui::cell_icon(d, noshape_ui::field_side(7.), crate::ui::glyph("edit", 14., noshape_ui::role::text_secondary()))).cursor_pointer().tooltip(crate::ui::tooltip("Edit")).on_click(move |_, window, cx| crate::variable_import::open(doc.clone(), tab, i, window, cx)))
                         .into_any_element()
                 }
                 // Editing: the field inside the focused cell's blue border.
@@ -1369,7 +1364,7 @@ impl VariableStudioView {
                             .child(cell_input(&expr, 2.))
                             // (26 px, 2 px above the cell, its right 46 px in from the cell's: live vs2-hash; light #d0dbe5, dark #4b5761: fv-1121 dark.)
                             .when(!old_value.is_empty(), |d| {
-                                d.child(div().debug_selector(|| "vs-old-value".into()).absolute().top(-(noshape_ui::text_line(26.) + noshape_ui::menu_gap(4.))).right(noshape_ui::spaced(45.)).h(noshape_ui::text_line(26.)).px(noshape_ui::spaced(5.)).flex().items_center().bg(pal.tooltip).text_color(pal.text).text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).whitespace_nowrap().child(old_value.clone()))
+                                d.child(div().debug_selector(|| "vs-old-value".into()).absolute().top(-(noshape_ui::text_line(26.) + noshape_ui::menu_gap(4.))).right(noshape_ui::spaced(45.)).h(noshape_ui::text_line(26.)).px(noshape_ui::spaced(5.)).flex().items_center().bg(noshape_ui::role::surface_tooltip()).text_color(noshape_ui::role::text_primary()).text_size(noshape_ui::text_step(11.)).font_weight(noshape_ui::bold()).whitespace_nowrap().child(old_value.clone()))
                             })
                             .children(list),
                     )
@@ -1392,7 +1387,7 @@ impl VariableStudioView {
                         // (Red when it fails: live vs-fs-feel-1117 v2-06.)
                         .when(selected, |d| {
                             let line = if error.is_some() { noshape_ui::t().danger.text } else { noshape_ui::t().border.focus };
-                            noshape_ui::cell_frame_in(d, line, |d| d.border(noshape_ui::strong_line()).border_color(if error.is_some() { p().error } else { noshape_ui::role::accent_fill() }).px(noshape_ui::spaced(6.)))
+                            noshape_ui::cell_frame_in(d, line, |d| d.border(noshape_ui::strong_line()).border_color(if error.is_some() { noshape_ui::role::form_error() } else { noshape_ui::role::accent_fill() }).px(noshape_ui::spaced(6.)))
                         })
                         // Live2 vs-drag.png: a value that fails sits on live's invalid-field pink, its text unchanged.
                         .when(error.is_some(), |d| d.bg(noshape_ui::role::field_wrong_cell()))
@@ -1441,7 +1436,7 @@ impl VariableStudioView {
                     .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
                     .bg(noshape_ui::sheet(noshape_ui::role::surface_panel()))
                     .text_size(noshape_ui::text_step(14.))
-                    .text_color(pal.text)
+                    .text_color(noshape_ui::role::text_primary())
                     // Name, Variable type and Value: the row menu. (Menus open in
                     // the capture phase, so the Description cell's own menu
                     // must not sit inside this one.)
@@ -1491,7 +1486,7 @@ impl VariableStudioView {
                                 // The search typed after a pick, over the cell (empty: unseen, still holding the keyboard).
                                 let search = self.type_search.as_ref().filter(|(r, _)| *r == i).map(|(_, st)| {
                                     let shown = !st.read(cx).value().is_empty();
-                                    div().absolute().inset_0().bg(pal.panel).when(!shown, |d| d.opacity(0.)).border_b_2().border_color(noshape_ui::keyed(noshape_ui::role::accent_fill())).flex().items_center().child(cell_input(st, 0.))
+                                    div().absolute().inset_0().bg(noshape_ui::role::surface_panel()).when(!shown, |d| d.opacity(0.)).border_b_2().border_color(noshape_ui::keyed(noshape_ui::role::accent_fill())).flex().items_center().child(cell_input(st, 0.))
                                 });
                                 let cell = div()
                                     .id(("vs-kind-cell", i))
@@ -1624,7 +1619,7 @@ impl VariableStudioView {
         // Focused, the empty Name cell is outlined blue as an edited cell (live workflow 15: after a click, after Enter).
         let name_focused = !name_bad && self.add_name_focused(window, cx);
         let add_cell = cell_div(0)
-            .when(name_bad, |d| d.bg(p().error_fill).border_1().border_color(p().error))
+            .when(name_bad, |d| d.bg(noshape_ui::role::danger_soft()).border_1().border_color(noshape_ui::role::form_error()))
             .capture_action(cx.listener(move |_, _: &gpui_kit::component::input::Escape, window, cx| {
                 if !esc_name.read(cx).value().is_empty() {
                     esc_name.update(cx, |s, cx| s.set_value("", window, cx));
@@ -1657,7 +1652,7 @@ impl VariableStudioView {
                 h_flex()
                     .h(noshape_ui::md(35.))
                     .px(noshape_ui::spaced(6.))
-                    .bg(pal.table_header)
+                    .bg(noshape_ui::role::surface_table_head())
                     .border_1()
                     .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
                     .map(noshape_ui::table_name)
@@ -1670,7 +1665,7 @@ impl VariableStudioView {
                             .when(!noshape_ui::floating(), |d| d.cursor_pointer().on_click(cx.listener(Self::fold)))
                             // The fold glyph (the title beside it is its name's field).
                             .child(div().id("vs-fold").map(|d| crate::ui_script::mark(d, || collapse_mark)).map(|d| {
-                                let arrow = crate::ui::fold_arrow(!collapsed, crate::os_ui::glyph(if collapsed { crate::os_ui::GLYPH_COLLAPSED } else { crate::os_ui::GLYPH_EXPANDED }, 10., pal.text));
+                                let arrow = crate::ui::fold_arrow(!collapsed, crate::os_ui::glyph(if collapsed { crate::os_ui::GLYPH_COLLAPSED } else { crate::os_ui::GLYPH_EXPANDED }, 10., noshape_ui::role::text_primary()));
                                 if noshape_ui::floating() { noshape_ui::title_fold(d, px(0.), px(0.), arrow).on_click(cx.listener(Self::fold)) } else { d.child(arrow) }
                             }))
                             // An inserted studio's title starts with the studio icon (live
@@ -1683,7 +1678,7 @@ impl VariableStudioView {
                                     .w(noshape_ui::text_width(260.))
                                     .text_size(noshape_ui::text_step(16.))
                                     .border_b_1()
-                                    .border_color(pal.accent)
+                                    .border_color(noshape_ui::role::accent_fill())
                                     // Esc keeps the name: the field goes before its blur would rename.
                                     .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
                                         if ev.keystroke.key == "escape" {
@@ -1694,7 +1689,7 @@ impl VariableStudioView {
                                         }
                                     }))
                                     .map(noshape_ui::input_box)
-                                    .child(Input::new(st).h(noshape_ui::text_line(26.)).appearance(false).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(pal.text).pl(noshape_ui::typed_side(3.))).into_any_element(),
+                                    .child(Input::new(st).h(noshape_ui::text_line(26.)).appearance(false).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).pl(noshape_ui::typed_side(3.))).into_any_element(),
                                 // The title is its name's field: a click edits it (live vs-table-title-rename, vs-ps-inserted-drag).
                                 None => div()
                                     .id("vs-title")
@@ -1705,7 +1700,7 @@ impl VariableStudioView {
                                     .map(|d| crate::ui_script::mark(d, || format!("table_title:{title}")))
                                     .text_size(noshape_ui::text_step(16.))
                                     .font_weight(noshape_ui::medium())
-                                    .text_color(pal.text)
+                                    .text_color(noshape_ui::role::text_primary())
                                     .cursor_text()
                                     .child(crate::ui::user_text(title))
                                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
@@ -1730,7 +1725,7 @@ impl VariableStudioView {
                             .p_0()
                             .map(|b| noshape_ui::icon_square(b, 25., 22.))
                             // Live: `#333` dots 7 px apart (the svg ignores the link colour).
-                            .child(div().mt(noshape_ui::nudge(3.)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_OVERFLOW, 20., pal.text)))
+                            .child(div().mt(noshape_ui::nudge(3.)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_OVERFLOW, 20., noshape_ui::role::text_primary())))
                             .on_click(move |e, window, cx| {
                                 let (more_view, host_menu) = (more_view.clone(), host_menu.clone());
                                 let has_inserted = !more_view.read(cx).inserted_views.is_empty();
@@ -1777,14 +1772,14 @@ impl VariableStudioView {
                     .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
                     .map(noshape_ui::table_top)
                     .map(noshape_ui::wide_row)
-                    .when(!noshape_ui::floating(), |d| d.bg(pal.table_header))
+                    .when(!noshape_ui::floating(), |d| d.bg(noshape_ui::role::surface_table_head()))
                     .text_size(noshape_ui::text_step(14.))
                     .font_weight(noshape_ui::bold())
-                    .text_color(pal.text)
+                    .text_color(noshape_ui::role::text_primary())
                     .children(["Name", "Variable type", "Value", "Description"].into_iter().enumerate().map(|(c, h)| {
                         let dragging = self.col_drag.is_some_and(|d| d.0 == c);
                         let cell = cell_div(c)
-                            .bg(if active == Some(c) { pal.table_header_focus } else { pal.table_header })
+                            .bg(if active == Some(c) { noshape_ui::role::surface_table_head_on() } else { noshape_ui::role::surface_table_head() })
                             .map(|d| crate::ui_script::mark(d, move || format!("var_header:{h}")))
                             .map(noshape_ui::column_title)
                             .relative()
@@ -1872,7 +1867,7 @@ impl VariableStudioView {
                     let grid = v_flex().debug_selector(|| "vs-grid".into()).child(head).child(probe).children(rows).when(only.is_none(), |t| {
                         // The add row's other columns are one borderless cell band
                         // (live dark/dk-961: `#1c1c1c` across them).
-                        t.child(h_flex().child(placed(0, gpui_kit::base::input::input_frame(add_cell.border_l_1().when(noshape_ui::floating(), |d| d.w(px(col_w(0) + 1.))).when(name_focused, |d| d.border(noshape_ui::strong_line()).border_color(noshape_ui::keyed(noshape_ui::role::accent_fill()))).map(|d| crate::ui_script::mark(d, || "var_cell:Name".into())).child(cell_input(&new_name, if name_focused { 1. } else { 0. }))).into_any_element())).child(placed(1, div().w(px(col_w(1) + col_w(2) + col_w(3))).h(px(row_h())).flex_none().bg(p().bg_senary).into_any_element())))
+                        t.child(h_flex().child(placed(0, gpui_kit::base::input::input_frame(add_cell.border_l_1().when(noshape_ui::floating(), |d| d.w(px(col_w(0) + 1.))).when(name_focused, |d| d.border(noshape_ui::strong_line()).border_color(noshape_ui::keyed(noshape_ui::role::accent_fill()))).map(|d| crate::ui_script::mark(d, || "var_cell:Name".into())).child(cell_input(&new_name, if name_focused { 1. } else { 0. }))).into_any_element())).child(placed(1, div().w(px(col_w(1) + col_w(2) + col_w(3))).h(px(row_h())).flex_none().bg(noshape_ui::role::surface_cell()).into_any_element())))
                     });
                     match &wide {
                         Some(wide) => wide.clone().table(grid),
@@ -1890,7 +1885,7 @@ impl VariableStudioView {
         let me = self.tab;
         let insert = Button::new("vs-insert")
             .map(|d| crate::ui_script::mark(d, || "button:Insert Variable Studio".into()))
-            .custom(ButtonCustomVariant::new(cx).color(noshape_ui::role::surface_panel().into()).foreground(pal.text.into()).hover(noshape_ui::button_pointed(pal.panel_hover)).active(noshape_ui::button_pointed(pal.panel_active)).shadow(false))
+            .custom(ButtonCustomVariant::new(cx).color(noshape_ui::role::surface_panel().into()).foreground(noshape_ui::role::text_primary().into()).hover(noshape_ui::button_pointed(noshape_ui::role::state_hover())).active(noshape_ui::button_pointed(noshape_ui::role::state_pressed())).shadow(false))
             .h(noshape_ui::md(35.))
             .px(noshape_ui::spaced(10.5))
             .rounded(noshape_ui::corner(5.25))
@@ -1922,11 +1917,11 @@ impl VariableStudioView {
                 .flex()
                 .items_center()
                 .justify_center()
-                .bg(pal.panel)
+                .bg(noshape_ui::role::surface_panel())
                 .border_1()
-                .border_color(pal.border_strong)
+                .border_color(noshape_ui::role::border_control())
                 .cursor_pointer()
-                .hover(|d| d.bg(noshape_ui::button_pointed(pal.panel_hover)))
+                .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::state_hover())))
                 .map(noshape_ui::pane_button)
                 .when(noshape_ui::floating(), |d| d.rounded(px(noshape_ui::t().radius.control)))
                 .child(crate::assets::icon("treelist", 20., cx))

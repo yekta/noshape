@@ -130,7 +130,7 @@ impl PartStudioView {
             .h_full()
             .flex()
             .items_center()
-            .map(|d| noshape_ui::cell_editor(d, true, p().accent))
+            .map(|d| noshape_ui::cell_editor(d, true, noshape_ui::role::accent_fill()))
             .map(noshape_ui::cell_fill)
             // An "Input" context: the Part Studio's single-key shortcuts stay quiet on a table's cell.
             .key_context("Input")

@@ -7,7 +7,6 @@
 
 use crate::drawing_color::own_color_menu;
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::input::{Escape, Input, InputEvent, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -156,7 +155,6 @@ impl DrawingEditor {
             return None;
         }
         let d = self.note_color.as_ref()?;
-        let pal = p();
         let (color, mixer, mix, changed) = (d.color, d.mixer, d.mix, d.color != d.orig);
         let swatch = |id: SharedString, c: [u8; 3], cx: &mut Context<Self>| {
             let dark = (c[0] as u32 + c[1] as u32 + c[2] as u32) < 384;
@@ -271,7 +269,7 @@ impl DrawingEditor {
                         cx.stop_propagation();
                     }
                 }))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::drawing_room(d, if noshape_ui::floating() { 224. } else { 220. }, 6.))
                 .map(noshape_ui::drawing_card)
                 .text_color(noshape_ui::role::text_primary())

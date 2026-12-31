@@ -6,7 +6,6 @@
 
 use super::PartStudioView;
 use super::analysis::{Analysis, DRAFT_SIDE1, DRAFT_SIDE2, DRAFT_STEEP, DRAFT_UNDERCUT};
-use crate::theme::p;
 use glam::DVec3;
 use crate::quantity_field::{QuantityEvent, QuantityInput, QuantitySpec};
 use gpui_kit::component::{h_flex, v_flex};
@@ -122,9 +121,8 @@ impl PartStudioView {
         if !matches!(self.ui.analysis, Some(Analysis::Draft { .. })) {
             return None;
         }
-        let pal = p();
         let swatch = |c: [u8; 4], label: &'static str| {
-            h_flex().gap(noshape_ui::room(7.)).child(div().w(noshape_ui::length::slot_lg()).h(noshape_ui::xs(20.)).bg(gpui_kit::Rgba { r: c[0] as f32 / 255.0, g: c[1] as f32 / 255.0, b: c[2] as f32 / 255.0, a: 1.0 })).child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(label))
+            h_flex().gap(noshape_ui::room(7.)).child(div().w(noshape_ui::length::slot_lg()).h(noshape_ui::xs(20.)).bg(gpui_kit::Rgba { r: c[0] as f32 / 255.0, g: c[1] as f32 / 255.0, b: c[2] as f32 / 255.0, a: 1.0 })).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(label))
         };
         Some(
             div()
@@ -157,7 +155,6 @@ impl PartStudioView {
             Some(p3(b.mesh.normals[*best as usize]).normalize_or_zero())
         })?;
         let angle = n.dot(DVec3::from_array(*pull).normalize_or(DVec3::Z)).clamp(-1.0, 1.0).asin().to_degrees();
-        let pal = p();
         Some(
             div()
                 .absolute()
@@ -169,7 +166,7 @@ impl PartStudioView {
                 .border_1()
                 .border_color(noshape_ui::role::border_picked())
                 .text_size(noshape_ui::text_step(12.))
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .map(noshape_ui::pointer_note)
                 .child(format!("{}°", noshape_units::to_fixed(angle, 2)))
                 .into_any_element(),
@@ -196,7 +193,6 @@ impl PartStudioView {
     /// The dialog body.
     pub(super) fn render_draft_body(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.ui.draft.as_ref()?;
-        let pal = p();
         let labeler = self.labeler(cx);
         let field = |idx: u8, caption: &'static str, refs: Vec<Reference>, cx: &mut Context<Self>| {
             let active = d.active == idx;
@@ -211,7 +207,7 @@ impl PartStudioView {
                     let (row, cross) = if noshape_ui::floating() {
                         (crate::os_ui::query_row(id, labeler(r)), crate::os_ui::query_x(cross))
                     } else {
-                        let mark = crate::ui::glyph("ui-clear", 9., crate::theme::p().icon_tertiary);
+                        let mark = crate::ui::glyph("ui-clear", 9., noshape_ui::role::icon_faint());
                         let row = h_flex().id(id).group("drrow").h(noshape_ui::sm(23.)).px(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.)).child(div().flex_1().truncate().child(labeler(r)));
                         (row, cross.opacity(0.).group_hover("drrow", |d| d.opacity(1.)).child(mark))
                     };
@@ -248,11 +244,11 @@ impl PartStudioView {
                 .min_h(noshape_ui::md(28.))
                 .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
-                .border_color(if active { pal.accent } else { noshape_ui::role::border_subtle() })
-                .bg(if active { crate::theme::p().query_active } else { noshape_ui::role::surface_panel() })
+                .border_color(if active { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_subtle() })
+                .bg(if active { noshape_ui::role::surface_query() } else { noshape_ui::role::surface_panel() })
                 .map(|d| noshape_ui::answering(d, active))
                 .cursor_pointer()
-                .child(div().px(noshape_ui::spaced(6.)).when(empty, |d| d.py(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.))).when(!empty, |d| d.pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(10.))).text_color(pal.text_muted).child(caption))
+                .child(div().px(noshape_ui::spaced(6.)).when(empty, |d| d.py(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.))).when(!empty, |d| d.pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(10.))).text_color(noshape_ui::role::text_secondary()).child(caption))
                 .children(rows)
                 .on_click(click)
         };

@@ -103,7 +103,6 @@ pub struct IsoDialog<V> {
 
 /// The dialog (placed by the caller).
 pub fn dialog<V: 'static>(d: IsoDialog<V>, cx: &mut Context<V>) -> AnyElement {
-    let pal = crate::theme::p();
     let floating = noshape_ui::floating();
     let section = |t: &'static str| {
         if floating {
@@ -164,7 +163,7 @@ pub fn dialog<V: 'static>(d: IsoDialog<V>, cx: &mut Context<V>) -> AnyElement {
         .w(noshape_ui::dialog_width(220.))
         .bg(crate::theme::with_alpha(noshape_ui::role::surface_panel(), 0.95))
         .map(noshape_ui::form_edge)
-        .text_color(pal.text)
+        .text_color(noshape_ui::role::text_primary())
         .child(
             noshape_ui::form_header()
                 .child(crate::ui::panel_title(d.key, noshape_ui::form_title(div()).child(d.title)))

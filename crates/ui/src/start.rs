@@ -48,7 +48,7 @@ pub fn start_nav(row: Stateful<Div>, on: bool, label: bool) -> Stateful<Div> {
 }
 
 pub fn start_nav_ink(on: bool) -> gpui_kit::Hsla {
-    paint(if on { s().nav.on_text } else { t().bridge.text })
+    paint(if on { s().nav.on_text } else { t().text.primary })
 }
 
 /// The page's main button. `open` while its menu is: the pressed fill. Classic keeps the look, with its ring, while the
@@ -113,7 +113,7 @@ pub fn start_row(row: Stateful<Div>, on: bool) -> Stateful<Div> {
     let hover = paint(start_cell_hover());
     row.cursor_pointer()
         .text_size(px(r.text))
-        .text_color(paint(t().bridge.text))
+        .text_color(paint(t().text.primary))
         .border_b(px(t().size.border))
         .border_color(paint(r.line))
         .when(on, |d| d.bg(paint(r.on)))
@@ -142,7 +142,7 @@ pub fn start_title<E: Styled>(title: E) -> E {
         let l = &s().panel;
         return title.h(px(l.title_height)).px(px(l.title_side)).flex_none().text_size(px(t().font.size.title)).font_weight(crate::bold()).text_color(paint(t().text.primary));
     }
-    title.text_size(px(s().title)).font_weight(FontWeight(s().title_weight)).text_color(paint(t().bridge.text))
+    title.text_size(px(s().title)).font_weight(FontWeight(s().title_weight)).text_color(paint(t().text.primary))
 }
 
 /// Where the groups' headings start: under the page's title, `own` in Classic.
@@ -152,14 +152,14 @@ pub fn caption_side(own: f32) -> gpui_kit::Pixels {
 
 /// The heading of a group of the page: Folders, Last opened by me.
 pub fn start_caption<E: Styled>(caption: E) -> E {
-    caption.text_size(px(s().caption)).font_weight(FontWeight(t().font.weight.medium)).text_color(paint(t().bridge.text))
+    caption.text_size(px(s().caption)).font_weight(FontWeight(t().font.weight.medium)).text_color(paint(t().text.primary))
 }
 
 /// A folder's tile, or a document's with its picture.
 pub fn start_tile(tile: Stateful<Div>, folder: bool, on: bool, hovered: bool) -> Stateful<Div> {
     let (l, r) = (&s().tile, &s().table);
     let hover = paint(start_cell_hover());
-    let tile = tile.group(START_TILE).rounded(px(if folder { l.folder_radius } else { l.radius })).border(px(t().size.border)).cursor_pointer().text_size(px(r.text)).text_color(paint(t().bridge.text));
+    let tile = tile.group(START_TILE).rounded(px(if folder { l.folder_radius } else { l.radius })).border(px(t().size.border)).cursor_pointer().text_size(px(r.text)).text_color(paint(t().text.primary));
     match (on, folder) {
         (true, _) => tile.bg(paint(r.on)).border_color(paint(r.on)),
         (_, false) => tile.bg(paint(l.fill)).border_color(paint(l.line)).hover(move |d| d.bg(hover)),
@@ -223,7 +223,7 @@ const SPLIT_GROUP: &str = "start-split";
 pub fn start_split_button(target: Stateful<Div>, arrow: impl IntoElement) -> Stateful<Div> {
     let target = target.w(px(26.)).h(px(16.)).flex().justify_center().cursor_pointer();
     if !crate::floating() {
-        return target.items_center().rounded(px(8.)).bg(paint(t().bridge.panel)).shadow_sm().child(arrow);
+        return target.items_center().rounded(px(8.)).bg(paint(t().surface.panel)).shadow_sm().child(arrow);
     }
     let (w, h) = SPLIT_BUTTON;
     let hover = paint(t().state.hover.over(t().surface.raised));
@@ -270,7 +270,7 @@ pub fn start_panel_box(list: Div) -> Div {
 /// What the panel is about.
 pub fn start_panel_name<E: Styled>(name: E) -> E {
     let l = &s().panel;
-    name.text_size(px(l.name)).font_weight(FontWeight(l.name_weight)).text_color(paint(t().bridge.text))
+    name.text_size(px(l.name)).font_weight(FontWeight(l.name_weight)).text_color(paint(t().text.primary))
 }
 
 /// The icon before that name: the document's drawing starts under the panel's title.
@@ -289,5 +289,5 @@ pub fn start_panel_heading<E: Styled>(heading: E) -> E {
 
 pub fn start_panel_value<E: Styled>(value: E) -> E {
     let l = &s().panel;
-    crate::bare_text(value).line_height(px(20.)).text_size(px(l.value)).font_weight(FontWeight(l.value_weight)).text_color(paint(t().bridge.text))
+    crate::bare_text(value).line_height(px(20.)).text_size(px(l.value)).font_weight(FontWeight(l.value_weight)).text_color(paint(t().text.primary))
 }

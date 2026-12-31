@@ -316,7 +316,7 @@ impl DrawingEditor {
         // inspection items before Return to Main.
         if let Some(version) = self.doc.read(cx).session.viewing_version() {
             let hide = crate::version_bar::bar_button("vb-hide-inspection", "Hide inspection items")
-                .when(self.drawing.props.hide_inspection, |d| d.bg(crate::theme::p().panel_active))
+                .when(self.drawing.props.hide_inspection, |d| d.bg(noshape_ui::role::state_pressed()))
                 .child(crate::assets::icon("inspection-hide", 16., cx))
                 .on_click(cx.listener(|e, _: &ClickEvent, _, cx| e.toggle_hide_inspection(cx)))
                 .into_any_element();

@@ -8,7 +8,6 @@
 //! saves the current tab only.
 
 use crate::release_dialog::{numbering_schemes, set_numbering_schemes};
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -126,7 +125,6 @@ impl NumberingPrefsView {
 
 /// A Bootstrap-style select (34 px, caret at the right) with its open list.
 fn select(id: &'static str, value: &str, open: bool, width: f32, options: Vec<Stateful<Div>>, toggle: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Div {
-    let pal = p();
     v_flex()
         .w(px(width))
         .relative()
@@ -140,8 +138,8 @@ fn select(id: &'static str, value: &str, open: bool, width: f32, options: Vec<St
                 .border_color(noshape_ui::role::border_field())
                 .cursor_pointer()
                 .map(|d| noshape_ui::page_select(d, width, open))
-                .child(div().flex_1().when(!noshape_ui::floating(), |d| d.text_size(noshape_ui::text_step(14.))).text_color(pal.text).child(value.to_string()))
-                .child(if noshape_ui::floating() { crate::os_ui::select_arrow().into_any_element() } else { crate::ui::glyph("ui-caret-down", 10., pal.text).into_any_element() })
+                .child(div().flex_1().when(!noshape_ui::floating(), |d| d.text_size(noshape_ui::text_step(14.))).text_color(noshape_ui::role::text_primary()).child(value.to_string()))
+                .child(if noshape_ui::floating() { crate::os_ui::select_arrow().into_any_element() } else { crate::ui::glyph("ui-caret-down", 10., noshape_ui::role::text_primary()).into_any_element() })
                 .on_click(toggle),
         )
         .when(open, |d| d.child(v_flex().border_1().border_color(noshape_ui::role::border_tick_off()).bg(noshape_ui::role::surface_panel()).map(noshape_ui::page_menu).children(options)))
@@ -158,11 +156,10 @@ fn chart_box(w: f32) -> Div {
 
 impl Render for NumberingPrefsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let tab = self.tab;
         let s = scheme(&self.edited, tab).clone();
         let line = noshape_ui::role::text_hint();
-        let bold = |t: &'static str| noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(t);
+        let bold = |t: &'static str| noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child(t);
         // Tabs: Bootstrap nav-tabs (the active one bordered, open at the bottom).
         let tabs = h_flex().items_end().border_b_1().border_color(noshape_ui::role::border_rule()).map(noshape_ui::page_tabs).children(TABS.iter().enumerate().map(|(i, t)| {
             let active = i == tab;
@@ -172,7 +169,7 @@ impl Render for NumberingPrefsView {
                 .py(noshape_ui::room(7.))
                 .mb(noshape_ui::spaced(-1.))
                 .text_size(noshape_ui::text_step(14.))
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .border_1()
                 .rounded_t(noshape_ui::corner(4.))
                 .when(active, |d| d.border_color(noshape_ui::role::border_rule()).bg(noshape_ui::role::surface_panel()))
@@ -244,7 +241,7 @@ impl Render for NumberingPrefsView {
                 .when_some(inp.prefixes.get(r), |d, st| d.child(div().absolute().left(px(x_prefix)).top(px(y - 17.)).child(gpui_kit::base::input::input_frame(chart_box(75.).child(Input::new(st).appearance(false).small())))))
                 .child(hline(x_prefix + 75.0, x_lbracket, y))
                 .child(hline(x_rbracket, x_preview, y))
-                .child(div().absolute().left(px(x_preview)).top(px(y - 17.)).child(chart_box(130.).justify_end().text_color(pal.text_muted).child(s.preview(r))));
+                .child(div().absolute().left(px(x_preview)).top(px(y - 17.)).child(chart_box(130.).justify_end().text_color(noshape_ui::role::text_secondary()).child(s.preview(r))));
         }
         let radio = |id: &'static str, text: &'static str, on: bool| {
             h_flex()
@@ -253,9 +250,9 @@ impl Render for NumberingPrefsView {
                 .h(noshape_ui::item_height(26.))
                 .cursor_pointer()
                 .text_size(noshape_ui::text_step(14.))
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .map(noshape_ui::page_check)
-                .child(noshape_ui::page_radio(on, || div().size(noshape_ui::glyph_step(13.)).rounded(noshape_ui::round()).border_1().border_color(if on { pal.accent } else { noshape_ui::role::border_tick_off() }).flex().items_center().justify_center().when(on, |d| d.child(div().size(noshape_ui::dot(7.)).rounded(noshape_ui::round()).bg(pal.accent)))))
+                .child(noshape_ui::page_radio(on, || div().size(noshape_ui::glyph_step(13.)).rounded(noshape_ui::round()).border_1().border_color(if on { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_tick_off() }).flex().items_center().justify_center().when(on, |d| d.child(div().size(noshape_ui::dot(7.)).rounded(noshape_ui::round()).bg(noshape_ui::role::accent_fill())))))
                 .child(text)
         };
         let prop = self.edited.propagation;
@@ -284,7 +281,7 @@ impl Render for NumberingPrefsView {
         v_flex()
             .w_full()
             .pl(px(inset))
-            .child(h_flex().ml(px(-inset)).h(noshape_ui::item_height(32.)).pl(px(inset)).gap(noshape_ui::after_page_name(6.)).border_b_1().border_color(pal.text).map(noshape_ui::page_section).child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text).map(noshape_ui::page_section_name).child("Numbering scheme settings")).child(crate::ui::help_link("Release management", div()).child(crate::assets::icon("help-gray", 20., cx))))
+            .child(h_flex().ml(px(-inset)).h(noshape_ui::item_height(32.)).pl(px(inset)).gap(noshape_ui::after_page_name(6.)).border_b_1().border_color(noshape_ui::role::text_primary()).map(noshape_ui::page_section).child(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_section_name).child("Numbering scheme settings")).child(crate::ui::help_link("Release management", div()).child(crate::assets::icon("help-gray", 20., cx))))
             .child(div().pt(noshape_ui::room(10.)).when(noshape_ui::floating(), |d| d.mx(px(-noshape_ui::t().space.sm))).child(tabs))
             .child(
                 v_flex()
@@ -318,7 +315,7 @@ impl Render for NumberingPrefsView {
                                     cx.notify();
                                 }),
                             ))
-                            .child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(prop_note))
+                            .child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(prop_note))
                     })
                     .child(
                         h_flex().pt(noshape_ui::room(12.)).child(

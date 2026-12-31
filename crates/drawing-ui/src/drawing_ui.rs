@@ -2,7 +2,7 @@
 //! (note text, title block, scales, labels). Export: `drawing_export`.
 
 use crate::drawing_view::*;
-use crate::theme::{p, with_alpha as theme_with_alpha};
+use crate::theme::with_alpha as theme_with_alpha;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Escape, Input, InputEvent, InputState, TextareaState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
@@ -15,7 +15,6 @@ pub use noshape_ops::drawing::parse_scale;
 
 impl DrawingEditor {
     pub fn render_status(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         // Live has no tool hints (behaviours "qa (2026-10-28, P3) drawing tool
         // hints: none in live", qa DWG-TOOL-HINTS-PREVIEW): the tools show a
         // preview at the cursor instead.
@@ -52,9 +51,9 @@ impl DrawingEditor {
                 .px(noshape_ui::spaced(6.))
                 .py(noshape_ui::spaced(2.))
                 .rounded(px(noshape_ui::t().radius.control))
-                .bg(theme_with_alpha(pal.panel, 0.85))
+                .bg(theme_with_alpha(noshape_ui::role::surface_panel(), 0.85))
                 .text_size(noshape_ui::text_step(12.))
-                .text_color(pal.text_muted)
+                .text_color(noshape_ui::role::text_secondary())
                 .children(parts)
         });
         div().absolute().inset_0().children(bubble).children(quiet).into_any_element()
@@ -66,7 +65,6 @@ impl DrawingEditor {
         if matches!(self.panel, Some(Panel::Note { .. })) || self.cell_inplace_box().is_some() {
             return self.render_note_panel(cx);
         }
-        let pal = p();
         // Broken-out section before its profile closes (live 12604).
         if self.panel.is_none() && matches!(self.tool, Tool::BrokenOut { done: false, .. }) {
             return Some(self.render_broken_out_start(cx));
@@ -87,7 +85,7 @@ impl DrawingEditor {
                 "Title block (fields like {part.name}, {sheet.scale} allowed)",
                 inputs
                     .iter()
-                    .map(|(k, st)| h_flex().gap(noshape_ui::room(7.)).child(div().w(noshape_ui::text_width(90.)).text_size(noshape_ui::text_step(10.5)).text_color(pal.text_muted).child(k.clone())).child(Input::new(st).xsmall().w(noshape_ui::length::field_wide()).map(noshape_ui::kit_field)).into_any_element())
+                    .map(|(k, st)| h_flex().gap(noshape_ui::room(7.)).child(div().w(noshape_ui::text_width(90.)).text_size(noshape_ui::text_step(10.5)).text_color(noshape_ui::role::text_secondary()).child(k.clone())).child(Input::new(st).xsmall().w(noshape_ui::length::field_wide()).map(noshape_ui::kit_field)).into_any_element())
                     .collect(),
             ),
         };
@@ -119,14 +117,14 @@ impl DrawingEditor {
                 .p(noshape_ui::room(10.5))
                 .joined()
                 .gap(noshape_ui::room(7.))
-                .bg(pal.panel_raised)
+                .bg(noshape_ui::role::surface_raised())
                 .border_1()
-                .border_color(pal.border_strong)
+                .border_color(noshape_ui::role::border_control())
                 .rounded(noshape_ui::corner(5.25))
                 .shadow(noshape_ui::menu_shadow())
                 .map(noshape_ui::page_dialog)
                 .text_size(noshape_ui::text_step(12.25))
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -157,7 +155,6 @@ impl DrawingEditor {
     /// The floating "Note" ✓ ✕ panel just above the note (live drawing/225)
     /// or the table cell (live 741) edited in place.
     fn render_note_panel(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let pal = p();
         let (b, above) = match self.cell_inplace_box() {
             Some(b) => (b, 0.0),
             None => (self.note_inplace_box(cx)?, 27.0),
@@ -192,7 +189,7 @@ impl DrawingEditor {
                 .when_some(bottom, |d, y| d.bottom(px(y)))
                 // Live: 394 px (dom/drawing-note-edit-dialog.txt).
                 .w(px(width))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(noshape_ui::drawing_card)
                 .text_color(noshape_ui::role::text_primary())
                 .capture_any_mouse_down(cx.listener(|this, _: &MouseDownEvent, window, cx| this.note_color_press_outside(window, cx)))

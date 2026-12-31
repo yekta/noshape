@@ -4,7 +4,7 @@
 //! panel's setup and draw [`panel`] and [`frame`] in their graphics area.
 
 use crate::doc_model::{DocEvent, DocModel};
-use crate::theme::{p, with_alpha};
+use crate::theme::with_alpha;
 use crate::viewport::Viewport;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -51,7 +51,6 @@ impl PrintPanel {
 /// The flyout (live dom/print-setup: 220 × 132 at the graphics area's top left, as a feature dialog): "Print setup"
 /// and ✕, the Paper and Orientation selects, Print and Download image, ?.
 pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Action, &mut Window, &mut Context<V>)) -> AnyElement {
-    let pal = p();
     let act = |a: Action| {
         let v = view.clone();
         move |_: &ClickEvent, w: &mut Window, cx: &mut App| v.update(cx, |this, cx| on(this, a, w, cx))
@@ -77,9 +76,9 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
             .bg(noshape_ui::role::surface_panel())
             .map(noshape_ui::pane_button)
             .text_size(noshape_ui::typed_size(11.))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .cursor_pointer()
-            .hover(|d| d.bg(noshape_ui::button_pointed(pal.panel_hover)))
+            .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::state_hover())))
             .child(label)
     };
     // (Esc: the studio's Cancel closes the panel first.)
@@ -92,7 +91,7 @@ pub fn panel<V: 'static>(state: &PrintPanel, view: &Entity<V>, on: fn(&mut V, Ac
         .h(px(noshape_ui::t().print.tall))
         .bg(with_alpha(noshape_ui::role::surface_panel(), 0.95))
         .map(noshape_ui::page_flyout)
-        .text_color(pal.text)
+        .text_color(noshape_ui::role::text_primary())
         .child(
             h_flex()
                 .h(noshape_ui::md(29.))

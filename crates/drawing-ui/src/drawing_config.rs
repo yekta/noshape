@@ -6,7 +6,6 @@
 
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
-use crate::theme::p;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputState};
@@ -255,7 +254,6 @@ impl DrawingEditor {
         };
         let pair = self.config_button_pair("change-config-last".into(), "change-config-menu".into(), set, cx);
         let d = self.change_config.as_ref()?;
-        let pal = p();
         let ink = noshape_ui::role::text_primary();
         let grey = noshape_ui::role::text_unit();
         let ed = cx.entity();
@@ -361,7 +359,7 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .map(|d| noshape_ui::padded(d, 260., 10.))
                 .pb(noshape_ui::spaced(8.))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .text_size(noshape_ui::text_step(12.))
@@ -391,7 +389,7 @@ impl DrawingEditor {
                         .mt(noshape_ui::spaced(8.))
                         .w(noshape_ui::text_width(96.))
                         .items_center()
-                        .child(div().size(noshape_ui::length::picture_part()).border_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::page_frame).bg(pal.panel).child(crate::ui::glyph(if assembly { "assembly" } else { "part" }, 40., grey)).flex().items_center().justify_center())
+                        .child(div().size(noshape_ui::length::picture_part()).border_1().border_color(noshape_ui::role::border_divider()).map(noshape_ui::page_frame).bg(noshape_ui::role::surface_panel()).child(crate::ui::glyph(if assembly { "assembly" } else { "part" }, 40., grey)).flex().items_center().justify_center())
                         .child(div().pt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(11.)).child(crate::ui::user_text(part))),
                 )
                 .into_any_element(),

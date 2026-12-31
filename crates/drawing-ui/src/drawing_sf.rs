@@ -5,7 +5,6 @@
 
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
-use crate::theme::p;
 use gpui_kit::component::button::Button;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
@@ -59,7 +58,6 @@ impl DrawingEditor {
 
     pub fn sf_panel_rows(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let ed = cx.entity();
-        let pal = p();
         let Some(Panel::SurfaceFinish { input, spec, left, right, .. }) = &self.panel else { return Vec::new() };
         let (kind, all_around, parens, lay) = (spec.kind, spec.all_around, spec.parens, spec.lay);
         let types: Vec<MenuEntry> = SfKind::ALL
@@ -105,7 +103,7 @@ impl DrawingEditor {
         };
         let ed2 = ed.clone();
         let picker = Button::new("dr-sf-type").label(kind.name()).small().map(noshape_ui::outlined).dropdown_caret(true).os_dropdown_menu("dr-sf-type-dd", false, move |m, w, cx| fill_os_menu(m, &types, &ed, w, cx));
-        let name = div().text_size(noshape_ui::text_step(10.5)).text_color(pal.text_muted).child("Type");
+        let name = div().text_size(noshape_ui::text_step(10.5)).text_color(noshape_ui::role::text_secondary()).child("Type");
         // Live: no All around for the ISO types.
         let around = (!kind.iso()).then(|| check("dr-sf-around", "All around", all_around, |s, v| s.all_around = v, cx));
         let brackets = check("dr-sf-parens", "( )", parens, |s, v| s.parens = v, cx);
@@ -120,7 +118,7 @@ impl DrawingEditor {
             .gap(noshape_ui::room(7.))
             .items_center()
             .child(v_flex().gap(noshape_ui::room(3.5)).children(left.iter().map(cell)))
-            .child(div().text_size(noshape_ui::text_step(40.)).text_color(pal.text).child("√"))
+            .child(div().text_size(noshape_ui::text_step(40.)).text_color(noshape_ui::role::text_primary()).child("√"))
             .child(v_flex().gap(noshape_ui::room(3.5)).child(cell(input)).children(right.iter().map(cell)));
         let bottom = h_flex()
             .gap(noshape_ui::room(7.))

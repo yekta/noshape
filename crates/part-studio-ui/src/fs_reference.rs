@@ -6,7 +6,6 @@
 
 use crate::feature_dialog::{DialogEvent, FeatureDialog};
 use crate::select_item::{PanelMode, PanelSetup, SelectItemEvent, SelectItemPanel};
-use crate::theme::p;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -190,7 +189,6 @@ impl FeatureDialog {
     }
 
     pub fn render_reference_field(&mut self, label: &'static str, path: &str, kind: ReferenceKind, value: &str, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let (icon, placeholder) = texts(kind);
         let open = self.ref_picker.as_ref().is_some_and(|r| r.path == path);
         // A Part Studio that is gone reads "Missing Part Studio" (live "qa5
@@ -232,7 +230,7 @@ impl FeatureDialog {
                     .gap(noshape_ui::between(4.))
                     .rounded(px(noshape_ui::t().radius.small))
                     .border_1()
-                    .border_color(if error.is_some() { pal.error } else { if open { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_divider() } })
+                    .border_color(if error.is_some() { noshape_ui::role::form_error() } else { if open { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_divider() } })
                     .map(noshape_ui::choice_box)
                     .when(error.is_some(), |d| d.bg(noshape_ui::role::danger_soft()))
                     .cursor_pointer()
@@ -245,7 +243,7 @@ impl FeatureDialog {
                             .truncate()
                             .text_size(noshape_ui::text_step(14.))
                             .line_height(noshape_ui::text_line(21.))
-                            .text_color(if error.is_some() { pal.text_invalid } else { pal.text })
+                            .text_color(if error.is_some() { noshape_ui::role::danger_text() } else { noshape_ui::role::text_primary() })
                             .when(empty, |d| d.opacity(noshape_ui::muted(0.6)))
                             .when(open, |d| d.font_weight(noshape_ui::medium()))
                             // Live's runner clicks the empty field by its text (der46-derived-edit-source s10:

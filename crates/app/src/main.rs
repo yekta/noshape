@@ -165,7 +165,6 @@ pub(crate) fn apply_kit_theme(cx: &mut App) {
 }
 
 fn fill_kit_theme(cx: &mut App) {
-    let pal = theme::p();
     // Onshape (live dom/caret-inputs.json): `input::placeholder { font-style:
     // italic; font-weight: 300 }` in `rgb(102, 102, 102)`.
     cx.set_global(gpui_kit::base::input::PlaceholderStyle { italic: true, weight: Some(noshape_ui::light()), color: Some(noshape_ui::role::text_secondary().into()) });
@@ -195,10 +194,10 @@ fn fill_kit_theme(cx: &mut App) {
         t.check = noshape_ui::floating().then(noshape_ui::library_check);
         t.shadow = false;
         t.floating = noshape_ui::floating();
-        t.background = pal.app_bg.into();
-        t.foreground = pal.text.into();
-        t.border = pal.border.into();
-        t.window_border = pal.border_strong.into();
+        t.background = noshape_ui::role::surface_app().into();
+        t.foreground = noshape_ui::role::text_primary().into();
+        t.border = noshape_ui::role::border_subtle().into();
+        t.window_border = noshape_ui::role::border_control().into();
         // Primary buttons stay #1651b0 in dark (live dk-910/920: Create,
         // Share, Try Professional).
         let action = &noshape_ui::t().action;
@@ -211,43 +210,43 @@ fn fill_kit_theme(cx: &mut App) {
         t.button_primary_hover = hover;
         t.button_primary_active = pressed;
         t.button_primary_foreground = text;
-        t.secondary = pal.panel.into();
-        t.secondary_hover = pal.panel_hover.into();
-        t.secondary_active = pal.panel_active.into();
-        t.secondary_foreground = pal.text.into();
-        t.button = pal.panel.into();
-        t.button_hover = pal.panel_hover.into();
-        t.button_active = pal.panel_active.into();
-        t.button_foreground = pal.text.into();
-        t.popover = pal.panel_raised.into();
-        t.popover_foreground = pal.text.into();
-        t.muted = pal.panel_hover.into();
-        t.muted_foreground = pal.text_muted.into();
-        t.input = pal.field_outline.into();
-        t.ring = pal.focus.into();
-        t.caret = pal.text.into();
-        t.title_bar = pal.panel_inactive.into();
-        t.title_bar_border = pal.border.into();
-        t.accent = noshape_ui::menu_hover(pal.panel_hover.into());
-        t.accent_foreground = pal.text.into();
-        t.list_hover = pal.row_hover.into();
-        t.list_active = pal.accent_soft.into();
-        t.list_active_border = pal.accent_soft.into();
-        t.tab_bar = pal.tab_bar.into();
-        t.tab = pal.tab_inactive.into();
-        t.tab_active = pal.panel.into();
-        t.tab_foreground = pal.text_muted.into();
-        t.tab_active_foreground = pal.text.into();
-        t.danger = pal.error.into();
-        t.success = pal.success.into();
-        t.warning = pal.warning.into();
-        t.info = pal.info.into();
+        t.secondary = noshape_ui::role::surface_panel().into();
+        t.secondary_hover = noshape_ui::role::state_hover().into();
+        t.secondary_active = noshape_ui::role::state_pressed().into();
+        t.secondary_foreground = noshape_ui::role::text_primary().into();
+        t.button = noshape_ui::role::surface_panel().into();
+        t.button_hover = noshape_ui::role::state_hover().into();
+        t.button_active = noshape_ui::role::state_pressed().into();
+        t.button_foreground = noshape_ui::role::text_primary().into();
+        t.popover = noshape_ui::role::surface_raised().into();
+        t.popover_foreground = noshape_ui::role::text_primary().into();
+        t.muted = noshape_ui::role::state_hover().into();
+        t.muted_foreground = noshape_ui::role::text_secondary().into();
+        t.input = noshape_ui::role::border_control().into();
+        t.ring = noshape_ui::role::border_focus().into();
+        t.caret = noshape_ui::role::text_primary().into();
+        t.title_bar = noshape_ui::role::surface_title_bar().into();
+        t.title_bar_border = noshape_ui::role::border_subtle().into();
+        t.accent = noshape_ui::menu_hover(noshape_ui::role::state_hover().into());
+        t.accent_foreground = noshape_ui::role::text_primary().into();
+        t.list_hover = noshape_ui::role::row_hover().into();
+        t.list_active = noshape_ui::role::state_selected().into();
+        t.list_active_border = noshape_ui::role::state_selected().into();
+        t.tab_bar = noshape_ui::role::surface_tab_bar().into();
+        t.tab = noshape_ui::role::surface_tab().into();
+        t.tab_active = noshape_ui::role::surface_panel().into();
+        t.tab_foreground = noshape_ui::role::text_secondary().into();
+        t.tab_active_foreground = noshape_ui::role::text_primary().into();
+        t.danger = noshape_ui::role::form_error().into();
+        t.success = noshape_ui::role::success_fill().into();
+        t.warning = noshape_ui::role::warning_fill().into();
+        t.info = noshape_ui::role::info_fill().into();
         t.link = noshape_ui::role::text_action().into();
         t.scrollbar_thumb = noshape_ui::paint(typing.thumb);
         t.scrollbar_thumb_hover = noshape_ui::paint(typing.thumb_hover);
         t.selection = noshape_ui::role::accent_outline().into();
         [t.slider_bar, t.slider_thumb] = [look.form.foot.track_on, look.form.foot.knob].map(noshape_ui::paint);
-        t.overlay = pal.modal_backdrop.into();
+        t.overlay = noshape_ui::role::surface_backdrop().into();
         let mut code = (*t.highlight_theme).clone();
         code.style.editor_gutter_background = Some(noshape_ui::paint(typing.gutter));
         code.style.editor_active_line = Some(noshape_ui::paint(typing.line));

@@ -3,7 +3,6 @@
 //! software renderer, little memory or disk). Memory and disk are read off the UI thread, with a timeout (a network
 //! home can hang).
 
-use crate::theme::p;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -87,7 +86,6 @@ pub fn open(window: &mut Window, cx: &mut App) {
 
 impl Render for SystemCheckPage {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let row = |k: &'static str, v: String, warn: Option<&'static str>, cx: &App| {
             h_flex()
                 .map(|d| if noshape_ui::floating() { d } else { d.min_h(noshape_ui::item_height(30.)) })
@@ -96,7 +94,7 @@ impl Render for SystemCheckPage {
                 .text_size(noshape_ui::text_step(14.))
                 .line_height(noshape_ui::text_line(21.))
                 .child(div().w(noshape_ui::text_width(150.)).flex_none().font_weight(noshape_ui::semibold()).child(k))
-                .child(v_flex().flex_1().min_w_0().child(v).children(warn.map(|w| h_flex().items_start().gap(px(noshape_ui::icon_gap(6.))).text_color(pal.text_muted).child(div().flex_none().pt(noshape_ui::room(2.)).child(crate::assets::icon("warning", 16., cx))).child(div().flex_1().min_w_0().child(w)))))
+                .child(v_flex().flex_1().min_w_0().child(v).children(warn.map(|w| h_flex().items_start().gap(px(noshape_ui::icon_gap(6.))).text_color(noshape_ui::role::text_secondary()).child(div().flex_none().pt(noshape_ui::room(2.)).child(crate::assets::icon("warning", 16., cx))).child(div().flex_1().min_w_0().child(w)))))
         };
         let gib = |b: u64| format!("{:.1} GB", b as f64 / GB as f64);
         let software = self.adapter.as_deref().is_some_and(si::is_software_adapter);
@@ -126,7 +124,7 @@ impl Render for SystemCheckPage {
             .size_full()
             .bg(noshape_ui::role::surface_panel())
             .map(noshape_ui::page_ground)
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .child(crate::files::small_window_bar("System check", cx))
             .child(
                 div().id("system-check").flex_1().min_h_0().map(noshape_ui::page_alone).overflow_y_scroll().child(

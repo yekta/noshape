@@ -12,7 +12,6 @@
 
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputState, Textarea, TextareaState};
 use gpui_kit::component::radio::Radio;
@@ -285,7 +284,6 @@ impl DrawingEditor {
 
     pub fn render_weld_dlg(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.weld_dlg.as_ref()?;
-        let pal = p();
         let s = d.spec.clone();
         let inputs = d.inputs.clone();
         let reference = d.reference.clone();
@@ -510,7 +508,7 @@ impl DrawingEditor {
             .top(px(DIALOG_TOP))
             .left(px(0.))
             .map(|d| noshape_ui::drawing_room(d, WIDTH, 6.))
-            .bg(pal.dialog_bg)
+            .bg(noshape_ui::role::form_fill())
             .map(noshape_ui::drawing_card)
             .text_color(ink)
             .text_size(noshape_ui::text_step(12.))

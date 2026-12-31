@@ -6,7 +6,6 @@
 //! closes. The `#` matching is [`noshape_units::complete`]; this is the
 //! word matching, the shared UI state and the list.
 
-use crate::theme::p;
 use gpui_kit::component::input::InputState;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -363,7 +362,6 @@ impl VarCompletion {
     /// selected row #b2ddf6. Live ac-menu: no padding and no shadow; the rows fill the 1 px border, the first and last
     /// rounded with its inner curve (Chrome clips them to the 5.25 px radius).
     fn list(&self, variables: &BTreeMap<String, noshape_units::Quantity>, units: &noshape_units::UnitPrefs, on_pick: impl Fn(usize, &mut Window, &mut App) + 'static, corner: Anchor) -> AnyElement {
-        let pal = p();
         let last = self.rows().saturating_sub(1);
         let highlighted = self.highlighted();
         let (text, faint, active) = (noshape_ui::role::text_primary(), noshape_ui::role::text_secondary(), noshape_ui::role::accent_outline());
@@ -381,7 +379,7 @@ impl VarCompletion {
                 .when(i == last, |d| d.rounded_b(px(MENU_RADIUS - 1.)))
                 .when(Some(i) == highlighted, |d| d.bg(active))
                 .map(noshape_ui::menu_row)
-                .when(Some(i) != highlighted, |d| d.hover(|d| d.bg(pal.row_hover)))
+                .when(Some(i) != highlighted, |d| d.hover(|d| d.bg(noshape_ui::role::row_hover())))
                 .cursor_pointer()
                 .text_size(noshape_ui::text_step(14.))
                 .text_color(text)

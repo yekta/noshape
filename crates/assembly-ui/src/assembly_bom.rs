@@ -421,11 +421,10 @@ impl AssemblyView {
 
     /// The docked BOM Table pane.
     pub(super) fn render_bom_panel(&mut self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let border = noshape_ui::rule(noshape_ui::role::border_control());
         // Header, toolbar strip and Item column: `#eaeaea`, dark `#555`
         // (live dark/dk-942).
-        let head_bg = pal.table_header;
+        let head_bg = noshape_ui::role::surface_table_head();
         let s = self.bom_settings(cx);
         let lines = self.bom_lines(cx);
         let view = cx.entity();
@@ -632,9 +631,9 @@ impl AssemblyView {
                     .when(frozen, |d| d.bg(if related || selected.is_some_and(|(sr, _)| sr == r) { noshape_ui::chosen(noshape_ui::role::border_subtle()) } else { head_bg.into() }).font_weight(noshape_ui::bold()))
                     .when(!frozen && !can_edit, |d| d.bg(noshape_ui::role::surface_quiet()))
                     // Editable cells: white, dark `#1c1c1c` (live dark/dk-942).
-                    .when(!frozen && can_edit, |d| d.bg(pal.bg_senary))
+                    .when(!frozen && can_edit, |d| d.bg(noshape_ui::role::surface_cell()))
                     .when(missing, |d| d.bg(noshape_ui::role::danger_soft()))
-                    .when(chosen_row, |d| d.bg(noshape_ui::chosen(pal.accent_soft)))
+                    .when(chosen_row, |d| d.bg(noshape_ui::chosen(noshape_ui::role::state_selected())))
                     .when(line.top_level, |d| d.font_weight(noshape_ui::bold()))
                     .when(is_sel, |d| noshape_ui::cell_frame(d, |d| d.border(noshape_ui::strong_line()).border_color(noshape_ui::role::accent_fill())));
                 if let Some((_, _, st)) = editing.as_ref().filter(|(er, ec, _)| *er == r && ec == c) {
@@ -775,7 +774,7 @@ impl AssemblyView {
                         .border_color(noshape_ui::role::accent_fill())
                         .text_size(noshape_ui::text_step(13.33))
                         .font_weight(noshape_ui::medium())
-                        .text_color(pal.emphasis)
+                        .text_color(noshape_ui::role::text_emphasis())
                         .map(noshape_ui::boxed_pane_name)
                         .child("Bill of materials"),
                 ),
@@ -795,7 +794,7 @@ impl AssemblyView {
                     .child(div().flex_1())
                     .child(div().pr(px(noshape_ui::side_room(10.))).child(crate::ui::help_mark("Bill of materials", noshape_ui::role::icon_help_faint()))),
             )
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .into_any_element()
     }
 }

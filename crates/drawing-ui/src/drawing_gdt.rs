@@ -10,7 +10,6 @@
 
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::{Disableable as _, Selectable as _, Sizable as _, h_flex, v_flex};
@@ -317,7 +316,6 @@ impl DrawingEditor {
         let d = self.gdt_dlg.as_ref()?;
         // (The panel's texts in reading order for the ui-parity runner, as live's recorder reads them: live 2146.)
         crate::ui_script::note_dialog(|| serde_json::json!({ "kind": "drawing-panel", "title": "Geometric tolerance", "text": ["Geometric tolerance", "Prefix", "Type", "Tolerance", "Datums", "Suffix", "+"] }));
-        let pal = p();
         let ink = noshape_ui::role::text_primary();
         let ed = cx.entity();
         let focus = d.focus;
@@ -508,7 +506,7 @@ impl DrawingEditor {
                 .relative()
                 .h(noshape_ui::md(28.))
                 .border_b_1()
-                .border_color(noshape_ui::hover_line(if focus == (usize::MAX, which) { pal.accent } else { ink }, noshape_ui::role::text_hint()))
+                .border_color(noshape_ui::hover_line(if focus == (usize::MAX, which) { noshape_ui::role::accent_fill() } else { ink }, noshape_ui::role::text_hint()))
                 .map(noshape_ui::input_box)
                 .map(noshape_ui::field_middle)
                 .text_size(noshape_ui::text_step(14.))
@@ -534,7 +532,7 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 .map(|d| noshape_ui::drawing_room(d, 726., 9.))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .text_size(noshape_ui::text_step(12.))

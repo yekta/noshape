@@ -8,7 +8,6 @@
 
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputState, InputToken};
 use gpui_kit::component::{Selectable as _, Sizable as _, h_flex, v_flex};
@@ -283,7 +282,6 @@ impl DrawingEditor {
             let fields = serde_json::json!([{ "label": "Border shape", "kind": "select", "value": d.style.border.name() }, { "label": "Border size", "kind": "select", "value": size }]);
             crate::drawing_panels::panel_text(serde_json::json!({ "kind": "drawing-panel", "title": "Callout", "fields": fields }), lines)
         });
-        let pal = p();
         let ink = noshape_ui::role::text_primary();
         let inputs = d.inputs.clone();
         let style = d.style.clone();
@@ -382,7 +380,7 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 .w(px(box_width() + 2. * noshape_ui::side_room(4.)))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .text_size(noshape_ui::text_step(12.))
@@ -524,7 +522,6 @@ impl DrawingEditor {
 
     pub fn render_stack_dlg(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.stack_dlg.as_ref()?;
-        let pal = p();
         let ink = noshape_ui::role::text_primary();
         let anchor = self.current_sheet().annotations.iter().find(|a| a.id == d.id).and_then(|a| {
             // Its reference, else the part stored when it was placed on an edge.
@@ -539,15 +536,15 @@ impl DrawingEditor {
             .mx(noshape_ui::spaced(4.))
             .p(noshape_ui::spaced(4.))
             .border_1()
-            .border_color(pal.accent)
+            .border_color(noshape_ui::role::accent_fill())
             .bg(noshape_ui::role::drawing_picked()).map(|d| noshape_ui::pane_picks(d, true))
-            .child(h_flex().child(div().flex_1().text_size(noshape_ui::text_step(10.)).text_color(pal.text_muted).child("Stacked instances")).child(
+            .child(h_flex().child(div().flex_1().text_size(noshape_ui::text_step(10.)).text_color(noshape_ui::role::text_secondary()).child("Stacked instances")).child(
                 // Live request 1682: ⇅ ("Reorder items") switches the list to
                 // reorder mode, DONE back.
                 div()
                     .id("stack-reorder")
                     .text_size(noshape_ui::text_step(11.))
-                    .text_color(if d.reorder { pal.accent } else { pal.text_muted })
+                    .text_color(if d.reorder { noshape_ui::role::accent_fill() } else { noshape_ui::role::text_secondary() })
                     .cursor_pointer()
                     .map(noshape_ui::word_button)
                     .child(if d.reorder { "DONE" } else { "⇅" })
@@ -577,11 +574,11 @@ impl DrawingEditor {
                         }
                         cx.notify();
                     }))
-                    .child(div().text_color(pal.text_muted).child("≡"))
+                    .child(div().text_color(noshape_ui::role::text_secondary()).child("≡"))
                     .child(div().flex_1().text_size(noshape_ui::text_step(12.)).child(crate::ui::user_text(name.clone())))
             } else {
                 row.child(div().flex_1().text_size(noshape_ui::text_step(12.)).child(crate::ui::user_text(name.clone()))).child(
-                    div().id(("stack-x", i)).px(noshape_ui::spaced(4.)).cursor_pointer().text_color(pal.text_muted).map(|d| noshape_ui::take_out(d, px(0.))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    div().id(("stack-x", i)).px(noshape_ui::spaced(4.)).cursor_pointer().text_color(noshape_ui::role::text_secondary()).map(|d| noshape_ui::take_out(d, px(0.))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if let Some(d) = &mut this.stack_dlg
                             && i < d.picks.len()
                         {
@@ -611,7 +608,7 @@ impl DrawingEditor {
                 .pb(px(noshape_ui::side_room(4.)))
                 .joined()
                 .gap(noshape_ui::between(4.))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(noshape_ui::drawing_card)
                 .text_color(ink)
                 .text_size(noshape_ui::text_step(12.))

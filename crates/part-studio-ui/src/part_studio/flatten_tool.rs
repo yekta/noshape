@@ -6,7 +6,6 @@
 
 use super::PartStudioView;
 use crate::export_store::{Written, file_name, say_exported, say_written};
-use crate::theme::p;
 use glam::{DVec2, DVec3};
 use crate::quantity_field::{QuantityEvent, QuantityInput, QuantitySpec};
 use crate::os_menu::OsMenuItem;
@@ -300,7 +299,6 @@ impl PartStudioView {
     /// The Flatten surfaces dialog body.
     pub(super) fn render_flatten_body(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let s = self.ui.flatten.as_ref()?;
-        let pal = p();
         let labeler = self.labeler(cx);
         let field = |idx: u8, caption: &'static str, refs: Vec<Reference>, cx: &mut Context<Self>| {
             let active = s.active == idx;
@@ -315,7 +313,7 @@ impl PartStudioView {
                     let (row, cross) = if noshape_ui::floating() {
                         (crate::os_ui::query_row(id, labeler(r)), crate::os_ui::query_x(cross))
                     } else {
-                        let mark = crate::ui::glyph("ui-clear", 9., crate::theme::p().icon_tertiary);
+                        let mark = crate::ui::glyph("ui-clear", 9., noshape_ui::role::icon_faint());
                         let row = h_flex().id(id).group("flrow").h(noshape_ui::sm(23.)).px(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).child(div().flex_1().truncate().child(labeler(r)));
                         (row, cross.opacity(0.).group_hover("flrow", |d| d.opacity(1.)).child(mark))
                     };
@@ -356,11 +354,11 @@ impl PartStudioView {
                 .min_h(noshape_ui::md(28.))
                 .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
-                .border_color(if active { pal.accent } else { noshape_ui::role::border_subtle() })
-                .bg(if active { crate::theme::p().query_active } else { noshape_ui::role::surface_panel() })
+                .border_color(if active { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_subtle() })
+                .bg(if active { noshape_ui::role::surface_query() } else { noshape_ui::role::surface_panel() })
                 .map(|d| noshape_ui::answering(d, active))
                 .cursor_pointer()
-                .child(div().px(noshape_ui::spaced(6.)).when(empty, |d| d.py(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.))).when(!empty, |d| d.pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(10.))).text_color(pal.text_muted).child(caption))
+                .child(div().px(noshape_ui::spaced(6.)).when(empty, |d| d.py(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.))).when(!empty, |d| d.pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(10.))).text_color(noshape_ui::role::text_secondary()).child(caption))
                 .children(rows)
                 .on_click(click)
         };

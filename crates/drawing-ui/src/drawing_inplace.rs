@@ -279,7 +279,7 @@ impl DrawingEditor {
                 .left(px(p[0] as f32 + 18.0))
                 .top(px(p[1] as f32 - 34.0))
                 .px(noshape_ui::spaced(2.))
-                .bg(crate::theme::light().panel)
+                .bg(gpui_kit::with_light_colors(noshape_ui::role::surface_panel))
                 .border(noshape_ui::strong_line())
                 .border_color(noshape_ui::role::drawing_angle_line())
                 // Live 235: 14 px, no space before "deg".

@@ -7,7 +7,6 @@
 
 use crate::os_ui::{self as os, OsDropdownExt as _};
 use crate::release_settings::{release_settings, set_release_settings};
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{Disableable as _, WindowExt as _, h_flex, v_flex};
@@ -80,7 +79,7 @@ fn column_box(name: &str, caps: bool) -> Div {
         .border_color(noshape_ui::role::text_primary())
         .text_size(noshape_ui::text_step(14.))
         .font_weight(noshape_ui::semibold())
-        .text_color(p().text)
+        .text_color(noshape_ui::role::text_primary())
         .when(noshape_ui::floating(), |d| {
             let t = noshape_ui::t();
             d.gap(px(t.space.xs)).bg(noshape_ui::paint(t.surface.control)).border_0().rounded(px(t.radius.control)).font_weight(noshape_ui::medium())
@@ -111,11 +110,10 @@ fn edit_look(button: Button) -> Button {
 /// (?) hint, then the list (Name | Columns) with the template's row and
 /// its [Edit] button. `on_saved` gets the template the editor saved.
 pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyElement {
-    let pal = p();
     let label = h_flex()
         .when(!noshape_ui::floating(), |d| d.items_end())
         .gap(noshape_ui::room(4.))
-        .child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Revision table template"))
+        .child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("Revision table template"))
         .child(div().id("rt-template-help").child(crate::assets::icon("help-gray", 20., cx)).tooltip(crate::ui::tooltip("Edit the template for the revision table in a Drawing.")));
     // Bootstrap row: col-3 | col-7 | col-1 of the 1000 px list, 20 px in.
     let (name_w, cols_w) = (240., 560.);
@@ -127,7 +125,7 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
         .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
         .text_size(noshape_ui::text_step(14.))
         .font_weight(noshape_ui::bold())
-        .text_color(pal.text)
+        .text_color(noshape_ui::role::text_primary())
         .child(div().w(px(name_w)).child("Name"))
         .child(div().w(px(cols_w)).child("Columns"));
     let template = t.clone();
@@ -136,7 +134,7 @@ pub fn template_list(t: &RevisionTemplate, on_saved: OnSaved, cx: &App) -> AnyEl
         .py(noshape_ui::room(8.))
         .px(px(side))
         .text_size(noshape_ui::text_step(14.))
-        .text_color(pal.text)
+        .text_color(noshape_ui::role::text_primary())
         .child(div().w(px(name_w)).pr(noshape_ui::room(15.)).min_w_0().truncate().child(crate::ui::user_text(t.name.clone())))
         .child(div().map(|d| if noshape_ui::floating() { d.min_w(px(cols_w)) } else { d.w(px(cols_w)) }).overflow_hidden().child(columns_strip(t)))
         .child(
@@ -199,7 +197,6 @@ impl TemplateEditor {
 
 impl Render for TemplateEditor {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let current = self.template(cx);
         let name = self.name.read(cx).value().to_string();
         let name_ok = !name.trim().is_empty();
@@ -211,14 +208,14 @@ impl Render for TemplateEditor {
         } else if !name_ok {
             div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child("Valid template name is required.").into_any_element()
         } else {
-            div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(format!("{} characters remaining", NAME_MAX.saturating_sub(name.trim().chars().count()))).into_any_element()
+            div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(format!("{} characters remaining", NAME_MAX.saturating_sub(name.trim().chars().count()))).into_any_element()
         };
         // Add column: the properties not used yet.
         let unused: Vec<&'static str> = COLUMN_CHOICES.iter().copied().filter(|c| !self.columns.iter().any(|x| x == c)).collect();
         let menu_view = cx.entity();
         let add = div().ml(noshape_ui::room(20.)).id("rt-add-column").tooltip(crate::ui::tooltip("Add columns to the template")).child(
             Button::new("rt-add-column-btn")
-                .child(crate::os_ui::opens_menu("Add column", 4., crate::ui::menu_arrow("drawing-tool-caret", 10., pal.text)).text_size(noshape_ui::text_step(13.)))
+                .child(crate::os_ui::opens_menu("Add column", 4., crate::ui::menu_arrow("drawing-tool-caret", 10., noshape_ui::role::text_primary())).text_size(noshape_ui::text_step(13.)))
                 .h(noshape_ui::sm(22.))
                 .px(noshape_ui::room(10.))
                 .rounded(px(noshape_ui::t().radius.control))
@@ -285,7 +282,7 @@ impl Render for TemplateEditor {
             .gap(noshape_ui::check_gap(4.))
             .cursor_pointer()
             .text_size(noshape_ui::text_step(14.))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .map(noshape_ui::page_check)
             .child(crate::preferences_window::PreferencesView::checkbox_box(self.all_caps))
             .child("All uppercase in Drawings")

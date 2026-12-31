@@ -8,7 +8,6 @@ use super::PartStudioView;
 use super::flat_view::{FlatPick, FlatView, FlatViewEvent};
 use crate::os_menu::{OsMenu, OsMenuItem};
 use crate::os_ui::OsDropdownExt as _;
-use crate::theme::p;
 use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -419,7 +418,6 @@ impl PartStudioView {
     /// hovered face row pre-highlights the face.
     pub(super) fn render_flat_select_other(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let so = self.ui.sm_select_other.as_ref()?;
-        let pal = p();
         let rows: Vec<AnyElement> = so
             .rows
             .iter()
@@ -440,7 +438,7 @@ impl PartStudioView {
                     .when(i % 2 == 1 && !noshape_ui::floating(), |d| d.bg(noshape_ui::role::assembly_stripe()))
                     .map(noshape_ui::list_item)
                     .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))
-                    .child(div().truncate().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(label.clone()))
+                    .child(div().truncate().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).child(label.clone()))
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                         this.hover = if *h { hover.clone() } else { None };
                         this.refresh_scene(false, cx);
@@ -465,15 +463,15 @@ impl PartStudioView {
             .id("sm-select-other")
             .occlude()
             .w(px(super::behaviors::SELECT_OTHER_SIZE.0))
-            .bg(pal.dialog_bg)
+            .bg(noshape_ui::role::form_fill())
             .map(noshape_ui::form_edge)
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .child(
                 noshape_ui::form_header()
                     .child(noshape_ui::form_title(div()).pl(noshape_ui::inset(3.)).child("Select other"))
                     .child(div().id("sm-so-close").map(|d| noshape_ui::cancel_box(d, false)).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(close)),
             )
-            .child(div().h(px(noshape_ui::framed_height(noshape_ui::padded_side(90., 96.)))).flex_none().border_1().border_color(pal.border).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::framed_inset).child(v_flex().id("sm-so-rows").size_full().overflow_y_scroll().children(rows)))
+            .child(div().h(px(noshape_ui::framed_height(noshape_ui::padded_side(90., 96.)))).flex_none().border_1().border_color(noshape_ui::role::border_subtle()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::framed_inset).child(v_flex().id("sm-so-rows").size_full().overflow_y_scroll().children(rows)))
             .child(crate::ui::help_under_list());
         Some(deferred(anchored().position(at).snap_to_window_with_margin(noshape_ui::menu_gap(8.)).child(popup)).with_priority(2).into_any_element())
     }
@@ -765,7 +763,6 @@ impl PartStudioView {
     }
 
     pub(super) fn render_sheet_metal_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let models = self.sheet_metal_models(cx);
         let active = self.sheet_metal_context(&models);
         // The model's parts and data.
@@ -787,7 +784,7 @@ impl PartStudioView {
             .pt(noshape_ui::spaced(4.))
             .items_start()
             .text_size(noshape_ui::text_step(14.))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .child(div().w(noshape_ui::text_width(141.)).flex_none().pl(noshape_ui::spaced(14.)).pt(noshape_ui::spaced(2.)).whitespace_nowrap().child("Sheet metal context:"))
             .child(if models.is_empty() {
                 div().pl(noshape_ui::spaced(10.)).pt(noshape_ui::spaced(5.)).child(if self.context.is_some() { "No sheet metal models." } else { "Fetching sheet metal models." }).into_any_element()
@@ -907,9 +904,9 @@ impl PartStudioView {
                 .when(bold, |d| d.font_weight(noshape_ui::bold()))
                 .child(div().truncate().child(text))
         };
-        let head = pal.table_header;
+        let head = noshape_ui::role::surface_table_head();
         let readonly = noshape_ui::role::surface_quiet();
-        let editable = pal.bg_senary;
+        let editable = noshape_ui::role::surface_cell();
         // A collapsible table: the os-table-description bar (#eaeaea, 16 px
         // / 500 title, the expanded / collapsed chevron) over the grid.
         let section = |id: &'static str, title: &'static str, open: bool, body: AnyElement, cx: &mut Context<Self>| {
@@ -930,7 +927,7 @@ impl PartStudioView {
                         .map(|d| noshape_ui::fold_title(d, px(0.)))
                         .cursor_pointer()
                         // os-icon-xsmall expanded / collapsed: a 10 x 5 px chevron.
-                        .child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., pal.text)))
+                        .child(crate::ui::fold_arrow(open, crate::ui::glyph(if open { "ui-chevron-down" } else { "ui-chevron-right" }, 10., noshape_ui::role::text_primary())))
                         .child(div().pl(noshape_ui::spaced(4.)).pt(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).child(title))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             if id == "sm-bends-title" {
@@ -1149,7 +1146,7 @@ impl PartStudioView {
             .overflow_y_scroll()
             .mt(noshape_ui::spaced(2.))
             .text_size(noshape_ui::text_step(14.))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .when(!models.is_empty(), |d| {
                 let (b_open, j_open) = (!self.ui.sm_bends_closed, !self.ui.sm_joints_closed);
                 d.child(section("sm-bends-title", "Bends", b_open, bends_table, cx)).child(section("sm-joints-title", "Other joints", j_open, joints_table, cx))
@@ -1311,7 +1308,7 @@ impl PartStudioView {
                     .items_center()
                     .occlude()
                     .cursor(CursorStyle::ResizeRow)
-                    .child(noshape_ui::split_line(div().w_full(), pal.border))
+                    .child(noshape_ui::split_line(div().w_full(), noshape_ui::role::border_subtle()))
                     .on_mouse_down(MouseButton::Left, |e, _, _| {
                         SPLIT_PRESS.with(|p| p.set((SPLIT.with(|s| s.get()), e.position.y)));
                     })

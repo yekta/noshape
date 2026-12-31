@@ -8,7 +8,6 @@
 
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
@@ -94,7 +93,6 @@ impl DrawingEditor {
 
     pub fn render_linestyle(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.linestyle.as_ref()?;
-        let pal = p();
         let ink = noshape_ui::role::text_primary();
         let ed = cx.entity();
         let view_name = self.current_sheet().view(d.view).map(|v| v.name.clone().unwrap_or_else(|| crate::drawing_props::default_view_name(&self.drawing, self.current_sheet(), v))).unwrap_or_default();
@@ -174,7 +172,7 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .map(|d| noshape_ui::padded(d, if noshape_ui::floating() { 280. } else { 260. }, 10.))
                 .pb(px(noshape_ui::side_room(6.)))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
                 .map(noshape_ui::page_dialog)
                 .text_color(ink)
@@ -185,7 +183,7 @@ impl DrawingEditor {
                     noshape_ui::padded_header(noshape_ui::drawing_bar(28., 10.), 10.)
                         .child(noshape_ui::drawing_title("Adjust linestyle"))
                         .child(div().id("ls-ok").map(|d| noshape_ui::drawing_apply(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(16.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_linestyle(true, cx))))
-                        .child(div().id("ls-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., pal.cancel))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_linestyle(false, cx)))),
+                        .child(div().id("ls-close").map(noshape_ui::drawing_cancel).cursor_pointer().child(noshape_ui::cancel_sign(crate::ui::glyph("close", 14., noshape_ui::role::danger_fill()))).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_linestyle(false, cx)))),
                 )
                 // Live drawing-adjust-linestyle: the tooltip over the label and the field (live2's hover 5 px above the
                 // label's text reads it, drw-view-adjust-linestyle-dashed-dotted s4).
@@ -210,7 +208,7 @@ impl DrawingEditor {
                         .border_color(noshape_ui::role::drawing_list_line())
                         .map(|d| if noshape_ui::floating() { noshape_ui::pane_picks(d, true) } else { d })
                         .when(noshape_ui::floating() && empty, |d| d.min_h(noshape_ui::xl(30.)).items_center())
-                        .when(empty, |b| b.child(div().debug_selector(|| "ls-edges-hint".into()).when(noshape_ui::floating(), |d| d.flex_1().min_w_0()).text_size(noshape_ui::text_step(12.)).italic().text_color(pal.text_muted).child("Select edges in a view to change linestyle")))
+                        .when(empty, |b| b.child(div().debug_selector(|| "ls-edges-hint".into()).when(noshape_ui::floating(), |d| d.flex_1().min_w_0()).text_size(noshape_ui::text_step(12.)).italic().text_color(noshape_ui::role::text_secondary()).child("Select edges in a view to change linestyle")))
                         .children(chips),
                         ),
                 )

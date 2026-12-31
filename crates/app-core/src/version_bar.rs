@@ -3,7 +3,6 @@
 //! versions help (?).
 
 use crate::doc_model::{DocEvent, DocModel};
-use crate::theme::p;
 use gpui_kit::component::h_flex;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -15,7 +14,6 @@ pub fn version_text(version: &str, full_stop: bool) -> String {
 
 /// A button of the bar (white, grey border), as its Restore to … and Custom features.
 pub fn bar_button(id: &'static str, label: impl Into<SharedString>) -> Stateful<Div> {
-    let pal = p();
     let label: SharedString = label.into();
     let mark = label.clone();
     div()
@@ -31,7 +29,7 @@ pub fn bar_button(id: &'static str, label: impl Into<SharedString>) -> Stateful<
         .border_color(noshape_ui::role::border_control())
         .bg(noshape_ui::role::surface_panel())
         .cursor_pointer()
-        .hover(|d| d.bg(noshape_ui::button_pointed(pal.row_hover)))
+        .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::row_hover())))
         .text_size(noshape_ui::text_step(12.))
         .map(noshape_ui::pane_button)
         .child(label)
@@ -39,7 +37,6 @@ pub fn bar_button(id: &'static str, label: impl Into<SharedString>) -> Stateful<
 
 /// The bar: `text`, the tab's `extras`, [Return to <workspace>] and, for a version, the help (?).
 pub fn render(id: &'static str, doc: &Entity<DocModel>, text: String, extras: Vec<AnyElement>, help: bool, cx: &App) -> AnyElement {
-    let pal = p();
     let branch = {
         let s = &doc.read(cx).session;
         s.store.branch(s.branch).map(|b| b.name).unwrap_or_else(|_| "Main".into())
@@ -53,7 +50,7 @@ pub fn render(id: &'static str, doc: &Entity<DocModel>, text: String, extras: Ve
         .flex()
         .items_center()
         .rounded(px(noshape_ui::t().tool.radius))
-        .bg(pal.accent)
+        .bg(noshape_ui::role::accent_fill())
         .cursor_pointer()
         .text_size(noshape_ui::text_step(12.))
         .text_color(noshape_ui::role::text_on_accent())

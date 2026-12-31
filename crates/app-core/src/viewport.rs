@@ -4414,7 +4414,7 @@ impl Render for Viewport {
             .size_full()
             .relative()
             .when(!past_page, |d| d.overflow_hidden())
-            .bg(noshape_ui::ground_fill(crate::theme::p().app_bg))
+            .bg(noshape_ui::ground_fill(noshape_ui::role::surface_app()))
             .child(
                 canvas(
                     move |bounds, window, cx| {

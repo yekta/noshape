@@ -6,7 +6,6 @@
 use crate::export_store::{SHOWN_SECS, failed_text, file_name, written_text};
 use crate::os_ui as os;
 use crate::preferences_window::{ListPrefs, PreferencesView};
-use crate::theme::p;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::Disableable as _;
 use gpui_kit::component::input::{InputEvent, InputState};
@@ -137,7 +136,7 @@ fn labelled_with(label: &str, control: impl IntoElement, beside: Option<AnyEleme
     let name = crate::ui_script::in_section(label);
     // The mark on the control alone (a row's child is as wide as its content).
     let row = h_flex().gap(noshape_ui::room(5.)).child(crate::ui_script::mark(div().child(control), || format!("field:{name}"))).children(beside);
-    v_flex().gap(noshape_ui::room(9.)).child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).map(noshape_ui::page_name).child(tr(label))).child(row)
+    v_flex().gap(noshape_ui::room(9.)).child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_name).child(tr(label))).child(row)
 }
 
 /// A 250 × 34 browser select, or its greyed look when `enabled` is false.
@@ -148,7 +147,6 @@ fn select(id: &'static str, options: Vec<String>, at: usize, enabled: bool, w: f
     if enabled {
         return div().w(px(w)).child(os::select_field(id, options, at, on_select)).into_any_element();
     }
-    let pal = p();
     h_flex()
         .w(px(w))
         .h(noshape_ui::item_height(34.))
@@ -160,7 +158,7 @@ fn select(id: &'static str, options: Vec<String>, at: usize, enabled: bool, w: f
         .border_color(noshape_ui::role::prefs_off_line())
         .bg(noshape_ui::role::surface_band())
         .text_size(noshape_ui::text_step(14.))
-        .text_color(pal.text)
+        .text_color(noshape_ui::role::text_primary())
         .map(noshape_ui::page_select_off)
         .child(div().flex_1().truncate().child(options.get(at).cloned().unwrap_or_default()))
         .child(os::select_arrow())
@@ -426,7 +424,6 @@ pub struct UpdatesPrefsView;
 impl Render for UpdatesPrefsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         crate::ui_script::set_section("Updates");
-        let pal = p();
         let on = !ListPrefs::load().updates_off;
         section(
             "Updates",
@@ -442,7 +439,7 @@ impl Render for UpdatesPrefsView {
                         .h(noshape_ui::text_line(21.))
                         .gap(noshape_ui::check_gap(3.))
                         .text_size(noshape_ui::text_step(13.33))
-                        .text_color(pal.text)
+                        .text_color(noshape_ui::role::text_primary())
                         .cursor_pointer()
                         .map(noshape_ui::page_check)
                         .child(PreferencesView::checkbox_box(on))

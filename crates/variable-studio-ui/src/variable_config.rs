@@ -140,19 +140,18 @@ impl VariableStudioView {
         if noshape_ui::floating() {
             return noshape_ui::strip(v_flex()).child(tab).into_any_element();
         }
-        let pal = p();
         tab.w(noshape_ui::md(33.))
             .h(noshape_ui::md(34.))
             .flex()
             .items_center()
             .justify_center()
-            .bg(pal.panel)
+            .bg(noshape_ui::role::surface_panel())
             .border_1()
             .border_r_0()
             .border_color(noshape_ui::role::border_control())
             .cursor_pointer()
-            .when(open, |d| d.bg(pal.panel_active))
-            .hover(|d| d.bg(pal.panel_hover))
+            .when(open, |d| d.bg(noshape_ui::role::state_pressed()))
+            .hover(|d| d.bg(noshape_ui::role::state_hover()))
             .into_any_element()
     }
 
@@ -332,7 +331,6 @@ impl VariableStudioView {
 
     /// One input: its header (⌄ name, "Default: …", ⋯) and table.
     fn render_input(&mut self, cfg: &VsConfiguration, input: &ConfigInput, window: &Window, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let iid = input.id.clone();
         let folded = self.cfg_folded.contains(&iid);
         let default_text = match &input.kind {
@@ -345,7 +343,7 @@ impl VariableStudioView {
             let id = iid.clone();
             std::rc::Rc::new(move |c: &mut VsConfiguration, v: String| vsc::rename_input(c, &id, &v))
         };
-        let name_cell = self.cfg_text(format!("in-{iid}"), input.name.clone(), (16., noshape_ui::medium(), pal.text.into()), rename, cx);
+        let name_cell = self.cfg_text(format!("in-{iid}"), input.name.clone(), (16., noshape_ui::medium(), noshape_ui::role::text_primary().into()), rename, cx);
         let view = cx.entity();
         let (i1, i2) = (iid.clone(), iid.clone());
         let at = cfg.inputs.iter().position(|i| i.id == iid).unwrap_or(0);
@@ -365,7 +363,7 @@ impl VariableStudioView {
             .child(
                 div()
                     .id(SharedString::from(format!("vcfg-fold-{iid}")))
-                    .map(|d| noshape_ui::title_fold(d, noshape_ui::length::slot_xs(), noshape_ui::spaced(6.), crate::ui::fold_arrow(!folded, crate::ui::glyph(if folded { "ui-chevron-right" } else { "ui-chevron-down" }, 10., pal.text))))
+                    .map(|d| noshape_ui::title_fold(d, noshape_ui::length::slot_xs(), noshape_ui::spaced(6.), crate::ui::fold_arrow(!folded, crate::ui::glyph(if folded { "ui-chevron-right" } else { "ui-chevron-down" }, 10., noshape_ui::role::text_primary()))))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         if !this.cfg_folded.remove(&i1) {
                             this.cfg_folded.insert(i1.clone());
@@ -375,12 +373,12 @@ impl VariableStudioView {
             )
             .child(div().flex_none().max_w(noshape_ui::text_width(180.)).child(name_cell))
             // A configuration variable: "CV (#CV)" (live vs-914).
-            .when(matches!(input.kind, ConfigInputKind::Variable { .. }), |d| d.child(div().flex_none().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(pal.text).child(format!("(#{})", input.name))))
+            .when(matches!(input.kind, ConfigInputKind::Variable { .. }), |d| d.child(div().flex_none().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(format!("(#{})", input.name))))
             .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_hint()).child(format!("Default: {default_text}")))
             // "Usages ①" once a value is set to it (live vs-922).
             .when(matches!(input.kind, ConfigInputKind::Variable { .. }) && cfg.configured.iter().any(|c| c.input == iid), |d| {
                 let n = cfg.configured.iter().filter(|c| c.input == iid).count();
-                d.child(h_flex().flex_none().gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("Usages").child(div().min_w(noshape_ui::length::glyph_lg()).h(noshape_ui::text_line(16.)).px(noshape_ui::spaced(4.)).rounded(noshape_ui::round()).bg(noshape_ui::role::accent_fill()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_on_accent()).child(n.to_string())))
+                d.child(h_flex().flex_none().gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child("Usages").child(div().min_w(noshape_ui::length::glyph_lg()).h(noshape_ui::text_line(16.)).px(noshape_ui::spaced(4.)).rounded(noshape_ui::round()).bg(noshape_ui::role::accent_fill()).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_on_accent()).child(n.to_string())))
             })
             .child(
                 div()
@@ -467,11 +465,11 @@ impl VariableStudioView {
                 .px(noshape_ui::spaced(14.))
                 .py(noshape_ui::spaced(10.))
                 .rounded(px(noshape_ui::t().radius.control))
-                .bg(pal.info_fill)
+                .bg(noshape_ui::role::info_soft())
                 .border_1()
-                .border_color(pal.info_outline)
+                .border_color(noshape_ui::role::info_outline())
                 .text_size(noshape_ui::text_step(14.))
-                .text_color(pal.info_text)
+                .text_color(noshape_ui::role::info_text())
                 .map(noshape_ui::note_box)
                 .child(div().font_weight(noshape_ui::bold()).child("No variables are configured"))
                 .when(second, |d| d.child("Right click a variable value or description to configure them."))
@@ -486,7 +484,7 @@ impl VariableStudioView {
         let cell = |w: f32| h_flex().w(px(w)).flex_none().h(px(row_h())).px(noshape_ui::field_side(6.)).border_r_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_field()));
         // Header: "Name" over both rows, each column "#L1" over "Value" /
         // "Description" (help config-configured-values-01).
-        let head_cell = |w: f32, h: f32| h_flex().w(px(w)).h(px(h)).flex_none().px(noshape_ui::spaced(6.)).map(noshape_ui::column_title).bg(noshape_ui::table_head(noshape_ui::role::surface_band())).border_r_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::bold()).text_color(pal.text);
+        let head_cell = |w: f32, h: f32| h_flex().w(px(w)).h(px(h)).flex_none().px(noshape_ui::spaced(6.)).map(noshape_ui::column_title).bg(noshape_ui::table_head(noshape_ui::role::surface_band())).border_r_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary());
         let head_h = if columns.is_empty() { row_h() } else { 2. * row_h() };
         let head = h_flex().child(head_cell(NAME_W, head_h).child(if checkbox { "Value" } else { "Name" })).children(columns.iter().map(|c| {
             v_flex().child(head_cell(COL_W, row_h()).child(format!("#{}", c.variable))).child(head_cell(COL_W, row_h()).child(if c.field == VsField::Value { "Value" } else { "Description" }))
@@ -508,13 +506,13 @@ impl VariableStudioView {
             };
             let blue: Hsla = noshape_ui::role::accent_fill().into();
             let name = if matches!(input.kind, ConfigInputKind::List { .. }) {
-                self.cfg_text(format!("opt-{iid}-{key}"), label.clone(), (13.33, if on { noshape_ui::bold() } else { noshape_ui::regular() }, if on { blue } else { pal.text.into() }), rename, cx)
+                self.cfg_text(format!("opt-{iid}-{key}"), label.clone(), (13.33, if on { noshape_ui::bold() } else { noshape_ui::regular() }, if on { blue } else { noshape_ui::role::text_primary().into() }), rename, cx)
             } else {
                 // A checkbox row: its state as a greyed box (live vs-914).
                 let box_ = if noshape_ui::floating() {
                     let on = key == "true";
                     let cell = noshape_ui::check_locked(div().flex().items_center().justify_center(), on);
-                    cell.when(on, |d| d.child(crate::ui::glyph("check", 10., noshape_ui::check_ink(pal.text)))).into_any_element()
+                    cell.when(on, |d| d.child(crate::ui::glyph("check", 10., noshape_ui::check_ink(noshape_ui::role::text_primary())))).into_any_element()
                 } else if key == "true" {
                     div().opacity(noshape_ui::faded(0.5)).child(crate::assets::icon("checked-checkbox", 14., cx)).into_any_element()
                 } else {
@@ -547,7 +545,7 @@ impl VariableStudioView {
                     let (var, field, key) = (c.variable.clone(), c.field, key.clone());
                     std::rc::Rc::new(move |cf: &mut VsConfiguration, v: String| vsc::set_cell(cf, &var, field, &key, &v))
                 };
-                let t = self.cfg_text(format!("val-{iid}-{key}-{}-{:?}", c.variable, c.field), text, (13.33, if on { noshape_ui::bold() } else { noshape_ui::regular() }, pal.text.into()), commit, cx);
+                let t = self.cfg_text(format!("val-{iid}-{key}-{}-{:?}", c.variable, c.field), text, (13.33, if on { noshape_ui::bold() } else { noshape_ui::regular() }, noshape_ui::role::text_primary().into()), commit, cx);
                 let cell_menu = {
                     let (view, input, key, label, col) = (cx.entity(), iid.clone(), key.clone(), if label.is_empty() { key.clone() } else { label.clone() }, (c.variable.clone(), c.field));
                     move |m, _: &mut Window, _: &mut Context<crate::os_menu::OsMenu>| Self::table_menu(m, view.clone(), input.clone(), key.clone(), label.clone(), Some(col.clone()), spot)
@@ -594,7 +592,6 @@ impl VariableStudioView {
 
     /// The Configuration panel (help config-panel-02, config-*-01).
     pub(super) fn render_config_panel(&mut self, studio: &VariableStudio, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let border = noshape_ui::rule(noshape_ui::role::border_control());
         let view = cx.entity();
         let header = div()
@@ -626,11 +623,11 @@ impl VariableStudioView {
                         .py(noshape_ui::spaced(12.))
                         .gap(noshape_ui::between(12.))
                         .rounded(px(noshape_ui::t().radius.control))
-                        .bg(pal.info_fill)
+                        .bg(noshape_ui::role::info_soft())
                         .border_1()
-                        .border_color(pal.info_outline)
+                        .border_color(noshape_ui::role::info_outline())
                         .text_size(noshape_ui::text_step(14.))
-                        .text_color(pal.info_text)
+                        .text_color(noshape_ui::role::info_text())
                         .map(noshape_ui::side_note)
                         .child(div().font_weight(noshape_ui::bold()).child("This Variable Studio is automatically referenced in this workspace"))
                         .child("To add configurations, first turn off \"Insert into all Part Studios and Assemblies\". Models that use these variables may change.")
@@ -648,9 +645,9 @@ impl VariableStudioView {
                 .items_center()
                 .gap(px(noshape_ui::icon_gap(6.)))
                 .cursor_pointer()
-                .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
+                .map(|d| noshape_ui::pane_half(d, true, noshape_ui::role::state_hover()))
                 .child(crate::assets::icon("cfg-filter-list", 20., cx))
-                .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child("Configure Variable Studio"))
+                .child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child("Configure Variable Studio"))
                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.add_input("List", window, cx)));
             let v = view.clone();
             let whole: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
@@ -666,13 +663,13 @@ impl VariableStudioView {
                 .border_l_1()
                 .border_color(border)
                 .cursor_pointer()
-                .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
-                .child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text))
+                .map(|d| noshape_ui::pane_half(d, false, noshape_ui::role::state_hover()))
+                .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary()))
                 .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(v.clone(), e.position(), Anchor::TopLeft, &whole, window, cx));
             v_flex()
                 .items_center()
                 .pt(noshape_ui::spaced(8.))
-                .child(h_flex().rounded(noshape_ui::corner(5.25)).border_1().border_color(border).bg(crate::theme::p().panel).relative().map(noshape_ui::pane_split).child(main).child(caret).child(probe))
+                .child(h_flex().rounded(noshape_ui::corner(5.25)).border_1().border_color(border).bg(noshape_ui::role::surface_panel()).relative().map(noshape_ui::pane_split).child(main).child(caret).child(probe))
                 .child(empty_art)
                 .into_any_element()
         } else {
@@ -682,7 +679,7 @@ impl VariableStudioView {
             let toggle = |id: &'static str, icon: &'static str, kind: u8, this: &Self, cx: &mut Context<Self>| {
                 let on = this.cfg_kinds & (1 << kind) != 0;
                 noshape_ui::filter_toggle(div().id(id), on, crate::assets::icon(icon, 20., cx), |d| {
-                    d.size(noshape_ui::sm(26.)).flex().items_center().justify_center().rounded(noshape_ui::sm_corner(3.)).cursor_pointer().when(on, |d| d.bg(noshape_ui::role::surface_band())).hover(|d| d.bg(pal.panel_hover))
+                    d.size(noshape_ui::sm(26.)).flex().items_center().justify_center().rounded(noshape_ui::sm_corner(3.)).cursor_pointer().when(on, |d| d.bg(noshape_ui::role::surface_band())).hover(|d| d.bg(noshape_ui::role::state_hover()))
                 })
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         this.cfg_kinds ^= 1 << kind;
@@ -696,7 +693,7 @@ impl VariableStudioView {
                 .joined()
                 .gap(noshape_ui::between(4.))
                 .map(noshape_ui::filter_line)
-                .when(!noshape_ui::floating(), |d| d.child(crate::ui::glyph("filter", 16., pal.text)))
+                .when(!noshape_ui::floating(), |d| d.child(crate::ui::glyph("filter", 16., noshape_ui::role::text_primary())))
                 .child(div().flex_1().map(|d| crate::ui_script::mark(d, || "field:Filter inputs".into())).child(crate::os_ui::filter_field(&filter, false, crate::os_ui::input_h(Input::new(&filter).text_size(noshape_ui::text_step(13.)), 26.), cx)))
                 .child(toggle("vcfg-k-list", "cfg-filter-list", 0, self, cx))
                 .child(toggle("vcfg-k-check", "cfg-filter-checkbox", 1, self, cx))
@@ -759,9 +756,9 @@ impl VariableStudioView {
                 .items_center()
                 .gap(px(noshape_ui::icon_gap(6.)))
                 .cursor_pointer()
-                .map(|d| noshape_ui::pane_half(d, true, pal.panel_hover))
+                .map(|d| noshape_ui::pane_half(d, true, noshape_ui::role::state_hover()))
                 .child(crate::assets::icon("cfg-filter-list", 20., cx))
-                .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child("Add configuration input"))
+                .child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child("Add configuration input"))
                 .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.add_input("List", window, cx)));
             let v = view.clone();
             let whole: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
@@ -777,10 +774,10 @@ impl VariableStudioView {
                 .border_l_1()
                 .border_color(border)
                 .cursor_pointer()
-                .map(|d| noshape_ui::pane_half(d, false, pal.panel_hover))
-                .child(crate::ui::glyph("ui-caret-up", 10., pal.text))
+                .map(|d| noshape_ui::pane_half(d, false, noshape_ui::role::state_hover()))
+                .child(crate::ui::glyph("ui-caret-up", 10., noshape_ui::role::text_primary()))
                 .on_click(move |e: &ClickEvent, window, cx| Self::kinds_menu(v.clone(), e.position(), Anchor::BottomLeft, &whole, window, cx));
-            h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(pal.panel).relative().map(noshape_ui::pane_split).child(main).child(caret).child(probe)
+            h_flex().rounded(px(noshape_ui::t().radius.control)).border_1().border_color(border).bg(noshape_ui::role::surface_panel()).relative().map(noshape_ui::pane_split).child(main).child(caret).child(probe)
         });
         let footer = h_flex()
             .debug_selector(|| "vs-config-foot".into())
@@ -798,7 +795,7 @@ impl VariableStudioView {
         crate::ui::right_resizable(v_flex().relative().debug_selector(|| "vs-config-panel".into()), crate::ui::RIGHT_GUTTER)
             .map(|d| crate::ui::right_share(d, crate::ui::RIGHT_GUTTER))
             .h_full()
-            .bg(crate::theme::p().panel)
+            .bg(noshape_ui::role::surface_panel())
             .map(|d| noshape_ui::line_beside(d, false, noshape_ui::role::border_field()))
             .child(header)
             .child(div().flex_1().min_h_0().child(body))
@@ -870,7 +867,6 @@ impl VariableStudioView {
     /// The dialog (top right of the table area, left of the panel).
     pub(super) fn render_input_dialog(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.cfg_dialog.as_ref()?;
-        let pal = p();
         let blue = noshape_ui::role::accent_fill();
         let ok = !d.name.read(cx).value().trim().is_empty();
         let title = if d.variable { "Variable input" } else { "Checkbox input" };
@@ -916,7 +912,7 @@ impl VariableStudioView {
                         .cursor_pointer()
                         .text_size(noshape_ui::text_step(12.))
                         .when(on, |d| d.font_weight(noshape_ui::medium()).text_color(blue).border_b_2().border_color(blue))
-                        .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(noshape_ui::role::border_subtle()))
+                        .when(!on, |d| d.text_color(noshape_ui::role::text_primary()).border_b_1().border_color(noshape_ui::role::border_subtle()))
                         .map(|d| noshape_ui::pane_tab(d, on))
                         .when(noshape_ui::floating(), |d| d.flex_auto())
                         .child(*label)
@@ -953,10 +949,10 @@ impl VariableStudioView {
                 .absolute()
                 .top(noshape_ui::spaced(3.))
                 .right(noshape_ui::spaced(10.))
-                .bg(crate::theme::p().panel)
+                .bg(noshape_ui::role::surface_panel())
                 .shadow(noshape_ui::menu_shadow())
                 .map(noshape_ui::input_popup)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .on_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
                     if e.keystroke.key == "enter" {
                         cx.stop_propagation();
@@ -999,13 +995,12 @@ impl VariableStudioView {
         if cfg.is_empty() {
             return None;
         }
-        let pal = p();
         let view = cx.entity();
         let mut col = v_flex().gap(noshape_ui::nudge(2.)).px(px(noshape_ui::side_room(4.)));
         for input in &cfg.inputs {
             let chosen = cfg.value_of(&cfg.active, &input.id).unwrap_or_default();
             let iid = input.id.clone();
-            let label = |t: String| div().debug_selector(|| format!("vcfg-box-label-{iid}")).w(noshape_ui::text_width(72.)).flex_none().text_size(noshape_ui::typed_label(11.)).text_color(pal.text_muted).map(noshape_ui::setting_name).child(t);
+            let label = |t: String| div().debug_selector(|| format!("vcfg-box-label-{iid}")).w(noshape_ui::text_width(72.)).flex_none().text_size(noshape_ui::typed_label(11.)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::setting_name).child(t);
             let row: AnyElement = match &input.kind {
                 ConfigInputKind::List { options, .. } => {
                     let shown = options.iter().find(|o| o.id == chosen).map(|o| o.name.clone()).unwrap_or_default();
@@ -1016,7 +1011,7 @@ impl VariableStudioView {
                         .h(px(noshape_ui::setting_row(27.)))
                         .map(|d| noshape_ui::fold_title(d, px(0.)))
                         .child(label(input.name.clone()))
-                        .child(h_flex().flex_1().debug_selector(|| format!("vcfg-box-field-{iid}")).map(noshape_ui::setting_field).h(px(noshape_ui::setting_height(24.))).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::choice_box).id("list").map(|d| noshape_ui::answering_with(d, BOX_ROW, false)).cursor_pointer().text_size(noshape_ui::text_step(13.33)).text_color(pal.text).child(div().flex_1().truncate().child(shown)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
+                        .child(h_flex().flex_1().debug_selector(|| format!("vcfg-box-field-{iid}")).map(noshape_ui::setting_field).h(px(noshape_ui::setting_height(24.))).border_b_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::choice_box).id("list").map(|d| noshape_ui::answering_with(d, BOX_ROW, false)).cursor_pointer().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).child(div().flex_1().truncate().child(shown)).child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary())))
                         .on_click(move |e: &ClickEvent, window, cx| {
                             let (opts, v, iid, chosen) = (opts.clone(), v.clone(), iid.clone(), chosen.clone());
                             let menu = crate::os_menu::OsMenu::build(window, cx, move |mut m, _, _| {
@@ -1048,7 +1043,7 @@ impl VariableStudioView {
                         let iid = iid.clone();
                         std::rc::Rc::new(move |c: &mut VsConfiguration, v: String| vsc::switch(c, &iid, &v))
                     };
-                    let value = self.cfg_text(format!("box-{iid}"), chosen.clone(), (13.33, noshape_ui::regular(), pal.text.into()), commit, cx);
+                    let value = self.cfg_text(format!("box-{iid}"), chosen.clone(), (13.33, noshape_ui::regular(), noshape_ui::role::text_primary().into()), commit, cx);
                     // Right-aligned (live vs-914 "1 mm").
                     h_flex().h(px(noshape_ui::setting_row(27.))).child(label(input.name.clone())).child(div().flex_1().debug_selector(|| format!("vcfg-box-field-{iid}")).map(noshape_ui::setting_field).flex().when(noshape_ui::numbers_at_end(), |d| d.text_right()).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).child(value)).into_any_element()
                 }
@@ -1066,7 +1061,7 @@ impl VariableStudioView {
             .cursor_pointer()
             .debug_selector(|| "vcfg-box-split".into()).map(|d| noshape_ui::split_toggle(d, self.config_open))
             .child(div().px(noshape_ui::spaced(4.)).child(crate::assets::icon("configuration", 18., cx)))
-            .child(div().w(noshape_ui::length::caret_sm()).h_full().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::role::border_control()).map(noshape_ui::split_arrow).child(crate::ui::menu_arrow("drawing-tool-caret", 12., pal.text)))
+            .child(div().w(noshape_ui::length::caret_sm()).h_full().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::role::border_control()).map(noshape_ui::split_arrow).child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_primary())))
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.config_open = !this.config_open;
                 cx.notify();
@@ -1076,9 +1071,9 @@ impl VariableStudioView {
                 .w(config_box_w())
                 .h_full()
                 .flex_none()
-                .bg(crate::theme::p().panel)
+                .bg(noshape_ui::role::surface_panel())
                 .map(|d| noshape_ui::line_beside(d, true, noshape_ui::role::border_subtle()))
-                .child(h_flex().h(px(noshape_ui::setting_row(36.))).px(px(noshape_ui::side_room(4.))).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::medium()).text_color(pal.text).child("Configurations")).child(tab))
+                .child(h_flex().h(px(noshape_ui::setting_row(36.))).px(px(noshape_ui::side_room(4.))).child(div().flex_1().text_size(noshape_ui::text_step(13.33)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child("Configurations")).child(tab))
                 .child(col)
                 .into_any_element(),
         )
@@ -1143,7 +1138,6 @@ impl IdsDialog {
 
 impl Render for IdsDialog {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let grid = noshape_ui::rule(noshape_ui::role::border_control());
         let multiple = !self.rows.is_empty();
         let new_id = self.id.read(cx).value().to_string();
@@ -1163,7 +1157,7 @@ impl Render for IdsDialog {
             let ok = if multiple { "Break references and change IDs" } else { "Break references and change ID" };
             serde_json::json!({ "kind": "modal", "title": title, "fields": fields, "buttons": [ok, "Cancel"] })
         });
-        let cell = |w: f32| h_flex().w(px(w)).h(noshape_ui::md(34.)).flex_none().px(noshape_ui::field_side(4.)).border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.)).text_color(pal.text);
+        let cell = |w: f32| h_flex().w(px(w)).h(noshape_ui::md(34.)).flex_none().px(noshape_ui::field_side(4.)).border_r_1().border_b_1().border_color(grid).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary());
         let head = |w: f32, t: &str| cell(w).bg(noshape_ui::table_head(noshape_ui::role::surface_band())).map(noshape_ui::column_title).font_weight(noshape_ui::bold()).child(t.to_string());
         // Invalid: pink (the Input ID's cell also says why on hover).
         let id_cell = |st: &Entity<InputState>, tip: bool, cx: &App| {
@@ -1175,7 +1169,7 @@ impl Render for IdsDialog {
         let table = |title: &str, name_head: &str, rows: Vec<(String, AnyElement)>| {
             let mut t = v_flex().border_l_1().border_t_1().border_color(grid).child(h_flex().child(head(200., name_head)).child(head(366., "Internal ID")));
             for (name, editor) in rows {
-                t = t.child(h_flex().child(cell(200.).bg(noshape_ui::head_fill(noshape_ui::role::surface_quiet())).text_color(pal.text_muted).child(crate::ui::user_text(name))).child(editor));
+                t = t.child(h_flex().child(cell(200.).bg(noshape_ui::head_fill(noshape_ui::role::surface_quiet())).text_color(noshape_ui::role::text_secondary()).child(crate::ui::user_text(name))).child(editor));
             }
             v_flex().gap(noshape_ui::between(4.)).when(multiple, |d| d.child(div().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::accent_fill()).map(noshape_ui::page_title).child(title.to_string()))).child(t)
         };
@@ -1190,7 +1184,7 @@ impl Render for IdsDialog {
         } else {
             None
         };
-        let warning = warning_text.map(|text| h_flex().gap(noshape_ui::between(12.)).px(noshape_ui::spaced(16.)).py(noshape_ui::spaced(14.)).rounded(noshape_ui::corner(4.)).bg(pal.warn_fill).border_1().border_color(pal.warn_outline).map(noshape_ui::page_notice).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child(crate::assets::icon("warning", 24., cx)).child(div().flex_1().min_w_0().child(text)));
+        let warning = warning_text.map(|text| h_flex().gap(noshape_ui::between(12.)).px(noshape_ui::spaced(16.)).py(noshape_ui::spaced(14.)).rounded(noshape_ui::corner(4.)).bg(noshape_ui::role::warning_soft()).border_1().border_color(noshape_ui::role::warning_outline()).map(noshape_ui::page_notice).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child(crate::assets::icon("warning", 24., cx)).child(div().flex_1().min_w_0().child(text)));
         // Live ei-907: duplicates in a red box.
         let dup_box = duplicate.map(|d| div().px(noshape_ui::spaced(16.)).py(noshape_ui::spaced(12.)).rounded(noshape_ui::corner(4.)).bg(noshape_ui::role::modal_wrong_fill()).border_1().border_color(noshape_ui::role::modal_wrong_line()).map(noshape_ui::page_notice).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::modal_wrong_text()).child(format!("IDs must be unique. Cannot use duplicate ID \"{d}\".")));
         let (view, input_id) = (self.view.clone(), self.input_id.clone());
@@ -1203,7 +1197,7 @@ impl Render for IdsDialog {
                     .pb(noshape_ui::spaced(12.))
                     .gap(noshape_ui::between(8.))
                     .child(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::accent_fill()), false).child(title))
-                    .child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(info)),
+                    .child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(info)),
             )
             .child(div().h(noshape_ui::hairline()).bg(crate::os_ui::modal_rule()))
             .child(v_flex().p(noshape_ui::spaced(16.)).gap(noshape_ui::between(12.)).child(table("Input ID", "Name", id_rows)).when(multiple, |d| d.child(table("Row IDs", "Row name", option_rows))))

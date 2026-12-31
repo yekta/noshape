@@ -10,7 +10,6 @@
 use crate::custom_tables::{self as ct, TableRef};
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::{Disableable as _, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -411,7 +410,6 @@ impl DrawingEditor {
 
     pub fn render_custom_dlg(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.custom_tables.dlg.as_ref()?;
-        let pal = p();
         let ink = noshape_ui::role::text_primary();
         let ed = cx.entity();
         let editing = d.table.is_some();
@@ -480,7 +478,7 @@ impl DrawingEditor {
                     .border_1()
                     .border_color(if on { noshape_ui::role::drawing_tile_line_on() } else { noshape_ui::role::drawing_tile_line() })
                     .map(|d| noshape_ui::page_tile(d, on))
-                    .when(on && !noshape_ui::floating(), |e| e.bg(noshape_ui::role::surface_strip()).child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(pal.accent)))
+                    .when(on && !noshape_ui::floating(), |e| e.bg(noshape_ui::role::surface_strip()).child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(noshape_ui::role::accent_fill())))
                     .child(crate::ui::glyph("table", 20., ink))
                     .child(noshape_ui::corner_dot(top, left, px(dot)).bg(ink))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -515,8 +513,8 @@ impl DrawingEditor {
                 .bg(crate::drawing_view::panel_ground())
                 .text_size(noshape_ui::text_step(14.))
                 .when(!enabled, |b| b.opacity(noshape_ui::greyed(0.4)))
-                .when(enabled, |b| b.cursor_pointer().hover(|b| b.bg(noshape_ui::button_pointed(p().panel_hover))))
-                .when(pressed && !noshape_ui::floating(), |b| b.bg(noshape_ui::role::surface_strip()).child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(p().accent)))
+                .when(enabled, |b| b.cursor_pointer().hover(|b| b.bg(noshape_ui::button_pointed(noshape_ui::role::state_hover()))))
+                .when(pressed && !noshape_ui::floating(), |b| b.bg(noshape_ui::role::surface_strip()).child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(noshape_ui::role::accent_fill())))
                 .map(noshape_ui::pane_button)
             .map(|b| noshape_ui::page_toggle(b, pressed))
                 .child(crate::ui::glyph(icon, 18., ink))
@@ -624,7 +622,7 @@ impl DrawingEditor {
             .left(px(self.dialog_left()))
             .map(|d| noshape_ui::padded(d, if editing { 300. } else { 210. }, 8.))
             .pb(px(noshape_ui::side_room(6.)))
-            .bg(pal.dialog_bg)
+            .bg(noshape_ui::role::form_fill())
             .map(noshape_ui::drawing_card)
             .text_color(ink)
             .text_size(noshape_ui::text_step(12.))
@@ -678,7 +676,6 @@ impl DrawingEditor {
     /// custom-tables-02, -03): a 300 px dialog right of the Custom table
     /// dialog.
     fn render_custom_picker(&self, pk: Picker, mine: &[TableRef], ws: &[TableRef], cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let ink = noshape_ui::role::text_primary();
         let title = if pk == Picker::Studio { "Select a Part Studio" } else { "Select a custom table" };
         let mut body = v_flex().joined().p(px(noshape_ui::side_room(6.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::between(6.));
@@ -758,7 +755,7 @@ impl DrawingEditor {
             .top(px(DIALOG_TOP))
             .left(px(self.dialog_left() + 210. + f32::from(noshape_ui::card_gap(6.))))
             .w(noshape_ui::length::pane())
-            .bg(pal.dialog_bg)
+            .bg(noshape_ui::role::form_fill())
             .map(noshape_ui::drawing_card)
             .text_color(ink)
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

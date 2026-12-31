@@ -11,7 +11,6 @@
 use crate::doc_model::{DocEvent, DocModel};
 use crate::os_menu::OsContextMenuExt as _;
 use crate::os_ui as os;
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -409,7 +408,6 @@ impl TabManager {
 
     /// A folder row: chevron, folder glyph, name (or its rename field).
     fn folder_row(&self, id: TabId, depth: usize, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let name = self.doc.read(cx).session.doc.folder(id).map(|f| f.name.clone()).unwrap_or_default();
         let open = !self.collapsed.contains(&id);
         let picked = self.multi.contains(&id);
@@ -418,7 +416,7 @@ impl TabManager {
         let zone = self.drop_at.filter(|(t, _)| *t == id).map(|(_, z)| z);
         let name_el = match self.renaming.as_ref().filter(|r| r.0 == id) {
             Some((_, st, _)) => div().w(noshape_ui::text_width(200.)).child(Input::new(st).h(noshape_ui::item_height(26.)).text_size(noshape_ui::text_step(14.))).into_any_element(),
-            None => h_flex().gap(noshape_ui::between(4.)).min_w_0().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(os::page_icon(os::GLYPH_FOLDER, 20., pal.text, cx)).child(div().truncate().child(crate::ui::user_text(name.clone()))).into_any_element(),
+            None => h_flex().gap(noshape_ui::between(4.)).min_w_0().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(os::page_icon(os::GLYPH_FOLDER, 20., noshape_ui::role::text_primary(), cx)).child(div().truncate().child(crate::ui::user_text(name.clone()))).into_any_element(),
         };
         // Live2 (tm-between-rows, tm-onto-folder-row): a folder row is a tab row (picture, name, "Folder") with its
         // chevron in the indent.
@@ -431,10 +429,10 @@ impl TabManager {
             .flex_none()
             .pl(row_start(compact, depth))
             .cursor_pointer()
-            .when(picked, |d| d.bg(pal.accent_soft))
+            .when(picked, |d| d.bg(noshape_ui::role::state_selected()))
             .map(noshape_ui::list_item)
-            .when(!picked && zone != Some(TmDrop::Into), |d| d.hover(|d| d.bg(pal.panel_hover)))
-            .child(div().absolute().top_0().bottom_0().left(arrow_start() + noshape_ui::length::glyph_xl() * depth as f32).flex().items_center().child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 14., pal.text))))
+            .when(!picked && zone != Some(TmDrop::Into), |d| d.hover(|d| d.bg(noshape_ui::role::state_hover())))
+            .child(div().absolute().top_0().bottom_0().left(arrow_start() + noshape_ui::length::glyph_xl() * depth as f32).flex().items_center().child(crate::ui::fold_arrow(open, os::glyph(if open { os::GLYPH_CHEVRON_DOWN } else { os::GLYPH_CHEVRON_RIGHT }, 14., noshape_ui::role::text_primary()))))
             .drag_threshold(TM_DRAG_PX)
             .on_drag(self.drag_of(id, &name), start_tm_drag(cx.entity().downgrade(), id))
             .when(cx.has_active_drag(), |d| d.on_drag_move::<TmDrag>(cx.listener(move |this, e: &DragMoveEvent<TmDrag>, _, cx| this.drag_over_row(id, true, e, cx))))
@@ -450,8 +448,8 @@ impl TabManager {
             .map(|d| match compact {
                 true => d.gap(px(noshape_ui::icon_gap(6.))).child(name_el),
                 false => d
-                    .child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).flex_none().flex().items_center().justify_center().child(os::page_icon(os::GLYPH_FOLDER, 30., pal.text, cx)))
-                    .child(v_flex().pl(noshape_ui::spaced(7.)).flex_1().min_w_0().child(h_flex().h(noshape_ui::text_line(21.)).child(name_el)).child(div().h(noshape_ui::text_line(19.)).text_size(noshape_ui::text_step(12.6)).line_height(noshape_ui::text_line(18.9)).italic().text_color(pal.text_muted).child("Folder"))),
+                    .child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).flex_none().flex().items_center().justify_center().child(os::page_icon(os::GLYPH_FOLDER, 30., noshape_ui::role::text_primary(), cx)))
+                    .child(v_flex().pl(noshape_ui::spaced(7.)).flex_1().min_w_0().child(h_flex().h(noshape_ui::text_line(21.)).child(name_el)).child(div().h(noshape_ui::text_line(19.)).text_size(noshape_ui::text_step(12.6)).line_height(noshape_ui::text_line(18.9)).italic().text_color(noshape_ui::role::text_secondary()).child("Folder"))),
             })
             .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
                 if e.modifiers().secondary() {
@@ -568,7 +566,6 @@ impl TabManager {
 
 impl Render for TabManager {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         self.request_thumbs(cx);
         let matches = self.matches(cx);
         let present: Vec<&'static str> = {
@@ -610,11 +607,11 @@ impl Render for TabManager {
                     .flex_none()
                     .pl(row_start(compact, depth))
                     .cursor_pointer()
-                    .when(sel, |d| d.bg(pal.accent_soft))
+                    .when(sel, |d| d.bg(noshape_ui::role::state_selected()))
                     .map(noshape_ui::list_item)
-                    .when(sel && !noshape_ui::floating(), |d| d.border_1().border_color(pal.accent).child(div().absolute().left_0().top_0().bottom_0().w(noshape_ui::spaced(if compact { 2. } else { 6. })).bg(pal.accent)))
-                    .when(!sel, |d| d.hover(|d| d.bg(pal.panel_hover)))
-                    .when(compact, |d| d.gap(px(noshape_ui::icon_gap(6.))).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().when(sel, |d| d.font_weight(noshape_ui::bold())).child(crate::ui::user_text(name.clone()))))
+                    .when(sel && !noshape_ui::floating(), |d| d.border_1().border_color(noshape_ui::role::accent_fill()).child(div().absolute().left_0().top_0().bottom_0().w(noshape_ui::spaced(if compact { 2. } else { 6. })).bg(noshape_ui::role::accent_fill())))
+                    .when(!sel, |d| d.hover(|d| d.bg(noshape_ui::role::state_hover())))
+                    .when(compact, |d| d.gap(px(noshape_ui::icon_gap(6.))).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().when(sel, |d| d.font_weight(noshape_ui::bold())).child(crate::ui::user_text(name.clone()))))
                     .when(!compact, |d| {
                         d.child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).flex_none().flex().items_center().justify_center().child(match self.thumbs.images.get(&id) {
                             Some(img) => gpui_kit::img(img.clone()).w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).object_fit(ObjectFit::Contain).into_any_element(),
@@ -625,8 +622,8 @@ impl Render for TabManager {
                                 .pl(noshape_ui::spaced(7.))
                                 .flex_1()
                                 .min_w_0()
-                                .child(h_flex().h(noshape_ui::text_line(21.)).gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().when(sel, |d| d.font_weight(noshape_ui::bold())).child(crate::ui::user_text(name.clone()))))
-                                .child(div().h(noshape_ui::text_line(19.)).text_size(noshape_ui::text_step(12.6)).line_height(noshape_ui::text_line(18.9)).italic().text_color(pal.text_muted).child(label)),
+                                .child(h_flex().h(noshape_ui::text_line(21.)).gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().when(sel, |d| d.font_weight(noshape_ui::bold())).child(crate::ui::user_text(name.clone()))))
+                                .child(div().h(noshape_ui::text_line(19.)).text_size(noshape_ui::text_step(12.6)).line_height(noshape_ui::text_line(18.9)).italic().text_color(noshape_ui::role::text_secondary()).child(label)),
                         )
                     })
                     .tooltip(crate::ui::tooltip(format!("Click to navigate to {name}")))
@@ -704,7 +701,7 @@ impl Render for TabManager {
                 .px(noshape_ui::spaced(9.))
                 .pt(noshape_ui::spaced(12.))
                 .map(noshape_ui::preview_box)
-                .child(h_flex().gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(15.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().child(crate::ui::user_text(name.clone()))))
+                .child(h_flex().gap(noshape_ui::between(4.)).text_size(noshape_ui::text_step(15.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child(crate::assets::icon(icon, 20., cx)).child(div().truncate().child(crate::ui::user_text(name.clone()))))
                 .child(div().flex_1().when(noshape_ui::floating(), |d| d.min_h_0()).flex().items_center().justify_center().child(match picture {
                     Some(img) => gpui_kit::img(img).w(noshape_ui::text_width(340.)).h(noshape_ui::text_line(170.)).when(noshape_ui::floating(), |d| d.max_h_full()).object_fit(ObjectFit::Contain).into_any_element(),
                     None => div().debug_selector(|| "tm-picture-icon".into()).child(crate::assets::icon(icon, if noshape_ui::floating() { 64. } else { 130. }, cx)).into_any_element(),
@@ -715,7 +712,7 @@ impl Render for TabManager {
         v_flex()
             .id("tab-manager")
             .size_full()
-            .bg(pal.panel)
+            .bg(noshape_ui::role::surface_panel())
             .map(noshape_ui::side_body)
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| match ev.keystroke.key.as_str() {
                 // Live2 (tabManager.escapeCancels): Esc during a row drag cancels it.
@@ -739,7 +736,7 @@ impl Render for TabManager {
                     .border_t_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
                     .map(noshape_ui::side_header)
                     .joined()
-                    .child(div().flex_1().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Tabs"))
+                    .child(div().flex_1().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("Tabs"))
                     // Live dom/panel-tab-manager-header: 30x30 search / Sort tabs / Filter tabs
                     // 6 px apart, then the bare 20 px List view / Detail view pair (inactive at
                     // 0.2), then the 20 px ×, 5 px from the edge.
@@ -784,7 +781,7 @@ impl Render for TabManager {
                     .gap(noshape_ui::between(4.))
                     .when(noshape_ui::floating(), |d| d.gap(px(noshape_ui::t().size.item_gap)))
                     .flex_none()
-                    .map(|d| noshape_ui::line_below(d, pal.border))
+                    .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
                     .children(filters)
                     .child(div().flex_1())
                     .child(
@@ -797,11 +794,11 @@ impl Render for TabManager {
                             .items_center()
                             .rounded(px(noshape_ui::t().radius.control))
                             .border_1()
-                            .border_color(pal.border)
+                            .border_color(noshape_ui::role::border_subtle())
                             .map(noshape_ui::pane_button)
                             .text_size(noshape_ui::text_step(12.))
-                            .text_color(if any_filter { pal.text } else { pal.text_faint })
-                            .when(any_filter, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(pal.panel_hover))))
+                            .text_color(if any_filter { noshape_ui::role::text_primary() } else { noshape_ui::role::text_faint() })
+                            .when(any_filter, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::state_hover()))))
                             .child("Clear")
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.kinds.clear();
@@ -819,10 +816,10 @@ impl Render for TabManager {
                     .px(noshape_ui::spaced(6.))
                     .joined()
                     .gap(noshape_ui::between(3.))
-                    .border_t_1().border_color(noshape_ui::rule(pal.border))
+                    .border_t_1().border_color(noshape_ui::rule(noshape_ui::role::border_subtle()))
                     .map(noshape_ui::side_keys)
                     .text_size(noshape_ui::text_step(11.))
-                    .text_color(pal.text_muted)
+                    .text_color(noshape_ui::role::text_secondary())
                     .child(key("tab"))
                     .child("or")
                     .child(key("↑"))
@@ -856,14 +853,13 @@ impl TabManager {
     /// 120 px under the sort button, 22 px rows of 12 px `#555` text, the
     /// current order bold on `#b2ddf6`.
     fn render_sort_menu(&self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let b = self.sort_anchor.get();
         let mut list = v_flex()
             .id("tm-sort-menu")
             .occlude()
             .w(noshape_ui::text_width(120.))
             .py(noshape_ui::spaced(1.))
-            .bg(pal.panel)
+            .bg(noshape_ui::role::surface_panel())
             .border_1()
             .border_color(noshape_ui::role::border_subtle())
             .rounded(px(noshape_ui::t().radius.control))
@@ -893,10 +889,10 @@ impl TabManager {
                     .items_center()
                     .text_size(noshape_ui::text_step(12.))
                     .cursor_pointer()
-                    .text_color(if cur { pal.text } else { noshape_ui::role::text_label() })
+                    .text_color(if cur { noshape_ui::role::text_primary() } else { noshape_ui::role::text_label() })
                     .when(cur, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())).font_weight(noshape_ui::bold()))
                     .map(noshape_ui::menu_row)
-                    .when(!cur, |d| d.hover(|d| d.bg(pal.row_hover)))
+                    .when(!cur, |d| d.hover(|d| d.bg(noshape_ui::role::row_hover())))
                     .child(s.label())
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         this.sort = s;

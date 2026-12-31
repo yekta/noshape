@@ -19,7 +19,6 @@ use crate::actions::*;
 use crate::doc_model::{DocEvent, DocModel};
 use crate::drawing_scene::{self, Overlay};
 use crate::gpu::{FrameResult, Gpu};
-use crate::theme::p;
 use gpui_kit::component::input::{InputState, TextareaState};
 use gpui_kit::component::v_flex;
 use gpui_kit::*;
@@ -2858,7 +2857,7 @@ fn in_view(el: impl IntoElement) -> AnyElement {
 
 /// The ground of a field or a head typed as white into a drawing's panels.
 pub(crate) fn panel_ground() -> Rgba {
-    if noshape_ui::floating() { p().panel } else { crate::theme::light().panel }
+    if noshape_ui::floating() { noshape_ui::role::surface_panel() } else { gpui_kit::with_light_colors(noshape_ui::role::surface_panel) }
 }
 
 /// Lays out, prepaints and paints its child with hex colours unthemed: the
@@ -2962,7 +2961,6 @@ impl DrawingEditor {
             _ => Some(crate::cursor::AppCursor::Crosshair),
         };
         crate::cursor::CursorSync::sync(self, want, window, cx, |v| &mut v.cursor_sync);
-        let pal = p();
         let entity = cx.entity();
         let image = self.image.clone();
         let slices = self.slices(cx);
@@ -3134,7 +3132,7 @@ impl DrawingEditor {
         v_flex()
             .size_full()
             .relative()
-            .bg(noshape_ui::ground_fill(pal.app_bg))
+            .bg(noshape_ui::ground_fill(noshape_ui::role::surface_app()))
             .key_context("Drawing")
             .track_focus(&self.focus)
             .on_mouse_move(cx.listener(|this, _: &MouseMoveEvent, _, cx| {
@@ -3203,7 +3201,7 @@ impl DrawingEditor {
             .child({
                 // The open Sheets panel lies over the canvas (live2 shortcuts-1118: Ctrl+S leaves the sheet where it
                 // is); the closed one's sheet chips are on the canvas.
-                let canvas_el = canvas_el.h_full().min_w_0().when(!noshape_ui::floating(), |d| d.border_t_1().border_color(pal.border));
+                let canvas_el = canvas_el.h_full().min_w_0().when(!noshape_ui::floating(), |d| d.border_t_1().border_color(noshape_ui::role::border_subtle()));
                 let resize = |e: &DragMoveEvent<crate::ui::RightSplitDrag>, window: &mut Window, cx: &mut App| {
                     crate::ui::drag_right_panel(e, crate::ui::RightPane::Drawing, noshape_ui::pane_margin(), None, window, cx);
                 };

@@ -8,7 +8,6 @@
 use crate::i18n::{LanguageChosen, tr};
 use crate::os_menu::{OsMenu, OsMenuItem};
 use crate::os_ui as os;
-use crate::theme::p;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -277,7 +276,6 @@ fn open_with(scope: Scope, env: Env, checker: Checker, limit: Duration, window: 
 
 fn show(setup: Rc<RefCell<Setup>>, env: Env, window: &mut Window, cx: &mut App) {
     window.open_dialog(cx, move |dialog, _, cx| {
-        let pal = p();
         let s = setup.borrow();
         let scope = s.scope;
         let title = match scope {
@@ -305,7 +303,7 @@ fn show(setup: Rc<RefCell<Setup>>, env: Env, window: &mut Window, cx: &mut App) 
                 .map(|d| if toggles { noshape_ui::page_check(d) } else { noshape_ui::page_check_off(d) })
                 .child(div().when(!toggles, |d| d.opacity(noshape_ui::faded(0.5))).child(os::checkbox_box(shown_on)))
                 .child(div().flex_none().font_weight(noshape_ui::semibold()).child(r.label.clone()))
-                .child(div().min_w_0().text_color(if r.check == Check::Failed { pal.error } else { pal.text_muted }).child(r.status.clone()))
+                .child(div().min_w_0().text_color(if r.check == Check::Failed { noshape_ui::role::form_error() } else { noshape_ui::role::text_secondary() }).child(r.status.clone()))
                 .on_click(move |_, window, _| {
                     if let Some(r) = setup.borrow_mut().rows.get_mut(i).filter(|_| toggles) {
                         r.on = !r.on;
@@ -331,10 +329,10 @@ fn show(setup: Rc<RefCell<Setup>>, env: Env, window: &mut Window, cx: &mut App) 
                     .pb(noshape_ui::spaced(16.))
                     .gap(noshape_ui::between(12.))
                     .text_size(noshape_ui::text_step(14.))
-                    .text_color(pal.text)
+                    .text_color(noshape_ui::role::text_primary())
                     .child(div().map(noshape_ui::bare_text).child(intro))
                     .child(list)
-                    .when(none_found, |d| d.child(noshape_ui::empty_line(div().text_color(pal.text_muted)).child("No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…"))),
+                    .when(none_found, |d| d.child(noshape_ui::empty_line(div().text_color(noshape_ui::role::text_secondary())).child("No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…"))),
             )
             .footer(os::modal_footer().child(os::modal_ok(div().child(os::dimmed(os::primary_button("ok", ok_label), ok_pale)))).children(cancel))
             .on_ok(move |_, window, cx| {

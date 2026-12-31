@@ -176,7 +176,6 @@ impl AssemblyView {
     /// The 220 px dialog (live dom/dialog-interference-assembly-*.txt).
     pub(super) fn render_interference_dialog(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.ui.interference.as_ref()?;
-        let pal = p();
         let names: HashMap<InstanceId, String> = self.assembly(cx).map(|a| a.instances.iter().map(|i| (i.id, i.name.clone())).collect()).unwrap_or_default();
         let (include, top_only) = (d.include_standard, d.top_only);
         let whole = d.whole.then(|| crate::os_ui::query_row("aintf-whole", self.interference_entries(d, cx).concat()).into_any_element());
@@ -223,7 +222,7 @@ impl AssemblyView {
                     .into_any_element()
             }))
             .chain(self.not_computed_rows(d).into_iter().map(|(k, label, why)| {
-                crate::os_ui::result_note(SharedString::from(format!("aintf-failed-{k}")), label).text_color(pal.error).tooltip(crate::ui::tooltip(why)).into_any_element()
+                crate::os_ui::result_note(SharedString::from(format!("aintf-failed-{k}")), label).text_color(noshape_ui::role::form_error()).tooltip(crate::ui::tooltip(why)).into_any_element()
             }))
             .collect();
         // Include standard content changes what is analyzed; Show top level
@@ -244,9 +243,9 @@ impl AssemblyView {
                 .id("aintf-dialog")
                 .occlude()
                 .child(crate::ui::panel_probe("asm-interference"))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::narrow_form(d, 220.))
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .child(
                     noshape_ui::narrow_header()
                         .child(crate::ui::panel_title("asm-interference", noshape_ui::form_title(div()).truncate().child("Interference detection")))
@@ -257,7 +256,7 @@ impl AssemblyView {
                                 .map(|d| noshape_ui::cancel_box(d, false))
                                 .opacity(noshape_ui::whole(0.5))
                                 .cursor_pointer()
-                                .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., pal.text)))
+                                .child(noshape_ui::cancel_sign(crate::os_ui::glyph(crate::os_ui::GLYPH_CLOSE, 20., noshape_ui::role::text_primary())))
                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_interference(cx))),
                         ),
                 )

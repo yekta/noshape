@@ -7,7 +7,6 @@
 //! and size, exclude callouts) edit [`DrawingProps`].
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use crate::os_ui::OsDropdownExt as _;
@@ -892,7 +891,6 @@ impl DrawingEditor {
         if !self.drawing_props.open {
             return None;
         }
-        let pal = p();
         let ed = cx.entity();
         let props = self.drawing.props.clone();
         let units = props.units.unwrap_or(if self.drawing.units_mm { DimUnits::Millimeter } else { DimUnits::Inch });
@@ -1775,7 +1773,7 @@ impl DrawingEditor {
         } else {
             body = body
                 .child(div().h(noshape_ui::md(30.)).flex_none().pl(noshape_ui::panel_text(14.)).flex().items_center().bg(crate::drawing_view::panel_ground()).text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(TABS[self.drawing_props.tab].0))
-                .child(div().px(noshape_ui::spaced(12.)).py(noshape_ui::room(7.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("These properties are set per item for now (select a dimension, note or table)."));
+                .child(div().px(noshape_ui::spaced(12.)).py(noshape_ui::room(7.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("These properties are set per item for now (select a dimension, note or table)."));
         }
         if recording {
             // Under the panel's title and the tab's own, but Annotations, Views and Tables under their own alone
@@ -1843,7 +1841,7 @@ impl DrawingEditor {
                 .border_color(noshape_ui::rule(noshape_ui::role::drawing_edge()))
                 .pr(noshape_ui::spaced(1.))
                 .when(!noshape_ui::floating(), |d| d.child(div().absolute().top_0().bottom_0().right_0().w(noshape_ui::hairline()).bg(noshape_ui::role::drawing_tree_strip())))
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .occlude()
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))

@@ -6,7 +6,6 @@
 //! sub-rows). The Assembly's (icons2 Round 14), drawn as the Part Studio's
 //! own copy in part_studio/menus.rs, which adds the (x) variable buttons.
 
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants as _};
 use crate::os_menu::OsMenuItem;
 use gpui_kit::component::{h_flex, v_flex};
@@ -168,9 +167,8 @@ fn unit_names(units: &UnitPrefs) -> (String, String) {
 /// part-studio/82 and 2244; chrome sweep ME2–ME9).
 #[allow(clippy::too_many_arguments)]
 pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, doc_units: UnitPrefs, set: Set, remove: Remove, close: Close, cx: &App) -> Stateful<Div> {
-    let pal = p();
     let units = settings.units(&doc_units);
-    let plain = |cx: &App| ButtonCustomVariant::new(cx).color(noshape_ui::measure_select_fill()).foreground(pal.text.into()).hover(pal.row_hover.into()).active(pal.accent_soft.into()).shadow(false);
+    let plain = |cx: &App| ButtonCustomVariant::new(cx).color(noshape_ui::measure_select_fill()).foreground(noshape_ui::role::text_primary().into()).hover(noshape_ui::role::row_hover().into()).active(noshape_ui::role::state_selected().into()).shadow(false);
     // Live (part-studio/82, at 1×): the select over the rest of the row, 14 px black text and a 7 px `#777` ▼ 7 px
     // in from the end of its `#d7d7d7` underline (5 px from the panel's edge).
     let select = |id: &'static str, value: String, items: Vec<(String, MeasureSettings)>, cx: &App| {
@@ -214,7 +212,7 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
                             if noshape_ui::floating() {
                                 return crate::os_ui::chip_x(d, noshape_ui::spaced(5.));
                             }
-                            let sign = crate::ui::glyph("ui-clear", 9., pal.icon_tertiary).group_hover("measure-x", |s| s.text_color(pal.error));
+                            let sign = crate::ui::glyph("ui-clear", 9., noshape_ui::role::icon_faint()).group_hover("measure-x", |s| s.text_color(noshape_ui::role::form_error()));
                             d.group("measure-x").w(noshape_ui::length::slot_sm()).h_full().pl(noshape_ui::spaced(5.)).flex().items_center().child(sign)
                         })
                         .on_click(move |_, _, cx| {
@@ -265,9 +263,9 @@ pub fn panel(selected: Vec<String>, rows: Vec<Row>, settings: MeasureSettings, d
         .child(crate::ui::panel_probe("asm-measure"))
         .child(noshape_ui::cover())
         .w(noshape_ui::measure_width())
-        .bg(pal.dialog_bg)
+        .bg(noshape_ui::role::form_fill())
         .map(noshape_ui::form_edge)
-        .text_color(pal.text)
+        .text_color(noshape_ui::role::text_primary())
         .child(
             noshape_ui::form_header().child(crate::ui::panel_title("asm-measure", noshape_ui::form_title(div()).h_full().flex().items_center().child("Measure"))).child(
                 // Live (part-studio/82): a thin `#999` ×, not the dialogs' red ✕.

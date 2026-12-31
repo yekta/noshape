@@ -412,7 +412,6 @@ pub const LOADING_DELAY: Duration = Duration::from_millis(500);
 /// The list's top row while a cached display stands in (the feature list, the instance list): Onshape's spinner and
 /// "Regenerating…".
 pub fn regenerating_row() -> AnyElement {
-    let pal = crate::theme::p();
     gpui_kit::component::h_flex()
         .id("regenerating-row")
         .h(px(crate::ui::row_h()))
@@ -420,7 +419,7 @@ pub fn regenerating_row() -> AnyElement {
         .gap(noshape_ui::between(6.))
         .pl(noshape_ui::spaced(9.))
         .child(noshape_ui::spinner(noshape_ui::t().progress.small))
-        .child(div().text_size(px(crate::ui::ROW_TEXT)).text_color(pal.text_muted).child("Regenerating…"))
+        .child(div().text_size(px(crate::ui::ROW_TEXT)).text_color(noshape_ui::role::text_secondary()).child("Regenerating…"))
         .into_any_element()
 }
 

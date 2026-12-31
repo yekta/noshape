@@ -7,7 +7,6 @@
 //! and Show cut geometry only).
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -189,7 +188,6 @@ impl DrawingEditor {
         };
         let section_parent = parent.and_then(|p| self.current_sheet().view(p)).is_some_and(|p| matches!(p.kind, ViewKind::Section { .. }));
         let cut_from = d.cut_from;
-        let pal = p();
         let editing = d.edit.is_some();
         // Picked so far: 0 none, 1 center, 2 + viewing, 3 + revolved.
         let picked = match &self.tool {
@@ -261,10 +259,10 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::drawing_room(d, 229., 3.))
                 .map(noshape_ui::drawing_card)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -343,7 +341,7 @@ impl DrawingEditor {
                                     .items_center()
                                     .text_size(noshape_ui::text_step(12.))
                                     .border_1()
-                                    .border_color(if picking { pal.accent } else { noshape_ui::role::border_frame() })
+                                    .border_color(if picking { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_frame() })
                                     .when(picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::answering(noshape_ui::pane_picks(d, picking), picking))
                                     .cursor_pointer()
                                     .child(if n_excl == 0 { "Select parts".to_string() } else { format!("{n_excl} part{}", if n_excl == 1 { "" } else { "s" }) })

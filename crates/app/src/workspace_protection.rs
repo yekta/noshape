@@ -10,7 +10,6 @@
 
 use crate::doc_model::{DocEvent, DocModel};
 use crate::os_ui as os;
-use crate::theme::p;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -33,13 +32,12 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
     let on = Rc::new(Cell::new(saved));
     let stale: Vec<String> = if branch == doc.read(cx).session.branch { crate::history_panel::stale_drawings(&doc.read(cx).session).into_iter().map(|(_, n)| n).collect() } else { Vec::new() };
     window.open_dialog(cx, move |dialog, _, cx| {
-        let pal = p();
         let (doc, on2) = (doc.clone(), on.clone());
         let changed = on.get() != saved;
         let info = noshape_ui::role::text_action();
         let bullets = |items: &[&'static str]| v_flex().pl(noshape_ui::spaced(28.)).children(items.iter().map(|t| h_flex().gap(noshape_ui::between(10.)).child(div().child("•")).child(div().child(*t))));
         let words = [
-            noshape_ui::modal_word(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(pal.text), false).child("Workspace protection for").into_any_element(),
+            noshape_ui::modal_word(div().text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()), false).child("Workspace protection for").into_any_element(),
             noshape_ui::modal_word(div().px(noshape_ui::spaced(4.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_editing()).bg(noshape_ui::role::modal_branch()).text_size(noshape_ui::text_step(18.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::modal_branch_text()), false).map(|d| crate::history_panel::lane_chip(d, lane)).child(crate::ui::user_text(name.clone())).into_any_element(),
         ];
         let title = crate::os_ui::modal_words(600., 48., words);
@@ -53,7 +51,7 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                     .joined()
                     .gap(noshape_ui::between(10.))
                     .text_size(noshape_ui::text_step(14.))
-                    .text_color(pal.text)
+                    .text_color(noshape_ui::role::text_primary())
                     .when(!stale.is_empty(), |d| {
                         d.child(
                             h_flex()
@@ -109,9 +107,9 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                             .px(noshape_ui::spaced(15.))
                             .py(noshape_ui::spaced(14.))
                             .rounded(px(noshape_ui::t().radius.control))
-                            .bg(pal.info_fill)
+                            .bg(noshape_ui::role::info_soft())
                             .border_1()
-                            .border_color(pal.info_outline)
+                            .border_color(noshape_ui::role::info_outline())
                             .line_height(noshape_ui::text_line(21.))
                             .text_color(info)
                             .map(noshape_ui::note_box)
@@ -172,7 +170,6 @@ pub fn render_banner(doc: &Entity<DocModel>, part_studio: bool, cx: &App) -> Opt
     if !s.is_protected() {
         return None;
     }
-    let pal = p();
     let help = crate::ui::help_link("Workspace protection", div().size(noshape_ui::text_line(18.)).flex_none().rounded(noshape_ui::round()).flex().items_center().justify_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold())).child(crate::ui::glyph("help-dot", 20.0, noshape_ui::role::icon_help()));
     let bar = h_flex().id("protected-banner").h(noshape_ui::item_height(32.)).px(noshape_ui::spaced(20.)).gap(noshape_ui::between(10.)).bg(noshape_ui::role::surface_panel()).border_1().border_t_0().border_color(noshape_ui::role::border_field()).rounded_b(noshape_ui::corner(6.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::toolbar_notice);
     Some(if part_studio {
@@ -186,7 +183,7 @@ pub fn render_banner(doc: &Entity<DocModel>, part_studio: bool, cx: &App) -> Opt
                     .flex()
                     .items_center()
                     .rounded(px(noshape_ui::t().radius.control))
-                    .bg(pal.accent)
+                    .bg(noshape_ui::role::accent_fill())
                     .cursor_pointer()
                     .text_size(noshape_ui::text_step(12.))
                     .font_weight(noshape_ui::regular())

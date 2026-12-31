@@ -7,7 +7,6 @@
 //! they update after every edit.
 
 use super::PartStudioView;
-use crate::theme::p;
 use gpui_kit::component::checkbox::Checkbox;
 use crate::quantity_field::{CommitVia, QuantityEvent, QuantityInput, QuantitySpec};
 use crate::os_menu::OsMenuItem;
@@ -394,13 +393,12 @@ impl PartStudioView {
     /// Progress message at the bottom left while computing.
     pub(super) fn render_thickness_progress(&self) -> Option<AnyElement> {
         let msg = self.ui.thickness.as_ref()?.progress?;
-        let pal = p();
         let turning = if noshape_ui::floating() {
             noshape_ui::spinner(noshape_ui::t().progress.small).into_any_element()
         } else {
-            Icon::new(IconName::Loader).with_size(noshape_ui::glyph_step(14.)).text_color(pal.accent).into_any_element()
+            Icon::new(IconName::Loader).with_size(noshape_ui::glyph_step(14.)).text_color(noshape_ui::role::accent_fill()).into_any_element()
         };
-        let note = h_flex().absolute().left(noshape_ui::spaced(8.)).bottom(noshape_ui::spaced(8.)).gap(noshape_ui::between(7.)).px(noshape_ui::spaced(8.)).py(noshape_ui::spaced(4.)).bg(pal.dialog_bg).rounded(px(noshape_ui::t().radius.small)).text_size(noshape_ui::text_step(12.)).text_color(pal.text);
+        let note = h_flex().absolute().left(noshape_ui::spaced(8.)).bottom(noshape_ui::spaced(8.)).gap(noshape_ui::between(7.)).px(noshape_ui::spaced(8.)).py(noshape_ui::spaced(4.)).bg(noshape_ui::role::form_fill()).rounded(px(noshape_ui::t().radius.small)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary());
         Some(noshape_ui::progress_note(note).child(turning).child(msg).into_any_element())
     }
 
@@ -411,7 +409,6 @@ impl PartStudioView {
         let (data_lo, data_hi) = self.bar_range(bar, cx)?;
         let unit = self.length_factor(cx).1;
         let b = self.bar_ui(bar)?;
-        let pal = p();
         let (palette, user, offset) = (b.palette, [b.bounds[0].is_some(), b.bounds[1].is_some()], b.offset);
         let one_value = self.bar_one_value(bar, cx);
         let moving = matches!(b.drag, Some(LegendDrag::Move { .. }));
@@ -441,7 +438,7 @@ impl PartStudioView {
             table[palette.min(table.len() - 1)].0.to_string(),
             table.iter().enumerate().map(|(i, (name, _))| (name.to_string(), i == palette, Box::new(move |this: &mut Self, cx: &mut Context<Self>| this.set_bar(bar, cx, |b| b.palette = i)) as Box<dyn Fn(&mut Self, &mut Context<Self>)>)).collect(),
         );
-        let mut controls = h_flex().joined().gap(noshape_ui::between(14.)).text_size(noshape_ui::text_step(12.)).child(h_flex().gap(noshape_ui::after_name(3.5)).child(div().text_color(pal.text_muted).child("Colors")).child(colors_menu));
+        let mut controls = h_flex().joined().gap(noshape_ui::between(14.)).text_size(noshape_ui::text_step(12.)).child(h_flex().gap(noshape_ui::after_name(3.5)).child(div().text_color(noshape_ui::role::text_secondary()).child("Colors")).child(colors_menu));
         match bar {
             Bar::Thickness => {
                 let method = self.ui.thickness.as_ref().map_or(ThicknessMethod::RollingBall, |t| t.method);
@@ -466,7 +463,7 @@ impl PartStudioView {
                         let v = *v;
                         this.set_thickness(cx, |t| t.dim = v);
                     })))
-                    .child(h_flex().gap(noshape_ui::after_name(3.5)).child(div().text_color(pal.text_muted).child("Method")).child(method_menu));
+                    .child(h_flex().gap(noshape_ui::after_name(3.5)).child(div().text_color(noshape_ui::role::text_secondary()).child("Method")).child(method_menu));
             }
             Bar::Curvature => {
                 let kind = self.ui.curvature_map.as_ref().map_or(CurvatureKind::Gaussian, |c| c.kind);
@@ -486,7 +483,7 @@ impl PartStudioView {
                         })
                         .collect(),
                 );
-                controls = controls.child(h_flex().gap(noshape_ui::after_name(3.5)).child(div().text_color(pal.text_muted).child("Curvature")).child(kind_menu));
+                controls = controls.child(h_flex().gap(noshape_ui::after_name(3.5)).child(div().text_color(noshape_ui::role::text_secondary()).child("Curvature")).child(kind_menu));
             }
             Bar::Deviation => {
                 controls = controls.child(Checkbox::new("cb-dim").label("Dim color scale").map(noshape_ui::check_room).checked(dim).on_click(cx.listener(|this, v: &bool, _, cx| {
@@ -561,15 +558,15 @@ impl PartStudioView {
                     d.child(
                         div()
                             .id(SharedString::from(format!("cb-reset-{i}")))
-                            .map(|d| noshape_ui::chip_icon(d, crate::ui::written_sign("↻", pal.text_muted)))
+                            .map(|d| noshape_ui::chip_icon(d, crate::ui::written_sign("↻", noshape_ui::role::text_secondary())))
                             .cursor_pointer()
-                            .text_color(pal.text_muted)
+                            .text_color(noshape_ui::role::text_secondary())
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_bar(bar, cx, |b| b.bounds[i] = None))),
                     )
                 })
                 .into_any_element()
         };
-        let mut labels = h_flex().w(px(look.map + 2. * look.tick)).justify_between().text_size(noshape_ui::text_step(12.)).font_family(noshape_ui::mono("monospace")).text_color(pal.text).child(label(0, lo, cx));
+        let mut labels = h_flex().w(px(look.map + 2. * look.tick)).justify_between().text_size(noshape_ui::text_step(12.)).font_family(noshape_ui::mono("monospace")).text_color(noshape_ui::role::text_primary()).child(label(0, lo, cx));
         for k in 1..5 {
             labels = labels.child(div().child(fmt_value(lo + (hi - lo) * k as f64 / 5.0)));
         }

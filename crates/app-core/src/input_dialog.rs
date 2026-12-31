@@ -6,7 +6,6 @@
 //! disable ✓. Enter commits, Esc and ✕ cancel.
 
 use crate::doc_model::DocModel;
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -239,7 +238,6 @@ impl Render for InputDialog {
         let focused = self.fields().into_iter().find(|(_, st)| st.read(cx).focus_handle(cx).is_focused(window)).map(|(l, _)| l);
         self.focused = focused;
         let units = self.units(cx);
-        let pal = p();
         let (errs, ok) = self.errors(&units, cx);
         let blue = noshape_ui::role::accent_fill();
         let checkbox = self.checkbox;
@@ -255,7 +253,7 @@ impl Render for InputDialog {
                 .cursor_pointer()
                 .text_size(noshape_ui::text_step(12.))
                 .when(on, |d| d.font_weight(noshape_ui::medium()).text_color(blue).border_b_2().border_color(blue))
-                .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(noshape_ui::role::border_subtle()))
+                .when(!on, |d| d.text_color(noshape_ui::role::text_primary()).border_b_1().border_color(noshape_ui::role::border_subtle()))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .when(noshape_ui::floating(), |d| d.flex_auto())
                 .child(label)
@@ -302,7 +300,7 @@ impl Render for InputDialog {
             .bg(noshape_ui::role::surface_panel())
             .shadow(noshape_ui::menu_shadow())
             .map(noshape_ui::input_popup)
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             // Esc closes it, also from its fields (live ui-parity config-variable-edit-definition).
             .capture_action(cx.listener(|_, _: &gpui_kit::component::input::Escape, _, cx| {
                 cx.stop_propagation();

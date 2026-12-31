@@ -12,7 +12,6 @@
 use crate::drawing_sketch::SkTool;
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
@@ -387,7 +386,6 @@ impl DrawingEditor {
 
     pub fn render_hatch_dlg(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.hatch_dlg.as_ref()?;
-        let pal = p();
         let ed = cx.entity();
         let ink = noshape_ui::role::text_primary();
         let (standard, pattern, drawing_color) = (d.standard, d.pattern, d.drawing_color);
@@ -741,7 +739,7 @@ impl DrawingEditor {
             .left(px(0.))
             .map(|d| noshape_ui::padded(d, 268., 9.))
             .pb(px(noshape_ui::side_room(9.)))
-            .bg(pal.dialog_bg)
+            .bg(noshape_ui::role::form_fill())
             .map(noshape_ui::drawing_card)
             .text_color(ink)
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

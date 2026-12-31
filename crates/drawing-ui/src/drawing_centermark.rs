@@ -5,7 +5,6 @@
 //! with the checkmark. Also "Align centermark" (context menu).
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -145,7 +144,6 @@ impl DrawingEditor {
 
     pub fn render_centermark_dlg(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.centermark_dlg.clone()?;
-        let pal = p();
         let tab = |id: &'static str, label: &'static str, m: u8, cx: &mut Context<Self>| {
             let on = d.mode == m;
             div()
@@ -158,8 +156,8 @@ impl DrawingEditor {
                 .text_size(noshape_ui::text_step(13.33))
                 .cursor_pointer()
                 .border_b_1()
-                .when(on, |e| e.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(noshape_ui::medium()))
-                .when(!on, |e| e.border_color(noshape_ui::role::border_divider()).text_color(pal.text))
+                .when(on, |e| e.border_b_2().border_color(noshape_ui::role::accent_fill()).text_color(noshape_ui::role::text_emphasis()).font_weight(noshape_ui::medium()))
+                .when(!on, |e| e.border_color(noshape_ui::role::border_divider()).text_color(noshape_ui::role::text_primary()))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -201,7 +199,7 @@ impl DrawingEditor {
             _ => {}
         }
         // Entities to include: a chip per circle (live 2146).
-        let mut field = v_flex().mx(noshape_ui::inset(4.)).my(noshape_ui::spaced(3.)).p(noshape_ui::spaced(3.)).border_1().border_color(pal.accent).bg(noshape_ui::role::surface_picking()).map(|d| noshape_ui::pane_picks(d, true)).text_size(noshape_ui::text_step(12.)).child("Entities to include");
+        let mut field = v_flex().mx(noshape_ui::inset(4.)).my(noshape_ui::spaced(3.)).p(noshape_ui::spaced(3.)).border_1().border_color(noshape_ui::role::accent_fill()).bg(noshape_ui::role::surface_picking()).map(|d| noshape_ui::pane_picks(d, true)).text_size(noshape_ui::text_step(12.)).child("Entities to include");
         for i in 0..d.picks.len() {
             field = field.child(h_flex().h(noshape_ui::md(22.)).gap(noshape_ui::between(6.)).map(noshape_ui::pane_pick).child(format!("Circle/ellipse/arc {}", i + 1)).child(div().id(("cm-x", i)).cursor_pointer().map(|d| noshape_ui::take_out(d, px(noshape_ui::t().space.xs))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 if let Some(d) = &mut this.centermark_dlg
@@ -220,10 +218,10 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::drawing_room(d, 220., 3.))
                 .map(noshape_ui::drawing_card)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())

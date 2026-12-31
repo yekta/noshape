@@ -6,7 +6,6 @@
 
 use crate::drawing_view::*;
 use crate::os_ui::OsDropdownExt as _;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -302,7 +301,6 @@ impl DrawingEditor {
 
     pub fn render_hole_table_dlg(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.hole_dlg.as_ref().filter(|d| !d.placing)?;
-        let pal = p();
         let ink = noshape_ui::role::text_primary();
         let ed = cx.entity();
         let editing = d.table;
@@ -472,7 +470,7 @@ impl DrawingEditor {
             .top(px(DIALOG_TOP))
             .left(px(0.))
             .pb(px(noshape_ui::side_room(8.)))
-            .bg(pal.dialog_bg)
+            .bg(noshape_ui::role::form_fill())
             .map(|d| noshape_ui::padded(d, if noshape_ui::floating() { 268. } else { 200. }, 4.))
             .map(noshape_ui::drawing_card)
             .text_color(ink)
@@ -488,7 +486,7 @@ impl DrawingEditor {
                             .id("hole-table-title")
                             .flex_1()
                             .when(!noshape_ui::floating(), |d| d.text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::medium()))
-                            .when(view_name.is_none(), |d| d.text_color(pal.error).tooltip(crate::ui::tooltip("All views in a hole table must be of a common singular part")))
+                            .when(view_name.is_none(), |d| d.text_color(noshape_ui::role::form_error()).tooltip(crate::ui::tooltip("All views in a hole table must be of a common singular part")))
                             .child("Hole table"),
                     )
                     // Live: ✓ stays disabled until an origin is picked (a click places the table).
@@ -522,11 +520,10 @@ impl DrawingEditor {
     /// X / Y flips (inserting), or "› Top ×" alone on blue (editing).
     fn hole_views_box(&self, view_name: Option<String>, more: Vec<(ViewId, String, bool)>, first_origin: bool, editing: bool, cx: &mut Context<Self>) -> AnyElement {
         let Some(d) = self.hole_dlg.as_ref() else { return div().into_any_element() };
-        let pal = p();
         let (ink, muted, faint, line, blue_bg) = (noshape_ui::role::text_primary(), noshape_ui::role::text_label(), noshape_ui::role::border_control(), noshape_ui::role::border_frame(), noshape_ui::role::drawing_picks_fill());
         let tip = "Select views of a common singular part";
         let Some(name) = view_name else {
-            return div().id("hole-table-views").tooltip(crate::ui::tooltip(tip)).mx(noshape_ui::spaced(4.)).my(noshape_ui::spaced(2.)).px(noshape_ui::spaced(8.)).h(noshape_ui::sm(26.)).flex().items_center().border_1().border_color(pal.accent).bg(blue_bg).map(|d| noshape_ui::pane_picks(d, true)).text_size(noshape_ui::text_step(13.)).text_color(muted).child("Views").into_any_element();
+            return div().id("hole-table-views").tooltip(crate::ui::tooltip(tip)).mx(noshape_ui::spaced(4.)).my(noshape_ui::spaced(2.)).px(noshape_ui::spaced(8.)).h(noshape_ui::sm(26.)).flex().items_center().border_1().border_color(noshape_ui::role::accent_fill()).bg(blue_bg).map(|d| noshape_ui::pane_picks(d, true)).text_size(noshape_ui::text_step(13.)).text_color(muted).child("Views").into_any_element();
         };
         let show = d.show_location;
         let busy = d.picking || d.x_picking || d.y_picking || d.adding_view;
@@ -543,7 +540,7 @@ impl DrawingEditor {
                 .flex_col()
                 .justify_center()
                 .border_1()
-                .border_color(if active { pal.accent } else { line })
+                .border_color(if active { noshape_ui::role::accent_fill() } else { line })
                 .when(active, |e| e.bg(blue_bg))
                 .map(|d| noshape_ui::answering(noshape_ui::pane_picks(d, active), active))
                 .cursor_pointer()
@@ -590,7 +587,7 @@ impl DrawingEditor {
             .my(noshape_ui::spaced(2.))
             .pb(noshape_ui::spaced(4.))
             .border_1()
-            .border_color(pal.accent)
+            .border_color(noshape_ui::role::accent_fill())
             .when(editing || d.adding_view, |e| e.bg(blue_bg))
             .map(|e| noshape_ui::pane_group(e, editing || d.adding_view))
             .child(div().px(noshape_ui::spaced(8.)).pt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(11.)).text_color(muted).child("Views"))

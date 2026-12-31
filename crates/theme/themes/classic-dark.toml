@@ -14,6 +14,15 @@ quiet = "#333333"
 tooltip = "#4b5761"
 stripe = "#2c2c2c"
 veil = "#333333 / 74.9%"
+search = "#555860"
+shade = "#00000066"
+table-head = "#555555"
+table-head-on = "#333333"
+cell = "#1c1c1c"
+query = "#142434"
+title-bar = "#1c1c1c"
+tab = "#1c1c1c"
+tab-bar = "#555555"
 
 [state]
 hover = "#666666"
@@ -31,6 +40,8 @@ link = "#b2ddf6"
 action = "#def1fb"
 invalid = "#dd979b"
 mark = "#999999"
+rolled-back = "#cccccc"
+emphasis = "#90cef1"
 
 [icon]
 primary = "#ffffff"
@@ -38,6 +49,8 @@ help = "#aeaeae"
 help-strong = "#aeaeae"
 help-soft = "#aeaeae"
 help-faint = "#aeaeae"
+faint = "#999999"
+art = "#555555"
 
 [border]
 subtle = "#666666"
@@ -186,6 +199,7 @@ waiting = "#d7d7d7"
 [row]
 related-line = "#def1fb"
 number = "#666666"
+hover = "#0a4780"
 
 [shell]
 rail-on = "#ffffff / 0%"
@@ -212,7 +226,7 @@ arrow-hover = "#def1fb / 70.2%"
 choice-line = "#666666"
 
 [form.action]
-accept-off = "bridge.accept"
+accept-off = "success.fill"
 off-opacity = 0.2
 
 [form.side]
@@ -400,55 +414,9 @@ keyword = "#cda869"
 variable = "#7587a6"
 marked = "#ddf0ff33"
 
-[bridge]
-app-bg = "#333333"
-panel = "#333333"
-panel-raised = "#333333"
-panel-hover = "#666666"
-panel-active = "#555555"
-tool-hover = "#666666"
-tool-hover-group = "#666666"
-tool-active = "#555555"
-rail = "#2c2c2c"
-text-rolled-back = "#cccccc"
-text-invalid = "#ff6b6b"
-dialog-bg = "#333333f2"
-modal-bg = "#333333"
-search-fill = "#555860"
-info-fill = "#094174"
-info-outline = "#467bb6"
-info-text = "#d0dbe5"
-error-fill = "#683232"
-error-outline = "#932229"
-warn-fill = "#6a4f06"
-warn-outline = "#987107"
-field-outline = "#888888"
-panel-inactive = "#1c1c1c"
-border = "#666666"
-border-strong = "#888888"
-text = "#ffffff"
-text-muted = "#cccccc"
-accent = "#3e94ff"
-emphasis = "#90cef1"
-accent-soft = "#134e96"
-row-hover = "#0a4780"
-table-header = "#555555"
-table-header-focus = "#333333"
-bg-senary = "#1c1c1c"
-strip-inactive = "#1c1c1c"
-button-disabled = "#283f65"
-button-disabled-text = "#858585"
-link = "#b2ddf6"
-query-active = "#142434"
-row-related = "#092046"
-tooltip = "#4b5761"
-tab-bar = "#555555"
-tab-inactive = "#1c1c1c"
-cancel = "#ff6b6b"
-info = "#90cef1"
-illustration = "#555555"
-icon-tertiary = "#999999"
-overlay-shadow = "#00000066"
+[action]
+disabled = "#283f65"
+disabled-text = "#858585"
 
 [bridge-hex]
 "#00007f" = "#def1fb"
@@ -534,3 +502,6 @@ clear = "#90cef1"
 
 [color-scale]
 tick-ink = "#ffffff"
+
+[form]
+fill = "#333333f2"

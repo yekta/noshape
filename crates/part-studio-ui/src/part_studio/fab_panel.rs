@@ -2,7 +2,6 @@
 //! background for the Sheet metal table and flat view) and the frame cut list.
 
 use super::PartStudioView;
-use crate::theme::p;
 use gpui_kit::component::v_flex;
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -62,7 +61,6 @@ impl PartStudioView {
     }
 
     pub(super) fn render_cut_list_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let Some(ctx) = self.context.clone() else { return div().into_any_element() };
         // Live (behaviours "psui (2220)", rn-1222-1223 sticky-800.png): a table per Cut list feature, named as it, of
         // its composite part's members (with no Cut list feature yet, one over every frame member).
@@ -88,7 +86,7 @@ impl PartStudioView {
             })
             .collect();
         if tables.is_empty() {
-            return div().px(noshape_ui::text_inset()).text_size(noshape_ui::text_step(10.5)).text_color(pal.text_faint).child("No frame members. Create a Frame feature to get a cut list.").into_any_element();
+            return div().px(noshape_ui::text_inset()).text_size(noshape_ui::text_step(10.5)).text_color(noshape_ui::role::text_faint()).child("No frame members. Create a Frame feature to get a cut list.").into_any_element();
         }
         v_flex().map(|d| noshape_ui::pane_flush(d, 5.)).mt(noshape_ui::spaced(-5.)).children(tables.iter().enumerate().map(|(i, t)| self.table_section(i, t, cx))).into_any_element()
     }

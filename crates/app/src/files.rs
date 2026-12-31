@@ -100,12 +100,11 @@ impl Render for DocLoading {
 
 /// The title bar of a window that shows one page: the logo as in every window, in Classic the page's name.
 pub(crate) fn small_window_bar(name: &str, cx: &App) -> TitleBar {
-    let pal = crate::theme::p();
-    let bar = noshape_ui::title_bar(|bar| bar.bg(pal.panel_inactive).border_b_1().border_color(pal.border));
+    let bar = noshape_ui::title_bar(|bar| bar.bg(noshape_ui::role::surface_title_bar()).border_b_1().border_color(noshape_ui::role::border_subtle()));
     if noshape_ui::floating() {
         return bar.child(crate::ui::logo("window-logo", cx));
     }
-    bar.child(div().pl(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child(format!("{name} — Noshape")))
+    bar.child(div().pl(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(format!("{name} — Noshape")))
 }
 
 /// What to do with a document's workspace once its window has it (an open still loading runs it then).

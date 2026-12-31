@@ -7,7 +7,7 @@
 
 use super::PartStudioView;
 use crate::scene_builder::PickKind;
-use crate::theme::{p, with_alpha};
+use crate::theme::with_alpha;
 use gpui_kit::component::{Icon, IconName, Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -305,7 +305,6 @@ impl PartStudioView {
 
     pub(super) fn render_create_selection(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         self.ui.create_selection.as_ref()?;
-        let pal = p();
         // After the check: the labeler names every feature (~5 % of a dialog open's UI thread, for a panel rarely open).
         let labeler = self.labeler(cx);
         let cs = self.ui.create_selection.as_ref()?;
@@ -338,9 +337,9 @@ impl PartStudioView {
                 .justify_center()
                 .text_size(noshape_ui::text_step(12.))
                 .cursor_pointer()
-                .when(on, |d| d.text_color(pal.accent).font_weight(noshape_ui::medium()))
-                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(pal.accent)))
-                .when(!on, |d| d.text_color(pal.text))
+                .when(on, |d| d.text_color(noshape_ui::role::accent_fill()).font_weight(noshape_ui::medium()))
+                .when(on && !noshape_ui::floating(), |d| d.child(div().absolute().left_0().right_0().bottom_0().h(noshape_ui::strong_line()).bg(noshape_ui::role::accent_fill())))
+                .when(!on, |d| d.text_color(noshape_ui::role::text_primary()))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -372,7 +371,7 @@ impl PartStudioView {
                         .hover(|d| d.bg(noshape_ui::pointed(with_alpha(noshape_ui::role::surface_panel(), 0.35))))
                         .child(div().flex_1().truncate().child(labeler(r)));
                     // Live: Onshape's selection-list × (7 px, #666), red on hover.
-                    let mark = crate::ui::glyph("ui-clear", 9., crate::theme::p().icon_tertiary).group_hover("cs-seed-x", |s| s.text_color(pal.error));
+                    let mark = crate::ui::glyph("ui-clear", 9., noshape_ui::role::icon_faint()).group_hover("cs-seed-x", |s| s.text_color(noshape_ui::role::form_error()));
                     (row, cross.group("cs-seed-x").cursor_pointer().child(mark))
                 };
                 row.on_hover(cx.listener(move |this, on: &bool, _, cx| {
@@ -410,14 +409,14 @@ impl PartStudioView {
                 .overflow_y_scroll()
                 .rounded(px(noshape_ui::t().radius.small))
                 .border_1()
-                .border_color(pal.accent)
-                .bg(pal.row_hover)
+                .border_color(noshape_ui::role::accent_fill())
+                .bg(noshape_ui::role::row_hover())
                 .child(
                     div()
                         .px(noshape_ui::spaced(6.))
                         .when(empty, |d| d.pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(5.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(13.33)))
                         .when(!empty, |d| d.pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(10.)))
-                        .text_color(pal.text_muted)
+                        .text_color(noshape_ui::role::text_secondary())
                         .child("Selection"),
                 )
                 .children(chips)
@@ -441,8 +440,8 @@ impl PartStudioView {
                         .size(noshape_ui::length::glyph_sm())
                         .rounded(noshape_ui::corner(3.))
                         .border_1()
-                        .border_color(if patterns { pal.accent } else { noshape_ui::role::border_field() })
-                        .bg(if patterns { pal.accent } else { noshape_ui::role::surface_panel() })
+                        .border_color(if patterns { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_field() })
+                        .bg(if patterns { noshape_ui::role::accent_fill() } else { noshape_ui::role::surface_panel() })
                         .flex()
                         .items_center()
                         .justify_center()
@@ -488,9 +487,9 @@ impl PartStudioView {
             v_flex()
                 .id("create-selection")
                 .occlude()
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::narrow_form(d, 220.))
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .child(
                     // Header: title and a red ✕, no ✓ (live).
                     noshape_ui::narrow_header()
@@ -538,7 +537,7 @@ impl PartStudioView {
                         .pt(noshape_ui::spaced(4.))
                         .pr(noshape_ui::spaced(4.))
                         .justify_end()
-                        .child(crate::ui::help_mark_or("Create selection", div().size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).bg(with_alpha(pal.text, 0.55)).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).text_color(pal.dialog_bg).child("?"))),
+                        .child(crate::ui::help_mark_or("Create selection", div().size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).bg(with_alpha(noshape_ui::role::text_primary(), 0.55)).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).text_color(noshape_ui::role::form_fill()).child("?"))),
                 ),
             at,
             held,

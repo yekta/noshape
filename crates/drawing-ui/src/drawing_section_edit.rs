@@ -8,7 +8,6 @@
 //! removes it. The section view updates live; ✗ / Esc puts it back.
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use crate::os_ui::OsDropdownExt as _;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
@@ -296,7 +295,6 @@ impl DrawingEditor {
 
     pub fn render_section_edit(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let e = self.section_edit.as_ref()?;
-        let pal = p();
         let assembly = noshape_model::drawing::views::view_source(self.current_sheet(), e.parent).and_then(|(k, _)| self.sources.get(&k)).is_some_and(|s| s.assembly);
         let (exclude_on, exclude_picking) = (e.exclude_on, e.exclude_picking);
         let excluded: Vec<(usize, String)> = e.exclude.iter().enumerate().map(|(i, b)| (i, self.part_name_in(e.parent, b))).collect();
@@ -377,7 +375,7 @@ impl DrawingEditor {
                 .left(px(self.dialog_left()))
                 .map(|d| if noshape_ui::floating() { noshape_ui::padded(d, 240., 8.) } else { noshape_ui::padded(d, 200., 10.) })
                 .pb(px(noshape_ui::side_room(6.)))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .shadow(noshape_ui::dialog_shadow(5., 10., 0.2))
                 .map(noshape_ui::page_dialog)
                 .text_color(noshape_ui::role::text_primary())
@@ -393,7 +391,7 @@ impl DrawingEditor {
                 // Rows placed as live's (drw-section-exclude-from-cut / -edit-depth-direction clicks: the input at y 121, the flip
                 // row 153, Exclude from cut 234).
                 // As the creating dialog's: an underline, 2 px while focused (live drawing/20, workflows-1123 08 s7).
-                .child(div().px(px(noshape_ui::side_room(10.))).pt(noshape_ui::spaced(8.)).child(gpui_kit::base::input::input_frame(div().h(noshape_ui::md(25.)).flex().items_end().map(|d0| if label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(pal.accent).map(noshape_ui::input_box).child(Input::new(&label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).appearance(false).small()))))
+                .child(div().px(px(noshape_ui::side_room(10.))).pt(noshape_ui::spaced(8.)).child(gpui_kit::base::input::input_frame(div().h(noshape_ui::md(25.)).flex().items_end().map(|d0| if label_focused { d0.border_b_2() } else { d0.border_b_1() }).border_color(noshape_ui::role::accent_fill()).map(noshape_ui::input_box).child(Input::new(&label).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).appearance(false).small()))))
                 // The tool button (live 499–504, as in the creating dialog): the cutting line's points are being picked,
                 // so it shows active; Opposite direction at the row's right end, its arrow turned by each click (live2
                 // drw-section-edit-depth-direction, live section-probe-1121).
@@ -467,7 +465,7 @@ impl DrawingEditor {
                         ),
                     )
                 })
-                .when_some(depth.clone().filter(|_| !up_to), |d, st| d.child(h_flex().px(px(noshape_ui::side_room(10.))).pt(noshape_ui::spaced(4.)).gap(noshape_ui::after_name(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Depth")).child(div().flex_1().child(Input::new(&st).xsmall().map(noshape_ui::kit_field)))))
+                .when_some(depth.clone().filter(|_| !up_to), |d, st| d.child(h_flex().px(px(noshape_ui::side_room(10.))).pt(noshape_ui::spaced(4.)).gap(noshape_ui::after_name(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Depth")).child(div().flex_1().child(Input::new(&st).xsmall().map(noshape_ui::kit_field)))))
                 .when(depth.is_some() && up_to, |d| {
                     d.child(
                         div()
@@ -482,7 +480,7 @@ impl DrawingEditor {
                             .items_center()
                             .text_size(noshape_ui::text_step(12.))
                             .border_1()
-                            .border_color(if picking { pal.accent } else { noshape_ui::role::border_frame() })
+                            .border_color(if picking { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_frame() })
                             .when(picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::answering(noshape_ui::pane_picks(d, picking), picking))
                             .cursor_pointer()
                             .child(if has_ref { "Point" } else { "Depth of section cut" })
@@ -572,11 +570,11 @@ impl DrawingEditor {
                             .flex_col()
                             .gap(noshape_ui::between(3.))
                             .border_1()
-                            .border_color(if exclude_picking { pal.accent } else { noshape_ui::role::border_frame() })
+                            .border_color(if exclude_picking { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_frame() })
                             .when(exclude_picking, |d| d.bg(noshape_ui::role::surface_picking())).map(|d| noshape_ui::answering(noshape_ui::pane_picks(d, exclude_picking), exclude_picking))
                             .cursor_pointer()
                             .tooltip(crate::ui::tooltip("Select parts to exclude from cut"))
-                            .child(noshape_ui::picks_hint(div()).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Excluded parts"))
+                            .child(noshape_ui::picks_hint(div()).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Excluded parts"))
                             .children(chips)
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 if let Some(e) = &mut this.section_edit {

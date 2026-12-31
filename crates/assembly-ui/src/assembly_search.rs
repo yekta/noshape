@@ -118,7 +118,6 @@ impl AssemblyView {
     pub(super) fn render_tool_search(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (st, _) = self.ui.tool_search.as_ref()?;
         let st = st.clone();
-        let pal = p();
         let items = matching(&self.ui.tool_query);
         let sel = self.ui.tool_sel.min(items.len().saturating_sub(1));
         let rows: Vec<AnyElement> = items
@@ -134,7 +133,7 @@ impl AssemblyView {
                     .gap(noshape_ui::between(6.))
                     .rounded(px(noshape_ui::t().radius.small))
                     .cursor_pointer()
-                    .map(|d| noshape_ui::pane_line(d, row == sel, true, [pal.accent_soft, pal.row_hover]))
+                    .map(|d| noshape_ui::pane_line(d, row == sel, true, [noshape_ui::role::state_selected(), noshape_ui::role::row_hover()]))
                     .map(noshape_ui::finder_row)
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
                         if *h && this.ui.tool_sel != row {
@@ -143,7 +142,7 @@ impl AssemblyView {
                         }
                     }))
                     .child(crate::assets::icon(&icon_path(t.0), 20., cx))
-                    .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::pane_text(14.)).text_color(pal.text).child(t.1))
+                    .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::pane_text(14.)).text_color(noshape_ui::role::text_primary()).child(t.1))
                     .children(t.2.map(|s| h_flex().map(noshape_ui::finder_keys).children(s.split('+').map(|k| crate::ui::finder_key(k.to_string())))))
                     .on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| this.run_tool(i, window, cx)))
                     .into_any_element()
@@ -158,8 +157,8 @@ impl AssemblyView {
                 .pt(noshape_ui::spaced(4.))
                 .gap(noshape_ui::between(10.))
                 .map(noshape_ui::finder_detail)
-                .child(h_flex().gap(noshape_ui::between(6.)).child(crate::assets::icon(&icon_path(t.0), 28., cx)).child(div().text_size(noshape_ui::name_size(18.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(t.1)))
-                .child(div().text_size(noshape_ui::pane_text(14.)).when(!noshape_ui::floating(), |d| d.line_height(noshape_ui::text_line(21.))).text_color(pal.text).child(crate::ui::tool_description(crate::tool_text::assembly_description(t.1).unwrap_or_default())))
+                .child(h_flex().gap(noshape_ui::between(6.)).child(crate::assets::icon(&icon_path(t.0), 28., cx)).child(div().text_size(noshape_ui::name_size(18.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child(t.1)))
+                .child(div().text_size(noshape_ui::pane_text(14.)).when(!noshape_ui::floating(), |d| d.line_height(noshape_ui::text_line(21.))).text_color(noshape_ui::role::text_primary()).child(crate::ui::tool_description(crate::tool_text::assembly_description(t.1).unwrap_or_default())))
         });
         let n = items.len();
         // "Did you mean:" + a pill per tool the search stands for (as in the
@@ -174,7 +173,7 @@ impl AssemblyView {
                 .pb(noshape_ui::spaced(24.))
                 .gap(noshape_ui::between(10.))
                 .map(noshape_ui::finder_guesses)
-                .child(div().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Did you mean:"))
+                .child(div().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("Did you mean:"))
                 .children(suggested.into_iter().enumerate().map(|(i, name)| {
                     let st = st3.clone();
                     div()
@@ -190,7 +189,7 @@ impl AssemblyView {
                         .cursor_pointer()
                         .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_band())))
                         .text_size(noshape_ui::text_step(12.))
-                        .text_color(pal.text)
+                        .text_color(noshape_ui::role::text_primary())
                         .map(noshape_ui::pane_button)
                         .child(name)
                         .on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| {
@@ -228,16 +227,16 @@ impl AssemblyView {
                             .relative()
                             .rounded(noshape_ui::corner(2.))
                             .border_1()
-                            .border_color(pal.focus)
+                            .border_color(noshape_ui::role::border_focus())
                             .map(noshape_ui::field_step)
                             .map(noshape_ui::input_box)
                             .child(crate::os_ui::cleared(crate::ui::input_with_placeholder(&st, "Search tools", cx)).appearance(false).text_size(noshape_ui::pane_text(14.)).pl(noshape_ui::typed_side(5.))),
                     ),
                 )
-                .when(self.ui.tool_query.trim().is_empty(), |d| d.child(div().h(noshape_ui::lg(42.)).flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child("Start typing to search tools")))
+                .when(self.ui.tool_query.trim().is_empty(), |d| d.child(div().h(noshape_ui::lg(42.)).flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child("Start typing to search tools")))
                 .children(suggestions)
                 .when(!self.ui.tool_query.trim().is_empty() && n == 0, |d| {
-                    d.child(noshape_ui::empty_line(div().h(noshape_ui::lg(42.)).flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).text_color(pal.text)).child("No items match your search"))
+                    d.child(noshape_ui::empty_line(div().h(noshape_ui::lg(42.)).flex().items_center().justify_center().text_size(noshape_ui::pane_text(14.)).text_color(noshape_ui::role::text_primary())).child("No items match your search"))
                 })
                 .when(!self.ui.tool_query.trim().is_empty() && n > 0, |d| {
                     d.child(

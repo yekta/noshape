@@ -5,7 +5,6 @@
 //! (double-click a view).
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
 use crate::os_ui::OsDropdownExt as _;
@@ -897,7 +896,6 @@ impl DrawingEditor {
         // icon and a link, the release badge), then 134 px labels with
         // 120 x 25 controls (inputs 13.33 px #555 on a #ddd bottom line),
         // checkboxes, and the BOM / cut list table references. Labels 12 px #333.
-        let pal = p();
         let props = self.view_props.as_ref()?;
         // Several views (live drw2 10-21 j): no reference block, orientation,
         // name or alignment rows; rotation, render mode and the table
@@ -1430,7 +1428,7 @@ impl DrawingEditor {
             .absolute()
             .top(px(DIALOG_TOP))
             .left(px(0.))
-            .bg(pal.dialog_bg)
+            .bg(noshape_ui::role::form_fill())
             .map(|d| noshape_ui::drawing_room(d, 295., 3.))
             .map(noshape_ui::drawing_card)
             .text_color(ink)

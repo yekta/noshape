@@ -4,7 +4,6 @@
 //! Face and feature colors reach the renderer as per-vertex colors.
 
 use super::PartStudioView;
-use crate::theme::p;
 use noshape_scene::view_look::part_color;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{h_flex, v_flex};
@@ -830,7 +829,6 @@ impl PartStudioView {
 
     pub(super) fn render_appearance_editor(&mut self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let e = self.ui.appearance_edit.as_ref()?;
-        let pal = p();
         let is_part = matches!(e.target, EditTarget::Parts(..));
         let (title, faces) = self.appearance_heading(&e.target, cx);
         // The field's chips (live parts-list-1118 e2: "Face of Extrude 2" with its ×).
@@ -1024,7 +1022,7 @@ impl PartStudioView {
                 .bg(noshape_ui::appearance_ground())
                 .map(noshape_ui::form_edge)
                 .map(noshape_ui::appearance_fit)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .child(
                     noshape_ui::padded_header(noshape_ui::form_header(), 5.)
                         .child(crate::ui::panel_title("ps-appearance", noshape_ui::form_title(div()).child(title)))
@@ -1095,10 +1093,10 @@ impl PartStudioView {
                             .pb(noshape_ui::spaced(4.))
                             .rounded(px(noshape_ui::t().radius.small))
                             .border_1()
-                            .border_color(pal.accent)
-                            .bg(pal.row_hover)
+                            .border_color(noshape_ui::role::accent_fill())
+                            .bg(noshape_ui::role::row_hover())
                             .cursor_pointer()
-                            .child(div().pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(9.)).text_color(pal.text_muted).child("Faces or features"))
+                            .child(div().pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(9.)).text_color(noshape_ui::role::text_secondary()).child("Faces or features"))
                             .children(rows)
                     };
                     d.child(div().px(px(noshape_ui::padded_side(3., 5.))).pt(noshape_ui::spaced(5.)).child(field.on_click(take)))
@@ -1132,7 +1130,6 @@ impl PartStudioView {
     /// (half the width each, 29 px, 1 px `#aaa`). Face and feature
     /// appearances follow their part. Double-click a row to edit it.
     pub(super) fn render_appearance_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let Some(studio) = self.studio(cx).cloned() else { return div().into_any_element() };
         let names = self.labeler(cx);
         let sketches_tab = self.ui.appearance_sketches;
@@ -1212,9 +1209,9 @@ impl PartStudioView {
                         .border_color(grid)
                         .text_size(noshape_ui::text_step(14.))
                         .font_weight(noshape_ui::bold())
-                        .text_color(pal.text)
+                        .text_color(noshape_ui::role::text_primary())
                         .map(noshape_ui::swatch_cell)
-                        .when(off, |d| d.line_through().text_color(pal.text_faint))
+                        .when(off, |d| d.line_through().text_color(noshape_ui::role::text_faint()))
                         .truncate()
                         .child(label),
                 )
@@ -1225,7 +1222,7 @@ impl PartStudioView {
         let face_row = |id: SharedString, color: [f32; 4], label: String, count: usize, off: bool| {
             let (target, sel) = (format!("panel_row:{label}"), format!("ap-row:{label}"));
             let c = gpui_kit::Rgba { r: lin_to_srgb(color[0]) as f32 / 255.0, g: lin_to_srgb(color[1]) as f32 / 255.0, b: lin_to_srgb(color[2]) as f32 / 255.0, a: color[3].clamp(0.0, 1.0) };
-            let struck = |d: Div| d.when(off, |d| d.italic().line_through().text_color(pal.text_faint));
+            let struck = |d: Div| d.when(off, |d| d.italic().line_through().text_color(noshape_ui::role::text_faint()));
             h_flex()
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, move || target.clone()))
@@ -1235,7 +1232,7 @@ impl PartStudioView {
                 .cursor_pointer()
                 .bg(noshape_ui::role::surface_panel())
                 .text_size(noshape_ui::text_step(14.))
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .map(|d| noshape_ui::swatch_row(d, false))
                 .child(struck(div().flex_1().h_full().flex().items_center().pl(noshape_ui::spaced(4.)).border_l_1().border_r_1().border_b_1().border_color(grid).map(noshape_ui::swatch_cell).truncate()).child(label))
                 .child(
@@ -1440,8 +1437,8 @@ impl PartStudioView {
                 .justify_center()
                 .text_size(noshape_ui::text_step(13.33))
                 .cursor_pointer()
-                .when(on, |d| d.text_color(pal.emphasis).font_weight(noshape_ui::medium()).border_b_2().border_color(pal.accent))
-                .when(!on, |d| d.text_color(pal.text).border_b_1().border_color(pal.border))
+                .when(on, |d| d.text_color(noshape_ui::role::text_emphasis()).font_weight(noshape_ui::medium()).border_b_2().border_color(noshape_ui::role::accent_fill()))
+                .when(!on, |d| d.text_color(noshape_ui::role::text_primary()).border_b_1().border_color(noshape_ui::role::border_subtle()))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -1459,8 +1456,8 @@ impl PartStudioView {
                 .flex_1()
                 .items_center()
                 .justify_center()
-                .child(crate::ui::empty_art(icon, svg().path(crate::assets::icon_path(icon)).w(px(art)).h(px(art * 0.85)).flex_none().text_color(pal.illustration)))
-                .child(noshape_ui::empty_text(div().mt(px(noshape_ui::empty_gap(20.))).text_size(noshape_ui::text_step(14.67)).line_height(noshape_ui::text_line(22.)).text_color(pal.text_muted)).child(text))
+                .child(crate::ui::empty_art(icon, svg().path(crate::assets::icon_path(icon)).w(px(art)).h(px(art * 0.85)).flex_none().text_color(noshape_ui::role::icon_art())))
+                .child(noshape_ui::empty_text(div().mt(px(noshape_ui::empty_gap(20.))).text_size(noshape_ui::text_step(14.67)).line_height(noshape_ui::text_line(22.)).text_color(noshape_ui::role::text_secondary())).child(text))
         });
         v_flex()
             .when(empty.is_some(), |d| d.flex_1())
@@ -1546,7 +1543,7 @@ impl PartStudioView {
             .justify_center()
             .rounded(noshape_ui::sm_corner(3.))
             .cursor_pointer()
-            .hover(|d| d.bg(p().panel_hover))
+            .hover(|d| d.bg(noshape_ui::role::state_hover()))
             .child(crate::assets::icon("add-appearance", 20., cx))
             .tooltip(crate::ui::tooltip("Add face appearance"))
             .on_click(cx.listener(|this, _: &ClickEvent, w, cx| {

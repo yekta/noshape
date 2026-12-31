@@ -4,7 +4,6 @@
 //! hides the unselected ones.
 
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::*;
 use gpui_kit::prelude::FluentBuilder as _;
@@ -47,7 +46,6 @@ impl DrawingEditor {
 
     pub fn render_view_sketches(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let d = self.view_sketches.as_ref()?;
-        let pal = p();
         let list = self.view_sketch_list(d.view);
         let mut rows = v_flex().p(noshape_ui::spaced(6.)).joined().gap(noshape_ui::between(2.));
         for (i, (f, name)) in list.into_iter().enumerate() {
@@ -76,10 +74,10 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::drawing_room(d, 240., 6.))
                 .map(noshape_ui::drawing_card)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())

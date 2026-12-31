@@ -6,7 +6,6 @@
 
 use crate::drawing_scene::Overlay;
 use crate::drawing_view::*;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonVariants as _};
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use crate::os_ui::OsDropdownExt as _;
@@ -195,7 +194,6 @@ impl DrawingEditor {
             text.options(STYLES.iter().map(|s| s.0)).texts(["Gap distance", unit]);
             crate::drawing_panels::panel_text(serde_json::json!({ "kind": "drawing-panel", "title": "Break view", "fields": [{ "label": "Break line type", "kind": "select", "value": style }] }), text.0)
         });
-        let pal = p();
         let tab = |id: &'static str, label: &'static str, on: bool, v: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
@@ -207,8 +205,8 @@ impl DrawingEditor {
                 .text_size(noshape_ui::text_step(13.33))
                 .cursor_pointer()
                 .border_b_1()
-                .when(on, |d| d.border_b_2().border_color(pal.accent).text_color(pal.emphasis).font_weight(noshape_ui::medium()))
-                .when(!on, |d| d.border_color(noshape_ui::role::border_divider()).text_color(pal.text))
+                .when(on, |d| d.border_b_2().border_color(noshape_ui::role::accent_fill()).text_color(noshape_ui::role::text_emphasis()).font_weight(noshape_ui::medium()))
+                .when(!on, |d| d.border_color(noshape_ui::role::border_divider()).text_color(noshape_ui::role::text_primary()))
                 .map(|d| noshape_ui::pane_tab(d, on))
                 .child(label)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_break_vertical(v, cx)))
@@ -240,10 +238,10 @@ impl DrawingEditor {
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .bg(pal.dialog_bg)
+                .bg(noshape_ui::role::form_fill())
                 .map(|d| noshape_ui::drawing_room(d, 240., 3.))
                 .map(noshape_ui::drawing_card)
-                .text_color(pal.text)
+                .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_mouse_move(cx.listener(Self::pointer_off_sheet))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -273,7 +271,7 @@ impl DrawingEditor {
                         .when(tabs, |d| d.child(h_flex().map(|d| noshape_ui::first_tabs(d, 0., noshape_ui::spaced(3.))).child(tab("brk-v", "Vertical", vertical, true, cx)).child(tab("brk-h", "Horizontal", !vertical, false, cx))))
                         .child(row("Break line", styles.into_any_element()))
                         .child(row("Gap distance", div().w(noshape_ui::length::setting()).when(noshape_ui::floating(), |b| b.w_full()).child(Input::new(&d.gap_input).small().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).pl(noshape_ui::spaced(2.)).map(noshape_ui::kit_field)).into_any_element()))
-                        .child(div().mx(noshape_ui::text_inset()).px(noshape_ui::inset(6.)).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(pal.text_muted).child("Click in the view to place the two break lines")),
+                        .child(div().mx(noshape_ui::text_inset()).px(noshape_ui::inset(6.)).py(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Click in the view to place the two break lines")),
                 )
                 .into_any_element(),
         )

@@ -9,7 +9,6 @@
 //! footer with form undo / redo at the left and Apply, Save (disabled until
 //! edited) and Close at the right.
 
-use crate::theme::p;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
 use gpui_kit::component::{h_flex, v_flex};
@@ -1105,7 +1104,6 @@ pub fn footer_button(id: &'static str, text: &'static str, primary: bool, enable
 impl Render for MetaForm {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let form_high = noshape_ui::modal_scrolled(px(props_size().1 - 163.5), AROUND_FORM + if self.multi.is_some() { FORM_HEADER } else { 0. }, window);
-        let pal = p();
         let dirty = self.dirty(cx);
         self.edited = self.edited_fields(cx);
         let view = cx.entity();
@@ -1423,7 +1421,7 @@ impl Render for MetaForm {
             .track_focus(&self.focus)
             // The kit dialog puts 8 px between title and body (several parts: their title is 8 px shorter instead).
             .when(self.multi.is_none(), |d| d.mt(noshape_ui::spaced(-8.)))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             // The item's name under the title, over a #ccc rule (several parts: over the form, beside their list).
             .when(self.multi.is_none(), |d| d.child(header))
             .child({

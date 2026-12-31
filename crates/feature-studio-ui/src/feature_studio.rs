@@ -8,7 +8,6 @@
 
 use crate::doc_model::{DocEvent, DocModel};
 use crate::os_ui as os;
-use crate::theme::p;
 use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::component::input::{Editor, EditorState, HighlightStyleResolver, Input, InputEvent, InputHighlighter, InputState, Position, TabSize};
 use gpui_kit::component::{ActiveTheme as _, h_flex, v_flex};
@@ -1100,7 +1099,6 @@ impl FeatureStudioView {
     /// arrows still at the right. std's (live std at 3095.0, dom/fs-nav-shortcuts.txt): "… Viewing 3095.0." and
     /// [Return to Main] alone.
     fn render_version_bar(&self, version: &str, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         if !crate::std_source::is_std(&self.doc.read(cx).session.path) {
             let text = format!("Versions are view only. Viewing {version}.");
             // Its ? opens help on versions, as the Part Studio's.
@@ -1151,7 +1149,7 @@ impl FeatureStudioView {
             .flex()
             .items_center()
             .rounded(px(noshape_ui::t().tool.radius))
-            .bg(pal.accent)
+            .bg(noshape_ui::role::accent_fill())
             .cursor_pointer()
             .text_size(noshape_ui::text_step(12.))
             .text_color(noshape_ui::role::text_on_accent())
@@ -1187,12 +1185,11 @@ impl FeatureStudioView {
     /// The toolbar's right end, kept at a version too (live psui/q2485): Module outline ▾, back / forward with their
     /// lists, Line, Column.
     fn render_nav(&self, cx: &mut Context<Self>) -> Div {
-        let pal = p();
         let probe = |cell: &Rc<std::cell::Cell<Bounds<Pixels>>>| {
             let c = cell.clone();
             canvas(move |b, _, _| c.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full()
         };
-        let tool = |id: SharedString, on: bool| h_flex().id(id).relative().flex_none().h(noshape_ui::item_height(32.)).px(noshape_ui::room(6.)).gap(noshape_ui::room(2.)).rounded(px(noshape_ui::t().tool.radius)).cursor_pointer().map(|d| noshape_ui::pane_tool(d, on, pal.border));
+        let tool = |id: SharedString, on: bool| h_flex().id(id).relative().flex_none().h(noshape_ui::item_height(32.)).px(noshape_ui::room(6.)).gap(noshape_ui::room(2.)).rounded(px(noshape_ui::t().tool.radius)).cursor_pointer().map(|d| noshape_ui::pane_tool(d, on, noshape_ui::role::border_subtle()));
         let cell = |id: SharedString| tool(id, false);
         let pos = self.editor.read(cx).cursor_position();
         let symbols = outline_of(self.editor.read(cx));
@@ -1211,9 +1208,9 @@ impl FeatureStudioView {
                     .when(!icons_only, |d| d.min_w(noshape_ui::text_width(149.)))
                     .max_w(noshape_ui::text_width(204.))
                     .tooltip(crate::ui::tooltip("Module outline (cmd+shift+O / ctrl+shift+O)")).map(|d| crate::ui_script::mark(d, || "button:Module outline".into()))
-                    .child(os::page_icon(os::GLYPH_OUTLINE, 20., pal.text, cx))
-                    .when(!icons_only, |d| d.child(div().flex_grow(1.).flex_shrink(1.).min_w_0().truncate().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(current.unwrap_or_else(|| "Module outline".into()))))
-                    .child(os::glyph(os::GLYPH_CHEVRON_DOWN, 14., pal.text))
+                    .child(os::page_icon(os::GLYPH_OUTLINE, 20., noshape_ui::role::text_primary(), cx))
+                    .when(!icons_only, |d| d.child(div().flex_grow(1.).flex_shrink(1.).min_w_0().truncate().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(current.unwrap_or_else(|| "Module outline".into()))))
+                    .child(os::glyph(os::GLYPH_CHEVRON_DOWN, 14., noshape_ui::role::text_primary()))
                     .child(probe(&out_anchor))
                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_outline(window, cx))),
             )
@@ -1222,9 +1219,9 @@ impl FeatureStudioView {
                 cell("fs-back".into())
                     .opacity(if can_back { 1. } else { 0.4 })
                     .tooltip(crate::ui::tooltip("Back reference (ctrl+[/cmd+[)")).map(|d| crate::ui_script::mark(d, || "button:Back reference".into()))
-                    .child(os::glyph(os::GLYPH_ARROW_LEFT, 20., pal.text_muted))
+                    .child(os::glyph(os::GLYPH_ARROW_LEFT, 20., noshape_ui::role::text_secondary()))
                     .child(
-                        div().id("fs-back-list").debug_selector(|| "fs-back-list".into()).map(|d| noshape_ui::row_fold(d, os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text_muted))).on_click(cx.listener(|this, e: &ClickEvent, window, cx| {
+                        div().id("fs-back-list").debug_selector(|| "fs-back-list".into()).map(|d| noshape_ui::row_fold(d, os::glyph(os::GLYPH_CHEVRON_DOWN, 12., noshape_ui::role::text_secondary()))).on_click(cx.listener(|this, e: &ClickEvent, window, cx| {
                             cx.stop_propagation();
                             this.open_history(true, e.position() + point(px(HISTORY_AT.0), px(HISTORY_AT.1)), window, cx);
                         })),
@@ -1235,16 +1232,16 @@ impl FeatureStudioView {
                 cell("fs-forward".into())
                     .opacity(if can_fwd { 1. } else { 0.4 })
                     .tooltip(crate::ui::tooltip("Forward reference (ctrl+]/cmd+])")).map(|d| crate::ui_script::mark(d, || "button:Forward reference".into()))
-                    .child(os::glyph(os::GLYPH_ARROW_RIGHT, 20., pal.text_muted))
+                    .child(os::glyph(os::GLYPH_ARROW_RIGHT, 20., noshape_ui::role::text_secondary()))
                     .child(
-                        div().id("fs-forward-list").debug_selector(|| "fs-forward-list".into()).map(|d| noshape_ui::row_fold(d, os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text_muted))).on_click(cx.listener(|this, e: &ClickEvent, window, cx| {
+                        div().id("fs-forward-list").debug_selector(|| "fs-forward-list".into()).map(|d| noshape_ui::row_fold(d, os::glyph(os::GLYPH_CHEVRON_DOWN, 12., noshape_ui::role::text_secondary()))).on_click(cx.listener(|this, e: &ClickEvent, window, cx| {
                             cx.stop_propagation();
                             this.open_history(false, e.position() + point(px(HISTORY_AT.0), px(HISTORY_AT.1)), window, cx);
                         })),
                     )
                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.navigate(1, window, cx))),
             )
-            .child(div().flex_none().relative().px(noshape_ui::room(8.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).debug_selector(|| "fs-line-column".into()).child(if icons_only { format!("{}:{}", pos.line + 1, pos.character + 1) } else { format!("Line {} , Column {}", pos.line + 1, pos.character + 1) }).child(probe(&self.tb.end)))
+            .child(div().flex_none().relative().px(noshape_ui::room(8.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).debug_selector(|| "fs-line-column".into()).child(if icons_only { format!("{}:{}", pos.line + 1, pos.character + 1) } else { format!("Line {} , Column {}", pos.line + 1, pos.character + 1) }).child(probe(&self.tb.end)))
     }
 
     /// The Ctrl link under the pointer (Ctrl held: `ctrl`); notifies when it changes.
@@ -1774,8 +1771,8 @@ impl FeatureStudioView {
         let (v1, v2) = (cx.entity(), cx.entity());
         let menu = crate::os_menu::OsMenu::build(window, cx, move |m, _, _| {
             m.dropdown()
-                .item(os::page_item(crate::os_menu::OsMenuItem::new("Import"), os::GLYPH_FS_IMPORT, 20., p().text).on_click(move |_, w, cx| v1.update(cx, |this, cx| this.toggle_import(w, cx))))
-                .item(os::page_item(crate::os_menu::OsMenuItem::new("Format Studio"), os::GLYPH_BRUSH, 20., p().text).on_click(move |_, w, cx| v2.update(cx, |this, cx| this.format(w, cx))))
+                .item(os::page_item(crate::os_menu::OsMenuItem::new("Import"), os::GLYPH_FS_IMPORT, 20., noshape_ui::role::text_primary()).on_click(move |_, w, cx| v1.update(cx, |this, cx| this.toggle_import(w, cx))))
+                .item(os::page_item(crate::os_menu::OsMenuItem::new("Format Studio"), os::GLYPH_BRUSH, 20., noshape_ui::role::text_primary()).on_click(move |_, w, cx| v2.update(cx, |this, cx| this.format(w, cx))))
         });
         crate::os_menu::open_anchored(at, Anchor::TopLeft, menu, window, cx);
     }
@@ -1890,11 +1887,10 @@ impl FeatureStudioView {
     /// Module outline ▾ popover: "Search symbols…", "n symbols", the list.
     fn render_outline(&self, at: Point<Pixels>, _window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let field = self.outline.clone()?;
-        let pal = p();
         let q = field.read(cx).value().to_lowercase();
         let symbols: Vec<Symbol> = outline_of(self.editor.read(cx)).iter().filter(|s| q.is_empty() || s.name.to_lowercase().contains(&q)).cloned().collect();
         let count = format!("{} symbol{}", symbols.len(), if symbols.len() == 1 { "" } else { "s" });
-        let empty = symbols.is_empty().then(|| noshape_ui::empty_line(div().mt(noshape_ui::room(22.)).px(noshape_ui::beside_search()).text_size(noshape_ui::text_step(11.)).line_height(noshape_ui::text_line(16.)).text_color(pal.text_muted)).child("No top-level symbols found"));
+        let empty = symbols.is_empty().then(|| noshape_ui::empty_line(div().mt(noshape_ui::room(22.)).px(noshape_ui::beside_search()).text_size(noshape_ui::text_step(11.)).line_height(noshape_ui::text_line(16.)).text_color(noshape_ui::role::text_secondary())).child("No top-level symbols found"));
         let rows: Vec<AnyElement> = symbols
             .into_iter()
             .enumerate()
@@ -1910,8 +1906,8 @@ impl FeatureStudioView {
                     .gap(px(noshape_ui::icon_gap(8.)))
                     .cursor_pointer()
                     .map(|d| noshape_ui::pane_line(d, false, true, [noshape_ui::role::accent_soft(); 2]))
-                    .child(os::page_icon(os::GLYPH_FUNCTION, 16., pal.text, cx))
-                    .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(s.label()))
+                    .child(os::page_icon(os::GLYPH_FUNCTION, 16., noshape_ui::role::text_primary(), cx))
+                    .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(s.label()))
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                         this.outline = None;
                         let here = NavEntry::caret(this.editor.read(cx).cursor_position());
@@ -1954,7 +1950,7 @@ impl FeatureStudioView {
                         cx.notify();
                     }))
                     .child(div().w(noshape_ui::text_width(202.)).child(noshape_ui::page_input(crate::os_ui::input_h(Input::new(&field), noshape_ui::md(31.).into()).text_size(noshape_ui::text_step(14.)), false)))
-                    .child(div().mt(noshape_ui::room(10.)).px(noshape_ui::beside_search()).text_size(noshape_ui::text_step(11.)).line_height(noshape_ui::text_line(16.)).text_color(pal.text_muted).child(count))
+                    .child(div().mt(noshape_ui::room(10.)).px(noshape_ui::beside_search()).text_size(noshape_ui::text_step(11.)).line_height(noshape_ui::text_line(16.)).text_color(noshape_ui::role::text_secondary()).child(count))
                     .children(empty)
                     // Its rows' fills start and end where the field does.
                     .child(v_flex().id("fs-outline-list").mt(noshape_ui::room(4.)).when(noshape_ui::floating(), |d| d.mx(px(-noshape_ui::t().row.side))).overflow_y_scroll().children(rows)),
@@ -2077,13 +2073,12 @@ fn text_of(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<String> {
 impl FeatureStudioView {
     /// The toolbar (a cached view: see `render`).
     fn render_toolbar(&mut self, window_w: Pixels, cx: &mut Context<Self>) -> AnyElement {
-        let pal = p();
         let probe = |cell: &Rc<std::cell::Cell<Bounds<Pixels>>>| {
             let c = cell.clone();
             canvas(move |b, _, _| c.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full()
         };
         // Toolbar cells: 32 px, transparent, `#d7d7d7` hover (live toolbar tooltips list).
-        let tool = |id: SharedString, on: bool| h_flex().id(id).relative().flex_none().h(noshape_ui::item_height(32.)).px(noshape_ui::room(6.)).gap(noshape_ui::room(2.)).rounded(px(noshape_ui::t().tool.radius)).cursor_pointer().map(|d| noshape_ui::pane_tool(d, on, pal.border));
+        let tool = |id: SharedString, on: bool| h_flex().id(id).relative().flex_none().h(noshape_ui::item_height(32.)).px(noshape_ui::room(6.)).gap(noshape_ui::room(2.)).rounded(px(noshape_ui::t().tool.radius)).cursor_pointer().map(|d| noshape_ui::pane_tool(d, on, noshape_ui::role::border_subtle()));
         let cell = |id: SharedString| tool(id, false);
         let tools_anchor: Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
         // Fit-to-width stage, re-picked from the last frame's layout; the toolbar is a cached slice: it is the one
@@ -2136,7 +2131,7 @@ impl FeatureStudioView {
                         // Live document/70: Onshape's 20 px menu icon (letter / glyph and
                         // the ▸≡ list), then the chevron.
                         .child(crate::assets::icon(letter, 20., cx))
-                        .child(os::glyph(os::GLYPH_CHEVRON_DOWN, 12., pal.text))
+                        .child(os::glyph(os::GLYPH_CHEVRON_DOWN, 12., noshape_ui::role::text_primary()))
                         .child(probe(&anchor))
                         .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             let b = a2.get();
@@ -2149,7 +2144,7 @@ impl FeatureStudioView {
                     tool("fs-import".into(), self.import_panel.is_some())
                         .w(px(crate::ui::TOOL_CELL))
                         .tooltip(crate::ui::tooltip("Import")).map(|d| crate::ui_script::mark(d, || "button:Import".into()))
-                        .child(os::page_icon(os::GLYPH_FS_IMPORT, 20., pal.text, cx))
+                        .child(os::page_icon(os::GLYPH_FS_IMPORT, 20., noshape_ui::role::text_primary(), cx))
                         .child(probe(&self.import_anchor))
                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_import(window, cx))),
                 )
@@ -2157,7 +2152,7 @@ impl FeatureStudioView {
                     cell("fs-format".into())
                         .w(px(crate::ui::TOOL_CELL))
                         .tooltip(crate::ui::tooltip("Format Feature Studio")).map(|d| crate::ui_script::mark(d, || "button:Format Feature Studio".into()))
-                        .child(os::page_icon(os::GLYPH_BRUSH, 20., pal.text, cx))
+                        .child(os::page_icon(os::GLYPH_BRUSH, 20., noshape_ui::role::text_primary(), cx))
                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.format(window, cx))),
                 )
                 .child(probe(&self.tb.snip_full))
@@ -2180,7 +2175,7 @@ impl FeatureStudioView {
                         "fs-snip-group",
                         cell("fs-snip-face".into())
                             .tooltip(crate::ui::tooltip(face.clone()))
-                            .child(div().when(self.tb.icons_only.is_some(), |d| d.max_w(noshape_ui::text_width(76.)).truncate()).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(face))
+                            .child(div().when(self.tb.icons_only.is_some(), |d| d.max_w(noshape_ui::text_width(76.)).truncate()).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(face))
                             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.insert_snippet(&format!("{face_text}\n"), window, cx))),
                         crate::ui::tool_caret("fs-snip-caret", cx).map(|d| crate::ui_script::mark(d, || "caret:Snippets".into())).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                             let b = sa.get();
@@ -2197,7 +2192,7 @@ impl FeatureStudioView {
                         tool("fs-import".into(), self.import_panel.is_some())
                             .w(px(crate::ui::TOOL_CELL))
                             .tooltip(crate::ui::tooltip("Import")).map(|d| crate::ui_script::mark(d, || "button:Import".into()))
-                            .child(os::page_icon(os::GLYPH_FS_IMPORT, 20., pal.text, cx))
+                            .child(os::page_icon(os::GLYPH_FS_IMPORT, 20., noshape_ui::role::text_primary(), cx))
                             .child(probe(&self.import_anchor))
                             .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.toggle_import(window, cx))),
                         crate::ui::tool_caret("fs-import-caret", cx).map(|d| crate::ui_script::mark(d, || "caret:Import".into())).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
@@ -2238,8 +2233,8 @@ impl FeatureStudioView {
                 cell("fs-new".into())
                     .gap(px(noshape_ui::icon_gap(2.)))
                     .tooltip(crate::ui::tooltip("New feature")).map(|d| crate::ui_script::mark(d, || "button:New feature".into()))
-                    .child(os::page_icon(os::GLYPH_NEW_FEATURE, 20., pal.text, cx))
-                    .when(stage >= 2, |d| d.child(div().relative().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child("New feature").child(probe(&self.tb.new_label))))
+                    .child(os::page_icon(os::GLYPH_NEW_FEATURE, 20., noshape_ui::role::text_primary(), cx))
+                    .when(stage >= 2, |d| d.child(div().relative().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child("New feature").child(probe(&self.tb.new_label))))
                     .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.insert_new_feature(window, cx))),
             )
             .child(crate::ui::tool_separator())
@@ -2292,9 +2287,9 @@ impl FeatureStudioView {
                     .map(noshape_ui::split_box)
                     .map(|d| noshape_ui::answering(d, false))
                     .tooltip(crate::ui::user_tooltip(monitor_name.clone()))
-                    .child(os::page_icon(os::GLYPH_PULSE, 18., pal.text, cx))
-                    .when(self.tb.icons_only.is_none(), |d| d.child(div().min_w_0().pr(noshape_ui::room(4.)).truncate().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(monitor_name)))
-                    .child(div().w(noshape_ui::text_width(14.)).flex_none().h_full().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::role::border_control()).map(noshape_ui::split_arrow).child(os::split_glyph(os::GLYPH_CARET, 8., pal.text)))
+                    .child(os::page_icon(os::GLYPH_PULSE, 18., noshape_ui::role::text_primary(), cx))
+                    .when(self.tb.icons_only.is_none(), |d| d.child(div().min_w_0().pr(noshape_ui::room(4.)).truncate().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(monitor_name)))
+                    .child(div().w(noshape_ui::text_width(14.)).flex_none().h_full().flex().items_center().justify_center().border_l_1().border_color(noshape_ui::role::border_control()).map(noshape_ui::split_arrow).child(os::split_glyph(os::GLYPH_CARET, 8., noshape_ui::role::text_primary())))
                     .child(probe(&mon_anchor))
                     .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                         let b = ma.get();

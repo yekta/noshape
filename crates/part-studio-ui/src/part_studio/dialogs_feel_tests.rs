@@ -1121,8 +1121,7 @@ fn rows() -> Vec<Row> {
             let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).ok_or("no dialog")?;
             let active = cx.update(|cx| dialog.read(cx).active_query.clone());
             let red = cx.update(|cx| dialog.read(cx).status.as_ref().is_some_and(crate::feature_dialog::status_reads_red));
-            let pal = crate::theme::light();
-            expect((active.as_deref(), pal.accent, pal.query_active, red), (Some("entities"), gpui_kit::rgb(0x1651b0), gpui_kit::rgb(0xdef1fb), true), "(the active box, its frame, its fill, the title red)")
+            expect((active.as_deref(), noshape_ui::role::accent_fill(), noshape_ui::role::surface_query(), red), (Some("entities"), gpui_kit::rgb(0x1651b0), gpui_kit::rgb(0xdef1fb), true), "(the active box, its frame, its fill, the title red)")
         } },
         Row { id: "keys / Tab from Depth, then out of the dialog; Shift+Tab back", live: "Depth -> its ± -> Direction, Starting offset, Symmetric, Draft, Second end position -> the help link -> out of the dialog; End type, the selection field, the tabs and ✓ / ✗ skipped; Shift+Tab walks it back (live2 dialog-keys-1118 b1)", gap: false, check: |cx| {
             let (window, _view, dialog) = edit_extrude(cx, "dlg-tab-depth");

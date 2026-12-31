@@ -11,7 +11,6 @@
 use crate::os_ui as os;
 use crate::preferences_window::PreferencesView;
 use crate::release_settings::{self as rs, CustomScheme, ReleaseSettings, release_settings, set_release_settings};
-use crate::theme::p;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{Disableable as _, WindowExt as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -215,13 +214,12 @@ impl WatermarksForm {
 
 impl Render for WatermarksForm {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let changed = self.inputs.iter().enumerate().any(|(i, st)| st.read(cx).value() != self.initial.get(i));
         let rows = self.inputs.iter().enumerate().map(|(i, st)| {
             h_flex()
                 .gap(noshape_ui::room(20.))
                 .h(noshape_ui::xl(48.))
-                .child(div().w(px(noshape_ui::t().release.watermark)).flex().justify_end().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(pal.text).child(rs::Watermarks::LABELS[i]))
+                .child(div().w(px(noshape_ui::t().release.watermark)).flex().justify_end().text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child(rs::Watermarks::LABELS[i]))
                 .child(gpui_kit::base::input::input_frame(div().w(px(noshape_ui::t().release.watermark)).h(noshape_ui::item_height(34.)).border_1().rounded(noshape_ui::corner(4.)).border_color(noshape_ui::role::border_control()).flex().items_center().map(noshape_ui::input_box).child(Input::new(st).appearance(false).px(noshape_ui::typed_side(10.)).text_size(noshape_ui::text_step(14.)))))
         });
         v_flex()
@@ -248,13 +246,12 @@ fn section(title: &'static str, extra: Option<AnyElement>) -> Div {
 
 /// The account pages' checkbox: 13 px box, 14 px `#333` label.
 fn check(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, enabled: bool) -> Stateful<Div> {
-    let pal = p();
     h_flex()
         .id(id)
         .min_h(noshape_ui::item_height(25.))
         .gap(noshape_ui::check_gap(6.))
         .text_size(noshape_ui::text_step(14.))
-        .text_color(pal.text)
+        .text_color(noshape_ui::role::text_primary())
         .when(enabled, |d| d.cursor_pointer())
         .map(if enabled { noshape_ui::page_check } else { noshape_ui::page_check_off })
         .map(|d| noshape_ui::off_label(d, !enabled, 0.5))
@@ -264,12 +261,11 @@ fn check(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, ena
 
 impl Render for ReleasePrefsView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let indent = indent();
         let changed = self.edited != self.saved;
         let save = |id: &'static str, cx: &mut Context<Self>| os::primary_button(id, "Save release settings").disabled(!changed).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.save(cx)));
         let (save_top, save_bottom) = (save("save-release-settings-top", cx), save("save-release-settings", cx));
-        let label = |t: &'static str| noshape_ui::bare_text(div()).pt(noshape_ui::room(12.)).pb(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(t);
+        let label = |t: &'static str| noshape_ui::bare_text(div()).pt(noshape_ui::room(12.)).pb(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(t);
         let toggle = |id: &'static str, label: &str, on: bool, set: fn(&mut ReleaseSettings), cx: &mut Context<Self>| {
             check(id, label.to_string(), on, true).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                 set(&mut this.edited);
@@ -294,8 +290,8 @@ impl Render for ReleasePrefsView {
                 .pb(noshape_ui::room(2.))
                 .text_size(noshape_ui::text_step(14.))
                 .cursor_pointer()
-                .when(active, |d| d.font_weight(noshape_ui::semibold()).text_color(pal.emphasis).border_b_2().border_color(pal.accent))
-                .when(!active, |d| d.text_color(pal.text_muted))
+                .when(active, |d| d.font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_emphasis()).border_b_2().border_color(noshape_ui::role::accent_fill()))
+                .when(!active, |d| d.text_color(noshape_ui::role::text_secondary()))
                 .map(|d| noshape_ui::pane_tab(d, active))
                 .child(t)
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -305,15 +301,15 @@ impl Render for ReleasePrefsView {
         };
         let workflow = if self.workflow_tab == 0 {
             v_flex()
-                .child(div().pt(noshape_ui::room(12.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Noshape default release workflow"))
+                .child(div().pt(noshape_ui::room(12.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child("Noshape default release workflow"))
                 .children(self.chart.as_ref().map(|(.., img)| img_el(img.clone()).mt(noshape_ui::room(8.))))
-                .child(div().pt(noshape_ui::room(8.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("This is Noshape's default release workflow."))
-                .child(div().pt(noshape_ui::room(14.)).max_w(px(noshape_ui::t().release.note)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("Whoever creates a Release candidate chooses its approvers and its observers. Observers are told about each step and are optional; the settings decide whether approvers are."))
+                .child(div().pt(noshape_ui::room(8.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child("This is Noshape's default release workflow."))
+                .child(div().pt(noshape_ui::room(14.)).max_w(px(noshape_ui::t().release.note)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child("Whoever creates a Release candidate chooses its approvers and its observers. Observers are told about each step and are optional; the settings decide whether approvers are."))
         } else {
             v_flex()
-                .child(div().pt(noshape_ui::room(12.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child("Noshape default obsoletion workflow"))
+                .child(div().pt(noshape_ui::room(12.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child("Noshape default obsoletion workflow"))
                 .children(self.chart.as_ref().map(|(.., img)| img_el(img.clone()).mt(noshape_ui::room(8.))))
-                .child(div().pt(noshape_ui::room(8.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("This is Noshape's default obsoletion workflow."))
+                .child(div().pt(noshape_ui::room(8.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child("This is Noshape's default obsoletion workflow."))
         };
         let workflows = section("Workflows", Some(crate::ui::help_link("Release management", div()).child(crate::assets::icon("help-gray", 20., cx)).into_any_element()))
             .child(
@@ -344,7 +340,7 @@ impl Render for ReleasePrefsView {
                         .pt(noshape_ui::room(8.)),
                 )
                 .child(gpui_kit::base::input::input_frame(div().mt(noshape_ui::room(4.)).h(noshape_ui::item_height(32.)).border_1().rounded(noshape_ui::corner(4.)).border_color(noshape_ui::role::border_control()).flex().items_center().map(noshape_ui::input_box).map(|d| if name_empty { noshape_ui::page_input(d, true) } else { d }).child(Input::new(&n.name).appearance(false).px(noshape_ui::typed_side(10.)))))
-                .child(h_flex().pt(noshape_ui::room(8.)).gap(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(div().font_weight(noshape_ui::bold()).child("Revision list")).child("(Select a text file with one revision per line)"))
+                .child(h_flex().pt(noshape_ui::room(8.)).gap(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(div().font_weight(noshape_ui::bold()).child("Revision list")).child("(Select a text file with one revision per line)"))
                 .child(
                     div()
                         .id("rm-scheme-preview")
@@ -359,7 +355,7 @@ impl Render for ReleasePrefsView {
                         .bg(noshape_ui::role::surface_well())
                         .map(noshape_ui::input_box)
                         .text_size(noshape_ui::text_step(14.))
-                        .text_color(pal.text_muted)
+                        .text_color(noshape_ui::role::text_secondary())
                         .map(|d| match preview {
                             Some(t) => d.whitespace_normal().child(t),
                             None => d.italic().child("Select a file to preview revisions"),
@@ -373,7 +369,7 @@ impl Render for ReleasePrefsView {
                         .id("rm-scheme-sample")
                         .pt(noshape_ui::room(6.))
                         .text_size(noshape_ui::text_step(14.))
-                        .text_color(pal.accent)
+                        .text_color(noshape_ui::role::accent_fill())
                         .cursor_pointer()
                         .hover(|d| d.underline())
                         .child("Download sample revision list")
@@ -410,8 +406,8 @@ impl Render for ReleasePrefsView {
                         h_flex()
                             .pt(noshape_ui::room(10.))
                             .gap(noshape_ui::after_page_name(6.))
-                            .child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(13.)).text_color(pal.text).child("Revision scheme id:"))
-                            .child(div().px(noshape_ui::room(10.)).py(noshape_ui::room(6.)).rounded(noshape_ui::corner(4.)).bg(noshape_ui::role::surface_well()).border_1().border_color(noshape_ui::role::border_field()).when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().size.control)).py_0().px(px(noshape_ui::t().select.left)).flex().items_center()).text_color(pal.text_muted).map(noshape_ui::input_box).text_size(noshape_ui::text_step(13.)).child(scheme_id))
+                            .child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child("Revision scheme id:"))
+                            .child(div().px(noshape_ui::room(10.)).py(noshape_ui::room(6.)).rounded(noshape_ui::corner(4.)).bg(noshape_ui::role::surface_well()).border_1().border_color(noshape_ui::role::border_field()).when(noshape_ui::floating(), |d| d.h(px(noshape_ui::t().size.control)).py_0().px(px(noshape_ui::t().select.left)).flex().items_center()).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::input_box).text_size(noshape_ui::text_step(13.)).child(scheme_id))
                             .child(os::primary_button("rm-scheme-copy", "Copy to clipboard").on_click(move |_, _, cx| cx.write_to_clipboard(ClipboardItem::new_string(id_copy.clone())))),
                     )
                 })
@@ -424,7 +420,7 @@ impl Render for ReleasePrefsView {
                         .map(noshape_ui::bare_text)
                         .mt(noshape_ui::room(18.))
                         .text_size(noshape_ui::text_step(14.))
-                        .text_color(pal.accent)
+                        .text_color(noshape_ui::role::accent_fill())
                         .cursor_pointer()
                         .hover(|d| d.underline())
                         .child("Click here to go to release management part number generation settings")
@@ -468,7 +464,7 @@ impl Render for ReleasePrefsView {
         );
 
         // ---- Release conditions
-        let conditions = section("Release conditions", Some(div().pl(noshape_ui::room(6.)).text_size(noshape_ui::text_step(13.)).text_color(pal.text_muted).child("Selected conditions will prevent a Release from being created").into_any_element())).child(
+        let conditions = section("Release conditions", Some(div().pl(noshape_ui::room(6.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_secondary()).child("Selected conditions will prevent a Release from being created").into_any_element())).child(
             v_flex().pl(px(indent)).pt(noshape_ui::room(8.)).children(rs::CONDITIONS.iter().enumerate().map(|(i, t)| {
                 check(SharedString::from(format!("rm-condition-{i}")), *t, e.conditions[i], true).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     this.edited.conditions[i] = !this.edited.conditions[i];
@@ -483,7 +479,7 @@ impl Render for ReleasePrefsView {
             v_flex().pl(noshape_ui::under_check(19., 14., 8.)).pb(noshape_ui::room(4.)).gap(noshape_ui::room(6.)).children(self.names.iter().enumerate().map(|(i, st)| {
                 h_flex()
                     .gap(noshape_ui::room(10.))
-                    .child(div().w(px(noshape_ui::t().release.name_label)).text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(rs::DISPLAY_NAME_FIELDS[i]))
+                    .child(div().w(px(noshape_ui::t().release.name_label)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(rs::DISPLAY_NAME_FIELDS[i]))
                     .child(gpui_kit::base::input::input_frame(div().w(px(noshape_ui::t().release.name_field)).h(noshape_ui::item_height(32.)).border_1().rounded(noshape_ui::corner(4.)).border_color(noshape_ui::role::border_control()).flex().items_center().map(noshape_ui::input_box).child(Input::new(st).appearance(false).px(noshape_ui::typed_side(10.)))))
             }))
         });
@@ -521,7 +517,7 @@ impl Render for ReleasePrefsView {
 
         v_flex()
             .w_full()
-            .child(noshape_ui::bare_text(div()).pt(px(if noshape_ui::floating() { noshape_ui::t().space.sm } else { 16. })).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(pal.text).child(format!("Release management settings for objects in documents owned by {owner}.")))
+            .child(noshape_ui::bare_text(div()).pt(px(if noshape_ui::floating() { noshape_ui::t().space.sm } else { 16. })).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child(format!("Release management settings for objects in documents owned by {owner}.")))
             .child(h_flex().mt(noshape_ui::room(18.)).child(save_top))
             .child(workflows)
             .child(revisions)

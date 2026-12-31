@@ -4,7 +4,6 @@
 //! ships, System check its own check. Then noshape's two setup rows.
 
 use crate::os_menu::{OsMenu, OsMenuItem};
-use crate::theme::p;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::v_flex;
 use gpui_kit::prelude::FluentBuilder as _;
@@ -68,7 +67,6 @@ struct GuideView {
 
 impl Render for GuideView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let text = self.section.as_deref().and_then(noshape_ops::about::guide_section).unwrap_or(noshape_ops::about::USER_GUIDE);
         let whole = self.section.is_some().then(|| {
             div()
@@ -76,7 +74,7 @@ impl Render for GuideView {
                 .px(noshape_ui::spaced(16.))
                 .pb(noshape_ui::spaced(12.))
                 .text_size(noshape_ui::pane_text(14.))
-                .text_color(pal.link)
+                .text_color(noshape_ui::role::text_link())
                 .underline()
                 .cursor_pointer()
                 .child("Whole guide")
@@ -87,9 +85,9 @@ impl Render for GuideView {
         });
         v_flex()
             .size_full()
-            .bg(pal.panel)
+            .bg(noshape_ui::role::surface_panel())
             .map(noshape_ui::page_ground)
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .child(crate::files::small_window_bar("Help", cx))
             .child(
                 v_flex()

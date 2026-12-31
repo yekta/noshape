@@ -8,7 +8,6 @@
 //! copyright and Terms links are its own, rule 6 / cloud).
 
 use crate::shortcuts::{self, SheetRow, Tab};
-use crate::theme::p;
 use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -62,11 +61,10 @@ pub fn show(opener: Option<Size<Pixels>>, cx: &mut App) {
 
 /// A row's key chips (alternatives split by "/"), as in the shortcut map.
 fn keys(r: &SheetRow) -> Div {
-    let pal = p();
     let mut row = h_flex().gap(noshape_ui::between(4.)).justify_end();
     for (i, group) in r.keys.iter().enumerate() {
         if i > 0 {
-            row = row.child(div().px(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(16.)).text_color(pal.text).child("/"));
+            row = row.child(div().px(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(16.)).text_color(noshape_ui::role::text_primary()).child("/"));
         }
         for k in group {
             row = row.child(crate::preferences_window::key_chip(k.clone(), r.style));
@@ -76,7 +74,6 @@ fn keys(r: &SheetRow) -> Div {
 }
 
 fn section(tab: Tab, custom: &shortcuts::Shortcuts, cx: &App) -> Div {
-    let pal = p();
     let rows = shortcuts::sheet_rows(custom, tab).into_iter().map(|r| {
         h_flex()
             .h(noshape_ui::lg(39.))
@@ -87,7 +84,7 @@ fn section(tab: Tab, custom: &shortcuts::Shortcuts, cx: &App) -> Div {
                 h_flex()
                     .flex_1()
                     .text_size(noshape_ui::text_step(14.))
-                    .text_color(pal.text)
+                    .text_color(noshape_ui::role::text_primary())
                     .child(r.name)
                     .children(noshape_app_core::shortcut_sheet::name_mark(&r, cx)),
             )
@@ -96,20 +93,19 @@ fn section(tab: Tab, custom: &shortcuts::Shortcuts, cx: &App) -> Div {
         .pt(px(if noshape_ui::floating() { noshape_ui::t().space.md } else { 2. }))
         .pb(noshape_ui::spaced(16.))
         // Live: the title over the actions' column, blue, 16 px, 34 px above the first row.
-        .child(h_flex().h(noshape_ui::item_height(30.)).gap(noshape_ui::between(13.)).child(div().w(relative(0.396)).flex_none()).child(div().text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::semibold()).text_color(pal.emphasis).map(noshape_ui::page_section_name).child(tab.label())))
+        .child(h_flex().h(noshape_ui::item_height(30.)).gap(noshape_ui::between(13.)).child(div().w(relative(0.396)).flex_none()).child(div().text_size(noshape_ui::text_step(16.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_emphasis()).map(noshape_ui::page_section_name).child(tab.label())))
         .children(rows)
 }
 
 impl Render for ShortcutsPage {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let custom = shortcuts::current();
         let columns = COLUMNS.iter().map(|tabs| v_flex().w(relative(0.5)).flex_none().children(tabs.iter().map(|t| section(*t, &custom, cx))));
         v_flex()
             .size_full()
             .bg(noshape_ui::role::surface_panel())
             .map(noshape_ui::page_ground)
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             // The window's own bar (moving, closing); live is a browser popup.
             .child(crate::files::small_window_bar("Keyboard shortcuts", cx))
             .child(div().flex_none().h(noshape_ui::text_line(45.)).px(noshape_ui::spaced(if noshape_ui::floating() { 16. } else { 10. })).flex().items_center().text_size(noshape_ui::text_step(19.)).text_color(noshape_ui::role::modal_title_quiet()).map(noshape_ui::page_section_name).child(div().relative().top(noshape_ui::spaced(3.)).child("Keyboard shortcuts")))
@@ -129,8 +125,8 @@ impl Render for ShortcutsPage {
                     })),
             )
             // Live: the legend 10 px under the bar's top line (not centred).
-            .child(div().flex_none().h(noshape_ui::text_line(72.)).pt(noshape_ui::spaced(10.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(pal.border)).flex().items_start().justify_center().child(noshape_app_core::shortcut_sheet::legend(cx)))
-            .child(h_flex().flex_none().h(noshape_ui::item_height(29.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(noshape_ui::role::shell_version_line())).px(px(noshape_ui::t().shell.version_left)).justify_end().text_size(noshape_ui::text_step(11.)).text_color(pal.text_muted).child(format!("({})", crate::VERSION)))
+            .child(div().flex_none().h(noshape_ui::text_line(72.)).pt(noshape_ui::spaced(10.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(noshape_ui::role::border_subtle())).flex().items_start().justify_center().child(noshape_app_core::shortcut_sheet::legend(cx)))
+            .child(h_flex().flex_none().h(noshape_ui::item_height(29.)).when(!noshape_ui::floating(), |d| d.border_t_1().border_color(noshape_ui::role::shell_version_line())).px(px(noshape_ui::t().shell.version_left)).justify_end().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_secondary()).child(format!("({})", crate::VERSION)))
     }
 }
 

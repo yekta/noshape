@@ -16,7 +16,6 @@
 //! The state is per document window (a global keyed by the DocModel).
 
 use crate::doc_model::{DocEvent, DocModel};
-use crate::theme::p;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -99,14 +98,13 @@ pub fn synchronized(doc: &Entity<DocModel>, cx: &App) -> bool {
 /// sync toggle around `graphics` (the view-only graphics).
 pub fn render_panel(doc: &Entity<DocModel>, graphics: Option<AnyElement>, cx: &App) -> Option<AnyElement> {
     let s = cx.try_global::<State>()?.sessions.get(&doc.entity_id())?;
-    let pal = p();
     let sync = s.synchronized;
     let d = doc.clone();
     let floating = noshape_ui::floating();
     let viewing = |bar: Div| {
         bar.gap(noshape_ui::after_name(10.))
             .text_size(noshape_ui::text_step(14.))
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .child(format!("Viewing {}", s.label))
             .child({
                 // The entry in a window of its own, read-only (as a version row's Open in new

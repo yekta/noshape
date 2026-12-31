@@ -123,7 +123,7 @@ fn greyed_labels_can_be_read() {
 
 /// `classic.txt` holds what v0.4.111 drew for every colour of a screen: role, light, dark (`#rrggbbaa`). A role that is
 /// new, or drawn by another screen from now on, gets the colour that screen had in v0.4.111, on both sides: a typed-in
-/// `rgb(..)` went through `[bridge-hex]` in dark, an `rgb_static(..)` and a role of `[bridge]` did not.
+/// `rgb(..)` went through `[bridge-hex]` in dark, an `rgb_static(..)` did not.
 #[test]
 fn classic_draws_v0_4_111s_colours() {
     let (light, dark) = (parse::colors("classic-light"), parse::colors("classic-dark"));
@@ -167,7 +167,7 @@ fn hovers_show_on_every_surface() {
             let on = fill.over(below);
             [(on.r, below.r), (on.g, below.g), (on.b, below.b)].iter().any(|(a, b)| a.abs_diff(*b) >= 6)
         };
-        for (key, hover) in [("state.hover", t.state.hover), ("bridge.panel-hover", t.bridge.panel_hover), ("bridge.tool-hover", t.bridge.tool_hover), ("drawing.shape-hover", t.drawing.shape_hover), ("drawing.side-tab-hover", t.drawing.side_tab_hover)] {
+        for (key, hover) in [("state.hover", t.state.hover), ("drawing.shape-hover", t.drawing.shape_hover), ("drawing.side-tab-hover", t.drawing.side_tab_hover)] {
             for (place, below) in [("panel", t.surface.panel), ("raised", t.surface.raised), ("control", t.surface.control)] {
                 assert!(seen(hover, below), "{name}: {key} can't be seen on surface.{place}");
             }

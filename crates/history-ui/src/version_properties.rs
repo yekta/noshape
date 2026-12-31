@@ -9,7 +9,6 @@
 
 use crate::doc_model::{DocEvent, DocModel};
 use crate::properties_dialog::{bootstrap_modal, footer_button, gray_box, label, modal_header, props_size, resizable_props};
-use crate::theme::p;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
 use gpui_kit::component::{h_flex, v_flex};
@@ -362,7 +361,6 @@ impl ItemProperties {
 
 impl Render for ItemProperties {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let dirty = self.dirty(cx);
         let (icon, kind, category) = match self.item {
             Item::Version(_) | Item::Start => ("legend-version", "Version", "Noshape Version"),
@@ -451,7 +449,7 @@ impl Render for ItemProperties {
         let body_h = noshape_ui::modal_scrolled(px(props_size().1 - 121.), AROUND_BODY, window);
         v_flex()
             .w_full()
-            .text_color(pal.text)
+            .text_color(noshape_ui::role::text_primary())
             .child(
                 h_flex()
                     .w_full()

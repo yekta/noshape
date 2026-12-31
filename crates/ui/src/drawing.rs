@@ -89,12 +89,12 @@ pub fn drawing_picks(name: &'static str) -> Div {
         .border_color(paint(look.line))
         .bg(paint(look.fill))
         .when(floating(), |d| d.min_h(px(t().size.md.height)).justify_center())
-        .child(div().text_size(px(look.name)).text_color(paint(t().bridge.text_muted)).child(name))
+        .child(div().text_size(px(look.name)).text_color(paint(t().text.secondary)).child(name))
 }
 
 /// One pick: its name and the ✕ that takes it out.
 pub fn drawing_pick(name: impl IntoElement, remove: Stateful<Div>) -> Div {
-    let remove = remove.h_full().flex().items_center().px(px(4.)).cursor_pointer().text_color(paint(t().bridge.text_muted));
+    let remove = remove.h_full().flex().items_center().px(px(4.)).cursor_pointer().text_color(paint(t().text.secondary));
     div().flex().items_center().h(crate::sm(22.)).text_size(px(t().drawing_dialog.text)).child(div().flex_1().child(name)).child(crate::take_out(remove, px(0.)))
 }
 

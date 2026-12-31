@@ -10,7 +10,6 @@
 //! [`OsContextMenuExt::os_context_menu`] opens one on right-click; each
 //! window opened with [`open_window`] draws its own open menu.
 
-use crate::theme::p;
 use gpui_kit::component::{ActiveTheme as _, Icon, IconName, Sizable as _, ThemeStyled as _, h_flex, menu, scroll::ScrollableElement as _, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -949,7 +948,6 @@ impl OsMenu {
 
 impl Render for OsMenu {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pal = p();
         let dropdown = self.dropdown;
         let select = self.select;
         let native = self.native;
@@ -1045,10 +1043,10 @@ impl Render for OsMenu {
                 let icon_el = |icon: &Option<MenuIcon>, cx: &App| -> Option<AnyElement> {
                     icon.as_ref().map(|i| match i {
                         MenuIcon::Named(n) => crate::assets::icon(n, icon_sz, cx).into_any_element(),
-                        MenuIcon::Kit(k) => div().size(px(icon_sz)).flex().items_center().justify_center().child((**k).clone().with_size(noshape_ui::glyph_step(12.)).text_color(pal.text)).into_any_element(),
+                        MenuIcon::Kit(k) => div().size(px(icon_sz)).flex().items_center().justify_center().child((**k).clone().with_size(noshape_ui::glyph_step(12.)).text_color(noshape_ui::role::text_primary())).into_any_element(),
                         MenuIcon::Swatch(c) => div().size(px(icon_sz)).flex().items_center().justify_center().child(div().flex_none().size(noshape_ui::glyph_step(17.)).rounded(noshape_ui::mark_corner(3.)).bg(*c)).into_any_element(),
                         MenuIcon::Initials(n) => div().size(px(icon_sz)).flex().items_center().justify_center().child(crate::ui::initials_icon(n)).into_any_element(),
-                        MenuIcon::Glyph(g) => div().size(px(icon_sz)).flex().items_center().justify_center().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(g.clone()).into_any_element(),
+                        MenuIcon::Glyph(g) => div().size(px(icon_sz)).flex().items_center().justify_center().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(g.clone()).into_any_element(),
                     })
                 };
                 // "Label\tbeta": the label and a blue badge (live drawing/447:
@@ -1121,7 +1119,7 @@ impl Render for OsMenu {
                         .get(&ix)
                         .cloned()
                         .map_or_else(|| row(ix), |(text, extra)| crate::ui::with_side_tooltip_expanded(row(ix), text, extra))
-                        .text_color(if *disabled { pal.text_faint } else if documents { if hovered { noshape_ui::role::text_primary() } else { noshape_ui::role::text_secondary() } } else if snippets { pal.text } else if dropdown || camera { crate::theme::rgba(looks.dropdown_text) } else if select.is_some() && !native { crate::theme::rgba(looks.select_text) } else { pal.text })
+                        .text_color(if *disabled { noshape_ui::role::text_faint() } else if documents { if hovered { noshape_ui::role::text_primary() } else { noshape_ui::role::text_secondary() } } else if snippets { noshape_ui::role::text_primary() } else if dropdown || camera { crate::theme::rgba(looks.dropdown_text) } else if select.is_some() && !native { crate::theme::rgba(looks.select_text) } else { noshape_ui::role::text_primary() })
                         .when(choices && !*disabled, |d| d.text_color(cx.theme().foreground))
                         .when(tools, |d| d.flex_none().text_color(crate::theme::rgba(noshape_ui::t().text.primary)))
                         // (An added feature's icon had a wider place of its own.)
@@ -1157,7 +1155,7 @@ impl Render for OsMenu {
                         })
                         .into_any_element(),
                     OsMenuItem::Submenu { label, icon, menu, disabled } => row(ix)
-                        .text_color(if *disabled { pal.text_faint } else { pal.text })
+                        .text_color(if *disabled { noshape_ui::role::text_faint() } else { noshape_ui::role::text_primary() })
                         .when(hovered && !*disabled, |d| d.bg(hover_bg))
                         // Only the hover opens the submenu; a click on the row keeps the menu and changes nothing, neither
                         // opening a closed submenu nor closing an open one (DECISIONS 8d39eb5ee9; live2 pixel diffs of
@@ -1315,7 +1313,7 @@ impl Render for OsMenu {
             .when(choices, |d| d.border_0().popover_style(cx).map(noshape_ui::choice_room).min_w(noshape_ui::text_width(128.)))
             .when(tools, |d| d.bg(cx.theme().popover).rounded(px(TOOLS_CORNER)))
             .when(framed, noshape_ui::menu_frame)
-            .text_color(if choices || tools { cx.theme().popover_foreground } else { pal.text.into() })
+            .text_color(if choices || tools { cx.theme().popover_foreground } else { noshape_ui::role::text_primary().into() })
             // Live (fs-compact-snippet-menu): the compact toolbar's snippet list is a 675 px box that scrolls.
             .map(|d| match (snippets, max_height) {
                 (true, _) => d.child(div().id("snippet-scroll").max_h(noshape_ui::text_line(671.)).overflow_y_scroll().children(rows)),
