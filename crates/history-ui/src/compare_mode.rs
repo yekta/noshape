@@ -950,13 +950,14 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
                         .child(o.clone())
                 }))
                 .into_any_element(),
+            ParamShape::Bool if new => noshape_ui::read_toggle(p.label.clone().into(), v == "true", changed.then(|| noshape_ui::role::border_editing().into())).into_any_element(),
             ParamShape::Bool => {
                 let on = v == "true";
                 let grey = noshape_ui::role::border_field();
                 h_flex()
                     .h(noshape_ui::md(26.))
-                    .map(|d| if new { d.pl(noshape_ui::text_inset()) } else { d.px(noshape_ui::spaced(6.)) })
-                    .gap(px(if noshape_ui::floating() { noshape_ui::t().tool.label_gap } else { 6. }))
+                    .px(noshape_ui::spaced(6.))
+                    .gap(noshape_ui::spaced(6.))
                     .text_size(noshape_ui::text_step(13.33))
                     .text_color(pal.text)
                     .child(
@@ -966,10 +967,7 @@ fn dialog_column(f: &FeatureCompare, base: bool, cx: &App) -> AnyElement {
                             .rounded(noshape_ui::mark_corner(2.))
                             .border_1()
                             .border_color(if changed { noshape_ui::role::border_editing() } else { grey })
-                            .bg(if on { grey } else { noshape_ui::role::surface_panel() })
-                            .map(|d| noshape_ui::check_read(d, on))
-                            .when(noshape_ui::floating() && changed, |d| d.border_color(noshape_ui::role::border_editing()))
-                            .when(noshape_ui::floating() && on, |d| d.child(div().size_full().rounded(noshape_ui::corner(1.)).bg(grey))),
+                            .bg(if on { grey } else { noshape_ui::role::surface_panel() }),
                     )
                     .child(p.label.clone())
                     .into_any_element()

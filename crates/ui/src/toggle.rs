@@ -1,6 +1,6 @@
 use crate::{Glyph, State, apart_down, floating, focus::ring_around, glyph, line, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, Div, ElementId, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Stateful, StatefulInteractiveElement as _, Styled, div, px};
+use gpui_kit::{AnyElement, Div, ElementId, Hsla, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, SharedString, Stateful, StatefulInteractiveElement as _, Styled, div, px};
 use noshape_theme::BooleanStyle;
 
 /// A setting that is on or off: a switch at the row's end or a checkbox at its start, as the theme says.
@@ -37,6 +37,22 @@ fn toggle_with(id: impl Into<ElementId>, label: impl IntoElement, on: bool, focu
     let row = if switches() { ring_around(row, focused) } else { row };
     let hover = paint(hover_ink(modal));
     row.id(id).when(state == State::Idle, |d| if switches() { lit(d) } else { d.hover(move |d| d.text_color(hover)) }).when(state == State::Disabled, |d| d.opacity(t.opacity.disabled)).when(state != State::Disabled, |d| d.cursor_pointer())
+}
+
+/// A setting one only reads: its name and its switch as in [`toggle`], with a line of the colour `mark` around them.
+pub fn read_toggle(label: SharedString, on: bool, mark: Option<Hsla>) -> Div {
+    let t = t();
+    let name = name_lines(div().flex_1().min_w_0()).child(label.clone());
+    item(line(0.))
+        .relative()
+        .debug_selector(move || format!("read-toggle-{label}"))
+        .py(px(t.space.xxs + t.size.item_gap / 2.))
+        .gap(crate::name_gap())
+        .text_size(px(t.font.size.body))
+        .text_color(paint(t.text.primary))
+        .child(name)
+        .child(switch(on, State::Idle))
+        .children(mark.map(|mark| div().absolute().inset_0().rounded(px(t.size.md.radius)).border(px(t.size.border)).border_color(mark)))
 }
 
 /// A row that is a button as a whole: it lights up from the place where buttons and fields start, its text stands
