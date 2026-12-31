@@ -5119,6 +5119,42 @@ fn in_the_new_look_a_panels_fields_end_in_line(cx: &mut TestAppContext) {
     assert_eq!(add.size.height, noshape_ui::md(26.), "as high as the lists beside them");
 }
 
+/// Hole table in every language: a long name takes its room from the list beside it, then wraps, and the list ends inside the panel
+/// (HOLE-TABLE-PRECISION-GERMAN).
+#[gpui::test]
+fn in_the_new_look_the_hole_tables_lists_end_in_line_in_every_language(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::{TableTool, Tool};
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_hole_tables_lists_end_in_line_in_every_language", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "hole-table-languages");
+    real_sheet(cx, window, &editor);
+    let view = cx.update(|cx| editor.read(cx).current_sheet().views.first().map(|v| v.id));
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Table { kind: TableTool::Hole, view, origin: None }, cx)));
+    for (code, language) in crate::i18n::LANGUAGES {
+        crate::i18n::set_current(code);
+        cx.update(|cx| editor.update(cx, |_, cx| cx.notify()));
+        draw(cx, window);
+        draw(cx, window);
+        let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+        let (dialog, precision, order) = (at("dr-hole-table-dlg"), at("hole-table-precision"), at("hole-table-order"));
+        println!("{language}: {precision:?} in {dialog:?}");
+        assert_eq!(precision.right(), order.right(), "{language}: in line");
+        assert_eq!(precision.right(), dialog.right() - px(noshape_ui::side_room(0.)), "{language}: inside the panel");
+        for (list, name) in [(precision, at("hole-table-name:Location precision")), (order, at("hole-table-name:Order"))] {
+            assert!(list.size.width >= noshape_ui::length::field_md(), "{language}: {list:?}");
+            assert!(list.left() - name.right() >= noshape_ui::name_gap(), "{language}: {name:?} before {list:?}");
+            assert!(name.size.height <= px(noshape_ui::line_row(28.)), "{language}: {name:?} in its row");
+        }
+        // (Tests draw every letter equally wide, wider than the app: only a short name leaves the lists their whole width.)
+        if code == "zh-TW" {
+            assert_eq!((precision.size.width, order.size.width), (px(132.), px(148.)), "beside a short name");
+        }
+    }
+    crate::i18n::set_current("en");
+}
+
 /// Tables: "2 Characters" fits before its arrow, and the shape beside it gives up the room.
 #[gpui::test]
 fn in_the_new_look_the_revision_callouts_size_has_room_for_its_longest_choice(cx: &mut TestAppContext) {

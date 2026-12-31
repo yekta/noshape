@@ -320,7 +320,7 @@ impl DrawingEditor {
             let ed = ed.clone();
             // (The ui-parity runner's `{"dropdown": "<shown>"}`.)
             let mark = format!("dropdown:{label}");
-            let button = Button::new(id).accessibility_label(label.clone()).child(div().map(noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).child(label)).ghost().xsmall().w(px(w)).h(noshape_ui::md(25.)).text_color(noshape_ui::role::text_label()).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
+            let button = Button::new(id).accessibility_label(label.clone()).child(div().map(noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).child(label)).ghost().xsmall().map(|b| if noshape_ui::floating() { b.w_full() } else { b.w(px(w)) }).h(noshape_ui::md(25.)).text_color(noshape_ui::role::text_label()).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut m, _, _| {
                 for (l, on, f) in &items {
                     let (e, f) = (ed.clone(), f.clone());
                     m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, _, cx| {
@@ -334,11 +334,12 @@ impl DrawingEditor {
                 }
                 m
             });
-            crate::ui_script::mark(div().child(button), move || mark)
+            let list = noshape_ui::setting_field(div().debug_selector(move || id.into())).when(noshape_ui::floating(), |d| d.max_w(px(w)));
+            crate::ui_script::mark(list.child(button), move || mark)
         };
         // "Location precision" on one line (it wrapped at 70 px, walk 10-28).
         // Live drw-hole-table-properties: the label at 8 px, its field from 47 (Order) or right-aligned (precision, 85 px).
-        let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::line_row(28.))).pl(px(noshape_ui::padded_side(8., 4.))).pr(px(noshape_ui::padded_side(5., 4.))).justify_between().child(div().ml(noshape_ui::text_inset()).mr(noshape_ui::name_gap()).flex_none().text_size(noshape_ui::text_step(12.)).child(label)).child(body).into_any_element();
+        let row = |label: &'static str, body: AnyElement| h_flex().h(px(noshape_ui::line_row(28.))).pl(px(noshape_ui::padded_side(8., 4.))).pr(px(noshape_ui::padded_side(5., 4.))).justify_between().child(div().ml(noshape_ui::text_inset()).mr(noshape_ui::name_gap()).map(|d| if noshape_ui::floating() { d.min_w_0() } else { d.flex_none() }).debug_selector(move || format!("hole-table-name:{label}")).text_size(noshape_ui::text_step(12.)).child(noshape_ui::row_name(label))).child(body).into_any_element();
         let precisions: Vec<(String, bool, Set)> = PRECISIONS.iter().map(|&(l, p)| (l.to_string(), d.precision == p, std::rc::Rc::new(move |d: &mut HoleTableDlg| d.precision = p) as Set)).collect();
         let precision_label = PRECISIONS.iter().find(|(_, p)| *p == d.precision).map(|(l, _)| l.to_string()).unwrap_or_default();
         // Sheet ▾ (live drawing-hole-table-dialog): a placed table moves to
@@ -466,6 +467,7 @@ impl DrawingEditor {
         let left = px(self.dialog_left());
         let card = v_flex()
             .id("dr-hole-table-dlg")
+            .debug_selector(|| "dr-hole-table-dlg".into())
             .absolute()
             .top(px(DIALOG_TOP))
             .left(px(0.))
