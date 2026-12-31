@@ -2769,10 +2769,12 @@ fn custom_table(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let sheet = t.sheet;
     let (id, description) = match edit {
         Some(id) => {
+            let before = t.d.clone();
             if let Some(x) = t.d.sheets[sheet].tables.iter_mut().find(|x| x.id == id) {
                 x.kind = kind;
                 x.corner = corner;
             }
+            noshape_model::drawing::views::keep_source_states(&before, &mut t.d, &crate::drawing::old_state(&od.session, &before));
             (id, "Custom table properties")
         }
         None => {

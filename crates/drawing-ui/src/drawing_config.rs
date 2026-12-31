@@ -185,11 +185,14 @@ impl DrawingEditor {
                 // Only the table changes; the views keep theirs (live 1638 (b)).
                 Some(id) => {
                     let frozen = self.frozen_config(tab, version.as_deref(), &values, cx);
-                    self.edit_table(id, "Change configuration", cx, move |t| match &mut t.kind {
-                        noshape_model::drawing::TableKind::CutList { config, .. } => *config = Some(values),
-                        noshape_model::drawing::TableKind::Custom { config, .. } => *config = frozen,
+                    let mut dr = self.drawing.clone();
+                    match dr.sheets.get_mut(self.sheet).and_then(|s| s.table_mut(id)).map(|t| &mut t.kind) {
+                        Some(noshape_model::drawing::TableKind::CutList { config, .. }) => *config = Some(values),
+                        Some(noshape_model::drawing::TableKind::Custom { config, .. }) => *config = frozen,
                         _ => {}
-                    })
+                    }
+                    self.keep_old_states(&mut dr, cx);
+                    self.commit_as("Change configuration", dr, false, cx);
                 }
                 None => {
                     let defaults = self.reference_inputs(tab, version.as_deref(), cx).defaults();
@@ -200,10 +203,7 @@ impl DrawingEditor {
                     let mut held = noshape_model::drawing::HeldViews::of(&self.drawing, &self.sources).since(std::mem::take(&mut self.held));
                     let mut dr = self.drawing.clone();
                     noshape_scene::drawing_tools::view_edit::change_configuration(&mut dr, &views, &values, &defaults);
-                    if self.out_of_date {
-                        let states = noshape_ops::drawing::old_state(&self.doc.read(cx).session, &self.drawing);
-                        noshape_model::drawing::views::keep_source_states(&self.drawing, &mut dr, &states);
-                    }
+                    self.keep_old_states(&mut dr, cx);
                     held.settle(&mut dr, &self.sources);
                     self.commit_as("Change configuration", dr, !held.is_empty(), cx);
                     self.held = held;
@@ -212,6 +212,14 @@ impl DrawingEditor {
             self.ensure_sources(false, cx);
         }
         cx.notify();
+    }
+
+    /// On an out-of-date drawing, what goes to another configuration in `dr` shows it as of the last Update.
+    fn keep_old_states(&self, dr: &mut noshape_model::drawing::Drawing, cx: &App) {
+        if self.out_of_date {
+            let states = noshape_ops::drawing::old_state(&self.doc.read(cx).session, &self.drawing);
+            noshape_model::drawing::views::keep_source_states(&self.drawing, dr, &states);
+        }
     }
 
     /// A changed configuration's source is in: the views' new places join the change, one undo step.

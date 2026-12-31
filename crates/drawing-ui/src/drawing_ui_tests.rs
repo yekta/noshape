@@ -759,6 +759,49 @@ fn a_configuration_changed_while_out_of_date_is_as_of_the_last_update(cx: &mut T
     assert_eq!(shown(cx, &editor), (of(35.0, 30.0), false), "updated");
 }
 
+/// Live hm1231-drw-ood-cfgtable: a custom table's own Change configuration… on an out-of-date drawing reads the other
+/// configuration as of the last Update, also after Undo, Redo and opening the drawing again; Update brings the current one.
+#[gpui::test]
+fn a_custom_tables_configuration_changed_while_out_of_date_is_as_of_the_last_update(cx: &mut TestAppContext) {
+    let (window, editor) = heights_table(cx, "table-config-out-of-date");
+    cx.update(|cx| editor.update(cx, |e, cx| e.update_drawing(cx)));
+    // What the table reads, and whether the drawing is out of date.
+    let reads = |cx: &mut TestAppContext, window: AnyWindowHandle, editor: &Entity<DrawingEditor>, want: &str| {
+        let cell = height_read(cx, window, editor, want);
+        geometry_in(cx, window, editor);
+        (cell, cx.update(|cx| editor.read(cx).out_of_date))
+    };
+    let is = |cell: &str, out_of_date: bool| (cell.to_string(), out_of_date);
+    assert_eq!(reads(cx, window, &editor, "H10"), is("H10", false));
+    let doc = cx.update(|cx| editor.read(cx).doc.clone());
+    cx.update(|cx| {
+        let studio = doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Part Studio 1").expect("the studio").id;
+        doc.update(cx, |d, cx| d.edit_tab(studio, "Edit : Extrude 1", cx, |c| {
+            let noshape_model::TabContent::PartStudio(ps) = c else { unreachable!() };
+            for (v, depth) in ps.configuration.configured[0].values.values_mut().zip(["30 mm", "35 mm"]) {
+                *v = noshape_model::ParamValue::Expr(noshape_units::ExprValue::new(depth));
+            }
+        }));
+    });
+    assert_eq!(reads(cx, window, &editor, "H10"), is("H10", true));
+    let table = cx.update(|cx| editor.read(cx).current_sheet().tables[0].id);
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_table_change_config(table, w, cx))).unwrap();
+    draw(cx, window);
+    pick(cx, window, "change-config-dd-0", "Large");
+    press(cx, window, "change-config-ok");
+    assert_eq!(reads(cx, window, &editor, "H15"), is("H15", true), "Large as at the last Update");
+    cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
+    assert_eq!(reads(cx, window, &editor, "H10"), is("H10", true), "one Undo");
+    cx.update(|cx| doc.update(cx, |d, cx| d.redo(cx)));
+    assert_eq!(reads(cx, window, &editor, "H15"), is("H15", true), "Redo");
+    noshape_ops::drawing::drop_cached_views();
+    let path = cx.update(|cx| doc.read(cx).session.path.clone());
+    let (again_window, again) = open_drawing(cx, &path);
+    assert_eq!(reads(cx, again_window, &again, "H15"), is("H15", true), "opened again");
+    cx.update(|cx| editor.update(cx, |e, cx| e.update_drawing(cx)));
+    assert_eq!(reads(cx, window, &editor, "H35"), is("H35", false), "updated");
+}
+
 /// Live release-gaps-1118: a released configuration of another document's part is a row of its own under View released items, and the view
 /// placed from it shows that configuration.
 #[gpui::test]

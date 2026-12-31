@@ -6726,6 +6726,66 @@ fn a_configuration_changed_on_an_out_of_date_drawing_is_as_of_its_last_update() 
     assert_eq!(heights(&mut ctx), ([70.0, 40.0], true));
 }
 
+const PART_HEIGHTS_FS: &str = r#"FeatureScript 3095;
+import(path : "onshape/std/geometry.fs", version : "3095.0");
+annotation { "Table Type Name" : "Part heights" }
+export const partHeights = defineTable(function(context is Context, definition is map) returns Table
+    precondition
+    {
+    }
+    {
+        const columns = [tableColumnDefinition("height", "Height")];
+        var rows = [];
+        for (var body in evaluateQuery(context, qAllModifiableSolidBodies()))
+        {
+            const bounds = evBox3d(context, { "topology" : body, "tight" : true });
+            rows = append(rows, tableRow({ "height" : "H" ~ round((bounds.maxCorner[2] - bounds.minCorner[2]) / millimeter) }));
+        }
+        return table("Heights", columns, rows);
+    });
+"#;
+
+/// Live hm1231-drw-ood-cfgtable: a custom table's own Change configuration… on an out-of-date drawing reads the other
+/// configuration as of the last Update; the view beside it stays, until Update.
+#[test]
+fn a_custom_tables_configuration_changed_on_an_out_of_date_drawing_is_as_of_its_last_update() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "drawing_table_config_out_of_date.noshape");
+    let studio = "Part Studio 1";
+    call(&mut ctx, "config_add_input", json!({ "tab": studio, "kind": "list", "name": "Size" }));
+    call(&mut ctx, "config_add_option", json!({ "tab": studio, "input": "Size", "name": "Large" }));
+    call(&mut ctx, "config_configure", json!({ "tab": studio, "feature": "Extrude 1", "param": "depth", "input": "Size" }));
+    let deepen = |ctx: &mut Ctx, size: &str, depth: &str| call(ctx, "config_set_value", json!({ "tab": studio, "feature": "Extrude 1", "param": "depth", "configuration": size, "value": depth }));
+    deepen(&mut ctx, "Large", "30 mm");
+    call(&mut ctx, "tab_create", json!({ "kind": "featurestudio" }));
+    call(&mut ctx, "featurestudio_edit", json!({ "source": PART_HEIGHTS_FS }));
+    call(&mut ctx, "featurestudio_commit", json!({}));
+    let tab = call(&mut ctx, "drawing_create", json!({ "template": "ISO A3" }))["drawing"].clone();
+    call(&mut ctx, "drawing_insert_view", json!({ "drawing": tab, "source": studio, "orientation": "front", "scale": 0.5, "position": [100, 150] }));
+    let id = call(&mut ctx, "drawing_custom_table", json!({ "drawing": tab, "table": "Part heights", "position": [300, 200] }))["table"].clone();
+    // The table's cell, the view's height and whether the drawing is out of date.
+    let shown = |ctx: &mut Ctx| {
+        let g = call(ctx, "drawing_get", json!({ "drawing": tab, "edges": false }));
+        let cell = g["tables"].as_array().unwrap().iter().find(|t| t["id"] == id).unwrap()["rows"][0][0].as_str().unwrap_or_default().to_string();
+        let b = &g["views"][0]["bounds"];
+        (cell, ((num(&b["max"][1]) - num(&b["min"][1])) / 0.5).round(), g["out_of_date"].as_bool().unwrap())
+    };
+    let is = |cell: &str, view: f64, out_of_date: bool| (cell.to_string(), view, out_of_date);
+    let change = |ctx: &mut Ctx, size: &str| call(ctx, "drawing_custom_table", json!({ "drawing": tab, "id": id, "configuration": { "Size": size } }));
+    assert_eq!(shown(&mut ctx), is("H20", 20.0, false));
+    deepen(&mut ctx, "Default", "40 mm");
+    deepen(&mut ctx, "Large", "50 mm");
+    assert_eq!(shown(&mut ctx), is("H20", 20.0, true));
+    change(&mut ctx, "Large");
+    assert_eq!(shown(&mut ctx), is("H30", 20.0, true), "Large as at the last Update");
+    call(&mut ctx, "history_undo", json!({}));
+    assert_eq!(shown(&mut ctx), is("H20", 20.0, true), "undone");
+    call(&mut ctx, "history_redo", json!({}));
+    assert_eq!(shown(&mut ctx), is("H30", 20.0, true), "redone");
+    call(&mut ctx, "drawing_update", json!({ "drawing": tab }));
+    assert_eq!(shown(&mut ctx), is("H50", 40.0, false));
+}
+
 /// An out-of-date drawing exports what its sheet shows, as the app's Export does.
 #[test]
 fn an_out_of_date_drawing_exports_as_it_is_shown() {
