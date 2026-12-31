@@ -882,12 +882,6 @@ pub fn vertex_colors_of(mesh: &MeshBuffers, faces: &[Option<[f32; 4]>]) -> Optio
     colors
 }
 
-/// Per-vertex sRGB colours of a body's mesh: faces with a custom appearance (or an import's colour) get it, others
-/// alpha 0 (the part's colour), as the viewport draws them.
-pub fn face_colors(body: &BodyDisplay, appearances: &[FaceAppearance], own: &HashSet<FeatureId>) -> Option<Vec<[u8; 4]>> {
-    vertex_colors_of(&body.mesh, &face_appearance_colors(body, appearances, own))
-}
-
 /// The face / feature appearance (index in `all`) each face of `body` shows (by face index): the last one covering
 /// it; suppressed ones leave the part's colour (live 2292). `own` as for [`face_appearance_colors`].
 pub fn face_appearances_of(body: &BodyDisplay, all: &[FaceAppearance], own: &HashSet<FeatureId>) -> Vec<Option<usize>> {

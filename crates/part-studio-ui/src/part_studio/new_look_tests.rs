@@ -1621,3 +1621,107 @@ fn a_wide_table_keeps_its_room_on_both_sides_of_its_panel(cx: &mut TestAppContex
         noshape_ui_test_support::WideTable { panel: "right-panel", table, row: table, names, room: form.pad, text: form.pad + form.text_inset }.check(&mut cx, table);
     }
 }
+
+/// Edit appearance with only the transparency changed: the document keeps the part's own colour whatever the look
+/// shows the part in, and the part goes on showing as it did; a colour the user picks is stored and shown as picked.
+#[gpui::test]
+fn a_transparency_alone_leaves_the_parts_own_colour(cx: &mut TestAppContext) {
+    use crate::part_studio::appearance::{EditTarget, lin_to_srgb, srgb_to_lin};
+    use noshape_model::configured_properties as cp;
+    use noshape_ops::appearance::{AppearanceChange, AppearanceEditTarget, ShownColors, apply_appearance, face_colors};
+    use noshape_scene::view_look::{new_look, part_color};
+    // Classic too, in this run.
+    in_theme("a_transparency_alone_leaves_the_parts_own_colour");
+    let bytes = |c: [f32; 4]| [c[0], c[1], c[2]].map(lin_to_srgb);
+    let (window, view, top, _) = block_part(cx, "new-look-own-colour");
+    let (part, name, own) = cx.update(|cx| {
+        let b = &view.read(cx).display.bodies[0];
+        (b.id.clone(), b.name.clone(), b.color)
+    });
+    assert_eq!(own, noshape_model::regen::PART_COLORS[0]);
+    let shown = bytes(part_color(own));
+    assert_eq!(shown != bytes(own), new_look(), "the new look shows the part in the theme's colour");
+    // Opens the editor, which shows the part's colour, sets A and a colour, and accepts.
+    let edit = |cx: &mut TestAppContext, target: EditTarget, alpha: f32, pick: Option<[u8; 3]>| {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                v.edit_appearance(target.clone(), w, cx);
+                assert_eq!(v.ui.appearance_edit.as_ref().unwrap().rgb, shown, "{target:?}: the editor's colour");
+                v.set_edit_alpha(alpha, w, cx);
+                if let Some(rgb) = pick {
+                    v.set_edit_color(rgb, w, cx);
+                }
+                v.accept_appearance(cx);
+            })
+        })
+        .unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    };
+    let with = |alpha: f32| [own[0], own[1], own[2], alpha];
+
+    // A face.
+    edit(cx, EditTarget::Faces(vec![top.clone()], None), 0.25, None);
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let ps = v.studio(cx).unwrap();
+        assert_eq!(ps.appearances.iter().map(|a| a.color).collect::<Vec<_>>(), [with(0.25)], "the face's in the document");
+        let colors = face_colors(&v.display.bodies[0], &ps.appearances, &ps.features.iter().map(|f| f.id).collect()).expect("the face's colour");
+        let drawn: std::collections::HashSet<_> = colors.iter().filter(|c| c[3] > 0).map(|c| [c[0], c[1], c[2]]).collect();
+        assert_eq!(drawn, [shown].into(), "the face as drawn");
+    });
+
+    // The part's cell in its configured properties, whose text has whole bytes.
+    let cell = |cx: &mut TestAppContext| cx.update(|cx| cp::table(view.read(cx).studio(cx).unwrap(), &part).unwrap().rows[0].values.get("Appearance").cloned());
+    view.update(cx, |v, cx| {
+        let active = v.config_values.clone();
+        v.edit_config("Add configured property", cx, |ps| cp::configure_property(ps, &part, "Appearance", &active, &name));
+        v.config_dirty(cx);
+    });
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    edit(cx, EditTarget::ConfiguredCell(part.clone(), 0), 0.5, None);
+    assert_eq!(cell(cx), Some(cp::color_text(bytes(own), 0.5)), "the cell");
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies[0].color[3] < 1.);
+    cx.update(|cx| assert_eq!(bytes(part_color(view.read(cx).display.bodies[0].color)), shown, "the configured part as drawn"));
+    // Opened again, it shows the same.
+    edit(cx, EditTarget::ConfiguredCell(part.clone(), 0), 0.75, None);
+    assert_eq!(cell(cx), Some(cp::color_text(bytes(own), 0.75)), "the cell again");
+    view.update(cx, |v, cx| {
+        v.edit_config("Remove configured property", cx, |ps| ps.property_tables.clear());
+        v.config_dirty(cx);
+    });
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies[0].color == own);
+
+    // The part, twice, and through the agent API.
+    let stored = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).studio(cx).unwrap().part_properties[&part].appearance.unwrap().color);
+    for alpha in [0.5, 0.25] {
+        edit(cx, EditTarget::Parts(vec![part.clone()]), alpha, None);
+        assert_eq!(stored(cx), with(alpha), "the part's in the document");
+        cx.update(|cx| assert_eq!(bytes(part_color(view.read(cx).display.bodies[0].color)), shown, "the part as drawn"));
+    }
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let mut ps = v.studio(cx).unwrap().clone();
+        ps.appearances.clear();
+        let bodies = v.display.bodies.clone();
+        let change = AppearanceChange { transparency: Some(0.5), ..Default::default() };
+        let colors = ShownColors::new(&ps, &bodies);
+        apply_appearance(&mut ps, &AppearanceEditTarget::Faces(vec![top.clone()], None), &change, &colors, &[]);
+        assert_eq!(ps.appearances.iter().map(|a| a.color).collect::<Vec<_>>(), [with(0.5)], "the face's from part_set_appearance");
+    });
+
+    // Another colour, then the part's own picked by hand: that one, not the theme's.
+    let picked = bytes(own);
+    edit(cx, EditTarget::Parts(vec![part.clone()]), 1.0, Some([255, 0, 0]));
+    assert_eq!(stored(cx), [1., 0., 0., 1.]);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.edit_appearance(EditTarget::Parts(vec![part.clone()]), w, cx);
+            v.set_edit_color(picked, w, cx);
+            v.accept_appearance(cx);
+        })
+    })
+    .unwrap();
+    let [r, g, b] = picked.map(srgb_to_lin);
+    assert_eq!(stored(cx), [r, g, b, 1.]);
+    assert_eq!(bytes(part_color(stored(cx))), picked, "the picked colour as shown");
+}

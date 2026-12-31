@@ -366,11 +366,12 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
             if !gone && (!sketch || !mesh.indices.is_empty()) {
                 // Face and feature appearances: the mesh coloured per vertex (the part's colour where alpha is 0).
                 let colored = o.face_colors.as_ref().filter(|_| !sketch).and_then(|faces| {
-                    let key = (Arc::as_ptr(mesh) as usize, face_colors_hash(faces));
+                    let faces = view_look::shown_faces(faces);
+                    let key = (Arc::as_ptr(mesh) as usize, face_colors_hash(&faces));
                     if let Some((_, handle)) = cache.colored.get(&key) {
                         return Some(handle.clone());
                     }
-                    let colors = noshape_model::display::vertex_colors_of(mesh, faces)?;
+                    let colors = noshape_model::display::vertex_colors_of(mesh, &faces)?;
                     let handle = up.upload_mesh_colored(&mesh.positions, &mesh.normals, &crate::builder::face_pick_ids(mesh), &colors, &mesh.indices);
                     cache.colored.insert(key, (Arc::downgrade(mesh), handle.clone()));
                     Some(handle)

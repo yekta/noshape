@@ -3,8 +3,12 @@
 use crate::GraphicsPrefs;
 use crate::builder::DisplayMode;
 use crate::palette::{linear, view};
+use noshape_model::display::{BodyDisplay, face_appearance_colors, vertex_colors_of};
+use noshape_model::partstudio::FaceAppearance;
+use noshape_model::reference::FeatureId;
 use noshape_render::{CapLook, Light, LineData, LineSegment, Look, Marks, PointData, PointSprite};
 use noshape_theme::{Color, Mark, Tile};
+use std::collections::HashSet;
 use std::sync::LazyLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -115,6 +119,18 @@ pub fn part_color(c: [f32; 4]) -> [f32; 4] {
         let [r, g, b, _] = linear(own[i]);
         [r, g, b, c[3]]
     })
+}
+
+/// Per-vertex sRGB colours of a body's mesh: faces with a custom appearance (or an import's colour) get it, others
+/// alpha 0 (the part's colour), as the viewport draws them. A face that only was made transparent keeps showing its
+/// part's.
+pub fn face_colors(body: &BodyDisplay, appearances: &[FaceAppearance], own: &HashSet<FeatureId>) -> Option<Vec<[u8; 4]>> {
+    vertex_colors_of(&body.mesh, &shown_faces(&face_appearance_colors(body, appearances, own)))
+}
+
+/// Faces' own colours as they show.
+pub fn shown_faces(faces: &[Option<[f32; 4]>]) -> Vec<Option<[f32; 4]>> {
+    faces.iter().map(|c| c.map(part_color)).collect()
 }
 
 /// The edges of a part of this colour.

@@ -5,7 +5,6 @@
 use noshape_model::display::BodyDisplay;
 use noshape_model::partstudio::{Appearance, AppearanceTarget, FaceAppearance, PartStudio, TessQuality};
 use noshape_model::reference::{BodyId, FeatureId, Reference};
-use noshape_scene::view_look::part_color;
 use std::collections::HashSet;
 
 /// A Material Library tab's Update… (also the history text).
@@ -88,7 +87,7 @@ impl<'a> ShownColors<'a> {
         let Some((b, i)) = self.bodies.iter().find_map(|b| Some((b, b.face_refs.iter().position(|r| r == face)?))) else { return (BLACK, None) };
         let from = face_appearances_of(b, &ps.appearances, &self.own)[i];
         let color = face_appearance_colors(b, &ps.appearances, &self.own)[i];
-        (color.unwrap_or_else(|| part_color(b.color)), from)
+        (color.unwrap_or(b.color), from)
     }
 
     /// A feature's own appearance, else a sketch's #999, else its first face's colour.
@@ -192,7 +191,8 @@ pub fn face_appearance_name(all: &[FaceAppearance], index: usize) -> Option<Stri
     matches!(a.target, AppearanceTarget::Faces(_)).then(|| format!("Face appearance {n}"))
 }
 
-pub use noshape_model::display::{face_appearance_colors, face_appearances_of, face_colors};
+pub use noshape_model::display::{face_appearance_colors, face_appearances_of};
+pub use noshape_scene::view_look::face_colors;
 
 pub const RENAME_APPEARANCE: &str = "Rename appearance";
 pub const SUPPRESS_APPEARANCE: &str = "Suppress appearance";
