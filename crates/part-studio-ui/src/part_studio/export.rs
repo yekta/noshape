@@ -499,8 +499,8 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                     .child(Input::new(&file).appearance(false).text_size(noshape_ui::text_step(14.))),
                 || "field:File name".to_string(),
             ))
-            .when(empty, |d| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_missing()).child("Valid file name is required.")))
-            .when(f == PartFormat::Obj, |d| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("(OBJ names using spaces may not be supported by other systems)")));
+            .when(empty, |d| d.child(div().px(noshape_ui::text_inset()).mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_missing()).child("Valid file name is required.")))
+            .when(f == PartFormat::Obj, |d| d.child(div().px(noshape_ui::text_inset()).mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("(OBJ names using spaces may not be supported by other systems)")));
         let mut prev_check = false;
         for row in rows {
             let st = st.clone();
@@ -533,13 +533,13 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                             .mt(noshape_ui::spaced(mt))
                             .child(crate::os_ui::field_label(label.clone()))
                             .child(crate::ui_script::mark(div().mt(noshape_ui::under_label(FIELD_MT)).h(noshape_ui::item_height(34.)).px(noshape_ui::spaced(1.)).flex().items_center().border_1().border_color(border).rounded(noshape_ui::corner(4.)).bg(noshape_ui::role::surface_panel()).map(noshape_ui::input_box).child(Input::new(&input).appearance(false).text_size(noshape_ui::text_step(14.))), move || format!("field:{label}")))
-                            .when_some(error, |d, e| d.child(div().mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_missing()).child(e))),
+                            .when_some(error, |d, e| d.child(div().px(noshape_ui::text_inset()).mt(noshape_ui::spaced(4.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_missing()).child(e))),
                     )
                 }
                 // (As the drawing Export's note under Format: drawing_export.rs.)
                 Row::Note(text) => {
                     prev_check = false;
-                    body.child(div().pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.33)).child(text))
+                    body.child(div().px(noshape_ui::text_inset()).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.33)).child(text))
                 }
                 Row::Check { id, label, on, disabled: true, .. } => {
                     let mt = check_mt(prev_check, id);
