@@ -1138,12 +1138,25 @@ fn an_ell_with_a_slanted_leg_opens_outwards_by_its_inner_corner() {
     outward_walls("rounded, the round along y 15", &s, 0.001, above, 4391.0675, 30);
 }
 
+/// A 40 x 30 x 20 mm block with a 3 mm chamfer on its top edge at y 0 and a round boss, 6 mm in radius and 10 mm high.
+fn boss_by_a_chamfer() -> Shape {
+    let block = fuse(&bx([0.0; 3], [0.04, 0.03, 0.02]), &cyl_z(0.02, 0.015, 0.02, 0.006, 0.01)).unwrap().shape;
+    chamfer(&block, &edges_where(&block, |i| i.start.z > 0.019 && i.end.z > 0.019 && i.start.y < 1e-6 && i.end.y < 1e-6), ChamferSpec::Equal(0.003), &[]).unwrap().shape
+}
+
 /// The floor about a round post opened: the post's own wall runs on down to it.
 #[test]
 fn a_floor_about_a_post_opens_outwards() {
-    let block = fuse(&bx([0.0; 3], [0.04, 0.03, 0.02]), &cyl_z(0.02, 0.015, 0.02, 0.006, 0.01)).unwrap().shape;
-    let s = chamfer(&block, &edges_where(&block, |i| i.start.z > 0.019 && i.end.z > 0.019 && i.start.y < 1e-6 && i.end.y < 1e-6), ChamferSpec::Equal(0.003), &[]).unwrap().shape;
-    outward_walls("the floor", &s, 0.001, |c| (c.z - 0.02).abs() < 1e-9, 4825.9330, 18);
+    outward_walls("the floor", &boss_by_a_chamfer(), 0.001, |c| (c.z - 0.02).abs() < 1e-9, 4825.9330, 18);
+}
+
+/// A round boss on a block with a chamfered top edge is hollow like the block. (The Shell said Ok and left it solid: the
+/// ring grown about it came back without its hole.)
+#[test]
+fn a_boss_beside_a_chamfered_edge_is_hollow() {
+    let s = boss_by_a_chamfer();
+    full_walls("the bottom", &s, ShellSide::Inside, |c| c.z.abs() < 1e-9, 4060.3153, 17);
+    full_walls("the side at y 0", &s, ShellSide::Inside, |c| c.y.abs() < 1e-9, 4551.0554, 17);
 }
 
 /// Inwards the notch was at a corner that turns in: between two rounds the walls' mitre there ends smooth. Live's volumes

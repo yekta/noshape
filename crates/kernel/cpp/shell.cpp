@@ -2725,6 +2725,9 @@ bool by_regions(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& remo
         const double c = std::abs(gp_Vec(n).Dot(gp_Vec(ax.Direction())));
         sloped = sloped || (c > 1e-9 && c < 1 - 1e-9);
       }
+      // (A ring grown round a boss is handed back before that end.)
+      if (sloped && grown != nullptr)
+        return no("a ring's hole beside a slope");
       if (sloped)
       {
         for (TopExp_Explorer x(tube, TopAbs_FACE); x.More(); x.Next())
