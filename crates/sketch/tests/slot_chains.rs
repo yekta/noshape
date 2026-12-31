@@ -1618,3 +1618,151 @@ fn a_size_typed_beside_an_arc_moves_what_live_moves() {
         }
     }
 }
+
+/// Four lines round a plate of 60 x 40, the last ending 12 short of the first: a gap narrower than the slot
+/// (live2 hm1230-sk-slotloopgap).
+const GAP_LOOP: [(f64, f64); 5] = [(0.0, 0.0), (60.0, 0.0), (60.0, 40.0), (0.0, 40.0), (0.0, 12.0)];
+
+/// That chain with a slot of 20 and its Ø; `lengths`: the lines' lengths are given too.
+fn gap_loop(pick: [usize; 4], lengths: bool) -> (Sketch, Vec<EntityId>, ConstraintId) {
+    let lines: Vec<Piece> = GAP_LOOP.windows(2).map(|w| Piece::Line(v(w[0].0, w[0].1), v(w[1].0, w[1].1))).collect();
+    let (mut sk, ids) = draw(&lines, false);
+    for (i, a) in ids.iter().copied().enumerate() {
+        sk.add_constraint(if i % 2 == 0 { ConstraintKind::Horizontal { a, b: None } } else { ConstraintKind::Vertical { a, b: None } }).unwrap();
+        if lengths {
+            let value = sk.curve(a).unwrap().length();
+            sk.add_constraint(ConstraintKind::Length { curve: a, value }).unwrap();
+        }
+    }
+    assert!(sk.solve().is_solved());
+    let (curves, caps) = sk.slot_chains(&pick.map(|i| ids[i]), 20.0 * MM).unwrap();
+    assert_eq!(curves.len(), 14, "picked {pick:?}: four outer and four inner sides, three corners, a cap and the other cap's two ends");
+    let width = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 20.0 * MM }).unwrap();
+    assert!(sk.solve().is_solved());
+    (sk, ids, width)
+}
+
+/// Every line of the chain has a side on either hand, half the width away; with the gap closed by the slot, the plate inside
+/// the inner ones is no part of the frame.
+fn check_gap_loop(sk: &Sketch, ids: &[EntityId], width: f64, what: &str) {
+    let ends = |id: EntityId| <[EntityId; 2]>::from(sk.endpoints(id).unwrap()).map(|p| sk.point(p).unwrap() / MM);
+    let lines: Vec<[DVec2; 2]> = sk.entities().filter(|e| e.kind() == EntityKind::Line && !ids.contains(&e.id)).map(|e| ends(e.id)).collect();
+    assert_eq!(lines.len(), 8, "{what}: the sides");
+    for id in ids {
+        let [a, b] = ends(*id);
+        let left = (b - a).normalize().perp();
+        for side in [1.0, -1.0] {
+            let on = |p: DVec2| ((p - a).dot(left) - side * width / 2.0).abs() < 1e-6;
+            assert_eq!(lines.iter().filter(|l| l.iter().all(|p| on(*p))).count(), 1, "{what}: {a}..{b} has its side on hand {side}");
+        }
+    }
+    let ([a, _], [c, _], [_, last]) = (ends(ids[0]), ends(ids[2]), ends(ids[3]));
+    if a.distance(last) > width - 1e-6 {
+        return;
+    }
+    let middle = (a + c) / 2.0;
+    let regions = sk.regions();
+    let inside = regions.iter().find(|r| r.contains(middle * MM)).unwrap_or_else(|| panic!("{what}: nothing closed round the middle"));
+    let size = (c - a).abs() - DVec2::splat(width);
+    assert!((inside.area() / (MM * MM) - size.x * size.y).abs() < 0.05 * size.x * size.y, "{what}: the plate inside is {} mm2", inside.area() / (MM * MM));
+}
+
+fn resize_gap_loop(sk: &mut Sketch, ids: &[EntityId], width: ConstraintId, what: &str) {
+    for w in [6.0, 8.0, 20.0, 12.0, 16.0, 20.0] {
+        sk.set_dimension_value(width, w * MM).unwrap();
+        sk.scale_for_edit(width);
+        assert!(sk.solve_with(&sk.dimension_edit_options(width)).is_solved(), "{what} at {w}");
+        check_gap_loop(sk, ids, w, &format!("{what} at {w}"));
+    }
+}
+
+#[test]
+fn a_slot_wider_than_its_chains_gap_keeps_its_inner_wall() {
+    for lengths in [false, true] {
+        for pick in [[0, 1, 2, 3], [3, 2, 1, 0], [1, 3, 0, 2]] {
+            let what = format!("picked {pick:?}, lengths {lengths}");
+            let (mut sk, ids, width) = gap_loop(pick, lengths);
+            check_gap_loop(&sk, &ids, 20.0, &what);
+            resize_gap_loop(&mut sk, &ids, width, &what);
+        }
+    }
+}
+
+/// The same slot as 0.4.124 saved it, with the lines' lengths free and given.
+#[test]
+fn a_saved_slot_wider_than_its_chains_gap_keeps_its_inner_wall() {
+    for (what, saved) in [("free", include_str!("fixtures/slot_gap_free_0124.json")), ("lengths given", include_str!("fixtures/slot_gap_lengths_0124.json"))] {
+        let mut sk: Sketch = serde_json::from_str(saved).unwrap();
+        let ids: Vec<EntityId> = sk.entities().filter(|e| e.kind() == EntityKind::Line).map(|e| e.id).take(4).collect();
+        let width = sk.constraints().find(|c| matches!(c.kind, ConstraintKind::Diameter { .. })).unwrap().id;
+        check_gap_loop(&sk, &ids, 20.0, what);
+        resize_gap_loop(&mut sk, &ids, width, what);
+    }
+}
+
+/// A U whose 12 wide middle the slot of 20 covers whole: a plate, with no hole left in it.
+#[test]
+fn a_slot_wider_than_its_us_middle_is_a_full_plate() {
+    let u = [(0.0, 40.0), (0.0, 0.0), (12.0, 0.0), (12.0, 40.0)];
+    let lines: Vec<Piece> = u.windows(2).map(|w| Piece::Line(v(w[0].0, w[0].1), v(w[1].0, w[1].1))).collect();
+    let (mut sk, ids) = draw(&lines, false);
+    let (_, caps) = sk.slot_chains(&ids, 20.0 * MM).unwrap();
+    sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 20.0 * MM }).unwrap();
+    assert!(sk.solve().is_solved());
+    let [whole] = &sk.regions()[..] else { panic!("{} regions", sk.regions().len()) };
+    assert!(whole.contains(v(6.0, 20.0) * MM) && whole.contains(v(0.0, 20.0) * MM), "the middle is filled");
+}
+
+/// The two caps of a loop with given lengths cross at 20 and can't at 6: each is whole there, and cut again at 20. All of the
+/// slot stays held, every end of it on one other.
+#[test]
+fn caps_that_cannot_cross_are_whole_until_they_do_again() {
+    let arc_last = [Piece::Line(v(0.0, 0.0), v(60.0, 0.0)), Piece::Line(v(60.0, 0.0), v(60.0, 40.0)), Piece::Line(v(60.0, 40.0), v(28.0, 40.0)), Piece::Arc { centre: v(28.0, 12.0), a: v(28.0, 40.0), b: v(0.0, 12.0), clockwise: false }];
+    let lines: Vec<Piece> = GAP_LOOP.windows(2).map(|w| Piece::Line(v(w[0].0, w[0].1), v(w[1].0, w[1].1))).collect();
+    for (what, path) in [("lines", &lines[..]), ("an arc last", &arc_last[..])] {
+        for back in [false, true] {
+            let what = format!("{what}, picked back: {back}");
+            let (mut sk, ids) = draw(path, false);
+            for (i, a) in ids.iter().copied().enumerate() {
+                let value = sk.curve(a).unwrap().length();
+                match sk.kind(a) {
+                    Some(EntityKind::Line) => {
+                        sk.add_constraint(if i % 2 == 0 { ConstraintKind::Horizontal { a, b: None } } else { ConstraintKind::Vertical { a, b: None } }).unwrap();
+                        sk.add_constraint(ConstraintKind::Length { curve: a, value }).unwrap();
+                    }
+                    _ => {
+                        sk.add_constraint(ConstraintKind::Tangent { a: ids[i - 1], b: a }).unwrap();
+                        sk.add_constraint(ConstraintKind::Radius { curve: a, value: 28.0 * MM }).unwrap();
+                    }
+                }
+            }
+            sk.add_constraint(ConstraintKind::Fix { entity: sk.endpoints(ids[0]).unwrap().0 }).unwrap();
+            let picked: Vec<EntityId> = if back { ids.iter().rev().copied().collect() } else { ids.clone() };
+            let (curves, caps) = sk.slot_chains(&picked, 20.0 * MM).unwrap();
+            let width = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 20.0 * MM }).unwrap();
+            let first = sk.solve();
+            assert!(first.is_solved(), "{what}");
+            let drawn = |sk: &Sketch| curves.iter().map(|c| <[EntityId; 2]>::from(sk.endpoints(*c).unwrap()).map(|p| sk.point(p).unwrap() / MM)).collect::<Vec<_>>();
+            let (at_20, ties) = (drawn(&sk), sk.constraints().count());
+            for w in [6.0, 9.0, 20.0, 11.9, 12.1, 20.0] {
+                sk.set_dimension_value(width, w * MM).unwrap();
+                sk.scale_for_edit(width);
+                let report = sk.solve_with(&sk.dimension_edit_options(width));
+                assert!(report.is_solved(), "{what} at {w}");
+                // (Where the halves of a cap round an arc's end meet is free.)
+                let loose = usize::from(w < 12.0 && sk.kind(ids[3]) == Some(EntityKind::Arc));
+                assert_eq!(report.dof, first.dof.map(|d| d + loose), "{what} at {w}: what is left free");
+                let ends: Vec<DVec2> = drawn(&sk).concat();
+                for e in &ends {
+                    assert_eq!(ends.iter().filter(|f| f.distance(*e) < 1e-4).count(), 2, "{what} at {w}: ends at {e}");
+                }
+                if w == 20.0 {
+                    assert_eq!(sk.constraints().count(), ties, "{what}");
+                    for (now, then) in drawn(&sk).concat().iter().zip(at_20.concat()) {
+                        assert!(now.distance(then) < 1e-4, "{what}: {now} was {then}");
+                    }
+                }
+            }
+        }
+    }
+}
