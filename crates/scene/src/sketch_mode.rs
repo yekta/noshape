@@ -4289,8 +4289,9 @@ impl SketchEditor {
                 });
             }
         }
+        let walked_from = last.filter(|_| self.moved_in_tool);
         if last != Some(p) {
-            self.path_from = last.filter(|_| self.moved_in_tool);
+            self.path_from = walked_from;
         }
         self.moved_in_tool = true;
         self.held_point = self.snap_target.get();
@@ -4348,7 +4349,7 @@ impl SketchEditor {
             let rested_on_rim = last != self.held_rim_at && self.last_move.is_some_and(|(t, was)| was.is_some() && was == on && input_now().duration_since(t) >= POINT_AT_START_REST);
             self.last_move = Some((input_now(), on));
             if self.tool == Tool::Line && self.clicks.is_empty() && self.chain_end.is_none() {
-                self.note_passed_lines(&data.sketch, last, p, on);
+                self.note_passed_lines(&data.sketch, last, walked_from.is_none(), p, on);
             }
             // A model edge wakes once rested on (live sketch-gaps 1c), the pointer on it until this move; so does another
             // shown sketch's line (live2 hm1218-parx: crossed on the way, 228 ms lit).
@@ -5084,8 +5085,12 @@ impl SketchEditor {
     }
 
     /// Notes the lines the pointer, moved from `last` to `p`, lights (`on`) or crosses that a Line can be PARALLEL to
-    /// ([`Self::parallel_to_passed_line`]).
-    fn note_passed_lines(&mut self, sk: &Sketch, last: Option<DVec2>, p: DVec2, on: Option<EntityId>) {
+    /// ([`Self::parallel_to_passed_line`]). The tool's `first` move crosses none (live2 hm1228-sk-slotbreak5 s183: a
+    /// slot's side 6 px right of the pointer at `l`, crossed by a first move of 9 px, leaves a plumb line VERTICAL;
+    /// hm1228-sk-slotside2 s82: one crossed by the second move is PARALLEL), but it leaves the line `l` was pressed on
+    /// (hm1230-sk-ofsorder s44, -ofsd3all s44: from the end of the line just drawn, back over it).
+    fn note_passed_lines(&mut self, sk: &Sketch, last: Option<DVec2>, first: bool, p: DVec2, on: Option<EntityId>) {
+        let px = self.world_per_px;
         for e in sk.entities().filter(|e| e.kind() == EntityKind::Line && !e.external && !sk.is_spline_arm(e.id)) {
             let Some(Curve2::Line { a, b }) = sk.curve(e.id) else { continue };
             let (d, slack) = (b - a, 1e-9 * (b - a).length());
@@ -5094,6 +5099,10 @@ impl SketchEditor {
             }
             let crossed = last.is_some_and(|l| {
                 let (from, to) = (d.perp_dot(l - a), d.perp_dot(p - a));
+                if first {
+                    let along = (l - a).dot(d) / d.length();
+                    return from.abs() <= px * d.length() && (-px..=d.length() + px).contains(&along);
+                }
                 let at = l + (p - l) * (from / (from - to));
                 (from < 0.0) != (to < 0.0) && (0.0..=1.0).contains(&((at - a).dot(d) / d.length_squared()))
             });
@@ -35415,6 +35424,8 @@ mod tests {
             ("userflow4 s81", vec![((55.073, 10.0508), (20.1017, 10.0508))], (30.0, 18.0), vec![], [(45.0, 7.0), (65.0, 7.0)], false, Some(0)),
             ("userflow4 s94", vec![((55.073, 10.0508), (20.1017, 10.0508))], (65.0, 7.0), vec![], [(2.0, 25.0), (14.0, 25.0)], false, Some(0)),
             ("userflow4 s455", vec![((52.0, 12.0), (26.0, 12.0)), ((55.0, 15.0), (27.0, 15.0))], (32.7, 20.4), vec![], [(20.0, -30.0), (40.0, -30.0)], false, Some(1)),
+            ("ofsorder s44", vec![((-21.768, 40.009), (-41.859, 40.009))], (-41.859, 40.009), vec![], [(26.14, 33.055), (6.05, 33.055)], false, Some(0)),
+            ("dimreach-d s43", vec![((-41.859, 40.009), (-21.768, 40.009))], (-21.768, 40.009), vec![], [(-90.0, 33.055), (-70.0, 33.055)], false, None),
             ("k", vec![((50.0, 20.0), (20.0, 20.0)), r2l], (20.0, 10.0), vec![(10.0, 12.0), (10.0, 30.0), (35.0, 30.0)], level, false, Some(0)),
             ("k2", vec![r2l, ((50.0, 20.0), (20.0, 20.0))], (20.0, 20.0), vec![(10.0, 22.0), (10.0, 30.0), (35.0, 30.0)], level, false, Some(0)),
         ];
@@ -35447,6 +35458,32 @@ mod tests {
             assert_eq!((i.kind, i.constraints.clone()), (want.0, vec![want.1]), "{case}: {i:?}");
             assert_eq!(i.entity, parallel.map(|k| lines[k]), "{case}: the line lit at the end");
             assert!((i.position - mm(end)).length() < 1e-9, "{case}: ends at the pointer");
+        }
+    }
+
+    /// Live2 hm1228-sk-slotbreak5 s183 and hm1228-sk-slotside2 s82: a line crossed by the first move after `l` isn't one
+    /// the pointer passed; crossed by the second it is.
+    #[test]
+    fn a_line_crossed_by_the_tools_first_move_gives_no_parallel() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        for (at_l, parallel) in [(35.4767, false), (32.8, true)] {
+            let (mut ed, mut d) = editor(Tool::Select);
+            ed.world_per_px = 1e-3 / 3.65;
+            let side = d.sketch.add_line(mm(37.2467, 20.2393), mm(37.2467, 0.0));
+            d.sketch.add_constraint(ConstraintKind::Vertical { a: side, b: None }).unwrap();
+            ed.pointer_move(&mut d, mm(at_l, 2.55), false, false);
+            ed.set_tool(Tool::Line);
+            let (from, start, end) = (mm(at_l, 2.55), mm(110.0, 2.0), mm(110.0, 22.0));
+            for k in 1..=28 {
+                ed.pointer_move(&mut d, from.lerp(start, f64::from(k) / 28.0), false, false);
+            }
+            click(&mut ed, &mut d, start);
+            for k in 1..=8 {
+                ed.pointer_move(&mut d, start.lerp(end, f64::from(k) / 8.0), false, false);
+            }
+            let i = ed.inference.clone().expect("an inference");
+            let want = if parallel { (InferenceKind::Parallel, AutoConstraint::ParallelTo(side)) } else { (InferenceKind::Vertical, AutoConstraint::VerticalLine) };
+            assert_eq!((i.kind, i.constraints.clone()), (want.0, vec![want.1]), "from {at_l}: {i:?}");
         }
     }
 
