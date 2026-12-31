@@ -264,6 +264,18 @@ with tempfile.TemporaryDirectory() as d:
     assert [s["ours"]["on"]["sketch_point"] for s in opened[:2] + opened[5:]] == [[44.4927, 12.37], [1.5, -2], [-12, 5]], opened
     assert opened[2:5] == steps[2:5] and run.opened_values_as_live([steps[4]], live) is None, opened
 
+# live2's scripts that click a row of the Sheets panel or of Replace's list are those clicks; one that found no row stays.
+with tempfile.TemporaryDirectory() as d:
+    live = Path(d, "live.json")
+    rows = [["Sheet1 (1)", 79, 118], ["Front", 113, 169], ["Section  A - A", 158, 247]]
+    scripts = [{"do": "js", "file": f"/x/{n}.js"} for n in ("rowclk-Front", "rowctl-Front", "viewrow-Section", "viewrow-Back", "reppart1")]
+    ran = [{"step": i, "js": {"rows": rows, "at": [1, 1]}} for i in (1, 2, 3)]
+    ran += [{"step": 4, "js": {"rows": rows, "error": "rows named Back: 0"}}, {"step": 5, "js": {"before": [["Part Studio 1", 1, 1], ["Part 1", 1, 1]], "row": ["Part 1", 1, 1]}}]
+    live.write_text(json.dumps({"steps": ran}))
+    front = {"sheet_view": "Front"}
+    clicks = [{"do": "click", "on": front}, {"do": "click", "on": front, "mods": "ctrl"}, {"do": "rclick", "on": {"sheet_view": "Section A - A"}}, scripts[3], {"do": "click", "on": {"list_row": "Part 1"}}]
+    assert run.panel_rows_as_live([dict(s) for s in scripts], live) == clicks
+
 # A Part Studio's Variable table, never read by live's 11-08 recorder (no `configurations`): none on ours either; read by a
 # newer one, or in a Variable Studio, it counts.
 table = {"tables": [{"title": "Variable Studio 1", "rows": []}]}
