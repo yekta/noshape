@@ -525,7 +525,7 @@ impl AssemblyView {
                     })),
             )
             .child(div().flex_none().max_w(noshape_ui::text_width(160.)).child(name_cell))
-            .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_hint()).child(format!("Default: {default_text}")))
+            .child(div().flex_1().min_w_0().pr(noshape_ui::after_name(4.) - noshape_ui::between(4.)).truncate().text_size(noshape_ui::text_step(14.67)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_hint()).child(format!("Default: {default_text}")))
             .when(configurable, |d| {
                 d.child(
                     h_flex()
