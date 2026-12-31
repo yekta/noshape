@@ -381,11 +381,12 @@ pub(super) fn target(od: &mut OpenDoc, tab: TabId, a: &Args) -> Result<SketchTar
         o.editing_sketch = Some(id);
     })?;
     // As the opened sketch in the app (`take_solved_draft`): its Uses where the model has them now, its dimensions as
-    // their variables give them (user strong-hook: #height 80 -> 85 mm; the next solve moves the geometry to them).
+    // their variables give them (user strong-hook: #height 80 -> 85 mm), its curves where the regeneration solved them.
     let labels = LabelPlaces::of(&data);
     if let Some(s) = regen.context.sketch(id) {
-        data.sketch.adopt_geometry_where(&s.sketch, |e| e.external);
         data.sketch.adopt_values(&s.sketch);
+        data.sketch.adopt_geometry(&s.sketch);
+        data.sketch.update_driven_dimensions();
     }
     let frame = regen.context.sketch(id).map(|s| s.frame).unwrap_or(PlaneFrame::TOP);
     let units = od.doc().settings.units;
