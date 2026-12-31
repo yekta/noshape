@@ -30,7 +30,7 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (12-31 05:00 UTC; older history: git log of this file)
+## NOW (12-31 04:48 UTC; older history: git log of this file)
 - **On main today:** psui-dragundo 4a4f9b6b19 (then qa replays hm1228-sk-ofsdragsrc), psui-var4 bdfe7eda4e (replay hm1220-edgepick-use13-tilt), psui-edgerow 861cb4700f, psui-var3 0ef9b5fe7a (qa: hm1229-var-insketch,
   -cancel; replay hm1229-var-infield). All after 0.4.124's commit 88d3d1de71, so in 0.4.125.
 - **Lead 12-30 08:38:** message the lead only for a decision, a blocker, pictures to check, or work that is finished and queued. Progress goes in here. At most 3 worktrees.
