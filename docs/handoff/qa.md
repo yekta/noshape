@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-31 09:16)
+# QA handoff (agent qa; current state only, updated 2026-12-31 11:05)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,16 +7,29 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (12-31 09:16 UTC)
+## START HERE (12-31 11:05 UTC)
 
-- **0.4.125 is out (09:11).** Tested as eeacf2ae, GO 08:33. Plan, results, what wasn't measured: /root/qa-scratch/compat/verdict-0.4.125.md; everything
-  after the verdict: compat/after-go-0.4.125.md (newest last, read both first).
-- **Slot recordings after the verdict: done.** All 80 played on the release: 37 equal live at every step, 43 compared with 0.4.124, none worse.
-- **Install and in-app update** (Linux, Windows, macOS by qa-os.yml, and ymini2): unit `qa-a7-125` runs them, logs compat/upd-*-0.4.125.log and
-  compat/rel-0.4.125-mac.log. The clean install's "NO-GO" count is judged by its jobs' conclusions. One message to the lead with all four.
-- **Impeller crash (0.4.126 waits for it):** vibe2 ~/keep/qa/crash59 (`run59.sh <old rounds> <new rounds> <label>`, under gdb, three lanes on two cores
-  each). 0.4.124 dies there of signal 11 after about 2 minutes; core's build (patch 0059 and the stopped mesh) needs 20 runs or more with no signal 11
-  and no signal 6. Results a.log, b.log, runs.jsonl; counts go to the lead and core, a signal 6's core file to core at once.
+- **0.4.125 is out and closed** (GO 08:33, out 09:11, installs and in-app update checked on all systems and ymini2). Everything after the verdict:
+  /root/qa-scratch/compat/after-go-0.4.125.md (newest last, read first); verdict-0.4.125.md beside it has what wasn't measured.
+- **0.4.126 round:** when the lead sends the commit (a commit on main with the two crash cures; core-second not in it):
+  `systemd-run --unit qa-round126 -E HOME=/root -E PATH=$PATH bash /root/qa-scratch/bin/round126.sh <full sha>`; log cand126/r-<sha8>.log, last line ROUND-END.
+  Must be 0 wrong: 160 rectangles, my 24, 11 slots (0.4.125: 82, 1, 7). The 26 fillet picks must act exactly as in 0.4.125.
+- **vibe2, only after patch 0059's gate (bool tells; 16:30 at the latest), in this order.** A ticket set aside comes back by itself: never queue it twice.
+  1. 5 crash runs on core's green build: ~/keep/qa/crash59/run126.sh <app> <sha256, 16> 5 n1. A signal 6 or 11 stops the cut: lead at once, a signal
+     6's core file (logs/*.core) to core too. So far 26 runs without either; 0.4.124: 12 of 19 signal 11, 1 signal 6. The other 19 runs after the cut.
+  2. Tab-return timing on the dock document (private, vibe2 only): ~/keep/qa/tabret/tabret.py with v89, v125 and the candidate in turns, 5 rounds.
+     20 % and 0.1 s slower than 0.4.125 stops the cut; slower only than 0.4.89 = P1 ticket. NOT COMPLETE = not run.
+- **UPDATE-DOWNLOADS-NEVER-REMOVED (P1, psui):** measured on installed updates: Linux tar.gz 546 MB, macOS 163, Windows 143; the .deb comes with unit
+  qa-updfolder's rerun (after 1337ad7a; compat/updfolder.log). When psui sends the cure's sha: only with the .deb measured set `TIDY_FROM` in
+  .github/release/updates_folder.py to its release, land, run bin/updfolder.sh for it. By hand: a download still waiting survives a restart and isn't
+  fetched again. Not in 0.4.126 = doesn't hold it.
+- **Blind guards (looked through 12-31; hosts vibex6 to vibex9 are all gone):**
+  - qa-tabwatch (dock tab return after psui's commits): last real number 12-07 (75938887, 83 ms against 86 of 0.4.53), then "A/B started" alerts with
+    nothing behind them. Stopped; tabret.py above replaces it, by hand per release.
+  - qa-index-daily (parity index row in SCORE.md): last row 12-08, no full suite has run since. It never warned. Stopped; no index now, no release uses it.
+  - qa-cut-0450/-1650: work, but only say NO VERDICT unless compat/cut-pin names a commit; the script behind (cut-verdict.sh) still expects vibex9 and
+    qa-bisect, so don't name one: verdicts are given by hand from the round above.
+  - bigalert, dbllane, whole2 (New look), updfrom/updfolder, macinst, round126: name no missing host or folder.
 - **Loop region:** live's 3906.4 mm2 is the outline of both round ends joined; ours left the overlap as a region of its own. That is
   SKETCH-SLOT-ENDS-OVERLAP, cured on main by b3a310b35c; to be seen there with the loop, U and saved-slot checks (slotgap/play.sh, chk.py).
 - **70 takes whose double-click the player skipped** (dblskip/takes; it plays them since 9e568b7aba): unit `qa-dbllane` replays them on 0.4.124 and main
