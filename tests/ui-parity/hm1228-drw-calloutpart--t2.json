@@ -1,0 +1,425 @@
+{
+ "name": "hm1228-drw-calloutpart--t2",
+ "about": "A callout with a BOM item number, its arrow held and let go on the other part: when the number changes (psui 12-28 03:50, 3)",
+ "area": "drawing",
+ "source": "live2: psui's request",
+ "start": "pin-block-asm-drawing",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "BOM table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     200,
+     190
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Callout"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      20,
+      -20,
+      10
+     ]
+    }
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      20,
+      -20,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      40,
+      -20,
+      30
+     ]
+    }
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      40,
+      -20,
+      30
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sheet_point": [
+     240,
+     130
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     240,
+     130
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "one"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      40,
+      -20,
+      30
+     ]
+    }
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      40,
+      -20,
+      30
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "drag",
+   "from": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      20,
+      -20,
+      10
+     ]
+    }
+   },
+   "to": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      0,
+      -20,
+      25
+     ]
+    }
+   },
+   "moves": 20,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "pin-held"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "pin-held-2"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "pin"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sheet_point": [
+     240,
+     130
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     240,
+     130
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "pin-free"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      40,
+      -20,
+      30
+     ]
+    }
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      40,
+      -20,
+      30
+     ]
+    }
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "drag",
+   "from": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      0,
+      -20,
+      25
+     ]
+    }
+   },
+   "to": {
+    "view_point": {
+     "view": "Front",
+     "at": [
+      20,
+      -20,
+      10
+     ]
+    }
+   },
+   "moves": 20,
+   "hold": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "back-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "back"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sheet_point": [
+     240,
+     130
+    ]
+   },
+   "ms": 400
+  },
+  {
+   "do": "click",
+   "on": {
+    "sheet_point": [
+     240,
+     130
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "back-free"
+  }
+ ]
+}
