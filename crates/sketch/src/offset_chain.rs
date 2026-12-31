@@ -7,7 +7,7 @@ use std::sync::Arc;
 use glam::DVec2;
 
 use crate::constraints::{Constraint, ConstraintKind};
-use crate::entities::Geometry;
+use crate::entities::{EntityKind, Geometry};
 use crate::ids::{ConstraintId, EntityId};
 use crate::solver::ConstraintState;
 use crate::offset::{From, JOINT, Link, Near, NothingLeft, Piece, Run, offset_runs, open_loop};
@@ -53,6 +53,11 @@ impl Constraint {
     pub(crate) fn holds_chain(&self) -> bool {
         self.driving && matches!(self.kind, ConstraintKind::Distance { .. }) && !self.hints.offset_chain.is_empty() && self.hints.offset_cut.is_empty()
     }
+
+    /// The other curves of its chain have been deleted ([`Sketch::forget_deleted_links`]).
+    pub(crate) fn lost_its_chain(&self) -> bool {
+        self.hints.offset_chain.is_empty() && self.hints.offset_mark == Some((0, false))
+    }
 }
 
 impl Sketch {
@@ -94,6 +99,49 @@ impl Sketch {
         Some(ChainCopies { distance: c.id, value, master, chain, round, copies, corners })
     }
 
+    /// Takes the curves deleted since off the chain that `distance` holds. What is left on either side of its own curve still
+    /// goes together; a curve left alone is an offset like any other.
+    pub(crate) fn forget_deleted_links(&mut self, distance: ConstraintId) {
+        let Some(c) = self.constraint(distance) else { return };
+        let (ConstraintKind::Distance { a, b, .. }, mut items) = (&c.kind, c.hints.offset_chain.clone()) else { return };
+        // (A line's copy left without the others' is no part of a chain any more: live2 hm1231-sk-ofsdelhost3b.)
+        let own = |e: EntityId| e == *a || e == *b;
+        let others_copied = self.constraints().any(|k| matches!(k.kind, ConstraintKind::OffsetPair { source, master_source, master_copy, .. } if own(master_source) && own(master_copy) && !own(source)));
+        let alone = !others_copied && !self.is_whole_chain(c) && matches!(self.curve(*a), Some(Curve2::Line { .. }));
+        let gone = |l: &(EntityId, bool)| self.curve(l.0).is_none() || (alone && !own(l.0));
+        let round = open_loop(&mut items);
+        let Some(first) = items.iter().position(gone) else { return };
+        if round {
+            items.rotate_left(first);
+        }
+        let mut left = items.split(gone).find(|run| run.iter().any(|l| own(l.0))).unwrap_or_default().to_vec();
+        if left.len() == 1 {
+            left.clear();
+        }
+        if let Some(c) = self.constraint_mut_silent(distance) {
+            (c.hints.offset_chain, c.hints.offset_mark) = (left, Some((0, false)));
+        }
+    }
+
+    /// The lines joined to an end of the spline copy `distance` holds, or of its source, that nothing else holds, each as its
+    /// joined and its far end: a new value takes them along as they are (live2 hm1231-sk-ofsdelhost3 t1).
+    pub(crate) fn loose_lines(&self, distance: ConstraintId) -> Vec<[(EntityId, DVec2); 2]> {
+        let Some(&ConstraintKind::Distance { a, b, .. }) = self.constraint(distance).map(|c| &c.kind) else { return Vec::new() };
+        let splines = [a, b].into_iter().filter(|e| matches!(self.curve(*e), Some(Curve2::Nurbs(_))));
+        let ends: Vec<EntityId> = splines.filter_map(|e| self.endpoints(e)).flat_map(|(p, q)| [p, q]).collect();
+        let tied = |c: &Constraint, p| matches!(c.kind, ConstraintKind::Coincident { a, b } if (a == p && ends.contains(&b)) || (b == p && ends.contains(&a)));
+        let joined = |p: EntityId| ends.contains(&p) || self.constraints().any(|c| c.driving && tied(c, p));
+        let lines = self.entities().filter(|e| !e.external && e.kind() == EntityKind::Line).filter_map(|e| Some((e.id, self.endpoints(e.id)?)));
+        lines
+            .filter_map(|(id, (p, q))| {
+                let (near, far) = if joined(p) { (p, q) } else if joined(q) { (q, p) } else { return None };
+                let held = |k: &ConstraintKind| k.entities().iter().any(|e| *e == far || *e == id);
+                let free = !self.entities().any(|e| e.id != id && e.point_refs().contains(&far)) && !self.constraints().any(|c| c.driving && held(&c.kind));
+                Some([(near, self.point(near)?), (far, self.point(far)?)]).filter(|_| free)
+            })
+            .collect()
+    }
+
     fn chain_mark(&self, g: &ChainCopies) -> u32 {
         self.copies_mark(&g.curves().collect::<Vec<_>>())
     }
@@ -130,6 +178,10 @@ impl Sketch {
         let mut own = pairs.iter().filter(|p| [(a, b), (b, a)].contains(&(p[2], p[3])));
         let (Some(&[source, copy, master, _]), None) = (own.next(), own.next()) else { return None };
         let (curve, own) = (self.curve(source)?, self.curve(copy)?);
+        // (Its end slants where the chain's next curve was; a line nothing holds moves itself: live2 hm1231-sk-ofsdelhost3b.)
+        if c.lost_its_chain() && matches!(curve, Curve2::Line { .. }) && !self.is_joined(source) {
+            return None;
+        }
         let square = |p: DVec2| match &curve {
             Curve2::Line { a, b } => [a, b].iter().any(|q| (p - **q).dot((*b - *a).normalize_or_zero()).abs() < JOINT),
             Curve2::Arc { center, .. } => [curve.start_point(), curve.end_point()].iter().any(|q| (p - *center).normalize_or_zero().perp_dot(*q - *center).abs() < JOINT),

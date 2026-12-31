@@ -2179,3 +2179,68 @@ fn a_spline_offset_follows_a_variable_and_is_driven_and_driving_again() {
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
+
+/// Live hm1231-sk-ofsdelhost3 and -ofsdelhost3b: a curve of an offset spline and line or its copy deleted, then the value typed.
+#[test]
+fn a_copy_whose_curve_is_deleted_goes_along_with_the_offset() {
+    for line_first in [true, false] {
+        let mut sk = Sketch::new();
+        let mut ids = chain(&mut sk, &[(14.0436, 22.1669), (-45.986, 8.1233), (-129.97, 0.0)], &[Draw::Line, Draw::Spline(vec![(-73.8, 64.02)])]);
+        let (line, spline) = (ids[0], ids[1]);
+        if !line_first {
+            ids.reverse();
+        }
+        let ends_of = |sk: &Sketch, id: EntityId| {
+            let c = sk.curve(id).unwrap();
+            [c.start_point() / MM, c.end_point() / MM]
+        };
+        let near = |p: [DVec2; 2], q: [(f64, f64); 2]| {
+            let q = q.map(|q| DVec2::new(q.0, q.1));
+            (p[0].distance(q[0]).max(p[1].distance(q[1]))).min(p[0].distance(q[1]).max(p[1].distance(q[0]))) < 0.02
+        };
+        let at_8 = [(12.2213, 29.9566), (-40.3845, 17.6497)];
+        let (dim, line_copy, spline_copy) = [1.0, -1.0]
+            .into_iter()
+            .find_map(|side| {
+                let mut tried = sk.clone();
+                let made = tried.offset(&ids, side * 8.0 * MM).unwrap();
+                assert!(tried.solve().is_solved());
+                let copy_of = |id: EntityId| tried.constraints().find_map(|c| match c.kind {
+                    ConstraintKind::OffsetPair { source, copy, .. } if source == id => Some(copy),
+                    _ => None,
+                });
+                let found = (distance_of(&tried, &made), copy_of(line)?, copy_of(spline)?);
+                let there = near(ends_of(&tried, found.1), at_8);
+                there.then(|| {
+                    sk = tried;
+                    found
+                })
+            })
+            .expect("live's copies at 8 mm");
+        let whole = sk.clone();
+        let line_and_copy = |sk: &Sketch| [ends_of(sk, line), ends_of(sk, line_copy)];
+        let shifted = |p: [DVec2; 2], by: (f64, f64)| p.map(|q| (q.x + by.0, q.y + by.1));
+        sk.remove_entities(&[line]);
+        assert!(sk.solve().is_solved());
+        if line_first {
+            assert!(sk.constraint(dim).is_none(), "the value goes with its own curve");
+            let [source, copy] = line_and_copy(&whole);
+            for (gone, by, copy_by) in [(spline, (-0.683, 2.921), (0.0, 0.0)), (spline_copy, (0.0, 0.0), (0.683, -2.921))] {
+                let (mut sk, left) = (whole.clone(), if gone == spline { spline_copy } else { spline });
+                sk.remove_entities(&[gone]);
+                let kept = sk.curve(left).unwrap();
+                assert!(retype(&mut sk, dim, 5.0), "a new value after the spline or its copy is deleted");
+                let now = line_and_copy(&sk);
+                assert!(near(now[0], shifted(source, by)) && near(now[1], shifted(copy, copy_by)), "the lines at {now:.4?}");
+                assert!(moved(&sk, &[(left, kept)]) < 1e-6);
+            }
+            continue;
+        }
+        let source = sk.curve(spline).unwrap();
+        assert!(retype(&mut sk, dim, 5.0), "a new value after the line is deleted");
+        assert!((pair_gap(&sk, spline, spline_copy) / MM - 5.0).abs() < 1e-3);
+        assert!(moved(&sk, &[(spline, source)]) < 1e-6);
+        let now = ends_of(&sk, line_copy);
+        assert!(near(now, [(9.3382, 29.1272), (-43.2676, 16.8203)]), "the line's copy came along to {now:.4?}");
+    }
+}
