@@ -1,15 +1,15 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 00:05
+## State 12-31 00:15
 
 On main for 0.4.125: the same value gives the same sketch every run; a slotted path's end (three tickets, last commit 58ac6a2b36).
 
 **1. The offset stack** is on main, a0a798b1ce (33 commits, 23:12); its tickets are ticked. No recording is known to have got worse with it. (Corrected 23:20: the replay I had called main's was agent/skasm-planekept's, base 9b98649263 plus its five commits, which main never had.) Still wrong, cured only on planekept: planeedge2 t1/t2 s88 (029d30142f), linetwice t1 s45 (d4df1f1a90), feel-hook t1/t2 s240 (8a7153f14c, the app, SKETCH-DIM-CURVE-OWN-POINT), edgecoin t1/t2 s213 and edgemid2 t1/t2 s495 (8e2c7bd676, the player). ofstrim39 s63 is core's SKETCH-OFFSET-SPLINE-CORNER-RUNS-ON.
 - To remove by exact name: the skasm-ppat worktree and its Mac copies; its target on ymini is the target of every check below, so that one last.
 
-**2. Hole table rows** (HOLE-TABLE-ROWS-LOW): green, queued 22:37 as e665f19f (worktree skasm-holes). Once landed: tick it and DEPTH-2021-SKETCH-DRAWING.
+**2. Hole table rows** are on main (c81955d70b, 00:08) and in 0.4.125, the pick. HOLE-TABLE-ROWS-LOW and DEPTH-2021-SKETCH-DRAWING are ticked; what is left is HOLE-TABLE-LAST-MM (P3). Its worktree, branch and vibe2 copy are gone.
 
-**3. agent/skasm-line2** (worktree skasm-arccol), 16 commits that main lacks, to land as one: the thirteen of agent/skasm-line (spline value, double-click, plumb with the rightmost, slot of lines cut to its outside, closed path's radii, caps that just touch, arc's end on the Origin's column, clockwise arc's width end, overlapping tiles, WILD-VALUES, a tile on a value, a negative offset on a counter-clockwise arc, the player's double-click), a point dragged past several close ones, two tests' geometry (387f58a8ae), the player's release (2e8b4ed6e8).
+**3. agent/skasm-line2** (worktree skasm-arccol), 16 commits that main lacks, to land as one: the thirteen of agent/skasm-line (spline value, double-click, plumb with the rightmost, slot of lines cut to its outside, closed path's radii, caps that just touch, arc's end on the Origin's column, clockwise arc's width end, overlapping tiles, WILD-VALUES, a tile on a value, a negative offset on a counter-clockwise arc, the player's double-click), a point dragged past several close ones, two tests' geometry (387f58a8ae), the player's release (2e8b4ed6e8). The pick is made (lead, 00:08): it queues for 0.4.126 as soon as its five checks are green, the slot-cut test included. Still to run: skasm-valt, then skasm-tip.
 - **The lead's question (12-30):** a_slot_of_lines_that_comes_back_into_itself_is_cut_as_live is not on main: it is new, with the slot cut (43bb2660bb). It fails only in a tree without the caps commit (5a879732cc), whose rule its 6 mm loop needs. skasm-tip runs it on a tree with both; the stack isn't queued before it passes there.
 - qa's four slot misses: slotloopsized s76 and slothooksized s76 are cured by the slot cut (they then stop at s105, which is the caps commit's, and at s91, HOOK-NARROWED, no rule). slotloopgap s49 and slotlowfirst s77: read them in skasm-tip's takes. SKETCH-SIZE-MOVES-JOINED-END is on main (12081c94f4), ticked.
 - Green: skasm-wilda (23:28), skasm-pts (23:49; both tests fail without their rule; no take worse than before; two of the ui tests had wrong geometry, fixed in 387f58a8ae).
