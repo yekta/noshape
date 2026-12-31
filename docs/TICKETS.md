@@ -17,8 +17,8 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [ ] P2 **NEW-DEFAULT-WINDOW-SIZES (design)** Whole windows at 100 %, 125 % and 1280 x 720 (run br2), read at 200 %. Done: no cut or overlapping text.
 - [ ] P2 **NEW-DEFAULT-UNSEEN-SCREENS (design)** Compare's result, print and the file previews, never looked at in New: 11 scenes, light and dark (run br2), read at 200 %.
 - [x] P2 **NEW-DEFAULT-HOLE-CALLOUT-STACK (psui)** The hole callout, and a drawing's two panels side by side: a picture of each in New, light and dark, read at 200 %. Read 12-31: panels, toolbar and marks alike in light and dark; the callout itself is DRW-CALLOUT-FONT-AND-ARROW.
-- [ ] P2 **DRW-CALLOUT-FONT-AND-ARROW (psui)** A hole callout's line with a ⌀ is drawn in thin strokes over a filled line (any text with a symbol the font
-  lacks), and its arrowhead points past the leader. Live: the whole text in Noto Sans, the arrow along the leader (q-callout/callout-40-175.dxf).
+- [x] P2 **DRW-CALLOUT-FONT-AND-ARROW (psui)** A hole callout's line with a ⌀ is drawn in thin strokes over a filled line (any text with a symbol the font
+  lacks), and its arrowhead points past the leader. Live: the whole text in Noto Sans, the arrow along the leader (q-callout/callout-40-175.dxf). Read at 200 % on spark 12-31, light and dark: right. The signs ⌴ ⌵ ↧ stay thin: live's weight for them isn't recorded.
 - [ ] P2 **NEW-DEFAULT-WHOLE-APP-CHECK (qa)** Parts B to I of the whole-app check (docs/handoff/qa.md, "Before New becomes the default"). Done: no difference left that only New has.
 - [ ] P2 **NEW-DEFAULT-SWITCH (design)** The default itself, one line in Preferences' settings, with a test that a settings file that picked Classic keeps it. Waits for the lead's or the user's word.
 - [ ] P3 **UI-AUDIT-ROLLBACK-DRAG-MISSES (psui)** (design 12-31; side: the script, not the app) tests/perf/ui-audit/audit-part-studio steps 63 and 65 drag the
