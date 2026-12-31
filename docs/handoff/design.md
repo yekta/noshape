@@ -1,9 +1,9 @@
-# design: current state (2026-12-31 16:45 UTC)
+# design: current state (2026-12-31 17:32 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 0. Now (before anything below), 31 Dec 16:45
+## 0. Now (before anything below), 31 Dec 17:32
 The lead, 31 Dec: the switch stays off until the full run on spark is green (both parts), every line of 0b is closed or crossed out with a reason, and qa's run
 shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list is empty. Rebase agent/design-switch-new on main regularly.
 - **On main**: translated texts (3c28375b); default tolerances (cf6a2863); eight small New look fixes (f096b94c70); Feature Studio search tests (805e3e197c). Lines for users are in
@@ -19,7 +19,7 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 | agent/design-boxes, the dialogs' tick boxes as switches | design-boxes | 5140085af8 | boxes2 green | one/land-boxes.log | queued to land as 5140085a (vibe2; new checks wait for qa's build) |
 | agent/design-words3, half-English texts in the other languages | design-words3 | 4bbffc6849 | design-words3b green | one/words3.log | queued right after design-charttest is (its own test reads the app's language too) |
 | agent/design-errwords, 150 error messages, and the Callout dialog in live's German and Japanese (live2 hm1231-drw-look-deja) | design-errwords | 9f2aa64ca1 | design-errw | one/errw.log | ymini2; stands on design-words3, queued after it |
-| agent/design-callout, the Callout dialog's Part and BOM table property lists as live's, each with the callout's own part (DRW-CALLOUT-PROPERTY-LISTS) | design-callout | 1a8b6ecee9 | design-callp | one/callp.log | ymini2, starts by itself after design-errw; stands on design-errwords, queued after it. Its docs/AGENT_API.md is made by the run: copy it back from the Mac and commit. Open: live's Appearance row (live2 hm1231-drw-calloutprops) |
+| agent/design-calloutprops, the Callout dialog's Part and BOM table property lists as live's, each with the callout's own part (DRW-CALLOUT-PROPERTY-LISTS) (two commits), and 159 more error messages translated (103, then 56 with names and numbers in them; closes MODEL-ERRORS-ENGLISH: what is left are internal codes and the sketch solver's own messages) | design-callout | 3a4de5e474 | design-callp | one/callp.log | ymini2, starts by itself after design-errw; stands on design-errwords, queued after it. Its docs/AGENT_API.md is made by the run: copy it back from the Mac and commit. Open: live's Appearance row (live2 hm1231-drw-calloutprops) |
 | agent/design-switch-new, the tests with New on | design-switch | 38edc3b184 | design-swa green 16:39 (start-ui 44, scene 797, app-core 162, Preferences 21, theme 25, ui 82, clippy 0) | one/swa.log | done; line 6 of 0b now waits for base42 part 2 only |
 | base42, every UI test with New as the default | (sources d7cab1fa62) | - | part 1 done, part 2 in line | base42-2.out | spark; part 1: 1228 pass, 3 fail, all start-ui tests that hold Classic's own looks, mended in 705c2bb072 |
 
