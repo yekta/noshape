@@ -247,6 +247,8 @@ fn section(title: &'static str, extra: Option<AnyElement>) -> Div {
 /// The account pages' checkbox: 13 px box, 14 px `#333` label. In the new look a switch whose line ends where
 /// the revision scheme's list does.
 fn check(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, enabled: bool) -> Stateful<Div> {
+    let label: SharedString = label.into();
+    let name = label.clone();
     let line = h_flex()
         .id(id)
         .min_h(noshape_ui::item_height(25.))
@@ -257,8 +259,9 @@ fn check(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, ena
         .map(if enabled { noshape_ui::page_check } else { noshape_ui::page_check_off })
         .map(|d| noshape_ui::off_label(d, !enabled, 0.5));
     let mark = noshape_ui::page_switch(PreferencesView::checkbox_box(on), on);
-    let line = noshape_ui::page_setting(line, noshape_ui::off_mark(mark, !enabled), label.into());
-    line.when(noshape_ui::switches(), |d| d.max_w(px(noshape_ui::t().release.scheme_list)))
+    let line = noshape_ui::page_setting(line, noshape_ui::off_mark(mark, !enabled), label);
+    let line = line.when(noshape_ui::switches(), |d| d.max_w(px(noshape_ui::t().release.scheme_list)));
+    crate::ui_script::mark(line, || format!("checkbox:{name}"))
 }
 
 impl Render for ReleasePrefsView {
