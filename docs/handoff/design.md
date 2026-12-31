@@ -24,8 +24,9 @@ filled in), never of a build that fails its tests; and any fault only the New lo
   (3123360850). No fault of New: camera-menu-tangent-edges-removed, variable-table-row-filter. The rest: a fixed point meets another row, the resting
   pointer, or the look on purpose.
   Open: mass-properties-face-tab (test a_mass_tab_click_enables_ok_till_the_next_pick now in every look; probably fixed by 09ee3bf216) and
-  asm-hover-hidden-instance-row (new test a_row_hidden_through_its_menu_shows_its_tip_again). Committed (56ef27187a, 91ffe853c6); dtoln (one/dtoln.log, ymini2) runs both
-  in Classic, light and dark. Green: land after dts2's pictures, close both lines in qa's list.
+  asm-hover-hidden-instance-row (new test a_row_hidden_through_its_menu_shows_its_tip_again). Committed (56ef27187a, 91ffe853c6); both green in
+  Classic, light and dark (dtoln, 02:39). Land after dts2's pictures, then close both lines in qa's list. With them: b8ebc47529 (the default tolerances field names
+  another document's version, DEFAULT-TOLERANCES-TABS-EMPTY complete, dtolo green) and, uncommitted, HOLE-TABLE-PRECISION-GERMAN (test queued: one/dtolp.log, ymini2).
 - **qa's four new differences of 30 Dec 23:37**: none is a fault to fix.
   overlap-two-parts-menu-rows and appearance-two-parts-blue s3: New's menu rows are higher, so the menu is pushed over the pointer and lights that row, live's
   rule (os_menu.rs `hover_at`). appearance-two-parts-blue s4-5: Edit appearance shows the theme's own part colour, on purpose (look, 815ff886e4).
@@ -38,8 +39,8 @@ filled in), never of a build that fails its tests; and any fault only the New lo
   DESIGN.md's Bridge line. 046f8d6045: a wrong colour in a user's theme is reported once. 1baeafa7aa (app-core) and f4a0bd355d (part-studio-ui): the last
   typed-in looks are tokens (`[analysis]`, `view3d.axis.x-letter`...), with the values `[bridge-hex]` gave them in each theme; the guard has no allowance left.
   e85169ef1d: Dihedral's cross at full strength in New.
-  dbra: clippy of 14 crates and the small crates' tests green. dbrb on ymini (one/dbrb.log): theme, then the big crates' tests. dbrc (one/dbrc.log) starts
-  by itself after it: theme with UPDATE_DOCS (copy ymini:~/noshape-host/agents/design-roles/THEMES.new.md to docs/THEMES.md, commit), clippy, app-core, part-studio-ui.
+  dbra: clippy of 14 crates and the small crates' tests green. dbrb 03:12: all green but 4 take_player tests, whose recordings a sparse worktree lacks. dbrc (one/dbrc.log)
+  runs next (the same 4 will fail): theme with UPDATE_DOCS (copy ymini:~/noshape-host/agents/design-roles/THEMES.new.md to docs/THEMES.md, commit), clippy, app-core, part-studio-ui.
   br2 on spark (pid 3448199, br2.out): 30 scenes before and after (six of them the analysis tools), compared by same.py; then New at 100 %,
   125 % and 1280 x 720, then 11 print, file and Compare scenes. It takes the branch's head (src-br2) once spark ~/tmp/design/brp/after2.sums exists: when dbrc is
   green, `mv after2.sums.wait after2.sums` there; else it takes 84d1f38a20. Only Dihedral's cross may differ, in light and dark.
@@ -49,20 +50,21 @@ filled in), never of a build that fails its tests; and any fault only the New lo
   against Classic for speed; aud40.out; counts only if nothing else ran on spark meanwhile, else repeat).
 
 ## 0b. What still blocks New as the default (against main, 31 Dec)
-| # | What | Who | Proves it done |
-|---|---|---|---|
-| 1 | ASM-BOM-TOP-ROW-CUT-NEW-LOOK (P2): the BOM's top row is cut at the panel's narrowest | psui | the ticket ticked, with a picture at the narrowest width |
-| 2 | Edit appearance: changing only the transparency stores the theme's part colour in the document, so the file depends on the look (appearance.rs:282, 306, `ConfiguredCell` :297) | look | a test: only the transparency changed in New, light and dark, stores the same as in Classic |
-| 3 | qa's last two lines: the Face tab of Mass properties, the tooltip of a hidden part's row | design | dtoln green in all three looks, on main, both closed in qa's list |
-| 4 | Step line 10, the old colour table | design | dbrb and dbrc green; br2: before and after the same pixel for pixel in Classic, light and dark; on main |
-| 5 | Step line 11, looks typed into the code | design | style_guard.txt has no allowance left (done in agent/design-roles, dbrc checks it); on main |
-| 6 | Step line 13, every UI test with New as the default | design | base41: no failure without a reason; each fault joins this table |
-| 7 | Step line 14, New no slower than Classic | design | aud40 with nothing else on spark: no action slower by 20 % and 0.1 s |
-| 8 | Whole windows at 100 %, 125 % and 1280 x 720 | design | br2's pictures read at 200 %, no cut or overlapping text |
-| 9 | Compare's result, print and the file previews: never looked at in New (there are no publications in the app) | design | 11 scenes, light and dark, at the end of run br2 (queued on spark), read at 200 % |
-| 10 | The hole callout and a drawing's two panels side by side | psui | a picture of each in New, light and dark |
-| 11 | qa's whole-app check, parts B to I (docs/handoff/qa.md "Before New becomes the default") | qa | qa's line per part: no difference left that only New has |
-| 12 | The default itself: one line in Preferences' settings, with a test that an old settings file keeps Classic if it was picked | design | the lead or the user says when |
+Every line has a ticket in docs/TICKETS.md (section "design 12-31").
+| # | What | Who | Ticket | Proves it done |
+|---|---|---|---|---|
+| 1 | P2: the BOM's top row is cut at the panel's narrowest | psui | ASM-BOM-TOP-ROW-CUT-NEW-LOOK | the ticket ticked, with a picture at the narrowest width |
+| 2 | Edit appearance: changing only the transparency stores the theme's part colour in the document, so the file depends on the look (appearance.rs:282, 306, `ConfiguredCell` :297) | look | NEW-DEFAULT-APPEARANCE-STORES-THEME | a test: only the transparency changed in New, light and dark, stores the same as in Classic |
+| 3 | qa's last two lines: the Face tab of Mass properties, the tooltip of a hidden part's row | design | NEW-DEFAULT-QA-TWO-LINES | dtoln green in all three looks (done 02:39); on main, both closed in qa's list |
+| 4 | Step line 10, the old colour table | design | NEW-DEFAULT-OLD-COLOURS | dbrb and dbrc green; br2: before and after the same pixel for pixel in Classic, light and dark; on main |
+| 5 | Step line 11, looks typed into the code | design | NEW-DEFAULT-STYLE-GUARD-EMPTY | style_guard.txt has no allowance left (done in agent/design-roles, dbrc checks it); on main |
+| 6 | Step line 13, every UI test with New as the default | design | NEW-DEFAULT-UI-TESTS | base41: no failure without a reason; each fault joins this table |
+| 7 | Step line 14, New no slower than Classic | design | NEW-DEFAULT-SPEED | aud40 with nothing else on spark: no action slower by 20 % and 0.1 s |
+| 8 | Whole windows at 100 %, 125 % and 1280 x 720 | design | NEW-DEFAULT-WINDOW-SIZES | br2's pictures read at 200 %, no cut or overlapping text |
+| 9 | Compare's result, print and the file previews: never looked at in New (there are no publications in the app) | design | NEW-DEFAULT-UNSEEN-SCREENS | 11 scenes, light and dark, at the end of run br2 (queued on spark), read at 200 % |
+| 10 | The hole callout and a drawing's two panels side by side | psui | NEW-DEFAULT-HOLE-CALLOUT-STACK | a picture of each in New, light and dark |
+| 11 | qa's whole-app check, parts B to I (docs/handoff/qa.md "Before New becomes the default") | qa | NEW-DEFAULT-WHOLE-APP-CHECK | qa's line per part: no difference left that only New has |
+| 12 | The default itself: one line in Preferences' settings, with a test that an old settings file keeps Classic if it was picked | design | NEW-DEFAULT-SWITCH | the lead or the user says when |
 Doesn't block: the panels' widths by hand (VARIABLE-STUDIO-PANEL-RESIZE and its neighbours, psui) and DEFAULT-TOLERANCES-TABS-EMPTY (design) are in both looks.
 The step list (/root/lead-scratch/design/step5-list.md) was read line by line against main on 31 Dec: 1 to 9, 8a to 8d and 15 are done, with commits.
 
