@@ -156,6 +156,8 @@ pub struct SolveOptions {
     pub spare: Vec<(ConstraintId, u32)>,
     /// The solution nearest the start (in the weighted metric), not the first the steps reach: a drag's held points.
     pub least_change: bool,
+    /// Steps are taken by how far off the geometry is in length, whatever each equation's error is measured in.
+    pub by_length: bool,
     /// Widths of slots round paths with an arc: new values that don't solve in one go are walked to.
     pub widths: Vec<ConstraintId>,
     /// An offset's sources: where `light` alone doesn't solve, whatever else hangs on the copies moves before these do.
@@ -164,7 +166,7 @@ pub struct SolveOptions {
 
 impl Default for SolveOptions {
     fn default() -> Self {
-        SolveOptions { tolerance: 1e-10, max_iterations: 100, analyze: true, light: Vec::new(), still: Vec::new(), still_across: Vec::new(), allow_collapse: false, constructive: false, unheld: Vec::new(), spare: Vec::new(), least_change: false, widths: Vec::new(), sources: Vec::new() }
+        SolveOptions { tolerance: 1e-10, max_iterations: 100, analyze: true, light: Vec::new(), still: Vec::new(), still_across: Vec::new(), allow_collapse: false, constructive: false, unheld: Vec::new(), spare: Vec::new(), least_change: false, by_length: false, widths: Vec::new(), sources: Vec::new() }
     }
 }
 
@@ -888,7 +890,12 @@ impl System {
 
         let x0: Vec<f64> = comp.vars.iter().map(|&pv| self.p.values[pv as usize]).collect();
         let mut x = x0.clone();
-        let cost_of = |r: &[f64]| r.iter().map(|v| v * v).sum::<f64>();
+        // (`by_length`: each equation's error as the length its geometry is off by.)
+        let scale: Option<Vec<f64>> = (opts.by_length && min_norm).then(|| rows.iter().map(|row| 1.0 / row.iter().map(|&(_, v)| v * v).sum::<f64>().max(1e-300)).collect());
+        let cost_of = |r: &[f64]| match &scale {
+            Some(scale) => r.iter().zip(scale).map(|(v, s)| v * v * s).sum::<f64>(),
+            None => r.iter().map(|v| v * v).sum::<f64>(),
+        };
         let mut cost = cost_of(&r);
         let mut lambda = 0.0f64;
         let mut iterations = 0;
@@ -2082,6 +2089,11 @@ impl Sketch {
             })
             .filter(|l| self.kind(*l) == Some(EntityKind::Line))
             .collect();
+        if let Some(still) = self.sized_line_of_rounding(&tangent_lines, start, end) {
+            opts.light = self.entities().map(|e| e.id).filter(|e| !still.contains(e)).collect();
+            opts.still = still;
+            return opts;
+        }
         let at = |p: EntityId| tangent_lines.iter().copied().find(|l| self.endpoints(*l).is_some_and(|(s, e)| s == p || e == p));
         let (Some(on_start), Some(on_end)) = (at(start), at(end)) else { return opts };
         // The arc's end on the leftmost line stays, unless that line runs level and its trimmed length is dimensioned
@@ -2112,6 +2124,27 @@ impl Sketch {
         opts.still = if open.is_empty() { vec![kept] } else { open };
         opts.light = self.entities().map(|e| e.id).filter(|e| !opts.still.contains(e)).collect();
         opts
+    }
+
+    /// The end points of a rounding's line (and the rounding's end there) that stay when its radius changes: the line whose
+    /// end at the rounding is sized to the other line's fixed far end; the other line turns about that (live2
+    /// hm1231-sk-roundsmall2).
+    fn sized_line_of_rounding(&self, lines: &[EntityId], start: EntityId, end: EntityId) -> Option<Vec<EntityId>> {
+        let joined = |p: EntityId, q: EntityId| p == q || self.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a, b) == (p, q) || (a, b) == (q, p)));
+        let fixed = |p: EntityId| self.constraints().any(|k| matches!(k.kind, ConstraintKind::Fix { entity } if entity == p));
+        let sized = |p: EntityId, q: EntityId| {
+            self.constraints().any(|k| {
+                k.driving
+                    && matches!(k.kind, ConstraintKind::HorizontalDistance { a, b, .. } | ConstraintKind::VerticalDistance { a, b, .. } if (a, b) == (p, q) || (a, b) == (q, p))
+            })
+        };
+        // (Its end at the rounding, its far end.)
+        let ends = |l: EntityId, at: EntityId| self.endpoints(l).and_then(|(s, e)| if joined(s, at) { Some((s, e)) } else { joined(e, at).then_some((e, s)) });
+        [(start, end), (end, start)].into_iter().find_map(|(here, there)| {
+            let (near, far) = lines.iter().find_map(|l| ends(*l, here))?;
+            let (_, pivot) = lines.iter().find_map(|l| ends(*l, there))?;
+            (fixed(pivot) && sized(near, pivot)).then(|| vec![near, far, here])
+        })
     }
 
     /// A free line's length set anew (its typed box, or its dimension edited when the sketch isn't scaled): its start,
@@ -3023,7 +3056,14 @@ impl Sketch {
             *self = snapshot;
             return run(self, opts, &[]);
         }
-        for steps in [4usize, 16, 64] {
+        // (A tangency's error is a sine, a size's a length: beside a rounding of 0.2 mm any step that takes its new radius
+        // bends the tangency by more than it gains, so walked again with every error as a length.)
+        let tangent = self.constraints().any(|c| matches!(c.kind, ConstraintKind::Tangent { .. }));
+        for (steps, by_length) in [(4usize, false), (16, false), (64, false), (16, true)] {
+            if by_length && !tangent {
+                break;
+            }
+            let quick = SolveOptions { by_length, ..quick.clone() };
             *self = snapshot.clone();
             let mut ok = true;
             for k in 1..=steps {

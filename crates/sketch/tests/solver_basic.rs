@@ -1111,3 +1111,90 @@ fn an_upright_beyond_a_slant_goes_along_with_the_base_unless_two_sizes_hold_it()
         }
     }
 }
+
+/// Two slanted lines with a small rounding between them, the rounding's lower end a set distance beside the first line's
+/// fixed start: another radius solves, typed or by a variable (c2-genesis-trunk-hanger, snap-v2).
+#[test]
+fn a_rounding_beside_a_fixed_corner_takes_another_radius() {
+    let mm = 1e-3;
+    let mut wrong = Vec::new();
+    for (radius, whole, typed) in [0.17, 0.24, 0.1, 0.4].into_iter().flat_map(|r| [(r, 0, false), (r, 0, true), (r, 1, false), (r, 1, true), (r, 2, false), (r, 2, true)]) {
+        let mut sk = Sketch::new();
+        let p = |x: f64, y: f64| v(x, y) * mm;
+        let near = sk.add_line(p(13.641785506, -2.181336959), p(14.970319028, -1.992656601));
+        let far = sk.add_line(p(15.141785506, -2.330141429), p(11.995442273, -5.56384522));
+        let arc = sk.add_arc(p(14.998441136, -2.190669598), p(15.141785506, -2.330141429), p(14.970319028, -1.992656601));
+        let ((corner, near_end), (far_start, far_end), (arc_start, arc_end)) = (sk.endpoints(near).unwrap(), sk.endpoints(far).unwrap(), sk.endpoints(arc).unwrap());
+        let other = sk.add_line(p(13.641785506, -2.181336959), p(11.921210805, -2.376641302));
+        let last = sk.add_line(p(11.995442273, -5.56384522), p(11.844706526, -5.199813416));
+        let sharp = sk.add_point(p(15.550297074, -1.910287233));
+        let (other_start, _) = sk.endpoints(other).unwrap();
+        let (last_start, _) = sk.endpoints(last).unwrap();
+        let mut add = |kind| sk.add_constraint(kind).unwrap();
+        add(ConstraintKind::Fix { entity: corner });
+        add(ConstraintKind::Coincident { a: arc_start, b: far_start });
+        add(ConstraintKind::Coincident { a: arc_end, b: near_end });
+        add(ConstraintKind::Coincident { a: other_start, b: corner });
+        add(ConstraintKind::Coincident { a: last_start, b: far_end });
+        add(ConstraintKind::Tangent { a: arc, b: far });
+        add(ConstraintKind::Tangent { a: near, b: arc });
+        add(ConstraintKind::HorizontalDistance { a: far_start, b: corner, value: 1.5 * mm });
+        if whole > 0 {
+            add(ConstraintKind::Coincident { a: sharp, b: far });
+            add(ConstraintKind::Coincident { a: sharp, b: near });
+        }
+        if whole > 1 {
+            add(ConstraintKind::VerticalDistance { a: far_end, b: corner, value: 3.382508261 * mm });
+        }
+        let size = add(ConstraintKind::Radius { curve: arc, value: 0.2 * mm });
+        assert!(sk.solve().is_solved());
+        sk.set_dimension_value(size, radius * mm).unwrap();
+        let opts = if typed { sk.dimension_edit_options(size) } else { SolveOptions { analyze: false, constructive: true, ..Default::default() } };
+        let report = sk.solve_with(&opts);
+        let at = [corner, near_end, far_start, far_end].map(|p| sk.point(p).unwrap() / mm);
+        if !report.is_solved() {
+            wrong.push(format!("radius {radius}, whole {whole}, typed {typed}: {at:.3?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// Live2 hm1231-sk-roundsmall2: another radius of the rounding turns only the first line, about its fixed start; the
+/// second stays, both ends.
+#[test]
+fn a_roundings_new_radius_turns_only_the_line_from_the_fixed_corner() {
+    let mm = 1e-3;
+    let mut wrong = Vec::new();
+    for (radius, end, middle) in [
+        (0.17, (13.3539, -2.8296), (13.3755, -2.9982)),
+        (0.24, (13.2707, -2.7173), (13.3235, -2.9514)),
+        (0.1, (13.4235, -2.9452), (13.4275, -3.0451)),
+        (0.4, (13.0244, -2.4872), (13.2046, -2.8444)),
+    ] {
+        let mut sk = Sketch::new();
+        let p = |(x, y): (f64, f64)| v(x, y) * mm;
+        let (corner, turned, held, far) = ((12.0019, -3.0032), (13.32, -2.781), (13.5019, -3.112), (10.5761, -6.3617));
+        let a = sk.add_line(p(corner), p(turned));
+        let b = sk.add_line(p(held), p(far));
+        let arc = sk.add_arc(p((13.3532, -2.9782)), p(held), p(turned));
+        let ((a0, a1), (b0, b1), (s, e)) = (sk.endpoints(a).unwrap(), sk.endpoints(b).unwrap(), sk.endpoints(arc).unwrap());
+        let mut add = |kind| sk.add_constraint(kind).unwrap();
+        add(ConstraintKind::Fix { entity: a0 });
+        add(ConstraintKind::Coincident { a: s, b: b0 });
+        add(ConstraintKind::Coincident { a: e, b: a1 });
+        add(ConstraintKind::Tangent { a: arc, b });
+        add(ConstraintKind::Tangent { a, b: arc });
+        add(ConstraintKind::HorizontalDistance { a: b0, b: a0, value: 1.5 * mm });
+        let size = add(ConstraintKind::Radius { curve: arc, value: 0.2 * mm });
+        assert!(sk.solve().is_solved());
+        sk.set_dimension_value(size, radius * mm).unwrap();
+        let report = sk.solve_with(&sk.dimension_edit_options(size));
+        let centre = sk.entity(arc).unwrap().center().unwrap();
+        let ours = [a0, a1, b0, b1, centre].map(|p| sk.point(p).unwrap() / mm);
+        let live = [corner, end, held, far, middle].map(|(x, y)| v(x, y));
+        if !report.is_solved() || ours.iter().zip(&live).any(|(o, l)| (*o - *l).length() > 1e-3) {
+            wrong.push(format!("radius {radius}: {ours:.4?}\n        live {live:.4?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
