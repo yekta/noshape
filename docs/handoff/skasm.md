@@ -1,21 +1,22 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 02:24
+## State 12-31 02:58
 
 On main for 0.4.125: the same value gives the same sketch every run; a slotted path's end (58ac6a2b36); the offset stack (a0a798b1ce); hole table rows (c81955d70b). Their tickets are ticked.
 
-**1. agent/skasm-line2** (worktree skasm-arccol, 16 commits, tip 411e7be302), first to land for 0.4.126. Its replay of 627 takes: nothing worse. Three fixes from its checks are in the worktree, not committed: caps that just touch (caps_just_touching), a test's step taken out (offset_chains), a dropped point's level only with its own arc's other end. ymini skasm-tip2 runs all its tests with them, and each new test without its rule; the sketch tests also run here (skasm-fixloc). When green: fold them into 2f5e583a3c, 06cf66d8ce and 5182dc1918, replay the slot takes, rebase, land from a full tree.
+**1. agent/skasm-line2** (worktree skasm-arccol, 16 commits, tip 0205a44cf5 on c525fed950; main has no crates change since), first to land for 0.4.126. Sketch tests pass here (89 + 457). Running on ymini: skasm-tip2, the whole check and then 627 takes as `tip9`, to compare with the earlier `tip`. Land from a full tree.
 - **Takes with a held move and a release, and scripted double-clicks, don't compare between a player before and after it:** tell qa when it lands.
-- The four slot misses need no branch of their own: their code is in 7eccc2678c, already replayed with this stack, or on main. Only the caps fix (s105) is still being tested; if it fails it goes to its own branch and line2 lands without it. slotloopgap s49 matches to its end; slotloopsized s76 and slothooksized s76 are right with it (they then stop at s105, the caps fix above, and at s91, HOOK-NARROWED, no rule); slotlowfirst s77 is the two arcs' slot already on main and tested in both pick orders, but its takes stop earlier, at s60, which is kept2's.
+- The four slot misses need no branch of their own: their code is in this stack or on main.
 
-**2. agent/skasm-turn** (worktree skasm-turn, 80ed850413): the two P1s, SKETCH-DISTANCE-SIGN-CHANGE-TURNS-OVER and SKETCH-WIDTH-CHANGE-TURNS-OVER. Its tests pass, and none of 120 values turns over in our copy of qa's sweep. On top of it Parallel by the lines' middles (067b6d1b61), its tests queued on ymini2 (skasm-turnpar). Then its replays, in parts of at most 40 minutes.
+**2. agent/skasm-arctan** (worktree skasm-par, 843b22e708, one commit on main, needs none of the others): qa's arccentre2 t2 s47. Running on ymini2: skasm-arctan (tests, 79 takes with and without). Arcs held TANGENT at their other end have no rule: SKETCH-LINE-FROM-TANGENT-ARC-END.
 
-**3. agent/skasm-kept2** (worktree skasm-kept2): the player picks a plane, a Dimension's arc to a line's end, a line's end not woken (now also tested with arcs, slotlowfirst s60), a plane tied to a point, the player really double-clicks. Then rebase on line2, kept2.tmp.sh on a Mac, 1,015 takes against main's.
+**3. agent/skasm-turn** (worktree skasm-turn, 9ff053533d, on line2): the two P1s, SKETCH-DISTANCE-SIGN-CHANGE-TURNS-OVER and SKETCH-WIDTH-CHANGE-TURNS-OVER, and Parallel by the lines' middles. Tests pass, 0 of 120 values turn over in our copy of qa's sweep. Waits on ymini2 behind arctan: skasm-turn3, 665 takes against tip9.
 
-**4. agent/skasm-arctan** (worktree skasm-par, 843b22e708, one commit on main, needs none of the others): qa's arccentre2 t2 s47. A line on from a Centre point quarter's end is TANGENT at the arc's right and at its bottom drawn counter-clockwise; s143 stays level; 14 of 14 recorded cases fit. ymini2 skasm-arctan runs its tests, then 79 takes with and without it.
-- Arcs held TANGENT at their other end have no rule: SKETCH-LINE-FROM-TANGENT-ARC-END.
+**4. agent/skasm-kept2** (worktree skasm-kept2, c99430204f, on turn): the player picks a plane, a Dimension's arc to a line's end, a line's end not woken (its arc test is not committed yet: fold it into 232d62ab69 once run), a plane tied to a point, the player really double-clicks. Waits on ymini behind tip2: skasm-kept2chk; on ymini2 behind turn3: 1,015 takes in three parts, each with main's program too (rep1 to base3; results kept2n1-3 and mainc5-1-3).
 
-**Worktree skasm-holes:** already gone, with its branch and its copies on ymini, ymini2, vibe2 and spark; vibex9 doesn't answer, so that one wasn't looked at.
+**5. agent/skasm-opsplace** (worktree skasm-ops, one commit on main): OPS-SKETCH-EDIT-FROM-STORED-PLACE with its test, not run yet; waits on ymini behind kept2chk (skasm-ops). The parity translator's documents still to run before it lands. For after 0.4.126.
+
+Logs: /root/tmp/skasm/{tip2,arctan,turn3,kept2chk,rep1..base3,opsplace}.txt, last line "RC n" (0 also when tests fail: read the results).
 
 **After the release:** a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
 
