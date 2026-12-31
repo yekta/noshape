@@ -13974,8 +13974,7 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   app is already new. No old copy keeps running under a new version: Windows doesn't replace a running program. To do: the portable swap waits for the closed copies
   to end and tries again for a few seconds, closing new ones each time; a test on GitHub's Windows runner with a copy started during the swap.
   psui 12-29: done so (`the_portable_swap_closes_a_copy_started_meanwhile`, Windows only). GitHub's Windows runner passed it in four runs, and the old code failed it.
-- [ ] P1 **UPDATE-DOWNLOADS-NEVER-REMOVED (psui)** (side: ours, old; qa 12-31, on 0.4.125) The app never removes the updates it has downloaded. Each release leaves its archive in the settings
-- [ ] P1 (lead 12-31, was P2) **UPDATE-DOWNLOADS-NEVER-REMOVED (psui)** (side: ours, old; qa 12-31, on 0.4.125) The app never removes the updates it has downloaded. Each release leaves its archive in the settings
+- [x] (psui 12-31, d29e1c01) P1 (lead 12-31, was P2) **UPDATE-DOWNLOADS-NEVER-REMOVED (psui)** (side: ours, old; qa 12-31, on 0.4.125) The app never removes the updates it has downloaded. Each release leaves its archive in the settings
   folder's `updates`, about 160 MB on a Mac, so two releases a day add over 300 MB a day. Seen on a Mac, in a settings folder used only for tests, where updates were downloaded but never
   installed: 7 releases (0.4.118 to 0.4.125), 7 archives and 7 unpacked apps, 3.0 GB. Measured on installed updates, 0.4.124 to 0.4.125 (GitHub run 52951693078), left
   behind by each: Linux tar.gz 546 MB (archive 186 MB and unpacked app 361 MB, the cure has to remove both), Linux .deb 156 MB (run 52955868649), macOS 163 MB, Windows 143 MB. In the code: `prepare` removes only a file with a
@@ -13984,7 +13983,7 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   Never touched: the one that is ready to install, `feed.json`, `reopen.json` and the logs.
   psui 12-31: fixed (`crates/update/src/leftovers.rs`): 3 s after the start, in the background, and after each download. Only real files and folders under the updater's exact names, never a link; a
   lock (`in-use.lock`) keeps what another copy of the app has waiting, and nothing goes while a helper runs. An update that was removed all the same isn't installed: the card says so.
-- [ ] P2 **UPDATE-WAITING-DOWNLOADED-AGAIN (psui)** (psui 12-31, read in the code while fixing the ticket above, not measured; side: ours, old) An update that waits for its restart is downloaded
+- [x] (psui 12-31, 7152a7fb) P2 **UPDATE-WAITING-DOWNLOADED-AGAIN (psui)** (psui 12-31, read in the code while fixing the ticket above, not measured; side: ours, old) An update that waits for its restart is downloaded
   again at every start of the app until it is installed (about 160 MB each time on a Mac): `prepare` always downloads, also when the file is there with the right checksum. And a second copy of
   the app unpacks the same version anew into the same `staged-*` folder, under the first copy that may be about to install it. Wanted: a file with the signed checksum is used as it is, and an
   unpacked update another copy has waiting is not unpacked again.
