@@ -423,29 +423,36 @@ impl PartStudioView {
                 .children(chips)
         };
         let patterns = cs.patterns;
-        let checkbox = h_flex()
-            .id("cs-patterns")
-            .h(noshape_ui::md(27.))
-            // Live 54b: 6 px under the Selection field.
-            .mt(noshape_ui::spaced(6.))
-            .px(noshape_ui::spaced(4.))
-            .gap(noshape_ui::check_gap(4.))
-            .cursor_pointer()
-            .map(noshape_ui::check_field)
-            .child(
-                div()
-                    .size(noshape_ui::length::glyph_sm())
-                    .rounded(noshape_ui::corner(3.))
-                    .border_1()
-                    .border_color(if patterns { pal.accent } else { noshape_ui::role::border_field() })
-                    .bg(if patterns { pal.accent } else { noshape_ui::role::surface_panel() })
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .when(patterns, |d| d.child(Icon::new(IconName::Check).with_size(noshape_ui::glyph_step(10.)).text_color(noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
-                    .map(|d| noshape_ui::check_frame(d, patterns)),
-            )
-            .child(div().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child("Select patterns"))
+        const PATTERNS: &str = "Select patterns";
+        let checkbox = if noshape_ui::switches() {
+            noshape_ui::toggle("cs-patterns", PATTERNS, patterns, false, noshape_ui::State::Idle).mt(noshape_ui::spaced(6.))
+        } else {
+            h_flex()
+                .id("cs-patterns")
+                .h(noshape_ui::md(27.))
+                // Live 54b: 6 px under the Selection field.
+                .mt(noshape_ui::spaced(6.))
+                .px(noshape_ui::spaced(4.))
+                .gap(noshape_ui::check_gap(4.))
+                .cursor_pointer()
+                .map(noshape_ui::check_field)
+                .child(
+                    div()
+                        .size(noshape_ui::length::glyph_sm())
+                        .rounded(noshape_ui::corner(3.))
+                        .border_1()
+                        .border_color(if patterns { pal.accent } else { noshape_ui::role::border_field() })
+                        .bg(if patterns { pal.accent } else { noshape_ui::role::surface_panel() })
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .when(patterns, |d| d.child(Icon::new(IconName::Check).with_size(noshape_ui::glyph_step(10.)).text_color(noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
+                        .map(|d| noshape_ui::check_frame(d, patterns)),
+                )
+                .child(div().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(PATTERNS))
+        };
+        let checkbox = checkbox
+            .debug_selector(|| "cs-patterns".into())
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(cs) = &mut this.ui.create_selection {
                     cs.patterns = !cs.patterns;
@@ -574,7 +581,7 @@ impl PartStudioView {
                 h_flex()
                     .id("cs-kind")
                     .h(noshape_ui::md(26.))
-                    .pl(noshape_ui::spaced(6.))
+                    .pl(if noshape_ui::floating() { noshape_ui::text_inset() } else { noshape_ui::spaced(6.) })
                     .bg(noshape_ui::role::surface_panel())
                     .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
                     .map(|d| noshape_ui::answering(d, false))

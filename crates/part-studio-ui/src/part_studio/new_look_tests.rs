@@ -1422,6 +1422,68 @@ fn the_configurations_boxs_switches_end_their_rows(cx: &mut TestAppContext) {
     }
 }
 
+fn draw_switch(vcx: &mut VisualTestContext) {
+    vcx.update(|w, cx| w.draw(cx).clear(cx));
+    vcx.run_until_parked();
+}
+
+/// Export's settings are switches at the end of their rows, as in every other dialog, with the rules' link before its own.
+#[gpui::test]
+fn export_has_switches(cx: &mut TestAppContext) {
+    if !in_theme("export_has_switches") {
+        return;
+    }
+    let (window, _, _, _) = block_part(cx, "new-look-export-switches");
+    let run: crate::part_studio::export::RunExport = std::rc::Rc::new(|_, _, _, _| {});
+    cx.update_window(window, |_, w, cx| crate::part_studio::export::open_export_modal("Export".into(), true, run, w, cx)).unwrap();
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    if vcx.debug_bounds("ex-apply-rules").is_none() {
+        noshape_ui_test_support::assert_switch_ends_its_row(&mut vcx, "ex-individual", draw_switch);
+    }
+    noshape_ui_test_support::assert_switch_ends_its_row(&mut vcx, "ex-apply-rules", draw_switch);
+    noshape_ui_test_support::assert_switch_ends_its_row(&mut vcx, "ex-hidden", draw_switch);
+    let [first, second, third, file] = ["ex-individual", "ex-apply-rules", "ex-hidden", "ex-file"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+    for row in [first, second, third] {
+        assert_eq!((row.left(), row.right()), (file.left(), file.right()), "{row:?}");
+    }
+    assert_eq!((second.top(), third.top()), (first.bottom(), second.bottom()), "right under each other");
+}
+
+/// The same for a flat pattern's or a face's Export as DXF/DWG.
+#[gpui::test]
+fn a_dxf_export_has_switches(cx: &mut TestAppContext) {
+    if !in_theme("a_dxf_export_has_switches") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-dxf-switches");
+    let face = cx.update(|cx| view.read(cx).display.bodies[0].face_refs[0].clone());
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_cad_export(crate::part_studio::flat_export::CadSource::Face(face), w, cx))).unwrap();
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    for row in ["fx-workspace-units", "fx-splines", "fx-z"] {
+        noshape_ui_test_support::assert_switch_ends_its_row(&mut vcx, row, draw_switch);
+    }
+    let [file, units, splines, z] = ["fx-file", "fx-workspace-units", "fx-splines", "fx-z"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+    for row in [units, splines, z] {
+        assert_eq!((row.left(), row.right()), (file.left(), file.right()), "{row:?}");
+    }
+    assert_eq!(z.top(), splines.bottom(), "right under each other");
+}
+
+/// Create selection's setting is a switch at the end of its row, as in every other dialog.
+#[gpui::test]
+fn create_selection_has_a_switch(cx: &mut TestAppContext) {
+    if !in_theme("create_selection_has_a_switch") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-create-selection");
+    cx.update(|cx| view.update(cx, |v, cx| v.open_create_selection(point(px(300.), px(200.)), crate::part_studio::create_selection::CsTarget::Selection, cx)));
+    draw(cx, window);
+    noshape_ui_test_support::assert_switch_ends_its_row(&mut VisualTestContext::from_window(window, cx), "cs-patterns", draw_switch);
+    assert!(view.read_with(cx, |v, _| v.ui.create_selection.as_ref().unwrap().patterns));
+}
+
 /// A name in the Configurations box keeps the names' room to its field, a long one by being cut (user 12-30: "Case size"
 /// stood 5 px from its dropdown); the field gives way no further than its smallest width, and still ends in line.
 #[gpui::test]

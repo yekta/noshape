@@ -883,8 +883,15 @@ pub fn tab_fields(spec: &MetaSpec) -> Vec<(&'static str, &'static str, String)> 
 
 /// A read-only checkbox row (a version's Properties tree).
 pub fn readonly_check(text: impl Into<SharedString>, on: bool) -> AnyElement {
-    let text: SharedString = text.into();
-    check_row_still(SharedString::from(format!("ro-check-{text}")), text, on, false).opacity(noshape_ui::muted(0.6)).into_any_element()
+    readonly_row(text.into(), on).into_any_element()
+}
+
+fn readonly_row(text: SharedString, on: bool) -> Stateful<Div> {
+    let id = SharedString::from(format!("ro-check-{text}"));
+    if noshape_ui::switches() {
+        return switch_row(id, text, on, false, noshape_ui::State::Disabled);
+    }
+    check_row_still(id, text, on, false).opacity(noshape_ui::muted(0.6))
 }
 
 /// A configured field: disabled, grey, with the hover note (live psb
@@ -1032,7 +1039,17 @@ fn check_row(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool) 
 
 /// [`check_row`], indeterminate (a blue box with a white dash) when `mixed`.
 fn check_row_mixed(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool, mixed: bool) -> Stateful<Div> {
+    if noshape_ui::switches() {
+        return switch_row(id, text.into(), on, mixed, noshape_ui::State::Idle);
+    }
     noshape_ui::check_item(check_row_still(id, text, on, mixed).cursor_pointer())
+}
+
+/// The new look's [`check_row_mixed`]: a switch at the end of the row.
+fn switch_row(id: impl Into<ElementId>, text: SharedString, on: bool, mixed: bool, state: noshape_ui::State) -> Stateful<Div> {
+    let name = text.clone();
+    let row = if mixed { noshape_ui::toggle_mixed(id, text, false, state) } else { noshape_ui::toggle(id, text, on, false, state) };
+    crate::ui_script::mark(row, || format!("checkbox:{name}")).debug_selector(move || format!("props-check:{name}"))
 }
 
 /// A [`check_row_mixed`] that takes no click.
@@ -1125,9 +1142,12 @@ impl Render for MetaForm {
         if self.embedded.is_none() {
             self.note_ui_state(numbered, sourced, titled, item, cx);
         }
+        let gap = noshape_ui::between(15.);
+        // Exclude from all BOMs right under Not revision managed.
+        let joined = titled && item && self.drawing_info.is_none();
         let mut form = v_flex()
             .w_full()
-            .gap(noshape_ui::between(15.))
+            .gap(gap)
             .children(release)
             .child(group(label("Name", true), self.field("Name", &self.name, cx)))
             .child(group(
@@ -1188,7 +1208,7 @@ impl Render for MetaForm {
                     form = form.child(group(label(*l, false), self.field(l, st, cx)));
                 }
             }
-            form = form.child(if self.read_only.contains(&"Not revision managed") {
+            let row = if self.read_only.contains(&"Not revision managed") {
                 readonly_check("Not revision managed", self.not_revision_managed)
             } else {
                 edited_corner(
@@ -1199,7 +1219,8 @@ impl Render for MetaForm {
                     self.is_edited("Not revision managed"),
                 )
                 .into_any_element()
-            });
+            };
+            form = form.child(noshape_ui::form_item(row, gap.into(), false, joined));
             if let Some(info) = self.drawing_info.clone() {
                 for (l, v) in DRAWING_INFO.iter().zip(info) {
                     // Live doc-tab-properties-drawing: Revision description between Last changed by and Inspection count.
@@ -1213,14 +1234,15 @@ impl Render for MetaForm {
             }
         }
         if item {
+        let exclude = edited_corner(
+            check_row_mixed("meta-bom", "Exclude from all BOMs", self.exclude_from_bom, self.mixed("Exclude from all BOMs")).track_focus(&self.check_focus[1]).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                this.exclude_from_bom = this.toggle_check("Exclude from all BOMs", this.exclude_from_bom);
+                this.changed(cx);
+            })),
+            self.is_edited("Exclude from all BOMs"),
+        );
         form = form
-            .child(edited_corner(
-                check_row_mixed("meta-bom", "Exclude from all BOMs", self.exclude_from_bom, self.mixed("Exclude from all BOMs")).track_focus(&self.check_focus[1]).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                    this.exclude_from_bom = this.toggle_check("Exclude from all BOMs", this.exclude_from_bom);
-                    this.changed(cx);
-                })),
-                self.is_edited("Exclude from all BOMs"),
-            ))
+            .child(noshape_ui::form_item(exclude.into_any_element(), gap.into(), joined, false))
             .child(group(
                 label("Unit of measure", false),
                 crate::ui_script::mark(
@@ -1253,11 +1275,11 @@ impl Render for MetaForm {
                             .child(label("Mass", false))
                             .child(svg().path(crate::assets::icon_path("function")).size(noshape_ui::length::glyph_md()).text_color(noshape_ui::role::text_primary()))
                             .when(self.mass_failed, |d| d.child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child("Computation failed")))
-                            .child(div().w(noshape_ui::spaced(10.)))
+                            .child(if noshape_ui::switches() { div().flex_1() } else { div().w(noshape_ui::spaced(10.)) })
                             .children((!configured).then(|| if self.read_only.contains(&"Override") {
-                                readonly_check("Override", mass_on)
+                                noshape_ui::toggle_inline(readonly_row("Override".into(), mass_on)).into_any_element()
                             } else {
-                                check_row_mixed("meta-mass", "Override", mass_on, self.mixed("Override"))
+                                noshape_ui::toggle_inline(check_row_mixed("meta-mass", "Override", mass_on, self.mixed("Override")))
                                     .font_weight(noshape_ui::regular())
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                         this.mass_on = this.toggle_check("Override", this.mass_on);

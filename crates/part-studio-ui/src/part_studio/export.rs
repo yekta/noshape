@@ -507,7 +507,7 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
             let st = st.clone();
             body = match row {
                 Row::Select { id, label, opts, cur, disabled, set } => {
-                    let mt = if prev_check { LABEL_MT - LABEL_AFTER_CHECK } else { LABEL_MT };
+                    let mt = label_mt(prev_check);
                     prev_check = false;
                     body.child(
                         div().mt(noshape_ui::spaced(mt)).child(crate::os_ui::field_label(label)).child(
@@ -526,7 +526,7 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                     )
                 }
                 Row::Number { label, input, error } => {
-                    let mt = if prev_check { LABEL_MT - LABEL_AFTER_CHECK } else { LABEL_MT };
+                    let mt = label_mt(prev_check);
                     prev_check = false;
                     let border = if error.is_some() { noshape_ui::role::text_missing() } else { noshape_ui::role::border_control() };
                     body.child(
@@ -554,7 +554,9 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                         set(&mut st.borrow_mut(), !on);
                         w.refresh();
                     });
-                    if id == "ex-apply-rules" {
+                    if id == "ex-apply-rules" && noshape_ui::switches() {
+                        body.child(noshape_ui::toggle_with_field(row, crate::part_studio_hooks::export_rules_link("ex-rules-contents")).mt(noshape_ui::spaced(mt)))
+                    } else if id == "ex-apply-rules" {
                         body.child(h_flex().mt(noshape_ui::spaced(mt)).gap(noshape_ui::between(8.)).child(row).child(crate::part_studio_hooks::export_rules_link("ex-rules-contents")))
                     } else {
                         body.child(div().mt(noshape_ui::spaced(mt)).child(row))
@@ -620,18 +622,35 @@ fn custom_text(s: &ExportSettings, f: &CustomField) -> String {
 /// A Bootstrap modal checkbox (live document/80): a 14 px box (1 px gray,
 /// radius 3; checked blue with a white check), 8 px gap, 14 px `#333` label.
 pub(super) fn modal_checkbox(id: &'static str, label: &'static str, on: bool) -> Stateful<Div> {
+    if noshape_ui::switches() {
+        return switch_row(id, label, on, noshape_ui::State::Idle);
+    }
     noshape_ui::check_item(checkbox_row(id, label, on, false).cursor_pointer())
 }
 
 /// [`modal_checkbox`] greyed out, its value fixed (live's URDF export 1.223: Include hidden instances, checked): a
 /// `#e5e5e5` box, 1 px `#d4d4d4`, a white check; the label as an enabled one's.
 fn modal_checkbox_disabled(id: &'static str, label: &'static str, on: bool) -> Stateful<Div> {
+    if noshape_ui::switches() {
+        return switch_row(id, label, on, noshape_ui::State::Disabled);
+    }
     checkbox_row(id, label, on, true)
+}
+
+/// The new look's [`modal_checkbox`]: a switch at the end of the row.
+fn switch_row(id: &'static str, label: &'static str, on: bool, state: noshape_ui::State) -> Stateful<Div> {
+    crate::ui_script::mark(noshape_ui::toggle(id, label, on, false, state), move || format!("checkbox:{label}")).debug_selector(move || id.into())
+}
+
+fn label_mt(prev_check: bool) -> f32 {
+    if prev_check && !noshape_ui::switches() { LABEL_MT - LABEL_AFTER_CHECK } else { LABEL_MT }
 }
 
 fn check_mt(prev_check: bool, id: &str) -> f32 {
     match (prev_check, OPTION_CHECKS.contains(&id)) {
         (false, _) => CHECK_MT,
+        // The new look's rows have their own room.
+        (true, _) if noshape_ui::switches() => 0.,
         (true, true) => CHECK_GAP,
         (true, false) => FORMAT_CHECK_GAP,
     }
