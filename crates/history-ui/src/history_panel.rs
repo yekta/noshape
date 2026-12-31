@@ -2155,6 +2155,7 @@ impl Render for HistoryPanel {
                     .child(
                         div()
                             .id("history-rows")
+                            .debug_selector(|| "history-rows".into())
                             .size_full()
                             .overflow_y_scroll()
                             .child(
