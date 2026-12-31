@@ -416,14 +416,17 @@ fn change_configuration(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     if inputs.inputs.is_empty() {
         return Err(OpError::param("view", "its reference has no configuration inputs"));
     }
+    // On an out-of-date drawing, the last Update's options (live hm1231-drw-ood-cfgnew).
+    let old = crate::drawing::old_state(&od.session, &t.d);
+    let shown = old.iter().find(|(_, keys)| keys.contains(&key)).map(|(doc, _)| doc).filter(|d| !inputs_of_tab(d, key.tab).inputs.is_empty()).unwrap_or(source);
     let defaults = inputs.defaults();
     let mut config = key.config.clone();
-    config.0.extend(super::source_config_in(source, key.tab, a)?.0);
+    config.0.extend(super::source_config_in(shown, key.tab, a)?.0);
     let before = t.d.clone();
     let mut held = noshape_model::drawing::HeldViews::of(&before, &crate::drawing::shown_sources(&od.session, &before).0);
     let views = if a.bool_or("family", false)? { vec![(sheet, v)] } else { of.views_at(&t.d, &key.config, &inputs) };
     ve::change_configuration(&mut t.d, &views, &config, &defaults);
-    noshape_model::drawing::views::keep_source_states(&before, &mut t.d, &crate::drawing::old_state(&od.session, &before));
+    noshape_model::drawing::views::keep_source_states(&before, &mut t.d, &old);
     let sources = crate::drawing::shown_sources(&od.session, &t.d).0;
     held.settle(&mut t.d, &sources);
     let tab = t.tab;

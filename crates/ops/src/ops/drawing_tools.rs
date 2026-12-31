@@ -2757,7 +2757,14 @@ fn custom_table(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             if inputs.is_empty() {
                 return Err(OpError::param("configuration", "the Part Studio has no configuration"));
             }
-            super::drawing_more::config_values(&inputs, kept, m)?
+            // On an out-of-date drawing, the last Update's options (as the app's Change configuration… lists them).
+            let shown = noshape_model::drawing::views::SourceKey { version: version.clone(), config: kept.clone(), ..noshape_model::drawing::views::SourceKey::studio(studio) };
+            let states = crate::drawing::old_state(&od.session, &t.d);
+            let of_update = states.iter().find(|(_, keys)| edit.is_some() && keys.contains(&shown)).and_then(|(d, _)| match &d.tab(studio)?.content {
+                TabContent::PartStudio(ps) => Some(&ps.configuration.inputs),
+                _ => None,
+            });
+            super::drawing_more::config_values(of_update.filter(|i| !i.is_empty()).unwrap_or(&inputs), kept, m)?
         }
         Some(_) => return Err(OpError::param("configuration", "an object {input: value}, or null")),
     };
