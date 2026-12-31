@@ -1,4 +1,4 @@
-# design: current state (2026-12-31 13:07 UTC)
+# design: current state (2026-12-31 13:22 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -6,15 +6,14 @@ Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs
 ## 0. Now (before anything below), 31 Dec 13:07
 The lead, 31 Dec: the switch stays off until the full run on spark is green (both parts), every line of 0b is closed or crossed out with a reason, and qa's run
 shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list is empty. Rebase agent/design-switch-new on main regularly.
-- **On main**: default tolerances (cf6a2863); eight small New look fixes (f096b94c70); Feature Studio search tests (805e3e197c). Lines for users are in
+- **On main**: translated texts (3c28375b); default tolerances (cf6a2863); eight small New look fixes (f096b94c70); Feature Studio search tests (805e3e197c). Lines for users are in
   /root/lead-scratch/notes/v0.4.126.draft.md.
 - **Coded, no green run yet** (each green: `touch -c`, land, tick, line for users; don't edit a worktree while its run waits):
 
 | Branch | Worktree | Head | Run | Log | Machine |
 |---|---|---|---|---|---|
-| agent/design-words, translated texts | design-words | d0df0356db | words2 green | one/land-words2.log | queued to land as 0f55f83c (vibe2); the first try (bace60e8) failed on interface_glyphs, repaired |
 | agent/design-switchtests, five commits | design-fivefix | 9d1b46a30d | design-sgg | one/sgg.log | ymini2, behind boxes; all green but one history test, which now finds the values' own scroll box and wheels in it |
-| agent/design-default, the look constant (false) | design-dialogs | 1efab831af | defg green | one/land-def.log | land.sh's check running, then queued |
+| agent/design-default, the look constant (false) | design-dialogs | 1efab831af | defg green | one/land-def.log | queued to land as 814c73c5 (vibe2) |
 | agent/design-owncolour, a part's own colour | design-roles | 76da623abe | design-ownb | one/ownb.log | ymini, waiting; before it lands: rebase, new_look_tests.rs conflicts with main (keep both sides' tests) |
 | agent/design-roles-next, the old colour table goes | design-rnext | 11ba924852 | design-rnxb | one/rnx.log | ymini, after ownb |
 | agent/design-boxes, the dialogs' tick boxes as switches | design-boxes | 1ea8646867 | design-boxes | one/boxes.log | ymini2, running |
@@ -26,7 +25,7 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 - **Colour table**: look's unlanded stack changes viewport.rs and analysis_tools.rs too: look rebases on ours. Whichever of this and the translations lands second has
   conflicts: take the other side, then one/br/swap.py. Later: reshoot four Classic scenes (drw-hole-callout-palette, rel-revision-history, analysis-curve-surface, analysis-reflection).
 - **Own colour's limit**: exactly one of the eight automatic colours picked in a configured cell shows as the theme's in New.
-- **Translations**: after landing, qa's gochk/words.sh and words.py once on spark, with the workflow charts in German and Japanese.
+- **Translations** landed: qa's gochk/words.sh and words.py once on spark with an app that holds 3c28375b (the green one is older), with the workflow charts in German and Japanese.
 - **five.sh done** (spark, 10:47), every picture read at 200 % in light and dark, no fault: hole table in English, German, French, View properties, Where used, Publish
   custom features, Tabs, Import, Print setup, Edit default tolerances, Add custom tables, Variable Studio's configurations, a drawing dimension's field.
   The Appearance panel, shot here from a Part Studio with the green app 52a77f9601 (one/uns/apshots): no fault either.
