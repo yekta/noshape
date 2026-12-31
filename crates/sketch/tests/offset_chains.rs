@@ -552,6 +552,79 @@ fn a_radius_typed_in_a_chain_offset_twice_keeps_the_lines() {
     }
 }
 
+/// live2 hm1231-sk-twice-free, -radius, -copyrad, -one, -onesh, -oneorg, -org and hm1228-sk-ofstwice s117: a level line and an arc
+/// on from it, offset 5 mm downwards once or twice; one distance typed. Of the runs it parts, the side on the Origin stays,
+/// else the one with fewer runs moves, else the original.
+#[test]
+fn a_distance_between_offsets_of_offsets_moves_the_smaller_side() {
+    struct Case {
+        copies: usize,
+        sized: Option<usize>,
+        on_origin: bool,
+        edit: (usize, f64),
+        up: &'static [f64],
+        centre_up: f64,
+    }
+    let case = |copies, sized, on_origin, edit, up, centre_up| Case { copies, sized, on_origin, edit, up, centre_up };
+    let cases = [
+        case(2, None, false, (0, 8.0), &[3.0, 0.0, 0.0], 3.0),
+        case(2, None, false, (1, 8.0), &[0.0, 0.0, -3.0], 0.0),
+        case(2, Some(0), false, (0, 8.0), &[3.0, 0.0, 0.0], 3.0),
+        case(2, Some(0), false, (1, 8.0), &[0.0, 0.0, -3.0], 0.0),
+        case(2, Some(1), false, (0, 8.0), &[3.0, 0.0, 0.0], 0.0),
+        case(2, Some(1), false, (1, 8.0), &[0.0, 0.0, -3.0], 0.0),
+        case(1, Some(0), false, (0, 8.0), &[3.0, 0.0], 3.0),
+        case(1, Some(0), false, (0, 3.0), &[-2.0, 0.0], -2.0),
+        case(1, Some(0), true, (0, 8.0), &[0.0, -3.0], 0.0),
+        case(1, Some(0), true, (0, 3.0), &[0.0, 2.0], 0.0),
+        case(2, Some(0), true, (0, 8.0), &[0.0, -3.0, -3.0], 0.0),
+        case(2, Some(0), true, (1, 8.0), &[0.0, 0.0, -3.0], 0.0),
+    ];
+    for (n, c) in cases.iter().enumerate() {
+        let (left, line, r) = if c.on_origin { (0.0, 0.0, 25.0) } else { (-79.8559, 20.2393, 20.0) };
+        let (joint, centre) = ((left + 35.0, line), (left + 35.0, line + r));
+        let mut sk = Sketch::new();
+        let joints = [(left, line), joint, (centre.0 + r, centre.1)];
+        let mut runs = vec![chain(&mut sk, &joints, &[Draw::Line, Draw::Arc { centre, clockwise: false }])];
+        if c.on_origin {
+            let origin = sk.use_external_point(DVec2::ZERO);
+            let start = sk.endpoints(runs[0][0]).unwrap().0;
+            sk.add_constraint(ConstraintKind::Coincident { a: start, b: origin }).unwrap();
+        }
+        sk.add_constraint(ConstraintKind::Horizontal { a: runs[0][0], b: None }).unwrap();
+        sk.add_constraint(ConstraintKind::Tangent { a: runs[0][0], b: runs[0][1] }).unwrap();
+        let mut dims = Vec::new();
+        for k in 0..c.copies {
+            let made = sk.offset(&runs[k], -5.0 * MM).unwrap();
+            let copy_of = |s: EntityId| {
+                made.constraints_added.iter().find_map(|c| match sk.constraint(*c)?.kind {
+                    ConstraintKind::OffsetPair { source, copy, .. } if source == s => Some(copy),
+                    ConstraintKind::Distance { a, b, .. } if a == s => Some(b),
+                    _ => None,
+                })
+            };
+            let copies = runs[k].iter().map(|s| copy_of(*s).unwrap()).collect();
+            dims.push(distance_of(&sk, &made));
+            runs.push(copies);
+        }
+        if let Some(k) = c.sized {
+            sk.add_constraint(ConstraintKind::Radius { curve: runs[k][1], value: (r + 5.0 * k as f64) * MM }).unwrap();
+        }
+        assert!(sk.solve().is_solved());
+        assert!(retype(&mut sk, dims[c.edit.0], c.edit.1), "case {n}");
+        for (k, run) in runs.iter().enumerate() {
+            let y = line - 5.0 * k as f64 + c.up[k];
+            let now = sk.curve(run[0]).unwrap();
+            for (p, x) in [(now.start_point(), left), (now.end_point(), joint.0)] {
+                assert!(p.distance(at((x, y))) < 1e-3 * MM, "case {n}, line {k}: {} for {x}, {y}", p / MM);
+            }
+            let Curve2::Arc { center, radius, .. } = sk.curve(run[1]).unwrap() else { panic!("case {n}: no arc") };
+            assert!(center.distance(at((centre.0, centre.1 + c.centre_up))) < 1e-3 * MM, "case {n}, centre {k}: {}", center / MM);
+            assert!((radius / MM - (centre.1 + c.centre_up - y)).abs() < 1e-3, "case {n}, radius {k}: {}", radius / MM);
+        }
+    }
+}
+
 /// Live2 hm1228-sk-ofsarcheld s107-s167 and -ofsagainst s199: a free arc drawn counter-clockwise stays when a negative
 /// number takes its copy across it, and moves by every other number; a clockwise one (-ofsagainst s143) and a circle
 /// (-ofsarcheld s207-s237) always move, the copy stays.
