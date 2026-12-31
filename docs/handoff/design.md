@@ -1,9 +1,9 @@
-# design: current state (2026-12-31 16:21 UTC)
+# design: current state (2026-12-31 16:39 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 0. Now (before anything below), 31 Dec 16:21
+## 0. Now (before anything below), 31 Dec 16:39
 The lead, 31 Dec: the switch stays off until the full run on spark is green (both parts), every line of 0b is closed or crossed out with a reason, and qa's run
 shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list is empty. Rebase agent/design-switch-new on main regularly.
 - **On main**: translated texts (3c28375b); default tolerances (cf6a2863); eight small New look fixes (f096b94c70); Feature Studio search tests (805e3e197c). Lines for users are in
@@ -17,9 +17,9 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 | agent/design-default, the look constant (false) | design-dialogs | 705c2bb072 | not run since the last mend | - | 814c73c5 was taken out of the queue (spawn_guard); this one stands on psui's 3ed1cca4 and is queued only when the lead says that has landed; holds the three start-ui tests base42 part 1 failed |
 | agent/design-roles-next, the old colour table goes | design-rnext | 11ba924852 | design-rnxb green (the six take_player tests need tests/ui-parity, which that worktree leaves out) | one/rnx.log | lands last: rebase with one/takebase.py + one/br/swap.py, type-check again |
 | agent/design-boxes, the dialogs' tick boxes as switches | design-boxes | 5140085af8 | boxes2 green | one/land-boxes.log | queued to land as 5140085a (vibe2; new checks wait for qa's build) |
-| agent/design-words3, half-English texts in the other languages | design-words3 | 79f0ea2edc + one mended test, not committed yet | design-words3b | one/words3.log | ymini2, running; release-ui's bold words test did not compile, mended |
-| agent/design-errwords, 150 error messages of features and mates translated | design-errwords | 26029c7079 | the text checks, 16 of 16, here | - | stands on design-words3; queued right after it, without a run of its own (tables and one test) |
-| agent/design-switch-new, the tests with New on | design-switch | 38edc3b184 | design-swa | one/swa.log | ymini2, after design-words3b; closes line 6 of 0b with base42 part 2 |
+| agent/design-words3, half-English texts in the other languages | design-words3 | 4bbffc6849 | design-words3b green | one/words3.log | queued right after design-charttest is (its own test reads the app's language too) |
+| agent/design-errwords, 150 error messages, and the Callout dialog in live's German and Japanese (live2 hm1231-drw-look-deja) | design-errwords | 9f2aa64ca1 | design-errw | one/errw.log | ymini2; stands on design-words3, queued after it |
+| agent/design-switch-new, the tests with New on | design-switch | 38edc3b184 | design-swa green 16:39 (start-ui 44, scene 797, app-core 162, Preferences 21, theme 25, ui 82, clippy 0) | one/swa.log | done; line 6 of 0b now waits for base42 part 2 only |
 | base42, every UI test with New as the default | (sources d7cab1fa62) | - | part 1 done, part 2 in line | base42-2.out | spark; part 1: 1228 pass, 3 fail, all start-ui tests that hold Classic's own looks, mended in 705c2bb072 |
 
 - **Switch tests**: when on main, tell qa (part F: "Same as system" follows the computer; an open menu follows the look).
