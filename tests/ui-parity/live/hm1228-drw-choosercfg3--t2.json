@@ -1,0 +1,6925 @@
+{
+ "scenario": "hm1228-drw-choosercfg3--t2",
+ "recorded": "2026-12-31T07:17:24.409Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "645c5cab46018552175b9aa6",
+  "element": "034d71cf48a1b75c648dca48",
+  "start": "config-blocks-drawing",
+  "startElement": "1e02ef8ec3c2e3dc2f09fdc9",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "other",
+   "tag": "iframe"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": {
+   "tab": "Part 1 Drawing 1 (5)",
+   "sheet": "Sheet1",
+   "sheets": [
+    "Sheet1"
+   ],
+   "tool": null,
+   "views": [
+    {
+     "name": "Front",
+     "kind": "base",
+     "position": [
+      81,
+      81
+     ],
+     "parent": null,
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Isometric",
+     "kind": "isometric",
+     "position": [
+      198.4,
+      160.8
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Right",
+     "kind": "projected",
+     "position": [
+      198.4,
+      81
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    },
+    {
+     "name": "Top",
+     "kind": "projected",
+     "position": [
+      81,
+      160.8
+     ],
+     "parent": "Front",
+     "scale": "1:1",
+     "brokenOut": 0
+    }
+   ],
+   "annotations": [],
+   "selection": [],
+   "viewport": {
+    "sheet_px": [
+     432,
+     110,
+     1526,
+     955
+    ],
+    "sheet_mm": [
+     279.4,
+     215.9
+    ],
+    "mmPerPixel": 0.25539
+   }
+  },
+  "variables": {
+   "tables": [],
+   "configuration": null,
+   "insert_into_all": null,
+   "configuration_panel": false,
+   "help": null
+  },
+  "configurations": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwname.js",
+    "label": "drwtab",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 235112,
+   "js": {
+    "tab": "Part 1 Drawing 1 (5)",
+    "all": [
+     [
+      "start flist6",
+      "os-tab-bar-tab"
+     ],
+     [
+      "start hole-sizes-apart",
+      "os-tab-bar-tab"
+     ],
+     [
+      "start hole-sizes-apart asm",
+      "os-tab-bar-tab"
+     ],
+     [
+      "start split-sheets",
+      "os-tab-bar-tab"
+     ],
+     [
+      "start split-sheets2",
+      "os-tab-bar-tab"
+     ],
+     [
+      "start slot-plate",
+      "os-tab-bar-tab"
+     ]
+    ],
+    "e": "432f7dd63f733d6561c85c21"
+   },
+   "state": null,
+   "quick": true,
+   "t": 235129,
+   "te": 235129
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "click",
+    "on": {
+     "doc_tab": "Part Studio 1"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 235130,
+   "tmove": 235542,
+   "moves": 2,
+   "mt": [
+    235542,
+    235560,
+    235587,
+    235627,
+    235649,
+    235670,
+    235811,
+    235835,
+    235853,
+    236028,
+    236110,
+    236253,
+    236327,
+    236386,
+    236436,
+    236471,
+    236866,
+    236918,
+    237075,
+    237133,
+    237243,
+    237303,
+    237444,
+    237513,
+    237798,
+    237830,
+    237890,
+    237917,
+    238002,
+    238070,
+    238208,
+    238307,
+    238458,
+    238595,
+    238712,
+    238834,
+    239044,
+    239139,
+    239229,
+    239500,
+    239540,
+    239603,
+    239649,
+    239732,
+    239773,
+    239857,
+    239913,
+    240012,
+    240066,
+    240166,
+    240314,
+    240452,
+    240562,
+    240661,
+    240785,
+    240898,
+    241049,
+    241270,
+    241365,
+    241466,
+    241538,
+    241842,
+    241882,
+    242037,
+    242161,
+    242295,
+    242306,
+    242491,
+    242592,
+    242705,
+    242870,
+    243022,
+    243160,
+    243210,
+    243340,
+    243424,
+    243732,
+    243836,
+    243933,
+    244090,
+    244110,
+    244208,
+    244427,
+    244451,
+    244552,
+    244605,
+    244995,
+    245137,
+    245294,
+    245493,
+    245516,
+    245866,
+    246075,
+    246303,
+    246598,
+    246790,
+    246931,
+    247116,
+    247300,
+    247313,
+    247473,
+    247642,
+    247740,
+    248018,
+    248175,
+    248248,
+    248576,
+    248613,
+    248743,
+    248977,
+    249063,
+    249410
+   ],
+   "tdown": 249410,
+   "at": [
+    1559,
+    975
+   ],
+   "atExact": [
+    1559,
+    975
+   ],
+   "state": null,
+   "quick": true,
+   "t": 249936,
+   "te": 249936
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 249936,
+   "state": null,
+   "quick": true,
+   "t": 254994,
+   "te": 254994
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Configuration panel"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 254994,
+   "tmove": 256652,
+   "moves": 2,
+   "mt": [
+    256652,
+    256661,
+    256691,
+    256781,
+    256790,
+    256799,
+    256812,
+    256835,
+    256850,
+    256870,
+    256884,
+    256899,
+    256915,
+    256928,
+    256945,
+    256962,
+    256982,
+    256995,
+    257011,
+    257034,
+    257045,
+    257063,
+    257078,
+    257096,
+    257115,
+    257129,
+    257145,
+    257168,
+    257178,
+    257198,
+    257211,
+    257229,
+    257249,
+    257264,
+    257280,
+    257299,
+    257315,
+    257329,
+    257366,
+    257379,
+    257402,
+    257420,
+    257430,
+    257444,
+    257461,
+    257490,
+    257503,
+    257512,
+    257527,
+    257546,
+    257561,
+    257578,
+    257599,
+    257611,
+    257638,
+    257650,
+    257662,
+    257678,
+    257705,
+    257727,
+    257765,
+    258063
+   ],
+   "tdown": 258063,
+   "at": [
+    1903,
+    477
+   ],
+   "atExact": [
+    1903,
+    477
+   ],
+   "state": null,
+   "quick": true,
+   "t": 258484,
+   "te": 258484
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 258484,
+   "state": null,
+   "quick": true,
+   "t": 259990,
+   "te": 259990
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "dblclick",
+    "on": {
+     "feature": "Extrude 1"
+    }
+   },
+   "ok": true,
+   "ti": 259990,
+   "tmove": 260370,
+   "moves": 3,
+   "mt": [
+    260370,
+    260382,
+    260395,
+    260419,
+    260431,
+    260447,
+    260462,
+    260478,
+    260494,
+    260512,
+    260529,
+    260545,
+    260562,
+    260582,
+    260597,
+    260618,
+    260632,
+    260645,
+    260660,
+    260678,
+    260703,
+    260731,
+    260743,
+    260755,
+    260767,
+    260778,
+    260796,
+    260812,
+    260834,
+    260849,
+    260861,
+    260877,
+    260895,
+    260911,
+    260934,
+    260948,
+    260966,
+    260978,
+    260999,
+    261012,
+    261029,
+    261048,
+    261068,
+    261079,
+    261096,
+    261111,
+    261132,
+    261149,
+    261164,
+    261178,
+    261196,
+    261228,
+    261243,
+    261253,
+    261263,
+    261281,
+    261295,
+    261321,
+    261337,
+    261351,
+    261362,
+    261379,
+    261402,
+    261415,
+    261429,
+    261447,
+    261464,
+    261482,
+    261495,
+    261516,
+    261545,
+    261569,
+    261601,
+    261652,
+    261718,
+    261732,
+    261785,
+    261916,
+    262069,
+    262093,
+    262102,
+    262111,
+    262128,
+    262147,
+    262161,
+    262179,
+    262195,
+    262213,
+    262229,
+    262246,
+    262267,
+    262282,
+    262297,
+    262316,
+    262330,
+    262373,
+    262384,
+    262395,
+    262412,
+    262430,
+    262444,
+    262462,
+    262484,
+    262501,
+    262516,
+    262533,
+    262546,
+    262564,
+    262580,
+    262596,
+    262618,
+    262634,
+    262647,
+    262663,
+    262680,
+    262703,
+    262719,
+    262735,
+    262748,
+    262768,
+    262782,
+    262801,
+    262821,
+    262835,
+    262849,
+    262864,
+    262878,
+    262900,
+    262921,
+    262933,
+    262947,
+    262962,
+    262978,
+    262995,
+    263019,
+    263031,
+    263052,
+    263076,
+    263086,
+    263097,
+    263113,
+    263132,
+    263153,
+    263170,
+    263181,
+    263199,
+    263214,
+    263229,
+    263247,
+    263262,
+    263280,
+    263295,
+    263312,
+    263328,
+    263346,
+    263363,
+    263380,
+    263396,
+    263410,
+    263428,
+    263447,
+    263461,
+    263486,
+    263501,
+    263522,
+    263535,
+    263557,
+    263583,
+    263616,
+    263670,
+    263770,
+    264139,
+    264206,
+    264254,
+    264263,
+    264283,
+    264295,
+    264311,
+    264328,
+    264345,
+    264376,
+    264388,
+    264400,
+    264412,
+    264680,
+    264687
+   ],
+   "tdown": 264680,
+   "at": [
+    70,
+    394
+   ],
+   "atExact": [
+    70,
+    394
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Faces and sketch regions to extrude",
+     "dialog": "Extrude 1"
+    },
+    "dialog": {
+     "title": "Extrude 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Solid",
+       "selected": true
+      },
+      {
+       "label": "Surface",
+       "selected": false
+      },
+      {
+       "label": "Thin",
+       "selected": false
+      },
+      {
+       "label": "New",
+       "selected": true
+      },
+      {
+       "label": "Add",
+       "selected": false
+      },
+      {
+       "label": "Remove",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Faces and sketch regions to extrude",
+       "kind": "query",
+       "items": [
+        "Unknown of Sketch 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Depth",
+       "kind": "number",
+       "text": "20 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Starting offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Symmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Draft",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Second end position",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Extrude 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Solid",
+        "selected": true
+       },
+       {
+        "label": "Surface",
+        "selected": false
+       },
+       {
+        "label": "Thin",
+        "selected": false
+       },
+       {
+        "label": "New",
+        "selected": true
+       },
+       {
+        "label": "Add",
+        "selected": false
+       },
+       {
+        "label": "Remove",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Faces and sketch regions to extrude",
+        "kind": "query",
+        "items": [
+         "Unknown of Sketch 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Depth",
+        "kind": "number",
+        "text": "20 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Starting offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Symmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Draft",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Second end position",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 1",
+       "id": "JGC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "No features are configured Right click sketch dimensions, features, or feature parameters to configure them.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "error": "translation failed <a class=osx-import-filename href='6b3601b2122e9f9471dcfe99'>{1}</a> failed to translate."
+    },
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      2.031,
+      0.812,
+      -0.541
+     ],
+     "eye_mm": [
+      69.531,
+      -116.102,
+      77.401
+     ],
+     "width_mm": 264.388,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
+     "orthographic": true
+    },
+    "measure": null,
+    "variables": {
+     "tables": [],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [],
+       "values": [
+        [],
+        []
+       ]
+      }
+     ],
+     "insert_into_all": null,
+     "configuration_panel": true,
+     "help": null
+    },
+    "configurations": [
+     {
+      "label": "Size",
+      "kind": "list",
+      "value": "Small"
+     }
+    ]
+   },
+   "t": 277508,
+   "te": 277508,
+   "shot": "hm1228-drw-choosercfg3--t2-s06.png"
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "wait",
+    "until": "dialog"
+   },
+   "ok": true,
+   "ti": 278060,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Faces and sketch regions to extrude",
+     "dialog": "Extrude 1"
+    },
+    "dialog": {
+     "title": "Extrude 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Solid",
+       "selected": true
+      },
+      {
+       "label": "Surface",
+       "selected": false
+      },
+      {
+       "label": "Thin",
+       "selected": false
+      },
+      {
+       "label": "New",
+       "selected": true
+      },
+      {
+       "label": "Add",
+       "selected": false
+      },
+      {
+       "label": "Remove",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Faces and sketch regions to extrude",
+       "kind": "query",
+       "items": [
+        "Unknown of Sketch 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Depth",
+       "kind": "number",
+       "text": "20 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Starting offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Symmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Draft",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Second end position",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Extrude 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Solid",
+        "selected": true
+       },
+       {
+        "label": "Surface",
+        "selected": false
+       },
+       {
+        "label": "Thin",
+        "selected": false
+       },
+       {
+        "label": "New",
+        "selected": true
+       },
+       {
+        "label": "Add",
+        "selected": false
+       },
+       {
+        "label": "Remove",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Faces and sketch regions to extrude",
+        "kind": "query",
+        "items": [
+         "Unknown of Sketch 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Depth",
+        "kind": "number",
+        "text": "20 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Starting offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Symmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Draft",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Second end position",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 1",
+       "id": "JGC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "No features are configured Right click sketch dimensions, features, or feature parameters to configure them.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "error": "translation failed <a class=osx-import-filename href='6b3601cd122e9f9471dcfec1'>{1}</a> failed to translate."
+    },
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      2.031,
+      0.812,
+      -0.541
+     ],
+     "eye_mm": [
+      69.531,
+      -116.102,
+      77.401
+     ],
+     "width_mm": 264.388,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
+     "orthographic": true
+    },
+    "measure": null,
+    "variables": {
+     "tables": [],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [],
+       "values": [
+        [],
+        []
+       ]
+      }
+     ],
+     "insert_into_all": null,
+     "configuration_panel": true,
+     "help": null
+    },
+    "configurations": [
+     {
+      "label": "Size",
+      "kind": "list",
+      "value": "Small"
+     }
+    ]
+   },
+   "t": 298988,
+   "te": 298988
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 298989,
+   "state": null,
+   "quick": true,
+   "t": 299794,
+   "te": 299794
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "field": "Depth"
+    }
+   },
+   "ok": true,
+   "ti": 299794,
+   "tmove": 299943,
+   "moves": 2,
+   "mt": [
+    299943,
+    299962,
+    299978,
+    300007,
+    300036,
+    300072,
+    300189,
+    300225,
+    300349,
+    300572,
+    300599,
+    300632,
+    300748,
+    300811,
+    300853,
+    301105,
+    301146,
+    301197,
+    301264,
+    301308,
+    301457,
+    301482,
+    301536,
+    301673,
+    301756,
+    301777,
+    301810,
+    301861,
+    301890,
+    301963,
+    302101,
+    302136,
+    302397
+   ],
+   "tdown": 302397,
+   "at": [
+    358,
+    257
+   ],
+   "atExact": [
+    358,
+    257
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Depth",
+     "text": "20 mm",
+     "selection": [
+      0,
+      5
+     ],
+     "all": true,
+     "dialog": "Extrude 1"
+    },
+    "dialog": {
+     "title": "Extrude 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Solid",
+       "selected": true
+      },
+      {
+       "label": "Surface",
+       "selected": false
+      },
+      {
+       "label": "Thin",
+       "selected": false
+      },
+      {
+       "label": "New",
+       "selected": true
+      },
+      {
+       "label": "Add",
+       "selected": false
+      },
+      {
+       "label": "Remove",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Faces and sketch regions to extrude",
+       "kind": "query",
+       "items": [
+        "Unknown of Sketch 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Depth",
+       "kind": "number",
+       "text": "20 mm",
+       "focused": true,
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Starting offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Symmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Draft",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Second end position",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Extrude 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Solid",
+        "selected": true
+       },
+       {
+        "label": "Surface",
+        "selected": false
+       },
+       {
+        "label": "Thin",
+        "selected": false
+       },
+       {
+        "label": "New",
+        "selected": true
+       },
+       {
+        "label": "Add",
+        "selected": false
+       },
+       {
+        "label": "Remove",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Faces and sketch regions to extrude",
+        "kind": "query",
+        "items": [
+         "Unknown of Sketch 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Depth",
+        "kind": "number",
+        "text": "20 mm",
+        "focused": true,
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Starting offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Symmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Draft",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Second end position",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Configure"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 1",
+       "id": "JGC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "No features are configured Right click sketch dimensions, features, or feature parameters to configure them.",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "error": "translation failed <a class=osx-import-filename href='6b3601d6122e9f9471dcfed2'>{1}</a> failed to translate."
+    },
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      2.031,
+      0.812,
+      -0.541
+     ],
+     "eye_mm": [
+      69.531,
+      -116.102,
+      77.401
+     ],
+     "width_mm": 264.388,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
+     "orthographic": true
+    },
+    "measure": null,
+    "variables": {
+     "tables": [],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [],
+       "values": [
+        [],
+        []
+       ]
+      }
+     ],
+     "insert_into_all": null,
+     "configuration_panel": true,
+     "help": null
+    },
+    "configurations": [
+     {
+      "label": "Size",
+      "kind": "list",
+      "value": "Small"
+     }
+    ]
+   },
+   "t": 308425,
+   "te": 308425,
+   "shot": "hm1228-drw-choosercfg3--t2-s09.png"
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Configure"
+    }
+   },
+   "ok": true,
+   "ti": 308741,
+   "tmove": 312622,
+   "moves": 3,
+   "mt": [
+    312622,
+    312643,
+    312667,
+    312695,
+    312735,
+    312745,
+    312758,
+    313030,
+    313037,
+    313045,
+    313058,
+    313777
+   ],
+   "tdown": 313777,
+   "at": [
+    418,
+    272
+   ],
+   "atExact": [
+    418,
+    272
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Extrude 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Solid",
+       "selected": true
+      },
+      {
+       "label": "Surface",
+       "selected": false
+      },
+      {
+       "label": "Thin",
+       "selected": false
+      },
+      {
+       "label": "New",
+       "selected": true
+      },
+      {
+       "label": "Add",
+       "selected": false
+      },
+      {
+       "label": "Remove",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Faces and sketch regions to extrude",
+       "kind": "query",
+       "items": [
+        "Unknown of Sketch 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Depth",
+       "kind": "number",
+       "text": "20 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Starting offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Symmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Draft",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Second end position",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Extrude 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Solid",
+        "selected": true
+       },
+       {
+        "label": "Surface",
+        "selected": false
+       },
+       {
+        "label": "Thin",
+        "selected": false
+       },
+       {
+        "label": "New",
+        "selected": true
+       },
+       {
+        "label": "Add",
+        "selected": false
+       },
+       {
+        "label": "Remove",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Faces and sketch regions to extrude",
+        "kind": "query",
+        "items": [
+         "Unknown of Sketch 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Depth",
+        "kind": "number",
+        "text": "20 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Starting offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Symmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Draft",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Second end position",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 1",
+       "id": "JGC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": "Extrude 1 Depth added to Size \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "error": "translation failed <a class=osx-import-filename href='6b3601e1122e9f9471dcfeec'>{1}</a> failed to translate."
+    },
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      2.031,
+      0.812,
+      -0.541
+     ],
+     "eye_mm": [
+      69.531,
+      -116.102,
+      77.401
+     ],
+     "width_mm": 264.388,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
+     "orthographic": true
+    },
+    "measure": null,
+    "variables": {
+     "tables": [],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [
+        "Extrude 1 \u203a Depth"
+       ],
+       "values": [
+        [
+         "20 mm"
+        ],
+        [
+         "20 mm"
+        ]
+       ]
+      }
+     ],
+     "insert_into_all": null,
+     "configuration_panel": true,
+     "help": null
+    },
+    "configurations": [
+     {
+      "label": "Size",
+      "kind": "list",
+      "value": "Small"
+     }
+    ]
+   },
+   "t": 319786,
+   "te": 319786,
+   "shot": "hm1228-drw-choosercfg3--t2-s10.png"
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 320358,
+   "state": null,
+   "quick": true,
+   "t": 321871,
+   "te": 321871
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 321871,
+   "tmove": 325862,
+   "moves": 2,
+   "mt": [
+    325862,
+    325932,
+    326039,
+    326094,
+    326140,
+    326219,
+    326319,
+    326450,
+    326474,
+    326536,
+    326625,
+    326666,
+    326746,
+    326773,
+    326878,
+    326932,
+    326944,
+    326979,
+    327245
+   ],
+   "tdown": 327245,
+   "at": [
+    424,
+    93
+   ],
+   "atExact": [
+    424,
+    93
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "error": "translation failed <a class=osx-import-filename href='6b3601ef122e9f9471dcff1d'>{1}</a> failed to translate."
+    },
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      2.031,
+      0.812,
+      -0.541
+     ],
+     "eye_mm": [
+      70.758,
+      -118.227,
+      78.818
+     ],
+     "width_mm": 264.388,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
+     "orthographic": true
+    },
+    "measure": null,
+    "variables": {
+     "tables": [],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [
+        "Extrude 1 \u203a Depth"
+       ],
+       "values": [
+        [
+         "20 mm"
+        ],
+        [
+         "20 mm"
+        ]
+       ]
+      }
+     ],
+     "insert_into_all": null,
+     "configuration_panel": true,
+     "help": null
+    },
+    "configurations": [
+     {
+      "label": "Size",
+      "kind": "list",
+      "value": "Small"
+     }
+    ]
+   },
+   "t": 333824,
+   "te": 333824,
+   "shot": "hm1228-drw-choosercfg3--t2-s12.png"
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 334236,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "error": "translation failed <a class=osx-import-filename href='6b360204122e9f9471dcff6d'>{1}</a> failed to translate."
+    },
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      2.031,
+      0.812,
+      -0.541
+     ],
+     "eye_mm": [
+      70.758,
+      -118.227,
+      78.818
+     ],
+     "width_mm": 264.388,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
+     "orthographic": true
+    },
+    "measure": null,
+    "variables": {
+     "tables": [],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [
+        "Extrude 1 \u203a Depth"
+       ],
+       "values": [
+        [
+         "20 mm"
+        ],
+        [
+         "20 mm"
+        ]
+       ]
+      }
+     ],
+     "insert_into_all": null,
+     "configuration_panel": true,
+     "help": null
+    },
+    "configurations": [
+     {
+      "label": "Size",
+      "kind": "list",
+      "value": "Small"
+     }
+    ]
+   },
+   "t": 354512,
+   "te": 354512
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 354513,
+   "state": null,
+   "quick": true,
+   "t": 356018,
+   "te": 356018
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "click",
+    "on": {
+     "config_cell": "Large:Depth"
+    }
+   },
+   "ok": true,
+   "ti": 356018,
+   "tmove": 356081,
+   "moves": 2,
+   "mt": [
+    356081,
+    356093,
+    356108,
+    356125,
+    356143,
+    356159,
+    356174,
+    356191,
+    356207,
+    356224,
+    356241,
+    356257,
+    356289,
+    356315,
+    356345,
+    356368,
+    356379,
+    356402,
+    356416,
+    356428,
+    356448,
+    356461,
+    356482,
+    356496,
+    356507,
+    356527,
+    356540,
+    356558,
+    356574,
+    356591,
+    356607,
+    356624,
+    356640,
+    356657,
+    356673,
+    356691,
+    356708,
+    356725,
+    356743,
+    356764,
+    356774,
+    356791,
+    356811,
+    356827,
+    356845,
+    356857,
+    356877,
+    356893,
+    356910,
+    356924,
+    356941,
+    356966,
+    356985,
+    356996,
+    357012,
+    357031,
+    357046,
+    357064,
+    357076,
+    357091,
+    357113,
+    357135,
+    357144,
+    357159,
+    357175,
+    357191,
+    357208,
+    357225,
+    357241,
+    357262,
+    357280,
+    357294,
+    357310,
+    357327,
+    357342,
+    357358,
+    357376,
+    357394,
+    357408,
+    357425,
+    357467,
+    357494,
+    357518,
+    357546,
+    357560,
+    357654,
+    357668,
+    357716,
+    357835,
+    357905,
+    357920,
+    357952,
+    357977,
+    357994,
+    358022,
+    358194,
+    358213,
+    358257,
+    358291,
+    358349,
+    358396,
+    358409,
+    358940
+   ],
+   "tdown": 358939,
+   "at": [
+    1418,
+    305
+   ],
+   "atExact": [
+    1418,
+    305
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "error": "translation failed <a class=osx-import-filename href='6b36020e122e9f9471dcff79'>{1}</a> failed to translate."
+    },
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      2.031,
+      0.812,
+      -0.541
+     ],
+     "eye_mm": [
+      70.758,
+      -118.227,
+      78.818
+     ],
+     "width_mm": 264.388,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
+     "orthographic": true
+    },
+    "measure": null,
+    "variables": {
+     "tables": [],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [
+        "Extrude 1 \u203a Depth"
+       ],
+       "values": [
+        [
+         "20 mm"
+        ],
+        [
+         "20 mm"
+        ]
+       ]
+      }
+     ],
+     "insert_into_all": null,
+     "configuration_panel": true,
+     "help": null
+    },
+    "configurations": [
+     {
+      "label": "Size",
+      "kind": "list",
+      "value": "Small"
+     }
+    ]
+   },
+   "t": 364829,
+   "te": 364829,
+   "shot": "hm1228-drw-choosercfg3--t2-s15.png"
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "key",
+    "key": "mod+a"
+   },
+   "ok": true,
+   "ti": 365346,
+   "pointer": {
+    "at": [
+     1418,
+     305
+    ],
+    "hover": [
+     "F42mkfVU7K6oaHI_0"
+    ],
+    "element": "div.os-td.os-padded-table-cell"
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "error": "translation failed <a class=osx-import-filename href='6b360215122e9f9471dcff8b'>{1}</a> failed to translate."
+    },
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      2.031,
+      0.812,
+      -0.541
+     ],
+     "eye_mm": [
+      70.758,
+      -118.227,
+      78.818
+     ],
+     "width_mm": 264.388,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
+     "orthographic": true
+    },
+    "measure": null,
+    "variables": {
+     "tables": [],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [
+        "Extrude 1 \u203a Depth"
+       ],
+       "values": [
+        [
+         "20 mm"
+        ],
+        [
+         "20 mm"
+        ]
+       ]
+      }
+     ],
+     "insert_into_all": null,
+     "configuration_panel": true,
+     "help": null
+    },
+    "configurations": [
+     {
+      "label": "Size",
+      "kind": "list",
+      "value": "Small"
+     }
+    ]
+   },
+   "t": 371220,
+   "te": 371220,
+   "shot": "hm1228-drw-choosercfg3--t2-s16.png"
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "type",
+    "text": "80 mm"
+   },
+   "ok": true,
+   "ti": 371626,
+   "tdown": 371626,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "80 mm",
+     "selection": [
+      5,
+      5
+     ],
+     "all": false
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "autocomplete",
+     "rows": [
+      "mm",
+      "max(",
+      "min("
+     ],
+     "detail": [
+      "mm",
+      "max( x , y )",
+      "min( x , y )"
+     ],
+     "highlighted": 0
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "error": "translation failed <a class=osx-import-filename href='6b36021c122e9f9471dcff92'>{1}</a> failed to translate."
+    },
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      2.031,
+      0.812,
+      -0.541
+     ],
+     "eye_mm": [
+      70.758,
+      -118.227,
+      78.818
+     ],
+     "width_mm": 264.388,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
+     "orthographic": true
+    },
+    "measure": null,
+    "variables": {
+     "tables": [],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [
+        "Extrude 1 \u203a Depth"
+       ],
+       "values": [
+        [
+         "20 mm"
+        ],
+        [
+         "80 mm"
+        ]
+       ]
+      }
+     ],
+     "insert_into_all": null,
+     "configuration_panel": true,
+     "help": null
+    },
+    "configurations": [
+     {
+      "label": "Size",
+      "kind": "list",
+      "value": "Small"
+     }
+    ]
+   },
+   "t": 378207,
+   "te": 378207,
+   "shot": "hm1228-drw-choosercfg3--t2-s17.png"
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "key",
+    "key": "Enter"
+   },
+   "ok": true,
+   "ti": 378784,
+   "pointer": {
+    "at": [
+     1418,
+     305
+    ],
+    "hover": [
+     "F42mkfVU7K6oaHI_0"
+    ],
+    "element": "input.os-param-number.dropdown-source"
+   },
+   "tdown": 378791,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "error": "translation failed <a class=osx-import-filename href='6b360223122e9f9471dcff9c'>{1}</a> failed to translate."
+    },
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      2.031,
+      0.812,
+      -0.541
+     ],
+     "eye_mm": [
+      70.758,
+      -118.227,
+      78.818
+     ],
+     "width_mm": 264.388,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
+     "orthographic": true
+    },
+    "measure": null,
+    "variables": {
+     "tables": [],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [
+        "Extrude 1 \u203a Depth"
+       ],
+       "values": [
+        [
+         "20 mm"
+        ],
+        [
+         "80 mm"
+        ]
+       ]
+      }
+     ],
+     "insert_into_all": null,
+     "configuration_panel": true,
+     "help": null
+    },
+    "configurations": [
+     {
+      "label": "Size",
+      "kind": "list",
+      "value": "Small"
+     }
+    ]
+   },
+   "t": 385096,
+   "te": 385096,
+   "shot": "hm1228-drw-choosercfg3--t2-s18.png"
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 385588,
+   "state": null,
+   "quick": true,
+   "t": 388103,
+   "te": 388103
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "shot",
+    "name": "depth-cell"
+   },
+   "ok": true,
+   "ti": 388103,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-choosercfg3--t2-depth-cell.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "error": "translation failed <a class=osx-import-filename href='6b36022c122e9f9471dcffff'>{1}</a> failed to translate."
+    },
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      2.031,
+      0.812,
+      -0.541
+     ],
+     "eye_mm": [
+      70.758,
+      -118.227,
+      78.818
+     ],
+     "width_mm": 264.388,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
+     "orthographic": true
+    },
+    "measure": null,
+    "variables": {
+     "tables": [],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [
+        "Extrude 1 \u203a Depth"
+       ],
+       "values": [
+        [
+         "20 mm"
+        ],
+        [
+         "80 mm"
+        ]
+       ]
+      }
+     ],
+     "insert_into_all": null,
+     "configuration_panel": true,
+     "help": null
+    },
+    "configurations": [
+     {
+      "label": "Size",
+      "kind": "list",
+      "value": "Small"
+     }
+    ]
+   },
+   "t": 394391,
+   "te": 394391
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "feature": "Extrude 2"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 394392,
+   "tmove": 394829,
+   "moves": 2,
+   "mt": [
+    394829,
+    394853,
+    394867,
+    394879,
+    394894,
+    394906,
+    394925,
+    394940,
+    394978,
+    395101,
+    395179,
+    395230,
+    395276,
+    395369,
+    395387,
+    395414,
+    395425,
+    395462,
+    395531,
+    395648,
+    395692,
+    395739,
+    395789,
+    395822,
+    395834,
+    395845,
+    395855,
+    395874,
+    395891,
+    395906,
+    395923,
+    395943,
+    395960,
+    395974,
+    395991,
+    396006,
+    396023,
+    396039,
+    396062,
+    396075,
+    396089,
+    396107,
+    396126,
+    396141,
+    396157,
+    396173,
+    396191,
+    396210,
+    396225,
+    396245,
+    396256,
+    396274,
+    396294,
+    396311,
+    396326,
+    396341,
+    396356,
+    396380,
+    396392,
+    396407,
+    396424,
+    396441,
+    396459,
+    396473,
+    396489,
+    396509,
+    396523,
+    396540,
+    396556,
+    396574,
+    396591,
+    396607,
+    396623,
+    396640,
+    396656,
+    396675,
+    396689,
+    396706,
+    396724,
+    396741,
+    396758,
+    396775,
+    396790,
+    396809,
+    396823,
+    396844,
+    396864,
+    396882,
+    396896,
+    396907,
+    396925,
+    396942,
+    396959,
+    396977,
+    396997,
+    397019,
+    397035,
+    397048,
+    397064,
+    397075,
+    397097,
+    397110,
+    397124,
+    397140,
+    397157,
+    397174,
+    397196,
+    397208,
+    397228,
+    397241,
+    397261,
+    397284,
+    397307,
+    397332,
+    397347,
+    397365,
+    397378,
+    397393,
+    397434,
+    397489,
+    397607,
+    397725,
+    397797,
+    398001,
+    398104,
+    398123,
+    398193,
+    398249,
+    398267,
+    398400,
+    398584,
+    398594,
+    398631,
+    398645,
+    398659,
+    398676,
+    398944
+   ],
+   "tdown": 398944,
+   "at": [
+    70,
+    446
+   ],
+   "atExact": [
+    70,
+    446
+   ],
+   "state": null,
+   "quick": true,
+   "t": 399226,
+   "te": 399226
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 399226,
+   "state": null,
+   "quick": true,
+   "t": 400036,
+   "te": 400036
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Configure suppression"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 400036,
+   "tmove": 404058,
+   "moves": 3,
+   "mt": [
+    404058,
+    404074,
+    404084,
+    404106,
+    404124,
+    404233,
+    404245,
+    404262,
+    404337,
+    404356,
+    404404,
+    404433,
+    404466,
+    404486,
+    404505,
+    404570,
+    404594,
+    404607,
+    404672,
+    404692,
+    404708,
+    404775,
+    405055,
+    405070,
+    405084,
+    405102,
+    405824
+   ],
+   "tdown": 405824,
+   "at": [
+    177,
+    627
+   ],
+   "atExact": [
+    177,
+    627
+   ],
+   "state": null,
+   "quick": true,
+   "t": 406015,
+   "te": 406015
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 406015,
+   "state": null,
+   "quick": true,
+   "t": 408020,
+   "te": 408020
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "click",
+    "on": {
+     "config_cell": "Large:Extrude 2"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 408020,
+   "tmove": 408099,
+   "moves": 2,
+   "mt": [
+    408099,
+    408115,
+    408124,
+    408138,
+    408155,
+    408172,
+    408187,
+    408214,
+    408234,
+    408243,
+    408255,
+    408272,
+    408288,
+    408316,
+    408332,
+    408340,
+    408355,
+    408374,
+    408388,
+    408405,
+    408442,
+    408456,
+    408464,
+    408492,
+    408501,
+    408510,
+    408522,
+    408549,
+    408570,
+    408587,
+    408596,
+    408606,
+    408622,
+    408639,
+    408656,
+    408672,
+    408689,
+    408705,
+    408729,
+    408740,
+    408757,
+    408773,
+    408789,
+    408806,
+    408823,
+    408881,
+    408896,
+    408907,
+    408924,
+    408942,
+    408955,
+    408972,
+    408988,
+    409012,
+    409031,
+    409044,
+    409056,
+    409076,
+    409089,
+    409106,
+    409127,
+    409140,
+    409158,
+    409174,
+    409190,
+    409210,
+    409226,
+    409246,
+    409260,
+    409274,
+    409299,
+    409316,
+    409333,
+    409344,
+    409368,
+    409387,
+    409397,
+    409414,
+    409433,
+    409443,
+    409456,
+    409477,
+    409492,
+    409509,
+    409532,
+    409543,
+    409560,
+    409574,
+    409593,
+    409609,
+    409639,
+    409651,
+    409667,
+    409683,
+    409699,
+    409714,
+    409731,
+    409746,
+    409758,
+    409778,
+    409794,
+    409806,
+    409828,
+    409845,
+    409864,
+    409894,
+    409939,
+    409970,
+    409983,
+    409994,
+    410006,
+    410027,
+    410043,
+    410060,
+    410075,
+    410108,
+    410139,
+    410172,
+    410185,
+    410197,
+    410207,
+    410224,
+    410257,
+    410285,
+    410300,
+    410321,
+    410331,
+    410345,
+    410365,
+    410381,
+    410412,
+    410424,
+    410444,
+    410505,
+    410577,
+    410674,
+    410825,
+    411170
+   ],
+   "tdown": 411170,
+   "at": [
+    1501,
+    304
+   ],
+   "atExact": [
+    1501,
+    304
+   ],
+   "state": null,
+   "quick": true,
+   "t": 411398,
+   "te": 411398
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 411398,
+   "state": null,
+   "quick": true,
+   "t": 413914,
+   "te": 413914
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "shot",
+    "name": "cell"
+   },
+   "ok": true,
+   "ti": 413914,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-choosercfg3--t2-cell.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Extrude 2"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2"
+    ],
+    "partsHeading": "Parts (2)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "error": "translation failed <a class=osx-import-filename href='6b360246122e9f9471dd0055'>{1}</a> failed to translate."
+    },
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      2.031,
+      0.812,
+      -0.541
+     ],
+     "eye_mm": [
+      70.758,
+      -118.227,
+      78.818
+     ],
+     "width_mm": 264.388,
+     "height_mm": 245.286,
+     "mmPerPixel": 0.276847,
+     "orthographic": true
+    },
+    "measure": null,
+    "variables": {
+     "tables": [],
+     "configuration": [
+      {
+       "name": "Size",
+       "kind": "list",
+       "default": "Small",
+       "shown": "Small",
+       "rows": [
+        "Small",
+        "Large"
+       ],
+       "columns": [
+        "Extrude 1 \u203a Depth",
+        "Extrude 2 \u203a Unsuppressed"
+       ],
+       "values": [
+        [
+         "20 mm",
+         true
+        ],
+        [
+         "80 mm",
+         false
+        ]
+       ]
+      }
+     ],
+     "insert_into_all": null,
+     "configuration_panel": true,
+     "help": null
+    },
+    "configurations": [
+     {
+      "label": "Size",
+      "kind": "list",
+      "value": "Small"
+     }
+    ]
+   },
+   "t": 420082,
+   "te": 420082
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwback.js",
+    "label": "back",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 420082,
+   "tdown": 420092,
+   "tmove": 420092,
+   "moves": 1,
+   "mt": [
+    420092,
+    420131,
+    420162,
+    420215,
+    420340,
+    420359,
+    420390,
+    420410,
+    420426,
+    420440,
+    420460,
+    420482,
+    420497,
+    420510,
+    420524,
+    420542,
+    420560,
+    420584,
+    420597,
+    420611,
+    420624,
+    420647,
+    420663,
+    420678,
+    420689,
+    420711,
+    420722,
+    420738,
+    420759,
+    420775,
+    420791,
+    420812,
+    420828,
+    420844,
+    420858,
+    420873,
+    420890,
+    420910,
+    420926,
+    420944,
+    420958,
+    420977,
+    420990,
+    421006,
+    421025,
+    421039,
+    421058,
+    421072,
+    421088,
+    421105,
+    421123,
+    421148,
+    421160,
+    421172,
+    421188,
+    421207,
+    421222,
+    421238,
+    421256,
+    421272,
+    421294,
+    421309,
+    421323,
+    421341,
+    421355,
+    421374,
+    421405,
+    421429,
+    421441,
+    421455,
+    421476,
+    421502
+   ],
+   "js": {
+    "p": [
+     1743.9921875,
+     975.5
+    ],
+    "url": "432f7dd63f733d6561c85c21"
+   },
+   "state": null,
+   "quick": true,
+   "t": 427295,
+   "te": 427295
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/drwreload.js",
+    "label": "reload",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 427295,
+   "js": {
+    "ok": 0,
+    "ms": 128389,
+    "url": "432f7dd63f733d6561c85c21"
+   },
+   "state": null,
+   "quick": true,
+   "t": 559909,
+   "te": 559909
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Insert view"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 559909,
+   "tmove": 560176,
+   "moves": 2,
+   "mt": [
+    560176,
+    560208,
+    560239,
+    560279,
+    560294,
+    560321,
+    560498,
+    560609,
+    560755,
+    560791,
+    560883,
+    560987,
+    561133,
+    561202,
+    561483,
+    561665,
+    561830,
+    561970,
+    562079,
+    562279,
+    562425,
+    562524,
+    562617,
+    562861,
+    562953,
+    563057,
+    563072,
+    563143,
+    563500,
+    563569,
+    563669,
+    563793,
+    564059,
+    564396,
+    564580,
+    564939,
+    565085,
+    565341,
+    565449,
+    565614,
+    565749,
+    565840,
+    565934,
+    566047,
+    566150,
+    566255,
+    566341,
+    566451,
+    566547,
+    566628,
+    566978,
+    567012,
+    567060,
+    567361,
+    567388,
+    567441,
+    567461,
+    567530,
+    567614,
+    567662,
+    567730,
+    567880,
+    567920,
+    568265,
+    568293,
+    568384,
+    568443,
+    568531,
+    568610,
+    568758,
+    568898,
+    568979,
+    569059,
+    569268,
+    569285,
+    569311,
+    569396,
+    569478,
+    569559,
+    569622,
+    569725,
+    569935,
+    569974,
+    570033,
+    570103,
+    570323,
+    570368,
+    570442,
+    570570,
+    570650,
+    570754,
+    570842,
+    570957,
+    571078,
+    571271,
+    571370,
+    571561,
+    571694,
+    571877,
+    571998,
+    572130,
+    572257,
+    572442,
+    572587,
+    572679,
+    572763,
+    573030,
+    573101,
+    573181,
+    573257,
+    573559,
+    573591,
+    573670,
+    573719,
+    573807,
+    573860,
+    574007,
+    574116,
+    574245,
+    574400,
+    574575,
+    574695,
+    574863,
+    575024,
+    575122,
+    575214,
+    575303,
+    575360,
+    575437,
+    575550,
+    575633,
+    575929,
+    576006,
+    576298,
+    576396,
+    576422,
+    576537,
+    576584,
+    576670,
+    576761,
+    576992,
+    577104,
+    577188,
+    577259,
+    577308,
+    577357,
+    577445,
+    577618,
+    577637,
+    577703,
+    577736,
+    577949,
+    578056,
+    578148,
+    578304,
+    578400,
+    578536,
+    578597,
+    578674,
+    578911,
+    578938,
+    578954,
+    578986,
+    579020,
+    579051,
+    579125,
+    579158,
+    579213,
+    579252,
+    579280,
+    579322,
+    579354,
+    579423,
+    579477,
+    579549,
+    579768,
+    580004,
+    580025,
+    580084,
+    580207,
+    580295,
+    580561
+   ],
+   "tdown": 580561,
+   "at": [
+    187,
+    59
+   ],
+   "atExact": [
+    187,
+    59
+   ],
+   "state": null,
+   "quick": true,
+   "t": 580636,
+   "te": 580636
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 580636,
+   "state": null,
+   "quick": true,
+   "t": 582149,
+   "te": 582149
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Insert"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 582149,
+   "tmove": 582390,
+   "moves": 2,
+   "mt": [
+    582390,
+    582413,
+    582468,
+    582486,
+    582507,
+    582528,
+    582538,
+    582555,
+    582569,
+    582587,
+    582603,
+    582870
+   ],
+   "tdown": 582870,
+   "at": [
+    97,
+    121
+   ],
+   "atExact": [
+    97,
+    121
+   ],
+   "state": null,
+   "quick": true,
+   "t": 582999,
+   "te": 582999
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 582999,
+   "state": null,
+   "quick": true,
+   "t": 585503,
+   "te": 585503
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "click",
+    "on": {
+     "list_row": "Part Studio 1"
+    },
+    "quick": true
+   },
+   "ok": true,
+   "ti": 585504,
+   "via": "live's row for the start's Part Studio: \"start config-blocks Copy 1\" (the start is a copy)",
+   "tmove": 585671,
+   "moves": 2,
+   "mt": [
+    585671,
+    585683,
+    585738,
+    585763,
+    585787,
+    585837,
+    585886,
+    585944,
+    586037,
+    586073,
+    586128,
+    586164,
+    586182,
+    586200,
+    586222,
+    586274,
+    586304,
+    586315,
+    586336,
+    586352,
+    586371,
+    586385,
+    586406,
+    586419,
+    586438,
+    586600,
+    586675,
+    586899,
+    586934,
+    587071,
+    587221,
+    587370,
+    587558,
+    587591,
+    587649,
+    587678,
+    587704,
+    587715,
+    587774,
+    587791,
+    587811,
+    587884,
+    587915,
+    587934,
+    587990,
+    588036,
+    588062,
+    588335
+   ],
+   "tdown": 588335,
+   "at": [
+    408,
+    462
+   ],
+   "atExact": [
+    408,
+    462
+   ],
+   "state": null,
+   "quick": true,
+   "t": 588547,
+   "te": 588547
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 588547,
+   "state": null,
+   "quick": true,
+   "t": 591064,
+   "te": 591064
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/chthumb.js",
+    "label": "small-pics",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 591064,
+   "js": [
+    [
+     "Part 1",
+     404,
+     518,
+     [
+      "IMG",
+      "f0a4ce7476751776dfee9e6d&rejectEmpty=true&did=060c0461ca301a2c112f155e",
+      70,
+      "2118819218/1276"
+     ]
+    ],
+    [
+     "Part 2",
+     404,
+     559,
+     [
+      "IMG",
+      "f0a4ce7476751776dfee9e6d&rejectEmpty=true&did=060c0461ca301a2c112f155e",
+      70,
+      "3920901539/1156"
+     ]
+    ]
+   ],
+   "state": null,
+   "quick": true,
+   "t": 591136,
+   "te": 591136
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "shot",
+    "name": "small"
+   },
+   "ok": true,
+   "ti": 591137,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-choosercfg3--t2-small.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": null
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Current document",
+       "selected": true
+      },
+      {
+       "label": "Other documents",
+       "selected": false
+      },
+      {
+       "label": "Part Studios",
+       "selected": true
+      },
+      {
+       "label": "Assemblies",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Search parts or sketches",
+       "kind": "string",
+       "text": ""
+      },
+      {
+       "label": "audit 1943 parts",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "audit 1990",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "block 1995",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "frames 1989 c1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "frames 1989 c2",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "frames 1989 c3",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "frames 1989 c4",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "frames 1989 c5",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "hole 1987 A",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "live2 2233 case 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "live2 2233 case 2",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "live2 2233 case 3",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "live2 2233 case r6",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "live2 2233 case r10",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "live2 2233 case r50",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "Part Studio 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "q flat ops",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "Sketch audit 1969",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start apart-k",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start apart-l",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start apart-m",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start apart-o",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block Copy 2",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block Copy 3",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block Copy 4",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block Copy 5",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block Copy 6",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block-boss",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block-broken",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block-cutline",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block-fillet",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start boss-block",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start bracket",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start chamfer-fillet-block-drawing",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start config-blocks",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start config-blocks Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "Part 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": true
+      },
+      {
+       "label": "Part 2",
+       "kind": "boolean",
+       "checked": false,
+       "child": true
+      },
+      {
+       "label": "start curves",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start curves Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start curves-fillet",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start cylinder-drawing",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start cylinder-drawing Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start empty Copy 2",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start empty Copy 4",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start flist6",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start frame-drawing",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start frame-l",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start hole-gap-plates",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start hole-plate",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start hole-plate Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start hole-sizes-apart",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start hole-sketch",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start hole-types-plate",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start maker-plate",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start maker-plate Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start measure-matrix",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start measure-matrix Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start measure-matrix Copy 2",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start measure-matrix Copy 3",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start measure-ties",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start overlap",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start pin",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start pin-block",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start pin-block-holes",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start plate",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start plate (ui)",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start plate-bend",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start ridge",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start slot-plate",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start sm-box",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start spline-fillet-asm",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start split-sheets",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start split-sheets2",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start surfaces",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start surfaces Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start two-blocks",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start two-blocks-disc",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start up-to-next",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start vars",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start wrap-cylinder",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "uip-blend-block",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      }
+     ],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "_OSDRAWINGVIEW",
+      "title": "Select a part or assembly",
+      "text": "Select a part or assembly / Current document / Other documents / noshape ui parity lane4-1115 / live2 L4 1224 / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start apart-k / start apart-l / start apar",
+      "inputs": [
+       {
+        "placeholder": "Search parts or sketches",
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": ""
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Insert view",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    },
+    "variables": {
+     "tables": [],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
+    "configurations": null
+   },
+   "t": 612913,
+   "te": 612913
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/b42/js/asmopen.js",
+    "label": "open-large",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 612914,
+   "tdown": 612981,
+   "tmove": 612981,
+   "moves": 1,
+   "mt": [
+    612981,
+    612998,
+    613038,
+    613119,
+    613277
+   ],
+   "js": {
+    "p": [
+     448,
+     492,
+     "Small"
+    ],
+    "opts": [
+     "Small",
+     "Large"
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 614441,
+   "te": 614441
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/cfgwatch.js",
+    "label": "to-large",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 614442,
+   "tdown": 614869,
+   "tmove": 614869,
+   "moves": 1,
+   "mt": [
+    614869,
+    614902,
+    614935,
+    615020,
+    615196,
+    615241
+   ],
+   "js": {
+    "clickAt": "about 400 ms",
+    "changes": 3,
+    "L": [
+     [
+      58,
+      "{\"rows\":[\"Part Studio 1|1.00|rgb(51, 51, 51)|\",\"Part 1|1.00|rgb(51, 51, 51)|\",\"Part 2|1.00|rgb(51, 51, 51)|\"],\"spin\":[]}"
+     ],
+     [
+      1215,
+      "{\"rows\":[\"Part Studio 1|1.00|rgb(51, 51, 51)|\"],\"spin\":[\"os-spinner-medium os-spinner-spinning\"]}"
+     ],
+     [
+      2279,
+      "{\"rows\":[\"Part Studio 1|1.00|rgb(51, 51, 51)|\",\"Part 1|1.00|rgb(51, 51, 51)|\"],\"spin\":[]}"
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 624586,
+   "te": 624586
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/chthumb.js",
+    "label": "large-pics",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 624586,
+   "js": [
+    [
+     "Part 1",
+     404,
+     518,
+     [
+      "IMG",
+      "f0a4ce7476751776dfee9e6d&rejectEmpty=true&did=060c0461ca301a2c112f155e",
+      70,
+      "626415123/741"
+     ]
+    ]
+   ],
+   "state": null,
+   "quick": true,
+   "t": 624712,
+   "te": 624712
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "shot",
+    "name": "large"
+   },
+   "ok": true,
+   "ti": 624712,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-choosercfg3--t2-large.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Size",
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Current document",
+       "selected": true
+      },
+      {
+       "label": "Other documents",
+       "selected": false
+      },
+      {
+       "label": "Part Studios",
+       "selected": true
+      },
+      {
+       "label": "Assemblies",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Search parts or sketches",
+       "kind": "string",
+       "text": ""
+      },
+      {
+       "label": "audit 1943 parts",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "audit 1990",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "block 1995",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "frames 1989 c1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "frames 1989 c2",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "frames 1989 c3",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "frames 1989 c4",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "frames 1989 c5",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "hole 1987 A",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "live2 2233 case 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "live2 2233 case 2",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "live2 2233 case 3",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "live2 2233 case r6",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "live2 2233 case r10",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "live2 2233 case r50",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "Part Studio 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "q flat ops",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "Sketch audit 1969",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start apart-k",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start apart-l",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start apart-m",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start apart-o",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block Copy 2",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block Copy 3",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block Copy 4",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block Copy 5",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block Copy 6",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block-boss",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block-broken",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block-cutline",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block-fillet",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start boss-block",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start bracket",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start chamfer-fillet-block-drawing",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start config-blocks",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start config-blocks Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "Part 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": true
+      },
+      {
+       "label": "start curves",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start curves Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start curves-fillet",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start cylinder-drawing",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start cylinder-drawing Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start empty Copy 2",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start empty Copy 4",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start flist6",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start frame-drawing",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start frame-l",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start hole-gap-plates",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start hole-plate",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start hole-plate Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start hole-sizes-apart",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start hole-sketch",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start hole-types-plate",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start maker-plate",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start maker-plate Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start measure-matrix",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start measure-matrix Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start measure-matrix Copy 2",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start measure-matrix Copy 3",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start measure-ties",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start overlap",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start pin",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start pin-block",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start pin-block-holes",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start plate",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start plate (ui)",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start plate-bend",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start ridge",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start slot-plate",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start sm-box",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start spline-fillet-asm",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start split-sheets",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start split-sheets2",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start surfaces",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start surfaces Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start two-blocks",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start two-blocks-disc",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start up-to-next",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start vars",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start wrap-cylinder",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "uip-blend-block",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      }
+     ],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "_OSDRAWINGVIEW",
+      "title": "Select a part or assembly",
+      "text": "Select a part or assembly / Current document / Other documents / noshape ui parity lane4-1115 / live2 L4 1224 / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start apart-k / start apart-l / start apar",
+      "inputs": [
+       {
+        "placeholder": "Search parts or sketches",
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": ""
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Insert view",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    },
+    "variables": {
+     "tables": [],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
+    "configurations": null
+   },
+   "t": 640155,
+   "te": 640155
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/b42/js/asmopen.js",
+    "label": "open-small",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 640155,
+   "tdown": 640218,
+   "tmove": 640218,
+   "moves": 1,
+   "mt": [
+    640218,
+    640244,
+    640278,
+    640361,
+    640399,
+    640559
+   ],
+   "js": {
+    "p": [
+     448,
+     492,
+     "Large"
+    ],
+    "opts": [
+     "Small",
+     "Large"
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 641713,
+   "te": 641713
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/cfgwatchs.js",
+    "label": "to-small",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 641713,
+   "tdown": 642146,
+   "tmove": 642146,
+   "moves": 1,
+   "mt": [
+    642146,
+    642183,
+    642229,
+    642315
+   ],
+   "js": {
+    "clickAt": "about 400 ms",
+    "changes": 3,
+    "L": [
+     [
+      58,
+      "{\"rows\":[\"Part Studio 1|1.00|rgb(51, 51, 51)|\",\"Part 1|1.00|rgb(51, 51, 51)|\"],\"spin\":[]}"
+     ],
+     [
+      919,
+      "{\"rows\":[\"Part Studio 1|1.00|rgb(51, 51, 51)|\"],\"spin\":[\"os-spinner-medium os-spinner-spinning\"]}"
+     ],
+     [
+      1193,
+      "{\"rows\":[\"Part Studio 1|1.00|rgb(51, 51, 51)|\",\"Part 1|1.00|rgb(51, 51, 51)|\",\"Part 2|1.00|rgb(51, 51, 51)|\"],\"spin\":[]}"
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 651442,
+   "te": 651442
+  },
+  {
+   "step": 44,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/chthumb.js",
+    "label": "small-again-pics",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 651442,
+   "js": [
+    [
+     "Part 1",
+     404,
+     518,
+     [
+      "IMG",
+      "f0a4ce7476751776dfee9e6d&rejectEmpty=true&did=060c0461ca301a2c112f155e",
+      70,
+      "2118819218/1276"
+     ]
+    ],
+    [
+     "Part 2",
+     404,
+     559,
+     [
+      "IMG",
+      "f0a4ce7476751776dfee9e6d&rejectEmpty=true&did=060c0461ca301a2c112f155e",
+      70,
+      "3920901539/1156"
+     ]
+    ],
+    [
+     "Part 1",
+     433,
+     479,
+     null
+    ]
+   ],
+   "state": null,
+   "quick": true,
+   "t": 651522,
+   "te": 651522
+  },
+  {
+   "step": 45,
+   "do": {
+    "do": "shot",
+    "name": "small-again"
+   },
+   "ok": true,
+   "ti": 651523,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-choosercfg3--t2-small-again.png",
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Size",
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Current document",
+       "selected": true
+      },
+      {
+       "label": "Other documents",
+       "selected": false
+      },
+      {
+       "label": "Part Studios",
+       "selected": true
+      },
+      {
+       "label": "Assemblies",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Search parts or sketches",
+       "kind": "string",
+       "text": ""
+      },
+      {
+       "label": "audit 1943 parts",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "audit 1990",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "block 1995",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "frames 1989 c1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "frames 1989 c2",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "frames 1989 c3",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "frames 1989 c4",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "frames 1989 c5",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "hole 1987 A",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "live2 2233 case 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "live2 2233 case 2",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "live2 2233 case 3",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "live2 2233 case r6",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "live2 2233 case r10",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "live2 2233 case r50",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "Part Studio 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "q flat ops",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "Sketch audit 1969",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start apart-k",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start apart-l",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start apart-m",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start apart-o",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block Copy 2",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block Copy 3",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block Copy 4",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block Copy 5",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block Copy 6",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block-boss",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block-broken",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block-cutline",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start block-fillet",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start boss-block",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start bracket",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start chamfer-fillet-block-drawing",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start config-blocks",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start config-blocks Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "Part 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": true
+      },
+      {
+       "label": "Part 2",
+       "kind": "boolean",
+       "checked": false,
+       "child": true
+      },
+      {
+       "label": "start curves",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start curves Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start curves-fillet",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start cylinder-drawing",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start cylinder-drawing Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start empty Copy 2",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start empty Copy 4",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start flist6",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start frame-drawing",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start frame-l",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start hole-gap-plates",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start hole-plate",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start hole-plate Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start hole-sizes-apart",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start hole-sketch",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start hole-types-plate",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start maker-plate",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start maker-plate Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start measure-matrix",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start measure-matrix Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start measure-matrix Copy 2",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start measure-matrix Copy 3",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start measure-ties",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start overlap",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start pin",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start pin-block",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start pin-block-holes",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start plate",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start plate (ui)",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start plate-bend",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start ridge",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start slot-plate",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start sm-box",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start spline-fillet-asm",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start split-sheets",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start split-sheets2",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start surfaces",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start surfaces Copy 1",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start two-blocks",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start two-blocks-disc",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start up-to-next",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start vars",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "start wrap-cylinder",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      },
+      {
+       "label": "uip-blend-block",
+       "kind": "boolean",
+       "checked": false,
+       "child": false
+      }
+     ],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "_OSDRAWINGVIEW",
+      "title": "Select a part or assembly",
+      "text": "Select a part or assembly / Current document / Other documents / noshape ui parity lane4-1115 / live2 L4 1224 / Part Studios / Assemblies / audit 1943 parts / audit 1990 / block 1995 / frames 1989 c1 / frames 1989 c2 / frames 1989 c3 / frames 1989 c4 / frames 1989 c5 / hole 1987 A / live2 2233 case 1 / live2 2233 case 2 / live2 2233 case 3 / live2 2233 case r6 / live2 2233 case r10 / live2 2233 case r50 / Part Studio 1 / q flat ops / Sketch audit 1969 / start apart-k / start apart-l / start apar",
+      "inputs": [
+       {
+        "placeholder": "Search parts or sketches",
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": ""
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": "Insert view",
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    },
+    "variables": {
+     "tables": [],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
+    "configurations": null
+   },
+   "t": 668026,
+   "te": 668026
+  },
+  {
+   "step": 46,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 668027,
+   "tdown": 668027,
+   "state": null,
+   "quick": true,
+   "t": 669644,
+   "te": 669644
+  },
+  {
+   "step": 47,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 669644,
+   "state": null,
+   "quick": true,
+   "t": 670352,
+   "te": 670352
+  },
+  {
+   "step": 48,
+   "do": {
+    "do": "key",
+    "key": "Escape",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 670353,
+   "tdown": 670353,
+   "state": null,
+   "quick": true,
+   "t": 671872,
+   "te": 671872
+  },
+  {
+   "step": 49,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 671872,
+   "state": null,
+   "quick": true,
+   "t": 672584,
+   "te": 672584
+  },
+  {
+   "step": 50,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/dlgclose.js",
+    "label": "close",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 672584,
+   "js": {
+    "was": [],
+    "hit": [],
+    "left": []
+   },
+   "state": null,
+   "quick": true,
+   "t": 674107,
+   "te": 674107
+  },
+  {
+   "step": 51,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 674108,
+   "state": null,
+   "quick": true,
+   "t": 674617,
+   "te": 674617
+  },
+  {
+   "step": 52,
+   "do": {
+    "do": "shot",
+    "name": "end"
+   },
+   "ok": true,
+   "ti": 674617,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-drw-choosercfg3--t2-end.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "iframe"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": {
+     "tab": "Part 1 Drawing 1 (5)",
+     "sheet": "Sheet1",
+     "sheets": [
+      "Sheet1"
+     ],
+     "tool": null,
+     "views": [
+      {
+       "name": "Front",
+       "kind": "base",
+       "position": [
+        81,
+        81
+       ],
+       "parent": null,
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Isometric",
+       "kind": "isometric",
+       "position": [
+        198.4,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Right",
+       "kind": "projected",
+       "position": [
+        198.4,
+        81
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      },
+      {
+       "name": "Top",
+       "kind": "projected",
+       "position": [
+        81,
+        160.8
+       ],
+       "parent": "Front",
+       "scale": "1:1",
+       "brokenOut": 0
+      }
+     ],
+     "annotations": [],
+     "selection": [],
+     "viewport": {
+      "sheet_px": [
+       432,
+       110,
+       1526,
+       955
+      ],
+      "sheet_mm": [
+       279.4,
+       215.9
+      ],
+      "mmPerPixel": 0.25539
+     }
+    },
+    "variables": {
+     "tables": [],
+     "configuration": null,
+     "insert_into_all": null,
+     "configuration_panel": false,
+     "help": null
+    },
+    "configurations": null
+   },
+   "t": 690683,
+   "te": 690683
+  }
+ ],
+ "t0_epoch_ms": 1798701222120,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

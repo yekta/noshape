@@ -1,0 +1,251 @@
+{
+ "name": "hm1228-ps-tag-emptyred--t1",
+ "about": "psui TAG-FORM-SEED-1223: which of Tag Form's two empty part fields are red, before a pick, after either one is filled and emptied again, and Frame's field",
+ "source": "live2 12-28 (qa/psui TAG-FORM-SEED-1223), synthetic",
+ "area": "part-studio",
+ "start": "block",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Tag"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js",
+   "label": "opened"
+  },
+  {
+   "do": "shot",
+   "name": "opened"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Part to remove"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js",
+   "label": "remove-active"
+  },
+  {
+   "do": "shot",
+   "name": "remove-active"
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js",
+   "label": "remove-filled"
+  },
+  {
+   "do": "shot",
+   "name": "remove-filled"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Part to remove"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js",
+   "label": "remove-emptied"
+  },
+  {
+   "do": "shot",
+   "name": "remove-emptied"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Part to add"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js",
+   "label": "add-filled"
+  },
+  {
+   "do": "shot",
+   "name": "add-filled"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Part to add"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js",
+   "label": "add-emptied"
+  },
+  {
+   "do": "shot",
+   "name": "add-emptied"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "*",
+    "pick": "Frame"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js",
+   "label": "frame"
+  },
+  {
+   "do": "shot",
+   "name": "frame"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "*",
+    "pick": "Form"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js",
+   "label": "form-again"
+  },
+  {
+   "do": "shot",
+   "name": "form-again"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b61/js/errdump.js",
+   "label": "closed"
+  },
+  {
+   "do": "shot",
+   "name": "closed"
+  }
+ ],
+ "remembered": {
+  "tag": {
+   "": {
+    "tagPurpose": "FORM"
+   }
+  }
+ }
+}

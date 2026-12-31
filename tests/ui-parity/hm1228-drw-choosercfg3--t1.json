@@ -1,0 +1,306 @@
+{
+ "name": "hm1228-drw-choosercfg3--t1",
+ "about": "Drawing: Insert view's chooser with a studio whose Extrude 1 (Part 1) is 20 mm in Small and 80 mm in Large and whose Extrude 2 (Part 2) is suppressed in Large: rows and pictures in Small, Large and Small again",
+ "source": "live2 (psui 12-28 13:52)",
+ "area": "drawing",
+ "start": "config-blocks-drawing",
+ "config_data": true,
+ "steps": [
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwname.js",
+   "label": "drwtab",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Part Studio 1"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Configure"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_cell": "Large:Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "80 mm"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "depth-cell"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Extrude 2"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Configure suppression"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_cell": "Large:Extrude 2"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "cell"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwback.js",
+   "label": "back",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/drwreload.js",
+   "label": "reload",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Insert view"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Insert"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part Studio 1"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/chthumb.js",
+   "label": "small-pics",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "small"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b42/js/asmopen.js",
+   "label": "open-large",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfgwatch.js",
+   "label": "to-large",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/chthumb.js",
+   "label": "large-pics",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "large"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/b42/js/asmopen.js",
+   "label": "open-small",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/cfgwatchs.js",
+   "label": "to-small",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/chthumb.js",
+   "label": "small-again-pics",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "small-again"
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/dlgclose.js",
+   "label": "close",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

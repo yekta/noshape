@@ -1,0 +1,155 @@
+{
+ "name": "hm1228-asm-insert-redo--t1",
+ "about": "Assembly: Insert, two parts picked, Escape, then Redo in the dialog: do the parts come back to the pointer, and does a click place them",
+ "source": "live2 (psui 12-28 12:16)",
+ "area": "assembly",
+ "start": "doc-two-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Assembly 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "i"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "list_row": "Part 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "rows"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/urlist.js",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/urlist.js",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/redoclick.js",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "redo"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/urlist.js",
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1350,
+     330
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "redo-view"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     1350,
+     330
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "redo-click"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/urlist.js",
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1150,
+     600
+    ]
+   },
+   "ms": 900
+  },
+  {
+   "do": "shot",
+   "name": "redo-away"
+  }
+ ]
+}
