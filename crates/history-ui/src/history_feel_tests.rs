@@ -399,6 +399,42 @@ fn only_show_differences_has_its_switch_at_the_rows_end(cx: &mut TestAppContext)
     cx.update(|cx| crate::compare_mode::stop(&doc, cx));
 }
 
+/// A read-only checkbox of the compared feature is a switch at its row's end, outlined where it differs, and as wide as
+/// the fields; Classic draws a box before the text.
+#[gpui::test]
+fn a_compared_checkbox_has_its_switch_at_the_rows_end(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_compared_checkbox_has_its_switch_at_the_rows_end", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, doc, _, extrude2) = compare_panel(cx, "cmp-check");
+    cx.update(|cx| crate::compare_mode::select_feature(&doc, Some(extrude2), cx));
+    draw(cx, window);
+    let draft = |cx: &mut TestAppContext| VisualTestContext::from_window(window, cx).debug_bounds("read-toggle-Draft").expect("Extrude 2's Draft");
+    // The values scroll in the panel's lower half: bring the row into it.
+    let under = draft(cx);
+    let (size, boxes) = cx.update_window(window, |_, w, _| (w.viewport_size(), w.scrolled_boxes())).unwrap();
+    let values = boxes.iter().map(|b| b.0).filter(|b| b.left() <= under.left() && under.right() <= b.right()).max_by(|a, b| a.bottom().partial_cmp(&b.bottom()).unwrap());
+    let values = values.unwrap_or_else(|| panic!("the values' box around {under:?} in {size:?}: {boxes:?}"));
+    let mut shown = VisualTestContext::from_window(window, cx);
+    shown.simulate_mouse_move(values.center(), None, Modifiers::default());
+    shown.simulate_event(gpui_kit::ScrollWheelEvent { position: values.center(), delta: gpui_kit::ScrollDelta::Pixels(point(px(0.), values.center().y - under.center().y)), ..Default::default() });
+    cx.update_window(window, |_, w, _| w.refresh()).unwrap();
+    draw(cx, window);
+    let row = draft(cx);
+    assert!(values.top() <= row.top() && row.bottom() <= values.bottom(), "the wheel brings {under:?} into {values:?} of {size:?}: {row:?}, {boxes:?}");
+    let (scale, quads, inks) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads(), w.painted_inks())).unwrap();
+    let quads: Vec<_> = quads.iter().map(|q| (q.bounds.map(|v| px(v.0 / scale)), q.border_color, q.border_widths.top.0)).collect();
+    let height = px(noshape_ui::t().size.xs.height);
+    let track = quads.iter().map(|q| q.0).find(|b| row.contains(&b.center()) && (b.size.height - height).abs() < px(0.5)).unwrap_or_else(|| panic!("no switch in {row:?}"));
+    let text = inks.iter().find(|(text, bounds, _)| *text == "Draft" && row.contains(&bounds.center())).expect("its name").1;
+    let inset = noshape_ui::text_inset();
+    assert!((text.left() - row.left() - inset).abs() < px(1.), "the name in {row:?}: {text:?}");
+    assert!(track.right() < row.right() && row.right() - track.right() < inset, "the switch at the end of {row:?}: {track:?}");
+    let editing: gpui_kit::Hsla = noshape_ui::role::border_editing().into();
+    assert!(quads.iter().any(|(b, color, line)| *line > 0. && *color == editing && row.contains(&b.center()) && b.size.width > row.size.width - px(1.)), "V1 has no Extrude 2: the row is outlined");
+    cx.update(|cx| crate::compare_mode::stop(&doc, cx));
+}
+
 /// Live fv-1121 (4): hovering a version graph node tooltips its branch ("Main"), not the row's "Open version …", and
 /// doesn't tint the row; a click on it opens nothing.
 #[gpui::test]
