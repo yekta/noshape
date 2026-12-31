@@ -319,12 +319,19 @@
    "key": "Escape"
   },
   {
+   "do": "hover",
+   "on": {
+    "rollback_bar": true
+   },
+   "ms": 300
+  },
+  {
    "do": "drag",
    "from": {
     "rollback_bar": true
    },
    "to": {
-    "feature": "Boss 2",
+    "feature": "Fillet 3",
     "edge": "top"
    }
   },
@@ -338,7 +345,7 @@
     "rollback_bar": true
    },
    "to": {
-    "feature": "Boss 5",
+    "feature": "Chamfer 5",
     "edge": "bottom"
    }
   },

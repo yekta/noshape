@@ -34,8 +34,10 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   common ones are done on agent/design-errwords. Done when each message that can reach the screen has a row in own-<code>.tsv and a test reads
   the model crates' `err("…")` as it reads the UI crates' texts.
 - [ ] P3 **UI-AUDIT-ROLLBACK-DRAG-MISSES (psui)** (design 12-31; side: the script, not the app) tests/perf/ui-audit/audit-part-studio steps 63 and 65 drag the
+- [x] P3 **UI-AUDIT-ROLLBACK-DRAG-MISSES (psui)** (design 12-31; side: the script, not the app) tests/perf/ui-audit/audit-part-studio steps 63 and 65 drag the
   rollback bar while it is scrolled out of view: the press lands on nothing in both looks, so the two drags were never timed. By hand the bar works.
-  The script should scroll to the bar first, or say that it isn't in view.
+  Now the pointer goes to the bar first, which scrolls to it, the bar moves ten rows up and back to the end (Fillet 3, Chamfer 5: rows in view
+  with it), and a timed drag whose start is out of view fails and says so (test `a_drag_from_a_control_out_of_view_says_so`).
 
 ## qa 12-31: only in the New look
 - [ ] P3 **DRW-STATE-WELD-NOT-LISTED (psui)** (side: ours, the state report only, not the app; qa 12-31, 0.4.125 and f0818dd1 alike) The drawing state the ui-parity player reads leaves weld symbols out (`drawing_ui_state.rs`, the filter on `AnnotationKind::Weld`: live's recorder didn't list them when it was written, live2 2181). Newer recordings do list them, kind `weldsymbol`, text null, with a position: hm1228-drw-paneledit4 t1 and t2 from s24. So every such take differs there, though the symbol is placed and stays after Callout (read from the file saved at s24, both versions). To do: list it as `weldsymbol` for recordings that do; edge condition symbols and revision callouts sit in the same filter: check what the newer recorder reads for them. Older recordings made before the recorder listed them must go on reading none: drw-weld-symbol (11-07), drw-weld-flip-symbol (11-14), drw-weld-flip-identification-line (11-17); the first that lists one is hm1227-drw-symdrag2 (12-27), so mark it as new since then, as the selection does with `since`.
