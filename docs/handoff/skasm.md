@@ -1,24 +1,21 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 06:55
+## State 12-31 07:55
 
-On main for 0.4.125: the same value gives the same sketch every run; a slotted path's end (58ac6a2b36); the offset stack (a0a798b1ce); hole table rows (c81955d70b). For 0.4.126: the line2 stack landed 05:26 (9e568b7aba), its tickets are ticked.
+On main for 0.4.126: line2 (9e568b7aba, 05:26) and the slot cure (855771c87f, 07:23). Takes with a held move and a release, and scripted double-clicks, don't compare between a player before and after line2.
 
-**0. Slot cure for main: queued as 0ae069d7** (agent/skasm-gapmain, worktree skasm-slotgap). Caps that can't cross are left whole, so the loop with fixed lengths takes 8 and 6 mm (live refuses 8: its failure, the lead 12-31) and keeps its inner wall; the U with a 12 mm gap is a full plate (the lead; live makes two loose arcs). Sketch tests 89 + 461 pass. The release has its own one, 8721e6e7f8 (agent/skasm-slotgap); its scene tests wait for spark (gapscene.txt): tell the lead and qa.
-- **Takes with a held move and a release, and scripted double-clicks, don't compare between a player before and after line2.**
+**1. The branch to land: agent/skasm-loop** (small worktree skasm-loop, 5360358b76, on main of 07:35), everything for 0.4.126 in one: arctan (arccentre2 s47), turn (the two turn-over P1s, Parallel by the lines' middles), five of kept2 (the player picks a plane, a Dimension's arc to a line's end, a line's end not woken = SKETCH-TOOL-START-WAKES-OWN-ARC-END, a plane tied to a point, real double-clicks), the replay runner's checkbox, origtie (SKETCH-PLUMB-WITH-ORIGIN-TURNS-LINE), SKETCH-SLOT-TOUCHING-CAPS-DRIFT, SKETCH-OFFSET-CHAIN-TWICE-DISTANCE, a corrected cap test.
+- All but the last three run on ymini2 from worktree skasm-arccol (stack.txt: sketch 90 + 462 and scene 785 pass; then ui, clippy, 1103 takes "stack1"); base4.txt plays main's missing 21 takes (mainc54).
+- The whole branch runs on ymini (loopm.txt: sketch, the caps test without its rule must fail, scene, ui, clippy, 224 slot and offset takes "loop1", compared with stack1).
+- Both green and no take worse than main: `git sparse-checkout disable`, copied recordings and *.tmp* files out, rebase, land.sh, tick the tickets, ask qa to sweep the turn-overs again. If the last two fixes make a take worse, land without them.
 
-**1. SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX: the replay runner, not the app.** agent/skasm-showcons (6c9f409cd7, small worktree): the runner starts our app with the box as live's take had it. Ten runs of the ticket's take wait for a quiet moment here (showcons.txt), then it lands.
+**2. agent/skasm-opsplace** (worktree skasm-ops): OPS-SKETCH-EDIT-FROM-STORED-PLACE and SKETCH-EXPRESSION-TEXT-BOX-JUMPS; ops3.txt on ymini after loopm. The first waits for the parity translator's documents and for after 0.4.126; the second is a fault of the app too and can go on its own.
 
-**2. The stack for 0.4.126: agent/skasm-stack-1231** (full worktree skasm-arccol): arctan (arccentre2 s47), turn (the two P1s, Parallel by the lines' middles), five of kept2 (the player picks a plane, a Dimension's arc to a line's end, a line's end not woken, a plane tied to a point, real double-clicks), the slot cure, the runner's fix, origtie. Its sketch tests pass here (stackloc.txt: 462; among them the turn-over sweep, 1280 edits, none turned over). Sketch, scene, studio, clippy and 1103 takes (stack1) are queued on ymini2 (stack.txt, unit skasm-stack), then main's fourth part (base4.txt); takes with no result from main are judged against live. Not pushed yet: the loop test also checks where live cuts the caps (capsloc.txt).
-- kept2 alone was green (05:33: sketch 89 + 458, scene 784, ui 1565, clippy); its first and third part of the takes: none worse than main. The second and fourth run with the stack.
+**3. SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX: the replay runner's fault so far as seen.** With the runner's fix ten plays of ten match (showcons.txt); the same with main's runner is showcons2.txt (don't change tools/ in skasm-ops till it ends). Ticked only if main's runner still misses.
 
-**3. SKETCH-PLUMB-WITH-ORIGIN-TURNS-LINE** is in the stack too (agent/skasm-origtie alone). 140 takes: none worse than without it, par2, 2a, 2b, 3a, 3b and 8a now match live. Its test's limit was tighter than the recording's rounding: 0.4 um now; it passes only once the stack's check says so.
+**4. Scene tests on spark** (gapscene.txt): waiting behind design's job; the lead and qa want to hear.
 
-**4. Not committed yet, their tests run after stackloc (owed.txt):** SKETCH-SLOT-TOUCHING-CAPS-DRIFT (worktree skasm-loop), the offset rule in worktree skasm-twice.
-
-**5. agent/skasm-opsplace** (worktree skasm-ops, one commit on main): OPS-SKETCH-EDIT-FROM-STORED-PLACE with its test; waits on ymini (opsplace.txt). The parity translator's documents still to run before it lands. For after 0.4.126.
-
-Logs: /root/tmp/skasm/{showcons,stackloc,owed,capsloc,stack,base4,gapscene,opsplace}.txt, last line "RC n" (0 also when tests fail: read the results).
+Logs: /root/tmp/skasm/NAME.txt, last line "RC n" (0 also when tests fail: read the results). Units skasm-NAME.
 
 **After the release:** a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
 
