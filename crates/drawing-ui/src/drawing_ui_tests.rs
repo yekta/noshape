@@ -733,13 +733,15 @@ fn a_configuration_changed_while_out_of_date_is_as_of_the_last_update(cx: &mut T
             for (v, depth) in ps.configuration.configured[0].values.values_mut().zip(["30 mm", "35 mm"]) {
                 *v = noshape_model::ParamValue::Expr(noshape_units::ExprValue::new(depth));
             }
+            let noshape_model::configuration::ConfigInputKind::List { options, .. } = &mut ps.configuration.inputs[0].kind else { unreachable!() };
+            options.push(noshape_model::configuration::ListOption { id: "Huge".into(), name: "Huge".into() });
         }));
     });
     geometry_in(cx, window, &editor);
     assert_eq!(shown(cx, &editor), (of(10.0, 10.0), true));
     cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_view_change_config(lone, w, cx))).unwrap();
     draw(cx, window);
-    pick(cx, window, "change-config-dd-0", "Large");
+    pick_with_huge(cx, window, "Large", false);
     press(cx, window, "change-config-ok");
     geometry_in(cx, window, &editor);
     assert_eq!(shown(cx, &editor), (of(15.0, 10.0), true), "Large as at the last Update");
@@ -757,6 +759,64 @@ fn a_configuration_changed_while_out_of_date_is_as_of_the_last_update(cx: &mut T
     cx.update(|cx| editor.update(cx, |e, cx| e.update_drawing(cx)));
     geometry_in(cx, window, &editor);
     assert_eq!(shown(cx, &editor), (of(35.0, 30.0), false), "updated");
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_view_change_config(lone, w, cx))).unwrap();
+    draw(cx, window);
+    pick_with_huge(cx, window, "Large", true);
+}
+
+/// Live hm1231-drw-ood-cfgonly: an option added to the Part Studio, nothing else, puts the drawing out of date and is
+/// listed after Update; picking it then leaves the drawing up to date.
+#[gpui::test]
+fn an_option_added_alone_puts_the_drawing_out_of_date(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    SETUP.set(Some(|ctx, _| {
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
+        call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
+    }));
+    let (window, editor) = drawing(cx, "option-only");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| editor.update(cx, |e, cx| e.update_drawing(cx)));
+    geometry_in(cx, window, &editor);
+    let out_of_date = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).out_of_date);
+    assert!(!out_of_date(cx));
+    let view = cx.update(|cx| editor.read(cx).current_sheet().views[0].id);
+    let doc = cx.update(|cx| editor.read(cx).doc.clone());
+    cx.update(|cx| {
+        let studio = doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Part Studio 1").expect("the studio").id;
+        doc.update(cx, |d, cx| d.edit_tab(studio, "Edit configuration", cx, |c| {
+            let noshape_model::TabContent::PartStudio(ps) = c else { unreachable!() };
+            let noshape_model::configuration::ConfigInputKind::List { options, .. } = &mut ps.configuration.inputs[0].kind else { unreachable!() };
+            options.push(noshape_model::configuration::ListOption { id: "Huge".into(), name: "Huge".into() });
+        }));
+    });
+    geometry_in(cx, window, &editor);
+    assert!(out_of_date(cx), "by the option alone");
+    let open = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_view_change_config(view, w, cx))).unwrap();
+        draw(cx, window);
+    };
+    open(cx);
+    pick_with_huge(cx, window, "Large", false);
+    press(cx, window, "change-config-ok");
+    geometry_in(cx, window, &editor);
+    assert!(out_of_date(cx), "still after another configuration");
+    cx.update(|cx| editor.update(cx, |e, cx| e.update_drawing(cx)));
+    geometry_in(cx, window, &editor);
+    assert!(!out_of_date(cx), "updated");
+    open(cx);
+    pick_with_huge(cx, window, "Huge", true);
+    press(cx, window, "change-config-ok");
+    geometry_in(cx, window, &editor);
+    assert!(!out_of_date(cx), "Huge picked");
+}
+
+/// Picks an option in the Change configuration panel, whose list has "Huge" or not (live hm1231-drw-ood-cfgnew: an
+/// option added after the last Update isn't in it).
+fn pick_with_huge(cx: &mut TestAppContext, window: AnyWindowHandle, label: &str, huge: bool) {
+    press(cx, window, "change-config-dd-0");
+    let listed = |cx: &mut TestAppContext, id| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).is_some();
+    assert_eq!((listed(cx, "menu:Large"), listed(cx, "menu:Huge")), (true, huge));
+    press(cx, window, &format!("menu:{label}"));
 }
 
 /// Live hm1231-drw-ood-cfgtable: a custom table's own Change configuration… on an out-of-date drawing reads the other
@@ -781,13 +841,15 @@ fn a_custom_tables_configuration_changed_while_out_of_date_is_as_of_the_last_upd
             for (v, depth) in ps.configuration.configured[0].values.values_mut().zip(["30 mm", "35 mm"]) {
                 *v = noshape_model::ParamValue::Expr(noshape_units::ExprValue::new(depth));
             }
+            let noshape_model::configuration::ConfigInputKind::List { options, .. } = &mut ps.configuration.inputs[0].kind else { unreachable!() };
+            options.push(noshape_model::configuration::ListOption { id: "Huge".into(), name: "Huge".into() });
         }));
     });
     assert_eq!(reads(cx, window, &editor, "H10"), is("H10", true));
     let table = cx.update(|cx| editor.read(cx).current_sheet().tables[0].id);
     cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_table_change_config(table, w, cx))).unwrap();
     draw(cx, window);
-    pick(cx, window, "change-config-dd-0", "Large");
+    pick_with_huge(cx, window, "Large", false);
     press(cx, window, "change-config-ok");
     assert_eq!(reads(cx, window, &editor, "H15"), is("H15", true), "Large as at the last Update");
     cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));

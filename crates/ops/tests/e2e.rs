@@ -6148,6 +6148,7 @@ fn change_configuration_takes_an_assembly_and_another_documents_part() {
     assert_eq!(widths(&mut ctx), [280.0, 280.0, 80.0]);
     // The reference's row: every view of it at the same value; the other row's keep theirs (live hm1230-drw-cfgasm6).
     call(&mut ctx, "config_add_option", json!({ "tab": "Assembly 1", "input": "Variant", "name": "Full" }));
+    call(&mut ctx, "drawing_update", json!({ "drawing": tab }));
     change(&mut ctx, &side, json!({ "Variant": "Full" })).unwrap();
     assert_eq!(widths(&mut ctx), [280.0, 280.0, 80.0], "the lone one stays at Lite");
     change(&mut ctx, &side, json!({ "Variant": "Lite" })).unwrap();
@@ -6717,13 +6718,43 @@ fn a_configuration_changed_on_an_out_of_date_drawing_is_as_of_its_last_update() 
     change(&mut ctx, "Default");
     assert_eq!(heights(&mut ctx), ([20.0, 20.0], true), "and back");
     change(&mut ctx, "Large");
+    // Live hm1231-drw-ood-cfgnew: an option added since the last Update can't be picked before the next.
+    call(&mut ctx, "config_add_option", json!({ "tab": studio, "input": "Size", "name": "Huge" }));
+    deepen(&mut ctx, "Huge", "60 mm");
+    let e = try_call(&mut ctx, "drawing_change_configuration", json!({ "drawing": tab, "view": one, "configuration": { "Size": "Huge" }, "family": true })).expect_err("Huge");
+    assert!(e.message.contains("Large") && !e.message.contains("Huge,"), "{}", e.to_json());
+    assert_eq!(heights(&mut ctx), ([30.0, 20.0], true), "as before");
     call(&mut ctx, "drawing_update", json!({ "drawing": tab }));
     assert_eq!(heights(&mut ctx), ([50.0, 40.0], false));
-    // An option that is newer than the last Update has no older state to show.
-    call(&mut ctx, "config_add_option", json!({ "tab": studio, "input": "Size", "name": "Huge" }));
-    deepen(&mut ctx, "Huge", "70 mm");
     change(&mut ctx, "Huge");
-    assert_eq!(heights(&mut ctx), ([70.0, 40.0], true));
+    assert_eq!(heights(&mut ctx), ([60.0, 40.0], false));
+}
+
+/// Live hm1231-drw-ood-cfgonly: an option added to the Part Studio, nothing else, puts the drawing out of date. Until
+/// Update it can't be picked; Update changes no view, and picking it then leaves the drawing up to date.
+#[test]
+fn an_option_added_alone_puts_the_drawing_out_of_date() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "drawing_option_only.noshape");
+    let studio = "Part Studio 1";
+    call(&mut ctx, "config_add_input", json!({ "tab": studio, "kind": "list", "name": "Size" }));
+    call(&mut ctx, "config_add_option", json!({ "tab": studio, "input": "Size", "name": "Large" }));
+    let tab = call(&mut ctx, "drawing_create", json!({ "template": "ISO A3" }))["drawing"].clone();
+    let view = call(&mut ctx, "drawing_insert_view", json!({ "drawing": tab, "source": studio, "orientation": "front", "scale": 0.5, "position": [100, 150] }))["view"].clone();
+    let shown = |ctx: &mut Ctx| {
+        let g = call(ctx, "drawing_get", json!({ "drawing": tab, "edges": false }));
+        (g["views"][0]["bounds"].clone(), g["out_of_date"].as_bool().unwrap())
+    };
+    let change = |size: &str| json!({ "drawing": tab, "view": view, "configuration": { "Size": size } });
+    let (bounds, out_of_date) = shown(&mut ctx);
+    assert!(!out_of_date);
+    call(&mut ctx, "config_add_option", json!({ "tab": studio, "input": "Size", "name": "Huge" }));
+    assert_eq!(shown(&mut ctx), (bounds.clone(), true), "out of date by the option alone");
+    try_call(&mut ctx, "drawing_change_configuration", change("Huge")).expect_err("Huge before Update");
+    call(&mut ctx, "drawing_update", json!({ "drawing": tab }));
+    assert_eq!(shown(&mut ctx), (bounds.clone(), false), "updated");
+    call(&mut ctx, "drawing_change_configuration", change("Huge"));
+    assert_eq!(shown(&mut ctx), (bounds, false), "Huge picked");
 }
 
 const PART_HEIGHTS_FS: &str = r#"FeatureScript 3095;
@@ -6782,6 +6813,9 @@ fn a_custom_tables_configuration_changed_on_an_out_of_date_drawing_is_as_of_its_
     assert_eq!(shown(&mut ctx), is("H20", 20.0, true), "undone");
     call(&mut ctx, "history_redo", json!({}));
     assert_eq!(shown(&mut ctx), is("H30", 20.0, true), "redone");
+    call(&mut ctx, "config_add_option", json!({ "tab": studio, "input": "Size", "name": "Huge" }));
+    let e = try_call(&mut ctx, "drawing_custom_table", json!({ "drawing": tab, "id": id, "configuration": { "Size": "Huge" } })).expect_err("Huge");
+    assert!(e.message.contains("one of Default, Large"), "{}", e.to_json());
     call(&mut ctx, "drawing_update", json!({ "drawing": tab }));
     assert_eq!(shown(&mut ctx), is("H50", 40.0, false));
 }

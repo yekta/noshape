@@ -1320,7 +1320,7 @@ impl DrawingEditor {
 
     /// The document state the views were last made from, when the sources
     /// changed since (the views keep their geometry until Update).
-    fn load_old_state(&self, cx: &App) -> Vec<(noshape_model::Document, Vec<SourceKey>)> {
+    pub(crate) fn load_old_state(&self, cx: &App) -> Vec<(noshape_model::Document, Vec<SourceKey>)> {
         noshape_ops::drawing::old_state(&self.doc.read(cx).session, &self.drawing)
     }
 
