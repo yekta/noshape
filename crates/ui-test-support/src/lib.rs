@@ -352,6 +352,33 @@ pub fn assert_edge_is_taken_everywhere(cx: &mut gpui::VisualTestContext, panel: 
     }
 }
 
+/// The list `list` shows its rows `rows` without a gap from its first one to its lower end, at the window size `low` and
+/// again once the window is made `tall` in one go (maximised), with only the frames the window itself asks for.
+pub fn assert_a_taller_list_shows_its_rows(cx: &mut gpui::VisualTestContext, list: &'static str, rows: &[String], [low, tall]: [gpui::Size<gpui::Pixels>; 2]) {
+    use gpui::px;
+    let rows: Vec<&'static str> = rows.iter().map(|r| &*Box::leak(r.clone().into_boxed_str())).collect();
+    let [low, tall] = [low, tall].map(|size| {
+        cx.simulate_resize(size);
+        cx.run_until_parked();
+        for _ in 0..5 {
+            if cx.update(|window, cx| window.simulate_next_frame(cx)) == 0 {
+                break;
+            }
+            cx.run_until_parked();
+        }
+        let area = cx.debug_bounds(list).unwrap_or_else(|| panic!("{list} at {size:?}"));
+        let drawn: Vec<_> = rows.iter().map_while(|r| cx.debug_bounds(r)).collect();
+        let last = drawn.last().unwrap_or_else(|| panic!("{list} at {size:?}: no {}", rows[0]));
+        for (i, pair) in drawn.windows(2).enumerate() {
+            let gap = pair[1].top() - pair[0].bottom();
+            assert!(gap >= px(-1.) && gap < pair[0].size.height * 0.5, "{list} at {size:?}: {gap:?} between {} and {}", rows[i], rows[i + 1]);
+        }
+        assert!(last.bottom() >= area.bottom(), "{list} at {size:?}: its rows end at {}, {:?}, before its end {:?}", rows[drawn.len() - 1], last.bottom(), area.bottom());
+        area.size.height
+    });
+    assert!(tall > low + px(100.), "{list} grows with the window: {low:?}, then {tall:?}");
+}
+
 /// A new empty directory for the running test, named after `name`, kept till the test's thread ends (a test's windows
 /// hold their documents open till then) and then removed.
 pub fn test_dir(name: &str) -> std::path::PathBuf {
