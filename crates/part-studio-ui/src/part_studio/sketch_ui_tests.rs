@@ -20886,3 +20886,35 @@ fn the_list_and_the_right_panel_push_each_other(cx: &mut TestAppContext) {
     let over = |[_, graphics, panel]: [f32; 3]| (panel + 6. - 395.) / (graphics - least + 160.);
     assert!(near(wide[0], narrowest) && wide[2] > narrow[2] && (over(wide) - over(narrow)).abs() < 0.03, "shared as in live: {narrow:?} {wide:?}");
 }
+
+/// The words of a Part Studio's empty panels and the link under them, in the narrowest panel and a wide one, also in
+/// German.
+#[gpui::test]
+fn the_words_of_the_empty_panels_wrap_inside_a_narrow_panel(cx: &mut TestAppContext) {
+    const TEST: &str = "the_words_of_the_empty_panels_wrap_inside_a_narrow_panel";
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
+        return;
+    }
+    let (window, _view) = part_studio_from(cx, "empty-panels", None);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    cx.simulate_resize(gpui_kit::size(px(1600.), px(900.)));
+    draw(&mut cx, window);
+    let mut wrapped = 0;
+    for button in ["panel-config", "panel-custom", "panel-inspection"] {
+        let place = cx.debug_bounds(button).unwrap_or_else(|| panic!("{button}")).center();
+        cx.simulate_click(place, gpui_kit::Modifiers::default());
+        for lang in ["en", "de"] {
+            crate::i18n::set_current(lang);
+            for width in [229., 600.] {
+                crate::ui::RightPane::Model.set_width(width);
+                cx.update(|window, _| window.refresh());
+                draw(&mut cx, window);
+                let lines = noshape_ui_test_support::assert_empty_words_stand_inside(&mut cx, "right-panel", &format!("{button}, {lang}, {width} px"));
+                assert!(width < 300. || lines == 1, "{button}, {lang}, {width} px: {lines} lines");
+                wrapped += usize::from(lines > 1);
+            }
+        }
+        crate::i18n::set_current("en");
+    }
+    assert!(wrapped > 0, "no link wrapped");
+}

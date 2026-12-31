@@ -142,6 +142,27 @@ thread_local! {
     static HELD: std::cell::RefCell<Vec<TestDir>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
+/// What the empty `panel` says and the link under it stand whole inside it, 8 px or more from its sides; each line of the
+/// link in its middle. How many lines the link takes.
+pub fn assert_empty_words_stand_inside(cx: &mut gpui::VisualTestContext, panel: &'static str, at: &str) -> usize {
+    let [panel, words] = [panel, "empty-words"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("{at}: {id}")));
+    let (left, right) = (f32::from(panel.left()), f32::from(panel.right()));
+    assert!(f32::from(words.left()) - left >= 7.5 && right - f32::from(words.right()) >= 7.5, "{at}: {words:?} in {panel:?}");
+    let lines: Vec<(f32, f32)> = cx.update(|w, _| {
+        let scale = w.scale_factor();
+        let lines = w.painted_underlines().into_iter().map(|line| (line.bounds.left().0 / scale, line.bounds.right().0 / scale));
+        lines.filter(|line| line.1 > left).collect()
+    });
+    assert!(!lines.is_empty(), "{at}: no link");
+    for line in &lines {
+        let (before, after) = (line.0 - left, right - line.1);
+        // (A line that goes on below ends in a space.)
+        let off = (line.0 + line.1) / 2. - f32::from(words.center().x);
+        assert!(before >= 7. && after >= 0. && off.abs() <= 4.5, "{at}: a line of the link {before} px from the left, {after} from the right and {off} from the middle: {lines:?}");
+    }
+    lines.len()
+}
+
 /// Every spot across the left edge of `panel`, from 3 px outside its line to 4 px inside, takes the splitter: the edge
 /// follows the pointer from there.
 pub fn assert_edge_is_taken_everywhere(cx: &mut gpui::VisualTestContext, panel: &'static str, draw: impl Fn(&mut gpui::VisualTestContext)) {

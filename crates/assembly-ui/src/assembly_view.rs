@@ -7631,7 +7631,7 @@ impl AssemblyView {
                                 .pt(px(noshape_ui::empty_top(120.)))
                                 .gap(px(noshape_ui::empty_gap(10.)))
                                 .child(crate::ui::empty_icon("variable-table", div().opacity(noshape_ui::whole(0.15)).child(crate::assets::icon("variable-table", 180., cx))))
-                                .child(noshape_ui::empty_text(div().max_w(noshape_ui::text_width(400.) + px(noshape_ui::side_room(0.)) * 2.).px(px(noshape_ui::side_room(0.))).text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).text_center()).child("Add variables to drive features in the Assembly.")),
+                                .child(noshape_ui::empty_text(div().max_w(noshape_ui::text_width(400.) + px(noshape_ui::side_room(8.)) * 2.).px(px(noshape_ui::side_room(8.))).text_size(noshape_ui::text_step(13.33)).text_color(pal.text_muted).text_center()).child("Add variables to drive features in the Assembly.")),
                         )
                     }),
             )

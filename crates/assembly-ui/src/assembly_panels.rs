@@ -3369,15 +3369,15 @@ impl AssemblyView {
                         noshape_ui::empty_text(
                             v_flex()
                                 .mt(px(noshape_ui::empty_gap(9.)))
-                                .w(noshape_ui::text_width(420.) + px(noshape_ui::side_room(0.)) * 2.)
+                                .w(noshape_ui::text_width(420.) + px(noshape_ui::side_room(8.)) * 2.)
                                 .max_w_full()
-                                .px(px(noshape_ui::side_room(0.)))
+                                .px(px(noshape_ui::side_room(8.)))
                                 .items_center()
                                 .text_size(noshape_ui::text_step(13.33))
                                 .text_color(pal.text_muted),
                         )
-                            .child(div().text_center().child("Pull an assembly apart step by step to show how its parts fit together."))
-                            .child(div().id("ex-learn").mt(noshape_ui::spaced(4.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_action()).underline().cursor_pointer().child("Learn more about exploded views.").on_click(|_, _, cx| noshape_app_core::help::open("Exploded views", cx))),
+                            .child(div().debug_selector(|| "empty-words".into()).text_center().child("Pull an assembly apart step by step to show how its parts fit together."))
+                            .child(div().id("ex-learn").max_w_full().text_center().mt(noshape_ui::spaced(4.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_action()).underline().cursor_pointer().child("Learn more about exploded views.").on_click(|_, _, cx| noshape_app_core::help::open("Exploded views", cx))),
                     ),
             );
         } else {
