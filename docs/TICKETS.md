@@ -415,6 +415,13 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   Made-up body with the same fault: disc Ø 7 x 4; hexagon socket 3 mm across flats, corner on x, cut through, then filled again under a cone (0, 1)–(1.7321, 2); countersink cone
   (0, 3)–(1.7321, 4): 135.2080 mm³, 16 faces. A wall at 1 mm: 0.4.124 135.388, 35 faces, the same four stubs; core-second 135.381, 29 faces: the two at z 2.488 stay, so still wrong.
   Live refuses the wall at 0.2, 0.5 and 1 mm (12-31), so it stays P2. Right: no flat stub, the rounds end on the cones, or the refusal.
+- [ ] P1 **FILLET-POCKET-WALL-FLAT-STRIPS (core)** (side: ours, not new: the published 0.4.125 has it; core 12-31; for
+  0.4.127) One wall face of a pocket with corners wider than 90° picked for a Fillet (a regular pocket of 5, 6 or 8 sides, 20 mm across
+  its flats, 6 mm deep, flat floor; 0.5, 1 and 2 mm, propagation off): Ok, but the round along the wall's foot ends square,
+  in two flat strips standing in the corners (six sides: 0.0258 / 0.1031 / 0.4125 mm² each), and about 0.038 mm³ of the
+  round is missing at 1 mm. A square pocket is right, and so are the foot and the two uprights picked without the
+  wall's top edge. Cause: between picked edges a round's tool isn't lengthened into the slanted wall beside it. Cure and
+  test written (with core-low), not run yet. Live asked: hm1231-pocketwall.
 - [ ] P1 **FILLET-ROUND-WALL-ON-ITS-TANGENT-PLANE (core)** (side: ours, not new: 0.4.124 and the published 0.4.125 give the same bodies; core + live2 12-31; for 0.4.127) A Fillet of a
   straight edge between a flat side and a round wall says Ok with a wrong body: the round is built on the wall's tangent plane at the edge, so a flat strip as wide as the round stands free
   beside the wall, and it runs on 3 mm below the wall's end. Only where OCCT's own try fails first and our section blend takes over.

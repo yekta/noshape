@@ -36,7 +36,7 @@
      | ymini: core-sharp2 | FILLET-PICKED-EDGE-LEFT-SHARP; on top of it FILLET-ROUND-WALL-ON-ITS-TANGENT-PLANE (`.lugb.patch`, off/lugb) |
      | ymini: core-pk-sharp-3, -1 | the picks with the sharp-edge guard |
      | ymini2: core-lug3 | FILLET-TOP-BETWEEN-DRAFTED-WALLS (P1). lug2: all 996 other model tests pass, its own fails: the foot round finds only one of its two arcs, so it falls back to the old order. lug3 takes every new arc on the picked edge's wall. core-second doesn't wait for it |
-     | ymini2: core-low3 | FILLET-LOW-RIB-WALL, FILLET-LOW-POCKET-WALL (3 mm refused, as live), FILLET-SOCKET-EDGE-ENDS |
+     | ymini2: core-low3 | FILLET-LOW-RIB-WALL, FILLET-LOW-POCKET-WALL (3 mm refused, as live), FILLET-SOCKET-EDGE-ENDS, and FILLET-POCKET-WALL-FLAT-STRIPS (new P1; its own test `the_rounds_of_a_six_sided_pockets_wall_leave_no_flat_strips_at_its_foot`) |
      | ymini2: core-pk-sec8-3, -1 | the picks with core-second, the baseline |
 
 ## The rest of the fillet stack, each on the one before
@@ -64,6 +64,7 @@ Plan: one replay of all picks and saved documents on the tip instead of one per 
 - Two rounds over a square end wall: live refuses above the wall's width, ours builds them where the body is right.
 
 ## Waiting for live2
+- One whole wall of a plain six-sided and a square pocket picked (FILLET-POCKET-WALL-FLAT-STRIPS, hm1231-pocketwall): does it build or refuse?
 - Which pieces an Extrude keeps when a straight-sided copy splits (EXTRUDE-SPLIT-COPY-ONE-LOOP). For splines it's settled: ours stays as it is.
 
 ## After 0.4.124
