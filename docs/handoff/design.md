@@ -1,9 +1,9 @@
-# design: current state (2026-12-31 15:36 UTC)
+# design: current state (2026-12-31 16:21 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 0. Now (before anything below), 31 Dec 15:36
+## 0. Now (before anything below), 31 Dec 16:21
 The lead, 31 Dec: the switch stays off until the full run on spark is green (both parts), every line of 0b is closed or crossed out with a reason, and qa's run
 shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list is empty. Rebase agent/design-switch-new on main regularly.
 - **On main**: translated texts (3c28375b); default tolerances (cf6a2863); eight small New look fixes (f096b94c70); Feature Studio search tests (805e3e197c). Lines for users are in
@@ -12,11 +12,12 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 
 | Branch | Worktree | Head | Run | Log | Machine |
 |---|---|---|---|---|---|
-| agent/design-switchtests, six commits | design-fivefix | 89620c6566 | design-sgj | one/sgj.log | ymini2; the last run failed only on the new scroll test in Classic (its rows all fit, nothing to scroll): the test's feature has more values now |
+| agent/design-switchtests, six commits | design-fivefix | 87b8eb8857 | design-sgj green | one/land-switchtests.log | queued to land 16:19 (vibe2) |
+| agent/design-charttest, the workflow charts' language test in a process of its own | design-charttest | 1fc4489936 | design-charta | one/charta.log | ymini; queued as soon as it is green. The lead's ticket: that test had `run_alone` the wrong way round and turned the shared process German; not a fault of the app |
 | agent/design-default, the look constant (false) | design-dialogs | 705c2bb072 | not run since the last mend | - | 814c73c5 was taken out of the queue (spawn_guard); this one stands on psui's 3ed1cca4 and is queued only when the lead says that has landed; holds the three start-ui tests base42 part 1 failed |
-| agent/design-roles-next, the old colour table goes | design-rnext | 11ba924852 | design-rnxb | one/rnx.log | ymini, waits behind skasm's run |
+| agent/design-roles-next, the old colour table goes | design-rnext | 11ba924852 | design-rnxb green (the six take_player tests need tests/ui-parity, which that worktree leaves out) | one/rnx.log | lands last: rebase with one/takebase.py + one/br/swap.py, type-check again |
 | agent/design-boxes, the dialogs' tick boxes as switches | design-boxes | 5140085af8 | boxes2 green | one/land-boxes.log | queued to land as 5140085a (vibe2; new checks wait for qa's build) |
-| agent/design-words3, half-English texts in the other languages | design-words3 | 79f0ea2edc | design-words3b | one/words3.log | ymini2, after design-sgj |
+| agent/design-words3, half-English texts in the other languages | design-words3 | 79f0ea2edc + one mended test, not committed yet | design-words3b | one/words3.log | ymini2, running; release-ui's bold words test did not compile, mended |
 | agent/design-errwords, 150 error messages of features and mates translated | design-errwords | 26029c7079 | the text checks, 16 of 16, here | - | stands on design-words3; queued right after it, without a run of its own (tables and one test) |
 | agent/design-switch-new, the tests with New on | design-switch | 38edc3b184 | design-swa | one/swa.log | ymini2, after design-words3b; closes line 6 of 0b with base42 part 2 |
 | base42, every UI test with New as the default | (sources d7cab1fa62) | - | part 1 done, part 2 in line | base42-2.out | spark; part 1: 1228 pass, 3 fail, all start-ui tests that hold Classic's own looks, mended in 705c2bb072 |
@@ -49,12 +50,12 @@ Open: 2, 4, 5, 6, 9, 11, 12. Crossed out: done. Every line has a ticket in docs/
 | 1 | ~~The BOM's top row is cut at the panel's narrowest~~ | done (psui) | ASM-BOM-TOP-ROW-CUT-NEW-LOOK (ticked) | on two lines where it doesn't fit, as live |
 | 2 | ~~Edit appearance: changing only the transparency stores the theme's part colour in the document~~ | done (4a95698ff7) | NEW-DEFAULT-APPEARANCE-STORES-THEME (ticked) | |
 | 3 | ~~qa's last two lines: the Face tab of Mass properties, a hidden part's tooltip~~ | done (cf6a2863) | NEW-DEFAULT-QA-TWO-LINES (ticked) | |
-| 4 | Step line 10, the old colour table | design | NEW-DEFAULT-OLD-COLOURS | **design-rnxb green on ymini** (on today's main), then landed; the pictures before and after are compared |
+| 4 | Step line 10, the old colour table | design | NEW-DEFAULT-OLD-COLOURS | rnxb green; **landed**; the pictures before and after are compared |
 | 5 | Step line 11, looks typed into the code | design | NEW-DEFAULT-STYLE-GUARD-EMPTY | the same branch as line 4; on main |
 | 6 | Step line 13, every UI test with New as the default | design | NEW-DEFAULT-UI-TESTS | part 1 done (3 failures, mended); **base42 part 2 on spark**, then start-ui's tests and scene's with New on once on a Mac (agent/design-switch-new): a reason for every failure, a line here for every fault |
 | 7 | ~~Step line 14, New no slower than Classic~~ | done | NEW-DEFAULT-SPEED (ticked) | |
 | 8 | ~~Whole windows at 100 %, 125 % and 1280 x 720~~ | done | NEW-DEFAULT-WINDOW-SIZES (ticked) | |
-| 9 | Compare's result, print and the file previews | design | NEW-DEFAULT-UNSEEN-SCREENS | **design-sgj green on ymini2**, then landed, then the five changed scenes looked at once more with the next green app (needs no ticket) |
+| 9 | Compare's result, print and the file previews | design | NEW-DEFAULT-UNSEEN-SCREENS | tests green; **87b8eb88 landed**, then the five changed scenes looked at once more with the next green app (needs no ticket) |
 | 10 | ~~The hole callout and a drawing's two panels side by side~~ | done (psui) | NEW-DEFAULT-HOLE-CALLOUT-STACK (ticked) | |
 | 11 | qa's whole-app check, parts B to I (docs/handoff/qa.md) | qa | NEW-DEFAULT-WHOLE-APP-CHECK | **qa's light and dark runs on spark**; 8 new differences from the light run are with qa for sorting, those that are looks come to me; then qa's line per part |
 | 12 | The default itself: one constant, `noshape_theme::NEW_BY_DEFAULT` | design | NEW-DEFAULT-SWITCH | **705c2bb072 landed**, agent/design-switch-new made again on that main, lines 2, 4, 5, 6, 9, 11 closed, the lead's word |
