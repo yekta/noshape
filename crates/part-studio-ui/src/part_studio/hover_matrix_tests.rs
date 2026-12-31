@@ -477,10 +477,6 @@ fn new() -> bool {
     noshape_scene::view_look::new_look()
 }
 
-fn by_look<T>(classic: T, new_look: T) -> T {
-    if new() { new_look } else { classic }
-}
-
 /// Through a lit mark Classic shows what is under it (`classic`); the new look's is solid, all of its own colour (`lit`).
 fn through(classic: u32, lit: u32) -> u32 {
     by_look(classic, lit)

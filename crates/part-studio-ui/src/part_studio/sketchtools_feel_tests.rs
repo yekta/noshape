@@ -461,7 +461,7 @@ fn rows() -> Vec<Row> {
             keys(cx, window, &["escape"]);
             draw(cx, window);
             let escaped = (bounds(cx, "sel-image-results").is_none(), bounds(cx, "sel-lib-image-search").is_some());
-            expect((f32::from(list.size.height), under, first, second, escaped), (200., -1., true, true, (true, true)), "the list's height, its gap to the box, its active rows, Escape")?;
+            expect((f32::from(list.size.height), under, first, second, escaped), (by_look(200., 198.), by_look(-1., 4.), true, true, (true, true)), "the list's height, its gap to the box, its active rows, Escape")?;
             gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("a");
             keys(cx, window, &["backspace"]);
             draw(cx, window);
@@ -486,7 +486,7 @@ fn rows() -> Vec<Row> {
             let typed = cx.update(|cx| view.read(cx).palette_query.clone());
             keys(cx, window, &["escape"]);
             let closed = cx.update(|cx| view.read(cx).palette.is_none());
-            expect((f32::from(panel.size.width).round(), (f32::from(right - width)).abs() < 1., start, highlight, typed.as_str(), closed), (600., true, true, true, "f", true), "the panel's width, at the right edge, 'Start typing', Highlight on, the input typed into, Esc closes")
+            expect((f32::from(panel.size.width).round(), (f32::from(width - right) - noshape_ui::pane_margin()).abs() < 1., start, highlight, typed.as_str(), closed), (600., true, true, true, "f", true), "the panel's width, at the right edge, 'Start typing', Highlight on, the input typed into, Esc closes")
         } },
         Row { id: "search / Recently used and the info box", live: "behaviours 4.9 (10-27): an empty search lists a bold 'Recently used' over the tools used last, newest first (Delete part, Extrude), the first row highlighted; the right pane shows its icon, bold name and description (the words are ours)", gap: false, check: |cx| {
             use super::super::super::view_tools::PaletteItem;
@@ -787,6 +787,9 @@ fn rows() -> Vec<Row> {
 
 #[gpui::test]
 fn the_sketch_tools_matrix_matches_live(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_sketch_tools_matrix_matches_live", crate::theme::set_dark) {
+        return;
+    }
     let rows = rows();
     let mut report = Vec::new();
     let mut moved = Vec::new();

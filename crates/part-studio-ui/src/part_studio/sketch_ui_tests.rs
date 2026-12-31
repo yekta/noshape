@@ -188,6 +188,11 @@ fn wait_until(cx: &mut TestAppContext, window: AnyWindowHandle, done: impl Fn(&g
     }
 }
 
+/// The value the look on the screen has: Classic's is live's.
+fn by_look<T>(classic: T, new_look: T) -> T {
+    if noshape_scene::view_look::new_look() { new_look } else { classic }
+}
+
 /// A click of the tool at viewport pixel `at` (what the viewport sends for a
 /// press and release without a drag).
 fn click(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, at: (f64, f64)) {

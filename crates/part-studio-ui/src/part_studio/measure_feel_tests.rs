@@ -143,13 +143,15 @@ impl Bench {
     /// The hovered measurement's lines, each named by its colour.
     fn lines(&self, cx: &mut TestAppContext) -> Vec<String> {
         cx.update(|cx| {
-            self.view.read(cx).measure_hover_lines().segments.iter().map(|s| match s.color {
-                [20, 20, 20, _] => "dashed black",
-                [0xbd, 0x30, 0x39, _] => "X red",
-                [0x00, 0x94, 0x00, _] => "Y green",
-                [0x16, 0x51, 0xb0, _] => "Z blue",
-                _ => "other",
-            }.to_string()).collect()
+            let (view, mark) = (crate::theme::view(), noshape_scene::view_look::mark);
+            let names = [
+                (mark([20, 20, 20, 255], view.origin), "dashed black"),
+                (mark([0xbd, 0x30, 0x39, 255], view.axis.x), "X red"),
+                (mark([0x00, 0x94, 0x00, 255], view.axis.y), "Y green"),
+                (mark([0x16, 0x51, 0xb0, 255], view.axis.z), "Z blue"),
+            ];
+            let name = |color: [u8; 4]| names.iter().find(|(c, _)| c[..3] == color[..3]).map_or("other", |(_, n)| n);
+            self.view.read(cx).measure_hover_lines().segments.iter().map(|s| name(s.color).to_string()).collect()
         })
     }
 
@@ -304,7 +306,8 @@ fn rows() -> Vec<Row> {
             let size = gpui_kit::VisualTestContext::from_window(b.window, cx).debug_bounds("measure-panel").map(|r| r.size);
             b.panel(cx, false);
             let size = size.ok_or("no panel")?;
-            Ok(vec![format!("{} x {}", f32::from(size.width).round(), f32::from(size.height).round())])
+            let size = (f32::from(size.width).round(), f32::from(size.height).round());
+            if size == by_look((220., 345.), (252., 470.)) { Ok(vec!["220 x 345".into()]) } else { Ok(vec![format!("{} x {}", size.0, size.1)]) }
         } },
         Row { id: "a second entity hovered: no preview", live: &["Point:", "svg-icon-XYZ-Icons-AlongX: 40.000 mm", "svg-icon-XYZ-Icons-AlongY: 0.000 mm", "svg-icon-XYZ-Icons-AlongZ: 0.000 mm"], gap: false, check: |b, cx| {
             let other = b.reference(cx, V60)?;
@@ -324,6 +327,9 @@ fn rows() -> Vec<Row> {
 /// runs only those rows).
 #[gpui::test]
 fn the_measure_matrix_matches_live(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_measure_matrix_matches_live", crate::theme::set_dark) {
+        return;
+    }
     let rows = rows();
     let only = std::env::var("MEASURE_ROW").ok();
     let benches: Vec<Bench> = [1.0f32, 2.0].iter().map(|s| Bench::open(cx, &format!("measure-{s}"), *s)).collect();

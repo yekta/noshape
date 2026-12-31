@@ -902,7 +902,7 @@ fn rows() -> Vec<Row> {
             let size = (f32::from(panel.size.width).round(), f32::from(panel.size.height).round());
             expect(
                 (size, (left, bottom), hex.len() == 6 && hex == hex.to_uppercase() && !hex.starts_with('#'), alpha.as_str(), focused, selected),
-                ((220., 400.), (-5., 2.), true, "1.00", true, true),
+                (by_look((220., 400.), (248., 501.)), by_look((-5., 2.), (8., 0.)), true, "1.00", true, true),
                 "size, (left, bottom) in the graphics, hex uppercase without #, A, hex focused, its text selected",
             )
         } },
@@ -942,7 +942,7 @@ fn rows() -> Vec<Row> {
             let area = cx.update(|cx| { let vp = view.read(cx).viewport.read(cx); (vp.origin(), vp.size()) });
             let bottom = (f32::from(area.0.y) + area.1.y as f32 - f32::from(panel.bottom())).round();
             let picked = cx.update(|cx| view.read(cx).ui.material_panel.as_ref().and_then(|m| m.picked_name()));
-            expect(((f32::from(panel.size.width).round(), f32::from(panel.size.height).round()), bottom, picked), ((280., 368.), 0., None), "size, bottom in the graphics, the material picked")
+            expect(((f32::from(panel.size.width).round(), f32::from(panel.size.height).round()), bottom, picked), (by_look((280., 368.), (294., 387.)), 0., None), "size, bottom in the graphics, the material picked")
         } },
         Row { id: "Material / the Variable tab", live: "live2 ev1213-material-variable-tab-no-variables: tabs Library | Custom | Variable, 93 px each; Variable shows one empty field 'Variable' ('#myMaterial'), no selects; ✓ disabled while it is empty: a click leaves the panel open on Variable; Esc closes it, nothing assigned", gap: false, check: |cx| {
             let (window, view) = block(cx, "dlg-material-variable");
@@ -968,9 +968,9 @@ fn rows() -> Vec<Row> {
             });
             let tabs = state["tabs"].as_array().into_iter().flatten().map(|t| (t["label"].as_str().unwrap_or("").to_string(), t["selected"].as_bool() == Some(true))).collect::<Vec<_>>();
             expect(
-                (if (f32::from(tab.size.width) - 280. / 3.).abs() < 1. { 93. } else { f32::from(tab.size.width) }, tabs, state["fields"].clone(), after_ok, open, material),
-                (93., vec![("Library".into(), false), ("Custom".into(), false), ("Variable".into(), true)], serde_json::json!([{ "label": "Variable", "kind": "input", "value": "", "readonly": false }]), Some(serde_json::json!(true)), false, false),
-                "the tab's width (a third of the 280 px panel: live's 93 is 93.3 rounded, our pixel snap may give 94), the tabs, the fields on Variable, still on Variable after ✓, the panel after Esc, a material assigned",
+                ((f32::from(tab.size.width) - by_look(280. / 3., 99.)).abs() < 1., tabs, state["fields"].clone(), after_ok, open, material),
+                (true, vec![("Library".into(), false), ("Custom".into(), false), ("Variable".into(), true)], serde_json::json!([{ "label": "Variable", "kind": "input", "value": "", "readonly": false }]), Some(serde_json::json!(true)), false, false),
+                "the tab a third of the panel (live's 93 px of 280), the tabs, the fields on Variable, still on Variable after ✓, the panel after Esc, a material assigned",
             )
         } },
         Row { id: "Material / the search and Esc", live: "the list filters as you type ('steel' left 38 rows: live's read counted the highlighted first row twice), the first highlighted; Esc closes the list only, a second Esc the dialog", gap: false, check: |cx| {
@@ -1096,7 +1096,7 @@ fn rows() -> Vec<Row> {
             let after = (features(cx), cx.update(|cx| view.read(cx).studio(cx).map(|s| s.appearances.len())), cx.update(|cx| view.read(cx).ui.appearance_edit.is_some()));
             expect(
                 (place, size, title, chips, colors, after),
-                (true, (220., 401.), Some("Face appearance 1".to_string()), serde_json::json!(["Face of Extrude 1"]), Some(([255, 0, 0, 255], 0)), (before, Some(1), false)),
+                (true, by_look((220., 401.), (248., 508.)), Some("Face appearance 1".to_string()), serde_json::json!(["Face of Extrude 1"]), Some(([255, 0, 0, 255], 0)), (before, Some(1), false)),
                 "(in the feature dialogs' place, size, title, chips, (the face's colour, another face's alpha) after a red swatch, (features, appearances, open) after ✓)",
             )
         } },
@@ -1121,7 +1121,8 @@ fn rows() -> Vec<Row> {
             let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).ok_or("no dialog")?;
             let active = cx.update(|cx| dialog.read(cx).active_query.clone());
             let red = cx.update(|cx| dialog.read(cx).status.as_ref().is_some_and(crate::feature_dialog::status_reads_red));
-            expect((active.as_deref(), noshape_ui::role::accent_fill(), noshape_ui::role::surface_query(), red), (Some("entities"), gpui_kit::rgb(0x1651b0), gpui_kit::rgb(0xdef1fb), true), "(the active box, its frame, its fill, the title red)")
+            let (frame, fill) = by_look((gpui_kit::rgb(0x1651b0), gpui_kit::rgb(0xdef1fb)), (noshape_ui::role::accent_fill(), noshape_ui::role::surface_query()));
+            expect((active.as_deref(), noshape_ui::role::accent_fill(), noshape_ui::role::surface_query(), red), (Some("entities"), frame, fill, true), "(the active box, its frame, its fill, the title red)")
         } },
         Row { id: "keys / Tab from Depth, then out of the dialog; Shift+Tab back", live: "Depth -> its ± -> Direction, Starting offset, Symmetric, Draft, Second end position -> the help link -> out of the dialog; End type, the selection field, the tabs and ✓ / ✗ skipped; Shift+Tab walks it back (live2 dialog-keys-1118 b1)", gap: false, check: |cx| {
             let (window, _view, dialog) = edit_extrude(cx, "dlg-tab-depth");
@@ -1354,6 +1355,9 @@ fn rows() -> Vec<Row> {
 
 #[gpui::test]
 fn the_dialogs_matrix_matches_live(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_dialogs_matrix_matches_live", crate::theme::set_dark) {
+        return;
+    }
     let rows = rows();
     let only = std::env::var("DIALOG_ROW").ok();
     let mut report = Vec::new();

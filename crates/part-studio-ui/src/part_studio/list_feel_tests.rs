@@ -20,6 +20,10 @@ fn studio(cx: &mut TestAppContext, name: &str, scale: f32) -> List {
         w.activate_window();
     })
     .unwrap();
+    // (Room for every row above the parts: the new look's are taller.)
+    if noshape_scene::view_look::new_look() {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1200.), px(1000.)));
+    }
     wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.bodies.len() == 3);
     draw(cx, window);
     List { window, view }
@@ -527,7 +531,7 @@ fn rows() -> Vec<Row> {
             rename(l, cx, "Extrude 1");
             let (b, row) = (l.bounds(cx, "rename-box").ok_or("no rename box")?, l.bounds(cx, "feature:Extrude 1").ok_or("no row")?);
             l.keys(cx, "escape");
-            expect((f32::from(b.size.height), f32::from(b.right() - row.right())), (24., 0.), "(height, right edge - the list's)")
+            expect((f32::from(b.size.height), f32::from(b.right() - row.right())), by_look((24., 0.), (28., -2.)), "(height, right edge - the list's)")
         } },
         Row { id: "features / the related line moves no text", live: "the row's text stays where it was when the 1 px line comes (live2 hm1221-userflow4 s193: only y 298 changes)", gap: false, check: |l, cx| {
             let at = |l: &List, cx: &mut TestAppContext| l.bounds(cx, "feature-icon:Extrude 1").map(|b| b.top());
@@ -557,7 +561,7 @@ fn rows() -> Vec<Row> {
             l.wait(cx, 450);
             let tip = crate::ui_script::shown_tooltip();
             crate::ui_script::clear_tooltip();
-            expect((f32::from(b.top() - a.top()), f32::from(a.size.height), tip), (26., 24., Some("Part 1".to_string())), "(pitch, band, tooltip after the click)")
+            expect((f32::from(b.top() - a.top()), f32::from(a.size.height), tip), by_look((26., 24., Some("Part 1".to_string())), (32., 32., Some("Part 1".to_string()))), "(pitch, band, tooltip after the click)")
         } },
         Row { id: "parts / a row clicked into Boolean's field shows its tooltip", live: "workflow 17 s11 (qa PS-PARTS-ROW-TOOLTIP-PITCH): Boolean Union open, the pointer comes from the dialog and clicks Part 1; 'Part 1' right of the row (x230-320 y680-700)", gap: false, check: |l, cx| {
             cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| {
@@ -582,7 +586,7 @@ fn rows() -> Vec<Row> {
             l.press(cx, fin.center(), MouseButton::Left, NONE, 1);
             let on = cx.update(|cx| l.view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).show_final));
             l.keys(cx, "escape");
-            expect((f32::from(fin.size.width), f32::from(fin.size.height), fin.left() > slider.right(), on), (49., 22., true, Some(true)), "(width, height, after the slider, on after a click)")
+            expect((f32::from(fin.size.width), f32::from(fin.size.height), fin.left() > slider.right(), on), by_look((49., 22., true, Some(true)), (56., 32., true, Some(true))), "(width, height, after the slider, on after a click)")
         } },
         Row { id: "menu / one feature", live: "Rename | Edit… | Edit Sketch 1… | Show dimensions | Add selection to folder… | Suppress | Dynamic suppression | Zoom to selection | Show dependencies… | Roll to here | Add appearance to feature… | Delete (Add comment: cloud)", gap: false, check: |l, cx| {
             l.right_click(cx, "feature:Extrude 1");
@@ -1374,7 +1378,12 @@ fn rows() -> Vec<Row> {
             expect((held, after), ((top.clone(), None, top), None), "((the hover, the feature row lit, the default row under the bar) held over Top, any tooltip after the drop)")
         } },
         Row { id: "panel / the list toggle: its tooltip, the model kept centred", live: "the toggle's tooltip 'Features and parts', collapsed or not; collapsing widens the canvas, the model moves half the change, its scale kept (live fc-1120 (9), panel-resize.json: canvas 1673 -> 1879 px, centre x 1159 -> 1052)", gap: false, check: |l, cx| {
+            // (The new look's button stands on the workspace's rail.)
+            let rail = noshape_scene::view_look::new_look();
             let tip = |l: &List, cx: &mut TestAppContext| -> Result<Option<String>, String> {
+                if rail {
+                    return Ok(Some(l.view.update(cx, |v, _| v.list_tip().to_string())));
+                }
                 let at = l.bounds(cx, "list-toggle").ok_or("no toggle")?.center();
                 let away = l.canvas(cx);
                 l.event(cx, MouseMoveEvent { position: away, pressed_button: None, modifiers: NONE });
@@ -1390,14 +1399,22 @@ fn rows() -> Vec<Row> {
                 let s = vp.project(glam::DVec3::new(0.01, 0.0, 0.0)).zip(o).map(|(a, b)| (a - b).length());
                 (o.map(|o| o.x), w, s)
             });
+            let toggle = |l: &List, cx: &mut TestAppContext| -> Result<(), String> {
+                if rail {
+                    l.view.update(cx, |v, cx| v.toggle_list(cx));
+                    draw(cx, l.window);
+                    return Ok(());
+                }
+                let at = l.bounds(cx, "list-toggle").ok_or("no toggle")?.center();
+                l.press(cx, at, MouseButton::Left, NONE, 1);
+                Ok(())
+            };
             let open = tip(l, cx)?;
             let before = seen(l, cx);
-            let at = l.bounds(cx, "list-toggle").ok_or("no toggle")?.center();
-            l.press(cx, at, MouseButton::Left, NONE, 1);
+            toggle(l, cx)?;
             let collapsed = tip(l, cx)?;
             let after = seen(l, cx);
-            let at = l.bounds(cx, "list-toggle").ok_or("no toggle")?.center();
-            l.press(cx, at, MouseButton::Left, NONE, 1);
+            toggle(l, cx)?;
             let ((Some(x0), w0, Some(s0)), (Some(x1), w1, Some(s1))) = (before, after) else { return Err("the origin off screen".into()) };
             // In the canvas's own px (its left edge moved left by the change): the model, kept centred, half of it right.
             let (moved, half) = (x1 - x0, (w1 - w0) / 2.0);
@@ -1622,7 +1639,8 @@ fn rows() -> Vec<Row> {
             let row = l.bounds(cx, "feature:Extrude 1").ok_or("no Extrude 1 row")?;
             let tip = l.bounds(cx, "placed-tooltip").ok_or("no tooltip box")?;
             let (dx, dy) = (f32::from(tip.left() - row.right()), f32::from(tip.top() - row.top()));
-            expect(((dx - 3.).abs() <= 1., dy.abs() <= 1.), (true, true), &format!("(3 px right, level: ours {dx} right, {dy} lower; row {row:?})"))
+            // (Level with the row's middle: the new look's row is 4 px taller than its tooltip.)
+            expect(((dx - 3.).abs() <= 1., (dy - by_look(0., 2.)).abs() <= 1.), (true, true), &format!("(3 px right, level: ours {dx} right, {dy} lower; row {row:?})"))
         } },
         Row { id: "hover / a Parts row's tooltip right of the row", live: "'Part 1' beside the list, right of the row and centred on it, as a feature row's (live list-1119 4; ours showed under the pointer)", gap: false, check: |l, cx| {
             l.hover(cx, "part:Part 1", 450);
@@ -2153,21 +2171,33 @@ const MATRIX_PARTS: usize = 4;
 
 #[gpui::test]
 fn the_feature_list_matrix_matches_live(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_feature_list_matrix_matches_live", crate::theme::set_dark) {
+        return;
+    }
     feature_list_matrix(cx, 0);
 }
 
 #[gpui::test]
 fn the_feature_list_matrix_matches_live_2(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_feature_list_matrix_matches_live_2", crate::theme::set_dark) {
+        return;
+    }
     feature_list_matrix(cx, 1);
 }
 
 #[gpui::test]
 fn the_feature_list_matrix_matches_live_3(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_feature_list_matrix_matches_live_3", crate::theme::set_dark) {
+        return;
+    }
     feature_list_matrix(cx, 2);
 }
 
 #[gpui::test]
 fn the_feature_list_matrix_matches_live_4(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_feature_list_matrix_matches_live_4", crate::theme::set_dark) {
+        return;
+    }
     feature_list_matrix(cx, 3);
 }
 
@@ -2240,6 +2270,9 @@ fn a_selected_plane_row_reads_as_a_face(cx: &mut TestAppContext) {
 /// rows, released.
 #[gpui::test]
 fn a_list_scrolled_under_a_still_drag_drops_at_its_line(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_list_scrolled_under_a_still_drag_drops_at_its_line", crate::theme::set_dark) {
+        return;
+    }
     let features: Vec<serde_json::Value> = (1..=60).map(|n| serde_json::json!({ "type": "newSketch", "name": format!("Sketch {n}"), "plane": "Top", "shapes": [{ "corner_rectangle": [[0.0, 0.0], [10.0, 10.0]] }] })).collect();
     let (window, view) = part_studio_from(cx, "fl-autoscroll", Some(serde_json::json!({ "units": "mm", "features": features })));
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());

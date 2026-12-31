@@ -192,7 +192,7 @@ fn rows() -> Vec<Row> {
             let b = open(cx, "chrome-dlg-b");
             let other = origin(cx, b).ok_or("no dialog in the second tab")?;
             behaviors::reset_feature_dialog_pos();
-            expect(((moved.0 - before.0).round(), (moved.1 - before.1).round(), other == moved), (120., 37., true), "moved by, the other tab's dialog at the same place")
+            expect(((moved.0 - before.0).round(), (moved.1 - before.1).round(), other == moved), by_look((120., 37., true), (112., 40., true)), "moved by, the other tab's dialog at the same place")
         } },
         Row { id: "tooltip / longer help after 2.15 s", live: "the description 2.09-2.15 s after the title, about 2.2 s after the pointer's last move (live2 ev1214-timing-view-tooltip-hover-dialog, per-frame; drift-1120 1.77-1.90 s, 11-13 2.25-2.5 s)", gap: false, check: |_, _| {
             let (title, at) = (crate::ui::TOOLTIP_EXPAND_DELAY.as_millis() as f32, (crate::ui::LIVE_TOOLBAR_TIP + crate::ui::TOOLTIP_EXPAND_DELAY).as_millis() as f32);
@@ -211,6 +211,7 @@ fn rows() -> Vec<Row> {
                 }
             };
             let win = cx.update_window(window, |_, w, _| f32::from(w.viewport_size().width)).unwrap();
+            let (wide, under) = by_look((400., 3.), (320., 10.));
             let mut off = Vec::new();
             for tool in ["tt-sketch", "tt-extrude"] {
                 let b = at(cx, tool).ok_or("no tool")?;
@@ -231,14 +232,14 @@ fn rows() -> Vec<Row> {
                 let short_w = f32::from(short.size.width);
                 let row = (
                     px1(f32::from(short.left()) - left(short_w)),
-                    px1(gap(short) - 3.),
-                    px1(f32::from(long.left()) - left(400.)),
-                    px1(gap(long) - 3.),
-                    px1(f32::from(long.size.width) - 400.),
+                    px1(gap(short) - under),
+                    px1(f32::from(long.left()) - left(wide)),
+                    px1(gap(long) - under),
+                    px1(f32::from(long.size.width) - wide),
                     kept,
                 );
                 if row != (true, true, true, true, true, true) {
-                    off.push(format!("{tool}: (short centred, 3 px under; long centred, 3 px under, 400 px; shown after 12 s) {row:?}: short {short:?}, long {long:?}, tool {b:?}"));
+                    off.push(format!("{tool}: (short centred, {under} px under; long centred, {under} px under, {wide} px; shown after 12 s) {row:?}: short {short:?}, long {long:?}, tool {b:?}"));
                 }
             }
             cx.update_window(window, |_, w, _| w.remove_window()).unwrap();
@@ -271,8 +272,9 @@ fn rows() -> Vec<Row> {
             step(cx, 1900);
             let later = at(cx, "rich-tooltip").map(|b| f32::from(b.size.width));
             cx.update_window(window, |_, w, _| w.remove_window()).unwrap();
-            let row = (short.is_some_and(|w| w < 399.), back.is_some_and(|w| w < 399.), later.is_some_and(|w| (w - 400.).abs() < 1.));
-            if row == (true, true, true) { Ok(()) } else { Err(format!("(short at 450 ms, short back at 800 ms, 400 px at 2.7 s) {row:?}: {short:?}, {back:?}, {later:?}")) }
+            let wide = by_look(400., 320.);
+            let row = (short.is_some_and(|w| w < wide - 1.), back.is_some_and(|w| w < wide - 1.), later.is_some_and(|w| (w - wide).abs() < 1.));
+            if row == (true, true, true) { Ok(()) } else { Err(format!("(short at 450 ms, short back at 800 ms, {wide} px at 2.7 s) {row:?}: {short:?}, {back:?}, {later:?}")) }
         } },
         Row { id: "tooltip / kept while pressed, gone at the release", live: "Linear pattern's tooltip stays through an 80 or 600 ms press and is gone the first frame after the release, no fade, the pointer still on the tool (live dialog-tip-1119 B)", gap: false, check: |c, cx| {
             let (window, _view) = part_studio_from(cx, "chrome-tool-tip-click", None);
@@ -334,7 +336,7 @@ fn rows() -> Vec<Row> {
             // Rows enough for more than either side's room (~22 px a row).
             let rows = (f32::from(size.height) * 0.6 / 22.).ceil() as usize;
             let b = c.menu_of_rows_at(cx, rows, at, crate::os_menu::MENU_AT_POINTER).ok_or("no menu")?;
-            expect((f32::from(b.top()) <= 3., b.bottom() > at.y, b.bottom() < size.height - px(20.)), (true, true, true), &format!("(top at the window's top, over the pointer, not down to the bottom): {b:?} at {at:?}"))
+            expect((f32::from(b.top()) <= by_look(3., 4.), b.bottom() > at.y, b.bottom() < size.height - px(20.)), (true, true, true), &format!("(top at the window's top, over the pointer, not down to the bottom): {b:?} at {at:?}"))
         } },
         Row { id: "context menu / doesn't run over the tab bar: above the row", live: "qa wf40 s8: the Part 1 row's menu, too tall for the room above the tab bar, opens above the row (its bottom at y 370, the row at 374)", gap: false, check: |c, cx| {
             let size = cx.update_window(c.tips, |_, w, _| w.viewport_size()).unwrap();
@@ -438,6 +440,9 @@ fn rows() -> Vec<Row> {
 /// Every row at a pixel ratio of 1 and 2. Prints matched / total.
 #[gpui::test]
 fn the_chrome_matrix_matches_live(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_chrome_matrix_matches_live", crate::theme::set_dark) {
+        return;
+    }
     let rows = rows();
     let chromes: Vec<Chrome> = [1.0f32, 2.0].iter().map(|s| Chrome::open(cx, *s)).collect();
     let mut report = Vec::new();
@@ -463,11 +468,14 @@ fn the_chrome_matrix_matches_live(cx: &mut TestAppContext) {
 /// docs/DESIGN.md "Tooltips" over twelve feature rows and over the toolbar's tools.
 #[gpui::test]
 fn a_sweep_over_the_list_or_the_toolbar_leaves_only_the_resting_ones_tooltip(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_sweep_over_the_list_or_the_toolbar_leaves_only_the_resting_ones_tooltip", crate::theme::set_dark) {
+        return;
+    }
     let plane = |n: u32| serde_json::json!({ "type": "cPlane", "name": format!("Plane {n}"), "params": { "entities": ["plane:top"], "cplaneType": "OFFSET", "offset": format!("{} mm", n * 10) } });
     let doc = serde_json::json!({ "units": "mm", "features": (1..=12).map(plane).collect::<Vec<_>>() });
     let (window, view) = part_studio_from(cx, "tip-sweep", Some(doc));
     // (Room for every row above the parts.)
-    gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1400.), px(1200.)));
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1400.), px(by_look(1200., 1400.))));
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     draw(cx, window);
     let place = |cx: &mut TestAppContext, sel: String| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(sel.into_boxed_str())).map(|b| b.center());

@@ -216,7 +216,7 @@ fn rows() -> Vec<Row> {
                 let (Some(f), Some(l)) = (vcx.debug_bounds("numf-depth"), vcx.debug_bounds("var-complete")) else { return Err("no Depth field or list".into()) };
                 placed.push((l.top() - f.bottom(), l.right() - f.right()));
             }
-            expect((open, placed), (vec![closed.clone(), closed], vec![(px(0.), px(0.)); 2]), "(row and dialog bounds, list top − field bottom and right − right) with the '#' and 'asin' lists open")
+            expect((open, placed), (vec![closed.clone(), closed], vec![(px(by_look(0., 4.)), px(0.)); 2]), "(row and dialog bounds, list top − field bottom and right − right) with the '#' and 'asin' lists open")
         } },
         Row { id: "the wheel over the focused field steps it", live: "live fields-gaps (11-16): +1 mm per notch up, −1 down, Shift ×10, Ctrl ×0.1 (10 -> 11 -> 12 -> 11 -> 21 -> 21.1 mm)", gap: false, check: |cx| {
             let (window, view, dialog) = edit_extrude(cx, "fl-wheel");
@@ -278,6 +278,9 @@ fn rows() -> Vec<Row> {
 
 #[gpui::test]
 fn the_fields_matrix_matches_live(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_fields_matrix_matches_live", crate::theme::set_dark) {
+        return;
+    }
     let rows = rows();
     let mut report = Vec::new();
     let mut moved = Vec::new();
