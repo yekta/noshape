@@ -5,7 +5,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 (docs/TESTS.md).
 
 ## design 12-31: what still blocks the New look as the default (the list with its proofs: docs/handoff/design.md 0b)
-- [ ] P2 **NEW-DEFAULT-APPEARANCE-STORES-THEME (design)** (side: ours, New only; read from the source) Edit appearance: changing only the transparency stores the
+- [x] (design 12-31, 4a95698ff7) P2 **NEW-DEFAULT-APPEARANCE-STORES-THEME (design)** (side: ours, New only; read from the source) Edit appearance: changing only the transparency stores the
   theme's part colour in the document, so the file depends on the look (part_studio/appearance.rs, `ConfiguredCell`). Done: a test that it stores the same in New, light and dark, as in Classic.
 - [x] (design 12-31, cf6a2863) P2 **NEW-DEFAULT-QA-TWO-LINES (design)** qa's last two lines, the Face tab of Mass properties and the tooltip of a hidden part's row: tests green in Classic, light and dark, not on main yet.
 - [ ] P2 **NEW-DEFAULT-OLD-COLOURS (design)** The old table of typed-in colours goes (agent/design-roles). Done: on main, and the app before and after the same to the pixel in Classic, light and dark
