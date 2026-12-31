@@ -5458,6 +5458,10 @@ fn every_box_of_the_drawings_filled_dialogs_stands_on_the_scale(cx: &mut TestApp
     draw(cx, window);
     assert!(cx.update(|cx| editor.read(cx).view_props.is_some()), "View properties is open");
     ruler.measure_hovered(cx, window, "View properties", draw);
+    if noshape_ui::floating() {
+        let mut left = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).left();
+        assert_eq!(left("vp-badge"), left("vp-reference"), "the badge stands under the reference it is of");
+    }
     cx.update(|cx| editor.update(cx, |e, _| e.view_props = None));
     type Open = fn(&mut DrawingEditor, noshape_model::drawing::ViewId, &mut gpui_kit::Window, &mut gpui_kit::Context<DrawingEditor>);
     let of_a_view: [(&str, Open); 3] = [

@@ -984,6 +984,7 @@ impl DrawingEditor {
         // Reference block.
         let (from_link, editor, shown) = (linked.is_some(), cx.entity(), props.view);
         let reference = h_flex()
+            .debug_selector(|| "vp-reference".into())
             .gap(noshape_ui::between(3.))
             .child(crate::assets::icon(if is_asm { "assembly" } else { "part" }, 20., cx))
             .child(div().id("vp-ref-link").map(noshape_ui::word_room).map(noshape_ui::link_words).text_color(noshape_ui::role::drawing_link()).cursor_pointer().tooltip(crate::ui::tooltip(format!("Switch to the tab containing {source_name}"))).child(crate::ui::user_text(source_name.clone())).on_click(move |_, w, cx| {
@@ -1003,19 +1004,25 @@ impl DrawingEditor {
         if self.out_of_date && self.doc.read(cx).session.viewing.is_some() {
             workspace.push_str(" (Drawing needed update when version was created)");
         }
-        let badge = div().ml(noshape_ui::spaced(82.)).mt(noshape_ui::spaced(4.)).mb(noshape_ui::spaced(2.)).px(noshape_ui::spaced(3.)).py(noshape_ui::spaced(1.)).rounded(px(noshape_ui::t().radius.control)).bg(noshape_ui::role::border_related()).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::drawing_field_ink()).map(noshape_ui::page_badge).child(badge_text.clone());
+        let badge = div().debug_selector(|| "vp-badge".into()).when(!noshape_ui::floating(), |d| d.ml(noshape_ui::spaced(82.))).mt(noshape_ui::spaced(4.)).mb(noshape_ui::spaced(2.)).px(noshape_ui::spaced(3.)).py(noshape_ui::spaced(1.)).rounded(px(noshape_ui::t().radius.control)).bg(noshape_ui::role::border_related()).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::drawing_field_ink()).map(noshape_ui::page_badge).child(badge_text.clone());
         let mut rows: Vec<AnyElement> = if multi.is_some() {
             vec![div().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(6.)).pb(noshape_ui::spaced(2.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_mark()).child("Multiple views selected.").into_any_element()]
         } else {
-            vec![
+            let (reference, below) = if noshape_ui::floating() {
+                (v_flex().child(reference).child(h_flex().child(badge)).into_any_element(), None)
+            } else {
+                (reference, Some(h_flex().child(badge).into_any_element()))
+            };
+            let mut rows = vec![
                 info_row("Document", named(doc_name.clone())),
                 // Live (dom asb-d-view-properties): a version of a drawing that
                 // was out of date when the version was made says so.
                 info_row(state, named(workspace.clone())),
                 info_row("Type", text(if is_asm { "Assembly".into() } else { "Part".into() })),
                 info_row("Reference", reference),
-                h_flex().child(badge).into_any_element(),
-            ]
+            ];
+            rows.extend(below);
+            rows
         };
         // A named view's base view: its name, read-only (live drawing/1104).
         if let Some(n) = v.named_view.as_ref().filter(|_| multi.is_none()) {
