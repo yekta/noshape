@@ -2440,6 +2440,24 @@ fn a_properties_dialogs_item_keeps_off_the_lines_above_and_below(cx: &mut TestAp
     }
 }
 
+/// "Select patterns" of Create selection answers over its whole row, up to the switch at its end.
+#[gpui::test]
+fn create_selections_select_patterns_answers_over_its_whole_row(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "create_selections_select_patterns_answers_over_its_whole_row", crate::theme::set_dark) {
+        return;
+    }
+    let l = studio(cx, "select-patterns", 1.0);
+    let target = crate::part_studio::create_selection::CsTarget::Selection;
+    cx.update_window(l.window, |_, _, cx| l.view.update(cx, |v, cx| (v.open_create_selection(point(px(300.), px(200.)), target, cx), cx.notify()))).unwrap();
+    draw(cx, l.window);
+    let row = l.bounds(cx, "cs-patterns").expect("the dialog's Select patterns");
+    for (x, on) in [(row.left() + px(12.), true), (row.right() - px(12.), false)] {
+        l.press(cx, point(x, row.center().y), MouseButton::Left, NONE, 1);
+        let patterns = cx.update(|cx| l.view.read(cx).ui.create_selection.as_ref().map(|c| c.patterns));
+        assert_eq!(patterns, Some(on), "after a click {x:?} along {row:?}");
+    }
+}
+
 #[gpui::test]
 fn several_parts_share_one_properties_dialog(cx: &mut TestAppContext) {
     let l = studio(cx, "multi-props", 1.0);

@@ -450,7 +450,7 @@ impl PartStudioView {
                 )
                 .child(div().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_secondary()).child(PATTERNS))
         };
-        let checkbox = checkbox
+        let checkbox = crate::ui_script::mark(checkbox, || format!("checkbox:{PATTERNS}"))
             .debug_selector(|| "cs-patterns".into())
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 if let Some(cs) = &mut this.ui.create_selection {
@@ -582,7 +582,7 @@ impl PartStudioView {
                     .h(noshape_ui::md(26.))
                     .pl(if noshape_ui::floating() { noshape_ui::text_inset() } else { noshape_ui::spaced(6.) })
                     .bg(noshape_ui::role::surface_panel())
-                    .map(|d| noshape_ui::line_below(d, noshape_ui::role::border_subtle()))
+                    .map(|d| noshape_ui::line_inside(d, noshape_ui::role::border_subtle()))
                     .map(|d| noshape_ui::answering(d, false))
                     .cursor_pointer()
                     .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_strong()).child(kind_label(current)))
