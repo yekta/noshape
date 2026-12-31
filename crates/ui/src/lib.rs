@@ -71,7 +71,7 @@ pub use empty::*;
 pub use field::{chip, dropdown_field, field, field_text, labelled, placeholder_ink, selection_field};
 pub use drop::{ListDropLine, drag_pill, drop_edge, drop_into, drop_line, drops_above, drops_before, list_drop_line, pill_below};
 pub use finder::*;
-pub use focus::{FocusScroll, tab_leaves, cell_editor, cell_fill, cell_shadow, cell_frame, cell_frame_in, focus_ring, shadow_ring, shadow_underline};
+pub use focus::{FocusScroll, tab_leaves, cell_editor, cell_fill, cell_shadow, cell_frame, cell_frame_in, selected_cell, focus_ring, shadow_ring, shadow_underline};
 pub use form::*;
 pub use cover::{UnlessCovered, cover, unless_covered};
 pub use ground::{Behind, behind, ground, ground_fill};

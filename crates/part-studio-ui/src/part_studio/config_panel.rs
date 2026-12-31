@@ -32,11 +32,6 @@ pub(super) type CellCommit = std::rc::Rc<dyn Fn(&mut PartStudioView, String, &mu
 type MenuAction = Box<dyn Fn(&mut PartStudioView, &mut Window, &mut Context<PartStudioView>)>;
 
 
-/// The frame of the Variable table's selected cell.
-fn selected_variable_cell<E: ParentElement + Styled>(cell: E) -> E {
-    noshape_ui::cell_frame(cell, |d| d.child(div().absolute().inset_0().border(noshape_ui::strong_line()).border_color(noshape_ui::role::accent_fill())))
-}
-
 impl PartStudioView {
     /// The configuration as its table shows it: an open feature dialog's committed values in the active row (live
     /// cf469-configure-from-dialog s31: Enter in a configured Depth writes the table before ✓).
@@ -285,7 +280,7 @@ impl PartStudioView {
             .debug_selector(move || format!("pvar-cell:{selector}"))
             .relative()
             .child(input)
-            .when(framed, selected_variable_cell)
+            .when(framed, noshape_ui::selected_cell)
             // After the input's own press (a row drag by its name still starts).
             .on_mouse_down(MouseButton::Left, cx.listener(move |this, e: &MouseDownEvent, window, cx| {
                 if this.ui.pvar_cell.as_ref().is_some_and(|(k, editing)| *k == k1 && *editing) {
@@ -866,7 +861,7 @@ impl PartStudioView {
             // (live vt469-type-select s13: "other").
             let kind_key = format!("pvar-kind-{fid}");
             let kind_framed = self.pvar_cell_selected(window) && self.ui.pvar_cell.as_ref().is_some_and(|(k, _)| *k == kind_key);
-            let kind_select = div().debug_selector(move || format!("pvar-cell:pvar-kind-{fid}")).relative().child(kind_select).when(kind_framed, selected_variable_cell).on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| {
+            let kind_select = div().debug_selector(move || format!("pvar-cell:pvar-kind-{fid}")).relative().child(kind_select).when(kind_framed, noshape_ui::selected_cell).on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| {
                 this.ui.pvar_cell = Some((kind_key.clone(), false));
                 window.focus(&this.panel_row_focus, cx);
                 cx.notify();
@@ -1879,6 +1874,9 @@ impl PartStudioView {
                     };
                     let (da, db, vr) = (iid.clone(), rk.clone(), view.clone());
                     let row_selector = format!("cfg-row {iid} {rk}");
+                    let checkbox = matches!(input.kind, ConfigInputKind::Checkbox { .. });
+                    let own = format!("opt-{iid}-{rk}");
+                    let framed = checkbox.then(|| self.framed_cell(&own, window)).flatten();
                     let mut row = h_flex()
                         .id(SharedString::from(format!("cfg-row-{iid}-{rk}")))
                         .debug_selector(move || row_selector)
@@ -1895,9 +1893,15 @@ impl PartStudioView {
                                 .relative()
                                 .cursor_pointer()
                                 .pl(noshape_ui::field_side(6.))
-                                .when(matches!(input.kind, ConfigInputKind::Checkbox { .. }), |d| d.bg(noshape_ui::role::part_studio_config_check()))
+                                .when(checkbox, |d| {
+                                    d.bg(noshape_ui::role::part_studio_config_check()).on_mouse_down(MouseButton::Left, cx.listener(move |this, _, window, cx| {
+                                        window.prevent_default();
+                                        this.select_table_cell(own.clone(), window, cx);
+                                    }))
+                                })
+                                .when_some(framed, |d, focus| noshape_ui::selected_cell(d.key_context("Input").track_focus(&focus)))
                                 .id("cfg-row-name")
-                                .map(|d| noshape_ui::answering(d, !matches!(input.kind, ConfigInputKind::Checkbox { .. })))
+                                .map(|d| noshape_ui::answering(d, !checkbox))
                                 .when(active, |d| d.text_color(noshape_ui::role::accent_fill()).font_weight(noshape_ui::medium()).child(noshape_ui::row_in_use(3., noshape_ui::role::accent_fill())))
                                 .child(name_el),
                         ))

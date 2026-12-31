@@ -9,5 +9,6 @@ use noshape_app_core::*;
 
 pub mod variable_hooks;
 pub mod variable_import;
+mod readonly_cells;
 pub mod variable_insert;
 pub mod variable_studio;

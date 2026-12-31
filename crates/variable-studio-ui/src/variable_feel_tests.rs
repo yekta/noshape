@@ -817,3 +817,63 @@ fn a_narrow_panels_readonly_table_scrolls_beside_its_name(cx: &mut TestAppContex
     assert_eq!(name_now, name, "Name stays in place");
     assert!((last.right() - table.right()).abs() <= px(1.5), "Description ends with the table: {last:?} in {table:?}");
 }
+
+/// Live hm1231-ps-varother2: the cells of another document's variables are selected, by click and key, and stay as they are.
+#[gpui::test]
+fn the_keys_go_through_a_readonly_tables_cells(cx: &mut TestAppContext) {
+    struct Panel(Entity<DocModel>, noshape_model::variables::StudioRef);
+    impl Render for Panel {
+        fn render(&mut self, window: &mut Window, cx: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+            let table = crate::variable_insert::readonly_table(&self.0, crate::variable_insert::InsertTarget::Studio(self.1.studio), &self.1, 0, 1, window, cx);
+            div().size_full().flex().child(noshape_ui::pane_tables(div().w(px(900.)), 0.).children(table))
+        }
+    }
+    let (_, view) = studio_with(cx, "readonly-keys", &[("pitch", "LENGTH", "2 mm"), ("tilt", "ANGLE", "5 deg"), ("teeth", "NUMBER", "12")]);
+    let doc = cx.update(|cx| view.read(cx).doc.clone());
+    let window = cx.update(|cx| {
+        let r = noshape_model::variables::StudioRef { studio: view.read(cx).tab, variables: None, external: None, config: Default::default() };
+        let doc = doc.clone();
+        gpui_kit::open_window(WindowOptions::default(), cx, |_, cx| cx.new(|_| Panel(doc, r))).unwrap().0
+    });
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let cells: Vec<Vec<_>> = (0..3).map(|row| (0..4).map(|c| vcx.debug_bounds(Box::leak(format!("ro-cell-{row}-{c}").into_boxed_str())).expect("the cell")).collect()).collect();
+    assert_eq!(vcx.debug_bounds("ro-selected"), None);
+    let before = vcx.update(|_, cx| serde_json::to_string(&doc.read(cx).session.doc).expect("the document"));
+    vcx.simulate_click(cells[0][1].center(), Default::default());
+    let at = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        let selected = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("ro-selected").expect("a selected cell");
+        cells.iter().enumerate().find_map(|(row, r)| Some((row, r.iter().position(|b| *b == selected)?))).expect("one of the cells")
+    };
+    assert_eq!(at(cx), (0, 1), "the clicked cell");
+    for (key, cell) in [
+        ("right", (0, 2)),
+        ("right", (0, 3)),
+        ("right", (0, 0)),
+        ("left", (0, 3)),
+        ("tab", (1, 0)),
+        ("shift-tab", (0, 3)),
+        ("left", (0, 2)),
+        ("down", (1, 2)),
+        ("down", (2, 2)),
+        ("down", (0, 2)),
+        ("up", (2, 2)),
+        ("up", (1, 2)),
+        ("7", (1, 2)),
+        ("backspace", (1, 2)),
+        ("delete", (1, 2)),
+        ("escape", (1, 2)),
+        ("enter", (2, 2)),
+        ("enter", (2, 2)),
+        ("tab", (2, 3)),
+    ] {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes(key);
+        assert_eq!(at(cx), cell, "after {key}");
+    }
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("tab");
+    draw(cx, window);
+    assert_eq!(gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("ro-selected"), None, "Tab leaves the last cell");
+    let after = cx.update(|cx| serde_json::to_string(&doc.read(cx).session.doc).expect("the document"));
+    assert_eq!(after, before, "nothing changed");
+}

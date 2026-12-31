@@ -6,6 +6,7 @@
 
 use crate::doc_model::{DocEvent, DocModel};
 use crate::os_ui as os;
+use crate::readonly_cells::ReadonlyCells;
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -1154,11 +1155,14 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
     let ws = crate::ui::var_col_widths();
     let wide = noshape_ui::WideTable::new(SharedString::from(format!("ro-grid-{}", r.studio)), window, cx);
     let cell = |c: usize| div().w(px(ws[c])).h(noshape_ui::md(34.)).flex_none().flex().items_center().px(noshape_ui::spaced(7.)).border_r_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_control())).truncate();
-    let rows: Vec<AnyElement> = studio
-        .variables
-        .iter()
-        .filter(|v| r.variables.as_ref().is_none_or(|l| l.contains(&v.name)))
-        .map(|v| {
+    let shown: Vec<_> = studio.variables.iter().filter(|v| r.variables.as_ref().is_none_or(|l| l.contains(&v.name))).collect();
+    let cells = ReadonlyCells::of(SharedString::from(format!("ro-cells-{}", r.studio)), shown.len(), window, cx);
+    ReadonlyCells::show(&cells, &wide, &ws, window, cx);
+    let rows: Vec<AnyElement> = shown
+        .into_iter()
+        .enumerate()
+        .map(|(at, v)| {
+            let cell = |c: usize| ReadonlyCells::cell(&cells, (at, c), cell(c).relative().debug_selector(move || format!("ro-cell-{at}-{c}")), window, cx);
             let value = values.get(&v.name).map(|q| noshape_units::format_quantity(*q, &units)).unwrap_or_default();
             let kind = match v.kind {
                 Some(vars::VarKind::Length) => "Length",

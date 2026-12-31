@@ -85,7 +85,7 @@ impl PartStudioView {
     }
 
     /// `cell` is the selected one and has the keyboard, its edit over.
-    fn select_table_cell(&mut self, cell: String, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn select_table_cell(&mut self, cell: String, window: &mut Window, cx: &mut Context<Self>) {
         self.ui.cell_completion = None;
         if variable_column(&cell).is_some() {
             self.ui.pvar_cell = Some((cell, false));
@@ -157,6 +157,8 @@ impl PartStudioView {
         }
         let Some((cell, typed)) = framed.zip(CellTyped::of(ks)) else { return false };
         match typed {
+            CellTyped::Edit if self.is_fixed_option_cell(&cell, cx) => return self.option_cell_step(Some(&cell), CellKey::Entered, window, cx),
+            _ if self.is_fixed_option_cell(&cell, cx) => {}
             CellTyped::Edit if !self.is_typed_option_cell(&cell, cx) => self.switch_option_box(&cell, cx),
             CellTyped::Edit => {
                 self.ui.cfg_editing = Some(cell);
@@ -210,8 +212,8 @@ impl PartStudioView {
                 None => self.on_empty_row(key, &format!("opt-new-{}-{rows}", input.id), window, cx).then_some((rows, 0)),
             }?;
             let (row, column) = match key {
-                // A Checkbox's rows have no names to go to.
-                CellKey::Left | CellKey::Right | CellKey::Next | CellKey::Back if matches!(input.kind, ConfigInputKind::Checkbox { .. }) => at,
+                // A Checkbox has two rows, no more (live hm1231-ps-cfgkeys-check3).
+                _ if matches!(input.kind, ConfigInputKind::Checkbox { .. }) => key.from_closed(at, rows, across),
                 _ => key.from_option(at, rows, across),
             };
             Some((input.id.clone(), (row < rows).then(|| cell(row, column))))
@@ -229,14 +231,28 @@ impl PartStudioView {
         true
     }
 
-    /// A value that isn't typed (a box, a source's option) in its cell's frame while the keys have it selected.
-    pub(super) fn framed_choice(&mut self, column: usize, rows: &[(String, String)], row: usize, value: AnyElement, window: &Window) -> AnyElement {
-        let key_of = |row: usize| rows.get(row).map(|(id, _)| format!("cp-{column}-{id}"));
-        let Some(focus) = self.ui.cfg_framed.as_ref().filter(|(k, _)| Some(k) == key_of(row).as_ref()).map(|(_, f)| f.clone()) else { return value };
+    /// A Checkbox's own state in its row, which nothing changes; Space and Enter go to the row below (live
+    /// hm1231-ps-cfgkeys4).
+    fn is_fixed_option_cell(&self, cell: &str, cx: &App) -> bool {
+        let Some(studio) = self.studio(cx) else { return false };
+        let boxes = studio.configuration.inputs.iter().filter(|i| matches!(i.kind, ConfigInputKind::Checkbox { .. }));
+        boxes.flat_map(|i| ["false", "true"].map(|row| format!("opt-{}-{row}", i.id))).any(|own| own == cell)
+    }
+
+    /// What holds the keyboard of the selected cell `cell`, not being edited.
+    pub(super) fn framed_cell(&mut self, cell: &str, window: &Window) -> Option<FocusHandle> {
+        let focus = self.ui.cfg_framed.as_ref().filter(|(k, _)| k == cell).map(|(_, f)| f.clone())?;
         if !focus.is_focused(window) {
             self.ui.cfg_framed = None;
-            return value;
+            return None;
         }
+        Some(focus)
+    }
+
+    /// A value that isn't typed (a box, a source's option) in its cell's frame while the keys have it selected.
+    pub(super) fn framed_choice(&mut self, column: usize, rows: &[(String, String)], row: usize, value: AnyElement, window: &Window) -> AnyElement {
+        let cell = rows.get(row).map(|(id, _)| format!("cp-{column}-{id}"));
+        let Some(focus) = cell.and_then(|cell| self.framed_cell(&cell, window)) else { return value };
         div()
             .debug_selector(move || format!("cfg-choice-{column}-{row}"))
             .flex_1()

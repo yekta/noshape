@@ -38,6 +38,9 @@ fn a_selected_cells_keys_go_where_lives_do() {
     assert_eq!([to(CellKey::Down, (0, 2)), to(CellKey::Down, (1, 0)), to(CellKey::Up, (0, 0)), to(CellKey::Up, (1, 3))], [(1, 2), (0, 0), (1, 0), (0, 3)]);
     assert_eq!([to(CellKey::Entered, (0, 1)), to(CellKey::Entered, (1, 1))], [(1, 1), (1, 1)]);
     assert_eq!([CellKey::Up, CellKey::Down, CellKey::Entered].map(|key| to(key, (2, 0))), [(2, 0); 3]);
+    let closed = |key: CellKey, at| key.from_closed(at, 2, 4);
+    assert_eq!((closed(CellKey::Next, (1, 3)), closed(CellKey::Back, (0, 0))), ((0, 0), (1, 3)), "no empty row between the last cell and the first");
+    assert_eq!((closed(CellKey::Next, (0, 3)), closed(CellKey::Right, (0, 3)), closed(CellKey::Down, (1, 2))), ((1, 0), (0, 0), (0, 2)));
     let option = |key: CellKey, at| key.from_option(at, 2, 4);
     assert_eq!([option(CellKey::Down, (1, 0)), option(CellKey::Entered, (1, 0)), option(CellKey::Up, (0, 0))], [(2, 0), (2, 0), (0, 0)]);
     assert_eq!([option(CellKey::Down, (1, 1)), option(CellKey::Entered, (1, 1)), option(CellKey::Up, (0, 1))], [(0, 1), (1, 1), (1, 1)]);

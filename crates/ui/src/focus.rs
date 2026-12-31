@@ -1,6 +1,6 @@
 use crate::{Color, floating, paint, t};
 use gpui_kit::component::input::{IndentInline, OutdentInline};
-use gpui_kit::{AbsoluteLength, BorderStyle, BoxShadow, Corners, FocusHandle, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, ScrollHandle, StyleRefinement, Styled, Window, canvas, hsla, point, px, quad, transparent_black};
+use gpui_kit::{AbsoluteLength, BorderStyle, BoxShadow, Corners, FocusHandle, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, ScrollHandle, StyleRefinement, Styled, Window, canvas, div, hsla, point, px, quad, transparent_black};
 use std::{cell::RefCell, rc::Rc};
 
 /// `item` with the keyboard's ring around it: 2 px outside its edge, the corners its own plus the ring, shown while a key
@@ -27,6 +27,11 @@ fn ringed<E: Styled + ParentElement>(item: E, focused: impl Fn(&Window) -> bool 
 /// Called on the cell with its lines and corners. Classic draws `classic`.
 pub fn cell_frame<E: Styled + ParentElement>(cell: E, classic: impl FnOnce(E) -> E) -> E {
     cell_frame_in(cell, t().border.focus, classic)
+}
+
+/// [`cell_frame`], in Classic a line of the accent inside the cell's edge.
+pub fn selected_cell<E: Styled + ParentElement>(cell: E) -> E {
+    cell_frame(cell, |cell| cell.child(div().absolute().inset_0().border(crate::strong_line()).border_color(crate::role::accent_fill())))
 }
 
 /// [`cell_frame`] in `color` (a value that fails).

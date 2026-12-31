@@ -88,6 +88,17 @@ impl CellKey {
         }
     }
 
+    /// As [`Self::from`] in a table without an empty row: Tab goes from its last cell to the first (live
+    /// hm1231-ps-cfgkeys-check3).
+    pub fn from_closed(self, at: (usize, usize), rows: usize, columns: usize) -> (usize, usize) {
+        let (cell, cells) = (at.0 * columns + at.1, rows * columns);
+        match self {
+            CellKey::Next => place((cell + 1) % cells, columns),
+            CellKey::Back => place((cell + cells - 1) % cells, columns),
+            _ => self.from(at, rows, columns),
+        }
+    }
+
     /// As [`Self::from`] in a table of a configuration's options: their names end at the empty row instead of going round
     /// (live2 ps-feel2-1118).
     pub fn from_option(self, at: (usize, usize), rows: usize, columns: usize) -> (usize, usize) {

@@ -209,3 +209,68 @@ fn arrows_and_tab_go_through_a_configuration_tables_cells(cx: &mut TestAppContex
     ];
     walk(cx, &studio, &steps, read);
 }
+
+/// Live hm1231-ps-cfgkeys-check3: a Checkbox's own state is a stop too, and Tab goes from the last cell to the first.
+#[gpui::test]
+fn arrows_and_tab_go_through_a_checkbox_tables_cells(cx: &mut TestAppContext) {
+    let studio = studio_with_variables(cx, "checkbox-keys", &[("width", "30 mm")]);
+    let (window, view) = studio.clone();
+    let input = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let id = v.studio(cx).and_then(|s| s.features.iter().find(|f| f.type_id == "assignVariable")).map(|f| f.id).expect("the variable");
+            v.edit_config("Configure", cx, |ps| {
+                let input = noshape_ops::config::add_input(ps, "Checkbox");
+                noshape_ops::config::configure_parameter(ps, id, SUPPRESSED_PARAM, &input);
+            });
+            v.right_panel = Some(RightPanel::Configurations);
+            cx.notify();
+            v.studio(cx).expect("the studio").configuration.inputs[0].id.clone()
+        })
+    });
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let row = vcx.debug_bounds(Box::leak(format!("cfg-row {input} false").into_boxed_str())).expect("the row of false");
+    vcx.simulate_click(row.origin + gpui_kit::point(px(60.), px(12.)), Default::default());
+    fn read(v: &PartStudioView, window: &Window, cx: &App) -> String {
+        assert_eq!(v.ui.cfg_editing, None, "nothing is typed in this table");
+        let Some((key, _)) = v.ui.cfg_framed.as_ref().filter(|(_, f)| f.is_focused(window)) else { return "none".into() };
+        let on = &v.studio(cx).expect("the studio").configuration.configured[0].values;
+        let ticked = ["false", "true"].map(|row| if matches!(on.get(row), Some(ParamValue::Bool(true))) { 'x' } else { '-' });
+        let column = if key.starts_with("cp-0-") { "on" } else { "value" };
+        format!("{} {column} {}{}", key.rsplit('-').next().expect("a row"), ticked[0], ticked[1])
+    }
+    let first = cx.update_window(window, |_, window, cx| read(view.read(cx), window, cx)).unwrap();
+    let (start, was) = first.rsplit_once(' ').expect("a selected cell");
+    assert_eq!(start, "false value", "a click selects the row's own state");
+    let was: Vec<char> = was.chars().collect();
+    let other = if was[0] == 'x' { '-' } else { 'x' };
+    for (key, cell, switched) in [
+        // Space and Enter go to the row below and stay on the last (hm1231-ps-cfgkeys4).
+        ("space", "true value", false),
+        ("space", "true value", false),
+        ("enter", "true value", false),
+        ("up", "false value", false),
+        ("enter", "true value", false),
+        ("7", "true value", false),
+        ("backspace", "true value", false),
+        ("up", "false value", false),
+        ("7", "false value", false),
+        ("backspace", "false value", false),
+        ("right", "false on", false),
+        ("right", "false value", false),
+        ("left", "false on", false),
+        ("down", "true on", false),
+        ("down", "false on", false),
+        ("up", "true on", false),
+        ("tab", "false value", false),
+        ("shift-tab", "true on", false),
+        ("shift-tab", "true value", false),
+        ("shift-tab", "false on", false),
+        ("space", "false on", true),
+        ("enter", "false on", false),
+        ("enter", "false on", true),
+        ("tab", "true value", true),
+    ] {
+        walk(cx, &studio, &[(key, &format!("{cell} {}{}", if switched { other } else { was[0] }, was[1]))], read);
+    }
+}
