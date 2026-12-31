@@ -108,7 +108,9 @@ fn fields() -> Vec<Div> {
     let taken = |name: &str, options: &[&'static str], i| segmented(named(name), options.iter().map(|o| SharedString::from(*o)).collect::<Vec<_>>(), i, |_, _, _| {});
     let choices = [taken("body", &["Solid", "Surface", "Thin"], 0).into_any_element(), taken("result", &["New", "Add", "Remove", "Intersect"], 1).into_any_element()];
     let toggles = [(false, State::Idle), (true, State::Idle), (false, State::Hover), (true, State::Hover), (false, State::Disabled), (true, State::Disabled)]
-        .map(|(on, s)| toggle(id(if on { "on" } else { "off" }, s), format!("{} {s:?}", if on { "On" } else { "Off" }), on, false, s).into_any_element());
+        .map(|(on, s)| toggle(id(if on { "on" } else { "off" }, s), format!("{} {s:?}", if on { "On" } else { "Off" }), on, false, s).into_any_element())
+        .into_iter()
+        .chain([toggle_mixed(named("mixed"), "Mixed", false, State::Idle).into_any_element()]);
     vec![
         div().h_flex().items_start().gap(px(t().space.lg)).child(part("Fields", text.map(IntoElement::into_any_element)).flex_1()).child(part("Selections and lists", picks.map(IntoElement::into_any_element)).flex_1()),
         div().h_flex().items_start().gap(px(t().space.lg)).child(part("Choices", choices).flex_1()).child(part("Settings", toggles).flex_1()),
