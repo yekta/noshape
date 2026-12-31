@@ -8138,6 +8138,9 @@ fn a_plane_picked_in_a_dialog_is_lighter_than_a_selected_plane(cx: &mut TestAppC
 /// hm1218-hovcomb-sk S1c); a region picked outside its sketch keeps the picked region's tint.
 #[gpui::test]
 fn a_selected_region_of_the_edited_sketch_is_filled_amber(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_selected_region_of_the_edited_sketch_is_filled_amber", crate::theme::set_dark) {
+        return;
+    }
     let start = serde_json::json!({ "units": "mm", "features": [
         { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] }
     ] });
@@ -8153,7 +8156,9 @@ fn a_selected_region_of_the_edited_sketch_is_filled_amber(cx: &mut TestAppContex
             scene.instances[built.static_instances..].iter().filter(|i| !i.region_tint && matches!(i.drawable, noshape_render::Drawable::Mesh(_))).map(|i| i.color[3]).collect::<Vec<f32>>()
         })
     });
-    assert_eq!(fills, [vec![], vec![crate::theme::view().region.selected.a]]);
+    // Classic's pick outside the sketch is a tint (left out above), the new look's a fill.
+    let picked = by_look(vec![], vec![crate::theme::view().region.picked.a]);
+    assert_eq!(fills, [picked, vec![crate::theme::view().region.selected.a]]);
 }
 
 /// Live 1993 (b): Edit healthy moment on a broken chip (the Fillet moved above its Extrude) opens the Repair panel at
