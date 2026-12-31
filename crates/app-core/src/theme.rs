@@ -54,7 +54,7 @@ static INSTALLED: AtomicPtr<Installed> = AtomicPtr::new(std::ptr::null_mut());
 
 fn installed() -> &'static Installed {
     // SAFETY: only `install` stores a pointer, and it takes a `&'static Installed`.
-    unsafe { INSTALLED.load(Ordering::Acquire).as_ref() }.unwrap_or_else(|| &CLASSIC_LIGHT)
+    unsafe { INSTALLED.load(Ordering::Acquire).as_ref() }.unwrap_or_else(|| if noshape_theme::NEW_BY_DEFAULT { &LIGHT } else { &CLASSIC_LIGHT })
 }
 
 fn install(theme: &'static Theme, light: &'static Theme, look: &'static Installed) {
@@ -94,7 +94,7 @@ static SHOWN: Mutex<Option<Look>> = Mutex::new(None);
 
 pub fn shown() -> Look {
     let shown = SHOWN.lock().unwrap_or_else(|e| e.into_inner()).clone();
-    shown.unwrap_or(if asked_by_env().is_some() { Look::New } else { Look::Classic })
+    shown.or_else(|| asked_by_env().map(|(look, _)| look)).unwrap_or_default()
 }
 
 /// Shows `look`, light or dark (a theme of the user's own is one or the other itself), with literal hex colours mapped
@@ -164,11 +164,11 @@ pub fn set_dark(on: bool) {
     }
 }
 
-/// The look at startup and after Preferences › Theming changes: `NOSHAPE_THEME=light|dark`, else the saved one.
+/// The look at startup and after Preferences › Theming changes: `NOSHAPE_THEME`, else the saved one.
 /// Err: what is wrong with the user's own theme, for which the new look then stands in.
 pub fn show_saved(look: &Look, dark: bool) -> Result<(), String> {
-    if let Some(dark) = asked_by_env() {
-        return show(&Look::New, dark);
+    if let Some((look, dark)) = asked_by_env() {
+        return show(&look, dark);
     }
     show(look, dark).inspect_err(|_| {
         let _ = show(&Look::New, dark);

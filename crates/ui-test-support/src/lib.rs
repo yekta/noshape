@@ -42,20 +42,32 @@ pub fn run_alone(module: &str, test: &str, theme: Option<&str>) -> bool {
 /// Runs `test` of the test module `module` in a process of its own for Classic and one for the new look. True inside such
 /// a run, whose look it shows.
 pub fn run_in_both_looks(module: &str, test: &str, set_dark: fn(bool)) -> bool {
-    if !run_alone(module, test, None) {
+    if !run_alone(module, test, Some("classic")) {
         run_alone(module, test, Some("light"));
         return false;
     }
-    let asked = std::env::var(THEME).ok();
-    if asked.is_some() {
-        set_dark(false);
+    set_dark(false);
+    assert_shown(&std::env::var(THEME).expect("this run's look"));
+    true
+}
+
+/// For `test` of the test module `module`, which holds Classic's own colours or sizes: true where Classic shows. That is a
+/// process of its own once the new look is the default. Before the GPU's lock is taken: that process takes it as well.
+pub fn in_classic(module: &str, test: &str, set_dark: fn(bool)) -> bool {
+    if !noshape_theme::NEW_BY_DEFAULT {
+        return true;
     }
-    assert_shown(asked.as_deref().unwrap_or("classic-light"));
+    if !run_alone(module, test, Some("classic")) {
+        return false;
+    }
+    set_dark(false);
+    assert_shown("classic");
     true
 }
 
 /// Fails unless the shipped `theme` is on the screen: a test of the new look that stays in Classic would pass unseen.
 fn assert_shown(theme: &str) {
+    let theme = if theme == "classic" { "classic-light" } else { theme };
     let asked = noshape_theme::shipped(theme).unwrap_or_else(|| panic!("no theme called {theme}"));
     let shown = noshape_theme::current();
     assert!(std::ptr::eq(asked, shown), "the test asked for the {theme} theme, and another is shown ({:?}, {:?})", shown.mode, shown.panel.style);
@@ -296,10 +308,10 @@ mod tests {
         noshape_theme::set_current(noshape_theme::shipped(if dark { "dark" } else { "light" }).unwrap());
     }
 
-    /// A test that asks for the new look and never switches it on fails, and says why.
+    /// A test that asks for a look and never switches it on fails, and says why.
     #[test]
-    fn a_test_that_stays_in_classic_fails() {
-        let name = "a_test_that_stays_in_classic_fails";
+    fn a_test_that_stays_in_the_default_look_fails() {
+        let name = "a_test_that_stays_in_the_default_look_fails";
         if std::env::var_os("NOSHAPE_TEST_ALONE").is_some() {
             super::run_in_both_looks(module_path!(), name, |_| {});
             return;
@@ -313,9 +325,9 @@ mod tests {
             |name| assert!(!super::run_in_both_looks(module_path!(), name, |_| {})),
         ];
         for run in runs {
-            let failed = std::panic::catch_unwind(|| run(name)).expect_err("it passed in Classic");
+            let failed = std::panic::catch_unwind(|| run(name)).expect_err("it passed in the default look");
             let said = failed.downcast_ref::<String>().unwrap();
-            assert!(said.contains("the test asked for the light theme"), "{said}");
+            assert!(said.contains("the test asked for the "), "{said}");
         }
     }
 

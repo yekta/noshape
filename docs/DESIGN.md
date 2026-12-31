@@ -336,7 +336,7 @@ a `///` line that says in plain words what it is for. `UPDATE_DOCS=1 cargo test 
 ## Getting there without two apps
 
 - **One code path, two looks.** Today's look becomes the themes `classic-light` and `classic-dark`, the new one `light` and
-  `dark`. Releases show Classic until the switch-over; `NOSHAPE_THEME=light|dark` shows the new one. A migrated screen may
+  `dark`. Releases show Classic until the switch-over; `NOSHAPE_THEME=light|dark` shows the new one (`classic`: Classic). A migrated screen may
   differ from Classic by the nearest token, but nothing may look broken.
 - **Bridge:** screens not migrated yet get the new colours through `theme::p()` and the theme files' `[bridge-hex]` table, which says what each old colour becomes.
 - **Guard:** a test counts typed-in colours, sizes, radii, shadows and opacities per crate outside `theme` and `ui`. The count

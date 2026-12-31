@@ -85,9 +85,12 @@ pub fn set_light_part(theme: &'static Theme) {
     LIGHT.store(std::ptr::from_ref(theme).cast_mut(), Ordering::Release);
 }
 
+/// Whether the new look shows until the user picks one, or Classic.
+pub const NEW_BY_DEFAULT: bool = false;
+
 #[cold]
 fn default_theme() -> &'static Theme {
-    shipped("classic-light").expect("classic-light ships with the app")
+    shipped(if NEW_BY_DEFAULT { "light" } else { "classic-light" }).expect("the theme ships with the app")
 }
 
 pub fn set_current(theme: &'static Theme) {
