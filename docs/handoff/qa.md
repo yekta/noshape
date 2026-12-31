@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-30 22:30)
+# QA handoff (agent qa; current state only, updated 2026-12-31 04:55)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,26 +7,27 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (12-30 22:30 UTC)
+## START HERE (12-31 04:55 UTC)
 
-- **0.4.124 is published and checked on all three systems**, the real Mac too (compat/rel-0.4.124-mac.log).
-- **0.4.125, cut 05:00 UTC.** Plan and results: /root/qa-scratch/compat/verdict-0.4.125.md. The lead names the commit by 00:30; what isn't on main then stays out. The cut waits for the GO items: none is shortened or skipped.
-  Tell the lead by 04:00 if they run past 05:00. If one of my GO tickets on vibe2 stands behind bool's gate, send the lead its process number.
-- **The moment the commit is named:** `systemd-run -q --unit qa-cand125 -E HOME=/root -E PATH=$PATH /bin/bash /root/qa-scratch/bin/cand125.sh <sha>` (vibe2: CLI, private documents, goggles, fillet picks; spark: release build, times of all
-  documents, STL of every body, fillet matrix; results compat/<sha8>-*.txt). By hand beside it: the app's green, the GO recordings of the stacks that are in (plan, part C), part places, New look's times, the app itself, STEP
-  there and back, design's dialogs in New in German and Turkish, the 112 tied cases (tmp-chk124/tudof.py).
-- **HOLD:** a pick or saved document that builds in 0.4.124 and fails in the candidate. Slower fillet picks named for 0.4.124 are excused only if none is slower than there (20 % and 0.1 s). The 3 mm pick of draft-pool-hang-2133
-  may stay an error; if it returns Ok, check open edges and its volume against its mesh, and tell the lead if the body is broken.
-- **Release notes:** /root/lead-scratch/notes/v0.4.125.md, lines marked WAITS or "drop if": settle them once the commit is known, delete the first comment line.
-- **Running:** qa-new124 (0.4.124 on four of live2's slot recordings, compat/new-5b319c77.txt: is slotloopsized s76 / slotlowfirst s77 new? answer to the lead, one list to skasm), then qa-main125 (15 GO recordings on main e7749769);
-  qa-v125a (3 mm pick, vibe2, after 23:15 or look's word); qa-relall125, qa-filmatrix125, qa-whole2 on spark. Alerts: bin/bigalert.sh in the background, started again after each firing.
-- **Stopped, to resume later:** qa-wrrest (drawing clicks by pixel, bin/wround.py and wrplay.sh), qa-new125 (threepts recordings left). Replace…'s list texts in replrow, replview, replfront2 aren't classified yet.
-- **After the GO:** compat/after-go-0.4.124.md. Classic after resizing: declined by the user, not measured, by no other route.
+- **GO for 0.4.125 = 09315529 sent and accepted; the cut is at 05:00 UTC.** Plan, results and what wasn't measured: /root/qa-scratch/compat/verdict-0.4.125.md (newest last), the verdict as sent: compat/go-0.4.125.txt.
+- **When the lead says it is published:** install and in-app update on Linux, Windows, macOS and on ymini2 (inside ~/noshape-host only).
+- **Open comparisons with 0.4.124** (right there and wrong in 0.4.125 = to the lead at once): here `qa-em124c` (bin/em124c.sh, :463, limit 1500 s; compat/em124/log.txt): originmoved t1 t2, origincorner24 t1, var-inextrude t1 t2,
+  var-innew t1, edgemid t1, userflow6 t1. vibe2 `qa-takes2a` (~/keep/qa/old124/takes2.txt): slotuser3, slotbreak3, slotbreak5, slotgrabdrag, slotgrab t2 are left. cfgvarbox3 starts differently in both versions (its variants box): not measured.
+  So far nothing is right in 0.4.124 and wrong in 0.4.125.
+- **PREVIEW-REBUILD-CRASH-IMPELLER (core, both versions):** cause found, a preview stopped while an edge is being meshed; OCCT patch 0059, meant for 0.4.126. Once it is on main: the same loaded runs on that build (vibe2 ~/keep/qa/a5v2/a5.py),
+  at least 10, segfault and abort counted apart (before: 5 of 13 died, one by an abort whose output is lost). a5.py now keeps the whole log of a crashed run in a5v2/crashlogs. The ticket closes only when both are gone.
+- **Slow drag with Undo:** settled by core's fix and its two tests; the lead wants no more machine time on it.
+- **Words in the drawing dialogs:** `gochk/words.sh <lang> <display>` plays the 18 dialogs with the app's own list of painted texts (NOSHAPE_I18N_LOG), `gochk/words.py <lang>` lists what is still English. German and Japanese: only "A Portrait"
+  (ticket DRAWING-SHEET-SIZE-PORTRAIT-ENGLISH). The 27 places that looked the same in both languages hold no English word: 20 have no app text at all (drawing, icons), at the other 7 only translated texts stand near. Texts inside
+  input fields aren't in that list.
+- **After this:** compat/after-go-0.4.124.md; resume qa-dlg125, qa-newfour, qa-hold124b; main's times once smooth surfaces are off (look, after a7a2feaf44); a spline's fit-point drag shows 43 more points than live (are they shown handles?).
+- **Alerts:** bin/bigalert.sh in the background, one only, started again after each firing. `one-only` stays until the load here is under 14.
+- **Classic after resizing:** declined by the user, not measured, by no other route.
 - **One check at a time on this machine, 4 GB:** `bash bin/one.sh <command>`; no output means not measured. vibe2: private documents only inside my slot ticket, one at a time, tickets of 40 minutes at most.
 - **The lead wants messages only for** a decision, a blocker, a finding that touches the release, or a finished table; progress goes here.
-- **Saved documents:** 261 public ones, pubdocs here and on spark. Bodies and places on spark: bin/bodies125.sh r5b31 <release CLI> (0.4.124's list is kept).
+- **Saved documents:** 261 public ones, pubdocs on spark. Bodies and places on spark: bin/bodies125.sh.
 - **Never count:** drag16-asm-revolute, ea167-drag-rim, hm1227-asm-chgcfg-large, hm1226-pocket-corner, hm1227-ptvert4 s45 and s72; hm1229-asm-ballreorientc is played as qa-ballreorientc.
-- One take: `bash bin/lane.sh <unit> <display> <out> <take…>`; in one look bin/one124.sh; every later difference: `python3 bin/restdiff.py <ours json>`, or bin/stepdiff.py <live> <ours>.
+- One take: `bash bin/lane.sh <unit> <display> <out> <take…>`; every difference: `python3 bin/fullcmp.py <ours dir> [0.4.124's dir]` (run.py's own comparison over the whole recording).
 - Private documents: this machine and vibe2 only, mode 700, never edited in place.
 
 ## Before New becomes the default: the whole-app check (plan, 12-28 07:46; replaces 12-27's)
