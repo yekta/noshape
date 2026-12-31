@@ -62,10 +62,10 @@ pub fn first_tabs<E: Styled + InteractiveElement>(row: E, side: f32, above: Pixe
     if floating() { row.mt(line_room(0.) - above) } else { row }
 }
 
-/// [`page_tabs`] right under a side panel's name, in a body that keeps `above` there already.
+/// [`page_tabs`] right under a side panel's name, in a body that keeps its sides and `above` already.
 pub fn panel_tabs<E: Styled + InteractiveElement>(row: E, above: Pixels) -> E {
     let row = page_tabs(row);
-    if floating() { row.mt(line_room(0.) - above) } else { row }
+    if floating() { row.mx_0().mt(line_room(0.) - above) } else { row }
 }
 
 /// [`tabs_at`] between the documents a dialog picks from: Current document | Other documents. What follows brings its own

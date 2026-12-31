@@ -1506,9 +1506,15 @@ fn a_right_panels_name_stands_over_its_texts(cx: &mut TestAppContext) {
             view.update(cx, |v, cx| v.edit_shop_tolerances(cx));
         }
         draw(cx, window);
-        let mut at = |id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).left();
+        let at = |id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).left();
         assert_eq!(at("right-panel-name"), at("insp-model"), "default tolerances: {tolerances}");
     }
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_panel(crate::part_studio::config_panel::RightPanel::Appearance, w, cx))).unwrap();
+    draw(cx, window);
+    let mut cx = VisualTestContext::from_window(window, cx);
+    let [name, tabs, row, panel] = ["right-panel-name", "ap-tabs", "ap-row:Part 1", "right-panel"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")));
+    assert_eq!([tabs.left(), row.left(), row.right()], [name.left() - noshape_ui::text_inset(), tabs.left(), tabs.right()], "the tabs and the rows as wide as another panel's tables, their texts under its name");
+    assert_eq!(panel.right() - tabs.right(), tabs.left() - panel.left(), "as far from both sides");
 }
 
 #[gpui::test]
@@ -1526,7 +1532,7 @@ fn the_tolerance_editors_two_columns_start_on_one_line(cx: &mut TestAppContext) 
     })
     .unwrap();
     draw(cx, window);
-    let mut at = |id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).center().y;
+    let at = |id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).center().y;
     assert_eq!(at("dtol-preview-name"), at("dtol-fold-0"));
 }
 
@@ -1539,11 +1545,14 @@ fn where_useds_results_start_under_the_parts_row(cx: &mut TestAppContext) {
     view.update(cx, |v, cx| {
         let part = v.display.bodies[0].id.clone();
         v.open_where_used(part, cx);
+    });
+    wait_until(cx, window, |cx| view.read(cx).ui.where_used.as_ref().is_some_and(|w| w.uses.is_some()));
+    view.update(cx, |v, cx| {
         let used = noshape_ops::where_used::Use { document: "Fixture".into(), path: "fixture.noshape".into(), element: "Assembly 1".into(), kind: "assembly", version: "Main".into() };
         v.ui.where_used.as_mut().unwrap().uses = Some(vec![used]);
         cx.notify();
     });
     draw(cx, window);
-    let mut at = |id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).left();
+    let at = |id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).left();
     assert_eq!(at("wu-results-name"), at("wu-part"));
 }
