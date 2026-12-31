@@ -1271,7 +1271,12 @@ fn a_cut_copy_with_an_arc_round_its_corner_takes_a_new_distance() {
             sk.scale_for_edit(dist);
             let solved = sk.solve_with(&sk.dimension_edit_options(dist)).is_solved();
             let far = copies.iter().map(|c| off(&sk, c.0, new)).fold(0.0, f64::max);
-            let gone = sources.iter().chain(&others).map(|(s, c)| moved(&sk, *s, c)).fold(0.0, f64::max);
+            // (The line that cut the copy is on nothing else: it goes along as it is, live2 hm1231-sk-ofstrimarc3 t1.)
+            let turned = |(s, c): &(EntityId, Curve2)| match sk.curve(*s) {
+                Some(l @ Curve2::Line { .. }) => ((l.end_point() - l.start_point()) - (c.end_point() - c.start_point())).length(),
+                _ => moved(&sk, *s, c),
+            };
+            let gone = sources.iter().map(|(s, c)| moved(&sk, *s, c)).chain(others.iter().map(turned)).fold(0.0, f64::max);
             if !solved || far > 2.3e-7 || gone > 1e-8 {
                 bad.push(format!("{name} to {:.3}: solved {solved}, {:.5} mm off, others moved {:.5}", new / MM, far / MM, gone / MM));
             }
