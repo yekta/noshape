@@ -1510,6 +1510,62 @@ fn a_face_whose_curves_meet_a_hair_apart_is_no_loop_round_its_surface() {
 }
 
 #[test]
+fn a_slit_that_touches_the_outline_at_its_tip_leaves_its_steps_as_they_are() {
+    use crate::nurbs::{NurbsCurve, NurbsSurface};
+    // A 40 x 20 mm face with a lens-shaped hole that starts on its lower side; on the face, the hole's curves start 4 µm below
+    // that side.
+    let (wide, high, tip) = (0.04f64, 0.02f64, 4e-6f64);
+    let flat = |x: f64, y: f64| DVec3::new(x, y, 0.0);
+    let surfaces = [NurbsSurface {
+        udegree: 1,
+        vdegree: 1,
+        uknots: vec![0.0, 0.0, 1.0, 1.0],
+        vknots: vec![0.0, 0.0, 1.0, 1.0],
+        nu: 2,
+        nv: 2,
+        poles: [0.0, wide].iter().flat_map(|&x| [-0.01, high].map(|y| flat(x, y))).collect(),
+        weights: Vec::new(),
+    }];
+    let curve = |poles: Vec<DVec3>| {
+        let d = poles.len() - 1;
+        NurbsCurve { degree: d, knots: [vec![0.0; d + 1], vec![1.0; d + 1]].concat(), poles, weights: Vec::new(), spans: Default::default() }
+    };
+    let on_face = |p: DVec3| DVec3::new(p.x / wide, (p.y + 0.01) / (high + 0.01), 0.0);
+    let (mid, top) = (0.02f64, 0.003f64);
+    let v = vec![flat(0.0, 0.0), flat(mid, 0.0), flat(wide, 0.0), flat(wide, high), flat(0.0, high), flat(mid, top)];
+    let ends = [(0u32, 1u32), (1, 2), (2, 3), (3, 4), (4, 0), (1, 5), (1, 5)];
+    let bulge = |k: usize| flat(if k == 5 { mid - 0.0003 } else { mid + 0.0003 }, 0.5 * top);
+    let poles = |k: usize| -> Vec<DVec3> {
+        let (a, b) = (v[ends[k].0 as usize], v[ends[k].1 as usize]);
+        if k < 5 { vec![a, b] } else { vec![a, bulge(k), b] }
+    };
+    let own = |k: usize| -> Vec<DVec3> {
+        let mut p = poles(k);
+        if k >= 5 {
+            p[0].y -= tip;
+        }
+        p.into_iter().map(on_face).collect()
+    };
+    let curves: Vec<NurbsCurve> = (0..7).map(|k| curve(poles(k))).chain((0..7).map(|k| curve(own(k)))).collect();
+    let e: Vec<MeshEdge> = ends.iter().enumerate().map(|(k, &(a, b))| MeshEdge { curve: Some(Curve::Nurbs { index: k as u32, t0: 0.0, t1: 1.0 }), v: [a, b], t0: 0.0, t1: 1.0 }).collect();
+    let uses = |of: &[(u32, bool)]| of.iter().map(|&(edge, reversed)| Use { edge, reversed }).collect::<Vec<_>>();
+    let loops = vec![uses(&[(0, false), (1, false), (2, false), (3, false), (4, false)]), uses(&[(5, false), (6, true)])];
+    let pcurves = [loops.iter().map(|l| l.iter().map(|u| Some(7 + u.edge)).collect()).collect::<Vec<Vec<Option<u32>>>>()];
+    let face = MeshFace { surface: MeshSurface::Nurbs { index: 0 }, loops };
+    let defl = Deflection { linear: 2e-5, angular: TAU / 12.0 };
+    let nurbs = MeshNurbs { curves: &curves, surfaces: &surfaces, face_pcurves: &pcurves, ..Default::default() };
+    let out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, nurbs);
+    for k in [0usize, 1, 5, 6] {
+        let asked = edge_nodes_with(&v, &e[k], defl, nurbs).expect("its nodes").points.len();
+        assert_eq!(out.edges[k].as_ref().map(|n| n.points.len()), Some(asked), "edge {k}");
+    }
+    let m = out.faces[0].as_ref().expect("meshed");
+    let sum: f64 = m.triangles.iter().map(|t| t.map(|i| m.points[i as usize])).map(|[a, b, c]| (b - a).cross(c - a).z / 2.0).sum();
+    let hole = 2.0 * (2.0 / 3.0) * 0.00015 * top;
+    assert!((sum.abs() - (wide * high - hole)).abs() < 0.15 * hole, "{sum} m² of {}", wide * high - hole);
+}
+
+#[test]
 fn a_face_whose_sides_meet_at_a_pinch_starts_on_the_right_one() {
     use crate::nurbs::{NurbsCurve, NurbsSurface};
     // A loop's section run along y, its two ends 2 mm apart at one side of the face and at one point at the other: the

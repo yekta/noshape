@@ -3770,8 +3770,29 @@ fn uv_from_curves(face: &MeshFace, edge_nodes: &[Vec<Vec<u32>>], nodes: &[Option
         return None;
     }
     let every = (points.len() / 64).max(1);
-    let on = |i: usize| (s.at(uv[i].x, uv[i].y) - points[i]).length() <= 1e-5 * (1.0 + points[i].abs().max_element());
+    let off = |i: usize| 1e-5 * (1.0 + points[i].abs().max_element());
+    let on = |i: usize| (s.at(uv[i].x, uv[i].y) - points[i]).length() <= off(i);
     let all_on = (0..points.len()).step_by(every).all(on);
+    // (A vertex two loops touch at, their curves' ends a hair apart: in one place, or their steps cross beside it, the finer
+    // the nearer.)
+    let mut corners: Vec<usize> = edge_nodes.iter().flatten().flat_map(|n| [n[0] as usize, n[n.len() - 1] as usize]).collect();
+    corners.sort_unstable_by_key(|&i| (points[i].to_array().map(f64::to_bits), i));
+    corners.dedup();
+    let ((u0, u1), (v0, v1)) = s.range();
+    let wide = DVec2::new(u1 - u0, v1 - v0);
+    for same in corners.chunk_by(|&a, &b| points[a] == points[b]).filter(|c| c.len() > 1) {
+        for (k, &i) in same.iter().enumerate().skip(1) {
+            let d = s.derivs(uv[i].x, uv[i].y);
+            // (Across a pole all lies in one place: there the ends of the seam are a whole turn apart.)
+            let beside = |j: usize| {
+                let by = uv[j] - uv[i];
+                (by.abs() / wide).max_element() < 1e-3 && (d[1] * by.x + d[2] * by.y).length() <= 2.0 * off(i)
+            };
+            if let Some(&j) = same[..k].iter().find(|&&j| beside(j)) {
+                uv[i] = uv[j];
+            }
+        }
+    }
     Some((uv, all_on))
 }
 
