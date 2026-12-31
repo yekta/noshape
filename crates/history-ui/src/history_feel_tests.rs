@@ -303,6 +303,11 @@ impl Render for ComparePanel {
 /// Main compared with V1, before which only its Extrude 1 was there: the window, the document, the Part Studio and
 /// Extrude 2.
 fn compare_panel(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<DocModel>, noshape_model::document::TabId, noshape_model::reference::FeatureId) {
+    compare_panel_of(cx, name, json!({}))
+}
+
+/// [`compare_panel`] whose Extrude 2 has the values `more` too.
+fn compare_panel_of(cx: &mut TestAppContext, name: &str, more: serde_json::Value) -> (AnyWindowHandle, Entity<DocModel>, noshape_model::document::TabId, noshape_model::reference::FeatureId) {
     cx.update(gpui_kit::init);
     // (Feature icons only: nothing else above the panel exists here.)
     crate::history_hooks::register(crate::history_hooks::Hooks {
@@ -326,7 +331,11 @@ fn compare_panel(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entit
         let sketch = format!("Sketch {k}");
         call("sketch_draw", json!({ "sketch": sketch, "tool": "corner_rectangle", "points": points }));
         let region = call("sketch_get", json!({ "sketch": sketch }))["regions"][0]["id"].as_str().unwrap().to_string();
-        call("feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "10 mm", "operationType": "NEW" } }));
+        let mut params = json!({ "entities": [region], "depth": "10 mm", "operationType": "NEW" });
+        if k == 2 {
+            params.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+        }
+        call("feature_add", json!({ "type": "extrude", "params": params }));
         if k == 1 {
             call("history_create_version", json!({ "name": "V1" }));
         }
@@ -399,6 +408,43 @@ fn only_show_differences_has_its_switch_at_the_rows_end(cx: &mut TestAppContext)
     cx.update(|cx| crate::compare_mode::stop(&doc, cx));
 }
 
+/// Turns the wheel over the compared feature's values until the text `text` is in sight.
+fn scroll_values_to(cx: &mut TestAppContext, window: AnyWindowHandle, text: &str) {
+    let boxes = cx.update_window(window, |_, w, _| w.scrolled_boxes()).unwrap();
+    let low = |b: &Bounds<gpui_kit::Pixels>| f32::from(b.bottom()) as i32;
+    let values = boxes.iter().filter(|(_, most)| most.y > px(1.)).map(|b| b.0).max_by_key(low).unwrap_or_else(|| panic!("the values scroll: {boxes:?}"));
+    VisualTestContext::from_window(window, cx).simulate_mouse_move(values.center(), None, Modifiers::default());
+    for _ in 0..60 {
+        let inks = cx.update_window(window, |_, w, _| w.painted_inks()).unwrap();
+        let clear = |b: &Bounds<gpui_kit::Pixels>| values.top() + px(10.) < b.center().y && b.center().y < values.bottom() - px(10.);
+        if inks.iter().any(|(t, b, _)| *t == *text && clear(b)) {
+            return;
+        }
+        let wheel = gpui_kit::ScrollWheelEvent { position: values.center(), delta: gpui_kit::ScrollDelta::Pixels(point(px(0.), px(-30.))), ..Default::default() };
+        VisualTestContext::from_window(window, cx).simulate_event(wheel);
+        cx.update_window(window, |_, w, _| w.refresh()).unwrap();
+        draw(cx, window);
+    }
+    panic!("{text} doesn't come into sight in {values:?}");
+}
+
+/// A compared feature with more values than the panel's lower half shows scrolls to the last.
+#[gpui::test]
+fn a_compared_features_values_scroll(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_compared_features_values_scroll", crate::theme::set_dark) {
+        return;
+    }
+    let more = json!({
+        "startOffset": true, "startOffsetDistance": "2 mm", "hasDraft": true, "draftAngle": "1 deg", "hasSecondDirection": true,
+        "secondDirectionDepth": "4 mm", "hasSecondDirectionDraft": true, "secondDirectionDraftAngle": "7 deg",
+    });
+    let (window, doc, _, extrude2) = compare_panel_of(cx, "cmp-scroll", more);
+    cx.update(|cx| crate::compare_mode::select_feature(&doc, Some(extrude2), cx));
+    draw(cx, window);
+    scroll_values_to(cx, window, "7 deg");
+    cx.update(|cx| crate::compare_mode::stop(&doc, cx));
+}
+
 /// A read-only checkbox of the compared feature is a switch at its row's end, outlined where it differs, and as wide as
 /// the fields; Classic draws a box before the text.
 #[gpui::test]
@@ -410,18 +456,8 @@ fn a_compared_checkbox_has_its_switch_at_the_rows_end(cx: &mut TestAppContext) {
     cx.update(|cx| crate::compare_mode::select_feature(&doc, Some(extrude2), cx));
     draw(cx, window);
     let draft = |cx: &mut TestAppContext| VisualTestContext::from_window(window, cx).debug_bounds("read-toggle-Draft").expect("Extrude 2's Draft");
-    // The values scroll in the panel's lower half: bring the row into it.
-    let under = draft(cx);
-    let (size, boxes) = cx.update_window(window, |_, w, _| (w.viewport_size(), w.scrolled_boxes())).unwrap();
-    let values = boxes.iter().map(|b| b.0).filter(|b| b.left() <= under.left() && under.right() <= b.right()).max_by(|a, b| a.bottom().partial_cmp(&b.bottom()).unwrap());
-    let values = values.unwrap_or_else(|| panic!("the values' box around {under:?} in {size:?}: {boxes:?}"));
-    let mut shown = VisualTestContext::from_window(window, cx);
-    shown.simulate_mouse_move(values.center(), None, Modifiers::default());
-    shown.simulate_event(gpui_kit::ScrollWheelEvent { position: values.center(), delta: gpui_kit::ScrollDelta::Pixels(point(px(0.), values.center().y - under.center().y)), ..Default::default() });
-    cx.update_window(window, |_, w, _| w.refresh()).unwrap();
-    draw(cx, window);
+    scroll_values_to(cx, window, "Draft");
     let row = draft(cx);
-    assert!(values.top() <= row.top() && row.bottom() <= values.bottom(), "the wheel brings {under:?} into {values:?} of {size:?}: {row:?}, {boxes:?}");
     let (scale, quads, inks) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads(), w.painted_inks())).unwrap();
     let quads: Vec<_> = quads.iter().map(|q| (q.bounds.map(|v| px(v.0 / scale)), q.border_color, q.border_widths.top.0)).collect();
     let height = px(noshape_ui::t().size.xs.height);
