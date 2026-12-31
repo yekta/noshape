@@ -2256,7 +2256,7 @@ impl Sketch {
     }
 
     /// Whether no other driving dimension but angles is in the sketch.
-    fn is_only_size(&self, cid: ConstraintId) -> bool {
+    pub(crate) fn is_only_size(&self, cid: ConstraintId) -> bool {
         !self.constraints().any(|k| k.driving && k.id != cid && k.kind.is_dimension() && !matches!(k.kind, ConstraintKind::Angle { .. }))
     }
 
@@ -2308,9 +2308,10 @@ impl Sketch {
         }
         // An offset's distance is no first dimension (live psb 10-24 j (c): the free source moves, nothing scales), nor a
         // whole loop's, which only the other sides' offsets name (live2 hm1221-userflow4 s178): that
-        // one may be placed (`place_offset_loop`). A slot's width round a closed path is one (live2 hm1228-sk-slotclosedw2).
+        // one may be placed (`place_offset_loop`). A slot's width round a closed path is one (live2 hm1228-sk-slotclosedw2),
+        // and one put on after a chain's own was deleted (live2 hm1231-sk-ofsrevalue2b).
         if let ConstraintKind::Distance { a, b, .. } = c.kind
-            && !(first && self.is_closed_arc_width(cid))
+            && !(first && (self.is_closed_arc_width(cid) || self.put_on_again(cid).is_some()))
             && self.constraints().any(|o| matches!(o.kind, ConstraintKind::OffsetPair { master_source, master_copy, .. } if (master_source, master_copy) == (a, b) || (master_source, master_copy) == (b, a)))
         {
             return self.place_offset_loop(cid);
