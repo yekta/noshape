@@ -450,13 +450,24 @@ fn a_constraint_tile_on_a_dimension_value_takes_the_hover_and_the_click(cx: &mut
     draw(cx, window);
     value_clear_of_tiles(cx, window, &view);
     let pointer = Pointer::new(cx, window, &view);
-    let (selector, glyph_cid, dim): (&'static str, _, _) = cx.update(|cx| {
+    let (selector, glyph_cid, glyph_on, dim): (&'static str, _, _, _) = cx.update(|cx| {
         let v = view.read(cx);
         let data = v.sketch_data(cx).unwrap();
         let g = v.sketch.as_ref().unwrap().constraint_glyphs(&data).into_iter().find(|g| !g.on_point).expect("a side's glyph");
         let dim = data.sketch.constraints().find(|c| c.kind.value().is_some()).expect("the width").id;
-        (&*Box::leak(format!("glyph-{}-{}", g.constraint.0, g.entity.0).into_boxed_str()), g.constraint, dim)
+        (&*Box::leak(format!("glyph-{}-{}", g.constraint.0, g.entity.0).into_boxed_str()), g.constraint, g.entity, dim)
     });
+    // The other tiles out of the way, as in live's sketch of one line.
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let glyphs = v.sketch.as_ref().unwrap().constraint_glyphs(&v.sketch_data(cx).unwrap());
+        v.with_sketch(cx, |_, d| {
+            for g in glyphs.iter().filter(|g| (g.constraint, g.entity) != (glyph_cid, glyph_on)) {
+                d.glyph_offsets.insert(noshape_scene::sketch_mode::glyph_key(g.constraint, g.entity), [0.0, 2.0]);
+            }
+        });
+        cx.notify();
+    }));
+    draw(cx, window);
     let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
     let tile = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(selector).expect("the glyph shown").center();
     let glyph = DVec2::new(f32::from(tile.x - origin.x) as f64, f32::from(tile.y - origin.y) as f64);
@@ -559,18 +570,18 @@ fn a_hovered_splines_tile_stands_clear_of_the_value_beside_it(cx: &mut TestAppCo
         let v = view.read(cx);
         let data = v.sketch_data(cx).unwrap();
         let ed = v.sketch.as_ref().unwrap();
-        ed.constraint_glyphs(&data).into_iter().find(|g| g.entity == spline && g.icon == "offset").expect("the spline's Offset").anchor
+        ed.focus_glyphs(&data, ed.constraint_glyphs(&data), &[spline]).into_iter().find(|g| g.entity == spline && g.icon == "offset").expect("the spline's Offset").anchor
     });
     let at = on_screen(cx, &view, anchor) + DVec2::new(3.0, 3.0);
     cx.update(|cx| view.update(cx, |v, cx| {
-        let off = v.sketch.as_ref().unwrap().world_per_px * 12.0;
-        v.with_sketch(cx, |_, d| d.dimension_labels.insert(value.0, [anchor.x - off, anchor.y]));
+        let px = v.sketch.as_ref().unwrap().world_per_px;
+        v.with_sketch(cx, |_, d| d.dimension_labels.insert(value.0, [anchor.x - 11.0 * px, anchor.y - 13.0 * px]));
         cx.notify();
     }));
     draw(cx, window);
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     let middle = label_at(cx, &view).expect("the offset's value");
-    assert!((middle - at).abs().cmple(DVec2::new(18.0, 6.0)).all(), "the pointer over the value: {at:?}, its middle {middle:?}");
+    assert!((at - middle - DVec2::new(14.0, -10.0)).abs().max_element() <= 2.0, "the pointer up and right of the value's middle, as live's: {at:?}, {middle:?}");
     let pointer = Pointer::new(cx, window, &view);
     let tile = |cx: &mut TestAppContext| {
         draw(cx, window);
