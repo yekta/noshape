@@ -11,16 +11,16 @@ use glam::DVec2;
 use std::collections::{BTreeSet, HashSet};
 
 /// Two places closer than this (m) are one joint.
-const JOINT: f64 = 1e-7;
+pub(crate) const JOINT: f64 = 1e-7;
 
 /// A slot round an arc or a chain of lines and arcs: its caps and corner arcs, and its sides, each with the path's piece it follows.
-struct ArcSlot {
-    round: Vec<EntityId>,
-    sides: Vec<(EntityId, EntityId)>,
+pub(crate) struct ArcSlot {
+    pub(crate) round: Vec<EntityId>,
+    pub(crate) sides: Vec<(EntityId, EntityId)>,
 }
 
 impl ArcSlot {
-    fn curves(&self) -> impl Iterator<Item = EntityId> + '_ {
+    pub(crate) fn curves(&self) -> impl Iterator<Item = EntityId> + '_ {
         self.round.iter().copied().chain(self.sides.iter().map(|s| s.0))
     }
 }
@@ -42,7 +42,7 @@ impl Corner {
 }
 
 /// A piece's ends, each with the direction it runs in there.
-fn ends(sk: &Sketch, piece: EntityId) -> Option<[(DVec2, DVec2); 2]> {
+pub(crate) fn ends(sk: &Sketch, piece: EntityId) -> Option<[(DVec2, DVec2); 2]> {
     let (a, b) = sk.endpoints(piece)?;
     let (a, b) = (sk.point(a)?, sk.point(b)?);
     match sk.curve(piece)? {
@@ -62,7 +62,7 @@ impl Sketch {
     }
 
     /// The slots round an open path of lines and arcs.
-    fn line_and_arc_slots(&self) -> Vec<ArcSlot> {
+    pub(crate) fn line_and_arc_slots(&self) -> Vec<ArcSlot> {
         let mut slots: Vec<(EntityId, ArcSlot)> = Vec::new();
         for c in self.constraints().filter(|c| c.driving) {
             let ConstraintKind::Offset { reference, curve, master, .. } = c.kind else { continue };
