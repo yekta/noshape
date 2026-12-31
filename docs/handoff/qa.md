@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-31 04:55)
+# QA handoff (agent qa; current state only, updated 2026-12-31 09:16)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,28 +7,30 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (12-31 04:55 UTC)
+## START HERE (12-31 09:16 UTC)
 
-- **GO for 0.4.125 = 09315529 sent and accepted; the cut is at 05:00 UTC.** Plan, results and what wasn't measured: /root/qa-scratch/compat/verdict-0.4.125.md (newest last), the verdict as sent: compat/go-0.4.125.txt.
-- **When the lead says it is published:** install and in-app update on Linux, Windows, macOS and on ymini2 (inside ~/noshape-host only).
-- **Open comparisons with 0.4.124** (right there and wrong in 0.4.125 = to the lead at once): here `qa-em124c` (bin/em124c.sh, :463, limit 1500 s; compat/em124/log.txt): originmoved t1 t2, origincorner24 t1, var-inextrude t1 t2,
-  var-innew t1, edgemid t1, userflow6 t1. vibe2 `qa-takes2a` (~/keep/qa/old124/takes2.txt): slotuser3, slotbreak3, slotbreak5, slotgrabdrag, slotgrab t2 are left. cfgvarbox3 starts differently in both versions (its variants box): not measured.
-  So far nothing is right in 0.4.124 and wrong in 0.4.125.
-- **PREVIEW-REBUILD-CRASH-IMPELLER (core, both versions):** cause found, a preview stopped while an edge is being meshed; OCCT patch 0059, meant for 0.4.126. Once it is on main: the same loaded runs on that build (vibe2 ~/keep/qa/a5v2/a5.py),
-  at least 10, segfault and abort counted apart (before: 5 of 13 died, one by an abort whose output is lost). a5.py now keeps the whole log of a crashed run in a5v2/crashlogs. The ticket closes only when both are gone.
-- **Slow drag with Undo:** settled by core's fix and its two tests; the lead wants no more machine time on it.
-- **Words in the drawing dialogs:** `gochk/words.sh <lang> <display>` plays the 18 dialogs with the app's own list of painted texts (NOSHAPE_I18N_LOG), `gochk/words.py <lang>` lists what is still English. German and Japanese: only "A Portrait"
-  (ticket DRAWING-SHEET-SIZE-PORTRAIT-ENGLISH). The 27 places that looked the same in both languages hold no English word: 20 have no app text at all (drawing, icons), at the other 7 only translated texts stand near. Texts inside
-  input fields aren't in that list.
-- **After this:** compat/after-go-0.4.124.md; resume qa-dlg125, qa-newfour, qa-hold124b; main's times once smooth surfaces are off (look, after a7a2feaf44); a spline's fit-point drag shows 43 more points than live (are they shown handles?).
-- **Alerts:** bin/bigalert.sh in the background, one only, started again after each firing. `one-only` stays until the load here is under 14.
+- **0.4.125 is out (09:11).** Tested as eeacf2ae, GO 08:33. Plan, results, what wasn't measured: /root/qa-scratch/compat/verdict-0.4.125.md; everything
+  after the verdict: compat/after-go-0.4.125.md (newest last, read both first).
+- **Slot recordings after the verdict: done.** All 80 played on the release: 37 equal live at every step, 43 compared with 0.4.124, none worse.
+- **Install and in-app update** (Linux, Windows, macOS by qa-os.yml, and ymini2): unit `qa-a7-125` runs them, logs compat/upd-*-0.4.125.log and
+  compat/rel-0.4.125-mac.log. The clean install's "NO-GO" count is judged by its jobs' conclusions. One message to the lead with all four.
+- **Impeller crash (0.4.126 waits for it):** vibe2 ~/keep/qa/crash59 (`run59.sh <old rounds> <new rounds> <label>`, under gdb, three lanes on two cores
+  each). 0.4.124 dies there of signal 11 after about 2 minutes; core's build (patch 0059 and the stopped mesh) needs 20 runs or more with no signal 11
+  and no signal 6. Results a.log, b.log, runs.jsonl; counts go to the lead and core, a signal 6's core file to core at once.
+- **Loop region:** live's 3906.4 mm2 is the outline of both round ends joined; ours left the overlap as a region of its own. That is
+  SKETCH-SLOT-ENDS-OVERLAP, cured on main by b3a310b35c; to be seen there with the loop, U and saved-slot checks (slotgap/play.sh, chk.py).
+- **70 takes whose double-click the player skipped** (dblskip/takes; it plays them since 9e568b7aba): unit `qa-dbllane` replays them on 0.4.124 and main
+  21f3f770 in turns; `python3 bin/dblcmp.py` compares both with live. An app before 9e568b7aba and one after don't compare on them otherwise.
+- **After this:** the rest of New as default (table below; first the seven recordings design fixed, then the other 29); restart qa-dlg125, qa-newfour,
+  qa-hold124b when the load here is under 14; main's times once smooth surfaces are off (look, after a7a2feaf44).
+- **Alerts:** bin/bigalert.sh in the background, one only, started again after each firing.
 - **Classic after resizing:** declined by the user, not measured, by no other route.
-- **One check at a time on this machine, 4 GB:** `bash bin/one.sh <command>`; no output means not measured. vibe2: private documents only inside my slot ticket, one at a time, tickets of 40 minutes at most.
+- **One check at a time on this machine:** `bash bin/one.sh <command>`; no output means not measured. vibe2: private documents only inside my slot
+  ticket, one at a time. spark: no private documents, release work first (the lead's ~/lead/order1231.txt).
 - **The lead wants messages only for** a decision, a blocker, a finding that touches the release, or a finished table; progress goes here.
-- **Saved documents:** 261 public ones, pubdocs on spark. Bodies and places on spark: bin/bodies125.sh.
-- **Never count:** drag16-asm-revolute, ea167-drag-rim, hm1227-asm-chgcfg-large, hm1226-pocket-corner, hm1227-ptvert4 s45 and s72; hm1229-asm-ballreorientc is played as qa-ballreorientc.
-- One take: `bash bin/lane.sh <unit> <display> <out> <take…>`; every difference: `python3 bin/fullcmp.py <ours dir> [0.4.124's dir]` (run.py's own comparison over the whole recording).
-- Private documents: this machine and vibe2 only, mode 700, never edited in place.
+- **Never count:** drag16-asm-revolute, ea167-drag-rim, hm1227-asm-chgcfg-large, hm1226-pocket-corner, hm1227-ptvert4 s45 and s72;
+  hm1229-asm-ballreorientc is played as qa-ballreorientc.
+- One take: `bash bin/lane.sh <unit> <display> <out> <take>`; every difference: `python3 bin/fullcmp.py <ours dir> [0.4.124's dir]`.
 
 ## Before New becomes the default: the whole-app check (plan, 12-28 07:46; replaces 12-27's)
 Starts when design's pieces, switch and even are on main and that green is built. New and Classic are the same build, so only the look differs. Scripts and lists:
@@ -63,6 +65,20 @@ Each is played in New light against live's recording; a match is done, only the 
 A fault goes to its owner the same hour with the recording's name; after a fix its recordings, the ones that touch the same dialog (scan.json) and G run again.
 **It passes when** nothing in 1 to 5 is left open at P0 to P2 and every recording is played or named "not measured". P3s are named in the verdict.
 **Needed from the lead:** spark for that night; what an update does with people who have Classic.
+
+**Where it stands (12-31 09:16)**
+
+| Part | State |
+|---|---|
+| A. Behaviour | 674 of 2,293 played on spark (main e6575cd4b): 604 as live, 26 the same in both looks, 8 looks only, 36 differ. Design fixed seven (ver-merge-version, doc-copy-version, ver-open-version-tab-missing, ver-view-version-properties, ver-filter-reset, mass-properties-face-tab, asm-hover-hidden-instance-row) and finds no fault in the other 29: all 36 are replayed on today's main first, then the rest goes on |
+| B. Dark | not started |
+| C. Pictures | not started |
+| D. Small window | not started |
+| E. Screens no recording opens | not started |
+| F. The switch | partly; design adds tests for "as the system" and a switch with a menu open, then all four cases once in the real app, light and dark |
+| G. Classic unchanged | partly |
+| H. Speed | hover and a dialog's first frame done; opening and orbit wait behind design's Mac run on ymini2 |
+| I. macOS and Windows | not started |
 
 ## Open rows to verify when their owner names a fix (rerun the takes, mark [x] with the commit)
 - psui: PRESELECT-FILLS-FRAME-GROUPS (regression, ft63-preselect), ADDED-ARRAY-ITEM-SUMMARY-AND-FIELDS, ADDED-ARRAY-ITEM-FOCUS,
