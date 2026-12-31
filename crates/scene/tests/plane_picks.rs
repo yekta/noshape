@@ -1,5 +1,5 @@
 //! What the pointer takes through a datum plane and beside its corners, in Classic and in the new themes: the look is
-//! the process's (`NOSHAPE_THEME`), so each of the new ones has a run of its own.
+//! the process's (`NOSHAPE_THEME`), so each has a run of its own.
 
 use glam::{DVec2, DVec3};
 use noshape_model::display::{PlaneDisplay, PlaneFrame, StudioDisplay};
@@ -24,9 +24,8 @@ fn studio() -> StudioDisplay {
 #[test]
 fn a_plane_leaves_the_part_behind_it_to_the_pointer() {
     const THEME: &str = "NOSHAPE_THEME";
-    let look = std::env::var(THEME).ok();
-    if look.is_none() {
-        for theme in ["light", "dark"] {
+    let Ok(look) = std::env::var(THEME) else {
+        for theme in ["classic", "light", "dark"] {
             let run = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["plane_picks::a_plane_leaves_the_part_behind_it_to_the_pointer", "--exact", "--nocapture"])
                 .env(THEME, theme)
@@ -34,11 +33,10 @@ fn a_plane_leaves_the_part_behind_it_to_the_pointer() {
                 .unwrap();
             assert!(run.status.success(), "{theme}: {}", String::from_utf8_lossy(&run.stderr));
         }
-    }
-    let rounded = look.is_some();
-    if let Some(theme) = &look {
-        palette::set_current(palette::shipped(theme).unwrap());
-    }
+        return;
+    };
+    let rounded = look != "classic";
+    palette::set_current(palette::shipped(if rounded { &look } else { "classic-light" }).unwrap());
     assert_eq!(noshape_scene::view_look::new_look(), rounded);
     let Some(mut r) = noshape_render::gpu_or_skip(Renderer::new()) else { return };
     let display = studio();

@@ -94,9 +94,10 @@ fn a_saved_look_shows_in_every_open_window_and_is_kept(cx: &mut TestAppContext) 
     if !run_alone(module_path!(), "a_saved_look_shows_in_every_open_window_and_is_kept", None) {
         return;
     }
+    write_settings(r#"{ "look": "classic", "lookPicked": true }"#);
     let app = open(cx);
     let classic = app.drawn(cx);
-    assert!(classic.0 == Look::Classic && !classic.1 && !view_look::new_look(), "Classic, light, until another is chosen");
+    assert!(classic.0 == Look::Classic && !classic.1 && !view_look::new_look(), "Classic, light, as picked");
 
     assert!(app.shows("pref-dark-beta", cx), "Classic's dark mode is the limited one, as live's");
 
@@ -190,6 +191,22 @@ fn look_after_another_setting() -> [Option<serde_json::Value>; 2] {
     let kept: serde_json::Value = serde_json::from_str(&text).unwrap();
     assert_eq!(kept["partsListProperties"], true);
     ["look", "lookPicked"].map(|key| kept.get(key).cloned())
+}
+
+#[gpui::test]
+fn a_fresh_profile_shows_the_default_look_and_a_picked_one_stays(cx: &mut TestAppContext) {
+    if !run_alone(module_path!(), "a_fresh_profile_shows_the_default_look_and_a_picked_one_stays", None) {
+        return;
+    }
+    let default = if noshape_theme::NEW_BY_DEFAULT { Look::New } else { Look::Classic };
+    let app = open(cx);
+    let drawn = app.drawn(cx);
+    assert!(drawn.0 == default && !drawn.1 && view_look::new_look() == noshape_theme::NEW_BY_DEFAULT, "{drawn:?}");
+    for picked in [Look::Classic, Look::New] {
+        write_settings(&format!(r#"{{ "look": "{}", "lookPicked": true }}"#, String::from(picked.clone())));
+        cx.update(start).unwrap();
+        assert!(crate::theme::shown() == picked && view_look::new_look() == (picked == Look::New), "{picked:?}");
+    }
 }
 
 #[gpui::test]
