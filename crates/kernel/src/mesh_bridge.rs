@@ -50,11 +50,11 @@ struct MeshIn<'a> {
 
 /// Meshes the faces noshape's mesher takes into `out`; false when the input is malformed.
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn brep_mesh(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], nurbs: &[f64], face_loops: &[u32], loop_uses: &[u32], uses: &[u32], pcurves: &[f64], linear: f64, angular: f64, free: f64, out: &mut MeshOut) -> bool {
+pub(crate) fn brep_mesh(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], nurbs: &[f64], face_loops: &[u32], loop_uses: &[u32], uses: &[u32], pcurves: &[f64], linear: f64, angular: f64, out: &mut MeshOut) -> bool {
     // A panic here would abort the process (it can't cross the bridge): declined instead, BRepMesh meshes every face
     // (MESH-EMPTY-LOOP-PANIC hung the app on open).
     let mut made = MeshOut::default();
-    let ok = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| mesh_into(vertices, edges, curves, surfaces, nurbs, face_loops, loop_uses, uses, pcurves, linear, angular, free, &mut made))).unwrap_or_else(|_| {
+    let ok = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| mesh_into(vertices, edges, curves, surfaces, nurbs, face_loops, loop_uses, uses, pcurves, linear, angular, &mut made))).unwrap_or_else(|_| {
         log::error!("noshape's mesher panicked: the body goes to BRepMesh");
         false
     });
@@ -65,15 +65,13 @@ pub(crate) fn brep_mesh(vertices: &[f64], edges: &[u32], curves: &[f64], surface
 }
 
 #[allow(clippy::too_many_arguments)]
-fn mesh_into(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], nurbs: &[f64], face_loops: &[u32], loop_uses: &[u32], uses: &[u32], pcurves: &[f64], linear: f64, angular: f64, free: f64, out: &mut MeshOut) -> bool {
+fn mesh_into(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], nurbs: &[f64], face_loops: &[u32], loop_uses: &[u32], uses: &[u32], pcurves: &[f64], linear: f64, angular: f64, out: &mut MeshOut) -> bool {
     let t = std::time::Instant::now();
     let input = &MeshIn { vertices, edges, curves, surfaces, face_loops, loop_uses, uses, linear, angular };
     let vertices: Vec<DVec3> = input.vertices.as_chunks::<3>().0.iter().map(|c| DVec3::new(c[0], c[1], c[2])).collect();
-    // (Each edge's vertices and the first edge of its shape.)
-    let ends = input.edges.as_chunks::<3>().0;
-    let ne = ends.len();
+    let ne = input.edges.len() / 2;
     let nf = input.face_loops.len().saturating_sub(1);
-    if input.curves.len() != 13 * ne || input.surfaces.len() != 13 * nf || ends.iter().any(|e| e[0].max(e[1]) as usize >= vertices.len()) {
+    if input.curves.len() != 13 * ne || input.surfaces.len() != 13 * nf || input.edges.iter().any(|&v| v as usize >= vertices.len()) {
         return false;
     }
     // B-spline curves and surfaces (kind 5, at c[1] in `nurbs`), each parsed once.
@@ -103,17 +101,15 @@ fn mesh_into(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], 
                 1 => Some(Curve::Circle { center: v3(c, 1), normal: v3(c, 4), xdir: v3(c, 7), radius: c[10] }),
                 2 => Some(Curve::Degenerate),
                 5 => nurbs_at(c[1], false).map(|index| Curve::Nurbs { index, t0: c[11], t1: c[12] }),
-                // An ellipse, a hyperbola: centre, major and minor axis vectors (`faces` is a Boolean's, unused here).
-                6 | 7 => {
-                    let (center, major, minor) = (v3(c, 1), v3(c, 4), v3(c, 7));
-                    let (normal, xdir) = (major.cross(minor).normalize_or_zero(), major.normalize_or_zero());
-                    let (major, minor, faces) = (major.length(), minor.length(), [(0, 0); 2]);
-                    (normal != DVec3::ZERO).then(|| if c[0] == 6.0 { Curve::Ellipse { center, normal, xdir, major, minor, faces } } else { Curve::Hyperbola { center, normal, xdir, major, minor, faces } })
+                // An ellipse: its centre, major and minor axis vectors (`faces` is a Boolean's, unused here).
+                6 => {
+                    let (major, minor) = (v3(c, 4), v3(c, 7));
+                    let normal = major.cross(minor).normalize_or_zero();
+                    (normal != DVec3::ZERO).then(|| Curve::Ellipse { center: v3(c, 1), normal, xdir: major.normalize(), major: major.length(), minor: minor.length(), faces: [(0, 0); 2] })
                 }
-                8 => Some(Curve::Parabola { center: v3(c, 1), normal: v3(c, 4).cross(v3(c, 7)), xdir: v3(c, 4), focal: c[10], faces: [(0, 0); 2] }),
                 _ => None,
             };
-            MeshEdge { curve, v: [ends[i][0], ends[i][1]], t0: c[11], t1: c[12] }
+            MeshEdge { curve, v: [input.edges[2 * i], input.edges[2 * i + 1]], t0: c[11], t1: c[12] }
         })
         .collect();
     // Each use's curve on its face (a B-spline face's; at `pcurves`' place in `nurbs`, negative: none).
@@ -129,8 +125,7 @@ fn mesh_into(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], 
             4 => MeshSurface::Sphere { origin: v3(s, 1), axis: v3(s, 4), xdir: v3(s, 7), radius: s[10], direct: s[12] > 0.5 },
             3 => MeshSurface::Torus { origin: v3(s, 1), axis: v3(s, 4), xdir: v3(s, 7), radius: s[10], minor: s[11], direct: s[12] > 0.5 },
             5 => nurbs_at(s[1], true).map_or(MeshSurface::Other, |index| MeshSurface::Nurbs { index }),
-            7 => nurbs_at(s[1], true).map_or(MeshSurface::Other, |index| MeshSurface::Offset { index, by: s[2] }),
-            6 => nurbs_at(s[1], false).map_or(MeshSurface::Other, |curve| MeshSurface::Revolution { curve, origin: v3(s, 2), axis: v3(s, 5), by: s[8] }),
+            6 => nurbs_at(s[1], false).map_or(MeshSurface::Other, |curve| MeshSurface::Revolution { curve, origin: v3(s, 2), axis: v3(s, 5) }),
             _ => MeshSurface::Other,
         };
         let (l0, l1) = (input.face_loops[f] as usize, input.face_loops[f + 1] as usize);
@@ -157,9 +152,7 @@ fn mesh_into(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], 
     // Its steps in the kernel's profile (NOSHAPE_KERNEL_PROFILE).
     let note = |name: &str, d: std::time::Duration| crate::ffi::ffi::kernel_profile_note(name, d.as_secs_f64() * 1e3);
     note("mesh.rust.mesh.in", t.elapsed());
-    let copies: Vec<u32> = ends.iter().map(|e| e[2]).collect();
-    let nurbs = MeshNurbs { curves: &nurbs_curves, surfaces: &nurbs_surfaces, face_pcurves: &face_pcurves, copies: &copies, linear: free };
-    let m = mesh_body_with(&vertices, &edges, &faces, Deflection { linear: input.linear, angular: input.angular }, nurbs);
+    let m = mesh_body_with(&vertices, &edges, &faces, Deflection { linear: input.linear, angular: input.angular }, MeshNurbs { curves: &nurbs_curves, surfaces: &nurbs_surfaces, face_pcurves: &face_pcurves });
     note("mesh.rust.mesh.edges", m.took[0]);
     note("mesh.rust.mesh.faces", m.took[1]);
     let t = std::time::Instant::now();

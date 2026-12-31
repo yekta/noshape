@@ -448,7 +448,7 @@ pub(crate) mod ffi {
         /// use (loops + 1), edge × 2 + reversed per use; per use its curve on a B-spline face (its place in `nurbs`,
         /// negative: none); the display's deflections.
         #[allow(clippy::too_many_arguments)]
-        fn brep_mesh(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], nurbs: &[f64], face_loops: &[u32], loop_uses: &[u32], uses: &[u32], pcurves: &[f64], linear: f64, angular: f64, free: f64, out: &mut MeshOut) -> bool;
+        fn brep_mesh(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], nurbs: &[f64], face_loops: &[u32], loop_uses: &[u32], uses: &[u32], pcurves: &[f64], linear: f64, angular: f64, out: &mut MeshOut) -> bool;
         /// Whether this thread meshes with it (`set_rust_mesh`).
         fn brep_mesh_on() -> bool;
         /// noshape's own Boolean (op 0 fuse, 1 cut, 2 common) of `args` (the object first): false when it
@@ -939,7 +939,6 @@ pub(crate) mod ffi {
             parallel: bool,
             exact: bool,
             min_size: f64,
-            free_lin: f64,
         ) -> Result<UniquePtr<OcMesh>>;
         fn mesh_counts(m: &OcMesh) -> Result<MeshCounts>;
         fn mesh_cache_faces(lin: f64, ang: f64) -> usize;
