@@ -29,7 +29,14 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
   - qa-index-daily (parity index row in SCORE.md): last row 12-08, no full suite has run since. It never warned. Stopped; no index now, no release uses it.
   - qa-cut-0450/-1650: work, but only say NO VERDICT unless compat/cut-pin names a commit; the script behind (cut-verdict.sh) still expects vibex9 and
     qa-bisect, so don't name one: verdicts are given by hand from the round above.
-  - bigalert, dbllane, whole2 (New look), updfrom/updfolder, macinst, round126: name no missing host or folder.
+  - Repaired 12-31 11:5x, each seen catching a planted fault:
+    round126 ends with bin/roundcheck126.py: every part counted (160 rectangles, 24, 11 slots, 26 picks x3 in both versions, 72 value sets x3, 138
+    recordings in both, 47 New-look takes); short, empty or absent = ROUND NOT COMPLETE with its name (bin/roundcheck126-test.py: a full round passes,
+    13 faults are named). Its early exits (no commit, tree, copy) now send an alert; before, only the build did.
+    bigalert did not wake for any round126 line, an update check's NO-GO or a cut verdict; it does now.
+    cut-auto refuses a named commit (cut-verdict.sh behind it expects the vanished hosts). dblcmp.py ends with "COMPARED n of 70".
+  - Changed too, their new lines not all played: whole2 (alert after 20 silent answers from spark, tested; its end now names how many of the 2293 weren't
+    played, from the next start on), updfolder (3 of 3 systems or NOT MEASURED; both old runs count 3), macinst (alert when ymini2 isn't reached).
 - **Loop region:** live's 3906.4 mm2 is the outline of both round ends joined; ours left the overlap as a region of its own. That is
   SKETCH-SLOT-ENDS-OVERLAP, cured on main by b3a310b35c; to be seen there with the loop, U and saved-slot checks (slotgap/play.sh, chk.py).
 - **70 takes whose double-click the player skipped** (dblskip/takes; it plays them since 9e568b7aba): unit `qa-dbllane` replays them on 0.4.124 and main
