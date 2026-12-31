@@ -30,12 +30,18 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   The script should scroll to the bar first, or say that it isn't in view.
 
 ## qa 12-31: only in the New look
-- [ ] P1 **SKETCH-VALUE-DOUBLE-CLICK-DOESNT-OPEN (skasm)** (side: ours or the player's, not settled; qa 12-31, player of 1f3a983553) A double-click on a dimension's value doesn't open it, where live's opened every time. On 0.4.125
+- [ ] (skasm 12-31 14:35: the app's fault, two causes; the second's fix is agent/skasm-dbl, its check queued) P1 **SKETCH-VALUE-DOUBLE-CLICK-DOESNT-OPEN (skasm)** (side: ours; qa 12-31, player of 1f3a983553) A double-click on a dimension's value doesn't open it, where live's opened every time. On 0.4.125
   (eeacf2ae, spark) 50 of the first 126 such steps stay shut. By take it's mostly all or none: hm1228-sk-ofsorigloop, ofssplline, slotclosedw3, slotstays none; slotcirc none either, but there our slot is refused at s45 (10 of the 50); slotside2, slotside3, slotturn, slotwhy all; ofssplitline3 every second.
   - Not the place: hm1228-sk-ofsorigloop t1 on main 21f3f7706a, its first 73 steps, then double-clicks with Escape between. At live's own place (-32.0793, 48.4829) the first opens nothing, the second opens "8 mm";
     (-32, 48) then opens nothing, and the place before opens again. (-32, 47), (-32, 47.5), (-36, 48) and (-36, 44) opened, (-32, 44) and (-32, 48.2) didn't, though (-32, 44) had opened in an earlier run.
   - After a miss nothing is selected and no message shows; after most openings a sketch entity is selected too. The spline's top passes just under the value.
   - The player sends both presses in one frame. A real mouse (xdotool, 60 to 200 ms apart) wasn't conclusive: the value wasn't seen to open in 0.4.124 or 0.4.125, but nothing proves that those clicks arrived.
+  - **Cause (skasm 12-31):** both presses reach the app on the value (debugger on 21f3f7706a: clicks 1 and 2, 27 ms apart, `label_at` finds the value), and `dim_label_yields` gives the second one away:
+    - a curve near the value took it in 0.4.124 and 0.4.125: 0 of 8 opened there, at both places. Cured by 19d28f0fcb, on main since 12-31 05:26, not in 0.4.125.
+    - the margin of a constraint's tile takes it on main since e29c1d9ee7, new since 0.4.125. Main 1d7615c4d9 at (-32, 48), 720,268 px, from an empty selection: 0 of 10 opened, in the tile's margin each time. One or two px higher,
+      out of the margin, 5 of 5. hm1228-sk-ofsorigloop s74 stands 1 px lower than the short version of it, in the margin, and stays shut.
+    - Live's margin takes the hover and a single click up to 14 px off the tile's middle (hm1230-sk-valtileh, -valtileo), and its double-click in the margin opens the value: only the double-click changes.
+    - Open until qa has counted its 261 double-clicks again: there may be a third cause.
 - [ ] (skasm 12-31 13:35: the player's fault, the app is right; the fix is agent/skasm-rest's, its check queued) P1 **SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK (skasm)** (side: ours, New only; sk552-extend-tool-diag s15; main 21f3f7706a, New light) Sketch on the block's top face, `n`, `f`, Show
   constraints on, `l`, the sketch's first line, level, 13 mm long: New makes it PERPENDICULAR to the face's edge at x=0, Classic and live HORIZONTAL. The line stands alike; the wrong constraint stays.
   - Six starts, (3,6), (3,12), (3,18), (3,24), (5,10), (9,10) mm: New PERPENDICULAR 6 of 6, Classic HORIZONTAL 6 of 6. They lie 17 to 49 px off that edge (0.187 mm a pixel in New, 0.178 in Classic).
