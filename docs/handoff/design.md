@@ -40,8 +40,9 @@ filled in), never of a build that fails its tests; and any fault only the New lo
   e85169ef1d: Dihedral's cross at full strength in New.
   dbra: clippy of 14 crates and the small crates' tests green. dbrb on ymini (one/dbrb.log): theme, then the big crates' tests. dbrc (one/dbrc.log) starts
   by itself after it: theme with UPDATE_DOCS (copy ymini:~/noshape-host/agents/design-roles/THEMES.new.md to docs/THEMES.md, commit), clippy, app-core, part-studio-ui.
-  br2 on spark (pid 3448199, br2.out): 24 scenes before and after, compared by same.py (it compares 84d1f38a20, not the two later commits:
-  compare those from the analysis scenes afterwards); then New at 100 %, 125 % and 1280 x 720.
+  br2 on spark (pid 3448199, br2.out): 30 scenes before and after (six of them the analysis tools), compared by same.py; then New at 100 %,
+  125 % and 1280 x 720, then 11 print, file and Compare scenes. It takes the branch's head (src-br2) once spark ~/tmp/design/brp/after2.sums exists: when dbrc is
+  green, `mv after2.sums.wait after2.sums` there; else it takes 84d1f38a20. Only Dihedral's cross may differ, in light and dark.
 - **Step list's other lines**: 12 (Classic's own numbers) moved to "after the switch" (lead, 31 Dec): Classic stays until the user or the lead says otherwise; 13 = base41; 14 = aud40.
 - **Two spark tickets wait** (pids told to the lead): base41 (1451943: all UI tests with New as the default, then pics38's and scenes50's screens;
   base41.out, main-pics.log, pictures in nib/shots-main; builds in ~/agents/design-next/src, nothing else may sync there) and aud40 (1452013: New
@@ -58,7 +59,7 @@ filled in), never of a build that fails its tests; and any fault only the New lo
 | 6 | Step line 13, every UI test with New as the default | design | base41: no failure without a reason; each fault joins this table |
 | 7 | Step line 14, New no slower than Classic | design | aud40 with nothing else on spark: no action slower by 20 % and 0.1 s |
 | 8 | Whole windows at 100 %, 125 % and 1280 x 720 | design | br2's pictures read at 200 %, no cut or overlapping text |
-| 9 | Compare's result, publications, print and PDF previews: never looked at in New | design | a scene each, light and dark, read at 200 % |
+| 9 | Compare's result, print and the file previews: never looked at in New (there are no publications in the app) | design | 11 scenes, light and dark, at the end of run br2 (queued on spark), read at 200 % |
 | 10 | The hole callout and a drawing's two panels side by side | psui | a picture of each in New, light and dark |
 | 11 | qa's whole-app check, parts B to I (docs/handoff/qa.md "Before New becomes the default") | qa | qa's line per part: no difference left that only New has |
 | 12 | The default itself: one line in Preferences' settings, with a test that an old settings file keeps Classic if it was picked | design | the lead or the user says when |
