@@ -6346,6 +6346,21 @@ impl SketchEditor {
         sk.entities().find(|e| e.kind() == EntityKind::Line && off(e.id) < self.world_per_px * 0.5).map_or(picked, |e| e.id)
     }
 
+    /// A slotted path's end is taken before its slot's corners however near those are, up to 3.3 px from it; farther out
+    /// the nearest, both from the centre of the pointer's pixel (live2 hm1230-sk-slotgrab, -slotgrabsep: 27 clicks at five
+    /// zooms, 3.17 px the end, 3.45 px the corner).
+    pub fn slot_end_or_corner(&self, sk: &Sketch, picked: EntityId, p: DVec2, pointer: Option<DVec2>) -> EntityId {
+        const END_PX: f64 = 3.3;
+        let Some(end) = sk.slot_end_at(picked) else { return picked };
+        let p = if self.screen_map.is_some() { self.screen_to_plane(self.pick_pixel_centre(p, pointer)) } else { p };
+        let off = |e: EntityId| sk.point(e).map_or(f64::MAX, |q| self.screen_len(q - p));
+        if off(end) <= END_PX {
+            return end;
+        }
+        let near = sk.entities().filter(|e| !e.external && off(e.id) < off(picked) - 1e-3 && sk.slot_end_at(e.id) == Some(end));
+        near.map(|e| e.id).reduce(|a, b| if off(b) < off(a) - 1e-3 { b } else { a }).unwrap_or(picked)
+    }
+
     /// The centre of the pixel the pointer is on, for a pick at plane point `p`: the viewport's `pointer` (screen px)
     /// when `p` is its place or its pixel point, else the pointer `p` is the pixel point of (a click sent without a move).
     pub fn pick_pixel_centre(&self, p: DVec2, pointer: Option<DVec2>) -> DVec2 {

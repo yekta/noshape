@@ -346,9 +346,6 @@ fn glyph_linger_redraw(cx: &mut Context<PartStudioView>) -> Task<()> {
     })
 }
 
-/// How far from a slotted path's end, in screen px, that end is taken before its slot's corners.
-const SLOT_END_PX: f64 = 3.3;
-
 /// The line being drawn's length in the sketch plane: cap height (px) and colour (live sk/inference-*-at: small, the
 /// rubber band's light blue).
 const PREVIEW_TEXT_PX: f64 = 9.0;
@@ -1623,11 +1620,7 @@ impl PartStudioView {
             Some(q) => data.sketch.entities().find(on(q)).map_or(e, |x| x.id),
             None => e,
         };
-        // A slotted path's end is taken before its slot's corners however near those are, up to 3.3 px from it; farther out
-        // the nearest (live2 hm1230-sk-slotgrab, -slotgrabsep: 27 clicks at five zooms, 3.17 px the end, 3.45 px the corner).
-        let away = |q: DVec2| screen.map_or_else(|| (q - p).length(), |m| m.len(q - p)) / ed.world_per_px;
-        let slot_end = data.sketch.slot_end_at(e).filter(|end| data.sketch.point(*end).is_some_and(|q| away(q) <= SLOT_END_PX));
-        let e = slot_end.unwrap_or(e);
+        let e = ed.slot_end_or_corner(&data.sketch, e, p, Some(self.viewport.read(cx).pointer_position()));
         // A lone sketch point on a circle's centre is taken before the centre (live2 hm1219-pointpick s272, -boxhist-pp1).
         let owners = |e: noshape_sketch::EntityId| data.sketch.entities().filter(move |x| x.id != e && x.point_refs().contains(&e));
         let e = match data.sketch.point(e).filter(|_| owners(e).any(|x| x.center() == Some(e))) {

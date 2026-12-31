@@ -20659,10 +20659,10 @@ fn a_slots_path_end_is_hovered_up_to_a_few_px_before_its_corners(cx: &mut TestAp
         let nominal = cx.update(|cx| view.read(cx).sketch.as_ref().unwrap().world_per_px);
         let there = DVec2::new(60.0 * nominal, 0.0);
         let wpp = nominal / on_screen(cx, &view, there + DVec2::X * nominal).distance(on_screen(cx, &view, there));
-        let (end, at, corner, beside) = cx.update(|cx| view.update(cx, |v, cx| {
+        let (end, mut at, mut corner, beside) = cx.update(|cx| view.update(cx, |v, cx| {
             v.with_sketch(cx, |_, d| {
                 let r = there.x;
-                let arc = d.sketch.add_arc(DVec2::ZERO, DVec2::new(r, 0.0), DVec2::new(0.0, r));
+                let arc = d.sketch.add_arc(DVec2::ZERO, there, DVec2::Y * r);
                 d.sketch.slot_chains(&[arc], 2.0 * half * wpp).unwrap();
                 let end = d.sketch.endpoints(arc).unwrap().0;
                 let at = d.sketch.point(end).unwrap();
@@ -20673,9 +20673,31 @@ fn a_slots_path_end_is_hovered_up_to_a_few_px_before_its_corners(cx: &mut TestAp
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.regen_sync(w, cx))).unwrap();
         draw(cx, window);
         for (px, to_end) in on_end.iter().map(|px| (*px, true)).chain(on_corner.iter().map(|px| (*px, false))) {
-            let scale = on_screen(cx, &view, at + DVec2::X * wpp).distance(on_screen(cx, &view, at));
-            assert!((scale - 1.0).abs() < 0.01, "the view's scale stays: {scale}");
-            let p = on_screen(cx, &view, at + DVec2::X * px * wpp);
+            // (The offsets are from the centre of the pointer's pixel: the slot is moved to where a whole pixel has them.)
+            let aside = if half == 4.11 { 0.5 } else { 0.0 };
+            let mut p = DVec2::ZERO;
+            for _ in 0..4 {
+                let s = on_screen(cx, &view, at);
+                let axes = [DVec2::X, DVec2::Y].map(|a| on_screen(cx, &view, at + a * wpp) - s);
+                assert!((axes[0].length() - 1.0).abs() < 0.01, "the view's scale stays: {}", axes[0].length());
+                let pointer = s + axes[0] * px + axes[0].perp() * aside;
+                p = pointer.floor();
+                let by = glam::DMat2::from_cols(axes[0], axes[1]).inverse() * (p + 0.5 - pointer) * wpp;
+                if by.length() < 0.01 * wpp {
+                    break;
+                }
+                cx.update(|cx| view.update(cx, |v, cx| {
+                    v.with_sketch(cx, |_, d| {
+                        let points: Vec<_> = d.sketch.entities().filter_map(|e| Some((e.id, d.sketch.point(e.id)?))).collect();
+                        points.into_iter().for_each(|(e, q)| d.sketch.set_point(e, q + by).unwrap());
+                    }).unwrap()
+                }));
+                (at, corner) = (at + by, corner + by);
+                cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.regen_sync(w, cx))).unwrap();
+                draw(cx, window);
+            }
+            let off = (on_screen(cx, &view, at) - (p + 0.5)).length();
+            assert!((off - px.hypot(aside)).abs() < 0.03, "the pointer is on a whole pixel {px} px from the end: {off}");
             cx.update(|cx| view.update(cx, |v, cx| {
                 v.viewport.update(cx, |vp, _| vp.place_pointer(p));
                 let feature = v.sketch.as_ref().unwrap().feature;
