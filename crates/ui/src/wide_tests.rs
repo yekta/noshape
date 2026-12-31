@@ -1,4 +1,4 @@
-use crate::{CellInView, WideTable};
+use crate::{CellInView, CellKey, WideTable};
 use gpui_kit::{
     Context, InteractiveElement as _, IntoElement, Modifiers, MouseButton, MouseDownEvent, ParentElement as _, Render, ScrollDelta, ScrollWheelEvent, Styled as _, TestAppContext,
     VisualTestContext, Window, WindowOptions, div, point, px,
@@ -24,6 +24,19 @@ fn a_selected_cell_comes_into_view_as_in_live() {
     // A cell already whole beside Name stays.
     assert_eq!(CellInView::Whole.scroll(1, &columns, 400., 0.), 0.);
     assert_eq!(to(CellInView::Whole, 9, 40.), 40.);
+}
+
+/// ← and → stay in their row, Tab and Shift+Tab go on over its ends, and round from the empty last row to the first.
+#[test]
+fn a_selected_cells_keys_go_where_lives_do() {
+    let to = |key: CellKey, at| key.from(at, 2, 4);
+    assert_eq!([to(CellKey::Right, (0, 1)), to(CellKey::Right, (0, 3)), to(CellKey::Left, (0, 0)), to(CellKey::Left, (1, 2))], [(0, 2), (0, 0), (0, 3), (1, 1)]);
+    assert_eq!([to(CellKey::Next, (0, 3)), to(CellKey::Next, (1, 3)), to(CellKey::Next, (2, 0))], [(1, 0), (2, 0), (0, 0)]);
+    assert_eq!([to(CellKey::Back, (1, 0)), to(CellKey::Back, (2, 0)), to(CellKey::Back, (0, 0))], [(0, 3), (1, 3), (2, 0)]);
+    assert_eq!([to(CellKey::Left, (2, 0)), to(CellKey::Right, (2, 0))], [(2, 0), (2, 0)]);
+    let of = |key: &str| CellKey::of(&gpui_kit::Keystroke::parse(key).unwrap());
+    assert_eq!([of("tab"), of("shift-tab"), of("left"), of("right")], [CellKey::Next, CellKey::Back, CellKey::Left, CellKey::Right].map(Some));
+    assert_eq!([of("ctrl-tab"), of("alt-left"), of("shift-right"), of("up")], [None; 4]);
 }
 
 struct Table {

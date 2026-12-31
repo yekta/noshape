@@ -35,6 +35,11 @@ type MenuAction = Box<dyn Fn(&mut PartStudioView, &mut Window, &mut Context<Part
 /// `cfg_enter_next`'s mark for "below a List's last row": its add row (followed by the input's id).
 const CFG_ADD_ROW: &str = "add-row:";
 
+/// The frame of the Variable table's selected cell.
+fn selected_variable_cell<E: ParentElement + Styled>(cell: E) -> E {
+    noshape_ui::cell_frame(cell, |d| d.child(div().absolute().inset_0().border(noshape_ui::strong_line()).border_color(noshape_ui::role::accent_fill())))
+}
+
 impl PartStudioView {
     /// The configuration as its table shows it: an open feature dialog's committed values in the active row (live
     /// cf469-configure-from-dialog s31: Enter in a configured Depth writes the table before ✓).
@@ -290,7 +295,7 @@ impl PartStudioView {
             .debug_selector(move || format!("pvar-cell:{selector}"))
             .relative()
             .child(input)
-            .when(framed, |d| noshape_ui::cell_frame(d, |d| d.child(div().absolute().inset_0().border(noshape_ui::strong_line()).border_color(noshape_ui::role::accent_fill()))))
+            .when(framed, selected_variable_cell)
             // After the input's own press (a row drag by its name still starts).
             .on_mouse_down(MouseButton::Left, cx.listener(move |this, e: &MouseDownEvent, window, cx| {
                 if this.ui.pvar_cell.as_ref().is_some_and(|(k, editing)| *k == k1 && *editing) {
@@ -666,7 +671,7 @@ impl PartStudioView {
         // Studio table; a header's right edge resizes its column (live 11-02).
         let ws = crate::ui::var_col_widths();
         let wide = noshape_ui::WideTable::new("pvar-grid", window, cx);
-        let shown = self.ui.pvar_cell.as_ref().and_then(|(k, _)| Some((k.clone(), ["pvar-name-", "pvar-kind-", "pvar-value-", "pvar-desc-"].iter().position(|c| k.starts_with(c))?)));
+        let shown = self.ui.pvar_cell.as_ref().and_then(|(k, _)| Some((k.clone(), super::table_keys::variable_column(k)?)));
         wide.show(shown, &ws, noshape_ui::CellInView::Middle);
         let cell = |text: SharedString, bold: bool, w: f32| {
             div()
@@ -915,7 +920,8 @@ impl PartStudioView {
             // A press selects the cell (the keyboard to the table, its variable's users lit) before its list opens
             // (live vt469-type-select s13: "other").
             let kind_key = format!("pvar-kind-{fid}");
-            let kind_select = div().debug_selector(move || format!("pvar-cell:pvar-kind-{fid}")).child(kind_select).on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| {
+            let kind_framed = !self.ui.pvar_unlit && self.pvar_cell_selected(window) && self.ui.pvar_cell.as_ref().is_some_and(|(k, _)| *k == kind_key);
+            let kind_select = div().debug_selector(move || format!("pvar-cell:pvar-kind-{fid}")).relative().child(kind_select).when(kind_framed, selected_variable_cell).on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| {
                 this.ui.pvar_cell = Some((kind_key.clone(), false));
                 this.ui.pvar_typed = false;
                 this.ui.pvar_unlit = false;
@@ -930,7 +936,7 @@ impl PartStudioView {
                 let units = self.doc.read(cx).session.doc.settings.units;
                 // Live ("psb (10-26 a)" V1): an angle reads "45 deg" here, as in fields.
                 let shown = self.display.variables.get(&r.name).map(|q| noshape_units::format_quantity(*q, &units).replace('°', " deg")).unwrap_or_else(|| "Not set".into());
-                h_flex()
+                let value = h_flex()
                     .w(px(ws[2]))
                     .h(noshape_ui::md(34.))
                     .flex_none()
@@ -945,8 +951,8 @@ impl PartStudioView {
                             .map(|d| noshape_ui::cell_icon(d, noshape_ui::field_side(5.), crate::ui::glyph("edit", 14., pal.text_muted)))
                             .cursor_pointer()
                             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.edit_feature(fid, window, cx))),
-                    )
-                    .into_any_element()
+                    );
+                self.pvar_cell(format!("{}{fid}", super::table_keys::SHOWN_VALUE), value.into_any_element(), window, cx).into_any_element()
             } else {
                 // The value at 14 px, as a Variable Studio's value cell (qa5 VS3). Live 11-02: not being edited it
                 // shows the result ("2 * (#h + #w)" reads "120 mm"); a value that fails is pink, as typed, "Error
@@ -1831,15 +1837,7 @@ impl PartStudioView {
             ConfigInputKind::Checkbox { .. } => vec![("false".into(), "false".into()), ("true".into(), "true".into())],
             _ => Vec::new(),
         };
-        let mut columns: Vec<(usize, &ConfiguredParam)> = cfg.configured.iter().enumerate().filter(|(_, c)| c.input == iid).collect();
-        // Live 1725: grouped under their feature (in feature order), each
-        // feature's in its parameter order, not the order configured.
-        let place = |c: &ConfiguredParam| {
-            let fi = studio.index_of(c.feature).unwrap_or(usize::MAX);
-            let pi = studio.feature(c.feature).and_then(|f| f.feature_type()).and_then(|t| t.params.iter().position(|p| p.id == c.param)).unwrap_or(usize::MAX);
-            (fi, pi)
-        };
-        columns.sort_by_key(|(_, c)| place(c));
+        let columns = super::table_keys::config_columns(studio, &iid);
         const NAME_W: f32 = 140.;
         const COL_W: f32 = 140.;
         const ROW_H: f32 = 34.;
@@ -1923,11 +1921,10 @@ impl PartStudioView {
                             .child(wide.passing(v_flex().child(groups).child(params), name_w)),
                     );
                 }
-                for (rk, rname) in &rows {
+                for (at, (rk, rname)) in rows.iter().enumerate() {
                     let active = *rk == current;
                     let name_el: AnyElement = if matches!(input.kind, ConfigInputKind::List { .. }) {
-                        let i = rows.iter().position(|(k, _)| k == rk).unwrap_or(0);
-                        self.option_name_cell(&iid, &rows, i, active, window, cx)
+                        self.option_name_cell(&iid, &rows, at, active, window, cx)
                     } else {
                         // A checkbox's rows show its states as read-only boxes
                         // (live 433: #999 filled, a white check for true).
@@ -1973,7 +1970,6 @@ impl PartStudioView {
                             // Live 1717, ps-feel2-1118 follow-up: Switch to "X" and Delete row (not the current row; the
                             // default row too while another is current), Set as default (not the default), Duplicate
                             // row, Move up / down by position.
-                            let ri = rows.iter().position(|(k, _)| k == rk).unwrap_or(0);
                             let n = rows.len();
                             let is_default = matches!(&input.kind, ConfigInputKind::List { default, .. } if default == rk);
                             let row_name = rname.clone();
@@ -2021,14 +2017,19 @@ impl PartStudioView {
                                 .item(op("Duplicate row".into(), noshape_ops::config::DUPLICATE_OPTION, |ps, a, b| {
                                     noshape_ops::config::duplicate_option(ps, a, b);
                                 }))
-                                .when(ri > 0, |m| m.item(mv("Move up", -1)))
-                                .when(ri + 1 < n, |m| m.item(mv("Move down", 1)))
+                                .when(at > 0, |m| m.item(mv("Move up", -1)))
+                                .when(at + 1 < n, |m| m.item(mv("Move down", 1)))
                                 .when(!active, |m| m.item(op("Delete row".into(), noshape_ops::config::DELETE_OPTION, noshape_ops::config::delete_option).icon_name("menu-delete")))
                             })
                         });
                     for (q, (ci, c)) in columns.iter().enumerate() {
                         // The active configuration's values are bold (live2 config.json cellColours).
                         let value = self.configured_value_cell(*ci, c, rk, active, window, cx);
+                        let value = match c.values.get(rk) {
+                            Some(ParamValue::Bool(_)) => self.framed_choice(*ci, &rows, at, value, window, cx),
+                            _ if c.param.starts_with(noshape_model::regen::features::importing::DERIVED_CONFIG_PREFIX) => self.framed_choice(*ci, &rows, at, value, window, cx),
+                            _ => value,
+                        };
                         let value = cell(col_ws[q]).map(|d| config_cell_mark(d, &input_name, rname, &col_names[q])).when(active, |d| d.font_weight(noshape_ui::bold())).child(value);
                         row = row.child(wide.passing(value, name_w));
                     }

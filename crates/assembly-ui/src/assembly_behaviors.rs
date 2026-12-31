@@ -417,6 +417,7 @@ pub struct AsmUi {
     pub np_applied: Option<usize>,
     pub np_driver: Option<super::positions::NpDriver>,
     pub np_cell: Option<super::positions::NpCell>,
+    pub np_selected: Option<super::positions::NpSelected>,
     pub np_toast: Option<String>,
     /// The toast is the blue info bubble, not the green one.
     pub np_toast_info: bool,

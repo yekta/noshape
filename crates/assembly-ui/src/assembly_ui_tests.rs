@@ -10230,3 +10230,73 @@ fn a_narrow_tables_cell_comes_into_view_beside_its_name(cx: &mut TestAppContext)
         assert!((moved - f32::from(start.left() - far).min(back)).abs() <= 1., "{panel:?}: back on Name by {moved}");
     }
 }
+
+/// ← and → go round in a row of Named positions, Tab and Shift+Tab through all its cells and the empty last row (live
+/// hm1231-asm-narrownp2); a click selects, Enter and typing edit (live hm1231-asm-narrownp).
+#[gpui::test]
+fn arrows_and_tab_go_through_the_named_positions_cells(cx: &mut TestAppContext) {
+    let (window, view, _) = assembly_with_wide_tables(cx, "position-keys");
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.edit("Two rows, a driven and a subassembly column", cx, |a| {
+                a.named_positions.truncate(2);
+                a.position_subs = vec![a.instances[0].id];
+            });
+            v.panel = Some(super::SidePanel::Positions);
+            cx.notify();
+        })
+    });
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    cx.simulate_resize(size(px(1600.), px(900.)));
+    draw(&mut cx, window);
+    let table = cx.debug_bounds("np-table").expect("the table");
+    let name = cx.debug_bounds("np-head-name").expect("its Name column");
+    let first = gpui_kit::point(name.center().x, name.bottom() + px(17.));
+    assert!(table.contains(&first), "the first row's name: {first:?} in {table:?}");
+    let chosen = |cx: &mut gpui_kit::VisualTestContext| {
+        draw(cx, window);
+        assert!(cx.debug_bounds("np-selected").is_some(), "the selected cell has its frame");
+        view.read_with(cx, |v, _| v.ui.np_selected.as_ref().map(|c| (c.row, c.col)))
+    };
+    cx.simulate_click(first, Default::default());
+    assert_eq!(chosen(&mut cx), Some((0, 0)), "a click selects");
+    assert!(view.read_with(&cx, |v, _| v.ui.np_cell.is_none()), "and opens no input");
+    for (n, (key, cell)) in [
+        ("left", (0, 2)),
+        ("right", (0, 0)),
+        ("tab", (0, 1)),
+        ("tab", (0, 2)),
+        ("tab", (1, 0)),
+        ("shift-tab", (0, 2)),
+        ("tab", (1, 0)),
+        ("left", (1, 2)),
+        ("tab", (2, 0)),
+        ("right", (2, 0)),
+        ("tab", (0, 0)),
+        ("shift-tab", (2, 0)),
+        ("tab", (0, 0)),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        cx.simulate_keystrokes(key);
+        assert_eq!(chosen(&mut cx), Some(cell), "after {key}, step {n}");
+    }
+    let typed = |cx: &mut gpui_kit::VisualTestContext| view.read_with(cx, |v, cx| v.ui.np_cell.as_ref().map(|c| c.input.read(cx).value().to_string()));
+    cx.simulate_keystrokes("enter");
+    draw(&mut cx, window);
+    assert_eq!(typed(&mut cx).as_deref(), Some("Named position 1"), "Enter edits what is there");
+    cx.simulate_keystrokes("enter");
+    draw(&mut cx, window);
+    cx.simulate_click(first, Default::default());
+    chosen(&mut cx);
+    cx.simulate_keystrokes("o p e n enter");
+    draw(&mut cx, window);
+    let names: Vec<String> = view.read_with(&cx, |v, cx| v.assembly(cx).unwrap().named_positions.iter().map(|p| p.name.clone()).collect());
+    assert_eq!(names, ["open", "Named position 2"], "typing replaces it, no key is a shortcut");
+    cx.simulate_click(first, Default::default());
+    chosen(&mut cx);
+    cx.simulate_keystrokes("escape");
+    draw(&mut cx, window);
+    assert!(cx.debug_bounds("np-selected").is_none(), "Escape leaves the cell");
+}
