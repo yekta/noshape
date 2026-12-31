@@ -479,22 +479,33 @@ impl DrawingEditor {
 #[cfg(test)]
 mod tests {
     use super::HELP;
-    use crate::i18n::{entry, DEFAULT, LANGUAGES};
+    use crate::i18n::{entry, missing, DEFAULT, LANGUAGES};
+    use noshape_model::drawing::SheetSize;
 
     /// A card shows in the app's language: its name (which may be the same word) and each of its texts.
     #[test]
     fn help_cards_are_short_and_translated() {
-        let mut missing = vec![];
+        let mut untranslated = vec![];
         for (title, help) in HELP {
             for text in help.steps.iter().chain(std::iter::once(&help.intro)).filter(|t| !t.is_empty()) {
                 assert!(text.chars().count() <= 150 && text.ends_with('.'), "{title}: {text}");
             }
             for (code, _) in LANGUAGES.iter().filter(|(c, _)| *c != DEFAULT) {
-                missing.extend(entry(code, title).is_none().then(|| format!("{code}: {title}")));
+                untranslated.extend(entry(code, title).is_none().then(|| format!("{code}: {title}")));
                 let texts = help.steps.iter().chain(std::iter::once(&help.intro)).filter(|t| !t.is_empty());
-                missing.extend(texts.filter(|t| entry(code, t).is_none_or(|own| own == **t)).map(|t| format!("{code}: {title}: {t}")));
+                untranslated.extend(texts.filter(|t| entry(code, t).is_none_or(|own| own == **t)).map(|t| format!("{code}: {title}: {t}")));
             }
         }
-        assert!(missing.is_empty(), "add these to crates/app/assets/i18n/own-<code>.tsv:\n{}", missing.join("\n"));
+        assert!(untranslated.is_empty(), "add these to crates/app/assets/i18n/own-<code>.tsv:\n{}", untranslated.join("\n"));
+    }
+
+    /// The Size lists show "A Portrait" in the app's language (qa 12-31: English in German and Japanese).
+    #[test]
+    fn sheet_sizes_with_a_word_are_translated() {
+        let names: Vec<&str> = SheetSize::STANDARD.iter().map(|s| s.list_name()).filter(|n| n.contains(' ')).collect();
+        assert_eq!(names, ["A4 Portrait", "A Portrait"]);
+        for name in names {
+            assert!(missing(name).is_empty(), "{name}: {:?}", missing(name));
+        }
     }
 }

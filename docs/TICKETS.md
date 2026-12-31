@@ -14082,7 +14082,7 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   - Done when the take matches in ten runs of ten.
 - [x] (design 12-31, f096b94c70) P3 **HOLE-TABLE-PRECISION-GERMAN (design)** (qa 12-31, dab610123a, New light; side: ours) Preferences, language German, a drawing's hole table: the precision menu (`hole-table-precision`) runs 2 px past the panel's
   edge. English and Japanese fit.
-- [ ] P3 **DRAWING-SHEET-SIZE-PORTRAIT-ENGLISH (psui)** (qa 12-31, 0931552919, German and Japanese; side: not known yet) A drawing, Sheet properties, Size: "A Portrait" stays English in German and Japanese ("A4 Portrait" is built the same
+- [ ] P3 **DRAWING-SHEET-SIZE-PORTRAIT-ENGLISH (design)** (qa 12-31, 0931552919, German and Japanese; side: not known yet) A drawing, Sheet properties, Size: "A Portrait" stays English in German and Japanese ("A4 Portrait" is built the same
   way). Our tables have "Portrait" ("Hochformat"), not the whole name. Look at live in German first: if live shows it in English too, close this. All other words the 18 recorded drawing dialogs paint are translated.
 - [x] P2 **ASM-CONFIG-BOX-NO-SPLITTER, ASM-CONFIG-BOX-GROWS (psui)** (live2 12-30, two takes alike; side: ours) An assembly's Configurations box grows with every input; live's stays 80 px high
   (title 35, one row, room), scrolls, and has the Part Studio box's row-resize splitter. Both boxes are `config_box.rs` now, one height at rest for both; tests
