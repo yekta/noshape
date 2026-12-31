@@ -15644,6 +15644,18 @@ fn parallel_kept(sk: &Sketch, ids: &[EntityId]) -> Option<EntityId> {
     stuck.or_else(|| ids.iter().min().filter(|_| !ids.iter().any(|e| held(*e)))).copied()
 }
 
+/// Whether Parallel on two lines that can both turn turns `first`: the one whose middle lies further right turns, held on
+/// the Origin or not (live2 12-31, 36 cases; hm1231-sk-par8a), or the higher one where one lies over the other
+/// (hm1231-sk-par7a).
+fn parallel_turns_first(sk: &Sketch, first: EntityId, second: EntityId) -> bool {
+    let middle = |x: EntityId| match sk.curve(x) {
+        Some(Curve2::Line { a, b }) => (a + b) * 0.5,
+        _ => DVec2::ZERO,
+    };
+    let apart = middle(first) - middle(second);
+    if apart.x.abs() < 1e-9 { apart.y > 0.0 } else { apart.x > 0.0 }
+}
+
 /// Two lines constrained, the second free of everything else: it moves as live moves it before the solve (live2
 /// 11-17 part 2b, L2 picked second): Parallel turns it about its midpoint, Perpendicular about where the two lines
 /// cross, Coincident lays it on the first's line (turned about its midpoint, then across), lengths kept; Equal changes
@@ -15661,11 +15673,9 @@ fn place_second_line(sk: &mut Sketch, c: ConstraintTool, ids: &[EntityId], picke
     let can_turn = |x: EntityId| line_can_turn(sk, x, picked);
     // Two lines both free to turn: the later drawn turns, whichever was picked first (live sk546-drag-perpendicular-end:
     // Perpendicular picked B then A turns B, as A then B does in sk544-perpendicular-tool-sticky).
-    // Unless Parallel finds that one held at an end and the other free: the free one turns (live2 hm1226-tie-paron s53,
-    // two takes).
-    let tied = |x: EntityId| sk.endpoints(x).is_none_or(|(s, e)| sk.constraints().any(|k| k.kind.entities().iter().any(|y| [x, s, e].contains(y)) && !k.kind.entities().iter().all(|y| picked.contains(y))));
-    let free_turns = c == ConstraintTool::Parallel && picked.len() == 2 && tied(*first) != tied(*second);
-    let later_first = if free_turns { !tied(*first) } else { first > second } && can_turn(*second);
+    // Parallel on two lines asks neither the pick nor the drawing order (`parallel_turns_first`).
+    let ordered = c == ConstraintTool::Parallel && picked.len() == 2 && can_turn(*first) && can_turn(*second);
+    let later_first = if ordered { parallel_turns_first(sk, *first, *second) } else { first > second && can_turn(*second) };
     let turns_first = matches!(c, ConstraintTool::Parallel | ConstraintTool::Perpendicular) && can_turn(*first) && (later_first || !can_turn(*second));
     let swapped = if equal { equal_mover(sk, *first, *second) == *first } else { pinned(*second) || turns_first };
     let (first, second) = if swapped { (second, first) } else { (first, second) };
@@ -23504,6 +23514,73 @@ mod tests {
         let ((a, b), (c, d)) = (line(used), line(own));
         assert!(a.distance(v(-0.009952, -0.0047919)) < 1e-9 && b.distance(v(0.0300575, -0.0047919)) < 1e-9, "the used line stays: {a} {b}");
         assert!(c.distance(v(0.0, -0.0197418)) < 1e-6 && d.distance(v(0.0211122, -0.0197418)) < 1e-6, "turned about its start: {c} {d}");
+    }
+
+    /// Parallel on two lines, whatever the pick order: the one whose middle lies further right turns, free or held (live2
+    /// hm1230-sk-par2 s43, s102, s161, s534, hm1231-sk-par8a s43, s102, s174, s246), the higher one with the middles over
+    /// each other (hm1231-sk-par7a), an end on a free line alike (hm1226-tie-paron s53, s365). A free line turns about its
+    /// middle, a held one about its start.
+    #[test]
+    fn two_lines_set_parallel_turn_the_right_one() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let line = |sk: &Sketch, l| match sk.curve(l) { Some(Curve2::Line { a, b }) => (a, b), _ => panic!("a line") };
+        let (low, steep) = ((mm(5.2319, -29.8771), mm(64.1601, -19.4132)), (mm(5.2319, 10.0508), mm(54.2469, 44.4715)));
+        let plumb = |(a, b): (DVec2, DVec2)| (v(0.0, a.y), v(b.x - a.x, b.y));
+        let over = (mm(9.6980, 10.0), mm(59.6940, 60.0));
+        let short = (mm(5.2319, 28.2251), mm(35.2470, 44.1960));
+        for (drawn, held, turns) in [
+            ([low, steep], [false, false], 0),
+            ([steep, low], [false, false], 1),
+            ([plumb(low), steep], [true, false], 1),
+            ([low, plumb(steep)], [false, true], 0),
+            ([plumb(low), short], [true, false], 0),
+            ([short, plumb(low)], [false, true], 1),
+            ([plumb(low), plumb(steep)], [true, true], 0),
+            ([plumb(steep), plumb(low)], [true, true], 1),
+            ([low, over], [false, false], 1),
+            ([over, low], [false, false], 0),
+        ] {
+            for order in [[0, 1], [1, 0]] {
+                let mut sk = Sketch::new();
+                let origin = origin_point(&mut sk);
+                let lines = drawn.map(|(a, b)| sk.add_line(a, b));
+                for i in 0..2 {
+                    let (start, _) = sk.endpoints(lines[i]).unwrap();
+                    if held[i] {
+                        sk.add_constraint(ConstraintKind::Vertical { a: start, b: Some(origin) }).unwrap();
+                    }
+                }
+                let picked = order.map(|i| lines[i]);
+                assert_eq!(apply_constraint(&mut sk, ConstraintTool::Parallel, &picked), Ok(1));
+                assert!(solve_after_constraint(&mut sk, ConstraintTool::Parallel, &picked));
+                let (stays, (a, b)) = (drawn[1 - turns], drawn[turns]);
+                let way = (stays.1 - stays.0).normalize() * a.distance(b);
+                let want = if held[turns] { (a, a + way) } else { ((a + b - way) * 0.5, (a + b + way) * 0.5) };
+                for (l, want) in [(lines[1 - turns], stays), (lines[turns], want)] {
+                    let (p, q) = line(&sk, l);
+                    assert!(p.distance(want.0) < 1e-7 && q.distance(want.1) < 1e-7, "{held:?} picked {order:?}: {p} {q}, not {want:?}");
+                }
+            }
+        }
+        let level = (mm(5.2319, 3.1667), mm(30.0148, 3.1667));
+        for (third, later, turns) in [
+            ((mm(9.087, 18.0364), mm(17.0726, 38.1381)), (mm(11.1449, 23.2166), mm(23.1307, 23.2684)), 0),
+            ((mm(43.2323, 6.1957), mm(51.2179, 26.022)), (mm(45.2191, 11.1284), mm(57.0006, 11.1523)), 1),
+        ] {
+            let mut sk = Sketch::new();
+            let drawn = [level, later];
+            let first = sk.add_line(level.0, level.1);
+            let third = sk.add_line(third.0, third.1);
+            let lines = [first, sk.add_line(later.0, later.1)];
+            let (start, _) = sk.endpoints(lines[1]).unwrap();
+            sk.add_constraint(ConstraintKind::Coincident { a: start, b: third }).unwrap();
+            assert_eq!(apply_constraint(&mut sk, ConstraintTool::Parallel, &lines), Ok(1));
+            assert!(solve_after_constraint(&mut sk, ConstraintTool::Parallel, &lines));
+            let ((p, q), stays) = (line(&sk, lines[1 - turns]), drawn[1 - turns]);
+            assert!(p.distance(stays.0) < 1e-6 && q.distance(stays.1) < 1e-6, "stays: {p} {q}");
+            let (p, q) = line(&sk, lines[turns]);
+            assert!(((q - p).normalize().perp_dot((stays.1 - stays.0).normalize())).abs() < 1e-7, "turned: {p} {q}");
+        }
     }
 
     /// Parallel on three lines, whatever the pick order. All free (live2 hm1226-par3g-free123, -free321, -steep): the first
