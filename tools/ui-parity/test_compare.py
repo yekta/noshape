@@ -276,6 +276,19 @@ with tempfile.TemporaryDirectory() as d:
     clicks = [{"do": "click", "on": front}, {"do": "click", "on": front, "mods": "ctrl"}, {"do": "rclick", "on": {"sheet_view": "Section A - A"}}, scripts[3], {"do": "click", "on": {"list_row": "Part 1"}}]
     assert run.panel_rows_as_live([dict(s) for s in scripts], live) == clicks
 
+# "Assembly 1" clicked in a start with an assembly: live's root row says whether it's the document's own empty one
+# (hm1227-asm-chgcfg-large, which needs it in ours' start too) or the start's (cfg29-asm-change-configuration).
+with tempfile.TemporaryDirectory() as d:
+    live = Path(d, "take.json")
+    steps = [{"do": "wait", "until": "ms", "ms": 1}, {"do": "click", "on": {"doc_tab": "Assembly 1"}}]
+    opened = lambda *rows: live.write_text(json.dumps({"steps": [{"step": 1, "state": {}}, {"step": 2, "state": {"features": {"rows": [{"name": r} for r in rows]}}}]}))
+    start = {"assembly": {"instances": []}, "features": []}
+    opened("Assembly 1", "Origin", "Mate features (0)")
+    assert run.start_as_live(start, steps, live) == dict(start, tabs=[{"name": "Assembly 1", "kind": "assembly"}])
+    assert run.start_as_live(start, steps[:1], live) is None and run.start_as_live({"features": []}, steps, live) is None
+    opened("start config-blocks asm Copy 1", "Origin", "Part 1 <1>")
+    assert run.start_as_live(start, steps, live) is None
+
 # A Part Studio's Variable table, never read by live's 11-08 recorder (no `configurations`): none on ours either; read by a
 # newer one, or in a Variable Studio, it counts.
 table = {"tables": [{"title": "Variable Studio 1", "rows": []}]}
