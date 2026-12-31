@@ -1,6 +1,6 @@
 # core: state
 
-(04:40 12-31 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
+(06:20 12-31 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
 
 ## Landed since 12-28
 - The fillet cures for 0.4.124, last the fins' mend (5b319c775d, the release commit). Every body they change: ticket FILLET-BODIES-CHANGED-0124.
@@ -8,20 +8,23 @@
 - The app's test of a typed Offset distance (54703999a0). The Shell stack is reverted (a2efa1b6dd).
 
 ## Must be in 0.4.126
-1. **P0 PREVIEW-REBUILD-CRASH-IMPELLER**: branch and worktree core-prv, one commit (OCCT patch 0059, its test, the ticket). Cause: a display mesh stopped while it divides an edge leaves the edge without points, and OCCT's healer reads their ends on both faces. 25 of 221 stops crash without the patch, 0 of 221 with it. Not explained for certain: the one run of qa's that ended by abort. The kernel tests wait for ymini (log off/p58.log).
-   - Install just before the land is queued, never earlier: `/root/core-scratch/off/occt59/go.sh dry|install|back` (this machine, vibe2, ymini, ymini2; dry run fine on all four). spark's library isn't built: it needs the lead's order. Back-out: revert the commit first, then the old libraries.
-2. **core-second** 6069e47aea (worktree core-second, 12 commits): FILLET-IMPELLER-TWICE-AS-SLOW, FILLET-SECOND-BUILD-COSTS (all 44 named picks back within the bar on the Mac), FILLET-STUB-PAST-INNER-FACE, FILLET-BALL-ON-THE-AXIS-MINUTES, FILLET-TIP-PAST-A-NARROW-FLAT. Green on the Mac. The x86 build and its checks start by themselves once qa is through on vibe2 (units core-x86d, core-x86a3; logs off/x86d.log, off/x86after3.log). bool's gate starts when my relay file to bool says "x86 checked".
-   - Expected on x86: the 76 picks as the release's (off/bq/x86/mend.txt), housing-draft's four 3 mm corners 56/133 faces/edges and closed.
+1. **P0 PREVIEW-REBUILD-CRASH-IMPELLER**: two faults, two cures, each with its own test. On x86 each test fails without its cure and passes with it (log off/p60x.log).
+   - *Time limit* (mesh.cpp): a stopped display mesh left the address of its time limit on the thread. Needs no new library. It's the tip commit of core-second.
+   - *OCCT patch 0059* 60315a7e3a (worktree core-prv): a display mesh stopped while it divides an edge leaves the edge without points, and OCCT's healer reads their ends. 25 of 221 stops crash without the patch, 0 of 221 with it. It needs the new library.
+   - The release app with both, for qa's crash run: vibe2 `~/agents/core-keep/app0059/noshape` (log off/app59.log, with the whole kernel suite and clippy). Count signal 11 and signal 6 apart, at least 20 runs.
+   - The library goes in only when all of this is true: Mac tests and kernel suite green; qa's 20 runs clean; the kernel suite of that day's main green with the new library; 0059's own gate green (OCCT_ROOT = vibe2 `~/agents/core-keep/occt59`); no gate running on vibe2. Then tell the lead, who holds the land queue; `/root/core-scratch/off/occt59/go.sh install`; queue the commit at once. If it goes red, `go.sh back` at once.
+   - `go.sh dry` is fine on all five hosts. On spark install only while no build of ours runs there. After the landing, start ci.yml on main.
+2. **core-second** 32595fb72c (worktree core-second, 13 commits): FILLET-IMPELLER-TWICE-AS-SLOW, FILLET-SECOND-BUILD-COSTS (all 44 named picks back within the bar), FILLET-STUB-PAST-INNER-FACE, FILLET-BALL-ON-THE-AXIS-MINUTES, FILLET-TIP-PAST-A-NARROW-FLAT, and the time limit above. Checked on the Mac and on x86: the 76 picks are the release's, housing-draft's four 3 mm corners too. Waits for bool's gate, one run for all of it. Then tick the five tickets and land.
 
 ## The rest of the fillet stack, each on the one before
-3. **core-ledge** 96179e7b78 (worktree core-arcc): the lead's three P1s of 12-30, FILLET-LEDGE-CUT-OFF, -RUN-ON-CUT-BY-ANOTHER-FACE, -INTO-AN-EARLIER-ROUNDS-SEAM, -CORNER-BESIDE-THIN-WALL, BOOLEAN-INTERSECT-THREE-PARTS, BOOLEAN-SUBTRACT-OFFSET-DROPPED, five of Infento's failures. The commit before the tip had two red tests, both changed since (a face without history; a dying crease's round with too few sections); run led5 (ymini2) checks the tip.
+3. **core-ledge** 96179e7b78 (worktree core-arcc): the lead's three P1s of 12-30, FILLET-LEDGE-CUT-OFF, -RUN-ON-CUT-BY-ANOTHER-FACE, -INTO-AN-EARLIER-ROUNDS-SEAM, -CORNER-BESIDE-THIN-WALL, BOOLEAN-INTERSECT-THREE-PARTS, BOOLEAN-SUBTRACT-OFFSET-DROPPED, five of Infento's failures. Three red tests in run led6, all three changed since and not committed: a crease that runs out at 1 mm (its loft is only approximated: run led7 on ymini2 tries a finer tolerance), a lost edge name, Subtract's offset at 9.9 mm.
 4. **core-ps4** 3324bd3997 (branch): FILLET-LOST-SINCE-113, -FOOT-ONE-SIDE, INFENTO-1DC32B-PARTS, BLEND-SCALED-NOT-CHECKED, patterns, Move face, thin walls, FILLET-ROUND-OVER-SMALL-TOP. Not built on this base.
 5. **core-ofil8** 8a1c748b9f (worktree core-cand): fillets of open bodies, joints, corners, slanted tabs, a round behind a thin rib. Runs of14a and of14b (ymini, after the P0's) build and test it.
    - A rail edge at 0.1 mm goes from a wrong round to an error (RAIL-EDGE-FILLET-SMALL stays open).
 Plan: one replay of all picks and saved documents on the tip instead of one per change.
 
 ## The sketch line
-- **core-free2** 158284863b (worktree core-ofsreach): Offset's click past a line's end, live's rule for a click between a line and a circle, a free sharp chain's new distance, dragging a line by its body. All its tests, 252 recordings and 220 saved documents are green. Lands only after qa's replay of the clicks.
+- **core-free2** 92062db34f (worktree core-ofsreach): Offset's click past a line's end, live's rule for a click between a line and a circle, a free sharp chain's new distance, dragging a line by its body. All its tests, 252 recordings and 220 saved documents were green before the last rebase; since then only the sketch tests and clippy have run. Lands only after qa's replay of the clicks.
 
 ## Known differences from live
 - In a split copy whose middle piece is deleted, live moves only the piece that holds the dimension; ours moves every piece. On an open spline live's original moves a little too, ours never does (DECISIONS).
