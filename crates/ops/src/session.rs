@@ -1567,4 +1567,33 @@ mod tests {
         assert_eq!(hidden(&s.doc), vec![]);
         let _ = std::fs::remove_dir_all(&dir);
     }
+
+    /// A part hidden in an open sketch: as the planes, and a cancel leaves no properties behind.
+    #[test]
+    fn a_part_hidden_by_an_open_sketch_is_stored_only_with_it() {
+        let dir = std::env::temp_dir().join(format!("noshape-session-drafted-part-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let path = dir.join("m.noshape");
+        let _ = std::fs::remove_file(&path);
+        let doc = Document::new();
+        let tab = doc.tabs.iter().find(|t| matches!(t.content, TabContent::PartStudio(_))).expect("a Part Studio").id;
+        let mut s = Session::create(&path, doc).unwrap();
+        let part = noshape_model::BodyId { feature: noshape_model::reference::FeatureId(1), index: 0 };
+        let targets = VisibilityTargets { bodies: vec![part.clone()], ..Default::default() };
+        let hidden = |d: &Document| match d.tab(tab).map(|t| &t.content) {
+            Some(TabContent::PartStudio(ps)) => ps.part_properties.get(&part).map(|p| p.hidden),
+            _ => unreachable!(),
+        };
+        let stored = |s: &Session| hidden(&Session::read_state(&s.store, s.head().unwrap()).unwrap());
+        assert!(s.draft_visibility(tab, &targets, false).is_none(), "shown already");
+        assert!(s.draft_visibility(tab, &targets, true).is_some() && s.drafts_visibility(tab, &targets));
+        assert_eq!((hidden(&s.doc), stored(&s), s.undo_len()), (Some(true), None, 0));
+        s.drop_drafted_visibility(tab);
+        assert_eq!(hidden(&s.doc), None, "cancelled");
+        s.draft_visibility(tab, &targets, true);
+        s.keep_drafted_visibility(tab);
+        s.commit_step(&[tab], "Edit").unwrap();
+        assert_eq!((hidden(&s.doc), stored(&s)), (Some(true), Some(true)), "accepted");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

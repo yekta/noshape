@@ -531,6 +531,17 @@ bare = _one({"drawing": {"annotations": []}})
 assert run.compare(dict(bare, recorded="2026-11-07"), weld)[2] is None
 assert run.compare(dict(bare, recorded="2026-12-28"), weld)[2] is not None
 assert run.compare(dict(weld, recorded="2026-12-28"), bare)[2] is not None
+# A variable renamed beside an unchanged Extrude: ours keeps the new name where live shows and stores the dead one, a known
+# difference at those steps of those takes only, and only while ours is sound.
+def renamed(step, text, state="ok"):
+    return {"scenario": "hm1231-var-renopened--t2", "steps": [{"step": step, "do": {"do": "wait"}, "state": {
+        "dialog": {"kind": "feature", "title": "Extrude 1", "fields": [{"label": "Depth", "kind": "quantity", "text": text, "state": state}]},
+        "features": {"rows": [{"name": "Extrude 1", "state": state}]}}}]}
+assert run.compare(renamed(81, "#a", "error"), renamed(81, "#b"))[2] is None
+assert run.compare(renamed(81, "#a", "error"), renamed(81, "#b", "error"))[2] is not None
+assert run.compare(renamed(81, "#a"), renamed(81, "#a", "error"))[2] is not None
+assert run.compare(renamed(97, "#a"), renamed(97, "#b"))[2] is not None
+assert run.compare(dict(renamed(81, "#a"), scenario="hm1231-var-renopened5"), renamed(81, "#b"))[2] is not None
 # Section view's Exclude | Include tabs became a select on the Standard tab in live on 12-12: an older take reads as now.
 planes = {"label": "Section planes", "kind": "query", "items": [], "state": "ok"}
 old = {"dialog": {"title": "Section view", "tabs": [{"label": "Exclude", "selected": False}, {"label": "Include", "selected": True}], "fields": [dict(planes)]}}

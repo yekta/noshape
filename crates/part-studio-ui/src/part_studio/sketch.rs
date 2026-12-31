@@ -653,7 +653,10 @@ impl PartStudioView {
                 if let Some(r) = self.sketch.as_ref().map(|ed| ed.fillet_radius) {
                     self.doc.update(cx, |d, _| d.sketch_fillet_radius = Some(r));
                 }
-                self.sketch = Some(SketchEditor::new(id, frame));
+                let mut ed = SketchEditor::new(id, frame);
+                // Hidden by hand it stays hidden, by its use alone it reads shown (live hm1231-hideopen-show s106, s71).
+                ed.hidden_here = self.studio(cx).is_some_and(|s| s.feature(id).is_some_and(|f| f.hidden) && !s.auto_hidden.contains(&id));
+                self.sketch = Some(ed);
                 if let Some(e) = self.edit.as_mut() {
                     e.sketch_reached = true;
                 }

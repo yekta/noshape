@@ -3170,6 +3170,23 @@ def weld_symbol_unread(a, b, recorded):
         b["drawing"]["annotations"] = [x for x in lb if not weld(x)]
 
 
+# Steps where ours is better than live by the lead's word: an unchanged Extrude whose variable the table renames. Live's
+# clicked Depth shows the old name (the value here) and stores it broken; ours takes the new one (lead 01-01).
+KNOWN_DIFFERENCES = {"hm1231-var-renopened": (range(77, 96), "#a"), "hm1231-var-renopened4": (range(100, 104), "#b")}
+
+
+def known_difference(live, step, ours):
+    """Whether `step` is one of KNOWN_DIFFERENCES and ours sound there: no error, the old name nowhere."""
+    steps, old = KNOWN_DIFFERENCES.get(re.sub(r"--t\d+$", "", str(live.get("scenario") or "")), ((), None))
+    if step.get("step") not in steps or ours.get("ok") is False or not isinstance(ours.get("state"), dict):
+        return False
+    state = ours["state"]
+    fields = (state.get("dialog") or {}).get("fields") or []
+    rows = (state.get("features") or {}).get("rows") or []
+    sound = all(x.get("state") in (None, "ok") for x in [*fields, *rows] if isinstance(x, dict))
+    return bool(rows) and sound and not any(re.search(re.escape(old) + r"\b", str(f.get("text") or "")) for f in fields)
+
+
 def compare(live, ours, whole_document=True):
     """(matched steps, total steps, first difference or None). `whole_document`: the scenario starts on a whole
     document or a page (README "Documents, tabs and preferences"); otherwise live's runner works in a lane copy whose
@@ -3218,6 +3235,8 @@ def compare(live, ours, whole_document=True):
         if str((s.get("state") or {}).get("error") or "").startswith("Error: page.evaluate"):
             continue
         o = ours_steps.get(s.get("step"), {})
+        if known_difference(live, s, o):
+            continue
         # A step ours couldn't do (its target not found) while live did: a difference, whatever the state after.
         failed = o.get("error") if o.get("ok") is False and s.get("ok") is not False else None
         # (A checkbox that was already as asked has no `t`, only when its step began and ended: hm1225-spllevel s143.)

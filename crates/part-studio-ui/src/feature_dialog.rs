@@ -3541,7 +3541,7 @@ impl FeatureDialog {
                                 s.select_all(window, cx);
                             });
                         }
-                        let mut m = m;
+                        let mut m = escape_cancels(m, &view);
                         if query {
                             let (v, p) = (view.clone(), path.clone());
                             m = m.item(crate::os_menu::OsMenuItem::new("Clear all").on_click(move |_, window, cx| {
@@ -3840,7 +3840,7 @@ impl FeatureDialog {
                         }
                         let v = view.clone();
                         let p = p2.clone();
-                        m.item(crate::os_menu::OsMenuItem::new("Convert to checkbox").on_click(move |_, window, cx| {
+                        escape_cancels(m, &view).item(crate::os_menu::OsMenuItem::new("Convert to checkbox").on_click(move |_, window, cx| {
                             v.update(cx, |this, cx| {
                                 this.inputs.remove(&p);
                                 this.parse_errors.remove(&p);
@@ -4037,7 +4037,7 @@ impl FeatureDialog {
                             .os_context_menu(move |m, _, _| {
                                 let v = view.clone();
                                 let p = p2.clone();
-                                let m = m.item(crate::os_menu::OsMenuItem::new("Convert to expression").on_click(move |_, window, cx| {
+                                let m = escape_cancels(m, &view).item(crate::os_menu::OsMenuItem::new("Convert to expression").on_click(move |_, window, cx| {
                                     v.update(cx, |this, cx| {
                                         let text = if matches!(this.get_value(&p), Some(ParamValue::Bool(true))) { "true" } else { "false" };
                                         this.inputs.remove(&p);
@@ -4422,7 +4422,7 @@ impl FeatureDialog {
                                 move |menu, _, _| {
                                     let v2 = view.clone();
                                     let pb = p3.clone();
-                                    let mut m = menu.item(crate::os_menu::OsMenuItem::new("Clear all").on_click(move |_, window, cx| {
+                                    let mut m = escape_cancels(menu, &view).item(crate::os_menu::OsMenuItem::new("Clear all").on_click(move |_, window, cx| {
                                         v2.update(cx, |this, cx| {
                                             this.set_value(&pb, ParamValue::Query(Vec::new()), cx);
                                             cx.emit(DialogEvent::HoverRef(None));
@@ -6109,6 +6109,13 @@ pub struct ExternalField {
     pub previous: String,
     /// The name typed after `#`.
     pub name: String,
+}
+
+/// The Escape that closes a field's right-click menu cancels the dialog too (live, behaviours "Right-click inside an open
+/// Extrude dialog").
+fn escape_cancels(m: crate::os_menu::OsMenu, view: &Entity<FeatureDialog>) -> crate::os_menu::OsMenu {
+    let v = view.clone();
+    m.after_escape(move |_, cx| v.update(cx, |_, cx| cx.emit(DialogEvent::Cancel)))
 }
 
 /// A parameter's Configure / Unconfigure context-menu item (live psb 10-21 g).

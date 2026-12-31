@@ -348,6 +348,9 @@ pub struct UiState {
     pub edit_sketches: Vec<FeatureId>,
     /// Those of them its fields no longer hold.
     pub edit_sketches_out: Vec<FeatureId>,
+    /// The sketches a reopened feature's dialog shows, hidden by hand while it is open (live hm1230-hideopen-ex1: Hide
+    /// other sketches; the next dialog shows them again).
+    pub edit_hidden: Vec<FeatureId>,
     /// Whether the scene was last built with that double-click's sketch shown.
     pub dblclick_drawn: Vec<FeatureId>,
     /// And those of them drawn through the parts.
@@ -1078,6 +1081,7 @@ impl UiState {
             dblclick_related: None,
             edit_sketches: Vec::new(),
             edit_sketches_out: Vec::new(),
+            edit_hidden: Vec::new(),
             dblclick_drawn: Vec::new(),
             dblclick_through_drawn: Vec::new(),
             glyph_linger_task: None,
@@ -1760,7 +1764,7 @@ impl PartStudioView {
     /// left in its fields (live ec116-reedit-swap s22: Edit curve's line taken out, the sketch's circle is clicked).
     pub(super) fn sketches_drawn_for_now(&self) -> Vec<FeatureId> {
         let mut out = self.sketches_shown_for_now();
-        out.extend(self.ui.edit_sketches_out.iter().filter(|f| self.edit.is_some() && self.display.sketches.iter().any(|s| s.hidden && s.feature == **f)));
+        out.extend(self.ui.edit_sketches_out.iter().filter(|f| self.edit.is_some() && !self.ui.edit_hidden.contains(f) && self.display.sketches.iter().any(|s| s.hidden && s.feature == **f)));
         out.sort();
         out.dedup();
         out
@@ -2742,20 +2746,39 @@ impl PartStudioView {
         self.hide_or_show(&planes, any_shown, true, cx);
     }
 
-    /// Sketch menus' "Show all sketches": every hidden sketch shown.
+    /// Sketch menus' "Show all sketches": every hidden sketch shown, a step of the open dialog (live
+    /// hm1231-hideopen-show).
     pub(super) fn show_all_sketches(&mut self, cx: &mut Context<Self>) {
-        let all: Vec<Reference> = self.display.sketches.iter().filter(|s| s.hidden).map(|s| Reference::Feature(s.feature)).collect();
-        self.set_visibility(&all, false, cx);
+        let mut all: Vec<FeatureId> = self.display.sketches.iter().filter(|s| s.hidden).map(|s| s.feature).collect();
+        // The open one too where only its use hides it: its row reads shown, and it stays so after ✓ (s85).
+        let open = self.sketch.as_ref().filter(|ed| ed.hidden_here || self.studio(cx).and_then(|s| s.feature(ed.feature)).is_some_and(|f| self.feature_hidden(f, cx)));
+        all.extend(open.map(|ed| ed.feature));
+        all.extend(self.sketches_below_the_edit(true, cx));
+        all.sort();
+        all.dedup();
+        self.hide_or_show(&all.into_iter().map(Reference::Feature).collect::<Vec<_>>(), false, true, cx);
+    }
+
+    /// The hidden (or shown) sketches below the open dialog's feature: rolled back, they aren't in the display.
+    fn sketches_below_the_edit(&self, hidden: bool, cx: &App) -> Vec<FeatureId> {
+        let (Some(e), Some(s)) = (&self.edit, self.studio(cx)) else { return Vec::new() };
+        s.features.iter().skip(e.index).filter(|f| f.type_id == "sketch" && !self.is_open_sketch(f.id) && self.feature_hidden(f, cx) == hidden).map(|f| f.id).collect()
+    }
+
+    fn is_open_sketch(&self, id: FeatureId) -> bool {
+        self.sketch.as_ref().is_some_and(|ed| ed.feature == id)
     }
 
     /// Sketch menus "Hide other sketches" (keep one) / "Hide all sketches".
     pub(super) fn hide_sketches(&mut self, keep: Option<FeatureId>, cx: &mut Context<Self>) {
         // The one being edited too (live2 sketch-used-edge-menu-hide-revolve s12: its row hidden; hm1230-hideopen-sk1), as
         // a step of its own dialog.
-        let open = self.sketch.as_ref().map(|ed| (ed.feature, ed.hidden_here));
-        let shown = self.display.sketches.iter().filter(|s| !s.hidden).map(|s| s.feature).filter(|f| open.is_none_or(|(o, _)| *f != o));
-        let shown = shown.chain(open.filter(|(_, hidden)| !hidden).map(|(o, _)| o));
-        let sketches: Vec<Reference> = shown.filter(|f| Some(*f) != keep).map(Reference::Feature).collect();
+        let mut shown: Vec<FeatureId> = self.display.sketches.iter().filter(|s| !s.hidden || self.shown_by_edit(s.feature, cx)).map(|s| s.feature).filter(|f| !self.is_open_sketch(*f)).collect();
+        shown.extend(self.sketch.as_ref().filter(|ed| !ed.hidden_here).map(|ed| ed.feature));
+        shown.extend(self.sketches_below_the_edit(false, cx));
+        shown.sort();
+        shown.dedup();
+        let sketches: Vec<Reference> = shown.into_iter().filter(|f| Some(*f) != keep).map(Reference::Feature).collect();
         self.hide_or_show(&sketches, true, true, cx);
     }
 
@@ -3393,9 +3416,10 @@ impl PartStudioView {
         self.hide_or_show(targets, hidden, false, cx);
     }
 
-    /// `with_sketch`: in an open sketch it is the sketch's own, stored or cancelled with it (live hm1229-var-insketch
-    /// for P, hm1230-hideopen-sk1 for Hide other sketches, -sk2 for a plane's Hide), as is a later change of the same planes and sketches.
-    pub(super) fn hide_or_show(&mut self, targets: &[Reference], hidden: bool, with_sketch: bool, cx: &mut Context<Self>) {
+    /// `with_dialog`: with a sketch or feature open it is the dialog's own, stored or cancelled with it (live
+    /// hm1229-var-insketch and hm1230-hideopen-ex1 for P, hm1230-hideopen-sk1 for Hide other sketches, -sk2 for a
+    /// plane's Hide), as is a later change of the same planes and sketches.
+    pub(super) fn hide_or_show(&mut self, targets: &[Reference], hidden: bool, with_dialog: bool, cx: &mut Context<Self>) {
         // A feature that made parts hides its parts; sketches, planes and
         // connectors hide themselves.
         let t = noshape_ops::studio::visibility_targets(targets, |f| self.display.bodies.iter().filter(|b| b.id.feature == f).map(|b| b.id.clone()).collect(), |r| self.body_of(r));
@@ -3406,19 +3430,25 @@ impl PartStudioView {
         let undo_top = session.undo_tops().0;
         let was = self.sketch_hidden_here();
         let itself = self.sketch.as_ref().is_some_and(|ed| t.features.contains(&ed.feature));
-        if self.sketch.is_some() && self.edit.is_some() && !session.read_only() && (with_sketch || (itself && was) || session.drafts_visibility(self.tab, &t)) {
+        if self.edit.is_some() && !session.read_only() && (with_dialog || (itself && was) || session.drafts_visibility(self.tab, &t)) {
             let now = if itself { hidden } else { was };
+            let used_was = self.ui.edit_hidden.clone();
+            let mut used_now = used_was.clone();
+            match hidden {
+                true => used_now.extend(t.features.iter().copied().filter(|f| self.shown_by_edit(*f, cx))),
+                false => used_now.retain(|f| !t.features.contains(f)),
+            }
             let change = self.doc.update(cx, |doc, cx| {
                 cx.emit(crate::doc_model::DocEvent::TabChanged(self.tab));
                 doc.session.draft_visibility(self.tab, &t, hidden)
             });
-            if change.is_none() && was == now {
+            if change.is_none() && was == now && used_was == used_now {
                 return;
             }
             let (before, after) = change.unzip();
-            let after = SketchShows { stored: after, sketch_hidden: now };
+            let after = SketchShows { stored: after, sketch_hidden: now, used_hidden: used_now };
             if let Some(e) = &mut self.edit {
-                e.history.visibility_step(&e.dialog.read(cx).feature, SketchShows { stored: before, sketch_hidden: was }, after.clone());
+                e.history.visibility_step(&e.dialog.read(cx).feature, SketchShows { stored: before, sketch_hidden: was, used_hidden: used_was }, after.clone());
             }
             self.show_drafted(&after, cx);
             cx.notify();
@@ -3473,15 +3503,22 @@ impl PartStudioView {
         }
     }
 
-    /// The planes and the sketches of `v` drawn as the studio has them, without a regeneration.
+    /// The parts, planes and sketches of `v` drawn as the studio has them, without a regeneration.
     pub(super) fn show_drafted(&mut self, v: &SketchShows, cx: &mut Context<Self>) {
         if let Some(ed) = &mut self.sketch {
             ed.hidden_here = v.sketch_hidden;
         }
+        self.ui.edit_hidden = v.used_hidden.clone();
         let ids: Vec<FeatureId> = v.stored.iter().flat_map(|s| s.features()).collect();
         let sketches: Vec<(FeatureId, bool)> = self.studio(cx).map(|s| ids.iter().filter_map(|id| s.feature(*id)).map(|f| (f.id, self.feature_hidden(f, cx))).collect()).unwrap_or_default();
         let Some((own, features)) = self.studio(cx).map(|s| (s.hidden_defaults.clone(), s.features.iter().filter(|f| f.hidden).map(|f| f.id).collect::<Vec<_>>())) else { return };
+        let parts: Vec<(noshape_model::BodyId, bool)> = self.studio(cx).map(|s| v.stored.iter().flat_map(|v| v.bodies()).map(|b| (b.clone(), s.part_properties.get(b).is_some_and(|p| p.hidden))).collect()).unwrap_or_default();
         let display = std::sync::Arc::make_mut(&mut self.display);
+        for b in &mut display.bodies {
+            if let Some((_, hidden)) = parts.iter().find(|(id, _)| *id == b.id) {
+                b.hidden = *hidden;
+            }
+        }
         for p in &mut display.planes {
             p.hidden = own.contains(&p.reference)
                 || matches!(&p.reference, Reference::FeaturePlane(f) | Reference::ConstructionPlane { feature: f, .. } if features.contains(f));
@@ -4453,6 +4490,23 @@ impl PartStudioView {
     /// Context / camera menu "Zoom to selection".
     pub(super) fn zoom_to_selection(&mut self, cx: &mut Context<Self>) {
         let Some((lo, hi)) = self.selection_bounds() else { return };
+        self.zoom_to_box(lo, hi, cx);
+    }
+
+    /// "Zoom to selection" of a list row's menu: `refs`, whatever is selected.
+    pub(super) fn zoom_to(&mut self, refs: Vec<Reference>, cx: &mut Context<Self>) {
+        let Some((lo, hi)) = noshape_scene::camera_ops::selection_bounds(&self.display, &refs) else { return };
+        self.zoom_to_box(lo, hi, cx);
+    }
+
+    /// The selection and the active field's picks of the open dialog.
+    pub(super) fn selected_in_dialog(&self, cx: &App) -> Vec<Reference> {
+        let mut out = self.selection.clone();
+        out.extend(self.edit.iter().flat_map(|e| e.dialog.read(cx).active_refs()).filter(|r| !self.selection.contains(r)));
+        out
+    }
+
+    fn zoom_to_box(&mut self, lo: glam::DVec3, hi: glam::DVec3, cx: &mut Context<Self>) {
         self.push_camera_history(cx);
         let inset = self.fit_inset_left();
         self.viewport.update(cx, |vp, cx| {

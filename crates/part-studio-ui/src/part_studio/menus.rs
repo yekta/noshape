@@ -201,7 +201,8 @@ impl PartStudioView {
         if several.len() < 2 {
             several.clear();
         }
-        let menu = OsMenu::build(window, cx, move |mut m, window, cx| {
+        let menu = OsMenu::build(window, cx, move |m, window, cx| {
+            let mut m = Self::escape_closes_dialog(m, &view);
             let v = view.clone();
             // The empty-space menu lists the modes' exits itself, first.
             let mut exits_first = false;
@@ -305,10 +306,6 @@ impl PartStudioView {
                 // cloud) · Zoom to fit · Zoom to selection · Align view with vertical axis.
                 (Some(r), Some(k)) if editing => {
                     exits_first = true;
-                    // One Esc closes the menu and the dialog (live2 2d3c16c1fe: Fillet, Boolean, Extrude); a click away
-                    // only the menu.
-                    let ve = v.clone();
-                    m = m.after_escape(move |w, cx| ve.update(cx, |this, cx| this.cancel_edit(w, cx)));
                     if let Some(name) = editing_name.clone().filter(|_| editing_tool.is_some()) {
                         m = m
                             .item(item(&format!("Confirm {name}"), Box::new(|this, w, cx| this.accept_edit(false, w, cx))))
@@ -1059,6 +1056,11 @@ impl PartStudioView {
     }
 
     pub(super) fn set_part_hidden(&mut self, body: &BodyId, hidden: bool, cx: &mut Context<Self>) {
+        // In an open sketch a step of its dialog (live hm0101-parteye-open).
+        if self.sketch.is_some() {
+            self.hide_or_show(&[Reference::Body(body.clone())], hidden, true, cx);
+            return;
+        }
         self.edit_part_props(body, if hidden { "Hide part" } else { "Show part" }, cx, |p| p.hidden = hidden);
     }
 

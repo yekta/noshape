@@ -267,7 +267,11 @@ pub fn visibility_description(hidden: bool) -> &'static str {
 
 pub fn set_visibility(ps: &mut PartStudio, t: &VisibilityTargets, hidden: bool) {
     for b in &t.bodies {
-        ps.part_properties.entry(b.clone()).or_default().hidden = hidden;
+        if hidden {
+            ps.part_properties.entry(b.clone()).or_default().hidden = true;
+        } else if let Some(p) = ps.part_properties.get_mut(b) {
+            p.hidden = false;
+        }
     }
     for f in &t.features {
         // By hand: no longer follows its consumers (a manual Show is sticky).
@@ -284,9 +288,11 @@ pub fn set_visibility(ps: &mut PartStudio, t: &VisibilityTargets, hidden: bool) 
     }
 }
 
-/// Which of some planes and features were hidden at one time.
+/// Which of some parts, planes and features were hidden at one time.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Visibility {
+    /// `None`: no properties stored for the part, so shown.
+    bodies: Vec<(BodyId, Option<bool>)>,
     /// (hidden, hidden by itself as consumed)
     features: Vec<(FeatureId, bool, bool)>,
     planes: Vec<Reference>,
@@ -297,16 +303,21 @@ pub struct Visibility {
 impl Visibility {
     pub fn of(ps: &PartStudio, t: &VisibilityTargets) -> Self {
         Self {
+            bodies: t.bodies.iter().map(|b| (b.clone(), ps.part_properties.get(b).map(|p| p.hidden))).collect(),
             features: ps.features.iter().filter(|f| t.features.contains(&f.id)).map(|f| (f.id, f.hidden, ps.auto_hidden.contains(&f.id))).collect(),
             planes: t.defaults.clone(),
             hidden: ps.hidden_defaults.clone(),
         }
     }
 
-    /// The same planes and features as they are now.
+    /// The same parts, planes and features as they are now.
     pub fn now(&self, ps: &PartStudio) -> Self {
         let features = self.features.iter().map(|f| f.0).collect();
-        Self::of(ps, &VisibilityTargets { bodies: Vec::new(), features, defaults: self.planes.clone() })
+        Self::of(ps, &VisibilityTargets { bodies: self.bodies().cloned().collect(), features, defaults: self.planes.clone() })
+    }
+
+    pub fn bodies(&self) -> impl Iterator<Item = &BodyId> + '_ {
+        self.bodies.iter().map(|b| &b.0)
     }
 
     pub fn features(&self) -> impl Iterator<Item = FeatureId> + '_ {
@@ -314,11 +325,22 @@ impl Visibility {
     }
 
     pub fn holds_any(&self, t: &VisibilityTargets) -> bool {
-        self.planes.iter().any(|p| t.defaults.contains(p)) || self.features.iter().any(|f| t.features.contains(&f.0))
+        self.planes.iter().any(|p| t.defaults.contains(p)) || self.features.iter().any(|f| t.features.contains(&f.0)) || self.bodies().any(|b| t.bodies.contains(b))
     }
 
     /// Hidden and shown as then; everything else stays.
     pub fn put(&self, ps: &mut PartStudio) {
+        for (id, hidden) in &self.bodies {
+            if let Some(hidden) = hidden {
+                ps.part_properties.entry(id.clone()).or_default().hidden = *hidden;
+                continue;
+            }
+            let Some(p) = ps.part_properties.get_mut(id) else { continue };
+            p.hidden = false;
+            if *p == PartProperties::default() {
+                ps.part_properties.remove(id);
+            }
+        }
         for (id, hidden, auto) in &self.features {
             let Some(f) = ps.feature_mut(*id) else { continue };
             f.hidden = *hidden;

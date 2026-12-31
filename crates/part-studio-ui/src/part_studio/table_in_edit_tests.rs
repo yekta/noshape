@@ -892,8 +892,12 @@ fn sketches_hidden_in_an_open_sketch_are_a_step_of_it(cx: &mut TestAppContext) {
 
 /// A press and release on a list row's name.
 fn press_row(cx: &mut TestAppContext, window: AnyWindowHandle, name: &str, button: MouseButton) {
-    let row = format!("feature:{name}");
-    let row = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(row.leak()).unwrap_or_else(|| panic!("{name}'s row"));
+    press_named_row(cx, window, format!("feature:{name}"), button);
+}
+
+fn press_named_row(cx: &mut TestAppContext, window: AnyWindowHandle, name: String, button: MouseButton) {
+    let name: &'static str = name.leak();
+    let row = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(name).unwrap_or_else(|| panic!("the row {name}"));
     let position = point(row.origin.x + px(40.), row.center().y);
     let mut on = gpui_kit::VisualTestContext::from_window(window, cx);
     on.simulate_event(MouseMoveEvent { position, pressed_button: None, modifiers: Modifiers::default() });
@@ -950,13 +954,410 @@ fn a_sketch_row_below_the_open_sketch_has_no_eye(cx: &mut TestAppContext) {
     assert_eq!((eye(cx, "Sketch 1"), eye(cx, "Sketch 2")), (true, true), "Sketch 2 open");
 }
 
-/// Live hm1230-hideopen-sk1: the menu of a sketch's row below the open sketch (Add comment left out: cloud).
+/// Live hm1230-hideopen-ex2: with Extrude 1 open, neither Sketch 2's row below it nor Part 1's has an eye.
 #[gpui::test]
-fn a_sketch_row_below_the_open_sketch_has_lives_menu(cx: &mut TestAppContext) {
-    let (window, _view) = sketch_below_the_open_one(cx, "menu-below-open");
+fn rows_below_an_open_feature_and_the_parts_have_no_eye(cx: &mut TestAppContext) {
+    let (window, view) = extrude_open(cx, "eye-extrude-open");
+    let eyes = |cx: &mut TestAppContext| {
+        settle(cx, window, &view);
+        let part = cx.update(|cx| view.read(cx).display.bodies[0].id.clone());
+        let sketches = ["Sketch 1", "Sketch 2"].map(|name| format!("feat-eye-{:?}", feature(cx, &view, name)));
+        let [first, second] = sketches;
+        let mut window = gpui_kit::VisualTestContext::from_window(window, cx);
+        [first, second, format!("part-eye-{part}")].map(|eye| window.debug_bounds(eye.leak()).is_some())
+    };
+    assert_eq!(eyes(cx), [true, false, false], "Extrude 1 open: Sketch 1, Sketch 2, Part 1");
+    let picks = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.read(cx).selected_refs());
+    let before = picks(cx);
+    assert!(!before.is_empty(), "the Extrude's region");
+    press_row(cx, window, "Sketch 2", MouseButton::Left);
+    press_named_row(cx, window, "part:Part 1".to_string(), MouseButton::Left);
+    settle(cx, window, &view);
+    assert_eq!(picks(cx), before, "a click on either row leaves the dialog's picks");
+    cancel(cx, window, &view);
+    assert_eq!(eyes(cx), [true, true, true], "closed");
+    edit(cx, window, &view, "Sketch 2");
+    assert_eq!(eyes(cx), [true, true, true], "Sketch 2 open");
+}
+
+fn part_eye(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>) -> Option<gpui_kit::Bounds<gpui_kit::Pixels>> {
+    settle(cx, window, view);
+    let part = cx.update(|cx| view.read(cx).display.bodies[0].id.clone());
+    gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(format!("part-eye-{part}").leak())
+}
+
+fn press_part_eye(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>) {
+    let position = part_eye(cx, window, view).expect("Part 1's eye").center();
+    let mut on = gpui_kit::VisualTestContext::from_window(window, cx);
+    on.simulate_event(MouseMoveEvent { position, pressed_button: None, modifiers: Modifiers::default() });
+    on.simulate_click(position, Modifiers::default());
+    settle(cx, window, view);
+}
+
+/// Live hm0101-parteye-open: a hidden part shows, with no eye, while the feature that makes it is open.
+#[gpui::test]
+fn a_hidden_part_shows_while_its_feature_is_open(cx: &mut TestAppContext) {
+    let (window, view) = extrude_open(cx, "hidden-part-open");
+    cancel(cx, window, &view);
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let hidden = |cx: &mut TestAppContext| {
+        settle(cx, window, &view);
+        cx.update(|cx| view.read(cx).display.bodies[0].hidden)
+    };
+    press_part_eye(cx, window, &view);
+    assert!(hidden(cx));
+    let before = steps(cx);
+    for close in [cancel, accept] {
+        edit(cx, window, &view, "Extrude 1");
+        wait_until(cx, window, |cx| !view.read(cx).display.bodies[0].hidden);
+        assert_eq!((hidden(cx), part_eye(cx, window, &view)), (false, None), "open");
+        close(cx, window, &view);
+        wait_until(cx, window, |cx| view.read(cx).display.bodies[0].hidden);
+        assert_eq!((hidden(cx), part_eye(cx, window, &view).is_some(), steps(cx)), (true, true, before), "closed");
+        doc_undo(cx, window, &view, false);
+        assert!(!hidden(cx), "Undo takes the Hide");
+        doc_undo(cx, window, &view, true);
+        assert!(hidden(cx));
+    }
+}
+
+/// Live hm0101-parteye-open: a part's eye in an open sketch is a step of its dialog.
+#[gpui::test]
+fn a_parts_eye_in_an_open_sketch_is_a_step_of_it(cx: &mut TestAppContext) {
+    let (window, view) = extrude_open(cx, "part-eye-sketch");
+    cancel(cx, window, &view);
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let hidden = |cx: &mut TestAppContext| {
+        settle(cx, window, &view);
+        cx.update(|cx| view.read(cx).display.bodies[0].hidden)
+    };
+    let before = steps(cx);
+    edit(cx, window, &view, "Sketch 2");
+    press_part_eye(cx, window, &view);
+    assert_eq!((hidden(cx), steps(cx)), (true, before), "no step of the document's");
+    draft_undo(cx, window, &view, false);
+    assert!(!hidden(cx), "Undo");
+    draft_undo(cx, window, &view, true);
+    assert!(hidden(cx), "Redo");
+    cancel(cx, window, &view);
+    assert_eq!((hidden(cx), steps(cx)), (false, before), "shown again after the cancel");
+
+    edit(cx, window, &view, "Sketch 2");
+    press_part_eye(cx, window, &view);
+    accept(cx, window, &view);
+    assert_eq!((hidden(cx), steps(cx)), (true, before + 1), "one step with the sketch");
+    doc_undo(cx, window, &view, false);
+    assert!(!hidden(cx));
+    doc_undo(cx, window, &view, true);
+    assert!(hidden(cx));
+}
+
+/// The labels of a row's menu (Add comment left out: cloud), closed again.
+fn row_menu(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, name: &str) -> Vec<String> {
+    press_row(cx, window, name, MouseButton::Right);
+    let menu = cx.update(|cx| crate::os_menu::open_menu(cx)).unwrap_or_else(|| panic!("{name}'s menu"));
+    let labels = cx.update(|cx| menu.read(cx).labels()).into_iter().filter(|l| l != "———").collect();
+    cx.update(|cx| menu.update(cx, |_, cx| cx.emit(gpui_kit::DismissEvent)));
+    settle(cx, window, view);
+    labels
+}
+
+fn choose_in_row_menu(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, name: &str, label: &str) {
+    press_row(cx, window, name, MouseButton::Right);
+    cx.update_window(window, |_, w, cx| {
+        let menu = crate::os_menu::open_menu(cx).unwrap_or_else(|| panic!("{name}'s menu"));
+        assert!(menu.update(cx, |m, cx| m.choose(label, w, cx)), "{label} in {:?}", menu.read(cx).labels());
+    })
+    .unwrap();
+    settle(cx, window, view);
+}
+
+/// Live hm1230-hideopen-sk1, hm1231-hideopen-menus: the menus of the rows below the open sketch; a hidden sketch's has no
+/// Show.
+#[gpui::test]
+fn the_rows_below_the_open_sketch_have_lives_menus(cx: &mut TestAppContext) {
+    let (window, view) = sketch_below_the_open_one(cx, "menu-below-open");
+    assert_eq!(row_menu(cx, window, &view, "Extrude 1"), ["Rename", "Suppress", "Dynamic suppression"]);
+    assert_eq!(row_menu(cx, window, &view, "Sketch 2"), ["Rename", "Hide other sketches", "Hide all sketches", "Section view…", "Suppress", "Dynamic suppression"]);
+    choose_in_row_menu(cx, window, &view, "Sketch 2", "Hide all sketches");
+    assert_eq!(row_menu(cx, window, &view, "Sketch 2"), ["Rename", "Show all sketches", "Section view…", "Suppress", "Dynamic suppression"], "hidden");
+    choose_in_row_menu(cx, window, &view, "Sketch 2", "Suppress");
+    assert_eq!(row_menu(cx, window, &view, "Sketch 2"), ["Rename", "Show all sketches", "Section view…", "Unsuppress", "Dynamic suppression"], "hidden and suppressed");
+}
+
+/// Live hm1231-hideopen-menus: Hide all sketches in the open sketch is one step of its dialog, the open sketch with it.
+#[gpui::test]
+fn hide_all_sketches_in_an_open_sketch_is_one_step(cx: &mut TestAppContext) {
+    let (window, view) = sketch_below_the_open_one(cx, "hide-all-open");
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let rows = |cx: &mut TestAppContext| (row_hidden(cx, window, &view, "Sketch 1"), row_hidden(cx, window, &view, "Sketch 2"));
+    let before = steps(cx);
+    choose_in_row_menu(cx, window, &view, "Sketch 2", "Hide all sketches");
+    assert_eq!((rows(cx), steps(cx)), ((true, true), before), "no step of the document's");
+    draft_undo(cx, window, &view, false);
+    assert_eq!(rows(cx), (false, false), "Undo shows both");
+    draft_undo(cx, window, &view, true);
+    assert_eq!(rows(cx), (true, true), "Redo hides both");
+    cancel(cx, window, &view);
+    assert_eq!((rows(cx).1, steps(cx)), (false, before), "Sketch 2 shown again after the cancel");
+    edit(cx, window, &view, "Sketch 1");
+    choose_in_row_menu(cx, window, &view, "Sketch 2", "Hide all sketches");
+    accept(cx, window, &view);
+    assert_eq!((rows(cx).1, steps(cx)), (true, before + 1), "one step with the sketch");
+    doc_undo(cx, window, &view, false);
+    assert!(!rows(cx).1);
+    doc_undo(cx, window, &view, true);
+    assert!(rows(cx).1);
+}
+
+/// Live hm1231-hideopen-show: Show all sketches in the open sketch is one step of its dialog, the open sketch with it,
+/// whether its use hid it (its row reads shown while open) or Hide all sketches did (its row reads hidden).
+#[gpui::test]
+fn show_all_sketches_in_an_open_sketch_is_one_step(cx: &mut TestAppContext) {
+    let (window, view) = sketch_below_the_open_one(cx, "show-all-open");
+    cancel(cx, window, &view);
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let rows = |cx: &mut TestAppContext| (row_hidden(cx, window, &view, "Sketch 1"), row_hidden(cx, window, &view, "Sketch 2"));
+    choose_in_row_menu(cx, window, &view, "Sketch 2", "Hide");
+    assert_eq!(rows(cx), (true, true), "Sketch 1 by its use");
+    let before = steps(cx);
+
+    edit(cx, window, &view, "Sketch 1");
+    assert_eq!(rows(cx), (false, true));
+    choose_in_row_menu(cx, window, &view, "Sketch 2", "Show all sketches");
+    assert_eq!((rows(cx), steps(cx)), ((false, false), before), "no step of the document's");
+    accept(cx, window, &view);
+    assert_eq!((rows(cx), steps(cx)), ((false, false), before + 1), "one step with the sketch");
+    doc_undo(cx, window, &view, false);
+    assert_eq!(rows(cx), (true, true));
+    doc_undo(cx, window, &view, true);
+    assert_eq!(rows(cx), (false, false));
+
+    choose_in_row_menu(cx, window, &view, "Sketch 2", "Hide all sketches");
+    let before = steps(cx);
+    edit(cx, window, &view, "Sketch 1");
+    assert_eq!(rows(cx), (true, true), "hidden by hand, it stays so as it opens");
+    choose_in_row_menu(cx, window, &view, "Sketch 2", "Show all sketches");
+    assert_eq!((rows(cx), steps(cx)), ((false, false), before));
+    draft_undo(cx, window, &view, false);
+    assert_eq!(rows(cx), (true, true), "Undo hides both");
+    draft_undo(cx, window, &view, true);
+    assert_eq!(rows(cx), (false, false), "Redo shows both");
+    cancel(cx, window, &view);
+    assert_eq!((rows(cx), steps(cx)), ((true, true), before), "hidden again after the cancel");
+    doc_undo(cx, window, &view, false);
+    assert_eq!(rows(cx), (false, false), "the step before the dialog");
+}
+
+fn extrude_open(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<PartStudioView>) {
+    let (window, view) = sketch_below_the_open_one(cx, name);
+    cancel(cx, window, &view);
+    edit(cx, window, &view, "Extrude 1");
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.len() == 1);
+    (window, view)
+}
+
+/// Live hm1230-hideopen-ex1: P with a feature's dialog open is a step of the dialog, as in an open sketch.
+#[gpui::test]
+fn planes_hidden_with_a_feature_open_go_with_its_dialog(cx: &mut TestAppContext) {
+    let (window, view) = extrude_open(cx, "planes-extrude-open");
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let hidden = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).display.planes.iter().filter(|p| p.hidden).count());
+    let press_p = |cx: &mut TestAppContext| {
+        cx.update(|cx| view.update(cx, |v, cx| v.toggle_default_planes(cx)));
+        settle(cx, window, &view);
+    };
+    let before = steps(cx);
+    press_p(cx);
+    assert_eq!((hidden(cx), steps(cx)), (3, before), "no step of the document's");
+    draft_undo(cx, window, &view, false);
+    assert_eq!(hidden(cx), 0, "Undo in the dialog");
+    draft_undo(cx, window, &view, true);
+    assert_eq!(hidden(cx), 3, "Redo in the dialog");
+    cancel(cx, window, &view);
+    assert_eq!((hidden(cx), steps(cx)), (0, before), "shown again after the cancel");
+    edit(cx, window, &view, "Extrude 1");
+    press_p(cx);
+    accept(cx, window, &view);
+    assert_eq!((hidden(cx), steps(cx)), (3, before + 1), "accepted: one step");
+    doc_undo(cx, window, &view, false);
+    assert_eq!(hidden(cx), 0);
+    doc_undo(cx, window, &view, true);
+    assert_eq!(hidden(cx), 3);
+}
+
+/// Live hm0101-hidenew: P in a new Extrude's dialog goes with its cancel, and accepted one Undo takes both back.
+#[gpui::test]
+fn planes_hidden_in_a_new_features_dialog_are_one_step_with_it(cx: &mut TestAppContext) {
+    let (window, view) = sketch_below_the_open_one(cx, "planes-new-extrude");
+    cancel(cx, window, &view);
+    let state = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            (v.display.planes.iter().filter(|p| p.hidden).count(), v.studio(cx).unwrap().features.len(), v.doc.read(cx).session.undo_len())
+        })
+    };
+    let open = |cx: &mut TestAppContext| {
+        let sketch = feature(cx, &view, "Sketch 1");
+        view.update(cx, |v, _| v.selected_features = vec![sketch]);
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+        settle(cx, window, &view);
+        cx.update(|cx| view.update(cx, |v, cx| v.toggle_default_planes(cx)));
+        settle(cx, window, &view);
+    };
+    let (_, features, steps) = state(cx);
+    open(cx);
+    assert_eq!((state(cx).0, state(cx).2), (3, steps), "no step of the document's");
+    draft_undo(cx, window, &view, false);
+    assert_eq!(state(cx).0, 0, "Undo in the dialog");
+    draft_undo(cx, window, &view, true);
+    assert_eq!(state(cx).0, 3, "Redo in the dialog");
+    cancel(cx, window, &view);
+    assert_eq!(state(cx), (0, features, steps), "cancelled");
+    open(cx);
+    accept(cx, window, &view);
+    assert_eq!(state(cx), (3, features + 1, steps + 1), "accepted: one step");
+    doc_undo(cx, window, &view, false);
+    assert_eq!((state(cx).0, state(cx).1), (0, features), "one Undo takes both back");
+    doc_undo(cx, window, &view, true);
+    assert_eq!((state(cx).0, state(cx).1), (3, features + 1), "and one Redo brings both");
+    doc_undo(cx, window, &view, false);
+    let sketch = feature(cx, &view, "Sketch 1");
+    view.update(cx, |v, _| v.selected_features = vec![sketch]);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| v.start_feature("extrude", w, cx));
+        let dialog = view.read(cx).edit.as_ref().expect("the dialog").dialog.clone();
+        dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx));
+    })
+    .unwrap();
+    settle(cx, window, &view);
+    keys(cx, window, &["p"]);
+    settle(cx, window, &view);
+    let depth = focused(cx, window, &view);
+    assert!(depth.contains(" p ["), "P is typed into Depth: {depth}");
+    assert_eq!(state(cx).0, 0, "and hides nothing (live hm1231-hideopen-show s206)");
+}
+
+/// Live hm0101-hidenew s109, hm1231-hideopen-show s158: the Escape that closes a row's menu closes the feature's dialog
+/// too; an open sketch stays (hm1231-hideopen-menus s81).
+#[gpui::test]
+fn escape_in_a_rows_menu_closes_the_features_dialog_too(cx: &mut TestAppContext) {
+    let (window, view) = extrude_open(cx, "escape-row-menu");
+    let part = cx.update(|cx| view.read(cx).display.bodies[0].name.clone());
+    for row in ["feature:Sketch 2".to_string(), "feature:Front".into(), format!("part:{part}")] {
+        if cx.update(|cx| view.read(cx).edit.is_none()) {
+            edit(cx, window, &view, "Extrude 1");
+        }
+        press_named_row(cx, window, row.clone(), MouseButton::Right);
+        assert!(cx.update(|cx| crate::os_menu::open_menu(cx).is_some() && view.read(cx).edit.is_some()), "{row}'s menu beside the dialog");
+        keys(cx, window, &["escape"]);
+        settle(cx, window, &view);
+        assert_eq!(cx.update(|cx| (crate::os_menu::open_menu(cx).is_some(), view.read(cx).edit.is_some())), (false, false), "{row}: (menu, dialog)");
+    }
+    edit(cx, window, &view, "Sketch 1");
     press_row(cx, window, "Sketch 2", MouseButton::Right);
-    let menu: Vec<String> = cx.update(|cx| crate::os_menu::open_labels(cx)).into_iter().filter(|l| l != "———").collect();
-    assert_eq!(menu, ["Rename", "Hide other sketches", "Hide all sketches", "Section view…", "Suppress", "Dynamic suppression"]);
+    assert!(cx.update(|cx| crate::os_menu::open_menu(cx).is_some()), "the menu in the sketch");
+    keys(cx, window, &["escape"]);
+    settle(cx, window, &view);
+    assert_eq!(cx.update(|cx| (crate::os_menu::open_menu(cx).is_some(), view.read(cx).sketch.is_some())), (false, true), "(menu, sketch)");
+}
+
+/// Live (behaviours "Right-click inside an open Extrude dialog"): the Escape that closes a field's menu cancels the
+/// dialog too; the press that closes it leaves the dialog open.
+#[gpui::test]
+fn escape_in_a_fields_menu_closes_the_dialog_too(cx: &mut TestAppContext) {
+    let (window, view) = extrude_open(cx, "escape-field-menu");
+    for (field, first) in [("cbl-hasDraft", "Convert to expression"), ("chip-entities-0", "Clear all")] {
+        if cx.update(|cx| view.read(cx).edit.is_none()) {
+            edit(cx, window, &view, "Extrude 1");
+        }
+        let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(field).unwrap_or_else(|| panic!("no {field}")).center();
+        let press = |cx: &mut TestAppContext, button: MouseButton, at: gpui_kit::Point<gpui_kit::Pixels>| {
+            let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+            vcx.simulate_mouse_move(at, None, Modifiers::default());
+            vcx.simulate_mouse_down(at, button, Modifiers::default());
+            vcx.simulate_mouse_up(at, button, Modifiers::default());
+            draw(cx, window);
+        };
+        let state = |cx: &mut TestAppContext| cx.update(|cx| (crate::os_menu::open_menu(cx).is_some(), view.read(cx).edit.is_some()));
+        press(cx, MouseButton::Right, at);
+        let labels = cx.update(|cx| crate::os_menu::open_labels(cx));
+        assert_eq!(labels.first().map(String::as_str), Some(first), "{field}'s menu");
+        press(cx, MouseButton::Left, point(px(900.), px(700.)));
+        settle(cx, window, &view);
+        assert_eq!(state(cx), (false, true), "{field}, a press beside: (menu, dialog)");
+        press(cx, MouseButton::Right, at);
+        assert_eq!(state(cx), (true, true), "{field}'s menu again");
+        keys(cx, window, &["escape"]);
+        settle(cx, window, &view);
+        assert_eq!(state(cx), (false, false), "{field}, Escape: (menu, dialog)");
+    }
+}
+
+/// Live hm1230-hideopen-ex2: Hide in Front's row menu with a feature's dialog open is a step of the dialog too.
+#[gpui::test]
+fn a_plane_hidden_by_its_row_with_a_feature_open_goes_with_its_dialog(cx: &mut TestAppContext) {
+    let (window, view) = extrude_open(cx, "plane-row-extrude-open");
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let hidden = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).display.planes.iter().filter(|p| p.hidden).count());
+    let before = steps(cx);
+    choose_in_row_menu(cx, window, &view, "Front", "Hide");
+    assert_eq!((hidden(cx), steps(cx)), (1, before), "no step of the document's");
+    draft_undo(cx, window, &view, false);
+    assert_eq!(hidden(cx), 0, "Undo in the dialog");
+    draft_undo(cx, window, &view, true);
+    assert_eq!(hidden(cx), 1, "Redo in the dialog");
+    cancel(cx, window, &view);
+    assert_eq!((hidden(cx), steps(cx)), (0, before), "shown again after the cancel");
+    edit(cx, window, &view, "Extrude 1");
+    choose_in_row_menu(cx, window, &view, "Front", "Hide");
+    accept(cx, window, &view);
+    assert_eq!((hidden(cx), steps(cx)), (1, before + 1), "accepted: one step");
+    doc_undo(cx, window, &view, false);
+    assert_eq!(hidden(cx), 0);
+}
+
+/// Live hm1230-hideopen-ex1: the open extrude's own sketch, shown for it, is hidden by Hide other sketches as a step of the
+/// dialog; the next dialog shows it again.
+#[gpui::test]
+fn hide_other_sketches_takes_the_open_features_own_sketch(cx: &mut TestAppContext) {
+    let (window, view) = extrude_open(cx, "own-sketch-extrude-open");
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let rows = |cx: &mut TestAppContext| (row_hidden(cx, window, &view, "Sketch 1"), row_hidden(cx, window, &view, "Sketch 2"));
+    let before = steps(cx);
+    assert_eq!(rows(cx), (false, false));
+    choose_in_row_menu(cx, window, &view, "Sketch 2", "Hide other sketches");
+    assert_eq!((rows(cx), steps(cx)), ((true, false), before), "no step of the document's");
+    draft_undo(cx, window, &view, false);
+    assert_eq!(rows(cx), (false, false), "Undo in the dialog");
+    draft_undo(cx, window, &view, true);
+    assert_eq!(rows(cx), (true, false), "Redo in the dialog");
+    choose_in_row_menu(cx, window, &view, "Sketch 2", "Hide all sketches");
+    assert_eq!(rows(cx), (true, true), "the one below too");
+    draft_undo(cx, window, &view, false);
+    assert_eq!(rows(cx), (true, false));
+    cancel(cx, window, &view);
+    assert_eq!((rows(cx), steps(cx)), ((true, false), before), "Sketch 1, used, is hidden with no dialog open");
+    edit(cx, window, &view, "Extrude 1");
+    assert_eq!(rows(cx), (false, false), "shown for the next dialog");
+    choose_in_row_menu(cx, window, &view, "Sketch 2", "Hide other sketches");
+    accept(cx, window, &view);
+    assert_eq!((rows(cx), steps(cx)), ((true, false), before + 1));
+    doc_undo(cx, window, &view, false);
+    assert_eq!(rows(cx), (true, false), "one step with nothing to see");
+    edit(cx, window, &view, "Extrude 1");
+    assert_eq!(rows(cx), (false, false));
+}
+
+/// Live hm1230-hideopen-ex1: the menus of a part's row and of the sketch below, Extrude 1 open.
+#[gpui::test]
+fn the_rows_with_a_feature_open_have_lives_menus(cx: &mut TestAppContext) {
+    let (window, view) = extrude_open(cx, "menus-extrude-open");
+    assert_eq!(row_menu(cx, window, &view, "Sketch 2"), ["Rename", "Hide other sketches", "Hide all sketches", "Suppress", "Dynamic suppression", "Zoom to selection", "Clear selection"]);
+    let part = cx.update(|cx| view.read(cx).display.bodies[0].name.clone());
+    press_named_row(cx, window, format!("part:{part}"), MouseButton::Right);
+    let labels: Vec<String> = cx.update(|cx| crate::os_menu::open_labels(cx)).into_iter().filter(|l| l != "———").collect();
+    assert_eq!(labels, ["Where used…", "Zoom to selection"]);
 }
 
 /// Live hm1229-var-insketch s129, mistake-var-circular-self s10: a variable whose new value doesn't evaluate keeps the
@@ -1107,6 +1508,50 @@ fn an_untouched_field_follows_a_rename_and_a_typed_one_does_not(cx: &mut TestApp
     assert_eq!(seen(cx), (all("#rim"), (false, false)));
 }
 
+/// "#a" stored, its dialog opened and a renamed b: every unchanged way out keeps "#b" and its size (live
+/// hm1231-var-renopened stores the dead "#a" once Depth was clicked and left) and is no Undo step: one Undo takes the rename back.
+#[gpui::test]
+fn an_unchanged_dialog_keeps_a_variables_new_name_and_is_no_undo_step(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-rename-unchanged");
+    let top = |cx: &mut TestAppContext| {
+        let tops = |v: &PartStudioView| v.display.bodies.iter().filter_map(|b| b.bounds).map(|(_, hi)| (hi.z * 1e6).round() as i64).max();
+        cx.update(|cx| tops(view.read(cx))).expect("a body")
+    };
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let texts = |cx: &mut TestAppContext| field_texts(cx, &view, "Extrude 1", "depth");
+    let all = |t: &str| [t; 3].map(str::to_string);
+    let low = top(cx);
+    edit(cx, window, &view, "Extrude 1");
+    set_field(cx, window, &view, "depth", "#pitch");
+    accept(cx, window, &view);
+    let (high, before) = (top(cx), steps(cx));
+    assert!(high > low, "{low} -> {high}: the depth is the variable's");
+    for (way, clicked, kept) in [("✓", false, true), ("✓ after a click in Depth and Tab", true, true), ("✗", false, false), ("✗ after a click in Depth and Tab", true, false)] {
+        edit(cx, window, &view, "Extrude 1");
+        set_cell(cx, window, &view, "name", "pitch", "gap");
+        assert_eq!((texts(cx), steps(cx)), (all("#gap"), before + 1), "{way}: renamed");
+        if clicked {
+            let dialog = cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.clone())).expect("the dialog");
+            cx.update_window(window, |_, w, cx| dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx))).unwrap();
+            draw(cx, window);
+            keys(cx, window, &["tab"]);
+            settle(cx, window, &view);
+            assert_eq!((texts(cx), title_and_ok(cx, &view)), (all("#gap"), (false, false)), "{way}: left");
+        }
+        if kept { accept(cx, window, &view) } else { cancel(cx, window, &view) }
+        assert_eq!((failed(cx, &view), top(cx), steps(cx)), (Vec::new(), high, before + 1), "{way}: closed");
+        edit(cx, window, &view, "Extrude 1");
+        assert_eq!(texts(cx), all("#gap"), "{way}: stored");
+        cancel(cx, window, &view);
+        doc_undo(cx, window, &view, false);
+        assert_eq!((failed(cx, &view), top(cx), steps(cx)), (Vec::new(), high, before), "{way}: undone");
+        assert!(cx.update(|cx| value(view.read(cx), "pitch").is_some()), "{way}: the rename is taken back");
+        edit(cx, window, &view, "Extrude 1");
+        assert_eq!(texts(cx), all("#pitch"), "{way}: the old name again");
+        cancel(cx, window, &view);
+    }
+}
+
 /// Live hm1231-var-renopen-sketch2: the open sketch's new dimension keeps "#a" and its size, red with the title, and says
 /// why; Undo and Redo walk through the rename and the value; ✓ stores it as it is.
 #[gpui::test]
@@ -1149,6 +1594,42 @@ fn a_new_dimension_keeps_the_typed_name_of_a_renamed_variable(cx: &mut TestAppCo
     assert_eq!(cx.update(|cx| view.read(cx).message.as_ref().map(|(_, m)| m.clone())), None, "the message goes with the sketch");
     edit(cx, window, &view, "Sketch 1");
     assert_eq!(seen(cx), broken, "stored as it is");
+    cancel(cx, window, &view);
+}
+
+/// Live hm1231-var-renopen-sketch3: a dimension stored with "#a" takes the new name at once in the reopened sketch, also
+/// beside a line drawn before the rename.
+#[gpui::test]
+fn a_stored_dimension_follows_a_rename_in_the_open_sketch(cx: &mut TestAppContext) {
+    let (window, view) = table_open(cx, "vte-rename-stored-dim");
+    edit(cx, window, &view, "Sketch 1");
+    draw_line(cx, window, &view, (300., 200.), &["7", "enter"]);
+    open_dimension(cx, window, &view);
+    keys(cx, window, &["secondary-a", "#", "p", "i", "t", "c", "h", "enter"]);
+    accept(cx, window, &view);
+    // The named dimension's text and mm, whether anything is drawn red, the message, the title's red.
+    let seen = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let d = v.sketch_data(cx).expect("the open sketch");
+            let named = |id| d.dimension_exprs.get(&id).filter(|e| e.text.starts_with('#'));
+            let (text, mm) = d.sketch.constraints().find_map(|c| Some((named(c.id.0)?.text.clone(), c.value().map(|v| (v * 1e6).round() / 1e3)))).expect("the named dimension");
+            let red = v.sketch.as_ref().is_some_and(|ed| !ed.conflicting.is_empty());
+            (text, mm, red, v.message.is_some(), v.edit.as_ref().expect("the dialog").dialog.read(cx).title_red())
+        })
+    };
+    let healthy = |name: &str| (name.to_string(), Some(31.), false, false, false);
+    edit(cx, window, &view, "Sketch 1");
+    assert_eq!(seen(cx), healthy("#pitch"));
+    set_cell(cx, window, &view, "name", "pitch", "gap");
+    assert_eq!(seen(cx), healthy("#gap"), "nothing else changed");
+    draw_line(cx, window, &view, (300., 300.), &["9", "enter"]);
+    set_cell(cx, window, &view, "name", "gap", "rim");
+    assert_eq!(seen(cx), healthy("#rim"), "beside a new line");
+    accept(cx, window, &view);
+    assert_eq!(failed(cx, &view), Vec::<String>::new());
+    edit(cx, window, &view, "Sketch 1");
+    assert_eq!(seen(cx), healthy("#rim"), "stored");
     cancel(cx, window, &view);
 }
 

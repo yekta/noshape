@@ -294,16 +294,18 @@ struct EditSession {
 /// An edit of the document among a draft's steps.
 struct DocStep {
     at: usize,
-    /// Planes and sketches the sketch hid or showed, before and after: not in the document's own history.
+    /// Planes and sketches the dialog hid or showed, before and after: not in the document's own history.
     shown: Option<(SketchShows, SketchShows)>,
 }
 
-/// What an open sketch hid or showed, at one time.
+/// What an open sketch or feature dialog hid or showed, at one time.
 #[derive(Clone)]
 struct SketchShows {
     stored: Option<Visibility>,
     /// The sketch itself is hidden here ([`crate::sketch_mode::SketchEditor::hidden_here`]).
     sketch_hidden: bool,
+    /// The feature's own sketches hidden here ([`behaviors::UiState::edit_hidden`]).
+    used_hidden: Vec<FeatureId>,
 }
 
 /// What Undo or Redo takes from beside the draft.
@@ -398,7 +400,7 @@ impl DraftHistory {
         self.push_doc_step(current, None);
     }
 
-    /// Planes or sketches the sketch hid or showed: a step as [`Self::doc_step`], of the sketch alone.
+    /// Planes or sketches the dialog hid or showed: a step as [`Self::doc_step`], of the dialog alone.
     fn visibility_step(&mut self, current: &Feature, before: SketchShows, after: SketchShows) {
         self.push_doc_step(current, Some((before, after)));
     }
@@ -1050,6 +1052,11 @@ impl PartStudioView {
                 let mut draft = draft;
                 ps.configuration.store_edit(slot, &mut draft, &self.config_values);
                 *slot = draft;
+            }
+            // Its own parts show while it is open, hidden or not (live hm0101-parteye-open).
+            let id = e.dialog.read(cx).feature.id;
+            for (_, p) in ps.part_properties.iter_mut().filter(|(b, _)| b.feature == id && self.sketch.is_none()) {
+                p.hidden = false;
             }
             // While editing, show the model rolled to just after this feature
             // (or the finished model with "Final").
@@ -4506,6 +4513,7 @@ impl PartStudioView {
             ids.dedup();
             ids
         };
+        self.ui.edit_hidden.clear();
         let history = DraftHistory::new(&dialog.read(cx).feature);
         self.ui.orient_pending = self.ui.orient_on_edit && dialog.read(cx).feature.type_id == "sketch";
         self.ui.preview_opacity = crate::feature_dialog::PREVIEW_REST;
@@ -4617,8 +4625,9 @@ impl PartStudioView {
         }
         self.sync_manipulator(cx);
         let mut feature = e.dialog.read(cx).feature.clone();
-        // A sketch hidden by its own Hide all sketches stays hidden (live2 sketch-used-edge-menu-hide-revolve s19).
-        feature.hidden |= hidden_here;
+        // Hidden or shown in its own dialog it stays so (live2 sketch-used-edge-menu-hide-revolve s19,
+        // hm1231-hideopen-show s85).
+        feature.hidden = hidden_here || self.studio(cx).and_then(|s| s.feature(feature.id)).is_some_and(|f| f.hidden);
         // An edited Variable renamed with "Update all references" ticked: `#old` becomes `#new` everywhere (live skasm
         // variables-1125 (1)).
         let renamed = e.dialog.read(cx).var_rename.clone().filter(|(old, on)| *on && old.trim() != feature.params.text("name").trim()).map(|(old, _)| (old, feature.params.text("name").to_string()));
@@ -5904,7 +5913,7 @@ impl PartStudioView {
                     .os_context_menu(move |menu, _, cx| {
                         view.update(cx, |this, cx| this.hold_menu_row(r.clone(), cx));
                         let selected = view.read(cx).selection.contains(&r);
-                        default_geometry_menu(menu, &view, r.clone(), hidden, selected, cx)
+                        default_geometry_menu(Self::escape_closes_dialog(menu, &view), &view, r.clone(), hidden, selected, cx)
                     })
                     .into_any_element(),
                 move || format!("feature:{label}"),
@@ -6519,6 +6528,11 @@ impl PartStudioView {
         self.edit.as_ref().is_some_and(|e| e.dialog.read(cx).feature.id == b.id.feature)
     }
 
+    /// The parts have no eye while a feature's dialog is open (live hm1230-hideopen-ex2, hm0101-parteye-open).
+    fn part_row_eye(&self) -> bool {
+        self.edit.is_none() || self.sketch.is_some()
+    }
+
     /// A part row as a cached view while its state stays (as [`Self::feature_row_cached`]).
     fn part_row_cached(&mut self, b: &noshape_model::display::BodyDisplay, cx: &mut Context<Self>) -> AnyElement {
         let Some(key) = self.part_row_key(b, cx) else {
@@ -6564,7 +6578,7 @@ impl PartStudioView {
         let mut h = std::hash::DefaultHasher::new();
         // What the row shows of its body (not the display itself: a dialog's preview regenerates without changing it).
         (&b.id, &b.name, b.hidden, format!("{:?}", b.kind), b.composite.is_some(), b.is_mesh, self.display.bodies.len() > 1).hash(&mut h);
-        (self.part_row_flags(b, cx), self.part_row_new(b, cx), self.show_part_props(cx)).hash(&mut h);
+        (self.part_row_flags(b, cx), self.part_row_new(b, cx), self.part_row_eye(), self.show_part_props(cx)).hash(&mut h);
         let props = self.studio(cx).and_then(|s| s.part_properties.get(&b.id)).map(|p| format!("{p:?}"));
         props.hash(&mut h);
         if let Some(pn) = self.studio(cx).and_then(|s| s.part_properties.get(&b.id)).and_then(|p| p.part_number.clone()).filter(|p| !p.is_empty()) {
@@ -6695,7 +6709,7 @@ impl PartStudioView {
                     .when_some(props.revision.filter(|t| !t.is_empty()), |d, t| d.child(div().ml(noshape_ui::spaced(4.)).min_w_0().flex_shrink(1.).truncate().text_color(noshape_ui::role::text_primary()).child(crate::ui::user_text(format!("({t})")))))
                     .child(div().flex_1())
             })
-            .when(!menu_open, |row| row.child(
+            .when(!menu_open && self.part_row_eye(), |row| row.child(
                 div()
                     .id(SharedString::from(format!("part-eye-{}", b.id)))
                     .debug_selector({
@@ -6756,6 +6770,7 @@ impl PartStudioView {
                 }
             }))
             .os_context_menu(move |menu, _, cx| {
+                let menu = Self::escape_closes_dialog(menu, &view);
                 let b = id2.clone();
                 view.update(cx, |this, cx| this.hold_menu_row(Reference::Body(b.clone()), cx));
                 let item = |label: &str, f: ViewAction| {
@@ -6783,6 +6798,13 @@ impl PartStudioView {
                 if parts.len() > 1 {
                     let left_out = view.read(cx).display.bodies.len() > parts.len();
                     return several_parts_menu(menu, &view, parts, left_out);
+                }
+                // A feature dialog open (live hm1230-hideopen-ex1): Where used… and Zoom to selection alone.
+                if view.read(cx).edit.is_some() && view.read(cx).sketch.is_none() {
+                    let (used, zoomed) = (b.clone(), b);
+                    return menu
+                        .item(item("Where used…", Box::new(move |this, _, cx| this.open_where_used(used.clone(), cx))).icon_name("menu-where-used"))
+                        .item(item("Zoom to selection", Box::new(move |this, _, cx| this.zoom_to(vec![Reference::Body(zoomed.clone())], cx))));
                 }
                 // Commands apply to every selected part when the row is selected.
                 let targets = move |this: &PartStudioView, b: &BodyId| -> Vec<BodyId> {
@@ -6909,9 +6931,7 @@ impl PartStudioView {
                     // (The right-clicked part zoomed to, the selection as it was: live zoom-to-selection-feature-part-high-quality s8.)
                     .item(item("Zoom to selection", Box::new(move |this, _, cx| {
                         let t = targets(this, &b9).into_iter().map(Reference::Body).collect();
-                        let prev = (std::mem::replace(&mut this.selection, t), std::mem::take(&mut this.selected_features));
-                        this.zoom_to_selection(cx);
-                        (this.selection, this.selected_features) = prev;
+                        this.zoom_to(t, cx);
                     })));
                 m.separator().item(item("Delete…", Box::new(move |this, w, cx| {
                     // Live (qa5 DEL2, part-studio/1627): the "Delete part 1"
@@ -7132,7 +7152,7 @@ impl PartStudioView {
                 view.update(cx, |this, cx| this.hold_menu_row(r.clone(), cx));
                 let (v1, v2, v3, v4, v5, v6, v7, v8) = (view.clone(), view.clone(), view.clone(), view.clone(), view.clone(), view.clone(), view.clone(), view.clone());
                 let (r1, r2, r3, r4, r5, r6, r7) = (r.clone(), r.clone(), r.clone(), r.clone(), r.clone(), r.clone(), r.clone());
-                let m = menu
+                let m = Self::escape_closes_dialog(menu, &view)
                     .item(crate::os_menu::OsMenuItem::new("New sketch…").icon_name("sketch").on_click(move |_, w, cx| {
                         v1.update(cx, |this, cx| {
                             this.selection = vec![r1.clone()];
@@ -7179,10 +7199,19 @@ impl PartStudioView {
         }
     }
 
-    /// A folder row (live ui 10-25 b): a click selects it, only the chevron
-    /// opens or closes it, a double-click does nothing; its menu is Rename |
-    /// Add selection to folder… | Suppress, Dynamic suppression ▸ | Roll to
-    /// here | Expand ▸, Collapse ▸ | Delete, Unpack folder.
+    /// The Escape that closes a right-click menu closes the open feature's dialog with it (live hm0101-hidenew s109,
+    /// hm1231-hideopen-show s158; 2d3c16c1fe in the view); an open sketch stays (hm1231-hideopen-menus s81).
+    pub(super) fn escape_closes_dialog(menu: crate::os_menu::OsMenu, view: &Entity<Self>) -> crate::os_menu::OsMenu {
+        let v = view.clone();
+        menu.after_escape(move |w, cx| {
+            v.update(cx, |this, cx| {
+                if this.edit.is_some() && this.sketch.is_none() {
+                    this.cancel_edit(w, cx);
+                }
+            })
+        })
+    }
+
     /// The feature list's menu for several selected features (`clicked`: the row right-clicked). Live (request 1675):
     /// what the selection holds decides the menu: sketches add their hide items and Section view…, each kind its own
     /// appearance item. On a new folder holding them (`folder`; live ui-parity folder-rclick-menu) it has no Add
@@ -7385,6 +7414,10 @@ impl PartStudioView {
         row.child(at(noshape_ui::list_drop_line(after)).under_pointer())
     }
 
+    /// A folder row (live ui 10-25 b): a click selects it, only the chevron
+    /// opens or closes it, a double-click does nothing; its menu is Rename |
+    /// Add selection to folder… | Suppress, Dynamic suppression ▸ | Roll to
+    /// here | Expand ▸, Collapse ▸ | Delete, Unpack folder.
     fn render_folder_row(&self, fd: &noshape_model::partstudio::Folder, slot: (usize, f32), cx: &mut Context<Self>) -> AnyElement {
         let id = fd.id;
         let collapsed = self.folder_collapsed(fd);
@@ -7537,6 +7570,7 @@ impl PartStudioView {
         let row = crate::ui::with_lazy_side_tooltip(row, self.row_anchor(slot), move |_| SharedString::from(tip.clone()));
         let view = cx.entity();
         row.os_context_menu_offset(crate::os_menu::MENU_AT_ROW, move |menu, window, cx| {
+            let menu = Self::escape_closes_dialog(menu, &view);
             view.update(cx, |this, cx| {
                 this.ui.menu_folder = Some(id);
                 cx.notify();
@@ -7724,6 +7758,9 @@ impl PartStudioView {
     /// Feature `id` is the sketch right above a rollback bar the user moved up: live shows it, hidden or not
     /// (behaviours request 1844; `regen::display` draws it).
     fn rolled_to(&self, id: FeatureId, cx: &App) -> bool {
+        if self.edit.is_some() && self.ui.edit_hidden.contains(&id) {
+            return false;
+        }
         // Editing a feature rolls the model back to it: the sketch right above it shows (live
         // fillet-chip-edit-healthy-moment: Sketch 1 above the edited Fillet 1, its Extrude 1 rolled back).
         if let Some(e) = self.edit.as_ref().filter(|e| !e.is_new) {
@@ -7738,7 +7775,7 @@ impl PartStudioView {
     /// feature's picks leave it hidden (extrude-new-sketch-row-selected). A sketch it held when opened stays shown
     /// after a pick drops it (bs146-reedit-escape s19: Sketch 2).
     fn edit_uses(&self, id: FeatureId, cx: &App) -> bool {
-        let Some(e) = self.edit.as_ref().filter(|e| !e.is_new) else { return false };
+        let Some(e) = self.edit.as_ref().filter(|e| !e.is_new && !self.ui.edit_hidden.contains(&id)) else { return false };
         // A Tag's sketches stay hidden while it is edited (live tg166-tag-reedit s32, tg219-frame-reedit-escape s17).
         let f = &e.dialog.read(cx).feature;
         if f.type_id == "tag" {
@@ -7748,6 +7785,11 @@ impl PartStudioView {
             return true;
         }
         params_use(&f.params, id)
+    }
+
+    /// Sketch `id`, hidden, is shown for the open dialog ([`Self::edit_uses`], [`Self::rolled_to`]).
+    fn shown_by_edit(&self, id: FeatureId, cx: &App) -> bool {
+        self.edit.is_some() && (self.edit_uses(id, cx) || self.rolled_to(id, cx))
     }
 
     fn edit_invalid(&self, cx: &App) -> bool {
@@ -8250,8 +8292,8 @@ impl PartStudioView {
                         })),
                 )
             })
-            // (None below the open sketch: live hm1230-hideopen-sk2, a click there selects the row.)
-            .when(hideable && !failed_sketch && !(rolled_back && self.sketch.is_some()), |d| {
+            // (None below the open sketch or feature: live hm1230-hideopen-sk2, -ex2, a click there hides nothing.)
+            .when(hideable && !failed_sketch && !(rolled_back && self.edit.is_some()), |d| {
                 d.child(
                     div()
                         .id(SharedString::from(format!("feat-eye-{}", f.id)))
@@ -8520,6 +8562,7 @@ impl PartStudioView {
         // feature, Roll to end while it isn't at the end (live qa4 r5 s2,
         // ROLL-LAST; `behaviors::roll_items`).
         let (here, to_end) = self.studio(cx).map(|s| behaviors::roll_items(i, s.rollback_index(), s.features.len())).unwrap_or((false, false));
+        let below_open = rolled_back && self.edit.is_some() && self.studio(cx).is_some_and(|s| i < s.rollback_index());
         // A Tag names its sketch but builds nothing of it: no Edit Sketch, Show dimensions nor Zoom to selection (live
         // tg110-suppress s17).
         let tag = f.type_id == "tag";
@@ -8561,6 +8604,7 @@ impl PartStudioView {
             })
             .flatten();
         row.os_context_menu_ctrl_click_offset(crate::os_menu::MENU_AT_ROW, move |menu, window, cx| {
+            let menu = Self::escape_closes_dialog(menu, &view);
             view.update(cx, |this, cx| {
                 // A right press on a row takes the keyboard out of a panel's field (live feature-menu-configure-suppression:
                 // the page's body); a dialog keeps its own.
@@ -8787,13 +8831,31 @@ impl PartStudioView {
                     Some(label) => item(label, action(first)),
                 })
             };
-            // A shown sketch below the open one: no folder, rolls or Delete (live hm1230-hideopen-sk1).
-            if rolled_back && !inactive && !hidden && other_sketches && view.read(cx).sketch.is_some() {
-                let m = hide_sketches(menu.item(item("Rename", Box::new(move |this, w, cx| this.start_rename(id, w, cx)))).separator())
-                    .item(item("Section view…", Box::new(move |this, w, cx| this.section_through_all(&[Reference::Sketch(id)], w, cx))).icon_name("menu-section-view"))
-                    .separator()
-                    .item(suppress);
-                return configure(dynamic(m, window, cx), window, cx);
+            // Below the open sketch or feature: no folder, rolls or Delete, and a hidden sketch has no Show (live
+            // hm1230-hideopen-sk1, -ex1, hm1231-hideopen-menus).
+            if below_open {
+                let sketching = view.read(cx).sketch.is_some();
+                let mut m = menu.when(!variable, |m| m.item(item("Rename", Box::new(move |this, w, cx| this.start_rename(id, w, cx)))).separator());
+                if sketch_feature {
+                    if hidden {
+                        m = m.item(item("Show all sketches", Box::new(|this, _, cx| this.show_all_sketches(cx))));
+                    } else if other_sketches {
+                        m = hide_sketches(m);
+                    }
+                    if sketching {
+                        m = m.item(item("Section view…", Box::new(move |this, w, cx| this.section_through_all(&[Reference::Sketch(id)], w, cx))).icon_name("menu-section-view"));
+                    }
+                    m = m.separator();
+                }
+                m = configure(dynamic(m.item(suppress), window, cx), window, cx);
+                let picked = view.read(cx).selected_in_dialog(cx);
+                if !sketching && !picked.is_empty() {
+                    m = m
+                        .separator()
+                        .item(item("Zoom to selection", Box::new(move |this, _, cx| this.zoom_to(picked.clone(), cx))))
+                        .item(item("Clear selection", Box::new(|this, _, cx| this.clear_selection_from_menu(cx))));
+                }
+                return m;
             }
             // A suppressed feature, by hand or by its expression, and a rolled
             // back one (live qa4 r5 s8 (3), ui 10-25 c (2), s2 rollback
