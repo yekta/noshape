@@ -665,6 +665,9 @@ impl PartStudioView {
         // Live (part-studio/77): 140 px columns, 34 px rows, like a Variable
         // Studio table; a header's right edge resizes its column (live 11-02).
         let ws = crate::ui::var_col_widths();
+        let wide = noshape_ui::WideTable::new("pvar-grid", window, cx);
+        let shown = self.ui.pvar_cell.as_ref().and_then(|(k, _)| Some((k.clone(), ["pvar-name-", "pvar-kind-", "pvar-value-", "pvar-desc-"].iter().position(|c| k.starts_with(c))?)));
+        wide.show(shown, &ws, noshape_ui::CellInView::Middle);
         let cell = |text: SharedString, bold: bool, w: f32| {
             div()
                 .w(px(w))
@@ -742,7 +745,7 @@ impl PartStudioView {
             .enumerate()
             .map(|(c, h)| {
                 let dragging = self.ui.var_col_drag.is_some_and(|d| d.0 == c);
-                cell(h.into(), true, ws[c])
+                let cell = cell(h.into(), true, ws[c])
                     .when(c == 3, |d| noshape_ui::last_cell(d, ws[3]))
                     .map(|d| crate::ui_script::mark(d, move || format!("var_header:{h}")))
                     // Live's recorder names these headers as the Configured table's (vt469-open-close-sort).
@@ -773,8 +776,8 @@ impl PartStudioView {
                             .when(dragging, |d| d.bg(noshape_ui::column_grip(noshape_ui::role::border_control())))
                             .hover(|d| d.bg(noshape_ui::column_grip(noshape_ui::role::border_control())))
                             .on_drag(VarColDrag(c), |d, _, _, cx| cx.new(|_| d.clone())),
-                    )
-                    .into_any_element()
+                    );
+                wide.cell(c, cell, ws[0]).into_any_element()
             })
             .collect();
         let columns = h_flex()
@@ -912,7 +915,7 @@ impl PartStudioView {
             // A press selects the cell (the keyboard to the table, its variable's users lit) before its list opens
             // (live vt469-type-select s13: "other").
             let kind_key = format!("pvar-kind-{fid}");
-            let kind_select = div().child(kind_select).on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| {
+            let kind_select = div().debug_selector(move || format!("pvar-cell:pvar-kind-{fid}")).child(kind_select).on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| {
                 this.ui.pvar_cell = Some((kind_key.clone(), false));
                 this.ui.pvar_typed = false;
                 this.ui.pvar_unlit = false;
@@ -1056,21 +1059,25 @@ impl PartStudioView {
                         let name_el = crate::ui_script::mark(name_el, move || format!("var_cell:{n1}:Name"));
                         let kind_select = crate::ui_script::mark(kind_select, { let n = n2.clone(); move || format!("var_cell:{n}:Variable type") });
                         let value_cell = crate::ui_script::mark(div().relative().child(value_cell), move || format!("var_cell:{n3}:Value"));
-                        crate::ui_script::mark(h_flex().child(name_el).child(kind_select).child(value_cell), move || target)
-                            .os_context_menu_over_inputs(move |menu, window, cx| {
-                                // The pressed row takes the keyboard before its menu opens (live variable-table-row-filter: "other"),
-                                // and the menu under the pointer ends the row's hover (its users no longer lit).
-                                let row_focus = view.read(cx).panel_row_focus.clone();
-                                window.focus(&row_focus, cx);
-                                view.update(cx, |this, cx| {
-                                    if this.ui.var_hover.take().is_some() {
-                                        this.refresh_scene(false, cx);
-                                        cx.notify();
-                                    }
-                                });
-                                let menu = menu.focus_after_action(view.read(cx).focus.clone());
-                                var_row_menu(menu, view.clone(), fid, &n2, k, count, configurable)
-                            })
+                        let menu = std::rc::Rc::new(move |menu: crate::os_menu::OsMenu, window: &mut Window, cx: &mut Context<crate::os_menu::OsMenu>| {
+                            // The pressed row takes the keyboard before its menu opens (live variable-table-row-filter: "other"),
+                            // and the menu under the pointer ends the row's hover (its users no longer lit).
+                            let row_focus = view.read(cx).panel_row_focus.clone();
+                            window.focus(&row_focus, cx);
+                            view.update(cx, |this, cx| {
+                                if this.ui.var_hover.take().is_some() {
+                                    this.refresh_scene(false, cx);
+                                    cx.notify();
+                                }
+                            });
+                            let menu = menu.focus_after_action(view.read(cx).focus.clone());
+                            var_row_menu(menu, view.clone(), fid, &n2, k, count, configurable)
+                        });
+                        let cells = [name_el.into_any_element(), kind_select.into_any_element(), value_cell.into_any_element()].into_iter().enumerate().map(|(c, cell)| {
+                            let menu = menu.clone();
+                            wide.cell(c, div().flex_none().child(cell).os_context_menu_over_inputs(move |m, window, cx| menu(m, window, cx)), ws[0])
+                        });
+                        crate::ui_script::mark(h_flex().children(cells), move || target)
                     })
                     // Right-clicking the Description adds Copy | Convert to
                     // expression (or text) (live 563, 652–656).
@@ -1078,7 +1085,7 @@ impl PartStudioView {
                         let (view, text, expr) = (cx.entity(), r.description.clone(), r.description_expr);
                         let tip = if desc_error { Some("Error regenerating.".to_string()) } else { r.description_expr.then(|| r.description.clone()).filter(|d| !d.is_empty()) };
                         let mark_name = r.name.clone();
-                        div()
+                        let cell = div()
                             .id(SharedString::from(format!("pvar-desc-cell-{fid}")))
                             .map(|d| crate::ui_script::mark(d, move || format!("var_cell:{mark_name}:Description")))
                             .map(|d| noshape_ui::last_cell(d, ws[3]))
@@ -1097,7 +1104,8 @@ impl PartStudioView {
                                             this.config_dirty(cx);
                                         })
                                     }))
-                            })
+                            });
+                        wide.cell(3, cell, ws[0])
                     })
                     .into_any_element(),
             );
@@ -1138,7 +1146,7 @@ impl PartStudioView {
         }
         // The input draws the italic "Name" itself, so the caret starts on it.
         crate::ui::ensure_placeholder(&new_st, "Name", cx);
-        let new_row = h_flex().border_l_1().border_color(grid).child(
+        let new_row = h_flex().border_l_1().border_color(grid).child(wide.held(
             div()
                 .relative()
                 .map(|d| crate::ui_script::mark(d, || "var_cell:Name".into()))
@@ -1159,7 +1167,7 @@ impl PartStudioView {
                         }
                     }
                 }),
-        );
+        ));
         // Variable Studio tables inserted here: above the Part Studio's own
         // table, in their stored order (the lowest wins a name clash); same-
         // document ones are editable. Their headers drag to reorder (live
@@ -1192,7 +1200,7 @@ impl PartStudioView {
         for (k, r) in refs.iter().enumerate() {
             // Another document's studio: read-only (Onshape).
             let body: AnyElement = if r.external.is_some() {
-                match crate::part_studio_hooks::readonly_variable_table(&self.doc, self.tab, r, k, refs.len(), cx) {
+                match crate::part_studio_hooks::readonly_variable_table(&self.doc, self.tab, r, k, refs.len(), window, cx) {
                     Some(t) => t.into_any_element(),
                     None => continue,
                 }
@@ -1248,7 +1256,7 @@ impl PartStudioView {
             .child(header)
             .when(!self.ui.var_folded, |d| {
                 let grid = v_flex().debug_selector(|| "pvar-grid".into()).relative().child(columns).children(rows).child(new_row).children(guide);
-                d.child(noshape_ui::wide_table("pvar-grid", grid))
+                d.child(wide.table(grid))
             })
             .on_drop(cx.listener(move |this, d: &VarColDrag, _, cx| {
                 if let Some((c, x)) = this.ui.var_col_drag.take().filter(|x| x.0 == d.0) {
@@ -1843,6 +1851,16 @@ impl PartStudioView {
         let name_w = crate::ui::col_w(&table, "name", NAME_W);
         let col_key = |c: &ConfiguredParam| format!("{:?}-{}", c.feature, c.param);
         let col_ws: Vec<f32> = columns.iter().map(|(_, c)| crate::ui::col_w(&table, &col_key(c), COL_W)).collect();
+        let wide = noshape_ui::WideTable::new(SharedString::from(format!("cfg-table-{iid}")), window, cx);
+        let shown = self.ui.cfg_editing.as_ref().or(self.ui.cfg_framed.as_ref().map(|(k, _)| k)).and_then(|key| {
+            let col = match columns.iter().position(|(ci, _)| key.starts_with(&format!("cp-{ci}-"))) {
+                Some(q) => q + 1,
+                None => rows.iter().any(|(rk, _)| *key == format!("opt-{iid}-{rk}")).then_some(0)?,
+            };
+            Some((key.clone(), col))
+        });
+        let widths: Vec<f32> = std::iter::once(name_w).chain(col_ws.iter().copied()).collect();
+        wide.show(shown, &widths, noshape_ui::CellInView::Whole);
         match &input.kind {
             ConfigInputKind::Variable { default, .. } => {
                 let a = iid.clone();
@@ -1901,8 +1919,8 @@ impl PartStudioView {
                             .border_l_1()
                             .border_color(grid)
                             .map(noshape_ui::table_top)
-                            .child(div().w(px(name_w)).h(noshape_ui::md(ROW_H) * 2.).relative().flex_none().flex().items_center().map(noshape_ui::column_title).border_r_1().border_b_1().border_color(grid).bg(crate::theme::p().table_header).font_weight(noshape_ui::bold()).text_size(noshape_ui::text_step(14.)).child(first).child(crate::ui::col_grip(&table, "name", NAME_W)))
-                            .child(v_flex().child(groups).child(params)),
+                            .child(wide.held(div().w(px(name_w)).h(noshape_ui::md(ROW_H) * 2.).relative().flex_none().flex().items_center().map(noshape_ui::column_title).border_r_1().border_b_1().border_color(grid).bg(crate::theme::p().table_header).font_weight(noshape_ui::bold()).text_size(noshape_ui::text_step(14.)).child(first).child(crate::ui::col_grip(&table, "name", NAME_W))))
+                            .child(wide.passing(v_flex().child(groups).child(params), name_w)),
                     );
                 }
                 for (rk, rname) in &rows {
@@ -1933,7 +1951,7 @@ impl PartStudioView {
                         .on_mouse_down(MouseButton::Right, cx.listener(|this, _, window, cx| window.focus(&this.panel_row_focus, cx)))
                         .border_l_1()
                         .border_color(grid)
-                        .child(
+                        .child(wide.held(
                             cell(name_w)
                                 // The runner's row: its Name cell, where live's runner clicks (qa UIS-CONFIG-ROW-MENU).
                                 .map(|d| crate::ui_script::mark(d, || format!("config_row:{rname}")))
@@ -1948,7 +1966,7 @@ impl PartStudioView {
                                 .map(|d| noshape_ui::answering(d, !matches!(input.kind, ConfigInputKind::Checkbox { .. })))
                                 .when(active, |d| d.text_color(pal.accent).font_weight(noshape_ui::medium()).child(noshape_ui::row_in_use(3., pal.accent)))
                                 .child(name_el),
-                        )
+                        ))
                         // A plain click doesn't switch: only the row menu's Switch to and the feature list's box do (live2
                         // cfg-1118, qa CFGFEEL-ROW-CLICK-SWITCHES).
                         .when(matches!(input.kind, ConfigInputKind::List { .. }), |d| {
@@ -2011,7 +2029,8 @@ impl PartStudioView {
                     for (q, (ci, c)) in columns.iter().enumerate() {
                         // The active configuration's values are bold (live2 config.json cellColours).
                         let value = self.configured_value_cell(*ci, c, rk, active, window, cx);
-                        row = row.child(cell(col_ws[q]).map(|d| config_cell_mark(d, &input_name, rname, &col_names[q])).when(active, |d| d.font_weight(noshape_ui::bold())).child(value));
+                        let value = cell(col_ws[q]).map(|d| config_cell_mark(d, &input_name, rname, &col_names[q])).when(active, |d| d.font_weight(noshape_ui::bold())).child(value);
+                        row = row.child(wide.passing(value, name_w));
                     }
                     grid_rows = grid_rows.child(row);
                 }
@@ -2045,7 +2064,7 @@ impl PartStudioView {
                     // Live workflow 14: the Name input taking the keys has the blue focus box (#1651b0, 2 px).
                     let focused = st.read(cx).focus_handle(cx).is_focused(window);
                     grid_rows = grid_rows.child(
-                        h_flex().border_l_1().border_color(grid).child(
+                        h_flex().border_l_1().border_color(grid).child(wide.held(
                             cell(name_w)
                                 .map(|d| config_cell_mark(d, &input_name, "", "Name"))
                                 .relative()
@@ -2058,10 +2077,10 @@ impl PartStudioView {
                                     let at = iid.clone();
                                     d.child(div().debug_selector(move || format!("cfg-new-focus-{at}")).absolute().inset_0().map(|d| noshape_ui::cell_editor(d, true, p().accent)))
                                 }),
-                        ),
+                        )),
                     );
                 }
-                section = section.child(noshape_ui::wide_table(SharedString::from(format!("cfg-table-{iid}")), grid_rows));
+                section = section.child(wide.table(grid_rows));
                 if columns.is_empty() {
                     // A List's note says how to configure while it is the only input; a Checkbox's, or one beside other
                     // inputs, is the heading alone (live config-checkbox-toggle, cfg46-pin-switch s10).

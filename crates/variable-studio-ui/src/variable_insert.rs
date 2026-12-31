@@ -1141,7 +1141,7 @@ pub fn panel_footer(doc: Entity<DocModel>, element: TabId, cx: &App) -> AnyEleme
 /// Assembly panel): its title ("Variable Studio 1", plus the version for
 /// another document's), Name | Variable type | Value | Description rows,
 /// and the reference's "…" menu.
-pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRef, k: usize, n: usize, cx: &App) -> Option<AnyElement> {
+pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRef, k: usize, n: usize, window: &mut Window, cx: &mut App) -> Option<AnyElement> {
     use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants as _};
     let pal = p();
     let here = doc.read(cx).session.doc.clone();
@@ -1159,6 +1159,7 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
     let units = here.settings.units;
     // The Part Studio Variable table's widths (shared, live 11-02).
     let ws = crate::ui::var_col_widths();
+    let wide = noshape_ui::WideTable::new(SharedString::from(format!("ro-grid-{}", r.studio)), window, cx);
     let cell = |c: usize| div().w(px(ws[c])).h(noshape_ui::md(34.)).flex_none().flex().items_center().px(noshape_ui::spaced(7.)).border_r_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_control())).truncate();
     let rows: Vec<AnyElement> = studio
         .variables
@@ -1179,10 +1180,8 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
                 .bg(noshape_ui::sheet(noshape_ui::role::surface_panel()))
                 .text_size(noshape_ui::text_step(14.))
                 .text_color(pal.text_muted)
-                .child(cell(0).child(crate::ui::user_text(v.name.clone())))
-                .child(cell(1).child(kind))
-                .child(cell(2).child(value))
-                .child(cell(3).child(crate::ui::user_text(v.description.clone())))
+                .child(wide.held(cell(0).child(crate::ui::user_text(v.name.clone()))))
+                .child(wide.passing(h_flex().child(cell(1).child(kind)).child(cell(2).child(value)).child(cell(3).child(crate::ui::user_text(v.description.clone()))), ws[0]))
                 .into_any_element()
         })
         .collect();
@@ -1225,7 +1224,7 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
         .text_size(noshape_ui::text_step(14.))
         .font_weight(noshape_ui::bold())
         .text_color(pal.text)
-        .children(["Name", "Variable type", "Value", "Description"].into_iter().enumerate().map(|(c, h)| cell(c).justify_center().child(h)));
+        .children(["Name", "Variable type", "Value", "Description"].into_iter().enumerate().map(|(c, h)| wide.cell(c, cell(c).debug_selector(move || format!("ro-head-{c}")).justify_center().child(h), ws[0])));
     Some(
         v_flex()
             .w_full()
@@ -1243,7 +1242,7 @@ pub fn readonly_table(doc: &Entity<DocModel>, target: InsertTarget, r: &StudioRe
                     .child(div().flex_1())
                     .child(more),
             )
-            .child(noshape_ui::wide_table(SharedString::from(format!("ro-grid-{studio_id}")), v_flex().child(head).children(rows)))
+            .child(wide.table(v_flex().child(head).children(rows)))
             .into_any_element(),
     )
 }

@@ -517,7 +517,7 @@ impl AssemblyView {
         self.show_cfg_toast("Matching parameters successfully configured.".into(), true, cx);
     }
 
-    fn render_asm_config_input(&mut self, cfg: &acfg::AsmConfiguration, input: &ConfigInput, cx: &mut Context<Self>) -> AnyElement {
+    fn render_asm_config_input(&mut self, cfg: &acfg::AsmConfiguration, input: &ConfigInput, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let grid = noshape_ui::rule(noshape_ui::role::border_control());
         let iid = input.id.clone();
@@ -673,6 +673,8 @@ impl AssemblyView {
         let table = format!("asm-config-{iid}");
         let name_w = crate::ui::col_w(&table, "name", NAME_W);
         let grip = |col: &str, default: f32| crate::ui::col_grip(&table, col, default);
+        let wide = noshape_ui::WideTable::new(SharedString::from(format!("acfg-table-{iid}")), window, cx);
+        let selected = self.ui.cfg_edit.as_ref().map(|e| e.key.clone()).or_else(|| self.ui.cfg_framed.as_ref().map(|(k, ..)| k.clone()));
         match &input.kind {
             ConfigInputKind::Variable { default, .. } => {
                 let a = iid.clone();
@@ -682,14 +684,16 @@ impl AssemblyView {
                 });
                 let value = self.cfg_cell_text(format!("var-def-{iid}"), default.text.clone(), (noshape_ui::text_step(13.33), noshape_ui::regular()), false, commit, cx);
                 let value_w = crate::ui::col_w(&table, "default", COL_W);
+                let default_key = format!("var-def-{iid}");
+                wide.show(selected.filter(|key| *key == default_key).map(|key| (key, 1)), &[name_w, value_w], noshape_ui::CellInView::Whole);
                 let grid_rows = v_flex()
                     .debug_selector({
                         let iid = iid.clone();
                         move || format!("acfg-table-{iid}")
                     })
-                    .child(h_flex().border_l_1().border_color(grid).map(noshape_ui::table_top).child(head(name_w).relative().child("Name").child(grip("name", NAME_W))).child(head(value_w).relative().child("Default value").child(grip("default", COL_W))))
-                    .child(h_flex().border_l_1().border_color(grid).child(cell(name_w).child(format!("#{}", input.id))).child(cell(value_w).child(value)));
-                section = section.child(noshape_ui::wide_table(SharedString::from(format!("acfg-table-{iid}")), grid_rows));
+                    .child(h_flex().border_l_1().border_color(grid).map(noshape_ui::table_top).child(wide.held(head(name_w).relative().child("Name").child(grip("name", NAME_W)))).child(wide.passing(head(value_w).relative().child("Default value").child(grip("default", COL_W)), name_w)))
+                    .child(h_flex().border_l_1().border_color(grid).child(wide.held(cell(name_w).child(format!("#{}", input.id)))).child(wide.passing(cell(value_w).child(value), name_w)));
+                section = section.child(wide.table(grid_rows));
             }
             ConfigInputKind::Text { .. } => {}
             _ => {
@@ -700,9 +704,19 @@ impl AssemblyView {
                 let columns: Vec<(usize, acfg::AsmConfiguredParam)> = cfg.configured.iter().cloned().enumerate().filter(|(_, c)| c.input == iid).collect();
                 let col_key = |c: &acfg::AsmConfiguredParam| format!("{:?}-{:?}", c.target, c.param);
                 let col_ws: Vec<f32> = columns.iter().map(|(_, c)| crate::ui::col_w(&table, &col_key(c), COL_W)).collect();
+                let shown = selected.and_then(|key| {
+                    let col = match columns.iter().position(|(ci, _)| key.starts_with(&format!("cv-{ci}-"))) {
+                        Some(k) => k + 1,
+                        None => (key == format!("opt-new-{iid}") || key.starts_with(&format!("opt-{iid}-"))).then_some(0)?,
+                    };
+                    Some((key, col))
+                });
+                let widths: Vec<f32> = std::iter::once(name_w).chain(col_ws.iter().copied()).collect();
+                wide.show(shown, &widths, noshape_ui::CellInView::Whole);
                 // Two-level header: feature name spanning its parameters.
                 let two_level = !columns.is_empty();
-                let mut hrow = h_flex().items_start().border_l_1().border_color(grid).map(noshape_ui::table_top).child(head(name_w).relative().h(noshape_ui::md(ROW_H) * if two_level { 2. } else { 1. }).child("Name").child(grip("name", NAME_W)));
+                let mut hrow = h_flex().items_start().border_l_1().border_color(grid).map(noshape_ui::table_top).child(wide.held(head(name_w).relative().debug_selector(|| "acfg-head-name".into()).h(noshape_ui::md(ROW_H) * if two_level { 2. } else { 1. }).child("Name").child(grip("name", NAME_W))));
+                let mut groups = h_flex().items_start();
                 let mut i = 0;
                 while i < columns.len() {
                     let t = columns[i].1.target;
@@ -710,11 +724,12 @@ impl AssemblyView {
                     let (fname, _) = self.cfg_column_names(t, &columns[i].1.param, cx);
                     let mut sub = h_flex();
                     for (k, (_, c)) in columns[i..i + span].iter().enumerate() {
-                        sub = sub.child(head(col_ws[i + k]).relative().child(div().truncate().child(self.cfg_param_label(c.target, &c.param, cx))).child(grip(&col_key(c), COL_W)));
+                        sub = sub.child(head(col_ws[i + k]).relative().debug_selector(move || format!("acfg-head-{}", i + k)).child(div().truncate().child(self.cfg_param_label(c.target, &c.param, cx))).child(grip(&col_key(c), COL_W)));
                     }
-                    hrow = hrow.child(v_flex().child(head(col_ws[i..i + span].iter().sum()).child(div().truncate().child(fname))).child(sub));
+                    groups = groups.child(v_flex().child(head(col_ws[i..i + span].iter().sum()).child(div().truncate().child(fname))).child(sub));
                     i += span;
                 }
+                hrow = hrow.child(wide.passing(groups, name_w));
                 let mut grid_rows = v_flex().debug_selector({
                     let iid = iid.clone();
                     move || format!("acfg-table-{iid}")
@@ -742,7 +757,7 @@ impl AssemblyView {
                         .id(SharedString::from(format!("acfg-row-{iid}-{rk}")))
                         .border_l_1()
                         .border_color(grid)
-                        .child(
+                        .child(wide.held(
                             cell(name_w)
                                 // The runner's row, as the Part Studio's (qa UIS-ASM-CONFIG-ROW-MARK, maker flow 24).
                                 .map(|d| crate::ui_script::mark(d, || format!("config_row:{rname}")))
@@ -753,7 +768,7 @@ impl AssemblyView {
                                 .pl(noshape_ui::field_side(6.))
                                 .when(active, |d| d.text_color(noshape_ui::role::accent_fill()).child(noshape_ui::row_in_use(3., noshape_ui::role::accent_fill())))
                                 .child(name_el),
-                        )
+                        ))
                         // Clicking a row makes it the current configuration.
                         .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
                             if e.click_count() == 1 {
@@ -796,7 +811,7 @@ impl AssemblyView {
                     for (k, (ci, c)) in columns.iter().enumerate() {
                         let el = self.cfg_value_cell(*ci, c, rk, cx);
                         // The active configuration's values are bold (live2 config.json cellColours).
-                        row = row.child(cell(col_ws[k]).when(active, |d| d.font_weight(noshape_ui::bold())).child(el));
+                        row = row.child(wide.passing(cell(col_ws[k]).when(active, |d| d.font_weight(noshape_ui::bold())).child(el), name_w));
                     }
                     grid_rows = grid_rows.child(row);
                 }
@@ -807,15 +822,15 @@ impl AssemblyView {
                     let editing = self.ui.cfg_edit.as_ref().is_some_and(|e| e.key == key);
                     let el = self.cfg_cell_text(key, String::new(), (noshape_ui::text_step(13.33), noshape_ui::regular()), false, commit, cx);
                     grid_rows = grid_rows.child(
-                        h_flex().border_l_1().border_color(grid).child(
+                        h_flex().border_l_1().border_color(grid).child(wide.held(
                             cell(name_w)
                                 .relative()
                                 .child(el)
                                 .when(!editing, |d| d.child(div().absolute().left(noshape_ui::field_side(6.)).top_0().bottom_0().flex().items_center().italic().text_size(noshape_ui::text_step(14.)).text_color(pal.text_faint).child("Name"))),
-                        ),
+                        )),
                     );
                 }
-                section = section.child(noshape_ui::wide_table(SharedString::from(format!("acfg-table-{iid}")), grid_rows));
+                section = section.child(wide.table(grid_rows));
                 if columns.is_empty() {
                     section = section.child(
                         div().pt(noshape_ui::spaced(5.)).pr(noshape_ui::inset(5.)).child(
@@ -1075,7 +1090,7 @@ impl AssemblyView {
         self.ui.cfg_filter = Some(f);
     }
 
-    pub(super) fn render_asm_config_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
+    pub(super) fn render_asm_config_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let cfg = self.asm_configuration(cx);
         let empty = cfg.inputs.is_empty();
@@ -1209,7 +1224,7 @@ impl AssemblyView {
                     continue;
                 }
                 shown += 1;
-                col = col.child(self.render_asm_config_input(&cfg, &input, cx));
+                col = col.child(self.render_asm_config_input(&cfg, &input, window, cx));
             }
             // Live2 config.json: a kind toggle (or the filter) leaving no input shows "No results found".
             if shown == 0 {

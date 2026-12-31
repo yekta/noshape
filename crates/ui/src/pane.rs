@@ -3,7 +3,7 @@
 use crate::split::{Whole, held, whole};
 use crate::{apart_across, apart_down, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{AnyElement, BoxShadow, Div, ElementId, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Stateful, StatefulInteractiveElement as _, Styled, div, hsla, point, px, relative, rgb};
+use gpui_kit::{BoxShadow, Div, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Stateful, Styled, div, hsla, point, px, relative, rgb};
 use noshape_theme::{FieldStyle, TabStyle};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -1035,14 +1035,6 @@ pub fn foot_item<E: Styled + InteractiveElement>(row: E) -> E {
 pub fn pane_tables<E: Styled>(tables: E, left: f32) -> E {
     let pad = t().form.pad;
     if floating() { tables.pl(px(pad - left)).pr(px(pad)) } else { tables }
-}
-
-/// A table in [`pane_tables`] whose columns may take more than the panel: it scrolls sideways between the panel's margins.
-pub fn wide_table(id: impl Into<ElementId>, table: impl IntoElement) -> AnyElement {
-    if !floating() {
-        return table.into_any_element();
-    }
-    div().id(id).flex().overflow_x_scroll().restrict_scroll_to_axis().child(div().flex_none().min_w_full().child(table)).into_any_element()
 }
 
 /// A part of a side panel that Classic draws over the room beside it, `own` px, up to the panel's edge: in the new look

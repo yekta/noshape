@@ -7574,7 +7574,7 @@ impl AssemblyView {
     /// Studio's (712 px, "Variable table" tab title, `#eee` footer with the
     /// "Create Variable Studio | ▴" split button and `?`), listing the
     /// Variable Studio tables inserted here.
-    fn render_variables_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
+    fn render_variables_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let refs = noshape_model::variables::element_studios(&self.doc.read(cx).session.doc, self.tab);
         let tables: Vec<AnyElement> = refs
@@ -7582,7 +7582,7 @@ impl AssemblyView {
             .enumerate()
             .filter_map(|(k, r)| match &r.external {
                 // Another document's studio: read-only (Onshape).
-                Some(_) => crate::assembly_hooks::readonly_variable_table(&self.doc, self.tab, r, k, refs.len(), cx),
+                Some(_) => crate::assembly_hooks::readonly_variable_table(&self.doc, self.tab, r, k, refs.len(), window, cx),
                 None => self.var_tables.get(&r.studio).map(|v| v.clone().into_any_element()),
             })
             .map(|t| div().pb(noshape_ui::spaced(10.)).child(t).into_any_element())
@@ -7839,7 +7839,7 @@ impl AssemblyView {
         cx.notify();
     }
 
-    fn render_overlay(&mut self, window: &Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    fn render_overlay(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let pal = p();
         let mut out = Vec::new();
         if let Some(m) = self.loading_message() {
@@ -7850,16 +7850,16 @@ impl AssemblyView {
             crate::ui::beside_right_panel(true, None, Some(frame.child(pane).into_any_element())).into_any_element()
         };
         if self.panel == Some(SidePanel::Variables) {
-            let pane = self.render_variables_panel(cx);
+            let pane = self.render_variables_panel(window, cx);
             out.push(crate::ui::beside_right_panel(true, None, Some(pane)).into_any_element());
         } else if self.panel == Some(SidePanel::Configurations) {
-            out.push(docked(self.render_asm_config_panel(cx)));
+            out.push(docked(self.render_asm_config_panel(window, cx)));
         } else if self.panel == Some(SidePanel::Bom) {
             // Docked 712 px pane, like the variable table (live 181).
             out.push(docked(self.render_bom_panel(window, cx)));
         } else if self.panel == Some(SidePanel::Positions) {
             // Docked 712 px pane, like the variable table (live 150).
-            out.push(docked(self.render_np_pane(cx)));
+            out.push(docked(self.render_np_pane(window, cx)));
         } else if self.panel == Some(SidePanel::Explode) {
             // Docked 712 px pane (live 181-strip-exploded-views).
             out.push(docked(self.render_explode_panel(cx)));

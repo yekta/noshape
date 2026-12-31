@@ -59,6 +59,9 @@ mod title_bar;
 mod title_bar_tests;
 mod toggle;
 mod tooltip;
+mod wide;
+#[cfg(test)]
+mod wide_tests;
 
 pub use appearance::*;
 pub use button::{Button, Kind, State, arrow_ink, arrow_size, button, form_tool, form_tool_group, icon_button, icon_gap, off_button, off_label, off_main, off_mark, outlined_word_off, page_icon_button, plain_look, quiet_button, sketch_split_tool_button, split_arrow, split_box, split_toggle, split_tool_button, tool_button, tool_caret, tool_group};
@@ -84,6 +87,7 @@ pub use quick::{quick_bar, quick_page, quick_rows, quick_size, quick_tool};
 pub use row::{count, divider, error_mark, list_guide, mark_size, open_mark, related_line, rollback_line, row, section_header, tree_fold, tree_gap, tree_level, tree_side, tree_sign, tree_title, tree_title_end};
 pub use section::*;
 pub use pane::*;
+pub use wide::*;
 pub use split::{menu_gone, menu_opened_by};
 pub use segmented::{segment, segment_track, segmented};
 pub use shell::*;

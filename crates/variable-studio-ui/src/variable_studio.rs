@@ -955,7 +955,7 @@ impl VariableStudioView {
         let mut out = Vec::new();
         for (k, r) in studio.inserted.iter().enumerate() {
             let table = if r.external.is_some() {
-                crate::variable_insert::readonly_table(&self.doc, target, r, k, n, cx)
+                crate::variable_insert::readonly_table(&self.doc, target, r, k, n, window, cx)
             } else {
                 let (doc, s, host) = (self.doc.clone(), r.studio, self.tab);
                 let view = self.inserted_views.entry(s).or_insert_with(|| cx.new(|cx| VariableStudioView::new_in_panel(doc, s, host, window, cx)));
@@ -1161,6 +1161,16 @@ impl VariableStudioView {
         let eval = noshape_model::variables::studio_evaluation(&self.doc.read(cx).session.doc, self.tab);
         let view = cx.entity();
         let n = studio.variables.len();
+        // In a panel the table scrolls sideways beside its names.
+        let wide = self.host.is_some().then(|| noshape_ui::WideTable::new("vs-grid", window, cx));
+        if let Some(wide) = &wide {
+            let shown = self.cell_editing.as_ref().or(self.cell_selected.as_ref()).and_then(|k| Some((k.clone(), grid_pos(k, n)?.1)));
+            wide.show(shown, &std::array::from_fn::<f32, 4, _>(col_w), noshape_ui::CellInView::Middle);
+        }
+        let placed = |c: usize, cell: AnyElement| match &wide {
+            Some(wide) => wide.cell(c, cell, col_w(0)).into_any_element(),
+            None => cell,
+        };
         let plain = noshape_ui::plain_look(ButtonCustomVariant::new(cx).color(gpui_kit::transparent_white()).foreground(pal.text.into()).hover(gpui_kit::transparent_white()).active(gpui_kit::transparent_white()).shadow(false));
         let mut rows: Vec<AnyElement> = Vec::new();
         // In a panel, a reference to single variables shows only those.
@@ -1200,7 +1210,7 @@ impl VariableStudioView {
             if crate::ui_script::active() {
                 drawn.push(serde_json::json!({ "name": v.name, "type": kind, "value": value, "description": v.description }));
             }
-            let text = |c: usize, t: String| cell_div(c).px(noshape_ui::field_side(7.)).truncate().child(crate::ui::user_text(t));
+            let text = |c: usize, t: String| placed(c, cell_div(c).px(noshape_ui::field_side(7.)).truncate().child(crate::ui::user_text(t)).into_any_element());
             rows.push(
                 h_flex()
                     .border_l_1()
@@ -1435,9 +1445,11 @@ impl VariableStudioView {
                     // Name, Variable type and Value: the row menu. (Menus open in
                     // the capture phase, so the Description cell's own menu
                     // must not sit inside this one.)
-                    .child(
+                    .child(placed(
+                        0,
                         h_flex()
                             .flex_none()
+                            .debug_selector(move || format!("vs-cell-n{i}"))
                             .os_context_menu_over_inputs({
                                 let view = menu_view.clone();
                                 move |m, _, _| row_menu(m, view.clone(), i, n)
@@ -1449,6 +1461,17 @@ impl VariableStudioView {
                                     .child(name_cell)
                                     .when(overwritten.contains(&v.name), |d| d.child(div().id(("vs-over", i)).absolute().right(noshape_ui::spaced(8.)).top(noshape_ui::spaced(12.)).tooltip(crate::ui::tooltip("Overwritten in another variable table.")).child(crate::ui::glyph("info", 10., noshape_ui::role::text_secondary())))),
                             ))
+                            .into_any_element(),
+                    ))
+                    .child(placed(
+                        1,
+                        h_flex()
+                            .flex_none()
+                            .debug_selector(move || format!("vs-cell-t{i}"))
+                            .os_context_menu_over_inputs({
+                                let view = menu_view.clone();
+                                move |m, _, _| row_menu(m, view.clone(), i, n)
+                            })
                             .child({
                                 let current = TYPE_KINDS.iter().position(|k| *k == kind).unwrap_or(0);
                                 let var_name = v.name.clone();
@@ -1478,14 +1501,16 @@ impl VariableStudioView {
                                     .children(search)
                                     .when(selected, |d| noshape_ui::cell_frame(d, |d| d.child(div().absolute().inset_0().border(noshape_ui::strong_line()).border_color(noshape_ui::role::accent_fill()))));
                                 crate::ui_script::mark(cell, || format!("var_cell:{var_name}:Variable type"))
-                            }),
-                    )
+                            })
+                            .into_any_element(),
+                    ))
                     // Value: the row menu plus Configure… (help config-rmb-configure-01),
                     // a configured value dotted orange.
                     .child({
                         let (view, cfg, var, current, kind_now) = (menu_view.clone(), studio.configuration.clone(), v.name.clone(), v.expr.text.clone(), v.kind);
-                        div()
+                        let cell = div()
                             .id(("vs-valcell", i))
+                            .debug_selector(move || format!("vs-cell-e{i}"))
                             .relative()
                             .map(|d| crate::ui_script::mark(d, || format!("var_cell:{var}:Value")))
                             .child(value_cell)
@@ -1493,15 +1518,17 @@ impl VariableStudioView {
                             .os_context_menu_over_inputs(move |m, _, _| {
                                 let m = row_menu(m, view.clone(), i, n);
                                 variable_config::cell_menu(m, view.clone(), &cfg, (var.clone(), VsField::Value, current.clone(), kind_now))
-                            })
+                            });
+                        placed(2, cell.into_any_element())
                     })
                     // The Description cell adds Copy | Convert to expression (or
                     // text) to the row menu (live variable-studio/01–07).
                     .child({
                         let desc_view = menu_view.clone();
                         let (cfg, var) = (studio.configuration.clone(), v.name.clone());
-                        div()
+                        let cell = div()
                             .id(("vs-desc", i))
+                            .debug_selector(move || format!("vs-cell-d{i}"))
                             .relative()
                             .map(|d| noshape_ui::last_cell(d, col_w(3)))
                             .map(|d| crate::ui_script::mark(d, || format!("var_cell:{var}:Description")))
@@ -1523,7 +1550,8 @@ impl VariableStudioView {
                                             })
                                         })
                                     }))
-                            })
+                            });
+                        placed(3, cell.into_any_element())
                     })
                     .into_any_element(),
             );
@@ -1755,7 +1783,7 @@ impl VariableStudioView {
                     .text_color(pal.text)
                     .children(["Name", "Variable type", "Value", "Description"].into_iter().enumerate().map(|(c, h)| {
                         let dragging = self.col_drag.is_some_and(|d| d.0 == c);
-                        cell_div(c)
+                        let cell = cell_div(c)
                             .bg(if active == Some(c) { pal.table_header_focus } else { pal.table_header })
                             .map(|d| crate::ui_script::mark(d, move || format!("var_header:{h}")))
                             .map(noshape_ui::column_title)
@@ -1777,7 +1805,8 @@ impl VariableStudioView {
                                         .hover(|d| d.bg(noshape_ui::column_grip(noshape_ui::role::border_control())))
                                         .on_drag(VsColDrag(c), |d, _, _, cx| cx.new(|_| d.clone())),
                                 )
-                            })
+                            });
+                        placed(c, cell.into_any_element())
                     }))
                     // The guide follows the pointer (at least 40 px); the width applies on release as an edit.
                     .on_drag_move(cx.listener(|this, e: &DragMoveEvent<VsColDrag>, _, cx| {
@@ -1843,9 +1872,12 @@ impl VariableStudioView {
                     let grid = v_flex().debug_selector(|| "vs-grid".into()).child(head).child(probe).children(rows).when(only.is_none(), |t| {
                         // The add row's other columns are one borderless cell band
                         // (live dark/dk-961: `#1c1c1c` across them).
-                        t.child(h_flex().child(gpui_kit::base::input::input_frame(add_cell.border_l_1().when(noshape_ui::floating(), |d| d.w(px(col_w(0) + 1.))).when(name_focused, |d| d.border(noshape_ui::strong_line()).border_color(noshape_ui::keyed(noshape_ui::role::accent_fill()))).map(|d| crate::ui_script::mark(d, || "var_cell:Name".into())).child(cell_input(&new_name, if name_focused { 1. } else { 0. })))).child(div().w(px(col_w(1) + col_w(2) + col_w(3))).h(px(row_h())).flex_none().bg(p().bg_senary)))
+                        t.child(h_flex().child(placed(0, gpui_kit::base::input::input_frame(add_cell.border_l_1().when(noshape_ui::floating(), |d| d.w(px(col_w(0) + 1.))).when(name_focused, |d| d.border(noshape_ui::strong_line()).border_color(noshape_ui::keyed(noshape_ui::role::accent_fill()))).map(|d| crate::ui_script::mark(d, || "var_cell:Name".into())).child(cell_input(&new_name, if name_focused { 1. } else { 0. }))).into_any_element())).child(placed(1, div().w(px(col_w(1) + col_w(2) + col_w(3))).h(px(row_h())).flex_none().bg(p().bg_senary).into_any_element())))
                     });
-                    if in_panel { noshape_ui::wide_table("vs-grid", grid) } else { grid.into_any_element() }
+                    match &wide {
+                        Some(wide) => wide.clone().table(grid),
+                        None => grid.into_any_element(),
+                    }
                 })
             });
         if self.host.is_some() {

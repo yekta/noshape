@@ -10101,17 +10101,10 @@ fn the_configurations_box_keeps_its_height_and_scrolls(cx: &mut TestAppContext) 
     assert!(!cx.update(|cx| view.read(cx).ui.cfg_box.overflows()), "all three show");
 }
 
-/// The new look's tables that are wider than their panel: as far from its right side as from its left, there their columns
-/// scroll sideways; names start where every text on the panel does.
-#[gpui::test]
-fn a_wide_table_keeps_its_room_on_both_sides_of_its_panel(cx: &mut TestAppContext) {
+/// An assembly whose named positions and whose configuration table (its input's id is returned) have a column beside Name.
+fn assembly_with_wide_tables(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<AssemblyView>, String) {
     use noshape_model::assembly::config::{ConfigTarget, param};
-    use noshape_ui_test_support::WideTable;
-    const TEST: &str = "a_wide_table_keeps_its_room_on_both_sides_of_its_panel";
-    if noshape_ui_test_support::run_in_each_theme(module_path!(), TEST, crate::theme::set_dark).is_some() {
-        return;
-    }
-    let path = pattern_document(cx, "wide-tables");
+    let path = pattern_document(cx, name);
     let (window, view) = open_assembly_with_front(cx, &path);
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
@@ -10146,6 +10139,19 @@ fn a_wide_table_keeps_its_room_on_both_sides_of_its_panel(cx: &mut TestAppContex
             list
         })
     });
+    (window, view, list)
+}
+
+/// The new look's tables that are wider than their panel: as far from its right side as from its left, there their columns
+/// scroll sideways; names start where every text on the panel does.
+#[gpui::test]
+fn a_wide_table_keeps_its_room_on_both_sides_of_its_panel(cx: &mut TestAppContext) {
+    use noshape_ui_test_support::WideTable;
+    const TEST: &str = "a_wide_table_keeps_its_room_on_both_sides_of_its_panel";
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), TEST, crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (window, view, list) = assembly_with_wide_tables(cx, "wide-tables");
     let configured: &'static str = format!("acfg-table-{list}").leak();
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
     crate::ui::set_right_panel_w(crate::ui::RIGHT_PANEL_MIN);
@@ -10164,5 +10170,63 @@ fn a_wide_table_keeps_its_room_on_both_sides_of_its_panel(cx: &mut TestAppContex
         });
         draw(&mut cx, window);
         WideTable { panel: "docked-pane", table, row, names, room: form.pad, text: form.pad + form.text_inset }.check(&mut cx, table);
+    }
+}
+
+/// In a panel too narrow for its table the cell that is typed in comes into view as in live, and Name stays at the left
+/// (live hm1231-asm-narrownp2; the configuration table's as the Part Studio's, hm1231-ps-narrowcfg).
+#[gpui::test]
+fn a_narrow_tables_cell_comes_into_view_beside_its_name(cx: &mut TestAppContext) {
+    const TEST: &str = "a_narrow_tables_cell_comes_into_view_beside_its_name";
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
+        return;
+    }
+    let (window, view, list) = assembly_with_wide_tables(cx, "narrow-tables");
+    let option = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.edit("Columns", cx, |a| {
+                let mate = a.position_drivers[0].0;
+                a.position_drivers = vec![(mate, 0), (mate, 1), (mate, 2)];
+            });
+            v.asm_configuration(cx).inputs.iter().find(|i| i.id == list).and_then(|i| match &i.kind {
+                noshape_model::configuration::ConfigInputKind::List { options, .. } => Some(options[0].id.clone()),
+                _ => None,
+            })
+        })
+    });
+    let option = option.expect("the list's first option");
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    crate::ui::set_right_panel_w(crate::ui::RIGHT_PANEL_MIN);
+    cx.simulate_resize(size(px(1200.), px(800.)));
+    let select = |cx: &mut gpui_kit::VisualTestContext, panel: super::SidePanel, col: Option<usize>| {
+        cx.update(|window, cx| {
+            view.update(cx, |v, cx| {
+                v.panel = Some(panel);
+                match (panel, col) {
+                    (super::SidePanel::Positions, Some(col)) => v.edit_np_cell(1, col, "1".into(), window, cx),
+                    (_, Some(0)) => v.frame_cfg_cell(format!("opt-{list}-{option}"), window, cx),
+                    (_, Some(col)) => v.frame_cfg_cell(format!("cv-{}-{option}", col - 1), window, cx),
+                    _ => {}
+                }
+                cx.notify();
+            })
+        });
+        draw(cx, window);
+    };
+    for (panel, head, columns, back) in [(super::SidePanel::Positions, "np-head", 3, 44.), (super::SidePanel::Configurations, "acfg-head", 1, f32::MAX)] {
+        let at = |cx: &mut gpui_kit::VisualTestContext, col: &str| cx.debug_bounds(format!("{head}-{col}").leak()).unwrap_or_else(|| panic!("{head}-{col} drawn"));
+        select(&mut cx, panel, None);
+        let (table, name, start) = (cx.debug_bounds("wide-table").unwrap(), at(&mut cx, "name"), at(&mut cx, "0"));
+        assert!(start.left() < table.right() && start.right() > table.right(), "{panel:?}: the panel cuts the first column: {start:?} in {table:?}");
+        for col in 1..=columns {
+            select(&mut cx, panel, Some(col));
+            let cell = at(&mut cx, &(col - 1).to_string());
+            assert!((cell.right() - table.right()).abs() <= px(1.5), "{panel:?}: column {col} ends with the table: {cell:?} in {table:?}");
+            assert_eq!(at(&mut cx, "name"), name, "Name stays in place");
+        }
+        let far = at(&mut cx, "0").left();
+        select(&mut cx, panel, Some(0));
+        let moved = f32::from(at(&mut cx, "0").left() - far);
+        assert!((moved - f32::from(start.left() - far).min(back)).abs() <= 1., "{panel:?}: back on Name by {moved}");
     }
 }

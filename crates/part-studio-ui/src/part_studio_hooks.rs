@@ -21,7 +21,7 @@ use std::sync::{Arc, OnceLock};
 pub type PartItems = fn(&DocModel, TabId, &[BodyId], &[String], &ConfigValues) -> Vec<ReleaseItem>;
 
 /// [`Hooks::readonly_variable_table`]: the document, the element, the studio, its index and the count.
-pub type ReadonlyVariableTable = fn(&Entity<DocModel>, TabId, &StudioRef, usize, usize, &App) -> Option<AnyElement>;
+pub type ReadonlyVariableTable = fn(&Entity<DocModel>, TabId, &StudioRef, usize, usize, &mut Window, &mut App) -> Option<AnyElement>;
 
 /// [`Hooks::variable_type_cell`]: the select's id, its options, the current one, on select.
 pub type TypeCell = fn(ElementId, Vec<String>, usize, Box<dyn Fn(usize, &mut Window, &mut App)>) -> Div;
@@ -201,8 +201,8 @@ pub fn variable_table_state(view: &AnyView, cx: &App) -> serde_json::Value {
     (hooks().variable_table_state)(view, cx)
 }
 
-pub fn readonly_variable_table(doc: &Entity<DocModel>, element: TabId, r: &StudioRef, k: usize, n: usize, cx: &App) -> Option<AnyElement> {
-    (hooks().readonly_variable_table)(doc, element, r, k, n, cx)
+pub fn readonly_variable_table(doc: &Entity<DocModel>, element: TabId, r: &StudioRef, k: usize, n: usize, window: &mut Window, cx: &mut App) -> Option<AnyElement> {
+    (hooks().readonly_variable_table)(doc, element, r, k, n, window, cx)
 }
 
 pub fn variable_panel_footer(doc: Entity<DocModel>, element: TabId, cx: &App) -> AnyElement {
@@ -288,7 +288,7 @@ pub fn register_for_tests() {
         feature_dialog_width: |_| None,
         set_feature_dialog_width: |_, _| {},
         variable_table: |_, _, _, _, cx| cx.new(|_| gpui_kit::Empty).into(),
-        readonly_variable_table: |_, _, _, _, _, _| None,
+        readonly_variable_table: |_, _, _, _, _, _, _| None,
         variable_table_state: |_, _| serde_json::Value::Null,
         variable_panel_footer: |_, _, _| div().into_any_element(),
         variable_type_cell: |_, _, _, _| div(),
