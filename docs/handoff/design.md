@@ -1,9 +1,9 @@
-# design: current state (2026-12-31 19:06 UTC)
+# design: current state (2026-12-31 19:52 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 0. Now (before anything below), 31 Dec 19:06
+## 0. Now (before anything below), 31 Dec 19:52
 The lead, 31 Dec: the switch stays off until the full run on spark is green (both parts), every line of 0b is closed or crossed out with a reason, and qa's run
 shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list is empty. Rebase agent/design-switch-new on main regularly.
 - **On main**: the dialogs' switches (e89a8b68); translated texts (3c28375b); default tolerances (cf6a2863); eight small New look fixes (f096b94c70); Feature Studio search tests (805e3e197c). Lines for users are in
@@ -12,21 +12,21 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 
 | Branch | Worktree | Head | Run | Log | Machine |
 |---|---|---|---|---|---|
-| agent/design-switchtests, on design-boxes | design-fivefix | d36be6e9d3 | design-sgj green before the rebase; `switch(Some(on), …)` mended | one/land-switchtests2.log | 87b8eb88 was taken out of the queue (it called boxes' changed function); land.sh runs again |
+| agent/design-switchtests | design-fivefix | d36be6e9d3 | green | one/land-switchtests2.log | queued to land (vibe2) |
 | agent/design-charttest, the workflow charts' language test in a process of its own | design-charttest | f4ec34b1 | design-charta green | one/land-charttest.log | queued to land (vibe2) |
-| agent/design-default, the look constant (false) | design-dialogs | 705c2bb072 | not run since the last mend | - | 814c73c5 was taken out of the queue (spawn_guard); this one stands on psui's 3ed1cca4 and is queued only when the lead says that has landed; holds the three start-ui tests base42 part 1 failed |
+| agent/design-default, the look constant (false) | design-dialogs | 0c5c5615f7 | green (ops by guard3/run2.sh) | one/land-default*.log | queued to land (vibe2); holds the three start-ui tests base42 part 1 failed |
 | agent/design-roles-next, the old colour table goes | design-rnext | 11ba924852 | design-rnxb green (the six take_player tests need tests/ui-parity, which that worktree leaves out) | one/rnx.log | lands last: rebase with one/takebase.py + one/br/swap.py, type-check again |
 | agent/design-errwords, 150 error messages, and the Callout dialog in live's German and Japanese (live2 hm1231-drw-look-deja) | design-errwords | 806061e38c | green | one/errw.log | queued to land (vibe2); holds design-words3 |
-| agent/design-calloutprops, the Callout dialog's Part and BOM table property lists as live's, each with the callout's own part (DRW-CALLOUT-PROPERTY-LISTS) (two commits), and 159 more error messages translated (103, then 56 with names and numbers in them; closes MODEL-ERRORS-ENGLISH: what is left are internal codes and the sketch solver's own messages) | design-callout | 3a4de5e474 | design-callp | one/callp.log | ymini2, starts by itself after design-errw; stands on design-errwords, queued after it. Its docs/AGENT_API.md is made by the run: copy it back from the Mac and commit. Open: live's Appearance row (live2 hm1231-drw-calloutprops) |
+| agent/design-calloutprops, the Callout dialog's Part and BOM table property lists as live's (DRW-CALLOUT-PROPERTY-LISTS), and 159 more error messages translated (closes MODEL-ERRORS-ENGLISH) | design-callout | 3a4de5e474 + two uncommitted files | green but one ops test, mended (tests/e2e.rs and docs/AGENT_API.md: fold into 1a8b6ecee9); again as design-callp2 on ymini2 | one/callp2.log | then rebase --onto the landed errwords, land |
 | agent/design-switch-new, the tests with New on | design-switch | 38edc3b184 | design-swa green 16:39 (start-ui 44, scene 797, app-core 162, Preferences 21, theme 25, ui 82, clippy 0) | one/swa.log | done; line 6 of 0b now waits for base42 part 2 only |
-| agent/design-pins, on design-default: the Part Studio's colour, size and behaviour tests and the hover matrix run in both looks | design-switch | see the branch | design-pinsa | one/pinsa.log | ymini (names in pins.tmp.names: 53 filters). Then hover_matrix on ymini in a ticket of its own, clippy (pins.tmp.sh) on ymini2 after design-callp |
+| agent/design-pins (11 commits), on design-default: the Part Studio's tests and the hover matrix run in both looks; four small New look cures from the dialogs' pictures | design-switch | f2bc7dfd27 | design-pinsb (its source is at 2b3ced3e49) | one/pinsb.log | waiting on ymini. Then hm.tmp.sh on ymini (hover_matrix and the two new tests), pins.tmp.sh (clippy) on ymini2 after callp2 |
 | base42, every UI test with New as the default | (sources d7cab1fa62) | - | done, **part 2 red** | one/b42p2/part2.log | part 1: 1228 pass, 3 fail, mended in 705c2bb072. Part 2 (Part Studio): 1381 pass, 269 fail: 196 of the hover matrix, 73 others |
 | base43, the 269 once more | the same | - | in spark's line (pid 1942463) | base43.out, one/base43/get.sh | a: all in Classic (the control); b: all in New at Classic's view size; c: 80 of them in New; d: ops' prefs |
 
 - **The 269 failures (the lead's rule)**: only a test that checks Classic's own colours or sizes stays in Classic; what a click takes or what lights up runs in New too.
   Done on design-pins: 15 colour tests, 26 size tests, the chrome, dialogs, fields, list, measure and sketch tools matrices; the hover matrix reads its colours from
   the theme (`the_matrix_in_the_other_look`). One real fault found and mended there: a feature's rename field stood 5 px out of its row in New.
-  Open: 16 behaviour tests (open.tmp.names in design-switch). pinsa's last part runs each three ways: Classic; New at Classic's view size; New at its own size. Five of
+  Open: 16 behaviour tests (open.tmp.names in design-switch). pinsb's last part runs each three ways: Classic; New at Classic's view size; New at its own size. Five of
   them are already changed so their click places follow the view. One that passes at Classic's view size only: a helper sets that size (its number is the run's VIEW line).
   One that fails at both: a ticket and a cure, or to psui (picks, panels) or skasm (sketch).
 - **The switch**: agent/design-switch-new (b568a12246), one line with its tests, on the old base; `python3 one/swnew.py <base commit>` makes it again on any base
@@ -43,8 +43,9 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
   an_open_menu_turns_with_the_look (the last two switch the look themselves). To change when both are on main: `run_in_both_looks` and `in_classic` say
   `Some(OnlyTheVariable("classic"))`.
 - **Dialogs' switches** (landed e89a8b68): Import, Workspace protection, Export, Export drawing, the DXF export, Create selection and Properties drew a tick box before its
-  name in New; now the shared switch at the row's end, a dash when the parts differ. Classic keeps its boxes. To do after the run: pictures at 200 % (the orange edited corner in Properties).
-  Preferences' pages still have boxes before the names: PREFERENCES-PAGE-SWITCHES (look).
+  name in New; now the shared switch at the row's end, a dash when the parts differ. Classic keeps its boxes. Every picture read at 200 % in light and dark; four small
+  faults mended on design-pins: the Properties item touched the line above, the edited corner touched a switch's name, Create selection's line was short, the Export
+  notes stood 8 px left of the names. Look at those four again with the next green app that holds them.
 - **Landing order**: all five fit today's main. Between them agent/design-roles-next has conflicts with design-words (4 files), design-switchtests (2) and
   design-default (3): it lands last, or is rebased with one/takebase.py + one/br/swap.py. The translated-text test runs here without a build: one/i18chk/run.sh <worktree>.
 - **Step list's other lines**: 12 (Classic's own numbers) waits until after the switch (lead, 31 Dec): Classic stays until the user or the lead says otherwise.
