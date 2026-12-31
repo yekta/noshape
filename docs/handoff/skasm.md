@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 13:45
+## State 12-31 14:00
 
 On main, for 0.4.126: skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f). 1f3a983553 (tools only: a value live's own script double-clicked is opened in the app too).
 
@@ -10,7 +10,7 @@ On main too: textbox (18f35d7c34).
 
 **SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK (P1):** the player's fault, the same as the checkbox P1: see the ticket. agent/skasm-rest fixes both; New as the default waits for it. Plays: /root/tmp/skasm/edge (six.sh, the six starts and the whole recording, with and without the mapping).
 
-**After those on ymini2:** follow (follow.txt: SKETCH-LINE-PARALLEL-TO-A-FOLLOWING-LINE, SKETCH-DROP-LEVEL-STOOD-NEAR; its first commit copies slotpx, rebase it away), rest2 (rest2.txt), pair (pair3.txt: SKETCH-OFFSET-SPLINE-PAIR-SHOWN; then replay ofsorigloop and ofssplline t1 t2).
+**After those on ymini2:** follow (follow.txt: SKETCH-LINE-PARALLEL-TO-A-FOLLOWING-LINE, SKETCH-DROP-LEVEL-STOOD-NEAR; its first commit copies slotpx, rebase it away), rest2 (rest2.txt), pair (pair3.txt, two commits: SKETCH-OFFSET-SPLINE-PAIR-SHOWN and SKETCH-SLOT-END-TILE-ORDER; then replay ofsorigloop and ofssplline t1 t2, and hm1223-feel-flange t1 in the app, Classic).
 **After those on ymini:** mface (mface.txt), remove (remove.txt), closedv (closedv.txt, agent/skasm-closedv, SKETCH-SLOT-CLOSED-WIDTH-VARIABLE: a half circle with a Vertical between its ends; 103 slot takes without (closedv0) and with (closedv1), none may be worse, slotvar t1 must match past s176).
 **Last on ymini2:** agent/skasm-filletr (two commits: SKETCH-FREE-UPRIGHT-COMES-ALONG 51609b3a55 and SKETCH-ROUNDING-RADIUS-UNSOLVED on top), round1.txt ("ROUNDDONE"): 1084 takes with (takes/round1) and without (takes/round0), none may be worse, and the public hanger's sketch snap-v2 ("new" and "old" lines). Its sketch tests and clippy also run here (roundall.txt, load under 14, target /root/target-skasm-upright). Part-studio-ui's full tests are still to run. Lands after 0.4.126; both commits together, agent/skasm-upright is then done.
 
