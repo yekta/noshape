@@ -477,7 +477,7 @@ impl AssemblyView {
     // ------------------------------------------------------------ rendering
 
     /// The 712 px Named positions pane.
-    pub(super) fn render_np_pane(&mut self, cx: &mut Context<Self>) -> AnyElement {
+    pub(super) fn render_np_pane(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let pal = p();
         let Some(asm) = self.assembly(cx).cloned() else { return div().into_any_element() };
         self.ui.np_count = asm.named_positions.len();
@@ -492,12 +492,17 @@ impl AssemblyView {
         let name_w = crate::ui::col_w(T, "name", 140.);
         let dof_key = |m: &MateId, ix: &u8| format!("{m:?}-{ix}");
         let dof_w: Vec<f32> = drivers.iter().map(|(m, ix)| crate::ui::col_w(T, &dof_key(m, ix), 140.)).collect();
+        let sub_key = |s: &InstanceId| format!("sub-{}", s.0);
+        let sub_w: Vec<f32> = subs.iter().map(|s| crate::ui::col_w(T, &sub_key(s), 140.)).collect();
+        let wide = noshape_ui::WideTable::new("np-table", window, cx);
+        let widths: Vec<f32> = [name_w].iter().chain(&dof_w).chain(&sub_w).copied().collect();
+        wide.show(self.ui.np_cell.as_ref().map(|c| (c.row.to_string(), c.col)), &widths, noshape_ui::CellInView::Edge);
         // Header: Name (spanning both levels) + mate name over DOF label.
         let mut head = h_flex().items_start().border_l_1().border_color(border).bg(head_bg).font_weight(noshape_ui::bold());
         // Live 155 (qa5 NP2): with drivers, "Name" sits in the lower row of a
         // #eaeaea cell; the mate and degree-of-freedom cells are #d7d7d7.
         let driver_bg = noshape_ui::role::border_subtle();
-        head = head.child(
+        head = head.child(wide.held(
             cell(name_w)
                 .relative()
                 .h(noshape_ui::md(34.) * if two_level { 2. } else { 1. })
@@ -505,9 +510,11 @@ impl AssemblyView {
                 .map(noshape_ui::column_title)
                 .when(two_level, |d| d.items_end().pb(noshape_ui::spaced(6.)))
                 .bg(head_bg)
+                .debug_selector(|| "np-head-name".into())
                 .child("Name")
                 .child(crate::ui::col_grip(T, "name", 140.)),
-        );
+        ));
+        let mut columns = h_flex().items_start();
         let mut i = 0;
         while i < drivers.len() {
             let m = drivers[i].0;
@@ -515,18 +522,17 @@ impl AssemblyView {
             let mname = asm.mate(m).map(|x| x.name.clone()).unwrap_or_default();
             let mut sub = h_flex();
             for (k, (m, ix)) in drivers[i..i + span].iter().enumerate() {
-                sub = sub.child(cell(dof_w[i + k]).relative().justify_center().bg(driver_bg).child(dof_label(*ix)).child(crate::ui::col_grip(T, &dof_key(m, ix), 140.)));
+                sub = sub.child(cell(dof_w[i + k]).relative().debug_selector(move || format!("np-head-{}", i + k)).justify_center().bg(driver_bg).child(dof_label(*ix)).child(crate::ui::col_grip(T, &dof_key(m, ix), 140.)));
             }
-            head = head.child(v_flex().child(cell(dof_w[i..i + span].iter().sum()).justify_center().bg(driver_bg).child(mname)).child(sub));
+            columns = columns.child(v_flex().child(cell(dof_w[i..i + span].iter().sum()).justify_center().bg(driver_bg).child(mname)).child(sub));
             i += span;
         }
         // Live 2027: a subassembly column, its instance's name over "Position".
-        let sub_key = |s: &InstanceId| format!("sub-{}", s.0);
-        let sub_w: Vec<f32> = subs.iter().map(|s| crate::ui::col_w(T, &sub_key(s), 140.)).collect();
         for (k, s) in subs.iter().enumerate() {
             let iname = asm.instance(*s).map(|x| x.name.clone()).unwrap_or_default();
-            head = head.child(v_flex().child(cell(sub_w[k]).justify_center().bg(driver_bg).child(div().truncate().child(iname))).child(cell(sub_w[k]).relative().justify_center().bg(driver_bg).child("Position").child(crate::ui::col_grip(T, &sub_key(s), 140.))));
+            columns = columns.child(v_flex().child(cell(sub_w[k]).justify_center().bg(driver_bg).child(div().truncate().child(iname))).child(cell(sub_w[k]).relative().justify_center().bg(driver_bg).child("Position").child(crate::ui::col_grip(T, &sub_key(s), 140.))));
         }
+        head = head.child(wide.passing(columns, name_w));
         let editing_cell = |row: usize, col: usize| self.ui.np_cell.as_ref().filter(|c| c.row == row && c.col == col).map(|c| c.input.clone());
         let mut rows = v_flex().border_l_1().border_color(border);
         for (r, np) in asm.named_positions.iter().enumerate() {
@@ -546,11 +552,12 @@ impl AssemblyView {
                         .into_any_element()
                 }
             };
-            let mut row = h_flex().child(name_cell);
+            let mut row = h_flex().child(wide.held(name_cell));
+            let mut values = h_flex();
             for (c, (m, ix)) in drivers.iter().enumerate() {
                 let v = np.mate_values.iter().find(|(x, _)| x == m).map(|(_, v)| v[*ix as usize]).unwrap_or(0.0);
                 let text = self.np_value_text(v, *ix, cx);
-                row = row.child(match editing_cell(r, c + 1) {
+                values = values.child(match editing_cell(r, c + 1) {
                     Some(st) => gpui_kit::base::input::input_frame(noshape_ui::cell_editor(cell(dof_w[c]), true, noshape_ui::role::accent_fill()).px(noshape_ui::spaced(1.)).child(Input::new(&st).appearance(false).text_size(noshape_ui::text_step(13.33)).pl(noshape_ui::spaced(3.))).into_any_element()).into_any_element(),
                     None => cell(dof_w[c])
                         .id(SharedString::from(format!("np-v-{r}-{c}")))
@@ -564,7 +571,7 @@ impl AssemblyView {
                 let s = *s;
                 let picked = np.sub_positions.iter().find(|(x, _)| *x == s).map(|(_, key)| self.sub_named_positions(s, cx).into_iter().find(|(k, _)| k == key).map_or_else(|| key.clone(), |(_, n)| n));
                 let required = picked.is_none();
-                row = row.child(
+                values = values.child(
                     cell(sub_w[k])
                         .id(SharedString::from(format!("np-sub-{r}-{k}")))
                         .when(required, |d| d.bg(pal.error_fill).border_1().border_color(pal.error).tooltip(crate::ui::tooltip("Position is required.")))
@@ -572,6 +579,7 @@ impl AssemblyView {
                         .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| this.open_sub_position_menu(r, s, ev.position(), window, cx))),
                 );
             }
+            row = row.child(wide.passing(values, name_w));
             let target = format!("panel_row:{name}");
             let entries = self.np_row_menu(r, name);
             rows = rows.child(div().id(SharedString::from(format!("np-row-{r}"))).map(|d| crate::ui_script::mark(d, || target)).child(row).os_context_menu(move |menu, window, cx| fill_menu(menu, entries.clone(), view.clone(), window, cx))
@@ -580,7 +588,7 @@ impl AssemblyView {
         }
         // The italic "Name" add row.
         let n = asm.named_positions.len();
-        rows = rows.child(match editing_cell(n, 0) {
+        rows = rows.child(wide.held(match editing_cell(n, 0) {
             Some(st) => gpui_kit::base::input::input_frame(noshape_ui::cell_editor(cell(name_w), true, noshape_ui::role::accent_fill()).px(noshape_ui::spaced(1.)).child(Input::new(&st).appearance(false).text_size(noshape_ui::text_step(13.33)).pl(noshape_ui::spaced(3.))).into_any_element()).into_any_element(),
             None => cell(name_w)
                 .id("np-add-row")
@@ -589,8 +597,8 @@ impl AssemblyView {
                 .child("Name")
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.edit_np_cell(n, 0, String::new(), window, cx)))
                 .into_any_element(),
-        });
-        let table = noshape_ui::wide_table("np-table", v_flex().debug_selector(|| "np-table".into()).items_start().child(head).child(rows));
+        }));
+        let table = wide.table(v_flex().debug_selector(|| "np-table".into()).items_start().child(head).child(rows));
         crate::ui::right_docked_resizable(v_flex().id("np-pane").relative())
             .w_full()
             .h_full()

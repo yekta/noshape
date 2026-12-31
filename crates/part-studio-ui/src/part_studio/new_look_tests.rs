@@ -1787,3 +1787,113 @@ fn a_transparency_alone_leaves_the_parts_own_colour(cx: &mut TestAppContext) {
     assert_eq!(stored(cx), [r, g, b, 1.]);
     assert_eq!(bytes(part_color(stored(cx))), picked, "the picked colour as shown");
 }
+
+/// In a panel too narrow for its table the selected cell comes into view as in live, and Name stays at the left (live
+/// hm1231-ps-narrowvar, hm1231-ps-narrowcfg).
+#[gpui::test]
+fn a_narrow_tables_selected_cell_comes_into_view_beside_its_name(cx: &mut TestAppContext) {
+    use crate::part_studio::config_panel::RightPanel;
+    const TEST: &str = "a_narrow_tables_selected_cell_comes_into_view_beside_its_name";
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
+        return;
+    }
+    let (window, view) = studio_with_variables(cx, "narrow-tables", &[("width", "30 mm"), ("depth", "20 mm"), ("radius", "5 mm")]);
+    let (row, variables) = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let ids: Vec<_> = v.studio(cx).unwrap().features.iter().filter(|f| f.type_id == "assignVariable").map(|f| f.id).collect();
+            let mut row = String::new();
+            v.edit_config("Configure", cx, |ps| {
+                let list = noshape_ops::config::add_input(ps, "List");
+                for id in &ids[..2] {
+                    assert!(noshape_ops::config::configure_parameter(ps, *id, "lengthValue", &list));
+                }
+                let noshape_model::configuration::ConfigInputKind::List { options, .. } = &ps.configuration.inputs[0].kind else { panic!("a list") };
+                row = format!("{list}-{}", options[0].id);
+            });
+            (row, ids)
+        })
+    });
+    let option = row.rsplit_once('-').unwrap().1.to_string();
+    let mut cx = VisualTestContext::from_window(window, cx);
+    crate::ui::set_right_panel_w(crate::ui::RIGHT_PANEL_MIN);
+    cx.simulate_resize(size(px(1200.), px(800.)));
+    let show = |cx: &mut VisualTestContext, panel: RightPanel| {
+        cx.update(|_, cx| {
+            view.update(cx, |v, cx| {
+                v.right_panel = Some(panel);
+                cx.notify();
+            })
+        });
+        draw(cx, window);
+    };
+    let at = |cx: &mut VisualTestContext, id: &str| cx.debug_bounds(id.to_string().leak()).unwrap_or_else(|| panic!("{id} drawn"));
+    let press = |cx: &mut VisualTestContext, at: Point<Pixels>| {
+        cx.simulate_click(at, Modifiers::default());
+        draw(cx, window);
+    };
+    let near = |a: Pixels, b: Pixels| (a - b).abs() <= px(1.);
+
+    show(&mut cx, RightPanel::Variables);
+    let var = |column: &str| format!("pvar-cell:pvar-{column}-{}", variables[1]);
+    let (name, kind) = (at(&mut cx, &var("name")), at(&mut cx, &var("kind")));
+    let table = at(&mut cx, "wide-table");
+    assert!(kind.right() > table.right() && kind.left() < table.right(), "the panel cuts Variable type: {kind:?} in {table:?}");
+    for column in ["kind", "value", "desc"] {
+        cx.update(|_, cx| {
+            view.update(cx, |v, cx| {
+                v.ui.pvar_cell = Some((format!("pvar-{column}-{}", variables[1]), false));
+                cx.notify();
+            })
+        });
+        draw(&mut cx, window);
+        let cell = at(&mut cx, &var(column));
+        assert!(cell.left() < table.right() && cell.right() > name.right(), "{column} in view: {cell:?} in {table:?}");
+        assert_eq!(at(&mut cx, &var("name")), name, "Name stays in place");
+        if column == "kind" {
+            assert_eq!(cell, kind, "a cell partly in view moves nothing");
+        }
+        if column == "value" {
+            assert!(near(cell.center().x, table.center().x), "Value in the middle: {cell:?} in {table:?}");
+        }
+    }
+    // Where a column lies under Name the press is Name's, and so is the row's menu.
+    let under = point(name.right() - px(20.), name.center().y);
+    press(&mut cx, under);
+    assert_eq!(cx.read(|cx| view.read(cx).ui.pvar_cell.as_ref().map(|c| c.0.clone())), Some(format!("pvar-name-{}", variables[1])));
+    cx.simulate_mouse_down(under, MouseButton::Right, Modifiers::default());
+    draw(&mut cx, window);
+    assert!(cx.update(|_, cx| crate::os_menu::is_open(cx)), "Name's row menu");
+    cx.simulate_keystrokes("escape");
+
+    show(&mut cx, RightPanel::Configurations);
+    let (name, table) = (at(&mut cx, &format!("cfgname opt-{row}")), at(&mut cx, "wide-table"));
+    let cells = ["0", "1"].map(|c| format!("cpv-cp-{c}-{option}"));
+    let first = at(&mut cx, &cells[0]);
+    assert!(first.right() > table.right(), "the panel cuts the first value: {first:?} in {table:?}");
+    let press_in = |cx: &mut VisualTestContext, id: &str| {
+        let cell = at(cx, id);
+        press(cx, point(cell.left() + px(12.), cell.center().y));
+        at(cx, id)
+    };
+    for id in &cells {
+        let cell = if at(&mut cx, id).left() + px(12.) < table.right() {
+            press_in(&mut cx, id)
+        } else {
+            cx.update(|window, cx| {
+                view.update(cx, |v, cx| {
+                    let f = cx.focus_handle();
+                    window.focus(&f, cx);
+                    v.ui.cfg_framed = Some((id.trim_start_matches("cpv-").to_string(), f));
+                    cx.notify();
+                })
+            });
+            draw(&mut cx, window);
+            at(&mut cx, id)
+        };
+        // The panel is narrower than both cells: the value's end shows, its start is under Name (live: Depth at 52).
+        assert!(cell.right() <= table.right() + px(1.) && cell.right() > table.right() - px(12.), "{id} up to the table's end: {cell:?} in {table:?}");
+        assert_eq!(at(&mut cx, &format!("cfgname opt-{row}")), name, "Name stays in place");
+    }
+    press_in(&mut cx, &format!("cfgname opt-{row}"));
+    assert_eq!(at(&mut cx, &cells[0]), first, "on Name the table is back at its start");
+}

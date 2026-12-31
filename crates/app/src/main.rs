@@ -306,7 +306,7 @@ fn register_assembly_hooks() {
         open_export_modal: part_studio::export::open_export_modal_with,
         open_propagation_dialog: part_studio::input_propagation::open_propagation_dialog,
         variable_table: |doc, studio, host, window, cx| cx.new(|cx| variable_studio::VariableStudioView::new_in_panel(doc, studio, host, window, cx)).into(),
-        readonly_variable_table: |doc, element, r, k, n, cx| variable_insert::readonly_table(doc, variable_insert::InsertTarget::Element(element), r, k, n, cx),
+        readonly_variable_table: |doc, element, r, k, n, window, cx| variable_insert::readonly_table(doc, variable_insert::InsertTarget::Element(element), r, k, n, window, cx),
         variable_panel_footer: variable_insert::panel_footer,
     });
     noshape_assembly_ui::assembly_view::decode_cached_display_early();
@@ -337,7 +337,7 @@ fn register_part_studio_hooks() {
             prefs.save();
         },
         variable_table: |doc, studio, host, window, cx| cx.new(|cx| variable_studio::VariableStudioView::new_in_panel(doc, studio, host, window, cx)).into(),
-        readonly_variable_table: |doc, element, r, k, n, cx| variable_insert::readonly_table(doc, variable_insert::InsertTarget::Element(element), r, k, n, cx),
+        readonly_variable_table: |doc, element, r, k, n, window, cx| variable_insert::readonly_table(doc, variable_insert::InsertTarget::Element(element), r, k, n, window, cx),
         variable_table_state: |view, cx| view.clone().downcast::<variable_studio::VariableStudioView>().map(|v| v.read(cx).ui_table(cx)).unwrap_or_default(),
         variable_panel_footer: variable_insert::panel_footer,
         variable_type_cell: |id, options, current, on_select| variable_studio::type_cell(id, options, current, on_select),
