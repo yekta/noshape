@@ -1158,18 +1158,27 @@ fn show_constraints_draws_each_constraint_once_and_an_arcs_row_20_px_out(cx: &mu
 }
 
 /// Live2 hm1225-slottiles2 (Show constraints on): a slot's Tangents and Offsets stand inside its caps, the row of two 30 px
-/// in from the cap's middle on a level slot, the row of five 60 px.
+/// in from the cap's middle on a level slot, the row of five 60 px. The same on a slot round an arc (hm1230-sk-flangetiles).
 #[gpui::test]
 fn a_slots_tiles_stand_inside_its_caps(cx: &mut TestAppContext) {
     RENDERING.set(true);
-    let (window, view) = sketch_with(cx, "glyph-slot-caps", Tool::Line);
-    click(cx, window, &view, (400., 300.));
-    click(cx, window, &view, (800., 300.));
+    let rows = slot_rows(cx, "glyph-slot-caps", Tool::Line, &[(400., 300.), (800., 300.)], (600., 300.));
+    assert!((rows[0].1 - 30.0).abs() <= 1.5 && (rows[1].1 - 60.0).abs() <= 1.5, "inside the caps: {rows:?}");
+    slot_rows(cx, "glyph-arc-slot-caps", Tool::Arc3, &[(300., 520.), (700., 520.), (500., 320.)], (500., 320.));
+}
+
+/// The rows of tiles on the caps of a slot round what `tool` draws: how many, how far in from the cap's middle, how far
+/// beside its axis.
+fn slot_rows(cx: &mut TestAppContext, name: &str, tool: Tool, clicks: &[(f64, f64)], on_path: (f64, f64)) -> Vec<(usize, f64, f64)> {
+    let (window, view) = sketch_with(cx, name, tool);
+    for at in clicks {
+        click(cx, window, &view, *at);
+    }
     keys(cx, window, &["escape"]);
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Slot, w, cx))).unwrap();
     draw(cx, window);
-    click(cx, window, &view, (600., 300.));
-    click(cx, window, &view, (600., 260.));
+    click(cx, window, &view, on_path);
+    click(cx, window, &view, (600., 160.));
     keys(cx, window, &["escape"]);
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.activate_tool(Tool::Select, w, cx))).unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
@@ -1203,8 +1212,9 @@ fn a_slots_tiles_stand_inside_its_caps(cx: &mut TestAppContext) {
             .collect()
     });
     rows.sort_by_key(|r| r.0);
-    assert_eq!(rows.iter().map(|r| r.0).collect::<Vec<_>>(), [2, 5], "two Tangents, and two with the three Offsets: {rows:?}");
-    assert!((rows[0].1 - 30.0).abs() <= 1.5 && (rows[1].1 - 60.0).abs() <= 1.5 && rows.iter().all(|r| r.2.abs() <= 1.5), "inside the caps: {rows:?}");
+    assert_eq!(rows.iter().map(|r| r.0).collect::<Vec<_>>(), [2, 5], "{name}: two Tangents, and two with the three Offsets: {rows:?}");
+    assert!(rows.iter().all(|r| r.1 > 15.0 && r.2.abs() <= 1.5), "{name}: inside the caps: {rows:?}");
+    rows
 }
 
 /// Live2 sc183-arc-hover-1211 (Show constraints off): a hovered arc's row sits ~39 px above the pointer where
