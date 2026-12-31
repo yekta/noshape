@@ -142,3 +142,34 @@ fn the_measure_panel_keeps_its_cards_room(cx: &mut TestAppContext) {
         }
     });
 }
+
+/// A page's setting that is on or off, on a narrow page and on one wider than its editors.
+#[derive(Default)]
+struct Page;
+
+impl Render for Page {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let editor = t().prefs.editor;
+        let setting = |line: &'static str, text: &'static str, mark: &'static str, width: f32| {
+            let row = page_check(div().id(line).flex().items_center()).debug_selector(move || line.into());
+            div().w(px(width)).child(page_setting(row, page_switch(div(), true).debug_selector(move || mark.into()), label(text)))
+        };
+        div().flex().flex_col().items_start().child(setting("narrow", "one", "narrow-mark", editor / 2.)).child(setting("wide", "two", "wide-mark", editor * 2.)).child(setting("long", "three", "long-mark", editor))
+    }
+}
+
+#[gpui::test]
+fn a_pages_switch_ends_its_line_after_the_name(cx: &mut TestAppContext) {
+    in_new::<Page>(cx, |cx, _, theme| {
+        let editor = t().prefs.editor;
+        for (line, text, mark, width) in [("narrow", "one-text", "narrow-mark", editor / 2.), ("wide", "two-text", "wide-mark", editor)] {
+            let (line, text, mark) = (place(cx, line), place(cx, text), place(cx, mark));
+            assert_eq!(line.size.width, px(width), "{theme}: the line is as wide as the page's editors at most");
+            assert_eq!(text.left(), line.left() + text_inset(), "{theme}: the name comes first");
+            let inset = px((t().size.row - t().size.xs.height) / 2.);
+            assert_eq!(line.right() - mark.right(), inset, "{theme}: the switch stands as far from the end as from the lit row's top");
+        }
+        let (text, mark) = (place(cx, "three-text"), place(cx, "long-mark"));
+        assert_eq!(mark.left() - text.right(), crate::name_gap(), "{theme}: a long name keeps as far from its switch as in a dialog");
+    });
+}

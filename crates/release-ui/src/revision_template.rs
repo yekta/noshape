@@ -284,8 +284,10 @@ impl Render for TemplateEditor {
             .text_size(noshape_ui::text_step(14.))
             .text_color(noshape_ui::role::text_primary())
             .map(noshape_ui::page_check)
-            .child(crate::preferences_window::PreferencesView::checkbox_box(self.all_caps))
-            .child("All uppercase in Drawings")
+            .map(|line| {
+                let own = crate::preferences_window::PreferencesView::checkbox_box(self.all_caps);
+                noshape_ui::page_setting(line, noshape_ui::page_switch(own, self.all_caps), "All uppercase in Drawings")
+            })
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.all_caps = !this.all_caps;
                 cx.notify();

@@ -94,7 +94,8 @@ screen never types it. Where a page already gives text and fills one start, it s
   end, and no space between the words and the switch may be dead. What lights up and what takes the click are always the same area. Classic
   keeps Onshape's. The switch isn't in line with the fields and the × above it, and that is meant (lead, 12-29): it stands as far from the lit
   row's end as from its top.
-  Every switch of a panel, dialog or box ends its row, never right after its name (user, 12-30). A value of the same setting stands before
+  Every switch of a panel, dialog, box or page ends its row, never right after its name (user, 12-30); a page's row is
+  as wide as its editors at most (`page_setting`). A value of the same setting stands before
   it (`measure_switch`, `toggle_with_field`), an icon that says something about the setting after its name.
 - **"?" and other buttons with only an icon** at a card's end are 32 px squares with a hover, their right edge in line with the fields (`help_mark`, `help_foot`). Every "?"
   opens our own user guide at its tool's section (`help_link` takes the section's name; a new tool gets a short

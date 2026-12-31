@@ -586,7 +586,7 @@ impl PreferencesView {
     }
 
     fn checkbox_named(id: &'static str, label: &'static str, on: bool, name: String) -> Stateful<Div> {
-        h_flex()
+        let line = h_flex()
             .id(id)
             .map(|d| crate::ui_script::mark(d, || format!("checkbox:{name}")))
             .h(noshape_ui::item_height(27.))
@@ -594,9 +594,8 @@ impl PreferencesView {
             .cursor_pointer()
             .text_size(noshape_ui::text_step(13.33))
             .text_color(noshape_ui::role::text_primary())
-            .map(noshape_ui::page_check)
-            .child(Self::checkbox_box(on))
-            .child(label)
+            .map(noshape_ui::page_check);
+        noshape_ui::page_setting(line, noshape_ui::page_switch(Self::checkbox_box(on), on), label)
     }
 
     /// "Save … settings": Onshape's primary button, faded until changed.

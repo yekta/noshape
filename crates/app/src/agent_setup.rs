@@ -301,9 +301,15 @@ fn show(setup: Rc<RefCell<Setup>>, env: Env, window: &mut Window, cx: &mut App) 
                 .gap(noshape_ui::between(8.))
                 .when(toggles, |d| d.cursor_pointer())
                 .map(|d| if toggles { noshape_ui::page_check(d) } else { noshape_ui::page_check_off(d) })
-                .child(div().when(!toggles, |d| d.opacity(noshape_ui::faded(0.5))).child(os::checkbox_box(shown_on)))
-                .child(div().flex_none().font_weight(noshape_ui::semibold()).child(r.label.clone()))
-                .child(div().min_w_0().text_color(if r.check == Check::Failed { noshape_ui::role::form_error() } else { noshape_ui::role::text_secondary() }).child(r.status.clone()))
+                .map(|line| {
+                    let mark = div().when(!toggles, |d| d.opacity(noshape_ui::faded(0.5))).child(noshape_ui::page_switch(os::checkbox_box(shown_on), shown_on));
+                    let name = h_flex()
+                        .min_w_0()
+                        .gap(noshape_ui::between(8.))
+                        .child(div().flex_none().font_weight(noshape_ui::semibold()).child(r.label.clone()))
+                        .child(div().min_w_0().text_color(if r.check == Check::Failed { noshape_ui::role::form_error() } else { noshape_ui::role::text_secondary() }).child(r.status.clone()));
+                    noshape_ui::page_setting(line, mark, name).max_w_full()
+                })
                 .on_click(move |_, window, _| {
                     if let Some(r) = setup.borrow_mut().rows.get_mut(i).filter(|_| toggles) {
                         r.on = !r.on;
