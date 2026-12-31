@@ -4,14 +4,20 @@ use noshape_theme::{Own, own, own_themes};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
-#[derive(Clone, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(from = "String", into = "String")]
 pub enum Look {
-    #[default]
     Classic,
     New,
     /// A theme of the user's own: its file's name in [`themes_folder`].
     Own(String),
+}
+
+/// The look until the user picks one.
+impl Default for Look {
+    fn default() -> Look {
+        if noshape_theme::NEW_BY_DEFAULT { Look::New } else { Look::Classic }
+    }
 }
 
 impl From<String> for Look {
@@ -20,7 +26,7 @@ impl From<String> for Look {
             "classic" => Look::Classic,
             "new" => Look::New,
             file if file.ends_with(".toml") => Look::Own(saved),
-            _ => Look::Classic,
+            _ => Look::default(),
         }
     }
 }
@@ -79,11 +85,12 @@ pub fn shade(mode: Option<Shade>, dark_mode: bool) -> Shade {
     mode.unwrap_or(if dark_mode { Shade::Dark } else { Shade::Light })
 }
 
-/// `NOSHAPE_THEME=light|dark` shows the new look whatever is saved: whether it asks for dark.
-pub fn asked_by_env() -> Option<bool> {
+/// `NOSHAPE_THEME=light|dark|classic` decides the look whatever is saved: which one, and whether it is dark.
+pub fn asked_by_env() -> Option<(Look, bool)> {
     match std::env::var("NOSHAPE_THEME").ok()?.as_str() {
-        "light" => Some(false),
-        "dark" => Some(true),
+        "light" => Some((Look::New, false)),
+        "dark" => Some((Look::New, true)),
+        "classic" => Some((Look::Classic, false)),
         _ => None,
     }
 }
@@ -106,8 +113,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_saved_look_reads_back_and_an_unknown_one_is_classic() {
-        for (saved, look) in [("classic", Look::Classic), ("new", Look::New), ("mine.toml", Look::Own("mine.toml".into())), ("newer", Look::Classic)] {
+    fn a_saved_look_reads_back_and_an_unknown_one_is_the_default() {
+        for (saved, look) in [("classic", Look::Classic), ("new", Look::New), ("mine.toml", Look::Own("mine.toml".into())), ("newer", Look::default())] {
             assert_eq!(Look::from(saved.to_string()), look);
         }
         assert_eq!(String::from(Look::Own("mine.toml".into())), "mine.toml");
