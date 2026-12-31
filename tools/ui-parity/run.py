@@ -605,6 +605,24 @@ def steps_as_live(steps, live):
     return out
 
 
+def start_config(data, live):
+    """The app's config files a scenario starts with: its own `config_files`, and Show constraints as its take (`live`, a
+    file) found it. Unticked where live's was ticked, ours clicks it, and the way back from the dialog wakes the part's
+    edges it crosses (hs442-presel-line-dim-toolbar s15: a line PERPENDICULAR to one, live's HORIZONTAL)."""
+    files = dict(data.get("config_files") or {})
+    try:
+        steps = json.loads(Path(live).read_text())["steps"] if live else []
+    except (OSError, ValueError, KeyError):
+        steps = []
+    for s in steps:
+        on = (s.get("do") or {}).get("on")
+        if isinstance(on, dict) and on.get("checkbox") == "Show constraints":
+            if isinstance(s.get("checked_before"), bool):
+                files["sketch-options.json"] = {"show_constraints": s["checked_before"], **files.get("sketch-options.json", {})}
+            break
+    return files
+
+
 def run_one(app, scenario, out, display, timeout, height=None, live=None):
     global PLAYING
     # `--all` plays takes without a recording too, at the runner's own pace and places.
@@ -648,10 +666,10 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
         Path(config, "feature_settings.json").write_text(json.dumps(remembered_settings(seed)))
         env["NOSHAPE_UI_REMEMBERED"] = "1"
     # Other choices live's account remembers, as the app's own config files (README "config_files").
-    for name, content in (json.loads(Path(scenario).read_text()).get("config_files") or {}).items():
+    data = json.loads(Path(scenario).read_text())
+    for name, content in start_config(data, live).items():
         Path(config, name).write_text(json.dumps(content))
     script = scenario
-    data = json.loads(Path(scenario).read_text())
     steps = steps_as_live(data.get("steps") or [], live) if live else None
     if steps:
         script = Path(config, Path(scenario).name)
