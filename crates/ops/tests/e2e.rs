@@ -6039,14 +6039,27 @@ fn a_drawing_of_a_configuration_shows_its_geometry() {
     };
     let create = |ctx: &mut Ctx, config: Value| call(ctx, "drawing_create", json!({ "source": "Part Studio 1", "template": "ISO A3", "suggested_views": true, "configuration": config }))["drawing"].clone();
     let (first, second) = (create(&mut ctx, json!({})), create(&mut ctx, json!({ "Size": "Large" })));
+    // The Front view's width on the sheet, mm.
+    let wide = |ctx: &mut Ctx, drawing: &Value| {
+        let g = call(ctx, "drawing_get", json!({ "drawing": drawing, "edges": false }));
+        let b = g["views"].as_array().unwrap().iter().find(|v| v["kind"] == "base").unwrap()["bounds"].clone();
+        num(&b["max"][0]) - num(&b["min"][0])
+    };
     let ((default, at, view, _), (large, ..)) = (base(&mut ctx, &first), base(&mut ctx, &second));
     assert!((default - 0.25).abs() < 0.03 && (large - 0.5).abs() < 0.03, "default {default}, Large {large}");
     // Sheets panel › reference › Change configuration... (live dm batch 2): the views change in place, each storing
-    // every input of the reference; the model stays where it was on the sheet (live2 hm1228-drw-varviews).
+    // every input of the reference. The first time the view keeps its centre, from then on the model its place (live2
+    // hm1231-drw-cen-fresh).
     call(&mut ctx, "drawing_change_configuration", json!({ "drawing": first, "view": view, "configuration": { "Size": "Large" } }));
     let (changed, at2, _, config) = base(&mut ctx, &first);
     assert!((changed - 0.5).abs() < 0.03, "Large: {changed}");
-    assert!((at[0] - at2[0]).abs() < 0.01 && (at[1] - at2[1]).abs() < 0.01, "kept in place: {at:?} -> {at2:?}");
+    let (high, across) = (wide(&mut ctx, &first) * (changed - default), at[0]);
+    assert!((at[1] - at2[1] - high / 2.0).abs() < 0.01 && (across - at2[0]).abs() < 0.01, "its centre kept: {at:?} -> {at2:?}, {high} higher");
+    for size in ["Default", "Large"] {
+        call(&mut ctx, "drawing_change_configuration", json!({ "drawing": first, "view": view, "configuration": { "Size": size } }));
+        let at = base(&mut ctx, &first).1;
+        assert!((at[0] - at2[0]).abs() < 0.01 && (at[1] - at2[1]).abs() < 0.01, "{size}, the model kept in place: {at2:?} -> {at:?}");
+    }
     assert_eq!(config.as_object().map(|o| o.len()), Some(2), "Size and Boss: {config}");
 }
 

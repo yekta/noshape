@@ -3943,6 +3943,51 @@ fn a_changed_configuration_keeps_the_model_in_place_in_one_undo_step(cx: &mut Te
     assert_eq!(views(cx), lite, "Redo");
 }
 
+/// Live hm1231-drw-cen-fresh: a Part Studio's view keeps its centre the first time its configuration changes; from then
+/// on the model keeps its place. Undo brings back each step's own centre, Update leaves it.
+#[gpui::test]
+fn a_part_studio_views_first_change_of_configuration_keeps_its_centre(cx: &mut TestAppContext) {
+    SETUP.set(Some(|ctx, dw| {
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
+        call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
+        call(ctx, "config_configure", json!({ "tab": "Part Studio 1", "feature": "Extrude 1", "param": "depth", "input": "Size" }));
+        call(ctx, "config_set_value", json!({ "tab": "Part Studio 1", "feature": "Extrude 1", "param": "depth", "configuration": "Large", "value": "30 mm" }));
+        call(ctx, "drawing_update", json!({ "drawing": dw }));
+    }));
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "config-centre");
+    geometry_in(cx, window, &editor);
+    let (studio, part, base, scale) = cx.update(|cx| {
+        let e = editor.read(cx);
+        let s = e.current_sheet();
+        let (v, tab, part) = s.views.iter().find_map(|v| if let noshape_model::drawing::ViewKind::Base { source, part, .. } = &v.kind { Some((v, *source, part.clone())) } else { None }).expect("a base view");
+        (tab, part, v.id, noshape_model::drawing::views::view_scale(s, v.id))
+    });
+    // The Front view's centre on the sheet, mm up from its first place.
+    let height = |cx: &mut TestAppContext| cx.update(|cx| editor.read(cx).current_sheet().view(base).expect("the view").position[1]);
+    let start = height(cx);
+    let up = |cx: &mut TestAppContext| ((height(cx) - start) * 1000.0).round() / 1000.0;
+    let shift = (10.0 * scale * 1000.0).round() / 1000.0;
+    let mut seen = Vec::new();
+    for size in ["Large", "Default", "Large"] {
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_change_config(studio, part.clone(), None, w, cx))).unwrap();
+        draw(cx, window);
+        pick(cx, window, "change-config-dd-0", size);
+        press(cx, window, "change-config-ok");
+        geometry_in(cx, window, &editor);
+        seen.push(up(cx));
+    }
+    assert_eq!(seen, [0.0, -shift, 0.0], "the block grows upwards by 20 mm, its foot in place from the first change on");
+    let undone = [0; 3].map(|_| {
+        cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
+        cx.run_until_parked();
+        geometry_in(cx, window, &editor);
+        up(cx)
+    });
+    assert_eq!(undone, [-shift, 0.0, 0.0]);
+    assert!(cx.update(|cx| editor.read(cx).current_sheet().view(base).is_some_and(|v| !v.config_changed)), "as before the first change");
+}
+
 /// Live2 hm1228-drw-cfgasm2: the reference row of a configured assembly has Change configuration..., its panel the
 /// document, its workspace, the assembly and its inputs; ✓ shows the choice in the reference's views. A part of another
 /// document's version has it too, with that document's inputs.
