@@ -1454,6 +1454,11 @@ pub fn edit_standard_description(spec: &noshape_model::assembly::standard::Stand
     format!("Edit standard content : {}", spec.part_name())
 }
 
+/// The same for content of the user's own library.
+pub fn edit_own_standard_description(name: &str) -> String {
+    format!("Edit standard content : {name}")
+}
+
 /// Edit standard content instance: the instances take the new size /
 /// length (mates stay: face names do not depend on the size).
 pub fn edit_standard(a: &mut Assembly, ids: &[InstanceId], spec: &noshape_model::assembly::standard::StandardSpec) {

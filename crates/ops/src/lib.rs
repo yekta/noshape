@@ -30,6 +30,7 @@ pub mod history_filter;
 pub mod docedit;
 pub mod error;
 pub mod export;
+pub mod standard_library;
 pub mod urdf;
 pub mod forms_library;
 pub mod images_library;

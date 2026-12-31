@@ -150,7 +150,7 @@ pub fn ops() -> Vec<Op> {
             group: "documents",
             verb: "set_library",
             summary: "Set a folder as one of your libraries (Documents › a folder's Set library ▸)",
-            description: "The folder becomes the user's library of that kind: My frame profiles library, My sheet metal forms, My default tolerances, My images or My standard content (one folder each; setting another replaces it). `clear` unsets the kind (the set folder's Unset my library). Every library needs a document in the folder or its subfolders (\"Folder \"…\" is empty.\"); My images a versioned image in each document; My sheet metal forms checks every Part Studio of every document at its latest version (a length configuration variable \"thickness\", a solid marked positive or negative by a Form Tag): one that fails stops the whole library, with live's \"Failed to update the library\" problems; My frame profiles library lists every Part Studio, unchecked. `update` builds the set one again from the documents' latest versions (‹Type› library ▸ Update my library); `up_to_date` says nothing changed since (\"Your … library is already up to date.\"). The reply lists every library set (and the forms or frame profiles library built, as documents_forms_library / documents_frames_library list it).",
+            description: "The folder becomes the user's library of that kind: My frame profiles library, My sheet metal forms, My default tolerances, My images or My standard content (one folder each; setting another replaces it). `clear` unsets the kind (the set folder's Unset my library). Every library needs a document in the folder or its subfolders (\"Folder \"…\" is empty.\"); My images a versioned image in each document; My sheet metal forms checks every Part Studio of every document at its latest version (a length configuration variable \"thickness\", a solid marked positive or negative by a Form Tag): one that fails stops the whole library, with live's \"Failed to update the library\" problems; My frame profiles library lists every Part Studio, unchecked; My standard content needs exactly one part tagged Standard content in every Part Studio. `update` builds the set one again from the documents' latest versions (‹Type› library ▸ Update my library); `up_to_date` says nothing changed since (\"Your … library is already up to date.\"). The reply lists every library set (and the forms or frame profiles library built, as documents_forms_library / documents_frames_library list it).",
             fields: vec![
                 req("library", json!({ "type": "string", "enum": crate::prefs::LIBRARIES.iter().map(|(k, _)| *k).collect::<Vec<_>>() }), "Which library (its key; the menu's row also works)."),
                 opt("folder", s(), "The folder's path (required unless `clear` or `update`)."),
@@ -190,6 +190,16 @@ pub fn ops() -> Vec<Op> {
             mutates: false,
             destructive: false,
             run: images_library,
+        },
+        Op {
+            group: "documents",
+            verb: "standard_library",
+            summary: "List your standard content library (an assembly's Insert › Standard content › Custom standard content)",
+            description: "The folder set as My standard content (documents_set_library), as it was when set or last updated: the library's name (\"‹your name› standard content\") and its Types, the folder's top-level documents and subfolders by name, each with its standard content: the Part Studios with a part tagged Standard content. Insert one with assembly_insert, giving its `document`, `version`, `source` and `part` (and a `configuration`). `search` lists only what the Insert dialog's search finds (name, folder, document or a configuration option). `standard_library` is null when none is set.",
+            fields: vec![opt("search", json!({ "type": "string" }), "Search by name, folder, or configuration.")],
+            mutates: false,
+            destructive: false,
+            run: standard_library,
         },
         Op {
             group: "documents",
@@ -568,8 +578,8 @@ fn set_library(_ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         }
         let failed = |p: Vec<String>| OpError::invalid(format!("Failed to update the library\n\n{}", p.join("\n\n")));
         // My sheet metal forms: every Part Studio must be a form, or the library isn't made (live 2497); My frame
-        // profiles library: every Part Studio, unchecked (live 2530); the others need a document (images a versioned
-        // image, live 2508).
+        // profiles library: every Part Studio, unchecked (live 2530); My standard content: every Part Studio with one
+        // tagged part; the others need a document (images a versioned image, live 2508).
         use crate::forms_library::Kind;
         let kind = [Kind::Forms, Kind::Frames].into_iter().find(|k| k.key() == key);
         if let Some(kind) = kind {
@@ -581,6 +591,10 @@ fn set_library(_ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             }
             crate::forms_library::save(kind, &lib).map_err(|e| OpError::new("io", format!("saving the library: {e}")))?;
             forms = Some((kind, lib));
+        } else if key == crate::standard_library::KEY {
+            let lib = crate::standard_library::build(&folder).map_err(failed)?;
+            up_to_date = crate::standard_library::load().is_some_and(|l| l.same_as(&lib));
+            crate::standard_library::save(&lib).map_err(|e| OpError::new("io", format!("saving the library: {e}")))?;
         } else {
             crate::forms_library::check_folder(key, &folder).map_err(failed)?;
         }
@@ -620,6 +634,17 @@ fn images_library(_ctx: &mut Ctx, _a: &Args) -> Result<OpOutput, OpError> {
     let Some(lib) = crate::images_library::load() else { return Ok(json!({ "images_library": null }).into()) };
     let types: Vec<serde_json::Value> = lib.types.iter().map(|t| json!({ "name": t.name, "images": t.images.iter().map(|i| json!({ "name": i.name, "value": i.value })).collect::<Vec<_>>() })).collect();
     Ok(json!({ "images_library": { "name": crate::images_library::title(), "folder": lib.folder, "types": types } }).into())
+}
+
+fn standard_library(_ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
+    let Some(lib) = crate::standard_library::load() else { return Ok(json!({ "standard_library": null }).into()) };
+    let search = a.opt_str("search")?.unwrap_or_default();
+    let item = |c: &crate::standard_library::StandardItem| {
+        json!({ "name": c.name, "place": c.place, "document": c.document, "version": c.version, "source": crate::derived::ExternalRef::parse(&c.key).map(|r| r.tab), "part": crate::refs::body_id(&c.part),
+            "configuration": c.configuration.inputs.iter().map(|i| json!({ "id": i.id, "name": i.name })).collect::<Vec<_>>() })
+    };
+    let types: Vec<serde_json::Value> = lib.types.iter().map(|t| (t, t.content.iter().filter(|c| c.matches(search)).map(item).collect::<Vec<_>>())).filter(|(_, c)| !c.is_empty()).map(|(t, content)| json!({ "name": t.name, "content": content })).collect();
+    Ok(json!({ "standard_library": { "name": crate::standard_library::title(), "folder": lib.folder, "types": types } }).into())
 }
 
 fn frames_library(_ctx: &mut Ctx, _a: &Args) -> Result<OpOutput, OpError> {

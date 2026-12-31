@@ -146,7 +146,7 @@ pub fn build(kind: Kind, folder: &Path) -> Result<FormsLibrary, Vec<String>> {
                 forms.push(LibraryForm { tab: tab.id.to_string(), name: tab.name.clone(), configuration: ps.configuration.clone(), sketch });
                 continue;
             }
-            let fail = |why: &str| format!("Element \"{}\" in document \"{}\" at its latest version \"{version}\" failed validation: \"{why}\". Fix and create a new version.", tab.name, info.name);
+            let fail = |why: &str| failed_validation(&tab.name, &info.name, &version, why);
             let thickness = ps.configuration.inputs.iter().any(|i| i.id == "thickness" && matches!(i.kind, ConfigInputKind::Variable { kind: VariableKind::Length, .. }));
             if !thickness {
                 problems.push(fail("The Part Studio must be driven by a length configuration variable with FeatureScript ID \"thickness\""));
@@ -164,6 +164,11 @@ pub fn build(kind: Kind, folder: &Path) -> Result<FormsLibrary, Vec<String>> {
     }
     let version = load(kind).filter(|l| l.folder == folder).map_or(1, |l| l.version + 1);
     Ok(FormsLibrary { folder: folder.to_path_buf(), version, documents })
+}
+
+/// Live 2497: a Part Studio that can't be in the library.
+pub(crate) fn failed_validation(tab: &str, document: &str, version: &str, why: &str) -> String {
+    format!("Element \"{tab}\" in document \"{document}\" at its latest version \"{version}\" failed validation: \"{why}\". Fix and create a new version.")
 }
 
 /// Live 2508: a library folder with no document.
@@ -219,6 +224,30 @@ impl FormsLibrary {
 /// Saves a built library as the user's.
 pub fn save(kind: Kind, lib: &FormsLibrary) -> std::io::Result<()> {
     std::fs::write(path(kind), serde_json::to_vec_pretty(lib).unwrap_or_default())
+}
+
+/// A library's Types: the folder's top-level documents and subfolders, by name, each with what `read` finds in its
+/// documents. Types with nothing are left out.
+pub(crate) fn types<T>(folder: &Path, read: impl Fn(&Path) -> Option<(String, Vec<T>)>) -> Vec<(String, Vec<T>)> {
+    let mut entries: Vec<PathBuf> = std::fs::read_dir(folder).map(|rd| rd.flatten().map(|e| e.path()).collect()).unwrap_or_default();
+    entries.sort();
+    let mut types = Vec::new();
+    for p in entries {
+        let name = p.file_name().unwrap_or_default().to_string_lossy().to_string();
+        if name.starts_with('.') {
+            continue;
+        }
+        if p.is_dir() {
+            let mut docs = Vec::new();
+            collect(&p, &mut Vec::new(), &mut docs);
+            types.push((name, docs.iter().filter_map(|(_, d)| read(d)).flat_map(|(_, items)| items).collect()));
+        } else if p.extension().is_some_and(|e| e == "noshape") {
+            types.extend(read(&p));
+        }
+    }
+    types.retain(|(_, items)| !items.is_empty());
+    types.sort_by_cached_key(|(name, _)| name.to_lowercase());
+    types
 }
 
 /// The `.noshape` documents under `dir`, with the folders between, by name.

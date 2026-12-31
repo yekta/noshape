@@ -438,13 +438,18 @@ struct ConfigRow {
 
 /// Generate, under a configured row's inputs: grey until something typed there waits for it.
 pub(super) fn generate_button(id: SharedString, on: bool) -> Stateful<Div> {
+    input_button(id, "Generate", 80., on)
+}
+
+/// A button under a configuration's inputs, off until they change something.
+pub(super) fn input_button(id: SharedString, label: &'static str, width: f32, on: bool) -> Stateful<Div> {
     let name = id.clone();
     div()
         .id(id)
         .debug_selector(move || name.to_string())
         // Live: a white button.
         .bg(noshape_ui::role::surface_panel())
-        .w(noshape_ui::text_width(80.))
+        .w(noshape_ui::text_width(width))
         .h(noshape_ui::item_height(28.))
         .flex()
         .items_center()
@@ -456,8 +461,8 @@ pub(super) fn generate_button(id: SharedString, on: bool) -> Stateful<Div> {
         .text_size(noshape_ui::text_step(13.33))
         .text_color(if on { noshape_ui::role::text_primary() } else { noshape_ui::role::text_faint() })
         .when(on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::state_hover()))))
-        .child("Generate")
-        .map(|d| crate::ui_script::mark(d, || "button:Generate".into()))
+        .child(label)
+        .map(|d| crate::ui_script::mark(d, move || format!("button:{label}")))
 }
 
 /// The bar of a dialog's type filters.
@@ -3751,6 +3756,10 @@ impl AssemblyView {
             self.edit_standard_instance(top, cx);
             return;
         }
+        if self.own_standard_content(&inst.source).is_some() {
+            self.edit_own_standard(top, cx);
+            return;
+        }
         let (inputs, values) = self.source_configuration(&inst.source, cx);
         let other = inst.source.external_key().and_then(|key| {
             let r = crate::derived::ExternalRef::parse(key)?;
@@ -5517,7 +5526,7 @@ impl OtherDoc {
     }
 }
 
-fn slot_of(key: &str) -> TabId {
+pub(super) fn slot_of(key: &str) -> TabId {
     use std::hash::{Hash, Hasher};
     let mut h = std::collections::hash_map::DefaultHasher::new();
     key.hash(&mut h);
@@ -6428,29 +6437,43 @@ impl AssemblyView {
     }
 
     pub(super) fn insert_external(&mut self, key: String, only: Option<BodyId>, config: ConfigValues, studio_name: String, cx: &mut Context<Self>) {
+        self.insert_external_then(key, only, config, studio_name, |this, ids, cx| this.start_placing(ids, cx), cx);
+    }
+
+    /// [`Self::insert_external`], with what becomes of the new instances.
+    pub(super) fn insert_external_then(
+        &mut self,
+        key: String,
+        only: Option<BodyId>,
+        config: ConfigValues,
+        studio_name: String,
+        then: impl FnOnce(&mut Self, Vec<InstanceId>, &mut Context<Self>) + 'static,
+        cx: &mut Context<Self>,
+    ) {
         if self.pick_replacement(InstanceSource::External { key: key.clone(), body: only.clone(), config: config.clone() }, studio_name.clone(), cx) {
             return;
         }
         let evaluator = self.evaluator.clone();
         let rigid = self.insert_rigid && only.is_none();
-        let (k2, c2) = (key.clone(), config.clone());
+        let (k2, c2, wanted) = (key.clone(), config.clone(), only.clone());
         cx.spawn(async move |this, cx| {
             let parts: Vec<(BodyId, String)> = cx
                 .background_spawn(async move {
                     evaluator
                         .lock()
                         .external_studio(&k2, &c2)
-                        .map(|(_, r)| r.display.bodies.iter().filter(|b| matches!(b.kind, BodyKind::Solid | BodyKind::Surface)).map(|b| (b.id.clone(), b.name.clone())).collect())
+                        .map(|(_, r)| r.display.bodies.iter().filter(|b| wanted.as_ref().map_or(matches!(b.kind, BodyKind::Solid | BodyKind::Surface), |w| *w == b.id)).map(|b| (b.id.clone(), b.name.clone())).collect())
                         .unwrap_or_default()
                 })
                 .await;
             let _ = this.update(cx, |this: &mut Self, cx| {
                 if parts.is_empty() {
-                    this.message = Some((true, "The other document's Part Studio has no parts (or could not be read).".into()));
+                    let gone = only.as_ref().map(|_| format!("The part isn't in {studio_name}'s configuration (or could not be read)."));
+                    this.message = Some((true, gone.unwrap_or_else(|| "The other document's Part Studio has no parts (or could not be read).".into())));
                     cx.notify();
                     return;
                 }
-                let items: Vec<(Option<BodyId>, String)> = if rigid { vec![(None, studio_name.clone())] } else { parts.into_iter().filter(|(b, _)| only.as_ref().is_none_or(|o| o == b)).map(|(b, n)| (Some(b), n)).collect() };
+                let items: Vec<(Option<BodyId>, String)> = if rigid { vec![(None, studio_name.clone())] } else { parts.into_iter().map(|(b, n)| (Some(b), n)).collect() };
                 this.gather_picked(cx);
                 let ids = this.edit_insert(&format!("Insert : {studio_name} (other document)"), cx, |a| {
                     let mut ids = Vec::new();
@@ -6463,7 +6486,7 @@ impl AssemblyView {
                     ids
                 });
                 if let Some(ids) = ids {
-                    this.start_placing(ids, cx);
+                    then(this, ids, cx);
                 }
             });
         })

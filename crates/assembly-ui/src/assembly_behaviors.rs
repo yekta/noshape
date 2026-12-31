@@ -1911,8 +1911,9 @@ impl AssemblyView {
             }
             m.push(MenuEntry::Sub { label: "Lock/follow position to…".into(), children });
         }
-        if matches!(inst.source, InstanceSource::Standard { .. }) {
-            m.push(icon_item("Edit standard content instance…", "standard-content", move |t, _, cx| t.edit_standard_instance(top, cx)));
+        let own = self.own_standard_content(&inst.source).is_some();
+        if own || matches!(inst.source, InstanceSource::Standard { .. }) {
+            m.push(icon_item("Edit standard content instance…", "standard-content", move |t, _, cx| if own { t.edit_own_standard(top, cx) } else { t.edit_standard_instance(top, cx) }));
             // Live asm-standard-content-edit-instance: both selections follow it.
             if !multi {
                 m.push(item("Select instances with same configuration", move |t, _, cx| t.select_same_configuration(top, false, cx)));
@@ -1921,7 +1922,7 @@ impl AssemblyView {
         }
         // Change configuration…: only for a configured Part Studio or assembly, another document's too (live2
         // hm1227-asm-insert-otherdoc-config).
-        if !multi && !matches!(inst.source, InstanceSource::MirroredPart { .. } | InstanceSource::Sketch { .. }) && !self.source_configuration(&inst.source, cx).0.is_empty() {
+        if !multi && !own && !matches!(inst.source, InstanceSource::MirroredPart { .. } | InstanceSource::Sketch { .. }) && !self.source_configuration(&inst.source, cx).0.is_empty() {
             // Live (assembly/1381): the blue configuration-table icon.
             m.push(icon_item("Change configuration…", "configuration-table", move |t, w, cx| t.open_config(top, w, cx)));
             // Live qa5 CA2: both selections follow Change configuration…, only for one part (hm1227-asm-rigid-more: neither a
@@ -4993,7 +4994,7 @@ impl AssemblyView {
     fn insert_other_configured(&self, slot: TabId) -> Option<&super::panels::OtherConfigured> {
         // (Change configuration's own row, of another document's instance.)
         let changing = self.config_panel.as_ref().and_then(|s| s.other.as_ref()).map(|o| &o.configured);
-        changing.into_iter().chain(self.ui.insert_other_doc.iter().flat_map(|d| &d.configured)).find(|c| c.slot == slot)
+        changing.into_iter().chain(self.ui.insert_other_doc.iter().flat_map(|d| &d.configured)).chain(self.ui.std.custom.all_configured()).find(|c| c.slot == slot)
     }
 
     /// The configuration inputs of a configured Part Studio or assembly.
@@ -5248,6 +5249,9 @@ impl AssemblyView {
             }
         }
         let shown: Vec<_> = inputs.iter().zip(&shown).filter(|(_, v)| v.visible).map(|(i, _)| i).collect();
+        if self.ui.std.custom.holds(studio, self.ui.insert_source == 2) {
+            return Some(col.into_any_element());
+        }
         Some(col.children(self.insert_generate(studio, &shown, cx)).into_any_element())
     }
 }

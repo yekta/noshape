@@ -6710,6 +6710,141 @@ fn another_documents_part_studio_comes_in_the_configuration_picked(cx: &mut Test
     cx.update(|cx| assert!(!view.read(cx).ui.insert_config.contains_key(&tab), "the current document's own choice is untouched"));
 }
 
+/// Custom standard content (live hm1231-asm-mystd, -mystd5): a search finds the user's own content by a configuration
+/// option, a click on the hit picks it, Generate preview makes it ready, and Insert brings its tagged part in at the
+/// Origin, in the configuration picked. Insert opened again starts anew; the instance's menu edits its configuration.
+#[gpui::test]
+fn custom_standard_content_is_found_configured_and_inserted(cx: &mut TestAppContext) {
+    let src = two_parts_document(cx, "std-custom-src", |ctx| {
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "list", "name": "Size" }));
+        call(ctx, "config_add_option", json!({ "tab": "Part Studio 1", "input": "Size", "name": "Large" }));
+        let part = call(ctx, "query_parts", json!({ "tab": "Part Studio 1" }))["parts"][1]["id"].clone();
+        call(ctx, "feature_add", json!({ "tab": "Part Studio 1", "type": "tag", "params": { "tagPurpose": "STANDARD_CONTENT", "standardContentPart": [part] } }));
+        call(ctx, "history_create_version", json!({ "name": "V1" }));
+    });
+    let mut library = noshape_ops::standard_library::build(src.parent().unwrap()).expect("one tagged part");
+    let block = library.types[0].content[0].clone();
+    std::fs::copy(&src, src.with_file_name("washer.noshape")).unwrap();
+    let key = block.key.replace("asm.noshape", "washer.noshape");
+    let washer = noshape_ops::standard_library::StandardItem { name: "Washer".into(), key, configuration: Default::default(), ..block.clone() };
+    library.types[0].content.insert(0, washer);
+    let path = two_parts_document(cx, "std-custom", |_| {});
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.ui.insert_memory = Some(noshape_ops::prefs::InsertMemory::default());
+            v.toggle_insert(w, cx);
+            v.ui.insert_source = 2;
+            v.ui.std.custom.on = Some(true);
+            v.ui.std.custom.take(Some(library.clone()));
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let at = |cx: &mut TestAppContext, what: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(what).map(|b| b.center());
+    let click = |cx: &mut TestAppContext, what: &'static str| {
+        let to = at(cx, what).unwrap_or_else(|| panic!("{what} shows"));
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(to, gpui_kit::Modifiers::default());
+        cx.run_until_parked();
+        draw(cx, window);
+    };
+    let picked = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.std.custom.configured.as_ref().map(|c| (c.name.clone(), c.slot, c.inputs.clone())).unwrap());
+    assert_eq!(picked(cx).0, "Washer", "the library's first content");
+    click(cx, "std-custom-search");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("large");
+    draw(cx, window);
+    assert!(at(cx, "std-custom-hit Washer").is_none(), "it has no Large");
+    click(cx, "std-custom-hit Part Studio 1");
+    assert!(at(cx, "std-custom-hit Part Studio 1").is_none(), "the hits close");
+    click(cx, "std-custom-search");
+    click(cx, "std-custom-hit Part Studio 1");
+    let (name, slot, inputs) = picked(cx);
+    assert_eq!((name.as_str(), inputs.len()), ("Part Studio 1", 1));
+    let noshape_model::configuration::ConfigInputKind::List { options, .. } = &inputs[0].kind else { panic!("Size is a list") };
+    let large = noshape_model::configuration::ConfigValues([(inputs[0].id.clone(), options[1].id.clone())].into());
+    let before = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            assert!(v.ui.insert_cfg_selects.contains_key(&(slot, inputs[0].id.clone())), "Size shows");
+            v.ui.insert_config.insert(slot, large.clone());
+            cx.notify();
+            v.assembly(cx).unwrap().instances.len()
+        })
+    });
+    draw(cx, window);
+    let instances = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.clone());
+    click(cx, "std-custom-insert");
+    assert_eq!(instances(cx).len(), before, "Insert waits for the preview");
+    click(cx, "std-custom-preview");
+    click(cx, "std-custom-insert");
+    let new = instances(cx)[before..].to_vec();
+    let [noshape_model::assembly::InstanceSource::External { key, body: Some(body), config }] = &new.iter().map(|i| i.source.clone()).collect::<Vec<_>>()[..] else { panic!("{new:?}") };
+    assert_eq!((key, body, config), (&block.key, &block.part, &large));
+    let id = new[0].id;
+    cx.update(|cx| {
+        let v = view.read(cx);
+        assert!(v.placing.is_none() && v.insert_open, "it stays where it came in, and Insert open");
+        assert_eq!(v.selected, [id]);
+    });
+    assert_eq!(new[0].placement, Default::default(), "at the Origin");
+
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.toggle_insert(w, cx);
+            v.toggle_insert(w, cx);
+            v.ui.insert_source = 2;
+            v.ui.std.custom.on = Some(true);
+            v.ui.std.custom.take(Some(library));
+            assert!(v.insert_open);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    assert_eq!(picked(cx).0, "Washer", "opened again, on the first content");
+    click(cx, "std-custom-insert");
+    assert_eq!(instances(cx).len(), before + 2, "content without a configuration needs no preview");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_insert(w, cx))).unwrap();
+
+    let labels = cx.update(|cx| {
+        let entries = view.read(cx).instance_menu(id, false, cx);
+        entries.iter().filter_map(|e| if let super::behaviors::MenuEntry::Item { label, .. } = e { Some(label.clone()) } else { None }).collect::<Vec<_>>()
+    });
+    assert!(labels.iter().any(|l| l == "Edit standard content instance…"), "{labels:?}");
+    assert!(!labels.iter().any(|l| l == "Change configuration…"), "{labels:?}");
+    let edit = |cx: &mut TestAppContext| {
+        cx.update(|cx| view.update(cx, |v, cx| v.edit_own_standard(id, cx)));
+        draw(cx, window);
+        cx.update(|cx| {
+            let v = view.read(cx);
+            assert_eq!(v.own_standard_edit_text(cx).unwrap().last().unwrap(), "Update");
+            v.ui.std.custom.all_configured().next().unwrap().slot
+        })
+    };
+    let config = |cx: &mut TestAppContext| match &instances(cx).iter().find(|i| i.id == id).unwrap().source {
+        noshape_model::assembly::InstanceSource::External { config, .. } => config.clone(),
+        other => panic!("{other:?}"),
+    };
+    let editing = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.std.custom.editing.is_some());
+    let slot = edit(cx);
+    click(cx, "std-update");
+    assert!(editing(cx) && config(cx) == large, "nothing to update yet");
+    let small = noshape_model::configuration::ConfigValues([(inputs[0].id.clone(), options[0].id.clone())].into());
+    let choose = |cx: &mut TestAppContext| {
+        cx.update(|cx| view.update(cx, |v, cx| {
+            v.ui.insert_config.insert(slot, small.clone());
+            cx.notify();
+        }));
+        draw(cx, window);
+    };
+    choose(cx);
+    cx.update(|cx| view.update(cx, |v, _| v.std_edit_closed()));
+    assert_eq!(config(cx), large, "closed without Update, it stays as it was");
+    edit(cx);
+    choose(cx);
+    click(cx, "std-update");
+    assert!(!editing(cx));
+    assert_eq!(config(cx), small);
+}
+
 /// The same for another document's configured Assembly: its inputs under its row in the Assemblies tab, inserted with the
 /// values picked there (here "Lite", without its second part), in the default ones before.
 #[gpui::test]

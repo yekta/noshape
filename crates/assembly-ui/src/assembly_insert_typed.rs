@@ -87,6 +87,11 @@ impl AssemblyView {
         ConfigValues(inputs.map(|i| (i.id.clone(), i.field.text(cx))).collect())
     }
 
+    /// Whether what is typed for `studio` waits for its Generate, and whether all of it is a value.
+    pub(super) fn insert_typed_state(&self, studio: TabId, cx: &App) -> (bool, bool) {
+        self.ui.insert_typed.get(&studio).map_or((false, true), |t| (t.pending, t.inputs.iter().all(|i| i.field.valid(cx))))
+    }
+
     /// The field of `inp`, made when it first shows, holding `value`.
     pub(super) fn insert_field(&mut self, studio: TabId, inp: &ConfigInput, value: &str, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let made = self.ui.insert_typed.get(&studio).is_some_and(|t| t.inputs.iter().any(|i| i.id == inp.id));
@@ -151,7 +156,7 @@ impl AssemblyView {
         if !shown.iter().any(|i| crate::config_field::is_typed(i)) {
             return None;
         }
-        let on = self.ui.insert_typed.get(&studio).is_some_and(|t| t.pending && t.inputs.iter().all(|i| i.field.valid(cx)));
+        let on = self.insert_typed_state(studio, cx) == (true, true);
         let button = generate_button(SharedString::from(format!("ins-generate-{studio}")), on);
         let button = button.when(on, |d| d.on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.generate_insert(studio, window, cx))));
         Some(div().py(noshape_ui::spaced(4.)).child(button).into_any_element())

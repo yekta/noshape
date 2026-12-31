@@ -228,6 +228,8 @@ pub use props::StaleContexts;
 
 #[path = "assembly_standard.rs"]
 mod standard_content;
+#[path = "assembly_standard_custom.rs"]
+mod standard_custom;
 #[path = "assembly_thumbs.rs"]
 mod thumbs;
 #[path = "assembly_insert_typed.rs"]
@@ -2426,14 +2428,7 @@ impl AssemblyView {
         // (origins aligned) and doesn't follow the cursor (live, help); it
         // is selected (amber, its row too; live qa5 1.4).
         if self.assembly(cx).is_some_and(|a| noshape_ops::assembly::inserted_into_empty(a, &ids)) {
-            if !self.insert_open {
-                self.end_insert_step(cx);
-            }
-            self.ui.inserted_selection = ids.clone();
-            self.select_only(ids);
-            self.selected_mate = None;
-            self.refresh_scene(false, cx);
-            cx.notify();
+            self.leave_inserted(ids, cx);
             return;
         }
         // Everything picked since the last click follows, the last picked's box centre under the pointer.
@@ -2442,6 +2437,18 @@ impl AssemblyView {
         self.ui.place_anchor = ids.clone();
         // Only the last picked is selected while they hang there (live hm1227-asm-insert-esc1 s7).
         self.select_only(ids);
+    }
+
+    /// Freshly inserted instances stay where they came in, selected.
+    pub(super) fn leave_inserted(&mut self, ids: Vec<InstanceId>, cx: &mut Context<Self>) {
+        if !self.insert_open {
+            self.end_insert_step(cx);
+        }
+        self.ui.inserted_selection = ids.clone();
+        self.select_only(ids);
+        self.selected_mate = None;
+        self.refresh_scene(false, cx);
+        cx.notify();
     }
 
     /// Instances following the cursor until a click; a paste places them under the pointer at once, into an empty
@@ -7008,7 +7015,7 @@ impl AssemblyView {
         };
         let mut body = v_flex().id("insert-body").size_full().overflow_y_scroll();
         if source == 2 {
-            let (content, buttons) = self.render_standard_content(false, cx);
+            let (content, buttons) = if self.std_custom_on() { self.render_custom_content(window, cx) } else { self.render_standard_content(false, cx) };
             body = body.child(div().pt(noshape_ui::spaced(1.)).child(content));
             if let Some(buttons) = buttons {
                 return v_flex().size_full().child(body.flex_1().min_h_0()).child(buttons).into_any_element();
@@ -7643,7 +7650,7 @@ impl AssemblyView {
     /// Not cached: they hold the fields being typed in. Drawn by the
     /// workspace in front of this view (`front_host`): over the view cube
     /// (`under`), under the docked panes and menus (`overlay`).
-    fn render_left_layer(&mut self, window: &Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    fn render_left_layer(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let mut out = Vec::new();
         // Left column: insert panel / mate dialog / relation dialog / animation.
         // Live (dom dialog-assembly-insert, dialog-mate-*, dialog-animate): the
@@ -7655,7 +7662,7 @@ impl AssemblyView {
             any_left = true;
         }
         if self.ui.std.editing.is_some() {
-            left = left.child(self.render_standard_edit_panel(cx));
+            left = left.child(self.render_standard_edit_panel(window, cx));
             any_left = true;
         }
         // A connector opened from the mate dialog's chip docks to its right
@@ -8561,8 +8568,7 @@ impl AssemblyView {
             cx.notify();
         } else if self.ui.std.editing.is_some() {
             // Edit standard content closes as its ✕ (live asm-standard-content-edit-instance).
-            self.ui.std.editing = None;
-            self.ui.std.props_edit = None;
+            self.std_edit_closed();
             cx.notify();
         } else if self.insert_open && self.placing.as_ref().is_some_and(|p| !p.is_empty()) {
             // Live (feel mates insert_dialog): an instance on the pointer goes alone, the dialog stays.

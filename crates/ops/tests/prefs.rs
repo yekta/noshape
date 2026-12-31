@@ -118,6 +118,7 @@ fn graphics_preferences_toolbar_and_shortcuts_read_set_and_kept() {
     forms_library(&mut ctx, &dir);
     frames_library(&mut ctx, &dir);
     images_library(&mut ctx, &dir);
+    standard_library(&mut ctx, &dir);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -367,4 +368,69 @@ fn images_library(ctx: &mut Ctx, dir: &std::path::Path) {
     assert_eq!(e.param.as_deref(), Some("image"), "{e:?}");
     call(ctx, "documents_set_library", json!({ "library": "images", "clear": true })).unwrap();
     assert_eq!(call(ctx, "documents_images_library", json!({})).unwrap()["images_library"], Value::Null);
+}
+
+/// A document with one Part Studio, "Spacer block": a 10 × 10 mm block, 5 mm high (30 mm in its "Large" Size), tagged
+/// Standard content when `tagged`; versioned "V1".
+fn standard_document(path: &std::path::Path, tagged: bool) {
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() })).unwrap();
+    call(&mut ctx, "tab_rename", json!({ "tab": "Part Studio 1", "name": "Spacer block" })).unwrap();
+    let sk = call(&mut ctx, "sketch_create", json!({ "plane": "plane:top" })).unwrap()["sketch"].as_str().unwrap().to_string();
+    call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, 0], [10, 10]] })).unwrap();
+    let region = call(&mut ctx, "sketch_get", json!({ "sketch": sk })).unwrap()["regions"][0]["id"].as_str().unwrap().to_string();
+    let block = call(&mut ctx, "feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "5 mm" } })).unwrap()["feature"].clone();
+    call(&mut ctx, "config_add_input", json!({ "kind": "list", "name": "Size" })).unwrap();
+    call(&mut ctx, "config_add_option", json!({ "input": "Size", "name": "Large" })).unwrap();
+    call(&mut ctx, "config_configure", json!({ "feature": block, "param": "depth", "input": "Size" })).unwrap();
+    call(&mut ctx, "config_set_value", json!({ "feature": block, "param": "depth", "configuration": "Large", "value": "30 mm" })).unwrap();
+    if tagged {
+        let part = call(&mut ctx, "query_parts", json!({})).unwrap()["parts"][0]["id"].clone();
+        call(&mut ctx, "feature_add", json!({ "type": "tag", "params": { "tagPurpose": "STANDARD_CONTENT", "standardContentPart": [part] } })).unwrap();
+    }
+    call(&mut ctx, "history_create_version", json!({ "name": "V1" })).unwrap();
+}
+
+/// My standard content (live hm1231-asm-mystd): its Types are the folder's documents and subfolders, their content the
+/// Part Studios with a tagged part; a search finds one by a configuration option; an assembly inserts it; a Part
+/// Studio without a tagged part stops the library.
+fn standard_library(ctx: &mut Ctx, dir: &std::path::Path) {
+    let folder = dir.join("live std lib");
+    std::fs::create_dir_all(folder.join("sub folder")).unwrap();
+    standard_document(&folder.join("std parts.noshape"), true);
+    standard_document(&folder.join("sub folder").join("more parts.noshape"), false);
+    let set = json!({ "library": "standard_content", "folder": folder.to_str().unwrap() });
+    let e = call(ctx, "documents_set_library", set.clone()).unwrap_err();
+    assert_eq!(e.message, "Failed to update the library\n\nElement \"Spacer block\" in document \"more parts\" at its latest version \"V1\" failed validation: \"There should be exactly one solid body or composite part marked as standard content, found 0\". Fix and create a new version.");
+    assert_eq!(call(ctx, "documents_standard_library", json!({})).unwrap()["standard_library"], Value::Null);
+    std::fs::remove_file(folder.join("sub folder").join("more parts.noshape")).unwrap();
+    assert_eq!(call(ctx, "documents_set_library", set).unwrap()["up_to_date"], false);
+    // What is added to the folder later is listed once the library is updated.
+    standard_document(&folder.join("sub folder").join("large parts.noshape"), true);
+    let names = |lib: &Value| -> Vec<String> { lib["types"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap().to_string()).collect() };
+    let lib = call(ctx, "documents_standard_library", json!({})).unwrap()["standard_library"].clone();
+    assert_eq!((lib["name"].clone(), names(&lib)), (json!(format!("{} standard content", noshape_store::local_user_name())), vec!["std parts".to_string()]), "{lib}");
+    let update = json!({ "library": "standard_content", "update": true });
+    assert_eq!(call(ctx, "documents_set_library", update.clone()).unwrap()["up_to_date"], false);
+    assert_eq!(call(ctx, "documents_set_library", update).unwrap()["up_to_date"], true);
+    let found = |ctx: &mut Ctx, search: &str| names(&call(ctx, "documents_standard_library", json!({ "search": search })).unwrap()["standard_library"]);
+    assert_eq!(found(ctx, ""), ["std parts", "sub folder"]);
+    assert_eq!(found(ctx, "spacer LARGE"), ["std parts", "sub folder"], "an option of Size");
+    assert_eq!(found(ctx, "live std lib"), ["std parts"], "its folder");
+    assert!(found(ctx, "washer").is_empty());
+
+    let item = lib["types"][0]["content"][0].clone();
+    assert_eq!((&item["name"], &item["place"]), (&json!("Spacer block"), &json!("live std lib - std parts")), "{item}");
+    let mut user = Ctx::new();
+    call(&mut user, "document_create", json!({ "path": dir.join("uses standard.noshape").to_str().unwrap() })).unwrap();
+    let mut insert = json!({ "configuration": { "Size": "Large" } });
+    for k in ["document", "version", "source", "part"] {
+        insert[k] = item[k].clone();
+    }
+    let i = call(&mut user, "assembly_insert", insert).unwrap()["instance"].clone();
+    let top = call(&mut user, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, 1] })).unwrap();
+    let z = top["faces"][0]["centroid"][2].as_f64().unwrap();
+    assert!((z - 30.).abs() < 1e-6, "the large one is 30 mm high: {top}");
+    call(ctx, "documents_set_library", json!({ "library": "standard_content", "clear": true })).unwrap();
+    assert_eq!(call(ctx, "documents_standard_library", json!({})).unwrap()["standard_library"], Value::Null);
 }

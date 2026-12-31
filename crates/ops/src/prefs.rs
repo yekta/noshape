@@ -499,6 +499,9 @@ pub struct StdMemory {
     /// "standard/category/class/component" → its last spec.
     #[serde(default)]
     pub specs: std::collections::BTreeMap<String, noshape_model::assembly::standard::StandardSpec>,
+    /// Custom standard content (the user's own library) was shown last.
+    #[serde(default)]
+    pub custom: bool,
 }
 
 impl StdMemory {

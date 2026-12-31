@@ -1059,7 +1059,9 @@ impl AssemblyView {
         }
         // Edit standard content (live asm-standard-content-edit-instance): the Standard content tab's rows, with
         // Update.
-        if self.ui.std.editing.is_some()
+        if let Some(text) = self.own_standard_edit_text(cx) {
+            out.push(panel("Edit standard content", text));
+        } else if self.ui.std.editing.is_some()
             && let Some(spec) = &self.ui.std.spec
         {
             let mut text = super::standard_content::standard_panel_text(spec);

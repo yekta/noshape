@@ -1,5 +1,6 @@
 //! Standard content (child module of `assembly_view`): the Insert dialog's
-//! Standard content tab (live assembly/70, 900–902): Standard › Category ›
+//! Standard content tab (live assembly/70, 900–902), with the app's own content
+//! (the user's: assembly_standard_custom.rs): Standard › Category ›
 //! Class › Component, then the component's parameters (Size with auto-size,
 //! Head slot, Length, Thread length, Material, Finish) in two scroll groups,
 //! Part number (edit pencil) and Description, a line drawing of the
@@ -13,7 +14,7 @@ use noshape_model::assembly::standard::{self, Shape, StandardSpec};
 use noshape_ops::prefs::StdMemory;
 
 /// The remembered picks, one for every assembly tab (loaded once; saved in the background on each change).
-fn std_memory() -> std::sync::MutexGuard<'static, StdMemory> {
+pub(super) fn std_memory() -> std::sync::MutexGuard<'static, StdMemory> {
     static MEMORY: std::sync::OnceLock<std::sync::Mutex<StdMemory>> = std::sync::OnceLock::new();
     MEMORY.get_or_init(|| std::sync::Mutex::new(StdMemory::load())).lock().unwrap_or_else(|e| e.into_inner())
 }
@@ -61,6 +62,8 @@ pub struct StdUi {
     /// Its last committed text when the server rejected it (live keeps the
     /// bad text in the box; the part keeps the last good length).
     pub length_text: Option<String>,
+    /// Custom standard content: the user's own library.
+    pub custom: super::standard_custom::CustomContent,
 }
 
 use noshape_ops::assembly::Stack;
@@ -173,6 +176,7 @@ impl AssemblyView {
     /// fastens into and what enables the stack buttons (live: a selection
     /// made while the panel is open doesn't).
     pub(super) fn std_take_selection(&mut self, cx: &App) {
+        self.std_reopen_custom();
         let units = self.units(cx);
         let mut picks = Vec::new();
         for (path, reference) in self.ui.entity_sel.clone() {
@@ -313,6 +317,7 @@ impl AssemblyView {
 
     /// Instance menu: Edit standard content instance… (Size and Length).
     pub(super) fn edit_standard_instance(&mut self, top: InstanceId, cx: &mut Context<Self>) {
+        self.ui.std.custom.editing = None;
         let Some(spec) = self.assembly(cx).and_then(|a| a.instance(top)).and_then(|i| i.source.standard().cloned()) else { return };
         // The selection when it holds the instance (same component only).
         let mut ids = vec![top];
@@ -327,6 +332,13 @@ impl AssemblyView {
         cx.notify();
     }
 
+    /// Edit standard content is gone, by its Update, ✕ or Escape.
+    pub(super) fn std_edit_closed(&mut self) {
+        self.ui.std.editing = None;
+        self.ui.std.props_edit = None;
+        self.ui.std.custom.editing = None;
+    }
+
     /// Update: the edited instances take the new size / length (mates stay:
     /// face names do not depend on the size).
     fn std_update(&mut self, cx: &mut Context<Self>) {
@@ -337,6 +349,17 @@ impl AssemblyView {
 
     /// Live's select: white, a 1 px `#d7d7d7` underline, 5 px in, a caret at the right.
     fn std_select(id: impl Into<SharedString>, w: f32, current: String, options: Vec<String>, disabled: bool, on_pick: impl Fn(&mut AssemblyView, &str, &mut Context<AssemblyView>) + 'static, cx: &mut Context<Self>) -> AnyElement {
+        let on = options.iter().position(|o| *o == current);
+        let names = options.clone();
+        Self::std_select_of(id, w, (current, on), options, disabled, move |this, i, cx| on_pick(this, &names[i], cx), cx)
+    }
+
+    /// The same, by place: two entries may have the same name.
+    pub(super) fn std_select_at(id: impl Into<SharedString>, w: f32, on: usize, options: Vec<String>, disabled: bool, on_pick: impl Fn(&mut AssemblyView, usize, &mut Context<AssemblyView>) + 'static, cx: &mut Context<Self>) -> AnyElement {
+        Self::std_select_of(id, w, (options.get(on).cloned().unwrap_or_default(), Some(on)), options, disabled, on_pick, cx)
+    }
+
+    fn std_select_of(id: impl Into<SharedString>, w: f32, (current, on): (String, Option<usize>), options: Vec<String>, disabled: bool, on_pick: impl Fn(&mut AssemblyView, usize, &mut Context<AssemblyView>) + 'static, cx: &mut Context<Self>) -> AnyElement {
         let id: SharedString = id.into();
         let on_pick = std::rc::Rc::new(on_pick);
         let ink = if disabled { noshape_ui::role::text_faint() } else { noshape_ui::role::text_primary() };
@@ -371,11 +394,10 @@ impl AssemblyView {
         field
             .cursor_pointer()
             .os_dropdown_menu(SharedString::from(format!("{id}-dd")), true, move |mut menu, _, _| {
-                for o in &options {
+                for (i, o) in options.iter().enumerate() {
                     let v = view.clone();
-                    let o2 = o.clone();
                     let pick = on_pick.clone();
-                    menu = menu.item(crate::os_menu::OsMenuItem::new(o.clone()).checked(*o == current).on_click(move |_, _, cx| v.update(cx, |this, cx| pick(this, &o2, cx))));
+                    menu = menu.item(crate::os_menu::OsMenuItem::new(o.clone()).checked(on == Some(i)).on_click(move |_, _, cx| v.update(cx, |this, cx| pick(this, i, cx))));
                 }
                 menu
             })
@@ -448,6 +470,40 @@ impl AssemblyView {
         cx.notify();
     }
 
+    /// Live: rows of 12 px #333 labels in a 90 px column, 7 px in.
+    pub(super) fn std_row(name: &str, h: f32, field: AnyElement) -> AnyElement {
+        let mark = format!("field:{name}");
+        // The new look's row grows with a name of two lines, half a gap over and under it.
+        let row = noshape_ui::setting_row_of(h_flex(), h).when(noshape_ui::floating(), |r| r.py(px(noshape_ui::row_gap(0.) / 2.)));
+        row.flex_none().px(px(noshape_ui::side_room(7.))).child(div().ml(noshape_ui::text_inset()).mr(noshape_ui::name_gap()).w(noshape_ui::length::label_sm()).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(name.to_string())).child(crate::ui_script::mark(div().when(noshape_ui::floating(), |d| d.flex_1().min_w_0()).child(field), move || mark)).into_any_element()
+    }
+
+    /// The new look's buttons stay in sight under what scrolls.
+    pub(super) fn std_foot(buttons: Div) -> AnyElement {
+        noshape_ui::settings_foot(buttons.debug_selector(|| "main-button standard content".into()).relative().flex_none().justify_center().pt(px(noshape_ui::row_gap(0.))).pb(px(noshape_ui::row_gap(0.)))).into_any_element()
+    }
+
+    /// A white button standing alone under the tab (Update, the custom content's Insert).
+    pub(super) fn std_button(id: &'static str, label: &'static str) -> Stateful<Div> {
+        div()
+            .id(id)
+            .debug_selector(move || id.into())
+            .h(noshape_ui::item_height(34.))
+            .px(noshape_ui::spaced(12.))
+            .flex()
+            .items_center()
+            .bg(noshape_ui::role::surface_panel())
+            .border_1()
+            .border_color(noshape_ui::role::border_control())
+            .rounded(noshape_ui::corner(5.25))
+            .text_size(noshape_ui::text_step(14.))
+            .text_color(noshape_ui::role::text_primary())
+            .cursor_pointer()
+            .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_well())))
+            .map(noshape_ui::pane_button)
+            .child(label)
+    }
+
     /// The Standard content tab body (also the Edit standard content dialog,
     /// where the Standard › Component pickers are greyed), and what stands under it while it scrolls: in the new look its buttons.
     pub(super) fn render_standard_content(&mut self, editing: bool, cx: &mut Context<Self>) -> (AnyElement, Option<AnyElement>) {
@@ -457,13 +513,7 @@ impl AssemblyView {
         let locked = props_edit.is_some();
         let props = std_props(&spec);
         let newer = noshape_ui::floating();
-        // Live: rows of 12 px #333 labels in a 90 px column, 7 px in.
-        let row = |name: &str, h: f32, field: AnyElement| {
-            let mark = format!("field:{name}");
-            h_flex().h(px(noshape_ui::setting_row(h))).flex_none().px(px(noshape_ui::side_room(7.))).child(div().ml(noshape_ui::text_inset()).mr(noshape_ui::name_gap()).w(noshape_ui::length::label_sm()).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(name.to_string())).child(crate::ui_script::mark(div().when(newer, |d| d.flex_1().min_w_0()).child(field), move || mark)).into_any_element()
-        };
-        // The new look's buttons stay in sight under what scrolls.
-        let foot = |buttons: Div| noshape_ui::settings_foot(buttons.debug_selector(|| "main-button standard content".into()).relative().flex_none().justify_center().pt(px(noshape_ui::row_gap(0.))).pb(px(noshape_ui::row_gap(0.)))).into_any_element();
+        let (row, foot) = (Self::std_row, Self::std_foot);
         // The new look's rows have their own room, its lines half a gap to both sides.
         let room = |own: f32| if newer { px(0.) } else { noshape_ui::spaced(own) };
         let beside = px(noshape_ui::side_room(0.));
@@ -485,7 +535,8 @@ impl AssemblyView {
         // Live: 106 px of rows in the 105 px group, so it scrolls a little
         // and shows its scrollbar.
         hierarchy = hierarchy.child(div().h(room(4.)).flex_none());
-        let mut body = v_flex().when(newer && !editing, |d| d.pt(px(noshape_ui::t().space.xs))).child(Self::std_scrolled(div().relative().child(hierarchy), "std-hier-sb", &self.ui.std.hier_scroll, rows_high(105., 4.), cx)).child(rule());
+        let source = (!editing).then(|| self.std_source_row(locked, cx));
+        let mut body = v_flex().when(newer && !editing, |d| d.pt(px(noshape_ui::t().space.xs))).children(source).child(Self::std_scrolled(div().relative().child(hierarchy), "std-hier-sb", &self.ui.std.hier_scroll, rows_high(105., 4.), cx)).child(rule());
         let Some(c) = standard::component(&spec) else { return (body.into_any_element(), None) };
         // Group 2 (114 px, scrolls): the component's parameters, 146 px selects.
         let mut params: Vec<AnyElement> = Vec::new();
@@ -639,22 +690,7 @@ impl AssemblyView {
         }
         let action = if editing {
             // Live 807: one white [Update] button under the preview.
-            div()
-                .id("std-update")
-                .h(noshape_ui::item_height(34.))
-                .px(noshape_ui::spaced(12.))
-                .flex()
-                .items_center()
-                .bg(noshape_ui::role::surface_panel())
-                .border_1()
-                .border_color(noshape_ui::role::border_control())
-                .rounded(noshape_ui::corner(5.25))
-                .text_size(noshape_ui::text_step(14.))
-                .text_color(noshape_ui::role::text_primary())
-                .cursor_pointer()
-                .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_well())))
-                .map(noshape_ui::pane_button)
-                .child("Update")
+            Self::std_button("std-update", "Update")
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_update(cx)))
                 .into_any_element()
         } else {
@@ -769,17 +805,16 @@ impl AssemblyView {
 
     /// Edit standard content (live 807): 300 px, ✓ ✕, the tab's layout
     /// with the hierarchy locked and [Update]; the help ? at the bottom.
-    pub(super) fn render_standard_edit_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
+    pub(super) fn render_standard_edit_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let close = |this: &mut Self, cx: &mut Context<Self>| {
-            this.ui.std.editing = None;
-            this.ui.std.props_edit = None;
+            this.std_edit_closed();
             cx.notify();
         };
         let head = noshape_ui::form_header()
             .child(noshape_ui::form_title(div()).child("Edit standard content"))
             .child(div().id("std-edit-ok").map(|d| noshape_ui::accept_box(d, false, false)).cursor_pointer().child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_update(cx))))
             .child(div().id("std-edit-close").map(|d| noshape_ui::cancel_box(d, true)).cursor_pointer().child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| close(this, cx))));
-        let (content, buttons) = self.render_standard_content(true, cx);
+        let (content, buttons) = self.render_custom_edit(window, cx).unwrap_or_else(|| self.render_standard_content(true, cx));
         v_flex()
             .id("std-edit-panel")
             .when(noshape_ui::floating(), |d| d.min_h_0())
