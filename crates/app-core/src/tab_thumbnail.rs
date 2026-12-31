@@ -138,9 +138,9 @@ pub fn drawing_thumbnail(doc: &noshape_model::Document, versions: &std::collecti
     for f in &g.fills {
         fill(&f.points, &mut pm);
     }
-    for t in &g.texts {
+    for t in g.texts.iter().flat_map(|t| font::text_pieces(t, None)) {
         if font::fill_supported(&t.text) {
-            let (pts, idx) = font::text_fill(t);
+            let (pts, idx) = font::text_fill(&t);
             for tri in idx.chunks(3).filter(|c| c.len() == 3) {
                 fill(&[pts[tri[0] as usize], pts[tri[1] as usize], pts[tri[2] as usize]], &mut pm);
             }
