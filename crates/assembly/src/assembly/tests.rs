@@ -8,7 +8,7 @@ use super::*;
 use crate::configuration::ConfigValues;
 use crate::document::{Document, DocumentSettings, TabContent, TabId};
 use crate::params::ParamValue;
-use crate::partstudio::PartStudio;
+use crate::partstudio::{PartProperties, PartStudio};
 use crate::reference::{BodyId, DatumPlane, Inference, Reference};
 use crate::regen::{RegenOptions, Regenerator};
 use crate::sketch_feature::SketchData;
@@ -4547,6 +4547,52 @@ fn bom_mass_sums_what_a_subassembly_holds() {
         a.properties.mass_override = Some(0.1);
     }
     assert_eq!(masses(&f.doc, BomType::Structured), ["21.6 g", "100 g", "18.496 g", "143.2 g"]);
+}
+
+/// Live hm1231-asm-bomexcl, -bomexcl2: a part excluded from all BOMs, or suppressed from this one, keeps its row's mass
+/// and is left out of the top row's.
+#[test]
+fn bom_top_row_leaves_out_the_mass_of_excluded_parts() {
+    use super::bom::{self, BomColumn, BomSettings, BomType};
+    let mut f = doc_with(vec![block_studio(), pin_studio()]);
+    let mut ev = AssemblyEvaluator::new();
+    let (block, _) = body_of(&mut ev, &f.doc, f.studios[0]);
+    let (pin, _) = body_of(&mut ev, &f.doc, f.studios[1]);
+    let top = Assembly {
+        instances: vec![
+            part_instance(1, "Block <1>", f.studios[0], block.clone(), DVec3::ZERO, true),
+            part_instance(2, "Pin <1>", f.studios[1], pin.clone(), DVec3::new(0.1, 0.0, 0.0), true),
+        ],
+        ..Default::default()
+    };
+    let top_tab = f.doc.add_tab("Assembly 1", TabContent::Assembly(Box::new(top.clone())));
+    let res = ev.evaluate(&f.doc, &top, &SolveOptions::default(), None);
+    let studios = f.studios.clone();
+    let part = |doc: &mut Document, i: usize, set: &dyn Fn(&mut PartProperties)| {
+        let Some(TabContent::PartStudio(ps)) = doc.tab_mut(studios[i]).map(|t| &mut t.content) else { panic!("no Part Studio") };
+        set(ps.part_properties.entry([&block, &pin][i].clone()).or_default());
+    };
+    for i in 0..2 {
+        part(&mut f.doc, i, &|p| (p.material, p.density) = (Some("Steel".into()), Some(7850.0)));
+    }
+    let suppress = |doc: &mut Document, on: bool| {
+        let Some(TabContent::Assembly(a)) = doc.tab_mut(top_tab).map(|t| &mut t.content) else { panic!("an assembly") };
+        a.bom.suppress(&[InstanceId(2)], on);
+    };
+    f.doc.settings.units.other[2].0 = 1;
+    let rows = |doc: &Document| -> Vec<(String, String)> {
+        let s = BomSettings { columns: vec![BomColumn::Name, BomColumn::Mass], show_top_level: true, show_excluded: true, bom_type: BomType::Structured, ..Default::default() };
+        bom::lines(doc, top_tab, &res, &s).iter().map(|l| (l.item.clone().unwrap(), bom::cell(doc, &res, l, BomColumn::Mass).text())).collect()
+    };
+    let want = |pin: &str, sum: &str| [("1", "62.8 g"), (pin, "18.496 g"), ("Assembly 1", sum)].map(|(a, b)| (a.to_string(), b.to_string()));
+    assert_eq!(rows(&f.doc), want("2", "81.296 g"));
+    part(&mut f.doc, 1, &|p| p.meta.exclude_from_bom = true);
+    assert_eq!(rows(&f.doc), want("--", "62.8 g"));
+    part(&mut f.doc, 1, &|p| p.meta.exclude_from_bom = false);
+    suppress(&mut f.doc, true);
+    assert_eq!(rows(&f.doc), want("--*", "62.8 g"));
+    suppress(&mut f.doc, false);
+    assert_eq!(rows(&f.doc), want("2", "81.296 g"));
 }
 
 #[test]

@@ -505,10 +505,11 @@ fn mass_text(doc: &Document, line: &BomLine) -> String {
 
 type Bodies<'a> = std::collections::HashMap<(&'a [super::InstanceId], &'a BodyId), &'a super::eval::PartOccurrence>;
 
-/// Gives each of `uses` its mass and returns their sum: Some(None) where one of them has none (live hm1227-bom-mass),
-/// None without a solid among them.
+/// Gives each of `uses` its mass and returns the sum of those the BOM counts (live hm1231-asm-bomexcl): Some(None) where
+/// one of them has none (live hm1227-bom-mass), None without a solid among them.
 fn weigh_all(uses: &mut [Use], doc: &Document, result: &AssemblyResult, bodies: &Bodies) -> Option<Option<f64>> {
-    uses.iter_mut().filter_map(|u| weigh(u, doc, result, bodies)).reduce(|a, b| Some(a? + b?))
+    let counted = |u: &mut Use| weigh(u, doc, result, bodies).filter(|_| !u.excluded && !u.suppressed);
+    uses.iter_mut().filter_map(counted).reduce(|a, b| Some(a? + b?))
 }
 
 /// Gives `u` its mass and returns it (Some(None): a part without a material); None when it isn't a solid.
