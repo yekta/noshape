@@ -1,30 +1,23 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 00:15
+## State 12-31 01:58
 
-On main for 0.4.125: the same value gives the same sketch every run; a slotted path's end (three tickets, last commit 58ac6a2b36).
+On main for 0.4.125: the same value gives the same sketch every run; a slotted path's end (58ac6a2b36); the offset stack (a0a798b1ce); hole table rows (c81955d70b). Their tickets are ticked.
 
-**1. The offset stack** is on main, a0a798b1ce (33 commits, 23:12); its tickets are ticked. No recording is known to have got worse with it. (Corrected 23:20: the replay I had called main's was agent/skasm-planekept's, base 9b98649263 plus its five commits, which main never had.) Still wrong, cured only on planekept: planeedge2 t1/t2 s88 (029d30142f), linetwice t1 s45 (d4df1f1a90), feel-hook t1/t2 s240 (8a7153f14c, the app, SKETCH-DIM-CURVE-OWN-POINT), edgecoin t1/t2 s213 and edgemid2 t1/t2 s495 (8e2c7bd676, the player). ofstrim39 s63 is core's SKETCH-OFFSET-SPLINE-CORNER-RUNS-ON.
-- To remove by exact name: the skasm-ppat worktree and its Mac copies; its target on ymini is the target of every check below, so that one last.
+**1. agent/skasm-line2** (worktree skasm-arccol, 16 commits, tip 411e7be302), first to land for 0.4.126. Its replay of 627 takes: nothing worse. Three fixes from its checks are in the worktree, not committed: caps that just touch (caps_just_touching), a test's step taken out (offset_chains), a dropped point's level only with its own arc's other end. ymini skasm-tip2 runs all its tests with them, and each new test without its rule; the sketch tests also run here (skasm-fixloc). When green: fold them into 2f5e583a3c, 06cf66d8ce and 5182dc1918, replay the slot takes, rebase, land from a full tree.
+- **Takes with a held move and a release, and scripted double-clicks, don't compare between a player before and after it:** tell qa when it lands.
+- The four slot misses: slotloopgap s49 matches to its end; slotloopsized s76 and slothooksized s76 are right with it (they then stop at s105, the caps fix above, and at s91, HOOK-NARROWED, no rule); slotlowfirst s77 is the two arcs' slot already on main and tested in both pick orders, but its takes stop earlier, at s60, which is kept2's.
 
-**2. Hole table rows** are on main (c81955d70b, 00:08) and in 0.4.125, the pick. HOLE-TABLE-ROWS-LOW and DEPTH-2021-SKETCH-DRAWING are ticked; what is left is HOLE-TABLE-LAST-MM (P3). Its worktree, branch and vibe2 copy are gone.
+**2. agent/skasm-turn** (worktree skasm-turn, 80ed850413): the two P1s, SKETCH-DISTANCE-SIGN-CHANGE-TURNS-OVER and SKETCH-WIDTH-CHANGE-TURNS-OVER. ymini2 skasm-turn2 runs its tests and qa's sweep (the aim is 0), then its replays in parts of at most 40 minutes. **agent/skasm-par** (067b6d1b61, on top of it): Parallel turns by the lines' middles; not compiled yet.
 
-**3. agent/skasm-line2** (worktree skasm-arccol), 16 commits that main lacks, to land as one: the thirteen of agent/skasm-line (spline value, double-click, plumb with the rightmost, slot of lines cut to its outside, closed path's radii, caps that just touch, arc's end on the Origin's column, clockwise arc's width end, overlapping tiles, WILD-VALUES, a tile on a value, a negative offset on a counter-clockwise arc, the player's double-click), a point dragged past several close ones, two tests' geometry (387f58a8ae), the player's release (2e8b4ed6e8). The pick is made (lead, 00:08): it queues for 0.4.126 as soon as its five checks are green, the slot-cut test included. Still to run: skasm-valt, then skasm-tip.
-- **The lead's question (12-30):** a_slot_of_lines_that_comes_back_into_itself_is_cut_as_live is not on main: it is new, with the slot cut (43bb2660bb). It fails only in a tree without the caps commit (5a879732cc), whose rule its 6 mm loop needs. skasm-tip runs it on a tree with both; the stack isn't queued before it passes there.
-- qa's four slot misses: slotloopsized s76 and slothooksized s76 are cured by the slot cut (they then stop at s105, which is the caps commit's, and at s91, HOOK-NARROWED, no rule). slotloopgap s49 and slotlowfirst s77: read them in skasm-tip's takes. SKETCH-SIZE-MOVES-JOINED-END is on main (12081c94f4), ticked.
-- Green: skasm-wilda (23:28), skasm-pts (23:49; both tests fail without their rule; no take worse than before; two of the ui tests had wrong geometry, fixed in 387f58a8ae).
-- threepts s85 (five takes) was the player's fault, not the rule's: it let the button go on the raw spot (6.54 px aside), not on the whole pixel the last move went to, so the point "hadn't rested there". Fixed in 2e8b4ed6e8. **Takes with a held move and a release don't compare between a player before and after it** (nor do scripted double-clicks, e1db32cc24): tell qa when it lands.
-- Running, ymini: skasm-valt, then skasm-tip (the caps, offset and release tests each without its fix, sketch and ui tests, 627 takes, clippy, the tiles under feel-flange s216). It replaces skasm-caps and skasm-ofsn.
-- Then, after the lead's pick: rebase, the sketch, scene and part-studio-ui tests and the slot takes on the result, land.sh from a full tree.
+**3. agent/skasm-kept2** (worktree skasm-kept2): the player picks a plane, a Dimension's arc to a line's end, a line's end not woken (now also tested with arcs, slotlowfirst s60), a plane tied to a point, the player really double-clicks. New 12-31: a line on from a Centre point quarter's end is TANGENT at the right and at the bottom drawn counter-clockwise (qa's arccentre2 t2 s47; s143 stays level); 14 of 14 recorded cases fit; its sketch tests wait here (skasm-k2loc). Then rebase on line2, kept2.tmp.sh on a Mac, 1,015 takes against main's.
+- Arcs held TANGENT at their other end have no rule: SKETCH-LINE-FROM-TANGENT-ARC-END.
 
-**Live2's answers:** the hooks show no rule; Parallel on two lines is in SKETCH-PARALLEL-WHICH-TURNS (the click order doesn't matter; drawn first, flatter or lower isn't settled): no code before hm1230-sk-par3a, -par3b are read.
-
-**Next stack: agent/skasm-kept2** (worktree skasm-kept2; line2's commits and five more: the player picks a plane, 33b0b2a47c; a Dimension's arc to a line's end, 164d3bbd1b; the line's end not woken, d5e2c8b42d; a plane tied to a point, 253444c89e; the player really double-clicks, 2175c1be26). ymini2: skasm-ktc (type check and hm1228-sk-ofsstep), -kept2 (tests, four rules taken out), then the 1,015 sketch takes in three parts, each with this stack (kept2n1 to 3) and with main (main9c1 to 3), both with this stack's player.
-- **The base is real main, 9c78f36313.** The 548 (of 880 takes) was agent/skasm-line; the 485 (of 650 takes) was agent/skasm-planekept on 9b98649263, which main never had: neither is main's number, and they aren't the same takes. Main's number comes from main9c1 to 3.
+**Worktree skasm-holes:** already gone, with its branch and its copies on ymini, ymini2, vibe2 and spark; vibex9 doesn't answer, so that one wasn't looked at.
 
 **After the release:** a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
 
-**Asked of live2:** the slot's end; quarter arcs' second takes (SKETCH-LINE-ON-FROM-ARC-LEVEL: the first show no rule); more shapes of a line, arc, line slot; second takes of arcscusp, closedstay, beadslot2, tilerows.
+**Asked of live2:** more shapes of a line, arc, line slot; second takes of arcscusp, closedstay, beadslot2, tilerows, and SKETCH-UNSOLVABLE-LINE-STRETCHED's four cases.
 
 **spark:** one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
 
