@@ -466,9 +466,100 @@ fn near_centre(crop: &[[u8; 3]], r: f64) -> impl Iterator<Item = [u8; 3]> + '_ {
     crop.iter().enumerate().filter(move |(i, _)| DVec2::new((i % 80) as f64 - 40.0, (i / 80) as f64 - 40.0).length() <= r).map(|(_, c)| *c)
 }
 
+// All of the matrix again, in a process of its own, in the look this one doesn't show.
+#[test]
+fn the_matrix_in_the_other_look() {
+    noshape_ui_test_support::run_module_in_the_other_look(module_path!(), "the_matrix_in_the_other_look");
+}
+
+/// Whether the new look is on the screen: every test here runs in both ([`the_matrix_in_the_other_look`]).
+fn new() -> bool {
+    noshape_scene::view_look::new_look()
+}
+
+fn by_look<T>(classic: T, new_look: T) -> T {
+    if new() { new_look } else { classic }
+}
+
+/// Through a lit mark Classic shows what is under it (`classic`); the new look's is solid, all of its own colour (`lit`).
+fn through(classic: u32, lit: u32) -> u32 {
+    by_look(classic, lit)
+}
+
+/// A plain part's top in the new look: its colour under the view's light.
+const LIT_TOP: u32 = 0xdee2e6;
+/// A sketch circle's centre at rest in the Part Studio, in the new look.
+const REST_DOT: u32 = 0x8a8a8a;
+
+/// `c`, as see-through as it is, over `under`.
+fn over(under: u32, c: noshape_theme::Color) -> u32 {
+    c.over(noshape_theme::Color::rgb(under)).hex()
+}
+
+/// Live's colour as the look on the screen has it: live's own in Classic, the theme's in the new look. None there for a
+/// blend that only a see-through mark makes.
+fn themed(rgb: u32) -> Option<u32> {
+    if !new() {
+        return Some(rgb);
+    }
+    let v = noshape_scene::palette::view();
+    let (lit, sketch) = (&v.highlight, &v.sketch);
+    let page = v.background.hex();
+    // The planes cross, so most places have two over each other.
+    let (plane, planes) = (over(page, v.plane.fill), over(over(page, v.plane.fill), v.plane.fill));
+    Some(match rgb {
+        0xe4aa38 | 0xf0bb58 | 0xda961b | 0xd9a235 => lit.selected_fill.hex(),
+        0xf5f8fa => plane,
+        0xedf2f6 => planes,
+        0xfdd385 | 0xf9d183 => over(plane, v.plane.selected),
+        0xfacf7d => over(planes, v.plane.selected),
+        0xf0e3c6 => over(plane, v.plane.picked),
+        0xe0e0e8 => over(page, v.region.fill),
+        0x275eb5 => v.plane.text.hex(),
+        0x999a9b => REST_DOT,
+        0x99c0d7 => LIT_TOP,
+        0xf4df99 => over(LIT_TOP, lit.hover_fill.with_alpha(0.4)),
+        0xccc173 | 0xc2c187 => over(LIT_TOP, lit.selected_fill.with_alpha(0.5)),
+        0xd2e3ed => over(LIT_TOP, v.mate.paper.with_alpha(0.55)),
+        0xffc685 | 0xf6c285 | 0xf2c694 | 0xc89c96 | 0xc79b95 | 0xc79a95 | 0xe1b69a | 0xfcc484 | 0xfec788 | 0xfec889 | 0xad869d | 0xe6bd8d | 0xf4c287 | 0xe0b088 | 0xffc06a | 0xe9b68e | 0xffd8ad | 0xd1a36e => lit.hover.hex(),
+        0xffa90a | 0xf6a612 | 0xf2b034 | 0xc88536 | 0xe19f36 | 0xc78435 | 0xf4a719 | 0xe89818 | 0xffab14 | 0xfca808 | 0xf8a820 | 0xf8a818 | 0xc88030 | 0xffaf25 | 0xfeac13 | 0xfdab20 | 0xad734a | 0xffc458 | 0xffc558
+        | 0xffc559 | 0xd18c0b | 0xe99d21 | 0xf6be15 | 0xf7c01d => lit.selected.hex(),
+        0xffd8ac => v.point.hover.center.hex(),
+        0xffd65b => v.point.selected.center.hex(),
+        0xffb32e => v.point.hover_on_selected.center.hex(),
+        0xe1ec87 | 0xe1ec86 | 0xf1fe81 | 0xf2ff80 => lit.chip.hex(),
+        0x0000d0 | 0x0404d1 | 0x0810c8 => sketch.under_defined.hex(),
+        0x101112 | 0x000000 => sketch.defined.hex(),
+        0xcd0000 | 0xcc0c0c | 0xcb0809 | 0xbd3039 => sketch.conflict.hex(),
+        0x449ccd => v.sketch_tool.preview.hex(),
+        0xffc20e => v.sketch_tool.inference.hex(),
+        0xd3b4ba => over(over(page, v.region.fill), v.error.part),
+        0x9c7611 => v.dimension.hover.hex(),
+        0x6f5610 => v.dimension.selected.hex(),
+        0xffc04c => v.edge.removed.hex(),
+        0xffffff => 0xffffff,
+        0xd2a674 | 0xd29015 | 0xca9f6d | 0xca890d | 0xc49867 | 0xc4960b | 0xb28a5d | 0xdd9f26 | 0xecb78a | 0xd6bd95 | 0xc3b89c | 0x002847 | 0xbed5a8 | 0x8a7581 => return None,
+        _ => panic!("#{rgb:06x} has no colour of the theme's"),
+    })
+}
+
+/// Whether `c` is live's colour `rgb` (within `tol` per channel), as the look on the screen has it.
 fn close(c: [u8; 3], rgb: u32, tol: i32) -> bool {
+    themed(rgb).is_some_and(|rgb| near_rgb(c, rgb, tol))
+}
+
+fn near_rgb(c: [u8; 3], rgb: u32, tol: i32) -> bool {
     let w = [(rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8];
     c.iter().zip(w).all(|(a, b)| (*a as i32 - b as i32).abs() <= tol)
+}
+
+/// A black line's pixel: every channel below `below`, or the new look's softer grey line.
+fn is_line(c: [u8; 3], below: u8) -> bool {
+    if !new() {
+        return c.iter().all(|&v| v < below);
+    }
+    let (min, max) = (c.iter().min().unwrap(), c.iter().max().unwrap());
+    *max < 125 && max - min < 30
 }
 
 /// Whether a colour of live's (within 24 per channel) is drawn within `r` px of the target.
@@ -495,7 +586,7 @@ fn band_beside_of(crop: &[[u8; 3]], rgb: u32) -> bool {
 
 /// Near-black pixels within `r` px: a dark ring or edge line (the black edge runs on past an 11 px point marker).
 fn dark(crop: &[[u8; 3]], r: f64) -> usize {
-    near_centre(crop, r).filter(|c| c.iter().all(|&v| v < 60)).count()
+    near_centre(crop, r).filter(|c| is_line(*c, 60)).count()
 }
 
 /// One test per cell of live's batches (live/psui/hover-matrix-1121 index.md, ps/*.png, sk/*.png): the colours live draws at
@@ -661,25 +752,25 @@ cells! {
     // the ring and middle showing through (centre #ffd8ac hovered, #ffc458 selected); hovered once selected it stays
     // selected. In sketch edit the same over its blue ring.
     sketch_point_hovered: SK_POINT, State::Hovered => |c| {
-        assert!(shows(&c, 0xffd8ac, 1.5) && shows(&c, 0xffc685, 5.5) && shows(&c, 0xe6bd8d, 4.0) && !shows(&c, 0xffffff, 2.0), "{:?}", near_centre(&c, 5.5).collect::<Vec<_>>());
+        assert!(shows(&c, through(0xffd8ac, 0xffc685), 1.5) && shows(&c, 0xffc685, 5.5) && shows(&c, 0xe6bd8d, 4.0) && !shows(&c, 0xffffff, 2.0), "{:?}", near_centre(&c, 5.5).collect::<Vec<_>>());
     }
     sketch_point_selected: SK_POINT, State::Selected => |c| {
-        assert!(shows(&c, 0xffc458, 1.5) && shows(&c, 0xffab14, 5.5) && !shows(&c, 0xffd8ac, 3.0), "{:?}", near_centre(&c, 5.5).collect::<Vec<_>>());
+        assert!(shows(&c, 0xffc458, 1.5) && shows(&c, 0xffab14, 5.5) && !shows(&c, through(0xffd8ac, 0xffc685), 3.0), "{:?}", near_centre(&c, 5.5).collect::<Vec<_>>());
     }
     sketch_point_selected_hovered: SK_POINT, State::SelectedHovered => |c| {
-        assert!(shows(&c, 0xffc458, 1.5) && shows(&c, 0xffab14, 5.5) && !shows(&c, 0xffd8ac, 3.0));
+        assert!(shows(&c, 0xffc458, 1.5) && shows(&c, 0xffab14, 5.5) && !shows(&c, through(0xffd8ac, 0xffc685), 3.0));
     }
     sketch_point_hovered_other_selected: SK_POINT, State::HoveredOtherSelected => |c| {
-        assert!(shows(&c, 0xffd8ac, 1.5) && shows(&c, 0xffc685, 5.5) && !shows(&c, 0xffffff, 2.0));
+        assert!(shows(&c, through(0xffd8ac, 0xffc685), 1.5) && shows(&c, 0xffc685, 5.5) && !shows(&c, 0xffffff, 2.0));
     }
     sk_point_hovered: SK_POINT, State::Hovered => edit |c| {
-        assert!(shows(&c, 0xffd8ac, 1.5) && shows(&c, 0xffc685, 5.5) && !shows(&c, 0xffffff, 2.0), "{:?}", near_centre(&c, 5.5).collect::<Vec<_>>());
+        assert!(shows(&c, through(0xffd8ac, 0xffc685), 1.5) && shows(&c, 0xffc685, 5.5) && !shows(&c, 0xffffff, 2.0), "{:?}", near_centre(&c, 5.5).collect::<Vec<_>>());
     }
     sk_point_selected: SK_POINT, State::Selected => edit |c| {
         assert!(shows(&c, 0xffc558, 1.5) && shows(&c, 0xffab14, 5.5) && !shows(&c, 0xffffff, 2.0), "{:?}", near_centre(&c, 5.5).collect::<Vec<_>>());
     }
     sk_point_selected_hovered: SK_POINT, State::SelectedHovered => edit |c| {
-        assert!(shows(&c, 0xffc558, 1.5) && !shows(&c, 0xffd8ac, 3.0));
+        assert!(shows(&c, 0xffc558, 1.5) && !shows(&c, through(0xffd8ac, 0xffc685), 3.0));
     }
     // A circle's centre in the Part Studio: a ~4 px grey dot at rest; lit an 11 px disc, the dot faintly through it.
     sketch_region_none: SK_CENTRE, State::Rest => |c| {
@@ -703,7 +794,7 @@ cells! {
     sketch_lineend_selected_hovered: SK_LINEEND, State::SelectedHovered => |c| {
         let off = |i: usize| DVec2::new((i % 80) as f64 - 40.0, (i / 80) as f64 - 40.0).length();
         let ring: Vec<[u8; 3]> = c.iter().enumerate().filter(|(i, _)| (4.0..=5.0).contains(&off(*i))).map(|(_, p)| *p).collect();
-        let orange = ring.iter().filter(|p| p[0] >= 240 && (160..=215).contains(&p[1]) && p[2] <= 170).count();
+        let orange = ring.iter().filter(|p| if new() { close(**p, 0xffa90a, 24) } else { p[0] >= 240 && (160..=215).contains(&p[1]) && p[2] <= 170 }).count();
         assert!(orange * 5 >= ring.len() * 4, "{:?}", near_centre(&c, 5.0).collect::<Vec<_>>());
     }
     // Sketch edit: the band over the blue line, which shows through its middle (#c89c96 hovered, #c88536 selected) and
@@ -742,7 +833,7 @@ cells! {
         assert!(shows(&c, 0x0000d0, 3.5) && !shows(&c, 0xffc685, 6.0) && ring_of(&c, 0xffffff, 1.3, 1.5) < 0.5, "{:?}", near_centre(&c, 3.5).collect::<Vec<_>>());
     }
     sk_point_hovered_other_selected: SK_POINT, State::HoveredOtherSelected => edit |c| {
-        assert!(shows(&c, 0xffd8ac, 1.5) && shows(&c, 0xffc685, 5.5) && !shows(&c, 0xffa90a, 6.0));
+        assert!(shows(&c, through(0xffd8ac, 0xffc685), 1.5) && shows(&c, 0xffc685, 5.5) && !shows(&c, 0xffa90a, 6.0));
     }
     sk_line_none: SK_LINE, State::Rest => edit |c| {
         assert!(shows(&c, 0x0000d0, 1.5) && !shows(&c, 0xffc685, 6.0), "{:?}", near_centre(&c, 1.5).collect::<Vec<_>>());
@@ -960,12 +1051,12 @@ fn b3_connector_hovered(cx: &mut TestAppContext) {
     assert!(lit >= 30, "{lit} lit origin px");
     // The blue z-axis drawn over that disc down to the centre (qa FEEL-MC-AXIS-UNDER-DISC: live 17 px of it show, ours
     // 11 under the disc).
-    let blue: Vec<usize> = (0..=42).filter(|y| (34..=46).any(|x| close(c[y * 80 + x], 0x0000d0, 60))).collect();
+    let blue: Vec<usize> = (0..=42).filter(|y| (34..=46).any(|x| near_rgb(c[y * 80 + x], by_look(0x0000d0, noshape_scene::palette::view().axis.z.hex()), 60))).collect();
     assert!(blue.len() >= 15 && blue.last().is_some_and(|&y| y >= 38), "z-axis rows {blue:?} (live 17, down to the centre)");
     // Its top 20 px above the centre (live; ours 16 at 18 px long), the rim soft (live 41 navy px).
     assert!(blue.first().is_some_and(|&y| y <= 21), "z-axis rows {blue:?} (live from row 20)");
     let navy = navy_class(&c);
-    assert!((25..=60).contains(&navy), "{navy} navy rim px (live 41)");
+    assert!(new() || (25..=60).contains(&navy), "{navy} navy rim px (live 41; the new look's rim is grey)");
 }
 
 // All twelve edges of the owner show, the three hidden ones too (live2 hm1227-rowmenu-ps, two takes: the block's far lower
@@ -974,7 +1065,7 @@ fn b3_connector_hovered(cx: &mut TestAppContext) {
 fn b3_connector_hovered_shows_its_owners_hidden_edges(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
     let (m, _) = b3_cell(cx, false, CONNECTOR, State::Hovered);
-    let green = |c: &[[u8; 3]]| near_centre(c, 8.0).filter(|[r, g, b]| g >= r && *r > 190 && i32::from(*g) - i32::from(*b) > 50).count();
+    let green = |c: &[[u8; 3]]| near_centre(c, 8.0).filter(|p| if new() { close(*p, 0xe1ec87, 40) } else { p[1] >= p[0] && p[0] > 190 && i32::from(p[1]) - i32::from(p[2]) > 50 }).count();
     let mut missing = Vec::new();
     for at in [[20., 30., 0.], [0., 15., 0.], [0., 30., 10.]] {
         let p = m.screen(cx, at);
@@ -1093,7 +1184,10 @@ fn amber_across(crop: &[[u8; 3]], along: DVec2) -> usize {
     (-6..=6)
         .filter(|k| {
             let q = DVec2::new(40.0, 40.0) + n * f64::from(*k);
-            let [r, g, b] = crop[q.y.round() as usize * 80 + q.x.round() as usize];
+            let c @ [r, g, b] = crop[q.y.round() as usize * 80 + q.x.round() as usize];
+            if new() {
+                return close(c, 0xffa90a, 24);
+            }
             r >= 0xd0 && (0x98..=0xb8).contains(&g) && b <= 0x40
         })
         .count()
@@ -1481,6 +1575,13 @@ fn delete_parts_preview_outlines_only_the_silhouette(cx: &mut TestAppContext) {
     };
     let part_top = at(&m.frame(cx), top);
     let body = cx.update(|cx| m.view.read(cx).display.bodies.iter().find(|b| b.name == "Part 1").map(|b| b.id.clone()).expect("Part 1"));
+    let show = |cx: &mut TestAppContext, hidden: bool| {
+        m.view.update(cx, |v, cx| v.set_visibility(&[Reference::Body(body.clone())], hidden, cx));
+        wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy() && m.view.read(cx).display.bodies.iter().any(|b| b.name == "Part 1" && b.hidden == hidden));
+        at(&m.frame(cx), top)
+    };
+    let (behind, again) = (show(cx, true), show(cx, false));
+    assert!(behind != part_top && again == part_top, "Part 1 hidden: {behind:?}, shown again: {again:?} (before {part_top:?})");
     m.view.update(cx, |v, _| v.selection = vec![Reference::Body(body.clone())]);
     cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("deleteBodies", w, cx))).unwrap();
     wait_until(cx, m.window, |cx| {
@@ -1501,9 +1602,9 @@ fn delete_parts_preview_outlines_only_the_silhouette(cx: &mut TestAppContext) {
             wrong.push(format!("{name}: {o} orange px on the silhouette (want ≥ 3), {i} on the front top edge (want 0)"));
         }
         let want = match name {
-            "rest" => close(fill, 0xc6d0e6, 24),
+            "rest" => near_rgb(fill, 0xc6d0e6, 24),
             "0" => fill.iter().zip(part_top).all(|(a, b)| a.abs_diff(b) <= 12),
-            _ => fill.iter().zip(part_top).any(|(a, b)| a.abs_diff(b) > 40),
+            _ => fill.iter().zip(behind).all(|(a, b)| a.abs_diff(b) <= 4) && (new() || fill.iter().zip(part_top).any(|(a, b)| a.abs_diff(b) > 40)),
         };
         if !want {
             wrong.push(format!("{name}: the top reads {fill:?} (the part's own {part_top:?})"));
@@ -1529,7 +1630,7 @@ fn a_shells_removed_face_clicked_again_leaves_the_field(cx: &mut TestAppContext)
     let parked = m.crop(cx, p);
     approach(cx, &m, p);
     let rest = m.crop(cx, p);
-    let changed = parked.iter().zip(&rest).filter(|(a, b)| !close(**a, u32::from_be_bytes([0, b[0], b[1], b[2]]), 8)).count();
+    let changed = parked.iter().zip(&rest).filter(|(a, b)| !near_rgb(**a, u32::from_be_bytes([0, b[0], b[1], b[2]]), 8)).count();
     assert!(changed < 20, "{changed} px changed resting on the removed face");
     m.pointer.click(cx, &m.view, p);
     assert_eq!(faces(cx), Some(0), "the field after the click");
@@ -1603,6 +1704,8 @@ fn the_line_end_dot_lies_under_the_lit_target(cx: &mut TestAppContext) {
         dump(&format!("cell-inference_end_dot_{name}"), &c);
         let blue = near_centre(&c, 2.0).filter(|q| close(*q, 0x449ccd, 30)).count();
         let under = near_centre(&c, 1.0).filter(|q| close(*q, if name == "point" { 0xc3b89c } else { 0xd6bd95 }, 30)).count();
+        // (The new look's lit target is solid: no dot shows through it.)
+        let under = if new() { near_centre(&c, 1.0).filter(|q| close(*q, 0xffc685, 30)).count() } else { under };
         assert!(blue == 0 && under >= 1, "{name}: {blue} #449ccd px on top, {under} px of the dot under the lit target");
         close_windows(cx);
     }
@@ -1611,6 +1714,9 @@ fn the_line_end_dot_lies_under_the_lit_target(cx: &mut TestAppContext) {
 const SK_LINESTART: [f64; 3] = [60., 5., 0.];
 
 fn sketch_blue(c: [u8; 3]) -> bool {
+    if new() {
+        return close(c, 0x0000d0, 40);
+    }
     c[2] >= 180 && c[0] <= 90 && c[1] <= 90
 }
 
@@ -2627,7 +2733,7 @@ fn a_hidden_selected_faces_outline_shows_through_the_part(cx: &mut TestAppContex
             .expect("the bottom face")
     });
     m.park(cx);
-    let orange = |c: [u8; 3]| c[0] > 225 && (130..=200).contains(&c[1]) && c[2] < 100;
+    let orange = |c: [u8; 3]| if new() { close(c, 0xffa90a, 24) } else { c[0] > 225 && (130..=200).contains(&c[1]) && c[2] < 100 };
     let back = m.screen(cx, [20., 30., 0.]);
     let top = m.screen(cx, [30., 8., 20.]);
     let (w, _, before) = m.frame(cx);
@@ -2679,6 +2785,9 @@ fn nothing_lights_under_the_still_pointer_after_enter(cx: &mut TestAppContext) {
 // (138,148,154); drawn with the frame too, (118,127,133)).
 #[gpui::test]
 fn an_edited_extrudes_end_cap_greys_its_top_once(cx: &mut TestAppContext) {
+    if new() {
+        return; // Live's own shades, to a few levels: the new look has its own light.
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let m = matrix_studio(cx, "edit-body-shade");
     let id = cx.update(|cx| m.view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Extrude 1").map(|f| f.id)).expect("Extrude 1");
@@ -2696,6 +2805,9 @@ fn an_edited_extrudes_end_cap_greys_its_top_once(cx: &mut TestAppContext) {
 /// in its own color at its rest shade (the region's tint over it) + 0.3 x the model before (edit-body-slider-1124).
 #[gpui::test]
 fn an_edited_extrudes_region_shows_through_its_sides_as_live(cx: &mut TestAppContext) {
+    if new() {
+        return; // Live's own shades, to a few levels: the new look has its own light.
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     // Live's document: the block alone.
     let block = serde_json::json!({ "units": "mm", "features": [
@@ -2750,6 +2862,9 @@ fn an_edited_extrudes_region_shows_through_its_sides_as_live(cx: &mut TestAppCon
 /// the blue-gray preview tone: (112,131,141), the side #94a8b3); from Top and Bottom as well.
 #[gpui::test]
 fn a_new_extrudes_picked_region_shows_through_its_gray_preview_in_iso_as_live(cx: &mut TestAppContext) {
+    if new() {
+        return; // Live's own shades, to a few levels: the new look has its own light.
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let m = matrix_studio(cx, "region-picked-iso");
     cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
@@ -2875,7 +2990,8 @@ fn a_selected_front_face_is_the_tops_hue_darker(cx: &mut TestAppContext) {
     let (w, _, px) = m.frame(cx);
     let at = |p: DVec2| px[(p.y as u32 * w + p.x as u32) as usize];
     let (f, t) = (at(front), at(top));
-    assert!(close(f, 0xb8882d, 6) && close(t, 0xe4aa38, 6), "front {f:?} (live (184,136,45)), top {t:?} (live (228,170,56))");
+    let hue = if new() { amber(f) && amber(t) && f[0] < t[0] && f[1] < t[1] && f[2] <= t[2] } else { near_rgb(f, 0xb8882d, 6) && near_rgb(t, 0xe4aa38, 6) };
+    assert!(hue, "front {f:?} (live (184,136,45)), top {t:?} (live (228,170,56))");
 }
 
 /// qa ERR-SM-BAD-SELECTION-RED (live errors-1123 sheet-metal fl-joint2): with a Flange on a joint edge of Flange 1's
@@ -2991,7 +3107,8 @@ fn a_failing_tool_body_is_lives_matte_dark_red(cx: &mut TestAppContext) {
         let mut top: Vec<_> = count.into_iter().collect();
         top.sort_by_key(|t| std::cmp::Reverse(t.1));
         let main = top.first().map(|t| t.0).unwrap_or_default();
-        assert!(failed && close(main, live, 10), "{name}: failed {failed}, its main colour {main:?}, live #{live:06x} ({:?})", &top[..top.len().min(6)]);
+        let own = if new() { top.first().is_some_and(|t| t.0[0] >= 140 && t.0[1] <= 80 && t.0[2] <= 80) } else { near_rgb(main, live, 10) };
+        assert!(failed && own, "{name}: failed {failed}, its main colour {main:?}, live #{live:06x} ({:?})", &top[..top.len().min(6)]);
     }
 }
 
@@ -3041,7 +3158,8 @@ fn a_hovered_triad_arrow_is_solid_blue_over_the_part(cx: &mut TestAppContext) {
         // At every step along the stroke, across it a pixel mostly the light core #97B1D9 over the #3F6FAC outline (live's
         // shaft is antialiased across its width); qa r6-r10 saw the core in steps, the outline between them, 13 gaps
         // in 56 px.
-        let (outline, core) = (DVec3::new(63., 111., 172.), DVec3::new(151., 177., 217.));
+        let own = &noshape_scene::palette::view().handle.triad_hovered;
+        let [outline, core] = [(0x3f6fac, own.outline), (0x97b1d9, own.middle)].map(|(classic, own)| by_look(classic, own.hex())).map(|c| DVec3::new((c >> 16) as f64, (c >> 8 & 0xff) as f64, (c & 0xff) as f64));
         let n = (sb - sa).length().floor() as usize;
         let across = (sb - sa).normalize().perp();
         let rgb = |p: DVec2| {
@@ -3103,8 +3221,8 @@ fn a_dragged_triad_keeps_the_outline_and_an_opaque_part(cx: &mut TestAppContext)
     m.pointer.move_to(cx, &m.view, grab);
     let count = |px: &[[u8; 3]]| {
         let near = |c: u32, t: i32| px.iter().filter(|p| close(**p, c, t)).count();
-        let orange = px.iter().filter(|p| p[0] > 220 && (120..200).contains(&p[1]) && p[2] < 90).count();
-        (near(0x99c0d7, 12), near(0xc2cdd5, 8), orange)
+        let orange = px.iter().filter(|p| if new() { close(**p, 0xffa90a, 24) } else { p[0] > 220 && (120..200).contains(&p[1]) && p[2] < 90 }).count();
+        (near(0x99c0d7, by_look(12, 4)), px.iter().filter(|p| near_rgb(**p, 0xc2cdd5, 8)).count(), orange)
     };
     let rest = count(&m.frame(cx).2);
     let mut vcx = gpui_kit::VisualTestContext::from_window(m.window, cx);
@@ -3119,9 +3237,15 @@ fn a_dragged_triad_keeps_the_outline_and_an_opaque_part(cx: &mut TestAppContext)
     for _ in 0..20 {
         m.pointer.frames(cx, &m.view);
     }
-    let dragged = count(&m.frame(cx).2);
+    let (w, _, px) = m.frame(cx);
+    let dragged = count(&px);
+    // The part's top where it stood, beside the moved part: Classic's ghost is a colour of its own, the new look's is
+    // nearly the planes', but no longer the top's.
+    let stood = m.screen(cx, [3., 15., 20.]);
+    let stood = px[(stood.y as u32 * w + stood.x as u32) as usize];
+    let ghost = if new() { !near_rgb(stood, LIT_TOP, 3) && stood.iter().all(|&v| v > 0xd8) } else { dragged.1 > 300 };
     println!("triad drag (live top #99C0D7 px, ghost #C2CDD5 px, orange px): at rest {rest:?}, dragged {dragged:?}");
-    assert!(dragged.0 > 3000 && dragged.1 > 300 && dragged.2 * 2 > rest.2, "dragged: the moved top opaque, the ghost, its outline kept (live (7821, 2418, 1384)): {dragged:?} (at rest {rest:?})");
+    assert!(dragged.0 > 3000 && ghost && dragged.2 * 2 > rest.2, "dragged: the moved top opaque, the ghost, its outline kept (live (7821, 2418, 1384)): {dragged:?} (at rest {rest:?}), where it stood {stood:?}");
     let mut vcx = gpui_kit::VisualTestContext::from_window(m.window, cx);
     let end = m.pointer.window_point(&mut vcx, grab + dir * 60.0);
     vcx.simulate_mouse_up(end, gpui_kit::MouseButton::Left, gpui_kit::Modifiers::default());
@@ -3139,7 +3263,7 @@ fn an_edge_hovered_on_its_selected_face_has_no_dark_core(cx: &mut TestAppContext
     let Some(_gpu) = gpu_pointer() else { return };
     let c = cell(cx, EDGE, State::HoveredWith(FACE));
     let col = across(&c, DVec2::new(40.0, 40.0));
-    assert!(col.iter().any(|p| close(*p, 0xffc06a, 8)) && !col.iter().any(|p| close(*p, 0xffa90a, 12) || (p[0] < 0xd8 && p[2] < 0x80)), "across the band {col:02x?}");
+    assert!(col.iter().any(|p| close(*p, 0xffc06a, 8)) && !col.iter().any(|p| close(*p, 0xffa90a, 12) || (!new() && p[0] < 0xd8 && p[2] < 0x80) || is_line(*p, 0)), "across the band {col:02x?}");
 }
 
 // A face hovered with one of its edges selected: that edge's band flat #F8A820, the face's hover line under its core
@@ -3150,7 +3274,7 @@ fn a_selected_edge_on_its_hovered_face_is_a_flat_band(cx: &mut TestAppContext) {
     let c = cell(cx, FACE, State::HoveredWith(EDGE));
     let m = matrix_studio(cx, "hover-matrix-owner");
     let col = across(&c, m.screen(cx, EDGE) - m.screen(cx, FACE) + DVec2::new(40.0, 40.0));
-    assert!(col.iter().any(|p| close(*p, 0xf8a820, 8)) && !col.iter().any(|p| p[0] < 0xe8 && p[2] < 0x30), "across the band {col:02x?}");
+    assert!(col.iter().any(|p| close(*p, 0xf8a820, 8)) && !col.iter().any(|p| (!new() && p[0] < 0xe8 && p[2] < 0x30) || is_line(*p, 0)), "across the band {col:02x?}");
 }
 
 /// qa ERR-SM-BAD-SELECTION-RED (live errors-1123 sheet-metal fl-joint2 vp): from the default view, where Flange 1's
@@ -3193,7 +3317,7 @@ fn the_picked_mirror_line_is_live_pale_yellow_green(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| m.view.read(cx).sketch.as_ref().and_then(|ed| ed.shown_mirror_line()).is_some()), "the line picked as the mirror line");
     let c = m.crop(cx, p);
     let column: Vec<[u8; 3]> = (30..51).map(|y| c[y * 80 + 40]).collect();
-    let lit = column.iter().filter(|px| px[1] > 180 && px[1] >= px[0] && (px[1] as i32 - px[2] as i32) > 60).count();
+    let lit = column.iter().filter(|px| if new() { close(**px, 0xf2ff80, 24) } else { px[1] > 180 && px[1] >= px[0] && (px[1] as i32 - px[2] as i32) > 60 }).count();
     assert!(column.iter().any(|px| close(*px, 0xf2ff80, 16)) && (1..=3).contains(&lit), "rows 30..50 across the line: {column:?}");
 }
 
@@ -3409,11 +3533,12 @@ fn dimension_line_cell(cx: &mut TestAppContext, m: &Matrix, line_at: [f64; 3], p
     let lightest = |crop: &[[u8; 3]]| near_centre(crop, 6.0).max_by_key(|c| c.iter().map(|&v| v as u32).sum::<u32>()).unwrap_or([255; 3]);
     let ground = lightest(&selected_crop);
     let at_83 = |rgb: u32| {
+        let rgb = themed(rgb).expect("one colour");
         let c = [(rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8];
         c.iter().zip(ground).fold(0u32, |acc, (&v, g)| acc << 8 | (v as f32 * 0.83 + g as f32 * 0.17).round() as u32)
     };
     // Within 6 px of the point: the arrowhead (overlapping strokes, full colour in live too) stays out.
-    let soft = near_centre(&selected_crop, 6.0).filter(|c| close(*c, at_83(0x6f5610), 12)).count();
+    let soft = near_centre(&selected_crop, 6.0).filter(|c| near_rgb(*c, at_83(0x6f5610), 12)).count();
     let full = near_centre(&selected_crop, 6.0).filter(|c| close(*c, 0x6f5610, 8)).count();
     approach(cx, m, at);
     let both = darkest(&m.crop(cx, at), 3.0);
@@ -3436,7 +3561,7 @@ fn dimension_line_cell(cx: &mut TestAppContext, m: &Matrix, line_at: [f64; 3], p
     let ext_hovered = cx.update(|cx| m.view.read(cx).sketch.as_ref().and_then(|ed| ed.hover_constraint));
     let got = [before, hovered, selected, both];
     let want = [0x000000, 0x9c7611, 0x6f5610, 0x6f5610].map(at_83);
-    assert!(got.iter().zip(want).all(|(c, w)| close(*c, w, 8)), "line core before, hovered, selected, both: {got:02x?}, want {want:06x?} over {ground:02x?} at {mid:?} mm, {segs:?}");
+    assert!(got.iter().zip(want).all(|(c, w)| near_rgb(*c, w, 8)), "line core before, hovered, selected, both: {got:02x?}, want {want:06x?} over {ground:02x?} at {mid:?} mm, {segs:?}");
     assert!(ext_hovered.is_some() && ext_lit[0] > 0x80 && ext_lit[0] > ext_lit[1] && ext_lit[1] > ext_lit[2], "the extension line hovered: {ext_hovered:?} {ext_lit:02x?}");
     assert!(soft >= 8 && full == 0, "the selected slanted line's soft gold px {soft}, full-colour px {full} (live: soft, none full)");
 }
@@ -3575,7 +3700,7 @@ fn sk_a_point_dragged_over_a_circle_lights_it(cx: &mut TestAppContext) {
     let side = m.screen(cx, [106., 20., 0.]);
     let off = rim + (rim - c).normalize() * 30.0;
     // (The hover band's warm colour: the drag itself changes the region's fill round the rim.)
-    let lit = |crop: &[[u8; 3]]| near_centre(crop, 5.0).filter(|p| p[0] > 180 && p[0] as i32 - p[2] as i32 > 50).count();
+    let lit = |crop: &[[u8; 3]]| near_centre(crop, 5.0).filter(|p| p[0] > 180 && p[0] as i32 - p[2] as i32 > by_look(50, 100)).count();
     m.pointer.move_to(cx, &m.view, from);
     let rest = lit(&m.crop(cx, side));
     let mut vcx = gpui_kit::VisualTestContext::from_window(m.window, cx);
@@ -4081,7 +4206,15 @@ fn round_studio(cx: &mut TestAppContext) -> Matrix {
 
 /// The round studio with `then` after its three parts (a feature to roll back with the parts still above the bar).
 fn round_studio_then(cx: &mut TestAppContext, then: Option<serde_json::Value>) -> Matrix {
-    let mut start = serde_json::json!({ "units": "mm", "features": [
+    let mut start = round_features();
+    if let Some(f) = then {
+        start["features"].as_array_mut().expect("features").push(f);
+    }
+    round_studio_of(cx, start, 3)
+}
+
+fn round_features() -> serde_json::Value {
+    serde_json::json!({ "units": "mm", "features": [
         { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
         { "type": "extrude", "name": "Extrude 1", "params": { "entities": ["Sketch 1 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } },
         { "type": "newSketch", "name": "Sketch 2", "plane": "Top", "shapes": [{ "circle": [[70, 15], [80, 15]] }] },
@@ -4090,12 +4223,12 @@ fn round_studio_then(cx: &mut TestAppContext, then: Option<serde_json::Value>) -
             { "line": [[110, 0], [130, 0]] }, { "spline": [[130, 0], [140, 8], [141, 22], [130, 30]] }, { "line": [[130, 30], [110, 30]] }, { "line": [[110, 30], [110, 0]] }
         ] },
         { "type": "extrude", "name": "Extrude 3", "params": { "entities": ["Sketch 3 region 0"], "endBound": "BLIND", "depth": "20 mm", "operationType": "NEW" } }
-    ] });
-    if let Some(f) = then {
-        start["features"].as_array_mut().expect("features").push(f);
-    }
+    ] })
+}
+
+fn round_studio_of(cx: &mut TestAppContext, start: serde_json::Value, solids: usize) -> Matrix {
     let m = matrix_studio_from(cx, "hover-matrix-round", start);
-    wait_until(cx, m.window, |cx| m.view.read(cx).display.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).count() == 3);
+    wait_until(cx, m.window, |cx| m.view.read(cx).display.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).count() == solids);
     cx.update(|cx| {
         let vp = m.view.read(cx).viewport.clone();
         vp.update(cx, |vp, cx| {
@@ -4128,13 +4261,13 @@ const OUTLINE: [f64; 3] = [20., 0., 0.];
 
 /// Live's steel-blue part shading (top #99c0d7, sides #687f8d / #4e6876): blue well over red.
 fn steel(p: [u8; 3]) -> bool {
-    i32::from(p[2]) >= i32::from(p[0]) + 20
+    i32::from(p[2]) >= i32::from(p[0]) + by_look(20, 0)
 }
 
 /// Smooth shading within `r` px: no line across it (the cylinder is Part 2, live's grey #a5a5a5 of the colour rotation).
 fn plain_within(crop: &[[u8; 3]], r: f64) -> bool {
     let c = crop[40 * 80 + 40];
-    near_centre(crop, r).all(|p| close(p, u32::from(c[0]) << 16 | u32::from(c[1]) << 8 | u32::from(c[2]), 10))
+    near_centre(crop, r).all(|p| near_rgb(p, u32::from(c[0]) << 16 | u32::from(c[1]) << 8 | u32::from(c[2]), 10))
 }
 
 /// A silhouette at rest within `r` px: a pixel 24 darker than the shading at the target (live perf silhouettes: a 1 px
@@ -4146,12 +4279,15 @@ fn silhouette_near(crop: &[[u8; 3]], r: f64) -> bool {
 
 /// A selected face's amber, whatever its shading (#e4aa38 on top, #d9a235 on the right).
 fn amber(p: [u8; 3]) -> bool {
+    if new() {
+        return p[0] >= 0xa0 && p[0] > p[1] && i32::from(p[0]) - i32::from(p[2]) >= 60;
+    }
     p[0] >= 0xc0 && (0x80..=0xc8).contains(&p[1]) && p[2] <= 0x70
 }
 
 /// Dark line pixels within `r` px (an edge or silhouette at rest: #161b1e..#343434, antialiased).
 fn line_near(crop: &[[u8; 3]], r: f64) -> usize {
-    near_centre(crop, r).filter(|c| c.iter().all(|&v| v < 90)).count()
+    near_centre(crop, r).filter(|c| is_line(*c, 90)).count()
 }
 
 /// The share of the crop within `tol` of any of `rgbs`.
@@ -4289,7 +4425,7 @@ fn b3_connector_rest(cx: &mut TestAppContext) {
     let (_m, c) = b3_cell(cx, false, CONNECTOR, State::Rest);
     dump("cell-b3_connector_rest", &c);
     let lit: Vec<usize> = [0xf4df99, 0xccc173, 0xe1ec87, 0xf1fe81, 0xffc685].iter().map(|&rgb| count(&c, rgb)).collect();
-    assert!(lit.iter().all(|&n| n < 5) && navy_class(&c) > 0, "lit {lit:?}, navy {}", navy_class(&c));
+    assert!(lit.iter().all(|&n| n < 5) && by_look(navy_class(&c), dark(&c, 30.0)) > 0, "lit {lit:?}, navy {}", navy_class(&c));
 }
 
 /// Mirror's Entities field (parts): a face hovered lights its part's outline in #ffc685, not the face's boundary nor
@@ -4385,7 +4521,7 @@ macro_rules! field_picked {
             let lit = |c: &[[u8; 3]]| count(c, 0xffa90a);
             // (Not the white edge of Fillet's antialiased arrow over the amber: on the line from #ffa90a to white, which
             // #ffc685 is 40 off in blue.)
-            let over_amber = |p: [u8; 3]| (p[2] as f64 - (10.0 + 245.0 * (p[1] as f64 - 169.0) / 86.0)).abs() <= 12.0;
+            let over_amber = |p: [u8; 3]| !new() && (p[2] as f64 - (10.0 + 245.0 * (p[1] as f64 - 169.0) / 86.0)).abs() <= 12.0;
             let warm = |c: &[[u8; 3]]| near_centre(c, 10.0).filter(|p| close(*p, 0xffc685, 24) && !over_amber(*p)).count();
             assert!(lit(&a) as f64 >= 0.6 * lit(&b) as f64 && lit(&b) > 0 && warm(&a) <= warm(&b) + 5, "picked #ffa90a {}, selected {}, #ffc685-ish within 10 px (the selected fill's tint too) picked {} selected {}; centre picked {:?} selected {:?}; {what}", lit(&a), lit(&b), warm(&a), warm(&b), near_centre(&a, 2.0).collect::<Vec<_>>(), near_centre(&b, 2.0).collect::<Vec<_>>());
         }
@@ -4440,6 +4576,18 @@ fn round_rolled_cell(cx: &mut TestAppContext, target: [f64; 3], state: State) ->
     drive(cx, &m, target, state, [40., 15., 10.])
 }
 
+/// What [`round_rolled_cell`] looks like: the end of the list, and in the new look, where a part throws a shadow on the
+/// ground, a list that ends at the bar.
+fn round_like_rolled_cell(cx: &mut TestAppContext, target: [f64; 3], state: State) -> Vec<[u8; 3]> {
+    if !new() {
+        return round_cell(cx, target, state);
+    }
+    let mut start = round_features();
+    start["features"].as_array_mut().expect("features").truncate(4);
+    let m = round_studio_of(cx, start, 2);
+    drive(cx, &m, target, state, [40., 15., 10.])
+}
+
 /// A round kind's cell with a sketch after Extrude 3 rolled back (the spline part above the bar).
 fn round_rolled_spline_cell(cx: &mut TestAppContext, target: [f64; 3], state: State) -> Vec<[u8; 3]> {
     let sketch = serde_json::json!({ "type": "newSketch", "name": "Sketch 4", "plane": "Top", "shapes": [{ "circle": [[-40, -40], [-35, -40]] }] });
@@ -4456,7 +4604,7 @@ macro_rules! rolled_alike {
         #[gpui::test]
         fn $name(cx: &mut TestAppContext) {
             let Some(_gpu) = gpu_pointer() else { return };
-            let (a, b) = (round_rolled_cell(cx, $target, $state), round_cell(cx, $target, $state));
+            let (a, b) = (round_rolled_cell(cx, $target, $state), round_like_rolled_cell(cx, $target, $state));
             dump(concat!("cell-", stringify!($name)), &a);
             dump(concat!("cell-", stringify!($name), "-like"), &b);
             let same = alike(&a, &b);
@@ -4881,7 +5029,7 @@ fn face_cell(cx: &mut TestAppContext, at: [f64; 3], point: bool) {
     let rest = m.crop(cx, p);
     approach(cx, &m, p);
     let hovered = m.crop(cx, p);
-    let (hb, hc) = if point { (0xffc685, 0xffd8ac) } else { BAND.0 };
+    let (hb, hc) = if point { (0xffc685, through(0xffd8ac, 0xffc685)) } else { BAND.0 };
     assert!(shows(&hovered, hb, 5.5) && shows(&hovered, hc, 1.5), "hovered: {:02x?}", near_centre(&hovered, 2.0).collect::<Vec<_>>());
     // 12 to 20 px off the target, the face as it was (away from the curve itself, which runs on through the ring).
     let off = |i: usize| DVec2::new((i % 80) as f64 - 40.0, (i / 80) as f64 - 40.0).length();
@@ -4963,7 +5111,7 @@ fn sk_construction_over_defined(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
     let (m, p) = b12_over(cx, "b12-construction-over", true, false, true);
     let c = m.crop(cx, p);
-    assert!(near_centre(&c, 12.0).any(|c| c.iter().all(|&v| v < 90)) && !shows(&c, 0xcd0000, 12.0), "{:02x?}", near_centre(&c, 2.0).collect::<Vec<_>>());
+    assert!(near_centre(&c, 12.0).any(|c| is_line(c, 90)) && !shows(&c, 0xcd0000, 12.0), "{:02x?}", near_centre(&c, 2.0).collect::<Vec<_>>());
 }
 
 /// Live sketch-hover-over-c: a Fixed text dimensioned 80 to the Origin is over-defined, its strokes red #cc0c0c.
@@ -5005,7 +5153,7 @@ fn sk_region_over_defined(cx: &mut TestAppContext) {
 
 /// Live sketch-hover-used-states: a used curve plain black (#101112); hovered a #ffd8ac band round a #d1a36e core,
 /// selected #ffc559 round #d18c0b; given a conflicting dimension still black.
-const USED: ((u32, u32), (u32, u32)) = ((0xffd8ac, 0xd1a36e), (0xffc559, 0xd18c0b));
+const USED: ((u32, u32), (u32, u32)) = ((0xffd8ad, 0xd1a36e), (0xffc559, 0xd18c0b));
 
 b12_cells! {
     sk_spline_none: b12_splines, false, B12::Rest => |c| { band_cell(B12::Rest, &c, 0x0404d1, BAND.0, BAND.1); }

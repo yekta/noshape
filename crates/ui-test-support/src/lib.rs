@@ -55,6 +55,39 @@ pub fn run_in_both_looks(module: &str, test: &str, set_dark: fn(bool)) -> bool {
     true
 }
 
+const OTHER_LOOK: &str = "NOSHAPE_TEST_OTHER_LOOK";
+
+/// Runs every test of the test module `module` but `caller` once more, all in one process, in the look that isn't the
+/// default. Each of them calls [`show_the_other_look`]. Nothing inside such a run.
+pub fn run_module_in_the_other_look(module: &str, caller: &str) {
+    if std::env::var_os(OTHER_LOOK).is_some() {
+        return;
+    }
+    let module = format!("{}::", module.split_once("::").map_or(module, |m| m.1));
+    let theme = if noshape_theme::NEW_BY_DEFAULT { "classic" } else { "light" };
+    let mut run = std::process::Command::new(std::env::current_exe().unwrap());
+    run.args([&module, "--skip", &format!("{module}{caller}")]).env_remove("NOSHAPE_CONFIG_DIR").env_remove("NOSHAPE_DOCUMENTS_DIR");
+    let run = run.env(OTHER_LOOK, "1").env(THEME, theme).output().unwrap();
+    let said = String::from_utf8_lossy(&run.stdout);
+    let failures = said.split_once("\nfailures:").map_or(&*said, |s| s.1);
+    assert!(run.status.success(), "in the {theme} look: {failures}{}", String::from_utf8_lossy(&run.stderr));
+    let passed = said.rsplit_once("test result: ok. ").and_then(|s| s.1.split(' ').next()?.parse::<usize>().ok());
+    assert!(passed.is_some_and(|n| n > 0), "no test of {module} ran in the {theme} look: {said}");
+    println!("{module} {} passed in the {theme} look", passed.unwrap_or(0));
+}
+
+/// In a run of [`run_module_in_the_other_look`], puts its look on the screen (once a process).
+pub fn show_the_other_look(set_dark: fn(bool)) {
+    static SHOWN: std::sync::Once = std::sync::Once::new();
+    if std::env::var_os(OTHER_LOOK).is_none() {
+        return;
+    }
+    SHOWN.call_once(|| {
+        set_dark(false);
+        assert_shown(&std::env::var(THEME).expect("this run's look"));
+    });
+}
+
 /// For `test` of the test module `module`, which holds Classic's own colours or sizes: true where Classic shows. That is a
 /// process of its own once the new look is the default. Before the GPU's lock is taken: that process takes it as well.
 pub fn in_classic(module: &str, test: &str, set_dark: fn(bool)) -> bool {

@@ -8,6 +8,7 @@ use super::*;
 /// why) where it doesn't: CI's Linux runner has no adapter, macOS CI's readback came out white (run 42333748082).
 pub(super) fn gpu_pointer() -> Option<parking_lot::MutexGuard<'static, ()>> {
     let lock = noshape_ops::doc::gpu_lock();
+    noshape_ui_test_support::show_the_other_look(crate::theme::set_dark);
     // Its picks and state are what these tests read; a picture checked is drawn in full (`Viewport::record_frames`).
     noshape_render::worker::full_frames_only(false);
     noshape_render::worker::moving_frames_only(true);
