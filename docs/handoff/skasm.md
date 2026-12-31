@@ -1,16 +1,17 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 23:20
+## State 12-31 23:34
 
-**0.4.126-g:** the own-slot cure alone on it: worktree skasm-126f (untouched until it is published), agent/skasm-ownslot-126, eaacedfc81 on 0f990a0ec1. All green: its tests (red without it), sketch, scene, clippy, and part-studio-ui in six parts: 1,659 passed, 0 failed, 14 ignored. Ships as it is; known: SLOT-END-PLUMB-WITH-OTHER-END-0.4.126 (DECISIONS). The proof in the app is still qa's 40 + 40 drags.
+**0.4.126:** the own-slot cure alone on it ships as it is: worktree skasm-126f (untouched until it is published), agent/skasm-ownslot-126, eaacedfc81. Known: SLOT-END-PLUMB-WITH-OTHER-END-0.4.126 (DECISIONS). The proof in the app is still qa's 40 + 40 drags.
 
 **Landing for 0.4.127** (each queued as soon as it's green, without waiting for the one before; only from worktrees on main):
-1. SKETCH-SLOT-END-TIED-TO-OWN-CORNER: worktree skasm-ownslot (small: disable sparse before landing), 57439127a1, aa00953687 and, not committed yet, the narrower rule: level and plumb with the slot's other end are allowed again, as hm1228-sk-slotpin s88 in live (Vertical with the other cap's corner). Never queue aa00953687 without it. Needs: the old fault's drags at both pixels 0 extra, 0 unsolved; drags near the other end; slotpin's test red on aa00953687; the 126 takes. vibe2 own2.txt, ymini ownmain.txt ("OWN126DONE"). One extra constraint in the old drags: numbers to the lead first.
+1. SKETCH-SLOT-END-TIED-TO-OWN-CORNER: worktree skasm-ownslot (small: disable sparse before landing), 57439127a1, aa00953687 and, not committed, the narrower rule: level and plumb with the slot's other end again (live2 hm1228-sk-slotpin s88), nothing merges with it. `slot_end_at` knew only one end of a slot (every Offset has the first end as its `reference`); now both, which the pick at a slot's start uses too. vibe2 green: the old fault's drags at both pixels, 4,425 drags about plumb and level with the other end, slotpin's own drop. Left: own2.txt "wide" (slotpin's test red without the rule), ymini owntakes.txt (the 126 takes, compare ownwide with ownwithout) and ownmain.txt (red, sketch, scene, ui, clippy). Never queue aa00953687 without it.
 2. The stack with the offset fixes: worktree skasm-closedv, 06107f3d51, eleven commits on main (closed slot's width, two level-line ones, the free upright, the small rounding's radius, sketch ops from the shown place, five offset fixes). ymini: stackc.txt ("STACKC1DONE" to "STACKC4DONE"); compare takes stackd with stackc, stackc with stack1 and round1.
-3. P1 SKETCH-VARIABLE-CHANGE-FOLDS-FREE-PART: worktree skasm-freepart, detached HEAD on 736fa9c507 (constructive.rs `flung`), RED: pair5.txt, 7 of qa's 30 groups still fold, all with the hook's rounding 0.2 to 0.35. A plain solve of that rounding alone fails above 0.30, in the walk's first step at any size, so `flung` has nothing to compare with. Next: why no step is accepted there (temporary prints in solver.rs, originals *.fold-kept.rs in /root/tmp/skasm).
-4. The tile stack: worktree skasm-pair (small), 372551028d on 736fa9c507, all commits together; it replaces 968e6fb290 on main. ymini2 after 3: pair6.txt ("PAIRDONE"), pairtakes.txt.
+3. P1 SKETCH-VARIABLE-CHANGE-FOLDS-FREE-PART: worktree skasm-freepart, detached HEAD on 736fa9c507, not committed. Cause: a step was judged by a plain sum of squares, a dimension's metres with a Tangent's unitless error, so every right step of a 0.2 mm rounding was refused: "over defined", and `flung` had nothing to compare with. Now `SolveOptions::by_distance` (each equation as the distance that mends it) for the last walks, and `flung` also refuses a placement that turns a line end for end where the least change doesn't. vibe2: fold3.txt (the test red without each half, the sketch tests, qa's 30 groups twice; "FOLD3DONE"). Then clippy, the takes, land alone, tell qa.
+4. The tile stack: worktree skasm-pair (small), 372551028d on 736fa9c507, all commits together; it replaces 968e6fb290 on main. ymini2: pair6.txt ("PAIRDONE"), pairtakes.txt.
 5. agent/skasm-rest is psui's; unit skasm-rest2 stays running until psui has read it.
-6. SPEED-ASM-OPEN after these, see below.
+6. P3 SKETCH-SLOT-SAVED-PLATE-LOST-6-TO-20: the solver folds the slot's end at 6 mm and it stays folded at 20; the probe is at the end of ownmain.txt.
+7. SPEED-ASM-OPEN after these, see below.
 
 On main: the offset value's delete (e631b893b1), slotpx (9af7427027, 58a3a00284), skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f), 1f3a983553 (tools only), textbox (18f35d7c34).
 
