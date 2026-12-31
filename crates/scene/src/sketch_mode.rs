@@ -1508,12 +1508,12 @@ pub struct SketchEditor {
     /// The model edge woken last and its ends in the sketch (live sketch-gaps 1c: a line from a start then offers
     /// PERPENDICULAR to it; live2 wake-parallel: its ends give horizontal / vertical alignment, never a parallel).
     pub woken_edge: Option<(noshape_model::reference::Reference, DVec2, DVec2)>,
-    /// A sketch's first Line is started: an edge lit on the way stays lit, however far off the line starts or goes (live2
-    /// hm1218-vperp2 n-B-in10: no hover change on a 37 px move off it; the same line later clears it; live
-    /// sk547-line-rubber-hover-mid s14: started 29 px off it).
+    /// A Line is started with nothing drawn yet: an edge lit on the way stays lit, however far off the line starts or goes
+    /// (live2 hm1218-vperp2 n-B-in10: no hover change on a 37 px move off it; the same line later clears it; live
+    /// sk547-line-rubber-hover-mid s14: started 29 px off it; hm1218-bracket s210: not after a rectangle).
     edge_held: bool,
-    /// Whether a Line was drawn since the sketch opened.
-    line_drawn: bool,
+    /// Whether anything was drawn since the sketch opened.
+    drawn: bool,
     /// The points outside the sketch woken, the newest first: snapped onto while drawing (an external vertex snap; live
     /// 11-17 sketch-snap-1117, Sketch 2's point then offers its horizontal / vertical alignment, as a point of the sketch
     /// does). The Point tool keeps every one until it goes off (live2 hm1229-sk-plumbcorner8), the others the last.
@@ -2621,7 +2621,7 @@ impl SketchEditor {
             edge_seen: None,
             woken_edge: None,
             edge_held: false,
-            line_drawn: false,
+            drawn: false,
             woken_points: Vec::new(),
             acquired: None,
             woken_edge_mid: None,
@@ -5003,6 +5003,7 @@ impl SketchEditor {
                 let _ = data.sketch.set_construction(*id, true);
             }
         }
+        self.drawn = true;
         data.sketch.solve();
     }
 
@@ -5165,7 +5166,7 @@ impl SketchEditor {
     }
 
     /// Whether the woken edge is still lit with the pointer at `p`: within a Line's hover reach of it on screen, or held
-    /// by a sketch's first Line (live2 hm1218-vperp2: PERPENDICULAR exactly while the start edge is lit).
+    /// by a Line begun with nothing drawn yet (live2 hm1218-vperp2: PERPENDICULAR exactly while the start edge is lit).
     fn woken_edge_lit(&self, p: DVec2) -> bool {
         let held = self.edge_held && self.clicks.last().is_some_and(|start| self.woken_edge_within(start.pos, EDGE_HELD_PX));
         held || self.woken_edge_within(p, EDGE_LIT_PX)
@@ -6966,7 +6967,7 @@ impl SketchEditor {
                     return EditOutcome::redraw();
                 }
                 let Some(prev) = self.clicks.last().cloned() else {
-                    self.edge_held = !self.line_drawn;
+                    self.edge_held = !self.drawn;
                     // One move straight to the start isn't a veer (live sketch-split-at-crossing s11, sk28-trim-click-drag-undo
                     // s12: 21 px off the line, Perpendicular; sk28-fillet-crossing-lines s12: 31 px, Vertical).
                     if let Some((_, along)) = self.first_move.take().filter(|(to, _)| self.cursor == Some(*to)) {
@@ -7000,7 +7001,6 @@ impl SketchEditor {
                 if (start_pos - click.pos).length() < 1e-9 {
                     return EditOutcome::none();
                 }
-                self.line_drawn = true;
                 self.edge_held = false;
                 let fresh = self.chain_end.is_none();
                 let (a, autos_a) = match self.chain_end {
@@ -35960,12 +35960,36 @@ mod tests {
             let (mut ed, mut d) = editor(Tool::Line);
             ed.world_per_px = 1e-3 / 3.63;
             ed.woken_edge = Some((edge.clone(), mm(0.0, 40.0), mm(60.0, 40.0)));
-            ed.line_drawn = drawn;
+            ed.drawn = drawn;
             click(&mut ed, &mut d, mm(30.0, 40.0));
             ed.pointer_move(&mut d, mm(30.0, 40.0 - inward) + v(0.5 * PX, 0.0), false, false);
             let i = ed.inference.clone().expect("an inference");
             let want = if perpendicular { (InferenceKind::Perpendicular, vec![AutoConstraint::PerpendicularTo(WOKEN_EDGE)]) } else { (InferenceKind::Vertical, vec![AutoConstraint::VerticalLine]) };
             assert_eq!((i.kind, i.constraints), want, "drawn {drawn}, {inward} mm in");
+        }
+    }
+
+    /// Live2 hm1218-bracket s210 (t1 = t2): with a corner rectangle drawn since the sketch opened, its first line from the
+    /// back edge's midpoint is VERTICAL; as the first thing drawn (hm1218-vperp L1) it is PERPENDICULAR.
+    #[test]
+    fn a_first_line_from_an_edge_after_a_rectangle_is_vertical() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let edge = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+        for rectangle in [false, true] {
+            let (mut ed, mut d) = editor(Tool::CornerRect);
+            ed.world_per_px = 1e-3 / 3.63;
+            if rectangle {
+                click(&mut ed, &mut d, mm(22.2, 0.0));
+                click(&mut ed, &mut d, mm(38.1, 10.3));
+                assert_eq!(d.sketch.entities().filter(|e| matches!(d.sketch.curve(e.id), Some(Curve2::Line { .. }))).count(), 4);
+            }
+            ed.set_tool(Tool::Line);
+            ed.woken_edge = Some((edge.clone(), mm(0.0, 40.0), mm(60.0, 40.0)));
+            click(&mut ed, &mut d, mm(30.0, 40.0));
+            ed.pointer_move(&mut d, mm(30.0, 30.0) + v(0.5 * PX, 0.0), false, false);
+            let i = ed.inference.clone().expect("an inference");
+            let want = if rectangle { AutoConstraint::VerticalLine } else { AutoConstraint::PerpendicularTo(WOKEN_EDGE) };
+            assert_eq!(i.constraints, vec![want], "after a rectangle: {rectangle}");
         }
     }
 
