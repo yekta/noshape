@@ -1145,6 +1145,28 @@ fn a_new_variable_or_checkbox_input_types_into_its_dialogs_name(cx: &mut TestApp
     assert_eq!(inputs(cx).len(), 2);
 }
 
+/// Tab from the last field of a new variable's dialog leaves none with the keyboard (live hm1230-asm-cfgvarbox3 s33); Esc
+/// then still closes the dialog.
+#[gpui::test]
+fn tab_leaves_the_last_field_of_a_new_variables_dialog(cx: &mut TestAppContext) {
+    let path = pattern_document(cx, "cfg-input-tab");
+    cx.update(|cx| cx.bind_keys(crate::actions::default_key_bindings()));
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.add_asm_config_input("Variable", w, cx))).unwrap();
+    draw(cx, window);
+    let state = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui_state(cx));
+    let walk = [(); 4].map(|()| {
+        cx.simulate_keystrokes(window, "tab");
+        draw(cx, window);
+        state(cx)["focus"]["label"].as_str().unwrap_or("none").to_string()
+    });
+    assert_eq!(walk, ["Default", "Minimum", "Maximum", "none"]);
+    assert!(cx.update_window(window, |_, w, cx| gpui_kit::component::WindowExt::focused_input(w, cx).is_none()).unwrap(), "no field behind it either");
+    cx.simulate_keystrokes(window, "escape");
+    draw(cx, window);
+    assert!(state(cx)["dialog"].is_null(), "closed by Esc");
+}
+
 /// An assembly's state lists its configurations as live's recorder does (hm1230-asm-cfgvarbox4 s1, s3): the box's rows
 /// always, the panel's tables while it is open, a column named by what it configures.
 #[gpui::test]

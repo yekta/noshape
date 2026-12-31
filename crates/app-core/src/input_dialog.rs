@@ -6,7 +6,7 @@
 //! disable ✓. Enter commits, Esc and ✕ cancel.
 
 use crate::doc_model::DocModel;
-use gpui_kit::component::input::{Input, InputEvent, InputState};
+use gpui_kit::component::input::{IndentInline, Input, InputEvent, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
@@ -40,6 +40,8 @@ pub struct InputDialog {
     max: Entity<InputState>,
     /// The "Checkbox input" dialog's Default (live2 session-studio-1119 shot 31).
     pub checkbox: Option<bool>,
+    /// The keyboard is here once Tab has left the last field.
+    focus: FocusHandle,
     /// The field with the keyboard, as last drawn.
     focused: Option<&'static str>,
     _subs: Vec<Subscription>,
@@ -114,7 +116,7 @@ impl InputDialog {
         if editing.is_none() {
             name.update(cx, |s, cx| s.focus(window, cx));
         }
-        Self { doc, editing, kind, name, default, min, max, checkbox, focused: None, _subs: subs }
+        Self { doc, editing, kind, name, default, min, max, checkbox, focus: cx.focus_handle(), focused: None, _subs: subs }
     }
 
     fn field_event(&mut self, st: &Entity<InputState>, ev: &InputEvent, window: &mut Window, cx: &mut Context<Self>) {
@@ -260,10 +262,21 @@ impl Render for InputDialog {
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.pick_kind(i, window, cx)))
         };
         // A field: pink with a red underline and the reason as tooltip.
+        let text = KINDS[self.kind].1 == VariableKind::Text;
+        let last = if checkbox.is_some() { "Name" } else if text { "Default" } else { "Maximum" };
+        let focus = self.focus.clone();
         let row = |id: &'static str, label: &'static str, st: &Entity<InputState>, err: Option<&'static str>| {
+            let focus = focus.clone();
             h_flex()
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, move || format!("field:{label}")))
+                // Tab from the last field leaves none with the keyboard (live hm1230-asm-cfgvarbox3 s33).
+                .when(label == last, |d| {
+                    d.capture_action(move |_: &IndentInline, window, cx| {
+                        window.focus(&focus, cx);
+                        cx.stop_propagation();
+                    })
+                })
                 .h(px(noshape_ui::setting_row(28.)))
                 .px(noshape_ui::inset(5.))
                 .child(div().ml(noshape_ui::text_inset()).mr(noshape_ui::name_gap()).w(noshape_ui::text_width(64.)).flex_none().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(label))
@@ -280,7 +293,6 @@ impl Render for InputDialog {
                 // An empty message: the error look without a tooltip.
                 .when_some(err.filter(|e| !e.is_empty()), |d, e| d.tooltip(crate::ui::tooltip(e)))
         };
-        let text = KINDS[self.kind].1 == VariableKind::Text;
         let mut kinds = h_flex();
         if self.editing.is_none() && checkbox.is_none() {
             kinds = noshape_ui::tabs_at(kinds, 0.);
@@ -292,6 +304,7 @@ impl Render for InputDialog {
         crate::ui_script::note_dialog(|| self.ui_state(cx));
         v_flex()
             .id("variable-input")
+            .track_focus(&self.focus)
             .occlude()
             .absolute()
             .top(noshape_ui::spaced(3.))
@@ -306,6 +319,8 @@ impl Render for InputDialog {
                 cx.stop_propagation();
                 cx.emit(InputDialogEvent::Cancel);
             }))
+            .on_action(cx.listener(|_, _: &crate::actions::Cancel, _, cx| cx.emit(InputDialogEvent::Cancel)))
+            .on_action(cx.listener(|this, _: &crate::actions::Accept, _, cx| this.accept(cx)))
             .on_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| match e.keystroke.key.as_str() {
                 "enter" => {
                     cx.stop_propagation();

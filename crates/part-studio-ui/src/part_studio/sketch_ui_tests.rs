@@ -16102,6 +16102,32 @@ fn a_new_configuration_variable_types_into_name(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| view.read(cx).ui.var_input.is_none()), "closed");
 }
 
+/// Tab walks a new variable's fields; from the last one it leaves none with the keyboard, not a field behind the dialog
+/// (live hm1230-ps-cfgboxheight s33); Enter then still adds the variable.
+#[gpui::test]
+fn tab_leaves_the_last_field_of_a_new_configuration_variable(cx: &mut TestAppContext) {
+    let (window, view) = studio_with_variables(cx, "cfg-variable-tab", &[("width", "30 mm")]);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_variable_input(None, w, cx))).unwrap();
+    draw(cx, window);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_input("Shelf");
+    let after_tab = |cx: &mut TestAppContext| {
+        keys(cx, window, &["tab"]);
+        draw(cx, window);
+        cx.update_window(window, |_, w, cx| {
+            let label = view.read(cx).ui.var_input.as_ref().expect("the dialog").0.read(cx).focused_field(cx).map(|(l, _)| l);
+            (label, gpui_kit::component::WindowExt::focused_input(w, cx).is_some())
+        })
+        .unwrap()
+    };
+    let walk = [(); 4].map(|()| after_tab(cx));
+    assert_eq!(walk, [(Some("Default"), true), (Some("Minimum"), true), (Some("Maximum"), true), (None, false)]);
+    keys(cx, window, &["enter"]);
+    draw(cx, window);
+    let added = cx.update(|cx| view.read(cx).studio(cx).and_then(|s| s.configuration.inputs.last().cloned())).expect("an input");
+    assert_eq!(added.name, "Shelf");
+    assert!(cx.update(|cx| view.read(cx).ui.var_input.is_none()), "closed");
+}
+
 /// Live2 session-studio-1119 (shot 31): Add configuration input › Checkbox opens the "Checkbox input" dialog (Name,
 /// Default ticked; ✓ off until named) instead of adding "Checkbox 2" at once; "Rounded" + Enter adds "Rounded
 /// (Default: true)".
