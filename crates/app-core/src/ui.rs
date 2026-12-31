@@ -636,6 +636,7 @@ impl Render for PlacedTooltip {
         let grown = self.upright && self.expanded.as_ref().is_some_and(|(_, shown)| *shown);
         let mid_y = a.center().y - h * if grown { 1.0 } else { 0.5 };
         let placed = match self.side {
+            TipSide::Right if grown && noshape_ui::floating() => anchored().anchor(Anchor::LeftCenter).position(point(a.right() + TOOL_TIP_GAP, a.center().y)).snap_to_window(),
             TipSide::Right => anchored().position(point(a.right() + TOOL_TIP_GAP, mid_y)).snap_to_window(),
             TipSide::Left => anchored().anchor(Anchor::TopRight).position(point(a.left() - TIP_MARGIN.right, mid_y)).snap_to_window_with_margin(TIP_MARGIN),
             TipSide::Bar(bar @ noshape_ui::TipBar::Rail) => anchored().position(point(a.right() + noshape_ui::bar_tip_gap(bar, 3.), mid_y)).snap_to_window(),
