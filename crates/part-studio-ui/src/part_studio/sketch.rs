@@ -8289,6 +8289,11 @@ impl PartStudioView {
                         let (tx, ty) = circle_row_spot(self.ui.glyph_row_moves.get(&g.entity).copied().unwrap_or_default());
                         let first = if tx < -11.0 { tx - 22.0 * (n - 1.0) } else { tx };
                         (px, py, first - 10.0 + 22.0 * kf, ty - 10.0)
+                    } else if let (true, Some(noshape_sketch::Curve2::Nurbs(_)), Some(&p)) = (hover_row, data.sketch.curve(g.entity), self.ui.glyph_row_places.get(&g.entity)) {
+                        let Some((px, py)) = project(data.sketch.closest_point(g.entity, p).map_or(p, |c| c.0)) else { continue };
+                        let (tx, ty) = spline_row_spot(self.ui.glyph_row_moves.get(&g.entity).copied().unwrap_or_default());
+                        let first = if tx < -11.0 { tx - 22.0 * (n - 1.0) } else { tx };
+                        (px, py, first - 10.0 + 22.0 * kf, ty - 10.0)
                     } else if matches!(data.sketch.curve(g.entity), Some(noshape_sketch::Curve2::Circle { .. })) {
                         // A circle's row: left of it at its centre's height on a grey leader, its last glyph centred 19 px out
                         // from the rim, the others 22 px further each, at any zoom (live2 hm1216-gconc, -gon-zd, Show constraints
@@ -10754,6 +10759,12 @@ fn point_glyph_spot(pointer: Option<(f32, f32)>) -> (f32, f32) {
 /// move, 6 px back along it; straight above after a jump or no move.
 fn circle_row_spot(step: DVec2) -> (f32, f32) {
     walked_row_spot(step, 40.0, -6.0).unwrap_or((0.0, -40.0))
+}
+
+/// A hovered spline's nearest glyph centre from the spot on the curve where it lit, given the pointer's last move: 40 px
+/// across the move, straight above after a jump (live2 hm1231-sk-ofsstile2).
+fn spline_row_spot(step: DVec2) -> (f32, f32) {
+    walked_row_spot(step, 40.0, 0.0).unwrap_or((0.0, -40.0))
 }
 
 /// A hovered arc's nearest glyph centre from the pointer, given its last move: above it, or level with it once the move
