@@ -2092,7 +2092,7 @@ pub(crate) fn window_state(w: &mut Workspace, window: &mut Window, cx: &mut Cont
         if noshape_app_core::file_tab_view::picker_search_focused(window, cx) {
             s["focus"] = serde_json::json!({ "kind": "field", "label": null });
         }
-        if let Some(f) = d.read(cx).note_color_focus(window, cx) {
+        if let Some(f) = d.read(cx).note_color_focus(window, cx).or_else(|| d.read(cx).config_list_focus(window)) {
             s["focus"] = f;
         }
         s
