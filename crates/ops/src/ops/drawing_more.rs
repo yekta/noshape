@@ -216,6 +216,7 @@ fn table_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         }
     }
     let corner = enum_arg(a, "corner", &CORNERS, old.corner)?;
+    let old_states = if a.get("configuration").is_some() { crate::drawing::old_state(&od.session, &t.d) } else { Vec::new() };
     // Cut list › Change configuration... (live request 1638 (b)): None
     // unchanged, Some(None) back to the view's.
     let new_config: Option<Option<noshape_model::configuration::ConfigValues>> = match a.value.get("configuration") {
@@ -223,14 +224,14 @@ fn table_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         Some(Value::Null) => Some(None),
         Some(Value::Object(m)) => {
             let key = noshape_model::drawing::views::table_source(&t.d.sheets[sheet], &old).ok_or_else(|| OpError::param("table", "the table's view has no source"))?;
-            let inputs = match od.doc().tab(key.tab).map(|x| &x.content) {
-                Some(noshape_model::document::TabContent::PartStudio(ps)) => ps.configuration.inputs.clone(),
-                _ => Vec::new(),
-            };
+            // On an out-of-date drawing, the last Update's options (as the app's Change configuration… lists them).
+            let of_update = old_states.iter().find(|(_, keys)| keys.contains(&key)).map(|(doc, _)| inputs_of_tab(doc, key.tab).inputs);
+            let inputs = of_update.filter(|i| !i.is_empty()).unwrap_or_else(|| inputs_of_tab(od.doc(), key.tab).inputs);
             Some(Some(config_values(&inputs, key.config.clone(), m)?))
         }
         Some(_) => return Err(OpError::param("configuration", "an object {input: value}, or null")),
     };
+    let before = t.d.clone();
     let layout = t.m.built.as_ref().and_then(|b| b.table_layout(id)).cloned();
     let table = t.d.sheets[sheet].tables.iter_mut().find(|x| x.id == id).expect("found");
     let description = match &mut table.kind {
@@ -277,6 +278,7 @@ fn table_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             "Table fixed corner"
         }
     };
+    noshape_model::drawing::views::keep_source_states(&before, &mut t.d, &old_states);
     done_as(od, t, description, a.get("configuration").is_some(), "table", id)
 }
 
