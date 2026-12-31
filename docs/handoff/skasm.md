@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 09:35
+## State 12-31 09:50
 
 On main: skasm-loop (1c804d1603, 09:11), all of kept2 with it (nothing of kept2 is left to land), line2 (9e568b7aba), the slot cure (855771c87f). For 0.4.126.
 
@@ -15,6 +15,10 @@ Takes with a held move and a release, and scripted double-clicks, don't compare 
 **3. Two small fixes, each in its own worktree, not committed yet:** agent/skasm-sign (a distance typed negative shows its minus; sign.txt on ymini after ops3, takes "sign1") and agent/skasm-slotpx (the pick at a slotted path's end measured from the pixel's middle; a line crossed by a tool's first move wakes nothing unless the pointer stood on it; slotpx.txt on ymini2, takes "px1"). Commit when green, rebase, land.
 
 **4. Takes of older fixes on main's app** (base7.txt, load under 14): slotvar t1, wildq t1 t2, ofsorigloop t1, ofssplline t1 t2. They match: tick SKETCH-SLOT-CLOSED-WIDTH-VARIABLE, SKETCH-WILD-VALUES-UNSOLVED, SKETCH-OFFSET-VALUE-ON-SPLINE-PICKED-FIRST (all three fixes are on main).
+
+**4b. agent/skasm-runner** (worktree skasm-runner, 509d1a1afb): run.py opens a value live's own script double-clicked (some 320 steps of the slot and Offset takes; until now ours left it shut and the take stopped there, slotvar t1 s142). base10.txt plays five of them in main's app; if they get past those steps, land it.
+
+**4c. The lead's list while machines are busy:** 1 (tool start), 2 (arc level), 5's first (two clicks) are done; 3 (restarted line) is in agent/skasm-slotpx; 4 SPEED-ASM-OPEN: split sent to core, Move face is mine, feat.txt on ymini has the times; ASM-MATE-DRAG-433 waits for base9.txt.
 
 **5. Scene tests on spark** (gapscene.txt): waiting behind design's job; the lead and qa want to hear.
 
