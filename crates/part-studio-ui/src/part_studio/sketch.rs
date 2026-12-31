@@ -5808,7 +5808,7 @@ impl PartStudioView {
         let sk = &data.sketch;
         let rows: Vec<(noshape_sketch::ConstraintId, &'static str, Vec<noshape_sketch::EntityId>)> = sk
             .constraints()
-            .filter(|c| !matches!(c.kind, noshape_sketch::ConstraintKind::LengthRatio { .. }) && !cm.removed.contains(&c.id.0))
+            .filter(|c| !matches!(c.kind, noshape_sketch::ConstraintKind::LengthRatio { .. }) && !sk.is_own_offset_pair(c) && !cm.removed.contains(&c.id.0))
             .filter(|c| cm.types.is_empty() || cm.types.contains(cm_type(c)))
             .filter(|c| {
                 let external = c.kind.entities().iter().any(|e| sk.entity(*e).is_some_and(|x| x.external));
@@ -5999,6 +5999,7 @@ impl PartStudioView {
         let numbers: std::collections::HashMap<noshape_sketch::ConstraintId, usize> = data
             .sketch
             .constraints()
+            .filter(|c| !data.sketch.is_own_offset_pair(c))
             .map(|c| {
                 let n = seen.entry(c.kind.name()).or_insert(0);
                 *n += 1;

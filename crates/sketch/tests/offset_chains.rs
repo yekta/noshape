@@ -2415,3 +2415,20 @@ fn a_closed_offset_takes_a_value_after_a_line_or_its_copy_is_deleted() {
     }
     assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
+
+/// Live (hm1228-sk-ofsorigloop, -ofssplline: one OFFSET; -ofsspline, a lone spline: one).
+#[test]
+fn a_spline_picked_first_shows_one_offset_per_other_curve() {
+    let shown = |name: &str, all: bool| {
+        let mut sk = Sketch::new();
+        let mut ids = SHAPES.iter().find(|s| s.0 == name).unwrap().1(&mut sk);
+        if !matches!(sk.kind(ids[0]), Some(EntityKind::BSpline | EntityKind::FitSpline)) {
+            ids.reverse();
+        }
+        ids.truncate(if all { ids.len() } else { 1 });
+        sk.offset(&ids, 3.0 * MM).unwrap();
+        sk.constraints().filter(|c| matches!(c.kind, ConstraintKind::OffsetPair { .. }) && !sk.is_own_offset_pair(c)).count()
+    };
+    assert_eq!((shown("spline and line round", true), shown("spline, arc", true)), (1, 1));
+    assert_eq!(shown("spline and line round", false), 1, "the spline alone");
+}
