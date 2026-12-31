@@ -9004,6 +9004,10 @@ mod tests {
         assert_eq!(feature_row_color(false, true, true), pal.text_faint);
         assert_eq!(feature_row_color(false, true, false), pal.text);
         assert_eq!(feature_row_color(false, false, false), pal.text_invalid);
+        if !noshape_ui_test_support::in_classic(module_path!(), "hidden_mate_rows_are_grey", crate::theme::set_dark) {
+            return;
+        }
+        let pal = p();
         assert_eq!(pal.text_invalid, gpui_kit::rgb(0xaa252d));
         assert_eq!(pal.text_faint, gpui_kit::rgb(0x999999));
     }
@@ -9050,6 +9054,11 @@ mod suppressed_text_tests {
     /// one rgb(51,51,51) at opacity 0.5 on white.
     #[::core::prelude::v1::test]
     fn instance_rows_fixed_plain_hidden_and_suppressed_faded() {
+        let (plain, faint) = (p().text, p().text_faint);
+        assert_eq!([(false, false), (false, true), (true, false)].map(|(suppressed, hidden)| instance_row_color(suppressed, hidden, false)), [plain, faint, faint]);
+        if !noshape_ui_test_support::in_classic(module_path!(), "instance_rows_fixed_plain_hidden_and_suppressed_faded", crate::theme::set_dark) {
+            return;
+        }
         assert_eq!(instance_row_color(false, false, false), gpui_kit::rgb(0x333333), "fixed (or plain)");
         assert_eq!(instance_row_color(false, true, false), gpui_kit::rgb(0x999999), "hidden");
         assert_eq!(instance_row_color(true, false, false), gpui_kit::rgb(0x999999), "suppressed");

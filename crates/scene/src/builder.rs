@@ -3218,6 +3218,9 @@ mod sketch_look_tests {
     /// over-defined #cd0000, 2 px; an inactive sketch's #999, 1 px; construction the entity's colour, dash-dot.
     #[test]
     fn sketch_lines_take_lives_colours_and_widths() {
+        if !crate::in_classic::in_classic(module_path!(), "sketch_lines_take_lives_colours_and_widths") {
+            return;
+        }
         let g = GraphicsPrefs::default();
         let rgb = |c: [u8; 4]| (u32::from(c[0]) << 16 | u32::from(c[1]) << 8 | u32::from(c[2]), c[3] == 255);
         let edited = [SketchEntityState::Under, SketchEntityState::Full, SketchEntityState::Over].map(|st| rgb(sketch_color(&g, st, false, true, false)));

@@ -37,7 +37,7 @@ use std::sync::Arc;
 const GLYPH_MOVED_DOWN: &[u8] = br##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><mask id="mvd"><rect width="16" height="16" fill="#fff"/><path d="M8 3.6v7.2M4.9 7.8 8 10.9l3.1-3.1" stroke="#000" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></mask><circle cx="8" cy="8" r="7.6" fill="currentColor" mask="url(#mvd)"/></svg>"##;
 const GLYPH_MOVED_UP: &[u8] = br##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><mask id="mvu"><rect width="16" height="16" fill="#fff"/><path d="M8 12.4V5.2M4.9 8.2 8 5.1l3.1 3.1" stroke="#000" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></mask><circle cx="8" cy="8" r="7.6" fill="currentColor" mask="url(#mvu)"/></svg>"##;
 /// A row's columns: the base's feature and the mark between the two.
-const BASE_W: f32 = 158.;
+pub(crate) const BASE_W: f32 = 158.;
 const MARK_W: f32 = 40.;
 
 /// The base's colour and the target's in a list, the row and its bar (live 952, 953).

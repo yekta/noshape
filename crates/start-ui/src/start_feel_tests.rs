@@ -288,10 +288,13 @@ fn several_selected_rows_get_their_own_menu_and_panel(cx: &mut TestAppContext) {
     assert!(selected(cx, &view).is_empty(), "Deselect all");
 }
 
-/// Live2 feel/documents.json `ghost`: a row moved 4 px is a click, 5 px drags it; the light-blue pill (48 px) sits 10 px
-/// left of and 8 px above the pointer and the dragged rows fade.
+/// Live2 feel/documents.json `ghost`: a row moved 4 px is a click, 5 px drags it; the light-blue pill (48 px, the new look's
+/// 28) sits 10 px left of and 8 px above the pointer and the dragged rows fade.
 #[gpui::test]
 fn a_row_drags_from_5_px_under_a_pill_up_and_left_of_the_pointer(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_row_drags_from_5_px_under_a_pill_up_and_left_of_the_pointer", crate::theme::set_dark) {
+        return;
+    }
     let (w, view) = page(cx, "drag");
     let at = row_at(cx, w, "C");
     let mut vcx = VisualTestContext::from_window(w, cx);
@@ -306,7 +309,7 @@ fn a_row_drags_from_5_px_under_a_pill_up_and_left_of_the_pointer(cx: &mut TestAp
     assert!(cx.update(|cx| cx.has_active_drag()), "5 px: a drag");
     let pill = bounds(cx, w, "docs-drag-ghost");
     let near = |a: Pixels, b: Pixels| (f32::from(a) - f32::from(b)).abs() < 0.5;
-    assert!(near(pill.size.height, px(48.)) && near(pill.left(), to.x - px(10.)) && near(pill.top(), to.y - px(8.)), "{pill:?} at {to:?}");
+    assert!(near(pill.size.height, px(if noshape_ui::floating() { 28. } else { 48. })) && near(pill.left(), to.x - px(10.)) && near(pill.top(), to.y - px(8.)), "{pill:?} at {to:?}");
     assert_eq!(view.read_with(cx, |v, _| v.dragging.iter().map(|p| p.file_stem().unwrap().to_string_lossy().to_string()).collect::<Vec<_>>()), ["C"], "the row fades");
     assert_eq!(selected(cx, &view), ["C"], "the dragged row is the selection (drawn faded selected)");
     VisualTestContext::from_window(w, cx).simulate_mouse_up(to, MouseButton::Left, Modifiers::none());
@@ -350,6 +353,9 @@ fn a_click_on_a_documents_name_opens_it(cx: &mut TestAppContext) {
 /// bm 20: a hovered row #def1fb, a selected one #b2ddf6.
 #[test]
 fn rows_light_and_select_in_lives_blues() {
+    if !noshape_ui_test_support::in_classic(module_path!(), "rows_light_and_select_in_lives_blues", crate::theme::set_dark) {
+        return;
+    }
     let pal = noshape_app_core::theme::light();
     assert_eq!((pal.row_hover, pal.accent_soft), (noshape_app_core::theme::rgb_const(0xdef1fb), noshape_app_core::theme::rgb_const(0xb2ddf6)));
 }
@@ -357,6 +363,9 @@ fn rows_light_and_select_in_lives_blues() {
 /// Live docs-page-gaps-1122: a dragged row is its selected blue faded to rgb(216,238,250).
 #[test]
 fn a_dragged_row_fades_to_lives_light_blue() {
+    if !noshape_ui_test_support::in_classic(module_path!(), "a_dragged_row_fades_to_lives_light_blue", crate::theme::set_dark) {
+        return;
+    }
     let blue = noshape_app_core::theme::light().accent_soft;
     let a = super::DRAGGED_ROW_OPACITY;
     let over_white = |c: f32| (255. * (c * a + (1. - a))).round();

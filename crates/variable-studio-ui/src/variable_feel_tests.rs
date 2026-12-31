@@ -336,7 +336,9 @@ fn the_focused_cells_column_header_turns_grey(cx: &mut TestAppContext) {
     assert_eq!(active(cx), Some(2), "still the Value header while edited");
     keys(cx, window, &["escape", "left"]);
     assert_eq!(active(cx), Some(1), "the left arrow: the Variable type header");
-    assert_eq!(crate::theme::p().table_header_focus, gpui_kit::rgb(0xd7d7d7), "live's grey");
+    if noshape_ui_test_support::in_classic(module_path!(), "the_focused_cells_column_header_turns_grey", crate::theme::set_dark) {
+        assert_eq!(crate::theme::p().table_header_focus, gpui_kit::rgb(0xd7d7d7), "live's grey");
+    }
 }
 
 /// Live shortcuts-1123 vsfoc: a letter typed in a focused Value cell starts its edit with the list open ("a": abs(x)).
@@ -416,8 +418,8 @@ fn a_row_drags_from_6_px_as_a_named_pill_and_esc_cancels(cx: &mut TestAppContext
         vcx.simulate_mouse_move(top, Some(MouseButton::Left), Modifiers::default());
         vcx.run_until_parked();
         let ghost = vcx.debug_bounds("vs-row-ghost").expect("the ghost from 6 px");
-        assert!((ghost.left() - (top.x + px(10.))).abs() < px(1.) && (ghost.top() - (top.y + px(5.))).abs() < px(1.), "beside the pointer: {ghost:?} {top:?}");
-        assert!((ghost.size.height - px(31.)).abs() < px(0.5), "31 px high: {ghost:?}");
+        assert!((ghost.left() - (top.x + noshape_ui::spaced(10.))).abs() < px(1.) && (ghost.top() - (top.y + noshape_ui::pill_below(5.))).abs() < px(1.), "beside the pointer: {ghost:?} {top:?}");
+        assert!((ghost.size.height - noshape_ui::sm(31.)).abs() < px(0.5), "a row's height: {ghost:?}");
         if esc {
             vcx.simulate_keystrokes("escape");
             assert!(vcx.debug_bounds("vs-row-ghost").is_none(), "Esc: the ghost gone");

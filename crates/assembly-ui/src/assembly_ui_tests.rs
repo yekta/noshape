@@ -1800,13 +1800,20 @@ fn the_measure_panel_scrolls_in_a_low_window(cx: &mut TestAppContext) {
     draw(cx, window);
     let bounds = |cx: &mut TestAppContext, name: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(name).unwrap_or_else(|| panic!("{name} drawn"));
     let (panel, body) = (bounds(cx, "measure-panel"), bounds(cx, "measure-body"));
-    let low = crate::ui::toolbar_h() + f32::from(panel.size.height) - 40.;
+    let low = crate::ui::toolbar_h() + f32::from(panel.size.height - body.size.height) + 100.;
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(size(px(1200.), px(low)));
     draw(cx, window);
     let (shown, short, unit) = (bounds(cx, "measure-panel"), bounds(cx, "measure-body"), bounds(cx, "measure-angle-unit-value"));
     assert!(shown.top() >= px(0.) && f32::from(shown.bottom()) <= low, "{shown:?} in a window {low} high");
-    let hidden = f32::from(body.size.height - short.size.height);
-    assert!(hidden >= 40. && (hidden - f32::from(panel.size.height - shown.size.height)).abs() < 0.5, "only the rows give way: {hidden}");
+    assert!((panel.size.height - body.size.height - shown.size.height + short.size.height).abs() < px(0.5), "only the rows give way: {panel:?} to {shown:?}, {body:?} to {short:?}");
+    // (A view drawn from its cache notes none.)
+    let scrolled = cx.update_window(window, |_, w, cx| {
+        w.refresh();
+        w.draw(cx).clear(cx);
+        w.scrolled_boxes()
+    }).unwrap();
+    let hidden = scrolled.iter().find(|(seen, _)| *seen == short).map(|(_, most)| f32::from(most.y)).unwrap_or_else(|| panic!("the rows scroll: {short:?} in {scrolled:?}"));
+    assert!(hidden >= 40., "{hidden}");
     let wheel = gpui_kit::ScrollWheelEvent { position: short.center(), delta: gpui_kit::ScrollDelta::Pixels(gpui_kit::point(px(0.), px(-500.))), ..Default::default() };
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(wheel);
     draw(cx, window);
@@ -4538,7 +4545,7 @@ fn zoom_to_fit_with_the_insert_dialog_open_uses_the_whole_graphics_area(cx: &mut
             assert!(v.insert_open);
             assert_eq!(v.fit_inset(), 0.0, "nothing left out for the Insert dialog");
             v.insert_open = false;
-            assert_eq!(v.fit_inset(), 244.0, "a feature dialog's 220 px and margins left out");
+            assert_eq!(v.fit_inset() as f32, f32::from(noshape_ui::beside_form(244.)), "a feature dialog's width and margins left out");
         })
     })
     .unwrap();
@@ -5426,7 +5433,8 @@ fn two_fixed_parts_warn_on_their_fixed_icons_and_the_root(cx: &mut TestAppContex
     });
     let (window, view) = open_assembly(cx, &path);
     draw(cx, window);
-    let list_w = cx.update(|cx| crate::ui::left_panel_w(view.read(cx).tab));
+    // (As far as the rows' fill goes: the new look's keep clear of the list's sides.)
+    let list_w = cx.update(|cx| crate::ui::left_panel_w(view.read(cx).tab)) - noshape_ui::t().shell.list_side;
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     for part in ["Part 1 <1>", "Part 2 <1>"] {
         let icon = vcx.debug_bounds(format!("fixed {part}").leak()).unwrap_or_else(|| panic!("{part}'s fixed icon"));
@@ -5453,7 +5461,8 @@ fn a_mate_row_spans_the_list(cx: &mut TestAppContext) {
     });
     let (window, view) = open_assembly(cx, &path);
     draw(cx, window);
-    let list_w = cx.update(|cx| crate::ui::left_panel_w(view.read(cx).tab));
+    // (As far as the rows' fill goes: the new look's keep clear of the list's sides.)
+    let list_w = cx.update(|cx| crate::ui::left_panel_w(view.read(cx).tab)) - noshape_ui::t().shell.list_side;
     let row = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("mate-row Revolute 1").expect("Revolute 1's row");
     assert!((f32::from(row.right()) - list_w).abs() <= 1., "the mate row spans the list ({row:?}, list {list_w})");
 }
@@ -5462,6 +5471,9 @@ fn a_mate_row_spans_the_list(cx: &mut TestAppContext) {
 /// mate's row has the 1 px line at its bottom, a selected instance's doesn't.
 #[gpui::test]
 fn assembly_rows_fill_24_of_their_26_px(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "assembly_rows_fill_24_of_their_26_px", crate::theme::set_dark) {
+        return;
+    }
     let path = two_parts_document(cx, "asm-row-fill", |ctx| {
         let top = |ctx: &mut Ctx, i: &str| call(ctx, "assembly_entities", json!({ "instance": i, "kind": "faces", "normal": [0, 0, 1] }))["faces"][0]["id"].clone();
         let (a, b) = (top(ctx, "Part 1 <1>"), top(ctx, "Part 2 <1>"));
@@ -6144,11 +6156,13 @@ fn change_configuration_of_a_list_has_no_generate_and_folds_under_its_caret(cx: 
         let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
         assert_eq!(vcx.debug_bounds("cfg-generate").is_some(), typed, "Generate only with a typed input ({typed})");
         let select = vcx.debug_bounds(sel).expect("the Configuration list");
-        assert_eq!(select.size.height, px(26.), "an underlined field, not the 34 px box");
+        assert_eq!(select.size.height, noshape_ui::md(26.), "an underlined field, not the 34 px box");
         let caret = vcx.debug_bounds("cfg-caret").expect("the Part Studio row's caret");
         // Live 06 s22: the 300 px dialog's underline ends 27 px from its right edge (x 367-519 of 246-546).
         let dialog = vcx.debug_bounds("config-dialog").expect("the dialog");
-        assert_eq!((dialog.right() - select.right(), dialog.size.width, caret.left() - dialog.left()), (px(27.), px(300.), px(3.)), "the select's right edge, {select:?} in {dialog:?}");
+        let places = (dialog.right() - select.right(), dialog.size.width, caret.left() - dialog.left());
+        assert!(noshape_ui::floating() || places == (px(27.), px(300.), px(3.)), "the select's right edge, {select:?} in {dialog:?}");
+        assert!(caret.left() >= dialog.left() && places.0 >= px(noshape_ui::t().form.pad), "inside the dialog: {caret:?}, {select:?} in {dialog:?}");
         // A value picked leaves the keyboard in its list (live cfg29-asm-change-configuration s34).
         let listed = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).config_list_focus(w).map(|f| f["label"].clone())).unwrap();
         vcx.simulate_click(select.center(), gpui_kit::Modifiers::none());
@@ -7909,7 +7923,8 @@ fn a_filled_mates_fields_and_its_chips_act_as_live(cx: &mut TestAppContext) {
         assert!(chips[f].contains(&icon.center()) && chips[f].contains(&x.center()) && icon.right() <= x.left(), "chip {f}: its connector icon, then ×");
     }
     let swap = bounds(cx, "mate-swap");
-    assert!(swap.center().y < chips[0].top() && swap.right() <= chips[0].right(), "⇅ in the box's header: {swap:?} over {:?}", chips[0]);
+    let end = if noshape_ui::floating() { dialog.right() - px(noshape_ui::t().form.pad) } else { chips[0].right() };
+    assert!(swap.center().y < chips[0].top() && swap.right() <= end, "⇅ in the box's header: {swap:?} over {:?}", chips[0]);
     let row: Vec<_> = ["mate-flip", "mate-reorient", "mate-animate", "mate-solve"].into_iter().map(|s| bounds(cx, s)).collect();
     assert!(row.iter().all(|b| b.top() >= offset.bottom() && b.bottom() <= dialog.bottom()), "the tools under Offset: {row:?}");
     assert!(row.windows(2).all(|p| p[0].right() <= p[1].left() && (p[0].center().y - p[1].center().y).abs() <= px(3.)), "flip, reorient, ▶, Solve left to right: {row:?}");
@@ -8115,7 +8130,9 @@ fn isolate_shows_internal_geometry(cx: &mut TestAppContext) {
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     let (internal, select, panel) = (vcx.debug_bounds("asm-isolate-show-internal").expect("Show internal geometry"), vcx.debug_bounds("asm-isolate-select-transparent").expect("Select transparent geometry"), vcx.debug_bounds("asm-isolate-dialog").expect("the panel"));
     let f = |p: gpui_kit::Pixels| f32::from(p).round();
-    assert_eq!((f(select.origin.y - internal.origin.y), f(internal.size.height), f(panel.size.width), f(panel.size.height)), (28., 28., 220., 231.), "rows 28 px apart, the panel's size");
+    if !noshape_ui::floating() {
+        assert_eq!((f(select.origin.y - internal.origin.y), f(internal.size.height), f(panel.size.width), f(panel.size.height)), (28., 28., 220., 231.), "rows 28 px apart, the panel's size");
+    }
     // (dimmed alphas, front copies, faint edges through)
     let look = |cx: &mut TestAppContext| {
         cx.update(|cx| {

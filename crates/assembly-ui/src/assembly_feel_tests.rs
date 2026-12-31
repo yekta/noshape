@@ -803,6 +803,9 @@ fn a_dragged_fixed_part_shows_the_ground_glyph_where_the_drag_started(cx: &mut T
 /// a two-level path) and a click selects that part's face inside the sub, the collapsed sub's row grey (related).
 #[gpui::test]
 fn a_part_inside_a_subassembly_hovers_and_is_taken_alone(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "a_part_inside_a_subassembly_hovers_and_is_taken_alone", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let path = document(cx, "sub-part", |ctx| {
         call(ctx, "tab_create", json!({ "kind": "assembly", "name": "Sub" }));
@@ -2568,7 +2571,9 @@ fn an_open_row_menu_keeps_what_its_row_lights(cx: &mut TestAppContext) {
         if k % 2 == 0 {
             v.simulate_keystrokes("escape");
         } else {
-            v.simulate_click(away, Modifiers::default());
+            // (Beside the menu where it reaches the corner.)
+            let menu = v.update(|_, cx| crate::os_menu::open_bounds(cx)).filter(|m| m.contains(&away));
+            v.simulate_click(menu.map_or(away, |m| gpui_kit::point(m.right() + px(15.), away.y)), Modifiers::default());
         }
         let got = lit(cx);
         assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "{row}: its menu closed");
@@ -3591,6 +3596,9 @@ fn a_ring_shows_no_minus_and_a_picked_parts_triad_lies_on_its_axes(cx: &mut Test
 /// the arrow on the moved part; a committed 30 mm names it "Explode step 1".
 #[gpui::test]
 fn an_explode_drag_opens_its_step_dialog_with_the_arrow_on_the_moved_part(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "an_explode_drag_opens_its_step_dialog_with_the_arrow_on_the_moved_part", crate::theme::set_dark) {
+        return;
+    }
     use noshape_render::state;
     let Some(_gpu) = gpu_pointer() else { return };
     let path = document(cx, "explode-drag", |ctx| {
@@ -4175,6 +4183,9 @@ fn a_cold_second_face_click_under_fastened_reads_busy_until_its_connector_is_in(
 /// turns from the dark amber edges to a solid #ffc368, the amber fill kept.
 #[gpui::test]
 fn a_selected_instances_hovered_face_lights_its_boundary(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "a_selected_instances_hovered_face_lights_its_boundary", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let path = document(cx, "selected-hover-look", |ctx| {
         call(ctx, "assembly_insert", json!({ "source": "Part Studio 1", "part": "Part 1" }));
