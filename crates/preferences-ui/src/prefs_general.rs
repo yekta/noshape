@@ -206,6 +206,7 @@ impl Render for LanguagePrefsView {
                         return;
                     }
                     crate::i18n::set_current(this.edited);
+                    cx.set_global(crate::i18n::LanguageChosen);
                     let mut prefs = ListPrefs::load();
                     prefs.language = Some(this.edited.to_string());
                     prefs.save();
@@ -314,7 +315,7 @@ impl EnvProfilePrefsView {
                         this.density = None;
                         cx.notify();
                     });
-                    toast(crate::i18n::tr("Profile __name__ is created.").replace("__name__", &text), cx);
+                    toast(crate::i18n::tr("Profile __profileName__ is created.").replace("__profileName__", &text), cx);
                     true
                 })
         });
@@ -337,7 +338,7 @@ impl EnvProfilePrefsView {
                         this.density = None;
                         cx.notify();
                     });
-                    toast(crate::i18n::tr("Profile __name__ is deleted.").replace("__name__", &profile2), cx);
+                    toast(crate::i18n::tr("Profile __profileName__ is deleted.").replace("__profileName__", &profile2), cx);
                     true
                 })
         });
@@ -367,7 +368,7 @@ impl Render for EnvProfilePrefsView {
                     this.density = None;
                     cx.notify();
                 });
-                toast(crate::i18n::tr("Profile __name__ is selected.").replace("__name__", &names[i]), cx);
+                toast(crate::i18n::tr("Profile __profileName__ is selected.").replace("__profileName__", &names[i]), cx);
             }
         });
         let view_c = cx.entity();
@@ -410,7 +411,7 @@ impl Render for EnvProfilePrefsView {
                     }
                     prefs.save();
                     this.density = None;
-                    toast(crate::i18n::tr("Profile __name__ is updated.").replace("__name__", &name), cx);
+                    toast(crate::i18n::tr("Profile __profileName__ is updated.").replace("__profileName__", &name), cx);
                 })))),
         )
     }

@@ -2,6 +2,7 @@
  shows the inputs that affect Extrude 1, and also those for Extrude 10, Extrude 11 and so on.	 は、Extrude 1 に影響する入力と、Extrude 10、Extrude 11 などの入力も表示します。
 "__name__" already exists in this folder	「__name__」はこのフォルダーに既に存在します
 "__name__" can't be edited: its feature type is not defined (was its Feature Studio deleted?)	「__name__」は編集できません: フィーチャータイプが定義されていません（Feature Studio が削除された可能性があります）
+"__name__" is not a valid variable name. Use a letter or underscore followed by letters, digits or underscores.	「__name__」は有効な変数名ではありません。文字またはアンダースコアで始め、その後に文字、数字、アンダースコアを使用してください。
 (Drawing)	（図面）
 (Hidden)	（非表示）
 (No selections found)	（選択が見つかりません）
@@ -22,12 +23,18 @@
 1 very fine part	1 個のパーツ、非常にきめ細かい
 2 Characters	2 文字
 2 point centerline	2 点の中心線
+2-point centerline	2 点の中心線
+2-point circle centerline	2 点円形中心線
+2-point linear dimension	2 点直線寸法
 3 Characters	3 文字
+3-point angular dimension	3 点角度寸法
+3-point circle centerline	3 点円形中心線
 4 Characters	4 文字
 45 degree content	45 度の内容
 45 degree style	45 度のスタイル
 5 Characters	5 文字
 A Portrait	A 縦
+A banner says when an update is ready; it is installed when you restart Noshape.	更新の準備ができるとバナーで知らせます。Noshape を再起動するとインストールされます。
 A cutting line can have jogs.	切断線には折り曲げを付けられます。
 A document named "__name__" already exists in this folder	「__name__」という名前のドキュメントはこのフォルダーに既に存在します
 A label named "__name__" already exists	「__name__」という名前のラベルは既に存在します
@@ -36,6 +43,7 @@ A profile keeps the display settings for this computer. The one you select is us
 A property named "__name__" already exists.	「__name__」という名前のプロパティは既に存在します。
 A protected workspace can't be edited directly. Changes come in from another workspace by merging:	保護されたワークスペースは直接編集できません。変更は別のワークスペースからマージします:
 A section view can only move together with its parent view	断面ビューは親ビューと一緒にのみ移動できます
+A software renderer: drawing is slow. Install your graphics card's driver.	ソフトウェアレンダラーのため、描画が遅くなります。グラフィックスカードのドライバーをインストールしてください。
 A target scope must be selected.	対象範囲を選択する必要があります。
 A variable named "__name__" already exists. The variable was not overwritten.	「__name__」という名前の変数は既に存在します。変数は上書きされませんでした。
 A4 Portrait	A4 縦
@@ -52,6 +60,7 @@ ANSI33 bronze/ brass/ copper	ANSI33 青銅/真鍮/銅
 ANSI34 rubber/ plastic	ANSI34 ゴム/プラスチック
 ANSI37 lead/ alloys	ANSI37 鉛/合金
 ANSI38 aluminium	ANSI38 アルミニウム
+About Noshape	Noshape について
 Absolute	絶対
 Add a flat tab to a sheet metal wall, or join two walls with one.	シートメタルの壁に平らなタブを追加するか、2 つの壁をタブでつなぎます。
 Add a plane to sketch on or measure from, placed by the geometry you select.	スケッチや計測に使う平面を追加します。位置は選択したジオメトリで決まります。
@@ -72,12 +81,15 @@ Add parts, assemblies, sketches or surfaces from this document or another one, o
 Add revision callout	リビジョンコールアウトを追加
 Add row	行を追加
 Add sheet	シートを追加
+Add space after paragraph	段落の後に間隔を追加
+Add space before paragraph	段落の前に間隔を追加
 Add stacked callouts	積み重ねコールアウトを追加
 Add stacked callouts...	積み重ねコールアウトを追加...
 Add the drawing in a DXF or DWG file to this sketch.	DXF または DWG ファイルの図面をこのスケッチに追加します。
 Add the line where a face or surface crosses the sketch plane.	面やサーフェスがスケッチ平面と交差する位置に線を追加します。
 Add to ordinate dimension group	累進寸法グループに追加
 Add to ordinate group	累進寸法グループに追加
+Add variables to drive features in the Assembly.	アセンブリのフィーチャーを制御する変数を追加します。
 Add, change or remove materials in the file, then save it.	ファイルで材料を追加、変更、または削除して保存します。
 Adds a dimension to any kind of curve.	あらゆる種類のカーブに寸法を追加します。
 Adjust linestyle	線のスタイルを調整
@@ -95,7 +107,11 @@ Align with dimension line	寸法線に揃える
 Aligned dimension	平行寸法
 Aligned section failed	整列断面に失敗しました
 Aligned section failed: __reason__	整列断面に失敗しました: __reason__
+All 1 occurrence of __whatType__ found in __tabs__ tabs matching '__filter__'	「__filter__」に一致する __tabs__ 個のタブで __whatType__ が 1 件見つかりました
+All 1 occurrence of __whatType__ found in all __tabs__ tabs	__tabs__ 個のすべてのタブで __whatType__ が 1 件見つかりました
 All MBD requirements are visible in the drawing.	すべての MBD 要件が図面に表示されています。
+All __count__ occurrences of __whatType__ found in __tabs__ tabs matching '__filter__'	「__filter__」に一致する __tabs__ 個のタブで __whatType__ が __count__ 件見つかりました
+All __count__ occurrences of __whatType__ found in all __tabs__ tabs	__tabs__ 個のすべてのタブで __whatType__ が __count__ 件見つかりました
 All annotations	すべての注釈
 All around	全周
 All bend lines	すべての曲げ線
@@ -103,12 +119,14 @@ All dimensions	すべての寸法
 All earlier revisions become obsolete and can be released again. You can still see their history.	以前のリビジョンはすべて廃止され、再びリリースできるようになります。履歴は引き続き表示できます。
 All files	すべてのファイル
 All lowercase	すべて小文字
+All models	すべてのモデル
 All over	全面
 All tables	すべてのテーブル
 All targets	すべてのターゲット
 All uppercase	すべて大文字
 All views	すべてのビュー
 All views in a hole table must be of a common singular part	穴テーブルのビューはすべて同じ 1 つのパーツのものでなければなりません
+Alphabetical A B C skipping I O Q S X Z	アルファベット A B C（I O Q S X Z を除く）
 Aluminium	アルミニウム
 An angular section needs two points for its cutting line.	角度付きの断面では、切断線に 2 点が必要です。
 An assembly file doesn't hold its parts. Put it in a zip together with every file it uses, then import the zip.	アセンブリファイルには部品が含まれていません。使用しているすべてのファイルと一緒に zip にまとめ、その zip をインポートしてください。
@@ -117,6 +135,8 @@ Angle (deg)	角度 (度)
 Angle (°)	角度 (°)
 Angle 1	角度 1
 Angle 2	角度 2
+Angle display decimals	角度の小数点以下の桁数
+Angle parameter	角度パラメーター
 Angle precision	角度の精度
 Angle unit:	角度単位:
 Angle x Length	角度 x 長さ
@@ -140,6 +160,7 @@ April	4 月
 Arc condition	円弧の条件
 Arc condition (end __n__)	円弧の条件 (端 __n__)
 Area size:	領域のサイズ:
+Array parameter	配列パラメーター
 Arrow style	矢印のスタイル
 Arrowhead	矢尻
 Assembly origin	アセンブリの原点
@@ -179,6 +200,7 @@ Bevel flare groove	レ形フレア開先
 Bevel groove	レ形開先
 Blue - > Red	青 → 赤
 Bolt circle	ボルトサークル
+Boolean parameter	ブール値パラメーター
 Border color	枠の色
 Border frame	境界の枠
 Border shape	枠の形状
@@ -204,8 +226,12 @@ Broken-out sections can't be created from section, detail or aligned section vie
 Build a frame by running a profile, such as a tube or a beam, along lines and edges. Choose how the corners join and where the ends are trimmed.	チューブや梁などのプロファイルを線やエッジに沿って通し、フレームを作成します。角のつなぎ方と端のトリム位置を選べます。
 Bullets	行頭文字
 C Length	C 長さ
+CSV reference parameter	CSV 参照パラメーター
 Calculating thickness	厚みを計算中
+Callout text (empty = BOM item)	引出線のテキスト (空 = BOM の項目)
 Callouts	コールアウト
+Can't open tab. The tab does not exist in this document version.	タブを開けません。このドキュメント バージョンにはタブがありません。
+Can't open tab. The tab does not exist in this document workspace.	タブを開けません。このドキュメント ワークスペースにはタブがありません。
 Cannot add __leftType__ and __rightType__.	__leftType__と__rightType__は加算できません。
 Cannot apply __function__ to __foundType__.	__function__ を__foundType__に適用できません。
 Cannot move the instance into the subassembly because it would create cyclical references	循環参照が作成されるため、インスタンスをサブアセンブリに移動できません
@@ -218,6 +244,7 @@ Centermark circle	中心マークと円
 Centermarks	中心マーク
 Centiliter	センチリットル
 Centimeter	センチメートル
+Centimeter per second squared	センチメートル毎秒毎秒
 Centimeters	センチメートル
 Chamfer dimensions	面取り寸法
 Change configuration...	コンフィギュレーションを変更...
@@ -232,9 +259,11 @@ Change to version : __name__	バージョンを変更: __name__
 Changes in	変更箇所
 Characteristics	特性
 Characters	文字
+Check for updates and download them in the background	更新を確認し、バックグラウンドでダウンロードする
 Check their results before you rely on them.	結果は、確認してから使用してください。
 Checked	オン
 Checking recent document history moments…	ドキュメント履歴の最近の時点を確認しています…
+Checking…	確認中…
 Chipping	はつり
 Choose another sheet	別のシートを選択してください
 Choose columns…	列を選択…
@@ -346,7 +375,9 @@ Clipboard is empty.	クリップボードは空です。
 Close a gap with a surface. Select the edges or curves around it and how smoothly the surface meets each one.	サーフェスで隙間をふさぎます。周囲のエッジや曲線と、それぞれにサーフェスを接続する滑らかさを選択します。
 Close the document's window before moving it	移動する前にドキュメントのウィンドウを閉じてください
 Close the open ends of frame segments with a plate, inside or outside the tube. Set its thickness, size and corners.	フレームのセグメントの開いた端を、チューブの内側または外側のプレートでふさぎます。厚さ、サイズ、角を設定できます。
+Close the other document's window first	先に他のドキュメントのウィンドウを閉じてください
 Closed profiles	閉じた輪郭
+Collapse all in list	リスト内をすべて折りたたむ
 Collapse tags	タグをまとめる
 Collapse the Instances list	インスタンスのリストを非表示にする
 Column Left	左に列
@@ -359,9 +390,12 @@ Company settings	会社の設定
 Compare with base ↗	基底と比較する ↗
 Concentricity	同心度
 Concrete	コンクリート
+Confirm bezier	ベジェ曲線を確定
+Confirm spline	スプラインを確定
 Connect Claude Code	Claude Code を接続
 Connect Claude Desktop	Claude Desktop を接続
 Connect Codex CLI	Codex CLI を接続
+Connect __name__	__name__ を接続
 Connect to coding agents	コーディングエージェントに接続
 Connect to coding agents…	コーディングエージェントに接続…
 Connect two points with a smooth curve. You choose how smoothly it joins at each end.	2 つの点を滑らかな曲線でつなぎます。両端のつながり方の滑らかさを選べます。
@@ -372,9 +406,12 @@ Construction geometry	作図ジオメトリ
 Content row text	内容行の文字
 Controls how softly light wraps around the parts.	光がパーツを包み込む柔らかさを調整します。
 Controls the intensity of the shadow under the parts.	パーツの下の影の強さを調整します。
+Controls the intensity of the soft shadow under the parts.	パーツの下の柔らかい影の強さを調整します。
+Convert __name__ to rip	__name__ をリッピングに変換
 Copied 1 cell	1 個のセルをコピーしました
 Copied __n__ cells	__n__ 個のセルをコピーしました
 Copper	銅
+Copy Flat pattern of __name__	__name__ の展開図をコピー
 Copy a face or surface at a set distance. A distance of 0 makes an exact copy.	面やサーフェスを指定の距離にコピーします。距離を 0 にすると、そのままのコピーになります。
 Copy a mated part, such as a screw, to every other place with the same geometry.	ねじなど合致済みのパーツを、同じジオメトリを持つほかのすべての場所にコピーします。
 Copy lines and curves at a set distance from the originals.	線や曲線を、元から指定の距離にコピーします。
@@ -386,11 +423,17 @@ Copy view label	ビューラベルをコピー
 Cosmetic threads	簡易ねじ山
 Could not delete: __error__	削除できませんでした: __error__
 Could not empty the trash: __error__	ごみ箱を空にできませんでした: __error__
+Could not move the document: __error__	ドキュメントを移動できませんでした: __error__
+Could not move to trash: __error__	ごみ箱に移動できませんでした: __error__
+Could not open System check: __error__	システムチェックを開けませんでした: __error__
 Could not open __name__: __reason__	__name__ を開けませんでした: __reason__
+Could not open document: __error__	ドキュメントを開けませんでした: __error__
+Could not open the FeatureScript library: __error__	FeatureScript ライブラリを開けませんでした: __error__
 Could not open the document: __reason__	ドキュメントを開けませんでした: __reason__
 Could not read __name__: __error__	__name__ を読み取れませんでした: __error__
 Could not read the image	画像を読み取れませんでした
 Could not read the image: __error__	画像を読み取れませんでした: __error__
+Could not read the material library: __error__	材料ライブラリを読み込めませんでした: __error__
 Could not restore: __error__	復元できませんでした: __error__
 Could not save change: __error__	変更を保存できませんでした: __error__
 Could not save the notes: __error__	メモを保存できませんでした: __error__
@@ -401,9 +444,11 @@ Count by face (Excluding patterns)	面ごとに数える（パターンを除く
 Count by part	パーツごとに数える
 Count by pattern	パターンごとに数える
 Count by view	ビューごとに数える
+Count parameter	個数パラメーター
 Count type: __label__	カウントの種類: __label__
 Counterbore/Countersink down	座ぐり/皿穴（下）
 Counterbore/Countersink up	座ぐり/皿穴（上）
+Create Drawing of Flat pattern of __name__…	__name__ の展開図の図面を作成…
 Create Drawing:	図面を作成:
 Create Part,\nAssembly,\nor Drawing	パーツ、\nアセンブリ、\n図面を作成
 Create a version in __name__.	__name__ にバージョンを作成します。
@@ -411,7 +456,19 @@ Create circle	円を作成
 Create closed polygon	閉じた多角形を作成
 Create closed profile	閉じたプロファイルを作成
 Create closed profile for detail view boundary	詳細ビューの境界となる閉じたプロファイルを作成
+Create document	ドキュメントを作成
+Create drawing failed: __error__	図面を作成できませんでした: __error__
+Create label	ラベルを作成
+Create new instance	新しいインスタンスを作成
 Create rectangle	矩形を作成
+Create release	リリースを作成
+Create release candidate	リリース候補を作成
+Create version	バージョンを作成
+Create version from	次からバージョンを作成
+Create version in	次にバージョンを作成
+Create workspace from	次からワークスペースを作成
+Create workspace from __name__	__name__ からワークスペースを作成
+Create workspace from version to revise your design	設計を改訂するには、バージョンからワークスペースを作成
 Created in drawing	図面で作成
 Crop view (polygon)	部分ビュー（多角形）
 Crop view (spline)	部分ビュー（スプライン）
@@ -421,6 +478,11 @@ Cross	十字
 Cross circle	十字と円
 Current	現在
 Current state	現在の状態
+Custom feature "__name__" was added to your toolbar from published version __version__.	カスタムフィーチャー「__name__」が公開バージョン __version__ からツールバーに追加されました。
+Custom feature "__name__" was added to your toolbar from version __version__.	カスタムフィーチャー「__name__」がバージョン __version__ からツールバーに追加されました。
+Custom feature "__name__" was added to your toolbar.	カスタムフィーチャー「__name__」がツールバーに追加されました。
+Custom feature "__name__" was added to your toolbars.	カスタムフィーチャー「__name__」がツールバーに追加されました。
+Custom property __property__ is updated.	カスタムプロパティ __property__ が更新されました。
 Custom table properties	カスタムテーブルのプロパティ
 Custom table properties...	カスタムテーブルのプロパティ...
 Custom table:	カスタムテーブル:
@@ -450,6 +512,7 @@ Dash lines	破線
 Dashed	破線
 Dashes	破線の線分
 Date approved	承認日
+Date time format	日時の形式
 Datum size	データムのサイズ
 Datum style	データムのスタイル
 Datum target	データムターゲット
@@ -457,7 +520,10 @@ Datum target area	データムターゲット領域
 December	12 月
 Decimal	小数
 Deg __degree__	次数 __degree__
+Degree per second	度毎秒
+Degrees	度
 Delete break	破断を削除
+Delete dimension	寸法を削除
 Delete hatch	ハッチングを削除
 Delete hatch __n__	ハッチング __n__ を削除
 Delete image	画像を削除
@@ -472,6 +538,7 @@ Deleted feature	削除されたフィーチャー
 Deleting the origin deletes the whole group.	原点を削除すると、グループ全体が削除されます。
 Density: __density__	密度: __density__
 Depth of section cut	断面カットの深さ
+Depth, tapped depth, tap clearance, and pitch are inconsistent.	深さ、タップ深さ、タップクリアランス、ピッチに矛盾があります。
 Depth: up to the selected point	深さ: 選択した点まで
 Describe your document here, or leave notes for others. You can use Markdown.	ここにドキュメントの説明や、他の人へのメモを書きます。Markdown を使用できます。
 Design a new part inside this assembly, with the parts around it as a reference.	周囲のパーツを参照しながら、このアセンブリ内で新しいパーツを設計します。
@@ -493,12 +560,15 @@ Dimension units	寸法の単位
 Dimensions	寸法
 Direction lay	筋目の方向
 Discard	破棄
+Disk	ディスク
 Display as foreshorten diameter	短縮直径として表示
 Display as regular diameter	通常の直径として表示
 Display state	表示状態
 Distance measures straight from one entity to another. Length adds up the lengths of the entities you select.	「距離」は 2 つのエンティティ間の直線距離を測定します。「長さ」は選択したエンティティの長さを合計します。
+Distance of chamfer on face too large.	面上の面取りの距離が大きすぎます。
 Distance:	距離:
 Document menu	ドキュメントメニュー
+Documents are stored on this computer in	ドキュメントはこのコンピューターの次の場所に保存されます:
 Dots	点
 Dotted	点線
 Double Circle	二重円
@@ -558,10 +628,12 @@ Drawing last changed date	図面の最終変更日
 Drawing name	図面名
 Drawing part number	図面のパーツ番号
 Drawing properties	図面のプロパティ
+Drawing properties panel	図面プロパティ パネル
 Drawing properties...	図面のプロパティ...
 Drawing revision	図面のリビジョン
 Drawing state	図面の状態
 Drawing units	図面の単位
+Drawings were unable to be added from workspaces: __names__	ワークスペースから図面を追加できませんでした: __names__
 Draws a centerline between two points.	2 点の間に中心線を描きます。
 Draws a centerline from two edges.	2 つのエッジから中心線を描きます。
 Draws a circle from two clicks.	2 回のクリックで円を描きます。
@@ -575,6 +647,7 @@ Dual unit	デュアル単位
 Dual unit (Drawing)	デュアル単位 (図面)
 Duplicate cells	セルを複製
 Duplicate sheet	シートを複製
+Dynamic suppression: __expression__	動的抑制: __expression__
 Each	個
 Edge condition	エッジの状態
 Edge condition symbols	エッジ状態記号
@@ -589,6 +662,7 @@ Edit cell	セルを編集
 Edit closed profile	閉じたプロファイルを編集
 Edit crop	トリミングを編集
 Edit crop...	トリミングを編集...
+Edit custom property	カスタムプロパティを編集
 Edit cutting line	切断線を編集
 Edit datum target	データムターゲットを編集
 Edit detail view	詳細ビューを編集
@@ -601,6 +675,7 @@ Edit hatch region...	ハッチング領域を編集...
 Edit hatch section...	断面のハッチングを編集...
 Edit hole callout	穴コールアウトを編集
 Edit inspection item	検査項目を編集
+Edit internal ID…	内部 ID を編集…
 Edit note	注記を編集
 Edit note...	注記を編集...
 Edit revision table	リビジョンテーブルを編集
@@ -612,10 +687,22 @@ Edit view reference indicator	ビュー参照インジケータを編集
 Edit weld symbol	溶接記号を編集
 Edit...	編集...
 Electric	電気
+Enter a document description	ドキュメントの説明を入力
+Enter a name for the document	ドキュメントの名前を入力
+Enter a name.	名前を入力してください。
+Enter a value between __min__ and __max__. Current value is __currentValue__.	__min__ および __max__ の間の値を入力します。現在の値は __currentValue__ です。
+Enter description	説明を入力
+Enter its values.	値を入力してください。
+Enter name	名前を入力
 Enter new inspection item identifier and then select the item to renumber	新しい検査項目の識別子を入力し、番号を付け直す項目を選択
+Enter part number	パーツ番号を入力
+Enter revision	リビジョンを入力
 Enter the depth in the panel, or click a point that sets the depth (up to entity)	パネルに深さを入力するか、深さを決める点をクリック (エンティティまで)
+Enter valid start and end values.	有効な開始値と終了値を入力してください。
+Entities to analyze	分析するエンティティ
 Entities to include	含めるエンティティ
 Enum	列挙
+Enum parameter	列挙型パラメーター
 Environment maps	環境マップ
 Error	エラー
 Error regenerating.	再生成エラー。
@@ -632,6 +719,7 @@ Explode note	注記を分解
 Explode/Position	分解/位置
 Exploded lines	分解線
 Exploded view	分解ビュー
+Export DXF/DWG of Flat pattern of __name__…	__name__ の展開図の DXF/DWG をエクスポート…
 Export __count__ Parts	__count__ 個のパーツをエクスポート
 Export completed	エクスポートが完了しました
 Export drawing	図面をエクスポート
@@ -642,13 +730,18 @@ Export inspection list	検査リストをエクスポート
 Export rigid subassemblies as a single link	剛体サブアセンブリを単一のリンクとしてエクスポート
 Extended lines	延長線
 Extension past line	線からの延長
+Face appearance __number__	面の外観 __number__
+Failed to resolve all instances.	一部のインスタンスを解決できませんでした。
 Failed to resolve display state.	表示状態が見つかりませんでした。
 Failed to resolve exploded view.	分解ビューが見つかりませんでした。
 Failed to resolve image target tab	画像のタブが見つかりませんでした
+Failed to resolve mate connector coordinate system.	合致コネクタの座標系を解決できませんでした。
 Failed to resolve part.	パーツを解決できませんでした。
 False	偽
+Fastened to origin even though Assembly has fixed part(s)	アセンブリに固定パーツがありますが、原点に固定されています
 Faulty parts	不良パーツ
 Feature Studio:	Feature Studio:
+Feature Studios	Feature Studio
 Feature failed	フィーチャーに失敗しました
 February	2 月
 Feet	フィート
@@ -663,6 +756,8 @@ Filled	塗りつぶし
 Filled dot	塗りつぶし点
 Fillet joint	すみ肉溶接
 Fills closed areas with a hatch.	閉じた領域をハッチングで塗りつぶします。
+Find symbol	シンボルを検索
+Find usages in workspace	ワークスペース内の使用箇所を検索
 Finish the flexible PCB so you can go on with other features. You can also show it unfolded.	フレキシブル PCB を仕上げて、ほかのフィーチャーに進めるようにします。展開して表示することもできます。
 Finish the sheet metal so you can go on with other features. What you add afterwards doesn't show in the flat pattern or the table.	シートメタルを仕上げて、ほかのフィーチャーに進めるようにします。これ以降に追加したものは、フラットパターンや表に表示されません。
 Fit (Tolerance only)	はめあい (許容差のみ)
@@ -692,6 +787,9 @@ Follow assembly	アセンブリに従う
 Follow parent	親ビューに従う
 Font	フォント
 Foot	フィート
+Foot per second squared	フィート毎秒毎秒
+Foot-pound	フィートポンド
+Foot-pound force	フィート重量ポンド
 For a datum target, set its origin, its X and Y directions and its distance.	データムターゲットでは、原点、X 方向と Y 方向、距離を設定します。
 For a leader, select an edge or other geometry to anchor it.	引出線を付けるには、固定先のエッジなどの形状を選択します。
 For a note without a leader, click an empty spot.	引出線なしの注記では、何もない位置をクリックします。
@@ -718,13 +816,19 @@ Gaps and extensions	ギャップと延長
 Generating preview	プレビューを生成しています
 Geometric tolerances	幾何公差
 Geometry gap	ジオメトリのギャップ
+Geometry is not supported for tangent mate.	このジオメトリは接線合致に対応していません。
 Get started by clicking the	始めるには
+Get started by clicking the __name__ button, or follow the self-paced courses in the 	__name__ ボタンで始めるか、自分のペースで学べるコースをご覧ください: 
+Gigapascal	ギガパスカル
 Give a selection a name so other features in this Part Studio can use it.	選択に名前を付けて、この Part Studio のほかのフィーチャーで使えるようにします。
 Give a surface or a face thickness to make it solid.	サーフェスや面に厚みを付けてソリッドにします。
 Give a value a name. Type # and the name in any number field to use it.	値に名前を付けます。数値フィールドに # と名前を入力すると使えます。
 Give circles and arcs the same center, or put a point at the center.	円や円弧の中心を揃えるか、中心に点を置きます。
 Glass	ガラス
 Gram	グラム
+Gram per cubic centimeter	グラム毎立方センチメートル
+Gram per liter	グラム毎リットル
+Gram per milliliter	グラム毎ミリリットル
 Grated area	格子領域
 Gray	グレー
 Grid	グリッド
@@ -738,6 +842,7 @@ Hatch pattern	ハッチパターン
 Hatches	ハッチング
 Header row	ヘッダー行
 Header row text	ヘッダー行の文字
+Hertz	ヘルツ
 Hex	Hex
 Hexagon	六角形
 Hidden	非表示
@@ -747,20 +852,24 @@ Hidden lines	隠線
 Hidden parts	非表示のパーツ
 Hide all composite parts	すべての複合パーツを非表示にする
 Hide all curves	すべての曲線を非表示にする
+Hide all planes	すべての平面を非表示にする
 Hide all surfaces	すべてのサーフェスを非表示にする
 Hide auto centermarks	自動中心マークを非表示
 Hide bend lines	曲げ線を非表示
 Hide bend notes	曲げ注記を非表示
 Hide centerlines	中心線を非表示
+Hide changes…	変更を非表示にする…
 Hide dimension	寸法を非表示
 Hide faulty parts	不良パーツを非表示
 Hide hidden lines	隠線を非表示
 Hide offset cut lines	オフセット切断線を非表示
+Hide other planes	他の平面を非表示にする
 Hide part intersections	パーツの交差を非表示
 Hide property background	プロパティの背景を非表示
 Hide property placeholder	プロパティのプレースホルダーを非表示
 Hide revision callouts	リビジョンコールアウトを非表示
 Hide revision callouts no longer shown in the table	テーブルに表示されなくなったリビジョンコールアウトを非表示
+Hide selected parts	選択したパーツを非表示にする
 Hide shaded view	シェーディングビューを非表示
 Hide sketch points	スケッチの点を非表示
 Hide sketches	スケッチを非表示
@@ -792,7 +901,12 @@ ISO material removal required	ISO 除去加工が必要
 If you want, set a Template, Type, Order or Fixed corner.	必要なら、テンプレート、タイプ、順序、固定する角を設定します。
 Image properties	画像のプロパティ
 Image properties...	画像のプロパティ...
+Image reference parameter	画像参照パラメーター
 Import and export	インポートとエクスポート
+Import failed: __file__ could not be read (__error__).	インポートに失敗しました: __file__ を読み込めませんでした (__error__)。
+Import failed: __reason__	インポートに失敗しました: __reason__
+Import failed: the files could not be read in __seconds__ s.	インポートに失敗しました: __seconds__ 秒以内にファイルを読み込めませんでした。
+Import files	ファイルをインポート
 Import the DXF or DWG file into a document.	DXF または DWG ファイルをドキュメントにインポートします。
 Import...	インポート...
 In line	一直線上
@@ -801,6 +915,9 @@ In the file, dimensions may be out of scale in views whose scale isn't the sheet
 In the section dialog, pick horizontal, vertical or angular.	断面のダイアログで、水平、垂直、角度付きのいずれかを選びます。
 In the table dialog set the rows and columns, and a title row and header row if you want them.	テーブルのダイアログで行と列を設定し、必要ならタイトル行とヘッダー行も設定します。
 Inch	インチ
+Inch per second squared	インチ毎秒毎秒
+Inch-pound	インチポンド
+Inch-pound force	インチ重量ポンド
 Inches	インチ
 Inches (Drawing)	インチ (図面)
 Inches fractional	インチ（分数）
@@ -815,10 +932,12 @@ Insert DXF or DWG failed: __reason__	DXF または DWG の挿入に失敗しま�
 Insert column left	左に列を挿入
 Insert column right	右に列を挿入
 Insert custom table of __name__ ...	__name__ のカスタムテーブルを挿入…
+Insert drawing property	図面のプロパティを挿入
 Insert image failed: __reason__	画像を挿入できませんでした: __reason__
 Insert row above	上に行を挿入
 Insert row below	下に行を挿入
 Insert sheet	シートを挿入
+Insert sheet reference property	シートの参照プロパティを挿入
 Insert symbol	記号を挿入
 Insert view defaults	ビュー挿入の既定値
 Inserted __n__ entities and __m__ notes from __file__	__file__ から __n__ 個のエンティティと __m__ 個のノートを挿入しました
@@ -826,6 +945,7 @@ Inserted: __name__	挿入済み: __name__
 Inspection	検査
 Inspection dimension	検査寸法
 Inspection items	検査項目
+Install Command Line Tool…	コマンドラインツールをインストール…
 Install command line tool	コマンドラインツールをインストール
 Install command line tool…	コマンドラインツールをインストール…
 Install the noshape command	noshape コマンドをインストール
@@ -837,12 +957,14 @@ Invalid angle	無効な角度
 Invalid count: __text__	無効な数: __text__
 Invalid depth	無効な深さ
 Invalid origin selected. Angle datum target origin must be an arc or circle center.	無効な原点が選択されました。角度付きデータムターゲットの原点は、円弧または円の中心でなければなりません。
+Invalid regular expression: __error__	無効な正規表現: __error__
 Iron	鉄
 Isoparameteric curve	アイソパラメトリック曲線
 Item No.	アイテム番号
 Item has not changed since its last revision.	アイテムは前回のリビジョンから変更されていません。
 Item parsing	項目の解析
 J groove	J 形開先
+JSON reference parameter	JSON 参照パラメーター
 January	1 月
 Jogged section view	段付き断面ビュー
 Join a spline or conic to its neighbor so the curve bends equally on both sides.	スプラインや円錐曲線を隣の曲線につなぎ、両側の曲がり方が等しくなるようにします。
@@ -850,8 +972,10 @@ Join a spline or conic to its neighbor with the smoothest transition. The curvat
 Join connected edges, sketch lines and curves into one curve.	つながったエッジ、スケッチの線、曲線を 1 本の曲線に結合します。
 Join parts or surfaces, cut one from another, or keep only where they overlap.	パーツやサーフェスを結合する、一方で他方を切り取る、または重なる部分だけを残します。
 Joint spacer	継手スペーサー
+Joule	ジュール
 July	7 月
 June	6 月
+Justify	両端揃え
 Keep	保持
 Keep a part flat on a plane, where it can slide and turn. The first part you select moves, the second stays.	パーツを平面上に保ったまま、スライドと回転ができるようにします。最初に選択したパーツが動き、2 つ目は固定されます。
 Keep clicking to chain more lines.	続けてクリックすると線がつながります。
@@ -859,17 +983,25 @@ Keep two parts parallel. They can still slide in any direction and turn while pa
 Keep two parts touching at the faces, edges or points you select.	選択した面、エッジ、点で 2 つのパーツが接した状態を保ちます。
 Keeps models upright when they come from a program where Y points up, such as SOLIDWORKS, Creo or Inventor.	SOLIDWORKS、Creo、Inventor など、Y 軸が上を向くプログラムで作成したモデルの向きを保ちます。
 Kilogram	キログラム
+Kilogram per cubic meter	キログラム毎立方メートル
+Kilohertz	キロヘルツ
+Kilojoule	キロジュール
+Kilonewton	キロニュートン
+Kilopascal	キロパスカル
+Kilopound per square inch	キロポンド毎平方インチ
 Label	ラベル
 Labels a hole or thread with a dimensional callout.	穴やねじに寸法のコールアウトを付けます。
 Last changed by	最終変更者
 Last changed date	最終変更日
 Leader	引出線
 Leading and trailing zeros	先頭と末尾のゼロ
+Length display decimals	長さの小数点以下の桁数
 Length leading zeros	長さの先頭のゼロ
 Length of the first dash in construction lines.	作図線の最初の線分の長さです。
 Length of the first gap in construction lines.	作図線の最初の間隔の長さです。
 Length of the second dash in construction lines.	作図線の 2 番目の線分の長さです。
 Length of the second gap in construction lines.	作図線の 2 番目の間隔の長さです。
+Length parameter	長さパラメーター
 Length precision	長さの精度
 Length tolerance leading zeros	長さ許容差の先頭のゼロ
 Length tolerance trailing zeros	長さ許容差の末尾のゼロ
@@ -878,6 +1010,8 @@ Length unit:	長さの単位:
 Length x Angle	長さ x 角度
 Length x Length	長さ x 長さ
 Lengthen a line or curve until it meets the next one. If there is none, it ends where you let go.	線や曲線を次の線や曲線に当たるまで延長します。当たるものがない場合は、ボタンを離した位置が端になります。
+Less than 1 GB free: documents may not save.	空き容量が 1 GB 未満です: ドキュメントを保存できないことがあります。
+Less than 4 GB: large models may be slow.	4 GB 未満: 大きなモデルは遅くなることがあります。
 Let a part slide along one axis without turning. The first part you select moves, the second stays.	パーツが回転せずに 1 つの軸に沿ってスライドできるようにします。最初に選択したパーツが動き、2 つ目は固定されます。
 Let a part turn around an axis and slide along it. The first part you select moves, the second stays.	パーツが軸の周りに回転し、軸に沿ってスライドできるようにします。最初に選択したパーツが動き、2 つ目は固定されます。
 Let a part turn around an axis, like a hinge. The first part you select moves, the second stays.	ヒンジのように、パーツが軸の周りに回転できるようにします。最初に選択したパーツが動き、2 つ目は固定されます。
@@ -893,6 +1027,7 @@ Light or dark, as your computer is set.	コンピューターの設定に合わ�
 Light text on a dark background.	暗い背景に明るい文字。
 Lights up when the design has changed since the last update. Click it to update the views and properties on every sheet.	前回の更新後に設計が変わると点灯します。クリックすると、すべてのシートのビューとプロパティを更新します。
 Limit cone maximum angle	限界 円錐最大角度
+Line __line__ , Column __column__	行 __line__、列 __column__
 Line spacing	行間
 Line style	線のスタイル
 Line thickness	線の太さ
@@ -918,6 +1053,7 @@ Lock sketch geometry in place.	スケッチのジオメトリをその位置に�
 Lock the angle of all jogged dimensions to 45 degrees	折り曲げた寸法の角度をすべて 45 度に固定
 Look	外観
 Loop	ループ
+Lower Limit	下限
 Lower limit	下限
 Lower weld type	下側の溶接タイプ
 Lowercase letters	小文字
@@ -934,6 +1070,7 @@ Make a smooth shape between two or more profiles. It can add material, remove it
 Make a straight-sided surface that leaves an edge or curve at the angle and length you set.	エッジや曲線から、指定した角度と長さで伸びる直線的なサーフェスを作成します。
 Make a surface longer or shorter at its edges.	サーフェスをエッジの位置で延長または短縮します。
 Make a surface that follows the curves around its edges.	周囲のエッジの曲線に沿うサーフェスを作成します。
+Make isolate	分離
 Make lines horizontal, or line points up horizontally.	線を水平にするか、点を水平に揃えます。
 Make lines parallel.	線を平行にします。
 Make lines the same length, or circles and arcs the same radius.	線の長さ、または円や円弧の半径を等しくします。
@@ -957,33 +1094,58 @@ Mark a part as a frame profile, a form tool, a PCB hole or standard content, and
 Mark revision as re-releasable	リビジョンを再リリース可能としてマーク
 Mark size	マークのサイズ
 Mass properties	質量特性
+Mass properties (faces)	質量特性 (面)
+Mate cannot be added between member of same group.	同じグループのメンバー間に合致を追加することはできません。
 Mate cannot resolve mate connectors.	合致が合致コネクタを解決できません。
+Mate connector (Click to edit)	合致コネクタ（クリックして編集）
+Mate connectors are on same instance.	合致コネクタが同じインスタンス上にあります。
+Mate connectors from Part Studios or subassemblies are edited where they were created.	Part Studio やサブアセンブリの合致コネクタは、作成した場所で編集します。
+Mate is not consistent.	合致に矛盾があります。
 Mate needs two mate connectors.	合致には 2 つの合致コネクタが必要です。
 Mate overdefines the assembly.	合致がアセンブリを過剰定義しています。
+Mate relation	合致リレーション
 Material removal prohibited	除去加工は禁止
 Material removal required	除去加工が必要
+Max X distance limit has been applied to __name__	X 距離上限の適用先: __name__
+Max Y distance limit has been applied to __name__	Y 距離上限の適用先: __name__
+Max Z angle limit has been applied to __name__	Z 角度上限の適用先: __name__
+Max Z distance limit has been applied to __name__	Z 距離上限の適用先: __name__
+Max cone angle has been applied to __name__	円錐の最大角度の適用先: __name__
 Max index	最大インデックス
+Max/min dimension	最大/最小寸法
 Maximum / minimum dimension	最大 / 最小寸法
 Maximum or minimum dimension	最大または最小寸法
 May	5 月
 Measurements (Projected geometry)	計測値 (投影ジオメトリ)
+Megapascal	メガパスカル
+Memory	メモリ
+Memory and disk	メモリとディスク
 Merge cells	セルを結合
 Merging	マージ
 Merging changes into	変更のマージ先
 Meter	メートル
+Meter per second squared	メートル毎秒毎秒
 Meters	メートル
 Midpoints and quad points off	中点と四分点: オフ
 Midpoints and quad points on	中点と四分点: オン
 Milliliter	ミリリットル
 Millimeter	ミリメートル
+Millimeter per second squared	ミリメートル毎秒毎秒
 Millimeters	ミリメートル
 Millimeters (Drawing)	ミリメートル (図面)
+Min X distance limit has been applied to __name__	X 距離下限の適用先: __name__
+Min Y distance limit has been applied to __name__	Y 距離下限の適用先: __name__
+Min Z angle limit has been applied to __name__	Z 角度下限の適用先: __name__
+Min Z distance limit has been applied to __name__	Z 距離下限の適用先: __name__
 Min index	最小インデックス
 Minimum mate limit should be smaller than maximum limit.	合致の最小制限は最大制限より小さくする必要があります。
 Minimum radius: __radius__	最小半径: __radius__
 Mirror action	ミラー操作
+Mirror sketch	スケッチをミラー
 Mirror strategy…	ミラー方法…
 Missing default tolerances	既定の許容差がありません
+Missing entity of __name__	__name__ のエンティティがありません
+Missing mate connector of __name__	__name__ の合致コネクタがありません
 Mo	月
 Model	モデル
 Model:	モデル:
@@ -1025,11 +1187,17 @@ Multiple views selected.	複数のビューが選択されています。
 Must be a number	数値を入力してください
 Name *	名前 *
 Name exported files automatically. A rule makes the name from the object's properties.	エクスポートしたファイルに自動で名前を付けます。ルールはオブジェクトのプロパティから名前を作ります。
+Name is already in use. New view not saved.	この名前は既に使用されています。新しいビューは保存されませんでした。
 Name:	名前:
 Named position not found.	名前付きの位置が見つかりません。
 Named view	名前付きビュー
 Netting	網目
 Newer version available: __version__	新しいバージョンがあります: __version__
+Newer versions available for 1 document	1 件のドキュメントに新しいバージョンがあります
+Newer versions available for __count__ documents	__count__ 件のドキュメントに新しいバージョンがあります
+Newton	ニュートン
+Newton-meter	ニュートンメートル
+Newton-millimeter	ニュートンミリメートル
 No CAD files available.	使用できる CAD ファイルはありません。
 No CSV files available.	使用できる CSV ファイルはありません。
 No DXF or DWG files available.	使用できる DXF または DWG ファイルはありません。
@@ -1041,37 +1209,53 @@ No Variable Studios available.	使用できる Variable Studio はありませ�
 No annotation is available for copy	コピーできる注釈がありません
 No annotations replicated	注釈は複製されませんでした
 No assemblies in this document.	このドキュメントにアセンブリはありません。
+No assemblies match current search.	現在の検索に一致するアセンブリはありません。
 No assembly	アセンブリがありません
 No closed profile selected	閉じたプロファイルが選択されていません
 No closed profile selected.	閉じたプロファイルが選択されていません。
 No coding agent found (Claude Code, Codex CLI, Claude Desktop). Install one, then use Help › Connect to coding agents…	コーディングエージェント（Claude Code、Codex CLI、Claude Desktop）が見つかりません。インストールしてから、ヘルプ › コーディングエージェントに接続…を使用してください。
+No custom properties. Create one to add it to Properties dialogs.	カスタムプロパティがありません。作成すると、プロパティダイアログに追加されます。
 No direction lay	筋目の方向なし
+No documents available.	利用可能なドキュメントがありません。
 No documents with this label.	このラベルの付いたドキュメントはありません。
 No documents.	ドキュメントがありません。
 No features found.	フィーチャーが見つかりません。
+No files available.	利用可能なファイルがありません。
+No files of this type in this document.	このドキュメントにはこのタイプのファイルがありません。
+No frame members. Create a Frame feature to get a cut list.	フレーム部材がありません。カットリストを作るには、フレームフィーチャーを作成してください。
 No image files available.	使用できる画像ファイルはありません。
 No images in other documents	他のドキュメントには画像がありません
 No images in this document	このドキュメントには画像がありません
+No intersections found with current selections.	現在の選択では交差が見つかりません。
 No intersections/projections found with current selections.	現在の選択では交差/投影が見つかりません。
 No matching labels	一致するラベルがありません
 No material assigned.	マテリアルが割り当てられていません。
+No notes for this release.	このバージョンの説明はありません。
 No notifications.	通知はありません。
+No occurrences of __whatType__ found	__whatType__ は見つかりませんでした
+No other documents.	他のドキュメントはありません。
+No other tab of this document uses __name__.	このドキュメントの他のタブは __name__ を使用していません。
 No parts or sketches match current search.	現在の検索に一致するパーツまたはスケッチはありません。
 No pin	固定しない
+No projections found with current selections.	現在の選択では投影が見つかりません。
 No recently opened documents.	最近開いたドキュメントはありません。
 No released assemblies.	リリース済みのアセンブリはありません。
 No released parts.	リリース済みのパーツはありません。
 No sheets to export	エクスポートするシートがありません
+No solid parts to compute a center of mass for.	質量中心を計算できるソリッドパーツがありません。
+No tables available.	利用可能なテーブルがありません。
 No templates for this standard.	この規格のテンプレートはありません。
 No templates. Export a drawing as DWT (Store file in a new tab) to make one.	テンプレートがありません。図面を DWT としてエクスポート (ファイルを新しいタブに保存) すると作成できます。
 No text files available.	使用できるテキスト ファイルはありません。
 No tolerances here yet. Add a tolerance type to begin.	許容差はまだありません。許容差タイプを追加してください。
 No unread notifications.	未読の通知はありません。
+Nominal Value	呼び値
 Nominal value	呼び値
 Non 45 degree content	45 度以外の内容
 Non 45 degree style	45 度以外のスタイル
 Non-symmetric	対称でない
 Noshape Assembly	Noshape アセンブリ
+Noshape Default BOM	Noshape 既定の BOM
 Noshape Default revision table	Noshape 既定のリビジョンテーブル
 Noshape Document	Noshape ドキュメント
 Noshape Drawing	Noshape 図面
@@ -1087,20 +1271,27 @@ Noshape document	Noshape ドキュメント
 Noshape documents	Noshape ドキュメント
 Noshape finds the input __inputName__ and its rows by these IDs.	Noshape は、これらの ID で入力 __inputName__ とその行を識別します。
 Noshape finds the input __inputName__ by this ID.	Noshape は、この ID で入力 __inputName__ を識別します。
+Noshape form library	Noshape フォームライブラリ
 Noshape form tools	Noshape 成形ツール
 Noshape frame profiles	Noshape フレーム輪郭
 Noshape v__version__ is available	Noshape v__version__ が利用可能です
 Noshape was started with NOSHAPE_THEME, which decides the look until the next start without it.	Noshape は NOSHAPE_THEME を指定して起動されました。指定なしで起動するまで、外観はこの設定で決まります。
 Not now	後で
 Note color	注記の色
+Note order	注記の順序
 Notes	注記
 Nothing matches this search. Try other words, or use the arrow in the search box to search more exactly.	この検索に一致するものはありません。別の言葉を試すか、検索ボックスの矢印で条件を絞り込んでください。
 Nothing selected.	何も選択されていません。
 Nothing to copy	コピーするものがありません
+Nothing to export yet	エクスポートするものがまだありません
+Nothing to paste: copy instances first.	貼り付けるものがありません。先にインスタンスをコピーしてください。
 Noto Sans ( Note )	Noto Sans（注記）
 November	11 月
 Number:	番号:
 Numbers	数字
+Numeric 001 002 003	数字 001 002 003
+Numeric 01 02 03	数字 01 02 03
+Numerical 1 2 3	数字 1 2 3
 Oblique	斜線
 Observers	オブザーバー
 Octagon	八角形
@@ -1111,6 +1302,8 @@ One or more explode step instances are suppressed.	分解ステップのイン�
 Only its properties have changed since its last revision.	前回のリビジョン以降、プロパティのみが変更されています。
 Only its properties have changed since its last revision. Your company's policy requires a new revision.	前回のリビジョン以降、プロパティのみが変更されています。会社のポリシーにより新しいリビジョンが必要です。
 Open Feature Studio in linked document	リンクされたドキュメントで Feature Studio を開く
+Open Noshape document	Noshape ドキュメントを開く
+Open source software components	オープンソースソフトウェアコンポーネント
 Open the folder for your own themes	自分のテーマのフォルダーを開く
 Or take a part from what is already selected.	または、すでに選択しているパーツを使います。
 Orange	オレンジ
@@ -1127,14 +1320,17 @@ Package	パッケージ
 Palette	パレット
 Parallel lines	平行線
 Parallelism	平行度
+Parameter group	パラメーターグループ
 Parent	親
 Parentheses	かっこ
+Part Studio reference parameter	Part Studio 参照パラメーター
 Part Studio sketches	Part Studio のスケッチ
 Part intersections	パーツの交差
 Part numbers also go into all of the version's workspaces.	パーツ番号は、バージョンのすべてのワークスペースにも適用されます。
 Part numbers also go into the version's workspace, if it has only one.	バージョンのワークスペースが 1 つだけの場合は、パーツ番号はそのワークスペースにも適用されます。
 Part numbers go only into the version being released.	パーツ番号は、リリースするバージョンにのみ適用されます。
 Part property	パーツのプロパティ
+Pascal	パスカル
 Paste as table	テーブルとして貼り付け
 Paste content	内容を貼り付け
 Paste sheet	シートを貼り付け
@@ -1200,16 +1396,23 @@ Point-Point	点-点
 Polygon	多角形
 Postprocessing thickness analysis	厚さ分析を後処理中
 Pound	ポンド
+Pound per cubic foot	ポンド毎立方フィート
+Pound per cubic inch	ポンド毎立方インチ
+Pound per square inch	ポンド毎平方インチ
+Pound-force	重量ポンド
 Precision: __label__	精度: __label__
+Preparing thickness analysis	厚さ解析を準備しています
 Press Enter to stop placing dimensions.	Enter キーを押すと寸法の配置を終了します。
 Press Escape to stop.	Esc キーを押すと終了します。
 Press Flatten first	先に「展開」を押してください
+Primitives	プリミティブ
 Print failed	印刷に失敗しました
 Print failed: __error__	印刷に失敗しました: __error__
 Print failed: __reason__	印刷できませんでした: __reason__
 Print failed: there isn't enough free disk space.	印刷できませんでした: ディスクの空き容量が足りません。
 Print failed: you don't have permission to write there.	印刷できませんでした: 書き込む権限がありません。
 Printing	印刷
+Processor	プロセッサ
 Profile (Line)	線の輪郭度
 Profile (Surface)	面の輪郭度
 Profile created	プロファイルを作成しました
@@ -1222,6 +1425,7 @@ Properties could not be read: __error__	プロパティを読み取れません�
 Properties could not be saved: __error__	プロパティを保存できませんでした: __error__
 Properties...	プロパティ...
 Protuberant	突起状
+Publish custom features and tables at __name__	カスタムフィーチャーとテーブルの公開先: __name__
 Pull a sketch or a flat face straight out to add or remove material. Lines and curves make surfaces or thin walls.	スケッチや平らな面をまっすぐ押し出して、材料を追加または除去します。線や曲線からはサーフェスや薄い壁ができます。
 Pull an assembly apart step by step to show how its parts fit together.	アセンブリを段階的に分解して、パーツの組み合わさり方を示します。
 Purple	紫
@@ -1233,10 +1437,16 @@ Puts the part at the far end of what is already in the holes of the flat face yo
 Puts the part right against the flat face you selected. What is already in the hole moves onto it.	選択した平らな面に接するようにパーツを配置します。穴に既にあるものは、その上に移動します。
 Puts the parts of each Part Studio into one composite part.	各 Part Studio のパーツを 1 つの複合部品にまとめます。
 Qty	数量
+Quad & mid snap point	四半円点と中点へのスナップ
+Query parameter	クエリパラメーター
+Quick tab switching	タブのクイック切り替え
 Quieter colours and rounder shapes, with panels that float over the model.	落ち着いた色と丸みのある形で、パネルがモデルの上に浮かびます。
+Quit Noshape	Noshape を終了
 Radial	放射状
 Radial lines	放射状の線
 Radian	ラジアン
+Radian per second	ラジアン毎秒
+Radians	ラジアン
 Radius (__unit__)	半径 (__unit__)
 Radius(__unit__)	半径(__unit__)
 Ratio to part	パーツに対する比率
@@ -1251,6 +1461,7 @@ Reference line	参照線
 Reference:	参照:
 References to __partStudioName__ break wherever a row of __inputName__ with a changed ID is used.	ID を変更した __inputName__ の行を使用している場所では、__partStudioName__ への参照が壊れます。
 Refining thickness analysis	厚さ分析を微調整中
+Regenerating the model: this opens as soon as it is ready.	モデルを再生成しています。準備ができ次第開きます。
 Regenerating…	再生成しています…
 Region...	領域...
 Relation: __name__	関係: __name__
@@ -1269,14 +1480,20 @@ Remove leaders	引出線を削除
 Remove node	ノードを削除
 Remove rows	行を削除
 Remove section	断面を削除
+Remove space after paragraph	段落の後の間隔を削除
+Remove space before paragraph	段落の前の間隔を削除
 Remove the piece of a line or curve you click, up to where it meets others. If it meets none, all of it goes.	線や曲線のクリックした部分を、ほかと交わる位置まで削除します。どこにも交わらない場合は全体が削除されます。
+Rename failed: __error__	名前を変更できませんでした: __error__
 Rename sheet	シートの名前を変更
 Rename view	ビューの名前を変更
 Rename...	名前を変更...
+Renamed some new variables to avoid name conflicts.	名前の競合を避けるため、一部の新しい変数の名前を変更しました。
+Renamed variable '__old__' to '__new__'. Updated all feature and configuration variable references.	変数「__old__」の名前を「__new__」に変更しました。フィーチャーとコンフィギュレーションの変数参照をすべて更新しました。
 Rendering…	表示しています…
 Reorder inspection items	検査項目を並べ替え
 Reorder inspection items...	検査項目を並べ替え...
 Reorder inspection items: click the items in their new order	検査項目の並べ替え: 新しい順序で項目をクリック
+Repairs the translation of linear edges (slower).	直線エッジの変換を修復します（時間がかかります）。
 Repeat parts or subassemblies around an axis. Set the angle and the number of copies.	パーツやサブアセンブリを軸の周りに繰り返します。角度とコピー数を設定します。
 Repeat parts or subassemblies in up to three straight directions. Set the distance and the number of copies.	パーツやサブアセンブリを最大 3 方向の直線上に繰り返します。距離とコピー数を設定します。
 Repeat parts, faces or features along a curve. You can skip single copies.	パーツ、面、フィーチャーを曲線に沿って繰り返します。個別のコピーを省くこともできます。
@@ -1305,16 +1522,21 @@ Resize...	サイズを変更...
 Restoring changes into	変更の復元先
 Result: Regeneration complete	結果: 再生成が完了しました
 Results for "__query__"	「__query__」の検索結果
+Return to this dialog at any time by pressing	このダイアログはいつでも次のキーで開けます
 Reuse geometry from another Part Studio: parts, surfaces, sketches, curves, planes or mate connectors. It updates when the original changes.	別の Part Studio からパーツ、スケッチ、サーフェス、曲線、平面、合致コネクタを取り込みます。元が変更されると更新されます。
+Rev __rev__	リビジョン __rev__
+Rev __rev__ · __partNumber__	リビジョン __rev__ · __partNumber__
 Reverse	反転
 Reverse playback	逆再生
 Revert to drawing properties	図面のプロパティに戻す
+Revert to last revision	最新のリビジョンに戻す
 Review Release: __name__	リリースをレビュー: __name__
 Revision callout	リビジョンコールアウト
 Revision callouts	リビジョンコールアウト
 Revision table properties	リビジョンテーブルのプロパティ
 Revision table properties...	リビジョンテーブルのプロパティ...
 Revision tables	リビジョンテーブル
+Revolutions per minute	回転毎分
 Revolved plane location	回転平面の位置
 Right-click a dimension, a feature or one of its parameters to configure it.	寸法、フィーチャー、またはそのパラメーターを右クリックして構成します。
 Right-click the tab again, choose Update and pick your file.	もう一度タブを右クリックし、[更新] を選んでファイルを指定します。
@@ -1333,6 +1555,7 @@ Round the space between two sets of faces, even where they share no edge.	エッ
 Roundness	真円度
 Row Above	上に行
 Row Below	下に行
+Row __row__, column __column__ — fields like {part.name} allowed	行 __row__、列 __column__ — {part.name} のようなフィールドを使用できます
 Row height	行の高さ
 Rows	行
 Rows Equally	行を均等に
@@ -1350,23 +1573,33 @@ Search DXF or DWG files	DXF または DWG ファイルを検索
 Search JSON files	JSON ファイルを検索
 Search Part Studios	Part Studio を検索
 Search Variable Studios	Variable Studio を検索
+Search assemblies	アセンブリを検索
 Search composite parts	複合部品を検索
+Search documents	ドキュメントを検索
 Search entities or features	エンティティまたはフィーチャーを検索
 Search features	フィーチャーを検索
+Search files	ファイルを検索
+Search for symbol "__name__" at __place__	__place__ のシンボル「__name__」を検索
 Search image files	画像ファイルを検索
 Search parts or sketches	パーツまたはスケッチを検索
 Search results	検索結果
+Search results in	検索結果:
+Search tables	テーブルを検索
 Search text files	テキスト ファイルを検索
 Search...	検索…
 Section	断面
 Section __label__	断面 __label__
 Section cut failed: __reason__	断面の作成に失敗しました: __reason__
 Section depth	断面の深さ
+Section plane __number__	セクション平面 __number__
 Section views	断面ビュー
 See sheet 1	シート 1 を参照
 Select BOM instances	部品表のインスタンスを選択
 Select CAD file	CAD ファイルを選択
+Select CAD file…	CAD ファイルを選択…
 Select CSV file	CSV ファイルを選択
+Select CSV file...	CSV ファイルを選択…
+Select DXF or DWG file…	DXF または DWG ファイルを選択…
 Select JSON file	JSON ファイルを選択
 Select Part Studio	Part Studio を選択
 Select Variable Studio	Variable Studio を選択
@@ -1385,11 +1618,15 @@ Select a circle, arc, line, circle center or point	円、円弧、線、円の�
 Select a composite part	複合部品を選択
 Select a custom table	カスタムテーブルを選択
 Select a dimension or annotation or hatch region to change its style	スタイルを変更する寸法、注釈、ハッチング領域のいずれかを選択
+Select a direction (edge, face or mate connector)	方向を選択（エッジ、面、または合致コネクタ）
 Select a hole axis	穴の軸を選択
 Select a line, or two points	線または 2 点を選択
 Select a linear edge	直線エッジを選択
+Select a mate connector	合致コネクタを選択
+Select a mate with degrees of freedom to animate.	アニメーションする、自由度のある合致を選択してください。
 Select a model point for the depth of the section cut	断面カットの深さを決めるモデルの点を選択
 Select a part or assembly	パーツまたはアセンブリを選択
+Select a plane, a planar face or a straight edge	平面、平らな面、または直線エッジを選択
 Select a point and a line	点と線を選択
 Select a point on a view's edge to start a leader, or a spot away from edges to place the frame on its own.	ビューのエッジ上の点を選択して引出線を始めるか、エッジから離れた位置を選択して枠だけを配置します。
 Select a point on each side of the angle	角度の両辺でそれぞれ点を選択
@@ -1405,6 +1642,7 @@ Select a straight edge of a view	ビューの直線エッジを選択
 Select a straight edge to fold about	折り返しの基準となる直線エッジを選択
 Select a straight edge, a point on a curved edge or a spot on the sheet for the symbol to belong to.	記号を付ける直線エッジ、曲線エッジ上の点、またはシート上の位置を選択します。
 Select a straight edge, an isometric circle or fillet edge, a centerline or a sketch line.	直線エッジ、等角図の円またはフィレットのエッジ、中心線、またはスケッチの線を選択します。
+Select a vertex	頂点を選択
 Select a vertex or circle center for the section depth	断面の深さを決める頂点または円の中心を選択
 Select a view for the scope	範囲とするビューを選択
 Select a view to section	断面にするビューを選択
@@ -1422,27 +1660,39 @@ Select an image from this workspace, or browse documents for another.	このワ�
 Select an origin location for datum target	データムターゲットの原点の位置を選択
 Select arcs or circles, one at a time or as a pattern.	円弧または円を、1 つずつ、またはパターンとして選択します。
 Select closed profile	閉じたプロファイルを選択
+Select curves or faces	曲線または面を選択
 Select edges in a view to change linestyle	線のスタイルを変更するエッジをビュー内で選択
 Select edges in a view to show/hide	ビュー内で表示/非表示にするエッジを選択
+Select edges, faces or sketch curves	エッジ、面、またはスケッチの曲線を選択
+Select faces to flatten	フラット化する面を選択
 Select fixed corner	固定する角を選択
 Select for replication	複製対象として選択
 Select geometry, or a spot on the sheet.	形状またはシート上の位置を選択します。
 Select holes, or flat faces with holes, and click Insert to fasten a part in each hole. Or click Insert first and drag the part into place.	穴、または穴のある平らな面を選択して [挿入] をクリックすると、各穴にパーツが固定されます。先に [挿入] をクリックして、パーツをドラッグして配置することもできます。
 Select image	画像を選択
+Select instances to copy.	コピーするインスタンスを選択してください。
+Select instances to fix or unfix.	固定または固定解除するインスタンスを選択してください。
 Select more points for the spline to pass through.	スプラインが通る点をさらに選択します。
 Select more points to add them to the group.	さらに点を選択してグループに追加します。
 Select one or more cells to change their properties.	1 つ以上のセルを選択してプロパティを変更します。
+Select one or more instances.	インスタンスを 1 つ以上選択してください。
 Select or create closed profile for hatch region	ハッチング領域の閉じたプロファイルを選択または作成
+Select or hover over an instance first.	先にインスタンスを選択するか、カーソルを合わせてください。
+Select or hover over an instance to hide it.	非表示にするインスタンスを選択するか、カーソルを合わせてください。
 Select parts	パーツを選択
 Select parts in the view or in the list, then move or turn them with the triad.	ビューまたはリストでパーツを選択し、トライアドで移動または回転します。
 Select parts to exclude from cut	カットから除外するパーツを選択
+Select point to create isoparametric curve.	アイソパラメトリック曲線を作成する点を選択してください。
 Select points to dimension (Esc to finish)	寸法を付ける点を選択 (Esc で終了)
 Select required edges to change their style	スタイルを変更するエッジを選択
+Select revision list	リビジョンリストを選択
 Select sketch	スケッチを選択
 Select target location for datum target	データムターゲットの位置を選択
 Select text file	テキスト ファイルを選択
+Select text file…	テキストファイルを選択…
 Select the BOM to insert.	挿入する部品表を選択します。
 Select the adjacent edge	隣接するエッジを選択
+Select the axis of pattern	パターンの軸を選択
 Select the axis: a centerline (or automatic centerline) or a straight edge	軸を選択: 中心線 (または自動中心線) または直線エッジ
 Select the center of the circle	円の中心を選択
 Select the center point of the cutting line.	切断線の中心点を選択します。
@@ -1458,6 +1708,8 @@ Select the existing view.	既存のビューを選択します。
 Select the first entity (sketch geometry or a view edge)	最初のエンティティを選択 (スケッチジオメトリまたはビューのエッジ)
 Select the first point	最初の点を選択
 Select the first straight edge	1 つ目の直線エッジを選択
+Select the instances to pattern (seed)	パターン化するインスタンスを選択（シード）
+Select the mirror plane (planar face or mate connector)	ミラー平面を選択（平らな面または合致コネクタ）
 Select the origin (a vertex or circle center)	原点を選択 (頂点または円の中心)
 Select the origin in the target's view	ターゲットのビューで原点を選択
 Select the origin point: it gets the zero dimension.	原点を選択します。ここが寸法 0 になります。
@@ -1476,12 +1728,15 @@ Select the views the table covers and, if you want, an origin within a view.	テ
 Select three points on the circle (hole centers, end, mid or quad points)	円上の 3 点を選択 (穴の中心、端点、中点、四分点)
 Select two lines or two concentric arcs	2 本の線または 2 つの同心円弧を選択
 Select two lines, or two concentric arcs.	2 本の線、または 2 つの同心の円弧を選択します。
+Select two mate connectors first.	先に合致コネクタを 2 つ選択してください。
 Select two parallel lines	2 本の平行線を選択
 Select two points	2 点を選択
 Select two points or edges, or an arc or circle.	2 つの点またはエッジ、あるいは円弧か円を選択します。
 Select two straight edges	2 つの直線エッジを選択
 Select views of a common singular part	同じ 1 つのパーツのビューを選択
 Select...	選択…
+Selection is invalid.	選択が無効です。
+Selection-driven array parameter	選択に基づく配列パラメーター
 Send to back	最背面へ移動
 Sentence case	文の先頭のみ大文字
 September	9 月
@@ -1494,6 +1749,7 @@ Set the properties here that differ between configurations. For one value in all
 Set the text's properties from the menu.	メニューでテキストのプロパティを設定します。
 Set up	セットアップ
 Set up Noshape	Noshape のセットアップ
+Set version to	バージョンの設定先
 Setup	セットアップ
 Shaded view	シェーディングビュー
 Sheet border	シートの境界
@@ -1512,7 +1768,9 @@ Shortens a view on the sheet by taking out a part of it with a regular break.	�
 Show Noshape drawing templates	Noshape の図面テンプレートを表示
 Show all composite parts	すべての複合パーツを表示
 Show all curves	すべての曲線を表示
+Show all planes	すべての平面を表示
 Show all surfaces	すべてのサーフェスを表示
+Show analysis tools	解析ツールを表示
 Show annotations from model	モデルの注釈を表示
 Show as diameter	直径として表示
 Show as radius	半径として表示
@@ -1535,9 +1793,13 @@ Show in folder	フォルダで表示
 Show inspection items	検査項目を表示
 Show location data	位置データを表示
 Show offset cut lines	オフセット切断線を表示
+Show only checkbox inputs	チェックボックス入力のみを表示
+Show only configuration variable inputs	コンフィギュレーション変数入力のみを表示
+Show only list inputs	リスト入力のみを表示
 Show part intersections	パーツの交差を表示
 Show revision callouts	リビジョンコールアウトを表示
 Show second extension line	2 本目の寸法補助線を表示
+Show selected parts	選択したパーツを表示
 Show shaded view	シェーディングビューを表示
 Show sketch appearances	スケッチの外観を表示
 Show sketch points	スケッチの点を表示
@@ -1554,6 +1816,7 @@ Show/hide sketches	スケッチの表示/非表示
 Show/hide sketches...	スケッチの表示/非表示...
 Show/hide units	単位の表示/非表示
 Shown	表示
+Shown as the author in Versions and history. Leave empty to use your account name (__name__).	「バージョンと履歴」に作成者として表示されます。空のままにするとアカウント名 (__name__) が使われます。
 Shows the tolerances, dimensions and annotations of a part. Add them in sketches and features, or with the tools above.	パーツの公差、寸法、注釈を表示します。スケッチやフィーチャー、または上のツールで追加します。
 Simplification threshold: Features below this value will be simplified	簡略化のしきい値: この値より小さいフィーチャーは簡略化されます
 Single bevel butt broad root	レ形開先（広いルート面）
@@ -1563,9 +1826,13 @@ Size columns equally	列の幅を揃える
 Size rows equally	行の高さを揃える
 Sketch a closed profile, or select one.	閉じた輪郭をスケッチするか、選択します。
 Sketch driven dimensions color	スケッチの従動寸法の色
+Sketch entities	スケッチ エンティティ
 Sketch geometry	スケッチジオメトリ
 Small zig zag	小さいジグザグ
+Snap: first click a face or mate connector on the instance to move.	スナップ: 先に、移動するインスタンスの面または合致コネクタをクリックしてください。
 Snap: now click the target face or mate connector.	スナップ: 対象の面または合致コネクタをクリックしてください。
+Snap: pick the target on a different instance.	スナップ: 別のインスタンス上のターゲットを選択してください。
+Snapped and fastened. Pick another pair, or press Shift+S to leave snap mode.	スナップして固定しました。別の組み合わせを選択するか、Shift+S でスナップモードを終了します。
 Soft light	柔らかい光
 Solid fill	塗りつぶし
 Solid lines	実線
@@ -1600,6 +1867,7 @@ Stacked with line	積み重ね（線あり）
 Stacked without line	積み重ね（線なし）
 Stagger	千鳥
 Stamp a shape from the library, such as a louver or a dimple, into sheet metal.	ルーバーやディンプルなど、ライブラリの形状をシートメタルに打ち出します。
+Standard content component failed to solve. Not found.	標準コンテンツのコンポーネントを解決できませんでした。見つかりません。
 Stars	星形
 Start from bottom right	右下から開始
 Start from top left	左上から開始
@@ -1609,6 +1877,7 @@ Step a sheet metal wall to the side with two opposite bends along a line.	線に
 Straightness	真直度
 Strikethrough	取り消し線
 String	文字列
+String parameter	文字列パラメーター
 Structured - Multi level	構造化 - マルチレベル
 Structured - Top level	構造化 - トップレベル
 Style:	スタイル:
@@ -1632,6 +1901,7 @@ Switch to Custom tables : __name__	カスタムテーブルに切り替え: __na
 Switch to reference	参照に切り替え
 Switch to the tab containing __name__	__name__ を含むタブに切り替え
 Switch to the tab: __name__	タブに切り替え: __name__
+Symbol - __name__	シンボル - __name__
 Symmetry	対称度
 Synchronize breaks from parent	親ビューの破断を同期
 Syntax error in expression.	式に構文エラーがあります。
@@ -1641,6 +1911,7 @@ Table fixed corner	テーブルの固定する角
 Table properties	テーブルのプロパティ
 Table properties...	テーブルのプロパティ...
 Table: Item No.	テーブル: アイテム番号
+Tabs that use __name__:	__name__ を使用しているタブ:
 Tags	タグ
 Tangent edges hidden	接線エッジを非表示
 Tangent mate needs two entities.	正接合致には 2 つのエンティティが必要です。
@@ -1652,6 +1923,7 @@ Target location	ターゲットの位置
 Text above	上の文字
 Text alignment	文字の配置
 Text below	下の文字
+Text format	テキストの形式
 Text gap	文字のギャップ
 Text height	文字の高さ
 Text justification	文字揃え
@@ -1663,6 +1935,7 @@ The document version defining this table could not be opened	このテーブル�
 The edges are parallel	エッジが平行です
 The file can't be read	ファイルを読み取れません
 The frame profile isn't in the library.	フレームプロファイルがライブラリにありません。
+The given faces do not have isoclines for the given direction and angle.	指定された方向と角度では、指定された面に等傾線がありません。
 The image is empty	画像が空です
 The linked document could not be opened.	リンクされたドキュメントを開けませんでした。
 The linked document could not be opened: __reason__	リンクされたドキュメントを開けませんでした: __reason__
@@ -1673,8 +1946,11 @@ The other document's Part Studio has no parts (or could not be read).	他のド�
 The parent section is not available	親の断面を利用できません
 The profile is not on a view	プロファイルがビュー上にありません
 The projection follows the drawing's standard: third angle projection in ANSI, first angle projection in ISO.	投影は図面の規格に従います。ANSI は第三角法、ISO は第一角法です。
+The revision list must have at least __count__ revisions.	リビジョンリストには少なくとも __count__ 個のリビジョンが必要です。
 The rule is used for exports in this file format.	ルールはこのファイル形式でのエクスポートに使われます。
 The rule is used for objects of this type.	ルールはこの種類のオブジェクトに使われます。
+The seed needs exactly one mate to follow (or select the mate in the list)	シードには、従う合致がちょうど 1 つ必要です（またはリストで合致を選択）
+The seed needs exactly one mate to match (or select the mate in the list)	シードには、一致させる合致がちょうど 1 つ必要です（またはリストで合致を選択）
 The style you choose replaces the one from the drawing properties.	選択したスタイルは、図面のプロパティのスタイルより優先されます。
 The table lists every datum and datum target in the drawing by name.	テーブルには、図面のすべてのデータムとデータムターゲットが名前順に並びます。
 The table lists the dimensions and annotations you mark as inspection items, by their numbers.	テーブルには、検査項目にした寸法と注記が番号順に並びます。
@@ -1698,20 +1974,31 @@ Third angle	第三角法
 This ID names the input __inputName__ in FeatureScript. Change it only if a custom feature uses __partStudioName__.	この ID は、FeatureScript で入力 __inputName__ を表します。カスタムフィーチャーで __partStudioName__ を使用する場合にのみ変更してください。
 This PDF can't be shown: __error__. Download it to open it.	この PDF を表示できません: __error__。ダウンロードして開いてください。
 This Variable Studio has no default tolerances yet	この Variable Studio にはまだ既定の許容差がありません
+This combination is already in use by __command__. Confirming the changes will disable the shortcut __command__.	この組み合わせはすでに __command__ で使用されています。変更を確定すると、ショートカット __command__ は無効になります。
+This combination is already in use by __name__. Confirming the changes will disable the shortcut __name__.	この組み合わせはすでに __name__ で使われています。変更を確定すると、__name__ のショートカットは無効になります。
+This document has no versions. Create a version to insert its Variable Studios.	このドキュメントにはバージョンがありません。Variable Studio を挿入するには、バージョンを作成してください。
 This field cannot be empty	このフィールドは必須です
+This is Noshape's default obsoletion workflow.	これは Noshape の既定の廃止ワークフローです。
+This is Noshape's default release workflow.	これは Noshape の既定のリリースワークフローです。
+This is a read-only view of history. Return to the workspace to edit.	これは履歴の読み取り専用ビューです。編集するにはワークスペースに戻ってください。
+This size can't be built.	このサイズは作成できません。
 This target	このターゲット
 This template has no Noshape sheet format	このテンプレートには Noshape のシート形式がありません
 This template has no drawing properties	このテンプレートには図面プロパティがありません
 This template has no sheet	このテンプレートにはシートがありません
 This version could not be read.	このバージョンを読み取れませんでした。
 This version has no Variable Studios.	このバージョンには Variable Studio がありません。
+This will delete workspace __name__ and navigate you to __version__.	ワークスペース __name__ が削除され、__version__ に移動します。
 This will delete workspace __name__.	これにより、ワークスペース __name__ が削除されます。
+This will permanently delete __name__ and cannot be undone.	__name__ は完全に削除され、元に戻すことはできません。
 This will permanently delete all items from your trash; you can't undo this action.	ごみ箱のすべてのアイテムが完全に削除されます。この操作は元に戻せません。
+This will permanently delete profile __name__ from your preferences and cannot be restored.	設定からプロファイル __name__ が完全に削除され、復元できなくなります。
 Thread style	ねじ山のスタイル
 Threads	ねじ山
 Threads (Parts)	ねじ山 (パーツ)
 Threshold	しきい値
 Tight Fit	文字に合わせる
+Tight fit	きついはめあい
 Tilt faces by an angle, measured from a plane or a parting line, so the part comes out of a mold.	パーツが金型から抜けるように、平面またはパーティングラインを基準に面を角度で傾けます。
 Titanium	チタン
 Title block	表題欄
@@ -1728,13 +2015,16 @@ Today's date	今日の日付
 Toggle Radius/Diameter dimension	半径寸法/直径寸法を切り替え
 Toggle hole class visibility	穴クラスの表示を切り替え
 Toggle stacked visibility	積み重ね表示を切り替え
+Tolerance and precision	許容差と精度
 Tolerance precision	許容差の精度
 Tolerance: __label__	許容差: __label__
+Top level symbols dropdown	最上位シンボルのドロップダウン
 Top right	右上
 Top to bottom	上から下
 Total runout	全振れ
 Total sheets	シートの総数
 Translate failed: cannot write a temporary file	変換に失敗しました: 一時ファイルを書き込めません
+Translation failed. No visible parts to export	変換に失敗しました。エクスポートできる表示中のパーツがありません
 Trim frame segments where they meet. Earlier groups cut the later ones, or a face cuts them all and the longest piece stays.	フレームのセグメントが交わる部分をトリムします。前のグループが後のグループを切るか、面ですべてを切って最も長い部分を残します。
 Trim two crossing surfaces against each other. You can merge them into one.	交差する 2 つのサーフェスを互いにトリムします。1 つに結合することもできます。
 True	真
@@ -1744,12 +2034,15 @@ Turn the edge between two sheet metal walls into a bend or an open seam.	シー�
 Two width mate connectors are required.	幅の合致コネクタが 2 つ必要です。
 Type and style text in the cell that is active.	アクティブなセルにテキストを入力し、書式を設定します。
 U groove	U 形開先
+Unable to apply transform. Instance(s) may be constrained.	変換を適用できません。インスタンスが拘束されている可能性があります。
+Unable to save export rule. Another export rule already exists for that combination of company, object type, category, and file format.	エクスポートルールを保存できません。会社、オブジェクトタイプ、カテゴリ、ファイル形式のこの組み合わせには、別のエクスポートルールが既に存在します。
 Unbreak dimension	寸法線の分割を解除
 Unchecked	オフ
 Undefined	未定義
 Underline	下線
 Underline overridden dimensions	上書きした寸法に下線を付ける
 Undo failed: __error__	元に戻せませんでした: __error__
+Undo to remove instances	インスタンスを削除するには元に戻してください
 Unfilled	塗りつぶしなし
 Units and precision	単位と精度
 Unlocked	ロック解除
@@ -1765,28 +2058,40 @@ Unsuppress alignment with parent	親ビューとの整列の抑制を解除
 Up	上
 Up bend lines	上向きの曲げ線
 Up to geometry	ジオメトリまで
+Update available: v__version__ — downloading __percent__%	アップデートがあります: v__version__ — ダウンロード中 __percent__%
 Update every linked part to its latest version or revision. Pinned ones stay as they are.	リンクされたすべてのパーツを最新のバージョンまたはリビジョンに更新します。固定されたものは変わりません。
+Update file	ファイルを更新
 Update from this workspace	このワークスペースから更新
+Update linked document	リンクされたドキュメントを更新
 Update linked document...	リンクされたドキュメントを更新...
+Update my library	マイライブラリを更新
 Update properties from a template...	テンプレートからプロパティを更新...
+Update v__version__ not installed: __error__	アップデート v__version__ はインストールされませんでした: __error__
+Updated — restart to finish	更新しました — 再起動で完了します
 Updates	更新
 Updating	更新中
 Updating drawing…	図面を更新しています…
 Upload image	画像をアップロード
 Uploaded __when__	アップロード済み __when__
 Uploaded · Translated · Post-processing done · Created __file__	アップロード済み · 変換済み · 後処理完了 · __file__ を作成しました
+Upper Limit	上限
 Upper limit	上限
 Upper weld type	上側の溶接タイプ
 Uppercase letters	大文字
+Use - __name__	使用箇所 - __name__
+Use / project edges	エッジを使用 / 投影
 Use existing	既存のものを使用
 Use existing Part Studio	既存の Part Studio を使用
 Use existing custom table	既存のカスタムテーブルを使用
+Use the workspace item	ワークスペースの項目を使用
 Use view geometry	ビューのジオメトリを使用
 User name	ユーザー名
 V flare groove	V 形フレア開先
 V groove	V 形開先
 Values	値
 Values, separated by commas	値（カンマ区切り）
+Variable Studio reference parameter	Variable Studio 参照パラメーター
+Variable not found, is suppressed, or has not been set.	変数が見つからないか、抑制されているか、設定されていません。
 Variables hold values that sketches and features can share.	変数は、スケッチとフィーチャーで共有できる値を保持します。
 Versions and history of __name__	__name__ のバージョンと履歴
 Versions are view only. Viewing __version__	バージョンは表示専用です。__version__ を表示しています
@@ -1797,6 +2102,7 @@ Vertical to...	垂直に揃える基準...
 Vertically	垂直方向
 View and region hatches	ビューと領域のハッチング
 View configuration	ビューのコンフィギュレーション
+View in dark mode beta	ダークモードで表示（ベータ）
 View label	ビューラベル
 View label prefix	ビューラベルの接頭辞
 View label style	ビューラベルのスタイル
@@ -1845,6 +2151,8 @@ Y position	Y 位置
 Yard	ヤード
 Yards	ヤード
 You created this release, so you can reject it now without waiting for the other approvers.	このリリースの作成者なので、他の承認者を待たずに今すぐ拒否できます。
+Your action on __name__ is being processed.	__name__ に対するアクションを処理しています。
+Your action on __name__ is being processed. View the status of Releases in Action items.	__name__ に対するアクションを処理しています。リリースの状態はアクションアイテムで確認できます。
 Your company requires approvers. As an administrator you can release without them.	会社の設定では承認者が必要です。管理者は承認者なしでリリースできます。
 Z angle	Z 角度
 Z distance	Z 距離
@@ -1855,9 +2163,14 @@ Zones	ゾーン
 Zoom to sheet	シートに合わせてズーム
 __clock__ Today	今日 __clock__
 __clock__ Yesterday	昨日 __clock__
+__company__ company settings	__company__ の会社設定
+__count__ Characters	__count__ 文字
 __count__ changes since the last version.	前回のバージョン以降の変更: __count__ 件。
 __count__ dangling annotation(s)	参照のない注釈 __count__ 件
+__count__ decimals	小数点以下 __count__ 桁
 __count__ items have been restored.	__count__ 個のアイテムを復元しました。
+__count__ items have been sent to the trash and will be automatically deleted after 30 days.	__count__ 個のアイテムがごみ箱に移動されました。30 日後に自動的に削除されます。
+__count__ threads	__count__ スレッド
 __fileName__ could not be exported: __reason__	__fileName__ をエクスポートできませんでした: __reason__
 __fileName__ was exported successfully.	__fileName__ をエクスポートしました。
 __file__ could not be exported: __reason__	__file__ をエクスポートできませんでした: __reason__
@@ -1865,9 +2178,12 @@ __file__ could not be exported: the file is open in another program.	__file__ �
 __file__ could not be exported: the folder no longer exists.	__file__ をエクスポートできませんでした: フォルダーが存在しません。
 __file__ could not be exported: there isn't enough free disk space.	__file__ をエクスポートできませんでした: ディスクの空き容量が足りません。
 __file__ could not be exported: you don't have permission to write there.	__file__ をエクスポートできませんでした: 書き込む権限がありません。
+__file__ isn't in the themes folder any more	__file__ はテーマフォルダーにもうありません
 __file__ was exported successfully.	__file__ をエクスポートしました。
 __file__ was exported, but the mesh of __part__ has gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ をエクスポートしましたが、__part__ のメッシュにすき間があり、スライサーがファイルを受け付けない場合があります。別の解像度で閉じることがあります。
 __file__ was exported, but the meshes of __parts__ and __part__ have gaps, so a slicer may refuse the file. Another resolution may close them.	__file__ をエクスポートしましたが、__parts__ と __part__ のメッシュにすき間があり、スライサーがファイルを受け付けない場合があります。別の解像度で閉じることがあります。
+__free__ free of __total__ (__folder__)	空き __free__ / __total__ (__folder__)
+__itemName__ is not used in any versions.	__itemName__ はどのバージョンでも使用されていません。
 __label__ (Drawing)	__label__（図面）
 __label__ (drawing)	__label__（図面）
 __label__ patterns	__label__ のパターン
@@ -1877,17 +2193,33 @@ __n__ changes since the last version.	最後のバージョン以降の変更: _
 __n__ content comes from the model	__n__ の内容はモデルから取得されます
 __n__ inspection items added	検査項目を __n__ 件追加しました
 __n__ of __m__ MBD requirements are not yet visible in any drawing view.	MBD 要件 __m__ 件のうち __n__ 件が、まだどの図面ビューにも表示されていません。
+__name__  In progress	__name__  進行中
 __name__ (Inactive: __reason__)	__name__ (非アクティブ: __reason__)
 __name__ (Parent)	__name__（親）
 __name__ (Sheet)	__name__（シート）
+__name__ (Suppressed with expression)	__name__ (式により抑制)
+__name__ (Suppressed)	__name__ (抑制済み)
 __name__ (all parts)	__name__ (すべてのパーツ)
+__name__ In progress __version__	__name__ 進行中 __version__
 __name__ copied.	__name__ をコピーしました。
 __name__ could not be updated: __error__	__name__ を更新できませんでした: __error__
+__name__ has been permanently deleted.	__name__ を完全に削除しました。
+__name__ has been restored.	__name__ を復元しました。
+__name__ has been sent to the trash and will be automatically deleted after 30 days.	__name__ をごみ箱に移動しました。30 日後に自動的に削除されます。
+__name__ has limits	__name__ には制限があります
 __name__ has warning: __warning__	__name__ に警告があります: __warning__
+__name__ is already up to date with __source__.	__name__ はすでに __source__ の最新の状態です。
+__name__ is inactive: __reason__.	__name__ は非アクティブです: __reason__。
+__name__ is not configured.	__name__ はコンフィギュレーションされていません。
+__name__ pasted.	__name__ を貼り付けました。
+__name__ release candidate is saved in your release drafts.	リリース候補 __name__ がリリースドラフトに保存されました。
+__name__ updated to the changed geometry.	__name__ を変更後のジオメトリに更新しました。
 __name__ was exported, but __gaps__	__name__ はエクスポートされましたが、不足があります: __gaps__
+__name__. Instance is not primary instance of context.	__name__。インスタンスはコンテキストのプライマリインスタンスではありません。
 __name__: Close the document's window before changing its properties	__name__: プロパティを変更する前にドキュメントのウィンドウを閉じてください
 __name__: Close the document's window before moving it	__name__: 移動する前にドキュメントのウィンドウを閉じてください
 __name__: Close the document's window before moving it to the trash	__name__: ごみ箱に移動する前にドキュメントのウィンドウを閉じてください
+__name__: Close the documents in this folder before moving it to the trash	__name__: ごみ箱に移動する前に、このフォルダー内のドキュメントを閉じてください
 __name__: __missing__ missing selection(s).	__name__: __missing__ 個の選択が欠損しています。
 __names__ could not be read: no answer from the file system in __seconds__ s	__names__ を読み取れませんでした: __seconds__ 秒以内にファイルシステムから応答がありませんでした
 __numberOfParts__ coarse parts	__numberOfParts__ 個のパーツ、粗い
@@ -1896,25 +2228,39 @@ __numberOfParts__ medium parts	__numberOfParts__ 個のパーツ、中間
 __numberOfParts__ parts	__numberOfParts__ 個のパーツ
 __numberOfParts__ very fine parts	__numberOfParts__ 個のパーツ、非常にきめ細かい
 __numberOfSymbols__ symbols	__numberOfSymbols__ 個のシンボル
+__tab__ - Line __line__, Column __column__	__tab__ - 行 __line__、列 __column__
 __toolLabel__ help	__toolLabel__のヘルプ
+__total__ (__available__ available)	__total__ (空き __available__)
 __viewName__ : entity	__viewName__ : エンティティ
 angle	角度
 area	面積
 beta	ベータ
 button, or follow the self-paced courses in the	をクリックするか、自習コースをご覧ください:
+by	作成者:
 checking…	確認中…
 computing views…	ビューを計算中…
 cone angle	円錐角
 connected	接続済み
 connecting…	接続中…
+couldn't check (__reason__)	確認できませんでした (__reason__)
+couldn't check (didn't answer in __seconds__ s)	確認できませんでした (__seconds__ 秒間応答なし)
+couldn't check (no answer in __seconds__ s)	確認できませんでした (__seconds__ 秒間応答なし)
+couldn't check: __reason__	確認できませんでした: __reason__
 deleted feature	削除されたフィーチャー
+failed: __reason__	失敗: __reason__
 has been restored.	を復元しました。
+installed: __path__	インストール済み: __path__
+installed: __path__ (new terminals find `noshape`)	インストール済み: __path__ (新しいターミナルで `noshape` が使えます)
+installed: __path__ (not on PATH)	インストール済み: __path__ (PATH にありません)
 installing…	インストール中…
 length	長さ
+no answer in __minutes__ min	__minutes__ 分間応答なし
 not connected	未接続
 not installed	未インストール
+not installed (__path__ starts another Noshape)	未インストール (__path__ は別の Noshape を起動します)
 number	数値
 required?	必要?
+standard library imports	標準ライブラリのインポート
 the file data is damaged	ファイルのデータが壊れています
 the folder no longer exists.	フォルダーが存在しません。
 there isn't enough free disk space.	ディスクの空き容量が足りません。
@@ -1925,3 +2271,4 @@ volume	体積
 … __n__ more lines (Download for the whole file)	… 残り __n__ 行（全体はダウンロードしてください）
 … __n__ more pages (Download for the whole file)	… 残り __n__ ページ（全体はダウンロードしてください）
 … __n__ more rows (Download for the whole file)	… 残り __n__ 行（全体はダウンロードしてください）
+↺ Revert to drawing properties	↺ 図面のプロパティに戻す

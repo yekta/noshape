@@ -48,6 +48,11 @@ struct Tables;
 static CURRENT: RwLock<&'static str> = RwLock::new(DEFAULT);
 static TABLES: OnceLock<RwLock<HashMap<&'static str, &'static HashMap<String, String>>>> = OnceLock::new();
 
+/// Set when the user picks another language, for what isn't drawn anew with the windows (the Mac's app menu).
+pub struct LanguageChosen;
+
+impl gpui_kit::Global for LanguageChosen {}
+
 /// The current language code.
 pub fn current() -> &'static str {
     *CURRENT.read().unwrap_or_else(|e| e.into_inner())
@@ -123,13 +128,13 @@ impl Template {
     /// non-empty, each up to the next piece's first occurrence).
     #[cfg(test)]
     fn fill(&self, s: &str) -> Option<String> {
-        self.fill_with(s, |_| None)
+        self.fill_with(s, |_, _| None)
     }
 
     /// [`Template::fill`], a type or label value ("Hide other __label__":
     /// "planes") in the language too through `word` (live: "Andere
-    /// „Ebenen“ ausblenden"), and so an error's message; names stay as they are.
-    fn fill_with(&self, s: &str, word: impl Fn(&str) -> Option<String>) -> Option<String> {
+    /// „Ebenen“ ausblenden"), and so an error's message (true); names stay as they are.
+    fn fill_with(&self, s: &str, word: impl Fn(&str, bool) -> Option<String>) -> Option<String> {
         let mut rest = s.strip_prefix(self.pieces[0].as_str())?;
         let mut values = Vec::with_capacity(self.names.len());
         for (i, piece) in self.pieces[1..].iter().enumerate() {
@@ -150,10 +155,12 @@ impl Template {
         let mut out = self.text.clone();
         for (name, value) in self.names.iter().zip(values) {
             let lower = name.to_lowercase();
-            if (lower == "count" || lower.starts_with("numberof")) && !value.contains(|c: char| c.is_ascii_digit()) {
+            let counts = lower.starts_with("number") || (lower.ends_with("count") && lower != "account");
+            if counts && !value.contains(|c: char| c.is_ascii_digit()) {
                 return None;
             }
-            let typed = (lower.ends_with("label") || lower.contains("type") || lower.ends_with("message") || matches!(lower.as_str(), "error" | "reason" | "warning")).then(|| word(value)).flatten();
+            let message = lower.ends_with("message") || matches!(lower.as_str(), "error" | "reason" | "warning");
+            let typed = (message || lower.ends_with("label") || lower.contains("type")).then(|| word(value, message)).flatten();
             out = out.replace(&format!("__{name}__"), typed.as_deref().unwrap_or(value));
         }
         Some(out)
@@ -185,6 +192,42 @@ impl Formatted {
         }
         Formatted { templates, seen: HashMap::new() }
     }
+
+    /// `s` in the language: by a template, by its label before a count or a shortcut, or sentence by sentence;
+    /// of these the one that leaves the fewest English words, as "Select __companyType__" fits any "Select …".
+    fn translate(&self, texts: &HashMap<String, String>, s: &str) -> Option<String> {
+        // Spacing around a text (a no-break space before a link) stays around its translation.
+        let trimmed = s.trim();
+        if let Some(t) = texts.get(trimmed).filter(|_| trimmed.len() != s.len()) {
+            return Some(s.replacen(trimmed, t, 1));
+        }
+        let word = |w: &str, message: bool| texts.get(w).cloned().or_else(|| message.then(|| self.translate(texts, w)).flatten());
+        let by_template = [s.chars().next(), None].iter().filter_map(|k| self.templates.get(k)).flatten().find_map(|t| t.fill_with(s, word));
+        // "Mate features (2)" → "Verknüpfungs-Features (2)", "Extrude (shift+e)" → "Linear austragen (shift+e)" (live).
+        let by_label = || {
+            let (label, suffix) = s.strip_suffix(')')?.rsplit_once(" (")?;
+            (!suffix.is_empty() && suffix.len() <= 20 && !suffix.contains(' ')).then_some(())?;
+            texts.get(label).map(|t| format!("{t} ({suffix})"))
+        };
+        let by_sentence = || {
+            let (first, rest) = s.split_once(". ").filter(|(_, rest)| rest.starts_with(char::is_uppercase))?;
+            let known = |s: &str| texts.get(s).cloned().or_else(|| self.translate(texts, s));
+            let (first, rest) = (known(&format!("{first}."))?, known(rest)?);
+            Some(if first.ends_with('。') { first + &rest } else { format!("{first} {rest}") })
+        };
+        if by_template.as_ref().is_some_and(|t| english_words(s, t) == 0) {
+            return by_template;
+        }
+        [by_template, by_label(), by_sentence()].into_iter().flatten().min_by_key(|t| english_words(s, t))
+    }
+}
+
+/// How many plain words of `english` its translation still has.
+fn english_words(english: &str, translation: &str) -> usize {
+    let words = |s: &str| -> Vec<String> { s.split_whitespace().map(|w| w.trim_matches(|c: char| !c.is_alphanumeric()).to_string()).collect() };
+    let plain = |w: &String| w.len() > 2 && w.chars().all(|c| c.is_ascii_lowercase()) && w.contains(['a', 'e', 'i', 'o', 'u']);
+    let left = words(translation);
+    words(english).iter().filter(|w| plain(w) && left.contains(w)).count()
 }
 
 /// [`lookup`] of a formatted text, by the language's templates.
@@ -194,20 +237,7 @@ fn formatted(code: &'static str, s: &str) -> Option<&'static str> {
     if let Some(hit) = f.seen.get(s) {
         return *hit;
     }
-    let first = s.chars().next();
-    // Spacing around a text (a no-break space before a link) stays around
-    // its translation.
-    let trimmed = s.trim();
-    let spaced = (trimmed.len() != s.len() && !trimmed.is_empty()).then(|| table(code).get(trimmed)).flatten().map(|t| s.replacen(trimmed, t, 1));
-    let word = |w: &str| table(code).get(w).cloned();
-    let hit = spaced.or_else(|| [first, None].iter().filter_map(|k| f.templates.get(k)).flatten().find_map(|t| t.fill_with(s, word))).or_else(|| {
-        // A label with a count or a shortcut: "Mate features (2)" →
-        // "Verknüpfungs-Features (2)", "Extrude (shift+e)" → "Linear
-        // austragen (shift+e)" (live), when the table has the label alone.
-        let (label, suffix) = s.strip_suffix(')')?.rsplit_once(" (")?;
-        (!suffix.is_empty() && suffix.len() <= 20 && !suffix.contains(' ')).then_some(())?;
-        table(code).get(label).map(|t| format!("{t} ({suffix})"))
-    });
+    let hit = marked(code, s).or_else(|| f.translate(table(code), s));
     // Each distinct text is kept (and its translation leaked) once; the
     // texts a session formats are few (counts, names).
     let hit: Option<&'static str> = hit.map(|t| &*Box::leak(t.into_boxed_str()));
@@ -215,6 +245,13 @@ fn formatted(code: &'static str, s: &str) -> Option<&'static str> {
         f.seen.insert(s.to_string(), hit);
     }
     hit
+}
+
+/// A word of the table with a sign behind it: a value's label ("Area:"), or a shortcut that has a note ("Line*").
+fn marked(code: &'static str, s: &str) -> Option<String> {
+    let word = s.strip_suffix([':', '*'])?;
+    let gap = if code == "fr" && s.ends_with(':') { " " } else { "" };
+    table(code).get(word).map(|t| format!("{t}{gap}{}", &s[word.len()..]))
 }
 
 /// Whether a UI text is built from a template around an entity's name
@@ -238,7 +275,7 @@ pub fn names_an_entity(english: &str) -> bool {
         let lower = n.to_lowercase();
         !(lower == "label" || lower.ends_with("label") || lower.contains("type"))
     });
-    [english.chars().next(), None].iter().filter_map(|k| f.templates.get(k)).flatten().filter(named).any(|t| t.fill_with(english, |_| None).is_some())
+    [english.chars().next(), None].iter().filter_map(|k| f.templates.get(k)).flatten().filter(named).any(|t| t.fill_with(english, |_, _| None).is_some())
 }
 
 /// QA pseudo-locale: every plain text shows as `⟦text⟧` (interned).
@@ -293,7 +330,7 @@ pub fn filled(text: &str) -> Option<String> {
     // Only templates that open with words ("Face of __featureName__"): one
     // starting with a value ("__a__ on __b__") could rewrite a bare name.
     let first = text.chars().next();
-    let word = |w: &str| table(code).get(w).cloned();
+    let word = |w: &str, _| table(code).get(w).cloned();
     f.templates.get(&first)?.iter().filter(|t| t.pieces[0].chars().any(char::is_alphabetic)).find_map(|t| t.fill_with(text, word))
 }
 
@@ -440,6 +477,28 @@ pub fn tr_filled(english: &str) -> String {
     lookup(english).unwrap_or(english).to_string()
 }
 
+/// The UI text for a sentence about `name`, and where the name stands in it, so that it can be drawn in bold (the name
+/// itself is never translated).
+pub fn tr_named(sentence: impl Fn(&str) -> String, name: &str) -> (String, Vec<std::ops::Range<usize>>) {
+    const NAME: char = '\u{1a}';
+    let text = tr_filled(&sentence(NAME.encode_utf8(&mut [0; 4])));
+    let mut parts = text.split(NAME);
+    let mut out = parts.next().unwrap_or_default().to_string();
+    let mut places = Vec::new();
+    for part in parts {
+        places.push(out.len()..out.len() + name.len());
+        out.push_str(name);
+        out.push_str(part);
+    }
+    (out, places)
+}
+
+/// Where the UI text `shown` holds the app's word `word` (a button's name), as the button has it or in small letters.
+pub fn place_of(shown: &str, word: &str) -> Option<std::ops::Range<usize>> {
+    let word = tr(word);
+    [word.to_lowercase(), word].iter().find_map(|word| shown.find(word.as_str()).map(|at| at..at + word.len()))
+}
+
 /// A window's title: `place` (a fixed text) and the app's name.
 pub fn window_title(place: &str) -> String {
     format!("{} — Noshape", tr(place))
@@ -450,9 +509,11 @@ pub fn entry(code: &'static str, english: &str) -> Option<&'static str> {
     table(code).get(english).map(String::as_str).filter(|t| !t.is_empty())
 }
 
-/// The languages that have no text for `english`, by itself or by a template; for tests.
+/// The languages that have no text for `english`, by itself or by a template; for tests. In a language with letters of
+/// its own, a text that keeps an English word has none.
 pub fn missing(english: &str) -> Vec<&'static str> {
-    let known = |code: &'static str| entry(code, english).is_some() || formatted(code, english).is_some();
+    let own_letters = |code: &str| ["ja", "ko", "zh-CN", "zh-TW"].contains(&code);
+    let known = |code: &'static str| entry(code, english).is_some() || formatted(code, english).is_some_and(|t| !own_letters(code) || english_words(english, t) == 0);
     LANGUAGES.iter().map(|(code, _)| *code).filter(|code| *code != DEFAULT && !known(code)).collect()
 }
 
@@ -499,9 +560,9 @@ mod tests {
         assert_eq!(Template::parse("Edit __name__", "Modifier __name__").unwrap().fill("Edit Extrude 1").as_deref(), Some("Modifier Extrude 1"));
         // A label value is translated, a name isn't.
         let t = Template::parse("Hide other __label__", "Andere „__label__“ ausblenden").unwrap();
-        assert_eq!(t.fill_with("Hide other planes", |w| (w == "planes").then(|| "Ebenen".to_string())).as_deref(), Some("Andere „Ebenen“ ausblenden"));
+        assert_eq!(t.fill_with("Hide other planes", |w, _| (w == "planes").then(|| "Ebenen".to_string())).as_deref(), Some("Andere „Ebenen“ ausblenden"));
         let t = Template::parse("Edit __name__…", "„__name__“ bearbeiten …").unwrap();
-        assert_eq!(t.fill_with("Edit planes…", |_| Some("x".into())).as_deref(), Some("„planes“ bearbeiten …"));
+        assert_eq!(t.fill_with("Edit planes…", |_, _| Some("x".into())).as_deref(), Some("„planes“ bearbeiten …"));
     }
 
     #[test]
@@ -512,6 +573,34 @@ mod tests {
         assert_eq!(formatted("de", "Redo (ctrl+y/shift+cmd+z)"), Some("Wiederholen (ctrl+y/shift+cmd+z)"));
         // An error's message is translated inside its line.
         assert_eq!(formatted("de", "Fillet 1 did not regenerate properly: Error regenerating."), Some("Fillet 1 wurde nicht richtig neu generiert: Fehler beim Neuaufbau."));
+        // A label the table has is translated whole, not by a template that fits any label.
+        assert_eq!(formatted("de", "Snap mode (shift+s)"), table("de").get("Snap mode").map(|t| &*format!("{t} (shift+s)").leak()));
+        // A value's label, and a shortcut with a note: the word's own translation and the sign.
+        assert_eq!(formatted("de", "Area:"), Some("Fläche:"));
+        assert_eq!(formatted("fr", "Area:"), Some("Aire :"));
+        assert_eq!(formatted("de", "Dimension*"), Some("Bemaßung*"));
+        // What a brackets' template says about a name leaves the name.
+        assert_eq!(formatted("de", "Extrude (Suppressed)"), Some("Extrude (unterdrückt)"));
+    }
+
+    #[test]
+    fn no_translation_stays_half_english() {
+        // Each used to be filled into a template for any name: "a vertex を選択".
+        for text in ["Select a vertex", "Could not open document: 7", "Select point to create isoparametric curve.", "Import failed: the files could not be read in 7 s."] {
+            assert_eq!(missing(text), Vec::<&str>::new(), "{text}");
+        }
+        assert_eq!(missing("Select the wrong words"), ["zh-TW", "zh-CN", "ja", "ko"], "a template fits it, and leaves its words");
+        assert_eq!(english_words("Row 7: fields like {part.name} and `noshape` (shift+r)", "7 行: {part.name} fields (shift+r)"), 1);
+    }
+
+    #[test]
+    fn several_sentences_are_translated_one_by_one() {
+        let both = "No documents available. Select a vertex";
+        assert_eq!(formatted("de", both), Some("Keine Dokumente verfügbar. Einen Scheitelpunkt auswählen"));
+        assert_eq!(formatted("ja", both).map(|t| t.contains(' ')), Some(false));
+        for message in ["Standard content component failed to solve. Enter a valid number.", "Insertable standard content failed to generate. This size can't be built."] {
+            assert_eq!(missing(message), Vec::<&str>::new(), "{message}");
+        }
     }
 
     #[test]

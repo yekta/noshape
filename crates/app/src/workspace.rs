@@ -294,9 +294,9 @@ impl Workspace {
             // A version or another workspace opened without the tab that was showing: its first tab, and live's notice
             // (ver46-version-tabs, ver46-branch-tab-merge).
             let session = &self.doc.read(cx).session;
-            let missing = if session.viewing_version().is_some() { Some("version") } else { switched.then_some("workspace") };
-            if let Some(place) = missing.filter(|_| self.active.is_some()) {
-                self.doc.update(cx, |_, cx| cx.emit(DocEvent::Info(format!("Can't open tab. The tab does not exist in this document {place}."))));
+            let missing = if session.viewing_version().is_some() { Some("Can't open tab. The tab does not exist in this document version.") } else { switched.then_some("Can't open tab. The tab does not exist in this document workspace.") };
+            if let Some(notice) = missing.filter(|_| self.active.is_some()) {
+                self.doc.update(cx, |_, cx| cx.emit(DocEvent::Info(notice.into())));
             }
             self.active = tabs.first().map(|t| t.0);
             // The session follows (undo scope, Versions and history's wrench):
@@ -869,7 +869,7 @@ impl Workspace {
             // warning box 10 px in, then a row per tab that uses this one
             // (its tab icon and name), blue Delete then gray Cancel.
             let n = users.len();
-            let warning = format!("Deleting this tab will result in failed or missing features in {n} {}", if n == 1 { "tab" } else { "tabs" });
+            let warning = format!("Deleting this tab will result in failed or missing features in {n} tab{}", if n == 1 { "" } else { "s" });
             noshape_app_core::ui_script::note_message(warning.clone());
             let rows = users.iter().map(|(name, kind)| {
                 h_flex().h(noshape_ui::item_height(26.)).pl(noshape_ui::spaced(23.)).gap(noshape_ui::between(3.)).text_size(noshape_ui::text_step(13.33)).text_color(p().text).child(crate::assets::icon(tab_icon(kind), 14., cx)).child(noshape_ui::long_name(div()).child(name.clone()))

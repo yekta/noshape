@@ -1927,7 +1927,7 @@ const COL_STATE: f32 = 225.;
 const COL_PART_NUMBER: f32 = 225.;
 /// Live's tooltip on Submit and the footer's ? without approvers, "Submit" and "Approvers" bold.
 const SUBMIT_REQUIRES_APPROVERS: &str = "Submit requires Approvers";
-const SUBMIT_REQUIRES_BOLD: &[std::ops::Range<usize>] = &[0..6, 16..25];
+const SUBMIT_REQUIRES_BOLD: &[&str] = &["Submit", "Approvers"];
 /// What the pointer catches of the lines that split the dialog, and of its edges.
 const SPLIT_GRIP: f32 = 6.;
 const EDGE_GRIP: f32 = 5.;
@@ -3099,12 +3099,11 @@ fn confirm_discard(view: Entity<ReleaseDialog>, window: &mut Window, cx: &mut Ap
 fn confirm_delete_draft(doc: Entity<DocModel>, name: String, window: &mut Window, cx: &mut App) {
     window.open_dialog(cx, move |dialog, _, cx| {
         let (doc, n) = (doc.clone(), name.clone());
-        let text = format!("This will permanently delete {name} and cannot be undone.");
-        let bold = 27..27 + name.len();
+        let text = crate::ui::text_with_name(|name| format!("This will permanently delete {name} and cannot be undone."), &name);
         // (Over the draft's dialog, which draws after it: pinned, the frame's state.)
         crate::ui_script::note_dialog_pinned(|| serde_json::json!({ "kind": "modal", "title": "Delete release candidate draft?", "fields": [], "buttons": ["Delete", "Cancel"] }));
         os::modal(dialog, "Delete release candidate draft?", 600.)
-            .child(noshape_ui::modal_words_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child(StyledText::new(text).with_highlights([(bold, noshape_ui::bold().into())]))))
+            .child(noshape_ui::modal_words_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(p().text).child(text)))
             .footer(os::modal_footer().child(os::modal_ok(os::primary_button("ok", "Delete"))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, window, cx| {
                 let r = doc.update(cx, |doc, cx| {

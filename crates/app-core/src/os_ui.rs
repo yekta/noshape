@@ -446,11 +446,11 @@ pub fn info_box(text: impl Into<SharedString>) -> Div {
 /// the import.Learn more"); a click on the link calls `on_click`.
 pub fn info_box_link(id: impl Into<ElementId>, text: &str, link: &str, on_click: impl Fn(&mut Window, &mut App) + 'static) -> Div {
     let pal = p();
-    let full = format!("{text}{link}");
-    let at = text.len()..full.len();
+    let said = format!("{text}{link}");
+    let (text, link) = (crate::i18n::tr(text), crate::i18n::tr(link));
+    let at = text.len()..text.len() + link.len();
     let style = HighlightStyle { font_weight: Some(noshape_ui::semibold()), underline: Some(UnderlineStyle { thickness: noshape_ui::hairline(), color: None, wavy: false }), ..Default::default() };
-    let styled = StyledText::new(full.clone()).with_highlights([(at.clone(), style)]);
-    let said = full.clone();
+    let styled = StyledText::new(format!("{text}{link}")).with_highlights([(at.clone(), style)]);
     let text = InteractiveText::new(id, styled).on_click(vec![at], move |_, window, cx| on_click(window, cx));
     crate::ui_script::mark_message(div().px(noshape_ui::spaced(14.)).py(noshape_ui::spaced(15.)).rounded(px(noshape_ui::t().modal.note_radius)).bg(pal.info_fill).border_1().border_color(pal.info_outline).text_size(noshape_ui::text_step(14.)).text_color(pal.info_text).map(noshape_ui::note_box).child(text), || said)
 }

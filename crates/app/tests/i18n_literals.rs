@@ -9,9 +9,9 @@ const CRATES: [&str; 12] = [
 ];
 
 /// What takes a text to show it, after at most [`BEFORE`] other values (an id, the window).
-const SHOWS: [&str; 20] = [
+const SHOWS: [&str; 21] = [
     "child", "tooltip", "with_tool_tooltip", "with_rich_tooltip", "OsMenuItem::new", "label", "section", "heading", "text", "tr", "tr_filled", "placeholder",
-    "set_placeholder", "primary_button", "cancel_button", "modal", "window_title", "DocEvent::Error", "DocEvent::Info", "request_save_path",
+    "set_placeholder", "primary_button", "cancel_button", "modal", "window_title", "DocEvent::Error", "DocEvent::Info", "request_save_path", "text_with_name",
 ];
 const BEFORE: usize = 3;
 
@@ -49,6 +49,7 @@ fn text_of(args: &str) -> Option<String> {
         }
     }
     let rest = rest.strip_prefix('&').unwrap_or(rest);
+    let rest = rest.strip_prefix('|').and_then(|closure| closure.split_once("| ")).map_or(rest, |(_, body)| body);
     let (filled, rest) = rest.strip_prefix("format!(").map_or((false, rest), |r| (true, r.trim_start()));
     let mut chars = rest.strip_prefix('"')?.chars().peekable();
     let mut text = String::new();
@@ -66,7 +67,12 @@ fn text_of(args: &str) -> Option<String> {
             },
             '{' if filled && chars.next_if_eq(&'{').is_none() => {
                 chars.by_ref().take_while(|c| *c != '}').for_each(drop);
-                text.push(VALUE);
+                let ends_a_word = text.chars().rev().take_while(char::is_ascii_lowercase).count() > 2 && !chars.peek().is_some_and(|c| c.is_alphanumeric());
+                text.push(if ends_a_word { PLURAL } else { VALUE });
+            }
+            '}' if filled => {
+                chars.next_if_eq(&'}');
+                text.push('}');
             }
             c => text.push(c),
         }
@@ -74,6 +80,16 @@ fn text_of(args: &str) -> Option<String> {
 }
 
 const VALUE: char = '7';
+/// A value right behind a word ("{n} part{}"): its plural's "s", or nothing.
+const PLURAL: char = '\u{1}';
+
+/// The texts a text with plurals stands for: of one thing and of several.
+fn forms(text: &str) -> Vec<String> {
+    if !text.contains(PLURAL) {
+        return vec![text.to_string()];
+    }
+    vec![text.replace(PLURAL, "").replace(VALUE, "1"), text.replace(PLURAL, "s")]
+}
 
 /// Whether a text has a word to translate: not only an id ("part-studio"), the app's name, a sign ("Lzz"), or letters
 /// that belong to a value ("7deg", "#width").
@@ -87,9 +103,21 @@ fn has_words(text: &str) -> bool {
 fn a_calls_text_is_read() {
     assert_eq!(text_of("\"Save \\\"it\\\"\")").as_deref(), Some("Save \"it\""));
     assert_eq!(text_of("window, cx, &format!(\"{} of {n:.2} parts\", a))").as_deref(), Some("7 of 7 parts"));
+    assert_eq!(text_of("|name| format!(\"Delete {name}.\"), &name)").as_deref(), Some("Delete 7."));
     assert_eq!(text_of("name.clone())"), None);
+    assert_eq!(forms(&text_of("format!(\"{n} part{}\", s))").expect("a text")), ["1 part", "7 parts"]);
     assert!(has_words("7 parts") && has_words("Noshape v7 is available") && has_words("Cut…"));
     assert!(["part-studio", "7deg", "7 — Noshape", "#myMaterial", "Lzz", "7-Mirrored", "mm"].iter().all(|t| !has_words(t)));
+}
+
+/// Names the app holds in lists, which no screen's source spells out.
+#[test]
+fn every_name_in_a_list_is_translated() {
+    use noshape_ops::shortcuts::{ENTRIES, LOCKED};
+    let mouse = noshape_app_core::navigation::Preset::ALL.iter().flat_map(|preset| preset.table()).flat_map(|(name, d3, d2)| [name, d3, d2]);
+    let names = ENTRIES.iter().map(|e| e.name).chain(LOCKED.iter().map(|(_, _, name)| *name)).chain(mouse).chain(noshape_model::release::RevisionScheme::CHOICES);
+    let english: Vec<&str> = names.filter(|name| noshape_app_core::i18n::missing(name).iter().any(|code| OWN_LETTERS.contains(code))).collect();
+    assert!(english.is_empty(), "names without a translation: {english:?}");
 }
 
 #[test]
@@ -104,7 +132,8 @@ fn every_text_handed_to_the_screen_is_translated() {
         for (at, _) in code.match_indices('(') {
             let before = &code[..at];
             let shows = SHOWS.iter().any(|name| before.strip_suffix(name).is_some_and(|b| !b.ends_with(|c: char| c.is_alphanumeric() || c == '_')));
-            if let Some(text) = shows.then(|| text_of(&code[at + 1..])).flatten().filter(|t| has_words(t)) {
+            let shown = shows.then(|| text_of(&code[at + 1..])).flatten().filter(|t| has_words(t));
+            for text in shown.iter().flat_map(|text| forms(text)) {
                 texts.entry(text).or_insert_with(|| format!("{}:{}", path.strip_prefix(&crates).unwrap_or(path).display(), before.lines().count()));
             }
         }

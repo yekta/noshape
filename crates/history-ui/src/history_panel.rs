@@ -587,11 +587,11 @@ fn confirm_delete_workspace(view: Entity<HistoryPanel>, b: BranchId, name: Strin
         let pal = p();
         let (view, n) = (view.clone(), name.clone());
         let text = match &landing {
-            Some(v) => format!("This will delete workspace {name} and navigate you to {v}."),
-            None => format!("This will delete workspace {name}."),
+            Some(v) => crate::ui::text_with_name(|name| format!("This will delete workspace {name} and navigate you to {v}."), &name),
+            None => crate::ui::text_with_name(|name| format!("This will delete workspace {name}."), &name),
         };
         os::modal(dialog, "Delete workspace?", 600.)
-            .child(noshape_ui::modal_words_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(StyledText::new(text).with_highlights([(27..27 + name.len(), noshape_ui::bold().into())]))))
+            .child(noshape_ui::modal_words_body().child(div().text_size(noshape_ui::text_step(14.)).text_color(pal.text).child(text)))
             .footer(os::modal_footer().child(os::modal_ok(os::primary_button("ok", "Delete"))).child(os::modal_cancel(os::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, _, cx| {
                 view.update(cx, |t, cx| t.delete_workspace(b, n.clone(), cx));

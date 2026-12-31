@@ -289,7 +289,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                 Strategy::Keep if plan.restore => "No changes".to_string(),
                 Strategy::Replace if plan.restore => changes_count(plan.changed.len()),
                 Strategy::Keep => tabs_have_changes(plan.changed.iter().filter(|r| r.t.ours != Change::None).count()),
-                Strategy::Merge => format!("Combine all changes to {} {}", plan.changed.len(), if plan.changed.len() == 1 { "tab" } else { "tabs" }),
+                Strategy::Merge => format!("Combine all changes to {} tab{}", plan.changed.len(), if plan.changed.len() == 1 { "" } else { "s" }),
                 Strategy::Replace => tabs_have_changes(plan.changed.iter().filter(|r| r.t.theirs != Change::None).count()),
             };
             // "Compare with base ↗": compare mode between the merge base and that side.
