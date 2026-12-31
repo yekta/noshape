@@ -772,6 +772,8 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [ ] P1 **MESH-THIN-TORUS-COARSE (look 12-30: an export of a thin round keeps to the tolerance asked at every quality)** (core 12-28 20:50, v0.4.120's build; side: ours) A thin round's quarter torus stays flat in the STL at every
   REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back with the export fixes, for 0.4.126.
   The fix: 54726c826c, ec533d7f46, f28b9b4219 (all taken out by dabfb5b99c).
+  Cause (look 12-31, from a model of `grid_face` with these sizes, not yet from a run): the grid has rows enough, but it is triangulated in true lengths, where a thin
+  round's cells are long and flat, so an outline node between two columns is joined straight to the other rim: 0.1157 mm off at every setting. In the grid's own indices, as B-splines are done, it keeps to the tolerance.
   resolution: 0.098 mm off at Fine and at Custom 0.03 mm / 2.5°, 0.08 mm at Custom 0.006 mm / 2° (one chord over its quarter circle would be 0.116 off).
   Private dock (this machine and vibe2 only), tab "B - Cakil Tasi", after feature "USB Pencere R", part "B Govde": six torus faces, major radius
   38.595 mm, minor 0.395 mm, 337° round the axis by 90°, 140 mm² each, middles at x -38.32, y 0, z 7.72, 8.28, 5.32, 5.88, 2.92 and 3.48. The STL is
