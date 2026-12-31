@@ -35,10 +35,11 @@ docs/DECISIONS.md (read first; it wins over anything here).
   -cancel; replay hm1229-var-infield). All after 0.4.124's commit 88d3d1de71, so in 0.4.125.
 - **Lead 12-30 08:38:** message the lead only for a decision, a blocker, pictures to check, or work that is finished and queued. Progress goes in here. At most 3 worktrees.
 - **Next, each parked as parked/<branch>; a sha and one release line to the lead per landing:**
-  1. **psui-dragpanels** cde951bef4 (worktree psui-varuser), on main 80736c0e62, for 0.4.126: the right panels of drawings, assemblies and Variable Studios can be dragged; the narrow window; ASM-BOM-TOP; DIM-POINT-ON-ORIGIN-UNLIT-AFTER-JUMP.
+  1. **psui-dragpanels** 4c2dab9fa0 (worktree psui-varuser), on main 80736c0e62, for 0.4.126: the right panels of drawings, assemblies and Variable Studios can be dragged; the narrow window; ASM-BOM-TOP; DIM-POINT-ON-ORIGIN-UNLIT-AFTER-JUMP.
+     DP26's red in the assembly's narrow Configurations panel (01:14): the tabs' names ran out of their tabs, the option rows didn't light up under the pointer. Fixed in both studios with a case each (330 and 450 px in assemblies, 240 px in Part Studios); recheck dp27 + dp28 on ymini.
      Tests on ymini before the last commit: variable-studio-ui, app-core, assembly-ui, drawing-ui (318) and part-studio-ui green (out/dp25a.log, dp25b.log) but one, the 12 px between "Default: …" and its button,
      fixed in the last commit. Its recheck on the rebased tree: out/dp26.log. Pictures at 200 %: spark panelpics/ppc5.log ("PP-DONE", picsg/), after qa's checks (about 05:00). Both right: LAND without asking.
-  2. **psui-cfgvar** 13cb6082e9, then **psui-drwrows** 5ba91e76bd (worktree psui-cfgvar), stacked on 1 and rebased: both queue after the 05:00 cut, once 1 is in. Coded there, each with a test and its ticket ticked:
+  2. **psui-cfgvar** 7473c3079c, then **psui-drwrows** 859fe953b3 (worktree psui-cfgvar), stacked on 1 and rebased: both queue after the 05:00 cut, once 1 is in. Coded there, each with a test and its ticket ticked:
      ASM-CONFIG-BOX-GROWS; ASM-VARIABLE-INPUT-NO-DIALOG (assembly-ui `a_new_variable_or_checkbox_input_types_into_its_dialogs_name`, part-studio-ui `a_new_configuration_variable_types_into_name`);
      VAR-RELATED-MARK-UNTIL-CLICK (fails without its fix); DRW-PANEL-LEFT-HATCH-WELD; the drawing tickets of qa's 12-30 list; the assembly state's `configurations` and `variables`;
      new: Insert view's chooser opens with every studio closed (live hm1230-drw-firsta4; ours kept one open from the time before, so the click on it closed it).
