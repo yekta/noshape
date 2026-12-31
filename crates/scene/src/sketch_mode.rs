@@ -14541,7 +14541,7 @@ fn glyph_entities(sk: &Sketch, k: &ConstraintKind) -> Vec<EntityId> {
         // (live2 hm1218-glyphs: the arc's middle, and after the line's Horizontal at its middle).
         Tangent { a, b } if tangent_arc_of(sk, a, b) => vec![b, a],
         Tangent { a, b } if tangent_arc_of(sk, b, a) => vec![a, b],
-        Tangent { a, .. } => vec![a],
+        Tangent { a, b } => vec![tangent_tile_on(sk, a, b)],
         // Live (same behaviours): a Parallel or Perpendicular is drawn once, on
         // its first entity (a rectangle's on its bottom, left and top edges).
         Parallel { a, .. } | Perpendicular { a, .. } => vec![a],
@@ -14555,6 +14555,18 @@ fn glyph_entities(sk: &Sketch, k: &ConstraintKind) -> Vec<EntityId> {
         Equal { a, b } | Collinear { a, b } | Curvature { a, b } => vec![a, b],
         _ => Vec::new(),
     }
+}
+
+/// The curve a Tangent's one tile is on: a slot's cap, also where the arc beside it is named first (a slot on an arc: live2
+/// hm1230-sk-flangetiles), else the first.
+pub fn tangent_tile_on(sk: &Sketch, a: EntityId, b: EntityId) -> EntityId {
+    let arcs = [a, b].iter().all(|e| sk.kind(*e) == Some(EntityKind::Arc));
+    let is_cap = |id: EntityId| sk.constraints().any(|c| match c.kind {
+        ConstraintKind::Offset { reference, .. } if reference == id => true,
+        ConstraintKind::Offset { curve, master, .. } => curve == id && is_point(sk, master),
+        _ => false,
+    });
+    if arcs && is_cap(b) && !is_cap(a) { b } else { a }
 }
 
 /// Whether arc `arc` was drawn by the Tangent arc tool from an end of `from`: it is the later of the two (a line drawn on
@@ -18750,6 +18762,30 @@ mod tests {
         let n = |icon: &str| glyphs.iter().filter(|g| g.icon == icon).count();
         assert_eq!((n("coincident"), n("tangent"), n("offset")), (6, 4, 3));
         assert!(glyphs.iter().filter(|g| g.icon == "tangent").all(|g| d.sketch.kind(g.entity) == Some(EntityKind::Arc)), "tangent glyphs on the caps");
+    }
+
+    /// Live2 hm1230-sk-flangetiles: a slot on an arc has its tiles on its caps too, two Tangents and the three Offsets on the
+    /// one with the width, two Tangents on the other, none on its long sides.
+    #[test]
+    fn an_arc_slots_tangents_show_on_its_caps() {
+        for clockwise in [false, true] {
+            let (mut ed, mut d) = editor(Tool::Slot);
+            let path = d.sketch.add_arc(v(0.0, 0.0), v(0.03, 0.0), v(0.0, 0.03));
+            d.sketch.set_clockwise(path, clockwise);
+            click(&mut ed, &mut d, DVec2::from_angle(0.7) * 0.03);
+            assert!(ed.commit_slot(&mut d).changed);
+            let sized = d.sketch.constraints().find_map(|c| if let ConstraintKind::Diameter { curve, .. } = c.kind { Some(curve) } else { None }).unwrap();
+            let mut on = std::collections::BTreeMap::<EntityId, Vec<&str>>::new();
+            for g in ed.constraint_glyphs(&d).iter().filter(|g| ["tangent", "offset"].contains(&g.icon)) {
+                on.entry(g.entity).or_default().push(g.icon);
+            }
+            assert_eq!(on.remove(&sized), Some(vec!["tangent", "tangent", "offset", "offset", "offset"]), "clockwise {clockwise}: the sized cap");
+            assert_eq!(on.len(), 1, "clockwise {clockwise}: {on:?}");
+            let (other, tiles) = on.pop_first().unwrap();
+            assert_eq!(tiles, ["tangent", "tangent"]);
+            let radius = |id| match d.sketch.curve(id) { Some(Curve2::Arc { radius, .. }) => radius, _ => f64::NAN };
+            assert!((radius(other) - radius(sized)).abs() < 1e-9, "the other cap");
+        }
     }
 
     /// Live2 hm1223-edgemid s315: a point to a model edge, its label across the edge, measures the distance; across a
