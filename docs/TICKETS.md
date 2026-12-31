@@ -41,6 +41,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [ ] P1 **SKETCH-WIDTH-CHANGE-TURNS-OVER (skasm)** (side: ours; not new, 0.4.124 does it at random from run to run; for 0.4.126; qa 12-31) A rectangle 25 x 15 mm whose left side is a negative variable from the
   Origin, only its width changed to 26: it jumps to the Origin's other side and turns over, and the sketch says fully defined. Left -35, bottom at 35: expected x -35 to -9, y 35 to 50; ours x 35 to 61,
   y 20 to 35. 13 of 160 cases in the 0.4.125 candidate, always the same ones (0.4.124: 22 of 320). What live does with this case isn't recorded; a side whose value didn't change has no reason to move.
+- [ ] P3 **OPS-SKETCH-EDIT-FROM-STORED-PLACE (skasm)** (side: ours, CLI and MCP only; skasm 12-31, read in the code while tracing the two above, no wrong result seen from it alone) After a variable has moved a sketch, the app opens it at the place
+  the regeneration solved (`take_solved_draft`); a sketch op takes the new values and external geometry but edits from the stored, older place (`target()` in crates/ops/src/ops/sketch.rs). In a sketch that isn't fully defined the same edit
+  can end elsewhere through the CLI than in the app. To do: the op takes the solved geometry too (`adopt_geometry`), with the parity translator's documents and qa's sweeps run on it first, since it touches every sketch op.
 
 ## qa 12-30: Use at a face seen nearly edge-on
 - [x] P3 **USE-EDGE-REACH-BELOW-LOW-FACE (psui)** (side: ours; not new: 0.4.123 does the same; qa 12-30, both of live's takes) hm1220-edgepick-use13-tilt t1 s90:
