@@ -2669,6 +2669,7 @@ impl Sketch {
         let rep = if rep.is_solved() { self.keep_free_arcs(&snapshot, opts).unwrap_or(rep) } else { rep };
         let rep = if rep.is_solved() { rep } else { self.walk_to_widths(&snapshot, opts).unwrap_or(rep) };
         let rep = if rep.is_solved() { rep } else { self.caps_made_whole(&snapshot, opts).unwrap_or(rep) };
+        let rep = if rep.is_solved() && opts.constructive { self.sized_lines_unturned(&snapshot, opts).unwrap_or(rep) } else { rep };
         let mut rep = rep;
         self.keep_analysis(analysis, &mut rep);
         // Live (qa4 round 5 v3 s6, CON-HV-COLLAPSE): constraints that
@@ -2787,6 +2788,104 @@ impl Sketch {
         }
         *self = failed;
         None
+    }
+
+    /// A line with a Length of its own never turns right round for a new value (a rectangle whose side's distance from the
+    /// Origin changes sign: live2 hm1230-sk-dimsignvar): where the solve turned one, its outline goes to its distances
+    /// from fixed geometry whole and is solved from there. None (and self as it was) when that turns one too.
+    fn sized_lines_unturned(&mut self, before: &Sketch, opts: &SolveOptions) -> Option<SolveReport> {
+        let turned = self.sized_lines_turned(before);
+        let mut moved = before.clone();
+        let mut seen: HashSet<EntityId> = HashSet::new();
+        let mut shifted = false;
+        for l in turned {
+            if seen.contains(&l) {
+                continue;
+            }
+            let piece = before.free_piece(l);
+            shifted |= moved.shift_to_distances(&piece)?;
+            seen.extend(piece);
+        }
+        if !shifted {
+            return None;
+        }
+        let rep = moved.solve_sketch(opts);
+        if !rep.is_solved() || !moved.sized_lines_turned(before).is_empty() {
+            return None;
+        }
+        *self = moved;
+        Some(rep)
+    }
+
+    /// The lines with a driving Length that point the other way than in `before`.
+    fn sized_lines_turned(&self, before: &Sketch) -> Vec<EntityId> {
+        let dir = |sk: &Sketch, l: EntityId| {
+            let (a, b) = sk.endpoints(l)?;
+            (sk.point(b)? - sk.point(a)?).try_normalize()
+        };
+        self.constraints()
+            .filter(|c| c.driving)
+            .filter_map(|c| match c.kind {
+                ConstraintKind::Length { curve, .. } if self.kind(curve) == Some(EntityKind::Line) => Some(curve),
+                _ => None,
+            })
+            .filter(|l| dir(before, *l).zip(dir(self, *l)).is_some_and(|(was, now)| was.dot(now) < -0.999))
+            .collect()
+    }
+
+    /// Moves `piece` whole to its distances from the fixed geometry around it; whether it moved. None when no one move
+    /// meets them all, or something in it is fixed or has no points to move.
+    fn shift_to_distances(&mut self, piece: &HashSet<EntityId>) -> Option<bool> {
+        let fixed = self.constraints().any(|c| matches!(c.kind, ConstraintKind::Fix { entity } if piece.contains(&entity)));
+        if fixed || piece.iter().any(|e| self.entity(*e).is_some_and(|x| x.kind() != EntityKind::Point && x.point_refs().is_empty())) {
+            return None;
+        }
+        let driving: Vec<crate::constraints::Constraint> = self.constraints().filter(|c| c.driving).cloned().collect();
+        let off = |sk: &Sketch, c| {
+            let (of, by) = sk.off_distance(c)?;
+            match (piece.contains(&of[0]), piece.contains(&of[1])) {
+                (true, false) => Some(by),
+                (false, true) => Some(-by),
+                _ => None,
+            }
+        };
+        let mut moved = false;
+        for c in &driving {
+            let Some(by) = off(self, c).filter(|by| by.length() > 1e-9) else { continue };
+            for e in piece {
+                if let Some(q) = self.point(*e) {
+                    self.set_point(*e, q + by).ok()?;
+                }
+            }
+            moved = true;
+        }
+        driving.iter().all(|c| off(self, c).is_none_or(|by| by.length() < 1e-9)).then_some(moved)
+    }
+
+    /// The two entities of a distance counted along one direction (to a line, across or up), and the move of the first
+    /// that makes it hold.
+    fn off_distance(&self, c: &crate::constraints::Constraint) -> Option<([EntityId; 2], DVec2)> {
+        let (of, along, value) = match c.kind {
+            ConstraintKind::HorizontalDistance { a, b, value } => ([b, a], DVec2::X, value),
+            ConstraintKind::VerticalDistance { a, b, value } => ([b, a], DVec2::Y, value),
+            ConstraintKind::Distance { a, b, value, mode } => {
+                let (of, line) = match (self.kind(a)?, self.kind(b)?) {
+                    (EntityKind::Point, EntityKind::Line) => (a, b),
+                    (EntityKind::Line, EntityKind::Point | EntityKind::Line) => (b, a),
+                    _ => return None,
+                };
+                let (l0, l1) = self.endpoints(line)?;
+                let along = (self.point(l1)? - self.point(l0)?).try_normalize()?.perp();
+                ([of, line], along, value / crate::constraints::centerline_factor(mode))
+            }
+            _ => return None,
+        };
+        let place = |e: EntityId| match self.endpoints(e).filter(|_| self.kind(e) == Some(EntityKind::Line)) {
+            Some((s, t)) => Some((self.point(s)? + self.point(t)?) * 0.5),
+            None => self.ref_point_pos(e),
+        };
+        let now = (place(of[0])? - place(of[1])?).dot(along);
+        Some((of, along * (c.hints.sign * value - now)))
     }
 
     /// The free (not external) entities joined to `start` by shared points and driving constraints.
