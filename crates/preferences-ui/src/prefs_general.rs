@@ -442,8 +442,7 @@ impl Render for UpdatesPrefsView {
                         .text_color(noshape_ui::role::text_primary())
                         .cursor_pointer()
                         .map(noshape_ui::page_check)
-                        .child(PreferencesView::checkbox_box(on))
-                        .child(tr("Check for updates and download them in the background"))
+                        .map(|line| noshape_ui::page_setting(line, noshape_ui::page_switch(PreferencesView::checkbox_box(on), on), tr("Check for updates and download them in the background")))
                         .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| {
                             let mut prefs = ListPrefs::load();
                             prefs.updates_off = on;
@@ -451,7 +450,7 @@ impl Render for UpdatesPrefsView {
                             cx.notify();
                         })),
                 )
-                .child(div().pl(noshape_ui::under_check(16., 14., 8.)).pt(noshape_ui::room(2.)).text_size(noshape_ui::text_step(12.)).text_color(note_grey()).map(noshape_ui::page_note).child(tr("A banner says when an update is ready; it is installed when you restart Noshape."))),
+                .child(div().pl(noshape_ui::under_setting(16., 14., 8.)).pt(noshape_ui::room(2.)).text_size(noshape_ui::text_step(12.)).text_color(note_grey()).map(noshape_ui::page_note).child(tr("A banner says when an update is ready; it is installed when you restart Noshape."))),
         )
     }
 }

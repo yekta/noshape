@@ -255,6 +255,21 @@ pub fn page_check_off<E: Styled>(line: E) -> E {
     crate::apart_down(line, 0.)
 }
 
+/// A setting that is on or off on a [`page_check`]'s line. A switch ends its line, as wide as the page's editors, after
+/// the name; a check box stands before it.
+pub fn page_setting(line: Stateful<Div>, mark: impl IntoElement, name: impl IntoElement) -> Stateful<Div> {
+    if !crate::switches() {
+        return line.child(mark).child(name);
+    }
+    let line = crate::ends_with_switch(line).gap(crate::name_gap()).w_full().max_w(px(t().prefs.editor));
+    line.child(div().flex_1().min_w_0().child(name)).child(mark)
+}
+
+/// Where the line under a [`page_setting`]'s name starts, `own` in Classic.
+pub fn under_setting(own: f32, mark: f32, gap: f32) -> Pixels {
+    if crate::switches() { crate::text_inset() } else { crate::under_check(own, mark, gap) }
+}
+
 /// A line that explains a setting.
 pub fn page_note<E: Styled>(note: E) -> E {
     if floating() { bare_text(note).text_size(px(t().font.size.label)).text_color(paint(t().text.secondary)) } else { note }

@@ -60,7 +60,7 @@ impl MousePrefsView {
 
     fn checkbox(id: &'static str, label: &'static str, on: bool) -> Stateful<Div> {
         let name = crate::ui_script::note_control(label, "checkbox", serde_json::json!(on));
-        h_flex()
+        let line = h_flex()
             .id(id)
             .map(|d| crate::ui_script::mark(d, || format!("checkbox:{name}")))
             .h(noshape_ui::item_height(26.))
@@ -69,9 +69,8 @@ impl MousePrefsView {
             .text_size(noshape_ui::text_step(14.))
             .line_height(noshape_ui::text_line(21.))
             .text_color(noshape_ui::role::text_primary())
-            .map(noshape_ui::page_check)
-            .child(PreferencesView::checkbox_box(on))
-            .child(label)
+            .map(noshape_ui::page_check);
+        noshape_ui::page_setting(line, noshape_ui::page_switch(PreferencesView::checkbox_box(on), on), label)
     }
 
     /// The browser `<select>` (live 62): closed, the value and a ▼; open, the
