@@ -13956,5 +13956,16 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   91 of 97 steps agree (0.4.124: 88).
 - [ ] P3 **SKETCH-SLOT-WIDTH-READOUT-SHORT (skasm)** (qa 12-31, c81955d70b and 0.4.124; side: ours) hm1230-sk-slotgrab t1 and -slotgrabsep t2 (s147 to s154, s209 to s214): the slot width's readout while dragging is
   0.4 mm less than live's.
+- [ ] P1 **SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX (skasm)** (qa 12-31, for 0.4.126; side: ours; old: 0.4.124 and 0.4.125 = 09315529 do the same) hs442-presel-line-dim-toolbar
+  s15, on the top face of the 40 x 30 x 10 block, from above at 0.169 mm/px: `n`, `f`, Show constraints ticked in the sketch's dialog, `l`, clicks at (5, 10) and
+  (25, 10). Live's line gets HORIZONTAL, ours mostly PERPENDICULAR: a wrong constraint in ordinary drawing. Counts on vibe2, release apps: 0.4.124 wrong in 7 of 7
+  runs (Dark 6 of 6, light New 1 of 1), 09315529 in 6 of 8 (4 of 6, 2 of 2); too few runs to call that better.
+  - Perpendicular to which line: the recorded state names only the kind. The sketch has no other line; of the block's upright edges only the one at x = 0 is near,
+    30 px from the start (x = 40 is 88 px from the end).
+  - Reading of the code, not proven: a line the pointer passed just before the start counts within 54 px (`came_from`, PERPENDICULAR_CAME_FROM_REACH_PX in
+    crates/sketch/src/inference.rs), and the way from the dialog to (5, 10) crosses x = 0. A right and a wrong run are the same in every other recorded state.
+  - Wanted too, from the player (psui): record the pointer's path (place and time of each move the app gets) for a few steps before such a click, so that a right
+    run and a wrong run can be compared.
+  - Done when the take matches in ten runs of ten.
 - [ ] P3 **HOLE-TABLE-PRECISION-GERMAN (design)** (qa 12-31, dab610123a, New light; side: ours) Preferences, language German, a drawing's hole table: the precision menu (`hole-table-precision`) runs 2 px past the panel's
   edge. English and Japanese fit.
