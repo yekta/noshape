@@ -1,4 +1,4 @@
-# design: current state (2026-12-31 00:25 UTC)
+# design: current state (2026-12-31 01:03 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -15,10 +15,21 @@ filled in), never of a build that fails its tests; and any fault only the New lo
   Then: failed steps first (shots2/out-<theme>-<scene>), look at 200 %, send the lead dt-new (empty class, Save greyed) and dt-full (rules) in light and
   dark, land, tick DEFAULT-TOLERANCES-TABS-EMPTY and ASM-ADD-INPUT-ARROW-NO-NAME, thank live2.
 - **Feature Studio search tests** landed (805e3e197c); worktrees design-fst and design-gap are gone.
-- **qa's New-look-only list** read, also the light run of 23:37 (674 takes): its four new differences read from the takes, not replayed: none is a fault of
-  New. overlap-two-parts-menu-rows, drw-gtol-type-list: fixed points meet another row or field; appearance-two-parts-blue: the caret one letter off after
-  a click into the text; asm418-fixed-row-menu-unfix: the resting pointer shows the mark's tooltip. To look at in dts2: Mass properties' Face tab, the
-  camera menu's Tangent edges, and 2, 5, 6 of my ten small look faults (1 fixed, 3, 4, 7, 8, 9 gone; 10 is look's).
+- **qa's New-look-only list** (/root/qa-scratch/newlook/whole/maine6575cd4b-light/results.txt, 36 lines): 34 settled, 2 open.
+  Fixed on main since: ver-merge-version, doc-copy-version, ver-open-version-tab-missing, ver-view-version-properties (5e49f679bd), ver-filter-reset
+  (3123360850). No fault of New: camera-menu-tangent-edges-removed, variable-table-row-filter. The rest: a fixed point meets another row, the resting
+  pointer, or the look on purpose.
+  Open: mass-properties-face-tab (test a_mass_tab_click_enables_ok_till_the_next_pick now in every look; probably fixed by 09ee3bf216) and
+  asm-hover-hidden-instance-row (new test a_row_hidden_through_its_menu_shows_its_tip_again). Both edits uncommitted in design-dialogs, run dtolk on
+  ymini2 (one/dtolk.log). Green: one commit each, land after dts2's pictures, close both lines in qa's list.
+- **Step list 10/10a, the old colour table**: worktree design-roles, branch agent/design-roles, 84d1f38a20 on d5be4fc7b8, not landed. `Palette`, `p()`
+  and `[bridge]` are gone, 2,174 uses in 181 files are roles (`noshape_ui::role`). 55 colours x 6 themes compared: equal, but accent_hover, which only
+  Classic paints. Made by two scripts: on a newer main `git checkout -q -- crates docs`, one/br/tokens.py, one/br/swap.py, then DESIGN.md's Bridge line.
+  Check: dbra on ymini (one/dbra.log: clippy of all UI crates, tests of the small ones); docs/THEMES.md must be copied back from the Mac. Still to run
+  after it: tests of part-studio-ui, assembly-ui, drawing-ui, variable-studio-ui, feature-studio-ui and the app.
+  Then queue on spark (sources there, sums checked): `~/tmp/design/brp/br2.sh`, output br2.out: 24 scenes before and after in Classic, light, dark,
+  compared by same.py; and New at 100 %, 125 % and 1280 x 720 (the step list's "Not looked at").
+- **Step list's other lines**: 12 (Classic's own numbers) goes with Classic, needs the lead's date; 13 = base41; 14 = aud40.
 - **Two spark tickets wait** (pids told to the lead): base41 (1451943: all UI tests with New as the default, then pics38's and scenes50's screens;
   base41.out, main-pics.log, pictures in nib/shots-main; builds in ~/agents/design-next/src, nothing else may sync there) and aud40 (1452013: New
   against Classic for speed; aud40.out; counts only if nothing else ran on spark meanwhile, else repeat).
@@ -54,8 +65,7 @@ filled in), never of a build that fails its tests; and any fault only the New lo
 - IMPORT-CARD-TEXT-AT-EDGE: fixed on design-even.
 
 ## Later
-- When Classic goes: one script swaps about 1,500 uses of the old colours for roles of equal value, and the Classic branches go, per crate,
-  with New compared pixel for pixel.
+- When Classic goes: the Classic branches go by script, per crate, with New compared pixel for pixel; `[bridge-hex]` goes with them.
 - Explode's outline: picture again when look's closed outline is on main. Default tolerances' picker, History icon's pixels.
 
 ## For others
