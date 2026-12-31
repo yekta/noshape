@@ -9,16 +9,16 @@ On main for 0.4.125: the same value gives the same sketch every run; a slotted p
 
 **1. SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX: the replay runner, not the app.** agent/skasm-showcons (6c9f409cd7, small worktree): the runner starts our app with the box as live's take had it. Ten runs of the ticket's take wait for a quiet moment here (showcons.txt), then it lands.
 
-**2. The stack for 0.4.126: agent/skasm-stack-1231** (full worktree skasm-arccol): arctan (arccentre2 s47), turn (the two P1s, Parallel by the lines' middles), five of kept2 (the player picks a plane, a Dimension's arc to a line's end, a line's end not woken, a plane tied to a point, real double-clicks), the slot cure, the runner's fix. Sketch tests: stackloc.txt. Then 178 takes on ymini (stack.lst, stack.tmp.sh) after opsplace; 52 of them have no result from main and are judged against live.
+**2. The stack for 0.4.126: agent/skasm-stack-1231** (full worktree skasm-arccol): arctan (arccentre2 s47), turn (the two P1s, Parallel by the lines' middles), five of kept2 (the player picks a plane, a Dimension's arc to a line's end, a line's end not woken, a plane tied to a point, real double-clicks), the slot cure, the runner's fix, origtie. Sketch tests: stackloc.txt. Then scene, studio, clippy and 308 takes on ymini2 (stack.txt, unit skasm-stack) after rep2b; 52 of them have no result from main and are judged against live.
 - kept2 alone was green (05:33: sketch 89 + 458, scene 784, ui 1565, clippy); its first and third part of the takes: none worse than main. The second and fourth run on ymini2 (rep2b, rep4 with base4).
 
-**3. agent/skasm-origtie** (e376fd2347): SKETCH-PLUMB-WITH-ORIGIN-TURNS-LINE; its check runs on ymini2 (orig.txt). Lands after the stack.
+**3. SKETCH-PLUMB-WITH-ORIGIN-TURNS-LINE** is in the stack too (agent/skasm-origtie alone). 140 takes: none worse than without it, par2, 2a, 2b, 3a, 3b and 8a now match live. Its test's limit was tighter than the recording's rounding: 0.4 um now; it passes only once the stack's check says so.
 
 **4. Not committed yet, their tests run after stackloc (owed.txt):** SKETCH-SLOT-TOUCHING-CAPS-DRIFT (worktree skasm-loop), the offset rule in worktree skasm-twice.
 
 **5. agent/skasm-opsplace** (worktree skasm-ops, one commit on main): OPS-SKETCH-EDIT-FROM-STORED-PLACE with its test; waits on ymini (opsplace.txt). The parity translator's documents still to run before it lands. For after 0.4.126.
 
-Logs: /root/tmp/skasm/{showcons,stackloc,owed,gapscene,opsplace,orig,rep4,base4,rep2b}.txt, last line "RC n" (0 also when tests fail: read the results).
+Logs: /root/tmp/skasm/{showcons,stackloc,owed,stack,gapscene,opsplace,rep4,base4,rep2b}.txt, last line "RC n" (0 also when tests fail: read the results).
 
 **After the release:** a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
 
