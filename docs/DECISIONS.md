@@ -1011,3 +1011,6 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
   them: neg972-before-mirror faces (8.3461, 20, 10) and (31.6539, 20, 10) and their six mirrored copies (pocket 4 mm high: the picked corners stay sharp over half their height,
   36.4 mm³ missing) and cf-transform-pattern face (5.548, -37.5958, 27.5) (rib wall 5 mm high: a fin 1 mm high with a slot behind it), each with and without propagation. These
   only. Tickets FILLET-LOW-RIB-WALL (P1) and FILLET-LOW-POCKET-WALL (P1 if live builds it, else P2).
+- **SHELL-WALL-CUT-SQUARE-5267 (lead, 2026-12-31).** core-second may change bop-pairs-gpf-5267's Shell 4 (Part 6, and its copies in Mirror 9 and Linear pattern 5) from
+  13,198.5581 to 13,205.7863 mm³ (25 → 23 faces): main ends one wall square instead of flat in the opened face's plane; the missing wedge is 7.23 mm³ by hand, and main's wall is
+  0.176 mm at its thinnest where 1 mm was asked (bool's measurements; not compared with live). This part only.
