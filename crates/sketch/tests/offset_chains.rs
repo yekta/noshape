@@ -2125,6 +2125,12 @@ fn a_spline_offsets_trimmed_copy_keeps_its_place_without_the_value() {
     let mut bad = Vec::new();
     for mut c in Chained::all() {
         let k = 1 - c.plain();
+        // (To the arc's inner side live makes no offset: hm1231-sk-ofstrimarc t1.)
+        if let [Curve2::Arc { radius, .. }, Curve2::Arc { radius: copy, .. }] = [c.ids[1 - k], c.made[1 - k]].map(|id| c.sk.curve(id).unwrap())
+            && copy < radius
+        {
+            continue;
+        }
         let whole = c.sk.curve(c.made[k]).unwrap();
         let (a, b) = whole.domain();
         // Across the copy at 0.6 of it; the part to the end its line isn't at goes.
@@ -2132,11 +2138,10 @@ fn a_spline_offsets_trimmed_copy_keeps_its_place_without_the_value() {
         let across = (q - p).normalize().perp() * 3.0 * MM;
         let (p1, p2) = (c.sk.add_point(p - across), c.sk.add_point(p + across));
         c.sk.add_line_between(p1, p2).unwrap();
-        c.sk.trim(c.made[k], whole.point(a + 0.9 * (b - a))).unwrap();
+        c.sk.trim_near(c.made[k], whole.point(a + 0.9 * (b - a)), 0.2 * MM).unwrap();
         let mut solved = c.sk.solve().is_solved();
         let before = c.shapes(&c.ids);
-        // (Beside an arc a new value leaves one of the copies behind: SKETCH-OFFSET-TRIMMED-SPLINE-AND-ARC.)
-        for d in if c.what.contains("arc") { vec![] } else { vec![5.0, 12.0, 8.0] } {
+        for d in [5.0, 12.0, 8.0] {
             solved &= retype(&mut c.sk, c.dim, d);
             bad.extend((!solved).then(|| format!("{} at {d}: not solved", c.what)));
             bad.extend(c.wrong_at(d, &before));

@@ -523,7 +523,9 @@ impl Sketch {
         }
         let eps = 1e-9 * (b - a);
         let (s, e) = self.endpoints(id).ok_or_else(|| SketchError::InvalidGeometry("curve has no endpoints".into()))?;
-        let inner: Vec<Cut> = cuts.into_iter().filter(|x| x.t > a + eps && x.t < b - eps).collect();
+        // (Nor where the curve meets its neighbour at their corner, a hair inside it: a piece of no length would stay.)
+        let (corners, tol) = ([c.start_point(), c.end_point()], 4.0 * self.tool_tol());
+        let inner: Vec<Cut> = cuts.into_iter().filter(|x| x.t > a + eps && x.t < b - eps && corners.iter().all(|q| q.distance(x.p) > tol)).collect();
         let lo = inner.iter().rev().find(|x| x.t < tp).copied();
         let hi = inner.iter().find(|x| x.t > tp).copied();
         match (lo, hi) {
