@@ -84,3 +84,12 @@ live.close()
 if (got := run.held_pixels_as_live(held, live.name)) != [held[0], {"do": "move", "ms": 100, "rel_px": [10, 0]}, *held[2:]]:
     print(f"a held hover: {got}")
 Path(live.name).unlink()
+# Live's graphics area in the app's window: as wide as in the take, at the page's right edge (hs442-presel-line-dim-toolbar);
+# none without a camera.
+for state, want in [({"camera": {"width_mm": 167.3, "mmPerPixel": 0.1}}, [246, 76, 1673, 973]), ({}, None)]:
+    live = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+    json.dump({"app": {"viewport": [1919, 1079]}, "start": state, "steps": [{"state": state}]}, live)
+    live.close()
+    if (got := run.live_canvas(live.name, 1079)) != want:
+        print(f"live's graphics area with {state}: {got}, want {want}")
+    Path(live.name).unlink()
