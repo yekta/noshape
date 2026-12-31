@@ -1,6 +1,6 @@
 # core: state
 
-(15:25 12-31 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
+(16:21 12-31 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
 
 ## Landed since 12-28
 - The fillet cures for 0.4.124, last the fins' mend (5b319c775d, the release commit). Every body they change: ticket FILLET-BODIES-CHANGED-0124.
@@ -21,7 +21,7 @@
      | 3 mm | cf-transform-pattern | (5.548,-37.5958,27.5) | 2 | a fin 1 mm high; live refuses it | FILLET-LOW-WALL-MAY-REFUSE |
 
      Counterparts that aren't lost: c2-housing-draft's other three corners (12.36,13.2115), (12.36,-13.2115), (-12.36,-13.2115) build before and after, with a wrong body in both; cf-transform-pattern's copy (5.548,-40.8414,27.5) fails in 0.4.124 too.
-     The first two rulings say "in 0.4.126 only"; core-second now ships in 0.4.127, so the lead has to extend them.
+     The rulings are extended to 0.4.127 (3372a5a3fc). In 0.4.128 the socket picks must refuse within 0.3 s of 0.4.124's time.
    - **Newly building, 3 mm:** cf-transform-pattern (35.8476,-26.7266,12.3495); draft-pool-hang-2133 (20,19.9466,10.5572) and, with propagation, (31.8388,33.444,13.5554); c2-extension-spring edges (-0.728,0.5,3) and (10.8019,0.5,1.8298) with propagation, with slivers (FILLET-SPRING-END-SLIVERS).
    - **Other body, checked against exact numbers:** draft-pool-hang-2133 and -b184, corner face (1.1428,40.8572), 3 mm: -183.96 mm³ (exact -183.94, before -10.99); their hole face (20,-19.95): nearer the exact round than before.
    - **Other body, still wrong:** c2-config-parts-screws edge (-1.7321,0,3), 1 and 3 mm with propagation: wrong in 0.4.124, wrong in another way now (P1 FILLET-SOCKET-EDGE-ENDS).
@@ -35,7 +35,7 @@
      | ymini: core-led14 | FILLET-SEAM-BESIDE-A-CURVED-WALL, core-ledge's three red tests |
      | ymini: core-sharp2 | FILLET-PICKED-EDGE-LEFT-SHARP; on top of it FILLET-ROUND-WALL-ON-ITS-TANGENT-PLANE (`.lugb.patch`, off/lugb) |
      | ymini: core-pk-sharp-3, -1 | the picks with the sharp-edge guard |
-     | ymini2: core-lug2 | FILLET-TOP-BETWEEN-DRAFTED-WALLS |
+     | ymini2: core-lug3 | FILLET-TOP-BETWEEN-DRAFTED-WALLS (P1). lug2: all 996 other model tests pass, its own fails: the foot round finds only one of its two arcs, so it falls back to the old order. lug3 takes every new arc on the picked edge's wall. core-second doesn't wait for it |
      | ymini2: core-low3 | FILLET-LOW-RIB-WALL, FILLET-LOW-POCKET-WALL (3 mm refused, as live), FILLET-SOCKET-EDGE-ENDS |
      | ymini2: core-pk-sec8-3, -1 | the picks with core-second, the baseline |
 
@@ -45,9 +45,15 @@
 5. **core-ofil8** 419b0c6f4f (worktree core-cand): fillets of open bodies, joints, corners, slanted tabs, a round behind a thin rib. Runs of14a and of14b (ymini, after the P0's) build and test it.
    - A rail edge at 0.1 mm goes from a wrong round to an error (RAIL-EDGE-FILLET-SMALL stays open).
    - The inside-out check without the volume (928560347e, for SPEED-ASM-OPEN): 220 saved documents, none differs; no wrongly kept solid in 1050 checks. Needs bool's gate.
-   - FILLET-SEAM-BESIDE-A-CURVED-WALL: cause found (cuts a full turn off along a bowed round), cure uncommitted in core-arcc, run core-led14 on ymini.
+   - FILLET-SEAM-BESIDE-A-CURVED-WALL: cause found (cuts a full turn off along a bowed round), cure uncommitted in core-arcc, run core-led14 on ymini. All three written cures (this, the low walls and socket edge, the round beside a round wall) have tests that check live's volume, faces and edges.
 Plan: one replay of all picks and saved documents on the tip instead of one per change.
-8. **core-foot9** (for SPEED-ASM-OPEN; lands as its own commits after core-second, bool's gate for both): the search for a point on a face 2.3 times faster (b58244 Fillet 9), and a cut that leaves loose pieces of its tools (boolean.cpp). Run foot9 on ymini. Next: Fillets 31, 6 and 7 of 2d82a0.
+8. **core-foot9**, SPEED-ASM-OPEN: committed, two commits, lands right after core-second (2.) and before core-ledge (3.).
+   - 8d85b573ea: the search for the nearest point on a face, 2.3 times faster (crates/kernel/cpp/geom.cpp `face_project_point`, used by every fillet, not only this one).
+   - bb8e9df32b: a cut by many tools that leaves loose pieces of them or a body cut into itself is done right (crates/kernel/cpp/boolean.cpp `op_boolean`), with its test in crates/kernel/tests/boolean_groups.rs.
+   - **crates/brep: not touched. Shared Boolean code: touched (`op_boolean`). So it needs bool's gate**, on the sha that sits on core-second; bool knows, I send the sha when core-second has landed.
+   - Recorded cuts of the gear assembly: 79.5 to 43.2 s of processor time. Three of them change their body: 38cf0bf45f5aa690 112265.3923 to 114038.9960 mm³, fc71a2b95ef55405 22539.9284 to 22540.0431, cdefde6e6cfca9f2 22539.3164 to 22539.4057.
+   - A trial merge with main and core-second has no conflict. Not yet run in the real kernel: run core-foot9 on ymini does that (kernel, model-core and model tests, clippy, times of Fillets 9, 13, 26, 6 and 7).
+   - Next: Fillet 31 of 2d82a0.
 
 ## The sketch line
 - **core-free2** 92062db34f (worktree core-ofsreach): Offset's click past a line's end, live's rule for a click between a line and a circle, a free sharp chain's new distance, dragging a line by its body. All its tests, 252 recordings and 220 saved documents were green before the last rebase; since then only the sketch tests and clippy have run. Lands only after qa's replay of the clicks.
