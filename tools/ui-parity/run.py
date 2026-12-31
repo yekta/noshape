@@ -427,6 +427,38 @@ def opened_values_as_live(steps, live):
     return out if out != steps else None
 
 
+def panel_rows_as_live(steps, live):
+    """live2's scripts that click a view's row in a drawing's Sheets panel (`rowclk-Front.js`, `rowctl-…` with Ctrl,
+    `viewrow-…` with the right button) or a part's in Replace's list (`reppart1.js`) as those clicks (hm1230-drw-rowmulti,
+    -replview). The row is the one the script reports. None when no step has one."""
+    try:
+        d = json.loads(Path(live).read_text())
+    except (OSError, ValueError, TypeError):
+        return None
+    ran = {s.get("step"): s.get("js") for s in d.get("steps") or []}
+    changed = False
+    for i, step in enumerate(steps, 1):
+        js = ran.get(i)
+        if not isinstance(step, dict) or step.get("do") != "js" or not isinstance(js, dict) or js.get("error"):
+            continue
+        script = Path(str(step.get("file"))).stem
+        kind = script.split("-")[0]
+        if kind in ("rowclk", "rowctl", "viewrow") and js.get("at"):
+            named = script.split("-", 1)[-1]
+            # The panel's text: two spaces where a section's icon stands ("Section  A - A").
+            rows = [" ".join(r[0].split()) for r in js.get("rows") or []]
+            hit = [r for r in rows if r == named] or [r for r in rows if r.startswith(named + " ")]
+            if len(hit) != 1:
+                continue
+            click = {"do": "rclick" if kind == "viewrow" else "click", "on": {"sheet_view": hit[0]}}
+            steps[i - 1] = dict(click, mods="ctrl") if kind == "rowctl" else click
+            changed = True
+        elif script == "reppart1" and js.get("row") and [r[0] for r in js.get("before") or []].count(js["row"][0]) == 1:
+            steps[i - 1] = {"do": "click", "on": {"list_row": js["row"][0]}}
+            changed = True
+    return steps if changed else None
+
+
 def hover_rests_as_live(steps, live):
     """A toolbar tool's hover whose description live read (2.5 s or more after the pointer reached the tool: its `t` less
     its `tmove`, 39 takes; it unfolds at 2.2 s) rests that long in ours, at most 3 s. Counted from the pointer's last
@@ -643,7 +675,7 @@ def held_pixels_as_live(steps, live):
 def steps_as_live(steps, live):
     """A scenario's steps as its take (`live`, a file) recorded them, each rewrite over the last. None when none changes."""
     out = None
-    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, insert_view_as_live, opened_values_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live, triad_as_live, held_pixels_as_live):
+    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, insert_view_as_live, opened_values_as_live, panel_rows_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live, triad_as_live, held_pixels_as_live):
         out = rewrite(out or steps, live) or out
     return out
 
