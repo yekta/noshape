@@ -1,4 +1,4 @@
-# design: current state (2026-12-31 01:22 UTC)
+# design: current state (2026-12-31 02:30 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -16,53 +16,54 @@ filled in), never of a build that fails its tests; and any fault only the New lo
   dark, land, tick DEFAULT-TOLERANCES-TABS-EMPTY and ASM-ADD-INPUT-ARROW-NO-NAME, thank live2.
   Read against live2's facts (behaviours.md "Other documents"): both tabs list Variable Studios, another document's only those of its latest version; same.
   One gap, written, not committed: the field now names the version of another document's studio ("Shop rules V1"), as does op part_default_tolerances
-  (`version`); test the_default_tolerances_picker_opens_where_its_studio_is. Run dtolm on ymini2 (one/dtolm.log), starts by itself after dtoll; copy
-  docs/AGENT_API.md back from the Mac, commit.
+  (`version`); test the_default_tolerances_picker_opens_where_its_studio_is. dtolm green (02:14: clippy, 19 tests). dtolo (one/dtolo.log, after dtoln) writes
+  ymini2:~/noshape-host/agents/design-dialogs/AGENT_API.new.md: copy it to docs/AGENT_API.md, commit.
 - **Feature Studio search tests** landed (805e3e197c); worktrees design-fst and design-gap are gone.
 - **qa's New-look-only list** (/root/qa-scratch/newlook/whole/maine6575cd4b-light/results.txt, 36 lines): 34 settled, 2 open.
   Fixed on main since: ver-merge-version, doc-copy-version, ver-open-version-tab-missing, ver-view-version-properties (5e49f679bd), ver-filter-reset
   (3123360850). No fault of New: camera-menu-tangent-edges-removed, variable-table-row-filter. The rest: a fixed point meets another row, the resting
   pointer, or the look on purpose.
   Open: mass-properties-face-tab (test a_mass_tab_click_enables_ok_till_the_next_pick now in every look; probably fixed by 09ee3bf216) and
-  asm-hover-hidden-instance-row (new test a_row_hidden_through_its_menu_shows_its_tip_again). The first is green (dtolk), the second runs as dtoll on
-  ymini2 (one/dtoll.log); both uncommitted in design-dialogs. Green: one commit each, land after dts2's pictures, close both lines in qa's list.
+  asm-hover-hidden-instance-row (new test a_row_hidden_through_its_menu_shows_its_tip_again). Committed (56ef27187a, 91ffe853c6); dtoln (one/dtoln.log, ymini2) runs both
+  in Classic, light and dark. Green: land after dts2's pictures, close both lines in qa's list.
 - **qa's four new differences of 30 Dec 23:37**: none is a fault to fix.
   overlap-two-parts-menu-rows and appearance-two-parts-blue s3: New's menu rows are higher, so the menu is pushed over the pointer and lights that row, live's
   rule (os_menu.rs `hover_at`). appearance-two-parts-blue s4-5: Edit appearance shows the theme's own part colour, on purpose (look, 815ff886e4).
   drw-gtol-type-list: a fixed point meets another row. asm418-fixed-row-menu-unfix: the fixed mark lies under the pointer, its tooltip is right.
   For look: with the theme's part colours, changing only the transparency stores that colour in the document (appearance.rs:282, 306, `apply_appearance`),
   so the file depends on the look; `ConfiguredCell` (:297) shows the raw colour instead of `part_color`.
-- **Step list 10/10a, the old colour table**: worktree design-roles, branch agent/design-roles, 84d1f38a20 on d5be4fc7b8, not landed. `Palette`, `p()`
-  and `[bridge]` are gone, 2,174 uses in 181 files are roles (`noshape_ui::role`). 55 colours x 6 themes compared: equal, but accent_hover, which only
-  Classic paints. Made by two scripts: on a newer main `git checkout -q -- crates docs`, one/br/tokens.py, one/br/swap.py, then DESIGN.md's Bridge line.
-  Check: dbra on ymini (one/dbra.log: clippy of all UI crates, tests of the small ones); docs/THEMES.md must be copied back from the Mac. Still to run
-  after it: tests of part-studio-ui, assembly-ui, drawing-ui, variable-studio-ui, feature-studio-ui and the app.
-  Then queue on spark (sources there, sums checked): `~/tmp/design/brp/br2.sh`, output br2.out: 24 scenes before and after in Classic, light, dark,
-  compared by same.py; and New at 100 %, 125 % and 1280 x 720 (the step list's "Not looked at").
+- **Step list 10 and 11, colours and sizes typed into the code**: worktree design-roles, branch agent/design-roles, five commits on d5be4fc7b8, not landed.
+  84d1f38a20: `Palette`, `p()` and `[bridge]` are gone, every screen uses roles (`noshape_ui::role`). 55 colours x 6 themes compared: equal, but
+  accent_hover, which only Classic paints. Made by two scripts: on a newer main `git checkout -q -- crates docs`, one/br/tokens.py, one/br/swap.py, then
+  DESIGN.md's Bridge line. 046f8d6045: a wrong colour in a user's theme is reported once. 1baeafa7aa (app-core) and f4a0bd355d (part-studio-ui): the last
+  typed-in looks are tokens (`[analysis]`, `view3d.axis.x-letter`...), with the values `[bridge-hex]` gave them in each theme; the guard has no allowance left.
+  e85169ef1d: Dihedral's cross at full strength in New.
+  dbra: clippy of 14 crates and the small crates' tests green. dbrb on ymini (one/dbrb.log): theme, then the big crates' tests. dbrc (one/dbrc.log) starts
+  by itself after it: theme with UPDATE_DOCS (copy ymini:~/noshape-host/agents/design-roles/THEMES.new.md to docs/THEMES.md, commit), clippy, app-core, part-studio-ui.
+  br2 on spark (pid 3448199, br2.out): 24 scenes before and after, compared by same.py (it compares 84d1f38a20, not the two later commits:
+  compare those from the analysis scenes afterwards); then New at 100 %, 125 % and 1280 x 720.
 - **Step list's other lines**: 12 (Classic's own numbers) moved to "after the switch" (lead, 31 Dec): Classic stays until the user or the lead says otherwise; 13 = base41; 14 = aud40.
 - **Two spark tickets wait** (pids told to the lead): base41 (1451943: all UI tests with New as the default, then pics38's and scenes50's screens;
   base41.out, main-pics.log, pictures in nib/shots-main; builds in ~/agents/design-next/src, nothing else may sync there) and aud40 (1452013: New
   against Classic for speed; aud40.out; counts only if nothing else ran on spark meanwhile, else repeat).
 
-## 0b. What still blocks New as the default (read on main, 31 Dec 01:25)
-Faults only New has:
-- ASM-BOM-TOP-ROW-CUT-NEW-LOOK, P2: the BOM's top row is cut when the panel is at its narrowest (psui).
-- Edit appearance: changing only the transparency stores the theme's part colour in the document (look; no ticket yet, told 31 Dec).
-- qa's list: mass-properties-face-tab and asm-hover-hidden-instance-row, tests written, land after dts2's pictures (design).
-Work that belongs to the switch:
-- Step line 10, the old colour table: written (84d1f38a20), its checks and the before/after pictures still to run (design).
-- Step line 13, all UI tests with New as the default: base41 waits on spark; what fails there joins this list (design).
-- Step line 14, New against Classic for speed: aud40 waits on spark (design).
-- Step line 11, the last looks typed into the code: the view cube's axis letters (viewport.rs:2902) and the analysis tools' colours; no fault to see (look).
-Not looked at yet, so not known to be right:
-- New at 100 % and 125 % and at 1280 x 720: prepared as br2, after line 10's checks (design).
-- Compare's result, publications, print and PDF previews, the hole callout and a drawing's two panels side by side in New (design looks, faults to their owners).
-- qa's whole-app check, docs/handoff/qa.md "Before New becomes the default": B dark, D small windows, E screens no recording opens, F the switch itself
-  (New to Classic and back, an old settings file, a broken theme file), G Classic unchanged, H speed, I macOS and Windows (qa; which parts are done: ask qa).
-Small, doesn't block: step line 8, the release workflow's connecting lines are pale in light (2.4 : 1) (look); step line 2, the picked row in the branches
-panel and the grey one while comparing end at two distances: look at it in base41's pictures (look).
-In both looks, so not New's: the panels' widths by hand (VARIABLE-STUDIO-PANEL-RESIZE and its three neighbours, psui), DEFAULT-TOLERANCES-TABS-EMPTY (design).
-Done since the list was made: 1, 3, 4, 5, 6, 7, 8a-8d, 9 (Preferences no longer calls New unfinished), 15, DRW-PANELS-STACK, NEW-LOOK-SLOWER-ZOOMED-IN.
+## 0b. What still blocks New as the default (against main, 31 Dec)
+| # | What | Who | Proves it done |
+|---|---|---|---|
+| 1 | ASM-BOM-TOP-ROW-CUT-NEW-LOOK (P2): the BOM's top row is cut at the panel's narrowest | psui | the ticket ticked, with a picture at the narrowest width |
+| 2 | Edit appearance: changing only the transparency stores the theme's part colour in the document, so the file depends on the look (appearance.rs:282, 306, `ConfiguredCell` :297) | look | a test: only the transparency changed in New, light and dark, stores the same as in Classic |
+| 3 | qa's last two lines: the Face tab of Mass properties, the tooltip of a hidden part's row | design | dtoln green in all three looks, on main, both closed in qa's list |
+| 4 | Step line 10, the old colour table | design | dbrb and dbrc green; br2: before and after the same pixel for pixel in Classic, light and dark; on main |
+| 5 | Step line 11, looks typed into the code | design | style_guard.txt has no allowance left (done in agent/design-roles, dbrc checks it); on main |
+| 6 | Step line 13, every UI test with New as the default | design | base41: no failure without a reason; each fault joins this table |
+| 7 | Step line 14, New no slower than Classic | design | aud40 with nothing else on spark: no action slower by 20 % and 0.1 s |
+| 8 | Whole windows at 100 %, 125 % and 1280 x 720 | design | br2's pictures read at 200 %, no cut or overlapping text |
+| 9 | Compare's result, publications, print and PDF previews: never looked at in New | design | a scene each, light and dark, read at 200 % |
+| 10 | The hole callout and a drawing's two panels side by side | psui | a picture of each in New, light and dark |
+| 11 | qa's whole-app check, parts B to I (docs/handoff/qa.md "Before New becomes the default") | qa | qa's line per part: no difference left that only New has |
+| 12 | The default itself: one line in Preferences' settings, with a test that an old settings file keeps Classic if it was picked | design | the lead or the user says when |
+Doesn't block: the panels' widths by hand (VARIABLE-STUDIO-PANEL-RESIZE and its neighbours, psui) and DEFAULT-TOLERANCES-TABS-EMPTY (design) are in both looks.
+The step list (/root/lead-scratch/design/step5-list.md) was read line by line against main on 31 Dec: 1 to 9, 8a to 8d and 15 are done, with commits.
 
 ## 1. Landed 29 and 30 Dec
 3f02304313, b4eec71682 (scratch-file guard), 41888bdf3b, 7e1e1bc5, e6a67c8e, 78719eb8, 542eb0bd16; the third change too.
@@ -112,4 +113,4 @@ Done since the list was made: 1, 3, 4, 5, 6, 7, 8a-8d, 9 (Preferences no longer 
   (../lit-crates.log), then part-studio-ui new_look_tests, drawing-ui + assembly-ui, the app, dialogs_feel_tests ap-own-*, the mixer.
 - Its "WIP design:" commits need proper messages before landing; drop the commits it shares with the third change when rebasing.
 - Theme export: there is none anywhere in the app. DRAWING-DIALOGS-ENGLISH (P2) filed: about 800 drawing texts have no translation.
-- /root/design-scratch cleaned (list: one/clean-1230.sh); kept one/nib28, one/ico, one/p34, one/p43, scripts and notes.
+- /root/design-scratch cleaned (list: one/clean-1230.sh); kept one/ico, scripts and notes; 31 Dec: 19 more picture sets gone, 363 MB left.
