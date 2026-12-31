@@ -251,7 +251,7 @@ pub(crate) fn shown_sources(session: &crate::session::Session, drawing: &Drawing
 
 /// [`views::regenerate_sources_with`], reusing the sources whose content
 /// hash is unchanged.
-pub(crate) fn cached_sources(doc: &Document, drawing: &Drawing, versions: &dyn Fn(&str) -> Option<Document>) -> Sources {
+fn cached_sources(doc: &Document, drawing: &Drawing, versions: &dyn Fn(&str) -> Option<Document>) -> Sources {
     let mut out = Sources::new();
     // Derived parts and custom features find their sources.
     let mut assemblies = crate::derived::assembly_evaluator(Default::default());

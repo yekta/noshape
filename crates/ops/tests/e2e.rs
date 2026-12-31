@@ -6726,6 +6726,25 @@ fn a_configuration_changed_on_an_out_of_date_drawing_is_as_of_its_last_update() 
     assert_eq!(heights(&mut ctx), ([70.0, 40.0], true));
 }
 
+/// An out-of-date drawing exports what its sheet shows, as the app's Export does.
+#[test]
+fn an_out_of_date_drawing_exports_as_it_is_shown() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "drawing_export_out_of_date.noshape");
+    let tab = call(&mut ctx, "drawing_create", json!({ "source": "Part Studio 1", "template": "ISO A3", "suggested_views": true }))["drawing"].clone();
+    call(&mut ctx, "drawing_note", json!({ "drawing": tab, "text": "A", "position": [30, 30] }));
+    let file = scratch("drawing_export_out_of_date.dxf");
+    let exported = |ctx: &mut Ctx| {
+        call(ctx, "drawing_export", json!({ "drawing": tab, "format": "DXF", "file": file.to_str().unwrap() }));
+        std::fs::read(&file).unwrap()
+    };
+    let before = exported(&mut ctx);
+    call(&mut ctx, "feature_edit", json!({ "tab": "Part Studio 1", "feature": "Extrude 1", "params": { "depth": "40 mm" } }));
+    assert!(exported(&mut ctx) == before, "the views as they are until Update");
+    call(&mut ctx, "drawing_update", json!({ "drawing": tab }));
+    assert!(exported(&mut ctx) != before, "updated");
+}
+
 /// A title block field's cell is a note edited in place, with the formats
 /// locked too (live qa4 round 5 s11 (4)): the TITLE cell's middle field
 /// replaced by typed text, the other two fields kept.

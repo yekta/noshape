@@ -1326,8 +1326,7 @@ fn export(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     }
     // The sources and views the sheet shows, reused.
     od.prime_drawing_sources(&d);
-    let versions = |id: &str| od.session.document_at_version(id).ok().flatten();
-    let sources = dr::cached_sources(od.doc(), &d, &versions);
+    let sources = dr::shown_sources(&od.session, &d).0;
     let name = od.doc().tab(tab).map(|t| t.name.clone()).unwrap_or_else(|| "Drawing".into());
     let info = dr::sheet_info(&od.session, tab);
     let bytes = if format.csv() {
