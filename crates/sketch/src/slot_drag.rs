@@ -8,7 +8,7 @@ use crate::ids::{ConstraintId, EntityId};
 use crate::sketch::Sketch;
 use crate::solver::{run, DragHandle, SolveOptions, SolveReport};
 use glam::DVec2;
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 /// Two places closer than this (m) are one joint.
 pub(crate) const JOINT: f64 = 1e-7;
@@ -731,6 +731,43 @@ impl Sketch {
             }
             _ => None,
         })
+    }
+
+    /// The slots `p` is on, by itself or as a point coincident with it: every curve and point of their paths, their sides and
+    /// their caps. (Not a curve and its offset copies.)
+    pub fn own_slots(&self, p: EntityId) -> BTreeSet<EntityId> {
+        // The curves by the cap that has the width; a spline's or a closed path's slot is OFFSETs of pairs.
+        let mut slots: BTreeMap<EntityId, BTreeSet<EntityId>> = BTreeMap::new();
+        let mut paired: BTreeMap<EntityId, [BTreeSet<EntityId>; 2]> = BTreeMap::new();
+        let mut at = BTreeSet::from([p]);
+        for c in self.constraints() {
+            match c.kind {
+                ConstraintKind::Offset { reference, curve, master_ref, master, .. } => slots.entry(reference).or_default().extend([reference, curve, master_ref, master]),
+                ConstraintKind::OffsetPair { source, copy, master_source, master_copy, .. } => {
+                    let [path, copies] = paired.entry(master_source).or_default();
+                    path.extend([source, master_source]);
+                    copies.extend([copy, master_copy]);
+                }
+                ConstraintKind::Coincident { a, b } if a == p => _ = at.insert(b),
+                ConstraintKind::Coincident { a, b } if b == p => _ = at.insert(a),
+                _ => {}
+            }
+        }
+        for (master, [path, copies]) in paired {
+            let on = |curves: &BTreeSet<EntityId>, q: EntityId| curves.iter().filter_map(|c| self.endpoints(*c)).any(|(a, b)| a == q || b == q);
+            let caps: Vec<EntityId> = self.entities().filter(|e| matches!(e.geometry, Geometry::Arc { center, start, end } if on(&path, center) && on(&copies, start) && on(&copies, end))).map(|e| e.id).collect();
+            let one_width = self.constraints().any(|c| matches!(c.kind, ConstraintKind::Distance { a, b, .. } if copies.contains(&a) && copies.contains(&b)));
+            if !caps.is_empty() || one_width {
+                slots.entry(master).or_default().extend(path.into_iter().chain(copies).chain(caps));
+            }
+        }
+        at.retain(|e| self.entity(*e).is_some_and(|e| e.kind() == EntityKind::Point));
+        slots
+            .into_values()
+            .map(|slot| slot.iter().filter_map(|c| self.entity(*c)).flat_map(|e| e.point_refs()).chain(slot.iter().copied()).collect::<BTreeSet<_>>())
+            .filter(|slot| !slot.is_disjoint(&at))
+            .flatten()
+            .collect()
     }
 
     /// Whether a size holds the slot's width: on one of its caps, or on a cap equal to one of them.
