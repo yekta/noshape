@@ -12,6 +12,7 @@ pub mod environment_maps;
 pub mod graphics_prefs;
 pub mod handle_marks;
 #[cfg(test)]
+#[path = "../tests/support/in_classic.rs"]
 mod in_classic;
 pub mod look_choice;
 pub mod palette;

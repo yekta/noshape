@@ -4,7 +4,7 @@
 //! device pixel ratio 1 and 2; the profile is a pixel column across the top-front edge). The scene is built as the
 //! app builds it (`builder::build`, `with_highlights`).
 
-#[path = "../src/in_classic.rs"]
+#[path = "support/in_classic.rs"]
 mod in_classic;
 
 use glam::DVec2;
