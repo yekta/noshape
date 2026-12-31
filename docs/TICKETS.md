@@ -31,7 +31,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 
 ## qa 12-31: only in the New look
 - [ ] P1 **SKETCH-VALUE-DOUBLE-CLICK-DOESNT-OPEN (skasm)** (side: ours or the player's, not settled; qa 12-31, player of 1f3a983553) A double-click on a dimension's value doesn't open it, where live's opened every time. On 0.4.125
-  (eeacf2ae, spark) 50 of the first 126 such steps stay shut. By take it's mostly all or none: hm1228-sk-ofsorigloop, ofssplline, slotcirc, slotclosedw3, slotstays none; slotside2, slotside3, slotturn, slotwhy all; ofssplitline3 every second.
+  (eeacf2ae, spark) 50 of the first 126 such steps stay shut. By take it's mostly all or none: hm1228-sk-ofsorigloop, ofssplline, slotclosedw3, slotstays none; slotcirc none either, but there our slot is refused at s45 (10 of the 50); slotside2, slotside3, slotturn, slotwhy all; ofssplitline3 every second.
   - Not the place: hm1228-sk-ofsorigloop t1 on main 21f3f7706a, its first 73 steps, then double-clicks with Escape between. At live's own place (-32.0793, 48.4829) the first opens nothing, the second opens "8 mm";
     (-32, 48) then opens nothing, and the place before opens again. (-32, 47), (-32, 47.5), (-36, 48) and (-36, 44) opened, (-32, 44) and (-32, 48.2) didn't, though (-32, 44) had opened in an earlier run.
   - After a miss nothing is selected and no message shows; after most openings a sketch entity is selected too. The spline's top passes just under the value.
