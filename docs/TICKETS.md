@@ -8,9 +8,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
 - [x] (design 12-31, 4a95698ff7) P2 **NEW-DEFAULT-APPEARANCE-STORES-THEME (design)** (side: ours, New only; read from the source) Edit appearance: changing only the transparency stores the
   theme's part colour in the document, so the file depends on the look (part_studio/appearance.rs, `ConfiguredCell`). Done: a test that it stores the same in New, light and dark, as in Classic.
 - [x] (design 12-31, cf6a2863) P2 **NEW-DEFAULT-QA-TWO-LINES (design)** qa's last two lines, the Face tab of Mass properties and the tooltip of a hidden part's row: tests green in Classic, light and dark, not on main yet.
-- [ ] P2 **NEW-DEFAULT-OLD-COLOURS (design)** The old table of typed-in colours goes (agent/design-roles). Done: on main, and the app before and after the same to the pixel in Classic, light and dark
+- [x] (design 12-31, ec85344eb4) P2 **NEW-DEFAULT-OLD-COLOURS (design)** The old table of typed-in colours goes (agent/design-roles). Done: on main, and the app before and after the same to the pixel in Classic, light and dark
   (run br2; only the cross of the Dihedral analysis may differ, in New).
-- [ ] P2 **NEW-DEFAULT-STYLE-GUARD-EMPTY (design)** No look typed into the code: crates/app/tests/style_guard.txt without an allowance (agent/design-roles). Done: on main.
+- [x] (design 12-31, ec85344eb4) P2 **NEW-DEFAULT-STYLE-GUARD-EMPTY (design)** No look typed into the code: crates/app/tests/style_guard.txt without an allowance (agent/design-roles). Done: on main.
 - [ ] P2 **NEW-DEFAULT-UI-TESTS (design)** Every UI test run with New as the default (run base42). Done: no failure without a reason; each fault gets a ticket of its own.
 - [x] (design 12-31) P2 **NEW-DEFAULT-SPEED (design)** New against Classic for speed (run aud40, alone on its machine). Done: no action slower by 20 % and 0.1 s.
   Result: 7 rounds each, no action slower beyond the spread. Whole run, UI-thread CPU: Part Studio 472 ms in Classic, 481 in New; assembly 245 and 238.
