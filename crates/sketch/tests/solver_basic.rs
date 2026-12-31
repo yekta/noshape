@@ -1152,3 +1152,47 @@ fn values_changed_together_neither_throw_nor_fold_a_free_part() {
         }
     }
 }
+
+/// A closed outline's base typed longer: the upright beyond the slant goes along by the whole change, both slants kept (live2
+/// hm1230-sk-wildq, hm1231-sk-wildc1 to -wildc3), and stays when its length and its foot's height are both set (-wildqb).
+#[test]
+fn an_upright_beyond_a_slant_goes_along_with_the_base_unless_two_sizes_hold_it() {
+    let mm = 1e-3;
+    for (long, high) in [(false, false), (true, false), (false, true), (true, true)] {
+        let mut sk = Sketch::new();
+        let corners = [(0.0, 0.0), (-33.742, 0.0), (-39.668, 2.5), (-39.668, 12.5), (-33.742, 15.0), (0.0, 15.0)].map(|(x, y)| v(x, y) * mm);
+        let lines = [0, 1, 2, 3, 4, 5].map(|i| sk.add_line(corners[i], corners[(i + 1) % 6]));
+        let ends = lines.map(|l| sk.endpoints(l).unwrap());
+        let corners = ends.map(|(start, _)| start);
+        let [first, _, left, _, top, closing] = lines;
+        let origin = sk.add_entity(Geometry::Point { pos: v(0.0, 0.0) }, false, true).unwrap();
+        let mut add = |kind| sk.add_constraint(kind).unwrap();
+        add(ConstraintKind::Fix { entity: origin });
+        for i in 0..6 {
+            add(ConstraintKind::Coincident { a: ends[i].1, b: corners[(i + 1) % 6] });
+        }
+        add(ConstraintKind::Coincident { a: corners[0], b: origin });
+        add(ConstraintKind::Horizontal { a: first, b: None });
+        add(ConstraintKind::Vertical { a: left, b: None });
+        add(ConstraintKind::Horizontal { a: top, b: None });
+        add(ConstraintKind::Vertical { a: corners[5], b: Some(origin) });
+        add(ConstraintKind::Vertical { a: corners[4], b: Some(corners[1]) });
+        add(ConstraintKind::Length { curve: closing, value: 15.0 * mm });
+        if long {
+            add(ConstraintKind::Length { curve: left, value: 10.0 * mm });
+        }
+        if high {
+            add(ConstraintKind::VerticalDistance { a: corners[2], b: corners[1], value: 2.5 * mm });
+        }
+        let base = add(ConstraintKind::Length { curve: first, value: 33.742 * mm });
+        assert!(sk.solve().is_solved());
+        for length in [35.0, 45.0] {
+            sk.set_dimension_value(base, length * mm).unwrap();
+            let report = sk.solve_with(&SolveOptions { analyze: false, constructive: true, ..Default::default() });
+            let at = corners.map(|p| sk.point(p).unwrap() / mm);
+            let left = if long && high { -39.668 } else { -39.668 + 33.742 - length };
+            let want = [(0.0, 0.0), (-length, 0.0), (left, 2.5), (left, 12.5), (-length, 15.0), (0.0, 15.0)].map(|(x, y)| v(x, y));
+            assert!(report.is_solved() && at.iter().zip(want).all(|(a, b)| a.distance(b) < 1e-3), "length set {long}, height set {high}, base {length}: {at:?}");
+        }
+    }
+}
