@@ -942,6 +942,93 @@ fn a_rectangle_moved_past_its_own_height_does_not_turn_over() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// The same for a rectangle drawn from any of its corners, its left or bottom side at a signed distance: the distance back
+/// from minus to plus, and the width changed with the distance at minus (qa's turnsweep: 18 of 307 turned over or landed on
+/// the Origin's other side).
+#[test]
+fn a_rectangle_drawn_from_any_corner_does_not_turn_over() {
+    let mm = 1e-3;
+    let mut wrong = Vec::new();
+    let sweep = |f: &mut dyn FnMut(usize, bool, bool, f64, f64)| {
+        for corner in 0..4 {
+            for (shared, left_moves) in [(false, false), (false, true), (true, false), (true, true)] {
+                for at in [5.0, 10.0, 20.0, 35.0] {
+                    for other in [5.0, 10.0, 20.0, 35.0, 50.0] {
+                        f(corner, shared, left_moves, at, other);
+                    }
+                }
+            }
+        }
+    };
+    sweep(&mut |corner, shared, left_moves, at, other| {
+        let (x, y) = if left_moves { (at, other) } else { (other, at) };
+        let (right, top) = (x + 25.0, y + 15.0);
+        let ([x0, y0], [x1, y1]) = [([x, y], [right, top]), ([right, top], [x, y]), ([x, top], [right, y]), ([right, y], [x, top])][corner];
+        let mut sk = Sketch::new();
+        let corners = [(x0, y0), (x1, y0), (x0, y1), (x1, y1)].map(|(x, y)| sk.add_point(v(x, y) * mm));
+        let mut joints = Vec::new();
+        let lines = [(0, 1), (2, 3), (0, 2), (1, 3)].map(|(a, b)| {
+            let [a, b] = [a, b].map(|c| {
+                if shared {
+                    return corners[c];
+                }
+                let own = sk.add_point(sk.point(corners[c]).unwrap());
+                joints.push((own, corners[c]));
+                own
+            });
+            sk.add_line_between(a, b).unwrap()
+        });
+        let origin = sk.add_entity(Geometry::Point { pos: v(0.0, 0.0) }, false, true).unwrap();
+        let mut add = |kind| sk.add_constraint(kind).unwrap();
+        for (a, b) in joints {
+            add(ConstraintKind::Coincident { a, b });
+        }
+        add(ConstraintKind::Fix { entity: origin });
+        add(ConstraintKind::Perpendicular { a: lines[1], b: lines[2] });
+        add(ConstraintKind::Parallel { a: lines[0], b: lines[1] });
+        add(ConstraintKind::Parallel { a: lines[2], b: lines[3] });
+        add(ConstraintKind::Horizontal { a: lines[1], b: None });
+        let (bottom, left) = (lines[usize::from(y0 > y1)], lines[2 + usize::from(x0 > x1)]);
+        let width = add(ConstraintKind::Length { curve: bottom, value: 25.0 * mm });
+        add(ConstraintKind::Length { curve: left, value: 15.0 * mm });
+        let (near, far) = if left_moves { (left, bottom) } else { (bottom, left) };
+        add(ConstraintKind::Distance { a: far, b: origin, value: other * mm, mode: DistanceMode::Center });
+        let near = add(ConstraintKind::Distance { a: near, b: origin, value: at * mm, mode: DistanceMode::Center });
+        assert!(sk.solve().is_solved());
+        let mut check = |sk: &mut Sketch, what: &str, opts: SolveOptions, d: f64, w: f64| {
+            let report = sk.solve_with(&SolveOptions { analyze: false, constructive: true, ..opts });
+            let (x, y) = if left_moves { (d, other) } else { (other, d) };
+            let place = |[a, b]: [f64; 2]| v(if a == right { x + w } else { x }, if b == top { y + 15.0 } else { y });
+            let want = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].map(place);
+            let at_now = corners.map(|p| sk.point(p).unwrap() / mm);
+            if !report.is_solved() || at_now.iter().zip(want).any(|(a, b)| a.distance(b) > 1e-4) {
+                wrong.push(format!("{what}: corner {corner}, shared {shared}, left {left_moves}, {at} / {other}: {at_now:?}"));
+            }
+        };
+        // (Typed in the box: solved to the other side, then that side kept with the value's size.)
+        let mut typed = sk.clone();
+        typed.set_dimension_value(near, -at * mm).unwrap();
+        typed.solve();
+        typed.recompute_hints(near).unwrap();
+        typed.set_dimension_value(near, at * mm).unwrap();
+        typed.recompute_hints(near).unwrap();
+        let opts = typed.dimension_edit_options(near);
+        check(&mut typed, "typed minus", opts, -at, 25.0);
+        let mut both = sk.clone();
+        sk.set_dimension_value(near, -at * mm).unwrap();
+        let opts = sk.dimension_edit_options(near);
+        check(&mut sk, "to minus", opts.clone(), -at, 25.0);
+        sk.set_dimension_value(near, at * mm).unwrap();
+        check(&mut sk, "back to plus", opts, at, 25.0);
+        both.set_dimension_value(near, -at * mm).unwrap();
+        both.set_dimension_value(width, 26.0 * mm).unwrap();
+        let opts = both.dimension_edit_options(width);
+        check(&mut both.clone(), "both in an edit", opts, -at, 26.0);
+        check(&mut both, "both", SolveOptions::default(), -at, 26.0);
+    });
+    assert!(wrong.is_empty(), "{} wrong: {:#?}", wrong.len(), &wrong[..wrong.len().min(12)]);
+}
+
 /// Four sizes of a closed outline changed at once, its upright on the left sized but at no given distance: the upright keeps
 /// its x, as in live (live2 hm1230-sk-wildq), whether the outline closes in its first line's end or both ends stand on the Origin.
 #[test]
