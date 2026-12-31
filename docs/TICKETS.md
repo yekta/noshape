@@ -13988,6 +13988,8 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   again at every start of the app until it is installed (about 160 MB each time on a Mac): `prepare` always downloads, also when the file is there with the right checksum. And a second copy of
   the app unpacks the same version anew into the same `staged-*` folder, under the first copy that may be about to install it. Wanted: a file with the signed checksum is used as it is, and an
   unpacked update another copy has waiting is not unpacked again.
+  psui 12-31: fixed. `prepare` uses an archive that has the signed checksum; copies of the app take turns (`prepare.lock`), and what another copy has waiting is used when it was unpacked to the
+  end (a mark beside the folder, `staged-<v>.done`). Otherwise it is unpacked anew, since only the archive's checksum is signed.
 - [x] (design 12-30, b452920e) P2 **ASM-CONFIG-VARIABLE-NOT-TYPED (psui)** (design 12-30, seen in pictures and in the code; side: ours, live to be checked first) An assembly with a configuration
   variable (Configure Assembly ▾ > Configuration variable, "Height", 40 mm): the Configurations box above the instance list shows "Height 40 mm" as plain text, so another
   value can't be typed there; the Part Studio's box has a field for the same input. `assembly_config.rs`, `ConfigInputKind::Variable` / `Text` in the box's rows. Main has it

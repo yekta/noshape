@@ -377,7 +377,7 @@ fn removed(dir: &Path, current: &str) -> usize {
 }
 
 fn names(dir: &Path) -> Vec<String> {
-    let mut names: Vec<_> = std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).filter(|n| n != "in-use.lock").collect();
+    let mut names: Vec<_> = std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).filter(|n| !n.ends_with(".lock")).collect();
     names.sort();
     names
 }
@@ -495,7 +495,7 @@ fn a_waiting_update_outlives_another_copys_start() {
         assert!(std::time::Instant::now() < limit, "the older update stays: {:?}", names(&dir));
         std::thread::sleep(std::time::Duration::from_millis(100));
     };
-    let mut want = [&[TAR.to_string(), "staged-0.0.2".into()], &newer[..]].concat();
+    let mut want = [&[TAR.to_string(), "staged-0.0.2".into(), "staged-0.0.2.done".into()], &newer[..]].concat();
     want.sort();
     assert_eq!(names(&dir), want);
 
@@ -506,6 +506,55 @@ fn a_waiting_update_outlives_another_copys_start() {
     drop(staged);
     assert_eq!(removed(&dir, "0.0.3"), want.len());
     assert!(names(&dir).is_empty());
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// Quit without a restart: the next start uses the download that is there, if it is still the signed one.
+#[test]
+fn a_waiting_update_is_downloaded_once() {
+    let (s, release) = release_server(None);
+    let dir = scratch("once");
+    let kind = Kind::LinuxTar { bin: "/home/me/.local/bin/noshape".into() };
+    let downloads = || s.seen.lock().unwrap().iter().filter(|(path, _)| path.ends_with(TAR)).count();
+    let start = || {
+        let last = Arc::new(Mutex::new((0u64, 0u64)));
+        let l = last.clone();
+        let staged = prepare(&release, &kind, &dir, &identity(), &move |d, t| *l.lock().unwrap() = (d, t)).unwrap();
+        let (done, total) = *last.lock().unwrap();
+        assert!(done > 0 && done == total, "progress {done}/{total}");
+        std::fs::read(staged.payload.join("noshape")).unwrap()
+    };
+    let app = start();
+    assert_eq!(downloads(), 1);
+    // What was unpacked is not trusted later: only the archive's checksum is signed.
+    std::fs::write(dir.join("staged-0.0.2/noshape-0.0.2-linux-x86_64/noshape"), "changed").unwrap();
+    assert!(start() == app, "the changed program was kept");
+    assert_eq!(downloads(), 1);
+
+    std::fs::write(dir.join(TAR), "changed").unwrap();
+    assert!(start() == app);
+    assert_eq!(downloads(), 2);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn an_update_another_copy_has_waiting_is_not_unpacked_again() {
+    let (_s, release) = release_server(None);
+    let dir = scratch("shared");
+    let kind = Kind::LinuxTar { bin: "/home/me/.local/bin/noshape".into() };
+    let start = || prepare(&release, &kind, &dir, &identity(), &|_, _| {}).unwrap();
+    let witness = dir.join("staged-0.0.2/witness");
+    let first = start();
+    std::fs::write(&witness, "").unwrap();
+    let second = start();
+    assert!(witness.is_file(), "unpacked anew under the copy that has it waiting");
+    assert_eq!(second.payload, first.payload);
+
+    // Unpacking that was cut short leaves no mark: done again.
+    std::fs::remove_file(dir.join("staged-0.0.2.done")).unwrap();
+    let third = start();
+    assert!(!witness.exists() && third.payload.join("noshape").is_file());
+    drop((first, second, third));
     std::fs::remove_dir_all(dir).unwrap();
 }
 

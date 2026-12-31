@@ -410,7 +410,8 @@ pub struct Staged {
 
 /// Download this install's asset of `release` into `dir`, check it against SHA256SUMS signed by `signer` (see
 /// [`signer`]), and unpack it (a macOS app must carry noshape's Developer ID signature). Nothing is
-/// applied. Older updates in `dir` are removed then.
+/// applied. Older updates in `dir` are removed then. What an earlier start or another copy of the app downloaded is
+/// used as it is.
 pub fn prepare(release: &Release, kind: &Kind, dir: &Path, signer: &str, progress: &dyn Fn(u64, u64)) -> Result<Staged, String> {
     let v = release.version().to_string();
     let name = kind.asset_name(&v).ok_or_else(|| match kind {
@@ -422,15 +423,27 @@ pub fn prepare(release: &Release, kind: &Kind, dir: &Path, signer: &str, progres
     // SHA256SUMS first: signed for this release, it names the file's checksum.
     let sha = signed_checksum(&get_text(&sums.url)?, get_text(&bundle.url)?.as_bytes(), signer, &name)?;
     std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    let _one_at_a_time = leftovers::preparing(dir);
+    let another_waits = leftovers::is_in_use(dir);
     let in_use = leftovers::in_use(dir);
     let file = dir.join(&name);
-    download(asset, &file, progress)?;
-    let got = sha256_file(&file)?;
-    if got != sha {
-        let _ = std::fs::remove_file(&file);
-        return Err(format!("{name}: checksum {got}, SHA256SUMS says {sha}"));
+    if sha256_file(&file).is_ok_and(|there| there == sha) {
+        let size = std::fs::metadata(&file).map_or(asset.size, |m| m.len());
+        progress(size, size);
+    } else {
+        download(asset, &file, progress)?;
+        let got = sha256_file(&file)?;
+        if got != sha {
+            let _ = std::fs::remove_file(&file);
+            return Err(format!("{name}: checksum {got}, SHA256SUMS says {sha}"));
+        }
     }
-    let payload = unpack(&file, kind, &dir.join(format!("staged-{v}")))?;
+    let staged = dir.join(format!("staged-{v}"));
+    let waiting = if another_waits && leftovers::unpacked(&staged).is_file() { payload_in(&staged, kind).ok() } else { None };
+    let payload = match waiting {
+        Some(payload) => payload,
+        None => unpack(&file, kind, &staged)?,
+    };
     if matches!(kind, Kind::MacBundle { .. }) {
         developer_id(&payload)?;
     }
@@ -471,6 +484,7 @@ fn unpack(file: &Path, kind: &Kind, to: &Path) -> Result<PathBuf, String> {
     if matches!(kind, Kind::WindowsInstalled { .. } | Kind::LinuxDeb { .. }) {
         return Ok(file.into());
     }
+    let _ = std::fs::remove_file(leftovers::unpacked(to));
     let _ = std::fs::remove_dir_all(to);
     std::fs::create_dir_all(to).map_err(|e| format!("{}: {e}", to.display()))?;
     // ditto keeps a macOS app's signature; elsewhere the system's tar (Windows' bsdtar reads zips too).
@@ -489,6 +503,13 @@ fn unpack(file: &Path, kind: &Kind, to: &Path) -> Result<PathBuf, String> {
     }
     c.arg(to);
     run(c, "unpacking the update")?;
+    let payload = payload_in(to, kind)?;
+    let _ = std::fs::write(leftovers::unpacked(to), "");
+    Ok(payload)
+}
+
+/// The new app in the folder its archive was unpacked into.
+fn payload_in(to: &Path, kind: &Kind) -> Result<PathBuf, String> {
     let want = match kind {
         Kind::MacBundle { .. } => "noshape.app",
         Kind::WindowsPortable { .. } => "noshape.exe",
