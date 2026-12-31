@@ -10577,7 +10577,7 @@ fn default_tolerances_come_from_a_variable_studio() {
     call(&mut ctx, "tab_create", json!({ "kind": "variablestudio", "name": "Shop floor" }));
     let size = |r: &Value| r["characteristics"][0].as_array().unwrap()[2..].iter().map(|c| c.as_str().unwrap().to_string()).collect::<Vec<_>>();
     let r = call(&mut ctx, "part_default_tolerances", json!({ "tab": "Part Studio 1", "standard": "shop floor" }));
-    assert_eq!((r["standard"].as_str(), &r["tolerances"], size(&r)), (Some("Shop floor"), &json!([]), vec!["--".to_string(); 3]), "{r}");
+    assert_eq!((r["standard"].as_str(), &r["version"], &r["tolerances"], size(&r)), (Some("Shop floor"), &Value::Null, &json!([]), vec!["--".to_string(); 3]), "{r}");
     let press = json!({ "type": "custom_linear", "name": "Press fit", "class_id": "pressFit", "constant": { "upper": 0.03, "lower": 0.01 } });
     let rules = json!([{ "type": "linear", "range": [{ "up_to": 10.0, "tolerance": 0.1 }, { "up_to": 50.0, "tolerance": { "upper": 0.4, "lower": -0.2 } }, { "over": 100.0, "tolerance": 1.0 }] }, { "type": "angular", "constant": 2.0 }, press, { "type": "custom_angular", "name": "Untitled", "class_id": "untitled", "constant": 0.0 }]);
     let given = json!([press, { "type": "custom_angular", "constant": 0 }, { "type": "angular", "constant": "2 deg" }, { "type": "linear", "range": [{ "over": "10 cm", "tolerance": 1 }, { "up_to": 50, "tolerance": { "upper": "0.4 mm", "lower": -0.2 } }, { "up_to": "1 cm", "tolerance": 0.1 }] }]);
@@ -10606,7 +10606,7 @@ fn default_tolerances_come_from_a_variable_studio() {
     let user = scratch("studio_tolerances_user.noshape");
     call(&mut ctx, "document_create", json!({ "path": user }));
     let r = call(&mut ctx, "part_default_tolerances", json!({ "standard": "Shop floor", "document": source, "version": "V1" }));
-    assert_eq!((r["standard"].as_str(), r["tolerances"].as_array().unwrap().len()), (Some("Shop floor"), 4), "{r}");
+    assert_eq!((r["standard"].as_str(), r["version"].as_str(), r["tolerances"].as_array().unwrap().len()), (Some("Shop floor"), Some("V1"), 4), "{r}");
     let e = try_call(&mut ctx, "part_default_tolerances", json!({ "standard": "Shop floor", "document": source })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("version"), "{e:?}");
 

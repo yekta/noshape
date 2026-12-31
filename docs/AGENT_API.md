@@ -6976,7 +6976,7 @@ Examples:
 
 A Part Studio's default tolerances (Model definitions): read, select, remove (edits the document (one undoable history entry)).
 
-Model definitions › Select default tolerances… and the field's Remove: `standard` is what every dimension whose tolerance type is Default gets: one of the library's (ISO 2768-c, ISO 2768-f, ISO 2768-m, ISO 2768-v, Precision (.xxx default)) or a Variable Studio with tolerance rules (variable_tolerances); "none" removes it. `document` + `version` take another document's Variable Studio at a named version. Replies with the `standard` applied, its `tolerances` (the Default tolerances section) and the `characteristics` (Type, Nominal value, Tolerance, Upper limit, Lower limit). Without `standard`, only reads.
+Model definitions › Select default tolerances… and the field's Remove: `standard` is what every dimension whose tolerance type is Default gets: one of the library's (ISO 2768-c, ISO 2768-f, ISO 2768-m, ISO 2768-v, Precision (.xxx default)) or a Variable Studio with tolerance rules (variable_tolerances); "none" removes it. `document` + `version` take another document's Variable Studio at a named version. Replies with the `standard` applied (and the `version` of another document's), its `tolerances` (the Default tolerances section) and the `characteristics` (Type, Nominal value, Tolerance, Upper limit, Lower limit). Without `standard`, only reads.
 
 Examples:
 

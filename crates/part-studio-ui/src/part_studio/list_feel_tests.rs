@@ -3534,6 +3534,84 @@ fn the_default_tolerances_search_lists_what_it_finds(cx: &mut TestAppContext) {
     assert_eq!(typed(cx).0, "", "it opens with an empty search");
 }
 
+/// The picker opens on the tab of the applied studio. Other documents takes this document's studio off and opens there
+/// again, Default tolerances puts ISO 2768-c in a studio's place, and the field names another document's version
+/// (live2 hm1230-tolvs2 to -tolvs4).
+#[gpui::test]
+fn the_default_tolerances_picker_opens_where_its_studio_is(cx: &mut TestAppContext) {
+    use noshape_model::document::TabContent;
+    noshape_ui_test_support::run_in_each_theme(module_path!(), "the_default_tolerances_picker_opens_where_its_studio_is", crate::theme::set_dark);
+    let source = noshape_ui_test_support::test_dir("noshape-ui-shop-rules").join("shop rules.noshape");
+    let mut ctx = noshape_ops::Ctx::new();
+    let mut call = |tool: &str, args: serde_json::Value| noshape_ops::registry::run(&mut ctx, noshape_ops::registry::by_tool_name(tool).unwrap(), &args).unwrap_or_else(|e| panic!("{tool}: {e:?}")).value;
+    call("document_create", serde_json::json!({ "path": source.to_str().unwrap() }));
+    call("tab_create", serde_json::json!({ "kind": "variablestudio", "name": "Shop rules" }));
+    call("history_create_version", serde_json::json!({ "name": "V1" }));
+    drop(ctx);
+    let (path, v1, snapshot) = noshape_ops::derived::named_version(source.to_str().unwrap(), "V1").unwrap();
+    let rules = snapshot.tabs.iter().find(|t| t.name == "Shop rules").expect("Shop rules").id;
+    let theirs = noshape_ops::derived::ExternalRef { path, microversion: v1.microversion, tab: rules.to_string() }.key();
+
+    let l = studio(cx, "default-tolerances-tabs", 1.0);
+    let model = cx.update(|cx| l.view.read(cx).doc.clone());
+    let mut own = None;
+    cx.update(|cx| model.update(cx, |d, cx| d.edit_document_not_undoable("Insert tab", cx, |doc| own = Some(doc.add_tab("Shop floor", TabContent::VariableStudio(Default::default()))))));
+    let own = own.unwrap().to_string();
+    let take = |cx: &mut TestAppContext, key: &str| {
+        let key = key.to_string();
+        cx.update(|cx| l.view.update(cx, |v, cx| v.edit_config("Select default tolerances", cx, |ps| ps.default_tolerances = Some(key))));
+        draw(cx, l.window);
+    };
+    let reopen = |cx: &mut TestAppContext| {
+        cx.update_window(l.window, |_, w, cx| {
+            l.view.update(cx, |v, cx| {
+                v.close_default_tolerances_picker(cx);
+                v.open_default_tolerances_picker(w, cx);
+            })
+        })
+        .unwrap();
+        draw(cx, l.window);
+    };
+    let tab = |cx: &mut TestAppContext, i: u8| {
+        cx.executor().advance_clock(std::time::Duration::from_millis(500));
+        let at = l.bounds(cx, &format!("dtol-tab-{i}")).expect("the tab").center();
+        l.press(cx, at, MouseButton::Left, NONE, 1);
+        draw(cx, l.window);
+    };
+    let now = |cx: &mut TestAppContext| cx.update(|cx| (l.view.read(cx).ui.insp.picker_tab, l.view.read(cx).studio(cx).and_then(|s| s.default_tolerances.clone())));
+    let grade = Some("ISO 2768-c".to_string());
+    cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| v.toggle_panel(crate::part_studio::config_panel::RightPanel::Inspection, w, cx))).unwrap();
+
+    reopen(cx);
+    assert_eq!(now(cx), (2, grade.clone()), "opening applies the first grade");
+    tab(cx, 0);
+    assert_eq!(now(cx), (0, grade.clone()), "a look at the studios keeps it");
+    reopen(cx);
+    assert_eq!(now(cx), (2, grade.clone()));
+
+    take(cx, &own);
+    reopen(cx);
+    assert_eq!(now(cx), (0, Some(own.clone())));
+    assert!(l.bounds(cx, "insp-default-tol-version").is_none(), "this document's has no version");
+    tab(cx, 1);
+    assert_eq!(now(cx), (1, None), "this document's studio isn't there");
+    reopen(cx);
+    assert_eq!(now(cx), (1, None), "it opens there again and applies nothing");
+
+    take(cx, &theirs);
+    wait_until(cx, l.window, |cx| l.view.read(cx).ui.insp.studio_version.as_ref().is_some_and(|(_, v)| v.as_deref() == Some("V1")));
+    draw(cx, l.window);
+    let (name, version) = (l.bounds(cx, "insp-default-tol-name").unwrap(), l.bounds(cx, "insp-default-tol-version").expect("its version"));
+    assert!(version.size.width > px(0.) && version.right() <= name.right(), "{version:?} in {name:?}");
+    reopen(cx);
+    assert_eq!(now(cx), (1, Some(theirs.clone())));
+    tab(cx, 0);
+    assert_eq!(now(cx), (0, Some(theirs)), "another document's stays");
+    tab(cx, 2);
+    assert_eq!(now(cx), (2, grade), "a grade takes its place");
+    assert!(l.bounds(cx, "insp-default-tol-version").is_none());
+}
+
 /// "Edit default tolerances" gives a Variable Studio its rules: Save waits until every type has one, the panel lists
 /// them, and Escape changes nothing (live2 12-30 tolvs5 to tolvs11).
 #[gpui::test]

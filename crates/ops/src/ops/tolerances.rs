@@ -25,7 +25,7 @@ pub fn ops() -> Vec<Op> {
             group: "part",
             verb: "default_tolerances",
             summary: "A Part Studio's default tolerances (Model definitions): read, select, remove",
-            description: "Model definitions › Select default tolerances… and the field's Remove: `standard` is what every dimension whose tolerance type is Default gets: one of the library's (ISO 2768-c, ISO 2768-f, ISO 2768-m, ISO 2768-v, Precision (.xxx default)) or a Variable Studio with tolerance rules (variable_tolerances); \"none\" removes it. `document` + `version` take another document's Variable Studio at a named version. Replies with the `standard` applied, its `tolerances` (the Default tolerances section) and the `characteristics` (Type, Nominal value, Tolerance, Upper limit, Lower limit). Without `standard`, only reads.",
+            description: "Model definitions › Select default tolerances… and the field's Remove: `standard` is what every dimension whose tolerance type is Default gets: one of the library's (ISO 2768-c, ISO 2768-f, ISO 2768-m, ISO 2768-v, Precision (.xxx default)) or a Variable Studio with tolerance rules (variable_tolerances); \"none\" removes it. `document` + `version` take another document's Variable Studio at a named version. Replies with the `standard` applied (and the `version` of another document's), its `tolerances` (the Default tolerances section) and the `characteristics` (Type, Nominal value, Tolerance, Upper limit, Lower limit). Without `standard`, only reads.",
             fields: vec![
                 doc_field(),
                 tab_field(),
@@ -84,7 +84,8 @@ fn default_tolerances(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let applied = AppliedTolerances::of(od.doc(), ps.default_tolerances.as_deref());
     let groups = applied.as_ref().map(|a| a.groups(&od.doc().settings.units)).unwrap_or_default();
     let tolerances: Vec<Value> = groups.iter().map(|g| json!({ "title": g.title, "rows": g.rows })).collect();
-    Ok(json!({ "standard": applied.as_ref().map(AppliedTolerances::name), "tolerances": tolerances, "characteristics": crate::export::inspection_rows(od.doc(), ps) }).into())
+    let version = ps.default_tolerances.as_deref().and_then(crate::derived::ExternalRef::parse).and_then(|r| crate::workspace_update::version_label(&r));
+    Ok(json!({ "standard": applied.as_ref().map(AppliedTolerances::name), "version": version, "tolerances": tolerances, "characteristics": crate::export::inspection_rows(od.doc(), ps) }).into())
 }
 
 /// What a Part Studio keeps for `want`: a library name, a Variable Studio's key, nothing for "none".

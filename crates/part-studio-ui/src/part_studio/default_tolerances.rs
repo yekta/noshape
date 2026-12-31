@@ -52,6 +52,8 @@ pub struct InspectionView {
     pub studios: Option<(Entity<SelectItemPanel>, Subscription)>,
     /// Other documents took this document's studio off: the picker opens there again.
     pub cleared: bool,
+    /// The version's name of another document's applied studio, by its reference (none while it is read).
+    pub studio_version: Option<(String, Option<String>)>,
     /// "Edit default tolerances", open on a studio's rules.
     pub editor: Option<ToleranceEditor>,
     /// Its search, whether the list of what it finds was closed, and that list's active row.
@@ -145,6 +147,29 @@ impl PartStudioView {
         self.applied_default_tolerances(cx).filter(|key| studio_reference(key).is_some()).unwrap_or_default()
     }
 
+    /// The version another document's applied Variable Studio is taken from ("V1").
+    fn applied_studio_version(&mut self, cx: &mut Context<Self>) -> Option<String> {
+        let key = self.applied_studio(cx);
+        let source = noshape_ops::derived::ExternalRef::parse(&key)?;
+        if let Some((_, version)) = self.ui.insp.studio_version.as_ref().filter(|(of, _)| *of == key) {
+            return version.clone();
+        }
+        self.ui.insp.studio_version = Some((key.clone(), None));
+        let read = cx.background_spawn(async move { noshape_ops::workspace_update::version_label(&source) });
+        cx.spawn(async move |this, cx| {
+            let version = read.await;
+            this.update(cx, |this, cx| {
+                if let Some((_, shown)) = this.ui.insp.studio_version.as_mut().filter(|(of, _)| *of == key) {
+                    *shown = version;
+                    cx.notify();
+                }
+            })
+            .ok();
+        })
+        .detach();
+        None
+    }
+
     /// Row 1 after "Model Part 1 ▾": Isolate active part (tooltip "Show
     /// entire Part Studio" while isolated) and the default tolerances field
     /// or chip (live 598, 599-click-copy).
@@ -162,6 +187,7 @@ impl PartStudioView {
                     this.apply_display(d, window, cx);
                 }
             }));
+        let version = self.applied_studio_version(cx);
         let field = match self.applied_tolerances(cx) {
             Some(applied) => h_flex()
                 .id("insp-default-tol")
@@ -176,10 +202,15 @@ impl PartStudioView {
                 .text_size(noshape_ui::text_step(13.33))
                 .text_color(if applied.is_empty() { noshape_ui::role::text_invalid() } else { pal.text })
                 .child(crate::assets::icon("insp-default-tol", noshape_ui::field_sign(18.), cx))
-                .child(div().debug_selector(|| "insp-default-tol-name".into()).w(noshape_ui::length::label_md()).truncate().child(match &applied {
-                    AppliedTolerances::Studio { name, .. } => crate::ui::user_text(name.clone()).into_any_element(),
-                    other => other.name().to_string().into_any_element(),
-                }))
+                .child(match &applied {
+                    AppliedTolerances::Studio { name, .. } => h_flex()
+                        .debug_selector(|| "insp-default-tol-name".into())
+                        .w(noshape_ui::length::label_md())
+                        .gap(noshape_ui::between(4.))
+                        .child(div().min_w_0().truncate().child(crate::ui::user_text(name.clone())))
+                        .children(version.map(|v| div().debug_selector(|| "insp-default-tol-version".into()).min_w_0().truncate().child(crate::ui::user_text(v)))),
+                    other => div().debug_selector(|| "insp-default-tol-name".into()).w(noshape_ui::length::label_md()).truncate().child(other.name().to_string()),
+                })
                 .child(
                     div()
                         .id("insp-default-tol-remove")
@@ -494,6 +525,7 @@ impl PartStudioView {
         let tab_button = |i: u8, l1: &'static str, l2: &'static str, cx: &mut Context<Self>| {
             v_flex()
                 .id(SharedString::from(format!("dtol-tab-{i}")))
+                .debug_selector(move || format!("dtol-tab-{i}"))
                 .flex_1()
                 .h(noshape_ui::text_line(46.))
                 .items_center()
@@ -666,7 +698,7 @@ impl PartStudioView {
         let precision = applied == ann::PRECISION_STANDARD;
         let side = noshape_ui::side_room(0.);
         let tab = |i: u8, id: &'static str, lines: [&'static str; 2], cx: &mut Context<Self>| {
-            let cell = noshape_ui::pane_tab(v_flex().id(id).cursor_pointer().text_size(noshape_ui::text_step(12.)), open == i);
+            let cell = noshape_ui::pane_tab(v_flex().id(id).debug_selector(|| id.into()).cursor_pointer().text_size(noshape_ui::text_step(12.)), open == i);
             noshape_ui::tall_tab(cell).children(lines).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.show_tolerances_tab(i, cx)))
         };
         let tabs = noshape_ui::kind_tabs(h_flex(), 46.)
