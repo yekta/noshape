@@ -297,5 +297,22 @@ fn a_walk_past_a_spline_faces_end_stops_at_its_nearest_point() {
             assert!(r.point.distance(want.point) < 1e-8, "{p}: walked to {}, nearest {}", r.point, want.point);
             assert!((r.distance - want.distance).abs() < 1e-10);
         }
+        let r = face.foot_stepped(p, seed).unwrap().expect("the end's nearest point");
+        assert!(r.point.distance(want.point) < 1e-8, "{p}: stepped to {}, nearest {}", r.point, want.point);
+    }
+}
+
+/// A face all the way round has no end: a walk goes on past where its parameters start, whichever turn it starts in.
+#[test]
+fn a_walk_round_a_closed_face_goes_on_past_its_seam() {
+    let tube = k::make_cylinder(&k::Plane::from_normal(DVec3::ZERO, DVec3::Z), 15.0, 20.0, 2.0 * PI).unwrap();
+    let round = tube.faces().into_iter().find(|f| f.face_surface().is_ok_and(|s| matches!(s, k::Surface::Cylinder { .. }))).unwrap();
+    let at = |angle: f64, r: f64| DVec3::new(r * angle.cos(), r * angle.sin(), 7.0);
+    for (start, angle) in [(-2.7, -2.9), (-0.1, 0.1), (0.1, -0.1), (2.0 * PI - 0.1, 2.0 * PI + 0.1)] {
+        let (p, seed) = (at(angle, 14.5), glam::DVec2::new(start, 5.0));
+        for (how, foot) in [("stepped", round.foot_stepped(p, seed)), ("walked", round.foot_walked(p, seed, false))] {
+            let foot = foot.unwrap().expect("a foot");
+            assert!(foot.point.distance(at(angle, 15.0)) < 1e-3, "{how} from {start} to {angle}: {}", foot.point);
+        }
     }
 }

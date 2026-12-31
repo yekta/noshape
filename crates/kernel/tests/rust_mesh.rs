@@ -642,3 +642,198 @@ fn the_mesh_cache_drops_faces_no_shape_keeps() {
         assert!(kept <= 300, "{kept} faces kept of 1200, all of them gone with their boxes");
     }
 }
+
+/// A thickened freeform face, as it is, moved and mirrored: its other wall runs beside it, and noshape's mesher takes
+/// both, on the right side of each other, closed and with their areas at every quality.
+#[test]
+fn a_wall_beside_a_freeform_face_is_meshed_with_it() {
+    let (nx, ny, step) = (13, 9, 0.004);
+    let heights: Vec<f64> = (0..nx * ny).map(|k| 0.004 * ((k / ny) as f64 * 0.55).sin() + 0.003 * ((k % ny) as f64 * 0.7).cos()).collect();
+    let sheet = bspline_surface_from_grid(&Plane::new(DVec3::ZERO, DVec3::Z, DVec3::X), 0.0, step, 0.0, step, &heights, nx, ny, 5, 1e-5).unwrap();
+    assert_walls_mesh_here(&thicken(&sheet, 0.002, 0.0).unwrap().shape);
+}
+
+/// A thickened vase (a spline turned three quarters round an axis): its other wall runs beside a surface of revolution.
+#[test]
+fn a_wall_beside_a_revolved_face_is_meshed_with_it() {
+    let mm = |x: f64, z: f64| DVec3::new(x, 0.0, z) * MM;
+    let spline = make_interpolated_spline(&[mm(20.0, 0.0), mm(28.0, 12.0), mm(16.0, 28.0), mm(22.0, 40.0)], &[], false).unwrap();
+    let sheet = revolve(&make_wire(&[spline]).unwrap(), DVec3::ZERO, DVec3::Z, 0.75 * TAU).unwrap().shape;
+    assert_walls_mesh_here(&thicken(&sheet, 0.002, 0.0).unwrap().shape);
+}
+
+/// A wall of two faces beside each other, one OCCT's offset of the other, as it is, moved and mirrored: every face meshed
+/// here, on the right side of the other, closed and with its area.
+fn assert_walls_mesh_here(wall: &Shape) {
+    assert!(wall.faces().iter().any(|f| matches!(f.face_surface().unwrap(), Surface::Offset { .. })), "no wall beside the face");
+    let side = Plane::new(DVec3::new(0.01, 0.0, 0.0), DVec3::new(1.0, 1.0, 0.0).normalize(), DVec3::Z);
+    let places = [Transform::Translate(DVec3::new(0.0, 0.05, 0.02)), Transform::Mirror(side)].map(|t| transform(wall, &t, false).unwrap().shape);
+    for (k, s) in [wall, &places[0], &places[1]].into_iter().enumerate() {
+        let (faces, volume, whole) = (s.faces().len(), s.volume().unwrap(), surface_properties(s).unwrap().mass);
+        for q in [6.0, 3.0, 1.0] {
+            let m = tessellate_closed(s, 1e-4 * q, TAU / 36.0 * q).unwrap();
+            assert_eq!(m.rust_faces, faces, "place {k}, quality {q}");
+            assert_watertight(&m);
+            let at = |i: u32| DVec3::from(m.positions[i as usize].map(f64::from));
+            let (mut has, mut holds) = (0.0, 0.0);
+            for t in m.indices.chunks(3) {
+                let [a, b, c] = [at(t[0]), at(t[1]), at(t[2])];
+                has += (b - a).cross(c - a).length() / 2.0;
+                holds += a.dot(b.cross(c)) / 6.0;
+            }
+            // (The wall is 2 mm thick, a coarse chord 0.6 mm off.)
+            let off = 0.01 * q;
+            assert!((has / whole - 1.0).abs() < 0.5 * off && (holds / volume - 1.0).abs() < off, "place {k}, quality {q}: area {has} of {whole}, volume {holds} of {volume}");
+        }
+    }
+}
+
+/// Three free-form sheets sewn side by side, 0.2 mm apart where the first two meet (an import's gap): the edge they share
+/// lies off one of them.
+fn sheets_with_a_gap() -> Shape {
+    let (n, step) = (9, 5.0 * MM);
+    let sheet = |x0: f64| {
+        let heights: Vec<f64> = (0..n * n).map(|k| 4.0 * MM * ((k % n) as f64 * 0.7).sin() * (1.0 + 0.3 * ((k / n) as f64 / (n - 1) as f64 * TAU / 2.0).sin())).collect();
+        bspline_surface_from_grid(&Plane::xy(), x0, step, 0.0, step, &heights, n, n, 5, 1e-7).unwrap()
+    };
+    let wide = step * (n - 1) as f64;
+    let sheets = [sheet(-wide - 0.2 * MM), sheet(0.0), sheet(wide)];
+    sew(&sheets, 0.5 * MM, false).unwrap().shape
+}
+
+/// PATCHY-ORGANIC-SURFACES: a face left to BRepMesh took every face beside it along, round a whole free-form body (330 of
+/// a shell's 344). Only that face is, and it takes the nodes its edges have here.
+#[test]
+fn a_face_not_meshed_here_leaves_its_neighbours_alone() {
+    let s = sheets_with_a_gap();
+    assert_eq!(s.faces().len(), 3);
+    let t = tessellate_closed(&s, 0.1 * MM, TAU / 72.0).unwrap();
+    assert_eq!(t.rust_faces, 2, "faces meshed here");
+    // Closed where two faces meet: only the sheets' rim is one triangle's.
+    let mut sides: HashMap<[[u32; 3]; 2], usize> = HashMap::new();
+    for c in t.indices.chunks(3) {
+        for k in 0..3 {
+            let mut side = [c[k], c[(k + 1) % 3]].map(|i| t.positions[i as usize].map(f32::to_bits));
+            side.sort();
+            *sides.entry(side).or_insert(0) += 1;
+        }
+    }
+    assert!(sides.values().all(|&n| n <= 2), "a side of three triangles");
+    let shared = |e: &Shape| s.faces().iter().filter(|f| f.edges().iter().any(|g| g.is_same(e))).count() == 2;
+    let mut met = 0;
+    for (i, _) in s.edges().iter().enumerate().filter(|(_, e)| shared(e)) {
+        met += 1;
+        for q in t.edge_polyline(i).windows(2) {
+            let mut side = [q[0], q[1]].map(|p| p.map(f32::to_bits));
+            side.sort();
+            assert_eq!(sides.get(&side), Some(&2), "edge {i} isn't both faces' at {:?}", q[0]);
+        }
+    }
+    assert_eq!(met, 2, "edges two sheets share");
+}
+
+/// A hex nut's chamfer: its cone meets the flat sides in hyperbolas, which were left to BRepMesh with every face beside
+/// them (its steps not the neighbours', so an STL had open sides).
+#[test]
+fn a_chamfers_hyperbolas_mesh_here_and_close() {
+    let block = make_box_corners(DVec3::new(-8.0, -8.0, 0.0) * MM, DVec3::new(8.0, 8.0, 7.0) * MM).unwrap();
+    let cone = make_cone(&Plane::new(DVec3::ZERO, DVec3::Z, DVec3::X), 22.0 * MM, 7.0 * MM, 8.0 * MM, TAU).unwrap();
+    let s = common(&block, &cone).unwrap().shape;
+    assert!(s.sub_shapes(ShapeType::Edge).iter().any(|e| matches!(e.edge_curve(), Ok(Curve::Hyperbola))), "a hyperbola");
+    for q in [6.0, 3.0, 1.0, 0.24] {
+        let m = tessellate_closed(&s, 0.02 * q, TAU / 36.0 * q).unwrap();
+        assert_eq!((m.rust_faces, open_sides(&m)), (s.faces().len(), 0), "quality {q}");
+    }
+}
+
+/// A turned wall (`radius` outside, 6 mm high, 2 mm thick, 337° round) with its outer top edge rounded; with a `window`, a
+/// slot through one side of it as wide as that part of the radius, its sides leaning, so the rounding ends in curves.
+fn rounded_wall(radius: f64, round: f64, window: Option<f64>) -> Shape {
+    let high = 6.0;
+    let q = |x: f64, y: f64| DVec2::new(x, y) * MM;
+    let arc = Segment2d::Arc { center: q(radius - round, high - round), radius: round * MM, start_angle: 0.0, end_angle: TAU / 4.0 };
+    let line = |a: DVec2, b: DVec2| Segment2d::Line { a, b };
+    let profile = [line(q(radius - 2.0, 0.0), q(radius, 0.0)), line(q(radius, 0.0), q(radius, high - round)), arc, line(q(radius - round, high), q(radius - 2.0, high)), line(q(radius - 2.0, high), q(radius - 2.0, 0.0))];
+    let wire = make_wire_2d(&Plane { origin: DVec3::ZERO, normal: -DVec3::Y, x_dir: DVec3::X }, &profile).unwrap();
+    let wall = revolve(&make_face_from_wire(&wire, true).unwrap(), DVec3::ZERO, DVec3::Z, 337f64.to_radians()).unwrap().shape;
+    let Some(part) = window else { return wall };
+    let (x, lean) = (part * radius, 0.3 * high);
+    let sides = [q(-x - lean, -high), q(x - lean, -high), q(x + 2.0 * lean, 2.0 * high), q(-x + 2.0 * lean, 2.0 * high)];
+    let sides: Vec<_> = (0..4).map(|k| line(sides[k], sides[(k + 1) % 4])).collect();
+    let wire = make_wire_2d(&Plane { origin: DVec3::ZERO, normal: -DVec3::Y, x_dir: DVec3::X }, &sides).unwrap();
+    let slot = extrude(&make_face_from_wire(&wire, true).unwrap(), DVec3::Y * 2.0 * radius * MM).unwrap().shape;
+    cut(&wall, &slot).unwrap().shape
+}
+
+/// How far (mm) the triangles of a [`rounded_wall`]'s rounding are off the true torus at the farthest.
+fn round_off(s: &Shape, radius: f64, round: f64, t: &Tessellation) -> f64 {
+    let off = |q: DVec3| ((q.x.hypot(q.y) / MM - (radius - round)).hypot(q.z / MM - (6.0 - round)) - round).abs();
+    let mut most = 0f64;
+    let rounds: Vec<usize> = s.faces().iter().enumerate().filter(|(_, f)| matches!(f.face_surface(), Ok(Surface::Torus { .. }))).map(|(k, _)| k).collect();
+    assert!(!rounds.is_empty(), "no torus");
+    for fi in rounds {
+        let r = &t.faces[fi];
+        for c in t.indices[r.first_index as usize..(r.first_index + r.index_count) as usize].chunks(3) {
+            let [a, b, c] = [0, 1, 2].map(|k| p(t.positions[c[k] as usize]));
+            for i in 0..=6 {
+                for j in 0..=6 - i {
+                    most = most.max(off(a + (b - a) * (i as f64 / 6.0) + (c - a) * (j as f64 / 6.0)));
+                }
+            }
+        }
+    }
+    most
+}
+
+/// A round's seam is one place, though one end comes back at y 0 and the other at radius * sin 2π: a mesh that differs
+/// only there is closed, so a pin off the origin keeps BRepMesh's even rim and fan caps in an export.
+#[test]
+fn a_seams_two_ends_are_one_place() {
+    let radius = 1.0 * MM;
+    let end = |angle: f64| [(radius * angle.cos()) as f32, (radius * angle.sin()) as f32, 0.0];
+    assert_ne!(end(0.0), end(TAU));
+    let tip = [0.0, 0.0, radius as f32];
+    let t = Tessellation {
+        positions: vec![end(0.0), end(TAU), end(TAU / 4.0), tip, [0.0; 3]],
+        indices: vec![0, 2, 3, 1, 3, 4, 1, 4, 2, 2, 4, 3],
+        ..Default::default()
+    };
+    assert_eq!((open_sides(&t), t.welded_positions().0.len()), (0, 4));
+}
+
+/// A thin round's STL keeps to the chord tolerance asked for (MESH-THIN-TORUS-COARSE: BRepMesh spanned a 0.4 mm round
+/// from rim to rim, 0.1 mm off at 0.006 mm), at each preset and at finer ones of one's own, whole or ended by a slot, and
+/// closed all the same.
+#[test]
+fn a_thin_rounds_export_keeps_to_its_tolerance() {
+    let asked = [("coarse", 0.24, 12.5, 0.635), ("medium", 0.12, 6.25, 0.254), ("fine", 0.06, 2.5, 0.0254), ("own", 0.03, 2.5, 0.0254), ("own fine", 0.006, 2.0, 0.0254), ("own finest", 0.002, 1.0, 0.0254)];
+    for radius in [10.0, 38.99, 60.0] {
+        for round in [0.2, 0.395, 0.6, 1.0] {
+            for (name, chord, angle, facet) in asked {
+                for window in [None, Some(0.2)] {
+                    let s = rounded_wall(radius, round, window);
+                    let t = tessellate_export(&s, chord * 2e-3, f64::to_radians(2.0 * angle), 0.7 * facet * 1e-3).unwrap();
+                    let off = round_off(&s, radius, round, &t);
+                    // (The rims are BRepMesh's steps, on the tolerance to within a thousandth or so.)
+                    assert!(off <= 1.002 * chord, "{name}: R{round} on {radius}, window {window:?}: {off:.7} mm off at {chord}");
+                    assert_eq!(open_sides(&t), 0, "{name}: R{round} on {radius}, window {window:?}");
+                }
+            }
+        }
+    }
+}
+
+/// The 3D view's mesh is its own, whatever an export of the same shape made at the same steps before.
+#[test]
+fn an_exports_faces_dont_reach_the_view() {
+    let nut = || {
+        let block = make_box_corners(DVec3::new(-9.0, -9.0, 0.0) * MM, DVec3::new(9.0, 9.0, 7.0) * MM).unwrap();
+        common(&block, &make_cone(&Plane::new(DVec3::ZERO, DVec3::Z, DVec3::X), 24.0 * MM, 7.0 * MM, 8.0 * MM, TAU).unwrap()).unwrap().shape
+    };
+    let view = |s: &Shape| tessellate(s, 0.05 * MM, TAU / 36.0, true).unwrap();
+    let (alone, s) = (view(&nut()), nut());
+    let export = tessellate_closed(&s, 0.05 * MM, TAU / 36.0).unwrap();
+    let after = view(&s);
+    assert!(alone.rust_faces < export.rust_faces, "the chamfer's hyperbolas are the export's alone");
+    assert_eq!((after.rust_faces, after.positions == alone.positions, after.indices == alone.indices), (alone.rust_faces, true, true));
+}

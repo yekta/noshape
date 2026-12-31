@@ -22,6 +22,7 @@
 #include <BRepMesh_DelaunayBaseMeshAlgo.hxx>
 #include <BRepMesh_DelaunayNodeInsertionMeshAlgo.hxx>
 #include <BRepMesh_ShapeTool.hxx>
+#include <IMeshTools_CurveTessellator.hxx>
 #include <IMeshData_Curve.hxx>
 #include <IMeshData_Edge.hxx>
 #include <IMeshData_Face.hxx>
@@ -45,6 +46,9 @@
 #include <TopLoc_Location.hxx>
 
 #include <algorithm>
+#include <tuple>
+#include <utility>
+#include <vector>
 #include <BRepAdaptor_Surface.hxx>
 #include <Geom_BSplineCurve.hxx>
 #include <chrono>
@@ -1296,6 +1300,99 @@ private:
   }
 };
 
+using GivenNodes = NCollection_DataMap<TopoDS_Shape, EdgeNodes, TopTools_ShapeMapHasher>;
+
+class GivenTessellator : public IMeshTools_CurveTessellator
+{
+public:
+  explicit GivenTessellator(const EdgeNodes& nodes) : myNodes(nodes) {}
+
+  int PointsNb() const override { return (int)myNodes.points.size(); }
+
+  bool Value(const int i, gp_Pnt& p, double& t) const override
+  {
+    p = myNodes.points[(size_t)i - 1];
+    t = myNodes.params[(size_t)i - 1];
+    return true;
+  }
+
+private:
+  const EdgeNodes& myNodes;
+};
+
+void split_again(const IMeshData::IEdgeHandle& E, const occ::handle<IMeshTools_CurveTessellator>& split)
+{
+  E->GetCurve()->Clear(false);
+  for (int i = 0; i < E->PCurvesNb(); ++i)
+    E->GetPCurve(i)->Clear(false);
+  BRepMesh_EdgeDiscret::Tessellate3d(E, split, true);
+  BRepMesh_EdgeDiscret::Tessellate2d(E, true);
+}
+
+// An export's edges: those noshape's mesher split for the face beside keep its nodes, every other as BRepMesh does.
+class GivenEdges : public IMeshTools_ModelAlgo
+{
+public:
+  explicit GivenEdges(const GivenNodes& given) : myGiven(given) {}
+
+protected:
+  bool performInternal(const occ::handle<IMeshData_Model>& model, const IMeshTools_Parameters& prm, const Message_ProgressRange& range) override
+  {
+    if (!myBase->Perform(model, prm, range))
+      return false;
+    OSD_Parallel::For(0, model->EdgesNb(), [&](int e) {
+      try
+      {
+        again(model->GetEdge(e));
+      }
+      catch (const Standard_Failure&)
+      {
+        model->GetEdge(e)->SetStatus(IMeshData_Failure);
+      }
+    }, !prm.InParallel);
+    return true;
+  }
+
+private:
+  void again(const IMeshData::IEdgeHandle& E) const
+  {
+    if (E->IsFree() || E->GetDegenerated())
+      return;
+    if (const EdgeNodes* n = myGiven.Seek(E->GetEdge()))
+      split_again(E, new GivenTessellator(*n));
+  }
+
+  occ::handle<IMeshTools_ModelAlgo> myBase{new BRepMesh_EdgeDiscret()};
+  const GivenNodes&                 myGiven;
+};
+
+bool straight(const TopoDS_Edge& e)
+{
+  TopLoc_Location l;
+  double          a, b;
+  const occ::handle<Geom_Curve> c = BRep_Tool::Curve(e, l, a, b);
+  return !c.IsNull() && c->IsKind(STANDARD_TYPE(Geom_Line));
+}
+
+// The edges of `given` that BRepMesh split otherwise after all, or whose face it left out (their indices).
+std::vector<int> edges_apart(const std::vector<std::tuple<int, TopoDS_Edge, TopoDS_Face>>& on, const GivenNodes& given)
+{
+  std::vector<int> apart;
+  for (const auto& [k, e, f] : on)
+  {
+    const EdgeNodes*                       n = given.Seek(e);
+    TopLoc_Location                        l;
+    const occ::handle<Poly_Triangulation>& t = BRep_Tool::Triangulation(f, l);
+    const occ::handle<Poly_PolygonOnTriangulation> p = t.IsNull() ? occ::handle<Poly_PolygonOnTriangulation>() : BRep_Tool::PolygonOnTriangulation(e, t, l);
+    bool same = n != nullptr && !p.IsNull() && p->NbNodes() == (int)n->points.size();
+    for (int i = 1; same && i <= p->NbNodes(); ++i)
+      same = t->Node(p->Node(i)).Transformed(l.Transformation()).Distance(n->points[(size_t)i - 1]) < Precision::Confusion();
+    if (!same)
+      apart.push_back(k);
+  }
+  return apart;
+}
+
 // How many faces BRepMesh left without a triangle.
 size_t faces_left_out(const TopoDS_Shape& meshed)
 {
@@ -1306,6 +1403,14 @@ size_t faces_left_out(const TopoDS_Shape& meshed)
     n += BRep_Tool::Triangulation(TopoDS::Face(x.Current()), l).IsNull() ? 1 : 0;
   }
   return n;
+}
+
+bool contains(const TopoDS_Shape& of, const TopoDS_Shape& s)
+{
+  for (TopoDS_Iterator i(of); i.More(); i.Next())
+    if (i.Value().IsSame(s))
+      return true;
+  return false;
 }
 
 struct FaceTri
@@ -1362,6 +1467,7 @@ struct EdgeCache
 struct MeshSet
 {
   double lin = 0, ang = 0;
+  bool   closed = false; // an export's
   NCollection_DataMap<TopoDS_Shape, occ::handle<Poly_Triangulation>, TopTools_ShapeMapHasher> faces;
   NCollection_DataMap<TopoDS_Shape, RustFace, TopTools_ShapeMapHasher>                     rust; // noshape's mesher's
   EdgeCache                                                                                   edges;
@@ -1449,7 +1555,7 @@ std::deque<MeshSet>& mesh_sets()
   return sets;
 }
 
-MeshSet* mesh_set(double lin, double ang)
+MeshSet* mesh_set(double lin, double ang, bool closed)
 {
   static const bool off = [] {
     const char* v = std::getenv("NOSHAPE_MESH_CACHE");
@@ -1459,14 +1565,14 @@ MeshSet* mesh_set(double lin, double ang)
     return nullptr;
   std::deque<MeshSet>& sets = mesh_sets();
   for (MeshSet& m : sets)
-    if (m.ang == ang && std::abs(m.lin - lin) <= 0.01 * lin)
+    if (m.ang == ang && std::abs(m.lin - lin) <= 0.01 * lin && m.closed == closed)
     {
       if (m.nodes > 20000000)
-        m = MeshSet{lin, ang, {}, {}, {}, 0, 0};
+        m = MeshSet{lin, ang, closed, {}, {}, {}, 0, 0};
       drop_unreferenced(sets, m);
       return &m;
     }
-  sets.push_front(MeshSet{lin, ang, {}, {}, {}, 0, 0});
+  sets.push_front(MeshSet{lin, ang, closed, {}, {}, {}, 0, 0});
   while (sets.size() > 3)
     sets.pop_back();
   return &sets.front();
@@ -1528,7 +1634,8 @@ struct OcMeshFaces
 // `exact`: BRepMesh alone (an export at Onshape's facet tolerances: its counts follow the settings as
 // Parasolid's do; noshape's display mesher doesn't take faces).
 std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, bool relative,
-                                     bool parallel, bool exact, double min_size)
+                                     bool parallel, bool exact, double min_size, bool closed,
+                                     rust::Slice<const uint32_t> ours)
 {
   require_non_null(s.shape, "shape");
   if (!(lin > 0) || !std::isfinite(lin))
@@ -1567,13 +1674,15 @@ std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, b
     // on macOS arm64 (features_a pattern_instance_references_survive_upstream_edit,
     // v0.4.6 CI run 39827462890).
     const FallbackCount           fallbacks = std::make_shared<std::atomic<size_t>>(0);
-    const auto                    context   = [&] {
+    const auto                    context   = [&](const GivenNodes& given) {
       occ::handle<BRepMesh_Context> ctx = new BRepMesh_Context();
       ctx->SetFaceDiscret(new BRepMesh_FaceDiscret(exact ? occ::handle<IMeshTools_MeshAlgoFactory>(new ExportAlgoFactory(fallbacks)) : occ::handle<IMeshTools_MeshAlgoFactory>(new PlanarCdtAlgoFactory(fallbacks))));
       if (std::getenv("NOSHAPE_MESH_BREPMESH_POST") == nullptr)
         ctx->SetPostProcessor(new DisplayPostProcessor());
       if (exact)
         ctx->SetPreProcessor(new EvenDiskRims());
+      if (!given.IsEmpty())
+        ctx->SetEdgeDiscret(new GivenEdges(given));
       return ctx;
     };
     lap = std::make_unique<KernelTimer>("mesh.cache");
@@ -1584,7 +1693,7 @@ std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, b
     bool mesh_faces = false;
     for (int i = 1; i <= m->faces.Extent() && !mesh_faces; ++i)
       mesh_faces = is_mesh_face(TopoDS::Face(m->faces(i)));
-    MeshSet*          set = relative || mesh_faces ? nullptr : mesh_set(lin, ang);
+    MeshSet*          set = relative || mesh_faces ? nullptr : mesh_set(lin, ang, closed);
     std::vector<char> fresh((size_t)m->faces.Extent() + 1, 1);
     int               nfresh = m->faces.Extent();
     if (set != nullptr)
@@ -1646,28 +1755,35 @@ std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, b
       lock.lock();
       // The same set, or a new one if it went meanwhile.
       if (set != nullptr)
-        set = mesh_set(lin, ang);
+        set = mesh_set(lin, ang, closed);
     };
     const auto rust_t0 = std::chrono::steady_clock::now();
-    const int ntaken = !exact && !relative && !mesh_faces && rust_mesh_on() ? rust_mesh_faces(m->faces, m->edges, m->vertices, fresh, lin, ang, parallel, taken, rust_meshes, rust_polys, locked ? std::function<void(bool)>() : unlocked) : 0;
+    EdgeNodesOf nodes_of;
+    const bool rust_on = !exact && !relative && !mesh_faces && rust_mesh_on();
+    int        ntaken  = !rust_on ? 0 : closed ? rust_mesh_faces_closed(m->faces, m->edges, m->vertices, fresh, lin, ang, parallel, taken, rust_meshes, rust_polys, nodes_of, locked ? std::function<void(bool)>() : unlocked, ours)
+                                             : rust_mesh_faces(m->faces, m->edges, m->vertices, fresh, lin, ang, parallel, taken, rust_meshes, rust_polys, locked ? std::function<void(bool)>() : unlocked);
     m->rust_faces            = (size_t)ntaken;
     if (std::getenv("NOSHAPE_MESH_DEBUG"))
       std::fprintf(stderr, "mesh: noshape's mesher took %d of %d faces in %.1f ms\n", ntaken, nfresh, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - rust_t0).count());
+    // (A second mesh BRepMesh would make again where it failed the first time: no use, and slow.)
+    if (std::any_of(ours.begin(), ours.end(), [&](uint32_t f) { return f < (uint32_t)m->faces.Extent() && fresh[(size_t)f + 1] && !taken[(size_t)f + 1]; }))
+      fail_op("noshape's mesher declines a face that must be its own");
     // Their cache entries go in below one by one: room for them at once (not grown as they come).
     if (set != nullptr && ntaken > 0)
     {
       set->rust.ReSize(set->rust.Extent() + ntaken);
     }
-    if (partial || ntaken > 0)
-    {
+    const auto others = [&] {
       BRep_Builder    B;
       TopoDS_Compound c;
       B.MakeCompound(c);
       for (int i = 1; i <= m->faces.Extent(); ++i)
         if (fresh[(size_t)i] && !taken[(size_t)i])
           B.Add(c, m->faces(i));
-      meshed = c;
-    }
+      return c;
+    };
+    if (partial || ntaken > 0)
+      meshed = others();
     // NOSHAPE_MESH_BREPMESH_STATS=<file>: each face BRepMesh gets, meshed alone too (on a copy, the same
     // parameters), its surface type, time and triangles appended (core's breakdown of BRepMesh's share, 11-06).
     if (const char* stats = std::getenv("NOSHAPE_MESH_BREPMESH_STATS"))
@@ -1707,8 +1823,38 @@ std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, b
     std::optional<BRepBuilderAPI_Copy> copy, refined;
     if (meshed.ShapeType() != TopAbs_COMPOUND || meshed.NbChildren() > 0)
     {
-      if (!mesh_faces && !locked)
+      // The nodes noshape's mesher gave the edges these faces share with its own, and where they are on the copy.
+      GivenNodes                                             given;
+      std::vector<std::tuple<int, TopoDS_Edge, TopoDS_Face>> on;
+      const auto take_copy = [&] {
         copy.emplace(meshed, false, false);
+        given.Clear();
+        on.clear();
+        BRep_Builder B;
+        for (int k = 1; closed && k <= m->edges.Extent() && ntaken > 0; ++k)
+        {
+          const auto [f0, f1] = faces_of(k);
+          const auto theirs   = [&](uint32_t f) { return fresh[(size_t)f + 1] && !taken[(size_t)f + 1]; };
+          if (std::none_of(f0, f1, theirs) || std::none_of(f0, f1, [&](uint32_t f) { return taken[(size_t)f + 1]; }) || BRep_Tool::Degenerated(TopoDS::Edge(m->edges(k))))
+            continue;
+          const EdgeNodes n = nodes_of(k);
+          if (n.points.size() < 2)
+            continue;
+          const TopoDS_Edge e = TopoDS::Edge(copy->ModifiedShape(m->edges(k)));
+          given.Bind(e, n);
+          // (Where its curves end, as noshape's mesher has it.)
+          TopoDS_Vertex a, b;
+          TopExp::Vertices(e, a, b);
+          for (const auto& [v, p] : {std::make_pair(a, n.points.front()), std::make_pair(b, n.points.back())})
+            if (!v.IsNull() && BRep_Tool::Pnt(v).Distance(p) > 0)
+              B.UpdateVertex(v, p, BRep_Tool::Tolerance(v));
+          for (const uint32_t* f = f0; f != f1; ++f)
+            if (theirs(*f))
+              on.emplace_back(k, e, TopoDS::Face(copy->ModifiedShape(m->faces((int)*f + 1))));
+        }
+      };
+      if (!mesh_faces && !locked)
+        take_copy();
       if (copy)
       {
         lock.unlock();
@@ -1734,15 +1880,77 @@ std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, b
       if (outer == nullptr)
         t_deadline = &wall;
       const auto stopped = [&] { return wall.hit.load() || (outer != nullptr && outer->hit.load()); };
-      const auto perform = [&](const TopoDS_Shape& shape, double finer) {
+      const auto perform = [&](const TopoDS_Shape& shape, const GivenNodes& nodes, double finer) {
         BRepMesh_IncrementalMesh mesher;
         mesher.SetShape(shape);
         mesher.ChangeParameters() = prm;
         mesher.ChangeParameters().Deflection /= finer;
         mesher.ChangeParameters().Angle /= finer;
-        mesher.Perform(context(), new_cancel_indicator()->Start());
+        mesher.Perform(context(nodes), new_cancel_indicator()->Start());
       };
-      perform(copy ? copy->Shape() : meshed, 1);
+      perform(copy ? copy->Shape() : meshed, given, 1);
+      // A face it leaves out on the nodes given, or whose edges it splits otherwise: the faces beside it are BRepMesh's
+      // too, then all those round it, at last all. (Left out all the same: as it was.)
+      std::vector<int> apart = edges_apart(on, given);
+      if (!apart.empty())
+      {
+        const auto left = [&] { return std::count_if(on.begin(), on.end(), [](const auto& o) { TopLoc_Location l; return BRep_Tool::Triangulation(std::get<2>(o), l).IsNull(); }); };
+        const bool split = (size_t)left() < apart.size();
+        const auto before = std::make_tuple(taken, meshed, copy, given, faces_left_out(copy->Shape()));
+        // (Left out on its own nodes as well, all of them: no face beside it is to blame.)
+        if (!split)
+        {
+          BRep_Builder    B;
+          TopoDS_Compound alone;
+          B.MakeCompound(alone);
+          for (const auto& o : on)
+          {
+            TopLoc_Location l;
+            if (BRep_Tool::Triangulation(std::get<2>(o), l).IsNull() && !contains(alone, std::get<2>(o)))
+              B.Add(alone, std::get<2>(o));
+          }
+          BRepBuilderAPI_Copy own(alone, false, false);
+          perform(own.Shape(), GivenNodes(), 1);
+          if (faces_left_out(own.Shape()) == (size_t)own.Shape().NbChildren())
+            apart.clear();
+        }
+        for (int round = 0; round < 3 && !apart.empty() && !stopped(); ++round)
+        {
+          if (std::getenv("NOSHAPE_MESH_DEBUG"))
+            std::fprintf(stderr, "mesh: BRepMesh keeps %zu edges' nodes no more\n", apart.size());
+          for (const int k : apart)
+            for (auto [f, fe] = faces_of(k); f != fe; ++f)
+              taken[(size_t)*f + 1] = 0;
+          for (bool more = round == 1; more;)
+          {
+            more = false;
+            for (int k = 1; k <= m->edges.Extent(); ++k)
+            {
+              const auto [f0, f1] = faces_of(k);
+              const auto ours     = std::count_if(f0, f1, [&](uint32_t f) { return taken[(size_t)f + 1]; });
+              if (ours == 0 || ours == std::count_if(f0, f1, [&](uint32_t f) { return fresh[(size_t)f + 1]; }) || straight(TopoDS::Edge(m->edges(k))))
+                continue;
+              for (const uint32_t* f = f0; f != f1; ++f)
+                taken[(size_t)*f + 1] = 0;
+              more = true;
+            }
+          }
+          if (round == 2)
+            std::fill(taken.begin(), taken.end(), 0);
+          ntaken = (int)std::count(taken.begin(), taken.end(), 1);
+          unlocked(false);
+          meshed = others();
+          take_copy();
+          unlocked(true);
+          perform(copy->Shape(), given, 1);
+          apart = edges_apart(on, given);
+        }
+        if (!split && faces_left_out(copy->Shape()) >= std::get<4>(before))
+        {
+          std::tie(taken, meshed, copy, given, std::ignore) = before;
+          ntaken = (int)std::count(taken.begin(), taken.end(), 1);
+        }
+      }
       // At coarse steps a face's outline can cut through a hole beside it: BRepMesh leaves the whole face out then
       // (MESH-OPEN-242A83FE). All its faces again, finer, for their edges' nodes are shared. (At fine quality's 10
       // degrees only slivers are left out, and finer steps trade one for another.)
@@ -1751,7 +1959,10 @@ std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, b
       {
         // (Of the copy: the model's faces aren't read with the lock released.)
         BRepBuilderAPI_Copy again(copy->Shape(), false, false);
-        perform(again.Shape(), finer);
+        GivenNodes nodes;
+        for (NCollection_DataMap<TopoDS_Shape, EdgeNodes, TopTools_ShapeMapHasher>::Iterator it(given); it.More(); it.Next())
+          nodes.Bind(again.ModifiedShape(it.Key()), it.Value());
+        perform(again.Shape(), nodes, finer);
         const size_t still = faces_left_out(again.Shape());
         if (std::getenv("NOSHAPE_MESH_DEBUG"))
           std::fprintf(stderr, "mesh: BRepMesh left %zu faces out, %zu at steps %g times finer\n", out, still, finer);
@@ -1777,9 +1988,14 @@ std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, b
         lock.lock();
         // The same set, or a new one if it went meanwhile.
         if (set != nullptr)
-          set = mesh_set(lin, ang);
+          set = mesh_set(lin, ang, closed);
       }
     }
+    m->rust_faces = (size_t)ntaken;
+    // (An edge none of whose faces is noshape's mesher's any more has BRepMesh's line.)
+    for (int k = 1; closed && k <= m->edges.Extent(); ++k)
+      if (const auto [f0, f1] = faces_of(k); std::none_of(f0, f1, [&](uint32_t f) { return taken[(size_t)f + 1]; }))
+        rust_polys[(size_t)k - 1].clear();
     // A face's or edge's own shape BRepMesh meshed (the copy's).
     auto meshed_of = [&](const TopoDS_Shape& x) -> TopoDS_Shape {
       const TopoDS_Shape first = copy ? copy->ModifiedShape(x) : x;
@@ -1926,7 +2142,8 @@ std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, b
         const occ::handle<Poly_Triangulation> tri = BRep_Tool::Triangulation(TopoDS::Face(fs), floc);
         if (tri.IsNull())
           continue;
-        TopLoc_Location eloc;
+        // (The place its triangles are at; the view draws an edge of a placed face by its curve.)
+        const TopLoc_Location eloc = closed ? floc : TopLoc_Location();
         const occ::handle<Poly_PolygonOnTriangulation> pot = BRep_Tool::PolygonOnTriangulation(TopoDS::Edge(es), tri, eloc);
         if (pot.IsNull())
           continue;
@@ -2029,6 +2246,54 @@ MeshCounts mesh_counts(const OcMesh& m)
   c.planar_fallbacks = m.planar_fallbacks;
   c.rust_faces       = m.rust_faces;
   return c;
+}
+
+// How much of a face's outline on its surface, in (u, v), BRepMesh's triangles cover: 1 for a face without a part left
+// out, however short of its area ripples lower than the tolerance leave it. -1 where that isn't known.
+double mesh_covers(const OcMesh& m, uint32_t face)
+{
+  if (!m.faceData || (size_t)face >= m.faceData->faces.size())
+    return -1;
+  const occ::handle<Poly_Triangulation>& tri = m.faceData->faces[face].tri;
+  const TopoDS_Face                      f   = TopoDS::Face(m.faces((int)face + 1).Oriented(TopAbs_FORWARD));
+  if (tri.IsNull() || !tri->HasUVNodes() || is_mesh_face(f))
+    return -1;
+  double covered = 0, own = 0;
+  for (int k = 1; k <= tri->NbTriangles(); ++k)
+  {
+    int a, b, c;
+    tri->Triangle(k).Get(a, b, c);
+    const gp_XY o = tri->UVNode(a).XY();
+    covered += std::abs((tri->UVNode(b).XY() - o).Crossed(tri->UVNode(c).XY() - o)) / 2;
+  }
+  gp_XY      o(0, 0);
+  bool       first = true;
+  const auto along = [&](const gp_XY& p, const gp_XY& q) { own += (p - o).Crossed(q - o) / 2; };
+  for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+  {
+    const TopoDS_Edge& e = TopoDS::Edge(x.Current());
+    if (e.Orientation() == TopAbs_INTERNAL || e.Orientation() == TopAbs_EXTERNAL)
+      continue;
+    double                          a, b;
+    const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, f, a, b);
+    if (c.IsNull())
+      return -1;
+    if (e.Orientation() == TopAbs_REVERSED)
+      std::swap(a, b);
+    constexpr int steps = 256;
+    gp_XY         last  = c->Value(a).XY();
+    if (first)
+      o = last, first = false;
+    for (int k = 1; k <= steps; ++k)
+    {
+      const gp_XY at = c->Value(a + (b - a) * k / steps).XY();
+      along(last, at);
+      last = at;
+    }
+  }
+  for (const auto& [p, q] : uv_gaps(f))
+    along(p.XY(), q.XY());
+  return own != 0 ? covered / std::abs(own) : -1;
 }
 
 void mesh_fill(const OcMesh& m, rust::Slice<float> positions, rust::Slice<float> normals,

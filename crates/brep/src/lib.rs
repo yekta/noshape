@@ -27,6 +27,8 @@ pub mod nurbs;
 pub mod pattern;
 /// Display meshes of analytic faces (psui).
 pub mod mesh;
+/// The exports' mesher (closed STLs), beside the 3D view's [`mesh`].
+pub mod export_mesh;
 
 pub use boolean::{boolean, boolean_touching, boolean_with, Op};
 

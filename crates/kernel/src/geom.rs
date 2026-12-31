@@ -337,6 +337,12 @@ impl Shape {
         Ok((r.distance >= 0.0).then(|| FaceProjection { point: v3(r.point), u: r.u, v: r.v, distance: r.distance }))
     }
 
+    /// [`Shape::foot_walked`] on the face's surface, quicker from a foot close by.
+    pub fn foot_stepped(&self, p: DVec3, uv: DVec2) -> Result<Option<FaceProjection>> {
+        let r = ck(ffi::face_foot_stepped(self.raw(), p3(p), uv.x, uv.y))?;
+        Ok((r.distance >= 0.0).then(|| FaceProjection { point: v3(r.point), u: r.u, v: r.v, distance: r.distance }))
+    }
+
     /// The foot of `p` on the face's surface (past the face's boundary too) by Newton's method from the parameters `uv`
     /// of a foot nearby; none where that stops on no foot.
     pub fn surface_foot_near(&self, p: DVec3, uv: DVec2) -> Result<Option<FaceProjection>> {
@@ -375,6 +381,12 @@ impl Shape {
     /// Area of a face / total area of all faces.
     pub fn area(&self) -> Result<f64> {
         ck(ffi::area_fast(self.raw()))
+    }
+
+    /// A face's [`Shape::area`] within about 0.3 %, in a fraction of the time on a B-spline; None where a quick look can't
+    /// tell it that well.
+    pub fn area_estimate(&self) -> Option<f64> {
+        ck(ffi::area_estimate(self.raw())).ok().filter(|a| *a > 0.0)
     }
 
     /// Area centroid of a face (or set of faces).

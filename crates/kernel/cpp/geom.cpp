@@ -1155,11 +1155,28 @@ static NearFace& near_face(const TopoDS_Face& f, bool bounded)
   return *faces.front();
 }
 
+// Whether the surface goes all the way round in u or v (`in_v`): it has no end there, and a parameter past its first turn
+// is as good.
+static bool goes_round(const BRepAdaptor_Surface& s, bool in_v)
+{
+  return in_v ? s.IsVPeriodic() && s.LastVParameter() - s.FirstVParameter() > (1 - 1e-9) * s.VPeriod()
+              : s.IsUPeriodic() && s.LastUParameter() - s.FirstUParameter() > (1 - 1e-9) * s.UPeriod();
+}
+
+// The parameter `t` in u or v (`in_v`), not past the surface's ends.
+static double on_surface(const BRepAdaptor_Surface& s, double t, bool in_v)
+{
+  if (goes_round(s, in_v))
+    return t;
+  return in_v ? std::clamp(t, s.FirstVParameter(), s.LastVParameter()) : std::clamp(t, s.FirstUParameter(), s.LastUParameter());
+}
+
 // Whether (u, v) is on the surface's end in u or v (`in_v`) and the distance's slopes (fu, fv) fall past it.
 static bool past_end(const BRepAdaptor_Surface& s, double u, double v, double fu, double fv, bool in_v)
 {
-  return in_v ? (v <= s.FirstVParameter() && fv > 0) || (v >= s.LastVParameter() && fv < 0)
-              : (u <= s.FirstUParameter() && fu > 0) || (u >= s.LastUParameter() && fu < 0);
+  const bool past = in_v ? (v <= s.FirstVParameter() && fv > 0) || (v >= s.LastVParameter() && fv < 0)
+                         : (u <= s.FirstUParameter() && fu > 0) || (u >= s.LastUParameter() && fu < 0);
+  return past && !goes_round(s, in_v);
 }
 
 // Newton's steps from (u, v) toward the nearest point of `s` to `p`, held back where they would lead away from it (a
@@ -1183,8 +1200,8 @@ static void walk_to_foot(const BRepAdaptor_Surface& s, const gp_Pnt& p, double& 
       const double a = e * (1 + hold) + r.Dot(duu), c = g * (1 + hold) + r.Dot(dvv), det = a * c - b * b;
       if (!(a > 0 && det > 1e-12 * e * g))
         continue;
-      const double nu = past_end(s, u, v, fu, fv, false) ? u : std::clamp(u - (past_end(s, u, v, fu, fv, true) ? fu / a : (c * fu - b * fv) / det), s.FirstUParameter(), s.LastUParameter());
-      const double nv = past_end(s, u, v, fu, fv, true) ? v : std::clamp(v - (past_end(s, u, v, fu, fv, false) ? fv / c : (a * fv - b * fu) / det), s.FirstVParameter(), s.LastVParameter());
+      const double nu = past_end(s, u, v, fu, fv, false) ? u : on_surface(s, u - (past_end(s, u, v, fu, fv, true) ? fu / a : (c * fu - b * fv) / det), false);
+      const double nv = past_end(s, u, v, fu, fv, true) ? v : on_surface(s, v - (past_end(s, u, v, fu, fv, false) ? fv / c : (a * fv - b * fu) / det), true);
       const bool   still = std::abs(nu - u) <= 1e-13 * std::max(1.0, std::abs(u)) && std::abs(nv - v) <= 1e-13 * std::max(1.0, std::abs(v));
       if (still)
         return;
@@ -1219,8 +1236,8 @@ static std::optional<ProjPoint> foot_from(const BRepAdaptor_Surface& s, const gp
     if (!(a > 0 && det > 1e-300))
       break;
     const double su = (c * fu - b * fv) / det, sv = (a * fv - b * fu) / det;
-    u = std::clamp(u - su, s.FirstUParameter(), s.LastUParameter());
-    v = std::clamp(v - sv, s.FirstVParameter(), s.LastVParameter());
+    u = on_surface(s, u - su, false);
+    v = on_surface(s, v - sv, true);
     if (std::abs(su) <= 1e-15 * std::max(1.0, std::abs(u)) && std::abs(sv) <= 1e-15 * std::max(1.0, std::abs(v)))
       break;
   }
@@ -1312,6 +1329,54 @@ ProjPoint face_foot_walked(const OcShape& fs, P3 p, double u0, double v0, bool i
   ProjPoint none{};
   none.distance = -1;
   return none;
+}
+
+// The foot of `p` on `s` by steps in the tangent plane from (u, v), or none where a few don't reach it: for a `p` far
+// nearer than the surface's radii each takes a thousandth of the last one's error (an offset's second derivatives take
+// its base's third, twenty times a first's time). On the surface to the last digit; beside the foot by a thousandth of
+// its distance at the most.
+static std::optional<ProjPoint> foot_by_tangents(const BRepAdaptor_Surface& s, const gp_Pnt& p, double u, double v)
+{
+  double first = -1;
+  for (int it = 0; it < 8; ++it)
+  {
+    gp_Pnt q;
+    gp_Vec du, dv;
+    s.D1(u, v, q, du, dv);
+    const gp_Vec off(q, p);
+    const double d = off.Magnitude(), side = 1e-7 + 1e-3 * d, fu = off.Dot(du), fv = off.Dot(dv);
+    if (first < 0)
+      first = d;
+    if (std::abs(fu) <= side * du.Magnitude() && std::abs(fv) <= side * dv.Magnitude())
+    {
+      if (d > first)
+        return std::nullopt;
+      ProjPoint r{};
+      r.point    = from_pnt(q);
+      r.distance = d;
+      r.u        = u;
+      r.v        = v;
+      return r;
+    }
+    const double a = du.Dot(du), b = du.Dot(dv), c = dv.Dot(dv), det = a * c - b * b;
+    if (!(det > 1e-12 * a * c))
+      return std::nullopt;
+    u = on_surface(s, u + (c * fu - b * fv) / det, false);
+    v = on_surface(s, v + (a * fv - b * fu) / det, true);
+  }
+  return std::nullopt;
+}
+
+// [`face_foot_walked`] on the face's surface for a start so close that a few steps mostly do (an export's cut sides,
+// 45,000 on one loft: OCCT's locator took ten times as long).
+ProjPoint face_foot_stepped(const OcShape& fs, P3 p, double u0, double v0)
+{
+  const BRepAdaptor_Surface& s = *near_face(as_face(fs.shape, "shape"), false).surf;
+  if (const std::optional<ProjPoint> r = foot_by_tangents(s, to_pnt(p), u0, v0))
+    return *r;
+  if (const std::optional<ProjPoint> r = foot_from(s, to_pnt(p), u0, v0))
+    return *r;
+  return face_foot_walked(fs, p, u0, v0, false);
 }
 
 // The foot of `p` on a face's surface, past the face's boundary too, by Newton's method from (u0, v0), a foot nearby;

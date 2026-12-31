@@ -200,7 +200,7 @@ fn edge_distance(b: &Body, a: &Edge, o: &Edge) -> Option<f64> {
 }
 
 /// The distance between segments p0 p1 and q0 q1.
-fn segment_distance(p0: DVec3, p1: DVec3, q0: DVec3, q1: DVec3) -> f64 {
+pub(crate) fn segment_distance(p0: DVec3, p1: DVec3, q0: DVec3, q1: DVec3) -> f64 {
     let (a, b) = segment_closest(p0, p1, q0, q1);
     (a - b).length()
 }

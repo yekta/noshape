@@ -1013,6 +1013,7 @@ P3    face_point_at_uv(const OcShape& face, double u, double v);
 ProjPoint                face_project_point(const OcShape& face, P3 p);
 ProjPoint                face_project_point_near(const OcShape& face, P3 p, double u0, double v0);
 ProjPoint                face_foot_walked(const OcShape& face, P3 p, double u0, double v0, bool inside);
+ProjPoint                face_foot_stepped(const OcShape& face, P3 p, double u0, double v0);
 ProjPoint                face_surface_foot_near(const OcShape& face, P3 p, double u0, double v0);
 bool                     face_contains_point(const OcShape& face, P3 p, double tol);
 bool                     face_contains_uv(const OcShape& face, double u, double v, double tol);
@@ -1049,6 +1050,7 @@ double                   largest_end_gap(const OcShape& s);
 double                   vertex_tolerance_growth(const OcShape& out, const OcShapeList& inputs);
 PropsF                   props_surface(const OcShape& s);
 double                   area_fast(const OcShape& s);
+double                   area_estimate(const OcShape& s);
 PropsF                   props_linear(const OcShape& s);
 PropsF                   props_bounds(const OcShape& s, uint8_t kind);
 DistanceF                min_distance(const OcShape& a, const OcShape& b);
@@ -1282,8 +1284,10 @@ std::unique_ptr<OcShape> project_normal(const OcShape& curves, const OcShape& ta
 
 // ---- tessellation (mesh.cpp)
 std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, bool relative,
-                                     bool parallel, bool exact, double min_size);
+                                     bool parallel, bool exact, double min_size, bool closed,
+                                     rust::Slice<const uint32_t> ours);
 MeshCounts              mesh_counts(const OcMesh& m);
+double                  mesh_covers(const OcMesh& m, uint32_t face);
 // The display mesh cache's faces at deflections (lin, ang) (tests).
 size_t                  mesh_cache_faces(double lin, double ang);
 void mesh_fill(const OcMesh& m, rust::Slice<float> positions, rust::Slice<float> normals,

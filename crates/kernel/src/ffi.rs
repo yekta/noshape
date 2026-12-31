@@ -449,6 +449,10 @@ pub(crate) mod ffi {
         /// negative: none); the display's deflections.
         #[allow(clippy::too_many_arguments)]
         fn brep_mesh(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], nurbs: &[f64], face_loops: &[u32], loop_uses: &[u32], uses: &[u32], pcurves: &[f64], linear: f64, angular: f64, out: &mut MeshOut) -> bool;
+        /// The same for an export (`rust_mesh_faces_closed`): `edges` three numbers each (with the first edge of its shape),
+        /// `must` the faces it has to take.
+        #[allow(clippy::too_many_arguments)]
+        fn brep_mesh_closed(vertices: &[f64], edges: &[u32], curves: &[f64], surfaces: &[f64], nurbs: &[f64], face_loops: &[u32], loop_uses: &[u32], uses: &[u32], pcurves: &[f64], linear: f64, angular: f64, must: &[u32], out: &mut MeshOut) -> bool;
         /// Whether this thread meshes with it (`set_rust_mesh`).
         fn brep_mesh_on() -> bool;
         /// noshape's own Boolean (op 0 fuse, 1 cut, 2 common) of `args` (the object first): false when it
@@ -570,6 +574,7 @@ pub(crate) mod ffi {
         fn face_project_point(face: &OcShape, p: P3) -> Result<ProjPoint>;
         fn face_project_point_near(face: &OcShape, p: P3, u0: f64, v0: f64) -> Result<ProjPoint>;
         fn face_foot_walked(face: &OcShape, p: P3, u0: f64, v0: f64, inside: bool) -> Result<ProjPoint>;
+        fn face_foot_stepped(face: &OcShape, p: P3, u0: f64, v0: f64) -> Result<ProjPoint>;
         fn face_surface_foot_near(face: &OcShape, p: P3, u0: f64, v0: f64) -> Result<ProjPoint>;
         /// Whether `p` lies on the bounded face within `tol`.
         fn face_contains_point(face: &OcShape, p: P3, tol: f64) -> Result<bool>;
@@ -601,6 +606,7 @@ pub(crate) mod ffi {
         fn vertex_tolerance_growth(out: &OcShape, inputs: &OcShapeList) -> Result<f64>;
         fn props_surface(s: &OcShape) -> Result<PropsF>;
         fn area_fast(s: &OcShape) -> Result<f64>;
+        fn area_estimate(s: &OcShape) -> Result<f64>;
         fn props_linear(s: &OcShape) -> Result<PropsF>;
         fn props_bounds(s: &OcShape, kind: u8) -> Result<PropsF>;
         fn min_distance(a: &OcShape, b: &OcShape) -> Result<DistanceF>;
@@ -939,8 +945,11 @@ pub(crate) mod ffi {
             parallel: bool,
             exact: bool,
             min_size: f64,
+            closed: bool,
+            ours: &[u32],
         ) -> Result<UniquePtr<OcMesh>>;
         fn mesh_counts(m: &OcMesh) -> Result<MeshCounts>;
+        fn mesh_covers(m: &OcMesh, face: u32) -> Result<f64>;
         fn mesh_cache_faces(lin: f64, ang: f64) -> usize;
         fn mesh_fill(
             m: &OcMesh,
@@ -1061,6 +1070,7 @@ pub(crate) mod ffi {
 }
 
 use crate::mesh_bridge::{brep_mesh, brep_mesh_on};
+use crate::mesh_bridge_closed::brep_mesh_closed;
 use crate::ops::{legacy_blend_finish, legacy_blend_pairs, legacy_import_analytic, legacy_loft_path_seams, legacy_rim_seams, legacy_topology};
 use crate::brep_bridge::{brep_blend, brep_blend_enabled, brep_boolean, brep_decline, brep_enabled, brep_thread_settings, set_brep_thread_settings, brep_last_decline, brep_no_fallback, brep_record_direct, brep_recording, brep_slab, brep_no_tree, brep_strict};
 

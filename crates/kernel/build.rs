@@ -69,6 +69,7 @@ const BRIDGE_SOURCES: &[&str] = &[
     "cpp/rust_boolean.cpp",
     "cpp/mesh.cpp",
     "cpp/mesh_rust.cpp",
+    "cpp/mesh_rust_closed.cpp",
     "cpp/io.cpp",
     "cpp/mesh_io.cpp",
     "cpp/hlr.cpp",

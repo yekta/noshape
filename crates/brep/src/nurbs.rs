@@ -55,6 +55,13 @@ pub struct NurbsSurface {
     pub weights: Vec<f64>,
 }
 
+/// A box of a surface's parameters: from and to, along u and v.
+type Window = ((f64, f64), (f64, f64));
+
+/// A surface's grid of samples, for the searches of many points' parameters ([`NurbsSurface::param_among`]).
+#[derive(Default)]
+pub struct Samples(OnceLock<Vec<DVec3>>);
+
 /// The knot span holding `t` (A2.1): `knots[s] <= t < knots[s + 1]`, the last span at the end.
 fn span(knots: &[f64], degree: usize, n: usize, t: f64) -> usize {
     // n poles: spans degree..n-1.
@@ -163,6 +170,120 @@ fn basis_derivs_n<const N: usize>(knots: &[f64], s: usize, t: f64, p: usize, nd:
     ders
 }
 
+/// One direction of a surface for [`FirstDerivs`]: of each knot span what its basis functions divide by (one over the
+/// knots' distances, in the order they are used).
+struct Along<'a> {
+    knots: &'a [f64],
+    degree: usize,
+    n: usize,
+    parts: Vec<f64>,
+}
+
+impl<'a> Along<'a> {
+    fn new(knots: &'a [f64], degree: usize, n: usize) -> Along<'a> {
+        let parts = (degree..n).flat_map(|s| (1..=degree).flat_map(move |j| (0..j).map(move |r| 1.0 / (knots[s + r + 1] - knots[s + r + 1 - j])))).collect();
+        Along { knots, degree, n, parts }
+    }
+
+    /// The first pole at `t`, and its basis functions with their slopes ([`basis_derivs_n`]'s first two rows, in pairs).
+    fn at<const N: usize>(&self, t: f64) -> (usize, [[f64; 2]; N]) {
+        // (Lines, quadrics and cubics in a row without loops.)
+        match self.degree {
+            1 => self.at_degree(1, t),
+            2 => self.at_degree(2, t),
+            3 => self.at_degree(3, t),
+            p => self.at_degree(p, t),
+        }
+    }
+
+    #[inline(always)]
+    fn at_degree<const N: usize>(&self, p: usize, t: f64) -> (usize, [[f64; 2]; N]) {
+        let s = span(self.knots, p, self.n, t);
+        let each = p * (p + 1) / 2;
+        let parts = &self.parts[(s - p) * each..][..each];
+        let knots = &self.knots[s + 1 - p..][..2 * p];
+        let mut n = [[0.0; 2]; N];
+        let (mut left, mut right) = ([0.0; N], [0.0; N]);
+        n[0][0] = 1.0;
+        let mut k = 0;
+        for j in 1..=p {
+            left[j] = t - knots[p - j];
+            right[j] = knots[p + j - 1] - t;
+            let mut saved = 0.0;
+            for r in 0..j {
+                let part = n[r][0] * parts[k];
+                k += 1;
+                if j == p {
+                    n[r][1] -= p as f64 * part;
+                    n[r + 1][1] = p as f64 * part;
+                }
+                n[r][0] = saved + right[r + 1] * part;
+                saved = left[j - r] * part;
+            }
+            n[j][0] = saved;
+        }
+        (s - p, n)
+    }
+}
+
+/// A surface's points and first derivatives, for a mesh, which takes them at every node, side and triangle.
+pub struct FirstDerivs<'a> {
+    s: &'a NurbsSurface,
+    u: Along<'a>,
+    v: Along<'a>,
+}
+
+impl<'a> FirstDerivs<'a> {
+    pub fn new(s: &'a NurbsSurface) -> FirstDerivs<'a> {
+        FirstDerivs { s, u: Along::new(&s.uknots, s.udegree, s.nu), v: Along::new(&s.vknots, s.vdegree, s.nv) }
+    }
+
+    /// [S, Su, Sv] at (u, v).
+    pub fn at(&self, u: f64, v: f64) -> [DVec3; 3] {
+        match self.s.udegree.max(self.s.vdegree) {
+            0..4 => self.at_n::<4>(u, v),
+            4..8 => self.at_n::<8>(u, v),
+            8..16 => self.at_n::<16>(u, v),
+            _ => self.at_n::<M>(u, v),
+        }
+    }
+
+    fn at_n<const N: usize>(&self, u: f64, v: f64) -> [DVec3; 3] {
+        let (p, q) = (self.s.udegree, self.s.vdegree);
+        let ((i, along_u), (j, along_v)) = (self.u.at::<N>(u), self.v.at::<N>(v));
+        let (along_u, along_v) = (&along_u[..=p], &along_v[..=q]);
+        let first = |a: usize| (i + a) * self.s.nv + j;
+        if self.s.weights.is_empty() {
+            return sums(along_u, along_v, |a| self.s.poles[first(a)..][..=q].iter().map(|x| x.to_array())).map(DVec3::from_array);
+        }
+        // The homogeneous ones, then the quotient rule.
+        let row = |a: usize| self.s.poles[first(a)..][..=q].iter().zip(&self.s.weights[first(a)..][..=q]).map(|(x, &w)| (*x * w).extend(w).to_array());
+        let [a, au, av] = sums(along_u, along_v, row).map(DVec4::from_array);
+        let s = a.truncate() / a.w;
+        [s, (au.truncate() - s * au.w) / a.w, (av.truncate() - s * av.w) / a.w]
+    }
+}
+
+/// The sums of the poles (`row`: those of one u, along v) by the basis functions along u and v, by u's slopes and by v's.
+fn sums<const D: usize, R: Iterator<Item = [f64; D]>>(u: &[[f64; 2]], v: &[[f64; 2]], row: impl Fn(usize) -> R) -> [[f64; D]; 3] {
+    let mut all = [[0.0; D]; 3];
+    for (a, &[n, slope]) in u.iter().enumerate() {
+        // (Each coordinate's two sums side by side.)
+        let mut along = [[0.0; 2]; D];
+        for (x, m) in row(a).zip(v) {
+            for (sum, x) in along.iter_mut().zip(x) {
+                *sum = [sum[0] + x * m[0], sum[1] + x * m[1]];
+            }
+        }
+        for (d, [at, by_v]) in along.into_iter().enumerate() {
+            all[0][d] += at * n;
+            all[1][d] += at * slope;
+            all[2][d] += by_v * n;
+        }
+    }
+    all
+}
+
 /// [`basis`] likewise.
 fn basis_n<const N: usize>(knots: &[f64], s: usize, t: f64, p: usize) -> [f64; N] {
     let mut n = [0.0; N];
@@ -180,6 +301,31 @@ fn basis_n<const N: usize>(knots: &[f64], s: usize, t: f64, p: usize) -> [f64; N
         n[j] = saved;
     }
     n
+}
+
+/// The point and derivatives [S, Su, Sv, Suu, Suv, Svv] from the homogeneous ones (k along u, l along v): the quotient
+/// rule (A4.4).
+#[inline(always)]
+fn quotient(aw: [[DVec3; 3]; 3], w: [[f64; 3]; 3]) -> [DVec3; 6] {
+    let mut s = [[DVec3::ZERO; 3]; 3];
+    for k in 0..=2 {
+        for l in 0..=(2 - k) {
+            let mut v = aw[k][l];
+            for j in 1..=l {
+                v -= s[k][l - j] * (binom(l, j) * w[0][j]);
+            }
+            for i in 1..=k {
+                v -= s[k - i][l] * (binom(k, i) * w[i][0]);
+                let mut v2 = DVec3::ZERO;
+                for j in 1..=l {
+                    v2 += s[k - i][l - j] * (binom(l, j) * w[i][j]);
+                }
+                v -= v2 * binom(k, i);
+            }
+            s[k][l] = v / w[0][0];
+        }
+    }
+    [s[0][0], s[1][0], s[0][1], s[2][0], s[1][1], s[0][2]]
 }
 
 /// Binomial coefficient.
@@ -740,10 +886,73 @@ impl NurbsSurface {
         out
     }
 
+    /// [`NurbsSurface::derivs`] at each (u, v) of a grid, row by row (`us` along each of `vs`): each column's and
+    /// row's basis functions once, not at every point, and each row's sums over its own poles once for all columns.
+    pub fn derivs_rows(&self, us: &[f64], vs: &[f64]) -> Vec<[DVec3; 6]> {
+        let (p, q) = (self.udegree, self.vdegree);
+        let columns: Vec<(usize, [[f64; M]; 3])> = us
+            .iter()
+            .map(|&u| {
+                let su = span(&self.uknots, p, self.nu, u);
+                (su, basis_derivs(&self.uknots, su, u, p, 2))
+            })
+            .collect();
+        let mut out = Vec::with_capacity(us.len() * vs.len());
+        let used = columns.iter().fold((usize::MAX, 0), |(a, b), c| (a.min(c.0 - p), b.max(c.0)));
+        if self.weights.is_empty() {
+            let mut row = vec![[DVec3::ZERO; 3]; self.nu];
+            for &v in vs {
+                let sv = span(&self.vknots, q, self.nv, v);
+                let bv = basis_derivs(&self.vknots, sv, v, q, 2);
+                for (i, sums) in row.iter_mut().enumerate().take(used.1 + 1).skip(used.0) {
+                    let poles = &self.poles[i * self.nv + sv - q..][..q + 1];
+                    *sums = bv.map(|rv| poles.iter().zip(rv).fold(DVec3::ZERO, |p, (pole, nb)| p + *pole * nb));
+                }
+                out.extend(columns.iter().map(|(su, [b0, b1, b2])| {
+                    let mut d = [DVec3::ZERO; 6];
+                    for (a, [r0, r1, r2]) in row[su - p..=*su].iter().enumerate() {
+                        for (d, (r, b)) in d.iter_mut().zip([(r0, b0), (r0, b1), (r1, b0), (r0, b2), (r1, b1), (r2, b0)]) {
+                            *d += *r * b[a];
+                        }
+                    }
+                    d
+                }));
+            }
+            return out;
+        }
+        let mut row = vec![[(DVec3::ZERO, 0.0); 3]; self.nu];
+        for &v in vs {
+            let sv = span(&self.vknots, q, self.nv, v);
+            let bv = basis_derivs(&self.vknots, sv, v, q, 2);
+            for (i, sums) in row.iter_mut().enumerate().take(used.1 + 1).skip(used.0) {
+                let first = i * self.nv + sv - q;
+                *sums = bv.map(|rv| {
+                    rv.iter().take(q + 1).enumerate().fold((DVec3::ZERO, 0.0), |(p, w), (b, &nb)| {
+                        let f = nb * self.weights[first + b];
+                        (p + self.poles[first + b] * f, w + f)
+                    })
+                });
+            }
+            out.extend(columns.iter().map(|(su, bu)| {
+                let (mut aw, mut w) = ([[DVec3::ZERO; 3]; 3], [[0.0; 3]; 3]);
+                for (k, ru) in bu.iter().enumerate() {
+                    for (&na, sums) in ru.iter().take(p + 1).zip(&row[su - p..]) {
+                        for (l, sum) in sums.iter().enumerate().take(3 - k) {
+                            aw[k][l] += sum.0 * na;
+                            w[k][l] += sum.1 * na;
+                        }
+                    }
+                }
+                quotient(aw, w)
+            }));
+        }
+        out
+    }
+
     /// The point and derivatives from the basis functions (and their derivatives) of its knot spans.
     fn derivs_from(&self, su: usize, bu: &[[f64; M]; 3], sv: usize, bv: &[[f64; M]; 3]) -> [DVec3; 6] {
         let (p, q) = (self.udegree, self.vdegree);
-        // Homogeneous derivatives SKL (k along u, l along v, k + l <= 2), then the quotient rule (A4.4).
+        // Homogeneous derivatives SKL (k along u, l along v, k + l <= 2).
         let mut aw = [[DVec3::ZERO; 3]; 3];
         let mut w = [[0.0; 3]; 3];
         for (k, ru) in bu.iter().enumerate() {
@@ -764,25 +973,7 @@ impl NurbsSurface {
                 }
             }
         }
-        let mut s = [[DVec3::ZERO; 3]; 3];
-        for k in 0..=2 {
-            for l in 0..=(2 - k) {
-                let mut v = aw[k][l];
-                for j in 1..=l {
-                    v -= s[k][l - j] * (binom(l, j) * w[0][j]);
-                }
-                for i in 1..=k {
-                    v -= s[k - i][l] * (binom(k, i) * w[i][0]);
-                    let mut v2 = DVec3::ZERO;
-                    for j in 1..=l {
-                        v2 += s[k - i][l - j] * (binom(l, j) * w[i][j]);
-                    }
-                    v -= v2 * binom(k, i);
-                }
-                s[k][l] = v / w[0][0];
-            }
-        }
-        [s[0][0], s[1][0], s[0][1], s[2][0], s[1][1], s[0][2]]
+        quotient(aw, w)
     }
 
     /// A box holding it over [u.0, u.1] × [v.0, v.1]: the hull of the control points of the knot spans there (None
@@ -878,6 +1069,24 @@ impl NurbsSurface {
         if near.1 < r.1 { near } else { r }
     }
 
+    /// [`Self::param_of`] without a seed, for many points: the surface's first grid of samples is made once.
+    pub fn param_among(&self, p: DVec3, samples: &Samples) -> (DVec2, f64) {
+        // The nearest of a grid of samples, refined: at most 64 a side first (a 512 × 512 pole surface had 16 M), then
+        // 8 a span within two coarse cells of that sample when it lands off the surface (the whole grid took a second
+        // a node on a displaced top's rim).
+        let full = (8 * (self.nu - self.udegree).max(1), 8 * (self.nv - self.vdegree).max(1));
+        let coarse = (full.0.min(64), full.1.min(64));
+        let c = self.nearest_among(p, coarse, Err(samples));
+        let r = self.refine(p, c);
+        if r.1 <= 1e-9 * (1.0 + p.abs().max_element()) || coarse == full {
+            return r;
+        }
+        let ((u0, u1), (v0, v1)) = self.range();
+        let (cu, cv) = (2.0 * (u1 - u0) / coarse.0 as f64, 2.0 * (v1 - v0) / coarse.1 as f64);
+        let near = self.refine(p, self.nearest_among(p, full, Ok(((c.x - cu, c.x + cu), (c.y - cv, c.y + cv)))));
+        if near.1 < r.1 { near } else { r }
+    }
+
     /// The surface point nearest `p` within `spans` knot spans of `seed` each way (8 samples a span, refined): a
     /// near point the iteration from `seed` missed for a dip beside it, without the whole surface's search.
     pub fn param_near(&self, p: DVec3, seed: DVec2, spans: f64) -> (DVec2, f64) {
@@ -908,6 +1117,36 @@ impl NurbsSurface {
             }
         }
         best.0
+    }
+
+    /// The nearest of an `mu` × `mv` grid of samples over the surface (kept in `samples`), or of those within a window.
+    fn nearest_among(&self, p: DVec3, (mu, mv): (usize, usize), within: Result<Window, &Samples>) -> DVec2 {
+        let ((u0, u1), (v0, v1)) = self.range();
+        let index = |t: f64, a: f64, b: f64, m: usize| ((t - a) / (b - a) * m as f64).clamp(0.0, m as f64);
+        let (ia, ib, ja, jb) = match within {
+            Ok(((ua, ub), (va, vb))) => (index(ua, u0, u1, mu).floor() as usize, index(ub, u0, u1, mu).ceil() as usize, index(va, v0, v1, mv).floor() as usize, index(vb, v0, v1, mv).ceil() as usize),
+            Err(_) => (0, mu, 0, mv),
+        };
+        let u = |i: usize| u0 + (u1 - u0) * i as f64 / mu as f64;
+        let v = |j: usize| v0 + (v1 - v0) * j as f64 / mv as f64;
+        let make = || self.grid(&(ia..=ib).map(u).collect::<Vec<_>>(), &(ja..=jb).map(v).collect::<Vec<_>>());
+        let made;
+        let points = match within {
+            Ok(_) => {
+                made = make();
+                &made
+            }
+            Err(samples) => samples.0.get_or_init(make),
+        };
+        let mut best = (0, f64::INFINITY);
+        for (k, q) in points.iter().enumerate() {
+            let d = (*q - p).length_squared();
+            if d < best.1 {
+                best = (k, d);
+            }
+        }
+        let across = jb + 1 - ja.min(jb);
+        DVec2::new(u(ia + best.0 / across), v(ja + best.0 % across))
     }
 
     /// Newton's iteration from `uv` towards the surface point nearest `p`, kept in the parameter box.
@@ -1063,8 +1302,9 @@ mod tests {
             let d = s.derivs(u, v);
             assert!((d[0].truncate().length() - 2.0).abs() < 1e-14 && (d[0].z - 3.0 * v).abs() < 1e-14);
             // The point and first derivatives alone, as the full evaluation's.
-            let [p, su, sv] = s.d1(u, v);
-            assert!((p - d[0]).length() < 1e-14 && (su - d[1]).length() < 1e-12 && (sv - d[2]).length() < 1e-12, "({u}, {v}): {p} {su} {sv}");
+            for [p, su, sv] in [s.d1(u, v), FirstDerivs::new(&s).at(u, v)] {
+                assert!((p - d[0]).length() < 1e-14 && (su - d[1]).length() < 1e-12 && (sv - d[2]).length() < 1e-12, "({u}, {v}): {p} {su} {sv}");
+            }
             let fd = |f: &dyn Fn(f64, f64) -> DVec3, du: f64, dv: f64| (f(u + du, v + dv) - f(u - du, v - dv)) / (2.0 * h);
             let at = |a: f64, b: f64| s.at(a, b);
             let su = |a: f64, b: f64| s.derivs(a, b)[1];
@@ -1103,6 +1343,45 @@ mod tests {
     }
 
     #[test]
+    fn first_derivatives_alone_as_with_the_second() {
+        let knots = [0.0, 0.0, 0.0, 0.0, 0.3, 1.1, 1.1, 1.9, 2.0, 2.0, 2.0, 2.0];
+        for p in 1..=3 {
+            let of = &knots[3 - p..knots.len() - (3 - p)];
+            let n = of.len() - p - 1;
+            for k in 0..=40 {
+                let t = k as f64 * 0.05;
+                let s = span(of, p, n, t);
+                let [all, slopes, _] = basis_derivs_n::<8>(of, s, t, p, 1);
+                let (first, got) = Along::new(of, p, n).at::<8>(t);
+                let off = got.iter().zip(all.iter().zip(&slopes)).map(|(a, (n, d))| (a[0] - n).abs().max((a[1] - d).abs())).fold(0.0, f64::max);
+                assert!(first == s - p && off < 1e-13, "degree {p} at {t}: {off:e}");
+            }
+        }
+    }
+
+    #[test]
+    fn points_searched_with_one_grid_of_samples_as_each_alone() {
+        // 12 × 10 cubic spans, more than the first grid's 64 samples each way hold at 8 a span; points beside it.
+        let knots = |n: usize| (0..n + 4).map(|i| (i as f64 - 3.0).clamp(0.0, n as f64 - 3.0)).collect::<Vec<_>>();
+        let poles = (0..15 * 13).map(|k| DVec3::new((k / 13) as f64, (k % 13) as f64, ((k * 7) % 5) as f64 * 0.3)).collect();
+        let s = NurbsSurface { udegree: 3, vdegree: 3, uknots: knots(15), vknots: knots(13), nu: 15, nv: 13, poles, weights: Vec::new() };
+        let samples = Samples::default();
+        for k in 0..12 {
+            let uv = DVec2::new(0.9 * k as f64 + 0.31, 0.7 * k as f64 + 0.27);
+            let p = s.at(uv.x, uv.y) + DVec3::new(0.0, 0.0, 1e-5 * k as f64);
+            let (one, far) = s.param_among(p, &samples);
+            let (alone, off) = s.param_of(p, None);
+            assert!((one - alone).length() < 1e-9 && (far - off).abs() < 1e-12, "{k}: {one} and {alone}");
+            // The search starts at the sample beside the point, over the whole surface or within a window of it.
+            let window = (uv - DVec2::splat(0.6), uv + DVec2::splat(0.6));
+            for start in [s.nearest_among(p, (64, 64), Err(&samples)), s.nearest_among(p, (96, 80), Ok(((window.0.x, window.1.x), (window.0.y, window.1.y))))] {
+                assert!((start - uv).abs().max_element() < 0.2, "{k}: from {start} for {uv}");
+            }
+            assert!(far <= 1e-5 * k as f64 + 1e-9 && (one - uv).length() < 1e-3, "{k}: {one} for {uv}, {far:e} off");
+        }
+    }
+
+    #[test]
     fn a_grid_of_points_as_each_point_alone() {
         // A rational quarter cylinder and a bicubic of two spans each way, on grids crossing their knots.
         let c = quarter();
@@ -1123,6 +1402,12 @@ mod tests {
             for (k, p) in g.iter().enumerate() {
                 let q = s.at(us[k / vs.len()], vs[k % vs.len()]);
                 assert!((*p - q).length() <= 1e-14 * (1.0 + q.length()), "{k}: {p} vs {q}");
+            }
+            let rows = s.derivs_rows(&us, &vs);
+            assert_eq!(rows.len(), us.len() * vs.len());
+            for (k, d) in rows.iter().enumerate() {
+                let alone = s.derivs(us[k % us.len()], vs[k / us.len()]);
+                assert!(d.iter().zip(alone).all(|(p, q)| (*p - q).length() <= 1e-13 * (1.0 + q.length())), "{k}: {d:?} vs {alone:?}");
             }
         }
         assert!(cyl.grid(&[0.5], &[]).is_empty());

@@ -2212,6 +2212,8 @@ std::vector<double> surface_breaks(const BRepAdaptor_Surface& s, bool along_u)
   return out;
 }
 
+} // namespace
+
 // Gaps in a face's boundary: where an edge's pcurve ends away from where
 // the next edge's starts (a tolerant vertex of an import: g50's shell, 0.02
 // mm). Parasolid closes them with straight (u, v) segments, so face areas
@@ -2256,6 +2258,8 @@ std::vector<std::pair<gp_Pnt2d, gp_Pnt2d>> uv_gaps(const TopoDS_Face& face)
   }
   return out;
 }
+
+namespace {
 
 // A cylinder's or cone's face: the gaps between its curves' ends as `face_moments` closes them along its axis, each
 // end's u a whole number of turns from the other's taken off (H repeats over a turn), those under 1e-9 m too (a
@@ -2932,6 +2936,116 @@ double area_fast(const OcShape& s)
     each[i]        = a >= 0 ? a : surface_props(fs[i]).Mass();
   });
   return std::accumulate(each.begin(), each.end(), 0.0);
+}
+
+// `area_estimate` on a grid of N x N and an outline as fine, and how much of it half of them say otherwise; -1 for none.
+static std::array<double, 2> area_on_grid(const TopoDS_Face& f, const BRepAdaptor_Surface& surface, int N)
+{
+  double u0, u1, v0, v1;
+  BRepTools::UVBounds(f, u0, u1, v0, v1);
+  const bool around = surface.IsUPeriodic();
+  if (around)
+    u1 = u0 + surface.UPeriod();
+  if (!(u1 > u0 && v1 > v0))
+    return {-1, 0};
+  const double hu = (u1 - u0) / N, hv = (v1 - v0) / N;
+  // Up to each column, by every column and by every other one.
+  std::vector<std::array<double, 2>> upto((size_t)((N + 1) * (N + 1)));
+  for (int j = 0; j <= N; ++j)
+  {
+    std::array<double, 2> last{};
+    for (int i = 0; i <= N; ++i)
+    {
+      gp_Pnt p;
+      gp_Vec du, dv;
+      surface.D1(u0 + hu * i, v0 + hv * j, p, du, dv);
+      const double w  = du.Crossed(dv).Magnitude();
+      auto&        at = upto[(size_t)(j * (N + 1) + i)];
+      if (i > 0)
+        at[0] = upto[(size_t)(j * (N + 1) + i - 1)][0] + hu * (last[0] + w) / 2;
+      if (i > 1 && i % 2 == 0)
+        at[1] = upto[(size_t)(j * (N + 1) + i - 2)][1] + hu * (last[1] + w);
+      last = {w, last[0]};
+    }
+  }
+  const auto sum = [&](int half, double u, double v) {
+    const double turns = around ? std::floor((u - u0) / (u1 - u0)) : 0;
+    const int    n = half ? N / 2 : N, step = half ? 2 : 1;
+    const double x = std::clamp((u - turns * (u1 - u0) - u0) / (u1 - u0), 0.0, 1.0) * n, y = std::clamp((v - v0) / (v1 - v0), 0.0, 1.0) * n;
+    const int    i = std::min((int)x, n - 1), j = std::min((int)y, n - 1);
+    const auto   row = [&](int r) {
+      const auto at = [&](int c) { return upto[(size_t)(r * step * (N + 1) + c * step)][(size_t)half]; };
+      return at(i) + (at(i + 1) - at(i)) * (x - i) + turns * at(n);
+    };
+    return row(j) + (row(j + 1) - row(j)) * (y - j);
+  };
+  std::array<double, 2> area{};
+  const auto along = [&](int half, const gp_Pnt2d& p, const gp_Pnt2d& q) {
+    area[(size_t)half] += sum(half, (p.X() + q.X()) / 2, (p.Y() + q.Y()) / 2) * (q.Y() - p.Y());
+  };
+  for (TopExp_Explorer x(f, TopAbs_EDGE); x.More(); x.Next())
+  {
+    const TopoDS_Edge& e = TopoDS::Edge(x.Current());
+    if (e.Orientation() == TopAbs_INTERNAL || e.Orientation() == TopAbs_EXTERNAL)
+      continue;
+    double                          a, b;
+    const occ::handle<Geom2d_Curve> c = BRep_Tool::CurveOnSurface(e, f, a, b);
+    if (c.IsNull())
+      return {-1, 0};
+    if (e.Orientation() == TopAbs_REVERSED)
+      std::swap(a, b);
+    occ::handle<Geom2d_Curve> basis = c;
+    while (auto t = occ::down_cast<Geom2d_TrimmedCurve>(basis))
+      basis = t->BasisCurve();
+    const auto spline = occ::down_cast<Geom2d_BSplineCurve>(basis);
+    const int  n      = N / 4 * (8 + (spline ? spline->NbKnots() : 0));
+    gp_Pnt2d   last = c->Value(a), before = last;
+    for (int k = 1; k <= n; ++k)
+    {
+      const gp_Pnt2d at = c->Value(a + (b - a) * k / n);
+      along(0, last, at);
+      if (k % 2 == 0)
+      {
+        along(1, before, at);
+        before = at;
+      }
+      last = at;
+    }
+  }
+  for (const auto& [p, q] : uv_gaps(f))
+    for (int half = 0; half < 2; ++half)
+      along(half, p, q);
+  const double fine = std::abs(area[0]);
+  return {fine > 0 ? fine : -1, std::abs(fine - std::abs(area[1])) / fine};
+}
+
+// A face's area within about 0.3 %, for a question that needs no more: the surface's |Su x Sv| on an even grid, summed
+// along u, integrated round the outline. By OCCT's plain Gauss integration where no grid tells it that well (a sliver,
+// an offset of a surface with creases: half as far off with twice the grid). -1 where an edge has no curve on the face or
+// the surface has creases: the grid's halves agree on a wrong area by chance, and OCCT's plain integration runs across them.
+double area_estimate(const OcShape& s)
+{
+  require_non_null(s.shape, "shape");
+  if (s.shape.ShapeType() != TopAbs_FACE || is_mesh_face(TopoDS::Face(s.shape)))
+    return -1;
+  const TopoDS_Face   f = TopoDS::Face(s.shape.Oriented(TopAbs_FORWARD));
+  BRepAdaptor_Surface surface(f, false);
+  if (surface.GetType() != GeomAbs_OffsetSurface && surface.NbUIntervals(GeomAbs_C1) + surface.NbVIntervals(GeomAbs_C1) > 2)
+    return -1;
+  double before = 0;
+  for (int n = 16; n <= 128; n *= 2)
+  {
+    const auto [area, off] = area_on_grid(f, surface, n);
+    if (area < 0 || off <= 0.0075)
+      return area;
+    // (Where the last grid would still be too far off at this rate.)
+    if (before > 0 && off * std::pow(off / before, std::log2(128 / n)) > 0.0075)
+      break;
+    before = off;
+  }
+  GProp_GProps out;
+  BRepGProp::SurfaceProperties(f, out);
+  return out.Mass();
 }
 
 static bool self_intersects_unbudgeted(const TopoDS_Shape& shape);

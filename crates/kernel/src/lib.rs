@@ -25,6 +25,7 @@ pub const OCCT_PATCHES: &str = env!("NOSHAPE_OCCT_PATCHES");
 mod ffi;
 mod brep_bridge;
 mod mesh_bridge;
+mod mesh_bridge_closed;
 pub use mesh_bridge::{set_rust_mesh, set_rust_mesh_everywhere};
 
 /// Rhino (.3dm) export is built in (openNURBS, OPENNURBS_ROOT at build time).
