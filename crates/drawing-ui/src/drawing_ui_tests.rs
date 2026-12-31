@@ -3363,6 +3363,30 @@ fn insert_view_opens_with_the_drawings_own_source(cx: &mut TestAppContext) {
     }
 }
 
+/// Live hm1230-drw-firsta4: Insert's chooser opens with every studio closed, also one opened the time before.
+#[gpui::test]
+fn inserts_chooser_opens_with_its_studios_closed(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "chooser-closed-again");
+    real_sheet(cx, window, &editor);
+    let studio = cx.update(|cx| editor.read(cx).drawing_sheet().views.iter().find_map(|v| match &v.kind {
+        noshape_model::drawing::ViewKind::Base { source, .. } => Some(*source),
+        _ => None,
+    }))
+    .expect("a base view");
+    cx.update(|cx| editor.update(cx, |e, cx| e.open_insert_panel(cx)));
+    for time in ["first", "second"] {
+        cx.update(|cx| editor.update(cx, |e, cx| e.open_insert_chooser(cx)));
+        draw(cx, window);
+        assert!(cx.update(|cx| editor.read(cx).chooser.open.is_empty()), "{time} time: closed");
+        press(cx, window, &format!("dr-ch-ps-{studio}"));
+        draw(cx, window);
+        assert_eq!(cx.update(|cx| editor.read(cx).chooser.open.clone()), [studio], "{time} time: its click opens it");
+        press(cx, window, "dr-chooser-close");
+        draw(cx, window);
+    }
+}
+
 /// Live drw-chooser-sort: Insert view, Insert, Sort: the order in use is the highlighted row; after a pick Escape closes
 /// the chooser, its panel stays, and the next Escape ends Insert view.
 #[gpui::test]

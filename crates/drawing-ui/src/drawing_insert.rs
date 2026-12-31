@@ -174,6 +174,9 @@ impl DrawingEditor {
     pub fn open_insert_chooser(&mut self, cx: &mut Context<Self>) {
         self.chooser.by_create = false;
         self.drop_replace();
+        if self.insert.chooser.is_none() {
+            self.chooser.open.clear();
+        }
         self.insert.chooser = Some(self.insert.chooser.unwrap_or(0));
         self.ensure_sources(false, cx);
         cx.notify();
