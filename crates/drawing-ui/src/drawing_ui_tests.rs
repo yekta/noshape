@@ -1626,6 +1626,9 @@ fn the_view_simplification_list_is_in_lives_order(cx: &mut TestAppContext) {
 /// Live hm1228-drw-massnone: the Note panel stands above its note while all of it fits under the toolbar, else below it.
 #[gpui::test]
 fn the_note_panel_never_opens_half_under_the_toolbar(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_note_panel_never_opens_half_under_the_toolbar", crate::theme::set_dark) {
+        return;
+    }
     let (window, editor) = drawing(cx, "note-panel-top");
     real_sheet(cx, window, &editor);
     let (top_mm, step_mm) = cx.update(|cx| {
@@ -3583,7 +3586,8 @@ fn a_configured_references_hover_shows_its_card(cx: &mut TestAppContext) {
     hover(cx, row.center());
     let card = bounds(cx, "ref-card").expect("the card");
     assert_eq!((card.top(), card.size.height), (row.top(), px(56.)), "level with the row, its head 25 px and one line 31 px");
-    assert_eq!(card.left(), row.right(), "beside the row");
+    let gap = if noshape_ui::floating() { px(noshape_ui::t().space.xs) } else { px(0.) };
+    assert_eq!(card.left(), row.right() + gap, "beside the row");
     let label = bounds(cx, "ref-card-value-0").expect("the Size line");
     assert!(label.top() >= card.top() + px(25.) && label.bottom() <= card.bottom(), "{label:?} in {card:?}");
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_down(row.center(), gpui_kit::MouseButton::Right, Modifiers::default());

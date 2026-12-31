@@ -182,6 +182,11 @@ pub fn switches() -> bool {
     t().boolean.style == BooleanStyle::Switch
 }
 
+/// How tall the row of a switch with its name is.
+pub fn switch_row_height() -> Pixels {
+    px(t().size.row + t().size.item_gap)
+}
+
 /// Gives a [`toggle`] beside other things the room it needs: a switch stands at the far end of its row.
 pub fn toggle_room<E: Styled>(around: E) -> E {
     match t().boolean.style {

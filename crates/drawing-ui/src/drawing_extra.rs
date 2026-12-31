@@ -929,7 +929,7 @@ impl DrawingEditor {
                 .when(tinted && !selected && !noshape_ui::floating(), |d| d.child(div().absolute().left(noshape_ui::spaced(2.) + noshape_ui::spaced(20.) * level as f32).right(noshape_ui::hairline()).bottom_0().h(noshape_ui::hairline()).bg(noshape_ui::role::drawing_sheet_line())))
                 .map(|d| crate::ui_script::mark_numbered(d, || format!("sheet_ref:{mark}")))
                 .cursor_pointer()
-                .when_some(card, |d, card| d.child(div().absolute().right(noshape_ui::hairline()).top_0().w(px(0.)).child(deferred(anchored().child(card)).with_priority(1))))
+                .when_some(card, |d, card| d.child(div().absolute().right(if noshape_ui::floating() { px(-noshape_ui::t().space.xs) } else { noshape_ui::hairline() }).top_0().w(px(0.)).child(deferred(anchored().child(card)).with_priority(1))))
                 .on_hover(cx.listener(move |this, on: &bool, window, cx| {
                     let k = Some(hover_key.clone());
                     // Its menu closed with Esc, the pointer where the right-click was: still hovered (live
