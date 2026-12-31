@@ -573,7 +573,7 @@ impl PartStudioView {
                         .px(noshape_ui::spaced(6.))
                         .gap(noshape_ui::between(4.))
                         .child(crate::ui::glyph("filter", 20., noshape_ui::role::text_action()))
-                        .child(gpui_kit::base::input::input_frame(div().flex_1().h(noshape_ui::item_height(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&add.url).appearance(false).text_size(noshape_ui::text_step(12.)).h(noshape_ui::text_line(26.))))),
+                        .child(gpui_kit::base::input::input_frame(div().flex_1().h(noshape_ui::item_height(28.)).when(noshape_ui::floating(), |d| d.flex().items_center()).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(Input::new(&add.url).appearance(false).text_size(noshape_ui::text_step(12.)).h(noshape_ui::text_line(26.))))),
                 );
                 for (i, (label, icon)) in CATEGORIES.iter().enumerate() {
                     list = list.child(
@@ -739,7 +739,7 @@ impl PartStudioView {
             return col.into_any_element();
         }
         let query = add.search.read(cx).value().trim().to_lowercase();
-        col = col.child(h_flex().h(noshape_ui::lg(38.)).flex_none().px(noshape_ui::spaced(6.)).child(crate::os_ui::search_field_cleared(&add.search, gpui_kit::base::input::input_frame(div().flex_1().h(noshape_ui::item_height(28.)).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(crate::os_ui::cleared(Input::new(&add.search)).appearance(false).text_size(noshape_ui::text_step(12.)).h(noshape_ui::text_line(26.)))), cx)));
+        col = col.child(h_flex().h(noshape_ui::lg(38.)).flex_none().px(noshape_ui::spaced(6.)).child(crate::os_ui::search_field_cleared(&add.search, gpui_kit::base::input::input_frame(div().flex_1().h(noshape_ui::item_height(28.)).when(noshape_ui::floating(), |d| d.flex().items_center()).rounded(px(noshape_ui::t().radius.control)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::input_box).child(crate::os_ui::cleared(Input::new(&add.search)).appearance(false).text_size(noshape_ui::text_step(12.)).h(noshape_ui::text_line(26.)))), cx)));
         let mut rows = v_flex().id("cta-list").flex_1().min_h_0().overflow_y_scroll();
         if d.changes > 0 {
             let n = d.changes;

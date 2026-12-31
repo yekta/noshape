@@ -345,7 +345,7 @@ impl Render for ImportPanel {
                         .on_click(cx.listener(move |t, _: &ClickEvent, _, cx| t.open_other(path.clone(), cx))),
                 );
             }
-            return body.child(div().px(px(noshape_ui::side_room(6.))).pt(noshape_ui::line_room(6.)).pb(noshape_ui::room(6.)).flex_none().child(crate::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(30.)).border_1().border_color(noshape_ui::role::border_control()).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(noshape_ui::text_step(14.)))), cx))).child(list).into_any_element();
+            return body.child(div().px(px(noshape_ui::side_room(6.))).pt(noshape_ui::line_room(6.)).pb(noshape_ui::room(6.)).flex_none().child(crate::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(30.)).when(noshape_ui::floating(), |d| d.flex().items_center()).border_1().border_color(noshape_ui::role::border_control()).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(noshape_ui::text_step(14.)))), cx))).child(list).into_any_element();
         }
 
         // The document header: name, workspace / version, buttons.
@@ -477,7 +477,7 @@ impl Render for ImportPanel {
             );
         }
         body.child(kinds)
-            .child(div().px(px(noshape_ui::side_room(6.))).pt(noshape_ui::line_room(6.)).flex_none().child(crate::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(30.)).border_1().border_color(noshape_ui::role::border_control()).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::room(5.)))), cx)))
+            .child(div().px(px(noshape_ui::side_room(6.))).pt(noshape_ui::line_room(6.)).flex_none().child(crate::os_ui::search_field(&self.search, gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(30.)).when(noshape_ui::floating(), |d| d.flex().items_center()).border_1().border_color(noshape_ui::role::border_control()).rounded(px(noshape_ui::t().radius.control)).map(noshape_ui::input_box).child(Input::new(&self.search).appearance(false).text_size(noshape_ui::text_step(14.)).pl(noshape_ui::room(5.)))), cx)))
             .child(div().h(noshape_ui::spaced(6.)).flex_none())
             .child(list)
             .into_any_element()

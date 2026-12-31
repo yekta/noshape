@@ -5034,6 +5034,31 @@ fn in_the_new_look_a_text_height_is_not_cut(cx: &mut TestAppContext) {
     whole(cx, "Cell", height);
 }
 
+/// The value typed on a sketch's dimension stands in the middle of its box.
+#[gpui::test]
+fn in_the_new_look_a_sketch_dimensions_value_stands_in_the_middle_of_its_box(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_sketch_dimensions_value_stands_in_the_middle_of_its_box", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "sketch-dimension-middle");
+    real_sheet(cx, window, &editor);
+    cx.update_window(window, |_, w, cx| {
+        editor.update(cx, |e, cx| {
+            let mut placed = None;
+            e.edit_sheet("Dimension", cx, |s| {
+                let line = s.sketch.sketch.add_line(glam::DVec2::new(40.0, 40.0), glam::DVec2::new(80.0, 40.0));
+                placed = s.add_sketch_dimension(line.0, [60.0, 60.0]);
+            });
+            e.open_sketch_dim_box(placed.expect("a dimension"), w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let value = cx.update(|cx| editor.read(cx).sketch_dim_edit.as_ref().and_then(|edit| edit.input.read(cx).text_bounds())).expect("the value drawn");
+    let field = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("sketch-dim-box").expect("the box drawn");
+    assert_eq!(value.center().y, field.center().y, "{value:?} in {field:?}");
+}
+
 /// Weld symbol: the leader's arrow ends above the switches under it.
 #[gpui::test]
 fn in_the_new_look_the_weld_arrow_ends_above_its_switches(cx: &mut TestAppContext) {
