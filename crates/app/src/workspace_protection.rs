@@ -76,18 +76,26 @@ pub fn open_dialog(doc: Entity<DocModel>, branch: BranchId, window: &mut Window,
                         let blocked = !stale.is_empty();
                         let value = on.get();
                         noshape_app_core::ui_script::note_modal_field(|| serde_json::json!({ "label": "Enable workspace protection", "kind": "checkbox", "value": value }));
-                        // (The box is what a script clicks, as live's input: the row's middle can sit under a toast.)
-                        h_flex()
-                            .id("ws-protect")
-                            // A clicked checkbox takes the keyboard (live ver-protection-enable).
-                            .focusable()
-                            .when(blocked, |d| d.opacity(noshape_ui::greyed(0.5)))
-                            .h(noshape_ui::item_height(26.))
-                            .gap(noshape_ui::check_gap(6.))
-                            .cursor_pointer()
-                            .map(if blocked { noshape_ui::page_check_off } else { noshape_ui::page_check })
-                            .child(div().debug_selector(|| "ws-protect-box".into()).size(noshape_ui::text_width(13.)).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "checkbox:Enable workspace protection".into())).flex().items_center().justify_center().rounded(noshape_ui::corner(2.)).border_1().border_color(if on.get() { noshape_ui::role::border_tick() } else { noshape_ui::role::border_tick_off() }).bg(if on.get() { noshape_ui::role::border_tick() } else { noshape_ui::role::surface_panel() }).when(on.get(), |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::role::text_on_accent()))).map(|d| noshape_ui::check_frame(d, on.get())))
-                            .child(div().font_weight(noshape_ui::semibold()).child("Enable workspace protection"))
+                        // (The box, or the switch's name, is what a script clicks, as live's input: the row's middle can sit under a toast.)
+                        const NAME: &str = "Enable workspace protection";
+                        let row = if noshape_ui::switches() {
+                            let state = if blocked { noshape_ui::State::Disabled } else { noshape_ui::State::Idle };
+                            let name = noshape_app_core::ui_script::mark(div().debug_selector(|| "ws-protect-box".into()), || format!("checkbox:{NAME}")).child(NAME);
+                            noshape_ui::toggle("ws-protect", h_flex().child(name), value, false, state).debug_selector(|| "ws-protect".into()).focusable()
+                        } else {
+                            h_flex()
+                                .id("ws-protect")
+                                // A clicked checkbox takes the keyboard (live ver-protection-enable).
+                                .focusable()
+                                .when(blocked, |d| d.opacity(noshape_ui::greyed(0.5)))
+                                .h(noshape_ui::item_height(26.))
+                                .gap(noshape_ui::check_gap(6.))
+                                .cursor_pointer()
+                                .map(if blocked { noshape_ui::page_check_off } else { noshape_ui::page_check })
+                                .child(div().debug_selector(|| "ws-protect-box".into()).size(noshape_ui::text_width(13.)).flex_none().map(|d| noshape_app_core::ui_script::mark(d, || "checkbox:Enable workspace protection".into())).flex().items_center().justify_center().rounded(noshape_ui::corner(2.)).border_1().border_color(if on.get() { noshape_ui::role::border_tick() } else { noshape_ui::role::border_tick_off() }).bg(if on.get() { noshape_ui::role::border_tick() } else { noshape_ui::role::surface_panel() }).when(on.get(), |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::role::text_on_accent()))).map(|d| noshape_ui::check_frame(d, on.get())))
+                                .child(div().font_weight(noshape_ui::semibold()).child(NAME))
+                        };
+                        row
                             .on_click(move |_, window, _| {
                                 if blocked {
                                     return;

@@ -1189,7 +1189,7 @@ fn the_reference_manager_updates_all_or_a_picked_version(cx: &mut TestAppContext
     assert_eq!(shown(cx), (false, json!(["Newer versions available for 0 documents"]), false), "nothing left to update");
 }
 
-/// Import's tiles fill the row: from the check boxes' edge to where the buttons under them end.
+/// Import's tiles fill the row: from the switches' names' edge to where the buttons under them end.
 #[gpui::test]
 fn in_the_new_look_imports_tiles_end_with_its_buttons(cx: &mut TestAppContext) {
     if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_imports_tiles_end_with_its_buttons", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
@@ -1204,10 +1204,44 @@ fn in_the_new_look_imports_tiles_end_with_its_buttons(cx: &mut TestAppContext) {
     let mut vcx = VisualTestContext::from_window(d, cx);
     let mut at = |id: &'static str| vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
     let [first, last, check, cancel] = ["imp-single", "imp-flatten", "imp-yup", "modal-cancel"].map(&mut at);
-    assert_eq!((first.left(), last.right()), (check.left() + noshape_ui::text_inset(), cancel.right()));
+    assert_eq!((first.left(), last.right()), (check.left(), cancel.right()));
+    assert_eq!(check.right(), cancel.right(), "the switches' rows end there too");
     assert_eq!((first.size.width, first.size.height), (last.size.width, last.size.height));
     let note = at("imp-flatten-note");
     assert!(last.bottom() - note.bottom() >= px(noshape_ui::t().space.md), "the small text stands clear of its card: {note:?} {last:?}");
+}
+
+/// The settings of Import and Workspace protection are switches at the end of their rows, as in every other dialog.
+#[gpui::test]
+fn in_the_new_look_import_and_workspace_protection_have_switches(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_import_and_workspace_protection_have_switches", crate::theme::set_dark).is_some() || !noshape_ui::switches() {
+        return;
+    }
+    let (_, ws, [_, _, _, c]) = workspace(cx, "switch-dialogs");
+    let doc = cx.update(|cx| ws.read(cx).doc.clone());
+    let redraw = |vcx: &mut VisualTestContext| {
+        vcx.update(|window, cx| window.draw(cx).clear(cx));
+        vcx.run_until_parked();
+    };
+    let file = noshape_ui_test_support::test_dir("noshape-workspace-switch-dialogs").join("block.sldprt");
+    for (page, rows) in [(false, &["imp-app", "imp-dens", "imp-yup", "imp-comp", "imp-join"][..]), (true, &["imp-app", "imp-dens", "imp-yup", "imp-comp"])] {
+        let d = dialog_window(cx);
+        cx.update_window(d, |_, window, cx| match page {
+            true => crate::import_dialog::open_for_page(vec![file.clone()], Box::new(|_, _, _, _| {}), window, cx),
+            false => crate::import_dialog::open(doc.clone(), vec![file.clone()], Some(c), true, window, cx),
+        })
+        .unwrap();
+        draw(cx, d);
+        let mut vcx = VisualTestContext::from_window(d, cx);
+        for row in rows {
+            noshape_ui_test_support::assert_switch_ends_its_row(&mut vcx, row, redraw);
+        }
+    }
+    let d = dialog_window(cx);
+    let branch = doc.read_with(cx, |d, _| d.session.branch);
+    cx.update_window(d, |_, window, cx| crate::workspace_protection::open_dialog(doc.clone(), branch, window, cx)).unwrap();
+    draw(cx, d);
+    noshape_ui_test_support::assert_switch_ends_its_row(&mut VisualTestContext::from_window(d, cx), "ws-protect", redraw);
 }
 
 /// The line under what is newer is as wide as the tabs above it, and the first document stands clear of it.
