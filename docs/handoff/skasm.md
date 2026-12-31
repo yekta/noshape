@@ -1,12 +1,12 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 03:29
+## State 12-31 06:10
 
-On main for 0.4.125: the same value gives the same sketch every run; a slotted path's end (58ac6a2b36); the offset stack (a0a798b1ce); hole table rows (c81955d70b). Their tickets are ticked.
+On main for 0.4.125: the same value gives the same sketch every run; a slotted path's end (58ac6a2b36); the offset stack (a0a798b1ce); hole table rows (c81955d70b). For 0.4.126: the line2 stack landed 05:26 (9e568b7aba), its tickets are ticked.
 
-**1. agent/skasm-line2** (worktree skasm-arccol, 16 commits, tip 0205a44cf5 on c525fed950; main has no crates change since), first to land for 0.4.126. Sketch tests pass here (89 + 457). Running on ymini: skasm-tip2, the whole check and then 627 takes as `tip9`, to compare with the earlier `tip`. Land from a full tree.
-- **Takes with a held move and a release, and scripted double-clicks, don't compare between a player before and after it:** tell qa when it lands.
-- The four slot misses need no branch of their own: their code is in this stack or on main.
+**0. agent/skasm-slotgap** (8721e6e7f8 on v0.4.125, for the release only; main has line2's own rule): a chain of lines keeps its inner wall where the gap is narrower than the slot. The overlap rule of ad31e0fbc9 stays for two tangent arcs. Same shapes and constraints as 0.4.124 on 5973 of 6000 chains by chance, the other 27 are tangent two-arc chains. The scene tests wait for spark (gapscene.txt).
+- To check on main: the lead's rule for a slot is the outside plus every hole that is really left (the loop has one, the U with a 12 mm gap has none: a full plate; live's two loose arcs there are its failure). In live's two-arc recordings the middle is filled.
+- **Takes with a held move and a release, and scripted double-clicks, don't compare between a player before and after line2.**
 
 **2. agent/skasm-arctan** (worktree skasm-par, c28e8f9797, one commit on main, needs none of the others): qa's arccentre2 t2 s47. All tests pass; 79 takes: six more match than on main (arccentre, 2 and 4, both takes), none worse. Clippy's 4 errors in
 the new test are fixed; clippy and the sketch tests are green again (12-31 03:43). Lands after line2, so that line2's checks stay valid.
