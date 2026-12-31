@@ -982,9 +982,12 @@ impl PartStudioView {
             let typed = |unit: &str| data.dimension_exprs.get(&c.id.0).map(|e| onshape_dimension_expression(&e.text, unit));
             let length = typed(units.length.symbol());
             match &c.kind {
-                // A line's length typed negative flips the line and keeps its sign (live sketch-dim-typed-negative: -10).
-                K::Length { value, .. } if data.dimension_exprs.get(&c.id.0).is_some_and(|e| e.text.trim_start().starts_with('-')) => dimensions.push(("LINEAR".into(), -mm(*value), length)),
-                K::Length { value, .. } | K::Distance { value, .. } | K::HorizontalDistance { value, .. } | K::VerticalDistance { value, .. } => dimensions.push(("LINEAR".into(), mm(*value), length)),
+                // A value typed negative keeps its sign (live sketch-dim-typed-negative: -10), one its variable makes negative
+                // doesn't (live2 hm1230-sk-dimsignvar: 10).
+                K::Length { value, .. } | K::Distance { value, .. } | K::HorizontalDistance { value, .. } | K::VerticalDistance { value, .. } => {
+                    let negative = data.dimension_exprs.get(&c.id.0).is_some_and(|e| e.text.trim_start().starts_with('-'));
+                    dimensions.push(("LINEAR".into(), if negative { -mm(value.abs()) } else { mm(value.abs()) }, length));
+                }
                 K::Radius { value, .. } => dimensions.push(("RADIUS".into(), mm(*value), length)),
                 K::Diameter { value, .. } => dimensions.push(("DIAMETER".into(), mm(*value), length)),
                 K::Angle { value, .. } | K::ArcAngle { value, .. } => dimensions.push(("ANGLE".into(), (value.to_degrees() * 1e6).round() / 1e6, typed(units.angle.symbol()))),

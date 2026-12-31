@@ -206,10 +206,11 @@ pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
         };
         // Ellipse axes are typed as diameters but stored as radii.
         let scale = c.kind.display_scale();
-        // A line's negative length (live sketch-dim-typed-negative: "-10 mm") is the flipped line's length.
-        let line_length = matches!(c.kind, ConstraintKind::Length { curve, .. } if sk.kind(curve) == Some(noshape_sketch::EntityKind::Line));
+        // A line's negative length is the flipped line's (live sketch-dim-typed-negative: "-10 mm"), one between two Points
+        // the same distance (live2 hm1231-sk-dimsign-points: "-20 mm", no Point moves).
+        let sideless = sk.is_sideless_length(&c.kind);
         match ev.eval_text(&expr.text, dim) {
-            Ok(q) => set_value(&mut sk, id, if line_length { (q.value / scale).abs() } else { q.value / scale }),
+            Ok(q) => set_value(&mut sk, id, if sideless { (q.value / scale).abs() } else { q.value / scale }),
             Err(_) => unevaluated = true,
         }
     }
@@ -1252,6 +1253,33 @@ mod text_expression_tests {
         assert_eq!(solved.constraint(cid).unwrap().kind.value(), Some(0.01));
         let c = solved.curve(l).unwrap();
         assert!((c.length() - 0.01).abs() < 1e-9 && c.end_point().x < 0.0, "the flipped line stays, got {:?}", c.end_point());
+    }
+
+    #[test]
+    fn a_negative_distance_between_two_points_regenerates_without_moving_them() {
+        use crate::configuration::ConfigValues;
+        use crate::partstudio::PartStudio;
+        use crate::reference::{DatumPlane, Reference};
+        use crate::regen::{RegenOptions, Regenerator};
+        use crate::sketch_feature::SketchData;
+        let units = noshape_units::UnitPrefs::default();
+        let mut sk = noshape_sketch::Sketch::new();
+        let ends = [glam::DVec2::ZERO, glam::DVec2::new(0.016, -0.012)];
+        let [a, b] = ends.map(|p| sk.add_point(p));
+        let cid = sk.add_constraint(ConstraintKind::Distance { a, b, value: 0.02, mode: noshape_sketch::DistanceMode::Minimum }).unwrap();
+        let mut data = SketchData { sketch: sk, ..Default::default() };
+        data.dimension_exprs.insert(cid.0, noshape_units::ExprValue::new("-20 mm"));
+        let mut ps = PartStudio::new();
+        let mut f = ps.new_feature("sketch", &units).unwrap();
+        f.params.set("sketchPlane", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+        f.params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(data)));
+        ps.features.push(f);
+        let r = Regenerator::new().regenerate(&ps, &ConfigValues::default(), &units, &RegenOptions::default());
+        let solved = &r.context.sketches[0].sketch;
+        assert_eq!(solved.constraint(cid).unwrap().kind.value(), Some(0.02));
+        for (p, was) in [a, b].into_iter().zip(ends) {
+            assert!((solved.point(p).unwrap() - was).length() < 1e-9, "the Point stays, got {:?}", solved.point(p));
+        }
     }
 
     /// Live (qa4 DIM-UNSOLVED-GEOM): a dimension set against an Equal keeps
