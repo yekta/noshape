@@ -841,9 +841,9 @@ pub fn pane_name<E: Styled>(title: E) -> E {
     if floating() { page_title(title).justify_start().px(px(t().space.md)) } else { title }
 }
 
-/// [`pane_name`] of a pane whose content already starts `left` px from its edge.
+/// [`boxed_pane_name`] of a pane whose content already starts `left` px from its edge.
 pub fn pane_name_in<E: Styled>(title: E, left: f32) -> E {
-    if floating() { pane_name(title).pl(px(t().space.md - left)) } else { title }
+    if floating() { boxed_pane_name(title).pl(px(t().form.pad + t().form.text_inset - left)) } else { title }
 }
 
 /// [`pane_name`] of a pane whose rows start with a box at its side: further in than the box, as the rows' own names.

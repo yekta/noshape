@@ -1492,3 +1492,21 @@ fn a_short_name_and_an_empty_value_open_with_a_double_click(cx: &mut TestAppCont
         draw(cx, window);
     }
 }
+
+/// A right panel's name starts where the texts under it do, with and without something to list.
+#[gpui::test]
+fn a_right_panels_name_stands_over_its_texts(cx: &mut TestAppContext) {
+    if !in_theme("a_right_panels_name_stands_over_its_texts") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-panel-name");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_panel(crate::part_studio::config_panel::RightPanel::Inspection, w, cx))).unwrap();
+    for tolerances in [false, true] {
+        if tolerances {
+            view.update(cx, |v, cx| v.edit_shop_tolerances(cx));
+        }
+        draw(cx, window);
+        let mut at = |id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).left();
+        assert_eq!(at("right-panel-name"), at("insp-model"), "default tolerances: {tolerances}");
+    }
+}

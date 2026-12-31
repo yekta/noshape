@@ -1133,7 +1133,7 @@ impl AssemblyView {
                 .text_size(noshape_ui::text_step(13.33))
                 .font_weight(noshape_ui::medium())
                 .text_color(noshape_ui::role::accent_fill())
-                .map(noshape_ui::pane_name)
+                .map(noshape_ui::boxed_pane_name)
                 .child("Configurations")
                 .into_any_element()
         } else {
