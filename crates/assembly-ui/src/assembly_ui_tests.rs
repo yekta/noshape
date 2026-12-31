@@ -3270,6 +3270,10 @@ fn the_keys_of_an_assemblys_configuration_table(cx: &mut TestAppContext) {
 fn the_cells_of_an_assemblys_checkbox_table(cx: &mut TestAppContext) {
     use noshape_model::assembly::config::{param, ConfigTarget};
     use noshape_model::ParamValue;
+    const TEST: &str = "the_cells_of_an_assemblys_checkbox_table";
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
+        return;
+    }
     let path = pattern_document(cx, "cfg-checkbox-keys");
     let (window, view) = open_assembly_with_front(cx, &path);
     let input = cx
@@ -3318,6 +3322,20 @@ fn the_cells_of_an_assemblys_checkbox_table(cx: &mut TestAppContext) {
     assert_eq!(read(cx), "false box xx", "and again");
     click(cx, gpui_kit::point(name_right - px(30.), unticked.center().y));
     assert_eq!(read(cx), "false value xx", "a click on the state only selects it");
+    // Beside the box a click only selects its cell, also the second one (live hm1231-cfg-besidebox, -besidebox2).
+    for row in ["true", "false"] {
+        let (cell, tick) = (bounds(cx, format!("acv-cell-0-{row}")), bounds(cx, format!("acv-0-{row}")));
+        let beside = [tick.left() - px(6.), tick.right() + px(6.)].into_iter().filter(|x| *x > cell.left() && *x < cell.right());
+        let beside: Vec<_> = beside.map(|x| gpui_kit::point(x, cell.center().y)).collect();
+        assert!(!beside.is_empty(), "the cell is wider than its box");
+        for at in beside {
+            for _ in 0..2 {
+                click(cx, at);
+                assert_eq!(read(cx), format!("{row} box xx"), "a click beside the box of {row}");
+            }
+        }
+    }
+    click(cx, gpui_kit::point(name_right - px(30.), unticked.center().y));
 
     for (n, (key, cell)) in [
         ("7", "false value xx"),

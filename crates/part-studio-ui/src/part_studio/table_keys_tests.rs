@@ -213,6 +213,10 @@ fn arrows_and_tab_go_through_a_configuration_tables_cells(cx: &mut TestAppContex
 /// Live hm1231-ps-cfgkeys-check3: a Checkbox's own state is a stop too, and Tab goes from the last cell to the first.
 #[gpui::test]
 fn arrows_and_tab_go_through_a_checkbox_tables_cells(cx: &mut TestAppContext) {
+    const TEST: &str = "arrows_and_tab_go_through_a_checkbox_tables_cells";
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
+        return;
+    }
     let studio = studio_with_variables(cx, "checkbox-keys", &[("width", "30 mm")]);
     let (window, view) = studio.clone();
     let input = cx.update(|cx| {
@@ -272,5 +276,31 @@ fn arrows_and_tab_go_through_a_checkbox_tables_cells(cx: &mut TestAppContext) {
         ("tab", "true value", true),
     ] {
         walk(cx, &studio, &[(key, &format!("{cell} {}{}", if switched { other } else { was[0] }, was[1]))], read);
+    }
+    // A click beside the box only selects its cell, also the second one; on the box it switches as well (live
+    // hm1231-cfg-besidebox-ps, -ps2).
+    let now = |cx: &mut TestAppContext| cx.update_window(window, |_, window, cx| read(view.read(cx), window, cx)).unwrap();
+    let click = |cx: &mut TestAppContext, at| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Default::default());
+        draw(cx, window);
+    };
+    let ticks = now(cx).rsplit_once(' ').expect("a selected cell").1.to_string();
+    for row in ["false", "true"] {
+        let bounds = |name: String| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(Box::leak(name.clone().into_boxed_str())).unwrap_or_else(|| panic!("{name} is drawn"));
+        let (cell, tick) = (bounds(format!("cpv-cell-0-{row}")), bounds(format!("cpv-0-{row}")));
+        let beside = [tick.left() - px(6.), tick.right() + px(6.)].into_iter().filter(|x| *x > cell.left() && *x < cell.right());
+        let beside: Vec<_> = beside.map(|x| gpui_kit::point(x, cell.center().y)).collect();
+        assert!(!beside.is_empty(), "the cell is wider than its box");
+        for at in beside {
+            for _ in 0..2 {
+                click(cx, at);
+                assert_eq!(now(cx), format!("{row} on {ticks}"), "a click beside the box of {row}");
+            }
+        }
+        click(cx, tick.center());
+        let switched: String = ticks.chars().zip(["false", "true"]).map(|(t, r)| if r != row { t } else if t == 'x' { '-' } else { 'x' }).collect();
+        assert_eq!(now(cx), format!("{row} on {switched}"), "a click on the box of {row}");
+        click(cx, tick.center());
+        assert_eq!(now(cx), format!("{row} on {ticks}"), "and back");
     }
 }

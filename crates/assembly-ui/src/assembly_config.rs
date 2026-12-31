@@ -849,13 +849,17 @@ impl AssemblyView {
         let kk = key.to_string();
         let cell = format!("cv-{ci}-{key}");
         if let Some(ParamValue::Bool(b)) = val {
+            // A click selects the cell, on the box or beside it; the box switches as well (live hm1231-cfg-besidebox).
+            let own = format!("acv-cell-{ci}-{key}");
             return self
-                .cfg_cell_frame(&cell, div().flex_1().h_full().flex().items_center())
+                .cfg_cell_frame(&cell, div().flex_1().min_w_0().h_full().flex().items_center())
+                .id(SharedString::from(own.clone()))
+                .debug_selector(move || own)
                 .map(noshape_ui::column_mark)
-                .child(crate::ui::os_checkbox(SharedString::from(format!("acv-{ci}-{key}")), "", b).debug_selector(|| format!("acv-{ci}-{key}")).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.frame_cfg_cell(cell.clone(), window, cx)))
+                .child(crate::ui::os_checkbox(SharedString::from(format!("acv-{ci}-{key}")), "", b).debug_selector(|| format!("acv-{ci}-{key}")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     let kk = kk.clone();
                     this.edit(noshape_ops::config::EDIT_CONFIGURED_VALUE, cx, |a| noshape_ops::asm_config::set_cell(a, ci, &kk, ParamValue::Bool(!b)));
-                    this.frame_cfg_cell(cell.clone(), window, cx);
                 })))
                 .into_any_element();
         }

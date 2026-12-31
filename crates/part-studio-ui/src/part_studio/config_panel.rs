@@ -2226,14 +2226,24 @@ impl PartStudioView {
         }
         if let Some(ParamValue::Bool(b)) = val {
             // A suppression column is live's "Unsuppressed": ticked while the feature is on (config-suppression-list).
-            // Its click leaves the keyboard on the table (live cfg45-row-added: a focused div).
+            // A click selects the cell, on the box or beside it; the box switches as well (live hm1231-cfg-besidebox-ps).
             let shown = b != (c.param == noshape_model::configuration::SUPPRESSED_PARAM);
+            let cell = format!("cp-{ci}-{key}");
+            let own = format!("cpv-cell-{ci}-{key}");
             return div()
+                .id(SharedString::from(own.clone()))
+                .debug_selector(move || own)
                 .flex_1()
+                .min_w_0()
+                .h_full()
                 .flex()
+                .items_center()
                 .map(noshape_ui::column_mark)
-                .child(crate::ui::os_checkbox(SharedString::from(format!("cpv-{ci}-{key}")), "", shown).debug_selector(|| format!("cpv-{ci}-{key}")).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
-                    window.focus(&this.panel_row_focus, cx);
+                .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                    cx.stop_propagation();
+                    this.select_table_cell(cell.clone(), window, cx);
+                }))
+                .child(crate::ui::os_checkbox(SharedString::from(format!("cpv-{ci}-{key}")), "", shown).debug_selector(|| format!("cpv-{ci}-{key}")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     let kk = kk.clone();
                     this.edit_config(noshape_ops::config::EDIT_CONFIGURED_VALUE, cx, |ps| noshape_ops::config::set_configured_value(ps, ci, &kk, ParamValue::Bool(!b)));
                 })))

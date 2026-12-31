@@ -33,7 +33,6 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   user can meet (sheet metal and Move boundary limits, frame sizes, pattern mates), the rest from the sketch solver and file readers. The 150 most
   common ones are done on agent/design-errwords. Done when each message that can reach the screen has a row in own-<code>.tsv and a test reads
   the model crates' `err("…")` as it reads the UI crates' texts.
-- [ ] P3 **UI-AUDIT-ROLLBACK-DRAG-MISSES (psui)** (design 12-31; side: the script, not the app) tests/perf/ui-audit/audit-part-studio steps 63 and 65 drag the
 - [x] P3 **UI-AUDIT-ROLLBACK-DRAG-MISSES (psui)** (design 12-31; side: the script, not the app) tests/perf/ui-audit/audit-part-studio steps 63 and 65 drag the
   rollback bar while it is scrolled out of view: the press lands on nothing in both looks, so the two drags were never timed. By hand the bar works.
   Now the pointer goes to the bar first, which scrolls to it, the bar moves ten rows up and back to the end (Fillet 3, Chamfer 5: rows in view
@@ -1278,9 +1277,7 @@ Side: not looked at yet unless the row says so. The step and both values are the
 - [x] P3 **DRW-CHANGE-CONFIG-EMPTY-OK-UNDO (psui)** (side: ours; psui 12-31, hm1231-drw-cfgsame t1, -cfgsame2 t1) ✓ in Change
   configuration… with nothing changed made no undo step; live makes one for each ✓, for a view as for a custom table.
   The app's ✓ and the ops now do the same.
-- [ ] P3 **DRW-CONFIG-VIEW-CENTRE (psui)** (side: ours; psui 12-31, hm1231-drw-ood-othercfg2 t1 = t2, -cfgtwice t1) Out-of-date drawing, a Part Studio's Back view at 3:1, block 11 mm high in Small and 15 in Large, Change configuration…: live keeps the view's centre from Small to Large (160.3 mm up the sheet), moves it by 6 mm (166.3) from Large back to Small, and Update leaves it; ours keeps the model's place, so the centre moves by 6 mm at the first change (as recorded for views of an assembly in an up-to-date drawing, hm1228-drw-varviews). No rule known: three takes asked of live2 (REQUESTS 12-31 03:26). Not to be built before.
 - [x] (built, psui 12-31, branch psui-tablescroll) P1 **NARROW-TABLE-CELL-INTO-VIEW (psui)** (side: ours; live2 12-31, hm1231-ps-narrowvar t1, -narrowcfg t1, hm1231-asm-narrownp2 t1; P1 by the lead 12-31) In a
-- [ ] (built, psui 12-31, branch psui-tablescroll) P1 **NARROW-TABLE-CELL-INTO-VIEW (psui)** (side: ours; live2 12-31, hm1231-ps-narrowvar t1, -narrowcfg t1, hm1231-asm-narrownp2 t1; P1 by the lead 12-31) In a
   narrow right panel Classic cut off the last columns of the tables of named positions, configurations and variables, with no way to reach them, and the new look scrolled them with their Name. In live they scroll
   sideways with the Name column staying in place, and a cell that becomes selected comes into view: in the Variable table one that is wholly outside goes to the middle, in the others the whole cell goes beside
   the Name; a named position's Name takes its table back 44 px. Now so in both looks, in Part Studios and assemblies, and the table of another document's variables scrolls the same way (no take of that one).
@@ -14288,3 +14285,6 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
 - [x] P2 **ASM-CONFIG-BOX-NO-SPLITTER, ASM-CONFIG-BOX-GROWS (psui)** (live2 12-30, two takes alike; side: ours) An assembly's Configurations box grows with every input; live's stays 80 px high
   (title 35, one row, room), scrolls, and has the Part Studio box's row-resize splitter. Both boxes are `config_box.rs` now, one height at rest for both; tests
   `the_configurations_box_keeps_its_height_and_scrolls`, `the_configurations_box_stays_one_input_tall_with_two`.
+- [ ] (built, psui 12-31, branch psui-boxcell, its tests wait for a machine) P3 **CONFIG-BOX-CELL-CLICK (psui)** (live2 12-31: hm1231-cfg-besidebox, -besidebox2 in an assembly, hm1231-cfg-besidebox-ps, -ps2 in a Part Studio, all alike; side: ours) In a
+  configuration table a click beside a checkbox did nothing; live selects the cell and leaves the box, a second click changes nothing, and a click on the box selects and switches. Tests
+  `the_cells_of_an_assemblys_checkbox_table`, `arrows_and_tab_go_through_a_checkbox_tables_cells`, both looks. Left as it is: the part that switches is a little larger in ours than live's 14 x 14 px box.
