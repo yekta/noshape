@@ -2712,8 +2712,17 @@ fn a_closed_paths_radii_go_with_its_slots_width_variable() {
         let (a, b) = (path[i], path[(i + 1) % 4]);
         let (end, start) = (sk.endpoints(a).unwrap().1, sk.endpoints(b).unwrap().0);
         sk.add_constraint(noshape_sketch::ConstraintKind::Coincident { a: end, b: start }).unwrap();
-        sk.add_constraint(noshape_sketch::ConstraintKind::Tangent { a, b }).unwrap();
     }
+    // As the Line and 3 point arc tools draw it in live: no Tangent, the first arc's ends Vertical.
+    for line in [low, top] {
+        sk.add_constraint(noshape_sketch::ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+    }
+    for arc in [right, left] {
+        let (point, (a, b)) = (sk.entity(arc).unwrap().center().unwrap(), sk.endpoints(arc).unwrap());
+        sk.add_constraint(noshape_sketch::ConstraintKind::MidpointOf { point, a, b }).unwrap();
+    }
+    let (a, b) = sk.endpoints(right).unwrap();
+    sk.add_constraint(noshape_sketch::ConstraintKind::Vertical { a, b: Some(b) }).unwrap();
     let bar = sk.add_line(at(-100.0, 90.0), at(-60.0, 90.0));
     sk.add_constraint(noshape_sketch::ConstraintKind::Length { curve: bar, value: mm(40.0) }).unwrap();
     sk.slot_chains(&path, mm(20.0)).unwrap();
