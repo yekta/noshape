@@ -4,20 +4,16 @@ Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
 ## 0. Now (before anything below)
-What the lead wants from me: the tolerance editor's pictures in light and dark, checked at 200 % (one with an empty class and Save greyed, one with rules
-filled in), never of a build that fails its tests; and any fault only the New look has. The rest goes here.
-- **Tolerance editor** (DEFAULT-TOLERANCES-TABS-EMPTY, P3): worktree design-dialogs, branch agent/design-dtoltabs, fourteen commits on 42ddfa4b, head
-  718530b07f, not landed. Green on ymini2 (one/dtolj.log, 00:24): clippy of seven crates; ui 82, theme 25, release-ui 21, part-studio-ui's 15.
-  The last commit: beside a wide right panel the editor was squeezed and its crosses lay under the panel (also on main): it keeps its width and stands
-  over both; a range's cross in line with its type's; Add Items to Release: the list is 500 wide (was 400) with even tabs.
-  Waits on spark: one/dts/dts2.sh (app built from ~/agents/design-rows/src-dts, output ~/tmp/design/dts2.out, pictures in dts/shots2; also Where used,
-  View properties, Mass properties' Face tab, the camera menu, Release's Configuration and Revision history, Publish FeatureScript, Export Drawing).
-  Then: failed steps first (shots2/out-<theme>-<scene>), look at 200 %, send the lead dt-new (empty class, Save greyed) and dt-full (rules) in light and
-  dark, land, tick DEFAULT-TOLERANCES-TABS-EMPTY and ASM-ADD-INPUT-ARROW-NO-NAME, thank live2.
-  Read against live2's facts (behaviours.md "Other documents"): both tabs list Variable Studios, another document's only those of its latest version; same.
-  One gap, written, not committed: the field now names the version of another document's studio ("Shop rules V1"), as does op part_default_tolerances
-  (`version`); test the_default_tolerances_picker_opens_where_its_studio_is. dtolm green (02:14: clippy, 19 tests). dtolo (one/dtolo.log, after dtoln) writes
-  ymini2:~/noshape-host/agents/design-dialogs/AGENT_API.new.md: copy it to docs/AGENT_API.md, commit.
+What the lead wants from me: any fault that only the New look has; everything else goes here.
+- **Default tolerances** (31 Dec 04:28): pictures checked at 200 % and accepted by the lead. Branch agent/design-dtoltabs (worktree design-dialogs), head
+  9e5074ed13, 18 commits, being landed (one/land-dialogs.log; check that the queued sha is 9e5074ed13). When landed: tick DEFAULT-TOLERANCES-TABS-EMPTY,
+  ASM-ADD-INPUT-ARROW-NO-NAME, NEW-DEFAULT-QA-TWO-LINES, close the two lines in qa's list, thank live2.
+  HOLE-TABLE-PRECISION-GERMAN's fix is in it (dtolr green); the ticket stays open until the pictures in German and French are looked at.
+- **Five small New look fixes** (two from the lead, three of mine): worktree and branch design-fivefix, head bf0cafc8c5, on top of 9e5074ed13, a commit and
+  a test each: a right panel's name over its texts; the tolerance editor's Preview heading in line; Where used's "Results:"; Publish dialog's texts;
+  View properties' Reference badge. Tests: unit design-sfb on ymini2, one/sfb.log. Green and design-dialogs landed: rebase, land.
+  Pictures: one/five/five.sh is on spark (~/tmp/design/five, source ~/agents/design-rows/src-five, not queued yet): queue it when sfb is green
+  (`nohup ~/bin/slot bash five.sh > ../five.out`), pid to the lead; hole table in English, German, French and the five places, light and dark.
 - **Feature Studio search tests** landed (805e3e197c); worktrees design-fst and design-gap are gone.
 - **qa's New-look-only list** (/root/qa-scratch/newlook/whole/maine6575cd4b-light/results.txt, 36 lines): 34 settled, 2 open.
   Fixed on main since: ver-merge-version, doc-copy-version, ver-open-version-tab-missing, ver-view-version-properties (5e49f679bd), ver-filter-reset
@@ -25,8 +21,8 @@ filled in), never of a build that fails its tests; and any fault only the New lo
   pointer, or the look on purpose.
   Open: mass-properties-face-tab (test a_mass_tab_click_enables_ok_till_the_next_pick now in every look; probably fixed by 09ee3bf216) and
   asm-hover-hidden-instance-row (new test a_row_hidden_through_its_menu_shows_its_tip_again). Committed (56ef27187a, 91ffe853c6); both green in
-  Classic, light and dark (dtoln, 02:39). Land after dts2's pictures, then close both lines in qa's list. With them: b8ebc47529 (the default tolerances field names
-  another document's version, DEFAULT-TOLERANCES-TABS-EMPTY complete, dtolo green) and, uncommitted, HOLE-TABLE-PRECISION-GERMAN (test queued: one/dtolp.log, ymini2).
+  Classic, light and dark (dtoln, 02:39). In design-dialogs' landing. With them: b8ebc47529 (the default tolerances field names
+  another document's version, DEFAULT-TOLERANCES-TABS-EMPTY complete, dtolo green) and, HOLE-TABLE-PRECISION-GERMAN.
 - **qa's four new differences of 30 Dec 23:37**: none is a fault to fix.
   overlap-two-parts-menu-rows and appearance-two-parts-blue s3: New's menu rows are higher, so the menu is pushed over the pointer and lights that row, live's
   rule (os_menu.rs `hover_at`). appearance-two-parts-blue s4-5: Edit appearance shows the theme's own part colour, on purpose (look, 815ff886e4).
@@ -39,11 +35,12 @@ filled in), never of a build that fails its tests; and any fault only the New lo
   DESIGN.md's Bridge line. 046f8d6045: a wrong colour in a user's theme is reported once. 1baeafa7aa (app-core) and f4a0bd355d (part-studio-ui): the last
   typed-in looks are tokens (`[analysis]`, `view3d.axis.x-letter`...), with the values `[bridge-hex]` gave them in each theme; the guard has no allowance left.
   e85169ef1d: Dihedral's cross at full strength in New.
-  dbra: clippy of 14 crates and the small crates' tests green. dbrb 03:12: all green but 4 take_player tests, whose recordings a sparse worktree lacks. dbrc (one/dbrc.log)
+  dbra: clippy of 14 crates and the small crates' tests green. dbrb 03:12: all green but 4 take_player tests, whose recordings a sparse worktree lacks. dbrc built stale sources; dbrd (one/dbrd.log, ymini)
   runs next (the same 4 will fail): theme with UPDATE_DOCS (copy ymini:~/noshape-host/agents/design-roles/THEMES.new.md to docs/THEMES.md, commit), clippy, app-core, part-studio-ui.
   br2 on spark (pid 3448199, br2.out): 30 scenes before and after (six of them the analysis tools), compared by same.py; then New at 100 %,
-  125 % and 1280 x 720, then 11 print, file and Compare scenes. It takes the branch's head (src-br2) once spark ~/tmp/design/brp/after2.sums exists: when dbrc is
+  125 % and 1280 x 720, then 11 print, file and Compare scenes. It takes the branch's head (src-br2) once spark ~/tmp/design/brp/after2.sums exists: when dbrd is
   green, `mv after2.sums.wait after2.sums` there; else it takes 84d1f38a20. Only Dihedral's cross may differ, in light and dark.
+  look's unlanded stack changes viewport.rs and analysis_tools.rs too: look rebases on ours and keeps our lines.
 - **Step list's other lines**: 12 (Classic's own numbers) moved to "after the switch" (lead, 31 Dec): Classic stays until the user or the lead says otherwise; 13 = base41; 14 = aud40.
 - **Two spark tickets wait** (pids told to the lead): base41 (1451943: all UI tests with New as the default, then pics38's and scenes50's screens;
   base41.out, main-pics.log, pictures in nib/shots-main; builds in ~/agents/design-next/src, nothing else may sync there) and aud40 (1452013: New
