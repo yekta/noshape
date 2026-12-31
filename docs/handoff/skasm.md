@@ -17,7 +17,7 @@ On main for 0.4.126: line2 (9e568b7aba, 05:26) and the slot cure (855771c87f, 07
 
 Logs: /root/tmp/skasm/NAME.txt, last line "RC n" (0 also when tests fail: read the results). Units skasm-NAME.
 
-**5. Two small fixes on top of skasm-loop, each in its own worktree, both checked on ymini after ops3:** agent/skasm-sign (a distance typed negative shows its minus; sign.txt, takes "sign1"; not committed yet) and agent/skasm-slotpx (the pick at a slotted path's end measured from the pixel's middle; slotpx.txt, takes "px1"; not committed yet). Commit when green, land after the stack. SKETCH-BEHINDDRAG-END is live's own take: nothing to fix.
+**5. Two small fixes on top of skasm-loop, each in its own worktree, both checked on ymini after ops3:** agent/skasm-sign (a distance typed negative shows its minus; sign.txt, takes "sign1"; not committed yet) and agent/skasm-slotpx (the pick at a slotted path's end measured from the pixel's middle, and a line crossed by a tool's first move wakes nothing unless the pointer stood on it; slotpx.txt, takes "px1"; not committed yet). Commit when green, land after the stack. SKETCH-BEHINDDRAG-END is live's own take: nothing to fix.
 
 **After the release:** a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
 
@@ -36,6 +36,11 @@ Logs: /root/tmp/skasm/NAME.txt, last line "RC n" (0 also when tests fail: read t
 - sk39-polygon-count-*: a polygon's count changed on its label moves live's centre by 0.131 mm (44 to 6) and 0.037 (44 to 8), the corner radius kept; ours keeps the centre. Rule not found, not fitted.
 - om400-circle-on-line: live makes no circle with its centre on a line's midpoint (one take): its own failure. te150g-p2 s21: a line started 6 px from the Origin, level with it, is VERTICAL with it in live, HORIZONTAL here (one take).
 - rim590, sk36, sketch-fully-defined and other old takes probably differ only in when the recorder read the state (a guess): br2 decides.
+
+- 12-31, from the stack's 1103 takes. THREE-LINES-PARALLEL (parked): hm1226-par3g-*, hm1225-par3-free, -picks; in par3g vc2, vd, ve VERTICAL on two ends or on an end and the Origin says the same.
+- Live's own, its takes differ or it failed: ibjoin-3 t3 s163, sktools-fillet s286 to s292 (a second arc on the first), chainarc t3, feel-tilted s97, dim-behindvar t2 s51, behinddrag t1 s149 to s153. Recorder too early: arcrim s34.
+- One take only, no rule: slotends4 s21 and slotstays s63 (an arc 0.5 px off a half circle), sk-diarefuse s105 (another item picked 7.7 px beside a circle's centre), spline-chord s278, tc586 s77, te151-split-arc-plain s21, tilerows t2 s271 (0.04 mm), tie-perpon s53 (which line turns), ofsb-farlast t1 s46.
+- Not analysed: arcsgap2 s189, arcsgap s299, lineorder-g s59, slowcreep t1 s94 and t2 s211, slotends s70, slotends2 s53, slotdrag s124, bk471-* s30, chmerge-c s29. The ofs* ones are core's.
 
 ## Settled, don't go through it again
 - ASM-MATE-DRAG-433, Cylindrical: psui's (psui-cyl). rev-* and slider-* are fine. ue470-depth-25 s153: psui's.
