@@ -54,6 +54,19 @@ struct Piece {
     shape: Shape,
 }
 
+/// A line and the arc it runs on into: an original or one of its copies.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+struct Run {
+    line: EntityId,
+    arc: EntityId,
+}
+
+/// The run whose arc has a size, and those with a point on the Origin.
+struct RunTies {
+    sized: Option<usize>,
+    held: Vec<usize>,
+}
+
 impl Sketch {
     /// The sketch with an open chain on its offset's new distance; none for a chain live hasn't shown.
     pub(crate) fn open_offset_placed(&self, cid: ConstraintId) -> Option<Sketch> {
@@ -105,6 +118,128 @@ impl Sketch {
             return None;
         }
         self.with_open_chain(&pieces, &shapes, want, line.unwrap_or(DVec2::ZERO))
+    }
+
+    /// A line and an arc on from it, offset once or more, one of the arcs sized or the line on the Origin: the new distance
+    /// parts the runs in two. The side that isn't held moves, else the one with fewer runs, else the original's. The shared
+    /// centre goes along with the sized arc, or with the original (live2 hm1231-sk-twice-free, -radius, -copyrad, -one,
+    /// -onesh, -oneorg, -org; hm1228-sk-ofstwice s117).
+    pub(crate) fn linked_offsets_placed(&self, cid: ConstraintId) -> Option<Sketch> {
+        let c = self.constraint(cid)?;
+        let ConstraintKind::Distance { a, value, .. } = c.kind else { return None };
+        let links = self.linked_offsets(cid)?;
+        let (_, source, copy) = *links.iter().find(|l| l.0 == cid)?;
+        let side_of = |start: Run| {
+            let mut side = vec![start];
+            let mut next = 0;
+            while let Some(run) = side.get(next).copied() {
+                for (from, to) in links.iter().filter(|l| l.0 != cid).flat_map(|l| [(l.1, l.2), (l.2, l.1)]) {
+                    if from == run && !side.contains(&to) {
+                        side.push(to);
+                    }
+                }
+                next += 1;
+            }
+            side
+        };
+        let mut runs = side_of(source);
+        let with_source = runs.len();
+        if a != source.line || runs.contains(&copy) {
+            return None;
+        }
+        runs.extend(side_of(copy));
+        let ties = self.run_ties(&runs, &links)?;
+        let original = runs.iter().position(|r| links.iter().all(|l| l.2 != *r))?;
+        let keeper = ties.sized.unwrap_or(original);
+        let held = |side: std::ops::Range<usize>| ties.held.iter().any(|h| side.contains(h));
+        let source_moves = match (held(0..with_source), held(with_source..runs.len())) {
+            (true, true) => return None,
+            (true, false) => false,
+            (false, true) => true,
+            (false, false) => 2 * with_source < runs.len() || (2 * with_source == runs.len() && original < with_source),
+        };
+        let moves = |k: usize| (k < with_source) == source_moves;
+
+        let (from, to) = self.line_pts(source.line)?;
+        let left = (to - from).try_normalize()?.perp();
+        let now = left.dot(self.line_pts(copy.line)?.0 - from);
+        let want = c.hints.sign * value;
+        if now * want <= 0.0 || now.abs() < NEAR || want.abs() < NEAR {
+            return None;
+        }
+        let by = left * if source_moves { now - want } else { want - now };
+        let shift = |k: usize| if moves(k) { by } else { DVec2::ZERO };
+
+        let mut placed: Vec<(EntityId, DVec2)> = Vec::new();
+        for (k, run) in runs.iter().enumerate() {
+            let Geometry::Arc { center: point, .. } = self.entity(run.arc)?.geometry else { return None };
+            let (center, radius) = (self.point(point)?, self.radius_of(run.arc)?);
+            let (start, end) = self.endpoints(run.line)?;
+            let off = (center - self.point(start)?).dot(left);
+            let new_off = off + (shift(keeper) - shift(k)).dot(left);
+            if (off.abs() - radius).abs() > NEAR || off * new_off <= 0.0 || new_off.abs() < NEAR {
+                return None;
+            }
+            for p in [start, end] {
+                placed.push((p, self.point(p)? + shift(k)));
+            }
+            let to = center + shift(keeper);
+            placed.push((point, to));
+            let (start, end) = self.endpoints(run.arc)?;
+            for p in [start, end] {
+                placed.push((p, to + (self.point(p)? - center) * (new_off / off)));
+            }
+        }
+        self.clone().solved_at(&placed, true).map(|(sk, _)| sk)
+    }
+
+    /// The offsets tied to this one through their runs, each with its original and its copy.
+    fn linked_offsets(&self, cid: ConstraintId) -> Option<Vec<(ConstraintId, Run, Run)>> {
+        let mut rest: Vec<(ConstraintId, Run, Run)> = self
+            .constraints()
+            .filter(|k| k.driving)
+            .filter_map(|k| {
+                let ConstraintKind::Distance { a, b, mode: DistanceMode::Minimum, .. } = k.kind else { return None };
+                let pieces = self.open_pieces(a, b)?;
+                let [p, q] = &pieces[..] else { return None };
+                let (line, arc) = match (p.shape, q.shape) {
+                    (Shape::Line { .. }, Shape::Arc { .. }) => (p, q),
+                    (Shape::Arc { .. }, Shape::Line { .. }) => (q, p),
+                    _ => return None,
+                };
+                Some((k.id, Run { line: line.source, arc: arc.source }, Run { line: line.copy, arc: arc.copy }))
+            })
+            .collect();
+        let mut linked = vec![rest.remove(rest.iter().position(|l| l.0 == cid)?)];
+        while let Some(i) = rest.iter().position(|l| linked.iter().any(|m| [m.1, m.2].contains(&l.1) || [m.1, m.2].contains(&l.2))) {
+            linked.push(rest.remove(i));
+        }
+        Some(linked)
+    }
+
+    /// What else ties the runs; none for a tie live hasn't shown.
+    fn run_ties(&self, runs: &[Run], links: &[(ConstraintId, Run, Run)]) -> Option<RunTies> {
+        let curves: Vec<[EntityId; 2]> = runs.iter().map(|r| [r.line, r.arc]).collect();
+        let points = |k: usize| curves[k].iter().filter_map(|id| self.entity(*id)).flat_map(|e| e.point_refs()).chain(curves[k]).collect::<HashSet<_>>();
+        let own: Vec<HashSet<EntityId>> = (0..runs.len()).map(points).collect();
+        let run_of = |e: &EntityId| own.iter().position(|o| o.contains(e));
+        let outside = |e: &EntityId| self.entity(*e).is_none_or(|e| e.external);
+        if own.iter().flatten().any(outside) || self.entities().any(|e| !curves.iter().flatten().any(|c| *c == e.id) && e.point_refs().iter().any(|p| run_of(p).is_some())) {
+            return None;
+        }
+        let mut ties = RunTies { sized: None, held: Vec::new() };
+        for k in self.constraints().filter(|k| k.driving && links.iter().all(|l| l.0 != k.id)) {
+            let tied = k.kind.entities();
+            let Some(run) = tied.iter().find_map(run_of) else { continue };
+            match k.kind {
+                ConstraintKind::Radius { .. } | ConstraintKind::Diameter { .. } if ties.sized.is_none() => ties.sized = Some(run),
+                ConstraintKind::Coincident { .. } if tied.iter().any(outside) => ties.held.push(run),
+                ConstraintKind::Fix { .. } => return None,
+                _ if k.kind.is_dimension() || tied.iter().any(|e| run_of(e).is_none()) => return None,
+                _ => {}
+            }
+        }
+        Some(ties)
     }
 
     pub(crate) fn is_open_chain(&self, (a, b): (EntityId, EntityId)) -> bool {
