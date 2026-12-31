@@ -316,6 +316,14 @@ impl DrawingEditor {
     }
 }
 
+/// Which commits of an edit Undo steps over.
+pub(crate) enum UndoStep {
+    IfChanged,
+    EvenUnchanged,
+    /// A change still open for what the new geometry adds (DocModel::edit_tab_deferred).
+    Open,
+}
+
 /// A finished computation of a sheet's views: the keys it was asked for and what it made.
 struct Computed {
     asked: Vec<u64>,
@@ -1153,11 +1161,11 @@ impl DrawingEditor {
 
     /// Commit a new drawing state as one undoable change.
     pub fn commit(&mut self, description: &str, new: Drawing, cx: &mut Context<Self>) {
-        self.commit_as(description, new, false, cx);
+        self.commit_as(description, new, UndoStep::IfChanged, cx);
     }
 
-    /// [`Self::commit`]; `open`: the undo step stays open for what the new geometry adds (DocModel::edit_tab_deferred).
-    pub(crate) fn commit_as(&mut self, description: &str, mut new: Drawing, open: bool, cx: &mut Context<Self>) {
+    /// [`Self::commit`] with the undo step `step`.
+    pub(crate) fn commit_as(&mut self, description: &str, mut new: Drawing, step: UndoStep, cx: &mut Context<Self>) {
         // The sheet on screen goes with the change (undo returns to it).
         new.active_sheet = self.sheet;
         // A sheet that has had a view keeps showing its scale (qa5 D14).
@@ -1196,7 +1204,11 @@ impl DrawingEditor {
                     *dr = new;
                 }
             };
-            if open { d.edit_tab_deferred(tab, description, cx, set) } else { d.edit_tab(tab, description, cx, set) }
+            match step {
+                UndoStep::IfChanged => d.edit_tab(tab, description, cx, set),
+                UndoStep::EvenUnchanged => d.edit_tab_step(tab, description, cx, set),
+                UndoStep::Open => d.edit_tab_deferred(tab, description, cx, set),
+            }
         });
         // (A version is view only: the document refuses, and the sheet stays as it is.)
         if taken.is_some() {

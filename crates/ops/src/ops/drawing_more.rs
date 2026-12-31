@@ -8,8 +8,8 @@
 //! model's clipboard.
 
 use noshape_model::prelude::*;
-use super::drawing::{commit, drawing_field, part_arg, point, point_value, reply, sheet_field, source_tab};
-use super::drawing_tools::{CORNERS, Target, done, enum_arg, pt_arg, target, view_arg};
+use super::drawing::{commit, commit_as, drawing_field, part_arg, point, point_value, reply, sheet_field, source_tab};
+use super::drawing_tools::{CORNERS, Target, done, done_as, enum_arg, pt_arg, target, view_arg};
 use super::{doc_field, s};
 use crate::error::OpError;
 use crate::registry::{Args, Op, OpOutput, opt, req};
@@ -277,7 +277,7 @@ fn table_properties(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             "Table fixed corner"
         }
     };
-    done(od, t, description, "table", id)
+    done_as(od, t, description, a.get("configuration").is_some(), "table", id)
 }
 
 /// `configuration` {input id or name: value} over `values` (a list input takes its option's id or name), as
@@ -430,7 +430,7 @@ fn change_configuration(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let sources = crate::drawing::shown_sources(&od.session, &t.d).0;
     held.settle(&mut t.d, &sources);
     let tab = t.tab;
-    commit(od, tab, sheet, t.d, "Change configuration")?;
+    commit_as(od, tab, sheet, t.d, "Change configuration", true)?;
     Ok(reply(od, tab, sheet, false)?.into())
 }
 

@@ -5,7 +5,7 @@
 //! given (sheet mm) and commits with the editor's edit text.
 
 use super::{doc_field, s};
-use super::drawing::{commit, drawing_field, drawing_tab, point, point_value, reply, sheet_field, sheet_index};
+use super::drawing::{commit, commit_as, drawing_field, drawing_tab, point, point_value, reply, sheet_field, sheet_index};
 use crate::drawing::{self as dr, SheetModel};
 use crate::error::OpError;
 use crate::registry::{Args, Op, OpOutput, opt, req};
@@ -984,8 +984,14 @@ pub(super) fn enum_arg<T: Copy>(a: &Args, name: &str, options: &[(&str, T)], def
 
 /// Commit, then reply with the sheet and the new item's id under `key`.
 pub(super) fn done(od: &mut OpenDoc, t: Target, description: &str, key: &str, id: u64) -> Result<OpOutput, OpError> {
-    commit(od, t.tab, t.sheet, t.d, description)?;
-    let mut out = reply(od, t.tab, t.sheet, false)?;
+    done_as(od, t, description, false, key, id)
+}
+
+/// [`done`]; `step`: an undo step even when nothing changed.
+pub(super) fn done_as(od: &mut OpenDoc, t: Target, description: &str, step: bool, key: &str, id: u64) -> Result<OpOutput, OpError> {
+    let (tab, sheet) = (t.tab, t.sheet);
+    commit_as(od, tab, sheet, t.d, description, step)?;
+    let mut out = reply(od, tab, sheet, false)?;
     out[key] = json!(id);
     // A table placed (partly) off the sheet: say so, with its anchor corner.
     if key == "table"
@@ -2791,7 +2797,7 @@ fn custom_table(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
             (id, "Custom table")
         }
     };
-    done(od, t, description, "table", id)
+    done_as(od, t, description, a.get("configuration").is_some(), "table", id)
 }
 
 /// The Part Studio a view shows.

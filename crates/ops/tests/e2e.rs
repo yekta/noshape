@@ -6813,11 +6813,30 @@ fn a_custom_tables_configuration_changed_on_an_out_of_date_drawing_is_as_of_its_
     assert_eq!(shown(&mut ctx), is("H20", 20.0, true), "undone");
     call(&mut ctx, "history_redo", json!({}));
     assert_eq!(shown(&mut ctx), is("H30", 20.0, true), "redone");
+    change(&mut ctx, "Large");
+    call(&mut ctx, "history_undo", json!({}));
+    assert_eq!(shown(&mut ctx), is("H30", 20.0, true), "Large twice, one undone");
     call(&mut ctx, "config_add_option", json!({ "tab": studio, "input": "Size", "name": "Huge" }));
     let e = try_call(&mut ctx, "drawing_custom_table", json!({ "drawing": tab, "id": id, "configuration": { "Size": "Huge" } })).expect_err("Huge");
     assert!(e.message.contains("one of Default, Large"), "{}", e.to_json());
     call(&mut ctx, "drawing_update", json!({ "drawing": tab }));
     assert_eq!(shown(&mut ctx), is("H50", 40.0, false));
+    // Live hm1231-drw-cfgsame: the configuration it already has is an undo step too, for a table and a view.
+    change(&mut ctx, "Default");
+    change(&mut ctx, "Large");
+    change(&mut ctx, "Large");
+    call(&mut ctx, "history_undo", json!({}));
+    assert_eq!(shown(&mut ctx), is("H50", 40.0, false), "the empty change undone");
+    call(&mut ctx, "history_undo", json!({}));
+    assert_eq!(shown(&mut ctx), is("H40", 40.0, false), "Large undone");
+    let view = call(&mut ctx, "drawing_get", json!({ "drawing": tab, "edges": false }))["views"][0]["id"].clone();
+    for _ in 0..2 {
+        call(&mut ctx, "drawing_change_configuration", json!({ "drawing": tab, "view": view, "configuration": { "Size": "Large" } }));
+    }
+    call(&mut ctx, "history_undo", json!({}));
+    assert_eq!(shown(&mut ctx), is("H40", 50.0, false), "the view's empty change undone");
+    call(&mut ctx, "history_undo", json!({}));
+    assert_eq!(shown(&mut ctx), is("H40", 40.0, false), "the view's Large undone");
 }
 
 /// An out-of-date drawing exports what its sheet shows, as the app's Export does.

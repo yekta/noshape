@@ -751,6 +751,16 @@ fn a_configuration_changed_while_out_of_date_is_as_of_the_last_update(cx: &mut T
     cx.update(|cx| doc.update(cx, |d, cx| d.redo(cx)));
     geometry_in(cx, window, &editor);
     assert_eq!(shown(cx, &editor), (of(15.0, 10.0), true), "Redo");
+    // The same once more is a step of its own.
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_view_change_config(lone, w, cx))).unwrap();
+    draw(cx, window);
+    press(cx, window, "change-config-ok");
+    for (undo, lone_is) in [(true, 15.0), (true, 10.0), (false, 15.0), (false, 15.0)] {
+        geometry_in(cx, window, &editor);
+        cx.update(|cx| doc.update(cx, |d, cx| if undo { d.undo(cx) } else { d.redo(cx) }));
+        geometry_in(cx, window, &editor);
+        assert_eq!(shown(cx, &editor), (of(lone_is, 10.0), true), "Large twice, undo {undo}");
+    }
     noshape_ops::drawing::drop_cached_views();
     let path = cx.update(|cx| doc.read(cx).session.path.clone());
     let (again_window, again) = open_drawing(cx, &path);
@@ -856,12 +866,71 @@ fn a_custom_tables_configuration_changed_while_out_of_date_is_as_of_the_last_upd
     assert_eq!(reads(cx, window, &editor, "H10"), is("H10", true), "one Undo");
     cx.update(|cx| doc.update(cx, |d, cx| d.redo(cx)));
     assert_eq!(reads(cx, window, &editor, "H15"), is("H15", true), "Redo");
+    // The same once more is a step of its own.
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_table_change_config(table, w, cx))).unwrap();
+    draw(cx, window);
+    press(cx, window, "change-config-ok");
+    for (undo, cell) in [(true, "H15"), (true, "H10"), (false, "H15"), (false, "H15")] {
+        geometry_in(cx, window, &editor);
+        cx.update(|cx| doc.update(cx, |d, cx| if undo { d.undo(cx) } else { d.redo(cx) }));
+        assert_eq!(reads(cx, window, &editor, cell), is(cell, true), "Large twice, undo {undo}");
+    }
     noshape_ops::drawing::drop_cached_views();
     let path = cx.update(|cx| doc.read(cx).session.path.clone());
     let (again_window, again) = open_drawing(cx, &path);
     assert_eq!(reads(cx, again_window, &again, "H15"), is("H15", true), "opened again");
     cx.update(|cx| editor.update(cx, |e, cx| e.update_drawing(cx)));
     assert_eq!(reads(cx, window, &editor, "H35"), is("H35", false), "updated");
+}
+
+/// Live hm1231-drw-cfgsame, -cfgsame2: each ✓ in Change configuration… is an undo step, also with nothing changed, for a
+/// view and for a custom table; for a view also while the first change's geometry is still being made.
+#[gpui::test]
+fn each_change_configuration_is_an_undo_step_even_with_nothing_changed(cx: &mut TestAppContext) {
+    let (window, editor) = heights_table(cx, "config-same");
+    cx.update(|cx| editor.update(cx, |e, cx| e.update_drawing(cx)));
+    geometry_in(cx, window, &editor);
+    let doc = cx.update(|cx| editor.read(cx).doc.clone());
+    let (view, table) = cx.update(|cx| {
+        let s = editor.read(cx).current_sheet();
+        (s.views.iter().find(|v| matches!(v.kind, noshape_model::drawing::ViewKind::Base { .. })).expect("a base view").id, s.tables[0].id)
+    });
+    for (of_table, wait) in [(true, true), (false, true), (false, false)] {
+        let case = format!("table {of_table}, waited {wait}");
+        let accept = |cx: &mut TestAppContext, large: bool| {
+            cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| if of_table { e.open_table_change_config(table, w, cx) } else { e.open_view_change_config(view, w, cx) })).unwrap();
+            draw(cx, window);
+            if large {
+                pick_with_huge(cx, window, "Large", false);
+            }
+            press(cx, window, "change-config-ok");
+            if wait {
+                geometry_in(cx, window, &editor);
+            }
+        };
+        // The height of what was changed, once its geometry is in; a table's is waited for.
+        let height = |cx: &mut TestAppContext, want: f64| {
+            geometry_in(cx, window, &editor);
+            if of_table {
+                return height_read(cx, window, &editor, &format!("H{want}"));
+            }
+            cx.update(|cx| {
+                let e = editor.read(cx);
+                let source = noshape_model::drawing::views::view_source(e.current_sheet(), view);
+                let extent = source.and_then(|(k, _)| noshape_model::drawing::views::front_extent(&e.sources, &k, None));
+                extent.map(|s| format!("H{}", s[1].round())).unwrap_or_default()
+            })
+        };
+        assert_eq!(height(cx, 10.0), "H10", "{case}");
+        accept(cx, true);
+        accept(cx, false);
+        accept(cx, false);
+        assert_eq!(height(cx, 15.0), "H15", "{case}");
+        for (undo, want) in [(true, 15.0), (true, 15.0), (true, 10.0), (false, 15.0), (false, 15.0), (false, 15.0), (true, 15.0), (true, 15.0), (true, 10.0)] {
+            cx.update(|cx| doc.update(cx, |d, cx| if undo { d.undo(cx) } else { d.redo(cx) }));
+            assert_eq!(height(cx, want), format!("H{want}"), "{case}, undo {undo}");
+        }
+    }
 }
 
 /// Live release-gaps-1118: a released configuration of another document's part is a row of its own under View released items, and the view

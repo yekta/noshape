@@ -179,6 +179,7 @@ impl DrawingEditor {
         Some(serde_json::json!({ "kind": "field", "tag": "input", "label": input.name, "text": "", "selection": [0, 0], "all": false }))
     }
 
+    /// ✓ is an undo step even with nothing changed (live hm1231-drw-cfgsame, -cfgsame2).
     pub(crate) fn close_change_config(&mut self, accept: bool, cx: &mut Context<Self>) {
         let Some(d) = self.change_config.take() else { return };
         if accept {
@@ -201,7 +202,7 @@ impl DrawingEditor {
                         _ => {}
                     }
                     self.keep_old_states(&mut dr, cx);
-                    self.commit_as("Change configuration", dr, false, cx);
+                    self.commit_as("Change configuration", dr, UndoStep::EvenUnchanged, cx);
                 }
                 None => {
                     let defaults = self.reference_inputs(tab, version.as_deref(), cx).defaults();
@@ -214,7 +215,8 @@ impl DrawingEditor {
                     noshape_scene::drawing_tools::view_edit::change_configuration(&mut dr, &views, &values, &defaults);
                     self.keep_old_states(&mut dr, cx);
                     held.settle(&mut dr, &self.sources);
-                    self.commit_as("Change configuration", dr, !held.is_empty(), cx);
+                    let step = if held.is_empty() { UndoStep::EvenUnchanged } else { UndoStep::Open };
+                    self.commit_as("Change configuration", dr, step, cx);
                     self.held = held;
                 }
             }
@@ -240,7 +242,7 @@ impl DrawingEditor {
         let moved = held.settle(&mut dr, &self.sources);
         self.held = held;
         if moved {
-            self.commit_as("Change configuration", dr, true, cx);
+            self.commit_as("Change configuration", dr, UndoStep::Open, cx);
         }
         if self.held.is_empty() {
             self.doc.update(cx, |d, cx| d.flush_pending(cx));
