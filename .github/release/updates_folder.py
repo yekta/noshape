@@ -50,9 +50,9 @@ def put(doc, exe):
         for a in archives(v, exe):
             open(os.path.join(d, a), "wb").write(b"an old download " * 65536)
         inner = os.path.join(d, f"staged-{v}", "noshape.app" if sys.platform == "darwin" else "noshape", "files")
-        os.makedirs(inner)
+        os.makedirs(inner, exist_ok=True)
         open(os.path.join(inner, "program"), "wb").write(b"an old program " * 65536)
-    os.makedirs(os.path.join(d, "my parts"))
+    os.makedirs(os.path.join(d, "my parts"), exist_ok=True)
     shutil.copy(doc, os.path.join(d, "bracket.noshape"))
     shutil.copy(doc, os.path.join(d, f"noshape-{OLD[1]} bracket.noshape"))
     shutil.copy(doc, os.path.join(d, "my parts", "clip.noshape"))
