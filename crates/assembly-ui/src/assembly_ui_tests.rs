@@ -9806,8 +9806,7 @@ fn a_configuration_variable_is_typed_in_the_configurations_box(cx: &mut TestAppC
 fn the_boms_top_row_takes_a_second_line_in_a_narrow_panel(cx: &mut TestAppContext) {
     use gpui_kit::Modifiers;
     const TEST: &str = "the_boms_top_row_takes_a_second_line_in_a_narrow_panel";
-    if !noshape_ui_test_support::run_alone(module_path!(), TEST, None) {
-        noshape_ui_test_support::run_alone(module_path!(), TEST, Some("light"));
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
         return;
     }
     let path = pattern_document(cx, "bom-top-row");
@@ -9816,7 +9815,7 @@ fn the_boms_top_row_takes_a_second_line_in_a_narrow_panel(cx: &mut TestAppContex
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
     cx.simulate_resize(size(px(1600.), px(900.)));
     let new_look = noshape_ui::floating();
-    let side = if new_look { 12. } else { 6. };
+    let side = if new_look { noshape_ui::t().form.pad } else { 6. };
     let caption_side = if new_look { noshape_ui::text_inset() } else { px(0.) };
     let mut cuts = 0;
     for lang in ["en", "de"] {

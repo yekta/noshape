@@ -96,6 +96,7 @@ pub struct TypedField {
 
 /// The fields one types in that `window` shows, from the top; `typed` is the room beside the text, as the app sets it.
 pub fn fields(cx: &mut TestAppContext, window: AnyWindowHandle, typed: [Pixels; 2]) -> Vec<TypedField> {
+    crate::assert_look_asked();
     let [side, bare] = typed;
     cx.update(|cx| cx.set_global(TextBoxLook { side, bare }));
     cx.update_window(window, |_, w, _| w.refresh()).unwrap();
@@ -269,6 +270,11 @@ fn shapes_at(quads: &[Quad], lines: &[Underline], scale: f32, area: Bounds<Pixel
 
 impl Ruler {
     pub fn new(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
+        crate::assert_look_asked();
+        Self::of(steps, gap, room, typed)
+    }
+
+    fn of(steps: [(f32, f32); 5], gap: f32, room: f32, typed: [Pixels; 2]) -> Self {
         Self { steps, gap, room, typed, text: BTreeSet::new(), off: BTreeMap::new(), column: None, tool: None, beside: BTreeSet::new(), apart: BTreeSet::new(), lines: BTreeSet::new(), edges: BTreeSet::new(), flush: BTreeSet::new(), sources: BTreeSet::new(), switches: BTreeSet::new(), corners: BTreeSet::new(), neighbours: BTreeSet::new(), small: BTreeSet::new(), cut: BTreeSet::new(), smallest: SMALLEST, tabs: 0., under: BTreeSet::new(), low: BTreeSet::new(), ends: BTreeSet::new(), tight: BTreeSet::new(), whole: BTreeSet::new(), out: BTreeSet::new(), main: Vec::new(), away: BTreeSet::new(), page: false, field_fills: Vec::new(), label: None, labels: Vec::new(), uneven: BTreeMap::new(), square: BTreeSet::new(), unlit: BTreeMap::new(), checks: BTreeSet::new(), standing: Vec::new(), tiny: BTreeMap::new() }
     }
 

@@ -7,7 +7,7 @@ use crate::theme::{Look, Shade, p};
 use gpui_kit::{AnyWindowHandle, AppContext as _, Context, Entity, IntoElement, Modifiers, ParentElement as _, Render, Rgba, Styled as _, TestAppContext, VisualTestContext, Window, WindowHandle, div, point, px};
 use noshape_scene::look_choice::themes_folder;
 use noshape_scene::{palette, view_look};
-use noshape_ui_test_support::run_alone;
+use noshape_ui_test_support::{OnlyTheVariable, run_alone};
 
 /// What a window's last frame was drawn in: the look, whether it is dark, the page's colour, a middle corner.
 type Drawn = (Look, bool, Rgba, f32);
@@ -247,7 +247,7 @@ fn a_classic_picked_on_the_page_is_kept_with_its_mark(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn noshape_theme_wins_over_the_saved_look(cx: &mut TestAppContext) {
-    if !run_alone(module_path!(), "noshape_theme_wins_over_the_saved_look", Some("dark")) {
+    if !run_alone(module_path!(), "noshape_theme_wins_over_the_saved_look", Some(OnlyTheVariable("dark"))) {
         return;
     }
     let app = open(cx);

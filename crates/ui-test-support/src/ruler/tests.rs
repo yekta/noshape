@@ -41,7 +41,7 @@ fn on_card(items: Vec<PaintedItem>) -> Vec<PaintedItem> {
 }
 
 fn ruler() -> Ruler {
-    Ruler::new([(20., 4.), (28., 6.), (32., 6.), (40., 8.), (48., 8.)], 2., 4., [px(11.), px(7.)])
+    Ruler::of([(20., 4.), (28., 6.), (32., 6.), (40., 8.), (48., 8.)], 2., 4., [px(11.), px(7.)])
 }
 
 /// The names too close under a field at 40..72, for one whose letters begin at `top`; `list` is a scrolled list's top.
@@ -592,4 +592,10 @@ fn behind_a_dialog(filled: bool) -> usize {
 fn what_a_dialog_lies_over_is_not_measured_as_in_it() {
     assert_eq!(behind_a_dialog(false), 1, "in plain sight");
     assert_eq!(behind_a_dialog(true), 0, "under the dialog's card");
+}
+
+#[test]
+#[should_panic(expected = "a look it asked for")]
+fn a_test_that_asked_for_no_look_cant_measure() {
+    Ruler::new([(20., 4.); 5], 2., 4., [px(11.), px(7.)]);
 }
