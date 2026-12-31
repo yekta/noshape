@@ -550,7 +550,8 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [x] fixed 12-27 (a body with a face that takes no mesh is built again at ten times its size) P1 **SOLID-CROSSING-ITSELF-VALID (core, live2 first)** (goggles agent 12-27; private: native/folded_foam_reported_valid.noshape, body "Face foam"; seen on main 12-26) Enclose over lofted sheets that cross each other near the nose, then a mirror: Ok, `valid: true`, 70,849 mm3, its STL 41,847 mm3 with 538 open edges. Live (live2 12-27, made-up crossing sheets, two builds agree): no refusal and no warning, the solid is split where the sheets cross into separate valid parts with closed STLs. Ours does the same; an export whose mesh isn't closed says so.
   evDistance of two big spline faces (390 x 256 poles) minutes. Profile it: the five slowest features and evDistance first; a commit may only recompute features
   whose source changed.
-- [x] P1 **MESH-BLACK-BIG-FACE (look 12-27: our mesher gave these faces up and BRepMesh drew them black; it now meshes all 10 faces of each at every quality, closed, each face's area within the quality's error)** Large trimmed B-spline faces drawn black or partly
+- [ ] P1 **MESH-BLACK-BIG-FACE (look 12-27: our mesher gave these faces up and BRepMesh drew them black; it now meshes all 10 faces of each at every quality, closed, each face's area within the quality's error)** Large trimmed B-spline faces drawn black or partly
+  REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back for 0.4.126.
   missing at some tessellation qualities (reported near-black pixels: plt_notongue, 10 faces, medium 335743, very_fine 52739, others 22-66;
   plt_base very_fine, plt_full coarse). Not yet seen by us on main (fine is right there). First: own mesher or BRepMesh (NOSHAPE_MESH_RUST=0).
   Cause: these faces have slits narrower than the sag of their sides' steps, so the sides crossed between their nodes, our
@@ -583,7 +584,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [x] P2 **OP-APPEARANCE-NEEDS-COLOR (psui)** part_set_appearance refuses `tessellation` or `transparency` without `color`, and leaving out
   transparency or tessellation sets it back to its default: what isn't given stays as it is. (fixed psui, landed 2322460b78, with an e2e test)
 - [x] P3 **CLI-UNKNOWN-COMMAND-OPENS-APP (psui)** (reported) `noshape update --help` opens the app instead of naming the unknown command. (fixed psui, landed 691c027e: an unknown command is named and the program ends; a file by its path still opens; cli and launcher tests)
-- [ ] P1 **STL-OPEN-BIG-FACE (look; much smaller gaps, not closed yet; the fixes for Part 1 and Part 2 are written and land next)** b6v1.noshape (goggles-1227/bug7), Part 1: 146 faces, 129119.66 mm³, its STL
+- [ ] P1 **STL-OPEN-BIG-FACE (look 12-31: the gaps are v0.4.124's again: the cure that made them smaller went out with the smooth surfaces; back for 0.4.126, then the fixes for Part 1 and Part 2)** b6v1.noshape (goggles-1227/bug7), Part 1: 146 faces, 129119.66 mm³, its STL
   at Fine has 857 open edges and nothing says so; Coarse 66. Part 2 (59 faces, not in the join) 6 at Fine, 0 at Coarse. The same with
   NOSHAPE_MESH_RUST=0 and 1 (lead, ef43fad10b), so it is most likely a face our mesher leaves to BRepMesh. jn.py counts them (70 s a file).
   qa 12-27 09:45, main 3a34ae01 (has 1deefa29ef): the export now says so and names the part (Part 1 at Fine 857 and Coarse 66 open edges, Part 2 at Fine 6), and
@@ -602,7 +603,8 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   on the axis (a disc with a dimple, a lens, a cup) exported to STEP and didn't come back: "… uploaded but failed to translate." The file
   is right. Cause: turning revolved faces into plain ones, OCCT asks about the edge at the pole with an empty face, and our reader
   read that face; the Parasolid writer had the same guard already. Test a_step_part_turned_from_a_spline_to_the_axis_reads_back.
-- [x] P1 **MESH-THIN-TORUS-COARSE (look 12-30: an export of a thin round keeps to the tolerance asked at every quality)** (core 12-28 20:50, v0.4.120's build; side: ours) A thin round's quarter torus stays flat in the STL at every
+- [ ] P1 **MESH-THIN-TORUS-COARSE (look 12-30: an export of a thin round keeps to the tolerance asked at every quality)** (core 12-28 20:50, v0.4.120's build; side: ours) A thin round's quarter torus stays flat in the STL at every
+  REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back with the export fixes, for 0.4.126.
   resolution: 0.098 mm off at Fine and at Custom 0.03 mm / 2.5°, 0.08 mm at Custom 0.006 mm / 2° (one chord over its quarter circle would be 0.116 off).
   Private dock (this machine and vibe2 only), tab "B - Cakil Tasi", after feature "USB Pencere R", part "B Govde": six torus faces, major radius
   38.595 mm, minor 0.395 mm, 337° round the axis by 90°, 140 mm² each, middles at x -38.32, y 0, z 7.72, 8.28, 5.32, 5.88, 2.92 and 3.48. The STL is
@@ -612,12 +614,14 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   0.03 and 0.0059 / 0.006; v0.4.123 was 0.115 off at everything finer than Coarse. Volume at Fine 23,988.4 (exact 23,986.9, before
   24,013.6). Coarse and Medium are still one chord: that is within what they ask. Test
   a_thin_rounds_export_keeps_to_its_tolerance.
-- [x] P1 **MESH-FILLET-PINCH (look 12-27, with STL-OPEN-BIG-FACE: the narrow end's edges take finer steps and triangles are laid along the bend; the face there within 1.2 % at medium)** goggles-1227/native/mesh_pinch_fillet.noshape: the mesh collapses where two
+- [ ] P1 **MESH-FILLET-PINCH (look 12-27, with STL-OPEN-BIG-FACE: the narrow end's edges take finer steps and triangles are laid along the bend; the face there within 1.2 % at medium)** goggles-1227/native/mesh_pinch_fillet.noshape: the mesh collapses where two
+  REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back for 0.4.126.
   fillet faces meet (x 11, y -63.5, z 12.7), in the STL too (reported 0.47 mm off, the exact part right: 4.0 mm either side); high quality
   leaves a dark streak. display_mesh_fillet.noshape: bright and dark diamonds along a variable fillet (9.5 to 4 mm), high quality too.
   look 12-30: the sharpest fold between two triangles in the display mesh 65 to 11 degrees on the first (high quality 4), 178 to
   12 on the second (high quality 7), its turned triangles 2 to 0.
-- [x] P1 **MESH-EDGE-PAST-END (look: the edge is cut at the end of its curve)** An imported edge that ends
+- [ ] P1 **MESH-EDGE-PAST-END (look: the edge is cut at the end of its curve)** An imported edge that ends
+  REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back with the export fixes, for 0.4.126.
   1.5e-7 past its B-spline curve's end is refused by our mesher, and every face on such edges goes to BRepMesh: 73 of 207 faces of one part, up to 59 open
   sides in its export at Coarse. With the edge cut at the curve's end all 207 are ours and it is closed at every quality.
 - [ ] P3 **SHELL-CONE-PICK-OPENED (live2: a capture; bool)** (qa 12-28 12:15; for v0.4.122, where the Shell stack goes; not a regression, the stack looks right) tickets/cli-delete-gpf, Shell 5
