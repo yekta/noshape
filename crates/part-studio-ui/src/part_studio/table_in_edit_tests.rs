@@ -345,8 +345,8 @@ fn two_rows_with_open(cx: &mut TestAppContext, name: &str, open: &str) -> (AnyWi
     (window, view)
 }
 
-/// Live hm1229-var-insketch-b s98 to s113: the row whose cell is selected is lit; a click in the empty row's Name cell
-/// takes the light away at once, and the variable typed there is lit after Enter.
+/// Live hm1229-var-insketch-b s98 to s113: the typed row is lit; a click in the empty row's Name cell takes the light away
+/// at once, and the variable typed there is lit after Enter: its row is under the pointer.
 #[gpui::test]
 fn a_click_in_the_empty_row_takes_the_selected_variables_light_away(cx: &mut TestAppContext) {
     let (window, view) = table_open(cx, "vte-unlit");
@@ -366,37 +366,62 @@ fn a_click_in_the_empty_row_takes_the_selected_variables_light_away(cx: &mut Tes
     assert_eq!(list(cx, &view).matches('#').count(), 3, "pitch, gap and w");
 }
 
-/// Live hm1229-var-insketch-b s126: the pointer moving over the 3D view takes the light away, though the cell keeps the
-/// keyboard; back over the table it stays away until the next value.
+/// Live hm1231-ps-varmark: a variable's row in the list is lit while the pointer is over its row in the table, whether a
+/// cell is hovered, selected, opened or was typed in, and by nothing else: the cell keeps the keyboard, unlit.
 #[gpui::test]
-fn the_pointer_over_the_view_takes_the_selected_variables_light_away(cx: &mut TestAppContext) {
+fn a_variable_is_lit_only_while_the_pointer_is_over_its_table_row(cx: &mut TestAppContext) {
     for open in [None, Some("Sketch 1"), Some("Extrude 1")] {
-        let (window, view) = table_open(cx, "vte-unlit-view");
+        let (window, view) = table_open(cx, "vte-lit-hover");
         if let Some(open) = open {
             edit(cx, window, &view, open);
         }
-        add_row(cx, window, &view, "gap");
-        set_value(cx, window, &view, "gap", "4 mm");
-        let gap = row(cx, &view, "gap");
-        let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).related_features(cx).contains(&gap));
+        for (name, value) in [("gap", "4 mm"), ("w", "6 mm")] {
+            add_row(cx, window, &view, name);
+            set_value(cx, window, &view, name, value);
+        }
+        let (gap, w) = (row(cx, &view, "gap"), row(cx, &view, "w"));
+        let lit = |cx: &mut TestAppContext| cx.update(|cx| [gap, w].map(|f| view.read(cx).related_features(cx).contains(&f)));
         let cell = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.pvar_cell.clone());
-        let selected = cell(cx);
-        assert!(lit(cx) && selected.is_some(), "{open:?}: lit after Enter in its Value");
-        let bounds = cx.update(|cx| view.read(cx).viewport.read(cx).view_bounds());
-        let table = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("pvar-new").expect("the empty row").center();
+        let at = |cx: &mut TestAppContext, column: &str, f: FeatureId| {
+            let cell = format!("pvar-cell:pvar-{column}-{f}");
+            gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(cell.clone().leak()).expect(&cell).center()
+        };
+        let over_view = cx.update(|cx| view.read(cx).viewport.read(cx).view_bounds()).center();
         let go = |cx: &mut TestAppContext, to| {
             gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(to, None, Modifiers::default());
             draw(cx, window);
         };
-        go(cx, table);
-        assert!(lit(cx), "{open:?}: still lit with the pointer over the table");
-        go(cx, bounds.center());
-        assert!(!lit(cx), "{open:?}: unlit by the pointer over the view");
-        assert_eq!(cell(cx), selected, "{open:?}: the cell stays selected");
-        go(cx, table);
-        assert!(!lit(cx), "{open:?}: unlit back over the table");
-        set_value(cx, window, &view, "gap", "5 mm");
-        assert!(lit(cx), "{open:?}: lit by the next value");
+        let press = |cx: &mut TestAppContext, to| {
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(to, Modifiers::default());
+            draw(cx, window);
+        };
+        assert_eq!(lit(cx), [false, true], "{open:?}: after Enter in its Value");
+        let typed = cell(cx);
+        go(cx, over_view);
+        assert_eq!((lit(cx), cell(cx)), ([false, false], typed), "{open:?}: typed, over the view, the cell still selected");
+        let (gap_value, w_value) = (at(cx, "value", gap), at(cx, "value", w));
+        go(cx, gap_value);
+        assert_eq!(lit(cx), [true, false], "{open:?}: hovered");
+        go(cx, w_value);
+        assert_eq!(lit(cx), [false, true], "{open:?}: down to the next row");
+        go(cx, gap_value);
+        assert_eq!(lit(cx), [true, false], "{open:?}: and up again");
+        for column in ["value", "name"] {
+            let to = at(cx, column, gap);
+            press(cx, to);
+            assert_eq!(lit(cx), [true, false], "{open:?}: its {column} selected");
+            go(cx, over_view);
+            assert_eq!((lit(cx), cell(cx)), ([false, false], Some((format!("pvar-{column}-{gap}"), false))), "{open:?}: its {column} selected, over the view");
+            go(cx, to);
+            assert_eq!(lit(cx), [true, false], "{open:?}: back on its {column}");
+        }
+        press(cx, w_value);
+        assert_eq!(lit(cx), [false, true], "{open:?}: another variable's cell");
+        double_click_at(cx, window, gap_value);
+        draw(cx, window);
+        assert_eq!((lit(cx), cell(cx)), ([true, false], Some((format!("pvar-value-{gap}"), true))), "{open:?}: opened");
+        go(cx, over_view);
+        assert_eq!(lit(cx), [false, false], "{open:?}: opened, over the view");
     }
 }
 

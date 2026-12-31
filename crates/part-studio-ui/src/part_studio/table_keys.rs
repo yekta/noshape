@@ -60,8 +60,6 @@ impl PartStudioView {
             return false;
         }
         let (row, column) = key.from(at, rows.len(), VARIABLE_COLUMNS.len());
-        self.ui.pvar_typed = false;
-        self.ui.pvar_unlit = false;
         match rows.get(row) {
             Some(r) => {
                 let shown = column == 2 && matches!(r.kind.as_str(), "MEASURED" | "TABLE");

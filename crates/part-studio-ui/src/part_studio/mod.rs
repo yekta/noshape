@@ -2981,12 +2981,6 @@ impl PartStudioView {
         if press {
             self.ui.pvar_cell = None;
         }
-        // After a typed value the pointer moving over the graphics already takes that cell's light away, the cell stays
-        // selected (live hm1229-var-insketch-b s126).
-        if matches!(ev, ViewportEvent::PointerMove { .. }) && self.ui.pvar_typed && !self.ui.pvar_unlit && matches!(self.ui.pvar_cell, Some((_, false))) {
-            self.ui.pvar_unlit = true;
-            cx.notify();
-        }
         if press && (in_panel || (self.sketch.is_none() && !target.is_focused(window))) {
             window.focus(&target, cx);
             cx.notify();

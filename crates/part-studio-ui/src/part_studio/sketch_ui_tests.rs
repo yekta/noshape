@@ -7643,8 +7643,8 @@ fn a_variable_cell_selects_then_types_and_tab_commits(cx: &mut TestAppContext) {
     keys(cx, window, &["tab"]);
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     assert_eq!((focus(cx), var_values(cx, &view)[0].1.clone()), (("other".to_string(), None), "2 mm".to_string()), "Tab commits, the cell selected");
-    // Live vt469-rename-used s13: the selected cell's variable lit in the list; a header press unselects it (s13 of
-    // vt469-open-close-sort: nothing lit, focus none).
+    // Live vt469-rename-used s13: the variable under the pointer lit in the list; a header press unselects its cell (s13
+    // of vt469-open-close-sort: nothing lit, focus none).
     assert!(cx.update(|cx| view.read(cx).related_features(cx).contains(&ids[0])), "rib_diameter lit");
     let head = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("pvar-head-0").expect("the Name header").center();
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(head, Modifiers::default());
@@ -7684,8 +7684,8 @@ fn a_cell_reselected_after_esc_commits_on_tab_and_stays_lit(cx: &mut TestAppCont
     assert!(lit(cx), "lit after Tab");
 }
 
-/// Live vt469-value-commit-keys s35, vt469-rename-used s20: a selected cell's variable and its users stay lit until a
-/// press in the graphics or a feature's edit leaves the table.
+/// Live vt469-value-commit-keys s35, vt469-rename-used s20: a press in the graphics or a feature's edit leaves the table's
+/// cell, nothing lit.
 #[gpui::test]
 fn a_graphics_press_or_an_edit_leaves_a_variable_cell(cx: &mut TestAppContext) {
     let (window, view, ids) = rib_variables(cx, "vt-cell-leave");
@@ -7697,24 +7697,24 @@ fn a_graphics_press_or_an_edit_leaves_a_variable_cell(cx: &mut TestAppContext) {
     };
     select(cx);
     assert!(lit(cx), "selected: rib_diameter lit");
-    // The pointer off the table (its hovered row lights too), over the graphics.
+    let selected = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.pvar_cell.is_some());
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui_kit::point(px(300.), px(300.)), None, Modifiers::default());
     draw(cx, window);
-    assert!(lit(cx), "still selected: rib_diameter lit");
+    assert!(selected(cx) && !lit(cx), "the pointer over the graphics: still selected, unlit (live hm1231-ps-varmark)");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
         let vp = v.viewport.clone();
         v.on_viewport_event(&vp, &ViewportEvent::Click { pick: None, position: DVec2::new(575., 350.), modifiers: Modifiers::default() }, w, cx);
     }))
     .unwrap();
     draw(cx, window);
-    assert!(!lit(cx), "a press in the graphics: nothing lit");
+    assert!(!selected(cx) && !lit(cx), "a press in the graphics: nothing selected or lit");
     select(cx);
     assert!(lit(cx), "selected again");
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui_kit::point(px(300.), px(300.)), None, Modifiers::default());
     draw(cx, window);
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(ids[1], w, cx))).unwrap();
     draw(cx, window);
-    assert!(!lit(cx), "another feature's edit: rib_diameter no longer lit");
+    assert!(!selected(cx) && !lit(cx), "another feature's edit: nothing selected or lit");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.cancel_edit(w, cx))).unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     // Being edited (vt469-value-commit-keys s32-s35): the press commits the typed value and leaves the table too.
@@ -7731,7 +7731,7 @@ fn a_graphics_press_or_an_edit_leaves_a_variable_cell(cx: &mut TestAppContext) {
     .unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     assert_eq!(var_values(cx, &view)[0].1, "3 mm", "the press commits the edit");
-    assert!(!lit(cx), "a press in the graphics while editing: nothing lit");
+    assert!(!selected(cx) && !lit(cx), "a press in the graphics while editing: nothing selected or lit");
 }
 
 /// Live vt469-delete-used-13 s17-s23: a Variable table row's menu › Filter feature list, the pointer left over the

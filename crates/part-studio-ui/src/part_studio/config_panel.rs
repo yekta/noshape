@@ -305,8 +305,6 @@ impl PartStudioView {
                     return;
                 }
                 this.ui.pvar_cell = Some((k1.clone(), false));
-                this.ui.pvar_unlit = false;
-                this.ui.pvar_typed = false;
                 window.focus(&this.panel_row_focus, cx);
                 cx.notify();
             }))
@@ -335,8 +333,6 @@ impl PartStudioView {
     fn start_pvar_edit(&mut self, key: &str, typed: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
         let Some((st, _)) = self.panel_inputs.get(key).cloned() else { return };
         self.ui.pvar_cell = Some((key.to_string(), true));
-        self.ui.pvar_unlit = false;
-        self.ui.pvar_typed = true;
         st.update(cx, |s, cx| {
             s.focus(window, cx);
             match typed {
@@ -906,25 +902,23 @@ impl PartStudioView {
                 v_kind.update(cx, |this, cx| {
                     // The select keeps the keyboard after its pick (live vt469-type-select s16), its users no longer lit (s17).
                     window.focus(&this.panel_row_focus, cx);
-                    this.ui.pvar_unlit = true;
+                    this.ui.var_hover = None;
                     let units = this.doc.read(cx).session.doc.settings.units;
                     this.edit_variables("Edit variable", cx, |ps| noshape_model::variable_table::set_kind(ps, fid, kind, &units));
                     this.config_dirty(cx);
                 })
             })
             .w(px(ws[1]));
-            // A press selects the cell (the keyboard to the table, its variable's users lit) before its list opens
+            // A press selects the cell (the keyboard to the table) before its list opens
             // (live vt469-type-select s13: "other").
             let kind_key = format!("pvar-kind-{fid}");
-            let kind_framed = !self.ui.pvar_unlit && self.pvar_cell_selected(window) && self.ui.pvar_cell.as_ref().is_some_and(|(k, _)| *k == kind_key);
+            let kind_framed = self.pvar_cell_selected(window) && self.ui.pvar_cell.as_ref().is_some_and(|(k, _)| *k == kind_key);
             let kind_select = div().debug_selector(move || format!("pvar-cell:pvar-kind-{fid}")).relative().child(kind_select).when(kind_framed, selected_variable_cell).on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, window, cx| {
                 this.ui.pvar_cell = Some((kind_key.clone(), false));
-                this.ui.pvar_typed = false;
-                this.ui.pvar_unlit = false;
                 window.focus(&this.panel_row_focus, cx);
                 cx.notify();
             }));
-            let (n1, name) = (r.name.clone(), r.name.clone());
+            let name = r.name.clone();
             let view = cx.entity();
             // Measured / From import: the evaluated value, or "Not set", and
             // a ✎ that opens the feature (live 559).
@@ -1045,9 +1039,9 @@ impl PartStudioView {
                     // pointer still (live vt469-delete-used-13 s20-s23: two Escapes).
                     .hover_listener_mode(gpui_kit::HoverListenerMode::InputModalityIndependent)
                     .on_hover(cx.listener(move |this, h: &bool, _, cx| {
-                        let new = h.then(|| n1.clone());
-                        if this.ui.var_hover != new {
-                            this.ui.var_hover = new;
+                        // (The row the pointer left tells it after the one it went to.)
+                        if *h != (this.ui.var_hover == Some(fid)) {
+                            this.ui.var_hover = h.then_some(fid);
                             this.refresh_scene(false, cx);
                             cx.notify();
                         }
@@ -1130,11 +1124,9 @@ impl PartStudioView {
                 renamed = unique != name.trim_start_matches('#');
                 added = noshape_model::variable_table::create(ps, &unique, "LENGTH", &noshape_model::variable_table::default_value("LENGTH", &units), "", at, &units).ok();
             });
-            // The new variable's name cell is the selected one (live vt469-open-close-sort s6: its row lit).
+            // The new variable's name cell is the selected one (live vt469-open-close-sort s6).
             if let Some(f) = added {
                 this.ui.pvar_cell = Some((format!("pvar-name-{f}"), false));
-                this.ui.pvar_typed = false;
-                this.ui.pvar_unlit = false;
             }
             if renamed {
                 this.message = Some((noshape_model::display::FeatureStatus::Info, "Renamed some new variables to avoid name conflicts.".into()));
@@ -1154,7 +1146,7 @@ impl PartStudioView {
                 .map(|d| crate::ui_script::mark(d, || "var_cell:Name".into()))
                 .debug_selector(|| "pvar-new".into())
                 .child(name_cell(&new_st, cx))
-                // Its press takes the lit cell's highlight away (live hm1229-var-insketch-b s111).
+                // Its press unselects the cell (live hm1229-var-insketch-b s111).
                 .on_mouse_down(MouseButton::Left, cx.listener(|this, _: &MouseDownEvent, _, cx| {
                     if this.ui.pvar_cell.take_if(|(_, editing)| !*editing).is_some() {
                         cx.notify();
