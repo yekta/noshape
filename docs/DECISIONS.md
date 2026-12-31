@@ -1005,3 +1005,6 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
 - **FILLET-RUNS-ON-UNPICKED-EDGE (lead, 2026-12-31).** Not accepted: draft-pool-hang-2133's and -b184's 1 mm Fillet on the edge (0, 40.228, 21.33) and the small
   face beside it (1.143, 40.857), propagation off, which 0.4.124 builds right and core-second builds wrong (the round takes the next, unpicked edge too). core-second
   lands only with the cure. If live rounds that next edge too on the made-up block, the new body is right and this falls away.
+- **FILLET-SECOND-BUILD-COSTS, 0.4.126 (lead, 2026-12-31).** 0.4.126 may ship with the crash cures (f8c3922617 and patch 0059) and without core-second. In that case the
+  slower fillet picks named for 0.4.124 and 0.4.125, and draft-pool-hang-2133's 3 mm pick, stay excused in 0.4.126 too, as long as none is slower than in 0.4.125 by the
+  usual rule. The refusals allowed for core-second (socket walls, drafted top) don't apply to a build without it.
