@@ -7999,6 +7999,7 @@ impl AssemblyView {
         if let Some((s, _)) = &self.ui.shortcut_sheet {
             out.push(s.clone().into_any_element());
         }
+        out.extend(self.ui.input_dialog.as_ref().map(|(d, _)| d.clone().into_any_element()));
         if let Some(el) = self.render_select_other(cx) {
             out.push(el);
         }
@@ -8535,6 +8536,9 @@ impl AssemblyView {
             });
             self.end_zoom_window_prompt();
             cx.notify();
+            return;
+        }
+        if self.close_input_dialog(window, cx) {
             return;
         }
         // Insert › Other documents' Sort menu (live insert-sort-1118: Esc closes it, the dialog stays).

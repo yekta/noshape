@@ -440,7 +440,7 @@ pub struct UiState {
     pub cp_grid: Vec<Vec<Option<String>>>,
     /// The "Variable input" / "Edit <name>" dialog of a configuration
     /// variable.
-    pub var_input: Option<super::config_var_dialog::VarInputDialog>,
+    pub var_input: Option<(Entity<crate::input_dialog::InputDialog>, Subscription)>,
     /// Inspection › Datum: its dialog and the symbol being placed.
     pub datum_edit: Option<super::annotations_ui::DatumEdit>,
     /// An annotation picked with its menu's Select.

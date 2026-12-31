@@ -282,6 +282,7 @@ pub const MENUS: &[(&str, Cover)] = &[
     ("assembly:Dissolve subassembly", Op("assembly_dissolve_subassembly")),
     ("assembly:Duplicate", Op("assembly_exploded_view")),
     ("assembly:Duplicate named position", Op("assembly_named_position")),
+    ("assembly:Edit definition…", Op("config_edit_input")),
     ("assembly:Edit expression…", Op("assembly_dynamic_suppression")),
     ("assembly:Remove expression", Op("assembly_dynamic_suppression")),
     ("assembly:Edit in context", Op("assembly_edit_in_context")),

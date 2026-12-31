@@ -33,7 +33,7 @@ impl PartStudioView {
         let in_dialog = dialog.filter(|_| !cfg_select).and_then(|d| d.ui_focus(window, cx));
         let focus = if let Some(f) = in_dialog.clone() {
             f
-        } else if let Some((label, st)) = self.ui.var_input.as_ref().and_then(|d| d.focused_field(window, cx)) {
+        } else if let Some((label, st)) = self.ui.var_input.as_ref().and_then(|(d, _)| d.read(cx).focused_field(cx)) {
             // The Variable input dialog's field (live: its label, "Name" on opening).
             crate::feature_dialog::field_focus(label, st)
         } else if let Some(st) = self.ui.mass_override_input.as_ref().map(|(i, _)| i.read(cx)).filter(|st| st.focus_handle(cx).is_focused(window)) {

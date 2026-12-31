@@ -19,7 +19,7 @@ mod custom_features;
 mod custom_tables;
 pub mod input_propagation;
 mod config_ids;
-pub mod config_var_dialog;
+mod config_var_dialog;
 mod annotations_ui;
 mod scope;
 mod default_tolerances;
@@ -9817,7 +9817,7 @@ impl PartStudioView {
         overlay.extend(self.render_create_selection(cx));
         overlay.extend(self.render_material_panel(cx).map(|e| crate::ui::moved_panel(e, self.ui.panels.get("ps-material"))));
         overlay.extend(self.render_where_used(cx));
-        overlay.extend(self.render_variable_input(cx));
+        overlay.extend(self.ui.var_input.as_ref().map(|(d, _)| d.clone().into_any_element()));
         overlay.extend(self.render_datum_dialog(cx));
         overlay.extend(self.render_default_tolerances_picker(cx));
         overlay.extend(self.render_tolerance_editor(window, cx));
