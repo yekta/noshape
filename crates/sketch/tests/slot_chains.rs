@@ -280,6 +280,12 @@ fn a_sized_path_never_moves_for_an_overlapping_slots_width() {
 /// A line of 40 mm beside, so that the slot's Ø isn't the sketch's first dimension, and a path of level and upright lines
 /// from the Origin.
 fn upright_path(corners: &[DVec2]) -> (Sketch, Vec<EntityId>) {
+    let (sk, ids, _) = held_path(corners, false);
+    (sk, ids)
+}
+
+/// The path with its start fixed, or on the sketch's Origin as the app holds it, and the point that holds it.
+fn held_path(corners: &[DVec2], on_origin: bool) -> (Sketch, Vec<EntityId>, EntityId) {
     let lines: Vec<Piece> = corners.windows(2).map(|w| Piece::Line(w[0], w[1])).collect();
     let (mut sk, ids) = draw(&lines, false);
     let beside = sk.add_line(v(-34.8697, 88.2545) * MM, v(5.1303, 88.2545) * MM);
@@ -289,8 +295,13 @@ fn upright_path(corners: &[DVec2]) -> (Sketch, Vec<EntityId>) {
         sk.add_constraint(if i % 2 == 0 { ConstraintKind::Horizontal { a: *id, b: None } } else { ConstraintKind::Vertical { a: *id, b: None } }).unwrap();
     }
     let start = sk.endpoints(ids[0]).unwrap().0;
-    sk.add_constraint(ConstraintKind::Fix { entity: start }).unwrap();
-    (sk, ids)
+    if !on_origin {
+        sk.add_constraint(ConstraintKind::Fix { entity: start }).unwrap();
+        return (sk, ids, start);
+    }
+    let origin = sk.use_external_point(DVec2::ZERO);
+    sk.add_constraint(ConstraintKind::Coincident { a: origin, b: start }).unwrap();
+    (sk, ids, origin)
 }
 
 /// The slot's curves end where live's do (x and y of both ends of each, mm). Two caps that only just touch at `touching`
@@ -408,27 +419,29 @@ fn a_slot_of_lines_that_comes_back_into_itself_is_cut_as_live() {
 /// and nothing else of the path moves; at 20 again it goes out to 20 (live2 hm1230-sk-slotloopsized s90, s104, both takes).
 #[test]
 fn caps_that_can_no_longer_cross_just_touch() {
-    let (mut sk, ids) = upright_path(&LOOP);
-    sk.add_constraint(ConstraintKind::Vertical { a: sk.endpoints(ids[0]).unwrap().0, b: Some(sk.endpoints(ids[2]).unwrap().1) }).unwrap();
-    assert!(sk.solve().is_solved());
-    let (curves, caps) = sk.slot_chains(&ids, 20.0 * MM).unwrap();
-    let width = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 20.0 * MM }).unwrap();
-    assert!(sk.solve().is_solved());
-    for wide in [6.0, 20.0] {
-        sk.set_dimension_value(width, wide * MM).unwrap();
-        sk.scale_for_edit(width);
-        assert!(sk.solve_with(&sk.dimension_edit_options(width)).is_solved(), "at {wide}");
-        let corners = LOOP[..4].iter().copied().chain([v(0.0, wide)]).collect::<Vec<_>>();
-        for (id, to) in ids.iter().zip(corners.windows(2)) {
-            let (a, b) = sk.endpoints(*id).unwrap();
-            for (p, to) in [(a, to[0]), (b, to[1])] {
-                let at = sk.point(p).unwrap() / MM;
-                assert!(at.distance(to) < 1e-4, "at {wide}: a corner of the path at {at}, live's at {to}");
+    for on_origin in [false, true] {
+        let (mut sk, ids, start) = held_path(&LOOP, on_origin);
+        sk.add_constraint(ConstraintKind::Vertical { a: start, b: Some(sk.endpoints(ids[2]).unwrap().1) }).unwrap();
+        assert!(sk.solve().is_solved());
+        let (curves, caps) = sk.slot_chains(&ids, 20.0 * MM).unwrap();
+        let width = sk.add_constraint(ConstraintKind::Diameter { curve: caps[0], value: 20.0 * MM }).unwrap();
+        assert!(sk.solve().is_solved());
+        for wide in [6.0, 20.0] {
+            sk.set_dimension_value(width, wide * MM).unwrap();
+            sk.scale_for_edit(width);
+            assert!(sk.solve_with(&sk.dimension_edit_options(width)).is_solved(), "on the Origin {on_origin}, at {wide}");
+            let corners = LOOP[..4].iter().copied().chain([v(0.0, wide)]).collect::<Vec<_>>();
+            for (id, to) in ids.iter().zip(corners.windows(2)) {
+                let (a, b) = sk.endpoints(*id).unwrap();
+                for (p, to) in [(a, to[0]), (b, to[1])] {
+                    let at = sk.point(p).unwrap() / MM;
+                    assert!(at.distance(to) < 1e-4, "on the Origin {on_origin}, at {wide}: a corner of the path at {at}, live's at {to}");
+                }
             }
+            let touch = v(0.0, wide / 2.0);
+            let meet = curves.iter().flat_map(|c| <[EntityId; 2]>::from(sk.endpoints(*c).unwrap())).filter(|p| (sk.point(*p).unwrap() / MM).distance(touch) < 1e-3).count();
+            assert_eq!(meet, 4, "on the Origin {on_origin}, at {wide}: curve ends where the caps touch");
         }
-        let touch = v(0.0, wide / 2.0);
-        let meet = curves.iter().flat_map(|c| <[EntityId; 2]>::from(sk.endpoints(*c).unwrap())).filter(|p| (sk.point(*p).unwrap() / MM).distance(touch) < 1e-3).count();
-        assert_eq!(meet, 4, "at {wide}: curve ends where the caps touch");
     }
 }
 
