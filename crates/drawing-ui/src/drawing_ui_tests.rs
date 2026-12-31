@@ -188,6 +188,27 @@ fn export_drawing_rows_as_live(cx: &mut TestAppContext) {
     assert_eq!(hide.left(), options.left(), "at the fields' left edge");
 }
 
+/// Export Drawing's settings are switches at the end of their rows, as in every other dialog, and the rows end with the fields.
+#[gpui::test]
+fn in_the_new_look_export_drawing_has_switches(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_export_drawing_has_switches", crate::theme::set_dark).is_some() || !noshape_ui::switches() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "export-switches");
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_export_dialog(w, cx))).unwrap();
+    draw(cx, window);
+    pick(cx, window, "ex-format", "DWG");
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    for row in ["ex-splines", "ex-z", "ex-hide-insp", "ex-offsheet"] {
+        let [row_at, field] = [row, "ex-options"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+        assert_eq!((row_at.left(), row_at.right()), (field.left(), field.right()), "{row}");
+        noshape_ui_test_support::assert_switch_ends_its_row(&mut vcx, row, |vcx| {
+            vcx.update(|w, cx| w.draw(cx).clear(cx));
+            vcx.run_until_parked();
+        });
+    }
+}
+
 /// Lead 11-06, the display cache: a drawing's sheet comes back from the cache as it was built; while it stands in
 /// (the sources regenerating) the sheet shows it, a tool asked for waits with the message at once, and the complete
 /// real sheet replaces it and starts the tool.

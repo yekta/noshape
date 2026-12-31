@@ -191,7 +191,12 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
         // Bootstrap form-check (live DOM): 14 px box (radius 3.5, 1 px #aaa;
         // checked #0d6efd), 14 px / 600 #333 label that wraps, then the ?.
         // `muted`: grey text right after the label (live: "…assembly(not recommended)", no space).
-        let label_width = if page { PAGE_LABEL_WIDTH } else { LABEL_WIDTH };
+        let width = if page { 590. } else { 400. };
+        let label_width = match page {
+            _ if noshape_ui::switches() => noshape_ui::toggle_name_width(width - 2. * f32::from(noshape_ui::modal_side(11.))),
+            true => PAGE_LABEL_WIDTH,
+            false => LABEL_WIDTH,
+        };
         let check = |id: &'static str, label: &'static str, muted: Option<&'static str>, tip: &'static str, on: bool, set: fn(&mut Choice, bool), choice: Rc<Cell<Choice>>| {
             // (Live's reader reads the muted part with the label: "…assembly(not recommended)".)
             noshape_app_core::ui_script::note_modal_field(|| serde_json::json!({ "label": format!("{label}{}", muted.unwrap_or("")), "kind": "checkbox", "value": on }));
@@ -203,59 +208,63 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
             let fragments = [LineFragment::text(&text), LineFragment::element(tip_room, 1)];
             let breaks: Vec<usize> = wrapper.wrap_line(&fragments, px(if muted.is_some() && noshape_ui::floating() { label_width - noshape_ui::t().space.xs } else { label_width }), IndentAdjustment::NoIndent).map(|b| b.ix).collect();
             let mut lines = wrapped_lines(&text, label.len(), &breaks);
-            h_flex()
-                .id(id)
-                .debug_selector(move || id.to_string())
-                .map(|d| noshape_app_core::ui_script::mark(d, move || format!("checkbox:{label}")))
-                .when(!noshape_ui::floating(), |d| d.w_full())
-                .map(|d| noshape_ui::check_lines(d, noshape_ui::text_line(21.), lines.len()))
-                .gap(noshape_ui::check_gap(7.))
-                .cursor_pointer()
-                .map(noshape_ui::check_item)
-                .child(
-                    div()
-                        .mt(noshape_ui::check_drop(noshape_ui::spaced(4.), noshape_ui::text_line(21.)))
-                        .size(noshape_ui::length::glyph_md())
-                        .flex_none()
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .rounded(noshape_ui::corner(3.5))
-                        .border_1()
-                        .border_color(if on { noshape_ui::role::modal_tick() } else { noshape_ui::role::border_control() })
-                        .bg(if on { noshape_ui::role::modal_tick() } else { noshape_ui::role::surface_panel() })
-                        .when(on, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
-                        .map(|d| noshape_ui::check_frame(d, on)),
-                )
-                // GPUI has no inline boxes: wrap the label with the ? as a
-                // trailing inline element in live's label box (dom/
-                // dialog-import-in-document.txt), so the ? follows the last
-                // word ("…non-solid bodies ?") or starts a line of its own.
-                .child({
-                    let count = lines.len();
-                    let last = lines.pop().unwrap_or_default();
-                    // The muted part regular weight and grey (live).
-                    let line = |(bold, grey): (String, String)| {
-                        let beside = !bold.is_empty();
+            let count = lines.len();
+            // GPUI has no inline boxes: wrap the label with the ? as a
+            // trailing inline element in live's label box (dom/
+            // dialog-import-in-document.txt), so the ? follows the last
+            // word ("…non-solid bodies ?") or starts a line of its own.
+            let name = {
+                let last = lines.pop().unwrap_or_default();
+                // The muted part regular weight and grey (live).
+                let line = |(bold, grey): (String, String)| {
+                    let beside = !bold.is_empty();
+                    h_flex()
+                        .text_size(noshape_ui::text_step(14.))
+                        .line_height(noshape_ui::text_line(21.))
+                        .whitespace_nowrap()
+                        .when(!bold.is_empty(), |d| d.child(div().font_weight(label_weight).text_color(pal.text).child(bold)))
+                        .when(!grey.is_empty(), |d| d.child(div().when(noshape_ui::floating() && beside, |d| d.ml(px(noshape_ui::t().space.xs))).text_color(pal.text_muted).child(grey)))
+                };
+                v_flex()
+                    .flex_1()
+                    .min_w_0()
+                    .children(lines.into_iter().map(line))
+                    .child(
                         h_flex()
-                            .text_size(noshape_ui::text_step(14.))
-                            .line_height(noshape_ui::text_line(21.))
-                            .whitespace_nowrap()
-                            .when(!bold.is_empty(), |d| d.child(div().font_weight(label_weight).text_color(pal.text).child(bold)))
-                            .when(!grey.is_empty(), |d| d.child(div().when(noshape_ui::floating() && beside, |d| d.ml(px(noshape_ui::t().space.xs))).text_color(pal.text_muted).child(grey)))
-                    };
-                    v_flex()
-                        .flex_1()
-                        .min_w_0()
-                        .children(lines.into_iter().map(line))
-                        .child(
-                            h_flex()
-                                .map(|d| noshape_ui::check_last_line(d, noshape_ui::text_line(21.)))
-                                .gap(tip_gap)
-                                .when(!last.0.is_empty() || !last.1.is_empty(), |d| d.child(line(last)))
-                                .when(!tip.is_empty(), |d| d.child(div().id(SharedString::from(format!("{id}-tip"))).mb(noshape_ui::inset(1.)).flex_none().child(noshape_ui::check_mark_square(crate::ui::help_mark_or("Import and export", div().size(px(TIP_SIZE)).rounded(noshape_ui::round()).border_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::border_control()).child("?")), count)).tooltip(crate::ui::tooltip(tip)))),
-                        )
-                })
+                            .map(|d| noshape_ui::check_last_line(d, noshape_ui::text_line(21.)))
+                            .gap(tip_gap)
+                            .when(!last.0.is_empty() || !last.1.is_empty(), |d| d.child(line(last)))
+                            .when(!tip.is_empty(), |d| d.child(div().id(SharedString::from(format!("{id}-tip"))).mb(noshape_ui::inset(1.)).flex_none().child(noshape_ui::check_mark_square(crate::ui::help_mark_or("Import and export", div().size(px(TIP_SIZE)).rounded(noshape_ui::round()).border_1().border_color(noshape_ui::rule(noshape_ui::role::border_field())).flex().items_center().justify_center().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::border_control()).child("?")), count)).tooltip(crate::ui::tooltip(tip)))),
+                    )
+            };
+            let row = if noshape_ui::switches() {
+                noshape_ui::modal_toggle(id, name, on).focusable()
+            } else {
+                h_flex()
+                    .id(id)
+                    .when(!noshape_ui::floating(), |d| d.w_full())
+                    .map(|d| noshape_ui::check_lines(d, noshape_ui::text_line(21.), count))
+                    .gap(noshape_ui::check_gap(7.))
+                    .cursor_pointer()
+                    .map(noshape_ui::check_item)
+                    .child(
+                        div()
+                            .mt(noshape_ui::check_drop(noshape_ui::spaced(4.), noshape_ui::text_line(21.)))
+                            .size(noshape_ui::length::glyph_md())
+                            .flex_none()
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .rounded(noshape_ui::corner(3.5))
+                            .border_1()
+                            .border_color(if on { noshape_ui::role::modal_tick() } else { noshape_ui::role::border_control() })
+                            .bg(if on { noshape_ui::role::modal_tick() } else { noshape_ui::role::surface_panel() })
+                            .when(on, |d| d.child(gpui_kit::component::Icon::new(gpui_kit::component::IconName::Check).size(noshape_ui::glyph_step(11.)).text_color(noshape_ui::check_ink(noshape_ui::role::text_on_accent()))))
+                            .map(|d| noshape_ui::check_frame(d, on)),
+                    )
+                    .child(name)
+            };
+            noshape_app_core::ui_script::mark(row.debug_selector(move || id.to_string()), move || format!("checkbox:{label}"))
                 .on_click(move |_, window, _| {
                     let mut c = choice.get();
                     set(&mut c, !on);
@@ -265,7 +274,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
         };
         let (ch, on_ok) = (choice.clone(), on_ok.clone());
         // Live: the documents page's modal is Bootstrap's modal-lg (590 px).
-        os::modal(dialog, "Import to Noshape", if page { 590. } else { 400. })
+        os::modal(dialog, "Import to Noshape", width)
             .child(
                 // Live document/77: the tiles 12 px under the header.
                 // Live: the footer rule 27 px under the last checkbox row's text.
@@ -279,8 +288,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                             os::info_box_link("imp-learn", noshape_ops::import::BARE_ASSEMBLY_NOTE, "Learn more", |_, cx| noshape_app_core::help::open("Import and export", cx)),
                         )
                         .child(
-                            v_flex()
-                                .gap(noshape_ui::between(13.))
+                            noshape_ui::switch_list(noshape_ui::between(13.))
                                 .child(check("imp-upload", "Upload only", None, "", c.upload_only, |c, v| c.upload_only = v, choice.clone()))
                                 .when(density, |d| d.child(check("imp-dens", "Import material density", None, "Material density defined on models will be imported.", c.density, |c, v| c.density = v, choice.clone()))),
                         )
@@ -296,7 +304,7 @@ fn show(paths: Vec<PathBuf>, page: bool, join: bool, on_ok: OnOk, window: &mut W
                         )
                     })
                     // Live document/77: the checkbox rows are 34 px apart.
-                    .when(!bare, |d| d.child(v_flex().gap(noshape_ui::between(13.)).when(!stl, |d| d.child(check("imp-app", "Import appearances", None, "Appearances defined on models will be imported.", c.appearances, |c, v| c.appearances = v, choice.clone())))
+                    .when(!bare, |d| d.child(noshape_ui::switch_list(noshape_ui::between(13.)).when(!stl, |d| d.child(check("imp-app", "Import appearances", None, "Appearances defined on models will be imported.", c.appearances, |c, v| c.appearances = v, choice.clone())))
                     .when(density, |d| d.child(check("imp-dens", "Import material density", None, "Material density defined on models will be imported.", c.density, |c, v| c.density = v, choice.clone())))
                     .child(check("imp-yup", "Orient imported models with Y Axis Up", None, "Keeps models upright when they come from a program where Y points up, such as SOLIDWORKS, Creo or Inventor.", c.y_up, |c, v| c.y_up = v, choice.clone()))
                     // The cards swap the list (live2 2403): Split has one document per part or assembly in the composite
