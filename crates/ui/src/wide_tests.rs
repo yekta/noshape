@@ -1,0 +1,86 @@
+use crate::{CellInView, WideTable};
+use gpui_kit::{
+    Context, InteractiveElement as _, IntoElement, Modifiers, MouseButton, MouseDownEvent, ParentElement as _, Render, ScrollDelta, ScrollWheelEvent, Styled as _, TestAppContext,
+    VisualTestContext, Window, WindowOptions, div, point, px,
+};
+
+/// Live's narrowest panel shows 230 px of a table; its columns are 140 px wide.
+#[test]
+fn a_selected_cell_comes_into_view_as_in_live() {
+    let (columns, view) = ([140.; 4], 230.);
+    let to = |how: CellInView, col, at| how.scroll(col, &columns, view, at);
+    // hm1231-ps-narrowvar: Value from the start 236; Variable type, partly there, moves nothing, nor does Name.
+    assert_eq!(to(CellInView::Middle, 2, 0.), 236.);
+    assert_eq!([to(CellInView::Middle, 1, 0.), to(CellInView::Middle, 3, 236.), to(CellInView::Middle, 0, 331.)], [0., 236., 331.]);
+    // hm1231-ps-narrowcfg: Depth 52, Radius the far end, back on Depth and Name the start.
+    assert_eq!(to(CellInView::Whole, 1, 0.), 52.);
+    assert!((to(CellInView::Whole, 2, 52.) - 191.).abs() <= 1.);
+    assert_eq!([to(CellInView::Whole, 1, 191.), to(CellInView::Whole, 0, 191.)], [0., 0.]);
+    // hm1231-asm-narrownp2: X, Y and Z to the right, back over Y and X, and over the Name cells of three rows.
+    assert_eq!([to(CellInView::Edge, 1, 0.), to(CellInView::Edge, 2, 52.)], [52., 192.]);
+    assert!((to(CellInView::Edge, 3, 192.) - 331.).abs() <= 1. && (to(CellInView::Edge, 3, 199.) - 331.).abs() <= 1.);
+    assert_eq!([to(CellInView::Edge, 2, 331.), to(CellInView::Edge, 1, 140.), to(CellInView::Edge, 3, 287.)], [140., 0., 280.]);
+    assert_eq!([to(CellInView::Edge, 0, 331.), to(CellInView::Edge, 0, 287.), to(CellInView::Edge, 0, 20.)], [287., 243., 0.]);
+    // A cell already whole beside Name stays.
+    assert_eq!(CellInView::Whole.scroll(1, &columns, 400., 0.), 0.);
+    assert_eq!(to(CellInView::Whole, 9, 40.), 40.);
+}
+
+struct Table {
+    selected: Option<(String, usize)>,
+    pressed: Vec<&'static str>,
+}
+
+impl Render for Table {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let wide = WideTable::new("table", window, cx);
+        wide.show(self.selected.clone(), &[100., 100., 100.], CellInView::Whole);
+        let cell = |name: &'static str| {
+            div().debug_selector(move || name.into()).flex_none().w(px(100.)).h(px(20.)).on_mouse_down(MouseButton::Left, cx.listener(move |this, _: &MouseDownEvent, _, _| this.pressed.push(name)))
+        };
+        let row = div().flex().border_l_1().child(wide.held(cell("name"))).child(wide.passing(div().flex().child(cell("type")).child(cell("value")), 100.));
+        div().w(px(151.)).h(px(40.)).child(wide.table(row))
+    }
+}
+
+/// A table scrolled to its last column keeps the first where it was, and a press there reaches only it.
+#[gpui::test]
+fn the_first_column_stays_while_the_others_pass_under_it(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    let window = cx.update(|cx| cx.open_window(WindowOptions::default(), |_, cx| gpui_kit::AppContext::new(cx, |_| Table { selected: None, pressed: Vec::new() })).unwrap());
+    let view = window.root(cx).unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let draw = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+    };
+    draw(&mut cx);
+    let at = |cx: &mut VisualTestContext, name: &'static str| cx.debug_bounds(name).unwrap();
+    let name = at(&mut cx, "name");
+    assert_eq!(at(&mut cx, "type").left(), name.right());
+    let select = |cx: &mut VisualTestContext, col: usize| {
+        cx.update(|_, cx| {
+            view.update(cx, |t, cx| {
+                t.selected = Some((col.to_string(), col));
+                cx.notify();
+            })
+        });
+        draw(cx);
+    };
+    select(&mut cx, 2);
+    assert_eq!(at(&mut cx, "name"), name, "Name stays in place");
+    assert_eq!(at(&mut cx, "value").right(), name.left() + px(150.), "the last column ends with the table");
+    // Under Name lies the column scrolled there; the press is Name's alone.
+    assert!(at(&mut cx, "type").contains(&point(name.right() - px(60.), name.center().y)), "{:?}", at(&mut cx, "type"));
+    for (x, hit) in [(name.right() - px(60.), "name"), (name.right() + px(20.), "value")] {
+        cx.simulate_click(point(x, name.center().y), Modifiers::default());
+        assert_eq!(cx.update(|_, cx| view.update(cx, |t, _| std::mem::take(&mut t.pressed))), [hit]);
+    }
+    // Drawn again it stays where a scroll by hand put it; another cell takes it along.
+    cx.simulate_event(ScrollWheelEvent { position: name.center(), delta: ScrollDelta::Pixels(point(px(30.), px(0.))), ..Default::default() });
+    draw(&mut cx);
+    assert_eq!((at(&mut cx, "name"), at(&mut cx, "value").right()), (name, name.left() + px(180.)));
+    select(&mut cx, 0);
+    assert_eq!(at(&mut cx, "type").left(), name.right());
+}

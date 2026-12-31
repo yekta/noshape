@@ -699,37 +699,119 @@ fn the_configuration_panel_is_dragged(cx: &mut TestAppContext) {
     assert!(widths[..2].iter().all(|(room, w)| near(row(*room) - w - noshape_ui::sheet_sides(), 160.)) && near(widths[2].1, widths[1].1), "{widths:?}");
 }
 
+/// `view`'s table as a panel `width` px wide shows it.
+fn in_a_panel(cx: &mut TestAppContext, view: &Entity<VariableStudioView>, width: f32) -> (AnyWindowHandle, Entity<VariableStudioView>) {
+    use gpui_kit::{InteractiveElement as _, StatefulInteractiveElement as _};
+    struct Panel(Entity<VariableStudioView>, f32);
+    impl Render for Panel {
+        fn render(&mut self, _: &mut Window, _: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+            let rows = noshape_ui::pane_tables(div().id("rows").size_full().overflow_y_scroll().restrict_scroll_to_axis(), 0.).child(self.0.clone());
+            div().size_full().flex().child(div().debug_selector(|| "panel".into()).w(px(self.1)).h_full().child(rows))
+        }
+    }
+    let shown = cx.update(|cx| {
+        let (doc, tab) = {
+            let v = view.read(cx);
+            (v.doc.clone(), v.tab)
+        };
+        let mut table = None;
+        let window = gpui_kit::open_window(WindowOptions::default(), cx, |window, cx| {
+            let v = cx.new(|cx| VariableStudioView::new_in_panel(doc, tab, tab, window, cx));
+            table = Some(v.clone());
+            cx.new(|_| Panel(v, width))
+        })
+        .unwrap()
+        .0;
+        (window, table.unwrap())
+    });
+    draw(cx, shown.0);
+    shown
+}
+
 /// A panel's variable table is wider than a narrow panel: as far from its right side as from its left, there its columns
 /// scroll sideways.
 #[gpui::test]
 fn a_panels_table_keeps_its_room_on_both_sides(cx: &mut TestAppContext) {
-    use gpui_kit::{InteractiveElement as _, StatefulInteractiveElement as _};
-    struct Panel(Entity<VariableStudioView>);
-    impl Render for Panel {
-        fn render(&mut self, _: &mut Window, _: &mut gpui_kit::Context<Self>) -> impl IntoElement {
-            let rows = noshape_ui::pane_tables(div().id("rows").size_full().overflow_y_scroll().restrict_scroll_to_axis(), 0.).child(self.0.clone());
-            div().size_full().flex().child(div().debug_selector(|| "panel".into()).w(px(300.)).h_full().child(rows))
-        }
-    }
     if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_panels_table_keeps_its_room_on_both_sides", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
         return;
     }
     let names: Vec<String> = (0..20).map(|n| format!("width_{n}")).collect();
     let (_, view) = studio_with(cx, "panel-room", &names.iter().map(|n| (n.as_str(), "LENGTH", "10 mm")).collect::<Vec<_>>());
-    let window = cx.update(|cx| {
-        let (doc, tab) = {
-            let v = view.read(cx);
-            (v.doc.clone(), v.tab)
-        };
-        gpui_kit::open_window(WindowOptions::default(), cx, |window, cx| {
-            let v = cx.new(|cx| VariableStudioView::new_in_panel(doc, tab, tab, window, cx));
-            cx.new(|_| Panel(v))
-        })
-        .unwrap()
-        .0
-    });
-    draw(cx, window);
+    let (window, _) = in_a_panel(cx, &view, 300.);
     let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
     let form = &noshape_ui::t().form;
     noshape_ui_test_support::WideTable { panel: "panel", table: "vs-grid", row: "vs-grid", names: &[], room: form.pad, text: form.pad + form.text_inset }.check(&mut cx, "vs-grid");
+}
+
+/// In a narrow panel a cell the arrows select outside the table comes to its middle, Name staying where it is; back at
+/// Name the table keeps its scroll (live hm1231-ps-narrowvar).
+#[gpui::test]
+fn a_narrow_panels_selected_cell_comes_into_view(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_narrow_panels_selected_cell_comes_into_view", crate::theme::set_dark) {
+        return;
+    }
+    let (_, view) = studio_with(cx, "narrow-panel", &[("width", "LENGTH", "10 mm"), ("depth", "LENGTH", "20 mm")]);
+    let (window, table) = in_a_panel(cx, &view, 246.);
+    cx.update_window(window, |_, w, cx| table.update(cx, |t, cx| t.select_cell("n1", w, cx))).unwrap();
+    draw(cx, window);
+    let at = |cx: &mut TestAppContext| {
+        let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+        ["wide-table", "vs-cell-n1", "vs-cell-t1", "vs-cell-e1", "vs-cell-d1"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")))
+    };
+    let start = at(cx);
+    let [shown, name, kind, value, _] = start;
+    assert!(kind.left() < shown.right() && value.left() >= shown.right(), "Value starts outside: {start:?}");
+    let mut press = |key: &str, cell: &str| {
+        keys(cx, window, &[key]);
+        draw(cx, window);
+        assert_eq!(cx.read(|cx| table.read(cx).cell_selected.clone()).as_deref(), Some(cell), "{key}");
+        let now = at(cx);
+        assert_eq!((now[0], now[1]), (shown, name), "{key}: Name stays in place");
+        now
+    };
+    assert_eq!(press("right", "t1"), start, "a cell partly in view moves nothing");
+    let at_value = press("right", "e1");
+    assert!((at_value[3].center().x - shown.center().x).abs() <= px(1.), "Value in the middle: {at_value:?}");
+    assert_eq!(press("left", "t1"), at_value, "back on a cell partly in view");
+    press("right", "e1");
+    let at_desc = press("right", "d1");
+    assert!(at_desc[4].left() < shown.right() && at_desc[4].right() > name.right(), "Description in view: {at_desc:?}");
+    for (key, cell) in [("left", "e1"), ("left", "t1"), ("left", "n1")] {
+        press(key, cell);
+    }
+}
+
+/// The table of another document's variables in a narrow panel: its last column can be reached, Name staying in place.
+#[gpui::test]
+fn a_narrow_panels_readonly_table_scrolls_beside_its_name(cx: &mut TestAppContext) {
+    use gpui_kit::InteractiveElement as _;
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_narrow_panels_readonly_table_scrolls_beside_its_name", crate::theme::set_dark) {
+        return;
+    }
+    struct Panel(Entity<DocModel>, noshape_model::variables::StudioRef);
+    impl Render for Panel {
+        fn render(&mut self, window: &mut Window, cx: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+            let table = crate::variable_insert::readonly_table(&self.0, crate::variable_insert::InsertTarget::Studio(self.1.studio), &self.1, 0, 1, window, cx);
+            div().size_full().flex().child(noshape_ui::pane_tables(div().w(px(246.)), 0.).debug_selector(|| "panel".into()).children(table))
+        }
+    }
+    let (_, view) = studio_with(cx, "readonly-panel", &[("width", "LENGTH", "10 mm")]);
+    let window = cx.update(|cx| {
+        let (doc, studio) = (view.read(cx).doc.clone(), view.read(cx).tab);
+        let r = noshape_model::variables::StudioRef { studio, variables: None, external: None, config: Default::default() };
+        gpui_kit::open_window(WindowOptions::default(), cx, |_, cx| cx.new(|_| Panel(doc, r))).unwrap().0
+    });
+    draw(cx, window);
+    let at = |cx: &mut TestAppContext| {
+        let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+        ["wide-table", "ro-head-0", "ro-head-3"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")))
+    };
+    let [table, name, last] = at(cx);
+    assert!(last.left() > table.right(), "Description starts outside: {last:?} in {table:?}");
+    let wheel = gpui_kit::ScrollWheelEvent { position: table.center(), delta: gpui_kit::ScrollDelta::Pixels(gpui_kit::point(px(-2000.), px(0.))), ..Default::default() };
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(wheel);
+    draw(cx, window);
+    let [_, name_now, last] = at(cx);
+    assert_eq!(name_now, name, "Name stays in place");
+    assert!((last.right() - table.right()).abs() <= px(1.5), "Description ends with the table: {last:?} in {table:?}");
 }

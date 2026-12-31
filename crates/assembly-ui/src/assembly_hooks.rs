@@ -35,7 +35,7 @@ pub type OpenPropagation = fn(String, Vec<(String, String)>, PropagationRows, Ve
 pub type PartItems = fn(&DocModel, TabId, &[BodyId], &[String], &ConfigValues) -> Vec<ReleaseItem>;
 
 /// [`Hooks::readonly_variable_table`]: the document, the element, the studio, its index and the count.
-pub type ReadonlyVariableTable = fn(&Entity<DocModel>, TabId, &StudioRef, usize, usize, &App) -> Option<AnyElement>;
+pub type ReadonlyVariableTable = fn(&Entity<DocModel>, TabId, &StudioRef, usize, usize, &mut Window, &mut App) -> Option<AnyElement>;
 
 /// The app's side of the Assembly studio.
 pub struct Hooks {
@@ -169,8 +169,8 @@ pub fn variable_table(doc: Entity<DocModel>, studio: TabId, host: TabId, window:
     (hooks().variable_table)(doc, studio, host, window, cx)
 }
 
-pub fn readonly_variable_table(doc: &Entity<DocModel>, element: TabId, r: &StudioRef, k: usize, n: usize, cx: &App) -> Option<AnyElement> {
-    (hooks().readonly_variable_table)(doc, element, r, k, n, cx)
+pub fn readonly_variable_table(doc: &Entity<DocModel>, element: TabId, r: &StudioRef, k: usize, n: usize, window: &mut Window, cx: &mut App) -> Option<AnyElement> {
+    (hooks().readonly_variable_table)(doc, element, r, k, n, window, cx)
 }
 
 pub fn variable_panel_footer(doc: Entity<DocModel>, element: TabId, cx: &App) -> AnyElement {
@@ -201,7 +201,7 @@ pub fn register_for_tests() {
         open_export_modal: |_, _, _, _, _, _| {},
         open_propagation_dialog: |_, _, _, _, _, _, _| {},
         variable_table: |_, _, _, _, cx| cx.new(|_| gpui_kit::Empty).into(),
-        readonly_variable_table: |_, _, _, _, _, _| None,
+        readonly_variable_table: |_, _, _, _, _, _, _| None,
         variable_panel_footer: |_, _, _| div().into_any_element(),
     });
 }
