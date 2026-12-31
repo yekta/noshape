@@ -432,7 +432,8 @@ document's modals, and the tabs that are no Part Studio, Assembly or Drawing (Va
 - **A whole document.** A start with a `"tabs"` key (even `[]`) is a new document, as the documents page's Create ›
   Document makes it (live: "Part Studio 1" and "Assembly 1", in that order; the start's features in Part Studio 1),
   then the listed tabs appended in order: `{"kind": "partstudio" | "assembly" | "variablestudio" | "featurestudio",
-  "name": "Part Studio 2"}`, a folder `{"kind": "folder", "name": "Folder 1", "tabs": [...]}` holding its tabs. Live's
+  "name": "Part Studio 2"}` (a Part Studio may have its own `features`, as in "### start"), a folder `{"kind": "folder",
+  "name": "Folder 1", "tabs": [...]}` holding its tabs. Live's
   runner makes a fresh document for it (not a lane copy), so every tab of the bar is the start's. The run opens on
   Part Studio 1 (or on the tab a first `doc_tab` step clicks, as before).
 - Targets:

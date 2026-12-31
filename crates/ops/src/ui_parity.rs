@@ -416,6 +416,11 @@ fn build_tab(ctx: &mut Ctx, t: &Value, folder: Option<&str>) -> Result<(), Strin
                 args["tab"] = json!(name);
                 call(ctx, "variable_create", args).map_err(what)?;
             }
+            // A Part Studio's own features.
+            if t["features"].is_array() {
+                call(ctx, "tab_activate", json!({ "tab": name })).map_err(what)?;
+                add_features(ctx, &t["features"]).map_err(what)?;
+            }
             if let Some(f) = folder {
                 call(ctx, "tab_move", json!({ "tab": name, "folder": f })).map_err(what)?;
             }
@@ -424,7 +429,7 @@ fn build_tab(ctx: &mut Ctx, t: &Value, folder: Option<&str>) -> Result<(), Strin
     Ok(())
 }
 
-/// A start's features (README "### start"), in Part Studio 1 at the end of its list.
+/// A start's features (README "### start"), in the active Part Studio (Part Studio 1) at the end of its list.
 fn add_features(ctx: &mut Ctx, features: &Value) -> Result<(), String> {
     for (k, f) in features.as_array().into_iter().flatten().enumerate() {
         let what = |e: String| format!("feature {k}: {e}");
@@ -657,6 +662,14 @@ mod tests {
         for name in ["two-blocks-drawing", "chain92", "variant-asm", "variant-drawing", "variant-views", "held-ell", "held-sub",
             "cfgasm-drawing", "config-blocks-drawing", "pins-drawn", "two-studios-drawing", "mass-blocks", "upd-nest9", "upd-nest10"] {
             built(name);
+        }
+        let mut ctx = built("ood-drawing");
+        for (tab, part, size) in [("Part Studio 1", "Block A", [20.0, 10.0, 11.0]), ("Part Studio 2", "Block B", [30.0, 10.0, 10.0])] {
+            let parts = call(&mut ctx, "query_parts", json!({ "tab": tab })).unwrap();
+            let parts = parts["parts"].as_array().unwrap();
+            assert!(parts.len() == 1 && parts[0]["name"] == part, "{tab}: {parts:?}");
+            let v = parts[0]["volume"].as_f64().unwrap();
+            assert!((v - size.iter().product::<f64>()).abs() < 1e-6, "{tab}: {v} mm³");
         }
         let mut ctx = built("cfg6-drawing");
         let inputs = call(&mut ctx, "config_list", json!({ "tab": "start three cfg" })).unwrap().to_string();
