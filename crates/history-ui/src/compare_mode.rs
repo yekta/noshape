@@ -1188,6 +1188,7 @@ fn render_code(s: &CompareSession, tab: TabId, a: &noshape_model::custom::Featur
                 .map(|i| {
                     let row = &cc.rows[i];
                     h_flex()
+                        .debug_selector(|| format!("fs-compare-row {i}"))
                         .w_full()
                         .h(code_line())
                         .child(code_half(row, true, &cc, xb, &mono))
@@ -1197,6 +1198,7 @@ fn render_code(s: &CompareSession, tab: TabId, a: &noshape_model::custom::Featur
                 })
                 .collect()
         })
+        .debug_selector(|| "fs-compare-rows".into())
         .track_scroll(&scroll)
         .size_full()
     };

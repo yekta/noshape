@@ -16496,6 +16496,51 @@ fn a_cut_list_header_sticks_to_the_panel_top(cx: &mut TestAppContext) {
     );
 }
 
+/// A window made taller in one go (maximised) keeps the cut list's sideways bar on the panel's bottom.
+#[gpui::test]
+fn a_taller_window_keeps_a_table_s_sideways_bar_on_the_panel_s_bottom(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_taller_window_keeps_a_table_s_sideways_bar_on_the_panel_s_bottom", crate::theme::set_dark) {
+        return;
+    }
+    let shapes: Vec<serde_json::Value> = (0..48).map(|i| serde_json::json!({ "line": [[0, 40 * i], [20 + 5 * i, 40 * i]] })).collect();
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": shapes },
+        { "type": "frame", "name": "Frame 1", "params": { "selections": ["Sketch 1 edges"] } }
+    ] });
+    let (window, view) = part_studio_from(cx, "cut-list-taller", Some(start));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).has_frames());
+    let wide = crate::ui::right_panel_w();
+    crate::ui::set_right_panel_w(300.);
+    view.update(cx, |v, cx| {
+        v.right_panel = Some(crate::part_studio::config_panel::RightPanel::CutList);
+        cx.notify();
+    });
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let at = [600., 1100.].map(|h| {
+        vcx.simulate_resize(gpui_kit::size(px(1200.), px(h)));
+        vcx.run_until_parked();
+        // Only the frames the window itself asks for.
+        for _ in 0..5 {
+            if vcx.update(|window, cx| window.simulate_next_frame(cx)) == 0 {
+                break;
+            }
+            vcx.run_until_parked();
+        }
+        let bar = vcx.debug_bounds("table-hscroll:Cut list").map(|b| f32::from(b.bottom()));
+        let (panel, table) = vcx.update(|_, cx| {
+            let ct = &view.read(cx).ui.ct;
+            let laid = ct.grid_tops.borrow().get("Cut list").copied();
+            (f32::from(ct.panel_scroll.bounds().bottom()), laid.map(|(top, h)| top + f32::from(ct.panel_scroll.offset().y) + h))
+        });
+        (bar, panel, table)
+    });
+    crate::ui::set_right_panel_w(wide);
+    for (bar, panel, table) in at {
+        assert!(table.is_some_and(|t| t > panel) && bar.is_some_and(|b| (b - panel).abs() < 1.5), "(the bar's bottom, the panel's, the table's): {at:?}");
+    }
+    assert!(at[1].1 > at[0].1 + 400., "the panel grows with the window: {at:?}");
+}
+
 /// Live cutlist-wheel (qa CUTLIST-WHEEL-SIDEWAYS, 24 rows, the table wider than the Tables panel): a plain wheel over
 /// the rows or the header scrolls the panel down, never the table sideways; a sideways wheel (Shift+wheel on every OS)
 /// scrolls the table and the panel stays put; a wheel over the footer strip below scrolls nothing.

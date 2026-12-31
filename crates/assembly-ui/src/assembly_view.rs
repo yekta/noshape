@@ -6513,13 +6513,12 @@ impl AssemblyView {
         }
         let rows = Rc::new(rows);
         let view = cx.entity();
-        list(state, move |ix, _, cx| {
+        let rows = list(state, move |ix, _, cx| {
             let Some(f) = rows.get(ix).cloned() else { return div().into_any_element() };
             // The list drops an item's own margin: the column keeps the 1 px above and below a row's fill.
             v_flex().w_full().child(view.update(cx, |this, cx| f(this, cx))).into_any_element()
-        })
-        .size_full()
-        .into_any_element()
+        });
+        div().size_full().debug_selector(|| "asm-list".into()).child(rows.size_full()).into_any_element()
     }
 
     /// The instance list's mate features folder, its rows and the filter's

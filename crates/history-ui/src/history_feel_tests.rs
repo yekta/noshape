@@ -322,6 +322,15 @@ impl Render for ComparePanel {
     }
 }
 
+/// What Compare shows in place of a tab's own view.
+struct CompareTab(Entity<DocModel>, noshape_model::document::TabId);
+
+impl Render for CompareTab {
+    fn render(&mut self, _: &mut Window, cx: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+        div().size_full().flex().flex_col().children(crate::compare_mode::content_override(&self.0, self.1, cx))
+    }
+}
+
 /// Main compared with V1, before which only its Extrude 1 was there: the window, the document, the Part Studio and
 /// Extrude 2.
 fn compare_panel(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entity<DocModel>, noshape_model::document::TabId, noshape_model::reference::FeatureId) {
@@ -330,6 +339,40 @@ fn compare_panel(cx: &mut TestAppContext, name: &str) -> (AnyWindowHandle, Entit
 
 /// [`compare_panel`] whose Extrude 2 has the values `more` too.
 fn compare_panel_of(cx: &mut TestAppContext, name: &str, more: serde_json::Value) -> (AnyWindowHandle, Entity<DocModel>, noshape_model::document::TabId, noshape_model::reference::FeatureId) {
+    let make = |call: &mut dyn FnMut(&str, serde_json::Value) -> serde_json::Value| {
+        for (k, points) in [(1, [[0, 0], [40, 30]]), (2, [[15, 10], [25, 20]])] {
+            call("sketch_create", json!({ "plane": "plane:top" }));
+            let sketch = format!("Sketch {k}");
+            call("sketch_draw", json!({ "sketch": sketch, "tool": "corner_rectangle", "points": points }));
+            let region = call("sketch_get", json!({ "sketch": sketch }))["regions"][0]["id"].as_str().unwrap().to_string();
+            let mut params = json!({ "entities": [region], "depth": "10 mm", "operationType": "NEW" });
+            if k == 2 {
+                params.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+            }
+            call("feature_add", json!({ "type": "extrude", "params": params }));
+            if k == 1 {
+                call("history_create_version", json!({ "name": "V1" }));
+            }
+        }
+    };
+    let (window, doc, tab) = compared_with_v1(cx, name, "Part Studio 1", make, ComparePanel);
+    let extrude2 = cx.update(|cx| {
+        let t = doc.read(cx).session.doc.tab(tab).unwrap();
+        let noshape_model::document::TabContent::PartStudio(ps) = &t.content else { panic!("a Part Studio") };
+        ps.features.iter().find(|f| f.name == "Extrude 2").unwrap().id
+    });
+    (window, doc, tab, extrude2)
+}
+
+/// Main compared with V1 in the document `make` builds (with that version): its window, showing `view` of the tab named
+/// `tab_name`, the document and the tab.
+fn compared_with_v1<V: Render>(
+    cx: &mut TestAppContext,
+    name: &str,
+    tab_name: &str,
+    make: impl FnOnce(&mut dyn FnMut(&str, serde_json::Value) -> serde_json::Value),
+    view: impl FnOnce(Entity<DocModel>, noshape_model::document::TabId) -> V,
+) -> (AnyWindowHandle, Entity<DocModel>, noshape_model::document::TabId) {
     cx.update(gpui_kit::init);
     // (Feature icons only: nothing else above the panel exists here.)
     crate::history_hooks::register(crate::history_hooks::Hooks {
@@ -348,29 +391,11 @@ fn compare_panel_of(cx: &mut TestAppContext, name: &str, more: serde_json::Value
     let mut ctx = noshape_ops::Ctx::new();
     let mut call = |tool: &str, args: serde_json::Value| noshape_ops::registry::run(&mut ctx, noshape_ops::registry::by_tool_name(tool).unwrap(), &args).unwrap_or_else(|e| panic!("{tool}: {e:?}")).value;
     call("document_create", json!({ "path": path.to_str().unwrap() }));
-    for (k, points) in [(1, [[0, 0], [40, 30]]), (2, [[15, 10], [25, 20]])] {
-        call("sketch_create", json!({ "plane": "plane:top" }));
-        let sketch = format!("Sketch {k}");
-        call("sketch_draw", json!({ "sketch": sketch, "tool": "corner_rectangle", "points": points }));
-        let region = call("sketch_get", json!({ "sketch": sketch }))["regions"][0]["id"].as_str().unwrap().to_string();
-        let mut params = json!({ "entities": [region], "depth": "10 mm", "operationType": "NEW" });
-        if k == 2 {
-            params.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
-        }
-        call("feature_add", json!({ "type": "extrude", "params": params }));
-        if k == 1 {
-            call("history_create_version", json!({ "name": "V1" }));
-        }
-    }
+    make(&mut call);
     let session = crate::session::Session::open(&path).unwrap();
     cx.update(|cx| {
         let doc = cx.new(|_| DocModel::new(session));
-        let (tab, extrude2) = {
-            let d = &doc.read(cx).session.doc;
-            let t = d.tabs.iter().find(|t| t.name == "Part Studio 1").unwrap();
-            let noshape_model::document::TabContent::PartStudio(ps) = &t.content else { panic!("a Part Studio") };
-            (t.id, ps.features.iter().find(|f| f.name == "Extrude 2").unwrap().id)
-        };
+        let tab = doc.read(cx).session.doc.tabs.iter().find(|t| t.name == tab_name).unwrap().id;
         let (branch, v1) = {
             let s = &doc.read(cx).session;
             (s.branch, s.store.list_versions().unwrap().into_iter().find(|v| v.name == "V1").unwrap().microversion)
@@ -378,8 +403,8 @@ fn compare_panel_of(cx: &mut TestAppContext, name: &str, more: serde_json::Value
         crate::compare_mode::compare(&doc, (crate::compare_mode::Side::Workspace(branch), "Main".into()), (crate::compare_mode::Side::Entry(v1), "V1".into()), cx).unwrap();
         let bounds = Bounds { origin: Point::default(), size: size(px(1200.), px(800.)) };
         let d = doc.clone();
-        let (w, _) = crate::os_menu::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |_, cx| cx.new(|_| ComparePanel(d, tab))).unwrap();
-        (w, doc, tab, extrude2)
+        let (w, _) = crate::os_menu::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |_, cx| cx.new(|_| view(d, tab))).unwrap();
+        (w, doc, tab)
     })
 }
 
@@ -850,4 +875,27 @@ fn in_the_new_look_publishs_texts_start_under_its_title(cx: &mut TestAppContext)
     for id in ["publish-words", "publish-list"] {
         assert_eq!(bounds(cx, window, id).left(), title, "{id}");
     }
+}
+
+/// A window made taller in one go (maximised) shows the compared code's lines that came into view at once.
+#[gpui::test]
+fn a_taller_window_shows_the_compared_lines_that_came_into_view(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_taller_window_shows_the_compared_lines_that_came_into_view", crate::theme::set_dark) {
+        return;
+    }
+    let make = |call: &mut dyn FnMut(&str, serde_json::Value) -> serde_json::Value| {
+        call("tab_create", json!({ "kind": "featurestudio", "name": "Code" }));
+        let source = |third: &str| (1..=300).map(|n| if n == 3 { format!("// {third}\n") } else { format!("// line {n}\n") }).collect::<String>();
+        for (third, version) in [("before", true), ("after", false)] {
+            call("featurestudio_edit", json!({ "tab": "Code", "source": source(third) }));
+            call("featurestudio_commit", json!({ "tab": "Code" }));
+            if version {
+                call("history_create_version", json!({ "name": "V1" }));
+            }
+        }
+    };
+    let (window, _doc, _tab) = compared_with_v1(cx, "code-taller", "Code", make, CompareTab);
+    draw(cx, window);
+    let rows: Vec<String> = (0..300).map(|i| format!("fs-compare-row {i}")).collect();
+    noshape_ui_test_support::assert_a_taller_list_shows_its_rows(&mut VisualTestContext::from_window(window, cx), "fs-compare-rows", &rows, [500., 1500.].map(|h| size(px(1200.), px(h))));
 }
