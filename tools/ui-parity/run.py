@@ -466,6 +466,19 @@ def recorded_canvas_width(live):
     return origin_canvas_width(d)
 
 
+def live_canvas(live, height):
+    """Live's graphics area in a take, [left, top, width, height] in px: at the page's right edge, 76 px under its top and
+    30 px over its bottom. None without its width or the page's height."""
+    width = recorded_canvas_width(live)
+    if not width or not height:
+        return None
+    try:
+        page = (json.loads(Path(live).read_text()).get("app") or {}).get("viewport")
+    except (OSError, ValueError, AttributeError):
+        page = None
+    return [(page[0] if isinstance(page, list) and page else 1919) - width, 76, width, height - 106]
+
+
 def origin_canvas_width(take):
     """The same from a take without cameras, begun in an empty document: its first click on a sketch's Origin is the
     area's middle. None within 20 px of the app's own middle (the pixel doesn't tell the width's parity)."""
@@ -685,6 +698,9 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
     jumps = live_jumps(live) if live else []
     if any(jumps):
         env["NOSHAPE_UI_LIVE_JUMP"] = json.dumps(jumps)
+    canvas = live_canvas(live, height) if live else None
+    if canvas:
+        env["NOSHAPE_UI_LIVE_CANVAS"] = json.dumps(canvas)
     if at and any(at):
         env["NOSHAPE_UI_LIVE_AT"] = json.dumps(at)
     if exact and any(exact):

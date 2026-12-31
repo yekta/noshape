@@ -42,6 +42,22 @@ fn live_from() -> Option<Point<Pixels>> {
     let a = from.get(STEP.load(std::sync::atomic::Ordering::Relaxed))?;
     Some(point(px(a.get(0)?.as_f64()? as f32), px(a.get(1)?.as_f64()? as f32)))
 }
+/// Live's graphics area in the take ([left, top, width, height], NOSHAPE_UI_LIVE_CANVAS).
+fn live_canvas() -> Option<[f32; 4]> {
+    static CANVAS: std::sync::OnceLock<Option<[f32; 4]>> = std::sync::OnceLock::new();
+    *CANVAS.get_or_init(|| serde_json::from_str(&live_env("NOSHAPE_UI_LIVE_CANVAS")).ok())
+}
+/// Where live's pixel `p` in its graphics area `live` lies in ours, as far from the middle for the view's height: our own
+/// look's area is smaller (hs442-presel-line-dim-toolbar s15: live's pixel lay on the block's upright edge there).
+fn in_our_graphics(p: Point<Pixels>, live: [f32; 4], ours: Bounds<Pixels>) -> Point<Pixels> {
+    let live = Bounds { origin: point(px(live[0]), px(live[1])), size: gpui_kit::size(px(live[2]), px(live[3])) };
+    if !live.contains(&p) || live.size.height <= px(0.) {
+        return p;
+    }
+    let scale = ours.size.height / live.size.height;
+    ours.center() + (p - live.center()) * scale
+}
+
 /// Whether live's recorder jumped the pointer straight to this step's target (run.py `live_jumps`: a timed step).
 fn live_jump() -> bool {
     static JUMP: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
@@ -466,6 +482,12 @@ fn menu_row_matches(name: &str, row: &str) -> bool {
 /// ev1214-session-flange-edit-history s106: Fillet 1 dropped 6 px above Circular pattern 1's row middle).
 fn locate(t: &Value, studio: &Studio, assembly: &Option<Entity<crate::assembly_view::AssemblyView>>, drawing: &Option<Entity<crate::drawing_view::DrawingEditor>>, cx: &App) -> Result<Point<Pixels>, String> {
     locate_target(t, studio, assembly, drawing, cx).map(|p| p + dpx(t))
+}
+
+/// The open Part Studio's or Assembly's graphics area.
+fn graphics_area(studio: &Studio, assembly: &Option<Entity<crate::assembly_view::AssemblyView>>, cx: &App) -> Option<Bounds<Pixels>> {
+    let viewport = studio.as_ref().map(|s| &s.read(cx).viewport).or_else(|| assembly.as_ref().map(|a| &a.read(cx).viewport))?;
+    Some(viewport.read(cx).view_bounds())
 }
 
 fn dpx(t: &Value) -> Point<Pixels> {
@@ -1190,8 +1212,10 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         let near = |s: Point<Pixels>, d: f32| pointer.is_some_and(|p| (f32::from(p.x) - f32::from(s.x)).abs() <= d && (f32::from(p.y) - f32::from(s.y)).abs() <= d);
                         // (Live's exact pixel under a pixel from ours is the same rest: the moves count from it, as the
                         // recorder's do, live2 hm1220-zreach-fit-wake-62, without a move there first.)
-                        let exact = live_from().filter(|s| target.get("menu").is_none() && near(*s, 0.999));
-                        let start = live_from().filter(|s| target.get("menu").is_none() && !near(*s, 3.));
+                        let area = noshape_app_core::icon_roles::new_look().then(|| cx.update(|_, cx| graphics_area(&ps, &asm, cx)).ok().flatten()).flatten();
+                        let rest = live_from().map(|s| live_canvas().zip(area).map_or(s, |(live, ours)| in_our_graphics(s, live, ours)));
+                        let exact = rest.filter(|s| target.get("menu").is_none() && near(*s, 0.999));
+                        let start = rest.filter(|s| target.get("menu").is_none() && !near(*s, 3.));
                         // A "hold" drag's button stays down through the moves, as live's runner's (hms1215-line-g: the
                         // pressed Line goes on over the targets to where it is let go).
                         let pressed_button = held.as_ref().map(|h| h.0);
@@ -2371,7 +2395,19 @@ fn drag_plan(step: &Value) -> DragPlan {
 
 #[cfg(test)]
 mod tests {
+    use gpui_kit::{Bounds, point, px, size};
     use serde_json::json;
+
+    /// Live's rest pixel in the smaller graphics area of our own look (hs442-presel-line-dim-toolbar s13: the click on
+    /// (5, 10) mm), and one outside the graphics.
+    #[test]
+    fn a_rest_of_lives_pointer_lies_at_the_same_place_of_the_view_in_ours() {
+        let ours = Bounds { origin: point(px(308.), px(91.5)), size: size(px(1611.), px(931.)) };
+        let at = |x: f32, y: f32| super::in_our_graphics(point(px(x), px(y)), [246., 76., 1673., 973.], ours);
+        let p = at(1113., 501.);
+        assert!((f32::from(p.x) - 1143.).abs() < 1. && (f32::from(p.y) - 498.).abs() < 1., "{p:?}");
+        assert_eq!(at(147., 501.), point(px(147.), px(501.)), "on the list");
+    }
 
     /// A take's keys on each OS: `mod` is Ctrl / ⌘, and its redo (Ctrl+Y) ⇧⌘Z on a Mac, where ⌘Y redoes nothing
     /// outside a drawing (psui platform sample: sketch-undo-redo-line on the Mac). Playwright's Control and Meta are Ctrl
