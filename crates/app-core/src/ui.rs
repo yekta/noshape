@@ -1559,11 +1559,12 @@ pub fn empty_art(name: &str, classic: impl IntoElement) -> AnyElement {
 /// What an empty panel is for, and under it `link` to the help page `page`. Classic's text is `size` high on lines of
 /// `line`, with the link on the next one.
 pub fn empty_words(gap: f32, (size, line): (f32, f32), words: &'static str, link: &'static str, page: &'static str) -> Div {
+    let side = px(noshape_ui::side_room(6.));
     let text = v_flex()
         .mt(px(noshape_ui::empty_gap(gap)))
-        .w(noshape_ui::text_width(400.) + px(noshape_ui::side_room(0.)) * 2.)
+        .w(noshape_ui::text_width(400.) + side * 2.)
         .max_w_full()
-        .px(px(noshape_ui::side_room(0.)))
+        .px(side)
         .items_center()
         .text_size(noshape_ui::text_step(size))
         .line_height(noshape_ui::text_line(if noshape_ui::floating() { 21. } else { line }))
@@ -1571,6 +1572,8 @@ pub fn empty_words(gap: f32, (size, line): (f32, f32), words: &'static str, link
     let more = div()
         .id(link)
         .when(noshape_ui::floating(), |d| d.mt(noshape_ui::spaced(4.)))
+        .max_w_full()
+        .text_center()
         .font_weight(noshape_ui::bold())
         .text_color(noshape_ui::role::text_action())
         .underline()
