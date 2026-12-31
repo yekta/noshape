@@ -7148,11 +7148,12 @@ fn own_standard_content_is_updated_kept_and_taken_back(cx: &mut TestAppContext) 
 }
 
 /// Edit standard content on one of Onshape's own components (live hm1231-asm-stdupd2): it opens with a pale ✓, Update
-/// applies and the dialog stays, the ✓ keeps it as one step; Escape takes it back with no Redo, the instance's menu open
-/// or not.
+/// applies and the dialog stays, the ✓ keeps it as one step; Escape (the instance's menu open or not) and the ✕ take it back
+/// with no Redo.
 #[gpui::test]
 fn onshapes_standard_content_is_updated_kept_and_taken_back(cx: &mut TestAppContext) {
     use noshape_model::assembly::standard::{CATALOGUE, StandardSpec};
+    cx.update(|cx| cx.bind_keys(crate::actions::default_key_bindings()));
     let path = two_parts_document(cx, "std-edit-stays", |_| {});
     let (window, view) = open_assembly_with_front(cx, &path);
     let nut = CATALOGUE.iter().find(|c| c.name.starts_with("Hex nut") && c.name.ends_with("ISO 4032")).expect("ISO 4032 in the catalogue");
@@ -7166,6 +7167,12 @@ fn onshapes_standard_content_is_updated_kept_and_taken_back(cx: &mut TestAppCont
         })
     });
     draw(cx, window);
+    // What the dialog lets through reaches the document, as in the app's window.
+    cx.update(|cx| {
+        let (undone, redone) = (doc.clone(), doc.clone());
+        cx.on_action(move |_: &crate::actions::Undo, cx| { undone.update(cx, |d, cx| d.undo(cx)); });
+        cx.on_action(move |_: &crate::actions::Redo, cx| { redone.update(cx, |d, cx| d.redo(cx)); });
+    });
     let size = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).assembly(cx).unwrap().instance(id).unwrap().source.standard().unwrap().size.clone());
     let editing = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.std.editing.is_some());
     let undo = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).history_state(cx));
@@ -7175,14 +7182,37 @@ fn onshapes_standard_content_is_updated_kept_and_taken_back(cx: &mut TestAppCont
         cx.run_until_parked();
         draw(cx, window);
     };
+    // (The right click also puts the keyboard on the assembly.)
+    let menu = |cx: &mut TestAppContext, row: &'static str| {
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let at = vcx.debug_bounds(row).expect("the nut's row").center();
+        vcx.simulate_mouse_down(at, gpui_kit::MouseButton::Right, gpui_kit::Modifiers::default());
+        vcx.simulate_mouse_up(at, gpui_kit::MouseButton::Right, gpui_kit::Modifiers::default());
+        draw(cx, window);
+    };
+    let nothing_undone = |cx: &mut TestAppContext, when: &str| {
+        let was = (size(cx), cx.update(|cx| (doc.read(cx).can_undo(), doc.read(cx).can_redo())));
+        for key in ["secondary-z", "ctrl-y"] {
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes(key);
+            cx.run_until_parked();
+            draw(cx, window);
+            let now = (size(cx), cx.update(|cx| (doc.read(cx).can_undo(), doc.read(cx).can_redo())));
+            assert_eq!((editing(cx), &now), (true, &was), "{key} {when} leaves the document's own steps");
+        }
+    };
     let updated_to = |cx: &mut TestAppContext, new: &str| {
         let old = size(cx);
-        cx.update(|cx| view.update(cx, |v, cx| v.edit_standard_instance(id, cx)));
+        menu(cx, if old == "M10" { "inst-row Hex nut grade A & B M10x1.5 <1>" } else { "inst-row Hex nut grade A & B M12x1.75 <1>" });
+        let open = cx.update(|cx| crate::os_menu::open_menu(cx)).expect("the row's menu");
+        assert!(cx.update_window(window, |_, w, cx| open.update(cx, |m, cx| m.choose("Edit standard content instance…", w, cx))).unwrap());
+        cx.run_until_parked();
         draw(cx, window);
+        nothing_undone(cx, "as it opens");
         click(cx, "std-edit-ok");
         assert_eq!((editing(cx), undo(cx)), (true, (false, false)), "the ✓ waits for Update, and nothing to undo as it opens");
         cx.update(|cx| view.update(cx, |v, cx| v.std_pick_size(new, cx)));
         draw(cx, window);
+        nothing_undone(cx, "after a size picked");
         click(cx, "std-edit-ok");
         assert_eq!((editing(cx), undo(cx), size(cx)), (true, (false, false), old), "a size picked waits for Update");
         click(cx, "std-update");
@@ -7201,23 +7231,23 @@ fn onshapes_standard_content_is_updated_kept_and_taken_back(cx: &mut TestAppCont
     cx.update(|cx| doc.update(cx, |d, cx| d.redo(cx)));
     assert_eq!(size(cx), "M12");
 
-    for with_menu in [false, true] {
+    for by in ["escape", "escape over its menu", "the ✕"] {
         updated_to(cx, "M10");
-        if with_menu {
-            let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
-            let at = vcx.debug_bounds("inst-row Hex nut grade A & B M10x1.5 <1>").expect("the nut's row").center();
-            vcx.simulate_mouse_down(at, gpui_kit::MouseButton::Right, gpui_kit::Modifiers::default());
-            vcx.simulate_mouse_up(at, gpui_kit::MouseButton::Right, gpui_kit::Modifiers::default());
-            draw(cx, window);
+        if by == "escape over its menu" {
+            menu(cx, "inst-row Hex nut grade A & B M10x1.5 <1>");
             let labels = cx.update(|cx| crate::os_menu::open_labels(cx));
             assert!(labels.iter().any(|l| l == "Isolate…") && !labels.iter().any(|l| l == "Delete"), "{labels:?}");
         }
-        gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
-        cx.run_until_parked();
-        draw(cx, window);
-        assert_eq!((editing(cx), size(cx).as_str()), (false, "M12"), "Escape takes the Update back (its menu open: {with_menu})");
+        if by == "the ✕" {
+            click(cx, "std-edit-close");
+        } else {
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
+            cx.run_until_parked();
+            draw(cx, window);
+        }
+        assert_eq!((editing(cx), size(cx).as_str()), (false, "M12"), "{by} takes the Update back");
         assert!(cx.update(|cx| crate::os_menu::open_labels(cx)).is_empty(), "no menu stays");
-        assert!(!cx.update(|cx| doc.read(cx).can_redo()), "with no Redo");
+        assert_eq!(undo(cx), (true, false), "{by}: Undo is the size change kept before, with no Redo");
     }
 }
 
