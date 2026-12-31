@@ -499,7 +499,112 @@ fn a_constraint_tile_on_a_dimension_value_takes_the_hover_and_the_click(cx: &mut
             wrong.push(format!("{off} px right of the tile's middle: lit {hovered:?}, clicked {selected:?} (live {takes:?})"));
         }
     }
+    // A double-click goes to the one that has the pointer (live2 hm1231-sk-valdbl2).
+    for (off, opens) in [(0.0, None), (14.0, None), (21.0, Some(dim)), (28.0, Some(dim))] {
+        let at = moved + DVec2::new(off, 0.0);
+        pointer.move_to(cx, &view, value + DVec2::new(0.0, 60.0));
+        pointer.move_to(cx, &view, at);
+        let spot = pointer.window_point(cx, at);
+        double_click_drawn(cx, window, spot);
+        let (open, picked) = cx.update(|cx| {
+            let v = view.read(cx);
+            (v.dim_input.as_ref().map(|(c, _, _)| *c), v.sketch.as_ref().unwrap().selected_constraints.to_vec())
+        });
+        if open != opens || (opens.is_none() && !picked.is_empty()) {
+            wrong.push(format!("{off} px right of the tile's middle, double-clicked: the box of {open:?} open, {picked:?} selected (live {opens:?})"));
+        }
+        if open.is_some() {
+            keys(cx, window, &["escape"]);
+        }
+    }
     assert!(wrong.is_empty(), "tile {glyph_cid:?}, width {dim:?}:\n{}", wrong.join("\n"));
+}
+
+/// A double-click with a frame drawn after each click.
+fn double_click_drawn(cx: &mut TestAppContext, window: AnyWindowHandle, position: gpui_kit::Point<gpui_kit::Pixels>) {
+    for click_count in [1, 2] {
+        let (button, modifiers) = (gpui_kit::MouseButton::Left, Modifiers::default());
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        vcx.simulate_event(gpui_kit::MouseDownEvent { position, modifiers, button, click_count, first_mouse: false });
+        vcx.simulate_event(gpui_kit::MouseUpEvent { position, modifiers, button, click_count });
+        draw(cx, window);
+    }
+}
+
+/// Live2 hm1231-sk-ofsloopdbl (t1, t2, four double-clicks each): the pointer, walked (30, 60) onto a spline whose offset's
+/// value lies there, lights the spline, its Offset tile stands 44 px off to the right of the walk, and a double-click
+/// opens the value.
+#[gpui::test]
+fn a_hovered_splines_tile_stands_clear_of_the_value_beside_it(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    RENDERING.set(true);
+    let (window, view) = sketch_with(cx, "spline-tile-value", Tool::Select);
+    cx.update(|cx| view.read(cx).viewport.clone()).update(cx, |vp, cx| {
+        vp.camera.set_view(noshape_render::StandardView::Top);
+        vp.request_frame(cx);
+    });
+    draw(cx, window);
+    let (spline, value) = cx
+        .update(|cx| view.update(cx, |v, cx| v.with_sketch(cx, |_, data| {
+            let sk = &mut data.sketch;
+            let v = DVec2::new;
+            let spline = sk.add_fit_spline(&[v(-0.060, 0.017), v(-0.050, 0.042), v(-0.025, 0.047), v(0.0, 0.017)]).unwrap();
+            let (from, to) = sk.endpoints(spline).unwrap();
+            let line = sk.add_line_between(to, from).unwrap();
+            sk.offset(&[spline, line], 0.008).or_else(|_| sk.offset(&[spline, line], -0.008)).unwrap();
+            (spline, sk.constraints().find(|c| c.kind.value().is_some()).expect("the offset's value").id)
+        })))
+        .expect("in a sketch");
+    let anchor = cx.update(|cx| {
+        let v = view.read(cx);
+        let data = v.sketch_data(cx).unwrap();
+        let ed = v.sketch.as_ref().unwrap();
+        ed.constraint_glyphs(&data).into_iter().find(|g| g.entity == spline && g.icon == "offset").expect("the spline's Offset").anchor
+    });
+    let at = on_screen(cx, &view, anchor) + DVec2::new(3.0, 3.0);
+    cx.update(|cx| view.update(cx, |v, cx| {
+        let off = v.sketch.as_ref().unwrap().world_per_px * 12.0;
+        v.with_sketch(cx, |_, d| d.dimension_labels.insert(value.0, [anchor.x - off, anchor.y]));
+        cx.notify();
+    }));
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.regen_sync(w, cx))).unwrap();
+    cx.run_until_parked();
+    draw(cx, window);
+    wait_until(cx, window, |cx| {
+        let v = view.read(cx);
+        let on = Reference::SketchEntity { sketch: v.sketch.as_ref().unwrap().feature, entity: spline.0 };
+        !v.ui_busy() && v.built.as_ref().is_some_and(|b| !b.picks.ids_for(&on).is_empty())
+    });
+    let middle = label_at(cx, &view).expect("the offset's value");
+    assert!((middle - at).abs().cmple(DVec2::new(18.0, 6.0)).all(), "the pointer over the value: {at:?}, its middle {middle:?}");
+    let pointer = Pointer::new(cx, window, &view);
+    let tile = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        cx.update(|cx| {
+            let v = view.read(cx);
+            assert_eq!(v.sketch.as_ref().unwrap().hover, Some(spline), "the spline lights");
+            let lit = v.sketch_data(cx).unwrap().sketch.closest_point(spline, v.ui.glyph_row_places[&spline]).unwrap().0;
+            let lit = v.viewport.read(cx).project(v.sketch.as_ref().unwrap().frame.to_world(lit)).unwrap();
+            let b = v.ui.glyph_boxes.iter().find(|b| b.1 == spline).expect("its tile");
+            DVec2::new(f64::from(b.2) + 10.0, f64::from(b.3) + 10.0) - lit
+        })
+    };
+    // (Live's four stood 36 to 42 px right and 16 to 23 up.)
+    let near = |d: DVec2, live: DVec2, what: &str| assert!((d - live).abs().max_element() <= 3.0, "{what}: the tile {d:?} off the curve, live {live:?}");
+    pointer.move_to(cx, &view, at - DVec2::new(30.0, 60.0));
+    // (Whole pixels: the tile stands across the last step.)
+    for i in 1..=10 {
+        pointer.move_to(cx, &view, at - DVec2::new(3.0, 6.0) * f64::from(10 - i));
+    }
+    near(tile(cx), DVec2::new(37.5, -17.4), "walked in");
+    let spot = pointer.window_point(cx, at);
+    double_click_drawn(cx, window, spot);
+    let (open, state) = cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().unwrap();
+        (v.dim_input.as_ref().map(|(c, _, _)| *c), format!("hover {:?}, selected {:?} and {:?}, tiles {:?}", ed.hover, ed.selection, ed.selected_constraints, v.ui.glyph_boxes))
+    });
+    assert_eq!(open, Some(value), "the value's box opens, pointer {at:?}: {state}");
 }
 
 /// Live2 sketch-feel-1211: a constraint tile hovers #FCDA7F whatever is selected and with the Line tool on; a
