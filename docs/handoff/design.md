@@ -1,4 +1,4 @@
-# design: current state (2026-12-31 10:51 UTC)
+# design: current state (2026-12-31 11:48 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -12,11 +12,11 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 
 | Branch | Worktree | Head | Run | Log | Machine |
 |---|---|---|---|---|---|
-| agent/design-words, translated texts | design-words | 72adaf7cbf | design-words | one/words.log | ymini2, first |
-| agent/design-switchtests, five commits | design-fivefix | b120adbbc7 | design-sge | one/sge.log | ymini2, after words |
+| agent/design-words, translated texts | design-words | 5ce0986c49 | design-words2 | one/words2.log | ymini2, after sge |
+| agent/design-switchtests, five commits | design-fivefix | b120adbbc7 | design-sge | one/sge.log | ymini2, next |
 | agent/design-default, the look constant (false) | design-dialogs | 6e56b75370 | design-defg | one/defg.log | ymini2, after sge |
 | agent/design-owncolour, a part's own colour | design-roles | 4f3ea1d4d3 | design-owna | one/owna.log | ymini, waiting |
-| agent/design-roles-next, the old colour table goes | design-rnext | 593cc3bb20 | design-rnx | one/rnx.log | ymini, after owna |
+| agent/design-roles-next, the old colour table goes | design-rnext | 11ba924852 | design-rnx | one/rnx.log | ymini, after owna |
 | base42, every UI test with New as the default | (sources d7cab1fa62) | - | pids 3110213, 3110307 | base42-1.out, -2.out | spark, two tickets |
 
 - **Switch tests**: when on main, tell qa (part F: "Same as system" follows the computer; an open menu follows the look). sgd failed on two compile faults and one
@@ -29,8 +29,13 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 - **Translations**: after landing, qa's gochk/words.sh and words.py once on spark, with the workflow charts in German and Japanese.
 - **five.sh done** (spark, 10:47), every picture read at 200 % in light and dark, no fault: hole table in English, German, French, View properties, Where used, Publish
   custom features, Tabs, Import, Print setup, Edit default tolerances, Add custom tables, Variable Studio's configurations, a drawing dimension's field.
-  Missing: the Appearance panel (its scene opened an assembly, which has none): shoot it from a Part Studio.
-- **psui's check on size tests** that never ask for a look: if one of mine fails, fix my test, not the check.
+  The Appearance panel, shot here from a Part Studio with the green app 52a77f9601 (one/uns/apshots): no fault either.
+- **psui's check on size tests** (parked/psui-ruler): read against main and my five branches (one/askless.py): no test of mine uses the ruler without asking for a look. Three
+  use `run_alone` with sizes and no ruler, so they stay green: a_notes_custom_colours_are_the_users, nothing_covers_an_open_documents_view_after_a_switch,
+  an_open_menu_turns_with_the_look (the last two switch the look themselves). To change when both are on main: `run_in_both_looks` and `in_classic` say
+  `Some(OnlyTheVariable("classic"))`.
+- **Landing order**: all five fit today's main. Between them agent/design-roles-next has conflicts with design-words (4 files), design-switchtests (2) and
+  design-default (3): it lands last, or is rebased with one/takebase.py + one/br/swap.py. The translated-text test runs here without a build: one/i18chk/run.sh <worktree>.
 - **Step list's other lines**: 12 (Classic's own numbers) waits until after the switch (lead, 31 Dec): Classic stays until the user or the lead says otherwise.
 
 ## 0b. What still blocks New as the default (against main, 31 Dec)
@@ -38,17 +43,17 @@ Open: 2, 4, 5, 6, 9, 11, 12. Crossed out: done. Every line has a ticket in docs/
 | # | What | Who | Ticket | Proves it done |
 |---|---|---|---|---|
 | 1 | ~~The BOM's top row is cut at the panel's narrowest~~ | done (psui) | ASM-BOM-TOP-ROW-CUT-NEW-LOOK (ticked) | on two lines where it doesn't fit, as live |
-| 2 | Edit appearance: changing only the transparency stores the theme's part colour in the document | design | NEW-DEFAULT-APPEARANCE-STORES-THEME | coded (4f3ea1d4d3), run waits on ymini; the test must fail on the old code and pass on the new; on main |
+| 2 | Edit appearance: changing only the transparency stores the theme's part colour in the document | design | NEW-DEFAULT-APPEARANCE-STORES-THEME | **design-owna green on ymini** (its test fails on the old code, passes on the new), then landed |
 | 3 | ~~qa's last two lines: the Face tab of Mass properties, a hidden part's tooltip~~ | done (cf6a2863) | NEW-DEFAULT-QA-TWO-LINES (ticked) | |
-| 4 | Step line 10, the old colour table | design | NEW-DEFAULT-OLD-COLOURS | coded, 472 pictures compared, run on the new base waits on ymini; on main |
+| 4 | Step line 10, the old colour table | design | NEW-DEFAULT-OLD-COLOURS | **design-rnx green on ymini** (on today's main), then landed; the pictures before and after are compared |
 | 5 | Step line 11, looks typed into the code | design | NEW-DEFAULT-STYLE-GUARD-EMPTY | the same branch as line 4; on main |
-| 6 | Step line 13, every UI test with New as the default | design | NEW-DEFAULT-UI-TESTS | base42, both parts queued on spark: no failure without a reason; each fault joins this table |
+| 6 | Step line 13, every UI test with New as the default | design | NEW-DEFAULT-UI-TESTS | **base42 parts 1 and 2 on spark** (pids 3110213, 3110307; after two tickets of qa's and two of psui's): a reason for every failure, a line here for every fault |
 | 7 | ~~Step line 14, New no slower than Classic~~ | done | NEW-DEFAULT-SPEED (ticked) | |
 | 8 | ~~Whole windows at 100 %, 125 % and 1280 x 720~~ | done | NEW-DEFAULT-WINDOW-SIZES (ticked) | |
-| 9 | Compare's result, print and the file previews | design | NEW-DEFAULT-UNSEEN-SCREENS | read, five faults, all fixed in agent/design-switchtests, run waits on ymini2; on main, then a look at the same scenes |
+| 9 | Compare's result, print and the file previews | design | NEW-DEFAULT-UNSEEN-SCREENS | **design-sge green on ymini2**, then landed, then the five changed scenes looked at once more with the next green app (needs no ticket) |
 | 10 | ~~The hole callout and a drawing's two panels side by side~~ | done (psui) | NEW-DEFAULT-HOLE-CALLOUT-STACK (ticked) | |
-| 11 | qa's whole-app check, parts B to I (docs/handoff/qa.md) | qa | NEW-DEFAULT-WHOLE-APP-CHECK | runs on spark now: no difference left that only New has |
-| 12 | The default itself: one constant, `noshape_theme::NEW_BY_DEFAULT` | design | NEW-DEFAULT-SWITCH | the branch is ready; needs lines 2, 4, 5, 6, 9, 11 closed and the lead's word |
+| 11 | qa's whole-app check, parts B to I (docs/handoff/qa.md) | qa | NEW-DEFAULT-WHOLE-APP-CHECK | **qa's light and dark runs on spark**; 8 new differences from the light run are with qa for sorting, those that are looks come to me; then qa's line per part |
+| 12 | The default itself: one constant, `noshape_theme::NEW_BY_DEFAULT` | design | NEW-DEFAULT-SWITCH | **design-defg green on ymini2** and landed, agent/design-switch-new made again on that main, lines 2, 4, 5, 6, 9, 11 closed, the lead's word |
 Doesn't block: the panels' widths by hand (VARIABLE-STUDIO-PANEL-RESIZE and its neighbours, psui) and DEFAULT-TOLERANCES-TABS-EMPTY (design) are in both looks.
 The step list (/root/lead-scratch/design/step5-list.md) was read line by line against main on 31 Dec: 1 to 9, 8a to 8d and 15 are done, with commits.
 
