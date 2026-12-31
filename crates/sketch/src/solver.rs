@@ -2260,8 +2260,8 @@ impl Sketch {
         };
         // (An angle is no size: beside one the length still scales the sketch, live2 hm1229-dim-behindcorner s74, s84.)
         let first = self.is_only_size(cid);
-        if !first && let Some(touching) = self.caps_just_touching(cid) {
-            *self = touching;
+        if !first && let Some(slot) = self.caps_just_touching(cid).or_else(|| self.caps_cut_again(cid)) {
+            *self = slot;
             return true;
         }
         if self.fixed_line_for_edit(cid) || self.scale_circle_slot(cid) || (!first && (self.scale_closed_path_slot(cid) || self.move_line_with_width(cid) || self.move_path_with_width(cid))) {
@@ -2668,6 +2668,7 @@ impl Sketch {
         let rep = if rep.is_solved() { rep } else { self.carried_onto_anchors(&snapshot, opts).unwrap_or(rep) };
         let rep = if rep.is_solved() { self.keep_free_arcs(&snapshot, opts).unwrap_or(rep) } else { rep };
         let rep = if rep.is_solved() { rep } else { self.walk_to_widths(&snapshot, opts).unwrap_or(rep) };
+        let rep = if rep.is_solved() { rep } else { self.caps_made_whole(&snapshot, opts).unwrap_or(rep) };
         let mut rep = rep;
         self.keep_analysis(analysis, &mut rep);
         // Live (qa4 round 5 v3 s6, CON-HV-COLLAPSE): constraints that
