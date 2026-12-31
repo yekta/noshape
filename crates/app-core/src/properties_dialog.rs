@@ -883,8 +883,15 @@ pub fn tab_fields(spec: &MetaSpec) -> Vec<(&'static str, &'static str, String)> 
 
 /// A read-only checkbox row (a version's Properties tree).
 pub fn readonly_check(text: impl Into<SharedString>, on: bool) -> AnyElement {
-    let text: SharedString = text.into();
-    check_row_still(SharedString::from(format!("ro-check-{text}")), text, on, false).opacity(noshape_ui::muted(0.6)).into_any_element()
+    readonly_row(text.into(), on).into_any_element()
+}
+
+fn readonly_row(text: SharedString, on: bool) -> Stateful<Div> {
+    let id = SharedString::from(format!("ro-check-{text}"));
+    if noshape_ui::switches() {
+        return switch_row(id, text, on, false, noshape_ui::State::Disabled);
+    }
+    check_row_still(id, text, on, false).opacity(noshape_ui::muted(0.6))
 }
 
 /// A configured field: disabled, grey, with the hover note (live psb
@@ -1032,7 +1039,17 @@ fn check_row(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool) 
 
 /// [`check_row`], indeterminate (a blue box with a white dash) when `mixed`.
 fn check_row_mixed(id: impl Into<ElementId>, text: impl Into<SharedString>, on: bool, mixed: bool) -> Stateful<Div> {
+    if noshape_ui::switches() {
+        return switch_row(id, text.into(), on, mixed, noshape_ui::State::Idle);
+    }
     noshape_ui::check_item(check_row_still(id, text, on, mixed).cursor_pointer())
+}
+
+/// The new look's [`check_row_mixed`]: a switch at the end of the row.
+fn switch_row(id: impl Into<ElementId>, text: SharedString, on: bool, mixed: bool, state: noshape_ui::State) -> Stateful<Div> {
+    let name = text.clone();
+    let row = if mixed { noshape_ui::toggle_mixed(id, text, false, state) } else { noshape_ui::toggle(id, text, on, false, state) };
+    crate::ui_script::mark(row, || format!("checkbox:{name}")).debug_selector(move || format!("props-check:{name}"))
 }
 
 /// A [`check_row_mixed`] that takes no click.
@@ -1253,11 +1270,11 @@ impl Render for MetaForm {
                             .child(label("Mass", false))
                             .child(svg().path(crate::assets::icon_path("function")).size(noshape_ui::length::glyph_md()).text_color(noshape_ui::role::text_primary()))
                             .when(self.mass_failed, |d| d.child(div().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_invalid()).child("Computation failed")))
-                            .child(div().w(noshape_ui::spaced(10.)))
+                            .child(if noshape_ui::switches() { div().flex_1() } else { div().w(noshape_ui::spaced(10.)) })
                             .children((!configured).then(|| if self.read_only.contains(&"Override") {
-                                readonly_check("Override", mass_on)
+                                noshape_ui::toggle_inline(readonly_row("Override".into(), mass_on)).into_any_element()
                             } else {
-                                check_row_mixed("meta-mass", "Override", mass_on, self.mixed("Override"))
+                                noshape_ui::toggle_inline(check_row_mixed("meta-mass", "Override", mass_on, self.mixed("Override")))
                                     .font_weight(noshape_ui::regular())
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                         this.mass_on = this.toggle_check("Override", this.mass_on);

@@ -2424,6 +2424,44 @@ fn several_parts_share_one_properties_dialog(cx: &mut TestAppContext) {
     assert_eq!(cx.update(|cx| form.read(cx).header()), "2 selected");
 }
 
+/// Properties' settings are switches at the end of their rows; one the parts don't agree on has a dash until it is clicked.
+#[gpui::test]
+fn in_the_new_look_properties_have_switches(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_properties_have_switches", crate::theme::set_dark).is_some() || !noshape_ui::switches() {
+        return;
+    }
+    let l = studio(cx, "props-switches", 1.0);
+    let parts: Vec<noshape_model::reference::BodyId> = cx.update(|cx| l.view.read(cx).display.bodies.iter().map(|b| b.id.clone()).collect());
+    let (doc, tab) = cx.update(|cx| (l.view.read(cx).doc.clone(), l.view.read(cx).tab));
+    cx.update(|cx| doc.update(cx, |d, cx| d.edit_studio(tab, "setup", cx, |ps| ps.part_properties.entry(parts[0].clone()).or_default().meta.exclude_from_bom = true)));
+    draw(cx, l.window);
+    cx.update_window(l.window, |_, w, cx| l.view.update(cx, |v, cx| v.open_parts_meta(parts[..2].to_vec(), w, cx))).unwrap();
+    draw(cx, l.window);
+    let form = crate::properties_dialog::open_form().expect("the Properties modal");
+    const EXCLUDE: &str = "props-check:Exclude from all BOMs";
+    let mut vcx = gpui_kit::VisualTestContext::from_window(l.window, cx);
+    let middle = vcx.update(|w, _| w.viewport_size().height) / 2.;
+    // The rows stand below the fold.
+    for _ in 0..60 {
+        let row = vcx.debug_bounds(EXCLUDE).expect("Exclude from all BOMs");
+        if row.center().y < middle {
+            break;
+        }
+        vcx.simulate_event(gpui_kit::ScrollWheelEvent { position: point(row.center().x, middle), delta: gpui_kit::ScrollDelta::Pixels(point(px(0.), px(-40.))), ..Default::default() });
+        vcx.update(|w, cx| w.draw(cx).clear(cx));
+    }
+    assert!(vcx.update(|_, cx| form.read(cx).mixed_fields()).contains(&"Exclude from all BOMs".to_string()));
+    noshape_ui_test_support::assert_switch_is_mixed(&mut vcx, EXCLUDE);
+    let redraw = |vcx: &mut gpui_kit::VisualTestContext| {
+        vcx.update(|w, cx| w.draw(cx).clear(cx));
+        vcx.run_until_parked();
+    };
+    noshape_ui_test_support::assert_switch_ends_its_row(&mut vcx, EXCLUDE, redraw);
+    assert!(!vcx.update(|_, cx| form.read(cx).mixed_fields()).contains(&"Exclude from all BOMs".to_string()), "both have the click's value");
+    let [exclude, mass] = [EXCLUDE, "props-check:Override"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+    assert_eq!(mass.right(), exclude.right(), "Mass's Override ends with the other switches");
+}
+
 /// The part Properties modal is live's 1173×687 with nothing stored, centred, 15 px from the top
 /// (live psui/properties-dialog-1123 at 1920×1080: buttons 5.25 px apart, Close x 1474.1 w 57.9, y 653 h 33.5).
 #[gpui::test]

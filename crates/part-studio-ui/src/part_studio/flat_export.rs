@@ -163,11 +163,12 @@ impl PartStudioView {
                     w.refresh();
                 })
             };
+            let around_units = noshape_ui::spaced(if noshape_ui::switches() { 0. } else { 7. });
             // Live (uip/2157-face-dxf-modal.png): the Units heading, the checkbox under it, then the units list.
             let units_select = {
                 let (st, off, keys) = (st.clone(), st.clone(), body_focus.clone());
                 div()
-                    .mt(noshape_ui::spaced(7.))
+                    .mt(around_units)
                     .relative()
                     .child(crate::os_ui::select_field("fx-units", UNITS.iter().map(|u| u.0.to_string()).collect(), s.units, move |i, w, _| {
                         st.borrow_mut().units = i;
@@ -185,7 +186,7 @@ impl PartStudioView {
                     })
             };
             body = body
-                .child(div().mt(noshape_ui::spaced(4.)).child(crate::os_ui::field_label("Units")).child(div().mt(noshape_ui::spaced(7.)).child(units_check)).child(crate::ui_script::mark(units_select, || "field:Units".into())))
+                .child(div().mt(noshape_ui::spaced(4.)).child(crate::os_ui::field_label("Units")).child(div().mt(around_units).child(units_check)).child(crate::ui_script::mark(units_select, || "field:Units".into())))
                 .child(select("fx-options", "Options", strs(&OPTIONS), s.options, |s, i| s.options = i));
             let setters: [fn(&mut Settings, bool); 8] = [|s, v| s.checks[0] = v, |s, v| s.checks[1] = v, |s, v| s.checks[2] = v, |s, v| s.checks[3] = v, |s, v| s.checks[4] = v, |s, v| s.checks[5] = v, |s, v| s.checks[6] = v, |s, v| s.checks[7] = v];
             // A sketch or face has the first two (live sketch-row-menu-export-dxf).
