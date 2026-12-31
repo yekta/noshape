@@ -1680,12 +1680,30 @@ fn check_gap_loop(sk: &Sketch, ids: &[EntityId], width: f64, what: &str) {
     assert!((inside.area() / (MM * MM) - size.x * size.y).abs() < 0.05 * size.x * size.y, "{what}: the plate inside is {} mm2", inside.area() / (MM * MM));
 }
 
-fn resize_gap_loop(sk: &mut Sketch, ids: &[EntityId], width: ConstraintId, what: &str) {
+/// The same, and the caps are cut where live cuts them (hm1231-sk-slotloopfix2 at 20, -slotloop14 at 14).
+fn check_gap_loop_and_caps(sk: &Sketch, ids: &[EntityId], width: f64, what: &str) {
+    check_gap_loop(sk, ids, width, what);
+    let ends = |id: EntityId| <[EntityId; 2]>::from(sk.endpoints(id).unwrap()).map(|p| sk.point(p).unwrap() / MM);
+    let (first, last) = (ends(ids[0])[0], ends(ids[3])[1]);
+    let (gap, r) = (last.y - first.y, width / 2.0);
+    if gap > width - 1e-6 {
+        return;
+    }
+    let caps_cross = first + v(-(r * r - gap * gap / 4.0).sqrt(), gap / 2.0);
+    let cap_meets_side = first + v((r * r - (gap - r).powi(2)).sqrt(), r);
+    let slot = sk.entities().filter(|e| matches!(e.kind(), EntityKind::Line | EntityKind::Arc) && !ids.contains(&e.id));
+    let slot_ends: Vec<DVec2> = slot.flat_map(|e| ends(e.id)).collect();
+    for cut in [caps_cross, cap_meets_side] {
+        assert_eq!(slot_ends.iter().filter(|p| p.distance(cut) < 1e-4).count(), 2, "{what}: two curves end at {cut}, where a cap is cut");
+    }
+}
+
+fn resize_gap_loop(sk: &mut Sketch, ids: &[EntityId], width: ConstraintId, what: &str, check: fn(&Sketch, &[EntityId], f64, &str)) {
     for w in [6.0, 8.0, 20.0, 12.0, 16.0, 20.0] {
         sk.set_dimension_value(width, w * MM).unwrap();
         sk.scale_for_edit(width);
         assert!(sk.solve_with(&sk.dimension_edit_options(width)).is_solved(), "{what} at {w}");
-        check_gap_loop(sk, ids, w, &format!("{what} at {w}"));
+        check(sk, ids, w, &format!("{what} at {w}"));
     }
 }
 
@@ -1695,13 +1713,13 @@ fn a_slot_wider_than_its_chains_gap_keeps_its_inner_wall() {
         for pick in [[0, 1, 2, 3], [3, 2, 1, 0], [1, 3, 0, 2]] {
             let what = format!("picked {pick:?}, lengths {lengths}");
             let (mut sk, ids, width) = gap_loop(pick, lengths);
-            check_gap_loop(&sk, &ids, 20.0, &what);
-            resize_gap_loop(&mut sk, &ids, width, &what);
+            check_gap_loop_and_caps(&sk, &ids, 20.0, &what);
+            resize_gap_loop(&mut sk, &ids, width, &what, check_gap_loop_and_caps);
         }
     }
 }
 
-/// The same slot as 0.4.124 saved it, with the lines' lengths free and given.
+/// The same slot as 0.4.124 saved it, its caps whole, with the lines' lengths free and given.
 #[test]
 fn a_saved_slot_wider_than_its_chains_gap_keeps_its_inner_wall() {
     for (what, saved) in [("free", include_str!("fixtures/slot_gap_free_0124.json")), ("lengths given", include_str!("fixtures/slot_gap_lengths_0124.json"))] {
@@ -1709,7 +1727,7 @@ fn a_saved_slot_wider_than_its_chains_gap_keeps_its_inner_wall() {
         let ids: Vec<EntityId> = sk.entities().filter(|e| e.kind() == EntityKind::Line).map(|e| e.id).take(4).collect();
         let width = sk.constraints().find(|c| matches!(c.kind, ConstraintKind::Diameter { .. })).unwrap().id;
         check_gap_loop(&sk, &ids, 20.0, what);
-        resize_gap_loop(&mut sk, &ids, width, what);
+        resize_gap_loop(&mut sk, &ids, width, what, check_gap_loop);
     }
 }
 
