@@ -1,4 +1,4 @@
-# design: current state (2026-12-31 11:48 UTC)
+# design: current state (2026-12-31 12:04 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
@@ -12,15 +12,15 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 
 | Branch | Worktree | Head | Run | Log | Machine |
 |---|---|---|---|---|---|
-| agent/design-words, translated texts | design-words | 5ce0986c49 | design-words2 | one/words2.log | ymini2, after sge |
-| agent/design-switchtests, five commits | design-fivefix | b120adbbc7 | design-sge | one/sge.log | ymini2, next |
-| agent/design-default, the look constant (false) | design-dialogs | 6e56b75370 | design-defg | one/defg.log | ymini2, after sge |
-| agent/design-owncolour, a part's own colour | design-roles | 4f3ea1d4d3 | design-owna | one/owna.log | ymini, waiting |
-| agent/design-roles-next, the old colour table goes | design-rnext | 11ba924852 | design-rnx | one/rnx.log | ymini, after owna |
+| agent/design-words, translated texts | design-words | 5ce0986c49 | design-words2 | one/words2.log | ymini2, clippy clean, tests running |
+| agent/design-switchtests, five commits | design-fivefix | cf2e493253 | design-sgf | one/sgf.log | ymini2; the run before it (sge) was green but for one history test whose wheel missed the panel, repaired |
+| agent/design-default, the look constant (false) | design-dialogs | 1efab831af | design-defg | one/defg.log | ymini2 |
+| agent/design-owncolour, a part's own colour | design-roles | 76da623abe | design-ownb | one/ownb.log | ymini; owna: its test didn't compile (a wrong path), scene and clippy of the other crates green |
+| agent/design-roles-next, the old colour table goes | design-rnext | 11ba924852 | design-rnxb | one/rnx.log | ymini, after ownb |
+| agent/design-boxes, the dialogs' tick boxes as switches | design-boxes | 1ea8646867 | design-boxes | one/boxes.log | ymini2, after sgf and words2 |
 | base42, every UI test with New as the default | (sources d7cab1fa62) | - | pids 3110213, 3110307 | base42-1.out, -2.out | spark, two tickets |
 
-- **Switch tests**: when on main, tell qa (part F: "Same as system" follows the computer; an open menu follows the look). sgd failed on two compile faults and one
-  test that looked for a row below the list's fold; fixed, the reason of the last one is a guess until sge ran.
+- **Switch tests**: when on main, tell qa (part F: "Same as system" follows the computer; an open menu follows the look).
 - **The switch**: agent/design-switch-new (b568a12246), one line with its tests, on the old base; `python3 one/swnew.py <base commit>` makes it again on any base
   that holds the look constant. Never landed before the lead's word. Its line for users: /root/lead-scratch/notes/new-default.draft.md.
 - **Colour table**: look's unlanded stack changes viewport.rs and analysis_tools.rs too: look rebases on ours. Whichever of this and the translations lands second has
@@ -34,6 +34,9 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
   use `run_alone` with sizes and no ruler, so they stay green: a_notes_custom_colours_are_the_users, nothing_covers_an_open_documents_view_after_a_switch,
   an_open_menu_turns_with_the_look (the last two switch the look themselves). To change when both are on main: `run_in_both_looks` and `in_classic` say
   `Some(OnlyTheVariable("classic"))`.
+- **Dialogs' switches** (agent/design-boxes): Import, Workspace protection, Export, Export drawing, the DXF export, Create selection and Properties drew a tick box before its
+  name in New; now the shared switch at the row's end, a dash when the parts differ. Classic keeps its boxes. To do after the run: pictures at 200 % (the orange edited corner in Properties).
+  Preferences' pages still have boxes before the names: PREFERENCES-PAGE-SWITCHES (look).
 - **Landing order**: all five fit today's main. Between them agent/design-roles-next has conflicts with design-words (4 files), design-switchtests (2) and
   design-default (3): it lands last, or is rebased with one/takebase.py + one/br/swap.py. The translated-text test runs here without a build: one/i18chk/run.sh <worktree>.
 - **Step list's other lines**: 12 (Classic's own numbers) waits until after the switch (lead, 31 Dec): Classic stays until the user or the lead says otherwise.
@@ -43,14 +46,14 @@ Open: 2, 4, 5, 6, 9, 11, 12. Crossed out: done. Every line has a ticket in docs/
 | # | What | Who | Ticket | Proves it done |
 |---|---|---|---|---|
 | 1 | ~~The BOM's top row is cut at the panel's narrowest~~ | done (psui) | ASM-BOM-TOP-ROW-CUT-NEW-LOOK (ticked) | on two lines where it doesn't fit, as live |
-| 2 | Edit appearance: changing only the transparency stores the theme's part colour in the document | design | NEW-DEFAULT-APPEARANCE-STORES-THEME | **design-owna green on ymini** (its test fails on the old code, passes on the new), then landed |
+| 2 | Edit appearance: changing only the transparency stores the theme's part colour in the document | design | NEW-DEFAULT-APPEARANCE-STORES-THEME | **design-ownb green on ymini** (its test fails on the old code, passes on the new), then landed |
 | 3 | ~~qa's last two lines: the Face tab of Mass properties, a hidden part's tooltip~~ | done (cf6a2863) | NEW-DEFAULT-QA-TWO-LINES (ticked) | |
-| 4 | Step line 10, the old colour table | design | NEW-DEFAULT-OLD-COLOURS | **design-rnx green on ymini** (on today's main), then landed; the pictures before and after are compared |
+| 4 | Step line 10, the old colour table | design | NEW-DEFAULT-OLD-COLOURS | **design-rnxb green on ymini** (on today's main), then landed; the pictures before and after are compared |
 | 5 | Step line 11, looks typed into the code | design | NEW-DEFAULT-STYLE-GUARD-EMPTY | the same branch as line 4; on main |
 | 6 | Step line 13, every UI test with New as the default | design | NEW-DEFAULT-UI-TESTS | **base42 parts 1 and 2 on spark** (pids 3110213, 3110307; after two tickets of qa's and two of psui's): a reason for every failure, a line here for every fault |
 | 7 | ~~Step line 14, New no slower than Classic~~ | done | NEW-DEFAULT-SPEED (ticked) | |
 | 8 | ~~Whole windows at 100 %, 125 % and 1280 x 720~~ | done | NEW-DEFAULT-WINDOW-SIZES (ticked) | |
-| 9 | Compare's result, print and the file previews | design | NEW-DEFAULT-UNSEEN-SCREENS | **design-sge green on ymini2**, then landed, then the five changed scenes looked at once more with the next green app (needs no ticket) |
+| 9 | Compare's result, print and the file previews | design | NEW-DEFAULT-UNSEEN-SCREENS | **design-sgf green on ymini2**, then landed, then the five changed scenes looked at once more with the next green app (needs no ticket) |
 | 10 | ~~The hole callout and a drawing's two panels side by side~~ | done (psui) | NEW-DEFAULT-HOLE-CALLOUT-STACK (ticked) | |
 | 11 | qa's whole-app check, parts B to I (docs/handoff/qa.md) | qa | NEW-DEFAULT-WHOLE-APP-CHECK | **qa's light and dark runs on spark**; 8 new differences from the light run are with qa for sorting, those that are looks come to me; then qa's line per part |
 | 12 | The default itself: one constant, `noshape_theme::NEW_BY_DEFAULT` | design | NEW-DEFAULT-SWITCH | **design-defg green on ymini2** and landed, agent/design-switch-new made again on that main, lines 2, 4, 5, 6, 9, 11 closed, the lead's word |
