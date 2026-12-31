@@ -459,7 +459,7 @@ mod tests {
     fn the_spinner_is_a_grey_ring_with_a_blue_quarter_turning_in_1_1_s() {
         let tau = std::f32::consts::TAU;
         assert_eq!(SPINNER_TURN, std::time::Duration::from_millis(1100));
-        let look = &noshape_ui::t().progress;
+        let look = &noshape_theme::shipped("classic-light").unwrap().progress;
         let [ring, quarter] = spinner_arcs(look, 0.);
         assert_eq!((ring.0, ring.1, ring.2), (0., tau, gpui_kit::rgb(0xd7d7d7).into()), "the whole ring, grey");
         assert_eq!(quarter.2, gpui_kit::rgb(0x1651b0).into(), "the quarter, blue");

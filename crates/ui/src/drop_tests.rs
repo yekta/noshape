@@ -78,7 +78,7 @@ fn a_row_dragged_over_keeps_its_edges(_: &mut TestAppContext) {
             assert_eq!(row.style().border_widths.bottom, None, "{theme}");
         });
     }
-    assert!(drop_edge(div(), |d| d.border_b_2()).style().border_widths.bottom.is_some());
+    noshape_theme::scoped(noshape_theme::shipped("classic-light").unwrap(), || assert!(drop_edge(div(), |d| d.border_b_2()).style().border_widths.bottom.is_some()));
 }
 
 /// Two rows of a list, the lower one filled, and the line under the upper one.

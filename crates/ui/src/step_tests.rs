@@ -345,7 +345,7 @@ fn a_rows_arrow_is_as_high_as_the_row(cx: &mut TestAppContext) {
 #[test]
 fn a_bars_tooltip_stands_clear_of_the_bar() {
     let gaps = || [TipBar::Rail, TipBar::Strip, TipBar::Toolbar].map(|bar| bar_tip_gap(bar, 3.));
-    assert_eq!(gaps(), [px(3.); 3]);
+    noshape_theme::scoped(noshape_theme::shipped("classic-light").unwrap(), || assert_eq!(gaps(), [px(3.); 3]));
     for theme in ["light", "dark"] {
         noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
             let t = t();
@@ -359,7 +359,7 @@ fn a_bars_tooltip_stands_clear_of_the_bar() {
 #[test]
 fn a_menu_item_under_the_pointer_differs_from_its_menu() {
     let own = gpui_kit::rgb_static(0xeaeaea).into();
-    assert_eq!(menu_hover(own), own, "Classic keeps its own");
+    noshape_theme::scoped(noshape_theme::shipped("classic-light").unwrap(), || assert_eq!(menu_hover(own), own, "Classic keeps its own"));
     for name in ["light", "dark"] {
         noshape_theme::scoped(noshape_theme::shipped(name).unwrap(), || {
             let t = t();

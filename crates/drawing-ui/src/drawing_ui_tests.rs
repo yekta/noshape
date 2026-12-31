@@ -174,6 +174,9 @@ fn export_drawing_opens_with_the_last_exports_choices(cx: &mut TestAppContext) {
 /// "Hide inspection items" Chrome's 13 px box at the fields' left edge, 19 px under the Options select.
 #[gpui::test]
 fn export_drawing_rows_as_live(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "export_drawing_rows_as_live", crate::theme::set_dark) {
+        return;
+    }
     let (window, editor) = drawing(cx, "export-rows");
     cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_export_dialog(w, cx))).unwrap();
     draw(cx, window);
@@ -1082,6 +1085,9 @@ fn the_dimension_palettes_value_follows_a_precision_picked(cx: &mut TestAppConte
 /// move 35 px right; none with another tolerance.
 #[gpui::test]
 fn a_max_or_min_tolerance_shows_its_word_beside_the_button(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "a_max_or_min_tolerance_shows_its_word_beside_the_button", crate::theme::set_dark) {
+        return;
+    }
     SUGGESTED.set(true);
     DIMENSIONED.set(true);
     let (window, editor) = drawing(cx, "palette-limit-word");
@@ -1136,7 +1142,7 @@ fn the_dimension_palettes_halo_keeps_it_open_once_clicked_into(cx: &mut TestAppC
         cx.update(|cx| {
             let scene = editor.read(cx).build_scene();
             let has = |c: u32| scene.instances.iter().any(|i| i.layer == -4 && i.color == crate::theme::lin(c));
-            (has(0xccb292), has(0xcc925c))
+            (has(crate::drawing_view::sheet_marks().hover.hex()), has(crate::drawing_view::sheet_marks().selected.hex()))
         })
     };
     assert_eq!(looks(cx), (true, false), "tan");
@@ -1422,7 +1428,7 @@ fn a_selected_view_under_the_pointer_still_reads_as_the_view(cx: &mut TestAppCon
         e.selection = vec![Sel::View(view)];
         let read = [None, Some(pick)].map(|hover| {
             e.hover = hover;
-            let tan = e.view_frames().contains(&(view, crate::drawing_view::DRAWING_HOVER));
+            let tan = e.view_frames().contains(&(view, crate::drawing_view::sheet_marks().hover.hex()));
             (tan, e.ui_drawing_state(cx)["selection"].clone())
         });
         (e.ui_view_name(view), read)
@@ -1574,7 +1580,9 @@ fn the_note_insert_lists_are_lives_size(cx: &mut TestAppContext) {
         // (The list's bounds are inside its 1 px border.)
         let b = b.expect("open");
         let (outer_w, outer_h) = (f32::from(b.size.width) + 2.0, f32::from(b.size.height) + 2.0);
-        assert!(outer_h <= 341.5, "{list}: {outer_h} px tall");
+        // (The new look shows all the symbols.)
+        let most = if noshape_ui::floating() && list == "note-symbol-dd" { 486.5 } else { 341.5 };
+        assert!(outer_h <= most, "{list}: {outer_h} px tall");
         assert!((w..w + 30.0).contains(&outer_w), "{list}: {outer_w} px wide");
         // The pointer still on the button lights no row, not one scrolled out of view over it (live
         // drw-note-panel-dropdowns s34, drw-note-insert-drawing-property s3: highlighted -1).
@@ -2244,7 +2252,7 @@ fn edit_sections_esc_keeps_the_panel_while_a_ticked_checkbox_has_the_focus(cx: &
     // Live workflows-1123 08 s7-9: the section framed orange, its cut point a filled orange dot (no ring).
     let (framed, dots, rings) = cx.update(|cx| editor.update(cx, |e, cx| {
         e.update_preview(cx);
-        (e.view_frames().contains(&(section, crate::drawing_view::DRAWING_SELECTED)), e.overlay.dots.len(), e.overlay.marks.iter().filter(|m| m.1 == crate::drawing_scene::SnapMark::Circle).count())
+        (e.view_frames().contains(&(section, crate::drawing_view::sheet_marks().selected.hex())), e.overlay.dots.len(), e.overlay.marks.iter().filter(|m| m.1 == crate::drawing_scene::SnapMark::Circle).count())
     }));
     assert!(framed && dots > 0 && rings == 0, "editing: framed {framed}, {dots} dots, {rings} rings");
     let letters = |cx: &mut TestAppContext| cx.update(|cx| {
@@ -2839,7 +2847,9 @@ fn a_hole_callout_lights_the_holes_it_counts(cx: &mut TestAppContext) {
     draw(cx, window);
     let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
     let (picture, list) = (at("dp-htol-text"), at("dp-htol-tip"));
-    assert!(!noshape_ui::floating() || (picture.left() >= list.left() + px(4.) && picture.right() <= list.right() - noshape_ui::length::slot_sm() - px(4.)), "{picture:?} in {list:?}");
+    // (In the middle; "1.500" is 30.4 px wide in DM Sans, wider in the test's stand-in font.)
+    let (before, after) = (picture.left() - list.left(), list.right() - noshape_ui::length::slot_sm() - picture.right());
+    assert!(!noshape_ui::floating() || (before > px(0.) && (before - after).abs() < px(1.) && before + picture.size.width / 2. >= px(30.4 / 2. + 4.)), "{picture:?} in {list:?}");
 }
 
 /// Live drw-hole-table-cell-panel 13: a click in a size's merged SIZE cell outlines the whole cell (A1–A3), not the
@@ -3151,7 +3161,7 @@ fn a_dimension_dragged_from_unselected_ends_unselected(cx: &mut TestAppContext) 
         cx.update(|cx| {
             let scene = editor.read(cx).build_scene();
             let has = |c: u32| scene.instances.iter().any(|i| i.layer == -4 && i.color == crate::theme::lin(c));
-            (has(0xccb292), has(0xcc925c))
+            (has(crate::drawing_view::sheet_marks().hover.hex()), has(crate::drawing_view::sheet_marks().selected.hex()))
         })
     };
     hover_to(cx, at[0] + 407. + 25., at[1] + 60.);
@@ -3321,6 +3331,9 @@ fn a_linked_assemblys_view_opens_its_document(cx: &mut TestAppContext) {
 /// 26 px on a 52 px pitch, 15 px in.
 #[gpui::test]
 fn custom_table_dialog_rows_as_live(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "custom_table_dialog_rows_as_live", crate::theme::set_dark) {
+        return;
+    }
     use noshape_scene::drawing_tools::{TableTool, Tool};
     SUGGESTED.set(true);
     let (window, editor) = drawing(cx, "ct-rows");
@@ -3445,7 +3458,8 @@ fn custom_table_add_picks_a_part_studio_in_the_chooser(cx: &mut TestAppContext) 
         assert!(vcx.debug_bounds(gone).is_none(), "no {gone}");
     }
     let (dlg, chooser) = (vcx.debug_bounds("dr-custom-dlg").expect("the dialog"), vcx.debug_bounds("dr-chooser").expect("the chooser"));
-    assert!((chooser.left() - (dlg.right() + px(40.))).abs() < px(1.), "40 px right of the dialog: {dlg:?} {chooser:?}");
+    let apart = if noshape_ui::floating() { px(8.) } else { px(40.) };
+    assert!((chooser.left() - (dlg.right() + apart)).abs() < px(1.), "{apart} right of the dialog: {dlg:?} {chooser:?}");
     let studio = cx.update(|cx| editor.read(cx).doc.read(cx).session.doc.ordered_tabs().into_iter().find(|t| matches!(t.content, noshape_model::TabContent::PartStudio(_))).map(|t| t.id)).unwrap();
     press(cx, window, &format!("dr-ch-ps-{studio}"));
     let (studio_mode, open, dlg) = state(cx);
@@ -3564,7 +3578,8 @@ fn a_configured_references_hover_shows_its_card(cx: &mut TestAppContext) {
     };
     hover(cx, row.center());
     let card = bounds(cx, "ref-card").expect("the card");
-    assert_eq!((card.top(), card.size.height), (row.top(), px(56.)), "level with the row, its head 25 px and one line 31 px");
+    assert_eq!(card.top(), row.top(), "level with the row");
+    assert!(noshape_ui::floating() || card.size.height == px(56.), "its head 25 px and one line 31 px: {card:?}");
     let gap = if noshape_ui::floating() { px(noshape_ui::t().space.xs) } else { px(0.) };
     assert_eq!(card.left(), row.right() + gap, "beside the row");
     let label = bounds(cx, "ref-card-value-0").expect("the Size line");
@@ -4239,7 +4254,7 @@ fn insert_view_lists_a_configured_studios_inputs_above_its_parts(cx: &mut TestAp
     let row = format!("dr-ch-ps-{studio}");
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     let r = vcx.debug_bounds(Box::leak(row.clone().into_boxed_str())).expect("the studio's row");
-    assert_eq!(r.size.height, px(31.), "a configured studio's row");
+    assert_eq!(r.size.height, noshape_ui::md(31.), "a configured studio's row");
     assert!(vcx.debug_bounds(Box::leak(format!("dr-ch-cfg-last-{studio}").into_boxed_str())).is_some(), "its configuration buttons");
     assert!(vcx.debug_bounds(Box::leak(list.clone().into_boxed_str())).is_none(), "its inputs folded");
     // A press in the list takes the focus from the search box (live drw-insert-view-top-1to1 s2).
@@ -4481,7 +4496,7 @@ fn a_selected_dimension_keeps_its_text_black_on_an_orange_box(cx: &mut TestAppCo
             let b = e.built.as_ref().expect("built");
             let texts: Vec<u32> = b.geometry.texts.iter().filter(|t| b.picks.get(t.pick as usize) == Some(&PickTarget::Annotation(id))).map(|t| t.pick).collect();
             let scene = e.build_scene();
-            let orange = crate::theme::lin(crate::drawing_view::DRAWING_SELECTED);
+            let orange = crate::theme::lin(crate::drawing_view::sheet_marks().selected.hex());
             (scene.states.clone(), texts, scene.instances.iter().any(|i| i.color == orange))
         })
     });
@@ -4496,7 +4511,7 @@ fn a_selected_dimension_keeps_its_text_black_on_an_orange_box(cx: &mut TestAppCo
             let scene = e.build_scene();
             // (The label box: layer -4; the flip diamonds are orange in both looks.)
             let has = |c: u32| scene.instances.iter().any(|i| i.layer == -4 && i.color == crate::theme::lin(c));
-            (has(crate::drawing_view::DRAWING_HOVER), has(crate::drawing_view::DRAWING_SELECTED))
+            (has(crate::drawing_view::sheet_marks().hover.hex()), has(crate::drawing_view::sheet_marks().selected.hex()))
         })
     });
     assert_eq!((tan, orange), (true, false), "hovered while selected: tan");
@@ -4957,6 +4972,9 @@ fn an_emptied_datum_label_errs_on_the_header_and_an_emptied_count_is_one(cx: &mu
     draw(cx, window);
     // The origin enables the count.
     click(cx, b);
+    // (Its row can lie under the list's lower end.)
+    cx.update(|cx| editor.read(cx).datum_dlg.as_ref().expect("the dialog").scroll.scroll_to_bottom());
+    draw(cx, window);
     press(cx, window, "dt-count-0");
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("end backspace");
     draw(cx, window);

@@ -213,6 +213,9 @@ fn cell(cx: &mut TestAppContext, name: &str, target: [f64; 3], state: State) -> 
 /// (live hover-matrix-1211, 3 takes).
 #[gpui::test]
 fn fixed_face_selected_hovered(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "fixed_face_selected_hovered", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let start = serde_json::json!({ "units": "mm", "features": [
         { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0, 0], [40, 30]] }] },
@@ -271,6 +274,9 @@ macro_rules! cells {
     ($name:ident: $target:expr, $state:expr => |$crop:ident| $check:block $($rest:tt)*) => {
         #[gpui::test]
         fn $name(cx: &mut TestAppContext) {
+            if !noshape_ui_test_support::in_classic(module_path!(), stringify!($name), crate::theme::set_dark) {
+                return;
+            }
             let Some(_gpu) = gpu_pointer() else { return };
             let $crop = cell(cx, stringify!($name), $target, $state);
             $check
@@ -362,6 +368,9 @@ cells! {
 /// before, the shaft's white and grey strokes ran over the band).
 #[gpui::test]
 fn edge_band_over_triad(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "edge_band_over_triad", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let m = matrix(cx, "edge_band_over_triad");
     let p = m.screen(cx, EDGE);
@@ -380,6 +389,9 @@ fn edge_band_over_triad(cx: &mut TestAppContext) {
 /// its blue where it crosses the edge (before, the band ran over it in orange).
 #[gpui::test]
 fn hovered_centre_ring_over_band(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "hovered_centre_ring_over_band", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let m = matrix(cx, "hovered_centre_ring_over_band");
     let p = m.screen(cx, EDGE);
@@ -404,6 +416,9 @@ fn hovered_centre_ring_over_band(cx: &mut TestAppContext) {
 /// the top's back edge). Before, no outline and no boundary.
 #[gpui::test]
 fn entity_selected_instance_outlined(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "entity_selected_instance_outlined", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let m = matrix(cx, "entity_selected_instance_outlined");
     let side = m.screen(cx, [40., 30., 10.]);
@@ -430,6 +445,9 @@ fn entity_selected_instance_outlined(cx: &mut TestAppContext) {
 /// over it, no connector glyph (no triad's blue Z, no ring).
 #[gpui::test]
 fn fastened_vertex_hovered(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "fastened_vertex_hovered", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let m = matrix(cx, "fastened-vertex");
     cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_mate(noshape_model::assembly::MateType::Fastened, w, cx))).unwrap();
@@ -452,6 +470,9 @@ fn fastened_vertex_hovered(cx: &mut TestAppContext) {
 /// connector 1 takes the hover from its corner's inference dot (its glyph lit, no inferred point); a plain corner infers.
 #[gpui::test]
 fn combined_hover_mate_connector_in_a_mate_dialog(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "combined_hover_mate_connector_in_a_mate_dialog", crate::theme::set_dark) {
+        return;
+    }
     let m = matrix(cx, "mc-in-mate");
     cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_mate(noshape_model::assembly::MateType::Fastened, w, cx))).unwrap();
     let (mc, corner) = (m.screen(cx, MC), m.screen(cx, VERTEX));
@@ -467,6 +488,9 @@ fn combined_hover_mate_connector_in_a_mate_dialog(cx: &mut TestAppContext) {
 /// edge and Fillet 2's tangent edge each preselect alone, the face's boundary (in the frame) or the edge's 5 px band (by the pointer) lit #ffc685.
 #[gpui::test]
 fn curved_and_spline_entities_hover_alone(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "curved_and_spline_entities_hover_alone", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     // Live's view (0.074902 mm/px) zoomed out, so Fillet 1 at x 0 fits the test's smaller viewport.
     let m = matrix_of(cx, "spline-hovers", &named_start("spline-fillet-asm"), |h| take_camera([41.001, 28.927, 7.882], 0.15, h));
@@ -507,6 +531,9 @@ fn curved_and_spline_entities_hover_alone(cx: &mut TestAppContext) {
 /// away; the second pick on Part 1's top: that face filled amber #e5b826 beside the moved part.
 #[gpui::test]
 fn face_picked_in_a_mate_field(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "face_picked_in_a_mate_field", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let m = matrix_of(cx, "face-picked", &named_start("two-blocks"), |h| take_camera([36.83, 25.49, 6.34], 0.064755, h));
     cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_mate(noshape_model::assembly::MateType::Fastened, w, cx))).unwrap();
@@ -538,6 +565,9 @@ fn face_picked_in_a_mate_field(cx: &mut TestAppContext) {
 /// #f0d090 as the connector's owner edges, ours' #dab46b..#e9c177 tan), as the plain hover's (mc_hovered).
 #[gpui::test]
 fn mate_connector_hovered_in_a_mate_field(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "mate_connector_hovered_in_a_mate_field", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let m = matrix(cx, "mc-field-hovered");
     cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_mate(noshape_model::assembly::MateType::Fastened, w, cx))).unwrap();
@@ -556,6 +586,9 @@ fn mate_connector_hovered_in_a_mate_field(cx: &mut TestAppContext) {
 /// s6a: 153 warm px, median #efbf85), none at rest; the same with Part 1 selected (s6e: 157 warm px).
 #[gpui::test]
 fn origin_hovered_in_the_view_lights_a_disc(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "origin_hovered_in_the_view_lights_a_disc", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let m = live_1128(cx, "origin-hovered");
     let p = m.screen(cx, [0., 0., 0.]);
@@ -585,6 +618,9 @@ fn origin_hovered_in_the_view_lights_a_disc(cx: &mut TestAppContext) {
 /// space clears it.
 #[gpui::test]
 fn origin_clicked_in_the_view_is_selected(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "origin_clicked_in_the_view_is_selected", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let m = live_1128(cx, "origin-selected");
     let p = m.screen(cx, [0., 0., 0.]);
@@ -631,6 +667,9 @@ fn origin_hovered_in_a_mate_field_lights_nothing(cx: &mut TestAppContext) {
 /// s6f: 161 warm px, median #efbc1b, centre #b2890e), the pointer parked away.
 #[gpui::test]
 fn origin_picked_in_a_mate_field(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "origin_picked_in_a_mate_field", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let m = live_1128(cx, "origin-picked");
     cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_mate(noshape_model::assembly::MateType::Fastened, w, cx))).unwrap();
@@ -652,6 +691,9 @@ fn origin_picked_in_a_mate_field(cx: &mut TestAppContext) {
 /// s8a: the cylinder #ffdfa5 with #ffc04c edges; s8a0 hidden alone: gone).
 #[gpui::test]
 fn a_hidden_instance_selected_shows_as_a_ghost(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "a_hidden_instance_selected_shows_as_a_ghost", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let m = live_1128(cx, "hidden-ghost");
     let p2 = cx.update(|cx| {
@@ -680,6 +722,9 @@ fn a_hidden_instance_selected_shows_as_a_ghost(cx: &mut TestAppContext) {
 /// connector 1 #efc77d (s3c: 208 warm, median #e1be7a).
 #[gpui::test]
 fn picks_in_a_mate_field_look_as_live(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "picks_in_a_mate_field_look_as_live", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let mut report = Vec::new();
     for (name, at, rgb, least) in [("edge", [33., 0., 10.], 0xffc20e, 40), ("corner", [40., 0., 10.], 0xfbc116, 20), ("mc", [40., 30., 10.], 0xefc77d, 20)] {
@@ -719,6 +764,9 @@ fn picks_in_a_mate_field_look_as_live(cx: &mut TestAppContext) {
 /// (229,184,38), its boundary #ffc20e), not the selected amber.
 #[gpui::test]
 fn a_selected_mates_faces_fill_as_picks(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "a_selected_mates_faces_fill_as_picks", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let m = live_1128(cx, "mate-selected");
     cx.update(|cx| m.view.update(cx, |v, cx| {
@@ -739,6 +787,9 @@ fn a_selected_mates_faces_fill_as_picks(cx: &mut TestAppContext) {
 /// no grey). Counted between the glyph and the square's edge only: 13 to 15.5 px from the glyph's centre in its plane.
 #[gpui::test]
 fn a_selected_mates_glyph_hovered_warms_its_square(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "a_selected_mates_glyph_hovered_warms_its_square", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let m = live_1128(cx, "mate-glyph-square");
     let at = gpui_kit::VisualTestContext::from_window(m.window, cx).debug_bounds("mate-row Fastened 1").expect("the mate's row").center();
@@ -922,6 +973,9 @@ fn a_fastener_inserted_on_a_selected_hole_leaves_nothing_selected(cx: &mut TestA
 /// face's outline and its connector; Part 2's side hovered: its outline lights tan (#505050 > #d0b070).
 #[gpui::test]
 fn a_mate_previews_other_faces_hover_as_live(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "a_mate_previews_other_faces_hover_as_live", crate::theme::set_dark) {
+        return;
+    }
     let Some(_gpu) = gpu_pointer() else { return };
     let block = |name: &str, lo: [i32; 2], hi: [i32; 2], depth: &str, n: usize| {
         [
