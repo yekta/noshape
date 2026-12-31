@@ -456,6 +456,7 @@ pub(super) fn generate_button(id: SharedString, on: bool) -> Stateful<Div> {
         .text_color(if on { noshape_ui::role::text_primary() } else { noshape_ui::role::text_faint() })
         .when(on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::state_hover()))))
         .child("Generate")
+        .map(|d| crate::ui_script::mark(d, || "button:Generate".into()))
 }
 
 /// The bar of a dialog's type filters.

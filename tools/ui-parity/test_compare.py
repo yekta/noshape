@@ -264,6 +264,20 @@ with tempfile.TemporaryDirectory() as d:
     assert [s["ours"]["on"]["sketch_point"] for s in opened[:2] + opened[5:]] == [[44.4927, 12.37], [1.5, -2], [-12, 5]], opened
     assert opened[2:5] == steps[2:5] and run.opened_values_as_live([steps[4]], live) is None, opened
 
+# live2's scripts for the Insert dialog: the field's click with its text selected, Tab and Generate; one that only read,
+# or found no field, stays.
+with tempfile.TemporaryDirectory() as d:
+    live = Path(d, "live.json")
+    names = ["inslen", "insmark", "insgen", "instab", "insrd", "inslen"]
+    script = lambda n: {"do": "js", "file": f"/x/{n}.js"}
+    results = [{"p": [1, 2], "v": "20 mm"}, {"p": [1, 3], "v": ""}, [{"p": [4, 5], "dis": True}, [2, "{}"]], [[2, "{}"]], {"title": ""}, {"noinput": 1}]
+    ran = [{"step": i, "js": r} for i, r in enumerate(results, 1)]
+    live.write_text(json.dumps({"start": {"assembly": {"mates": []}}, "steps": ran}))
+    field = lambda n: {"do": "click", "on": {"field": n}, "then": "mod+a"}
+    acted = [field("len"), field("mark"), {"do": "click", "on": {"button": "Generate"}}, {"do": "key", "key": "Tab"}]
+    assert run.insert_dialog_as_live([script(n) for n in names], live) == acted + [script("insrd"), script("inslen")]
+    assert run.insert_dialog_as_live([script("insrd")], live) is None
+
 # live2's scripts that click a row of the Sheets panel or of Replace's list are those clicks; one that found no row stays.
 with tempfile.TemporaryDirectory() as d:
     live = Path(d, "live.json")

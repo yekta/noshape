@@ -95,8 +95,8 @@ impl AssemblyView {
             self.ui.insert_typed.entry(studio).or_default().inputs.push(input);
         }
         let Some(input) = self.ui.insert_typed.get(&studio).and_then(|t| t.inputs.iter().find(|i| i.id == inp.id)) else { return div().into_any_element() };
-        let id = inp.id.clone();
-        let field = div().flex_1().min_w_0().debug_selector(move || format!("ins-field {id}"));
+        let (id, name) = (inp.id.clone(), inp.name.clone());
+        let field = div().flex_1().min_w_0().debug_selector(move || format!("ins-field {id}")).map(|d| crate::ui_script::mark(d, || format!("field:{name}")));
         match &input.field {
             InsertField::Number(q) => field.child(q.clone()).into_any_element(),
             InsertField::Text(st) => {

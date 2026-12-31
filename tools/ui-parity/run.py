@@ -427,6 +427,36 @@ def opened_values_as_live(steps, live):
     return out if out != steps else None
 
 
+def insert_dialog_as_live(steps, live):
+    """live2's scripts for the assembly's Insert dialog (hm1228-asm-insert-cfgvar): a click in a configuration
+    variable's field that selects its text (`inslen.js`, `insmark.js`), Tab (`instab.js`) and Generate (`insgen.js`, also
+    while it is greyed) as those clicks and keys. None when no step has one."""
+    try:
+        d = json.loads(Path(live).read_text())
+    except (OSError, ValueError, TypeError):
+        return None
+    if not (d.get("start") or {}).get("assembly"):
+        return None
+    ran = {s.get("step"): s.get("js") for s in d.get("steps") or []}
+    changed = False
+    for i, step in enumerate(steps, 1):
+        if not isinstance(step, dict) or step.get("do") != "js":
+            continue
+        script, js = Path(str(step.get("file"))).stem, ran.get(i)
+        first = js[0] if isinstance(js, list) and js else js
+        clicked = isinstance(first, dict) and first.get("p")
+        if script in ("inslen", "insmark") and clicked:
+            steps[i - 1] = {"do": "click", "on": {"field": script[3:]}, "then": "mod+a"}
+        elif script == "insgen" and clicked:
+            steps[i - 1] = {"do": "click", "on": {"button": "Generate"}}
+        elif script == "instab" and isinstance(js, list):
+            steps[i - 1] = {"do": "key", "key": "Tab"}
+        else:
+            continue
+        changed = True
+    return steps if changed else None
+
+
 def panel_rows_as_live(steps, live):
     """live2's scripts that click a view's row in a drawing's Sheets panel (`rowclk-Front.js`, `rowctl-…` with Ctrl,
     `viewrow-…` with the right button) or a part's in Replace's list (`reppart1.js`) as those clicks (hm1230-drw-rowmulti,
@@ -694,7 +724,7 @@ def held_pixels_as_live(steps, live):
 def steps_as_live(steps, live):
     """A scenario's steps as its take (`live`, a file) recorded them, each rewrite over the last. None when none changes."""
     out = None
-    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, insert_view_as_live, opened_values_as_live, panel_rows_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live, triad_as_live, held_pixels_as_live):
+    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, insert_view_as_live, opened_values_as_live, insert_dialog_as_live, panel_rows_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live, triad_as_live, held_pixels_as_live):
         out = rewrite(out or steps, live) or out
     return out
 
