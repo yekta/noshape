@@ -105,13 +105,36 @@ pub fn init(cx: &mut App) {
     let Some(setup) = setup() else { return };
     let setup = Arc::new(setup);
     cx.spawn(async move |cx| {
-        cx.background_executor().timer(Duration::from_secs(3)).await;
+        let ex = cx.background_executor().clone();
+        ex.timer(Duration::from_secs(3)).await;
+        let (current, later) = (setup.current.clone(), ex.clone());
+        if !ex.spawn(async move { remove_old_downloads(&current) }).await {
+            let current = setup.current.clone();
+            let again = async move {
+                loop {
+                    later.timer(Duration::from_secs(20)).await;
+                    if remove_old_downloads(&current) {
+                        break;
+                    }
+                }
+            };
+            ex.spawn(again).detach();
+        }
         loop {
             let wait = check(setup.clone(), cx).await;
-            cx.background_executor().timer(wait).await;
+            ex.timer(wait).await;
         }
     })
     .detach();
+}
+
+/// False when it has to wait: an update is in use or being installed.
+fn remove_old_downloads(current: &str) -> bool {
+    let removed = noshape_update::remove_old(&dir(), current);
+    if let Some(n @ 1..) = removed {
+        note(&format!("removed {n} old downloads"));
+    }
+    removed.is_some()
 }
 
 /// Ask the feed; start downloading a newer release. How long until the next check.
