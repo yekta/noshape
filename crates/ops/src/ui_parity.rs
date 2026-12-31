@@ -499,8 +499,8 @@ fn add_features(ctx: &mut Ctx, features: &Value) -> Result<(), String> {
 
 /// A start's `assembly` (after the Part Studio's features): its instances
 /// (`part`, optional `fixed`, `at` [x, y, z] in the document's unit and `angle` about Z) and
-/// its mates (`type`, `name`, sides `a` / `b` as an instance, a point on the
-/// face, and an inference).
+/// its mates (`type`, `name`, sides `a` / `b` as an instance, a point on a
+/// `face` or an `edge`, and an inference).
 fn build_assembly(ctx: &mut Ctx, asm: &Value) -> Result<(), String> {
     for (k, i) in asm["instances"].as_array().into_iter().flatten().enumerate() {
         let what = |e: String| format!("assembly instance {k}: {e}");
@@ -525,8 +525,9 @@ fn build_assembly(ctx: &mut Ctx, asm: &Value) -> Result<(), String> {
         let what = |e: String| format!("assembly mate {k}: {e}");
         let side = |ctx: &mut Ctx, s: &Value| -> Result<Value, String> {
             let instance = s["instance"].as_str().ok_or("a side without an instance")?;
-            let faces = call(ctx, "assembly_entities", json!({ "instance": instance, "kind": "faces", "at": [s["face"].clone()] }))?;
-            let id = faces["faces"].get(0).and_then(|f| f["id"].as_str()).ok_or_else(|| format!("no face of {instance} at {}", s["face"]))?;
+            let (kind, at) = if s["edge"].is_array() { ("edges", &s["edge"]) } else { ("faces", &s["face"]) };
+            let found = call(ctx, "assembly_entities", json!({ "instance": instance, "kind": kind, "at": [at.clone()] }))?;
+            let id = found[kind].get(0).and_then(|f| f["id"].as_str()).ok_or_else(|| format!("none of {instance}'s {kind} at {at}"))?;
             Ok(json!({ "instance": instance, "entity": id, "inference": s["inference"].as_str().unwrap_or("center") }))
         };
         // As live's REST builder makes it: no primaryAxisAlignment (spec default true: flipped, plain flip icon, live
@@ -662,6 +663,16 @@ mod tests {
         for name in ["two-blocks-drawing", "chain92", "variant-asm", "variant-drawing", "variant-views", "held-ell", "held-sub",
             "cfgasm-drawing", "config-blocks-drawing", "pins-drawn", "two-studios-drawing", "mass-blocks", "upd-nest9", "upd-nest10"] {
             built(name);
+        }
+        let hole = std::f64::consts::PI * 25.0;
+        for (name, z, block) in [("repl-axis", -5.0, 116000.0 - 120.0 * hole), ("repl-edge", -10.0, 116000.0 - 120.0 * hole), ("repl-axis-flat", -5.0, 96000.0 - 100.0 * hole)] {
+            let mut ctx = built(name);
+            let list = instances(&mut ctx, &format!("start {name} asm"));
+            let pin = list.iter().find(|i| i["name"] == "Part 2 <1>").unwrap();
+            let at: Vec<f64> = pin["translation"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
+            assert!([-60.0, 0.0, z].iter().zip(&at).all(|(a, b)| (a - b).abs() < 1e-6), "{name}: {pin}");
+            let mass = call(&mut ctx, "query_mass_properties", json!({ "tab": "Part Studio 1", "parts": ["Part 1"] })).unwrap();
+            assert!(mass["volume"].as_f64().is_some_and(|v| (v - block).abs() < 1.0), "{name}: {mass}");
         }
         let mut ctx = built("ood-drawing");
         for (tab, part, size) in [("Part Studio 1", "Block A", [20.0, 10.0, 11.0]), ("Part Studio 2", "Block B", [30.0, 10.0, 10.0])] {

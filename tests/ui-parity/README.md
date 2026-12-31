@@ -59,7 +59,8 @@ A take whose recorded document has another Pressure unit than Pascal names it: `
 An assembly start adds, after the features, `"assembly":
 {"instances": [{"part": "Part 1", "fixed": true}, {"part": "Part 2", "at": [60, 0, 0]}], "mates": [{"type":
 "Revolute", "name": "Revolute 1", "a": {"instance": "Part 2 <1>", "face": [65, 0, 15], "inference": "mid_axis"},
-"b": {…}}]}` (positions in the document's unit, a face by a point on it); ours builds it (ops `ui_parity::build_start`)
+"b": {…}}]}` (positions in the document's unit, a `face` or an
+`edge` by a point on it); ours builds it (ops `ui_parity::build_start`)
 as the Assembly tab "start <name> asm" (live's name) and opens on it, except for an `"area": "part-studio"` scenario
 whose steps name no instance: live2's runner opens those on the Part Studio (dp59 on two-blocks). Its state's `features.rows` are the instance
 list's rows (the assembly's own, Origin, instances, "Mate features (n)", its rows); `assembly` is `{"instances":
