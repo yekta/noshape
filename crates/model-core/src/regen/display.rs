@@ -24,6 +24,14 @@ pub const PART_COLORS: [[f32; 4]; 8] = [
     [0.956, 0.468, 0.0003, 1.0], // yellow #fab601
 ];
 
+/// An Appearance cell's colour (linear). Its text has whole bytes: an automatic part colour comes back exactly.
+pub fn cell_color(text: &str) -> Option<[f32; 4]> {
+    let c = crate::configured_properties::parse_color(text)?;
+    let bytes = |c: &[f32; 4]| [c[0], c[1], c[2]].map(crate::display::lin_to_srgb);
+    let own = PART_COLORS.iter().find(|p| bytes(p) == bytes(&c)).unwrap_or(&c);
+    Some([own[0], own[1], own[2], c[3]])
+}
+
 /// `NOSHAPE_PERF` set: log meshing timings at info level.
 pub fn perf_enabled() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();

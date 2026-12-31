@@ -2722,7 +2722,7 @@ impl PartStudioView {
                     // a click opens the Appearance or Material popup for the
                     // cell (live 634).
                     cp::CellKind::Appearance => {
-                        let swatch = cp::parse_color(&value).map(|c| {
+                        let swatch = noshape_model::regen::cell_color(&value).map(noshape_scene::view_look::part_color).map(|c| {
                             let s = |x: f32| if x <= 0.003_130_8 { x * 12.92 } else { 1.055 * x.powf(1.0 / 2.4) - 0.055 };
                             div().size(noshape_ui::length::glyph_md()).flex_none().rounded(noshape_ui::corner(0.)).border_1().border_color(noshape_ui::rule(grid)).bg(gpui_kit::Rgba { r: s(c[0]), g: s(c[1]), b: s(c[2]), a: c[3] })
                         });

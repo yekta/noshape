@@ -82,6 +82,8 @@ pub struct AppearanceEdit {
     pub mix: crate::color_mixer::MixerState,
     /// The A slider is being dragged.
     alpha_drag: bool,
+    /// The colour it opened with as the document has it (linear): the look may show a part's automatic one in another.
+    own: [f32; 4],
     /// Colour, transparency and quality at opening: ✓ stays at 20 % until
     /// one changes (live).
     initial: ([u8; 3], f32, TessQuality),
@@ -131,6 +133,12 @@ impl AppearanceEdit {
     /// A value differs from the one it opened with: the toolbar's Undo is on (live fa113-alpha-half s9-s21).
     pub(super) fn changed(&self) -> bool {
         self.initial != (self.rgb, self.transparency, self.tessellation)
+    }
+
+    /// The colour the document gets (linear): the one it opened with, exactly, until another is picked.
+    fn color(&self) -> [f32; 4] {
+        let [r, g, b] = if self.rgb == self.initial.0 { [self.own[0], self.own[1], self.own[2]] } else { self.rgb.map(srgb_to_lin) };
+        [r, g, b, 1.0 - self.transparency]
     }
 
     /// The toolbar's Undo: a value or the picked faces differ from opening.
@@ -208,7 +216,9 @@ impl PartStudioView {
         let curvature = self.ui.curvature_map.as_ref().map(|c| (c.kind, c.bar.palette, c.bar.bounds));
         // Deviation's Surface map: its data, palette, bounds and dimming.
         let deviation = self.ui.analysis_tool.as_ref().filter(|t| t.options.surface).and_then(|t| Some((Arc::as_ptr(t.result.as_ref()?.deviation_map.as_ref()?) as usize, t.bar.palette, t.bar.bounds, t.dim)));
-        let key = (Arc::as_ptr(&self.display) as usize, format!("{:?}{:?}{:?}{:?}", appearances, self.ui.analysis, curvature, deviation));
+        // The theme's part colours show on faces too.
+        let theme = std::ptr::from_ref(noshape_scene::palette::view()) as usize;
+        let key = (Arc::as_ptr(&self.display) as usize, format!("{:?}{:?}{:?}{:?}{theme}", appearances, self.ui.analysis, curvature, deviation));
         if let Some((k, v)) = &self.ui.vcolor_cache
             && *k == key
         {
@@ -275,11 +285,11 @@ impl PartStudioView {
         // An editor still open: what it put in is its own undo step.
         self.doc.update(cx, |doc, cx| doc.flush_pending(cx));
         let studio = self.studio(cx).cloned();
-        let (color, tess) = match (&target, &studio) {
+        let (own, tess) = match (&target, &studio) {
             (EditTarget::Parts(b), Some(s)) => {
                 let first = b.first();
                 let props = first.and_then(|b| s.part_properties.get(b));
-                let c = props.and_then(|p| p.appearance).map(|a| a.color).or_else(|| first.and_then(|b| self.display.body(b)).map(|b| part_color(b.color))).unwrap_or([0.7, 0.7, 0.7, 1.0]);
+                let c = props.and_then(|p| p.appearance).map(|a| a.color).or_else(|| first.and_then(|b| self.display.body(b)).map(|b| b.color)).unwrap_or([0.7, 0.7, 0.7, 1.0]);
                 (c, props.and_then(|p| p.tessellation).unwrap_or(TessQuality::Auto))
             }
             (EditTarget::Faces(_, Some(i)) | EditTarget::Feature(_, Some(i)), Some(s)) => (s.appearances.get(*i).map(|a| a.color).unwrap_or([0.8, 0.3, 0.2, 1.0]), TessQuality::Auto),
@@ -296,17 +306,18 @@ impl PartStudioView {
             }
             // The cell's color, else the part's current one.
             (EditTarget::ConfiguredCell(b, row), Some(s)) => {
-                let cell = noshape_model::configured_properties::table(s, b).and_then(|t| t.rows.get(*row)).and_then(|r| r.values.get("Appearance")).and_then(|v| noshape_model::configured_properties::parse_color(v));
+                let cell = noshape_model::configured_properties::table(s, b).and_then(|t| t.rows.get(*row)).and_then(|r| r.values.get("Appearance")).and_then(|v| noshape_model::regen::cell_color(v));
                 (cell.or_else(|| self.display.body(b).map(|d| d.color)).unwrap_or([0.7, 0.7, 0.7, 1.0]), TessQuality::Auto)
             }
             // A new face appearance starts from the face's colour: its part's (live appearance-face-row-remove: R 157); on no
             // face, black (live appearance-1123 q1-panel-add-face-appearance-click: 000000).
             (EditTarget::Faces(faces, None), _) => {
                 let body = faces.iter().find_map(|r| self.display.bodies.iter().find(|b| b.face_refs.contains(r)));
-                (body.map(|b| part_color(b.color)).unwrap_or([0.0, 0.0, 0.0, 1.0]), TessQuality::Auto)
+                (body.map(|b| b.color).unwrap_or([0.0, 0.0, 0.0, 1.0]), TessQuality::Auto)
             }
             _ => ([0.831, 0.44, 0.007, 1.0], TessQuality::Auto),
         };
+        let color = part_color(own);
         let rgb = [lin_to_srgb(color[0]), lin_to_srgb(color[1]), lin_to_srgb(color[2])];
         let transparency = 1.0 - color[3].clamp(0.0, 1.0);
         // A click in #, R, G, B or A puts the caret there (live appearance-face-row-remove, appearance-part-opacity-half:
@@ -413,7 +424,7 @@ impl PartStudioView {
         let adds = matches!(target, EditTarget::Faces(_, None));
         let shown = self.display.bodies.iter().map(|b| (b.id.clone(), b.color)).collect();
         let typed = [&hex, &channels[0], &channels[1], &channels[2], &alpha].map(|st| (st.entity_id(), st.read(cx).value().to_string())).into_iter().collect();
-        self.ui.appearance_edit = Some(AppearanceEdit { initial_target: target.clone(), target, rgb, transparency, tessellation: tess, mixer: false, mix: crate::color_mixer::MixerState::from_rgb(rgb), alpha_drag: false, initial: (rgb, transparency, tess), before: None, applied: (rgb, transparency, tess), shown, select_focus: cx.focus_handle(), adds, faces_left: None, hex, channels, alpha, typed, _subs: subs });
+        self.ui.appearance_edit = Some(AppearanceEdit { initial_target: target.clone(), target, rgb, transparency, tessellation: tess, mixer: false, mix: crate::color_mixer::MixerState::from_rgb(rgb), alpha_drag: false, own, initial: (rgb, transparency, tess), before: None, applied: (rgb, transparency, tess), shown, select_focus: cx.focus_handle(), adds, faces_left: None, hex, channels, alpha, typed, _subs: subs });
         // Its parts outlined at once, untinted (live tools-1119 a1-appearance).
         self.refresh_scene(false, cx);
         cx.notify();
@@ -477,7 +488,7 @@ impl PartStudioView {
     }
 
     /// The A slider and field (`alpha` 0–1).
-    fn set_edit_alpha(&mut self, alpha: f32, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn set_edit_alpha(&mut self, alpha: f32, window: &mut Window, cx: &mut Context<Self>) {
         let Some(e) = &mut self.ui.appearance_edit else { return };
         e.transparency = 1.0 - alpha.clamp(0.0, 1.0);
         let field = e.alpha.clone();
@@ -548,7 +559,8 @@ impl PartStudioView {
         let Some(e) = self.ui.appearance_edit.take() else { return };
         self.appearance_closed(&e.target, cx);
         if let EditTarget::ConfiguredCell(part, row) = &e.target {
-            let value = noshape_model::configured_properties::color_text(e.rgb, 1.0 - e.transparency);
+            let [r, g, b, a] = e.color();
+            let value = noshape_model::configured_properties::color_text([r, g, b].map(lin_to_srgb), a);
             let (part, row) = (part.clone(), *row);
             self.edit_config("Edit configured properties", cx, |ps| noshape_model::configured_properties::set_cell(ps, &part, row, "Appearance", &value));
             self.config_dirty(cx);
@@ -588,7 +600,7 @@ impl PartStudioView {
             return;
         }
         e.applied = now;
-        let color = [srgb_to_lin(e.rgb[0]), srgb_to_lin(e.rgb[1]), srgb_to_lin(e.rgb[2]), 1.0 - e.transparency];
+        let color = e.color();
         let (target, tess, first) = (e.target.clone(), e.tessellation, e.before.is_none());
         // A part's popup (no ✓) is a preview until Enter or a click away commits it: Undo stays off meanwhile (live
         // ui-parity appearance-editor-hex); the face and feature dialogs' changes count at once (appearance-face-row-remove).
@@ -1313,7 +1325,7 @@ impl PartStudioView {
             for (k, owner) in owners.into_iter().enumerate() {
                 let (faces, target, edit_target, view) = (faces.clone(), target.clone(), target.clone(), cx.entity());
                 let texts = if is_sketch { vec![label.clone()] } else { vec![label.clone(), selections(count)] };
-                let shown = if is_sketch { row(SharedString::from(format!("ap-face-{i}-{k}")), a.color, label.clone(), false, suppressed) } else { face_row(SharedString::from(format!("ap-face-{i}-{k}")), a.color, label.clone(), count, suppressed) };
+                let shown = if is_sketch { row(SharedString::from(format!("ap-face-{i}-{k}")), a.color, label.clone(), false, suppressed) } else { face_row(SharedString::from(format!("ap-face-{i}-{k}")), part_color(a.color), label.clone(), count, suppressed) };
                 face_rows.push((
                     owner,
                     texts,
@@ -1352,7 +1364,7 @@ impl PartStudioView {
         if !sketches_tab {
             for body in self.display.bodies.iter().filter(|b| b.kind != noshape_model::display::BodyKind::Wire) {
                 let props = studio.part_properties.get(&body.id);
-                let color = props.and_then(|p| p.appearance).map(|a| a.color).unwrap_or_else(|| part_color(body.color));
+                let color = part_color(props.and_then(|p| p.appearance).map_or(body.color, |a| a.color));
                 let (b1, b2) = (body.id.clone(), body.id.clone());
                 let view = cx.entity();
                 let rename_popup = if rename_part.as_ref() == Some(&body.id) { rename_popup.take() } else { None };

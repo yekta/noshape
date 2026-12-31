@@ -17,7 +17,7 @@ mod display;
 pub mod runs;
 pub mod std_route;
 pub use display::flat_view_display;
-pub use display::{PART_COLORS, angle_display_mesh, display_deflection, keep_shown, mesh_box, set_angle_display_mesh, shown_vertices, tessellate_shape};
+pub use display::{PART_COLORS, angle_display_mesh, cell_color, display_deflection, keep_shown, mesh_box, set_angle_display_mesh, shown_vertices, tessellate_shape};
 pub mod eval;
 pub mod features;
 pub mod implicit;
@@ -25,7 +25,7 @@ pub mod measure;
 pub mod persist;
 pub mod side;
 
-use crate::configured_properties::{configured_value, parse_color};
+use crate::configured_properties::configured_value;
 use crate::in_context::ContextBodies;
 use crate::configuration::ConfigValues;
 use crate::display::{FeatureState, FeatureStatus, MeshBuffers, StudioDisplay};
@@ -974,7 +974,7 @@ fn apply_configured_names(display: &mut crate::display::StudioDisplay, ps: &Part
         if let Some(n) = configured_value(ps, &b.id, "Name", active).filter(|n| !n.trim().is_empty()) {
             b.name = n;
         }
-        if let Some(c) = configured_value(ps, &b.id, "Appearance", active).and_then(|v| parse_color(&v)) {
+        if let Some(c) = configured_value(ps, &b.id, "Appearance", active).and_then(|v| cell_color(&v)) {
             b.color = c;
         }
     }
