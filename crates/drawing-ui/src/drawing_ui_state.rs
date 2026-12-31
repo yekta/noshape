@@ -283,9 +283,9 @@ impl DrawingEditor {
             .annotations
             .iter()
             .filter(|a| Some(a.id) != placing)
-            // Not in live's drawing export, which its recorder reads (live2 2181): weld and edge condition symbols,
-            // revision callouts (live2 drw-revision-callout-add).
-            .filter(|a| !matches!(a.kind, AnnotationKind::Weld { .. } | AnnotationKind::EdgeCondition { .. } | AnnotationKind::RevisionCallout { .. }))
+            // Not in live's drawing export, which its recorder reads (live2 2181): edge condition symbols, revision
+            // callouts (live2 drw-revision-callout-add).
+            .filter(|a| !matches!(a.kind, AnnotationKind::EdgeCondition { .. } | AnnotationKind::RevisionCallout { .. }))
             // An exploded note is polylines in the export (help: "explode the note into polylines upon export"; live2
             // drw-note-explode lists none).
             .filter(|a| !matches!(&a.kind, AnnotationKind::Note { style, .. } if style.explode))
@@ -307,6 +307,7 @@ impl DrawingEditor {
                     "DatumTarget" => "datumtarget",
                     "Gdt" => "gdt",
                     "SurfaceFinish" => "surfacefinishsymbol",
+                    "Weld" => "weldsymbol",
                     "VirtualSharp" => "virtualsharp",
                     _ => "other",
                 };
@@ -339,9 +340,10 @@ impl DrawingEditor {
     }
 
     /// Where live's recorder places an annotation (live2 16:46, sheet mm in tenths): a dimension or a note at its text's
-    /// centre, anything else at the centre of its box; none for lines, centerlines and centermarks, which have no box.
+    /// centre, anything else at the centre of its box; none for lines, centerlines and centermarks, which have no box;
+    /// none for a weld symbol yet (its box in live isn't measured: hm1227-drw-symdrag2).
     fn ui_position(&self, kind: &str, of: impl Fn(&PickTarget) -> bool) -> Option<[i64; 2]> {
-        if matches!(kind, "line" | "centerline" | "centermark") {
+        if matches!(kind, "line" | "centerline" | "centermark" | "weldsymbol") {
             return None;
         }
         let b = self.built.as_ref()?;
@@ -925,7 +927,7 @@ impl DrawingEditor {
             }),
             "views": views,
             // (Live's recorder reads no text for a centermark, a centerline or a surface finish symbol: null, live 2146.)
-            "annotations": annotations.into_iter().map(|(k, t, p)| json!({ "kind": k, "text": (!matches!(k, "centermark" | "centerline" | "surfacefinishsymbol" | "virtualsharp" | "line" | "circle" | "arc" | "spline" | "splinepoint" | "sketchpoint" | "hatch")).then_some(t), "position": p.map(mm) })).collect::<Vec<_>>(),
+            "annotations": annotations.into_iter().map(|(k, t, p)| json!({ "kind": k, "text": (!matches!(k, "centermark" | "centerline" | "surfacefinishsymbol" | "weldsymbol" | "virtualsharp" | "line" | "circle" | "arc" | "spline" | "splinepoint" | "sketchpoint" | "hatch")).then_some(t), "position": p.map(mm) })).collect::<Vec<_>>(),
             "selection": selection,
         })
     }

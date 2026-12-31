@@ -1814,6 +1814,8 @@ fn a_tool_started_over_a_sections_hatch_keeps_its_change_and_over_a_placed_weld_
         all.iter().filter_map(|a| if let AnnotationKind::Weld { spec, .. } = &a.kind { Some(spec.all_around) } else { None }).collect::<Vec<_>>()
     });
     assert_eq!(around, [false], "the symbol stays, without the tick");
+    let listed = cx.update(|cx| editor.read(cx).ui_drawing_state(cx)["annotations"].to_string());
+    assert!(listed.contains("weldsymbol"), "a replay's state lists it: {listed}");
 }
 
 /// Live2 hatch-list-1118: the Pattern list opens 1 px under its field, 2 px wider, 30 px rows, as tall as its rows up to

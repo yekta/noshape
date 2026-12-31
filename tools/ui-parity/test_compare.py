@@ -295,13 +295,23 @@ with tempfile.TemporaryDirectory() as d:
 with tempfile.TemporaryDirectory() as d:
     live = Path(d, "live.json")
     rows = [["Sheet1 (1)", 79, 118], ["Front", 113, 169], ["Section  A - A", 158, 247]]
-    scripts = [{"do": "js", "file": f"/x/{n}.js"} for n in ("rowclk-Front", "rowctl-Front", "viewrow-Section", "viewrow-Back", "reppart1")]
+    scripts = [{"do": "js", "file": f"/x/{n}.js"} for n in ("rowclk-Front", "rowctl-Front", "viewrow-Section", "viewrow-Back", "reppart1", "cfgflag", "clickauto", "cfgflag")]
     ran = [{"step": i, "js": {"rows": rows, "at": [1, 1]}} for i in (1, 2, 3)]
     ran += [{"step": 4, "js": {"rows": rows, "error": "rows named Back: 0"}}, {"step": 5, "js": {"before": [["Part Studio 1", 1, 1], ["Part 1", 1, 1]], "row": ["Part 1", 1, 1]}}]
+    ran += [{"step": 6, "js": {"clicked": {"t": "Flag"}, "on": "page"}}, {"step": 7, "js": {"clicked": "Auto"}}, {"step": 8, "js": {"none": True}}]
     live.write_text(json.dumps({"steps": ran}))
     front = {"sheet_view": "Front"}
     clicks = [{"do": "click", "on": front}, {"do": "click", "on": front, "mods": "ctrl"}, {"do": "rclick", "on": {"sheet_view": "Section A - A"}}, scripts[3], {"do": "click", "on": {"list_row": "Part 1"}}]
+    clicks += [{"do": "click", "on": {"checkbox": "Flag"}}, {"do": "click", "on": {"field": "Scale"}, "then": "mod+a"}, scripts[7]]
     assert run.panel_rows_as_live([dict(s) for s in scripts], live) == clicks
+
+# The Pressure unit a take's Material dialog shows goes into the start's document (hm1227-cfg-mass4), unless named already.
+with tempfile.TemporaryDirectory() as d:
+    live = Path(d, "take.json")
+    live.write_text(json.dumps({"steps": [{"state": {"dialogs": [{"text": "Young's modulus (psi) / Tensile"}]}}]}))
+    assert run.pressure_as_live({}, live) == "Pound per square inch" and run.pressure_as_live({"pressure": "Pascal"}, live) is None
+    live.write_text(json.dumps({"steps": [{"state": {"dialogs": [{"text": "Young's modulus (Pa)"}]}}]}))
+    assert run.pressure_as_live({}, live) is None and run.pressure_as_live({}, None) is None
 
 # "Assembly 1" clicked in a start with an assembly: live's root row says whether it's the document's own empty one
 # (hm1227-asm-chgcfg-large, which needs it in ours' start too) or the start's (cfg29-asm-change-configuration).
@@ -515,6 +525,12 @@ row = {"kind": "table", "text": "Revision Revision description Date approved App
 placed = _one({"drawing": {"annotations": [row], "selection": [{"kind": "TABLE", "owner": "Revision table"}]}})
 none = _one({"drawing": {"annotations": [], "selection": []}})
 assert run.compare(placed, none)[2] is None, run.compare(placed, none)[2]
+# A weld symbol: read by live's recorder only from 12-27 on.
+weld = _one({"drawing": {"annotations": [{"kind": "weldsymbol", "text": None, "position": None}]}})
+bare = _one({"drawing": {"annotations": []}})
+assert run.compare(dict(bare, recorded="2026-11-07"), weld)[2] is None
+assert run.compare(dict(bare, recorded="2026-12-28"), weld)[2] is not None
+assert run.compare(dict(weld, recorded="2026-12-28"), bare)[2] is not None
 # Section view's Exclude | Include tabs became a select on the Standard tab in live on 12-12: an older take reads as now.
 planes = {"label": "Section planes", "kind": "query", "items": [], "state": "ok"}
 old = {"dialog": {"title": "Section view", "tabs": [{"label": "Exclude", "selected": False}, {"label": "Include", "selected": True}], "fields": [dict(planes)]}}

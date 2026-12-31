@@ -460,7 +460,9 @@ def insert_dialog_as_live(steps, live):
 def panel_rows_as_live(steps, live):
     """live2's scripts that click a view's row in a drawing's Sheets panel (`rowclk-Front.js`, `rowctl-…` with Ctrl,
     `viewrow-…` with the right button) or a part's in Replace's list (`reppart1.js`) as those clicks (hm1230-drw-rowmulti,
-    -replview). The row is the one the script reports. None when no step has one."""
+    -replview), and those that click the "Flag" tick box or the first field that reads "Auto", all its text selected
+    (`cfgflag.js`, `clickauto.js`: Edit hatch's Scale, hm1228-drw-cfgasm5, -paneledit4). The row is the one the script
+    reports. None when no step has one."""
     try:
         d = json.loads(Path(live).read_text())
     except (OSError, ValueError, TypeError):
@@ -482,6 +484,12 @@ def panel_rows_as_live(steps, live):
                 continue
             click = {"do": "rclick" if kind == "viewrow" else "click", "on": {"sheet_view": hit[0]}}
             steps[i - 1] = dict(click, mods="ctrl") if kind == "rowctl" else click
+            changed = True
+        elif script == "cfgflag" and js.get("clicked"):
+            steps[i - 1] = {"do": "click", "on": {"checkbox": "Flag"}}
+            changed = True
+        elif script == "clickauto" and js.get("clicked"):
+            steps[i - 1] = {"do": "click", "on": {"field": "Scale"}, "then": "mod+a"}
             changed = True
         elif script == "reppart1" and js.get("row") and [r[0] for r in js.get("before") or []].count(js["row"][0]) == 1:
             steps[i - 1] = {"do": "click", "on": {"list_row": js["row"][0]}}
@@ -764,6 +772,15 @@ def start_config(data, live):
     return files
 
 
+def pressure_as_live(data, live):
+    """The scenario's Pressure unit where the take shows another than a start's Pascal: live2's lane documents of 12-16
+    on read "Young's modulus (psi)" in the Material dialog (hm1227-cfg-mass4). None when it names one or none shows."""
+    if data.get("pressure") or not live:
+        return None
+    shown = set(re.findall(r"Young's modulus \((\w+)\)", Path(live).read_text()))
+    return "Pound per square inch" if shown == {"psi"} else None
+
+
 def run_one(app, scenario, out, display, timeout, height=None, live=None):
     global PLAYING
     # `--all` plays takes without a recording too, at the runner's own pace and places.
@@ -812,9 +829,10 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
         Path(config, name).write_text(json.dumps(content))
     script = scenario
     steps = steps_as_live(data.get("steps") or [], live) if live else None
-    if steps:
+    pressure = pressure_as_live(data, live)
+    if steps or pressure:
         script = Path(config, Path(scenario).name)
-        script.write_text(json.dumps(dict(data, steps=steps)))
+        script.write_text(json.dumps({**data, **({"steps": steps} if steps else {}), **({"pressure": pressure} if pressure else {})}))
         env.setdefault("NOSHAPE_UI_STARTS", str(Path(scenario).with_name("starts.json")))
     starts = Path(env.get("NOSHAPE_UI_STARTS") or Path(scenario).with_name("starts.json"))
     if live and starts.exists():
@@ -3141,6 +3159,17 @@ def without_tool_descriptions(live, ours):
         each(live, cut_live)
 
 
+def weld_symbol_unread(a, b, recorded):
+    """Live's recorder lists a weld symbol from the 12-27 takes on (hm1227-drw-symdrag2, hm1228-drw-paneledit4), not in
+    the November ones (drw-weld-symbol): left out of ours against an older take that lists none."""
+    if not "" < recorded < "2026-12-27":
+        return
+    la, lb = (((side or {}).get("drawing") or {}).get("annotations") for side in (a, b))
+    weld = lambda x: isinstance(x, dict) and x.get("kind") == "weldsymbol"
+    if isinstance(la, list) and isinstance(lb, list) and not any(map(weld, la)):
+        b["drawing"]["annotations"] = [x for x in lb if not weld(x)]
+
+
 def compare(live, ours, whole_document=True):
     """(matched steps, total steps, first difference or None). `whole_document`: the scenario starts on a whole
     document or a page (README "Documents, tabs and preferences"); otherwise live's runner works in a lane copy whose
@@ -3754,6 +3783,7 @@ def compare(live, ours, whole_document=True):
         if isinstance(da, dict) and isinstance(db, dict) and da.get("tabs") != db.get("tabs") and late_tabs.get(name) == db.get("tabs"):
             da["tabs"] = db["tabs"]
         old_dimension_pick(a, b, str(live.get("recorded") or ""))
+        weld_symbol_unread(a, b, str(live.get("recorded") or ""))
         recorder_form(b, live)
         nm, bd = late_modal.get(name), (b or {}).get("dialog") if isinstance(b, dict) else None
         if isinstance(a, dict) and isinstance(nm, dict) and isinstance(bd, dict) and a.get("dialog") != bd and all(nm.get(k) == bd.get(k) for k in ("title", "fields", "buttons")):
