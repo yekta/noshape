@@ -1,6 +1,6 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 02:58
+## State 12-31 03:29
 
 On main for 0.4.125: the same value gives the same sketch every run; a slotted path's end (58ac6a2b36); the offset stack (a0a798b1ce); hole table rows (c81955d70b). Their tickets are ticked.
 
@@ -8,7 +8,9 @@ On main for 0.4.125: the same value gives the same sketch every run; a slotted p
 - **Takes with a held move and a release, and scripted double-clicks, don't compare between a player before and after it:** tell qa when it lands.
 - The four slot misses need no branch of their own: their code is in this stack or on main.
 
-**2. agent/skasm-arctan** (worktree skasm-par, 843b22e708, one commit on main, needs none of the others): qa's arccentre2 t2 s47. Running on ymini2: skasm-arctan (tests, 79 takes with and without). Arcs held TANGENT at their other end have no rule: SKETCH-LINE-FROM-TANGENT-ARC-END.
+**2. agent/skasm-arctan** (worktree skasm-par, c28e8f9797, one commit on main, needs none of the others): qa's arccentre2 t2 s47. All tests pass; 79 takes: six more match than on main (arccentre, 2 and 4, both takes), none worse. Clippy's 4 errors in
+the new test are fixed; clippy and the crate's tests run again here once the load is below 14 (/root/tmp/skasm/k5loc.txt). Lands after line2, so that line2's checks stay valid.
+- No rule, nothing coded (tickets say what is ruled out and which take would settle it): SKETCH-LINE-FROM-TANGENT-ARC-END with SKETCH-LINE-ON-FROM-ARC-LEVEL, LINE-END-ONTO-ELLIPSE-SPOT.
 
 **3. agent/skasm-turn** (worktree skasm-turn, 9ff053533d, on line2): the two P1s, SKETCH-DISTANCE-SIGN-CHANGE-TURNS-OVER and SKETCH-WIDTH-CHANGE-TURNS-OVER, and Parallel by the lines' middles. Tests pass, 0 of 120 values turn over in our copy of qa's sweep. Waits on ymini2 behind arctan: skasm-turn3, 665 takes against tip9.
 
@@ -16,7 +18,7 @@ On main for 0.4.125: the same value gives the same sketch every run; a slotted p
 
 **5. agent/skasm-opsplace** (worktree skasm-ops, one commit on main): OPS-SKETCH-EDIT-FROM-STORED-PLACE with its test, not run yet; waits on ymini behind kept2chk (skasm-ops). The parity translator's documents still to run before it lands. For after 0.4.126.
 
-Logs: /root/tmp/skasm/{tip2,arctan,turn3,kept2chk,rep1..base3,opsplace}.txt, last line "RC n" (0 also when tests fail: read the results).
+Logs: /root/tmp/skasm/{tip2,turn3,kept2chk,rep1..base3,opsplace}.txt, last line "RC n" (0 also when tests fail: read the results).
 
 **After the release:** a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97), on vibe2.
 
