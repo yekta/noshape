@@ -5,10 +5,12 @@
 use super::helpers_a::*;
 use crate::naming::Name;
 use crate::reference::{Role, TopoName};
+use crate::regen::context::Body;
 use crate::regen::eval::{EvalCtx, FResult, err};
 use glam::DVec3;
 use noshape_kernel as k;
 use noshape_kernel::{Shape, ShapeType};
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
@@ -278,34 +280,24 @@ pub(super) fn smooth_beside(shape: &Shape, faces: &[usize], blends: &[usize]) ->
 
 /// Draft with fillets rolled again (see [`reblend`]).
 fn draft_reblend(ev: &mut EvalCtx, bi: usize, drafted: &[usize], blends: &[usize], pull: DVec3, neutral: &k::Plane, angle: f64) -> FResult<()> {
-    reblend(ev, bi, drafted, blends, DRAFT_FAILED, |shape, faces| draft_robust(shape, faces, pull, neutral, angle))
+    reblend(ev, bi, drafted, blends, DRAFT_FAILED, &Removals::default(), |shape, faces| draft_robust(shape, faces, pull, neutral, angle))
 }
 
-/// An operation on some faces with fillets rolled again (Parasolid's
-/// re-fillet): remove `blends`, apply `op` to the remaining `modified`
-/// faces, fillet the edges between each removed fillet's two support faces
-/// again (one operation, original radii); the new fillet faces keep the old
-/// names. Failures read `failed`.
-pub(super) fn reblend(ev: &mut EvalCtx, bi: usize, modified: &[usize], blends: &[usize], failed: &str, op: impl Fn(&Shape, &[Shape]) -> k::Result<k::OpResult>) -> FResult<()> {
-    let drafted = modified;
-    let body = ev.ctx.bodies[bi].clone();
-    let faces = body.shape.faces();
-    let ef = body.shape.edge_faces()?;
-    let removed: BTreeSet<usize> = blends.iter().copied().collect();
-    // Support pairs (non-removed tangent neighbours) and radius of each removed fillet.
+/// The faces each of `blends` rolls on (its smooth neighbours that stay), its radius and its name.
+fn supports(body: &Body, faces: &[Shape], ef: &[Vec<u32>], blends: &[usize]) -> Vec<(usize, usize, f64, Name)> {
     let mut supports: Vec<(usize, usize, f64, Name)> = Vec::new();
     for &bf in blends {
-        let Some(r) = blend_radius(&body.shape, &faces, &body.faces, &ef, bf) else { continue };
+        let Some(r) = blend_radius(&body.shape, faces, &body.faces, ef, bf) else { continue };
         let mut tangent: Vec<usize> = Vec::new();
         for (ei, fs) in ef.iter().enumerate() {
             if fs.len() != 2 || !fs.contains(&(bf as u32)) {
                 continue;
             }
             let other = if fs[0] as usize == bf { fs[1] as usize } else { fs[0] as usize };
-            if removed.contains(&other) || tangent.contains(&other) {
+            if blends.contains(&other) || tangent.contains(&other) {
                 continue;
             }
-            if edge_normals(&body.shape, &faces, &ef, ei).is_some_and(|(a, b)| a.dot(b) > 0.999) {
+            if edge_normals(&body.shape, faces, ef, ei).is_some_and(|(a, b)| a.dot(b) > 0.999) {
                 tangent.push(other);
             }
         }
@@ -313,6 +305,64 @@ pub(super) fn reblend(ev: &mut EvalCtx, bi: usize, modified: &[usize], blends: &
             supports.push((a, b, r, body.faces[bf].clone()));
         }
     }
+    supports
+}
+
+/// Whether [`reblend`] removes `blends` of `body`: one of them can be rolled again.
+pub(super) fn rolls_again(body: &Body, blends: &[usize]) -> bool {
+    body.shape.edge_faces().is_ok_and(|ef| !supports(body, &body.shape.faces(), &ef, blends).is_empty())
+}
+
+/// Fillets removed so far from bodies' shapes (their face numbers): a feature that tries twice removes each once
+/// (asm-scissor-lift Studio 404ddb's Move face 2: 10 s a removal).
+#[derive(Default)]
+pub(super) struct Removals(RefCell<Vec<Removal>>);
+
+type Removal = (Shape, Vec<usize>, k::Result<k::OpResult>);
+
+impl Removals {
+    fn remove(&self, shape: &Shape, faces: &[usize]) -> k::Result<k::OpResult> {
+        if let Some((_, _, done)) = self.0.borrow().iter().find(|(s, f, _)| f == faces && s.is_equal(shape)) {
+            return done.clone();
+        }
+        let done = Self::run(shape, faces);
+        self.0.borrow_mut().push((shape.clone(), faces.to_vec(), done.clone()));
+        done
+    }
+
+    /// Several bodies' removals ahead of their [`reblend`], at once, each on its own thread.
+    pub(super) fn remove_ahead(&self, of: Vec<(Shape, Vec<usize>)>) {
+        use rayon::prelude::*;
+        if of.len() < 2 {
+            return;
+        }
+        let (legacy, stop) = (k::kernel_legacy(), k::stop_state());
+        let one = |(shape, faces): (Shape, Vec<usize>)| {
+            let done = k::with_stop_state(stop, || k::with_kernel_legacy(legacy.clone(), || Self::run(&shape, &faces)));
+            (shape, faces, done)
+        };
+        let done: Vec<Removal> = of.into_par_iter().map(one).collect();
+        self.0.borrow_mut().extend(done);
+    }
+
+    fn run(shape: &Shape, faces: &[usize]) -> k::Result<k::OpResult> {
+        let all = shape.faces();
+        k::delete_faces(shape, &faces.iter().map(|f| all[*f].clone()).collect::<Vec<_>>())
+    }
+}
+
+/// An operation on some faces with fillets rolled again (Parasolid's
+/// re-fillet): remove `blends`, apply `op` to the remaining `modified`
+/// faces, fillet the edges between each removed fillet's two support faces
+/// again (one operation, original radii); the new fillet faces keep the old
+/// names. Failures read `failed`.
+pub(super) fn reblend(ev: &mut EvalCtx, bi: usize, modified: &[usize], blends: &[usize], failed: &str, removals: &Removals, op: impl Fn(&Shape, &[Shape]) -> k::Result<k::OpResult>) -> FResult<()> {
+    let drafted = modified;
+    let body = ev.ctx.bodies[bi].clone();
+    let faces = body.shape.faces();
+    let ef = body.shape.edge_faces()?;
+    let removed: BTreeSet<usize> = blends.iter().copied().collect();
+    let supports = supports(&body, &faces, &ef, blends);
     // (None to roll again (a threaded screw's head cone beside the moved faces, tangent to neither neighbour): the
     // operation alone, nothing deleted (OCCT's defeaturing of it took 0.3-0.5 s).)
     if supports.is_empty() {
@@ -322,8 +372,7 @@ pub(super) fn reblend(ev: &mut EvalCtx, bi: usize, modified: &[usize], blends: &
         ev.replace_body(bi, res.shape, names);
         return Ok(());
     }
-    let del: Vec<Shape> = blends.iter().map(|f| faces[*f].clone()).collect();
-    let res = k::delete_faces(&body.shape, &del).map_err(|_| fe(failed))?;
+    let res = removals.remove(&body.shape, blends).map_err(|_| fe(failed))?;
     let n1 = crate::regen::eval::names_for(&res.shape, ev.name_result(&[&body.shape_names()], &res.history, &res.shape, &BTreeMap::new(), None));
     // A face's images through an operation: its history, else (a face the
     // operation left alone has no record) the face of the result through a
@@ -1378,4 +1427,42 @@ fn bevel_corners(original: &Shape, faces: &[Shape], drafted: Shape, dir: DVec3, 
         }
     }
     Ok(body)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A box with one vertical edge rounded, and the round's face number.
+    fn rounded_box(size: f64) -> (Shape, Vec<usize>) {
+        let block = k::make_box_corners(DVec3::ZERO, DVec3::splat(size)).unwrap();
+        let upright = block.edges().into_iter().find(|e| edge_mid(e).is_some_and(|m| m.x < 1e-9 && m.y < 1e-9)).unwrap();
+        let shape = k::fillet_checked(&block, &[upright], &[size / 10.0]).unwrap().shape;
+        let round = shape.faces().iter().position(|f| !f.is_planar()).unwrap();
+        (shape, vec![round])
+    }
+
+    #[test]
+    fn a_fillet_is_removed_once_for_both_tries() {
+        let (shape, round) = rounded_box(0.01);
+        let removals = Removals::default();
+        let first = removals.remove(&shape, &round).unwrap();
+        assert_eq!(first.shape.faces().len(), 6);
+        assert!(removals.remove(&shape, &round).unwrap().shape.is_same(&first.shape));
+        let (other, round) = rounded_box(0.02);
+        assert!(!removals.remove(&other, &round).unwrap().shape.is_same(&first.shape));
+    }
+
+    #[test]
+    fn fillets_of_several_bodies_are_removed_ahead() {
+        let bodies = vec![rounded_box(0.01), rounded_box(0.02)];
+        let removals = Removals::default();
+        removals.remove_ahead(bodies.clone());
+        assert_eq!(removals.0.borrow().len(), 2);
+        for ((shape, round), size) in bodies.iter().zip([0.01f64, 0.02]) {
+            let volume = removals.remove(shape, round).unwrap().shape.volume().unwrap();
+            assert!((volume / size.powi(3) - 1.0).abs() < 1e-9);
+        }
+        assert_eq!(removals.0.borrow().len(), 2);
+    }
 }
