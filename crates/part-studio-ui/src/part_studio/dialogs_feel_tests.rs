@@ -2036,6 +2036,9 @@ fn a_routing_curves_multiple_triad_moves_the_selected_points(cx: &mut TestAppCon
 /// point and wrap round (pointIndex (i ± 1 + n) % n); the points box shows the new one.
 #[gpui::test]
 fn a_routing_curves_previous_and_next_step_the_active_point(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_routing_curves_previous_and_next_step_the_active_point", crate::theme::set_dark) {
+        return;
+    }
     use noshape_model::params::{ParamValue, ParamValues};
     let (window, view) = block(cx, "dlg-routing-next");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("routingCurve", w, cx))).unwrap();
@@ -2058,7 +2061,8 @@ fn a_routing_curves_previous_and_next_step_the_active_point(cx: &mut TestAppCont
     let dlg = at(cx, "feature-dialog");
     let geom = |b: Bounds<gpui_kit::Pixels>| (f32::from(b.origin.x - dlg.origin.x).round(), f32::from(b.size.width).round(), f32::from(b.size.height).round());
     assert!(prev.origin.y == next.origin.y, "one row: {prev:?} {next:?}");
-    assert_eq!((geom(prev), geom(next)), ((3., 104., 29.), (113., 104., 29.)), "live's x / width / height in a 220 px dialog (width {:?})", dlg.size.width);
+    let pair = if noshape_ui::floating() { ((8., 134., 32.), (146., 134., 32.)) } else { ((3., 104., 29.), (113., 104., 29.)) };
+    assert_eq!((geom(prev), geom(next)), pair, "x / width / height in the dialog, live's 220 px wide (width {:?})", dlg.size.width);
     let active = |cx: &mut TestAppContext| cx.update(|cx| dialog.read(cx).shown_items("points", 3));
     assert_eq!(active(cx), vec![0], "the first point to start");
     let mut steps = Vec::new();
@@ -2083,8 +2087,12 @@ fn a_routing_curves_previous_and_next_step_the_active_point(cx: &mut TestAppCont
     draw(cx, window);
     let (prev, next, confirm) = (at(cx, "btn-orthoPrevious"), at(cx, "btn-orthoNext"), at(cx, "btn-confirmOrthoPath"));
     assert!(prev.origin.y == next.origin.y, "Orthogonal's Previous / Next on one row: {prev:?} {next:?}");
-    assert_eq!((geom(prev), geom(next), geom(confirm)), ((3., 104., 29.), (113., 104., 29.), (3., 214., 29.)), "live's Orthogonal path rows");
-    assert_eq!(f32::from(confirm.origin.y - prev.origin.y).round(), 35., "live: Confirm 35 px under Previous");
+    assert_eq!((geom(prev), geom(next)), pair, "Orthogonal path's pair as the points'");
+    assert_eq!((confirm.left(), confirm.right(), confirm.size.height), (prev.left(), next.right(), prev.size.height), "Confirm as wide as the pair");
+    assert!(confirm.top() > prev.bottom(), "Confirm under them: {prev:?} {confirm:?}");
+    if !noshape_ui::floating() {
+        assert_eq!(f32::from(confirm.origin.y - prev.origin.y).round(), 35., "live: Confirm 35 px under Previous");
+    }
     // Its pair is read, with Confirm (live rc68-orthogonal: Previous, Next, Confirm after Coordinate system).
     let state = cx.update_window(window, |_, w, cx| dialog.read(cx).ui_state(w, cx)).unwrap();
     let buttons: Vec<&str> = state["fields"].as_array().unwrap().iter().filter(|f| f["kind"] == "other").filter_map(|f| f["text"].as_str()).collect();
@@ -3868,11 +3876,15 @@ fn the_query_variable_dialog_shows_no_count(cx: &mut TestAppContext) {
 /// gives the button the keyboard; Space then does nothing; Enter commits the dialog as it is.
 #[gpui::test]
 fn the_flip_button_flips_on_click_takes_the_keyboard_and_ignores_space(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_flip_button_flips_on_click_takes_the_keyboard_and_ignores_space", crate::theme::set_dark) {
+        return;
+    }
     let (window, view, dialog) = edit_extrude(cx, "dlg-flip");
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     draw(cx, window);
     let b = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("flip-oppositeDirection").expect("the flip button");
-    assert_eq!((b.size.width, b.size.height), (px(26.), px(26.)), "the button's size");
+    let side = px(if noshape_ui::floating() { 32. } else { 26. });
+    assert_eq!((b.size.width, b.size.height), (side, side), "the button's size");
     let flipped = |cx: &mut TestAppContext| cx.update(|cx| matches!(dialog.read(cx).feature.params.get("oppositeDirection"), Some(noshape_model::params::ParamValue::Bool(true))));
     let depth = |cx: &mut TestAppContext| cx.update(|cx| dialog.read(cx).input_text("depth", cx)).map(|t| t.0);
     let (before, depth_before) = (flipped(cx), depth(cx));

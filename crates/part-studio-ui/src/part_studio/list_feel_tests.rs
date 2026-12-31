@@ -2485,6 +2485,9 @@ fn in_the_new_look_properties_have_switches(cx: &mut TestAppContext) {
 /// (live psui/properties-dialog-1123 at 1920×1080: buttons 5.25 px apart, Close x 1474.1 w 57.9, y 653 h 33.5).
 #[gpui::test]
 fn the_properties_modal_has_lives_size(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "the_properties_modal_has_lives_size", crate::theme::set_dark) {
+        return;
+    }
     let l = studio(cx, "props-size", 1.0);
     assert_eq!(crate::properties_dialog::props_size(), (1173., 687.), "nothing stored");
     l.right_click(cx, "part:Part 1");

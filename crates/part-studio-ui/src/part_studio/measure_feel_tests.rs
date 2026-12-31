@@ -466,6 +466,9 @@ fn mass_stays_open_and_bracket_opens_an_empty_measure(cx: &mut TestAppContext) {
 /// the graphics area (x 214 against 246), 3 px under the toolbar; it was clipped to the graphics area, under the list.
 #[gpui::test]
 fn mass_opens_over_the_lists_right_part(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "mass_opens_over_the_lists_right_part", crate::theme::set_dark) {
+        return;
+    }
     let b = Bench::open(cx, "mass-place", 1.0);
     let part = b.reference(cx, E::Part("Part 2")).unwrap();
     cx.update(|cx| b.view.update(cx, |v, cx| {
@@ -475,7 +478,7 @@ fn mass_opens_over_the_lists_right_part(cx: &mut TestAppContext) {
     draw(cx, b.window);
     let mut vcx = gpui_kit::VisualTestContext::from_window(b.window, cx);
     let (dialog, area) = (vcx.debug_bounds("mass-dialog").expect("the Mass dialog"), vcx.debug_bounds("viewport-area").expect("the graphics area"));
-    assert_eq!((f32::from(area.left() - dialog.left()), f32::from(dialog.top() - area.top())), (32.0, 3.0), "(px over the list, px under the toolbar)");
+    assert_eq!((f32::from(area.left() - dialog.left()), f32::from(dialog.top() - area.top())), if noshape_ui::floating() { (-8.0, 0.0) } else { (32.0, 3.0) }, "(px over the list, px under the toolbar)");
 }
 
 /// Mass and section properties stands where a feature dialog does, beside the list, also a widened one, and ends above the
@@ -594,6 +597,9 @@ fn mass_properties_follow_the_configured_material_and_mass(cx: &mut TestAppConte
 /// dialogs' spot (246, 79), 3 px under the toolbar; not docked there.
 #[gpui::test]
 fn the_section_dialog_opens_right_of_and_below_the_feature_dialogs_spot(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_section_dialog_opens_right_of_and_below_the_feature_dialogs_spot", crate::theme::set_dark) {
+        return;
+    }
     let b = Bench::open(cx, "section-place", 1.0);
     cx.update_window(b.window, |_, w, cx| b.view.update(cx, |v, cx| {
         v.selection.clear();
@@ -603,7 +609,7 @@ fn the_section_dialog_opens_right_of_and_below_the_feature_dialogs_spot(cx: &mut
     draw(cx, b.window);
     let mut vcx = gpui_kit::VisualTestContext::from_window(b.window, cx);
     let (dialog, area) = (vcx.debug_bounds("section-dialog-place").expect("the Section view dialog"), vcx.debug_bounds("viewport-area").expect("the graphics area"));
-    assert_eq!((f32::from(dialog.left() - area.left()), f32::from(dialog.top() - area.top())), (150.0, 103.0), "(px right of, px under the graphics' corner)");
+    assert_eq!((f32::from(dialog.left() - area.left()), f32::from(dialog.top() - area.top())), if noshape_ui::floating() { (158.0, 100.0) } else { (150.0, 103.0) }, "(px right of, px under the graphics' corner)");
 }
 
 /// Live (behaviours "number and unit display rules", 11-18): a click on a Mass properties value shows it at the unit's

@@ -1628,6 +1628,9 @@ const FAN_VARS: [(&str, &str); 4] = [("fan_control_board_depth", "2.4 mm"), ("fa
 /// `#` optional); Enter inserts the highlighted one, the next Enter commits it.
 #[gpui::test]
 fn dimension_box_lists_variables_by_their_word_prefixes(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "dimension_box_lists_variables_by_their_word_prefixes", crate::theme::set_dark) {
+        return;
+    }
     let (window, view) = studio_with_variables(cx, "dim-fan", &FAN_VARS);
     sketch_in(cx, window, view.clone(), Tool::Line);
     click(cx, window, &view, (500., 400.));
@@ -1643,7 +1646,8 @@ fn dimension_box_lists_variables_by_their_word_prefixes(cx: &mut TestAppContext)
     draw(cx, window);
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     let (f, l) = (vcx.debug_bounds("sk-dim-field").expect("the value field"), vcx.debug_bounds("var-complete").expect("the list"));
-    assert_eq!((l.top() - f.bottom(), l.right() - f.right(), l.left() < f.left()), (px(0.), px(0.), true), "(list top − field bottom, right − right, starts left of the field): field {f:?}, list {l:?}");
+    let under = px(if noshape_ui::floating() { 4. } else { 0. });
+    assert_eq!((l.top() - f.bottom(), l.right() - f.right(), l.left() < f.left()), (under, px(0.), true), "(list top − field bottom, right − right, starts left of the field): field {f:?}, list {l:?}");
     keys(cx, window, &["down", "down", "up", "enter"]);
     let box_text = cx.update(|cx| view.read(cx).dim_input.as_ref().map(|d| d.1.read(cx).value().to_string()));
     assert_eq!(box_text.as_deref(), Some("#fan_control_board_depth"), "↑ / ↓ don't wrap; the typed word replaced");
@@ -7319,6 +7323,9 @@ fn make_transparent_clears_the_selection(cx: &mut TestAppContext) {
 /// ends isolate.
 #[gpui::test]
 fn shift_i_isolates_the_selected_part_and_esc_ends_it(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "shift_i_isolates_the_selected_part_and_esc_ends_it", crate::theme::set_dark) {
+        return;
+    }
     let (window, view, _, _) = block_part(cx, "shift-i");
     let body = cx.update(|cx| view.read(cx).display.bodies.iter().find(|b| b.kind == noshape_model::display::BodyKind::Solid).expect("the part").id.clone());
     cx.update_window(window, |_, w, cx| {
@@ -7340,7 +7347,7 @@ fn shift_i_isolates_the_selected_part_and_esc_ends_it(cx: &mut TestAppContext) {
     let panel = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("ps-isolate").expect("the Isolate dialog");
     let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
     let f = |p: gpui_kit::Pixels| f32::from(p).round();
-    assert_eq!((f(panel.origin.x - origin.x), f(panel.origin.y - origin.y), f(panel.size.width), f(panel.size.height)), (0., 3., 220., 231.), "(x, y) in the graphics, its size");
+    assert_eq!((f(panel.origin.x - origin.x), f(panel.origin.y - origin.y), f(panel.size.width), f(panel.size.height)), if noshape_ui::floating() { (8., 0., 236., 288.) } else { (0., 3., 220., 231.) }, "(x, y) in the graphics, its size");
     keys(cx, window, &["escape"]);
     assert_eq!(state(cx).0, None, "Esc ends isolate");
 }
@@ -10548,6 +10555,9 @@ fn two_part_rows_export_offers_individual_files(cx: &mut TestAppContext) {
 /// and back, Parasolid's is still the latest); Cancel keeps nothing.
 #[gpui::test]
 fn export_dialog_opens_with_the_last_exports_choices(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "export_dialog_opens_with_the_last_exports_choices", crate::theme::set_dark) {
+        return;
+    }
     use noshape_ops::export::PartFormat;
     struct Page;
     impl Render for Page {
@@ -10573,7 +10583,8 @@ fn export_dialog_opens_with_the_last_exports_choices(cx: &mut TestAppContext) {
     d.pick(cx, "ex-format", "STEP");
     let tops: Vec<f32> = ["ex-latest", "ex-custom-units", "ex-tol", "ex-mbd", "ex-individual", "ex-hidden"].into_iter().map(|id| f32::from(d.bounds(cx, id).unwrap_or_else(|| panic!("no {id}")).origin.y)).collect();
     let gaps: Vec<f32> = [(0, 1), (1, 2), (2, 3), (4, 5)].into_iter().map(|(a, b)| tops[b] - tops[a]).collect();
-    assert_eq!(gaps, vec![31., 31., 31., 39.], "STEP's checkboxes under Version 31 px apart, under Options 39 (live wf39)");
+    let apart = if noshape_ui::floating() { [f32::from(noshape_ui::switch_row_height()); 4] } else { [31., 31., 31., 39.] };
+    assert_eq!(gaps, apart, "STEP's checkboxes under Version 31 px apart, under Options 39 (live wf39)");
     d.press(cx, "ex-tol");
     d.press(cx, "ex-latest");
     d.pick(cx, "ex-version", "AP214");
@@ -10705,12 +10716,15 @@ fn export_dialog_keys_as_live(cx: &mut TestAppContext) {
 /// (the whole toolbar was drawn again: ~6-10 ms of the open's frame on a big studio).
 #[gpui::test]
 fn opening_a_dialog_redraws_only_its_toolbar_button(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "opening_a_dialog_redraws_only_its_toolbar_button", crate::theme::set_dark) {
+        return;
+    }
     let (window, view, top, _) = block_part(cx, "tool-cache");
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
     draw(cx, window);
     let buttons = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).tool_cache.iter().map(|(id, (k, e))| (*id, (*k, e.entity_id()))).collect::<std::collections::HashMap<_, _>>());
     let before = buttons(cx);
-    assert!(before.contains_key("extrude") && before.contains_key("revolve"), "{:?}", before.keys());
+    assert!(before.contains_key("extrude") && before.contains_key("fillet"), "{:?}", before.keys());
     assert_eq!(before["extrude"].0, (false, false));
     view.update(cx, |v, _| v.selection = vec![top.clone()]);
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
@@ -10719,7 +10733,7 @@ fn opening_a_dialog_redraws_only_its_toolbar_button(cx: &mut TestAppContext) {
     let after = buttons(cx);
     assert_eq!(after["extrude"].0, (true, false), "the open tool shows active");
     assert_ne!(after["extrude"].1, before["extrude"].1, "and is drawn again");
-    assert_eq!(after["revolve"], before["revolve"], "another tool keeps its cached view");
+    assert_eq!(after["fillet"], before["fillet"], "another tool keeps its cached view");
 }
 
 /// User P1 (11-05): the public Displacement map (a custom feature with editing logic; its preview a sheet beside the
@@ -10944,6 +10958,9 @@ fn cancel_a_slow_preview_shows_the_model_before_it_at_once_and_after(cx: &mut Te
 /// ends sooner; a 50 × 50 box centred 40 px above the graphics' bottom.
 #[gpui::test]
 fn the_working_spinner_shows_900_ms_into_a_regeneration_centred_low(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_working_spinner_shows_900_ms_into_a_regeneration_centred_low", crate::theme::set_dark) {
+        return;
+    }
     let (window, view) = one_part(cx, "pending-spinner");
     let spinner = |cx: &mut TestAppContext| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("pending-spinner");
     let start = |cx: &mut TestAppContext| {
@@ -10987,7 +11004,8 @@ fn the_working_spinner_shows_900_ms_into_a_regeneration_centred_low(cx: &mut Tes
     let b = spinner(cx).expect("the spinner past 900 ms");
     let area = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("viewport-area").expect("the graphics");
     let f = |p: gpui_kit::Pixels| f32::from(p);
-    assert_eq!((f(b.size.width), f(b.size.height)), (50., 50.), "the box");
+    let side = if noshape_ui::floating() { 36. } else { 50. };
+    assert_eq!((f(b.size.width), f(b.size.height)), (side, side), "the box");
     assert!((f(b.center().x) - f(area.center().x)).abs() < 1., "centred: {b:?} in {area:?}");
     assert!((f(area.bottom()) - f(b.bottom()) - 40.).abs() < 1., "40 px above the bottom: {b:?} in {area:?}");
     view.update(cx, |v, cx| v.end_pending(seq, cx));
@@ -14515,6 +14533,9 @@ fn each_unconfigured_input_shows_its_note_and_the_hint_only_alone(cx: &mut TestA
 /// filter box shows "Filter inputs" beside it, then the supported filters 400 px wide, centred 3 px under it.
 #[gpui::test]
 fn the_config_filter_box_shows_its_help_under_a_still_pointer(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_config_filter_box_shows_its_help_under_a_still_pointer", crate::theme::set_dark) {
+        return;
+    }
     let (window, view) = studio_with_variables(cx, "cfg-filter-help", &[("width", "30 mm")]);
     view.update(cx, |v, cx| {
         v.edit_config("Configure", cx, |ps| {
@@ -14541,16 +14562,19 @@ fn the_config_filter_box_shows_its_help_under_a_still_pointer(cx: &mut TestAppCo
     let long = at(cx, "rich-tooltip").expect("the supported filters");
     let win = cx.update_window(window, |_, w, _| f32::from(w.viewport_size().width)).unwrap();
     let near = |x: gpui_kit::Pixels, want: f32| (f32::from(x) - want).abs() < 1.;
-    let left = (f32::from(b.center().x) - 200.).min(win - 402.).max(2.);
+    let wide = noshape_ui::t().tooltip.width;
+    let left = (f32::from(b.center().x) - wide / 2.).min(win - wide - 2.).max(2.);
+    // Live's 3 px between the box and its help; the new look's have up to 6.
+    let beside = |gap: gpui_kit::Pixels| if noshape_ui::floating() { (3.0..=6.0).contains(&f32::from(gap)) } else { near(gap, 3.) };
     let row = (
-        near(short.left(), f32::from(b.right()) + 3.),
+        beside(short.left() - b.right()),
         near(short.center().y, f32::from(b.center().y)),
-        near(long.size.width, 400.),
+        near(long.size.width, wide),
         near(long.left(), left),
-        near(long.top(), f32::from(b.bottom()) + 3.),
+        beside(long.top() - b.bottom()),
         f32::from(long.size.height) > 150.,
     );
-    assert_eq!(row, (true, true, true, true, true, true), "(short beside the box, centred on it; long 400 px, centred, 3 px under, tall) box {b:?}, short {short:?}, long {long:?}");
+    assert_eq!(row, (true, true, true, true, true, true), "(short beside the box, centred on it; long {wide} px, centred, 3 px under, tall) box {b:?}, short {short:?}, long {long:?}");
 }
 
 /// Qa CONFIG-FILTER-HELP-STILL-POINTER (live workflows-1123 06 s2-s4): Configure Part Studio clicked, the pointer left
@@ -14558,6 +14582,9 @@ fn the_config_filter_box_shows_its_help_under_a_still_pointer(cx: &mut TestAppCo
 /// Enter pressed.
 #[gpui::test]
 fn the_config_filter_help_stays_while_the_new_inputs_name_is_typed(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_config_filter_help_stays_while_the_new_inputs_name_is_typed", crate::theme::set_dark) {
+        return;
+    }
     let (window, view) = studio_with_variables(cx, "cfg-filter-help-typing", &[("width", "30 mm")]);
     view.update(cx, |v, cx| {
         v.right_panel = Some(crate::part_studio::config_panel::RightPanel::Configurations);
@@ -14584,7 +14611,8 @@ fn the_config_filter_help_stays_while_the_new_inputs_name_is_typed(cx: &mut Test
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("enter");
     step(cx, 500);
     let entered = shown(cx);
-    assert_eq!((after_click, typed, entered), (Some(400.), Some(400.), Some(400.)), "the supported filters after the click, while typing, after Enter");
+    let wide = Some(noshape_ui::t().tooltip.width);
+    assert_eq!((after_click, typed, entered), (wide, wide, wide), "the supported filters after the click, while typing, after Enter");
 }
 
 /// Live asm config-filter-help-1123: the box's "Filter inputs" shows as the pointer arrives and expands under the box
@@ -14592,6 +14620,9 @@ fn the_config_filter_help_stays_while_the_new_inputs_name_is_typed(cx: &mut Test
 /// pointer; the name typed 1.1 s later; the supported filters shown by 2.1 s.
 #[gpui::test]
 fn the_config_filter_help_expands_two_seconds_after_the_box_comes_under_the_pointer(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_config_filter_help_expands_two_seconds_after_the_box_comes_under_the_pointer", crate::theme::set_dark) {
+        return;
+    }
     let (window, view) = studio_with_variables(cx, "cfg-filter-help-timing", &[("width", "30 mm")]);
     view.update(cx, |v, cx| {
         v.right_panel = Some(crate::part_studio::config_panel::RightPanel::Configurations);
@@ -14616,7 +14647,7 @@ fn the_config_filter_help_expands_two_seconds_after_the_box_comes_under_the_poin
     let before = shown(cx).is_some_and(|w| w < 200.);
     step(cx, 750);
     let after = shown(cx);
-    assert_eq!((short, before, after), (true, true, Some(400.)), "(the short tip at 0.45 s, still short at 1.65 s, the supported filters at 2.4 s)");
+    assert_eq!((short, before, after), (true, true, Some(noshape_ui::t().tooltip.width)), "(the short tip at 0.45 s, still short at 1.65 s, the supported filters at 2.4 s)");
 }
 
 /// Live2 config.json (tableKeys): in the Configurations table, Enter on an edited value commits it and moves the
@@ -15404,6 +15435,9 @@ fn where_used_for_the_part_has_its_own_group_after_export(cx: &mut TestAppContex
 /// 1920 px window).
 #[gpui::test]
 fn the_configurations_panel_docks_712_px_and_the_graphics_shrink(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_configurations_panel_docks_712_px_and_the_graphics_shrink", crate::theme::set_dark) {
+        return;
+    }
     let (window, view) = part_studio(cx, "cfg-panel-width");
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1920.), px(1080.)));
     draw(cx, window);
@@ -15419,7 +15453,8 @@ fn the_configurations_panel_docks_712_px_and_the_graphics_shrink(cx: &mut TestAp
     let after = graphics(cx);
     let w = f64::from(f32::from(panel.size.width));
     assert!((w - 718.0).abs() < 1.0, "the panel 712 px and its gutter: {w}");
-    assert!((before - after - w).abs() < 2.0, "the graphics shrink by the panel: {before} -> {after}, the panel {w}");
+    let side = if noshape_ui::floating() { f64::from(noshape_ui::t().shell.side) } else { 0. };
+    assert!((before - after - w - side).abs() < 2.0, "the graphics shrink by the panel: {before} -> {after}, the panel {w}");
 }
 
 /// Live2 cfg-1118 (qa CFGFEEL-ROW-CLICK-SWITCHES): a plain click on a configuration row doesn't switch to it; only the
@@ -15887,6 +15922,9 @@ fn the_configurations_box_refuses_a_value_out_of_range_or_not_a_value(cx: &mut T
 /// the second row cut off (it scrolls).
 #[gpui::test]
 fn the_configurations_box_stays_one_input_tall_with_two(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_configurations_box_stays_one_input_tall_with_two", crate::theme::set_dark) {
+        return;
+    }
     let (window, view) = studio_with_variables(cx, "cfg-box-two", &[("width", "30 mm")]);
     let box_h = |cx: &mut TestAppContext| {
         draw(cx, window);
@@ -15902,6 +15940,17 @@ fn the_configurations_box_stays_one_input_tall_with_two(cx: &mut TestAppContext)
         list = noshape_ops::config::add_input(ps, "List");
     })));
     let two = box_h(cx);
+    if noshape_ui::floating() {
+        // The new looks show the second input too, and a third scrolls.
+        assert!(two > one && !cx.update(|cx| view.read(cx).ui.cfg_box.overflows()), "one input {one:?}, two {two:?}");
+        cx.update(|cx| view.update(cx, |v, cx| v.edit_config("Configure", cx, |ps| {
+            noshape_ops::config::add_input(ps, "List");
+        })));
+        let three = box_h(cx);
+        draw(cx, window);
+        assert!((three - two).abs() < px(0.5) && cx.update(|cx| view.read(cx).ui.cfg_box.overflows()), "two inputs {two:?}, three {three:?}");
+        return;
+    }
     assert!((one - px(80.)).abs() < px(0.5) && (one - two).abs() < px(0.5), "one input {one:?}, two {two:?}");
     // Live cfglabel-1120: its rows 2 px in and 25 px short of the box's right edge
     // (Chrome's scrollbar, 5 px each side of it; qa psui5: rows 42..220, the border at 245), the split button 10 px.
@@ -15921,6 +15970,9 @@ fn the_configurations_box_stays_one_input_tall_with_two(cx: &mut TestAppContext)
 /// the rest of the row; a Variable's field keeps 100 px, its long label cut to what is left.
 #[gpui::test]
 fn the_configurations_box_labels_take_their_texts_width(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_configurations_box_labels_take_their_texts_width", crate::theme::set_dark) {
+        return;
+    }
     let (window, view) = studio_with_variables(cx, "cfg-labels", &[("width", "30 mm")]);
     let (size, long) = cx.update(|cx| {
         view.update(cx, |v, cx| {
@@ -15940,6 +15992,13 @@ fn the_configurations_box_labels_take_their_texts_width(cx: &mut TestAppContext)
     let (sl, sf) = (b(&format!("cfgbox-label-{size}")), b(&format!("cfgbox-field-{size}")));
     let (ll, lf) = (b(&format!("cfgbox-label-{long}")), b(&format!("cfgbox-field-{long}")));
     let w = |r: Bounds<gpui_kit::Pixels>| f32::from(r.size.width);
+    if noshape_ui::floating() {
+        assert_eq!((sf.left(), sf.right()), (lf.left(), lf.right()), "the fields stand in one line");
+        assert_eq!(sl.left(), ll.left(), "and the names");
+        assert!([(sl, sf), (ll, lf)].iter().all(|(l, f)| f.left() - l.right() >= noshape_ui::name_gap() - px(0.5)), "each name keeps its room to the field: {sl:?} {sf:?}, {ll:?} {lf:?}");
+        assert!(w(sl) < w(ll) && w(lf) >= 100., "Size's name is its text; the Variable's field keeps 100 px: {sl:?} {ll:?} {lf:?}");
+        return;
+    }
     assert!((20.0..50.0).contains(&w(sl)), "Size's label {:.1} px: its text + 10 (live 31.9), no 80 px column", w(sl));
     assert!((sf.left() - sl.right()).abs() < px(0.5), "Size's field starts at its label's end");
     assert!((w(lf) - 100.).abs() < 0.5, "the Variable's field keeps 100 px: {:.1}", w(lf));
@@ -16452,6 +16511,9 @@ fn a_cut_list_wheel_scrolls_the_panel_and_a_sideways_wheel_the_table(cx: &mut Te
 /// left at the pointer + 10, top at the pointer − 30.
 #[gpui::test]
 fn the_s_toolbar_is_175_by_62_at_the_pointer(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_s_toolbar_is_175_by_62_at_the_pointer", crate::theme::set_dark) {
+        return;
+    }
     let (window, view) = sketch_with(cx, "s-toolbar", Tool::Select);
     view.update(cx, |v, cx| {
         v.ui.pointer = Some(DVec2::new(300.0, 200.0));
@@ -16463,7 +16525,8 @@ fn the_s_toolbar_is_175_by_62_at_the_pointer(cx: &mut TestAppContext) {
     let vp = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
     let (w, h) = (f32::from(b.size.width), f32::from(b.size.height));
     let (x, y) = (f32::from(b.origin.x - vp.x), f32::from(b.origin.y - vp.y));
-    assert!((w - 175.0).abs() < 0.6 && (h - 62.0).abs() < 0.6 && (x - 310.0).abs() < 0.6 && (y - 170.0).abs() < 0.6, "{w} × {h} at ({x}, {y}) in the viewport");
+    let (wide, high) = if noshape_ui::floating() { (176., 74.) } else { (175., 62.) };
+    assert!((w - wide).abs() < 0.6 && (h - high).abs() < 0.6 && (x - 310.0).abs() < 0.6 && (y - 170.0).abs() < 0.6, "{w} × {h} at ({x}, {y}) in the viewport");
 }
 
 /// Qa 11-22 (SKETCH-USE-VERTEX-OTHER-SKETCH, live workflows-1122 12 s9–12): in a sketch on Right, Select on another
@@ -16722,6 +16785,9 @@ fn a_sketch_text_reads_as_one_other_geometry(cx: &mut TestAppContext) {
 /// it (offsets from the dialog's corner).
 #[gpui::test]
 fn the_text_dialog_is_laid_out_as_live(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_text_dialog_is_laid_out_as_live", crate::theme::set_dark) {
+        return;
+    }
     let (window, view) = sketch_with(cx, "text-layout", Tool::Text);
     click(cx, window, &view, (400., 300.));
     click(cx, window, &view, (500., 340.));
@@ -16731,8 +16797,16 @@ fn the_text_dialog_is_laid_out_as_live(cx: &mut TestAppContext) {
         let r = |v: gpui_kit::Pixels| f32::from(v).round() as i32;
         (r(b.origin.x - dialog.origin.x), r(b.origin.y - dialog.origin.y), r(b.size.width), r(b.size.height))
     };
-    assert_eq!((f32::from(dialog.size.width), f32::from(dialog.size.height)), (404., 249.), "the dialog");
-    for (sel, live) in [
+    if noshape_ui::floating() {
+        let row = ["sk-text-font", "sk-text-bold", "sk-text-italic", "sk-text-fliph", "sk-text-flipv"].map(|s| bounds(cx, s));
+        assert!(row.windows(2).all(|p| p[1].left() - p[0].right() >= px(2.) && p[1].center().y == p[0].center().y), "one row, none touching: {row:?}");
+        let column = ["sk-text-font", "sk-text-preview", "sk-text-edit", "sk-text-count"].map(|s| bounds(cx, s));
+        assert!(column.windows(2).all(|p| p[1].top() >= p[0].bottom()), "under one another: {column:?}");
+        assert!(row.iter().chain(&column).all(|b| b.left() > dialog.left() && b.right() < dialog.right() && b.bottom() <= dialog.bottom()), "all in the dialog: {dialog:?}, {row:?}, {column:?}");
+    } else {
+        assert_eq!((f32::from(dialog.size.width), f32::from(dialog.size.height)), (404., 249.), "the dialog");
+    }
+    let classic = [
         ("sk-text-font", (4, 40, 218, 26)),
         ("sk-text-bold", (254, 38, 33, 30)),
         ("sk-text-italic", (293, 38, 30, 30)),
@@ -16741,7 +16815,8 @@ fn the_text_dialog_is_laid_out_as_live(cx: &mut TestAppContext) {
         ("sk-text-preview", (3, 74, 398, 47)),
         ("sk-text-edit", (3, 128, 398, 93)),
         ("sk-text-count", (3, 223, 398, 23)),
-    ] {
+    ];
+    for (sel, live) in classic.into_iter().filter(|_| !noshape_ui::floating()) {
         assert_eq!(rect(bounds(cx, sel)), live, "{sel}");
     }
     let count = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| ed.text_string.chars().count()));
@@ -16753,6 +16828,9 @@ fn the_text_dialog_is_laid_out_as_live(cx: &mut TestAppContext) {
 /// Neue.
 #[gpui::test]
 fn the_font_list_shows_twenty_rows_down_to_the_current_font(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_font_list_shows_twenty_rows_down_to_the_current_font", crate::theme::set_dark) {
+        return;
+    }
     let (window, view) = sketch_with(cx, "text-font-list", Tool::Text);
     click(cx, window, &view, (400., 300.));
     click(cx, window, &view, (500., 340.));
@@ -16761,7 +16839,8 @@ fn the_font_list_shows_twenty_rows_down_to_the_current_font(cx: &mut TestAppCont
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(font.center(), Modifiers::default());
     draw(cx, window);
     let list = cx.update(|cx| crate::os_menu::open_bounds(cx)).expect("the list open");
-    assert!((f32::from(list.size.height) - 20. * 26.).abs() <= 4., "20 rows of 26 px: {list:?}");
+    let rows = if noshape_ui::floating() { 20. * 32. } else { 20. * 26. };
+    assert!((f32::from(list.size.height) - rows).abs() <= 4., "20 rows, {rows} px: {list:?}");
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(edit.center(), Modifiers::default());
     draw(cx, window);
     let font = cx.update(|cx| view.read(cx).sketch.as_ref().map(|ed| ed.text_font.clone()));
@@ -16845,6 +16924,9 @@ fn an_empty_text_on_ok_keeps_the_dialog_with_its_box_unfocused(cx: &mut TestAppC
 /// skfillet-box-corners: a new fillet's box is a 100 x 26 field 20 px into a 150 x 26 wrapper, which takes the click.
 #[gpui::test]
 fn a_click_on_the_dimension_boxs_margin_only_leaves_the_box(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_click_on_the_dimension_boxs_margin_only_leaves_the_box", crate::theme::set_dark) {
+        return;
+    }
     let (window, view) = sketch_with(cx, "dim-box-margin", Tool::Line);
     click(cx, window, &view, (400., 300.));
     click(cx, window, &view, (500., 300.));
@@ -16861,9 +16943,12 @@ fn a_click_on_the_dimension_boxs_margin_only_leaves_the_box(cx: &mut TestAppCont
     let (m, b) = (bounds(cx, "dim-box-margin"), bounds(cx, "dim-box"));
     let edges = |r: Bounds<gpui_kit::Pixels>| [r.left(), r.top(), r.right(), r.bottom()].map(f32::from);
     let (m, b) = (edges(m), edges(b));
-    assert_eq!((m, [b[2] - b[0], b[3] - b[1]]), (b, [150., 26.]), "the wrapper takes the clicks around the field");
     let f = edges(bounds(cx, "sk-dim-field"));
-    assert_eq!([f[0] - b[0], f[2] - f[0]], [20., 100.], "the field 20 px into the wrapper: {f:?} in {b:?}");
+    assert!(m[0] <= b[0] && m[1] <= b[1] && m[2] >= f[2] + 8. && m[3] >= b[3], "the wrapper takes the clicks around the field: {m:?}, {b:?}, {f:?}");
+    if !noshape_ui::floating() {
+        assert_eq!((m, [b[2] - b[0], b[3] - b[1]]), (b, [150., 26.]), "Classic's wrapper");
+        assert_eq!([f[0] - b[0], f[2] - f[0]], [20., 100.], "the field 20 px into the wrapper: {f:?} in {b:?}");
+    }
     // A click right of the field, in the wrapper.
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(Point::new(px(m[2] - 4.), px(m[3] - 4.)), Modifiers::default());
     draw(cx, window);

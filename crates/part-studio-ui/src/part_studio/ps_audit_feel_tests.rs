@@ -25,6 +25,9 @@ fn has(cx: &mut TestAppContext, window: AnyWindowHandle, sel: &str) -> bool {
 /// feature still fails; an incomplete command (":type") filters nothing; clearing the box brings it all back.
 #[gpui::test]
 fn the_feature_filter_counts_in_the_title_and_hides_the_error_icon(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_feature_filter_counts_in_the_title_and_hides_the_error_icon", crate::theme::set_dark) {
+        return;
+    }
     let (window, view) = blocks_and_a_failing_loft(cx, "audit-filter");
     let state = |cx: &mut TestAppContext, q: &str| {
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.set_filter(q, w, cx))).unwrap();
@@ -41,14 +44,16 @@ fn the_feature_filter_counts_in_the_title_and_hides_the_error_icon(cx: &mut Test
         (":type", state(cx, ":type")),
         ("cleared", state(cx, "")),
     ];
+    // The count is cut where the title has no room for it.
+    let all = if noshape_ui::floating() { "Features (9)" } else { "Features …" };
     let want = [
-        (Some("Features …"), true, "Sketch 1, Extrude 1, Extrude 2, Loft 1"),
+        (Some(all), true, "Sketch 1, Extrude 1, Extrude 2, Loft 1"),
         (Some("Features (2 of 9)"), false, "Extrude 1, Extrude 2"),
         (Some("Features (2 of 9)"), false, "Extrude 1, Extrude 2"),
         (Some("Features (0 of 9)"), false, ""),
         (Some("Features (1 of 9)"), false, "Loft 1"),
-        (Some("Features …"), true, "Sketch 1, Extrude 1, Extrude 2, Loft 1"),
-        (Some("Features …"), true, "Sketch 1, Extrude 1, Extrude 2, Loft 1"),
+        (Some(all), true, "Sketch 1, Extrude 1, Extrude 2, Loft 1"),
+        (Some(all), true, "Sketch 1, Extrude 1, Extrude 2, Loft 1"),
     ];
     let wrong: Vec<String> = got.iter().zip(want).filter(|((_, g), w)| (g.0, g.1, g.2.as_str()) != *w).map(|((q, g), w)| format!("{q:?}: {g:?}, want {w:?}")).collect();
     assert!(wrong.is_empty(), "{wrong:#?}");
@@ -480,6 +485,9 @@ fn a_profile_of_edges_that_do_not_join_marks_its_own_list(cx: &mut TestAppContex
 /// open entry's chips after its title, and the open entries' fields after it.
 #[gpui::test]
 fn a_collapsed_array_heading_click_opens_its_first_entry(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_collapsed_array_heading_click_opens_its_first_entry", crate::theme::set_dark) {
+        return;
+    }
     let doc = serde_json::json!({ "units": "mm", "features": [
         { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[-10, -10], [10, 10]] }] },
         { "type": "newSketch", "name": "Sketch 2", "plane": "Front", "shapes": [{ "circle": [[0, 30], [10, 30]] }] }
@@ -498,7 +506,8 @@ fn a_collapsed_array_heading_click_opens_its_first_entry(cx: &mut TestAppContext
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     let mut top = |sel: &'static str| f32::from(vcx.debug_bounds(sel).unwrap_or_else(|| panic!("no {sel}")).center().y);
     let (title, first, second) = (top("qh-sheetProfilesArray"), top("dqt-sheetProfilesArray-0"), top("dqt-sheetProfilesArray-1"));
-    assert_eq!((second - first, (first - title).round()), (31.0, 30.0), "the entries under the title");
+    let apart = if noshape_ui::floating() { 45.0 } else { 31.0 };
+    assert_eq!((second - first, (first - title).round()), (apart, 30.0), "the entries under the title");
     let mut got = Vec::new();
     for sel in ["qh-sheetProfilesArray", "qh-sheetProfilesArray", "dqt-sheetProfilesArray-1"] {
         assert!(click_on(cx, window, sel), "no {sel}");
@@ -552,6 +561,9 @@ fn show_all_shows_sketches_planes_and_parts_show_all_parts_only_the_parts(cx: &m
 /// cut with "…", never wrapped.
 #[gpui::test]
 fn a_long_feature_name_keeps_its_menu_250_px_wide_with_one_line_rows(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_long_feature_name_keeps_its_menu_250_px_wide_with_one_line_rows", crate::theme::set_dark) {
+        return;
+    }
     let long = "Linear pattern with a very long name 1";
     let doc = serde_json::json!({ "units": "mm", "features": [
         { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "corner_rectangle": [[0.0, 0.0], [20.0, 20.0]] }] },
@@ -573,7 +585,8 @@ fn a_long_feature_name_keeps_its_menu_250_px_wide_with_one_line_rows(cx: &mut Te
         let b = vcx.debug_bounds(Box::leak(format!("menu:{l}").into_boxed_str()));
         ((*l).clone(), b.map_or(0., |b| f32::from(b.size.width)), b.map_or(0., |b| f32::from(b.size.height)))
     }).collect();
-    assert!(rows.iter().all(|(_, w, h)| *w > 0. && *w <= 248.5 && (*h - 22.).abs() < 0.5), "rows {rows:?}, live 248 wide (menu 250 at most), 22 high (one line)");
+    let (widest, line) = if noshape_ui::floating() { (352., 32.) } else { (248., 22.) };
+    assert!(rows.iter().all(|(_, w, h)| *w > 0. && *w <= widest + 0.5 && (*h - line).abs() < 0.5), "rows {rows:?}, at most {widest} wide (live 248 in a menu of 250), {line} high (one line)");
 }
 
 /// Live 2212 (11-07): the view cube's Camera menu has no greyed row, Previous view included, in a freshly opened Part
@@ -622,6 +635,9 @@ fn one_escape_closes_the_camera_menu_and_make_transparent(cx: &mut TestAppContex
 /// same top-left corner and width (220), 226 high (empty), shorter than the dialog, so the Revolve's bottom rows stay visible.
 #[gpui::test]
 fn the_analysis_panel_opens_on_the_feature_dialogs_corner(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_analysis_panel_opens_on_the_feature_dialogs_corner", crate::theme::set_dark) {
+        return;
+    }
     let (window, view, _, _) = block_part(cx, "audit-panel-corner");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("revolve", w, cx))).unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
@@ -631,9 +647,12 @@ fn the_analysis_panel_opens_on_the_feature_dialogs_corner(cx: &mut TestAppContex
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     let dialog = vcx.debug_bounds("feature-dialog").expect("the Revolve dialog");
     let panel = vcx.debug_bounds("analysis-tool").expect("the Dihedral panel");
-    let corner = |b: Bounds<gpui_kit::Pixels>| (f32::from(b.origin.x).round(), f32::from(b.origin.y).round(), f32::from(b.size.width).round());
-    assert_eq!(corner(panel), corner(dialog), "(x, y, width) of the panel and the dialog");
-    assert_eq!((f32::from(panel.size.width).round(), f32::from(panel.size.height).round()), (220., 226.), "the empty Dihedral panel's size");
+    let corner = |b: Bounds<gpui_kit::Pixels>| (f32::from(b.origin.x).round(), f32::from(b.origin.y).round());
+    assert_eq!(corner(panel), corner(dialog), "(x, y) of the panel and the dialog");
+    if !noshape_ui::floating() {
+        assert_eq!(panel.size.width, dialog.size.width, "as wide as the dialog");
+        assert_eq!((f32::from(panel.size.width).round(), f32::from(panel.size.height).round()), (220., 226.), "the empty Dihedral panel's size");
+    }
 }
 
 /// Live 10-21 (ui, "Input behaviour outside feature dialogs"): Zebra's Stripe count takes a bare integer only ("20"
@@ -729,6 +748,9 @@ fn a_new_sketch_keeps_the_isolate_panel_and_closes_tool_panels(cx: &mut TestAppC
 // 209 px of text) is cut at 174 px: up to 26 px short of the dialog's right edge.
 #[gpui::test]
 fn checkbox_labels_start_20_px_in_and_cut_at_174_px(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "checkbox_labels_start_20_px_in_and_cut_at_174_px", crate::theme::set_dark) {
+        return;
+    }
     let (window, view, _, _) = block_part(cx, "audit-cb-labels");
     let mut got = Vec::new();
     for (feature, rows) in [
@@ -749,12 +771,14 @@ fn checkbox_labels_start_20_px_in_and_cut_at_174_px(cx: &mut TestAppContext) {
         keys(cx, window, &["escape"]);
         wait_until(cx, window, |cx| view.read(cx).edit.is_none());
     }
+    // (New: a switch ends the row, so every label starts at the dialog's edge.)
+    let (label, nested, cut) = if noshape_ui::floating() { (16., 16., 204.) } else { (20., 40., 174.) };
     let want = [
-        ("Tangent propagation", 20., None),
-        ("Partial fillet", 40., None),
-        ("Allow edge overflow", 40., None),
-        ("Smooth fillet corners", 40., None),
-        ("Preserve active sheet metal models", 20., Some(174.)),
+        ("Tangent propagation", label, None),
+        ("Partial fillet", nested, None),
+        ("Allow edge overflow", nested, None),
+        ("Smooth fillet corners", nested, None),
+        ("Preserve active sheet metal models", label, Some(cut)),
     ];
     assert_eq!(got, want, "(label, px in from the dialog's left, the cut label's width)");
 }
@@ -1247,6 +1271,9 @@ fn the_origin_in_a_dialog_is_a_vertex_of_origin(cx: &mut TestAppContext) {
 /// cs62-tolerance: the rows under a list of picks round from the same fraction of a pixel with picks as without.
 #[gpui::test]
 fn a_pick_leaves_the_rows_below_as_high(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_pick_leaves_the_rows_below_as_high", crate::theme::set_dark) {
+        return;
+    }
     let (window, view, _, _) = block_part(cx, "audit-rows-below-picks");
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("constrainedSurface", w, cx))).unwrap();
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
@@ -1258,7 +1285,8 @@ fn a_pick_leaves_the_rows_below_as_high(cx: &mut TestAppContext) {
     let d = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
     d.update(cx, |d, cx| d.add_pick(Reference::Origin, cx));
     wait_until(cx, window, |cx| !view.read(cx).ui_busy());
-    assert_eq!((empty, row(cx)), (px(28.), px(28.)));
+    let high = px(if noshape_ui::floating() { 34. } else { 28. });
+    assert_eq!((empty, row(cx)), (high, high));
 }
 
 /// Live os74-part s7: a solid from the parts list goes nowhere in Offset surface's faces, which take sheets.

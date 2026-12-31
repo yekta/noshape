@@ -906,6 +906,9 @@ fn an_empty_box_leaves_a_number_field_focused(cx: &mut TestAppContext) {
 /// none at the release).
 #[gpui::test]
 fn an_empty_drag_leaves_a_tabbed_toggle_focused(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "an_empty_drag_leaves_a_tabbed_toggle_focused", crate::theme::set_dark) {
+        return;
+    }
     let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
     let (window, view) = part_studio_from(cx, "cp-empty-drag", Some(starts["block"].clone()));
     cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
@@ -925,7 +928,9 @@ fn an_empty_drag_leaves_a_tabbed_toggle_focused(cx: &mut TestAppContext) {
     let tabbed = focus(cx);
     assert_eq!(tabbed.0.as_deref(), Some("field"), "Tab from Instance count: the flip toggle");
     let pointer = super::feel::Pointer::new(cx, window, &view);
-    let (from, to) = (pointer.window_point(cx, DVec2::new(40.0, 40.0)), pointer.window_point(cx, DVec2::new(57.0, 154.0)));
+    // Live's drag starts 40 px into the graphics, which the new look's dialog covers.
+    let right = if noshape_ui::floating() { 300.0 } else { 0.0 };
+    let (from, to) = (pointer.window_point(cx, DVec2::new(right + 40.0, 40.0)), pointer.window_point(cx, DVec2::new(right + 57.0, 154.0)));
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
     vcx.simulate_event(MouseMoveEvent { position: from, pressed_button: None, modifiers: Modifiers::default() });
     vcx.simulate_event(MouseDownEvent { button: MouseButton::Left, position: from, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });

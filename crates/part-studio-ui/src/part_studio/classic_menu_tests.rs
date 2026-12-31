@@ -61,6 +61,9 @@ fn compare(cx: &mut TestAppContext, what: &str, names: &[&'static str], library:
 
 #[gpui::test]
 fn a_list_of_choices_is_drawn_as_the_librarys(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "a_list_of_choices_is_drawn_as_the_librarys", crate::theme::set_dark) {
+        return;
+    }
     cx.update(gpui_kit::init);
     let names = ["name:Inch", "name:Meter", "name:Millimeter"];
     let row = move |i: usize| PopupMenuItem::element(move |_, _| div().debug_selector(move || names[i].into()).child(&names[i][5..])).checked(i == 0);
@@ -90,11 +93,17 @@ fn compare_tools(cx: &mut TestAppContext, what: &str, count: usize) {
 
 #[gpui::test]
 fn a_short_list_of_tools_is_drawn_as_the_librarys(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "a_short_list_of_tools_is_drawn_as_the_librarys", crate::theme::set_dark) {
+        return;
+    }
     compare_tools(cx, "3 tools", 3);
 }
 
 #[gpui::test]
 fn a_long_list_of_tools_scrolls_as_the_librarys(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::in_classic(module_path!(), "a_long_list_of_tools_scrolls_as_the_librarys", crate::theme::set_dark) {
+        return;
+    }
     compare_tools(cx, "16 tools", 16);
 }
 
