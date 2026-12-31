@@ -1394,6 +1394,7 @@ fn a_feature_dialog_closes_measure(cx: &mut TestAppContext) {
 /// disabled again (Face tab, a face picked, back on Part with Part 1 again).
 #[gpui::test]
 fn a_mass_tab_click_enables_ok_till_the_next_pick(cx: &mut TestAppContext) {
+    noshape_ui_test_support::run_in_each_theme(module_path!(), "a_mass_tab_click_enables_ok_till_the_next_pick", crate::theme::set_dark);
     // Live ev1214-session-mass-properties-tool: opened with nothing selected.
     let b = Bench::open(cx, "mass-tab-ok", 1.0);
     cx.update(|cx| b.view.update(cx, |v, cx| v.open_mass(cx)));
