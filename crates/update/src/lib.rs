@@ -5,14 +5,19 @@
 //! else is refused), unpacking it, and the helper that swaps the install once the app has quit and opens the new
 //! version with the same documents. No GUI here: the app (crates/app `updates`) drives it and draws the banner.
 
+mod leftovers;
 pub mod sigstore;
+
+pub use leftovers::remove_old;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use std::fs::File;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+use std::sync::Arc;
 use std::time::Duration;
 
 /// Who signs a release: release.yml run for a `v…` tag of this repository (GitHub's OIDC identity in the Fulcio
@@ -77,14 +82,7 @@ impl Release {
     /// latest `page`'s sibling `…/releases/tag/<tag>`, no notes.
     pub fn from_tag(tag: &str, page: &str, downloads: &str) -> Release {
         let version = tag.trim_start_matches('v');
-        let installs = [
-            Kind::MacBundle { bundle: PathBuf::new() },
-            Kind::WindowsInstalled { exe: PathBuf::new() },
-            Kind::WindowsPortable { exe: PathBuf::new() },
-            Kind::LinuxTar { bin: PathBuf::new() },
-            Kind::LinuxDeb { bin: PathBuf::new() },
-        ];
-        let names = installs.iter().filter_map(|k| k.asset_name(version)).chain(["SHA256SUMS".to_string(), SUMS_BUNDLE.to_string()]);
+        let names = Kind::installs().into_iter().filter_map(|k| k.asset_name(version)).chain(["SHA256SUMS".to_string(), SUMS_BUNDLE.to_string()]);
         let assets = names.map(|name| Asset { url: format!("{downloads}/{tag}/{name}"), name, size: 0 }).collect();
         let page = format!("{}/tag/{tag}", page.trim_end_matches("/latest"));
         Release { tag: tag.into(), notes: String::new(), page, assets }
@@ -297,6 +295,12 @@ pub fn current_kind() -> Kind {
 }
 
 impl Kind {
+    /// One of each kind that has an update, its place left open.
+    fn installs() -> [Kind; 5] {
+        let place = PathBuf::new;
+        [Kind::MacBundle { bundle: place() }, Kind::WindowsInstalled { exe: place() }, Kind::WindowsPortable { exe: place() }, Kind::LinuxTar { bin: place() }, Kind::LinuxDeb { bin: place() }]
+    }
+
     /// The release asset that updates this install.
     pub fn asset_name(&self, version: &str) -> Option<String> {
         Some(match self {
@@ -377,7 +381,7 @@ pub fn download(asset: &Asset, dest: &Path, progress: &dyn Fn(u64, u64)) -> Resu
     }
     let total = resp.headers().get("content-length").and_then(|v| v.to_str().ok()).and_then(|s| s.parse().ok()).unwrap_or(asset.size);
     let mut reader = resp.body_mut().with_config().limit(u64::MAX).reader();
-    let tmp = dest.with_extension("part");
+    let tmp = leftovers::unfinished(dest);
     let mut out = std::fs::File::create(&tmp).map_err(|e| format!("{}: {e}", tmp.display()))?;
     let (mut buf, mut done) = (vec![0u8; 1 << 16], 0u64);
     loop {
@@ -400,10 +404,13 @@ pub struct Staged {
     pub kind: Kind,
     /// The new app (macOS: noshape.app; Windows portable / Linux: the folder with the executable) or installer.
     pub payload: PathBuf,
+    /// Keeps other copies of the app from removing it while it waits.
+    _in_use: Option<Arc<File>>,
 }
 
 /// Download this install's asset of `release` into `dir`, check it against SHA256SUMS signed by `signer` (see
-/// [`signer`]), and unpack it (a macOS app must carry noshape's Developer ID signature). Nothing is applied.
+/// [`signer`]), and unpack it (a macOS app must carry noshape's Developer ID signature). Nothing is
+/// applied. Older updates in `dir` are removed then.
 pub fn prepare(release: &Release, kind: &Kind, dir: &Path, signer: &str, progress: &dyn Fn(u64, u64)) -> Result<Staged, String> {
     let v = release.version().to_string();
     let name = kind.asset_name(&v).ok_or_else(|| match kind {
@@ -415,6 +422,7 @@ pub fn prepare(release: &Release, kind: &Kind, dir: &Path, signer: &str, progres
     // SHA256SUMS first: signed for this release, it names the file's checksum.
     let sha = signed_checksum(&get_text(&sums.url)?, get_text(&bundle.url)?.as_bytes(), signer, &name)?;
     std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    let in_use = leftovers::in_use(dir);
     let file = dir.join(&name);
     download(asset, &file, progress)?;
     let got = sha256_file(&file)?;
@@ -426,7 +434,11 @@ pub fn prepare(release: &Release, kind: &Kind, dir: &Path, signer: &str, progres
     if matches!(kind, Kind::MacBundle { .. }) {
         developer_id(&payload)?;
     }
-    Ok(Staged { version: v, kind: kind.clone(), payload })
+    drop(in_use);
+    if let Ok(new) = semver::Version::parse(&v) {
+        leftovers::remove(dir, &|old| *old < new);
+    }
+    Ok(Staged { version: v, kind: kind.clone(), payload, _in_use: leftovers::in_use(dir) })
 }
 
 /// The app at `app` is sealed by a Developer ID Application certificate of [`APPLE_TEAM`] (Apple's designated
@@ -639,6 +651,9 @@ Start-Noshape @()
 /// Start the helper that applies `staged` once process `pid` (the app) has quit, then starts the new version with
 /// `--reopen <list>` (a JSON list of the documents that were open). The helper runs on its own: quit the app next.
 pub fn apply(staged: &Staged, list: &Path, pid: u32) -> Result<(), String> {
+    if !staged.payload.exists() {
+        return Err("the downloaded update is gone; Noshape downloads it again in a few minutes".into());
+    }
     let dir = staged.payload.parent().unwrap_or(Path::new(".")).to_path_buf();
     let write = |name: &str, text: &str| -> Result<PathBuf, String> {
         let p = dir.join(name);

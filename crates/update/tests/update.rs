@@ -5,7 +5,7 @@
 
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as B64;
-use noshape_update::{Asset, FeedCache, Fetched, Kind, Os, RELEASE_SIGNER, Release, SUMS_BUNDLE, fetch, fetch_latest, github_pages, is_newer, kind_of, prepare, signed_checksum, signer, sigstore};
+use noshape_update::{Asset, FeedCache, Fetched, Kind, Os, RELEASE_SIGNER, Release, SUMS_BUNDLE, fetch, fetch_latest, github_pages, is_newer, kind_of, prepare, remove_old, signed_checksum, signer, sigstore};
 use serde_json::Value;
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
@@ -362,4 +362,189 @@ fn the_linux_helper_swaps_the_binary_and_starts_it() {
     other.wait().unwrap();
     gone.wait().unwrap();
     let _ = std::fs::remove_dir_all(home);
+}
+
+/// `remove_old` once nothing holds it up (another test's helper may be running).
+fn removed(dir: &Path, current: &str) -> usize {
+    let limit = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    loop {
+        if let Some(n) = remove_old(dir, current) {
+            return n;
+        }
+        assert!(std::time::Instant::now() < limit, "still waiting for another update");
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+}
+
+fn names(dir: &Path) -> Vec<String> {
+    let mut names: Vec<_> = std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).filter(|n| n != "in-use.lock").collect();
+    names.sort();
+    names
+}
+
+/// An update as a start of the app leaves it: each install's archive and the folder it was unpacked into.
+fn leave(dir: &Path, version: &str) {
+    for name in ["macos-arm64.app.zip", "windows-x86_64-setup.exe", "windows-x86_64.zip", "linux-x86_64.tar.gz", "linux-x86_64.deb", "windows-x86_64.part"] {
+        std::fs::write(dir.join(format!("noshape-{version}-{name}")), version).unwrap();
+    }
+    std::fs::create_dir_all(dir.join(format!("staged-{version}/noshape.app/Contents"))).unwrap();
+    std::fs::write(dir.join(format!("staged-{version}/noshape.app/Contents/noshape")), version).unwrap();
+}
+
+#[test]
+fn a_start_removes_the_updates_the_running_version_does_not_need() {
+    let dir = scratch("old");
+    for v in ["0.4.9", "0.4.10"] {
+        leave(&dir, v);
+        std::fs::write(dir.join(format!("staged-{v}/update-helper.log")), format!("swapped to {v}")).unwrap();
+    }
+    leave(&dir, "0.4.11");
+    let waiting = names(&dir).into_iter().filter(|n| n.contains("0.4.11")).collect::<Vec<_>>();
+    // Seven of each version, and only 0.4.11 is newer; its age is not told by the letters.
+    assert_eq!(removed(&dir, "0.4.10"), 14);
+    let mut kept = waiting.clone();
+    kept.push("update-helper.log".into());
+    assert_eq!(names(&dir), kept);
+    assert_eq!(std::fs::read_to_string(dir.join("update-helper.log")).unwrap(), "swapped to 0.4.10");
+    assert_eq!(std::fs::read_to_string(dir.join("staged-0.4.11/noshape.app/Contents/noshape")).unwrap(), "0.4.11");
+    // Nothing left to do, and a build that isn't a release removes nothing.
+    assert_eq!(removed(&dir, "0.4.10"), 0);
+    assert_eq!(remove_old(&dir, "0.5.0-dev"), Some(0));
+    assert_eq!(remove_old(&dir.join("none"), "0.4.10"), Some(0));
+    assert_eq!(names(&dir), kept);
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn only_what_the_updater_wrote_is_removed() {
+    let dir = scratch("foreign");
+    let files = [
+        "feed.json",
+        "reopen.json",
+        "update-helper.sh",
+        "update-install.log",
+        "bracket 0.4.1.noshape",
+        "noshape-0.4.1.noshape",
+        "noshape-0.4.1-macos-arm64.app.zip.noshape",
+        "noshape-0.4.1-notes.zip",
+        "noshape-0.0.0-1a2b3c4-linux-x86_64.deb",
+        "noshape-old-linux-x86_64.deb",
+        "staged-0.4.2",
+    ];
+    let folders = ["mine", "staged-", "staged-0.4", "staged-0.4.1-mine", "noshape-0.4.1-linux-x86_64.deb"];
+    for name in files {
+        std::fs::write(dir.join(name), name).unwrap();
+    }
+    for name in folders {
+        std::fs::create_dir(dir.join(name)).unwrap();
+        std::fs::write(dir.join(name).join("part.noshape"), name).unwrap();
+    }
+    let all = names(&dir);
+    assert_eq!(removed(&dir, "0.4.125"), 0);
+    assert_eq!(names(&dir), all);
+    for name in folders {
+        assert_eq!(std::fs::read_to_string(dir.join(name).join("part.noshape")).unwrap(), name);
+    }
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// Links under the updater's names stay, and what they lead to; inside an unpacked update only the link goes.
+#[cfg(unix)]
+#[test]
+fn a_link_is_never_followed() {
+    use std::os::unix::fs::symlink;
+    let (home, documents) = (scratch("links"), scratch("links-documents"));
+    let part = documents.join("part.noshape");
+    std::fs::write(&part, "a part").unwrap();
+    let dir = home.join("updates");
+    std::fs::create_dir(&dir).unwrap();
+    symlink(&documents, dir.join("staged-0.4.1")).unwrap();
+    symlink(&part, dir.join("noshape-0.4.1-linux-x86_64.deb")).unwrap();
+    leave(&dir, "0.4.2");
+    symlink(&documents, dir.join("staged-0.4.2/noshape.app/Contents/Documents")).unwrap();
+    assert_eq!(removed(&dir, "0.4.125"), 7);
+    assert_eq!(names(&dir), ["noshape-0.4.1-linux-x86_64.deb", "staged-0.4.1"]);
+    assert_eq!(std::fs::read_to_string(&part).unwrap(), "a part");
+    // The updates folder itself a link: left alone as a whole.
+    let elsewhere = home.join("elsewhere");
+    std::fs::create_dir(&elsewhere).unwrap();
+    leave(&elsewhere, "0.4.2");
+    symlink(&elsewhere, home.join("linked")).unwrap();
+    assert_eq!(removed(&home.join("linked"), "0.4.125"), 0);
+    assert_eq!(names(&elsewhere).len(), 7);
+    std::fs::remove_dir_all(home).unwrap();
+    std::fs::remove_dir_all(documents).unwrap();
+}
+
+/// A download removes the older ones, and while it waits for its restart another copy of the app removes nothing.
+#[test]
+fn a_waiting_update_outlives_another_copys_start() {
+    let (_s, release) = release_server(None);
+    let dir = scratch("waiting");
+    leave(&dir, "0.0.1");
+    leave(&dir, "0.0.3");
+    let newer = names(&dir).into_iter().filter(|n| n.contains("0.0.3")).collect::<Vec<_>>();
+    let kind = Kind::LinuxTar { bin: "/home/me/.local/bin/noshape".into() };
+    // Older ones go with the download unless another test's helper is running just then: tried again.
+    let limit = std::time::Instant::now() + std::time::Duration::from_secs(60);
+    let staged = loop {
+        let staged = prepare(&release, &kind, &dir, &identity(), &|_, _| {}).unwrap();
+        if !names(&dir).iter().any(|n| n.contains("0.0.1")) {
+            break staged;
+        }
+        assert!(std::time::Instant::now() < limit, "the older update stays: {:?}", names(&dir));
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    };
+    let mut want = [&[TAR.to_string(), "staged-0.0.2".into()], &newer[..]].concat();
+    want.sort();
+    assert_eq!(names(&dir), want);
+
+    assert_eq!(remove_old(&dir, "0.0.3"), None, "removed under a waiting update");
+    assert_eq!(names(&dir), want);
+    assert!(staged.payload.join("noshape").is_file());
+    // That copy has quit: the next start removes them.
+    drop(staged);
+    assert_eq!(removed(&dir, "0.0.3"), want.len());
+    assert!(names(&dir).is_empty());
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn an_update_that_is_gone_is_not_applied() {
+    let (_s, release) = release_server(None);
+    let dir = scratch("missing");
+    let staged = prepare(&release, &Kind::LinuxTar { bin: dir.join("noshape") }, &dir, &identity(), &|_, _| {}).unwrap();
+    // As another copy's restart leaves it: the folder, without the app that was in it.
+    std::fs::remove_dir_all(&staged.payload).unwrap();
+    let e = noshape_update::apply(&staged, &dir.join("reopen.json"), std::process::id()).unwrap_err();
+    assert!(e.contains("the downloaded update is gone"), "{e}");
+    assert!(names(&dir.join("staged-0.0.2")).is_empty(), "a helper was started");
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// Nothing is removed while an update is being installed, also by a helper an earlier version started.
+#[test]
+fn nothing_is_removed_while_a_helper_runs() {
+    let dir = scratch("helper-runs");
+    leave(&dir, "0.4.1");
+    let all = names(&dir);
+    let mut helper = if cfg!(windows) {
+        std::fs::write(dir.join("update-helper.ps1"), "$null = [Console]::In.ReadLine()").unwrap();
+        let mut c = std::process::Command::new("powershell.exe");
+        c.args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]).arg(dir.join("update-helper.ps1"));
+        c
+    } else {
+        std::fs::write(dir.join("update-helper.sh"), "read line").unwrap();
+        let mut c = std::process::Command::new("/bin/sh");
+        c.arg(dir.join("update-helper.sh"));
+        c
+    };
+    let mut helper = helper.stdin(std::process::Stdio::piped()).spawn().unwrap();
+    let during = remove_old(&dir, "0.4.125");
+    let left = names(&dir).into_iter().filter(|n| !n.starts_with("update-helper")).collect::<Vec<_>>();
+    drop(helper.stdin.take());
+    helper.wait().unwrap();
+    assert_eq!((during, left), (None, all));
+    assert_eq!(removed(&dir, "0.4.125"), 7);
+    std::fs::remove_dir_all(dir).unwrap();
 }

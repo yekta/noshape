@@ -126,6 +126,9 @@ PATH, a never-answering check times out, the menu action opens the dialog: it fa
   Restart lists the open documents (`<config>/updates/reopen.json`), starts the helper and quits; the new version
   starts with `--reopen <list>`. Preferences › Updates turns it off. Code: crates/update (no GUI), crates/app
   `updates.rs`.
+  Downloads are removed from `<config>/updates` once they aren't newer than the running version (3 s after the start),
+  and older ones after each download (`leftovers.rs`): only the updater's own names, no links, nothing while a helper
+  runs or another copy of the app has an update waiting (`in-use.lock`). The helpers' logs stay in `updates`.
 - **Trust: keyless Sigstore, no signing key anywhere.** release.yml's `sign` job writes SHA256SUMS over every download
   and signs it with `cosign sign-blob` (cosign 2.5.2) under the workflow's GitHub OIDC identity:
   SHA256SUMS.sigstore.json (a Fulcio certificate, a Rekor v1 entry with its signed entry timestamp). The app
