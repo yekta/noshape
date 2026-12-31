@@ -359,6 +359,7 @@ impl AssemblyView {
         let probe = crate::os_menu::split_place(&whole);
         let caret = div()
             .id("acfg-configure-more")
+            .map(|d| crate::ui_script::mark(d, || "caret:Add configuration input".into()))
             .w(noshape_ui::spaced(26.))
             .h(noshape_ui::md(33.))
             .flex()
@@ -382,7 +383,7 @@ impl AssemblyView {
 
     /// Column header of a configured parameter: the feature name over the
     /// parameter (two-level header, live 196).
-    fn cfg_column_names(&self, target: ConfigTarget, param: &str, cx: &App) -> (String, String) {
+    pub(super) fn cfg_column_names(&self, target: ConfigTarget, param: &str, cx: &App) -> (String, String) {
         let asm = self.assembly(cx);
         let name = match target {
             ConfigTarget::Instance(id) => asm.and_then(|a| a.instance(id)).map(|i| i.name.clone()),
@@ -400,6 +401,16 @@ impl AssemblyView {
             (ConfigTarget::Instance(id), Some(input)) => self.instance_source_input(id, input, cx).map(|i| i.name).unwrap_or_else(|| input.to_string()),
             _ => acfg::param_label(param).to_string(),
         }
+    }
+
+    /// What a select cell shows for `value`: a propagated input's option by its name.
+    pub(super) fn cfg_option_name(&self, c: &acfg::AsmConfiguredParam, value: &str, cx: &App) -> String {
+        let (ConfigTarget::Instance(id), Some(input)) = (c.target, c.param.strip_prefix(acfg::param::INPUT_PREFIX)) else { return value.to_string() };
+        match self.instance_source_input(id, input, cx).map(|i| i.kind) {
+            Some(ConfigInputKind::List { options, .. }) => options.into_iter().find(|o| o.id == value).map(|o| o.name),
+            _ => None,
+        }
+        .unwrap_or_else(|| value.to_string())
     }
 
     /// The configuration inputs of an instance's source (its Part Studio or
@@ -1022,6 +1033,7 @@ impl AssemblyView {
         let probe = crate::os_menu::split_place(&whole);
         let caret = div()
             .id("acfg-add-input-more")
+            .map(|d| crate::ui_script::mark(d, || "caret:Add configuration input".into()))
             .flex_none()
             .w(noshape_ui::spaced(22.))
             .h(noshape_ui::md(28.))

@@ -3,6 +3,7 @@
 //! mates, plus `assembly`).
 
 use super::*;
+use noshape_model::params::ParamValue;
 use serde_json::{json, Value};
 
 impl AssemblyView {
@@ -660,12 +661,83 @@ impl AssemblyView {
             "undo": { "undo": history.0, "redo": history.1 },
             "sketch": null,
             "camera": self.viewport.read(cx).ui_camera_state(),
+            "variables": self.ui_config_variables(cx),
+            "configurations": self.ui_configurations(cx),
             "assembly": { "instances": instances.into_iter().chain(nested).collect::<Vec<_>>(), "mates": mates }
         })
     }
 }
 
 impl AssemblyView {
+    /// `variables`: the Configurations panel's tables as live's recorder reads them, as a Part Studio's (live
+    /// hm1230-asm-cfgvarbox4: "Part 1 <2> › Unsuppressed", a value per row).
+    fn ui_config_variables(&self, cx: &App) -> Value {
+        use noshape_model::configuration::ConfigInputKind as K;
+        let open = self.panel == Some(super::SidePanel::Configurations);
+        let configuration = open.then(|| {
+            let cfg = self.asm_configuration(cx);
+            let typed = |key: &str| self.ui.cfg_edit.as_ref().filter(|e| e.key == key).map(|e| e.input.read(cx).value().to_string());
+            let input_state = |i: &noshape_model::configuration::ConfigInput| {
+                let shown = cfg.value_of(&self.ui.config_values, &i.id);
+                let mut v = match &i.kind {
+                    K::List { options, default } => {
+                        let name = |id: &str| options.iter().find(|o| o.id == id).map(|o| typed(&format!("opt-{}-{id}", i.id)).unwrap_or_else(|| o.name.clone()));
+                        let columns: Vec<_> = cfg.configured.iter().enumerate().filter(|(_, c)| c.input == i.id).collect();
+                        let cell = |ci: usize, c: &noshape_model::assembly::config::AsmConfiguredParam, row: &str| match c.values.get(row) {
+                            Some(ParamValue::Bool(b)) => json!(b),
+                            Some(ParamValue::Expr(e)) => json!(typed(&format!("cv-{ci}-{row}")).unwrap_or_else(|| e.text.clone())),
+                            Some(ParamValue::Text(t) | ParamValue::Enum(t)) => json!(self.cfg_option_name(c, t, cx)),
+                            _ => Value::Null,
+                        };
+                        let values: Vec<Vec<Value>> = options.iter().map(|o| columns.iter().map(|(ci, c)| cell(*ci, c, &o.id)).collect()).collect();
+                        let header = |c: &noshape_model::assembly::config::AsmConfiguredParam| {
+                            let (target, param) = self.cfg_column_names(c.target, &c.param, cx);
+                            format!("{target} › {param}")
+                        };
+                        json!({
+                            "kind": "list",
+                            "default": name(default),
+                            "shown": shown.as_deref().and_then(name),
+                            "rows": options.iter().map(|o| name(&o.id)).collect::<Vec<_>>(),
+                            "columns": columns.iter().map(|(_, c)| header(c)).collect::<Vec<_>>(),
+                            "values": values,
+                        })
+                    }
+                    K::Checkbox { default } => json!({ "kind": "checkbox", "default": default, "shown": shown.map(|v| v == "true"), "rows": [] }),
+                    K::Variable { default, .. } => json!({ "kind": "variable", "default": default.text, "shown": default.text, "rows": [] }),
+                    K::Text { default } => json!({ "kind": "text", "default": default, "shown": shown, "rows": [] }),
+                };
+                v["name"] = json!(i.name);
+                v
+            };
+            cfg.inputs.iter().map(input_state).collect::<Vec<_>>()
+        });
+        json!({ "tables": [], "configuration": configuration, "insert_into_all": null, "configuration_panel": open, "help": null })
+    }
+
+    /// `configurations`: the Configurations box's rows, as a Part Studio's (live hm1228-asm-insert-cfgvar: "len", 20 mm).
+    fn ui_configurations(&self, cx: &App) -> Value {
+        use noshape_model::configuration::ConfigInputKind as K;
+        let cfg = self.asm_configuration(cx).inputs_only();
+        if cfg.inputs.is_empty() {
+            return Value::Null;
+        }
+        let (shown, _) = cfg.visibility(&self.ui.config_values);
+        let row = |i: &noshape_model::configuration::ConfigInput| {
+            let value = cfg.value_of(&self.ui.config_values, &i.id);
+            let typed = || self.ui.cfg_fields.shown(&i.id, cx);
+            let (kind, value) = match &i.kind {
+                K::List { options, .. } => ("list", json!(value.and_then(|id| options.iter().find(|o| o.id == id).map(|o| o.name.clone())))),
+                K::Checkbox { .. } => ("checkbox", json!(value.map(|v| v == "true"))),
+                K::Variable { .. } => ("variable", json!(typed().or(value))),
+                K::Text { .. } => ("text", json!(typed().or(value))),
+            };
+            json!({ "label": i.name, "kind": kind, "value": value })
+        };
+        let rows: Vec<Value> = cfg.inputs.iter().zip(&shown).filter(|(_, v)| v.visible).map(|(i, _)| row(i)).collect();
+        json!(rows)
+    }
+
     /// The Mate connector dialog's entities picked in the graphics (not an instance origin it opened with: live
     /// asm-menu-connector-at-origin selects nothing).
     /// The Select other popup as live's recorder lists it too (asm-face-menu-select-other 11-26: "select-other", its

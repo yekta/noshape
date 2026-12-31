@@ -1145,6 +1145,51 @@ fn a_new_variable_or_checkbox_input_types_into_its_dialogs_name(cx: &mut TestApp
     assert_eq!(inputs(cx).len(), 2);
 }
 
+/// An assembly's state lists its configurations as live's recorder does (hm1230-asm-cfgvarbox4 s1, s3): the box's rows
+/// always, the panel's tables while it is open, a column named by what it configures.
+#[gpui::test]
+fn the_state_lists_an_assemblys_configurations_box_and_panel(cx: &mut TestAppContext) {
+    use noshape_model::assembly::config::{param, ConfigTarget};
+    use noshape_model::configuration::ConfigInputKind;
+    use noshape_model::ParamValue;
+    let (window, view) = pattern_assembly(cx, "cfg-state");
+    let state = |cx: &mut TestAppContext| {
+        draw(cx, window);
+        cx.update(|cx| view.read(cx).ui_state(cx))
+    };
+    let s = state(cx);
+    let closed = serde_json::json!({ "tables": [], "configuration": null, "insert_into_all": null, "configuration_panel": false, "help": null });
+    assert_eq!((&s["configurations"], &s["variables"]), (&serde_json::Value::Null, &closed));
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let part = instance(v, "Part 2 <1>", cx);
+            v.edit("Configure", cx, |a| {
+                use noshape_ops::asm_config as ops;
+                let variant = ops::add_input(a, "List", Some("Variant"));
+                let lite = ops::add_option(a, &variant, "Lite").unwrap();
+                assert!(ops::configure(a, &variant, ConfigTarget::Instance(part), param::UNSUPPRESSED));
+                ops::set_cell(a, 0, &lite, ParamValue::Bool(false));
+                ops::add_input(a, "Variable", Some("len"));
+                assert!(matches!(a.configuration.inputs[1].kind, ConfigInputKind::Variable { .. }));
+            })
+        })
+    });
+    let s = state(cx);
+    let rows = serde_json::json!([{ "label": "Variant", "kind": "list", "value": "Default" }, { "label": "len", "kind": "variable", "value": "10 mm" }]);
+    assert_eq!((&s["configurations"], &s["variables"]), (&rows, &closed));
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.panel = Some(super::SidePanel::Configurations);
+            cx.notify();
+        })
+    });
+    let tables = serde_json::json!([
+        { "name": "Variant", "kind": "list", "default": "Default", "shown": "Default", "rows": ["Default", "Lite"], "columns": ["Part 2 <1> › Unsuppressed"], "values": [[true], [false]] },
+        { "name": "len", "kind": "variable", "default": "10 mm", "shown": "10 mm", "rows": [] },
+    ]);
+    assert_eq!(state(cx)["variables"]["configuration"], tables);
+}
+
 /// The Mate connector dialog's viewport pick is selected and is an undo step of the dialog (live
 /// asm-mate-connector-on-face): Undo takes the pick back, the dialog stays.
 #[gpui::test]
