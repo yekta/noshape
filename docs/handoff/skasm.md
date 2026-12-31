@@ -1,20 +1,21 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 12-31 16:21
+## State 12-31 17:07
 
 **0.4.126:** my part is accepted (f0818dd14d, the lead 15:03); checks 2 to 5 repeated on qa's build, nothing to report.
 
 **Next, in the lead's order:**
-1. agent/skasm-ofsdel (P1 SKETCH-OFFSET-VALUE-DELETED-MOVES-CURVES, d1ad6ceb01). In its worktree, not committed: the five checks as tests (tests/offset_chains.rs) and the fix of SKETCH-OFFSET-VALUE-GOES-WITH-ITS-CURVE with two tests, one with live's line-first cases (hm1231-sk-ofsdelhost3b: the source line moves). Check: ofsland.txt on ymini ("OFSLANDDONE"), the first thing in ticket skasm-remove. Green: three commits, land together.
-2. agent/skasm-pair, for 0.4.127, all commits together: one tile for the pair, the spline's tile 40 px off the spot on the curve where it lit, across the last move, straight above after a jump (hm1231-sk-ofsstile2; it stays put while lit), a double-click beside a tile. Check: pair3.txt. It replaces agent/skasm-dbl (968e6fb290), which goes nowhere.
-3. agent/skasm-rest waits for qa's comparison to end.
-4. Move face A: scissor-lift's studios b58244, 9cbb0e, 2d82a0 and fed22d come out differently, so it can't land; mface2.txt ("MFACE2DONE", after closedv on ymini) names the first Move face that differs in each.
+1. P1 SKETCH-OFFSET-VALUE-DELETED-MOVES-CURVES: queued as 6481fab1 (vibe2 holds new checks until 18:45). When it lands: tick, one line to qa (deleting or un-driving an offset's value on a spline moves nothing any more).
+2. P2 SKETCH-OFFSET-VALUE-GOES-WITH-ITS-CURVE, not committed in worktree skasm-ofsdel (`forget_deleted_links`, `lost_its_chain`): only what hm1231-sk-ofsdelhost3 and -3b show. A closed loop with a line deleted (outward: one copy stays at the old distance) waits on live (hm1231-sk-ofsdelloop, REQUESTS 17:06); its test is /root/tmp/skasm/ofsdel_loop_test.rs. Then delete /root/target-skasm-upright.
+3. agent/skasm-pair (464e86f858), for 0.4.127, all commits together, it replaces 968e6fb290 on main: one tile for the pair, the spline's tile, a double-click on a tile over a value. Sketch, scene and ops tests green; pair4.txt on ymini2 ("PAIRDONE") has the rest. Then rebase, retest, land, one line to qa.
+4. agent/skasm-rest (cd774ed144) waits for qa's comparison to end (the lead says when vibe2 is free).
+5. Move face A: scissor-lift's studios b58244, 9cbb0e, 2d82a0 and fed22d come out differently, so it can't land; mface2.txt ("MFACE2DONE", after closedv on ymini) names the first Move face that differs in each.
 
-On main, for 0.4.126: skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f). 1f3a983553 (tools only: a value live's own script double-clicked is opened in the app too).
+On main: slotpx (9af7427027, 58a3a00284), skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f), 1f3a983553 (tools only), textbox (18f35d7c34).
 
-On main too: textbox (18f35d7c34).
+**In vibe2's queue:** agent/skasm-sign 42ebe872, being checked since 16:53. When it lands: tick SKETCH-DISTANCE-SHOWN-SIGN, one line to qa, remove the worktree and ymini's agents/skasm-sign.
 
-**Queued for 0.4.126, everything green:** agent/skasm-slotpx e9937a00, agent/skasm-sign 42ebe872. (Checked again since 16:13; the red of 15:58 was the paused host.) Both worktrees and skasm-ofsdel are small now (disk, 16:20): `git sparse-checkout disable` before landing from one. When they land: tick their tickets, one line to qa (slotpx: replay slotgrab and slotgrabsep t1 t2 in the app), remove the worktrees by exact name.
+**Small worktrees:** `git sparse-checkout disable` before landing from one.
 
 **SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK (P1):** the player's fault, the same as the checkbox P1: see the ticket. agent/skasm-rest fixes both; New as the default waits for it. Plays: /root/tmp/skasm/edge (six.sh, the six starts and the whole recording, with and without the mapping).
 
