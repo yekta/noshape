@@ -52,6 +52,11 @@ impl SourceKey {
         Self { tab: a.tab, config: a.config.clone(), explode: a.explode, version: None, position: a.position, display: a.display.clone() }
     }
 
+    fn added_at(&self, at: &str) -> super::AddedSource {
+        let k = self.clone();
+        super::AddedSource { tab: k.tab, config: k.config, explode: k.explode, position: k.position, display: k.display, at: at.to_string() }
+    }
+
     /// The source of a base view (and its part), with its pinned version.
     pub fn of_view(v: &super::DrawingView) -> Option<(Self, Option<BodyId>)> {
         match &v.kind {
@@ -314,17 +319,45 @@ pub fn source_states(drawing: &Drawing) -> Vec<(SourceKey, Option<String>)> {
     referenced_sources(drawing).into_iter().filter(|k| k.version.is_none()).map(|k| (k.clone(), state(&k))).collect()
 }
 
-/// An edit of the out-of-date drawing `before`: the sources it brings in are made from the document state `at`.
+/// An edit of the out-of-date drawing `before`: the sources it brings in are made from the document state `at`, those
+/// with a state of their own ([`keep_source_states`]) from that.
 pub fn note_added_sources(before: &Drawing, drawing: &mut Drawing, at: &str) {
     let earlier = referenced_sources(before);
     let shown = referenced_sources(drawing);
     drawing.added_sources.retain(|a| {
         let k = SourceKey::of_added(a);
-        shown.contains(&k) && earlier.contains(&k)
+        shown.contains(&k) && (earlier.contains(&k) || !before.added_sources.contains(a))
     });
     for k in shown.into_iter().filter(|k| k.version.is_none() && !earlier.contains(k)) {
-        drawing.added_sources.push(super::AddedSource { tab: k.tab, config: k.config, explode: k.explode, position: k.position, display: k.display, at: at.to_string() });
+        if !drawing.added_sources.iter().any(|a| SourceKey::of_added(a) == k) {
+            drawing.added_sources.push(k.added_at(at));
+        }
     }
+}
+
+/// Views of the out-of-date drawing `before` went to another configuration (live hm1231-drw-ood-othercfg2: Large as it was
+/// at the last Update): it is made from the state their old one was. `states`: the documents `before`'s changed sources
+/// were made from; one that hasn't the new option leaves the view to [`note_added_sources`].
+pub fn keep_source_states(before: &Drawing, drawing: &mut Drawing, states: &[(Document, Vec<SourceKey>)]) {
+    let earlier = referenced_sources(before);
+    let made_from = source_states(before);
+    let mut kept: Vec<super::AddedSource> = Vec::new();
+    for (was, sheet) in before.sheets.iter().zip(&drawing.sheets) {
+        for v in &sheet.views {
+            let (Some((old, _)), Some((new, _))) = (view_source(was, v.id), view_source(sheet, v.id)) else { continue };
+            let only_configured = SourceKey { config: old.config.clone(), ..new.clone() } == old;
+            if !only_configured || earlier.contains(&new) || kept.iter().any(|a| SourceKey::of_added(a) == new) {
+                continue;
+            }
+            let Some((doc, _)) = states.iter().find(|(_, keys)| keys.contains(&old)) else { continue };
+            let Some(at) = made_from.iter().find(|(k, _)| *k == old).and_then(|(_, at)| at.as_deref()) else { continue };
+            let inputs = doc.tab(new.tab).map(|t| crate::assembly::config::inputs_of(&t.content)).unwrap_or_default();
+            if inputs.has_options(&new.config) {
+                kept.push(new.added_at(at));
+            }
+        }
+    }
+    drawing.added_sources.extend(kept);
 }
 
 pub fn referenced_sources(drawing: &Drawing) -> Vec<SourceKey> {

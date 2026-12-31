@@ -6673,6 +6673,59 @@ fn a_view_replaced_on_an_out_of_date_drawing_keeps_the_state_it_was_replaced_at(
     assert_eq!((shown(&mut ctx, &whole), shown(&mut ctx, &part)), (([480.0, 60.0], false), ([80.0, 60.0], false)));
 }
 
+/// Live hm1231-drw-ood-othercfg2: Change configuration… on an out-of-date drawing shows the other configuration as the
+/// drawing was last updated, not as it is now, placed as on an up-to-date drawing; the other views stay, until Update.
+#[test]
+fn a_configuration_changed_on_an_out_of_date_drawing_is_as_of_its_last_update() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "drawing_config_out_of_date.noshape");
+    let studio = "Part Studio 1";
+    call(&mut ctx, "config_add_input", json!({ "tab": studio, "kind": "list", "name": "Size" }));
+    call(&mut ctx, "config_add_option", json!({ "tab": studio, "input": "Size", "name": "Large" }));
+    call(&mut ctx, "config_configure", json!({ "tab": studio, "feature": "Extrude 1", "param": "depth", "input": "Size" }));
+    let deepen = |ctx: &mut Ctx, size: &str, depth: &str| call(ctx, "config_set_value", json!({ "tab": studio, "feature": "Extrude 1", "param": "depth", "configuration": size, "value": depth }));
+    deepen(&mut ctx, "Large", "30 mm");
+    let tab = call(&mut ctx, "drawing_create", json!({ "template": "ISO A3" }))["drawing"].clone();
+    let [one, other] = [100, 300].map(|x| call(&mut ctx, "drawing_insert_view", json!({ "drawing": tab, "source": studio, "orientation": "front", "scale": 0.5, "position": [x, 150] }))["view"].clone());
+    // The views' boxes on the sheet, and whether the drawing is out of date.
+    let shown = |ctx: &mut Ctx| {
+        let g = call(ctx, "drawing_get", json!({ "drawing": tab, "edges": false }));
+        let bounds = |id: &Value| g["views"].as_array().unwrap().iter().find(|v| v["id"] == *id).unwrap()["bounds"].clone();
+        ([bounds(&one), bounds(&other)], g["out_of_date"].as_bool().unwrap())
+    };
+    let heights = |ctx: &mut Ctx| {
+        let (views, out_of_date) = shown(ctx);
+        (views.map(|b| ((num(&b["max"][1]) - num(&b["min"][1])) / 0.5).round()), out_of_date)
+    };
+    let change = |ctx: &mut Ctx, size: &str| call(ctx, "drawing_change_configuration", json!({ "drawing": tab, "view": one, "configuration": { "Size": size }, "family": true }));
+    assert_eq!(heights(&mut ctx), ([20.0, 20.0], false));
+    change(&mut ctx, "Large");
+    let up_to_date = shown(&mut ctx).0;
+    call(&mut ctx, "history_undo", json!({}));
+    deepen(&mut ctx, "Default", "40 mm");
+    deepen(&mut ctx, "Large", "50 mm");
+    assert_eq!(heights(&mut ctx), ([20.0, 20.0], true));
+    change(&mut ctx, "Large");
+    assert_eq!(heights(&mut ctx), ([30.0, 20.0], true), "Large as at the last Update");
+    assert_eq!(shown(&mut ctx).0, up_to_date, "at the same place");
+    call(&mut ctx, "history_undo", json!({}));
+    assert_eq!(heights(&mut ctx), ([20.0, 20.0], true), "undone");
+    call(&mut ctx, "history_redo", json!({}));
+    assert_eq!(heights(&mut ctx), ([30.0, 20.0], true), "redone");
+    call(&mut ctx, "drawing_note", json!({ "drawing": tab, "text": "A", "position": [30, 30] }));
+    assert_eq!(heights(&mut ctx), ([30.0, 20.0], true), "also after an edit of the drawing");
+    change(&mut ctx, "Default");
+    assert_eq!(heights(&mut ctx), ([20.0, 20.0], true), "and back");
+    change(&mut ctx, "Large");
+    call(&mut ctx, "drawing_update", json!({ "drawing": tab }));
+    assert_eq!(heights(&mut ctx), ([50.0, 40.0], false));
+    // An option that is newer than the last Update has no older state to show.
+    call(&mut ctx, "config_add_option", json!({ "tab": studio, "input": "Size", "name": "Huge" }));
+    deepen(&mut ctx, "Huge", "70 mm");
+    change(&mut ctx, "Huge");
+    assert_eq!(heights(&mut ctx), ([70.0, 40.0], true));
+}
+
 /// A title block field's cell is a note edited in place, with the formats
 /// locked too (live qa4 round 5 s11 (4)): the TITLE cell's middle field
 /// replaced by typed text, the other two fields kept.

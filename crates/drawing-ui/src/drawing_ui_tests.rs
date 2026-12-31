@@ -664,6 +664,75 @@ fn a_view_replaced_while_out_of_date_stays_as_it_was_replaced(cx: &mut TestAppCo
     assert_eq!(shown(cx, &editor, second), (Some(30.0), Some(50.0), true), "Update undone");
 }
 
+/// Live hm1231-drw-ood-othercfg2: Change configuration… on an out-of-date drawing shows the other configuration as the
+/// drawing was last updated (15 mm, not 35), also after Undo, Redo and in the drawing opened again; Update makes it new.
+#[gpui::test]
+fn a_configuration_changed_while_out_of_date_is_as_of_the_last_update(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{ViewId, ViewKind, views};
+    SUGGESTED.set(true);
+    SETUP.set(Some(|ctx, _| {
+        let studio = "Part Studio 1";
+        call(ctx, "config_add_input", json!({ "tab": studio, "kind": "list", "name": "Size" }));
+        call(ctx, "config_add_option", json!({ "tab": studio, "input": "Size", "name": "Large" }));
+        call(ctx, "config_configure", json!({ "tab": studio, "feature": "Extrude 1", "param": "depth", "input": "Size" }));
+        for (size, depth) in [("Default", "10 mm"), ("Large", "15 mm")] {
+            call(ctx, "config_set_value", json!({ "tab": studio, "feature": "Extrude 1", "param": "depth", "configuration": size, "value": depth }));
+        }
+    }));
+    let (window, editor) = drawing(cx, "config-out-of-date");
+    real_sheet(cx, window, &editor);
+    let (base, lone) = cx.update(|cx| editor.update(cx, |e, cx| {
+        let s = e.current_sheet();
+        let base = s.views.iter().find(|v| matches!(v.kind, ViewKind::Base { .. })).expect("a base view").clone();
+        let lone = ViewId(s.views.iter().map(|v| v.id.0).max().unwrap_or(0) + 1);
+        let id = base.id;
+        e.edit_sheet("Insert view", cx, |s| s.views.push(noshape_model::drawing::DrawingView { id: lone, ..base }));
+        e.update_drawing(cx);
+        (id, lone)
+    }));
+    geometry_in(cx, window, &editor);
+    // The part's height in the source of each view, and whether the drawing is out of date.
+    let shown = |cx: &mut TestAppContext, editor: &Entity<DrawingEditor>| cx.update(|cx| {
+        let e = editor.read(cx);
+        let height = |v| views::view_source(e.current_sheet(), v).and_then(|(k, _)| views::front_extent(&e.sources, &k, None)).map(|s| s[1].round());
+        ([height(lone), height(base)], e.out_of_date)
+    });
+    let of = |lone: f64, base: f64| [Some(lone), Some(base)];
+    assert_eq!(shown(cx, &editor), (of(10.0, 10.0), false));
+    let doc = cx.update(|cx| editor.read(cx).doc.clone());
+    cx.update(|cx| {
+        let studio = doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Part Studio 1").expect("the studio").id;
+        doc.update(cx, |d, cx| d.edit_tab(studio, "Edit : Extrude 1", cx, |c| {
+            let noshape_model::TabContent::PartStudio(ps) = c else { unreachable!() };
+            for (v, depth) in ps.configuration.configured[0].values.values_mut().zip(["30 mm", "35 mm"]) {
+                *v = noshape_model::ParamValue::Expr(noshape_units::ExprValue::new(depth));
+            }
+        }));
+    });
+    geometry_in(cx, window, &editor);
+    assert_eq!(shown(cx, &editor), (of(10.0, 10.0), true));
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_view_change_config(lone, w, cx))).unwrap();
+    draw(cx, window);
+    pick(cx, window, "change-config-dd-0", "Large");
+    press(cx, window, "change-config-ok");
+    geometry_in(cx, window, &editor);
+    assert_eq!(shown(cx, &editor), (of(15.0, 10.0), true), "Large as at the last Update");
+    cx.update(|cx| doc.update(cx, |d, cx| d.undo(cx)));
+    geometry_in(cx, window, &editor);
+    assert_eq!(shown(cx, &editor), (of(10.0, 10.0), true), "one Undo");
+    cx.update(|cx| doc.update(cx, |d, cx| d.redo(cx)));
+    geometry_in(cx, window, &editor);
+    assert_eq!(shown(cx, &editor), (of(15.0, 10.0), true), "Redo");
+    noshape_ops::drawing::drop_cached_views();
+    let path = cx.update(|cx| doc.read(cx).session.path.clone());
+    let (again_window, again) = open_drawing(cx, &path);
+    geometry_in(cx, again_window, &again);
+    assert_eq!(shown(cx, &again), (of(15.0, 10.0), true), "opened again");
+    cx.update(|cx| editor.update(cx, |e, cx| e.update_drawing(cx)));
+    geometry_in(cx, window, &editor);
+    assert_eq!(shown(cx, &editor), (of(35.0, 30.0), false), "updated");
+}
+
 /// Live release-gaps-1118: a released configuration of another document's part is a row of its own under View released items, and the view
 /// placed from it shows that configuration.
 #[gpui::test]

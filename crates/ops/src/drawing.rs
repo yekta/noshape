@@ -152,19 +152,8 @@ impl SheetModel {
         od.prime_sources(extra.iter().cloned());
         let session = &od.session;
         let doc = &session.doc;
-        let versions = |id: &str| document_of_version(session, id);
-        let mut sources = cached_sources(doc, &drawing, &versions);
+        let (mut sources, out_of_date) = shown_sources(session, &drawing);
         let mut assemblies = crate::derived::assembly_evaluator(Default::default());
-        // Views not updated since a change: their sources as they were made.
-        let old = old_state(session, &drawing);
-        let out_of_date = !old.is_empty();
-        for (old_doc, keys) in old {
-            for k in keys {
-                if let Some(src) = views::regenerate_source(&old_doc, &k, &mut noshape_model::regen::Regenerator::new(), &mut assemblies) {
-                    sources.insert(k, src);
-                }
-            }
-        }
         let missing: Vec<&SourceKey> = extra.iter().filter(|k| !sources.contains_key(*k)).collect();
         for k in missing {
             if let Some(src) = views::regenerate_source(doc, k, &mut noshape_model::regen::Regenerator::new(), &mut assemblies) {
@@ -241,6 +230,23 @@ pub(crate) fn view_cache() -> Arc<ViewCache> {
         *v = (0, Arc::new(ViewCache::new()));
     }
     v.1.clone()
+}
+
+/// The sources as the drawing's views show them (those not updated since a change as they were made), and whether it is
+/// out of date.
+pub(crate) fn shown_sources(session: &crate::session::Session, drawing: &Drawing) -> (Sources, bool) {
+    let mut sources = cached_sources(&session.doc, drawing, &|id: &str| document_of_version(session, id));
+    let old = old_state(session, drawing);
+    let out_of_date = !old.is_empty();
+    let mut assemblies = crate::derived::assembly_evaluator(Default::default());
+    for (doc, keys) in old {
+        for k in keys {
+            if let Some(src) = views::regenerate_source(&doc, &k, &mut noshape_model::regen::Regenerator::new(), &mut assemblies) {
+                sources.insert(k, src);
+            }
+        }
+    }
+    (sources, out_of_date)
 }
 
 /// [`views::regenerate_sources_with`], reusing the sources whose content

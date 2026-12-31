@@ -234,6 +234,14 @@ impl Configuration {
         v
     }
 
+    /// Whether every list value given is still (or already) one of its input's options.
+    pub fn has_options(&self, values: &ConfigValues) -> bool {
+        self.inputs.iter().all(|i| match (&i.kind, values.0.get(&i.id)) {
+            (ConfigInputKind::List { options, .. }, Some(v)) => options.iter().any(|o| o.id == *v),
+            _ => true,
+        })
+    }
+
     /// The configurations Release all configurations… lists: every list input's options combined in their order (the
     /// first input slowest), the other inputs at their defaults; at most `max` (Onshape help: up to 100).
     pub fn list_combinations(&self, max: usize) -> Vec<ConfigValues> {

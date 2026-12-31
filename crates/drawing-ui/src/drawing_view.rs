@@ -1208,8 +1208,10 @@ impl DrawingEditor {
         // (A version is view only: the document refuses, and the sheet stays as it is.)
         if taken.is_some() {
             self.note_references(&shown);
+            let earlier = views::referenced_sources(&self.drawing);
             self.drawing = shown;
             if self.out_of_date {
+                self.note_old_sources(&earlier, cx);
                 self.drop_unshown_sources(cx);
             }
         }
@@ -1277,6 +1279,19 @@ impl DrawingEditor {
         self.sources.retain(|k, _| k.version.is_some() || shown.contains(k));
         if self.sources.len() < before {
             self.ensure_sources(false, cx);
+        }
+    }
+
+    /// The sources an edit brought in (not among `earlier`) that show an older state of the document are made from it.
+    fn note_old_sources(&mut self, earlier: &[SourceKey], cx: &App) {
+        for (doc, mut keys) in self.load_old_state(cx) {
+            keys.retain(|k| !earlier.contains(k));
+            for k in &keys {
+                self.sources.remove(k);
+            }
+            if !keys.is_empty() {
+                self.old_state.push((doc, keys));
+            }
         }
     }
 

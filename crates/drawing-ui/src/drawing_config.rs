@@ -199,6 +199,10 @@ impl DrawingEditor {
                     let mut held = noshape_model::drawing::HeldViews::of(&self.drawing, &self.sources).since(std::mem::take(&mut self.held));
                     let mut dr = self.drawing.clone();
                     noshape_scene::drawing_tools::view_edit::change_configuration(&mut dr, &views, &values, &defaults);
+                    if self.out_of_date {
+                        let states = noshape_ops::drawing::old_state(&self.doc.read(cx).session, &self.drawing);
+                        noshape_model::drawing::views::keep_source_states(&self.drawing, &mut dr, &states);
+                    }
                     held.settle(&mut dr, &self.sources);
                     self.commit_as("Change configuration", dr, !held.is_empty(), cx);
                     self.held = held;
