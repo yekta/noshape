@@ -684,9 +684,10 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
         // Two read-only feature dialogs side by side, base | target (live cp-921).
         Some(f) => h_flex()
             .items_start()
-            .size_full()
+            .w_full()
+            .min_h_full()
             .child(dialog_column(f, true, cx))
-            .child(div().w(noshape_ui::hairline()).flex_none().bg(noshape_ui::rule(noshape_ui::role::border_subtle())).map(|d| if noshape_ui::floating() { d.self_stretch().my(px(edge)) } else { d.h_full() }))
+            .child(div().w(noshape_ui::hairline()).flex_none().self_stretch().bg(noshape_ui::rule(noshape_ui::role::border_subtle())).when(noshape_ui::floating(), |d| d.my(px(edge))))
             .child(dialog_column(f, false, cx))
             .into_any_element(),
     };
