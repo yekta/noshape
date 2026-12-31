@@ -13910,3 +13910,11 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   in live, so only this dialog differs. The change itself is right: the view gets its own reference row as in live.
 - [ ] P3 **START-CFGASM-WRONG-PART (live2)** (qa 12-30; side: the start document) `cfgasm-drawing` and `rigid-sub` in tests/ui-parity/starts.json insert Part 1 (the block); live's assembly
   holds Part 2 (the peg, 16 x 15 mm; the recordings read "Part 2 <1>"). So hm1228-drw-cfgasm3 starts at scale 1:1 in ours and 3:1 in live. With Part 2 the start agrees.
+- [ ] P3 **SKETCH-LINE-FROM-ARC-END-LEVEL-FOR-TANGENT (skasm)** (qa 12-31; side: ours; known difference of 0.4.125, no HOLD: lead) hm1230-sk-arccentre2 t2, played twice on c81955d70b, same both times. A line drawn
+  level from the lower end of a quarter arc. Step 48 (after the click of step 47's hover): arc centre (-40.8658, 16.6239), start (-52.973, 16.6239), end (-40.8658, 4.5168), an upright line on its start; the new line
+  goes to (-15.9221, 4.5168). Live adds COINCIDENT + TANGENT, ours COINCIDENT + HORIZONTAL; 0.4.124 had TANGENT. Step 144: arc centre (-28.9045, -18.9682), start (-16.9432, -18.9682), end (-28.9045, -7.0069), an
+  upright line on its start; the new line goes to (-53.9941, -7.0069). Live adds HORIZONTAL, ours too; 0.4.124 had TANGENT there. So 131a11e33b (a line on from an arc's level or upright end takes level or upright), the
+  likely cause, cured the second line and lost the first. The geometry is the same in all three. The other line of this kind, (29.0057, 28.0018) to (54.0953, 28.0018), is HORIZONTAL in all three.
+- [ ] P3 **FILLET-RINGS-LOFT-TANGENT-FAILS (core)** (qa 12-31; side: ours, live not checked) c2-rings-loft (public corpus), Part Studio 1: a Fillet with Tangent propagation on ends in Error, with it off it is Ok, on the
+  edge at (6.2548, -7.0229, 10.1647) mm with radius 0.2 mm and on the edge at (4.0, 1.8101, 14.1041) mm with radius 1 mm. Seven rounds each (four with it on, all Error; three with it off, all Ok), the same in 0.4.124, 805e3e197c and c81955d70b, so not new in 0.4.125. The
+  other four picks timed beside them are Ok both ways.
