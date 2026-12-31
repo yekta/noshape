@@ -1175,18 +1175,21 @@ fn part_mass(drawing: &Drawing, sheet: &Sheet, sources: &Sources) -> Option<f64>
                     weighed.push(sub);
                     *m
                 }
-                None => p.mass_override.or_else(|| crate::regen::measure::mass_properties(&src.context, std::slice::from_ref(p.body.as_ref()?), &|_| p.density)?.mass)?,
+                None => one_part_mass(src, p)?,
             };
         }
         return (!src.parts.is_empty()).then_some(total);
     }
-    let info = src.part(body.as_ref())?;
-    if let Some(m) = info.mass_override {
-        return Some(m);
-    }
-    let id = info.body.clone()?;
-    let rho = info.density;
-    crate::regen::measure::mass_properties(&src.context, std::slice::from_ref(&id), &|_| rho).and_then(|m| m.mass)
+    one_part_mass(src, src.part(body.as_ref())?)
+}
+
+/// A part's mass (kg): its override, else its volume by its material.
+fn one_part_mass(src: &views::SourceModel, info: &views::PartInfo) -> Option<f64> {
+    info.mass_override.or_else(|| crate::regen::measure::mass_properties(&src.context, std::slice::from_ref(info.body.as_ref()?), &|_| info.density)?.mass)
+}
+
+fn mass_text(drawing: &Drawing, kg: f64) -> String {
+    if drawing.units_mm { format!("{kg:.3} kg") } else { format!("{:.3} lb", kg / 0.453_592_37) }
 }
 
 /// The view whose part the sheet's title block describes: its first base view
@@ -1393,13 +1396,11 @@ pub fn field_value(drawing: &Drawing, si: usize, info: &SheetInfo, sources: &Sou
     };
     Some(match key {
         "part.name" => part().map(|(n, p, asm)| if asm { n } else { p.map(|p| p.name).unwrap_or_default() }).unwrap_or_default(),
-        "part.number" => part().and_then(|(_, p, _)| p).map(|p| p.number).unwrap_or_default(),
         // An assembly has none of its own: "N/A" (live hm1228-drw-massnone).
         "part.material" => part().map(|(_, p, asm)| match p.map(|p| p.material).unwrap_or_default() {
             m if asm && m.is_empty() => "N/A".into(),
             m => m,
         }).unwrap_or_default(),
-        "part.description" => part().and_then(|(_, p, _)| p).map(|p| p.description).unwrap_or_default(),
         "model.name" => part().map(|(n, _, _)| n).unwrap_or_default(),
         "doc.name" => info.doc_name.clone(),
         "user.name" => drawing.drawn_by.as_deref().unwrap_or(&info.user_name).to_uppercase(),
@@ -1433,23 +1434,9 @@ pub fn field_value(drawing: &Drawing, si: usize, info: &SheetInfo, sources: &Sou
         "drawing.revision" => drawing.meta.revision.clone(),
         "drawing.revision_description" => String::new(),
         "drawing.inspection_count" => drawing.sheets.iter().flat_map(|s| s.annotations.iter()).filter(|a| a.inspection.is_some()).count().to_string(),
-        // Sheet reference properties from the part's Properties.
-        // Live (drw2 10-21 h): an unset revision reads "-".
-        "part.revision" => part().and_then(|(_, p, _)| p).map(|p| if p.revision.is_empty() { "-".into() } else { p.revision }).unwrap_or_default(),
-        "part.state" => part().and_then(|(_, p, _)| p).map(|p| p.meta.state().to_string()).unwrap_or_default(),
-        "part.vendor" => part().and_then(|(_, p, _)| p).and_then(|p| p.meta.vendor).unwrap_or_default(),
-        "part.project" => part().and_then(|(_, p, _)| p).and_then(|p| p.meta.project).unwrap_or_default(),
-        "part.product_line" => part().and_then(|(_, p, _)| p).and_then(|p| p.meta.product_line).unwrap_or_default(),
-        "part.title1" => part().and_then(|(_, p, _)| p).and_then(|p| p.meta.title1).unwrap_or_default(),
-        "part.title2" => part().and_then(|(_, p, _)| p).and_then(|p| p.meta.title2).unwrap_or_default(),
-        "part.title3" => part().and_then(|(_, p, _)| p).and_then(|p| p.meta.title3).unwrap_or_default(),
-        "part.not_revision_managed" => part().and_then(|(_, p, _)| p).map(|p| if p.meta.not_revision_managed { "True" } else { "False" }.to_string()).unwrap_or_default(),
-        "part.exclude_from_bom" => part().and_then(|(_, p, _)| p).map(|p| if p.meta.exclude_from_bom { "True" } else { "False" }.to_string()).unwrap_or_default(),
-        "part.unit_of_measure" => part().and_then(|(_, p, _)| p).map(|p| p.meta.unit_of_measure.unwrap_or_else(|| "Each".into())).unwrap_or_default(),
-        "part.tessellation" => part().and_then(|(_, p, _)| p).map(|p| p.tessellation.unwrap_or(crate::partstudio::TessQuality::Auto).label().to_string()).unwrap_or_default(),
         // Live: 3 decimals in the drawing's mass unit ("0.052 LB"); "----"
         // without a material.
-        "part.mass" => part_mass(drawing, sheet, sources).map(|m| if drawing.units_mm { format!("{m:.3} kg") } else { format!("{:.3} lb", m / 0.453_592_37) }).unwrap_or_default(),
+        "part.mass" => part_mass(drawing, sheet, sources).map(|m| mass_text(drawing, m)).unwrap_or_default(),
         "part.category" => part().map(|(_, _, asm)| if asm { "Noshape Assembly" } else { "Noshape Part" }.to_string()).unwrap_or_default(),
         "part.subassembly_bom" => String::new(),
         "sheet.name" => sheet.name.clone(),
@@ -1465,6 +1452,34 @@ pub fn field_value(drawing: &Drawing, si: usize, info: &SheetInfo, sources: &Sou
             part().and_then(|(_, p, _)| p).and_then(|p| p.meta.custom.get(name).cloned()).unwrap_or_default()
         }
         k if k.starts_with(format::DRAWING_CUSTOM) => drawing.meta.item.custom.get(&k[format::DRAWING_CUSTOM.len()..]).cloned().unwrap_or_default(),
+        // Sheet reference properties from the part's Properties.
+        k if format::is_sheet_ref_field(k) => part().and_then(|(_, p, _)| p).and_then(|p| part_property(&p, k)).unwrap_or_default(),
+        _ => return None,
+    })
+}
+
+/// A part's own property by its field key, as its Properties hold it. None for the keys that need more than the part
+/// (name, material and category, which an assembly shows its own way, and mass).
+fn part_property(p: &views::PartInfo, key: &str) -> Option<String> {
+    let yes_no = |b: bool| if b { "True" } else { "False" }.to_string();
+    let text = |t: &Option<String>| t.clone().unwrap_or_default();
+    Some(match key {
+        "part.number" => p.number.clone(),
+        "part.description" => p.description.clone(),
+        // Live (drw2 10-21 h): an unset revision reads "-".
+        "part.revision" if p.revision.is_empty() => "-".into(),
+        "part.revision" => p.revision.clone(),
+        "part.state" => p.meta.state().to_string(),
+        "part.vendor" => text(&p.meta.vendor),
+        "part.project" => text(&p.meta.project),
+        "part.product_line" => text(&p.meta.product_line),
+        "part.title1" => text(&p.meta.title1),
+        "part.title2" => text(&p.meta.title2),
+        "part.title3" => text(&p.meta.title3),
+        "part.not_revision_managed" => yes_no(p.meta.not_revision_managed),
+        "part.exclude_from_bom" => yes_no(p.meta.exclude_from_bom),
+        "part.unit_of_measure" => p.meta.unit_of_measure.clone().unwrap_or_else(|| "Each".into()),
+        "part.tessellation" => p.tessellation.unwrap_or(crate::partstudio::TessQuality::Auto).label().to_string(),
         _ => return None,
     })
 }
@@ -1916,12 +1931,14 @@ impl Env<'_> {
         let lookup = |k: &str| -> Option<String> {
             Some(match k {
                 "part.name" => part.map(|p| p.name.clone()).unwrap_or_default(),
-                "part.number" => part.map(|p| p.number.clone()).unwrap_or_default(),
                 "part.material" => part.map(|p| p.material.clone()).unwrap_or_default(),
-                "part.description" => part.map(|p| p.description.clone()).unwrap_or_default(),
+                "part.category" => part.map(|_| "Noshape Part".to_string()).unwrap_or_default(),
+                "part.mass" => src.zip(part).and_then(|(s, p)| one_part_mass(s, p)).map(|m| mass_text(self.drawing, m)).unwrap_or_default(),
+                k if format::is_sheet_ref_field(k) => part.and_then(|p| part_property(p, k)).unwrap_or_default(),
                 "bom.item" => row.map(|r| r.item.to_string()).unwrap_or_default(),
                 "bom.quantity" => row.map(|r| r.quantity.to_string()).unwrap_or_default(),
                 "bom.number" => row.map(|r| r.number.clone()).unwrap_or_default(),
+                "bom.description" => row.and(part).map(|p| p.description.clone()).unwrap_or_default(),
                 "bom.name" => row.map(|r| r.name.clone()).unwrap_or_default(),
                 "bom.material" => row.map(|r| r.material.clone()).unwrap_or_default(),
                 "instance.designator" => src.zip(body).and_then(|(s, b)| s.designators.get(b).cloned()).unwrap_or_default(),

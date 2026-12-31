@@ -65,25 +65,49 @@ pub struct CalloutDlg {
 
 /// The callout dialog's property tokens: group (its button and the token's
 /// label prefix), name, code. Live shows them as "<group>: <name>" tokens
-/// ("Table: Item No.", drawing.md A23).
-const CALLOUT_TOKENS: [(&str, &str, &str); 12] = [
+/// ("Table: Item No.", drawing.md A23), in its lists' order (live2 hm1231-drw-look-deja).
+const CALLOUT_TOKENS: &[(&str, &str, &str)] = &[
     ("Part", "Name", "{part.name}"),
-    ("Part", "Part number", "{part.number}"),
-    ("Part", "Material", "{part.material}"),
     ("Part", "Description", "{part.description}"),
+    ("Part", "Part number", "{part.number}"),
+    ("Part", "Revision", "{part.revision}"),
+    ("Part", "State", "{part.state}"),
+    ("Part", "Vendor", "{part.vendor}"),
+    ("Part", "Project", "{part.project}"),
+    ("Part", "Product line", "{part.product_line}"),
+    ("Part", "Material", "{part.material}"),
+    ("Part", "Title 1", "{part.title1}"),
+    ("Part", "Title 2", "{part.title2}"),
+    ("Part", "Title 3", "{part.title3}"),
+    ("Part", "Category", "{part.category}"),
+    ("Part", "Not revision managed", "{part.not_revision_managed}"),
+    ("Part", "Exclude from all BOMs", "{part.exclude_from_bom}"),
+    ("Part", "Unit of measure", "{part.unit_of_measure}"),
+    ("Part", "Mass", "{part.mass}"),
     ("Table", "Item No.", "{bom.item}"),
-    ("Table", "Quantity", "{bom.quantity}"),
-    ("Table", "Part number", "{bom.number}"),
-    ("Table", "Name", "{bom.name}"),
-    ("Table", "Material", "{bom.material}"),
+    ("Table", "Part Number", "{bom.number}"),
+    ("Table", "Description", "{bom.description}"),
+    ("Table", "Qty.", "{bom.quantity}"),
     ("Instance", "Reference designator", "{instance.designator}"),
     ("Cut list", "Item", "{cut.item}"),
     ("Cut list", "Quantity", "{cut.quantity}"),
 ];
 
+/// Codes the lists no longer offer; a callout that has one still shows it as its token.
+const EARLIER_TOKENS: &[(&str, &str, &str)] = &[("Table", "Name", "{bom.name}"), ("Table", "Material", "{bom.material}")];
+
+fn all_tokens() -> impl Iterator<Item = &'static (&'static str, &'static str, &'static str)> {
+    CALLOUT_TOKENS.iter().chain(EARLIER_TOKENS)
+}
+
+/// The rows of a property button's list: name and code.
+fn tokens_of(group: &str) -> Vec<(&'static str, String)> {
+    CALLOUT_TOKENS.iter().filter(|(g, _, _)| *g == group).map(|(_, l, c)| (*l, c.to_string())).collect()
+}
+
 /// A callout property code as its token ("Table: Item No.").
 fn callout_token(code: &str) -> Option<gpui_kit::component::input::InlineToken> {
-    let (g, l, c) = CALLOUT_TOKENS.iter().find(|(_, _, c)| *c == code)?;
+    let (g, l, c) = all_tokens().find(|(_, _, c)| *c == code)?;
     Some(gpui_kit::component::input::InlineToken::new(c.to_string(), c.to_string()).with_label(token_label(g, l)))
 }
 
@@ -97,7 +121,7 @@ fn token_label(group: &str, name: &str) -> String {
 /// list codes aren't sheet fields).
 fn callout_codes(text: &str) -> Vec<std::ops::Range<usize>> {
     let mut out = Vec::new();
-    for (_, _, c) in CALLOUT_TOKENS.iter().filter(|(g, _, _)| *g != "Part") {
+    for (_, _, c) in all_tokens().filter(|(g, _, _)| *g != "Part") {
         let mut at = 0;
         while let Some(i) = text[at..].find(c).map(|i| at + i) {
             out.push(i..i + c.len());
@@ -289,7 +313,6 @@ impl DrawingEditor {
             })
             .into_any_element()
         };
-        let tokens_of = |group: &str| CALLOUT_TOKENS.iter().filter(|(g, _, _)| *g == group).map(|(_, l, c)| (*l, c.to_string())).collect::<Vec<(&str, String)>>();
         let (part_props, bom_props, inst_props) = (tokens_of("Part"), tokens_of("Table"), tokens_of("Instance"));
         // A text box that becomes the token target when clicked (live: 1 px
         // #ddd frame, radius 4, the focused one #1b5faa; its text centred
@@ -661,8 +684,19 @@ impl DrawingEditor {
 
 #[cfg(test)]
 mod tests {
-    use super::{SIZES, token_label};
+    use super::{EARLIER_TOKENS, SIZES, callout_token, token_label, tokens_of};
     use noshape_model::drawing::CalloutBorder;
+
+    /// Live's lists, top to bottom (live2 hm1231-drw-look-deja); its Appearance row isn't here yet.
+    #[test]
+    fn the_property_lists_are_lives_in_its_order() {
+        let names = |group: &str| tokens_of(group).into_iter().map(|(n, _)| n).collect::<Vec<_>>();
+        assert_eq!(names("Part"), ["Name", "Description", "Part number", "Revision", "State", "Vendor", "Project", "Product line", "Material", "Title 1", "Title 2", "Title 3", "Category", "Not revision managed", "Exclude from all BOMs", "Unit of measure", "Mass"]);
+        assert_eq!(names("Table"), ["Item No.", "Part Number", "Description", "Qty."]);
+        for (_, _, code) in EARLIER_TOKENS {
+            assert!(callout_token(code).is_some(), "an earlier callout's {code} is still a token");
+        }
+    }
 
     /// Live2 hm1231-drw-look-deja: the Callout dialog with the account in German and in Japanese.
     #[test]

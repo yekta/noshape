@@ -469,6 +469,11 @@ pub const OTHER_FIELDS: &[(&str, &str)] = &[("model.name", "Source tab name"), (
 pub const PART_CUSTOM: &str = "part.custom.";
 pub const DRAWING_CUSTOM: &str = "drawing.custom.";
 
+/// Whether `key` is a property of the part a sheet (or a callout) shows.
+pub fn is_sheet_ref_field(key: &str) -> bool {
+    SHEET_REF_FIELDS.iter().any(|(k, _)| *k == key)
+}
+
 /// Whether `key` is a property field.
 pub fn is_field(key: &str) -> bool {
     DRAWING_FIELDS.iter().chain(SHEET_REF_FIELDS).chain(OTHER_FIELDS).any(|(k, _)| *k == key) || key.strip_prefix(PART_CUSTOM).or_else(|| key.strip_prefix(DRAWING_CUSTOM)).is_some_and(|n| !n.is_empty())

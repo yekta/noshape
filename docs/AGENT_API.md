@@ -5170,7 +5170,7 @@ Examples:
 | `sheet` | integer or string |  | Sheet: number (1 = first) or name ("Sheet1"). Default: the sheet the drawing shows. |
 | `anchor` | array of number |  | Where the leader starts (sheet mm). Omit for a callout without a leader. |
 | `position` | array of number | required | Where the callout goes (sheet mm). |
-| `text` | string |  | Centre text (empty: the BOM item number in assembly views). |
+| `text` | string |  | Centre text (empty: the BOM item number in assembly views). The dialog's property lists, in this and the other texts: the part the callout points at as `{part.name}`, `description`, `number`, `revision`, `state`, `vendor`, `project`, `product_line`, `material`, `title1` to `title3`, `category`, `not_revision_managed`, `exclude_from_bom`, `unit_of_measure`, `mass`; its BOM row as `{bom.item}`, `number`, `description`, `quantity`; `{instance.designator}`. "----" where there is no value. |
 | `above` | string |  | Text above. |
 | `below` | string |  | Text below. |
 | `left` | string |  | Text left. |

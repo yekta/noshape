@@ -612,7 +612,7 @@ pub fn ops() -> Vec<Op> {
                 vec![
                     opt("anchor", point(), "Where the leader starts (sheet mm). Omit for a callout without a leader."),
                     req("position", point(), "Where the callout goes (sheet mm)."),
-                    opt("text", json!({ "type": "string" }), "Centre text (empty: the BOM item number in assembly views)."),
+                    opt("text", json!({ "type": "string" }), "Centre text (empty: the BOM item number in assembly views). The dialog's property lists, in this and the other texts: the part the callout points at as `{part.name}`, `description`, `number`, `revision`, `state`, `vendor`, `project`, `product_line`, `material`, `title1` to `title3`, `category`, `not_revision_managed`, `exclude_from_bom`, `unit_of_measure`, `mass`; its BOM row as `{bom.item}`, `number`, `description`, `quantity`; `{instance.designator}`. \"----\" where there is no value."),
                     opt("above", json!({ "type": "string" }), "Text above."),
                     opt("below", json!({ "type": "string" }), "Text below."),
                     opt("left", json!({ "type": "string" }), "Text left."),

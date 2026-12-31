@@ -9993,6 +9993,37 @@ fn suggested_views_fit_parts_from_another_document() {
     assert_eq!(rows[0][1], "2", "Part 1 ×2: {rows}");
 }
 
+/// The callout's texts take the dialog's property codes, and each shows the part the callout points at.
+#[test]
+fn a_callouts_property_codes_are_its_own_parts() {
+    let mut ctx = Ctx::new();
+    two_part_assembly(&mut ctx, "callout_property_codes.noshape");
+    let tab = "Part Studio 1";
+    call(&mut ctx, "part_set_properties", json!({ "tab": tab, "part": "Part 1", "description": "Plate", "part_number": "PN-1", "vendor": "Acme", "title1": "First", "mass_override": 2.0 }));
+    call(&mut ctx, "part_set_properties", json!({ "tab": tab, "part": "Part 2", "description": "Pin", "part_number": "PN-2", "revision": "B", "exclude_from_bom": false, "not_revision_managed": true }));
+    let d = call(&mut ctx, "drawing_create", json!({ "source": "Assembly 1", "template": "ISO A3", "suggested_views": true }));
+    let tab = d["drawing"].as_str().unwrap().to_string();
+    let g = call(&mut ctx, "drawing_get", json!({ "drawing": tab }));
+    let front = g["views"][0].clone();
+    call(&mut ctx, "drawing_view_table", json!({ "drawing": tab, "kind": "bom", "view": front["id"], "position": [410, 287] }));
+    let text = "{part.name}/{part.number}/{part.revision}/{part.vendor}/{part.title1}/{part.not_revision_managed}/{bom.number}/{bom.description}/{bom.quantity}";
+    let mut seen = std::collections::BTreeSet::new();
+    for e in front["edges"].as_array().unwrap() {
+        // Off the edge's middle: no snap point there. The round pin has a circle or two sides, and no straight edge.
+        let on = match e["type"].as_str() {
+            Some("line" | "silhouette") if e["a"].is_array() => [0, 1].map(|k| num(&e["a"][k]) * 0.6 + num(&e["b"][k]) * 0.4),
+            Some("circle") => [0, 1].map(|k| num(&e["center"][k]) + num(&e["radius"]) * [0.6, 0.8][k]),
+            _ => continue,
+        };
+        let c = call(&mut ctx, "drawing_callout", json!({ "drawing": tab, "anchor": on, "position": [on[0] + 30.0, on[1] + 30.0], "text": text }));
+        let g = call(&mut ctx, "drawing_get", json!({ "drawing": tab }));
+        let a = g["annotations"].as_array().unwrap().iter().find(|a| a["id"] == c["annotation"]).cloned().expect("the callout");
+        seen.insert(a["text"].as_str().unwrap_or_default().to_string());
+    }
+    let want = ["Part 1/PN-1/-/Acme/First/False/PN-1/Plate/1", "Part 2/PN-2/B/----/----/True/PN-2/Pin/1"];
+    assert_eq!(seen.iter().map(String::as_str).collect::<Vec<_>>(), want);
+}
+
 /// A callout on a part's silhouette is that part's, not the part of an edge
 /// a little way off (qa BALLOON-WRONG-ITEM: a click on a pin's silhouette
 /// near the plate's edge showed the plate's item).

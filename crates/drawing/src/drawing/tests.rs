@@ -4150,6 +4150,64 @@ fn callout_shows_the_instance_designator() {
     assert_eq!(t, vec![want.as_str()]);
 }
 
+/// Every row of the dialog's Part and BOM table property lists shows the part the callout points at, not the sheet's.
+#[test]
+fn callout_properties_are_its_own_parts() {
+    let (doc, _) = demo();
+    let asm = assembly_tab(&doc);
+    let mut drawing = Drawing { units_mm: true, ..Default::default() };
+    drawing.sheets[0].views.push(base_view(1, asm, ViewOrientation::Front, [120.0, 150.0]));
+    drawing.sheets[0].tables.push(Table::new(1, TableKind::Bom { view: ViewId(1), structured: false, top_level: false, bottom_to_top: false, overrides: Vec::new(), default_template: false, source: None, config: None }, [410.0, 287.0]));
+    let mut sources = regenerate_sources(&doc, &drawing);
+    let src = sources.get_mut(&views::SourceKey::studio(asm)).unwrap();
+    let last = src.parts.len() - 1;
+    assert!(last > 0, "more than one part");
+    let own = |v: &str| Some(v.to_string());
+    let part = &mut src.parts[last];
+    let body = part.body.clone().unwrap();
+    (part.name, part.number, part.description, part.material) = ("Pin".into(), "PN-7".into(), "Long pin".into(), "Brass".into());
+    (part.revision, part.mass_override) = (String::new(), Some(1.25));
+    part.meta = crate::partstudio::ItemMeta { state: own("Released"), vendor: own("Acme"), project: own("Rig"), product_line: own("Line 2"), title1: own("One"), title2: own("Two"), exclude_from_bom: true, ..Default::default() };
+    let row = src.bom.iter_mut().find(|r| r.bodies.contains(&body)).expect("the part's BOM row");
+    (row.item, row.quantity, row.number) = (42, 9, "PN-7".into());
+    let want = [
+        ("part.name", "Pin"),
+        ("part.description", "Long pin"),
+        ("part.number", "PN-7"),
+        ("part.revision", "-"),
+        ("part.state", "Released"),
+        ("part.vendor", "Acme"),
+        ("part.project", "Rig"),
+        ("part.product_line", "Line 2"),
+        ("part.material", "Brass"),
+        ("part.title1", "One"),
+        ("part.title2", "Two"),
+        ("part.title3", "----"),
+        ("part.category", "Noshape Part"),
+        ("part.not_revision_managed", "False"),
+        ("part.exclude_from_bom", "True"),
+        ("part.unit_of_measure", "Each"),
+        ("part.mass", "1.250 kg"),
+        ("bom.item", "42"),
+        ("bom.number", "PN-7"),
+        ("bom.description", "Long pin"),
+        ("bom.quantity", "9"),
+    ];
+    for (i, (key, _)) in want.iter().enumerate() {
+        let mut kind = AnnotationKind::balloon(ViewId(1), [0.0, 0.0], format!("{{{key}}}"));
+        if let AnnotationKind::Balloon { callout, .. } = &mut kind {
+            callout.part = Some(body.clone());
+        }
+        drawing.sheets[0].annotations.push(Annotation { id: i as u64 + 1, kind, position: [200.0, 20.0 + 10.0 * i as f64], ..Default::default() });
+    }
+    let built = render_sheet(&drawing, 0, &sources, &ViewCache::new(), false).unwrap();
+    for (i, (key, value)) in want.iter().enumerate() {
+        let pick = built.picks.iter().position(|p| *p == PickTarget::Annotation(i as u64 + 1)).unwrap() as u32;
+        let t: Vec<&str> = built.geometry.texts.iter().filter(|t| t.pick == pick).map(|t| t.text.as_str()).collect();
+        assert_eq!(t, [*value], "{key}");
+    }
+}
+
 /// Item numbers come from a BOM only (live request 1647): a callout on a
 /// Part Studio part (no BOM) reads "----" and is drawn red.
 #[test]
