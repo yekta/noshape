@@ -1032,24 +1032,30 @@ impl PressHold {
 
 /// How long a dragged point's pointer lies still before the release: only then is the point tied level or plumb with what it
 /// was dropped beside (live2 hm1226-ptvert3: let go right after the last move no, after 100 ms and more yes; between unmeasured).
+/// A press held still before it moved needs longer (live2 hm1225-slowplane s307: 100 ms no; hm1228-dropstood: 750 ms yes).
 #[derive(Clone, Copy, Debug)]
 pub struct DropRest {
     at: DVec2,
     since: Instant,
     let_go: Option<Instant>,
+    /// The press was held still first (known from the first move on).
+    held_first: Option<bool>,
 }
 
 impl DropRest {
     const TIME: Duration = Duration::from_millis(50);
+    const TIME_AFTER_HOLD: Duration = Duration::from_millis(400);
 
     pub fn new(at: DVec2, now: Instant) -> Self {
-        Self { at, since: now, let_go: None }
+        Self { at, since: now, let_go: None, held_first: None }
     }
 
     pub fn moved(&mut self, to: DVec2, now: Instant) {
-        if to != self.at {
-            *self = Self::new(to, now);
+        if to == self.at {
+            return;
         }
+        let held = self.held_first.unwrap_or(now.saturating_duration_since(self.since) >= PressHold::TIME);
+        *self = Self { held_first: Some(held), ..Self::new(to, now) };
     }
 
     /// (A slow step takes the release again once it's done: the first time counts.)
@@ -1059,7 +1065,8 @@ impl DropRest {
     }
 
     fn rested(&self) -> bool {
-        self.let_go.is_none_or(|t| t.saturating_duration_since(self.since) >= Self::TIME)
+        let time = if self.held_first == Some(true) { Self::TIME_AFTER_HOLD } else { Self::TIME };
+        self.let_go.is_none_or(|t| t.saturating_duration_since(self.since) >= time)
     }
 }
 
@@ -8976,7 +8983,6 @@ impl SketchEditor {
                 // there takes a second HORIZONTAL: live dd458-driven-to-driving s41.)
                 let on_sibling = sibling_at_origin && in_point(pos, r_point).is_some();
                 let origin = (!sk.entity(id).is_some_and(|e| e.external) && !on_sibling).then_some((noshape_sketch::ORIGIN, DVec2::ZERO));
-                let lone = sk.users_of_point(id).is_empty() && sk.constraints_on(id).is_empty();
                 let levels: Vec<(f64, EntityId, DVec2, bool)> = arc_end
                     .and_then(|o| Some((o, sk.point(o)?)))
                     .filter(|(o, _)| beside.is_empty() && !slot.contains(o))
@@ -8999,13 +9005,10 @@ impl SketchEditor {
                         // hm1230-sk-threeptsm s198).
                         let was = self.drag_origin.as_ref().and_then(|o| Some((o.point(id)?, o.point(other)?)));
                         let level_before = |h: bool| was.is_some_and(|(a, b)| if h { (a.y - b.y).abs() < 1e-12 } else { (a.x - b.x).abs() < 1e-12 });
-                        // Nor a point tied to nothing that stood by the Origin's level before (live2 hm1225-slowplane s306, held
-                        // still for 100 ms; hm1226-ptvert3's came from 39 px and further beside it).
-                        let stood = |h: bool| lone && self.drag_origin.as_ref().and_then(|o| o.point(id)).is_some_and(|a| within(a, h));
                         // With the Origin, the pointer level too: a split point held on its line, the pointer off it,
                         // takes nothing (live sk28-split-point-drag, sk36-split-rect-bottom-then-drag).
                         let pointer_level = |h: bool| other != noshape_sketch::ORIGIN || self.cursor.is_none_or(|c| within(c, h));
-                        [(off(pos, true), DVec2::new(pos.x, q.y), true), (off(pos, false), DVec2::new(q.x, pos.y), false)].into_iter().filter(|(_, _, h)| near(*h) && pointer_level(*h) && (if other == noshape_sketch::ORIGIN { !stood(*h) } else { Some(other) != arc_end || !level_before(*h) }) && level_partner(sk, id, other, *h).is_some()).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
+                        [(off(pos, true), DVec2::new(pos.x, q.y), true), (off(pos, false), DVec2::new(q.x, pos.y), false)].into_iter().filter(|(_, _, h)| near(*h) && pointer_level(*h) && (Some(other) != arc_end || !level_before(*h)) && level_partner(sk, id, other, *h).is_some()).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(d, at, h)| (d, other, at, h))
                     })
                     .collect();
                 // Among points it was over that stand close together, plumb with the rightmost, not the nearest (live2
@@ -25655,29 +25658,37 @@ mod tests {
         }
     }
 
-    /// Live2 hm1226-ptvert3, hm1226-ptvert1, hm1225-slowplane s307: a Point on its own and a line's free end dropped a pixel
-    /// beside the Origin's upright take a Vertical when the pointer rests before the release, and stay there free when not.
+    /// Live2 hm1226-ptvert3, hm1226-ptvert1, hm1225-slowplane s307, hm1228-dropstood, -dropquick: a Point on its own and a
+    /// line's free end dropped a pixel beside the Origin's upright take a Vertical when the pointer rests before the release,
+    /// and stay there free when not; wherever they stood before; after a press held still only when it rests longer.
     #[test]
     fn a_point_dropped_plumb_with_the_origin_takes_a_vertical_only_after_a_rest() {
         let to = v(0.2754e-3, -13.6306e-3);
         let ms = Duration::from_millis;
         let begin = Instant::now();
         for from in [v(0.5507e-3, -24.6452e-3), v(11.0146e-3, -24.6452e-3)] {
-            for (alone, rest, tied) in [(true, 0, false), (true, 100, true), (true, 1200, true), (false, 0, false), (false, 100, true)] {
+            for (alone, held, rest, tied) in [
+                (true, 0, 0, false),
+                (true, 0, 100, true),
+                (true, 0, 1200, true),
+                (true, 650, 100, false),
+                (true, 650, 750, true),
+                (false, 0, 0, false),
+                (false, 0, 100, true),
+            ] {
                 let (mut ed, mut d) = editor(Tool::Select);
                 ed.world_per_px = 0.275365e-3;
                 let p = if alone { d.sketch.add_point(from) } else { let l = d.sketch.add_line(v(0.04, -0.05), from); d.sketch.endpoints(l).unwrap().1 };
                 let mut still = DropRest::new(DVec2::ZERO, begin);
-                still.moved(DVec2::new(-1.0, 40.0), begin + ms(300));
-                still.released(DVec2::new(-1.0, 40.0), begin + ms(300 + rest));
+                still.moved(DVec2::new(-1.0, 20.0), begin + ms(held + 20));
+                still.moved(DVec2::new(-1.0, 40.0), begin + ms(held + 300));
+                still.released(DVec2::new(-1.0, 40.0), begin + ms(held + 300 + rest));
                 still.released(DVec2::new(-1.0, 40.0), begin + ms(5000));
                 ed.drop_rest = Some(still);
                 drag(&mut ed, &mut d, from, to);
                 let at = d.sketch.point(p).unwrap();
                 let plumb = d.sketch.constraints().any(|c| matches!(c.kind, ConstraintKind::Vertical { .. }));
-                // One tied to nothing that stood there before the drag stays free (hm1225-slowplane s306).
-                let tied = tied && !(alone && from.x < 1e-3);
-                assert_eq!((plumb, at.x.abs() < 1e-9), (tied, tied), "from {from:?}, alone: {alone}, rest {rest} ms: {at:?}");
+                assert_eq!((plumb, at.x.abs() < 1e-9), (tied, tied), "from {from:?}, alone: {alone}, held {held} ms, rest {rest} ms: {at:?}");
             }
         }
     }
