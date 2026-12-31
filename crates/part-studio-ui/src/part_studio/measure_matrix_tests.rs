@@ -627,10 +627,11 @@ fn a_shown_sketch_curves_midpoint_takes_a_smaller_square_than_an_edges(cx: &mut 
         })
     };
     let target = |cx: &mut TestAppContext, t: &crate::scene_builder::PickTarget, at: glam::DVec2| {
+        let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
         // Moved there twice, as a pointer that settles.
         for _ in 0..2 {
             cx.executor().advance_clock(std::time::Duration::from_millis(300));
-            gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui_kit::point(gpui_kit::px(at.x as f32), gpui_kit::px(at.y as f32)), None, Modifiers::default());
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(gpui_kit::point(origin.x + gpui_kit::px(at.x as f32), origin.y + gpui_kit::px(at.y as f32)), None, Modifiers::default());
         }
         view.update(cx, |v, cx| {
             v.ui.hover_pick = Some(t.clone());

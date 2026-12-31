@@ -193,6 +193,15 @@ fn by_look<T>(classic: T, new_look: T) -> T {
     if noshape_scene::view_look::new_look() { new_look } else { classic }
 }
 
+/// A window wide enough that the new look's cards, which lie over the graphics, leave their middle free.
+fn widen_past_the_cards(cx: &mut TestAppContext, window: AnyWindowHandle) {
+    if !noshape_scene::view_look::new_look() {
+        return;
+    }
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(size(px(1800.), px(800.)));
+    draw(cx, window);
+}
+
 /// A click of the tool at viewport pixel `at` (what the viewport sends for a
 /// press and release without a drag).
 fn click(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, at: (f64, f64)) {
@@ -1041,8 +1050,9 @@ fn a_paste_with_the_pointer_over_the_feature_list_lands_where_it_last_was_over_t
     let list = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("feature-list").expect("the feature list");
     let origin = cx.update(|cx| view.read(cx).viewport.read(cx).origin());
     let (from, to) = (gpui_kit::point(origin.x + px(640.), origin.y + px(300.)), gpui_kit::point(list.origin.x + px(40.), list.center().y));
-    let last = from + (to - from) * (2. / 3.);
-    assert!(last.x > origin.x, "the second move is over the graphics");
+    // Beside the list: the new look's lies over the graphics.
+    let last = gpui_kit::point(list.right() + px(20.), from.y + (to.y - from.y) * (2. / 3.));
+    assert!(last.x > origin.x && last.x < from.x, "the second move is over the graphics");
     for p in [from, last, to] {
         gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(p, None, Modifiers::default());
     }

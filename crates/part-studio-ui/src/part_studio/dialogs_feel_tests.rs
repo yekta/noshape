@@ -3612,6 +3612,7 @@ fn extrude_region_clicks_add_a_holes_inside_and_unpick_a_reopened_crescent(cx: &
         { "type": "newSketch", "name": "Sketch 3", "plane": "Top", "shapes": [{ "corner_rectangle": [[60, 0], [90, 30]] }, { "corner_rectangle": [[70, 10], [80, 20]] }] }
     ] });
     let (window, view) = part_studio_from(cx, "dlg-region-clicks", Some(start));
+    widen_past_the_cards(cx, window);
     wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).display.sketches.len() == 3);
     let pointer = Pointer::new(cx, window, &view);
     let labels = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).edit.as_ref().map(|e| e.dialog.read(cx).chip_labels("entities")).unwrap_or_default());

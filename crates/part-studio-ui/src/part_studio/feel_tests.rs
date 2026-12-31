@@ -1144,7 +1144,7 @@ fn a_box_drag_ending_over_a_plane_selects_nothing(cx: &mut TestAppContext) {
         let v = view.read(cx);
         let vp = v.viewport.read(cx);
         let front = v.display.planes.iter().find(|p| p.reference == Reference::Plane(DatumPlane::Front)).expect("the Front plane");
-        (vp.size() * 0.95, vp.project(front.corner(-0.7, 0.7)).expect("on screen"))
+        (vp.size() * DVec2::new(0.92, 0.85), vp.project(front.corner(-0.7, 0.7)).expect("on screen"))
     });
     let pointer = Pointer::new(cx, window, &view);
     let lit = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).hover.clone());
@@ -2847,6 +2847,7 @@ fn a_refused_corner_gives_the_edge_whose_far_end_is_nearest(cx: &mut TestAppCont
     RENDERING.set(true);
     let starts: serde_json::Value = serde_json::from_str(include_str!("../../../../tests/ui-parity/starts.json")).unwrap();
     let (window, view) = part_studio_from(cx, "corner-far-end", Some(starts["block"].clone()));
+    widen_past_the_cards(cx, window);
     wait_until(cx, window, |cx| view.read(cx).display.bodies.iter().any(|b| b.kind == noshape_model::display::BodyKind::Solid) && !view.read(cx).ui_busy());
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("fillet", w, cx))).unwrap();
     let pointer = Pointer::new(cx, window, &view);
