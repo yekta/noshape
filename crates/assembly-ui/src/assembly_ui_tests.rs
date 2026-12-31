@@ -10787,6 +10787,43 @@ fn a_narrow_tables_cell_comes_into_view_beside_its_name(cx: &mut TestAppContext)
     }
 }
 
+/// Live hm1231-asm-cfgclick: a click on another configuration's name or value only selects the cell, a second click too;
+/// a double-click on the name opens it for renaming.
+#[gpui::test]
+fn a_click_on_an_assemblys_configuration_row_doesnt_switch_to_it(cx: &mut TestAppContext) {
+    let (window, view, list) = assembly_with_wide_tables(cx, "config-click");
+    let other = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.panel = Some(super::SidePanel::Configurations);
+            cx.notify();
+            let a = v.assembly(cx).expect("the assembly");
+            match &a.configuration.inputs.iter().find(|i| i.id == list).expect("the list").kind {
+                noshape_model::configuration::ConfigInputKind::List { options, .. } => options[1].id.clone(),
+                _ => unreachable!("a list"),
+            }
+        })
+    });
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    cx.simulate_resize(size(px(1600.), px(900.)));
+    draw(&mut cx, window);
+    let shown = |cx: &gpui_kit::VisualTestContext| view.read_with(cx, |v, _| v.ui.config_values.0.get(&list).cloned());
+    let before = shown(&cx);
+    assert_ne!(before.as_deref(), Some(other.as_str()));
+    let row = cx.debug_bounds(Box::leak(format!("acfg-row {list} {other}").into_boxed_str())).expect("the second option's row");
+    for (what, x) in [("its name", 40.), ("its name again", 40.), ("its value", f32::from(row.size.width) - 20.)] {
+        cx.simulate_click(row.origin + gpui_kit::point(px(x), row.size.height / 2.), Default::default());
+        draw(&mut cx, window);
+        assert_eq!(shown(&cx), before, "a click on {what} switches nothing");
+    }
+    let position = row.origin + gpui_kit::point(px(40.), row.size.height / 2.);
+    cx.simulate_event(gpui_kit::MouseDownEvent { button: gpui_kit::MouseButton::Left, position, click_count: 2, ..Default::default() });
+    cx.simulate_event(gpui_kit::MouseUpEvent { button: gpui_kit::MouseButton::Left, position, click_count: 2, ..Default::default() });
+    draw(&mut cx, window);
+    let edited = view.read_with(&cx, |v, _| v.ui.cfg_edit.as_ref().map(|e| e.key.clone()));
+    assert_eq!(edited, Some(format!("opt-{list}-{other}")), "a double-click renames it");
+    assert_eq!(shown(&cx), before, "and doesn't switch");
+}
+
 /// ← and → go round in a row of Named positions, Tab and Shift+Tab through all its cells and the empty last row (live
 /// hm1231-asm-narrownp2); a click selects, Enter and typing edit (live hm1231-asm-narrownp).
 #[gpui::test]

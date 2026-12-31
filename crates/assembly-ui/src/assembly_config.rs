@@ -736,9 +736,11 @@ impl AssemblyView {
                     } else {
                         rname.clone().into_any_element()
                     };
-                    let (ia, rka, da, db, vr) = (iid.clone(), rk.clone(), iid.clone(), rk.clone(), view.clone());
+                    let (da, db, vr) = (iid.clone(), rk.clone(), view.clone());
+                    let row_selector = format!("acfg-row {iid} {rk}");
                     let mut row = h_flex()
                         .id(SharedString::from(format!("acfg-row-{iid}-{rk}")))
+                        .debug_selector(move || row_selector)
                         .border_l_1()
                         .border_color(grid)
                         .child(wide.held(
@@ -753,12 +755,7 @@ impl AssemblyView {
                                 .when(active, |d| d.text_color(noshape_ui::role::accent_fill()).child(noshape_ui::row_in_use(3., noshape_ui::role::accent_fill())))
                                 .child(name_el),
                         ))
-                        // Clicking a row makes it the current configuration.
-                        .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
-                            if e.click_count() == 1 {
-                                this.set_active_config(&ia, rka.clone(), window, cx);
-                            }
-                        }))
+                        // A click only selects (live hm1231-asm-cfgclick): the row menu's Switch to and the panel's box switch.
                         // Live workflow 24 (as the Part Studio's, live 1717): Switch to "X" and Delete row (not the current
                         // row), Set as default (not the default), Duplicate row, Move up / down by position.
                         .when(is_list, |d| {
@@ -914,10 +911,6 @@ impl AssemblyView {
             .id(SharedString::from(format!("acfg-{key}")))
             .child(div().min_w_0().truncate().when(!named, |d| d.pl(noshape_ui::spaced(3.))).text_size(noshape_ui::text_step(13.33)).when(named, |d| d.font_weight(weight)).child(text.clone()))
             .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
-                // A click on a name is its row's too: it makes that one the current configuration.
-                if !named {
-                    cx.stop_propagation();
-                }
                 if e.click_count() >= 2 {
                     this.edit_cfg_cell(key.clone(), text.clone(), commit.clone(), window, cx);
                 } else {
