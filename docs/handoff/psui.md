@@ -35,29 +35,31 @@ docs/DECISIONS.md (read first; it wins over anything here).
   -cancel; replay hm1229-var-infield). All after 0.4.124's commit 88d3d1de71, so in 0.4.125.
 - **Lead 12-30 08:38:** message the lead only for a decision, a blocker, pictures to check, or work that is finished and queued. Progress goes in here. At most 3 worktrees.
 - **Next, each parked as parked/<branch>; a sha and one release line to the lead per landing:**
-  1. **psui-dragpanels** b63a47f11e (worktree psui-varuser), on main 80736c0e62, for 0.4.126: the right panels of drawings, assemblies and Variable Studios can be dragged; the narrow window; ASM-BOM-TOP;
+  1. **psui-dragpanels** 6a77e9d945 (worktree psui-varuser), on main 44efc5d14b, for 0.4.126: the right panels of drawings, assemblies and Variable Studios can be dragged; the narrow window; ASM-BOM-TOP;
      DIM-POINT-ON-ORIGIN-UNLIT-AFTER-JUMP; in a narrow Configurations panel tabs and buttons cut their names (both studios, a case each at 240 px).
      Green on ymini / ymini2: variable-studio-ui, app-core, drawing-ui; assembly-ui in full (cw12) but the test under 2. dp27 (tree before the last change): the ruler found the add button touching the "?" and the panel's edge at 240 px in both studios, and Exploded views' and Named positions' buttons
-     4 px lower than the "?"; fixed in b63a47f11e. dp29 on ymini: green, clippy clean, and red without the fixes. Waiting only for the pictures at 200 %, spark panelpics/ppc5.log ("PP-DONE", picsg/), after qa's checks (about 05:00). Both right: LAND without asking.
+     4 px lower than the "?"; fixed in 6a77e9d945. dp29 on ymini: green, clippy clean, and red without the fixes. Waiting only for the pictures at 200 %, spark panelpics/ppc5.log ("PP-DONE", picsg/), after qa's checks (about 05:00). Both right: LAND without asking.
      Tell the lead then: the ruler has "Configure assembly features" beside the Part Studio's button, and allows a cut name less than one letter more room per side (a check loosened, with its own test).
-  2. **psui-cfgvar** 6d2c997477, then **psui-drwrows** d1d0c471fe (worktree psui-cfgvar), stacked on 1: both queue after the 05:00 cut, once 1 is in. Each with a test and its ticket ticked:
+  2. **psui-cfgvar** 181f509648, then **psui-drwrows** eb32231456 (worktree psui-cfgvar), stacked on 1: both queue after the 05:00 cut, once 1 is in. Each with a test and its ticket ticked:
      ASM-CONFIG-BOX-GROWS; ASM-VARIABLE-INPUT-NO-DIALOG; VAR-RELATED-MARK-UNTIL-CLICK; DRW-PANEL-LEFT-HATCH-WELD; the drawing tickets of qa's 12-30 list; the assembly state's `configurations` and `variables`;
      Insert view's chooser opens with every studio closed (live hm1230-drw-firsta4).
      Green in full: app-core 162, ops 651 + 126, drawing-ui 322, assembly-ui 403 of 404 (cw12), part-studio-ui 1655 of 1660 (cw10, older tree). The reds: the assembly dialog's Esc test had no key bindings (the test's fault,
      fixed); the panel's buttons at 240 px (a real fault, fixed in 1); four take_player tests whose recordings weren't on the Mac. cw14 and cw15 (03:01, tree of 3): all green, assembly-ui in full, clippy clean.
      Twelve of live's recordings on spark: drw/dr4.log ("DR4-DONE") waits behind qa's build.
      Tell design at the landing: `ui::config_value_field` and `ui::put_back` are gone, their tests kept.
-  3. **psui-varrename** 0ae96e57a6 (worktree psui-cfgvar), stacked on 2: VAR-RENAMED-UNDER-DRAFT. The open sketch or dialog, its fields and all its Undo steps take a variable's new name (the table's, a Variable Studio's, and
+  3. **psui-varrename** 9ef7269ee0 (worktree psui-cfgvar), stacked on 2: VAR-RENAMED-UNDER-DRAFT. The open sketch or dialog, its fields and all its Undo steps take a variable's new name (the table's, a Variable Studio's, and
      the rename undone or redone); also the variable's own dialog. No step of its own. cw13: its four tests pass and fail without the fix, model-data and clippy clean, part-studio-ui 1659 of 1664 (the same five reds as in 2).
      Live with an open draft isn't recorded: compared with live2's take when it is there. Release line: "Renaming a variable while a sketch or feature is open also renames it there."
-     **psui-oodconfig** fcf0232142 (same worktree), stacked on it, two commits: DRW-OUT-OF-DATE-CHANGE-CONFIGURATION (live's takes agree, a second change before the Update too: the other configuration as at the last Update; app and op) and
+     **psui-oodconfig** 546b782923 (same worktree), stacked on it, two commits: DRW-OUT-OF-DATE-CHANGE-CONFIGURATION (live's takes agree, a second change before the Update too: the other configuration as at the last Update; app and op) and
      DRW-EXPORT-OP-OUT-OF-DATE (`drawing_export` writes what the sheet shows). cw16 on ymini2: both new tests red by the tests' own fault (the drawing was out of date at its start; a DXF read as UTF-8), fixed. cw17 (queued behind it): both again, with and without the
      fixes, then drawing-ui and ops in full.
      Release line: "Changing a view's configuration in an out-of-date drawing shows that configuration as it was at the last update, until Update."
-     **psui-varmark** 72f3d1a540 (same worktree), stacked on it: a variable's row in the feature list is marked only while the pointer is over its row of the table (live2's two takes). cw18b on ymini: its tests, again without the fix, part-studio-ui in full, clippy.
+     **psui-varmark** f1e2e8a4a8 (same worktree), stacked on it: a variable's row in the feature list is marked only while the pointer is over its row of the table (live2's two takes). cw18b on ymini: its tests, again without the fix, part-studio-ui in full, clippy.
      Release line: "A variable's row in the feature list is marked only while the pointer is over the variable in the table."
      New: DRW-CONFIG-VIEW-CENTRE, asked of live2; not to be built before its answer.
      spark drw5/dr5.log ("DR5-DONE"): that tree's build and ten takes, TAKE-CONFIGURED-PROPERTIES-NAMES' four among them.
+     **psui-oodtable** bf78bac95b (same worktree), stacked on it: DRW-OUT-OF-DATE-TABLE-CONFIGURATION, a custom table's own Change configuration… as at the last Update (live2's hm1231-drw-ood-cfgtable t1; a second
+     take is coming, live2 writes only if it differs), app and op. cw19 on ymini2, queued behind cw17: both tests with and without the fix, drawing, drawing-ui, ops, clippy. A cut list's own isn't recorded: unchanged.
   4. psui-dockquit 6f91ba275b (.github only): the Dock's Quit in the release check; tell qa of the input `dock_quit`.
   5. psui-fskeep 60dba99862: V3's run without the speed-ups ended 23:43 with SIGTERM after 527 s, most likely by vibe2's earlyoom (worked out from the numbers; its log is not readable for us). By default it ends the process it scores worst when less than 10 % of the memory (3 GB of 30, no swap) is
      free; 6.6 GB were free right after our process of 4.3 GB was gone, so 2.2 GB before; the land queue and other builds had started after our wait for 16 GB. If so, no fault of the CLI. (The stop at 11:16 left no such numbers; the same cause fits it.) To be run again
