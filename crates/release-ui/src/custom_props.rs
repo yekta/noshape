@@ -38,6 +38,11 @@ impl CustomPropsView {
         Self { list: custom_properties(), form: None }
     }
 
+    #[cfg(test)]
+    pub(crate) fn form_applies(&self) -> &[CustomTarget] {
+        self.form.as_ref().map_or(&[], |f| &f.applies)
+    }
+
     fn open_form(&mut self, row: Option<usize>, window: &mut Window, cx: &mut Context<Self>) {
         let p = row.and_then(|r| self.list.get(r)).cloned().unwrap_or_default();
         let input = |v: String, ph: &'static str, window: &mut Window, cx: &mut Context<Self>| cx.new(|cx| InputState::new(window, cx).placeholder(ph).default_value(v));
@@ -108,23 +113,26 @@ impl CustomPropsView {
 
     fn render_form(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let f = self.form.as_ref()?;
-        let row = |label: &'static str, field: AnyElement| h_flex().gap(noshape_ui::after_name(10.)).child(div().w(noshape_ui::length::setting()).text_size(noshape_ui::text_step(14.)).child(label)).child(div().w(px(noshape_ui::t().release.property)).child(field));
+        let named = |name: Div, field: AnyElement| h_flex().gap(noshape_ui::after_name(10.)).child(name.w(noshape_ui::length::setting()).text_size(noshape_ui::text_step(14.))).child(div().w(px(noshape_ui::t().release.property)).child(field));
+        let row = |label: &'static str, field: AnyElement| named(div().child(label), field);
         let field = |st: &Entity<InputState>| noshape_ui::page_input(Input::new(st).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(14.)), false).into_any_element();
         let kinds: Vec<String> = KINDS.iter().map(|s| s.to_string()).collect();
         let states: Vec<String> = CustomState::ALL.iter().map(|s| s.label().to_string()).collect();
         let state_at = CustomState::ALL.iter().position(|s| *s == f.state).unwrap_or(1);
         let view = cx.entity();
         let (v1, v2) = (view.clone(), view.clone());
-        let applies = h_flex().joined().gap(noshape_ui::room(14.)).children(CustomTarget::ALL.iter().map(|&t| {
+        let below = noshape_ui::switches();
+        let targets = if below { noshape_ui::switch_list(px(0.)) } else { h_flex().joined().gap(noshape_ui::room(14.)) };
+        let applies = targets.children(CustomTarget::ALL.iter().map(|&t| {
             let on = f.applies.contains(&t);
-            h_flex()
+            let line = h_flex()
                 .id(SharedString::from(format!("cp-applies-{}", t.label())))
+                .map(|d| crate::ui_script::mark(d, || format!("checkbox:{}", t.label())))
+                .debug_selector(move || format!("cp-applies-{}", t.label()))
                 .gap(noshape_ui::check_gap(6.))
                 .cursor_pointer()
                 .text_size(noshape_ui::text_step(14.))
                 .map(noshape_ui::page_check)
-                .child(crate::preferences_window::PreferencesView::checkbox_box(on))
-                .child(t.label())
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     if let Some(f) = &mut this.form {
                         if let Some(i) = f.applies.iter().position(|x| *x == t) {
@@ -134,7 +142,8 @@ impl CustomPropsView {
                         }
                     }
                     cx.notify();
-                }))
+                }));
+            noshape_ui::page_setting(line, noshape_ui::page_switch(crate::preferences_window::PreferencesView::checkbox_box(on), on), t.label())
         }));
         Some(
             v_flex()
@@ -162,7 +171,10 @@ impl CustomPropsView {
                     .into_any_element(),
                 ))
                 .when(f.kind == 5, |e| e.child(row("Values", field(&f.options))))
-                .child(row("Applies to", applies.into_any_element()))
+                .child({
+                    let name = div().child("Applies to").when(below, |d| d.flex().items_center().h(noshape_ui::switch_row_height()));
+                    named(name, applies.into_any_element()).when(below, |d| d.items_start())
+                })
                 .child(row(
                     "State",
                     crate::os_ui::select_field("cp-state", states, state_at, move |i, _, cx| {
@@ -196,6 +208,8 @@ impl CustomPropsView {
 fn button(id: &'static str, label: &'static str, primary: bool) -> Stateful<Div> {
     div()
         .id(id)
+        .debug_selector(move || id.into())
+        .map(|d| crate::ui_script::mark(d, || format!("tool:{label}")))
         .px(noshape_ui::room(12.))
         .py(noshape_ui::room(6.))
         .rounded(noshape_ui::corner(4.))
