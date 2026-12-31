@@ -431,6 +431,16 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   Made-up body with the same fault: disc Ø 7 x 4; hexagon socket 3 mm across flats, corner on x, cut through, then filled again under a cone (0, 1)–(1.7321, 2); countersink cone
   (0, 3)–(1.7321, 4): 135.2080 mm³, 16 faces. A wall at 1 mm: 0.4.124 135.388, 35 faces, the same four stubs; core-second 135.381, 29 faces: the two at z 2.488 stay, so still wrong.
   Live refuses the wall at 0.2, 0.5 and 1 mm (12-31), so it stays P2. Right: no flat stub, the rounds end on the cones, or the refusal.
+  What live refuses there (hm1231-sockpairs, 0.2 mm): an upright with the countersink's edge, alone or with the other upright. It builds
+  upright + floor edge 135.2164 (17 faces), countersink edge + floor edge 135.2083 (18), both uprights 135.2166 (16), both + floor edge 135.2206 (17).
+  Likely reason: the countersink's rim runs exactly through the socket's corners, so five edges meet there; with a wider countersink live
+  refuses nothing (next ticket). Idea for the quicker refusal, untried: such a corner with an upright and the countersink's edge picked.
+- [ ] P1 **FILLET-SOCKET-WALL-WIDE-COUNTERSINK (core)** (side: ours, not new: 0.4.125 has it; core + live2 12-31; for 0.4.127) The made-up
+  socket of FILLET-SOCKET-WALL-ROUND with a wider countersink, cone (0, 2.7)–(2.2517, 4): 133.7856 mm³, 11 faces, 21 edges, 13 vertices.
+  One wall of the socket picked for a Fillet: Ok, but not live's body: 0.2 mm 133.7929 and 1 mm 133.9715 mm³, 17 faces. Live (hm1231-sockwide):
+  0.2 mm 133.7918, 1 mm 133.8552, 17 faces, 37 edges, 23 vertices each; at 0.2 mm the countersink's edge alone 133.7816 (12 faces),
+  upright + that edge 133.7847 (14), upright + floor edge 133.7934 (13).
+  Idea, untried: round the uprights and the countersink's edge in the order a drafted pocket's wall takes (`leaning_corners`).
 - [ ] P1 **FILLET-POCKET-WALL-FLAT-STRIPS (core)** (side: ours, not new: the published 0.4.125 has it; core 12-31; for
   0.4.127) One wall face of a pocket with corners wider than 90° picked for a Fillet (a regular pocket of 5, 6 or 8 sides, 20 mm across
   its flats, 6 mm deep, flat floor; 0.5, 1 and 2 mm, propagation off): Ok, but the round along the wall's foot ends square,
