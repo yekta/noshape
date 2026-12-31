@@ -1067,3 +1067,88 @@ fn an_upright_no_size_places_stays_when_the_outlines_other_sizes_change() {
         assert!(report.is_solved() && at.iter().zip(want).all(|(a, b)| a.distance(b) < 1e-3), "apart {apart}: {at:?}");
     }
 }
+
+/// A snap's section on two fixed points, its hook (`lip` and `barb`, a rounded corner between them) free to grow. Returns
+/// the sketch, its points and the four dimensions: the web's rounding, the overhang, the lead-in's angle, the hook's rounding.
+/// Its curves are drawn from the `first` on.
+fn snap_section(first: usize) -> (Sketch, Vec<EntityId>, [ConstraintId; 4]) {
+    let mut sk = Sketch::new();
+    let at = [
+        (13.641785506, 0.0),
+        (11.141785506, 0.0),
+        (13.641785506, -2.181336959),
+        (11.921210805, -2.376641302),
+        (14.970319028, -1.992656601),
+        (15.141785506, -2.330141429),
+        (11.995442273, -5.56384522),
+        (11.844706526, -5.199813416),
+        (12.850467164, -2.888863426),
+        (12.724517324, -2.617475903),
+        (14.998441136, -2.190669598),
+        (12.667082176, -2.809051485),
+        (15.550297074, -1.910287233),
+        (12.940409663, -2.682201315),
+    ];
+    let p: Vec<EntityId> = at.iter().map(|&(x, y)| sk.add_point(v(x, y) * 1e-3)).collect();
+    let [seam, gap, root, inner, web_end, web_start, tip, lip, hook_start, hook_end, web_mid, hook_mid, web_corner, hook_corner] = p[..] else { unreachable!() };
+    let ends = [(root, inner), (root, web_end), (web_start, tip), (tip, lip), (lip, hook_start), (hook_end, inner), (root, seam), (gap, inner), (web_start, web_end), (hook_start, hook_end)];
+    let mut curves = [seam; 10];
+    for i in (0..ends.len()).map(|i| (i + first) % ends.len()) {
+        let (a, b) = ends[i];
+        curves[i] = match i {
+            8 => sk.add_arc_between(web_mid, a, b).unwrap(),
+            9 => sk.add_arc_between(hook_mid, a, b).unwrap(),
+            _ => sk.add_line_between(a, b).unwrap(),
+        };
+    }
+    let [base, web, lead, _, barb, under, stem, _, web_arc, hook_arc] = curves;
+    for kind in [
+        ConstraintKind::Fix { entity: seam },
+        ConstraintKind::Fix { entity: gap },
+        ConstraintKind::Vertical { a: stem, b: None },
+        ConstraintKind::Tangent { a: web_arc, b: lead },
+        ConstraintKind::Tangent { a: web, b: web_arc },
+        ConstraintKind::Tangent { a: hook_arc, b: barb },
+        ConstraintKind::Tangent { a: under, b: hook_arc },
+        ConstraintKind::Coincident { a: web_corner, b: lead },
+        ConstraintKind::Coincident { a: web_corner, b: web },
+        ConstraintKind::Coincident { a: hook_corner, b: under },
+        ConstraintKind::Coincident { a: hook_corner, b: barb },
+    ] {
+        sk.add_constraint(kind).unwrap();
+    }
+    let dims = [
+        ConstraintKind::Radius { curve: web_arc, value: 0.2e-3 },
+        ConstraintKind::HorizontalDistance { a: web_start, b: root, value: 1.5e-3 },
+        ConstraintKind::Angle { a: base, b: lead, value: 39.308500738327666f64.to_radians() },
+        ConstraintKind::Radius { curve: hook_arc, value: 0.2e-3 },
+    ]
+    .map(|kind| sk.add_constraint(kind).unwrap());
+    assert!(sk.solve().is_solved());
+    (sk, p, dims)
+}
+
+/// qa's snap-v2 (SKETCH-VARIABLE-CHANGE-FOLDS-FREE-PART): the hook went 102 mm, or 4 mm over to its other side; typed one by
+/// one it stays there. The hook is 2.8 mm long.
+#[test]
+fn values_changed_together_neither_throw_nor_fold_a_free_part() {
+    let sets: [&[usize]; 7] = [&[0], &[1], &[2], &[0, 1], &[0, 2], &[1, 2], &[0, 1, 2]];
+    for first in 0..10 {
+        let (start, p, [_, overhang, angle, rounding]) = snap_section(first);
+        let values = [(overhang, 1.8e-3), (angle, 43.2394f64.to_radians()), (rounding, 0.35e-3)];
+        for set in sets {
+            for opts in [SolveOptions::default(), SolveOptions { constructive: true, ..Default::default() }] {
+                let mut sk = start.clone();
+                for i in set {
+                    sk.set_dimension_value(values[*i].0, values[*i].1).unwrap();
+                }
+                let rep = sk.solve_with(&opts);
+                let moved = p.iter().map(|q| sk.point(*q).unwrap().distance(start.point(*q).unwrap())).fold(0.0, f64::max);
+                let along = |s: &Sketch, (a, b): (EntityId, EntityId)| s.point(b).unwrap() - s.point(a).unwrap();
+                let lines = start.entities().filter(|e| e.kind() == EntityKind::Line).filter_map(|e| start.endpoints(e.id));
+                let turned = lines.filter(|l| along(&sk, *l).dot(along(&start, *l)) < 0.0).count();
+                assert!(rep.is_solved() && moved < 2.0e-3 && turned == 0, "from curve {first}, values {set:?}, constructive {}: {:?}, moved {:.3} mm, {turned} lines turned", opts.constructive, rep.status, moved * 1e3);
+            }
+        }
+    }
+}
