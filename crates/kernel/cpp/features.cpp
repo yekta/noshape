@@ -16379,6 +16379,9 @@ static void stop_past_budget()
   fail_op("over the CPU budget");
 }
 
+// The most points op_offset_solid marches along one face's edges.
+static constexpr uint32_t OFFSET_FACE_BUDGET = 20000;
+
 static OpOut op_offset_faces_unbudgeted(const OcShape& s, const OcShapeList& faces, rust::Slice<const double> offsets)
 {
   require_non_null(s.shape, "shape");
@@ -16415,6 +16418,23 @@ static OpOut op_offset_faces_unbudgeted(const OcShape& s, const OcShapeList& fac
     offs.push_back(offsets.size() == 1 ? offsets[0] : offsets[i]);
   if (offset_by_slabs(s.shape, faces.items, offs, prism, ph))
     return make_result(args, prism, ph.get());
+  // The faces' exact offsets, where the solid keeps its topology (the same records as OCCT's offset below: every face,
+  // edge and vertex generated). NOSHAPE_OFFSET_OCCT: OCCT's, to compare.
+  if (std::getenv("NOSHAPE_OFFSET_OCCT") == nullptr)
+    try
+    {
+      OpOut o = op_offset_solid(s, faces, offsets, OFFSET_FACE_BUDGET);
+      for (HistRec& r : o.history)
+        if (r.relation == REL_MODIFIED || r.relation == REL_KEPT)
+          r.relation = REL_GENERATED;
+      return o;
+    }
+    catch (const std::runtime_error&)
+    {
+    }
+    catch (const Standard_Failure&)
+    {
+    }
   mo.MakeOffsetShape();
   if (!mo.IsDone())
     fail_op("offset face failed (error " + std::to_string((int)mo.Error()) + ")");

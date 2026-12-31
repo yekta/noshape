@@ -245,7 +245,7 @@ fn a_face_move_past_its_budget_fails_and_the_next_one_builds() {
     let tweak = |s: &Shape, top: &[Shape]| tweak_faces(s, top, &up);
     let offset = |s: &Shape, top: &[Shape]| offset_faces(s, top, 2.0 * MM);
     type Way<'a> = &'a dyn Fn(&Shape, &[Shape]) -> Result<OpResult>;
-    let ways: [(&str, usize, Way); 2] = [("tweak", 40, &tweak), ("offset", 12, &offset)];
+    let ways: [(&str, usize, Way); 2] = [("tweak", 40, &tweak), ("offset", 40, &offset)];
     for (name, holes, moved) in ways {
         let (plate, top, want) = holed_plate(holes);
         let late = with_blend_budget(1e-9, || moved(&plate, &top)).err();
@@ -294,4 +294,56 @@ fn a_boss_end_moved_off_the_corners_of_four_faces() {
     let Ok(r) = tweak_faces(&s, &end, &Transform::Matrix(glam::DMat4::from_translation(mm(0.0, 0.0, -5.0)))) else { return };
     let want = vol_mm3(&boss(-5.0));
     assert!((vol_mm3(&r.shape) / want - 1.0).abs() < 1e-6, "{} mm3, not {want}", vol_mm3(&r.shape));
+}
+
+/// The input faces kept as they are (the same shapes) in `r`.
+fn faces_kept(r: &OpResult, input: &Shape) -> usize {
+    let out = r.shape.faces();
+    input.faces().iter().filter(|f| out.iter().any(|o| o.is_same(f))).count()
+}
+
+/// Two bosses on a block, one's top moved up: the other boss, the block's bottom and its sides stay the same shapes.
+#[test]
+fn faces_away_from_the_moved_one_stay_the_same_shapes() {
+    let block = make_box_corners(mm(0.0, 0.0, 0.0), mm(40.0, 20.0, 10.0)).unwrap();
+    let boss = |x: f64| make_cylinder(&Plane::from_normal(mm(x, 10.0, 10.0), DVec3::Z), 4.0 * MM, 5.0 * MM, std::f64::consts::TAU).unwrap();
+    let body = fuse(&fuse(&block, &boss(10.0)).unwrap().shape, &boss(30.0)).unwrap().shape;
+    let was = vol_mm3(&body);
+    let top = face_at(&body, |c| c.z > 14.9 && c.x < 20.0);
+    let r = offset_solid(&body, &[top], &[2.0 * MM], 0).unwrap_or_else(|e| panic!("{e}: {}", last_offset_report()));
+    assert!(r.shape.is_valid());
+    assert_eq!(faces_kept(&r, &body), body.faces().len() - 2);
+    assert!((vol_mm3(&r.shape) - was - 32.0 * std::f64::consts::PI).abs() < 1e-6, "{} mm3", vol_mm3(&r.shape));
+    assert!(body.is_valid() && (vol_mm3(&body) - was).abs() < 1e-9, "the input stays as it was");
+}
+
+/// A hollow box's top moved up: the hollow stays, in a shell of its own.
+#[test]
+fn a_hollow_parts_outer_face_moved() {
+    let outer = make_box_corners(mm(0.0, 0.0, 0.0), mm(40.0, 20.0, 10.0)).unwrap();
+    let hollow = make_box_corners(mm(5.0, 5.0, 3.0), mm(35.0, 15.0, 7.0)).unwrap();
+    let body = cut(&outer, &hollow).unwrap().shape;
+    let top = face_at(&body, |c| c.z > 9.9);
+    let r = offset_solid(&body, &[top], &[2.0 * MM], 0).unwrap_or_else(|e| panic!("{e}: {}", last_offset_report()));
+    assert!(r.shape.is_valid());
+    assert_eq!((r.shape.count(ShapeType::Shell), faces_kept(&r, &body)), (2, 7));
+    assert!((vol_mm3(&r.shape) - (40.0 * 20.0 * 12.0 - 30.0 * 10.0 * 4.0)).abs() < 1e-6, "{} mm3", vol_mm3(&r.shape));
+}
+
+/// A face's offset records every face, edge and vertex as generated, the ones left alone too, whichever way made it: a
+/// moved face's names don't depend on it.
+#[test]
+fn a_moved_faces_records_are_all_generated() {
+    let block = make_box_corners(mm(-20.0, -20.0, 0.0), mm(20.0, 20.0, 10.0)).unwrap();
+    let cone = make_cone(&Plane::from_normal(mm(0.0, 0.0, 10.0), DVec3::Z), 8.0 * MM, 5.0 * MM, 10.0 * MM, std::f64::consts::TAU).unwrap();
+    let body = fuse(&block, &cone).unwrap().shape;
+    let side = face_at(&body, |c| c.z > 10.1 && c.z < 19.9);
+    let r = offset_faces(&body, &[side], 0.5 * MM).unwrap();
+    assert!(r.shape.is_valid());
+    for kind in [ShapeType::Face, ShapeType::Edge, ShapeType::Vertex] {
+        for i in 0..body.count(kind) as u32 {
+            assert_eq!(r.history.generated(0, kind, i).len(), 1, "{kind:?} {i}");
+            assert!(r.history.modified(0, kind, i).is_empty(), "{kind:?} {i}");
+        }
+    }
 }

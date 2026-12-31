@@ -314,10 +314,34 @@ struct NewEdge
   std::map<int, occ::handle<Geom2d_Curve>>      pc;      // its curve on a face's new surface, by face, where known
   std::map<int, std::pair<occ::handle<Geom2d_Curve>, occ::handle<Geom2d_Curve>>> seam_pc; // a seam's two
   double                                        s0 = 0, s1 = 0;
+  double                                        tol  = 0;
+  bool                                          kept = false; // the solid's own edge
 };
 
+// An edge remade at a kept vertex reached a tolerance over the vertex's own (the input's, never changed).
+struct KeptTooTight
+{
+};
+
+// The largest distance of edge `e`'s curves' points at parameter `s` from `p`.
+double off_vertex(const TopoDS_Edge& e, double s, const gp_Pnt& p, const std::vector<TopoDS_Face>& on)
+{
+  double                        a, b, d = 0;
+  const occ::handle<Geom_Curve> c = BRep_Tool::Curve(e, a, b);
+  if (!c.IsNull())
+    d = c->Value(s).Distance(p);
+  for (const TopoDS_Face& f : on)
+    if (const occ::handle<Geom2d_Curve> pc = curve_on(e, f, a, b); !pc.IsNull())
+    {
+      const gp_Pnt2d w = pc->Value(s);
+      d                = std::max(d, BRep_Tool::Surface(f)->Value(w.X(), w.Y()).Distance(p));
+    }
+  return d;
+}
+
+// The solid's faces, edges and vertices no moved face touches are kept as they are (`keep`; not beside removed faces).
 TopoDS_Shape offset_solid_impl(const TopoDS_Shape& solid, const std::vector<TopoDS_Shape>& moved, const std::vector<double>& dist,
-                               int face_budget, HHist& hist, std::ostringstream& report)
+                               int face_budget, bool keep, HHist& hist, std::ostringstream& report)
 {
   TopoDS_Shape so;
   int          nso = 0;
@@ -325,8 +349,11 @@ TopoDS_Shape offset_solid_impl(const TopoDS_Shape& solid, const std::vector<Topo
     so = x.Current();
   if (nso != 1)
     failed("not one solid");
-  ShapeIMap faces, edges, verts;
+  ShapeIMap faces, edges, verts, whole;
   TopExp::MapShapes(so, TopAbs_FACE, faces);
+  TopExp::MapShapes(solid, TopAbs_FACE, whole);
+  if (whole.Extent() != faces.Extent())
+    failed("faces beside the solid");
   TopExp::MapShapes(so, TopAbs_EDGE, edges);
   TopExp::MapShapes(so, TopAbs_VERTEX, verts);
   const int           nf = faces.Extent(), ne = edges.Extent(), nv = verts.Extent();
@@ -350,6 +377,7 @@ TopoDS_Shape offset_solid_impl(const TopoDS_Shape& solid, const std::vector<Topo
     D[(size_t)i] = d;
     dmax         = std::max(dmax, std::abs(d));
   }
+  keep = keep && !any_removed;
   Bnd_Box bb;
   BRepBndLib::Add(so, bb, false);
   const double size = std::sqrt(bb.SquareExtent());
@@ -398,6 +426,7 @@ TopoDS_Shape offset_solid_impl(const TopoDS_Shape& solid, const std::vector<Topo
   lap("surfaces");
   // The vertices' new places: on all their faces' offsets.
   std::vector<gp_XYZ> pts((size_t)nv + 1);
+  std::vector<char>   vkept((size_t)nv + 1);
   for (int i = 1; i <= nv; ++i)
   {
     if (noshape_should_break() != 0)
@@ -413,6 +442,7 @@ TopoDS_Shape offset_solid_impl(const TopoDS_Shape& solid, const std::vector<Topo
     }
     gp_XYZ x = V;
     pts[(size_t)i] = x;
+    vkept[(size_t)i] = keep && !any;
     if (!any)
       continue;
     // (A free-form face's feet from the vertex's own place on it: a helical flank has a sheet a turn away.)
@@ -583,7 +613,7 @@ TopoDS_Shape offset_solid_impl(const TopoDS_Shape& solid, const std::vector<Topo
       gone_edge[(size_t)k] = 1;
     const int to = *vs.begin();
     for (const int v : vs)
-      vmap[(size_t)v] = to;
+      vmap[(size_t)v] = to, vkept[(size_t)v] = 0;
     pts[(size_t)to] = x;
     report << face_name(i) << " vanishes\n";
   }
@@ -599,11 +629,18 @@ TopoDS_Shape offset_solid_impl(const TopoDS_Shape& solid, const std::vector<Topo
   BRep_Builder               bld;
   std::vector<TopoDS_Vertex> vx((size_t)nv + 1);
   for (int i = 1; i <= nv; ++i)
-    if (vmap[(size_t)i] == i)
+    if (vkept[(size_t)i])
+      vx[(size_t)i] = TopoDS::Vertex(verts(i).Oriented(TopAbs_FORWARD));
+    else if (vmap[(size_t)i] == i)
       bld.MakeVertex(vx[(size_t)i], gp_Pnt(pts[(size_t)i]), 1e3 * tol);
   for (int i = 1; i <= nv; ++i)
     vx[(size_t)i] = vx[(size_t)vmap[(size_t)i]];
   lap("collapses");
+  // The surface a face's new self lies on: a face that stays keeps its own (its kept edges' curves are on it).
+  auto stays      = [&](int i) { return keep && D[(size_t)i] == 0 && !(sf[(size_t)i].general && corners_moved[(size_t)i]); };
+  auto surface_at = [&](int i, TopLoc_Location& l) {
+    return stays(i) ? BRep_Tool::Surface(TopoDS::Face(faces(i)), l) : new_surface(i);
+  };
   // The edges' offsets.
   std::vector<NewEdge> ex((size_t)ne + 1);
   std::vector<int>     work((size_t)nf + 1, 0);
@@ -623,6 +660,18 @@ TopoDS_Shape offset_solid_impl(const TopoDS_Shape& solid, const std::vector<Topo
     NewEdge&             n  = ex[(size_t)i];
     const auto&          fi = efi[(size_t)i];
     const std::string    en = "edge " + std::to_string(i);
+    const bool           ka = vkept[(size_t)ia] != 0, kb = vkept[(size_t)ib] != 0;
+    if (ka && kb && std::all_of(fi.begin(), fi.end(), stays))
+    {
+      n.e    = e;
+      n.kept = true;
+      BRep_Tool::Range(e, n.s0, n.s1);
+      continue;
+    }
+    // (A kept end's own tolerance: its edges may end that far off it.)
+    const double off_a = ka ? std::max(1e3 * tol, BRep_Tool::Tolerance(A)) : 1e3 * tol;
+    const double off_b = kb ? std::max(1e3 * tol, BRep_Tool::Tolerance(B)) : 1e3 * tol;
+    n.tol              = std::min(ka ? BRep_Tool::Tolerance(A) : 1e3 * tol, kb ? BRep_Tool::Tolerance(B) : 1e3 * tol);
     if (degen[(size_t)i])
     {
       bld.MakeEdge(n.e);
@@ -658,7 +707,7 @@ TopoDS_Shape offset_solid_impl(const TopoDS_Shape& solid, const std::vector<Topo
         failed(en + ": a seam without its curves");
       const occ::handle<Geom_Surface> g = new_surface(a);
       double                          s0 = p0, s1 = p1;
-      auto                            on = [&](const gp_Pnt& P, double& s) {
+      auto                            on = [&](const gp_Pnt& P, double& s, double off) {
         for (int it = 0; it < 60; ++it)
         {
           const double h  = 1e-7 * std::max(1.0, std::abs(p1 - p0));
@@ -673,14 +722,16 @@ TopoDS_Shape offset_solid_impl(const TopoDS_Shape& solid, const std::vector<Topo
           const double ds = w.Dot(T) / T.SquareMagnitude();
           s += ds;
           if (std::abs(ds) <= 1e-13 * std::max(1.0, std::abs(s)))
-            return pt(s).Distance(P) <= 1e3 * tol;
+            return pt(s).Distance(P) <= off;
         }
         return false;
       };
-      if (!on(pA, s0) || !on(pB, s1) || !(s1 > s0))
+      if (!on(pA, s0, off_a) || !on(pB, s1, off_b) || !(s1 > s0))
         failed(en + ": a seam's ends off its line");
+      TopLoc_Location                 at;
+      const occ::handle<Geom_Surface> own = surface_at(a, at);
       bld.MakeEdge(n.e);
-      bld.UpdateEdge(n.e, occ::down_cast<Geom2d_Curve>(c1f->Copy()), occ::down_cast<Geom2d_Curve>(c2r->Copy()), g, TopLoc_Location(), 1e3 * tol);
+      bld.UpdateEdge(n.e, occ::down_cast<Geom2d_Curve>(c1f->Copy()), occ::down_cast<Geom2d_Curve>(c2r->Copy()), own, at, n.tol);
       bld.Range(n.e, s0, s1);
       bld.Add(n.e, A.Oriented(TopAbs_FORWARD));
       bld.Add(n.e, B.Oriented(TopAbs_REVERSED));
@@ -701,7 +752,7 @@ TopoDS_Shape offset_solid_impl(const TopoDS_Shape& solid, const std::vector<Topo
       r0 = qa.LowerDistanceParameter(), r1 = qb.LowerDistanceParameter();
       if (!param_on(cand, pA, r0) || !param_on(cand, pB, r1))
         return false;
-      if (cand->Value(r0).Distance(pA) > 1e3 * tol || cand->Value(r1).Distance(pB) > 1e3 * tol)
+      if (cand->Value(r0).Distance(pA) > off_a || cand->Value(r1).Distance(pB) > off_b)
         return false;
       if (cand->IsPeriodic())
       {
@@ -910,7 +961,7 @@ TopoDS_Shape offset_solid_impl(const TopoDS_Shape& solid, const std::vector<Topo
     c->D1(s0, P, T);
     if (!(s1 > s0) || T.Dot(t0) <= 0)
       failed(en + ": its offset turns round (faces " + std::to_string(a) + ", " + std::to_string(b) + ", " + std::to_string(pA.Distance(pB) * 1e3) + " mm long, was " + std::to_string(BRep_Tool::Pnt(va).Distance(BRep_Tool::Pnt(vb)) * 1e3) + ")");
-    bld.MakeEdge(n.e, c, 1e3 * tol);
+    bld.MakeEdge(n.e, c, n.tol);
     bld.Range(n.e, s0, s1);
     bld.Add(n.e, A.Oriented(TopAbs_FORWARD));
     bld.Add(n.e, B.Oriented(TopAbs_REVERSED));
@@ -918,8 +969,16 @@ TopoDS_Shape offset_solid_impl(const TopoDS_Shape& solid, const std::vector<Topo
   }
   lap("edges");
   // The faces: each one's loops of new edges on its new surface.
-  TopoDS_Shell shell;
-  bld.MakeShell(shell);
+  // (A hollow part's shells each their own; with faces removed one open shell.)
+  std::vector<TopoDS_Shell> shells;
+  std::vector<size_t>       shell_of((size_t)nf + 1);
+  for (TopExp_Explorer x(so, TopAbs_SHELL); x.More(); x.Next())
+  {
+    if (shells.empty() || !any_removed)
+      bld.MakeShell(shells.emplace_back());
+    for (TopExp_Explorer y(x.Current(), TopAbs_FACE); y.More(); y.Next())
+      shell_of[(size_t)faces.FindIndex(y.Current())] = shells.size() - 1;
+  }
   hist = new BRepTools_History();
   std::vector<TopoDS_Face> nfs((size_t)nf + 1);
   for (int i = 1; i <= nf; ++i)
@@ -930,10 +989,24 @@ TopoDS_Shape offset_solid_impl(const TopoDS_Shape& solid, const std::vector<Topo
       hist->Remove(f);
       continue;
     }
-    const TopoDS_Face               ff = TopoDS::Face(f.Oriented(TopAbs_FORWARD));
-    const occ::handle<Geom_Surface> g = new_surface(i);
+    const TopoDS_Face ff = TopoDS::Face(f.Oriented(TopAbs_FORWARD));
+    bool              all_kept = stays(i), some_kept = false;
+    for (TopExp_Explorer x(ff, TopAbs_EDGE); x.More(); x.Next())
+    {
+      const int k = edges.FindIndex(x.Current());
+      all_kept    = all_kept && !gone_edge[(size_t)k] && ex[(size_t)k].kept;
+      some_kept   = some_kept || ex[(size_t)k].kept;
+    }
+    if (all_kept)
+    {
+      nfs[(size_t)i] = f;
+      bld.Add(shells[shell_of[(size_t)i]], f);
+      continue;
+    }
+    TopLoc_Location                 at;
+    const occ::handle<Geom_Surface> g = surface_at(i, at);
     TopoDS_Face                     of;
-    bld.MakeFace(of, g, 1e3 * tol);
+    bld.MakeFace(of, g, at, some_kept ? BRep_Tool::Tolerance(f) : 1e3 * tol);
     for (TopoDS_Iterator w(ff, false); w.More(); w.Next())
     {
       TopoDS_Wire nw;
@@ -950,18 +1023,36 @@ TopoDS_Shape offset_solid_impl(const TopoDS_Shape& solid, const std::vector<Topo
       if (gone_edge[(size_t)k] || !done.insert(k).second)
         continue;
       NewEdge& n = ex[(size_t)k];
+      if (n.kept)
+        continue; // (its curve is on this surface)
       if (const auto sp = n.seam_pc.find(i); sp != n.seam_pc.end())
         continue; // (made on this surface)
       if (const auto pc = n.pc.find(i); pc != n.pc.end())
       {
-        bld.UpdateEdge(n.e, pc->second, of, 1e3 * tol);
+        // (Two faces of one surface: both their curves are the edge's there, the forward side's first.)
+        const auto&               fi = efi[(size_t)k];
+        const int                 j  = fi.size() == 2 ? (fi[0] == i ? fi[1] : fi[0]) : i;
+        TopLoc_Location           lj;
+        const auto                pj = n.pc.find(j);
+        occ::handle<Geom2d_Curve> c1 = pc->second, c2 = c1;
+        if (j != i && pj != n.pc.end() && surface_at(j, lj) == g && lj == at)
+          c2 = pj->second;
+        const double m = 0.5 * (n.s0 + n.s1);
+        if (c2 != c1 && c1->Value(m).Distance(c2->Value(m)) > 1e-9)
+        {
+          if (x.Current().Orientation() == TopAbs_REVERSED)
+            std::swap(c1, c2);
+          bld.UpdateEdge(n.e, c1, c2, g, at, n.tol);
+        }
+        else
+          bld.UpdateEdge(n.e, pc->second, of, n.tol);
         bld.Range(n.e, of, n.s0, n.s1);
         continue;
       }
       if (sf[(size_t)i].kind != GeomAbs_Plane)
       {
         ShapeFix_Edge fe;
-        fe.FixAddPCurve(n.e, of, false, 1e3 * tol);
+        fe.FixAddPCurve(n.e, of, false, n.tol);
         double                    q0, q1;
         occ::handle<Geom2d_Curve> pc = BRep_Tool::CurveOnSurface(n.e, of, q0, q1);
         if (pc.IsNull())
@@ -986,29 +1077,80 @@ TopoDS_Shape offset_solid_impl(const TopoDS_Shape& solid, const std::vector<Topo
       }
     }
     nfs[(size_t)i] = TopoDS::Face(of.Oriented(f.Orientation()));
-    bld.Add(shell, nfs[(size_t)i]);
+    bld.Add(shells[shell_of[(size_t)i]], nfs[(size_t)i]);
     hist->AddModified(f, nfs[(size_t)i]);
   }
   for (int i = 1; i <= ne; ++i)
     if (gone_edge[(size_t)i])
       hist->Remove(edges(i));
-    else
+    else if (!ex[(size_t)i].kept)
       hist->AddModified(edges(i), ex[(size_t)i].e);
   for (int i = 1; i <= nv; ++i)
-    hist->AddModified(verts(i), vx[(size_t)i]);
+    if (!vkept[(size_t)i])
+      hist->AddModified(verts(i), vx[(size_t)i]);
   // (With faces removed: the open shell of the others.)
-  TopoDS_Shape out = shell;
+  TopoDS_Shape out = shells.front();
   if (!any_removed)
   {
     TopoDS_Solid solid_out;
     bld.MakeSolid(solid_out);
-    bld.Add(solid_out, shell);
+    for (const TopoDS_Shell& shell : shells)
+      bld.Add(solid_out, shell);
     out = solid_out;
   }
   lap("faces");
-  BRepLib::SameParameter(out, 1e3 * tol, true);
+  if (std::none_of(ex.begin(), ex.end(), [](const NewEdge& n) { return n.kept; }) && std::none_of(vkept.begin(), vkept.end(), [](char c) { return c != 0; }))
+    BRepLib::SameParameter(out, 1e3 * tol, true);
+  else
+    // (Only what was remade: the kept faces, edges and vertices are the input's too.)
+    for (int k = 1; k <= ne; ++k)
+    {
+      NewEdge& n = ex[(size_t)k];
+      if (gone_edge[(size_t)k] || n.kept)
+        continue;
+      std::vector<TopoDS_Face> on;
+      double                   t = 0;
+      for (const int f : efi[(size_t)k])
+        if (!gone_face[(size_t)f])
+        {
+          on.push_back(nfs[(size_t)f]);
+          t = std::max(t, BRep_Tool::Tolerance(nfs[(size_t)f]));
+        }
+      if (!degen[(size_t)k])
+      {
+        bld.SameRange(n.e, false);
+        bld.SameParameter(n.e, false);
+        double reached = -1;
+        BRepLib::SameParameter(n.e, n.tol, reached, true);
+        // (On a plane without a curve there: its distance from it.)
+        double                        a, b;
+        const occ::handle<Geom_Curve> c = BRep_Tool::Curve(n.e, a, b);
+        for (const int f : efi[(size_t)k])
+          if (!gone_face[(size_t)f] && sf[(size_t)f].kind == GeomAbs_Plane)
+          {
+            const gp_Pln pl = BRepAdaptor_Surface(nfs[(size_t)f], false).Plane();
+            for (int m = 0; m <= 22; ++m)
+              t = std::max(t, pl.Distance(c->Value(a + (b - a) * m / 22)));
+          }
+      }
+      t = std::max({t, BRep_Tool::Tolerance(n.e), n.tol});
+      bld.UpdateEdge(n.e, t);
+      TopoDS_Vertex va, vb;
+      TopExp::Vertices(n.e, va, vb);
+      double a, b;
+      BRep_Tool::Range(n.e, a, b);
+      for (const auto& [v, s] : {std::make_pair(va, a), std::make_pair(vb, b)})
+      {
+        const double need = std::max(t, off_vertex(n.e, s, BRep_Tool::Pnt(v), on));
+        if (need <= BRep_Tool::Tolerance(v))
+          continue;
+        if (vkept[(size_t)verts.FindIndex(v)])
+          throw KeptTooTight();
+        bld.UpdateVertex(v, need * (1 + 1e-12));
+      }
+    }
   for (int k = 1; k <= ne; ++k)
-    if (!gone_edge[(size_t)k] && BRep_Tool::Tolerance(ex[(size_t)k].e) > 1e4 * tol)
+    if (!gone_edge[(size_t)k] && !ex[(size_t)k].kept && BRep_Tool::Tolerance(ex[(size_t)k].e) > 1e4 * tol)
     {
       report << "edge " << k << " (faces";
       for (const int f : efi[(size_t)k])
@@ -1119,7 +1261,16 @@ OpOut op_offset_solid(const OcShape& s, const OcShapeList& faces, rust::Slice<co
   try
   {
     const auto         t0 = std::chrono::steady_clock::now();
-    const TopoDS_Shape r = offset_solid_impl(s.shape, faces.items, d, (int)face_budget, h, report);
+    TopoDS_Shape       r;
+    try
+    {
+      r = offset_solid_impl(s.shape, faces.items, d, (int)face_budget, true, h, report);
+    }
+    catch (const KeptTooTight&)
+    {
+      report << "a kept vertex tighter than an edge remade at it: every face remade\n";
+      r = offset_solid_impl(s.shape, faces.items, d, (int)face_budget, false, h, report);
+    }
     const auto         t1 = std::chrono::steady_clock::now();
     OpOut              o  = make_result(args, r, h.get());
     report << "offset " << std::chrono::duration<double, std::milli>(t1 - t0).count() << " ms, result and history " << std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t1).count() << " ms\n";

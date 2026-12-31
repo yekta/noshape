@@ -822,7 +822,7 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
                     // OCCT's offset, else (invalid: b58244's Move face 6, two notches' floors tilted apart, their rounds
                     // removed) the planes moved one way at a time.
                     None => match k::offset_faces(shape, fs, dist) {
-                        Ok(r) if r.shape.is_valid() && r.shape.count(ShapeType::Solid) == 1 => Ok(r),
+                        Ok(r) if r.shape.is_valid_on_pool() && r.shape.count(ShapeType::Solid) == 1 => Ok(r),
                         other => tweak_planes(shape, fs, dist, by).map_or(other, Ok),
                     },
                     Some(d) => {
@@ -868,7 +868,7 @@ fn move_face_by(ev: &mut EvalCtx, by: &Tweaks) -> FResult<()> {
         }
         let res = match translate_dir {
             None => match k::offset_faces(&body.shape, &shapes, dist) {
-                Ok(r) if r.shape.is_valid() && r.shape.count(ShapeType::Solid) > 0 => r,
+                Ok(r) if r.shape.is_valid_on_pool() && r.shape.count(ShapeType::Solid) > 0 => r,
                 // OCCT can't rebuild the topology (the face passes through a hole,
                 // a hole closes or splits the part): booleans.
                 other => {
@@ -1141,7 +1141,7 @@ pub fn translate_planes(ev: &mut EvalCtx, bi: usize, faces: &[usize], shapes: &[
     let fills = notch_fills(&body.shape, shapes, each);
     // (Valid, but in pieces: a lofted part's cap moved along its normal left two scraps, live2 6d.)
     match k::offset_faces_each(&body.shape, shapes, each) {
-        Ok(r) if r.shape.is_valid() && r.shape.count(ShapeType::Solid) == body.shape.count(ShapeType::Solid) => {
+        Ok(r) if r.shape.is_valid_on_pool() && r.shape.count(ShapeType::Solid) == body.shape.count(ShapeType::Solid) => {
             let offset_role = |n: &Name| Role::Offset(n.clone());
             let names = ev.name_result(&[&body.shape_names()], &r.history, &r.shape, &BTreeMap::new(), Some(&offset_role));
             ev.replace_body(bi, r.shape, names);
