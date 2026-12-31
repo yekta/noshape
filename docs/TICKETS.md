@@ -30,7 +30,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   The script should scroll to the bar first, or say that it isn't in view.
 
 ## qa 12-31: only in the New look
-- [ ] (skasm 12-31 14:35: the app's fault, two causes; the second's fix is agent/skasm-dbl, its check queued) P1 **SKETCH-VALUE-DOUBLE-CLICK-DOESNT-OPEN (skasm)** (side: ours; qa 12-31, player of 1f3a983553) A double-click on a dimension's value doesn't open it, where live's opened every time. On 0.4.125
+- [ ] (skasm 12-31 15:40: the app's fault, two causes; the second's fix is agent/skasm-pair, its check queued) P1 **SKETCH-VALUE-DOUBLE-CLICK-DOESNT-OPEN (skasm)** (side: ours; qa 12-31, player of 1f3a983553) A double-click on a dimension's value doesn't open it, where live's opened every time. On 0.4.125
   (eeacf2ae, spark) 50 of the first 126 such steps stay shut. By take it's mostly all or none: hm1228-sk-ofsorigloop, ofssplline, slotclosedw3, slotstays none; slotcirc none either, but there our slot is refused at s45 (10 of the 50); slotside2, slotside3, slotturn, slotwhy all; ofssplitline3 every second.
   - Not the place: hm1228-sk-ofsorigloop t1 on main 21f3f7706a, its first 73 steps, then double-clicks with Escape between. At live's own place (-32.0793, 48.4829) the first opens nothing, the second opens "8 mm";
     (-32, 48) then opens nothing, and the place before opens again. (-32, 47), (-32, 47.5), (-36, 48) and (-36, 44) opened, (-32, 44) and (-32, 48.2) didn't, though (-32, 44) had opened in an earlier run.
@@ -41,16 +41,19 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
     - a constraint's tile takes it on main since e29c1d9ee7. Main 1d7615c4d9 at (-32, 48), 720,268 px: 0 of 10 opened; one or two px higher, off the tile's margin, 5 of 5.
     - That tile isn't there in live: 44158245b1 gives a spline picked first its own Offset tile beside the line's, so ours has two where live shows one; and ours stands at a fixed (+6, +6) px from the
       spline's middle, live's 38 px right of and 23 px above the pointer (hm1231-sk-ofsloopdbl, 4 of 4 clicks open "8 mm"). An earlier note here said that live's double-click in a tile's margin opens the value: not so, that take has no tile there.
-  - Fixes: 968e6fb290 (the double-click, agent/skasm-dbl), 7331a16c1c (one tile for the pair, agent/skasm-pair); the tile's place beside the pointer is still to do.
+  - Live, two values with a tile near them (hm1231-sk-valdbl2): a double-click 0 and 14 px from the tile's middle opens nothing, 21 and 28 px off it opens the value. Main's rule (the tile and its margin win) is the same, so 968e6fb290, which
+    let the value win there, isn't used on main.
+  - Fix, all in agent/skasm-pair (not compiled yet): 7331a16c1c, one tile for the pair as in live; and the commit after it, the spline's tile 44 px off the pointer as in live, so that it no longer stands on the value.
   - The value's own place is a third cause where ours stands elsewhere than live's: SKETCH-SLOT-CLOSED-WIDTH-VALUE-PLACE, and hm1228-sk-ofssplline after ±17 mm (no rule yet).
   - Open until qa has counted its 261 double-clicks again.
 - [ ] P1 **SKETCH-OFFSET-VALUE-DELETED-MOVES-CURVES (skasm)** (side: ours; skasm 12-31; new since 0.4.125, from 44158245b1) Offset a spline together with a line or an arc that joins it, the spline picked first, 8 mm.
   Delete the value, or make it driven: the drawn curves and their copies jump (spline and line closing it 4.1 mm, open 4.0, two lines 9.9, an arc 7.1). Nothing should move. In 0.4.125, with the line picked first, and with a lone spline nothing does.
-  - Cause: without its value the spline's distance reads as 0 (`offset_master`, crates/sketch/src/equations.rs), so the line's copy is pulled onto the line. Fix: 921cb42a8f (agent/skasm-ofsdel), its checks running.
+  - Cause: without its value the spline's distance reads as 0 (`offset_master`, crates/sketch/src/equations.rs), so the line's copy is pulled onto the line. Fix: d1ad6ceb01 (agent/skasm-ofsdel); its takes are compared, the last sketch tests queued.
   - 0.4.126 ships without 44158245b1 (lead 12-31), so this is on main only. What happens when the value's own curve goes: SKETCH-OFFSET-VALUE-GOES-WITH-ITS-CURVE.
-- [ ] P2 **SKETCH-OFFSET-VALUE-GOES-WITH-ITS-CURVE (skasm)** (side: open; skasm 12-31; live asked, hm1231-sk-ofsdelhost) An offset of several curves has one value, on the first curve picked (on main also on a spline).
-  - Delete that curve or its copy: the value goes, the other copies stay where they are and can't be given a new distance through it. 0.4.125 does the same, there with the line, where its value stood. Whether live keeps a value on the next pair decides it.
+- [ ] P2 **SKETCH-OFFSET-VALUE-GOES-WITH-ITS-CURVE (skasm)** (side: ours; skasm 12-31; live: hm1231-sk-ofsdelhost, -ofsdelhost3; fix written in agent/skasm-ofsdel, not compiled yet) An offset of several curves has one value, on the first curve picked (on main also on a spline).
+  - Delete that curve or its copy: the value goes, the other copies stay where they are and can't be given a new distance through it. 0.4.125 does the same, there with the line, where its value stood. Live: the value lives as long as both its own curves do and never moves to the other pair, so that the value goes is right.
   - Delete the drawn LINE (value on the spline) and type a new value: "Sketch could not be solved." with a closed loop (spline and line) and with spline and arc. 0.4.125 has no value left there.
+    Live takes the new value: the spline's copy goes to it, and the copy whose curve is gone is carried along whole (hm1231-sk-ofsdelhost3 t1).
 - [ ] (skasm 12-31 13:35: the player's fault, the app is right; the fix is agent/skasm-rest's, its check queued) P1 **SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK (skasm)** (side: ours, New only; sk552-extend-tool-diag s15; main 21f3f7706a, New light) Sketch on the block's top face, `n`, `f`, Show
   constraints on, `l`, the sketch's first line, level, 13 mm long: New makes it PERPENDICULAR to the face's edge at x=0, Classic and live HORIZONTAL. The line stands alike; the wrong constraint stays.
   - Six starts, (3,6), (3,12), (3,18), (3,24), (5,10), (9,10) mm: New PERPENDICULAR 6 of 6, Classic HORIZONTAL 6 of 6. They lie 17 to 49 px off that edge (0.187 mm a pixel in New, 0.178 in Classic).
