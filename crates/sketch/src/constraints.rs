@@ -893,6 +893,25 @@ impl Sketch {
         self.measure_kind(kind, &h)
     }
 
+    /// Whether a negative value of `kind` is the same distance on the other side: to a line, across or up.
+    pub fn is_signed_distance(&self, kind: &ConstraintKind) -> bool {
+        use EntityKind::{Line, Point};
+        match kind {
+            ConstraintKind::HorizontalDistance { .. } | ConstraintKind::VerticalDistance { .. } => true,
+            ConstraintKind::Distance { a, b, .. } => matches!((self.kind_of(*a), self.kind_of(*b)), (Some(Line), Some(Line | Point)) | (Some(Point), Some(Line))),
+            _ => false,
+        }
+    }
+
+    /// Whether `kind` has no other side, a negative value being the same length: a line's length, two Points apart.
+    pub fn is_sideless_length(&self, kind: &ConstraintKind) -> bool {
+        match kind {
+            ConstraintKind::Length { curve, .. } => self.kind_of(*curve) == Some(EntityKind::Line),
+            ConstraintKind::Distance { a, b, .. } => [*a, *b].iter().all(|e| self.kind_of(*e) == Some(EntityKind::Point)),
+            _ => false,
+        }
+    }
+
     pub(crate) fn measure_kind(&self, kind: &ConstraintKind, h: &Hints) -> Option<f64> {
         use ConstraintKind as K;
         match kind {
