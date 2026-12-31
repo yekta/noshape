@@ -1,6 +1,6 @@
 # core: state
 
-(14:57 12-31 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
+(15:25 12-31 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
 
 ## Landed since 12-28
 - The fillet cures for 0.4.124, last the fins' mend (5b319c775d, the release commit). Every body they change: ticket FILLET-BODIES-CHANGED-0124.
@@ -8,17 +8,36 @@
 - The app's test of a typed Offset distance (54703999a0). The Shell stack is reverted (a2efa1b6dd).
 
 ## In 0.4.126
-1. **P0 PREVIEW-REBUILD-CRASH-IMPELLER** landed at 14:35 on 12-31: 53886cfd2e (patch 0059, the library is on vibe2, here, both Macs and spark) and f473fd29b8. CI run 52983076614 on it was still going at 14:52. Red because of the library: `cd /root/core-scratch/off/occt59 && bash go.sh back`, then tell the lead. `go.sh`, the kit59 folders and the `.pre0059` libraries stay until the lead says 0.4.126 is published. qa's crash runs of app0059: 26 clean; five more on qa's own app are to come.
+1. **P0 PREVIEW-REBUILD-CRASH-IMPELLER** landed at 14:35 on 12-31: 53886cfd2e (patch 0059, the library is on vibe2, here, both Macs and spark) and f473fd29b8. CI run 52983076614 on it at 15:21: Linux build, release build, Test 2 and 3 green; Linux Test 1, macOS and Windows still running, nothing failed. Red because of the library: `cd /root/core-scratch/off/occt59 && bash go.sh back`, then tell the lead. `go.sh`, the kit59 folders and the `.pre0059` libraries stay until the lead says 0.4.126 is published. qa's crash runs of app0059: 26 clean; five more on qa's own app are to come.
 
 ## For 0.4.127
 2. **core-second** 32595fb72c (13 commits) plus the test 9c20b09943 (branch core-dip, green on vibe2): FILLET-IMPELLER-TWICE-AS-SLOW, FILLET-SECOND-BUILD-COSTS, FILLET-STUB-PAST-INNER-FACE, FILLET-TIP-PAST-A-NARROW-FLAT. bool's gate runs on 32595fb72c.
-   - **Picks that go from working to refused, mirrored and repeated ones included, all allowed by name.** 1 mm: the 12 socket wall picks of c2-config-parts-screws (six walls, propagation on and off; FILLET-SOCKET-WALL-MAY-REFUSE) and c2-housing-draft's corner top (FILLET-TOP-BETWEEN-DRAFTED-WALLS). 3 mm: the eight pocket wall faces of neg972-before-mirror at (±8.3461,±20,10) and (±31.6539,±20,10), and cf-transform-pattern (5.548,-37.5958,27.5); its copy at y -40.8414 fails in 0.4.124 too (FILLET-LOW-WALL-MAY-REFUSE).
+   - **Picks that go from working to refused: 32, each face with propagation off and on, mirrored and repeated counterparts tried on both builds. All are allowed by name.**
+     | radius | document | faces | picks | before (0.4.124) | ruling |
+     |---|---|---|---|---|---|
+     | 1 mm | c2-config-parts-screws, last tab | (1.299,-0.75,2.912), (-1.299,0.75,2.912), (-1.299,-0.75,2.912), (1.299,0.75,2.912), (0,-1.5,2.912), (0,1.5,2.912) | 12 | four flat stubs; live refuses it | FILLET-SOCKET-WALL-MAY-REFUSE |
+     | 1 mm | c2-housing-draft | (-12.36,13.2115,1.779) | 2 | a picked 8 mm edge stays sharp | FILLET-DRAFTED-TOP-MAY-REFUSE |
+     | 3 mm | neg972-before-mirror | (8.3461,20,10), (-8.3461,20,10), (8.3461,-20,10), (-8.3461,-20,10), (31.6539,20,10), (-31.6539,20,10), (31.6539,-20,10), (-31.6539,-20,10) | 16 | corners half sharp, 36.4 mm³ missing; live refuses it | FILLET-LOW-WALL-MAY-REFUSE |
+     | 3 mm | cf-transform-pattern | (5.548,-37.5958,27.5) | 2 | a fin 1 mm high; live refuses it | FILLET-LOW-WALL-MAY-REFUSE |
+
+     Counterparts that aren't lost: c2-housing-draft's other three corners (12.36,13.2115), (12.36,-13.2115), (-12.36,-13.2115) build before and after, with a wrong body in both; cf-transform-pattern's copy (5.548,-40.8414,27.5) fails in 0.4.124 too.
+     The first two rulings say "in 0.4.126 only"; core-second now ships in 0.4.127, so the lead has to extend them.
+   - **Newly building, 3 mm:** cf-transform-pattern (35.8476,-26.7266,12.3495); draft-pool-hang-2133 (20,19.9466,10.5572) and, with propagation, (31.8388,33.444,13.5554); c2-extension-spring edges (-0.728,0.5,3) and (10.8019,0.5,1.8298) with propagation, with slivers (FILLET-SPRING-END-SLIVERS).
    - **Other body, checked against exact numbers:** draft-pool-hang-2133 and -b184, corner face (1.1428,40.8572), 3 mm: -183.96 mm³ (exact -183.94, before -10.99); their hole face (20,-19.95): nearer the exact round than before.
    - **Other body, still wrong:** c2-config-parts-screws edge (-1.7321,0,3), 1 and 3 mm with propagation: wrong in 0.4.124, wrong in another way now (P1 FILLET-SOCKET-EDGE-ENDS).
    - **Saved fillets with propagation off:** 4 of 217, in 3 of about 220 documents: c2-body-draft-naming "Fillet 1", c2-impeller-loft "Fillet 1" and "Fillet Stevenrohr zum Halter", c2-surf-workshop-pipe "Fillet - Inner". None changes.
    - **Private documents (bool's walk):** no body changes in AppleWatchDock, dock, hat8, hat15, hat15b, macmini-m6, rack and rack2. goggles-1227 isn't walked yet; bool does it.
-   - Saved documents whose body changes: cli-suppress-segv "Chamfer 4" now builds; draft-pool-hang-2133 by 0.01 mm³; draft-pool-hang-b184 by two edges and under 0.0003 mm³; bop-pairs-gpf-5267 Part Studio 1 "Shell 4" (Part 6) 13198.5581 to 13205.7863 mm³, 25 to 23 faces, right now and wrong before (Mirror 9 and Linear pattern 5 carry it), its Shell step 17.4 to 18.8 s of processor time instead of 9.6 to 10.3; bool has asked the lead whether that may land.
-   - P1s with a cure written, their runs on the Macs not finished: FILLET-LOW-RIB-WALL and FILLET-SOCKET-EDGE-ENDS (core-low, worktree core-dip), FILLET-PICKED-EDGE-LEFT-SHARP (core-sharp: refuses or rounds every known pick except c2-housing-draft's edge at 1 mm, which has another fault), FILLET-TOP-BETWEEN-DRAFTED-WALLS (core-lug, worktree core-cand). For each: every pick at 1 and 3 mm against core-second (pk2.py, pkdiff.py in /root/core-scratch/off), each one that goes from working to refused by name to the lead.
+   - Saved documents whose body changes: cli-suppress-segv "Chamfer 4" now builds; draft-pool-hang-2133 by 0.01 mm³; draft-pool-hang-b184 by two edges and under 0.0003 mm³; bop-pairs-gpf-5267 Part Studio 1 "Shell 4" (Part 6) 13198.5581 to 13205.7863 mm³, 25 to 23 faces, right now and wrong before (Mirror 9 and Linear pattern 5 carry it), its Shell step 17.4 to 18.8 s of processor time instead of 9.6 to 10.3; allowed (DECISIONS SHELL-WALL-CUT-SQUARE-5267, SHELL-5267-SLOWER: before 0.4.127 is cut it is back to main's time, or shown to build with a 20 s limit).
+   - **P1s with cure and test written, waiting for the Macs** (each its own commit; each then every pick at 1 and 3 mm against core-second with pk2.py and pkdiff.py in /root/core-scratch/off, every pick that goes from working to refused by name to the lead):
+     | run | carries |
+     |---|---|
+     | ymini: core-foot9 | two cures for SPEED-ASM-OPEN |
+     | ymini: core-led14 | FILLET-SEAM-BESIDE-A-CURVED-WALL, core-ledge's three red tests |
+     | ymini: core-sharp2 | FILLET-PICKED-EDGE-LEFT-SHARP; on top of it FILLET-ROUND-WALL-ON-ITS-TANGENT-PLANE (`.lugb.patch`, off/lugb) |
+     | ymini: core-pk-sharp-3, -1 | the picks with the sharp-edge guard |
+     | ymini2: core-lug2 | FILLET-TOP-BETWEEN-DRAFTED-WALLS |
+     | ymini2: core-low3 | FILLET-LOW-RIB-WALL, FILLET-LOW-POCKET-WALL (3 mm refused, as live), FILLET-SOCKET-EDGE-ENDS |
+     | ymini2: core-pk-sec8-3, -1 | the picks with core-second, the baseline |
 
 ## The rest of the fillet stack, each on the one before
 3. **core-ledge** 084ce0f96a (worktree core-arcc): the lead's three P1s of 12-30, FILLET-LEDGE-CUT-OFF, -RUN-ON-CUT-BY-ANOTHER-FACE, -INTO-AN-EARLIER-ROUNDS-SEAM, -CORNER-BESIDE-THIN-WALL, BOOLEAN-INTERSECT-THREE-PARTS, BOOLEAN-SUBTRACT-OFFSET-DROPPED, five of Infento's failures. Three red tests in run led6, all three changed since and not committed: a crease that runs out at 1 mm (its loft is only approximated: run led7 on ymini2 tries a finer tolerance), a lost edge name, Subtract's offset at 9.9 mm.
