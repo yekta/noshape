@@ -1,9 +1,9 @@
-# design: current state (2026-12-31 17:32 UTC)
+# design: current state (2026-12-31 18:57 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 0. Now (before anything below), 31 Dec 17:32
+## 0. Now (before anything below), 31 Dec 18:57
 The lead, 31 Dec: the switch stays off until the full run on spark is green (both parts), every line of 0b is closed or crossed out with a reason, and qa's run
 shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list is empty. Rebase agent/design-switch-new on main regularly.
 - **On main**: translated texts (3c28375b); default tolerances (cf6a2863); eight small New look fixes (f096b94c70); Feature Studio search tests (805e3e197c). Lines for users are in
@@ -13,16 +13,23 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 | Branch | Worktree | Head | Run | Log | Machine |
 |---|---|---|---|---|---|
 | agent/design-switchtests, six commits | design-fivefix | 87b8eb8857 | design-sgj green | one/land-switchtests.log | queued to land 16:19 (vibe2) |
-| agent/design-charttest, the workflow charts' language test in a process of its own | design-charttest | 1fc4489936 | design-charta | one/charta.log | ymini; queued as soon as it is green. The lead's ticket: that test had `run_alone` the wrong way round and turned the shared process German; not a fault of the app |
+| agent/design-charttest, the workflow charts' language test in a process of its own | design-charttest | 1fc4489936 | design-charta green | one/land-charttest.log | land.sh running; the sha it queues is in the log. A fault of the test, not of the app |
 | agent/design-default, the look constant (false) | design-dialogs | 705c2bb072 | not run since the last mend | - | 814c73c5 was taken out of the queue (spawn_guard); this one stands on psui's 3ed1cca4 and is queued only when the lead says that has landed; holds the three start-ui tests base42 part 1 failed |
 | agent/design-roles-next, the old colour table goes | design-rnext | 11ba924852 | design-rnxb green (the six take_player tests need tests/ui-parity, which that worktree leaves out) | one/rnx.log | lands last: rebase with one/takebase.py + one/br/swap.py, type-check again |
 | agent/design-boxes, the dialogs' tick boxes as switches | design-boxes | 5140085af8 | boxes2 green | one/land-boxes.log | queued to land as 5140085a (vibe2; new checks wait for qa's build) |
 | agent/design-words3, half-English texts in the other languages | design-words3 | 4bbffc6849 | design-words3b green | one/words3.log | queued right after design-charttest is (its own test reads the app's language too) |
-| agent/design-errwords, 150 error messages, and the Callout dialog in live's German and Japanese (live2 hm1231-drw-look-deja) | design-errwords | 9f2aa64ca1 | design-errw | one/errw.log | ymini2; stands on design-words3, queued after it |
+| agent/design-errwords, 150 error messages, and the Callout dialog in live's German and Japanese (live2 hm1231-drw-look-deja) | design-errwords | 806061e38c | green | one/errw.log | queued to land (vibe2); holds design-words3 |
 | agent/design-calloutprops, the Callout dialog's Part and BOM table property lists as live's, each with the callout's own part (DRW-CALLOUT-PROPERTY-LISTS) (two commits), and 159 more error messages translated (103, then 56 with names and numbers in them; closes MODEL-ERRORS-ENGLISH: what is left are internal codes and the sketch solver's own messages) | design-callout | 3a4de5e474 | design-callp | one/callp.log | ymini2, starts by itself after design-errw; stands on design-errwords, queued after it. Its docs/AGENT_API.md is made by the run: copy it back from the Mac and commit. Open: live's Appearance row (live2 hm1231-drw-calloutprops) |
 | agent/design-switch-new, the tests with New on | design-switch | 38edc3b184 | design-swa green 16:39 (start-ui 44, scene 797, app-core 162, Preferences 21, theme 25, ui 82, clippy 0) | one/swa.log | done; line 6 of 0b now waits for base42 part 2 only |
-| base42, every UI test with New as the default | (sources d7cab1fa62) | - | part 1 done, part 2 in line | base42-2.out | spark; part 1: 1228 pass, 3 fail, all start-ui tests that hold Classic's own looks, mended in 705c2bb072 |
+| agent/design-pins, on design-default: the Part Studio's colour, size and behaviour tests and the hover matrix run in both looks | design-switch | see the branch | design-pinsa | one/pinsa.log | ymini (names in pins.tmp.names: 53 filters). Then hover_matrix on ymini in a ticket of its own, clippy (pins.tmp.sh) on ymini2 after design-callp |
+| base42, every UI test with New as the default | (sources d7cab1fa62) | - | done, **part 2 red** | one/b42p2/part2.log | part 1: 1228 pass, 3 fail, mended in 705c2bb072. Part 2 (Part Studio): 1381 pass, 269 fail: 196 of the hover matrix, 73 others |
+| base43, the 269 once more | the same | - | in spark's line (pid 1942463) | base43.out, one/base43/get.sh | a: all in Classic (the control); b: all in New at Classic's view size; c: 80 of them in New; d: ops' prefs |
 
+- **The 269 failures (the lead's rule)**: only a test that checks Classic's own colours or sizes stays in Classic; what a click takes or what lights up runs in New too.
+  Done on design-pins: 15 colour tests, 26 size tests, the chrome, dialogs, fields, list, measure and sketch tools matrices; the hover matrix reads its colours from
+  the theme (`the_matrix_in_the_other_look`). One real fault found and mended there: a feature's rename field stood 5 px out of its row in New.
+  Open until base43: about 20 behaviour tests (names: one/base43/some.txt) and the snaps row reach/arc-end/straight. One that passes at Classic's view size: make its
+  click places follow the view. One that still fails: a ticket and a cure, or to psui (picks, panels) or skasm (sketch).
 - **Switch tests**: when on main, tell qa (part F: "Same as system" follows the computer; an open menu follows the look).
 - **The switch**: agent/design-switch-new (b568a12246), one line with its tests, on the old base; `python3 one/swnew.py <base commit>` makes it again on any base
   that holds the look constant. Never landed before the lead's word. Its line for users: /root/lead-scratch/notes/new-default.draft.md.
@@ -53,7 +60,7 @@ Open: 2, 4, 5, 6, 9, 11, 12. Crossed out: done. Every line has a ticket in docs/
 | 3 | ~~qa's last two lines: the Face tab of Mass properties, a hidden part's tooltip~~ | done (cf6a2863) | NEW-DEFAULT-QA-TWO-LINES (ticked) | |
 | 4 | Step line 10, the old colour table | design | NEW-DEFAULT-OLD-COLOURS | rnxb green; **landed**; the pictures before and after are compared |
 | 5 | Step line 11, looks typed into the code | design | NEW-DEFAULT-STYLE-GUARD-EMPTY | the same branch as line 4; on main |
-| 6 | Step line 13, every UI test with New as the default | design | NEW-DEFAULT-UI-TESTS | part 1 done (3 failures, mended); **base42 part 2 on spark**, then start-ui's tests and scene's with New on once on a Mac (agent/design-switch-new): a reason for every failure, a line here for every fault |
+| 6 | Step line 13, every UI test with New as the default | design | NEW-DEFAULT-UI-TESTS | part 1 done; part 2 red (269), sorted in section 0; done when design-pins is on main and a full spark run is green |
 | 7 | ~~Step line 14, New no slower than Classic~~ | done | NEW-DEFAULT-SPEED (ticked) | |
 | 8 | ~~Whole windows at 100 %, 125 % and 1280 x 720~~ | done | NEW-DEFAULT-WINDOW-SIZES (ticked) | |
 | 9 | Compare's result, print and the file previews | design | NEW-DEFAULT-UNSEEN-SCREENS | tests green; **87b8eb88 landed**, then the five changed scenes looked at once more with the next green app (needs no ticket) |
