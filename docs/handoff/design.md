@@ -1,9 +1,9 @@
-# design: current state (2026-12-31 13:22 UTC)
+# design: current state (2026-12-31 14:33 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 0. Now (before anything below), 31 Dec 13:07
+## 0. Now (before anything below), 31 Dec 14:33
 The lead, 31 Dec: the switch stays off until the full run on spark is green (both parts), every line of 0b is closed or crossed out with a reason, and qa's run
 shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list is empty. Rebase agent/design-switch-new on main regularly.
 - **On main**: translated texts (3c28375b); default tolerances (cf6a2863); eight small New look fixes (f096b94c70); Feature Studio search tests (805e3e197c). Lines for users are in
@@ -12,11 +12,11 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 
 | Branch | Worktree | Head | Run | Log | Machine |
 |---|---|---|---|---|---|
-| agent/design-switchtests, five commits | design-fivefix | 9d1b46a30d | design-sgg | one/sgg.log | ymini2, behind boxes; all green but one history test, which now finds the values' own scroll box and wheels in it |
-| agent/design-default, the look constant (false) | design-dialogs | 1efab831af | defg green | one/land-def.log | queued to land as 814c73c5 (vibe2) |
-| agent/design-owncolour, a part's own colour | design-roles | 76da623abe | design-ownb | one/ownb.log | ymini, waiting; before it lands: rebase, new_look_tests.rs conflicts with main (keep both sides' tests) |
-| agent/design-roles-next, the old colour table goes | design-rnext | 11ba924852 | design-rnxb | one/rnx.log | ymini, after ownb |
-| agent/design-boxes, the dialogs' tick boxes as switches | design-boxes | 1ea8646867 | design-boxes | one/boxes.log | ymini2, running |
+| agent/design-switchtests, six commits | design-fivefix | 2b26bbbf59 | design-sgi | one/sgh.log | ymini2, after boxes; the history test found a real fault in both looks: Compare's values couldn't scroll. Mended in its own commit with a test in both looks |
+| agent/design-default, the look constant (false) | design-dialogs | 1efab831af | defg green | one/land-def.log | queued to land as 814c73c5 (vibe2; the lead holds landing checks until 15:15 at the latest) |
+| agent/design-owncolour, a part's own colour | design-roles | 6418979f19 | ownb green | one/land-own.log | queued to land as 6418979f (vibe2) |
+| agent/design-roles-next, the old colour table goes | design-rnext | 11ba924852 | design-rnxb | one/rnx.log | ymini, waits behind skasm's run |
+| agent/design-boxes, the dialogs' tick boxes as switches | design-boxes | 5ee90dedab | design-boxes2 | one/boxes2.log | ymini2, waiting; first run green but for two spacings (Properties' switch rows, Create selection's list), both mended; new_look_tests.rs conflicts with owncolour: keep both tests |
 | base42, every UI test with New as the default | (sources d7cab1fa62) | - | pids 3110213, 3110307 | base42-1.out, -2.out | spark, two tickets |
 
 - **Switch tests**: when on main, tell qa (part F: "Same as system" follows the computer; an open menu follows the look).
@@ -45,17 +45,17 @@ Open: 2, 4, 5, 6, 9, 11, 12. Crossed out: done. Every line has a ticket in docs/
 | # | What | Who | Ticket | Proves it done |
 |---|---|---|---|---|
 | 1 | ~~The BOM's top row is cut at the panel's narrowest~~ | done (psui) | ASM-BOM-TOP-ROW-CUT-NEW-LOOK (ticked) | on two lines where it doesn't fit, as live |
-| 2 | Edit appearance: changing only the transparency stores the theme's part colour in the document | design | NEW-DEFAULT-APPEARANCE-STORES-THEME | **design-ownb green on ymini** (its test fails on the old code, passes on the new), then landed |
+| 2 | Edit appearance: changing only the transparency stores the theme's part colour in the document | design | NEW-DEFAULT-APPEARANCE-STORES-THEME | run green (its test fails on the old code, passes on the new); **6418979f landed** |
 | 3 | ~~qa's last two lines: the Face tab of Mass properties, a hidden part's tooltip~~ | done (cf6a2863) | NEW-DEFAULT-QA-TWO-LINES (ticked) | |
 | 4 | Step line 10, the old colour table | design | NEW-DEFAULT-OLD-COLOURS | **design-rnxb green on ymini** (on today's main), then landed; the pictures before and after are compared |
 | 5 | Step line 11, looks typed into the code | design | NEW-DEFAULT-STYLE-GUARD-EMPTY | the same branch as line 4; on main |
 | 6 | Step line 13, every UI test with New as the default | design | NEW-DEFAULT-UI-TESTS | **base42 parts 1 and 2 on spark** (pids 3110213, 3110307; after two tickets of qa's and two of psui's): a reason for every failure, a line here for every fault |
 | 7 | ~~Step line 14, New no slower than Classic~~ | done | NEW-DEFAULT-SPEED (ticked) | |
 | 8 | ~~Whole windows at 100 %, 125 % and 1280 x 720~~ | done | NEW-DEFAULT-WINDOW-SIZES (ticked) | |
-| 9 | Compare's result, print and the file previews | design | NEW-DEFAULT-UNSEEN-SCREENS | **design-sgg green on ymini2**, then landed, then the five changed scenes looked at once more with the next green app (needs no ticket) |
+| 9 | Compare's result, print and the file previews | design | NEW-DEFAULT-UNSEEN-SCREENS | **design-sgi green on ymini2**, then landed, then the five changed scenes looked at once more with the next green app (needs no ticket) |
 | 10 | ~~The hole callout and a drawing's two panels side by side~~ | done (psui) | NEW-DEFAULT-HOLE-CALLOUT-STACK (ticked) | |
 | 11 | qa's whole-app check, parts B to I (docs/handoff/qa.md) | qa | NEW-DEFAULT-WHOLE-APP-CHECK | **qa's light and dark runs on spark**; 8 new differences from the light run are with qa for sorting, those that are looks come to me; then qa's line per part |
-| 12 | The default itself: one constant, `noshape_theme::NEW_BY_DEFAULT` | design | NEW-DEFAULT-SWITCH | **design-defg green on ymini2** and landed, agent/design-switch-new made again on that main, lines 2, 4, 5, 6, 9, 11 closed, the lead's word |
+| 12 | The default itself: one constant, `noshape_theme::NEW_BY_DEFAULT` | design | NEW-DEFAULT-SWITCH | **814c73c5 landed**, agent/design-switch-new made again on that main, lines 2, 4, 5, 6, 9, 11 closed, the lead's word |
 Doesn't block: the panels' widths by hand (VARIABLE-STUDIO-PANEL-RESIZE and its neighbours, psui) are in both looks.
 The step list (/root/lead-scratch/design/step5-list.md) was read line by line against main on 31 Dec: 1 to 9, 8a to 8d and 15 are done, with commits.
 
