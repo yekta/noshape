@@ -5949,11 +5949,11 @@ impl PartStudioView {
         // tall; the others are always drawn and only estimated here. A scroll
         // notifies this slice, which then draws the rows that came into view.
         let row_h = crate::ui::row_h();
+        let spare = 2. * row_h;
+        let known_h = self.ui.list_scroll.bounds().size.height;
         let shown = {
-            let (b, offset) = (self.ui.list_scroll.bounds(), self.ui.list_scroll.offset());
-            let spare = 2. * row_h;
-            let top = -f32::from(offset.y) - spare;
-            (f32::from(b.size.height) > 0.).then(|| (top, top + f32::from(b.size.height) + 2. * spare))
+            let top = -f32::from(self.ui.list_scroll.offset().y) - spare;
+            (known_h > px(0.)).then(|| (top, top + f32::from(known_h) + 2. * spare))
         };
         // The "Default geometry" row and its open rows come first.
         let mut y = if dg_count == 0 { 0. } else { row_h * (1 + if self.ui.default_geometry_collapsed { 0 } else { dg_count }) as f32 };
@@ -6035,10 +6035,17 @@ impl PartStudioView {
                 })),
         )
         .into_any_element();
-        match noshape_ui::more_below(&self.ui.list_scroll) {
-            Some(fade) => div().relative().size_full().child(list).child(fade).into_any_element(),
-            None => list,
-        }
+        // The rows were picked for the height of the last frame: a list that grew past them is drawn again.
+        let this = cx.entity_id();
+        let grown = gpui_kit::canvas(
+            move |b, _, cx| {
+                if known_h > px(0.) && b.size.height > known_h + px(spare) {
+                    cx.defer(move |cx| cx.notify(this));
+                }
+            },
+            |_, _, _, _| {},
+        );
+        div().relative().size_full().child(list).child(grown.absolute().size_full()).children(noshape_ui::more_below(&self.ui.list_scroll)).into_any_element()
     }
 
     /// The parts list under the features, in its own cached slice (see

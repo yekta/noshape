@@ -2264,6 +2264,25 @@ fn a_list_scrolled_under_a_still_drag_drops_at_its_line(cx: &mut TestAppContext)
     assert_eq!((at("Sketch 2"), at("Sketch 10")), (Some(8), Some(9)), "Sketch 2 just before Sketch 10 (its line), not before the row under the pointer: {order:?}");
 }
 
+/// A window made taller in one go (maximised) shows the features that came into view at once.
+#[gpui::test]
+fn a_taller_window_shows_the_features_that_came_into_view(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_taller_window_shows_the_features_that_came_into_view", crate::theme::set_dark) {
+        return;
+    }
+    let features: Vec<serde_json::Value> = (1..=60).map(|n| serde_json::json!({ "type": "newSketch", "name": format!("Sketch {n}"), "plane": "Top", "shapes": [{ "corner_rectangle": [[0.0, 0.0], [10.0, 10.0]] }] })).collect();
+    let (window, view) = part_studio_from(cx, "fl-taller", Some(serde_json::json!({ "units": "mm", "features": features })));
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let l = List { window, view };
+    assert!(l.bounds(cx, "feature:Sketch 1").is_some() && l.bounds(cx, "feature:Sketch 30").is_none(), "only the rows in view are drawn");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1200.), px(1600.)));
+    draw(cx, window);
+    draw(cx, window);
+    let list = l.bounds(cx, "feature-list").expect("the list");
+    let last = (1..=60).rev().find_map(|n| l.bounds(cx, &format!("feature:Sketch {n}"))).expect("a row");
+    assert!(last.bottom() >= list.bottom(), "the rows reach the list's end: {last:?} in {list:?}");
+}
+
 /// Live2 hm1222-listdrag2: Sketch 40 held near the list's top until the list is scrolled there, the pointer now over
 /// Default geometry: let go, it drops at its line, where the pointer last moved.
 #[gpui::test]
