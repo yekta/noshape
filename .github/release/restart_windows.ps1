@@ -19,6 +19,7 @@ if (Get-LocalUser nsuser -ErrorAction SilentlyContinue) { Set-LocalUser nsuser -
 }
 $doc = "$out\update check.noshape"
 $log = "$out\update.log"
+$env:NOSHAPE_CHECK_USER = 'nsuser'  # whose settings folder check_restart.py looks at
 # What the account runs: noshape with the document, the log in its environment (as from a shortcut).
 Set-Content "$out\as_user.ps1" @"
 `$env:NOSHAPE_UPDATE_LOG = '$log'

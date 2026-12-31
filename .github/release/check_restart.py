@@ -5,6 +5,7 @@ the card's Restart button (found on the screen by its colour) is clicked; then t
 document reopened and be the one installed. Watched through the app's log (NOSHAPE_UPDATE_LOG, read by every build).
 The document holds a part and a drawing the previous release made (update_document.py): every feature has the same
 status after the update, and part and drawing are drawn the same, with a screenshot of each in the new version.
+The settings folder's `updates` is looked at too (updates_folder.py): old downloads gone, a user's files still there.
 
   python check_restart.py --want <version> --exe <installed program> --log <log> --doc <document> --shots <dir> -- <start command...>
 
@@ -25,6 +26,7 @@ import time
 from PIL import ImageGrab
 
 import update_document
+import updates_folder
 
 a = argparse.ArgumentParser()
 a.add_argument("--want", required=True)
@@ -250,6 +252,11 @@ if fresh:  # qa-os.yml: the newest release itself installed, nothing to update
     say(f"OK: v{args.want} installed, its part and drawing shown")
     sys.exit(0)
 
+try:
+    say(f"old downloads and a user's files put into {updates_folder.put(args.doc, args.exe)}")
+except Exception as e:
+    fail(f"the updates folder: {e}")
+
 # 3. Found on GitHub, downloaded and verified (the card says "Updated - restart to finish").
 wait_for([f"found {args.want}", f"verified {args.want}"], args.find_minutes, stop=[f"refused {args.want}", "manual:"])
 say(f"verified; the card shows Restart: pressed {'at once, as users do' if not args.card_wait else f'after {args.card_wait:.0f} s'}")
@@ -289,6 +296,11 @@ wrong = update_document.differences(before, after, say)
 if wrong:
     fail("the document isn't the same after the update: " + "; ".join(wrong))
 say("the part and the drawing are the same after the update")
+lines, wrong = updates_folder.look(args.want)
+say("the updates folder after the update:\n" + "\n".join(lines))
+say("updates folder: " + ("; ".join(wrong) if wrong else "only what is needed and the user's files"))
+if any("not the updater's" in w for w in wrong) or (wrong and updates_folder.required(args.want)):
+    fail("the updates folder after the update: " + "; ".join(wrong))
 say(f"OK: updated to {v} through the update card's Restart, document reopened")
 summary = os.environ.get("GITHUB_STEP_SUMMARY")
 if summary:
