@@ -101,6 +101,66 @@ fn undo_with_the_rectangle_or_arc_tool_on_ends_it(cx: &mut TestAppContext) {
     }
 }
 
+/// Live2 hm1229-use-undo-tool s79-s88: an edge used, then undo: the used line goes and Use is off, so a click on the edge
+/// selects it. Redo waits through the click.
+#[gpui::test]
+fn undo_with_use_on_ends_it(cx: &mut TestAppContext) {
+    let (window, view, edge, pick, a, b) = sketch_on_top_face(cx, "use-undo-tool", Tool::Use);
+    let along = on_screen(cx, &view, a * 0.2 + b * 0.8);
+    let click_edge = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| vp.place_pointer(along));
+            let modifiers = Modifiers::default();
+            for ev in [
+                ViewportEvent::PointerMove { position: along, modifiers },
+                ViewportEvent::Hover(Some(pick)),
+                ViewportEvent::ToolDown { position: along, modifiers, click_count: 1 },
+                ViewportEvent::ToolUp { position: along, modifiers },
+            ] {
+                v.on_viewport_event(&vp, &ev, w, cx);
+            }
+        }))
+        .unwrap();
+        draw(cx, window);
+    };
+    let got = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        let ed = v.sketch.as_ref().expect("sketch mode");
+        let used = v.sketch_data(cx).unwrap().sketch.entities().filter(|e| e.external && e.kind() == noshape_sketch::EntityKind::Line).count();
+        (ed.tool, used, ed.model_selection.iter().chain(&v.selection).cloned().collect::<Vec<_>>())
+    });
+    let before = got(cx).1;
+    click_edge(cx);
+    assert_eq!(got(cx), (Tool::Use, before + 1, vec![]), "the edge used, Use still on");
+    keys(cx, window, &["secondary-z"]);
+    assert_eq!(got(cx), (Tool::Select, before, vec![]), "undo: the used line gone, Use off");
+    click_edge(cx);
+    assert_eq!(got(cx), (Tool::Select, before, vec![edge]), "the click selects the edge and uses nothing");
+    assert!(history(cx, &view).1, "redo still there");
+    redo(cx, window, &view);
+    assert_eq!(got(cx).1, before + 1, "redo: the used line back");
+}
+
+/// Live2 hm1229-use-undo-tool s102-s118: a dimension placed and its box closed with Enter is one undo step; undo takes it
+/// off and ends Dimension, so a click on the line selects it and one beside it places nothing. Redo waits through both.
+#[gpui::test]
+fn undo_with_dimension_on_ends_it(cx: &mut TestAppContext) {
+    let (window, view, _, _) = dimensioned_line(cx, "dimension-undo-tool");
+    keys(cx, window, &["secondary-z"]);
+    assert_eq!((state(cx, &view), dimensions(cx, &view).len()), ((Tool::Select, 1, 0), 0), "one undo: no dimension, no tool");
+    for (at, selected) in [((15., 5.), 1), ((15., 12.), 0)] {
+        let p = sk(cx, &view, at.0, at.1);
+        click(cx, window, &view, p);
+        let (tool, lines, picked) = state(cx, &view);
+        assert_eq!((tool, lines, dimensions(cx, &view).len()), (Tool::Select, 1, 0), "a click at {at:?} places nothing");
+        assert!(picked >= selected, "the line is selected by a click on it");
+        assert!(history(cx, &view).1, "redo still there");
+    }
+    redo(cx, window, &view);
+    assert_eq!(dimensions(cx, &view).len(), 1, "redo: the dimension back");
+}
+
 /// Live ev1212-sketch-arc-endpoint-delete: Delete with an arc's end picked removes nothing, drops the pick and adds no
 /// undo step (the next undo takes the arc off).
 #[gpui::test]
