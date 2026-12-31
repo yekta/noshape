@@ -17,8 +17,10 @@ fn stand_in() {
 
 fn started(program: &Path) -> Child {
     let mut c = Command::new(program).args(["--exact", "windows_tests::stand_in", "--nocapture"]).env("NOSHAPE_STAND_IN", "1").stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
-    let mut lines = BufReader::new(c.stdout.take().unwrap()).lines();
-    assert!(lines.any(|l| l.unwrap() == "running"), "{} didn't start", program.display());
+    let mut said = BufReader::new(c.stdout.take().unwrap());
+    assert!((&mut said).lines().any(|l| l.unwrap() == "running"), "{} didn't start", program.display());
+    // Read to its end: after 60 s the test runner says that the test still runs, and ends when nobody reads that.
+    std::thread::spawn(move || std::io::copy(&mut said, &mut std::io::sink()));
     c
 }
 
