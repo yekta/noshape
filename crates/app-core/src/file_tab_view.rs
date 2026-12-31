@@ -495,6 +495,8 @@ impl Render for FileTabView {
                 // A read-only code view (live's Ace editor): line numbers,
                 // JSON colours, the text as written.
                 Preview::Json(text) => mono(div().id("file-json"))
+                    .debug_selector(|| "file-json".into())
+                    .py(noshape_ui::file_side(0.))
                     .child(
                         div()
                             .flex()
@@ -502,7 +504,7 @@ impl Render for FileTabView {
                                 h_flex()
                                     .w_full()
                                     .items_start()
-                                    .child(div().w(noshape_ui::text_width(40.)).flex_none().pr(noshape_ui::spaced(6.)).bg(noshape_ui::head_fill(noshape_ui::role::surface_bar())).text_color(noshape_ui::ink(noshape_ui::role::text_primary())).flex().justify_end().child((i + 1).to_string()))
+                                    .child(div().w(noshape_ui::text_width(40.)).flex_none().pr(noshape_ui::spaced(6.)).bg(noshape_ui::head_fill(noshape_ui::role::surface_bar())).text_color(noshape_ui::line_number(noshape_ui::role::text_primary())).flex().justify_end().child((i + 1).to_string()))
                                     .child(div().flex_1().min_w_0().pl(noshape_ui::spaced(4.)).whitespace_normal().child(StyledText::new(l.to_string()).with_highlights(json_highlights(l))))
                             }))
                             .flex_col(),
@@ -512,10 +514,13 @@ impl Render for FileTabView {
                 // numbers above, row numbers beside, every line a row.
                 Preview::Table(rows, total) => {
                     let cols = rows.iter().map(|r| r.len()).max().unwrap_or(0).min(200);
-                    let widths: Vec<f32> = (0..cols).map(|c| rows.iter().filter_map(|r| r.get(c)).map(|v| v.chars().count()).max().unwrap_or(0).clamp(2, 40) as f32 * 7.5 + 12.).collect();
-                    let num_w = (rows.len().to_string().len() as f32 * 7.5 + 12.).max(24.);
+                    let side = if noshape_ui::floating() { f32::from(noshape_ui::text_inset()) } else { 5. };
+                    // Room for the value, both sides and the line after it.
+                    let room = 2. * side + 2.;
+                    let widths: Vec<f32> = (0..cols).map(|c| rows.iter().filter_map(|r| r.get(c)).map(|v| v.chars().count()).max().unwrap_or(0).clamp(2, 40) as f32 * 7.5 + room).collect();
+                    let num_w = (rows.len().to_string().len() as f32 * 7.5 + room).max(24.);
                     let (border, head) = (noshape_ui::role::border_field(), noshape_ui::role::surface_well());
-                    let cell = |w: f32| div().w(px(w)).flex_none().h(noshape_ui::text_line(22.)).px(noshape_ui::spaced(5.)).flex().items_center().border_r_1().border_b_1().border_color(border).truncate();
+                    let cell = |w: f32| div().w(px(w)).flex_none().h(noshape_ui::text_line(22.)).px(px(side)).flex().items_center().border_r_1().border_b_1().border_color(border).truncate();
                     div()
                         .id("file-table")
                         .debug_selector(|| "file-table".into())
