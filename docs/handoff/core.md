@@ -1,16 +1,14 @@
 # core: state
 
-(11:04 12-31 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
+(14:57 12-31 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
 
 ## Landed since 12-28
 - The fillet cures for 0.4.124, last the fins' mend (5b319c775d, the release commit). Every body they change: ticket FILLET-BODIES-CHANGED-0124.
 - Sketch Offset: a cut, split or filleted copy takes a new distance and the original stays (OFFSET-EDIT-KEEPS-THE-ORIGINAL), and the sketch keeps its freedom count after it (b7b83c55).
 - The app's test of a typed Offset distance (54703999a0). The Shell stack is reverted (a2efa1b6dd).
 
-## Must be in 0.4.126 (the two crash cures alone)
-1. **P0 PREVIEW-REBUILD-CRASH-IMPELLER**: branch core-p59m, d2c629d111 on main 88d3da594e. CLI for the gate: vibe2 `~/agents/core-keep/cli-59`, leave it there until the gate ends. Kernel suite with the new library green, both crash tests green on x86 and the Mac.
-   - The gate was picked up at 10:56 (12-31) and waits for bool's build of plain main. qa's crash check of app0059: 26 clean runs, 24 more queued.
-   - `/root/core-scratch/off/occt59/go.sh dry` at 10:57: ready on vibe2, here, both Macs and spark. Install only when the gate is green AND the lead says the land queue is held; then queue core-p59m at once, and start ci.yml on main after the landing. Red because of the library: `go.sh back` at once.
+## In 0.4.126
+1. **P0 PREVIEW-REBUILD-CRASH-IMPELLER** landed at 14:35 on 12-31: 53886cfd2e (patch 0059, the library is on vibe2, here, both Macs and spark) and f473fd29b8. CI run 52983076614 on it was still going at 14:52. Red because of the library: `cd /root/core-scratch/off/occt59 && bash go.sh back`, then tell the lead. `go.sh`, the kit59 folders and the `.pre0059` libraries stay until the lead says 0.4.126 is published. qa's crash runs of app0059: 26 clean; five more on qa's own app are to come.
 
 ## For 0.4.127
 2. **core-second** 32595fb72c (13 commits) plus the test 9c20b09943 (branch core-dip, green on vibe2): FILLET-IMPELLER-TWICE-AS-SLOW, FILLET-SECOND-BUILD-COSTS, FILLET-STUB-PAST-INNER-FACE, FILLET-TIP-PAST-A-NARROW-FLAT. bool's gate runs on 32595fb72c.
@@ -18,9 +16,9 @@
    - **Other body, checked against exact numbers:** draft-pool-hang-2133 and -b184, corner face (1.1428,40.8572), 3 mm: -183.96 mm³ (exact -183.94, before -10.99); their hole face (20,-19.95): nearer the exact round than before.
    - **Other body, still wrong:** c2-config-parts-screws edge (-1.7321,0,3), 1 and 3 mm with propagation: wrong in 0.4.124, wrong in another way now (P1 FILLET-SOCKET-EDGE-ENDS).
    - **Saved fillets with propagation off:** 4 of 217, in 3 of about 220 documents: c2-body-draft-naming "Fillet 1", c2-impeller-loft "Fillet 1" and "Fillet Stevenrohr zum Halter", c2-surf-workshop-pipe "Fillet - Inner". None changes.
-   - **Private documents: not measured yet.** Their names with old and new volumes come from bool's walk.
-   - Saved documents whose body changes: cli-suppress-segv "Chamfer 4" now builds; draft-pool-hang-2133 by 0.01 mm³; draft-pool-hang-b184 by two edges and under 0.0003 mm³.
-   - P1s without a cure yet: FILLET-LOW-RIB-WALL, FILLET-TOP-BETWEEN-DRAFTED-WALLS (wait for live2), FILLET-SOCKET-EDGE-ENDS.
+   - **Private documents (bool's walk):** no body changes in AppleWatchDock, dock, hat8, hat15, hat15b, macmini-m6, rack and rack2. goggles-1227 isn't walked yet; bool does it.
+   - Saved documents whose body changes: cli-suppress-segv "Chamfer 4" now builds; draft-pool-hang-2133 by 0.01 mm³; draft-pool-hang-b184 by two edges and under 0.0003 mm³; bop-pairs-gpf-5267 Part Studio 1 "Shell 4" (Part 6) 13198.5581 to 13205.7863 mm³, 25 to 23 faces, right now and wrong before (Mirror 9 and Linear pattern 5 carry it), its Shell step 17.4 to 18.8 s of processor time instead of 9.6 to 10.3; bool has asked the lead whether that may land.
+   - P1s with a cure written, their runs on the Macs not finished: FILLET-LOW-RIB-WALL and FILLET-SOCKET-EDGE-ENDS (core-low, worktree core-dip), FILLET-PICKED-EDGE-LEFT-SHARP (core-sharp: refuses or rounds every known pick except c2-housing-draft's edge at 1 mm, which has another fault), FILLET-TOP-BETWEEN-DRAFTED-WALLS (core-lug, worktree core-cand). For each: every pick at 1 and 3 mm against core-second (pk2.py, pkdiff.py in /root/core-scratch/off), each one that goes from working to refused by name to the lead.
 
 ## The rest of the fillet stack, each on the one before
 3. **core-ledge** 084ce0f96a (worktree core-arcc): the lead's three P1s of 12-30, FILLET-LEDGE-CUT-OFF, -RUN-ON-CUT-BY-ANOTHER-FACE, -INTO-AN-EARLIER-ROUNDS-SEAM, -CORNER-BESIDE-THIN-WALL, BOOLEAN-INTERSECT-THREE-PARTS, BOOLEAN-SUBTRACT-OFFSET-DROPPED, five of Infento's failures. Three red tests in run led6, all three changed since and not committed: a crease that runs out at 1 mm (its loft is only approximated: run led7 on ymini2 tries a finer tolerance), a lost edge name, Subtract's offset at 9.9 mm.
@@ -28,8 +26,9 @@
 5. **core-ofil8** 419b0c6f4f (worktree core-cand): fillets of open bodies, joints, corners, slanted tabs, a round behind a thin rib. Runs of14a and of14b (ymini, after the P0's) build and test it.
    - A rail edge at 0.1 mm goes from a wrong round to an error (RAIL-EDGE-FILLET-SMALL stays open).
    - The inside-out check without the volume (928560347e, for SPEED-ASM-OPEN): 220 saved documents, none differs; no wrongly kept solid in 1050 checks. Needs bool's gate.
-   - FILLET-SEAM-BESIDE-A-CURVED-WALL: cure uncommitted in core-arcc, run core-led12 on ymini.
+   - FILLET-SEAM-BESIDE-A-CURVED-WALL: cause found (cuts a full turn off along a bowed round), cure uncommitted in core-arcc, run core-led14 on ymini.
 Plan: one replay of all picks and saved documents on the tip instead of one per change.
+8. **core-foot9** (for SPEED-ASM-OPEN; lands as its own commits after core-second, bool's gate for both): the search for a point on a face 2.3 times faster (b58244 Fillet 9), and a cut that leaves loose pieces of its tools (boolean.cpp). Run foot9 on ymini. Next: Fillets 31, 6 and 7 of 2d82a0.
 
 ## The sketch line
 - **core-free2** 92062db34f (worktree core-ofsreach): Offset's click past a line's end, live's rule for a click between a line and a circle, a free sharp chain's new distance, dragging a line by its body. All its tests, 252 recordings and 220 saved documents were green before the last rebase; since then only the sketch tests and clippy have run. Lands only after qa's replay of the clicks.
