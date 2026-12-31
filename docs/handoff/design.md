@@ -1,30 +1,25 @@
-# design: current state (2026-12-31 05:05 UTC)
+# design: current state (2026-12-31 06:12 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
 ## 0. Now (before anything below)
 What the lead wants from me: any fault that only the New look has; everything else goes here.
-- **Default tolerances** (31 Dec 04:28): pictures checked at 200 % and accepted by the lead. Branch agent/design-dtoltabs (worktree design-dialogs), head
-  9e5074ed13, 18 commits, queued 04:30 as 9e5074ed. When landed: tick DEFAULT-TOLERANCES-TABS-EMPTY,
-  ASM-ADD-INPUT-ARROW-NO-NAME, NEW-DEFAULT-QA-TWO-LINES, close the two lines in qa's list, thank live2.
-  HOLE-TABLE-PRECISION-GERMAN's fix is in it (dtolr green); the ticket stays open until the pictures in German and French are looked at.
-- **Eight small New look fixes** (two from the lead, six of mine): worktree and branch design-fivefix, head 1de9eac110, on top of 9e5074ed13, a commit and
+- **Default tolerances** are on main (cf6a2863, 31 Dec 06:10); tickets DEFAULT-TOLERANCES-TABS-EMPTY, ASM-ADD-INPUT-ARROW-NO-NAME and
+  NEW-DEFAULT-QA-TWO-LINES ticked, qa and live2 told. HOLE-TABLE-PRECISION-GERMAN stays open until five.sh's German and French pictures are looked at.
+- **Eight small New look fixes** (two from the lead, six of mine): worktree and branch design-fivefix, rebased on cf6a2863, head c80adc0642, land.sh started 06:10 (one/fiveland.log), a commit and
   a test each: a right panel's name over its texts; the tolerance editor's Preview heading in line; Where used's "Results:"; Publish dialog's texts;
   View properties' Reference badge; a sixth: the Appearance panel's tabs and rows stood 8 px further in than another panel's tables.
   Seventh and eighth, seen in the pictures of base41: Print setup's "?" stands in the card's corner; a sketch dimension's value and the search text of
   three lists stand in the middle of their boxes.
-  Tests: unit design-sfc on ymini2, one/sfc.log: all green. When 9e5074ed is on main: rebase, land.
+  Tests: unit design-sfc on ymini2, one/sfc.log: all green.
   Pictures: one/five/five.sh is on spark (~/tmp/design/five, source ~/agents/design-rows/src-five): queued, pid 549232, five.out; hole table in English, German, French and the five places, light and dark.
 - **Feature Studio search tests** landed (805e3e197c); worktrees design-fst and design-gap are gone.
-- **qa's New-look-only list** (/root/qa-scratch/newlook/whole/maine6575cd4b-light/results.txt, 36 lines): 34 settled, 2 open.
+- **qa's New-look-only list** (/root/qa-scratch/newlook/whole/maine6575cd4b-light/results.txt, 36 lines): 34 settled, 2 fixed on main and waiting for qa's own replay (after 0.4.125).
   Fixed on main since: ver-merge-version, doc-copy-version, ver-open-version-tab-missing, ver-view-version-properties (5e49f679bd), ver-filter-reset
   (3123360850). No fault of New: camera-menu-tangent-edges-removed, variable-table-row-filter. The rest: a fixed point meets another row, the resting
   pointer, or the look on purpose.
-  Open: mass-properties-face-tab (test a_mass_tab_click_enables_ok_till_the_next_pick now in every look; probably fixed by 09ee3bf216) and
-  asm-hover-hidden-instance-row (new test a_row_hidden_through_its_menu_shows_its_tip_again). Committed (56ef27187a, 91ffe853c6); both green in
-  Classic, light and dark (dtoln, 02:39). In design-dialogs' landing. With them: b8ebc47529 (the default tolerances field names
-  another document's version, DEFAULT-TOLERANCES-TABS-EMPTY complete, dtolo green) and, HOLE-TABLE-PRECISION-GERMAN.
+  The two: mass-properties-face-tab (09ee3bf216, test 46bbf5d345) and asm-hover-hidden-instance-row (test 4f6d97e098), green in Classic, light and dark.
 - **qa's four new differences of 30 Dec 23:37**: none is a fault to fix.
   overlap-two-parts-menu-rows and appearance-two-parts-blue s3: New's menu rows are higher, so the menu is pushed over the pointer and lights that row, live's
   rule (os_menu.rs `hover_at`). appearance-two-parts-blue s4-5: Edit appearance shows the theme's own part colour, on purpose (look, 815ff886e4).
@@ -65,7 +60,7 @@ Every line has a ticket in docs/TICKETS.md (section "design 12-31").
 |---|---|---|---|---|
 | 1 | P2: the BOM's top row is cut at the panel's narrowest | psui | ASM-BOM-TOP-ROW-CUT-NEW-LOOK | the ticket ticked, with a picture at the narrowest width |
 | 2 | Edit appearance: changing only the transparency stores the theme's part colour in the document, so the file depends on the look (appearance.rs:282, 306, `ConfiguredCell` :297) | look | NEW-DEFAULT-APPEARANCE-STORES-THEME | a test: only the transparency changed in New, light and dark, stores the same as in Classic |
-| 3 | qa's last two lines: the Face tab of Mass properties, the tooltip of a hidden part's row | design | NEW-DEFAULT-QA-TWO-LINES | dtoln green in all three looks (done 02:39); on main, both closed in qa's list |
+| 3 | qa's last two lines: the Face tab of Mass properties, the tooltip of a hidden part's row | done (cf6a2863) | NEW-DEFAULT-QA-TWO-LINES (ticked) | qa's own replay in the three looks, after 0.4.125 |
 | 4 | Step line 10, the old colour table | design | NEW-DEFAULT-OLD-COLOURS | dbrb and dbrc green; br2: before and after the same pixel for pixel in Classic, light and dark; on main |
 | 5 | Step line 11, looks typed into the code | design | NEW-DEFAULT-STYLE-GUARD-EMPTY | style_guard.txt has no allowance left (done in agent/design-roles, dbrc checks it); on main |
 | 6 | Step line 13, every UI test with New as the default | design | NEW-DEFAULT-UI-TESTS | base42 (base41's way of asking for New was wrong): no failure without a reason; each fault joins this table |
