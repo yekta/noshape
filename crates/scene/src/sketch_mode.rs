@@ -5125,16 +5125,17 @@ impl SketchEditor {
     /// The line a level (or plumb) first line is PARALLEL to instead of Horizontal (or Vertical): the newest level one
     /// drawn right to left (plumb one drawn downwards) that the pointer lit and crossed on its way from where Line
     /// started to the new line's start; not one drawn the other way, walked round or jumped over (live2 levelpar a-f, i,
-    /// aj; userflow4 s81, s94, s455), nor one itself PARALLEL to an earlier line (levelpar k, k2, kr).
+    /// aj; userflow4 s81, s94, s455). One itself PARALLEL to an earlier line only counts when no other was passed (levelpar
+    /// k, k2, kr; hm1230-sk-ofsorder s71).
     fn parallel_to_passed_line(&self, sk: &Sketch, anchor: Option<DVec2>) -> Option<(InferenceKind, EntityId)> {
         let start = anchor.filter(|_| self.tool == Tool::Line && self.chain_end.is_none())?;
         let follows = |line: EntityId| sk.constraints().any(|c| matches!(c.kind, ConstraintKind::Parallel { a, b } if a.max(b) == line));
         let along = |level: bool| {
-            let passed = self.passed_lines.iter().filter(|x| x.lit && x.crossed && !follows(x.line)).filter_map(|x| match sk.curve(x.line)? {
+            let passed = self.passed_lines.iter().filter(|x| x.lit && x.crossed).filter_map(|x| match sk.curve(x.line)? {
                 Curve2::Line { a, b } => Some((x.line, a, b - a)),
                 _ => None,
             });
-            passed.filter(|(_, a, d)| (d.x.abs() > d.y.abs()) == level && (start - *a).perp_dot(*d).abs() > 1e-9 * d.length()).map(|(l, ..)| l).max()
+            passed.filter(|(_, a, d)| (d.x.abs() > d.y.abs()) == level && (start - *a).perp_dot(*d).abs() > 1e-9 * d.length()).map(|(l, ..)| l).max_by_key(|l| (!follows(*l), *l))
         };
         let level = self.cursor.is_some_and(|p| (p - start).x.abs() > (p - start).y.abs());
         Some((if level { InferenceKind::Horizontal } else { InferenceKind::Vertical }, along(level)?))
@@ -35874,6 +35875,7 @@ mod tests {
             ("dimreach-d s43", vec![((-41.859, 40.009), (-21.768, 40.009))], (-21.768, 40.009), vec![], [(-90.0, 33.055), (-70.0, 33.055)], false, None),
             ("k", vec![((50.0, 20.0), (20.0, 20.0)), r2l], (20.0, 10.0), vec![(10.0, 12.0), (10.0, 30.0), (35.0, 30.0)], level, false, Some(0)),
             ("k2", vec![r2l, ((50.0, 20.0), (20.0, 20.0))], (20.0, 20.0), vec![(10.0, 22.0), (10.0, 30.0), (35.0, 30.0)], level, false, Some(0)),
+            ("k ofsorder s71", vec![((-21.768, 40.009), (-41.859, 40.009)), ((26.14, 33.055), (6.05, 33.055))], (6.05, 33.055), vec![], [(72.2, 43.1), (52.1, 43.1)], false, Some(1)),
         ];
         for (case, drawn, at, way, [start, end], jumped, parallel) in cases {
             let (mut ed, mut d) = editor(Tool::Select);
