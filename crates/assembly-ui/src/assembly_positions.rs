@@ -11,6 +11,7 @@
 use noshape_model::drawing::{AssemblyViewList, ListChange};
 use super::*;
 use gpui_kit::component::input::InputEvent;
+use noshape_ui::{CellKey, CellTyped};
 
 /// "Driving mate selector": mates listed, their degrees of freedom checked.
 #[derive(Clone)]
@@ -36,6 +37,8 @@ pub struct NpSelected {
     pub row: usize,
     pub col: usize,
     focus: FocusHandle,
+    /// Where it was drawn, for a subassembly's list opened with a key.
+    place: Rc<std::cell::Cell<Bounds<Pixels>>>,
 }
 
 /// The value it gives a mate's degree of freedom, 0 until it has one.
@@ -412,7 +415,7 @@ impl AssemblyView {
     pub(super) fn select_np_cell(&mut self, row: usize, col: usize, window: &mut Window, cx: &mut Context<Self>) {
         let focus = cx.focus_handle();
         window.focus(&focus, cx);
-        self.ui.np_selected = Some(NpSelected { row, col, focus });
+        self.ui.np_selected = Some(NpSelected { row, col, focus, place: Rc::default() });
         cx.notify();
     }
 
@@ -420,43 +423,57 @@ impl AssemblyView {
         self.ui.np_selected.as_ref().filter(|c| c.focus.is_focused(window))
     }
 
-    /// True when the selected cell took the key: ← → Tab Shift+Tab go to another one, Enter and typing edit it.
+    /// True when a named position's cell, selected or edited, took the key.
     pub(super) fn np_cell_key(&mut self, key: &gpui_kit::Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if self.panel != Some(SidePanel::Positions) || crate::os_menu::is_open(cx) {
             return false;
         }
+        let edited = self.ui.np_cell.as_ref().filter(|c| c.input.read(cx).focus_handle(cx).is_focused(window)).map(|c| (c.row, c.col));
+        if let Some(at) = edited {
+            return self.edited_np_cell_key(at, key, window, cx);
+        }
         let Some((row, col)) = self.np_selected(window).map(|c| (c.row, c.col)) else { return false };
+        if let Some(step) = CellKey::of(key) {
+            return self.np_cell_step((row, col), step, window, cx);
+        }
+        let Some(typed) = CellTyped::of(key) else { return false };
         let Some(asm) = self.assembly(cx) else { return false };
-        let (rows, drivers) = (asm.named_positions.len(), asm.position_drivers.len());
-        if let Some(step) = noshape_ui::CellKey::of(key) {
-            let (row, col) = step.from((row, col), rows, 1 + drivers + asm.position_subs.len());
-            self.select_np_cell(row, col, window, cx);
-            return true;
-        }
-        let typed = col <= drivers;
-        if let Some(text) = super::bom_panel::typed_text(key) {
-            if typed {
-                self.type_into_np_cell(row, col, text, window, cx);
-            }
-            return true;
-        }
-        if key.modifiers.number_of_modifiers() > 0 {
-            return false;
-        }
-        match key.key.as_str() {
-            "escape" => {
-                self.ui.np_selected = None;
-                window.focus(&self.focus, cx);
-                cx.notify();
-            }
-            "enter" if typed => {
+        let sub = col.checked_sub(1 + asm.position_drivers.len()).and_then(|k| asm.position_subs.get(k)).copied();
+        match (typed, sub) {
+            (CellTyped::Edit, None) => {
                 let text = self.np_cell_text(row, col, cx);
                 self.edit_np_cell(row, col, text, window, cx);
             }
-            "backspace" | "delete" if typed => self.type_into_np_cell(row, col, String::new(), window, cx),
-            "enter" | "backspace" | "delete" | "up" | "down" => {}
-            _ => return false,
+            (CellTyped::Text(text), None) => self.type_into_np_cell(row, col, text, window, cx),
+            (CellTyped::Edit, Some(sub)) => {
+                let at = self.ui.np_selected.as_ref().map(|c| c.place.get().bottom_left()).unwrap_or_default();
+                self.open_sub_position_menu(row, sub, at, window, cx);
+            }
+            (CellTyped::Text(_), Some(_)) | (CellTyped::Nothing, _) => {}
         }
+        true
+    }
+
+    /// Tab and Shift+Tab commit the edit and go on, Escape takes its text back and selects the cell.
+    fn edited_np_cell_key(&mut self, at: (usize, usize), key: &gpui_kit::Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        match CellKey::of(key) {
+            Some(step @ (CellKey::Next | CellKey::Back)) => {
+                self.commit_np_cell(cx);
+                self.np_cell_step(at, step, window, cx)
+            }
+            None if key.key == "escape" && key.modifiers.number_of_modifiers() == 0 => {
+                self.ui.np_cell = None;
+                self.select_np_cell(at.0, at.1, window, cx);
+                true
+            }
+            _ => false,
+        }
+    }
+
+    fn np_cell_step(&mut self, at: (usize, usize), key: CellKey, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(asm) = self.assembly(cx) else { return false };
+        let (row, col) = key.from(at, asm.named_positions.len(), 1 + asm.position_drivers.len() + asm.position_subs.len());
+        self.select_np_cell(row, col, window, cx);
         true
     }
 
@@ -471,8 +488,11 @@ impl AssemblyView {
     fn hold_np_input(&mut self, row: usize, col: usize, input: Entity<InputState>, window: &mut Window, cx: &mut Context<Self>) {
         let sub = cx.subscribe_in(&input, window, move |this: &mut Self, _, ev: &InputEvent, window, cx| match ev {
             InputEvent::PressEnter { .. } => {
+                let adds = this.assembly(cx).is_none_or(|asm| row >= asm.named_positions.len());
                 this.commit_np_cell(cx);
-                window.focus(&this.focus, cx);
+                if adds || !this.np_cell_step((row, col), CellKey::Entered, window, cx) {
+                    window.focus(&this.focus, cx);
+                }
             }
             InputEvent::Blur => this.commit_np_cell(cx),
             _ => {}
@@ -582,13 +602,15 @@ impl AssemblyView {
         let sub_w: Vec<f32> = subs.iter().map(|s| crate::ui::col_w(T, &sub_key(s), 140.)).collect();
         let wide = noshape_ui::WideTable::new("np-table", window, cx);
         let widths: Vec<f32> = [name_w].iter().chain(&dof_w).chain(&sub_w).copied().collect();
-        let selected = self.np_selected(window).map(|c| (c.row, c.col, c.focus.clone()));
-        let at = self.ui.np_cell.as_ref().map(|c| (c.row, c.col)).or(selected.as_ref().map(|(row, col, _)| (*row, *col)));
+        let selected = self.np_selected(window).map(|c| (c.row, c.col, c.focus.clone(), c.place.clone()));
+        let at = self.ui.np_cell.as_ref().map(|c| (c.row, c.col)).or(selected.as_ref().map(|(row, col, ..)| (*row, *col)));
         wide.show(at.map(|(row, col)| (row.to_string(), col)), &widths, noshape_ui::CellInView::Edge);
         let framed = move |cell: Stateful<Div>, row: usize, col: usize| {
-            let Some((.., focus)) = selected.as_ref().filter(|(r, c, _)| (*r, *c) == (row, col)) else { return cell };
+            let Some((.., focus, place)) = selected.as_ref().filter(|(r, c, ..)| (*r, *c) == (row, col)) else { return cell };
             // An "Input" context: the assembly's single-key shortcuts stay quiet on a table's cell.
             let cell = cell.relative().key_context("Input").track_focus(focus).debug_selector(|| "np-selected".into());
+            let place = place.clone();
+            let cell = cell.child(canvas(move |bounds, _, _| place.set(bounds), |_, _, _, _| {}).absolute().inset_0());
             noshape_ui::cell_frame(cell, |d| d.child(div().absolute().inset_0().border(noshape_ui::strong_line()).border_color(noshape_ui::role::accent_fill())))
         };
         // Header: Name (spanning both levels) + mate name over DOF label.

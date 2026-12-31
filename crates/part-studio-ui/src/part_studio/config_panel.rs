@@ -31,8 +31,6 @@ pub(super) type CellCommit = std::rc::Rc<dyn Fn(&mut PartStudioView, String, &mu
 /// An input ⋯ menu entry's action.
 type MenuAction = Box<dyn Fn(&mut PartStudioView, &mut Window, &mut Context<PartStudioView>)>;
 
-/// `cfg_enter_next`'s mark for "below a List's last row": its add row (followed by the input's id).
-const CFG_ADD_ROW: &str = "add-row:";
 
 /// The frame of the Variable table's selected cell.
 fn selected_variable_cell<E: ParentElement + Styled>(cell: E) -> E {
@@ -192,63 +190,25 @@ impl PartStudioView {
                 }
             }
             if matches!(ev, InputEvent::PressEnter { .. } | InputEvent::Blur) {
-                let v = st.read(cx).value().to_string();
-                // A refused value isn't committed and keeps the focus (live
-                // Variable table: Enter on an invalid name does nothing).
-                if this.panel_checks.get(&k).is_some_and(|ok| !ok(&v)) {
-                    return;
-                }
-                // Committed: losing the focus later must not commit it again
-                // (qa4 Fixed 9: Enter then the Blur that follows added an
-                // add-row variable twice). An unchanged value commits nothing.
-                let last = this.panel_inputs.get(&k).map(|e| e.1.clone());
-                if let Some(e) = this.panel_inputs.get_mut(&k) {
-                    e.1 = v.clone();
-                }
-                if last.as_deref() != Some(v.as_str()) {
-                    commit(this, v, cx);
-                }
-                // A configured value: Enter frames the cell below (live2 config.json: commits and moves the selection
-                // down one row).
-                if matches!(ev, InputEvent::PressEnter { .. })
-                    && let Some(next) = this.ui.cfg_enter_next.get(&k).cloned()
-                {
-                    // Below a List's last row: its add row takes the keyboard.
-                    if let Some(iid) = next.strip_prefix(CFG_ADD_ROW) {
-                        this.ui.cfg_framed = None;
-                        this.ui.cfg_focus_new_row = Some(iid.to_string());
-                        cx.notify();
-                        return;
-                    }
-                    let f = cx.focus_handle();
-                    window.focus(&f, cx);
-                    this.ui.cfg_framed = Some((next, f));
-                    cx.notify();
-                    return;
-                }
-                // Configured properties: Enter moves to the cell below.
-                if matches!(ev, InputEvent::PressEnter { .. })
-                    && let Some(next) = this.cp_neighbour(&k, 1, 0)
-                {
-                    next.update(cx, |s, cx| s.focus(window, cx));
-                    return;
-                }
-                // Enter hands the keyboard back to the Part Studio (its
-                // shortcuts work again), like Onshape.
-                // A Variable table cell: Enter and Tab leave it selected (live vt469-value-commit-keys); a blur to
-                // elsewhere (a press in the graphics, s35) leaves the table, nothing lit.
-                if this.ui.pvar_cell.as_ref().is_some_and(|(c, editing)| *c == k && *editing) {
-                    let enter = matches!(ev, InputEvent::PressEnter { .. });
-                    this.ui.pvar_cell = (enter || this.panel_row_focus.is_focused(window)).then(|| (k.clone(), false));
-                    if enter {
-                        window.focus(&this.panel_row_focus, cx);
-                    }
-                    cx.notify();
+                let edited = this.edits_option_cell(&k);
+                if !this.commit_cell(&k, cx) {
                     return;
                 }
                 if matches!(ev, InputEvent::PressEnter { .. }) {
-                    let fh = this.focus_handle(cx);
-                    window.focus(&fh, cx);
+                    this.cell_entered(&k, edited, window, cx);
+                    return;
+                }
+                if st.read(cx).focus_handle(cx).is_focused(window) {
+                    return;
+                }
+                if this.ui.cfg_editing.as_ref() == Some(&k) {
+                    this.ui.cfg_editing = None;
+                    cx.notify();
+                }
+                // A press in the graphics leaves the Variable table, nothing lit (live vt469-value-commit-keys s35).
+                if this.ui.pvar_cell.as_ref().is_some_and(|(c, editing)| *c == k && *editing) {
+                    this.ui.pvar_cell = this.panel_row_focus.is_focused(window).then(|| (k.clone(), false));
+                    cx.notify();
                 }
             }
         });
@@ -257,38 +217,69 @@ impl PartStudioView {
         st
     }
 
-    /// A Value cell's autofill entry `index` (the selected one when `None`) inserted; Enter commits the cell
-    /// with it as well (live 11-02: "(#" + Enter on "#h" committed "(#h").
-    pub(super) fn accept_cell_completion(&mut self, index: Option<usize>, commit: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(c) = self.ui.cell_completion.take() else { return };
-        let Some((st, last)) = self.panel_inputs.get(&c.key).cloned() else { return };
-        let before = st.read(cx).value().to_string();
-        let Some(text) = c.accept(index, &st, window, cx) else { return };
-        if commit && text != last {
-            if let Some(e) = self.panel_inputs.get_mut(&c.key) {
-                e.1 = text.clone();
-            }
-            if let Some(f) = self.panel_commits.get(&c.key).cloned() {
-                f(self, text.clone(), cx);
+    /// Commit cell `key`'s text; false when it is refused (live Variable table: Enter on an invalid name does nothing).
+    /// An unchanged value commits nothing, so the blur after an Enter adds no second row.
+    pub(super) fn commit_cell(&mut self, key: &str, cx: &mut Context<Self>) -> bool {
+        let Some((st, last)) = self.panel_inputs.get(key).cloned() else { return false };
+        let text = st.read(cx).value().to_string();
+        if self.panel_checks.get(key).is_some_and(|ok| !ok(&text)) {
+            return false;
+        }
+        if text != last {
+            self.panel_inputs.insert(key.to_string(), (st, text.clone()));
+            if let Some(commit) = self.panel_commits.get(key).cloned() {
+                commit(self, text, cx);
             }
         }
-        // Enter on an entry the text already ends with ("30 mm", "mm" highlighted) is a plain Enter: a Variable table
-        // cell is left selected (live hm1221-userflow2 s311).
-        if commit && text == before && self.ui.pvar_cell.as_ref().is_some_and(|(k, editing)| *k == c.key && *editing) {
-            self.ui.pvar_cell = Some((c.key.clone(), false));
-            window.focus(&self.panel_row_focus, cx);
-        }
+        true
+    }
+
+    /// Enter in cell `key`, committed: the cell of the next row takes the keyboard, or else the Part Studio with its
+    /// shortcuts. `option`: it was a configuration table's cell.
+    fn cell_entered(&mut self, key: &str, option: bool, window: &mut Window, cx: &mut Context<Self>) {
         cx.notify();
+        if let Some((input, _)) = key.strip_prefix("opt-new-").and_then(|k| k.rsplit_once('-')) {
+            self.ui.cfg_framed = None;
+            self.ui.cfg_focus_new_row = Some(input.to_string());
+            return;
+        }
+        if option || self.ui.pvar_cell.as_ref().is_some_and(|(c, editing)| c == key && *editing) {
+            self.leave_cell(key, noshape_ui::CellKey::Entered, window, cx);
+            return;
+        }
+        self.ui.cfg_editing.take_if(|k| k == key);
+        if let Some(next) = self.cp_neighbour(key, 1, 0) {
+            next.update(cx, |s, cx| s.focus(window, cx));
+            return;
+        }
+        let studio = self.focus_handle(cx);
+        window.focus(&studio, cx);
+    }
+
+    /// A Value cell's autofill entry `index` (the selected one when `None`) inserted; Enter commits the cell
+    /// with it as well (live 11-02: "(#" + Enter on "#h" committed "(#h"). True when the entry changed the text.
+    pub(super) fn accept_cell_completion(&mut self, index: Option<usize>, commit: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(c) = self.ui.cell_completion.take() else { return false };
+        let Some((st, _)) = self.panel_inputs.get(&c.key).cloned() else { return false };
+        let before = st.read(cx).value().to_string();
+        let Some(text) = c.accept(index, &st, window, cx) else { return false };
+        cx.notify();
+        let changed = text != before;
+        let option = self.edits_option_cell(&c.key);
+        // Enter on an entry the text already ends with ("30 mm", "mm" highlighted) is a plain Enter (live
+        // hm1221-userflow2 s311).
+        if commit && self.commit_cell(&c.key, cx) && (option || !changed) {
+            self.cell_entered(&c.key, option, window, cx);
+        }
+        changed
     }
 
     /// A Variable table cell around its input: a press selects it (the keyboard on the panel's row focus, live "other"),
-    /// a double click edits it with its text selected; while edited Esc changes nothing and Tab commits it, selected
-    /// (live vt469-value-commit-keys s21-s27).
+    /// a double click edits it with its text selected.
     fn pvar_cell(&self, key: String, input: AnyElement, window: &Window, cx: &mut Context<Self>) -> Stateful<Div> {
         let state = self.ui.pvar_cell.as_ref().filter(|(k, _)| *k == key).map(|(_, editing)| *editing);
         let framed = state == Some(true) || (state == Some(false) && self.panel_row_focus.is_focused(window));
-        let (k1, k2, k3) = (key.clone(), key.clone(), key);
-        let selector = k1.clone();
+        let (k1, selector) = (key.clone(), key);
         div()
             .id(SharedString::from(format!("pvar-cell-wrap-{selector}")))
             .debug_selector(move || format!("pvar-cell:{selector}"))
@@ -308,29 +299,10 @@ impl PartStudioView {
                 window.focus(&this.panel_row_focus, cx);
                 cx.notify();
             }))
-            .capture_key_down(cx.listener(move |this, e: &KeyDownEvent, _, cx| {
-                if !this.ui.pvar_cell.as_ref().is_some_and(|(k, editing)| *k == k2 && *editing) || this.ui.cell_completion.as_ref().is_some_and(|c| c.key == k2) {
-                    return;
-                }
-                if e.keystroke.key == "escape" {
-                    cx.stop_propagation();
-                }
-            }))
-            // Tab reaches the input as its IndentInline action (no key listener sees it). An open completion takes its
-            // highlighted row first (live vt469-value-commit-keys s28: "36 mm" with "mm" listed, still selected).
-            .capture_action(cx.listener(move |this, _: &gpui_kit::component::input::IndentInline, window, cx| {
-                if this.ui.pvar_cell.as_ref().is_some_and(|(k, editing)| *k == k3 && *editing) {
-                    cx.stop_propagation();
-                    if this.ui.cell_completion.as_ref().is_some_and(|c| c.key == k3) {
-                        this.accept_cell_completion(None, false, window, cx);
-                    }
-                    window.focus(&this.panel_row_focus, cx);
-                }
-            }))
     }
 
     /// Edit Variable table cell `key`: with the typed key (type to edit), else its whole text selected.
-    fn start_pvar_edit(&mut self, key: &str, typed: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn start_pvar_edit(&mut self, key: &str, typed: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
         let Some((st, _)) = self.panel_inputs.get(key).cloned() else { return };
         self.ui.pvar_cell = Some((key.to_string(), true));
         st.update(cx, |s, cx| {
@@ -352,31 +324,18 @@ impl PartStudioView {
         matches!(self.ui.pvar_cell, Some((_, false))) && self.panel_row_focus.is_focused(window)
     }
 
-    /// A key on the selected Variable table cell: a character starts its edit with it, before any shortcut takes it
-    /// (`#` is Shift+3's View left: live vt469-value-expression s16). True when it did.
-    pub(super) fn pvar_cell_key(&mut self, ks: &gpui_kit::Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        let Some((key, false)) = self.ui.pvar_cell.clone() else { return false };
-        let m = &ks.modifiers;
-        if !self.panel_row_focus.is_focused(window) || m.control || m.alt || m.platform {
-            return false;
-        }
-        let Some(ch) = ks.key_char.clone().filter(|c| !c.chars().any(char::is_control)) else { return false };
-        self.start_pvar_edit(&key, Some(ch), window, cx);
-        true
-    }
-
-    /// Cell `key`'s autofill list under it while open: ↑ / ↓ move, Enter inserts and commits, Tab inserts, Esc closes.
+    /// Cell `key`'s autofill list under it while open: ↑ / ↓ move, Enter inserts and commits, Esc closes (Tab: `edited_cell_key`).
     fn with_cell_completion(&self, cell: Stateful<Div>, key: &str, scope: &std::collections::BTreeMap<String, noshape_units::Quantity>, cx: &mut Context<Self>) -> Stateful<Div> {
         use gpui_kit::component::input::{Enter, Escape, MoveDown, MoveUp};
         let units = self.doc.read(cx).session.doc.settings.units;
         let completion = self.ui.cell_completion.as_ref().filter(|c| c.key == key).map(|c| {
             let view = cx.entity();
-            c.render(scope, &units, move |i, window, cx| view.update(cx, |this, cx| this.accept_cell_completion(Some(i), false, window, cx)))
+            c.render(scope, &units, move |i, window, cx| view.update(cx, |this, cx| { this.accept_cell_completion(Some(i), false, window, cx); }))
         });
         fn open(this: &PartStudioView, key: &str) -> bool {
             this.ui.cell_completion.as_ref().is_some_and(|c| c.key == key)
         }
-        let (k1, k2, k3, k4, k5) = (key.to_string(), key.to_string(), key.to_string(), key.to_string(), key.to_string());
+        let (k1, k2, k3, k4) = (key.to_string(), key.to_string(), key.to_string(), key.to_string());
         cell.children(completion)
             .capture_action(cx.listener(move |this, _: &MoveUp, _, cx| {
                 if open(this, &k1) {
@@ -407,12 +366,6 @@ impl PartStudioView {
                     cx.stop_propagation();
                     this.ui.cell_completion = None;
                     cx.notify();
-                }
-            }))
-            .capture_action(cx.listener(move |this, _: &crate::actions::DialogTab, window, cx| {
-                if open(this, &k5) {
-                    cx.stop_propagation();
-                    this.accept_cell_completion(None, false, window, cx);
                 }
             }))
     }
@@ -2010,8 +1963,8 @@ impl PartStudioView {
                         // The active configuration's values are bold (live2 config.json cellColours).
                         let value = self.configured_value_cell(*ci, c, rk, active, window, cx);
                         let value = match c.values.get(rk) {
-                            Some(ParamValue::Bool(_)) => self.framed_choice(*ci, &rows, at, value, window, cx),
-                            _ if c.param.starts_with(noshape_model::regen::features::importing::DERIVED_CONFIG_PREFIX) => self.framed_choice(*ci, &rows, at, value, window, cx),
+                            Some(ParamValue::Bool(_)) => self.framed_choice(*ci, &rows, at, value, window),
+                            _ if c.param.starts_with(noshape_model::regen::features::importing::DERIVED_CONFIG_PREFIX) => self.framed_choice(*ci, &rows, at, value, window),
                             _ => value,
                         };
                         let value = cell(col_ws[q]).map(|d| config_cell_mark(d, &input_name, rname, &col_names[q])).when(active, |d| d.font_weight(noshape_ui::bold())).child(value);
@@ -2024,8 +1977,6 @@ impl PartStudioView {
                     let a = iid.clone();
                     // Keyed by the row count, so the row is empty again after adding.
                     let key = format!("opt-new-{iid}-{}", rows.len());
-                    // Live workflow 14: a name + Enter adds the row and the next empty Name row takes the keys.
-                    self.ui.cfg_enter_next.insert(key.clone(), format!("{CFG_ADD_ROW}{iid}"));
                     let first = rows.first().map(|(k, _)| format!("opt-{iid}-{k}"));
                     let st = self.cell_input(key, String::new(), window, cx, move |this, v, cx| {
                         let name = v.trim().to_string();
@@ -2094,15 +2045,10 @@ impl PartStudioView {
     }
 
     /// A List row's name, spreadsheet style (live2 ps-feel2-1118): a click frames the cell (blue 2 px), typing on it
-    /// replaces the name, Return commits and frames the row below (below the last: the add row takes the keyboard),
-    /// Up / Down move the frame, Esc unframes or restores, a double-click edits the name; no switch.
+    /// replaces the name, a double-click edits it; no switch. The other keys: `option_cell_key`.
     fn option_name_cell(&mut self, iid: &str, rows: &[(String, String)], i: usize, active: bool, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let (rk, rname) = &rows[i];
         let cell = format!("opt-{iid}-{rk}");
-        let key_of = |j: usize| format!("opt-{iid}-{}", rows[j].0);
-        let up = i.checked_sub(1).map(key_of);
-        let down = (i + 1 < rows.len()).then(|| key_of(i + 1));
-        self.ui.cfg_enter_next.insert(cell.clone(), down.clone().unwrap_or_else(|| format!("{CFG_ADD_ROW}{iid}")));
         let weight = if active { noshape_ui::medium() } else { noshape_ui::regular() };
         if self.ui.cfg_editing.as_deref() == Some(cell.as_str()) {
             let (a, b) = (iid.to_string(), rk.clone());
@@ -2120,7 +2066,7 @@ impl PartStudioView {
             self.ui.cfg_framed = None;
         }
         let framed = self.ui.cfg_framed.as_ref().filter(|(k, _)| *k == cell).map(|(_, f)| f.clone());
-        let (c1, c2, list) = (cell.clone(), cell.clone(), iid.to_string());
+        let c2 = cell.clone();
         div()
             .id(SharedString::from(format!("cfgname-{cell}")))
             .debug_selector({
@@ -2137,43 +2083,7 @@ impl PartStudioView {
             .map(|d| noshape_ui::cell_editor(d, framed.is_some(), noshape_ui::role::accent_fill()))
             .map(noshape_ui::cell_fill)
             .map(|d| noshape_ui::answering(d, framed.is_some()))
-            .when_some(framed, |d, f| {
-                d.key_context("Input").track_focus(&f).on_key_down(cx.listener(move |this, e: &KeyDownEvent, window, cx| {
-                    let k = &e.keystroke;
-                    let plain = !(k.modifiers.control || k.modifiers.alt || k.modifiers.platform);
-                    let frame = |this: &mut Self, key: String, window: &mut Window, cx: &mut Context<Self>| {
-                        let f = cx.focus_handle();
-                        window.focus(&f, cx);
-                        this.ui.cfg_framed = Some((key, f));
-                    };
-                    match k.key.as_str() {
-                        "escape" => this.ui.cfg_framed = None,
-                        "enter" => {
-                            this.ui.cfg_editing = Some(c1.clone());
-                            this.ui.cfg_editing_focus = true;
-                        }
-                        "up" => match up.clone() {
-                            Some(u) => frame(this, u, window, cx),
-                            None => return,
-                        },
-                        "down" => match down.clone() {
-                            Some(d) => frame(this, d, window, cx),
-                            None => {
-                                this.ui.cfg_framed = None;
-                                this.ui.cfg_focus_new_row = Some(list.clone());
-                            }
-                        },
-                        // Backspace opens it empty (live cf137-row-name-empty s20).
-                        "backspace" => this.type_into_framed(&c1, "", window, cx),
-                        _ => match k.key_char.clone().filter(|_| plain) {
-                            Some(ch) => this.type_into_framed(&c1, &ch, window, cx),
-                            None => return,
-                        },
-                    }
-                    cx.stop_propagation();
-                    cx.notify();
-                }))
-            })
+            .when_some(framed, |d, f| d.key_context("Input").track_focus(&f))
             .child(div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(13.33)).font_weight(weight).child(rname.clone()))
             .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
                 cx.stop_propagation();
@@ -2192,7 +2102,7 @@ impl PartStudioView {
     }
 
     /// Typing on a framed cell edits it from the typed text; keys typed before its input shows add to it.
-    fn type_into_framed(&mut self, cell: &str, ch: &str, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn type_into_framed(&mut self, cell: &str, ch: &str, window: &mut Window, cx: &mut Context<Self>) {
         // The input shows already but hasn't the keyboard yet (focused in its first draw): the key goes on its text.
         if self.ui.cfg_editing.as_deref() == Some(cell)
             && self.ui.cfg_edit_initial.is_none()
@@ -2343,16 +2253,6 @@ impl PartStudioView {
             _ => String::new(),
         };
         let cell = format!("cp-{ci}-{key}");
-        let rows: Vec<String> = match self.studio(cx).and_then(|s| s.configuration.inputs.iter().find(|i| i.id == c.input)).map(|i| &i.kind) {
-            Some(ConfigInputKind::List { options, .. }) => options.iter().map(|o| o.id.clone()).collect(),
-            _ => Vec::new(),
-        };
-        let at = rows.iter().position(|r| r == key);
-        let below = at.and_then(|i| rows.get(i + 1)).map(|b| format!("cp-{ci}-{b}"));
-        let above = at.and_then(|i| i.checked_sub(1)).and_then(|i| rows.get(i)).map(|a| format!("cp-{ci}-{a}"));
-        if let Some(b) = &below {
-            self.ui.cfg_enter_next.insert(cell.clone(), b.clone());
-        }
         // A plain number in a length or angle cell takes the workspace unit, as a quantity field writes it ("40" →
         // "40 mm").
         let dim = self.studio(cx).and_then(|s| s.feature(c.feature)).and_then(|f| noshape_model::features::get(&f.type_id)).and_then(|t| t.param(&c.param).and_then(|p| match &p.kind {
@@ -2380,13 +2280,13 @@ impl PartStudioView {
             return self.with_cell_completion(framed, &cell, &scope, cx).into_any_element();
         }
         // Live 10-27 (CONFIG-CELL-EDIT): a click frames the whole cell (blue 2 px), typing on it replaces the value
-        // in place, Esc unframes, a double-click edits with the value selected.
+        // in place, a double-click edits with the value selected.
         // A click elsewhere (the frame lost the keyboard) unframes it.
         if self.ui.cfg_framed.as_ref().is_some_and(|(k, f)| *k == cell && !f.is_focused(window)) {
             self.ui.cfg_framed = None;
         }
         let framed = self.ui.cfg_framed.as_ref().filter(|(k, _)| *k == cell).map(|(_, f)| f.clone());
-        let (c1, c2, c3) = (cell.clone(), cell.clone(), cell.clone());
+        let (c2, c3) = (cell.clone(), cell.clone());
         div()
             .id(SharedString::from(format!("cpv-{cell}")))
             .debug_selector(|| format!("cpv-{cell}"))
@@ -2397,39 +2297,8 @@ impl PartStudioView {
             .items_center()
             .map(|d| noshape_ui::cell_editor(d, framed.is_some(), noshape_ui::role::accent_fill()))
             .map(noshape_ui::cell_fill)
-            .when_some(framed, |d, f| {
-                // An "Input" context: the Part Studio's single-key shortcuts stay quiet while typing here.
-                d.key_context("Input").track_focus(&f).on_key_down(cx.listener(move |this, e: &KeyDownEvent, window, cx| {
-                    let k = &e.keystroke;
-                    let plain = !(k.modifiers.control || k.modifiers.alt || k.modifiers.platform);
-                    // Up / Down move the frame (live2 ps-feel2-1118).
-                    let step = match k.key.as_str() {
-                        "up" => Some(above.clone()),
-                        "down" => Some(below.clone()),
-                        _ => None,
-                    };
-                    if let Some(to) = step {
-                        if let Some(to) = to {
-                            let f = cx.focus_handle();
-                            window.focus(&f, cx);
-                            this.ui.cfg_framed = Some((to, f));
-                        }
-                    } else if k.key == "escape" {
-                        this.ui.cfg_framed = None;
-                    } else if k.key == "enter" {
-                        this.ui.cfg_editing = Some(c1.clone());
-                        this.ui.cfg_editing_focus = true;
-                    } else if k.key == "backspace" {
-                        this.type_into_framed(&c1, "", window, cx);
-                    } else if let Some(ch) = k.key_char.clone().filter(|_| plain) {
-                        this.type_into_framed(&c1, &ch, window, cx);
-                    } else {
-                        return;
-                    }
-                    cx.stop_propagation();
-                    cx.notify();
-                }))
-            })
+            // An "Input" context: the Part Studio's single-key shortcuts stay quiet while typing here.
+            .when_some(framed, |d, f| d.key_context("Input").track_focus(&f))
             .when(bad, |d| d.bg(noshape_ui::role::danger_soft()).debug_selector(move || format!("cfg-bad {c3}")))
             // A number cell: the › expander at its left and the parameter's ± icon at its right (live2 cfg-1118 e3).
             .when(numeric, |d| d.child(div().flex_none().pl(noshape_ui::spaced(5.)).pr(noshape_ui::spaced(12.)).child(crate::ui::glyph("ui-chevron-right", 9., noshape_ui::role::border_control()))))

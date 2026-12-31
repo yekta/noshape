@@ -419,7 +419,7 @@ impl VariableStudioView {
         cx.notify();
     }
 
-    /// The grid's keys (live2 studios.json variableStudioGrid) on a selected cell: arrows move (↑ / ↓ wrap), Enter
+    /// The grid's keys (live2 studios.json variableStudioGrid) on a selected cell: arrows move and go round, Enter
     /// or Space edits, Backspace clears into an edit (Delete does nothing). Tab: `grid_tab_action`.
     fn grid_key(&mut self, e: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) -> bool {
         // Esc while a row is dragged: the ghost and the drop line go, the release does nothing (live vs-rowdrag-1122).
@@ -440,10 +440,10 @@ impl VariableStudioView {
         }
         let Some(from) = self.cell_selected.clone() else { return false };
         let to = match key {
-            "up" => grid_step(&from, -1, 0, n, true),
-            "down" => grid_step(&from, 1, 0, n, true),
-            "left" => grid_step(&from, 0, -1, n, false),
-            "right" => grid_step(&from, 0, 1, n, false),
+            "up" => grid_step(&from, -1, 0, n),
+            "down" => grid_step(&from, 1, 0, n),
+            "left" => grid_step(&from, 0, -1, n),
+            "right" => grid_step(&from, 0, 1, n),
             // Space edits as Enter does (live shortcuts-1123 vsfoc).
             "enter" | "space" | "backspace" if !from.starts_with('t') => {
                 self.start_cell_edit(&from, (key == "backspace").then(String::new), window, cx);
@@ -611,7 +611,7 @@ impl VariableStudioView {
                     if matches!(ev, InputEvent::PressEnter { .. }) {
                         // Live2 studios.json variableStudioGrid: Enter commits and moves down a row.
                         let n = this.studio(cx).map_or(0, |s| s.variables.len());
-                        let below = grid_step(&k, 1, 0, n, false).unwrap_or_else(|| k.clone());
+                        let below = grid_below(&k, n).unwrap_or_else(|| k.clone());
                         this.select_cell(&below, window, cx);
                     } else if this.cell_selected.as_deref() == Some(k.as_str()) {
                         this.cell_selected = None;
@@ -678,29 +678,30 @@ fn grid_key_at(row: usize, col: usize, n: usize) -> String {
     if row >= n { "new".into() } else { format!("{}{row}", GRID_COLS[col]) }
 }
 
-/// The cell `dr` rows and `dc` columns from `k` among `n` variables; `wrap`: past the first or last row to the other
-/// end (live2: ↑ on the first row goes to the last).
-fn grid_step(k: &str, dr: i32, dc: i32, n: usize, wrap: bool) -> Option<String> {
+/// The cell `dr` rows and `dc` columns from `k` among `n` variables: ↑ / ↓ go round in the column (live2), ← / → in
+/// the row (live hm1231 table keys).
+fn grid_step(k: &str, dr: i32, dc: i32, n: usize) -> Option<String> {
     let (r, c) = grid_pos(k, n)?;
     if r >= n || n == 0 {
         return None;
     }
-    let c = c as i32 + dc;
-    if !(0..4).contains(&c) {
-        return None;
-    }
-    let r = r as i32 + dr;
-    let r = if wrap { r.rem_euclid(n as i32) } else if (0..n as i32).contains(&r) { r } else { return None };
-    Some(grid_key_at(r as usize, c as usize, n))
+    let round = |at: usize, by: i32, of: usize| (at as i32 + by).rem_euclid(of as i32) as usize;
+    Some(grid_key_at(round(r, dr, n), round(c, dc, 4), n))
+}
+
+/// Enter in an edit: the cell below, none from the last row.
+fn grid_below(k: &str, n: usize) -> Option<String> {
+    let (r, c) = grid_pos(k, n)?;
+    (r + 1 < n).then(|| grid_key_at(r + 1, c, n))
 }
 
 /// Tab (Shift+Tab) from `k`: the next (previous) cell along the rows, the last row's Description then the add row,
-/// the add row then the first row's Name.
+/// the add row then the first row's Name; back from there to the add row.
 fn grid_tab(k: &str, back: bool, n: usize) -> Option<String> {
     let (r, c) = grid_pos(k, n)?;
     let at = (r * 4 + c) as i32 + if back { -1 } else { 1 };
-    let at = if r >= n && !back { 0 } else { at };
-    (0..=(n * 4) as i32).contains(&at).then(|| grid_key_at(at as usize / 4, at as usize % 4, n))
+    let at = at.rem_euclid((n * 4 + 1) as i32) as usize;
+    Some(grid_key_at(at / 4, at % 4, n))
 }
 
 /// Onshape's table metrics (live DOM): 140 px columns, 34 px rows, `#aaa`
@@ -1984,22 +1985,22 @@ fn row_menu(m: crate::os_menu::OsMenu, view: Entity<VariableStudioView>, i: usiz
 mod tests {
     use super::*;
 
-    /// Live2 studios.json variableStudioGrid: arrows move one cell, ↑ on the first row wraps to the last (↓ the
-    /// other way), sideways stops at the table's edge; Enter after an edit goes down a row and not past the last.
+    /// Live2 studios.json variableStudioGrid and hm1231-vs-varkeys: arrows move one cell and go round, ↑ / ↓ in the
+    /// column, ← / → in the row; Enter after an edit goes down a row and not past the last.
     #[::core::prelude::v1::test]
-    fn arrows_move_a_cell_and_wrap_up_and_down() {
-        assert_eq!(grid_step("e0", -1, 0, 3, true).as_deref(), Some("e2"));
-        assert_eq!(grid_step("e2", 1, 0, 3, true).as_deref(), Some("e0"));
-        assert_eq!(grid_step("n1", 0, 1, 3, false).as_deref(), Some("t1"));
-        assert_eq!(grid_step("n1", 0, -1, 3, false), None);
-        assert_eq!(grid_step("d1", 0, 1, 3, false), None);
-        assert_eq!(grid_step("d1", 1, 0, 3, false).as_deref(), Some("d2"), "Enter: the cell below");
-        assert_eq!(grid_step("d2", 1, 0, 3, false), None, "not past the last row");
-        assert_eq!(grid_step("new", -1, 0, 3, true), None, "the add row is its field's");
+    fn arrows_move_a_cell_and_go_round() {
+        assert_eq!(grid_step("e0", -1, 0, 3).as_deref(), Some("e2"));
+        assert_eq!(grid_step("e2", 1, 0, 3).as_deref(), Some("e0"));
+        assert_eq!(grid_step("n1", 0, 1, 3).as_deref(), Some("t1"));
+        assert_eq!(grid_step("n1", 0, -1, 3).as_deref(), Some("d1"));
+        assert_eq!(grid_step("d1", 0, 1, 3).as_deref(), Some("n1"));
+        assert_eq!(grid_step("new", -1, 0, 3), None, "the add row is its field's");
+        assert_eq!(grid_below("d1", 3).as_deref(), Some("d2"), "Enter: the cell below");
+        assert_eq!(grid_below("d2", 3), None, "not past the last row");
     }
 
     /// Tab walks right along the rows, from the last Description to the add row and from the add row back to the
-    /// first row's Name; Shift+Tab walks back.
+    /// first row's Name; Shift+Tab walks back the same way.
     #[::core::prelude::v1::test]
     fn tab_walks_the_rows_and_the_add_row() {
         assert_eq!(grid_tab("n0", false, 2).as_deref(), Some("t0"));
@@ -2008,7 +2009,7 @@ mod tests {
         assert_eq!(grid_tab("new", false, 2).as_deref(), Some("n0"));
         assert_eq!(grid_tab("new", true, 2).as_deref(), Some("d1"));
         assert_eq!(grid_tab("n1", true, 2).as_deref(), Some("d0"));
-        assert_eq!(grid_tab("n0", true, 2), None);
+        assert_eq!(grid_tab("n0", true, 2).as_deref(), Some("new"));
         assert_eq!(grid_tab("new", false, 0).as_deref(), Some("new"), "no rows: the add row keeps it");
     }
 }

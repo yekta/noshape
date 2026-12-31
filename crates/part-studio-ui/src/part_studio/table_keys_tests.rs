@@ -1,10 +1,12 @@
-//! The keyboard on a selected cell of the tables at the right (live2's hm1231-ps-narrowvar and -narrowcfg): ← and →
-//! go round in the row, Tab and Shift+Tab go on to the next and the last cell, from row to row.
+//! The keyboard on a selected cell of the tables at the right (live2's hm1231-ps-varkeys1..3, -cfgkeys, -cfgkeys2): the
+//! arrows go round in the row and the column, Tab and Shift+Tab from cell to cell, Enter and Space edit, Escape keeps the
+//! cell.
 
 use super::*;
 use crate::part_studio::config_panel::RightPanel;
 use gpui_kit::App;
 use noshape_model::configuration::{ConfigInputKind, SUPPRESSED_PARAM};
+use noshape_model::params::ParamValue;
 
 type Studio = (AnyWindowHandle, Entity<PartStudioView>);
 
@@ -16,6 +18,13 @@ fn walk(cx: &mut TestAppContext, studio: &Studio, steps: &[(&str, &str)], read: 
         let now = cx.update_window(studio.0, |_, window, cx| read(studio.1.read(cx), window, cx)).unwrap();
         assert_eq!(now, *cell, "after {key}, step {n}");
     }
+}
+
+/// The text of `cell`'s edit, which has the keyboard.
+fn edited(v: &PartStudioView, cell: &str, window: &Window, cx: &App) -> String {
+    let (st, _) = &v.panel_inputs[cell];
+    assert!(st.read(cx).focus_handle(cx).is_focused(window), "the edit of {cell} has the keyboard");
+    st.read(cx).value().to_string()
 }
 
 fn new_row_has_keys(v: &PartStudioView, start: &str, window: &Window, cx: &App) -> bool {
@@ -45,9 +54,10 @@ fn arrows_and_tab_go_through_the_variable_tables_cells(cx: &mut TestAppContext) 
             return "new".into();
         }
         let rows = v.variable_rows(cx);
-        let Some((key, false)) = v.ui.pvar_cell.as_ref().filter(|_| v.panel_row_focus.is_focused(window)) else { return "none".into() };
+        let Some((key, edits)) = v.ui.pvar_cell.as_ref().filter(|(_, edits)| *edits || v.panel_row_focus.is_focused(window)) else { return "none".into() };
         let row = rows.iter().find(|r| key.ends_with(&r.feature.to_string())).expect("the cell's row");
-        format!("{} {}", row.name, key.trim_start_matches("pvar-").split('-').next().unwrap())
+        let cell = format!("{} {}", row.name, key.trim_start_matches("pvar-").split('-').next().unwrap());
+        if *edits { format!("{cell} '{}'", edited(v, key, window, cx)) } else { cell }
     }
     let steps = [
         ("left", "width desc"),
@@ -66,8 +76,42 @@ fn arrows_and_tab_go_through_the_variable_tables_cells(cx: &mut TestAppContext) 
         ("shift-tab", "gap desc"),
     ];
     walk(cx, &studio, &steps, read);
+    let steps = [
+        ("left", "gap shown"),
+        ("left", "gap kind"),
+        ("left", "gap name"),
+        // The empty row is left out.
+        ("down", "width name"),
+        ("up", "gap name"),
+        ("up", "width name"),
+        ("enter", "width name 'width'"),
+        ("enter", "gap name"),
+        ("enter", "gap name 'gap'"),
+        ("enter", "gap name"),
+        ("up", "width name"),
+        ("tab", "width kind"),
+        ("tab", "width value"),
+        ("space", "width value '30 mm'"),
+        ("escape", "width value"),
+        ("escape", "width value"),
+        ("backspace", "width value ''"),
+        ("escape", "width value"),
+        ("delete", "width value"),
+        ("enter", "width value '30 mm'"),
+        ("shift-tab", "width kind"),
+        ("tab", "width value"),
+        ("4", "width value '4'"),
+        ("5", "width value '45'"),
+        ("tab", "width desc"),
+        ("shift-tab", "width value"),
+    ];
+    walk(cx, &studio, &steps, read);
+    let value = cx.update(|cx| view.read(cx).variable_rows(cx)[0].value.clone());
+    assert!(value.starts_with("45"), "Tab keeps what was typed: {value}");
+    walk(cx, &studio, &[("7", "width value '7'"), ("escape", "width value")], read);
+    assert_eq!(cx.update(|cx| view.read(cx).variable_rows(cx)[0].value.clone()), value, "Escape doesn't");
     // The selected cell stays a cell one types in.
-    walk(cx, &studio, &[("left", "gap shown"), ("left", "gap kind"), ("left", "gap name")], read);
+    walk(cx, &studio, &[("left", "width kind"), ("left", "width name")], read);
     keys(cx, window, &["x"]);
     draw(cx, window);
     assert!(cx.update(|cx| view.read(cx).ui.pvar_cell.as_ref().is_some_and(|(k, editing)| *editing && k.starts_with("pvar-name-"))));
@@ -104,10 +148,11 @@ fn arrows_and_tab_go_through_a_configuration_tables_cells(cx: &mut TestAppContex
         }
         let input = v.studio(cx).and_then(|s| s.configuration.inputs.first()).expect("the list");
         let ConfigInputKind::List { options, .. } = &input.kind else { panic!("a list") };
-        let Some((key, _)) = v.ui.cfg_framed.as_ref().filter(|(_, f)| f.is_focused(window)) else { return "none".into() };
+        let framed = v.ui.cfg_framed.as_ref().filter(|(_, f)| f.is_focused(window)).map(|(k, _)| k);
+        let Some(key) = v.ui.cfg_editing.as_ref().or(framed) else { return "none".into() };
         let row = options.iter().position(|o| key.ends_with(&format!("-{}", o.id))).expect("the cell's row");
         let column = ["cp-1-", "cp-0-"].iter().position(|c| key.starts_with(c)).map_or("name", |c| ["value", "on"][c]);
-        format!("{row} {column}")
+        if v.ui.cfg_editing.is_some() { format!("{row} {column} '{}'", edited(v, key, window, cx)) } else { format!("{row} {column}") }
     }
     let steps = [
         ("left", "0 on"),
@@ -125,7 +170,42 @@ fn arrows_and_tab_go_through_a_configuration_tables_cells(cx: &mut TestAppContex
         ("tab", "0 name"),
         ("shift-tab", "new"),
         ("shift-tab", "1 on"),
-        ("escape", "none"),
+        ("escape", "1 on"),
+    ];
+    walk(cx, &studio, &steps, read);
+    let boxes = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let studio = view.read(cx).studio(cx).expect("the studio");
+            let ConfigInputKind::List { options, .. } = &studio.configuration.inputs[0].kind else { panic!("a list") };
+            let values = &studio.configuration.configured[0].values;
+            options.iter().map(|o| matches!(values.get(&o.id), Some(ParamValue::Bool(true)))).collect::<Vec<_>>()
+        })
+    };
+    let before = boxes(cx);
+    for (key, switched) in [("space", true), ("enter", false)] {
+        walk(cx, &studio, &[(key, "1 on")], read);
+        assert_eq!(boxes(cx), [before[0], before[1] ^ switched], "{key} switches the selected box");
+    }
+    let steps = [
+        ("shift-tab", "1 value"),
+        ("enter", "1 value '30 mm'"),
+        ("escape", "1 value"),
+        ("up", "0 value"),
+        ("up", "1 value"),
+        ("down", "0 value"),
+        ("space", "0 value '30 mm'"),
+        ("enter", "1 value"),
+        ("backspace", "1 value ''"),
+        ("escape", "1 value"),
+        ("delete", "1 value"),
+        ("enter", "1 value '30 mm'"),
+        ("tab", "1 on"),
+        ("shift-tab", "1 value"),
+        ("enter", "1 value '30 mm'"),
+        ("shift-tab", "1 name"),
+        ("space", "1 name 'A'"),
+        ("escape", "1 name"),
+        ("down", "new"),
     ];
     walk(cx, &studio, &steps, read);
 }

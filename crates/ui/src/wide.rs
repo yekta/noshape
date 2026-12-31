@@ -37,15 +37,21 @@ impl CellInView {
     }
 }
 
-/// Where a key takes a table's selected cell (live hm1231-ps-narrowvar, hm1231-ps-narrowcfg, hm1231-asm-narrownp2).
+/// Where a key takes a table's selected cell (live hm1231-ps-narrowvar, hm1231-ps-narrowcfg, hm1231-asm-narrownp2,
+/// hm1231-ps-varkeys1, hm1231-ps-cfgkeys, hm1231-asm-npkeys).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum CellKey {
     /// ← and → go round in the cell's row.
     Left,
     Right,
+    /// ↑ and ↓ go round in its column, the empty row left out.
+    Up,
+    Down,
     /// Tab and Shift+Tab go through all cells, from row to row.
     Next,
     Back,
+    /// Enter in a cell's edit goes on to the next row, the last one staying.
+    Entered,
 }
 
 impl CellKey {
@@ -57,6 +63,8 @@ impl CellKey {
         match (key.key.as_str(), held.shift) {
             ("left", false) => Some(CellKey::Left),
             ("right", false) => Some(CellKey::Right),
+            ("up", false) => Some(CellKey::Up),
+            ("down", false) => Some(CellKey::Down),
             ("tab", false) => Some(CellKey::Next),
             ("tab", true) => Some(CellKey::Back),
             _ => None,
@@ -71,8 +79,48 @@ impl CellKey {
         match self {
             CellKey::Left => (row, (column + across - 1) % across),
             CellKey::Right => (row, (column + 1) % across),
+            CellKey::Up | CellKey::Down | CellKey::Entered if row >= rows => at,
+            CellKey::Up => ((row + rows - 1) % rows, column),
+            CellKey::Down => ((row + 1) % rows, column),
+            CellKey::Entered => ((row + 1).min(rows - 1), column),
             CellKey::Next => place((cell + 1) % cells, columns),
             CellKey::Back => place((cell + cells - 1) % cells, columns),
+        }
+    }
+
+    /// As [`Self::from`] in a table of a configuration's options: their names end at the empty row instead of going round
+    /// (live2 ps-feel2-1118).
+    pub fn from_option(self, at: (usize, usize), rows: usize, columns: usize) -> (usize, usize) {
+        match self {
+            CellKey::Down | CellKey::Entered if at.1 == 0 && at.0 < rows => (at.0 + 1, 0),
+            CellKey::Up if at == (0, 0) => at,
+            _ => self.from(at, rows, columns),
+        }
+    }
+}
+
+/// What a key does on a table's selected cell that it doesn't leave (the same takes).
+#[derive(Clone, Debug, PartialEq)]
+pub enum CellTyped {
+    /// Enter and Space: the edit, its whole text selected.
+    Edit,
+    /// A character, or Backspace's empty text, in the place of the cell's.
+    Text(String),
+    /// Escape and Delete: the cell stays selected as it is.
+    Nothing,
+}
+
+impl CellTyped {
+    pub fn of(key: &Keystroke) -> Option<Self> {
+        let held = &key.modifiers;
+        if held.control || held.alt || held.platform || held.function {
+            return None;
+        }
+        match key.key.as_str() {
+            "enter" | "space" => Some(Self::Edit),
+            "backspace" => Some(Self::Text(String::new())),
+            "escape" | "delete" => Some(Self::Nothing),
+            _ => key.key_char.clone().filter(|c| !c.chars().any(char::is_control)).map(Self::Text),
         }
     }
 }

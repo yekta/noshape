@@ -984,8 +984,6 @@ pub struct UiState {
     /// The Variable table's selected cell (its input's key) and whether it is being edited (live vt469: a click selects
     /// the cell, typing or a double click edits it).
     pub pvar_cell: Option<(String, bool)>,
-    /// A configured value cell's cell below (Enter after editing frames it: live2 config.json tableKeys).
-    pub cfg_enter_next: std::collections::HashMap<String, String>,
     /// What typing on the framed cell put in (replacing its value), for the input it opens.
     pub cfg_edit_initial: Option<String>,
     /// A cell to frame at the next render (it needs the window to take the keyboard): a List's first row after its
@@ -1402,7 +1400,6 @@ impl UiState {
             cfg_editing_focus: false,
             cfg_framed: None,
             pvar_cell: None,
-            cfg_enter_next: Default::default(),
             cfg_edit_initial: None,
             cfg_frame_pending: None,
             cfg_tab_from_new: None,

@@ -918,7 +918,7 @@ impl PartStudioView {
                 crate::os_menu::send_again(&e.keystroke, window, cx);
                 return;
             }
-            if view.update(cx, |this, cx| this.table_cell_key(&e.keystroke, window, cx) || this.pvar_cell_key(&e.keystroke, window, cx)) {
+            if view.update(cx, |this, cx| this.table_cell_key(&e.keystroke, window, cx)) {
                 cx.stop_propagation();
             }
         }));

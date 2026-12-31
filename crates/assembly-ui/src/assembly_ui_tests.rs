@@ -3140,7 +3140,6 @@ fn enter_in_a_configured_value_moves_down_a_row(cx: &mut TestAppContext) {
     cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.frame_cfg_cell(format!("cv-0-{}", rows[0]), w, cx))).unwrap();
     draw(cx, window);
     assert!(cx.update(|cx| view.read(cx).ui.cfg_framed.is_some()), "framed");
-    assert!(cx.update(|cx| !view.read(cx).ui.cfg_enter_next.is_empty()), "the value cells drawn");
     let focused = cx.update_window(window, |_, w, cx| view.read(cx).ui.cfg_framed.as_ref().is_some_and(|(_, f, _)| f.is_focused(w))).unwrap();
     assert!(focused, "the framed cell has the keyboard");
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
@@ -3157,6 +3156,111 @@ fn enter_in_a_configured_value_moves_down_a_row(cx: &mut TestAppContext) {
     });
     assert!(matches!(&value, Some(ParamValue::Expr(e)) if e.text == "5 mm"), "{value:?}");
     assert_eq!(framed, Some(format!("cv-0-{}", rows[1])), "the cell below framed");
+}
+
+/// Live hm1231-asm-cfgkeys and -cfgkeys2, the assembly's configuration table by keys: the arrows go round, Tab goes
+/// through the names, the values and the empty row, Enter and Space edit a text and switch a box, Escape keeps the cell.
+#[gpui::test]
+fn the_keys_of_an_assemblys_configuration_table(cx: &mut TestAppContext) {
+    use noshape_model::assembly::config::{param, ConfigTarget};
+    use noshape_model::configuration::ConfigInputKind;
+    use noshape_model::ParamValue;
+    let path = pattern_document(cx, "cfg-keys");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let (pattern, instance) = v.assembly(cx).map(|a| (a.patterns[0].id, a.instances[0].id)).unwrap();
+            v.edit("Configure", cx, |a| {
+                let input = noshape_ops::asm_config::add_input(a, "List", Some("Configuration"));
+                noshape_ops::asm_config::add_option(a, &input, "A");
+                assert!(noshape_ops::asm_config::configure(a, &input, ConfigTarget::Pattern(pattern), param::DISTANCE));
+                assert!(noshape_ops::asm_config::configure(a, &input, ConfigTarget::Instance(instance), param::UNSUPPRESSED));
+                for option in ["Default", "A"] {
+                    let ConfigInputKind::List { options, .. } = &a.configuration.inputs[0].kind else { panic!("a list") };
+                    let option = options.iter().find(|o| o.name == option).expect("the option").id.clone();
+                    noshape_ops::asm_config::set_cell(a, 0, &option, ParamValue::Expr(noshape_units::ExprValue::new("30 mm")));
+                }
+            });
+            v.panel = Some(super::SidePanel::Configurations);
+            let input = &v.asm_configuration(cx).inputs[0];
+            let ConfigInputKind::List { options, .. } = &input.kind else { panic!("a list") };
+            v.frame_cfg_cell(format!("opt-{}-{}", input.id, options[0].id), w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let walk = |cx: &mut TestAppContext, steps: &[(&str, &str)]| {
+        for (n, (key, cell)) in steps.iter().enumerate() {
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes(key);
+            draw(cx, window);
+            let now = cx
+                .update_window(window, |_, w, cx| {
+                    let v = view.read(cx);
+                    let ConfigInputKind::List { options, .. } = &v.asm_configuration(cx).inputs[0].kind else { panic!("a list") };
+                    let place = |key: &str| {
+                        let row = options.iter().position(|o| key.ends_with(&format!("-{}", o.id))).map_or("new".to_string(), |r| r.to_string());
+                        let column = ["cv-0-", "cv-1-"].iter().position(|c| key.starts_with(c)).map_or("name", |c| ["value", "box"][c]);
+                        format!("{row} {column}")
+                    };
+                    if let Some(edit) = &v.ui.cfg_edit {
+                        assert!(edit.input.read(cx).focus_handle(cx).is_focused(w), "the edit has the keyboard");
+                        return format!("{} '{}'", place(&edit.key), edit.input.read(cx).value());
+                    }
+                    v.ui.cfg_framed.as_ref().filter(|(_, f, _)| f.is_focused(w)).map_or("none".to_string(), |(k, ..)| place(k))
+                })
+                .unwrap();
+            assert_eq!(now, *cell, "after {key}, step {n}");
+        }
+    };
+    walk(cx, &[
+        ("left", "0 box"),
+        ("right", "0 name"),
+        ("tab", "0 value"),
+        ("tab", "0 box"),
+        ("tab", "1 name"),
+        ("shift-tab", "0 box"),
+        ("up", "1 box"),
+        ("down", "0 box"),
+        ("down", "1 box"),
+        ("tab", "new name ''"),
+        ("tab", "0 name"),
+        ("shift-tab", "new name ''"),
+        ("shift-tab", "1 box"),
+        ("escape", "1 box"),
+    ]);
+    let boxes = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let cfg = view.read(cx).asm_configuration(cx);
+            let ConfigInputKind::List { options, .. } = &cfg.inputs[0].kind else { panic!("a list") };
+            options.iter().map(|o| matches!(cfg.configured[1].values.get(&o.id), Some(ParamValue::Bool(true)))).collect::<Vec<_>>()
+        })
+    };
+    let before = boxes(cx);
+    for (key, switched) in [("space", true), ("enter", false)] {
+        walk(cx, &[(key, "1 box")]);
+        assert_eq!(boxes(cx), [before[0], before[1] ^ switched], "{key} switches the selected box");
+    }
+    walk(cx, &[
+        ("shift-tab", "1 value"),
+        ("space", "1 value '30 mm'"),
+        ("escape", "1 value"),
+        ("backspace", "1 value ''"),
+        ("escape", "1 value"),
+        ("delete", "1 value"),
+        ("enter", "1 value '30 mm'"),
+        ("enter", "1 value"),
+        ("down", "0 value"),
+        ("4", "0 value '4'"),
+        ("tab", "0 box"),
+        ("shift-tab", "0 value"),
+        ("enter", "0 value '4'"),
+        ("shift-tab", "0 name"),
+        ("enter", "0 name 'Default'"),
+        ("enter", "1 name"),
+        ("x", "1 name 'x'"),
+        ("escape", "1 name"),
+        ("space", "1 name 'A'"),
+    ]);
 }
 
 /// Live2 feedback.json (documentLoad): an opening assembly says "Loading studio data…" until its first evaluation is
@@ -10616,6 +10720,11 @@ fn arrows_and_tab_go_through_the_named_positions_cells(cx: &mut TestAppContext) 
         ("tab", (0, 0)),
         ("shift-tab", (2, 0)),
         ("tab", (0, 0)),
+        // The empty row is left out.
+        ("down", (1, 0)),
+        ("down", (0, 0)),
+        ("up", (1, 0)),
+        ("up", (0, 0)),
     ]
     .into_iter()
     .enumerate()
@@ -10628,16 +10737,35 @@ fn arrows_and_tab_go_through_the_named_positions_cells(cx: &mut TestAppContext) 
     draw(&mut cx, window);
     assert_eq!(typed(&mut cx).as_deref(), Some("Named position 1"), "Enter edits what is there");
     cx.simulate_keystrokes("enter");
+    assert_eq!(chosen(&mut cx), Some((1, 0)), "Enter in the edit goes to the row below");
+    cx.simulate_keystrokes("enter");
     draw(&mut cx, window);
+    cx.simulate_keystrokes("enter");
+    assert_eq!(chosen(&mut cx), Some((1, 0)), "the last row stays");
     cx.simulate_click(first, Default::default());
     chosen(&mut cx);
     cx.simulate_keystrokes("o p e n enter");
     draw(&mut cx, window);
-    let names: Vec<String> = view.read_with(&cx, |v, cx| v.assembly(cx).unwrap().named_positions.iter().map(|p| p.name.clone()).collect());
-    assert_eq!(names, ["open", "Named position 2"], "typing replaces it, no key is a shortcut");
-    cx.simulate_click(first, Default::default());
-    chosen(&mut cx);
-    cx.simulate_keystrokes("escape");
-    draw(&mut cx, window);
-    assert!(cx.debug_bounds("np-selected").is_none(), "Escape leaves the cell");
+    let names = |cx: &mut gpui_kit::VisualTestContext| -> Vec<String> { view.read_with(cx, |v, cx| v.assembly(cx).unwrap().named_positions.iter().map(|p| p.name.clone()).collect()) };
+    assert_eq!(names(&mut cx), ["open", "Named position 2"], "typing replaces it, no key is a shortcut");
+    cx.simulate_keystrokes("up");
+    assert_eq!(chosen(&mut cx), Some((0, 0)));
+    for (key, text) in [("space", "open"), ("backspace", ""), ("x", "x")] {
+        cx.simulate_keystrokes(key);
+        draw(&mut cx, window);
+        assert_eq!(typed(&mut cx).as_deref(), Some(text), "{key} edits");
+        cx.simulate_keystrokes("escape");
+        assert_eq!(chosen(&mut cx), Some((0, 0)), "Escape in the edit selects its cell");
+        assert_eq!((typed(&mut cx), names(&mut cx)[0].as_str()), (None, "open"), "after {key} and Escape");
+    }
+    for key in ["escape", "delete"] {
+        cx.simulate_keystrokes(key);
+        assert_eq!(chosen(&mut cx), Some((0, 0)), "{key} keeps the selected cell");
+        assert_eq!((typed(&mut cx), names(&mut cx)[0].as_str()), (None, "open"), "{key} changes nothing");
+    }
+    cx.simulate_keystrokes("s h u t tab");
+    assert_eq!(chosen(&mut cx), Some((0, 1)), "Tab in the edit goes on");
+    assert_eq!(names(&mut cx), ["shut", "Named position 2"], "with what was typed");
+    cx.simulate_keystrokes("shift-tab enter shift-tab");
+    assert_eq!(chosen(&mut cx), Some((2, 0)), "Shift+Tab in the edit goes back");
 }

@@ -254,6 +254,8 @@ mod agent_window;
 mod reflection;
 #[path = "assembly_ui_state.rs"]
 mod ui_state;
+#[path = "assembly_config_keys.rs"]
+mod config_keys;
 #[path = "assembly_config.rs"]
 mod config_panel;
 #[path = "assembly_toolbar.rs"]
@@ -797,7 +799,7 @@ impl AssemblyView {
                 crate::os_menu::send_again(&ev.keystroke, window, cx);
                 return;
             }
-            if view.update(cx, |this, cx| this.np_cell_key(&ev.keystroke, window, cx)) {
+            if view.update(cx, |this, cx| this.np_cell_key(&ev.keystroke, window, cx) || this.cfg_cell_key(&ev.keystroke, window, cx)) {
                 cx.stop_propagation();
                 return;
             }

@@ -624,11 +624,9 @@ pub struct AsmUi {
     pub cfg_edit: Option<super::config_panel::CfgEdit>,
     /// The "Variable input" / "Checkbox input" dialog.
     pub input_dialog: Option<(Entity<crate::input_dialog::InputDialog>, Subscription)>,
-    /// The configured value cell framed by a click (live `os-table-cell-selected`; typing or Enter edits it) with the
-    /// subscription that unframes it when it loses the keyboard, and each value cell's cell below (Enter after an edit
-    /// frames it: live2 config.json tableKeys).
+    /// The configuration tables' selected cell (live `os-table-cell-selected`) with the subscription that unframes it
+    /// when it loses the keyboard.
     pub cfg_framed: Option<(String, FocusHandle, Subscription)>,
-    pub cfg_enter_next: HashMap<String, String>,
     pub cfg_box: crate::config_box::ConfigBox,
     /// The Configurations box's typed fields (configuration variables and texts), by input.
     pub cfg_fields: crate::config_field::Fields,

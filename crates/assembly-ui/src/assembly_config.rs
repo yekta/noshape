@@ -17,7 +17,6 @@ use std::rc::Rc;
 use noshape_model::assembly::config::{self as acfg, ConfigTarget};
 use noshape_model::configuration::{ConfigInput, ConfigInputKind};
 use noshape_model::params::ParamValue;
-use noshape_units::ExprValue;
 
 const NAME_W: f32 = 140.;
 const COL_W: f32 = 140.;
@@ -35,10 +34,11 @@ pub struct CfgMode {
 pub struct CfgEdit {
     pub key: String,
     pub input: Entity<InputState>,
+    commit: CfgCommit,
     _sub: Subscription,
 }
 
-type CfgCommit = Rc<dyn Fn(&mut AssemblyView, String, &mut Context<AssemblyView>)>;
+pub(super) type CfgCommit = Rc<dyn Fn(&mut AssemblyView, String, &mut Context<AssemblyView>)>;
 
 impl AssemblyView {
     pub(super) fn asm_configuration(&self, cx: &App) -> acfg::AsmConfiguration {
@@ -109,7 +109,7 @@ impl AssemblyView {
     }
 
     /// The italic "Name" row's commit: a configuration (List option) named as typed.
-    fn add_option_commit(input: String) -> CfgCommit {
+    pub(super) fn add_option_commit(input: String) -> CfgCommit {
         Rc::new(move |this, v, cx| {
             let name = v.trim().to_string();
             if name.is_empty() {
@@ -297,40 +297,34 @@ impl AssemblyView {
             .into_any_element()
     }
 
-    fn edit_cfg_cell(&mut self, key: String, current: String, commit: CfgCommit, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn edit_cfg_cell(&mut self, key: String, current: String, commit: CfgCommit, window: &mut Window, cx: &mut Context<Self>) {
         let input = cx.new(|cx| InputState::new(window, cx).default_value(current));
         input.update(cx, |s, cx| {
             s.focus(window, cx);
             s.select_all(window, cx);
         });
         let k = key.clone();
-        let sub = cx.subscribe_in(&input, window, move |this: &mut Self, st, ev: &InputEvent, window, cx| {
-            let done = match ev {
+        let sub = cx.subscribe_in(&input, window, move |this: &mut Self, _, ev: &InputEvent, window, cx| {
+            if this.ui.cfg_edit.as_ref().is_none_or(|e| e.key != k) {
+                return;
+            }
+            match ev {
                 InputEvent::PressEnter { .. } => {
-                    match this.ui.cfg_enter_next.get(&k).cloned() {
-                        // A configured value: commit and frame the cell below (live2 config.json tableKeys).
-                        Some(next) if this.ui.cfg_edit.as_ref().is_some_and(|e| e.key == k) => {
-                            let text = st.read(cx).value().to_string();
-                            this.ui.cfg_edit = None;
-                            commit(this, text, cx);
-                            this.frame_cfg_cell(next, window, cx);
-                            return;
-                        }
-                        _ => window.focus(&this.focus, cx),
-                    }
-                    true
+                    this.commit_cfg_edit(cx);
+                    this.cfg_cell_entered(&k, window, cx);
                 }
-                InputEvent::Blur => true,
-                _ => false,
-            };
-            if done && this.ui.cfg_edit.as_ref().is_some_and(|e| e.key == k) {
-                let text = st.read(cx).value().to_string();
-                this.ui.cfg_edit = None;
-                commit(this, text, cx);
-                cx.notify();
+                InputEvent::Blur => this.commit_cfg_edit(cx),
+                _ => {}
             }
         });
-        self.ui.cfg_edit = Some(CfgEdit { key, input, _sub: sub });
+        self.ui.cfg_edit = Some(CfgEdit { key, input, commit, _sub: sub });
+        cx.notify();
+    }
+
+    pub(super) fn commit_cfg_edit(&mut self, cx: &mut Context<Self>) {
+        let Some(edit) = self.ui.cfg_edit.take() else { return };
+        let text = edit.input.read(cx).value().to_string();
+        (edit.commit)(self, text, cx);
         cx.notify();
     }
 
@@ -737,16 +731,8 @@ impl AssemblyView {
                     let is_list = matches!(input.kind, ConfigInputKind::List { .. });
                     let editing = self.ui.cfg_edit.as_ref().is_some_and(|e| e.key == format!("opt-{iid}-{rk}"));
                     let name_el: AnyElement = if is_list {
-                        let (a, b) = (iid.clone(), rk.clone());
-                        let commit: CfgCommit = Rc::new(move |this, v, cx| {
-                            let (a, b) = (a.clone(), b.clone());
-                            let v = v.trim().to_string();
-                            if v.is_empty() {
-                                return;
-                            }
-                            this.edit(noshape_ops::config::RENAME_OPTION, cx, |asm| noshape_ops::asm_config::rename_option(asm, &a, &b, &v));
-                        });
-                        self.cfg_cell_text(format!("opt-{iid}-{rk}"), rname.clone(), (noshape_ui::text_step(13.33), if active { noshape_ui::medium() } else { noshape_ui::regular() }), true, commit, cx)
+                        let weight = if active { noshape_ui::medium() } else { noshape_ui::regular() };
+                        self.cfg_table_text(format!("opt-{iid}-{rk}"), rname.clone(), weight, Self::rename_option_commit(iid.clone(), rk.clone()), cx)
                     } else {
                         rname.clone().into_any_element()
                     };
@@ -857,10 +843,10 @@ impl AssemblyView {
     fn cfg_value_cell(&mut self, ci: usize, c: &acfg::AsmConfiguredParam, key: &str, cx: &mut Context<Self>) -> AnyElement {
         let val = c.values.get(key).cloned();
         let kk = key.to_string();
+        let cell = format!("cv-{ci}-{key}");
         if let Some(ParamValue::Bool(b)) = val {
-            return div()
-                .flex_1()
-                .flex()
+            return self
+                .cfg_cell_frame(&cell, div().flex_1().h_full().flex().items_center())
                 .map(noshape_ui::column_mark)
                 .child(crate::ui::os_checkbox(SharedString::from(format!("acv-{ci}-{key}")), "", b).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                     let kk = kk.clone();
@@ -883,13 +869,9 @@ impl AssemblyView {
             let t = &t;
             let label = options.iter().find(|(id, _)| id == t).map(|(_, n)| n.clone()).unwrap_or_else(|| t.clone());
             let view = cx.entity();
-            return div()
+            return self
+                .cfg_cell_frame(&cell, div().flex_1().h_full().px(noshape_ui::outside_field(3.)).flex().items_center())
                 .id(SharedString::from(format!("acv-sel-{ci}-{key}")))
-                .flex_1()
-                .h_full()
-                .px(noshape_ui::outside_field(3.))
-                .flex()
-                .items_center()
                 .cursor_pointer()
                 .child(h_flex().w_full().child(div().flex_1().truncate().text_size(noshape_ui::text_step(14.)).child(label)).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_primary())))
                 .os_dropdown_menu(SharedString::from(format!("acv-dd-{ci}-{key}")), true, move |mut menu, _, _| {
@@ -910,73 +892,42 @@ impl AssemblyView {
             Some(ParamValue::Expr(e)) => e.text.clone(),
             _ => String::new(),
         };
-        let commit: CfgCommit = Rc::new(move |this, v, cx| {
-            let kk = kk.clone();
-            this.edit(noshape_ops::config::EDIT_CONFIGURED_VALUE, cx, |a| noshape_ops::asm_config::set_cell(a, ci, &kk, ParamValue::Expr(ExprValue::new(v.trim()))));
-        });
-        let cell = format!("cv-{ci}-{key}");
-        let rows: Vec<String> = match self.asm_configuration(cx).inputs.iter().find(|i| i.id == c.input).map(|i| i.kind.clone()) {
-            Some(ConfigInputKind::List { options, .. }) => options.into_iter().map(|o| o.id).collect(),
-            _ => Vec::new(),
-        };
-        if let Some(below) = rows.iter().position(|r| r == key).and_then(|i| rows.get(i + 1)) {
-            self.ui.cfg_enter_next.insert(cell.clone(), format!("cv-{ci}-{below}"));
-        }
-        self.cfg_value_text(cell, text, commit, cx)
+        self.cfg_table_text(cell, text, noshape_ui::regular(), Self::configured_value_commit(ci, kk), cx)
     }
 
-    /// A configured value (live 10-27, CONFIG-CELL-EDIT, as the Part Studio's): a click frames the cell (blue 2 px),
-    /// typing on it replaces the value, Enter edits it, Esc unframes; a double-click edits with the value selected.
-    fn cfg_value_text(&mut self, key: String, text: String, commit: CfgCommit, cx: &mut Context<Self>) -> AnyElement {
+    /// `cell` in the frame of the table's selected cell when `key` is that one.
+    fn cfg_cell_frame(&self, key: &str, cell: Div) -> Div {
+        let framed = self.ui.cfg_framed.as_ref().filter(|(k, ..)| k == key).map(|(_, focus, _)| focus);
+        noshape_ui::cell_editor(cell, framed.is_some(), noshape_ui::role::accent_fill())
+            // An "Input" context: the assembly's single-key shortcuts stay quiet on a table's cell.
+            .when_some(framed, |d, focus| d.key_context("Input").track_focus(focus).debug_selector(|| "acfg-selected".into()))
+    }
+
+    /// A name or a configured value (live 10-27, CONFIG-CELL-EDIT, as the Part Studio's): a click selects the cell, a
+    /// double-click edits it (its keys: `cfg_cell_key`).
+    fn cfg_table_text(&mut self, key: String, text: String, weight: FontWeight, commit: CfgCommit, cx: &mut Context<Self>) -> AnyElement {
         if self.ui.cfg_edit.as_ref().is_some_and(|e| e.key == key) {
-            return self.cfg_cell_text(key, text, (noshape_ui::text_step(13.33), noshape_ui::regular()), false, commit, cx);
+            return self.cfg_cell_text(key, text, (noshape_ui::text_step(13.33), weight), false, commit, cx);
         }
-        let framed = self.ui.cfg_framed.as_ref().filter(|(k, ..)| *k == key).map(|(_, f, _)| f.clone());
-        let (k1, k2, t1, t2, c1, c2) = (key.clone(), key.clone(), text.clone(), text.clone(), commit.clone(), commit);
-        div()
+        let named = key.starts_with("opt-");
+        self.cfg_cell_frame(&key, div().flex_1().min_w_0().h_full().flex().items_center())
             .id(SharedString::from(format!("acfg-{key}")))
-            .flex_1()
-            .min_w_0()
-            .h_full()
-            .flex()
-            .items_center()
-            .map(|d| noshape_ui::cell_editor(d, framed.is_some(), noshape_ui::role::accent_fill()))
-            .when_some(framed, |d, f| {
-                // An "Input" context: the assembly's single-key shortcuts stay quiet while typing here.
-                d.key_context("Input").track_focus(&f).on_key_down(cx.listener(move |this, e: &KeyDownEvent, window, cx| {
-                    let k = &e.keystroke;
-                    let plain = !(k.modifiers.control || k.modifiers.alt || k.modifiers.platform);
-                    if k.key == "escape" {
-                        this.ui.cfg_framed = None;
-                    } else if k.key == "enter" {
-                        this.edit_cfg_cell(k1.clone(), t1.clone(), c1.clone(), window, cx);
-                    } else if let Some(ch) = k.key_char.clone().filter(|_| plain) {
-                        this.edit_cfg_cell(k1.clone(), t1.clone(), c1.clone(), window, cx);
-                        if let Some(e) = &this.ui.cfg_edit {
-                            e.input.update(cx, |s, cx| s.set_value(ch, window, cx));
-                        }
-                    } else {
-                        return;
-                    }
-                    cx.stop_propagation();
-                    cx.notify();
-                }))
-            })
-            .child(div().min_w_0().truncate().pl(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(13.33)).child(text))
+            .child(div().min_w_0().truncate().when(!named, |d| d.pl(noshape_ui::spaced(3.))).text_size(noshape_ui::text_step(13.33)).when(named, |d| d.font_weight(weight)).child(text.clone()))
             .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
-                cx.stop_propagation();
-                if e.click_count() >= 2 {
-                    this.ui.cfg_framed = None;
-                    this.edit_cfg_cell(k2.clone(), t2.clone(), c2.clone(), window, cx);
-                } else {
-                    this.frame_cfg_cell(k2.clone(), window, cx);
+                // A click on a name is its row's too: it makes that one the current configuration.
+                if !named {
+                    cx.stop_propagation();
                 }
-                cx.notify();
+                if e.click_count() >= 2 {
+                    this.edit_cfg_cell(key.clone(), text.clone(), commit.clone(), window, cx);
+                } else {
+                    this.frame_cfg_cell(key.clone(), window, cx);
+                }
             }))
             .into_any_element()
     }
 
-    /// Frame configured value cell `key`: it takes the keyboard, and losing it unframes it.
+    /// Select cell `key`: it takes the keyboard, and losing it unframes it.
     pub(super) fn frame_cfg_cell(&mut self, key: String, window: &mut Window, cx: &mut Context<Self>) {
         let f = cx.focus_handle();
         window.focus(&f, cx);
