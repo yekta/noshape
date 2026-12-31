@@ -1008,3 +1008,7 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
 - **FILLET-SECOND-BUILD-COSTS, 0.4.126 (lead, 2026-12-31).** 0.4.126 may ship with the crash cures (f8c3922617 and patch 0059) and without core-second. In that case the
   slower fillet picks named for 0.4.124 and 0.4.125, and draft-pool-hang-2133's 3 mm pick, stay excused in 0.4.126 too, as long as none is slower than in 0.4.125 by the
   usual rule. The refusals allowed for core-second (socket walls, drafted top) don't apply to a build without it.
+- **FILLET-LOW-WALL-MAY-REFUSE (lead, 2026-12-31).** With core-second, six 3 mm Fillet picks on faces lower than two radii may go Ok → Error, because main's body is wrong in all six:
+  neg972-before-mirror faces (8.3461, 20, 10) and (31.6539, 20, 10) (pocket 4 mm high: the picked corners stay sharp over half their height, 36.4 mm³ missing) and
+  cf-transform-pattern face (5.548, -37.5958, 27.5) (rib wall 5 mm high: a fin 1 mm high with a slot behind it), each with and without propagation. These six only. The rib wall
+  has a right body by hand, so it gets a ticket: P1 if live builds it, else P2; the pocket likewise if live builds it.
