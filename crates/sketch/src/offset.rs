@@ -264,7 +264,7 @@ pub(crate) fn fit_offset_part(c: &Curve2, d: f64, part: (f64, f64)) -> Option<Nu
 }
 
 /// [`fit_offset_part`], run on straight by `tails` past its ends.
-fn fit_run_on(c: &Curve2, d: f64, part: (f64, f64), tails: [f64; 2]) -> Option<Nurbs> {
+pub(crate) fn fit_run_on(c: &Curve2, d: f64, part: (f64, f64), tails: [f64; 2]) -> Option<Nurbs> {
     let stretches = Tips::of(c).stretches(part);
     let last = stretches.len().checked_sub(1)?;
     let mut whole: Option<Nurbs> = None;
