@@ -808,6 +808,37 @@ fn a_file_keeps_its_room_on_the_sheet(cx: &mut TestAppContext) {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// A Feature Studio's code sheet keeps its round corners: nothing the editor paints lies over them.
+#[gpui::test]
+fn the_code_sheet_keeps_its_round_corners(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_code_sheet_keeps_its_round_corners", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (w, ws, _) = workspace_with(cx, "code-corners", |ctx| {
+        call(ctx, "tab_create", json!({ "kind": "featurestudio", "name": "Code" }));
+    });
+    cx.update(crate::apply_kit_theme);
+    cx.update_window(w, |_, window, cx| assert!(ws.update(cx, |ws, cx| ws.activate_named("Code", window, cx)))).unwrap();
+    for _ in 0..3 {
+        draw(cx, w);
+    }
+    if !noshape_ui::floating() {
+        return;
+    }
+    let (scale, quads) = cx.update_window(w, |_, window, _| (window.scale_factor(), window.painted_quads())).unwrap();
+    let code = VisualTestContext::from_window(w, cx).debug_bounds("fs-code").expect("the code").center();
+    let holds = |b: &Bounds<gpui_kit::ScaledPixels>, at: Point<gpui_kit::Pixels>| b.contains(&at.scale(scale));
+    let radius = noshape_ui::t().radius.panel * scale;
+    let card = quads.iter().filter(|q| holds(&q.bounds, code) && !q.background.is_transparent() && (q.corner_radii.top_left.0 - radius).abs() < 0.5).max_by_key(|q| q.order).expect("the code's sheet");
+    let (side, end) = (card.bounds.origin, card.bounds.bottom_right());
+    let inside = gpui_kit::ScaledPixels(scale);
+    for (name, x, y) in [("top left", side.x + inside, side.y + inside), ("top right", end.x - inside, side.y + inside), ("bottom left", side.x + inside, end.y - inside), ("bottom right", end.x - inside, end.y - inside)] {
+        let at = Point { x, y };
+        let over = quads.iter().find(|q| q.order > card.order && !q.background.is_transparent() && q.bounds.contains(&at) && q.content_mask.bounds.contains(&at) && q.corner_radii.top_left.0 < radius - 0.5);
+        assert!(over.is_none(), "{name}: {:?} over the corner of {:?}", over.map(|q| q.bounds), card.bounds);
+    }
+}
+
 /// qa (flow 91, ui_script.rs "not in a Part Studio…"): a document in a window of its own, as the documents page
 /// opens one (an app window whose content becomes the document's workspace), takes a page scenario's graphics targets:
 /// its Part Studio's origin.
