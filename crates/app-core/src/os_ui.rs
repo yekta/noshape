@@ -606,7 +606,7 @@ pub fn query_field(id: impl Into<ElementId>, label: impl Into<SharedString>, tip
     let label: SharedString = label.into();
     let tip = tip.unwrap_or_else(|| label.clone());
     if noshape_ui::floating() {
-        return named_box(id, label, tip, picking != Picking::Active).child(noshape_ui::picks_box("picks", picking, rows));
+        return named_box(id, label, tip, picking != Picking::Active).child(noshape_ui::picks_box("picks", picking, rows).debug_selector(|| "picks".into()));
     }
     plain_box(id, label, tip, picking == Picking::Active, rows).when(picking == Picking::Error, |d| d.bg(noshape_ui::role::danger_soft()).border_color(noshape_ui::role::form_error()))
 }
