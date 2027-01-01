@@ -1395,6 +1395,35 @@ fn the_open_features_own_row_has_no_menu(cx: &mut TestAppContext) {
     assert!(cx.update(|cx| crate::os_menu::open_menu(cx).is_some()), "with no dialog the row has its menu");
 }
 
+/// Live hm0101-rowown: nor has the row of a new Extrude, of a reopened sketch or of a new one. One Escape then closes the
+/// Extrude; the sketches stay open.
+#[gpui::test]
+fn the_row_of_a_new_feature_or_an_open_sketch_has_no_menu(cx: &mut TestAppContext) {
+    let (window, view) = sketch_below_the_open_one(cx, "own-row-others");
+    let state = |cx: &mut TestAppContext| cx.update(|cx| (crate::os_menu::open_menu(cx).is_some(), view.read(cx).edit.is_some(), view.read(cx).sketch.is_some()));
+    let press_then_escape = |cx: &mut TestAppContext, name: &str| {
+        press_row(cx, window, name, MouseButton::Right);
+        settle(cx, window, &view);
+        let pressed = state(cx);
+        keys(cx, window, &["escape"]);
+        settle(cx, window, &view);
+        (pressed, state(cx))
+    };
+    let stays = ((false, true, true), (false, true, true));
+    assert_eq!(press_then_escape(cx, "Sketch 1"), stays, "the reopened sketch: (menu, dialog, sketch) after the press, after Escape");
+    cancel(cx, window, &view);
+    let start = |cx: &mut TestAppContext, tool: &'static str| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature(tool, w, cx))).unwrap();
+        settle(cx, window, &view);
+    };
+    start(cx, "extrude");
+    assert_eq!(press_then_escape(cx, "Extrude 2"), ((false, true, false), (false, false, false)), "a new Extrude");
+    cx.update(|cx| view.update(cx, |v, _| v.selection = vec![Reference::Plane(DatumPlane::Right)]));
+    start(cx, "sketch");
+    wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
+    assert_eq!(press_then_escape(cx, "Sketch 3"), stays, "a new sketch");
+}
+
 /// Live (behaviours "Right-click inside an open Extrude dialog"): the Escape that closes a field's menu cancels the
 /// dialog too; the press that closes it leaves the dialog open.
 #[gpui::test]

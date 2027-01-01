@@ -7202,10 +7202,9 @@ impl PartStudioView {
         }
     }
 
-    /// The dialog in which the accepted feature `id` is open.
+    /// The dialog in which the feature or sketch `id` is open, a new one too.
     fn dialog_of_row(&self, id: FeatureId, cx: &App) -> Option<Entity<FeatureDialog>> {
-        let open = self.edit.as_ref().filter(|e| !e.is_new && self.sketch.is_none())?;
-        (open.dialog.read(cx).feature.id == id).then(|| open.dialog.clone())
+        self.edit.as_ref().map(|e| &e.dialog).filter(|d| d.read(cx).feature.id == id).cloned()
     }
 
     /// The Escape that closes a right-click menu closes the open feature's dialog with it (live hm0101-hidenew s109,
@@ -8613,9 +8612,12 @@ impl PartStudioView {
             })
             .flatten();
         row.os_context_menu_ctrl_click_offset(crate::os_menu::MENU_AT_ROW, move |menu, window, cx| {
-            // The open feature's own row has no menu; the press takes the keyboard from its fields (live hm0101-rowesc s83).
+            // The open feature's own row has no menu, a new one's and a sketch's neither (live hm0101-rowown); the press
+            // takes the keyboard from a feature's fields (hm0101-rowesc s83).
             if let Some(dialog) = view.read(cx).dialog_of_row(id, cx) {
-                dialog.update(cx, |d, cx| d.apply_typed(window, cx));
+                if view.read(cx).sketch.is_none() {
+                    dialog.update(cx, |d, cx| d.apply_typed(window, cx));
+                }
                 return menu;
             }
             let menu = Self::escape_closes_dialog(menu, &view);
