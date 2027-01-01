@@ -1,10 +1,11 @@
 //! Classic's lists of choices and of tools look as the UI library drew them up to v0.4.115, now that they are the app's
-//! own menu. The library still draws the other half of each comparison.
+//! own menu. The library still draws the other half of each comparison. What a list does is tested in both looks.
 
 use crate::os_menu::{OsMenu, OsMenuItem, open, open_window};
 use gpui_kit::component::menu::{PopupMenu, PopupMenuItem};
 use gpui_kit::prelude::*;
-use gpui_kit::{App, Bounds, Context, Entity, IntoElement, Modifiers, Pixels, Point, Render, TestAppContext, VisualTestContext, Window, WindowBounds, WindowOptions, div, point, px, size};
+use gpui_kit::{App, Bounds, Context, Entity, IntoElement, Modifiers, Pixels, Point, Render, ScrollDelta, ScrollWheelEvent, TestAppContext, VisualTestContext, Window, WindowBounds, WindowOptions, div, point, px, size};
+use std::{cell::Cell, rc::Rc};
 
 /// Where both lists open.
 const AT: Point<Pixels> = Point { x: px(60.), y: px(30.) };
@@ -128,4 +129,38 @@ fn a_letter_leaves_the_lists_of_tools_and_choices_open(cx: &mut TestAppContext) 
     cx.update(gpui_kit::init);
     let still = [open_after_a_letter(cx, OsMenu::tool_list), open_after_a_letter(cx, OsMenu::choice_list), open_after_a_letter(cx, |m| m)];
     assert_eq!(still, [true, true, false]);
+}
+
+/// A list of tools longer than three quarters of the window scrolls under the wheel to its last row, which a click takes.
+#[gpui::test]
+fn a_long_list_of_tools_scrolls_to_its_last_row(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_long_list_of_tools_scrolls_to_its_last_row", crate::theme::set_dark) {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    let taken = Rc::new(Cell::new(None));
+    let mut cx = window(cx, |_, _| Page(None));
+    cx.update(|w, cx| {
+        let row = |i: usize| {
+            let taken = taken.clone();
+            crate::ui::tool_item(TOOLS[i], "extrude", None).on_click(move |_, _, _| taken.set(Some(TOOLS[i])))
+        };
+        let menu = OsMenu::build(w, cx, |m, _, _| (0..TOOLS.len()).fold(m.tool_list(), |m, i| m.item(row(i))));
+        open(AT, menu, w, cx);
+    });
+    let last = |cx: &mut VisualTestContext| {
+        cx.update(|w, _| w.refresh());
+        cx.run_until_parked();
+        cx.debug_bounds("name:Circular pattern").expect("the last row")
+    };
+    let foot = AT.y + px(300.);
+    let below = last(&mut cx);
+    assert!(below.top() > foot, "the last row starts below the list's foot: {below:?}");
+    let first = cx.debug_bounds("name:Extrude").expect("the first row").center();
+    cx.simulate_event(ScrollWheelEvent { position: first, delta: ScrollDelta::Pixels(point(px(0.), px(-2000.))), ..Default::default() });
+    let shown = last(&mut cx);
+    assert!(shown.top() > AT.y && shown.bottom() <= foot, "the last row after the wheel: {shown:?}, the list's foot at {foot:?}");
+    cx.simulate_click(shown.center(), Modifiers::none());
+    cx.run_until_parked();
+    assert_eq!(taken.get(), Some("Circular pattern"));
 }
