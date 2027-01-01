@@ -526,6 +526,74 @@ RustMemoryWatch::~RustMemoryWatch()
 
 bool RustMemoryWatch::over() { return t_rust_over; }
 
+namespace {
+// What a thread was in when it took another's task (it waits for its Boolean's workers, and the pool hands it one
+// meanwhile): put back after, none of it the task's.
+struct TaskOuter
+{
+  const ThreadScopes scopes;
+  const PoolContext  pool{t_cancel, t_deadline, t_spent, 0, 0, -1, t_pool_clock, brep_thread_settings(), t_work};
+  const size_t       rss_start = t_rust_rss_start;
+  const bool         rss_over  = t_rust_over;
+  const size_t       rss_peak  = t_rust_peak;
+#ifdef __linux__
+  // (No jump to the outer budget's frame out of the task: it would pass the pool's own frames.)
+  const BudgetSnapshot           budget;
+  const double                   limit  = budget_limit;
+  const double                   seen   = budget_cancel_seen;
+  const std::atomic<bool>* const cancel = budget_cancel;
+#endif
+};
+} // namespace
+
+// This thread runs a task of the one `context` was captured on (noshape_pool_capture; null: it had nothing to hand
+// on) with that state and no other; noshape_task_leave with what this gives after it.
+extern "C" void* noshape_task_enter(void* context)
+{
+  static const PoolContext none{nullptr, nullptr, nullptr, 0, 0, -1, nullptr, 0, nullptr};
+  const PoolContext* const c     = context != nullptr ? static_cast<const PoolContext*>(context) : &none;
+  TaskOuter* const         outer = new TaskOuter;
+#ifdef __linux__
+  budget_jmp = nullptr;
+  std::atomic_signal_fence(std::memory_order_seq_cst);
+#endif
+  ThreadScopes::clear();
+  t_cancel     = c->cancel;
+  t_deadline   = c->deadline;
+  t_spent      = c->spent;
+  t_work       = c->work;
+  t_pool_clock = context != nullptr ? c : nullptr;
+  set_brep_thread_settings(c->settings);
+  t_rust_rss_start = 0;
+  t_rust_over      = false;
+  return outer;
+}
+
+extern "C" void noshape_task_leave(void* outer)
+{
+  const TaskOuter* const o = static_cast<const TaskOuter*>(outer);
+  set_brep_thread_settings(o->pool.settings);
+  o->scopes.restore();
+  t_cancel         = o->pool.cancel;
+  t_deadline       = o->pool.deadline;
+  t_spent          = o->pool.spent;
+  t_work           = o->pool.work;
+  t_pool_clock     = o->pool.clock;
+  t_rust_rss_start = o->rss_start;
+  t_rust_over      = o->rss_over;
+  t_rust_peak      = o->rss_peak;
+#ifdef __linux__
+  budget_jmp = nullptr;
+  std::atomic_signal_fence(std::memory_order_seq_cst);
+  budget_limit       = o->limit;
+  budget_cancel_seen = o->seen;
+  budget_cancel      = o->cancel;
+  std::atomic_signal_fence(std::memory_order_seq_cst);
+  o->budget.restore();
+#endif
+  delete o;
+}
+
 size_t RustMemoryWatch::budget_mb() { return memory_budget() >> 20; }
 
 thread_local size_t t_memory_limit = 0;
