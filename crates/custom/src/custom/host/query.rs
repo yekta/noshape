@@ -8,7 +8,7 @@
 
 use super::{CtxState, FsContext, FsId, context_arg, convert::*, is_marker, std_enum, std_tag};
 use crate::display::{BodyKind, PlaneFrame};
-use crate::reference::{BodyId, DatumPlane, FeatureId, Reference, Role, TopoName};
+use crate::reference::{BodyId, DatumPlane, FeatureId, Look, Reference, Role, TopoName};
 use crate::regen::eval::{decode_region_key, encode_region_key};
 use glam::{DMat4, DVec3};
 use noshape_featurescript::interp::{Interp, NativeFn, R};
@@ -1577,14 +1577,13 @@ pub type SketchKeys = (usize, Vec<Option<(u32, u32)>>);
 /// offset or copied from them or split off them (a sheet metal definition: the cap extracted).
 fn profile_sketch(n: &crate::naming::Name) -> Option<crate::reference::FeatureId> {
     use crate::reference::{Role, Source, TopoName};
-    match &**n {
-        TopoName::Face { role, .. } => match role {
-            Role::CapStart(Some(Source::Region { sketch, .. })) | Role::CapEnd(Some(Source::Region { sketch, .. })) | Role::Profile(Source::Region { sketch, .. }) => Some(*sketch),
-            Role::Generated(x) | Role::Offset(x) | Role::Copy { of: x, .. } => profile_sketch(x),
-            _ => None,
-        },
-        TopoName::Split { parent, .. } => profile_sketch(parent),
-        _ => None,
+    let mut n = n;
+    loop {
+        n = match &**n {
+            TopoName::Face { role: Role::CapStart(Some(Source::Region { sketch, .. })) | Role::CapEnd(Some(Source::Region { sketch, .. })) | Role::Profile(Source::Region { sketch, .. }), .. } => return Some(*sketch),
+            TopoName::Face { role: Role::Generated(x) | Role::Offset(x) | Role::Copy { of: x, .. }, .. } | TopoName::Split { parent: x, .. } => x,
+            _ => return None,
+        };
     }
 }
 
@@ -3117,11 +3116,9 @@ pub fn kernel_error(e: k::KernelError) -> String {
 
 /// Whether face name `n` is made from `of`: an offset, a region generated from, a copy or a piece of it, at any depth.
 pub(super) fn derives_from(n: &TopoName, of: &TopoName) -> bool {
-    if n == of {
-        return true;
-    }
-    match n {
-        TopoName::Face { role: Role::Offset(x) | Role::Generated(x) | Role::Copy { of: x, .. }, .. } | TopoName::Split { parent: x, .. } => derives_from(x, of),
-        _ => false,
-    }
+    n.look(|n| match n {
+        n if n == of => Look::Found,
+        TopoName::Face { role: Role::Offset(_) | Role::Generated(_) | Role::Copy { .. }, .. } | TopoName::Split { .. } => Look::Inside,
+        _ => Look::Past,
+    })
 }

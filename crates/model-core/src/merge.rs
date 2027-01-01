@@ -134,7 +134,7 @@ fn merge_configuration_from_source(base: &crate::configuration::Configuration, t
 /// theirs).
 pub fn with_late_values(base: Option<&[u8]>, ours: Option<&[u8]>, theirs: Option<&[u8]>) -> Option<Vec<u8>> {
     let as_is = || theirs.map(<[u8]>::to_vec);
-    let parse = |b: Option<&[u8]>| b.and_then(|b| serde_json::from_slice::<Tab>(b).ok());
+    let parse = |b: Option<&[u8]>| b.and_then(|b| crate::deep_names::read_json::<Tab>(b).ok());
     let (Some(b), Some(o), Some(mut t)) = (parse(base), parse(ours), parse(theirs)) else { return as_is() };
     let (TabContent::PartStudio(bp), TabContent::PartStudio(op), TabContent::PartStudio(tp)) = (&b.content, &o.content, &mut t.content) else { return as_is() };
     let mut any = false;
@@ -173,7 +173,7 @@ pub fn merge_from_source(base: Option<&[u8]>, ours: Option<&[u8]>, theirs: Optio
 
 fn merge_tab_blobs_with(base: Option<&[u8]>, ours: Option<&[u8]>, theirs: Option<&[u8]>, theirs_wins: bool) -> Option<Vec<u8>> {
     let parse = |b: Option<&[u8]>| {
-        let mut tab = b.and_then(|b| serde_json::from_slice::<Tab>(b).ok())?;
+        let mut tab = b.and_then(|b| crate::deep_names::read_json::<Tab>(b).ok())?;
         match &mut tab.content {
             TabContent::PartStudio(ps) => ps.upgrade_saved_params(),
             TabContent::Drawing(d) => d.upgrade_title_lines(),

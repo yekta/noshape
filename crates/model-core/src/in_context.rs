@@ -15,7 +15,7 @@
 pub use noshape_model_data::in_context::{AssemblyContext, ContextBody};
 use crate::display::BodyKind;
 use crate::params::{ParamValue, ParamValues};
-use crate::reference::{BodyId, FeatureId, Reference, Role, TopoName};
+use crate::reference::{BodyId, FeatureId, Look, Reference, Role, TopoName};
 use crate::regen::context::Body;
 use noshape_kernel as k;
 use std::sync::Arc;
@@ -83,13 +83,10 @@ pub fn reference_uses_context(r: &Reference, ctx: Option<u32>) -> bool {
 }
 
 fn topo_uses_context(n: &TopoName, hit: &dyn Fn(Option<FeatureId>) -> bool) -> bool {
-    match n {
-        TopoName::Face { feature, .. } | TopoName::Wire { feature, .. } => hit(Some(*feature)),
-        TopoName::Split { parent, .. } => topo_uses_context(parent, hit),
-        TopoName::Edge { faces, .. } => faces.iter().any(|f| topo_uses_context(f, hit)),
-        TopoName::Vertex { faces, .. } => faces.iter().any(|f| topo_uses_context(f, hit)),
-        TopoName::Boundary { face, .. } => topo_uses_context(face, hit),
-    }
+    n.look(|n| match n {
+        TopoName::Face { feature, .. } | TopoName::Wire { feature, .. } => if hit(Some(*feature)) { Look::Found } else { Look::Past },
+        _ => Look::Inside,
+    })
 }
 
 /// Whether feature parameters reference context geometry (of context
@@ -158,13 +155,13 @@ fn collect_contexts(v: &ParamValue, out: &mut Vec<u32>) {
 
 fn ref_contexts(r: &Reference, out: &mut Vec<u32>) {
     fn topo(n: &TopoName, out: &mut Vec<u32>) {
-        match n {
-            TopoName::Face { feature, .. } | TopoName::Wire { feature, .. } => out.extend(context_of(*feature)),
-            TopoName::Split { parent, .. } => topo(parent, out),
-            TopoName::Edge { faces, .. } => faces.iter().for_each(|f| topo(f, out)),
-            TopoName::Vertex { faces, .. } => faces.iter().for_each(|f| topo(f, out)),
-            TopoName::Boundary { face, .. } => topo(face, out),
-        }
+        n.look(|n| match n {
+            TopoName::Face { feature, .. } | TopoName::Wire { feature, .. } => {
+                out.extend(context_of(*feature));
+                Look::Past
+            }
+            _ => Look::Inside,
+        });
     }
     match r {
         Reference::Face(n) | Reference::Edge(n) | Reference::Vertex(n) => topo(n, out),

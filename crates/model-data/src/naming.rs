@@ -279,9 +279,8 @@ pub fn name_edges(face_names: &[Name], edge_faces: &[Vec<u32>], edge_key: &dyn F
 /// Whether an edge between faces `a` and `b` joins a pattern copy to a face of another feature.
 fn copy_joint(a: &TopoName, b: &TopoName) -> bool {
     fn origin(n: &TopoName) -> Option<(FeatureId, bool)> {
-        match n {
+        match n.root() {
             TopoName::Face { feature, role } => Some((*feature, matches!(role, Role::Copy { .. }))),
-            TopoName::Split { parent, .. } => origin(parent),
             _ => None,
         }
     }

@@ -3,7 +3,7 @@
 
 use super::eval::{AssemblyResult, InstancePath, PartOccurrence};
 use super::{Assembly, ExplodeStep, ExplodedView, InstanceId, InstancePattern, MateConnectorRef, PatternKind, Placement, ReplicateScope, ScopeEntity};
-use crate::reference::{FeatureId, Inference, Reference, Role, TopoName};
+use crate::reference::{FeatureId, Inference, Look, Reference, Role, TopoName};
 use noshape_units::UnitPrefs;
 use std::sync::Arc;
 use crate::configuration::ConfigValues;
@@ -330,29 +330,15 @@ fn stable_code(r: &Reference) -> u32 {
 /// Replace every occurrence of face name `from` by `to` inside a name
 /// (edges and vertices are rebuilt so their face lists stay sorted).
 fn substitute(n: &TopoName, from: &TopoName, to: &Arc<TopoName>) -> TopoName {
-    if n == from {
-        return (**to).clone();
-    }
-    match n {
-        TopoName::Split { parent, by, ordinal } => TopoName::Split { parent: Arc::new(substitute(parent, from, to)), by: *by, ordinal: *ordinal },
-        TopoName::Edge { faces, ordinal } => TopoName::edge(Arc::new(substitute(&faces[0], from, to)), Arc::new(substitute(&faces[1], from, to)), *ordinal),
-        TopoName::Vertex { faces, ordinal } => TopoName::vertex(faces.iter().map(|f| Arc::new(substitute(f, from, to))).collect(), *ordinal),
-        TopoName::Boundary { face, ordinal } => TopoName::Boundary { face: Arc::new(substitute(face, from, to)), ordinal: *ordinal },
-        other => other.clone(),
-    }
+    n.renamed(&|n| (n == from).then(|| to.clone())).unwrap_or_else(|| n.clone())
 }
 
 fn contains_name(n: &TopoName, needle: &TopoName) -> bool {
-    if n == needle {
-        return true;
-    }
-    match n {
-        TopoName::Split { parent, .. } => contains_name(parent, needle),
-        TopoName::Edge { faces, .. } => faces.iter().any(|f| contains_name(f, needle)),
-        TopoName::Vertex { faces, .. } => faces.iter().any(|f| contains_name(f, needle)),
-        TopoName::Boundary { face, .. } => contains_name(face, needle),
-        _ => false,
-    }
+    n.look(|n| match n {
+        n if n == needle => Look::Found,
+        TopoName::Face { .. } | TopoName::Wire { .. } => Look::Past,
+        _ => Look::Inside,
+    })
 }
 
 fn entity_name(r: &Reference) -> Option<&TopoName> {
@@ -372,9 +358,8 @@ fn with_name(r: &Reference, n: TopoName) -> Reference {
 
 /// The feature that made a face (through the splits of later features).
 fn face_feature(n: &TopoName) -> Option<FeatureId> {
-    match n {
+    match n.root() {
         TopoName::Face { feature, .. } => Some(*feature),
-        TopoName::Split { parent, .. } => face_feature(parent),
         _ => None,
     }
 }

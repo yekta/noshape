@@ -95,7 +95,7 @@ pub(super) fn text_letter_glyph(key: &[u32]) -> Option<noshape_sketch::EntityId>
 /// A sketch copied with the feature menu's Copy sketch, as the sketch-entity clipboard a Ctrl+V in an open sketch pastes
 /// (live ev1212-sketch-copy-paste-new-sketch s23: its curves at the pointer, selected, the Transform tool on).
 fn copied_sketch_clip(text: &str) -> Option<String> {
-    let mut v = serde_json::from_str::<serde_json::Value>(text).ok()?;
+    let mut v = noshape_model::deep_names::read_json::<serde_json::Value>(text.as_bytes()).ok()?;
     let features = serde_json::from_value::<Vec<noshape_model::partstudio::Feature>>(v.get_mut("noshape_features")?.take()).ok()?;
     features.iter().find_map(|f| match f.params.get("sketch") {
         Some(noshape_model::ParamValue::Sketch(d)) if f.type_id == "sketch" => noshape_scene::sketch_mode::clip_of_sketch(d),
@@ -9227,7 +9227,7 @@ impl PartStudioView {
     /// sketch-row-menu-paste-into-sketch; the `sketch_copy_entities` op's default offset).
     pub(super) fn paste_into_sketch(&mut self, id: noshape_model::reference::FeatureId, cx: &mut Context<Self>) {
         let Some(text) = cx.read_from_clipboard().and_then(|c| c.text()) else { return };
-        let Ok(v) = serde_json::from_str::<serde_json::Value>(&text) else { return };
+        let Ok(v) = noshape_model::deep_names::read_json::<serde_json::Value>(text.as_bytes()) else { return };
         let clip = match v.get("noshape_features") {
             // A copied sketch (Copy sketch) pastes as its entities.
             Some(features) => serde_json::from_value::<Vec<noshape_model::partstudio::Feature>>(features.clone()).ok().and_then(|fs| {

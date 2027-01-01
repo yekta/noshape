@@ -13,6 +13,7 @@ pub mod assembly;
 pub mod configuration;
 pub mod configured_properties;
 pub mod custom;
+pub mod deep_names;
 pub mod default_names;
 pub mod document;
 pub mod drawing;

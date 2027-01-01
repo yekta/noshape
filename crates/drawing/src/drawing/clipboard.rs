@@ -32,7 +32,7 @@ impl ViewClipboard {
     }
 
     pub fn from_json(text: &str) -> Option<Self> {
-        let c: ViewClipboard = serde_json::from_str(text).ok()?;
+        let c: ViewClipboard = noshape_model_core::deep_names::read_json(text.as_bytes()).ok()?;
         let s = &c.sheet;
         (c.noshape_drawing_views == 1 && !(s.views.is_empty() && s.annotations.is_empty() && s.tables.is_empty() && s.images.is_empty() && s.sketch.sketch.entity_count() == 0)).then_some(c)
     }
@@ -97,7 +97,7 @@ impl SheetClipboard {
     }
 
     pub fn from_json(text: &str) -> Option<Self> {
-        let c: SheetClipboard = serde_json::from_str(text).ok()?;
+        let c: SheetClipboard = noshape_model_core::deep_names::read_json(text.as_bytes()).ok()?;
         (c.noshape_drawing_sheet == 1).then_some(c)
     }
 }

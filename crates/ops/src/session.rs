@@ -26,12 +26,12 @@ fn tab_name(blob: &[u8]) -> Option<String> {
     struct Named {
         name: String,
     }
-    serde_json::from_slice::<Named>(blob).ok().map(|n| n.name)
+    noshape_model::deep_names::read_json::<Named>(blob).ok().map(|n| n.name)
 }
 
 /// A blob's JSON without `fields` (None when it isn't a JSON object).
 fn without_fields(blob: &[u8], fields: &[&str]) -> Option<serde_json::Value> {
-    let mut v: serde_json::Value = serde_json::from_slice(blob).ok()?;
+    let mut v: serde_json::Value = noshape_model::deep_names::read_json(blob).ok()?;
     let map = v.as_object_mut()?;
     for f in fields {
         map.remove(*f);
@@ -42,7 +42,7 @@ fn without_fields(blob: &[u8], fields: &[&str]) -> Option<serde_json::Value> {
 /// A document-level blob (settings, tab bar) both writers changed: each top-level field ours left alone takes
 /// theirs, so neither loses the other's edit; on a clash ours wins.
 fn merge_fields(base: Option<&[u8]>, ours: Option<Vec<u8>>, theirs: Option<&[u8]>) -> Option<Vec<u8>> {
-    let parse = |b: Option<&[u8]>| b.and_then(|b| serde_json::from_slice::<serde_json::Value>(b).ok()).and_then(|v| match v {
+    let parse = |b: Option<&[u8]>| b.and_then(|b| noshape_model::deep_names::read_json::<serde_json::Value>(b).ok()).and_then(|v| match v {
         serde_json::Value::Object(m) => Some(m),
         _ => None,
     });
@@ -71,7 +71,7 @@ fn merge_fields(base: Option<&[u8]>, ours: Option<Vec<u8>>, theirs: Option<&[u8]
 fn keep_tab_bar(doc: &Document, name: &str, restored: Option<Vec<u8>>, revive: bool) -> Option<Vec<u8>> {
     let bytes = restored?;
     if name == META_BLOB {
-        let Ok(mut settings) = serde_json::from_slice::<DocumentSettings>(&bytes) else { return Some(bytes) };
+        let Ok(mut settings) = noshape_model::deep_names::read_json::<DocumentSettings>(&bytes) else { return Some(bytes) };
         let now = &doc.settings;
         if settings.tab_order == now.tab_order && settings.folders == now.folders && settings.parents == now.parents {
             return Some(bytes);
@@ -85,7 +85,7 @@ fn keep_tab_bar(doc: &Document, name: &str, restored: Option<Vec<u8>>, revive: b
         return Some(bytes);
     }
     let Some(now) = doc.tabs.iter().find(|t| Document::blob_name(t.id) == name) else { return revive.then_some(bytes) };
-    let Ok(mut tab) = serde_json::from_slice::<Tab>(&bytes) else { return Some(bytes) };
+    let Ok(mut tab) = noshape_model::deep_names::read_json::<Tab>(&bytes) else { return Some(bytes) };
     let mut changed = tab.name != now.name;
     tab.name = now.name.clone();
     if let (TabContent::PartStudio(ps), TabContent::PartStudio(cur)) = (&mut tab.content, &now.content) {
@@ -204,10 +204,18 @@ pub enum Undo {
     Late(Option<MicroversionId>),
 }
 
+/// Fails when one of a document's parts to be saved couldn't be read back: said at the edit, not at the next opening.
+fn ensure_readable<'a>(mut parts: impl Iterator<Item = (&'a str, &'a [u8])>) -> Result<()> {
+    let readable = parts.all(|(name, data)| !(name == META_BLOB || name.starts_with("tab/")) || noshape_model::deep_names::is_readable(data));
+    anyhow::ensure!(readable, "the document couldn't be opened again with this change, so it stays as it was last saved");
+    Ok(())
+}
+
 impl Session {
     pub fn create(path: impl AsRef<Path>, doc: Document) -> Result<Self> {
         let path = path.as_ref().to_path_buf();
         let blobs = doc.to_blobs();
+        ensure_readable(blobs.iter().map(|(name, data)| (name.as_str(), data.as_slice())))?;
         let initial: Vec<(String, Vec<u8>)> = blobs.into_iter().collect();
         let mut store = Store::create(&path, &initial).with_context(|| format!("creating {}", path.display()))?;
         let name = path.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "Untitled".into());
@@ -621,6 +629,12 @@ impl Session {
         let mut tries = 0;
         let (after, moved) = loop {
             let (merged, moved, head) = self.rebase(changes.clone())?;
+            if let Err(e) = ensure_readable(merged.iter().filter_map(|(name, data)| Some((name.as_str(), data.as_deref()?)))) {
+                // `doc` holds the change already: kept there, it would fail every edit after it too.
+                self.reload(head)?;
+                self.seen = head;
+                return Err(e);
+            }
             let undoable = undo != Undo::No && !noshape_store::is_not_undoable(description) && !self.tab_bar_only(&merged)?;
             self.store.expect_head(Some(head));
             let r = match undo {
@@ -1215,6 +1229,83 @@ mod tests {
         assert_eq!((s.branch, s.head().unwrap()), (main, head), "still on Main");
         s.edit_tab(tab, "Rename", |_| ()).unwrap();
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn first_studio(s: &mut Session) -> (TabId, &mut PartStudio) {
+        s.doc.tabs.iter_mut().find_map(|t| if let TabContent::PartStudio(ps) = &mut t.content { Some((t.id, ps)) } else { None }).unwrap()
+    }
+
+    fn rename_first(s: &mut Session, name: &str) -> Result<MicroversionId> {
+        let (tab, ps) = first_studio(s);
+        ps.features[0].name = name.into();
+        s.commit(&[tab], false, "Rename")
+    }
+
+    /// A Part Studio with one feature on `face`, saved in a folder of its own.
+    fn saved_with_feature_on(name: &str, face: noshape_model::reference::TopoName) -> (std::path::PathBuf, Session) {
+        let dir = std::env::temp_dir().join(format!("noshape-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let doc = Document::new();
+        let units = doc.settings.units;
+        let mut s = Session::create(dir.join("a.noshape"), doc).unwrap();
+        let (tab, ps) = first_studio(&mut s);
+        let mut f = ps.new_feature("extrude", &units).unwrap();
+        f.params.set("entities", noshape_model::params::ParamValue::Query(vec![noshape_model::reference::Reference::Face(face)]));
+        ps.features.push(f);
+        s.commit(&[tab], false, "Add feature").unwrap();
+        (dir, s)
+    }
+
+    fn face() -> noshape_model::reference::TopoName {
+        use noshape_model::reference::{Role, TopoName};
+        TopoName::Face { feature: noshape_model::reference::FeatureId(1), role: Role::New(0) }
+    }
+
+    #[test]
+    fn a_state_that_could_not_be_read_back_is_refused_at_the_edit() {
+        let (dir, mut s) = saved_with_feature_on("unreadable", face());
+        rename_first(&mut s, "One").unwrap();
+        let (head, saved) = (s.head().unwrap(), s.doc.to_blobs());
+
+        let (tab, ps) = first_studio(&mut s);
+        ps.features[0].name = "Refused".into();
+        let blob = Document::blob_name(tab);
+        let nested = |levels: usize| Some(("[".repeat(levels) + &"]".repeat(levels)).into_bytes());
+        let e = s.write(vec![(blob, nested(128))], "Edit", Undo::Yes).unwrap_err();
+        assert!(e.to_string().contains("couldn't be opened again"), "{e}");
+        assert_eq!(s.head().unwrap(), head);
+        assert!(s.doc.to_blobs() == saved, "the open document is as it was saved");
+
+        // The next change is saved, and Undo takes back that one, then the one before the refused.
+        rename_first(&mut s, "Two").unwrap();
+        let mut names = vec![first_studio(&mut s).1.features[0].name.clone()];
+        for _ in 0..2 {
+            assert!(s.undo().unwrap());
+            names.push(first_studio(&mut s).1.features[0].name.clone());
+        }
+        assert_eq!((&names[0][..], &names[1][..]), ("Two", "One"));
+        assert!(!["One", "Two", "Refused"].contains(&&names[2][..]), "{names:?}");
+        s.write(vec![("tab/99".into(), nested(127))], "Edit", Undo::Yes).unwrap();
+        drop(s);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_face_cut_a_thousand_times_is_saved_like_any_other() {
+        use noshape_model::reference::TopoName;
+        let cut = (2..1_002).fold(face(), |f, by| TopoName::Split { parent: std::sync::Arc::new(f), by: noshape_model::reference::FeatureId(by), ordinal: 0 });
+        let (dir, mut s) = saved_with_feature_on("thousand-cuts", cut);
+        rename_first(&mut s, "One").unwrap();
+        let one = s.doc.to_blobs();
+        rename_first(&mut s, "Two").unwrap();
+        assert!(s.undo().unwrap());
+        assert!(s.doc.to_blobs() == one);
+        drop(s);
+        let s = Session::open(dir.join("a.noshape")).unwrap();
+        assert!(s.doc.to_blobs() == one);
+        drop(s);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

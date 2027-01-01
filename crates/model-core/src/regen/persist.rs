@@ -75,7 +75,7 @@ fn unframe<T: DeserializeOwned>(bytes: &[u8]) -> Option<T> {
         let n = u64::from_le_bytes(take(8)?.try_into().ok()?) as usize;
         blobs.push(take(n)?.to_vec());
     }
-    let (value, _) = with_shape_blobs(blobs, || serde_json::from_slice::<T>(&json));
+    let (value, _) = with_shape_blobs(blobs, || crate::deep_names::read_json::<T>(&json));
     value.ok()
 }
 
@@ -362,7 +362,7 @@ pub fn decode_context(store: std::sync::Arc<dyn super::ResultStore>, bytes: &[u8
         hashes.push(take(16)?.try_into().ok()?);
     }
     let reader = BlobReader { store, hashes };
-    let (value, _) = noshape_kernel::with_shape_codec(Box::new(reader), || serde_json::from_slice::<Context>(&json));
+    let (value, _) = noshape_kernel::with_shape_codec(Box::new(reader), || crate::deep_names::read_json::<Context>(&json));
     value.ok()
 }
 

@@ -1125,7 +1125,7 @@ impl AssemblyView {
     /// pointer is at the key; they stay there, no click; one undo removes them).
     pub(super) fn paste_instances(&mut self, cx: &mut Context<Self>) {
         let Some(text) = cx.read_from_clipboard().and_then(|c| c.text()) else { return };
-        let Ok(v) = serde_json::from_str::<serde_json::Value>(&text) else { return };
+        let Ok(v) = noshape_model::deep_names::read_json::<serde_json::Value>(text.as_bytes()) else { return };
         // A part copied in a Part Studio (Ctrl+C or "Copy Part N"): inserted at once, no dialog, unfixed, under the
         // pointer, one undo step (live everyday-1125, behaviours "skasm (2026-10-31, P3 workflow-derived rows 29 / 30)"
         // b-8).

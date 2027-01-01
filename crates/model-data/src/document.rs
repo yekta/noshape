@@ -429,13 +429,13 @@ impl Document {
 
     pub fn from_blobs(blobs: &BTreeMap<String, Vec<u8>>) -> Result<Self, serde_json::Error> {
         let settings: DocumentSettings = match blobs.get(META_BLOB) {
-            Some(b) => serde_json::from_slice(b)?,
+            Some(b) => crate::deep_names::read_json(b)?,
             None => DocumentSettings::default(),
         };
         let mut tabs = Vec::new();
         for (name, data) in blobs {
             if name.starts_with("tab/") {
-                let mut tab = serde_json::from_slice::<Tab>(data)?;
+                let mut tab = crate::deep_names::read_json::<Tab>(data)?;
                 match &mut tab.content {
                     TabContent::PartStudio(ps) => ps.upgrade_saved_params(),
                     TabContent::Assembly(a) => {
