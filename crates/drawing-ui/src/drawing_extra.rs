@@ -909,7 +909,9 @@ impl DrawingEditor {
                 (label, newer && !p.locked)
             });
             // (Kept while the row's menu is open: live drw-sheet-ref-switch s2.)
-            let card = (this.sheets_ref_hover.as_deref() == Some(key.as_str())).then(|| {
+            // (Never over the dialog that renames a row.)
+            let renaming = noshape_ui::floating() && this.row_rename.is_some();
+            let card = (!renaming && this.sheets_ref_hover.as_deref() == Some(key.as_str())).then(|| {
                 let version = other.as_ref().map(|(label, _)| label.clone()).or_else(|| version.clone());
                 reference_card(&name, version.as_deref(), other.is_some() || version.is_none(), config, cx)
             });
