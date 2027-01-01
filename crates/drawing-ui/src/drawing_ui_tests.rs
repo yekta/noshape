@@ -6418,3 +6418,37 @@ fn the_s_toolbar_stays_whole_in_the_corner(cx: &mut TestAppContext) {
     draw(cx, window);
     noshape_ui_test_support::assert_stands_inside(&mut gpui_kit::VisualTestContext::from_window(window, cx), "dr-shortcut-toolbar", view);
 }
+
+/// The wheel over an open dialog leaves the sheet as it stands; over the sheet it zooms.
+#[gpui::test]
+fn the_wheel_over_a_drawing_dialog_leaves_the_sheet_alone(cx: &mut TestAppContext) {
+    use crate::drawing_view::{TableTool, Tool};
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_wheel_over_a_drawing_dialog_leaves_the_sheet_alone", crate::theme::set_dark) {
+        return;
+    }
+    let (window, editor) = drawing(cx, "wheel-over-dialog");
+    draw(cx, window);
+    let view = cx.update(|cx| editor.read(cx).current_sheet().views.first().map(|v| v.id));
+    let wheel = |cx: &mut TestAppContext, position| {
+        let delta = gpui_kit::ScrollDelta::Pixels(gpui_kit::point(gpui_kit::px(0.), gpui_kit::px(-60.)));
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(gpui_kit::ScrollWheelEvent { position, delta, ..Default::default() });
+        draw(cx, window);
+        cx.update(|cx| editor.read(cx).zoom)
+    };
+    for (card, kind) in [("dr-hole-table-dlg", TableTool::Hole), ("dr-table-dlg", TableTool::Bom)] {
+        cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Table { kind, view, origin: None }, cx)));
+        draw(cx, window);
+        let at = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(card).unwrap_or_else(|| panic!("{card} drawn"));
+        let before = cx.update(|cx| editor.read(cx).zoom);
+        for spot in [gpui_kit::point(at.center().x, at.top() + gpui_kit::px(10.)), at.center()] {
+            assert_eq!(wheel(cx, spot), before, "the sheet behind {card}, the wheel at {spot:?}");
+        }
+        let beside = cx.update(|cx| {
+            let e = editor.read(cx);
+            let [width, height] = e.page_px();
+            e.bounds.origin + gpui_kit::point(gpui_kit::px(width as f32 * 0.7), gpui_kit::px(height as f32 * 0.9))
+        });
+        assert!(!at.contains(&beside), "{card} {at:?} leaves the sheet free at {beside:?}");
+        assert_ne!(wheel(cx, beside), before, "the wheel zooms the sheet beside {card}");
+    }
+}

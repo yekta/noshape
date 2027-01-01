@@ -99,7 +99,7 @@ impl DrawingEditor {
                 .child(crate::assets::icon(icon, 20., cx))
                 .map(|d| crate::ui::with_side_bar_tip(d, tip, noshape_ui::TipBar::Strip))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+                .map(|d| Self::over_sheet(d, cx))
                 .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle_right_panel(panel, cx)))
         };
         let rp = self.right_panel;
@@ -537,7 +537,7 @@ impl DrawingEditor {
                 .text_color(noshape_ui::role::text_primary())
                 .occlude()
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+                .map(|d| Self::over_sheet(d, cx))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .map(|d| crate::ui::right_drawing_resizable(d, cx.listener(Self::pointer_off_sheet)))
                 // Live dom/drawing-panel-*.txt, drawing/95: a 37 px header, the
