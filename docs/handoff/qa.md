@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2027-01-01 07:08)
+# QA handoff (agent qa; current state only, updated 2027-01-01 07:50)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (2027-01-01 07:08 UTC)
+## START HERE (2027-01-01 07:50 UTC)
 
 - **0.4.126: GO given 02:27 for eaacedfc81; tagged v0.4.126, release run 53076865795.** Verdict /root/qa-scratch/compat/verdict-0.4.126.md (what ran on which build, what wasn't
   measured), short form go-0.4.126.txt beside it, everything after 0.4.125 in after-go-0.4.125.md (newest last).
@@ -22,7 +22,8 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 - **For 0.4.127's checks (lead 01-01):** the waiting download over two restarts with the RELEASE program 0.4.126: `gh workflow run qa-os.yml -f update_from=0.4.126 -f restarts=2`
   (Linux, macOS, Windows; check_restart.py closes and starts the app while the update waits; a second download is a fail). Tried 07:06 from 0.4.125
   (run 53104590137): all three systems download 0.4.126 again after a restart, as they must: the cure f7476dd020 came with 0.4.126. So 0.4.126 has to pass. On Windows
-  the app is ended by force (it runs as another account). The change is on agent/qa-updwait (worktree noshape-wt/qa-upd), in the land queue.
+  the app is ended by force (it runs as another account). The change is on agent/qa-updwait (worktree noshape-wt/qa-upd, 7c371e08), in a land check since 07:30; if it fails on a
+  time limit, tell the lead, who has it checked again.
 - **The 44 dialogs in New (dab6101274; newlook/dsg/a125-new.txt): 33 match live, the other 11 gone through 01-01.**
   - Tickets: doc-tab-manager-search (TAB-MANAGER-S-OPENS-TOOLS-NEW-LOOK, P3 design), cl100-picked-frames (PLAYER-CUT-LIST-TOOL-TAKES-THE-STRIP-BUTTON-NEW-LOOK, P3 psui:
     46 takes that start from frame-l say nothing about New until the player is fixed).
@@ -46,17 +47,22 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
   1. The test player's Cut list button in New: branch agent/qa-cutlist (worktree noshape-wt/qa-cutlist, crates/app/src/ui_script.rs, one unit test), on skasm's
      agent/skasm-rest. `/root/qa-scratch/cutlist/t.sh` runs the test without and with the fix, then clippy. skasm sends its new sha before it lands: rebase on that,
      land after it (e7f4f2606b, tests and clippy green 06:07). Then some Classic takes as well (tools are matched to buttons earlier than before), `bin/afterplayer.sh <sha8> 46x cut` (the 46 recordings in New, about an hour), and tick the ticket.
-  2. Ready, each tried on one group or recording: `bin/foldrun.sh <sha8 of rel/cli-*>` once agent/skasm-freepart is on main (0.4.125: 14 of 30 groups folded);
-     `bin/afterplayer.sh <sha8> 46x perp` once skasm-rest is on main (sk552 and hs442, three times each, New and Classic; f0818dd1 shows sk552's and
-     cl100-qty's fault in New only, as known). skasm ticks both tickets from my results.
-  3. Slot-end drags for SKETCH-SLOT-END-TIED-TO-OWN-CORNER: after two parts 0 faults in 60 on main 673c1110, 0 in 70 on 0.4.125, 2 in 70 on f0818dd1 (the last with the fault);
-     the third part runs on vibe2 since 07:00 (compat/slotgreen-bbbf6409.log, ends SLOTGREEN-END), then the counts go to skasm.
+  2. Fold groups: done on b4f47ced59's code (before its last rebase, same patch): 0 of 30 folded, twice (0.4.125: 14 of 30); in the ticket, closed.
+     Left: `bin/afterplayer.sh <sha8> 46x perp` once skasm-rest is on main (sk552 and hs442, three times each, New and Classic; f0818dd1 shows sk552's and
+     cl100-qty's fault in New only, as known). skasm ticks that ticket from my results.
+  3. Slot-end drags: done. 0 faults in 70 on main 673c1110, 0 in 90 on 0.4.125, 5 in 90 on f0818dd1 (the last with the fault); ticked by skasm (4b15eb6a42).
   4. Done: the "same miss in both" list is sorted, 11 new tickets for skasm and a note at SKETCH-POINT-PLUMB-WITH-CORNER (aab0ec8416).
 - **After skasm-pair is on main:** count over the 261 double-clicks and 8 plays at (-32, 48).
 - **design's part F:** New look whole-app check on the first green that holds dce96f44c1, light and dark; only what is wrong in New alone.
-- **The other 19 crash runs of 0.4.126:** vibe2 ticket 2910277, label hn1 (~/keep/qa/crash59/run126h.sh, hn1.log, ends RUN126-END), started by the lead's ~/lead/crash-turn.sh after
-  v3.sh and psui's run: leave that script, ~/land/hold and the ticket number alone. It stops itself under 3 GB; then queue only the missing runs, with a 0.4.124 control.
-  They count only if the controls crash. Tell the lead the start and end times. See: `bin/crashsee.sh hn1 21`.
+- **The other 19 crash runs of 0.4.126:** running on vibe2 since 07:48:52 (ticket 2910277, label hn1, ~/keep/qa/crash59/run126h.sh, hn1.log, ends RUN126-END): leave the lead's
+  ~/lead/crash-turn.sh, ~/land/hold and the ticket number alone. Count only if the 0.4.124 controls (runs 01, 24) crash. Planned load 82 to 94: if the log shows it over
+  100 most of the time, write that beside the results (124 at 07:50). Runs it skips as NOT RUN: queue only those again, with a 0.4.124 control. Tell the lead the
+  end time. See: `bin/crashsee.sh hn1 21`.
+- **The other 46 New-look differences on main 673c1110 (light):** 38 played by 07:50, nothing wrong in New alone; the last eight are running (newseven/d46-1.txt).
+  `bin/newalone.py newseven/673c1110` lists what differs from live in New and not in Classic. Steps that click a fixed window pixel were played again aimed at
+  the same thing in New (newseven/tan: custom zones with its tooltip and Include border, linestyle, datum, tolerance type, section + projected view): as live.
+  The rest: the default appearance's own grey, a view of another scale, the player's pointer on the pin icon of a row, a row below the fold.
+  Camera menu, Tangent edges: a straight jump to the third row leaves the old choice in Classic and in live's recording; along the list every choice works.
 - **The 22:54 alert "roundf eaacedfc: spark build FAILED" was false.** It was the spark release build of eaacedfc81 itself: built at 22:48:01 (program sha256
   3c2d4adb679a); my follower copied only the last 25 lines of the build log and looked for the BUILT line there. Every spark result for eaacedfc in the
   0.4.126 verdict comes from that program; no line of the verdict rests on the alert.
