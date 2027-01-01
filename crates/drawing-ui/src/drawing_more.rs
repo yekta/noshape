@@ -798,7 +798,7 @@ impl DrawingEditor {
             .p(noshape_ui::room(10.5))
             .joined()
             .gap(noshape_ui::room(7.))
-            .bg(noshape_ui::role::surface_raised())
+            .bg(noshape_ui::form_ground(noshape_ui::role::surface_raised().into()))
             .border_1()
             .border_color(noshape_ui::role::border_control())
             .rounded(noshape_ui::corner(5.25))

@@ -607,7 +607,7 @@ impl PartStudioView {
                         .pl(px(noshape_ui::padded_side(6., 11.)))
                         .pr(noshape_ui::spaced(5.))
                         .text_size(noshape_ui::text_step(13.33))
-                        .child(div().flex_1().truncate().child(label.clone()))
+                        .child(div().flex_1().truncate().text_color(noshape_ui::ink(noshape_ui::role::text_label())).child(label.clone()))
                         .child(
                             div()
                                 .id(SharedString::from(format!("insert-go-del-{i}")))

@@ -8780,6 +8780,27 @@ fn an_instance_whose_part_is_gone_reads_in_error(cx: &mut TestAppContext) {
     assert_eq!((st("Part 3 <1>"), st("Part 1 <1>"), st("Fastened 1")), (Some(json!("error")), Some(json!("ok")), Some(json!("error"))), "{}", state["features"]);
 }
 
+/// Exploded views without one yet: its button stands in the middle with room round it, as the configurations' does.
+#[gpui::test]
+fn in_the_new_look_the_first_exploded_views_button_has_room_round_it(cx: &mut TestAppContext) {
+    let name = "in_the_new_look_the_first_exploded_views_button_has_room_round_it";
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), name, crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let path = pattern_document(cx, "explode-first-button");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update(|cx| view.update(cx, |v, cx| v.toggle_explode_panel(cx)));
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let pane = vcx.debug_bounds("ex-pane").expect("the panel");
+    let button = vcx.debug_bounds("ex-add-top").expect("its button");
+    let (left, right) = (button.left() - pane.left(), pane.right() - button.right());
+    assert!(left >= px(8.) && (left - right).abs() <= px(1.), "{button:?} in {pane:?}");
+    let (scale, quads) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
+    let band = quads.iter().map(|q| q.bounds.map(|v| px(v.0 / scale))).find(|b| b.contains(&button.center()) && b.size.width > button.size.width + px(1.) && b.size.height < button.size.height * 2.);
+    assert_eq!(band, None, "a band behind the button");
+}
+
 /// The arrow disc on the assembly's own row stands in the place its icon leaves.
 #[gpui::test]
 fn the_roots_error_mark_stands_in_the_place_its_icon_leaves(cx: &mut TestAppContext) {

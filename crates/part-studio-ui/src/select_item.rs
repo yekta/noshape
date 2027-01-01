@@ -2343,7 +2343,7 @@ impl SelectItemPanel {
             }
         }
         if docs.is_empty() && self.docs.as_ref().is_some_and(|d| !d.is_empty()) {
-            list = list.child(noshape_ui::empty_line(div().pl(noshape_ui::spaced(10.)).h(noshape_ui::md(28.)).flex().items_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::semibold())).child("No documents found"));
+            list = list.child(noshape_ui::empty_list_line(div().pl(noshape_ui::spaced(10.)).h(noshape_ui::md(28.)).flex().items_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::semibold())).child("No documents found"));
         }
         for (i, d) in docs.into_iter().enumerate() {
             let (version, has) = self.doc_info.get(&d.path).cloned().unwrap_or_default();

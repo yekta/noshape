@@ -281,7 +281,7 @@ impl DrawingEditor {
             .items_center()
             .cursor_pointer()
             .text_size(noshape_ui::text_step(13.33))
-            .text_color(noshape_ui::role::text_label())
+            .text_color(noshape_ui::ink(noshape_ui::role::text_label()))
             .tooltip(crate::ui::tooltip("Font"))
             .child(div().flex_1().overflow_hidden().whitespace_nowrap().child(font_label))
             .child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark()));
@@ -558,7 +558,7 @@ impl DrawingEditor {
                 .border_color(noshape_ui::role::border_divider())
                 .map(noshape_ui::input_box)
                 .text_size(noshape_ui::text_step(13.33))
-                .text_color(noshape_ui::role::text_label())
+                .text_color(noshape_ui::ink(noshape_ui::role::text_label()))
                 .opacity(if flag_on { 1.0 } else { noshape_ui::greyed(0.5) })
                 .when(flag_on, |d| d.cursor_pointer())
                 .child(div().flex_1().whitespace_nowrap().child(label))

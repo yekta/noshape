@@ -1229,7 +1229,7 @@ impl AssemblyView {
             .pl(noshape_ui::spaced(6.))
             .pr(noshape_ui::spaced(5.))
             .text_size(noshape_ui::text_step(13.33))
-            .text_color(noshape_ui::role::text_label())
+            .text_color(noshape_ui::ink(noshape_ui::role::text_label()))
             .child(div().flex_1().truncate().child(label.clone()))
             .child(
                 div()
