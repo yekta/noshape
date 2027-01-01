@@ -1254,6 +1254,18 @@ pub fn warning_mark(cx: &App) -> Div {
     div().absolute().left(px(left)).top(noshape_ui::spaced(8.)).child(assets::icon("list-warning-overlay", 12., cx))
 }
 
+/// [`warning_mark`] over a custom feature's initials box. The new look sets it on the box's corner, clear of the letters.
+pub fn initials_warning_mark(cx: &App) -> Div {
+    if !noshape_ui::floating() {
+        return warning_mark(cx);
+    }
+    div().absolute().right(px(INITIALS_MARK_OUT)).bottom(px(INITIALS_MARK_LOW)).child(assets::icon("list-warning-overlay", 12., cx))
+}
+
+/// The initials box is wider than an icon and its letters fill it: the mark ends past its slot, still before the name.
+const INITIALS_MARK_OUT: f32 = -3.;
+const INITIALS_MARK_LOW: f32 = -2.;
+
 /// The mark over a list icon of a sketch that isn't fully defined. Classic: Onshape's 12 px blue disc, `at` that place.
 pub fn underdefined_mark(at: (f32, f32), cx: &App) -> Div {
     let mark = div().absolute();
