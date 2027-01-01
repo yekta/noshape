@@ -1,23 +1,25 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 01-01 04:30
+## State 01-01 07:12
 
-**0.4.126** is tagged from eaacedfc81. Worktree skasm-126f stays untouched until the lead says it is published. Known: SLOT-END-PLUMB-WITH-OTHER-END-0.4.126 (DECISIONS).
+**Queued for 0.4.127** (each as soon as it's green, without waiting for the one before; only from worktrees on main):
+1. P1 SKETCH-VARIABLE-CHANGE-FOLDS-FREE-PART: agent/skasm-freepart 8ca9b2063b, in the land queue since 06:32. Then qa gets the sha for its 30 groups and ticks the ticket.
+2. The offset stack on top of it: agent/skasm-closedv 4b81f7e19d, 11 commits (follow's two and skasm-ops' one among them), in the queue since 06:40. Its tickets are ticked when it is on main. hm1231-sk-roundsmall2 s97: 0.0145 mm between its takes, main can't solve it at all.
+3. ASM-TANGENT-HALF-ROUND, standing pins: agent/skasm-tangent 2931cb001a, landing (its clippy run). Not played in the app: qa plays the tangent recordings in its next build. Half round pins and the end faces of Revolve and Sweep stay open.
+SKETCH-SLOT-END-TIED-TO-OWN-CORNER is on main (bbbf640953): tick after qa's counts (0 and 0 so far).
 
-**Landing for 0.4.127** (each queued as soon as it's green, without waiting for the one before; only from worktrees on main):
-1. SKETCH-SLOT-END-TIED-TO-OWN-CORNER: on main bbbf640953 (03:29). qa counts its drags on vibe2 on the green 673c1110b1 (hm1228-qa-slotv, up to 120 each against 0.4.125 and f0818dd1); tick once they show 0 extra constraints and 0 unsolved.
-2. P1 SKETCH-VARIABLE-CHANGE-FOLDS-FREE-PART: agent/skasm-freepart ad50c56644, one commit, on main of 04:25. Cause in the ticket and the commit. Tests and 1106 takes green on ymini2 04:24 on its old base. It is now the first commit of 3 and is tested again there; lands first. Then qa gets the sha for its 30 groups and ticks the ticket.
-3. The stack with the offset fixes: agent/skasm-closedv, the fold fix and eleven commits. The rounding commit's own order by length is gone: the fold fix's order by distance does the same. Left: cvre2.txt (ymini: tests, type check, 301 takes), then cvrest.txt (the other 880 takes, with hm1231-sk-roundsmall2).
-4. The tile stack: worktree skasm-pair (small), 372551028d and the test fixes, all commits together; it replaces 968e6fb290 on main. Takes: 17 better than main before these, one worse, hm1223-feel-flange t1 s224 (two tiles on one spot; live's own t2 and t3 go the other way and now match). Left: pairr.txt (ymini2), which also plays the ARM ticket's drops on a Mac.
-5. P3 SKETCH-SLOT-SAVED-PLATE-LOST-6-TO-20: agent/skasm-plate 3a8be93701, on top of 2, with the test of SKETCH-UNSOLVABLE-LINE-STRETCHED. All green on ymini 03:30 (1682 tests; 1106 takes the same as with 2 alone). Lands after 2, rebased and tested again. hm1229-sk-refusals t1 and t2 match in full: once live2 has them on main, the 11-08 take sketch-constraint-refusals goes.
-6. The take player, agent/skasm-rest, 75c581653d, two commits (psui's Insert test is out, it goes with psui's stack): rest pixels mapped to our view, and 400 ms before a release. Left: more3.txt (vibe2, old against new player in Dark: 34 takes of mine, psui's hs442 and sk552). With its landing: tick SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK and SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX (not ASM-INSERT-TWO-CLICKS-ONE-INSTANCE); tell the lead that the block on New is lifted, and qa the commit and that Dark and Light runs from before and after can't be compared.
-7. SPEED-ASM-OPEN after these, see below.
+**In checks:**
+4. P1 DOC-MOVE-TABS-BREAK-REFERENCES: worktree skasm-tabmove, not committed; tabm.txt (ymini): with and without the cure. DOC-MOVE-TAB-ALONE-LOSES-REFERENCES waits for live2's three recordings.
+5. qa's slot tickets and two more: worktree skasm-slotpick, not committed; spm.txt (ymini): tests, 117 takes, each test without its fix. One commit per fix; lands after 2.
+6. The tile stack: worktree skasm-pair, 372551028d and the test fixes, all commits together; it replaces 968e6fb290 on main. pairs.txt (ymini2), then drops2.txt: the ARM ticket's drops on a Mac (misses there make it P1). 17 takes better than main, one worse: hm1223-feel-flange t1 s224 (live's own t2 and t3 go the other way and match now). Conflicts with main in part_studio/sketch.rs.
+7. P3 SKETCH-SLOT-SAVED-PLATE-LOST-6-TO-20: worktree skasm-plate, on top of 2; plate2.txt (ymini2). Once hm1229-sk-refusals is on main, the 11-08 take sketch-constraint-refusals goes.
+8. The take player: agent/skasm-rest 75c581653d. 38 of 49 takes compared, 11 better, none worse; the other 11 in more4.txt (vibe2). With its landing: tick SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK and SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX (not ASM-INSERT-TWO-CLICKS-ONE-INSTANCE), tell the lead that New is free, qa that runs from before and after don't compare in Dark and Light, psui that it is in. qa's cut list button lands on top of it.
+9. SKETCH-ARC-PROFILE-DRAG-LATER-STEPS s185: worktree skasm-rimarc, rule written, not tested.
+10. SPEED-ASM-OPEN after these, see below.
 
-On main: the offset value's delete (e631b893b1), slotpx (9af7427027, 58a3a00284), skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f), 1f3a983553 (tools only), textbox (18f35d7c34).
+On main: the offset value's delete (e631b893b1), slotpx (9af7427027, 58a3a00284), skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f), 1f3a983553 (tools only), textbox (18f35d7c34), SKETCH-LINE-ON-FROM-ARC-LEVEL. Left of the line tickets: SKETCH-LINE-FROM-TANGENT-ARC-END (P3, no rule found).
 
 **Small worktrees:** `git sparse-checkout disable` before landing from one.
-
-**SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK (P1):** the player's fault, the same as the checkbox P1: see the ticket. agent/skasm-rest fixes both; New as the default waits for it. Plays: /root/tmp/skasm/edge (six.sh, the six starts and the whole recording, with and without the mapping).
 
 **agent/skasm-rest (P1, SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX):** the player's fault, see the ticket: 44 of 44 right in Dark and Light with the mapped resting pixels.
 
@@ -27,7 +29,7 @@ On main: the offset value's delete (e631b893b1), slotpx (9af7427027, 58a3a00284)
 
 **base10 (12:22, skasm-runner's player on main):** ofsorigloop t1 s56, ofssplline t1 t2 s53 = the spline pair (agent/skasm-pair); slotvar t1 s142 = SKETCH-SLOT-CLOSED-WIDTH-VALUE-PLACE; slotbreak1 t2 s105 0.011 mm in x, not analysed.
 
-**After the release:** agent/skasm-opsplace (ops ef0b733392, OPS-SKETCH-EDIT-FROM-STORED-PLACE; ops3.txt green); a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97).
+**After these:** a fresh Infento ticket and one for each difference left (Transform 15, Sketch 28 and 10's frame, Fillet 5 and 12, Draft 1, Extrudes 45, 50 to 52, 97).
 
 **The Macs' shared target folders keep stale builds** of `vendor/` too (px6's ui: "leave" missing, from gpui-base of 12-29): a script there compares the checksums of `crates` and `vendor` each run and touches what changed (libcheck.tmp.sh). A "without" check must take the rule out everywhere it stands, and be seen to fail.
 
@@ -44,7 +46,7 @@ Logs: /root/tmp/skasm/NAME.txt, last line "RC n" (0 also when tests fail: read t
 ## Orders in force (the lead)
 - One ticket per Mac; my builds run on the Macs; what is private only on vibe2 (one heavy run at a time there). Never wait in a loop for ymini2.
 - While a ticket waits: the next open skasm ticket that needs no machine. A ticket for each difference before code; each fix's test must fail without the fix; one commit per fix.
-- Reports only for a landing or a failure, five lines at most. Turns end at 170 to 180k with "compact me".
+- Reports only for a decision, a blocker, or finished and queued work, five lines at most. Claude Code compacts by itself (no context limit since 01-01).
 
 ## Sorted, not tickets
 - sk39-polygon-count-*: a polygon's count changed on its label moves live's centre by 0.131 mm (44 to 6) and 0.037 (44 to 8), the corner radius kept; ours keeps the centre. Rule not found, not fitted.
