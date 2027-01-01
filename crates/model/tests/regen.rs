@@ -739,3 +739,45 @@ fn a_new_extrudes_parts_follow_the_sketchs_drawing_order() {
         }
     }
 }
+
+/// Kept results hold formatted numbers (a sketch's dimensions, an error's): with the other decimal sign they are made
+/// again, in the session that made them and from a store. (Alone in a process of its own: the sign is the program's.)
+#[test]
+fn a_kept_result_goes_with_its_decimal_sign() {
+    use noshape_model::regen::{RegenResult, persist};
+    const INSIDE: &str = "NOSHAPE_TEST_DECIMAL_SIGN";
+    if std::env::var_os(INSIDE).is_none() {
+        let name = std::thread::current().name().expect("a test's thread").to_string();
+        let out = std::process::Command::new(std::env::current_exe().unwrap())
+            .args([&name, "--exact", "--nocapture", "--test-threads", "1"])
+            .env(INSIDE, "1")
+            .output()
+            .unwrap();
+        let said = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+        assert!(out.status.success() && said.contains("1 passed"), "{said}");
+        return;
+    }
+    let (mut ps, units) = studio_with_block();
+    let mut data = rect_with_hole(0.1, 0.05, 0.01);
+    let hole = data.sketch.entities().find(|e| matches!(e.geometry, noshape_sketch::Geometry::Circle { .. })).unwrap().id;
+    data.sketch.add_constraint(noshape_sketch::ConstraintKind::Diameter { curve: hole, value: 0.0205 }).unwrap();
+    ps.features[0].params.set("sketch", ParamValue::Sketch(std::sync::Arc::new(data)));
+    let opts = |store: Option<std::sync::Arc<MemStore>>| RegenOptions { store: store.map(|s| s as _), custom_features: Some(std::sync::Arc::new(NoStudios)), ..Default::default() };
+    let run = |reg: &mut Regenerator, store: Option<std::sync::Arc<MemStore>>| reg.regenerate(&ps, &ConfigValues::default(), &units, &opts(store));
+    let texts = |r: &RegenResult| r.context.sketches.iter().flat_map(|s| s.dimension_text.values().cloned()).collect::<Vec<_>>();
+
+    let (whole, features) = (std::sync::Arc::new(MemStore::default()), std::sync::Arc::new(MemStore::default()));
+    let mut session = Regenerator::new();
+    let with_points = run(&mut session, None);
+    persist::keep_now(whole.clone(), &with_points);
+    persist::keep_now(features.clone(), &RegenResult { result_key: None, ..with_points.clone() });
+    assert!(run(&mut Regenerator::new(), Some(whole.clone())).from_store);
+
+    noshape_units::set_comma_decimal(true);
+    let fresh = texts(&run(&mut Regenerator::new(), None));
+    assert!(fresh.len() == 1 && fresh[0].contains(','), "{fresh:?}");
+    assert_ne!(texts(&with_points), fresh);
+    assert_eq!(texts(&run(&mut session, None)), fresh, "in the same session");
+    assert_eq!(texts(&run(&mut Regenerator::new(), Some(whole))), fresh, "from the whole result");
+    assert_eq!(texts(&run(&mut Regenerator::new(), Some(features))), fresh, "from its features");
+}

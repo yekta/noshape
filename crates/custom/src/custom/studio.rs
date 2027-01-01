@@ -79,7 +79,8 @@ pub(super) fn compile_external(tab: TabId, key: &str, source: &str, resolver: &d
 /// `studio`: what the features' type ids name the studio by (its tab id, or an `ext:` key).
 fn compile_uncached(tab: TabId, studio: &str, source: &str, hash: u64, resolver: &dyn Resolver) -> CompiledStudio {
     let path = module_path(tab);
-    let mut out = CompiledStudio { tab, hash, features: Vec::new(), tables: Vec::new(), diagnostics: Vec::new(), module: None };
+    let names = noshape_model_data::features::importing::tabs_named(source).map(str::to_string).collect();
+    let mut out = CompiledStudio { tab, hash, features: Vec::new(), tables: Vec::new(), diagnostics: Vec::new(), module: None, names };
     let diagnostic = |e: &noshape_featurescript::CompileError| Diagnostic {
         severity: match e.level {
             noshape_featurescript::Level::Error => Severity::Error,

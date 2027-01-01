@@ -1995,7 +1995,7 @@ fn studio_uses(doc: &Document, asm: &Assembly, out: &mut Vec<(TabId, ConfigValue
 
 /// Whether a Part Studio needs other tabs to regenerate (derived parts, custom features).
 fn needs_sources(ps: &crate::partstudio::PartStudio) -> bool {
-    ps.features.iter().any(|f| crate::features::importing::source_studio(f).is_some() || crate::custom::is_custom(&f.type_id))
+    !crate::features::importing::source_studios(ps).is_empty() || ps.features.iter().any(|f| crate::custom::is_custom(&f.type_id))
 }
 
 fn effective_config(doc: &Document, studio: TabId, cfg: &ConfigValues) -> ConfigValues {
@@ -2730,13 +2730,16 @@ impl AssemblyEvaluator {
         opts.coarser_levels = self.coarser_levels;
         opts.store = self.result_store.clone();
         hash = hash.rotate_left(5) ^ u64::from(self.coarser_levels);
+        hash = hash.rotate_left(5) ^ u64::from(noshape_units::comma_decimal());
         // The Variable Studio tables the Part Studio shows (its #names).
         opts.document_variables = crate::variables::element_variables(doc, tab);
         hash = hash.rotate_left(5) ^ hash_of(&serde_json::to_string(&opts.document_variables).unwrap_or_default());
         if let Some(p) = &opts.derived {
-            // (A Derived's source, a Frame's profile studio.)
-            for tab in ps.features.iter().filter_map(crate::features::importing::source_studio) {
+            for tab in crate::features::importing::source_studios(ps) {
                 hash = hash.rotate_left(5) ^ p.version(&tab);
+            }
+            for v in ps.features.iter().filter(|f| crate::custom::is_custom(&f.type_id)).flat_map(|f| crate::regen::source_versions(&f.type_id, &f.params, &opts)) {
+                hash = hash.rotate_left(5) ^ v;
             }
         }
         if opts.custom_features.is_some() {

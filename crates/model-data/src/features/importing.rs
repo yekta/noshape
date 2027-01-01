@@ -62,6 +62,52 @@ pub fn source_studio_of(type_id: &str, params: &ParamValues) -> Option<String> {
     None
 }
 
+/// The Part Studios of its document a feature may take from: [`source_studio_of`]'s, a Form's tools, and those a custom
+/// feature's parameters name (whatever it does with them).
+pub fn source_studios_of(type_id: &str, params: &ParamValues) -> Vec<String> {
+    let mut out: Vec<String> = source_studio_of(type_id, params).into_iter().collect();
+    if type_id == "sheetMetalFormed" {
+        // (A library's form or another document's: pinned by the text itself.)
+        let form = params.text("formPartStudio").trim();
+        out.extend(tabs_named(form).map(str::to_string));
+        if out.is_empty() && !form.is_empty() {
+            out.push(form.to_string());
+        }
+    }
+    if crate::custom::is_custom(type_id) {
+        tabs_in(params, &mut out);
+    }
+    out
+}
+
+/// [`source_studios_of`] every feature of `studio`, in any of its configurations.
+pub fn source_studios(studio: &crate::partstudio::PartStudio) -> Vec<String> {
+    let mut out: Vec<String> = studio.features.iter().flat_map(|f| source_studios_of(&f.type_id, &f.params)).collect();
+    for c in &studio.configuration.configured {
+        let Some(f) = studio.features.iter().find(|f| f.id == c.feature) else { continue };
+        for v in c.values.values() {
+            out.extend(source_studios_of(&f.type_id, &ParamValues([(c.param.clone(), v.clone())].into_iter().collect())));
+        }
+    }
+    out
+}
+
+fn tabs_in(params: &ParamValues, out: &mut Vec<String>) {
+    for v in params.0.values() {
+        match v {
+            crate::params::ParamValue::Text(t) => out.extend(tabs_named(t).map(str::to_string)),
+            crate::params::ParamValue::Array(items) => items.iter().for_each(|i| tabs_in(i, out)),
+            _ => {}
+        }
+    }
+}
+
+/// The ids of tabs in `text` (a parameter's value, a Feature Studio's source): every word of 16 hex digits, whether the
+/// document has such a tab or not.
+pub fn tabs_named(text: &str) -> impl Iterator<Item = &str> {
+    text.split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| w.len() == 16 && w.bytes().all(|b| b.is_ascii_hexdigit()))
+}
+
 /// Internal feature used by Assembly mirror.
 pub fn derived_mirror() -> FeatureType {
     let p = vec![ParamSpec::text("partStudio", "Part Studio", "").hints(Hints::READ_ONLY | Hints::UNCONFIGURABLE)];

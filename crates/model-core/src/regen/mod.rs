@@ -372,6 +372,28 @@ fn effective_features(studio: &PartStudio, config: &ConfigValues) -> Vec<eval::E
     applied.collect()
 }
 
+/// The versions of what a feature takes from other tabs: the Part Studios it names ([`source_studios_of`]) and, for a
+/// custom feature, its Feature Studio and the Part Studios named there.
+///
+/// [`source_studios_of`]: crate::features::importing::source_studios_of
+pub fn source_versions(type_id: &str, params: &crate::params::ParamValues, opts: &RegenOptions) -> Vec<u64> {
+    let mut studios = crate::features::importing::source_studios_of(type_id, params);
+    let mut out = Vec::new();
+    if let Some((tab, _)) = crate::custom::parse_type_id(type_id) {
+        let scripts = opts.custom_features.clone().unwrap_or_else(custom_features::fallback_provider);
+        out.push(scripts.version(tab));
+        studios.extend(scripts.part_studios(tab));
+    }
+    if let Some(p) = &opts.derived {
+        out.extend(studios.iter().map(|tab| p.version(tab)));
+    }
+    out
+}
+
+fn hash_sources(key: RegenKey, versions: &[u64]) -> RegenKey {
+    versions.iter().fold(key, |key, v| hash_bytes(key, &v.to_le_bytes()))
+}
+
 /// Everything a run's result depends on (the studio, its settings and the options; preview meshes aside: a full
 /// result serves a preview); none for studios with Assembly contexts (their snapshots are too big to hash each run).
 fn result_key(studio: &PartStudio, config: &ConfigValues, units: &UnitPrefs, opts: &RegenOptions, effective: &[eval::EffectiveFeature]) -> Option<RegenKey> {
@@ -383,14 +405,9 @@ fn result_key(studio: &PartStudio, config: &ConfigValues, units: &UnitPrefs, opt
     for (name, v) in &opts.document_variables {
         key = hash_quantity(hash_bytes(key, name.as_bytes()), v);
     }
+    key = hash_bytes(key, &[u8::from(noshape_units::comma_decimal())]);
     for f in effective {
-        if let (Some(tab), Some(p)) = (crate::features::importing::source_studio_of(&f.type_id, &f.params), &opts.derived) {
-            key = hash_bytes(key, &p.version(&tab).to_le_bytes());
-        }
-        if let Some((tab, _)) = crate::custom::parse_type_id(&f.type_id) {
-            let v = opts.custom_features.clone().unwrap_or_else(custom_features::fallback_provider).version(tab);
-            key = hash_bytes(key, &v.to_le_bytes());
-        }
+        key = hash_sources(key, &source_versions(&f.type_id, &f.params, opts));
     }
     // The File tabs (a Decal's image, a reference parameter's file): their bytes.
     let files = opts.custom_features.clone().unwrap_or_else(custom_features::fallback_provider).files_version();
@@ -538,6 +555,8 @@ impl Regenerator {
         outer_vars.extend(studio.configuration.variable_values(config, units));
         let mut key = hash_bytes(0, serde_json::to_vec(&(config, units, &outer_vars.keys().collect::<Vec<_>>())).unwrap_or_default().as_slice());
         key = hash_bytes(key, &legacy_flags(studio).map(u8::from));
+        // (Results hold formatted values: a sketch's dimensions, an error's numbers.)
+        key = hash_bytes(key, &[u8::from(noshape_units::comma_decimal())]);
         for v in outer_vars.values() {
             key = hash_quantity(key, v);
         }
@@ -638,17 +657,9 @@ impl Regenerator {
             if !f.sub_features.is_empty() {
                 blob.extend(serde_json::to_vec(&f.sub_features).unwrap_or_default());
             }
-            key = hash_bytes(key, &blob);
-            let local = hash_bytes(key0, &blob);
-            // Derived features (and a Frame with another studio's profile) depend on another Part Studio's state.
-            if let (Some(tab), Some(p)) = (crate::features::importing::source_studio_of(&f.type_id, params), &opts.derived) {
-                key = hash_bytes(key, &p.version(&tab).to_le_bytes());
-            }
-            // Custom features depend on their Feature Studio's source.
-            if let Some((tab, _)) = crate::custom::parse_type_id(&f.type_id) {
-                let v = opts.custom_features.clone().unwrap_or_else(custom_features::fallback_provider).version(tab);
-                key = hash_bytes(key, &v.to_le_bytes());
-            }
+            let sources = source_versions(&f.type_id, params, opts);
+            key = hash_sources(hash_bytes(key, &blob), &sources);
+            let local = hash_sources(hash_bytes(key0, &blob), &sources);
             // (The probed feature's results apart from the others': its touched parts.)
             let probing = opts.touch_probe == Some(f.id);
             let (ekey, elocal) = if probing { (hash_bytes(key, b"touch probe"), hash_bytes(local, b"touch probe")) } else { (key, local) };

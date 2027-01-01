@@ -146,6 +146,8 @@ pub struct CompiledStudio {
     pub tables: Vec<CustomTableDef>,
     pub diagnostics: Vec<Diagnostic>,
     pub module: Option<Arc<CompiledModule>>,
+    /// The tabs its source names (its imports among them).
+    pub names: Vec<String>,
 }
 
 impl std::fmt::Debug for CompiledStudio {
@@ -181,6 +183,23 @@ pub trait CustomFeatureProvider: Send + Sync + std::fmt::Debug {
     /// Changes whenever the studio's compiled result may change.
     fn version(&self, tab: &str) -> u64 {
         self.studio(tab).map(|s| s.hash).unwrap_or(0)
+    }
+    /// The tabs the studio's source, or that of a Feature Studio it imports, names and that aren't Feature Studios: the
+    /// Part Studios its features may build are among them, and [`Self::version`] doesn't follow those.
+    fn part_studios(&self, tab: &str) -> Vec<String> {
+        let (mut scripts, mut others) = (vec![tab.to_string()], Vec::new());
+        let mut next = 0;
+        while let Some(script) = scripts.get(next).and_then(|t| self.studio(t)) {
+            next += 1;
+            for name in &script.names {
+                if scripts.contains(name) || others.contains(name) {
+                    continue;
+                }
+                let list = if self.studio(name).is_some() { &mut scripts } else { &mut others };
+                list.push(name.clone());
+            }
+        }
+        others
     }
     /// Changes whenever a File tab (its bytes too) is added, removed or changed: what a Decal's image or a reference
     /// parameter reads.

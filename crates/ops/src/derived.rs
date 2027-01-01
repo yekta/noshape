@@ -81,34 +81,47 @@ impl DocStudios {
         active.insert(tab.to_string()).then(|| Arc::new(Self { doc: self.doc.clone(), cache: self.cache.clone(), active, known: self.known.clone() }))
     }
 
-    fn version_within(&self, tab: &str, active: &mut HashSet<String>) -> u64 {
+    /// A hash of all `tab` is made from: its features, those of every Part Studio it takes from (and theirs), and the
+    /// document's variables, Feature Studios and files.
+    fn version_of(&self, tab: &str) -> u64 {
         let mut h = std::collections::hash_map::DefaultHasher::new();
-        if tab.starts_with("ext:") || tab.contains('/') {
-            // Pinned: the key fully identifies the content.
-            tab.hash(&mut h);
-            return h.finish();
-        }
-        if let Some(ps) = self.studio(tab) {
-            serde_json::to_string(ps).unwrap_or_default().hash(&mut h);
-            // Nested derived sources and variable studios also matter.
-            for t in &self.doc.tabs {
-                if let TabContent::VariableStudio(v) = &t.content {
-                    serde_json::to_string(v).unwrap_or_default().hash(&mut h);
-                }
-                // Custom features of the source depend on Feature Studios.
-                if let TabContent::FeatureStudio(f) = &t.content {
-                    f.source.hash(&mut h);
-                }
-                // Its Decals' images and reference parameters' files: File tabs, their bytes.
-                if let TabContent::File(f) = &t.content {
-                    (t.id, noshape_model::custom::file_content_hash(f)).hash(&mut h);
+        let mut reached = vec![tab.to_string()];
+        let mut next = 0;
+        let mut scripts_read = false;
+        while let Some(tab) = reached.get(next).cloned() {
+            next += 1;
+            if tab.starts_with("ext:") || tab.contains('/') {
+                // Pinned: the key fully identifies the content.
+                tab.hash(&mut h);
+                continue;
+            }
+            let Some(ps) = self.studio(&tab) else { continue };
+            (&tab, serde_json::to_string(ps).unwrap_or_default()).hash(&mut h);
+            let mut sources = noshape_model::features::importing::source_studios(ps);
+            // A Feature Studio builds the Part Studios it imports.
+            if !scripts_read && ps.features.iter().any(|f| noshape_model::custom::is_custom(&f.type_id)) {
+                scripts_read = true;
+                sources.extend(self.doc.tabs.iter().flat_map(|t| match &t.content {
+                    TabContent::FeatureStudio(f) => noshape_model::features::importing::tabs_named(&f.source).map(str::to_string).collect(),
+                    _ => Vec::new(),
+                }));
+            }
+            for source in sources {
+                if !reached.contains(&source) {
+                    reached.push(source);
                 }
             }
-            for src in ps.features.iter().filter_map(noshape_model::features::importing::source_studio) {
-                if src != tab && active.insert(src.clone()) {
-                    self.version_within(&src, active).hash(&mut h);
-                    active.remove(&src);
-                }
+        }
+        if self.studio(tab).is_none() {
+            return h.finish();
+        }
+        for t in &self.doc.tabs {
+            match &t.content {
+                TabContent::VariableStudio(v) => serde_json::to_string(v).unwrap_or_default().hash(&mut h),
+                TabContent::FeatureStudio(f) => f.source.hash(&mut h),
+                // Decals' images and reference parameters' files: their bytes.
+                TabContent::File(f) => (t.id, noshape_model::custom::file_content_hash(f)).hash(&mut h),
+                _ => {}
             }
         }
         h.finish()
@@ -503,7 +516,7 @@ impl DerivedProvider for DocStudios {
         if let Some(v) = self.known.versions.lock().get(tab) {
             return *v;
         }
-        let v = self.version_within(tab, &mut HashSet::new());
+        let v = self.version_of(tab);
         self.known.versions.lock().insert(tab.to_string(), v);
         v
     }
