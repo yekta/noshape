@@ -6457,7 +6457,7 @@ fn a_sheets_row_says_open_hovered_or_selected(cx: &mut TestAppContext) {
     let of = |color: gpui_kit::Rgba| Some(gpui_kit::Background::from(color));
     let tint = of(noshape_ui::role::drawing_sheet_tinted());
     let (hover, on, on_hover) = if noshape_ui::floating() {
-        (of(noshape_ui::role::row_hover()), of(noshape_ui::role::state_selected()), of(noshape_ui::role::state_selected()))
+        (of(noshape_ui::role::row_hover()), of(noshape_ui::role::state_selected()), of(noshape_ui::role::state_selected_hover()))
     } else {
         (of(noshape_ui::role::drawing_sheet_hover()), of(noshape_ui::role::drawing_sheet_selected()), of(noshape_ui::role::drawing_sheet_selected_hover()))
     };

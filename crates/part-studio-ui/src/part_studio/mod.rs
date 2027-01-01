@@ -7064,7 +7064,7 @@ impl PartStudioView {
             .gap(noshape_ui::between(3.))
             .text_size(px(crate::ui::ROW_TEXT))
             .text_color(noshape_ui::role::text_primary())
-            .bg(if selected { noshape_ui::role::state_selected() } else { noshape_ui::role::row_plane() });
+            .map(|d| if selected { noshape_ui::chosen_row(d, noshape_ui::role::state_selected()) } else { d.bg(noshape_ui::role::row_plane()) });
         crate::ui::with_list_row_tooltip(row, tip)
             .pl(noshape_ui::tree_side(23., 1))
             .mr(px(noshape_ui::list_end()))

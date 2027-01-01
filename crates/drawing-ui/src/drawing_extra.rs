@@ -110,7 +110,7 @@ fn sheets_row(id: impl Into<SharedString>, fill: SheetsFill) -> Stateful<Div> {
     // The new look fills it as every list row.
     let floating = noshape_ui::floating();
     let hover = match (floating, fill.selected) {
-        (true, true) => noshape_ui::role::state_selected(),
+        (true, true) => noshape_ui::role::state_selected_hover(),
         (true, false) => noshape_ui::role::row_hover(),
         _ => hover,
     };

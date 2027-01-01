@@ -401,7 +401,8 @@ fn a_rows_fill_says_hovered_selected_or_dragged(cx: &mut TestAppContext) {
         let shapes = VisualTestContext::from_window(w, cx).filled_shapes();
         shapes.into_iter().rfind(|(b, _)| b.contains(&row.center()) && b.size.height <= row.size.height + px(2.) && b.size.width >= row.size.width * 0.8).map(|s| s.1)
     };
-    let hover = gpui_kit::Background::from(noshape_ui::paint(noshape_ui::start_cell_hover()));
+    let hover = gpui_kit::Background::from(noshape_ui::paint(noshape_ui::start_cell_hover(false)));
+    let on_hover = gpui_kit::Background::from(noshape_ui::paint(noshape_ui::start_cell_hover(true)));
     let on = gpui_kit::Background::from(noshape_ui::paint(noshape_ui::t().start.table.on));
     let (b, c) = (row_at(cx, w, "B"), row_at(cx, w, "C"));
     assert_eq!([fill(cx, "B"), fill(cx, "C")], [None, None], "at rest");
@@ -415,7 +416,8 @@ fn a_rows_fill_says_hovered_selected_or_dragged(cx: &mut TestAppContext) {
     to(cx, b, None);
     assert_eq!([fill(cx, "B"), fill(cx, "C")], [Some(hover), Some(on)], "C selected, B under the pointer");
     to(cx, c, None);
-    assert_eq!(fill(cx, "C"), Some(on), "a selected row keeps its fill under the pointer");
+    assert_eq!(fill(cx, "C"), Some(on_hover), "a selected row under the pointer");
+    assert_eq!(on_hover == on, !noshape_ui::floating(), "Classic keeps its fill, the new look answers");
     VisualTestContext::from_window(w, cx).simulate_mouse_down(c, MouseButton::Left, Modifiers::none());
     let away = c + point(px(0.), px(30.));
     to(cx, away, Some(MouseButton::Left));

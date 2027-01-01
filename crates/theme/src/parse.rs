@@ -8,7 +8,7 @@ use std::sync::Arc;
 use toml::de::{DeTable, DeValue};
 
 use crate::listed::{Kind, Listed};
-use crate::{Color, Theme};
+use crate::{Color, Theme, shipped_source};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Problem {
@@ -183,6 +183,11 @@ pub(crate) fn parse_own(id: &str, source: &str, find: &dyn Fn(&str) -> Option<St
     if !named {
         let name = id.trim_end_matches(".toml").to_string();
         entries.insert("name".into(), Entry { value: Value::Text(name), file: id.into(), line: 0 });
+    }
+    // A file that changes the selected fill alone keeps its colour under the pointer.
+    let own = |key: &str| entries.get(key).is_some_and(|e| shipped_source(&e.file).is_none());
+    if own("state.selected") && !own("state.selected-hover") {
+        entries.insert("state.selected-hover".into(), Entry { value: Value::Text("state.selected".into()), file: id.into(), line: 0 });
     }
     let mut r = Reader::new(id, entries);
     let theme = Theme::read(&mut r, "");

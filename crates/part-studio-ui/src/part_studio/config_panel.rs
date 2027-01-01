@@ -3303,8 +3303,8 @@ impl PartStudioView {
                 .justify_center()
                 .rounded(px(noshape_ui::t().radius.control))
                 .cursor_pointer()
-                .when(pressed == Some(id), |d| d.bg(noshape_ui::role::state_selected()))
-                .hover(|d| d.bg(noshape_ui::role::row_hover()))
+                .when(pressed == Some(id), |d| noshape_ui::chosen_row(d, noshape_ui::role::state_selected()))
+                .map(|d| noshape_ui::hovered_row(d, pressed == Some(id), noshape_ui::role::row_hover()))
                 .child(crate::assets::icon(icon, 20., cx))
                 .tooltip(crate::ui::tooltip(tip))
                 .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {

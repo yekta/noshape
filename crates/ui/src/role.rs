@@ -367,6 +367,7 @@ roles! {
     state_hover = state.hover;
     state_pressed = state.pressed;
     state_selected = state.selected;
+    state_selected_hover = state.selected_hover;
     state_related = state.related;
     row_hover = row.hover;
     form_fill = form.fill;

@@ -3,11 +3,12 @@
 
 use crate::{Color, Theme, parse, shipped, shipped_source};
 
-/// Between two fills of one item.
-const FILL: f32 = 1.8;
-/// Between two lines, or two fills in the 3D view.
-const MARK: f32 = 2.5;
-/// Between two texts.
+/// The smallest distance an eye sees between two colours side by side is 2 (CSS Color 4). Two states of one thing: half as
+/// much again, as they are seen apart or one after the other.
+const APART: f32 = 3.0;
+/// What is selected and what the pointer is on, told apart at a glance: twice the smallest.
+const CHOSEN: f32 = 4.0;
+/// Between two texts, whose strokes are thin: three times.
 const INK: f32 = 6.0;
 const TEXT: f32 = 4.5;
 const LINE: f32 = 3.0;
@@ -59,7 +60,23 @@ impl Check {
     fn fills(&mut self, what: &str, ground: Color, states: &[(&str, Color)]) {
         let mut all = vec![("at rest", ground)];
         all.extend(states);
-        self.states(what, ground, FILL, 1.0, &all);
+        self.states(what, ground, APART, 1.0, &all);
+    }
+
+    /// Rows that can be selected: the selected one is clear at a glance, and still answers the pointer.
+    fn rows(&mut self, what: &str, ground: Color, hovered: Color, selected: Color, both: Color) {
+        self.fills(what, ground, &[("hovered", hovered), ("selected", selected), ("selected and hovered", both)]);
+        for (name, chosen) in [("selected", selected), ("selected and hovered", both)] {
+            self.states(what, ground, CHOSEN, 1.0, &[("hovered", hovered), (name, chosen)]);
+        }
+    }
+
+    /// Edges on a `face`: one seen through the part is the palest line there is, but clear on it.
+    fn edges(&mut self, what: &str, face: Color, hidden: Color, visible: Color) {
+        self.states(what, face, CHOSEN, 1.0, &[("the part", face), ("hidden", hidden), ("visible", visible)]);
+        if distance(hidden, face) < HUE {
+            self.states(what, face, CHOSEN, HIDDEN, &[("hidden", hidden)]);
+        }
     }
 }
 
@@ -67,17 +84,19 @@ impl Check {
 fn alike(t: &Theme) -> Vec<String> {
     let mut c = Check { theme: t.name.clone(), found: Vec::new() };
     let panel = t.surface.panel;
-    let (hover, selected, lit) = (t.state.hover, t.state.selected, t.shell.rail_on);
+    let (hover, selected, both, lit) = (t.state.hover, t.state.selected, t.state.selected_hover, t.shell.rail_on);
 
     let half = |c: Color| c.with_alpha(c.a * 0.5);
     for (what, ground) in [("a panel's rows", panel), ("a dialog's rows", t.surface.raised)] {
         c.fills(what, ground, &[("selected", selected), ("dragged", half(selected))]);
+        c.rows(what, ground, t.row.hover, selected, both);
         c.fills(what, ground, &[("hovered", t.row.hover), ("selected", selected), ("related", t.state.related)]);
     }
-    c.fills("the documents' rows", t.start.page, &[("hovered", t.start.table.hover), ("selected", t.start.table.on)]);
+    c.rows("the documents' rows", t.start.page, t.start.table.hover, t.start.table.on, both);
     c.fills("the documents' rows", t.start.page, &[("selected", t.start.table.on), ("dragged", half(t.start.table.on))]);
-    c.fills("the versions", panel, &[("hovered", t.version_graph.row_hover), ("selected", t.version_graph.row_on)]);
+    c.rows("the versions", panel, t.version_graph.row_hover, t.version_graph.row_on, both);
     c.fills("the documents page's places", t.start.side, &[("hovered", t.start.nav.hover), ("open", t.start.nav.on)]);
+    c.rows("the Sheets panel", panel, t.drawing.sheet_hover, t.drawing.sheet_selected, t.drawing.sheet_selected_hover);
     c.fills("the Sheets panel", panel, &[("hovered", t.drawing.sheet_hover), ("selected", t.drawing.sheet_selected), ("open", t.drawing.sheet_tinted)]);
     c.fills("a table's head", t.surface.table_head, &[("with the focus", t.surface.table_head_on)]);
     c.fills("the document's tabs", t.surface.app, &[("hovered", t.shell.tab.cell_hover), ("open", t.shell.tab.on)]);
@@ -95,41 +114,42 @@ fn alike(t: &Theme) -> Vec<String> {
         ("a form's \u{2715}", panel, [action.cancel, action.cancel_hover, action.cancel_pressed]),
         ("a delete button", t.danger.fill, [t.danger.fill, t.button.danger_hover, t.button.danger_pressed]),
     ] {
-        c.states(what, ground, FILL, 1.0, &[("at rest", rest), ("hovered", hovered), ("pressed", pressed)]);
+        c.states(what, ground, APART, 1.0, &[("at rest", rest), ("hovered", hovered), ("pressed", pressed)]);
     }
-    c.states("a dialog's main button", t.surface.raised, FILL, 1.0, &[("at rest", t.action.fill), ("greyed", t.action.disabled)]);
+    c.states("a dialog's main button", t.surface.raised, APART, 1.0, &[("at rest", t.action.fill), ("greyed", t.action.disabled)]);
     c.states("a button's text", t.surface.raised, INK, 1.0, &[("at rest", t.text.primary), ("greyed", t.button.off_text)]);
-    c.fills("a menu", t.surface.raised, &[("hovered", t.menu.hover), ("ticked", t.menu.checked)]);
     c.states("a group's arrow", panel, INK, 2.0, &[("at rest", t.icon.faint), ("with nothing to unfold", t.icon.quiet)]);
-    c.fills("tiles", panel, &[("hovered", hover), ("chosen", selected)]);
-    c.states("a detail's shapes, greyed", panel, FILL, 1.0, &[("the others", t.drawing.shape_off), ("the chosen one", t.drawing.shape_on)]);
+    c.rows("a menu", t.surface.raised, t.menu.hover, t.menu.checked, both);
+    c.rows("tiles", panel, hover, selected, both);
+    c.states("a detail's shapes, greyed", panel, APART, 1.0, &[("the others", t.drawing.shape_off), ("the chosen one", t.drawing.shape_on)]);
 
     let names = [("shown", t.text.primary), ("hidden", t.text.faint), ("failing", t.danger.text), ("hidden and failing", t.assembly.failed_hidden)];
-    for (what, fill) in [("names", panel), ("names of hovered rows", t.row.hover.over(panel)), ("names of selected rows", selected.over(panel))] {
+    for (what, fill) in [("names", panel), ("names of hovered rows", t.row.hover.over(panel)), ("names of selected rows", selected.over(panel)), ("names of selected rows under the pointer", both.over(panel))] {
         c.states(what, fill, INK, TEXT, &names);
     }
 
     let view = &t.view3d;
     let (space, light) = (view.background, &view.highlight);
     let sketch = &view.sketch;
-    c.states("sketch lines", space, MARK, LINE, &[("free", sketch.under_defined), ("defined", sketch.defined), ("conflicting", sketch.conflict), ("hovered", light.hover), ("selected", light.selected)]);
-    c.states("parts' outlines", space, MARK, LINE, &[
+    c.states("sketch lines", space, APART, LINE, &[("free", sketch.under_defined), ("defined", sketch.defined), ("conflicting", sketch.conflict), ("hovered", light.hover), ("selected", light.selected)]);
+    c.states("parts' outlines", space, APART, LINE, &[
         ("hovered", light.hover),
         ("selected", light.selected),
         ("with something selected", light.part_of_selected),
         ("with a lit connector", light.part_of_connector),
         ("open edges", view.edge.boundary),
     ]);
-    c.states("points", space, MARK, LINE, &[("hovered", view.point.hover.disc), ("selected", view.point.selected.disc)]);
+    c.states("points", space, APART, LINE, &[("hovered", view.point.hover.disc), ("selected", view.point.selected.disc)]);
     let size = &view.dimension;
-    c.states("dimensions", space, MARK, LINE, &[("driving", size.driving), ("driven", size.driven), ("hovered", size.hover), ("selected", size.selected)]);
-    c.states("faces", view.unshaded_face, MARK, 1.0, &[("at rest", view.unshaded_face), ("hovered", light.hover_fill), ("selected", light.selected_fill), ("picked for a chip", light.chip_fill)]);
+    c.states("dimensions", space, APART, LINE, &[("driving", size.driving), ("driven", size.driven), ("hovered", size.hover), ("selected", size.selected)]);
+    c.states("faces", view.unshaded_face, APART, 1.0, &[("at rest", view.unshaded_face), ("hovered", light.hover_fill), ("selected", light.selected_fill), ("picked for a chip", light.chip_fill)]);
     let mate = &view.mate;
-    c.states("mates", space, MARK, 1.0, &[("at rest", mate.fill), ("inactive", mate.inactive), ("hovered", mate.hover), ("selected", mate.selected), ("selected and hovered", mate.hover_on_selected)]);
-    c.states("planes", space, FILL, 1.0, &[("at rest", view.plane.fill), ("selected", view.plane.selected), ("picked", view.plane.picked), ("nothing", space)]);
-    c.states("sketch regions", space, FILL, 1.0, &[("at rest", view.region.fill), ("hovered", view.region.selected), ("nothing", space)]);
-    c.states("lines of a sketch that isn't open", space, MARK, 2.0, &[("open", sketch.defined), ("not open", sketch.inactive)]);
-    c.states("a sheet's lines", Color::rgb(0xffffff), MARK, LINE, &[("hovered", view.sheet.hover), ("selected", view.sheet.selected), ("related", view.sheet.related)]);
+    c.states("mates", space, APART, 1.0, &[("at rest", mate.fill), ("inactive", mate.inactive), ("hovered", mate.hover), ("selected", mate.selected), ("selected and hovered", mate.hover_on_selected)]);
+    c.states("planes", space, APART, 1.0, &[("at rest", view.plane.fill), ("selected", view.plane.selected), ("picked", view.plane.picked)]);
+    c.states("a plane's outline", space, APART, 1.0, &[("at rest", view.plane.outline), ("nothing", space)]);
+    c.states("sketch regions", space, APART, 1.0, &[("at rest", view.region.fill), ("hovered", view.region.selected), ("nothing", space)]);
+    c.states("lines of a sketch that isn't open", space, APART, 2.0, &[("open", sketch.defined), ("not open", sketch.inactive)]);
+    c.states("a sheet's lines", Color::rgb(0xffffff), APART, LINE, &[("hovered", view.sheet.hover), ("selected", view.sheet.selected), ("related", view.sheet.related)]);
     let parts = &view.part;
     for (what, face) in [
         ("first", parts.first),
@@ -141,16 +161,16 @@ fn alike(t: &Theme) -> Vec<String> {
         ("seventh", parts.seventh),
         ("eighth", parts.eighth),
     ] {
-        let contrast = if distance(view.edge.hidden, face) < HUE { HIDDEN } else { 1.0 };
-        c.states(&format!("edges on the {what} part"), face, MARK, contrast, &[("hidden", view.edge.hidden), ("visible", view.edge.shaded)]);
+        c.edges(&format!("edges on the {what} part"), face, view.edge.hidden, view.edge.shaded);
     }
-    c.states("edges of parts that aren't shaded", view.unshaded_face, MARK, HIDDEN, &[("hidden", view.edge.hidden_unshaded), ("visible", view.edge.unshaded)]);
+    c.edges("edges of parts that aren't shaded", view.unshaded_face, view.edge.hidden_unshaded, view.edge.unshaded);
     c.found
 }
 
 #[test]
 fn states_can_be_told_apart() {
-    let found: Vec<String> = ["light", "dark"].iter().flat_map(|name| alike(shipped(name).unwrap())).collect();
+    let finished = [("sand.toml", include_str!("../themes/sand.toml")), ("midnight.toml", include_str!("../themes/midnight.toml"))].map(|(file, source)| parse(file, source, &shipped_source).unwrap());
+    let found: Vec<String> = ["light", "dark"].iter().map(|name| shipped(name).unwrap()).chain(&finished).flat_map(alike).collect();
     assert!(found.is_empty(), "{}", found.join("\n"));
 }
 
@@ -158,12 +178,13 @@ fn states_can_be_told_apart() {
 #[test]
 fn a_state_that_looks_like_another_is_reported() {
     for (name, section, old, about, says) in [
+        ("light", "state", "selected = \"blue.50\"", "look alike", "a panel's rows: hovered and selected look alike"),
         ("light", "drawing", "sheet-tinted = \"surface.control\"", "Sheets panel", "hovered and open look alike"),
         ("light", "assembly", "failed-hidden = \"danger.outline\"", "names", "hidden and failing can't be seen"),
         ("light", "view3d.highlight", "part-of-selected = \"#ffa033\"", "parts' outlines", "with something selected can't be seen"),
         ("light", "view3d.highlight", "part-of-connector = \"#f2c36c / 85%\"", "parts' outlines", "with a lit connector can't be seen"),
-        ("light", "view3d.edge", "hidden = \"#d9d9d9\"", "edges on", "hidden can't be seen"),
-        ("dark", "view3d.edge", "hidden = \"#d9d9d9\"", "edges on", "hidden can't be seen"),
+        ("light", "view3d.edge", "hidden = \"#d9d9d9\"", "edges on", "the part and hidden look alike"),
+        ("dark", "view3d.edge", "hidden = \"#d9d9d9\"", "edges on", "the part and hidden look alike"),
         ("light", "tool", "on-hover = \"state.hover\"", "toolbar", "hovered and running and hovered look alike"),
         ("dark", "tool", "on-hover = \"state.hover\"", "toolbar", "hovered and running and hovered look alike"),
         ("light", "drawing", "shape-on = \"surface.control\"", "detail's shapes", "the others and the chosen one look alike"),

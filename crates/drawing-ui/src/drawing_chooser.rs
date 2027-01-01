@@ -964,9 +964,9 @@ impl DrawingEditor {
                     .gap(noshape_ui::between(6.))
                     .cursor_pointer()
                     .text_size(noshape_ui::text_step(13.33))
-                    .when(i == d.version, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
+                    .when(i == d.version, |d| noshape_ui::chosen_row(d, noshape_ui::role::accent_outline()))
                     .map(noshape_ui::list_item)
-                    .hover(|d| d.bg(noshape_ui::role::row_hover()))
+                    .map(|row| noshape_ui::hovered_row(row, i == d.version, noshape_ui::role::row_hover()))
                     .child(crate::assets::icon("version", 14., cx))
                     .child(crate::ui::user_text(v.label.clone()))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -1604,9 +1604,9 @@ impl DrawingEditor {
                             .gap(noshape_ui::between(6.))
                             .cursor_pointer()
                             .text_size(noshape_ui::text_step(13.33))
-                            .when(on, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
+                            .when(on, |d| noshape_ui::chosen_row(d, noshape_ui::role::accent_outline()))
                             .map(noshape_ui::list_item)
-                            .hover(|d| d.bg(noshape_ui::role::row_hover()))
+                            .map(|d| noshape_ui::hovered_row(d, on, noshape_ui::role::row_hover()))
                             .child(crate::assets::icon(if pin.is_none() { "branch" } else { "version" }, 14., cx))
                             .child(crate::ui::user_text(label))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {

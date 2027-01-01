@@ -5500,7 +5500,7 @@ impl AssemblyView {
             .gap(noshape_ui::tree_gap(3.))
             .text_size(px(crate::ui::ROW_TEXT))
             .text_color(color)
-            .when(selected, |d| d.bg(noshape_ui::role::state_selected()))
+            .when(selected, |d| noshape_ui::chosen_row(d, noshape_ui::role::state_selected()))
             .when(!selected && is_top && self.related_instances(cx).contains(&top), related_row)
             .when(!selected && self.menu_on(&MenuRow::Instance(path.clone())), |d| d.bg(noshape_ui::role::row_hover()))
             .when(!selected, |d| d.hover(|d| d.bg(noshape_ui::role::row_hover())))
@@ -5890,7 +5890,7 @@ impl AssemblyView {
             .text_color(color)
             // A selected mate feature's row has the related line too, also a new one's (live assembly/305, feel3-1118 r8,
             // conflict/cf-2, gear/gr-0); an instance's doesn't.
-            .when(selected, |d| crate::ui::related_line(d.bg(noshape_ui::role::state_selected())))
+            .when(selected, |d| crate::ui::related_line(noshape_ui::chosen_row(d, noshape_ui::role::state_selected())))
             .when(!selected && self.menu_on(&MenuRow::Mate(id)), |d| d.bg(noshape_ui::role::row_hover()))
             .when(!selected, |d| d.hover(|d| d.bg(noshape_ui::role::row_hover())))
             .child(div().id(SharedString::from(format!("mexp-{}", id.0))).w(noshape_ui::spaced(if flat { 0. } else { 12. })).when(!flat, noshape_ui::tree_fold).when(can_expand, |d| {
@@ -6072,9 +6072,9 @@ impl AssemblyView {
             .gap(noshape_ui::tree_gap(4.))
             .text_size(px(crate::ui::ROW_TEXT))
             .text_color(noshape_ui::role::text_primary())
-            .when(all_selected, |d| d.bg(noshape_ui::role::state_selected()))
-            .when(self.menu_on(&MenuRow::Root), |d| d.bg(noshape_ui::role::state_hover()))
-            .hover(|d| d.bg(noshape_ui::role::state_hover()))
+            .when(all_selected, |d| noshape_ui::chosen_row(d, noshape_ui::role::state_selected()))
+            .when(self.menu_on(&MenuRow::Root) && !(all_selected && noshape_ui::floating()), |d| d.bg(noshape_ui::role::state_hover()))
+            .map(|d| noshape_ui::hovered_row(d, all_selected, noshape_ui::role::state_hover()))
             // Live (request 1559, cf-6): the error badge (the red ⬇ disc) sits
             // on the icon's lower right, 12 px from 7 px into it (errors-1123
             // mates); its tooltip (E15) "Assembly contains error".

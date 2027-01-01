@@ -776,7 +776,7 @@ impl SelectItemPanel {
                 .h(noshape_ui::lg(40.))
                 .flex_none()
                 .pl(px(if signs { noshape_ui::text_side(0.) } else { indent }))
-                .when(on, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
+                .when(on, |d| noshape_ui::chosen_row(d, noshape_ui::role::accent_outline()))
                 // Live 407: a hovered row is pale blue (with the name as a tooltip).
                 .map(noshape_ui::list_item)
                 .when(!on, |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft()))))
@@ -920,7 +920,7 @@ impl SelectItemPanel {
                     let icon = if body.index == u32::MAX { "sketch" } else { "part" };
                     // The studio picked whole: its parts are what the Derived takes, pale blue (live 407).
                     let implied = current == s.tab && body.index != u32::MAX;
-                    out.push(row(SharedString::from(format!("sel-part-{value}")), 36., None, &value, icon, name, on, cx).when(implied, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_soft()))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    out.push(row(SharedString::from(format!("sel-part-{value}")), 36., None, &value, icon, name, on, cx).when(implied, |d| d.bg(noshape_ui::related(noshape_ui::role::accent_soft()))).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         let cfg = this.cfg_edit.get(&studio).cloned().unwrap_or_default();
                         this.pick(join_value(&value, &cfg), cx);
                     })).into_any_element());
@@ -1003,7 +1003,7 @@ impl SelectItemPanel {
                     .pl(noshape_ui::spaced(80.))
                     .gap(noshape_ui::between(14.))
                     .cursor_pointer()
-                    .when(on, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
+                    .when(on, |d| noshape_ui::chosen_row(d, noshape_ui::role::accent_outline()))
                     .map(noshape_ui::list_item)
                     .when(!on, |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft()))))
                     .tooltip(crate::ui::user_tooltip(name.clone()))
@@ -2159,7 +2159,7 @@ impl SelectItemPanel {
                 .id("sel-v-main")
                 .h(noshape_ui::md(36.))
                 .flex_none()
-                .when(main_on && main_pickable, |r| r.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
+                .when(main_on && main_pickable, |r| noshape_ui::chosen_row(r, noshape_ui::role::accent_outline()))
                 .when(main_pickable, |r| r.cursor_pointer())
                 .map(noshape_ui::list_item)
                 .map(|r| noshape_ui::answering(r, main_on || !main_pickable))
@@ -2185,7 +2185,7 @@ impl SelectItemPanel {
                     .h(noshape_ui::md(36.))
                     .flex_none()
                     .cursor_pointer()
-                    .when(on, |r| r.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
+                    .when(on, |r| noshape_ui::chosen_row(r, noshape_ui::role::accent_outline()))
                     .map(noshape_ui::list_item)
                     .when(!on, |r| r.hover(|r| r.bg(noshape_ui::role::state_hover())))
                     .child(node(false, false, i + 1 == n))

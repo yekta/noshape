@@ -349,7 +349,7 @@ pub fn page_option(option: Stateful<Div>, on: bool, fill: impl Into<Hsla>, text:
     }
     let t = t();
     let hover = paint(t.state.hover);
-    option.when(on, |d| d.bg(paint(t.state.selected)).text_color(paint(t.text.selected))).when(!on, |d| d.hover(move |d| d.bg(hover)))
+    option.when(on, |d| crate::chosen_row(d, fill).text_color(paint(t.text.selected))).when(!on, |d| d.hover(move |d| d.bg(hover)))
 }
 
 /// A square cell whose fill keeps off its neighbours' on both sides: wider by that much, so that the fill is the square.
@@ -477,9 +477,10 @@ pub fn pane_flip(button: Stateful<Div>, on: bool) -> Stateful<Div> {
 /// `own`'s two fills in Classic. Rounded fills need no line between them.
 pub fn pane_line(line: Stateful<Div>, on: bool, free: bool, own: [impl Into<Hsla>; 2]) -> Stateful<Div> {
     let own = own.map(Into::into);
-    let [chosen, hover] = if floating() { [t().state.selected, t().row.hover].map(paint) } else { own };
+    let [chosen, hover] = own;
+    let hover = if floating() { paint(t().row.hover) } else { hover };
     let line = if floating() { line.border_color(gpui_kit::transparent_black()) } else { line };
-    crate::list_item(crate::row_scale(line)).when(on, |d| d.bg(chosen)).when(free && !on, |d| d.hover(move |d| d.bg(hover)))
+    crate::list_item(crate::row_scale(line)).when(on && free, |d| crate::chosen_row(d, chosen)).when(on && !free, |d| d.bg(crate::chosen(chosen))).when(free && !on, |d| d.hover(move |d| d.bg(hover)))
 }
 
 /// A [`pane_line`] of a list that fills its [`pane_side`] or [`side_panel`](crate::side_panel): its fill stands as far from

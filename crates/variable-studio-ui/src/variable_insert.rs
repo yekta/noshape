@@ -202,7 +202,7 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                 // the expander), no check mark.
                 .child(
                     list_fill(18.)
-                        .when(whole, |d| d.bg(noshape_ui::role::state_selected()))
+                        .when(whole, |d| d.bg(noshape_ui::role::state_selected()).group_hover(SharedString::from(format!("ivs-row-{id}")), |d| d.bg(noshape_ui::role::state_selected_hover())))
                         .when(!whole, |d| d.group_hover(SharedString::from(format!("ivs-row-{id}")), |d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))),
                 )
                 .child(
@@ -318,7 +318,7 @@ fn studio_rows(ctx: &Rows, src: &noshape_model::Document, external: Option<vars:
                         // Live: the item (and its highlight) starts at x 40.
                         .child(
                             list_fill(40.)
-                                .when(picked, |d| d.bg(noshape_ui::role::state_selected()))
+                                .when(picked, |d| d.bg(noshape_ui::role::state_selected()).group_hover(SharedString::from(format!("ivs-var-{id}-{n}")), |d| d.bg(noshape_ui::role::state_selected_hover())))
                                 .when(!picked, |d| d.group_hover(SharedString::from(format!("ivs-var-{id}-{n}")), |d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))),
                         )
                         // Live (part-studio/158, dom/dialog-insert-variable-studio):
@@ -776,9 +776,9 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                                     .px(noshape_ui::spaced(6.))
                                     .rounded(px(noshape_ui::t().radius.control))
                                     .cursor_pointer()
-                                    .when(on, |d| d.bg(noshape_ui::role::state_selected()).font_weight(noshape_ui::medium()))
+                                    .when(on, |d| noshape_ui::chosen_row(d, noshape_ui::role::state_selected()).font_weight(noshape_ui::medium()))
                                     .map(|d| noshape_ui::apart_down(d, 0.))
-                                    .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))
+                                    .map(|d| noshape_ui::hovered_row(d, on, noshape_ui::pointed(noshape_ui::role::accent_soft())))
                                     .child(crate::ui::user_text(v.label.clone()))
                                     .on_click(move |_, window, _| {
                                         st.borrow_mut().version = Some(mv.clone());
@@ -1042,9 +1042,9 @@ fn version_rows(state: &Rc<RefCell<DialogState>>, path: &std::path::Path, rows: 
             .text_size(noshape_ui::text_step(14.))
             .text_color(noshape_ui::role::text_primary())
             .cursor_pointer()
-            .when(on, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
+            .when(on, |d| noshape_ui::chosen_row(d, noshape_ui::role::accent_outline()))
             .map(noshape_ui::list_item)
-            .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft())))
+            .map(|d| noshape_ui::hovered_row(d, on, noshape_ui::pointed(noshape_ui::role::accent_soft())))
             .child(label)
             .on_click(move |_, window, _| {
                 let mut s = st.borrow_mut();

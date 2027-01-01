@@ -4096,7 +4096,7 @@ impl StartView {
                         })
                         .into_any_element()
                 };
-                let (left, right) = (pins.block(true, pins.left.iter().map(col_cell).collect(), crate::theme::rgba(noshape_ui::start_cell_fill(false)), Some(crate::theme::rgba(noshape_ui::start_cell_hover()))), pins.block(false, pins.right.iter().map(col_cell).collect(), crate::theme::rgba(noshape_ui::start_cell_fill(false)), Some(crate::theme::rgba(noshape_ui::start_cell_hover()))));
+                let (left, right) = (pins.block(true, pins.left.iter().map(col_cell).collect(), crate::theme::rgba(noshape_ui::start_cell_fill(false)), Some(crate::theme::rgba(noshape_ui::start_cell_hover(false)))), pins.block(false, pins.right.iter().map(col_cell).collect(), crate::theme::rgba(noshape_ui::start_cell_fill(false)), Some(crate::theme::rgba(noshape_ui::start_cell_hover(false)))));
                 h_flex()
                     .id(SharedString::from(format!("hit-{ix}")))
                     .group(PIN_ROW)
@@ -4219,7 +4219,7 @@ impl StartView {
                         .into_any_element()
                 };
                 let bg = crate::theme::rgba(noshape_ui::start_cell_fill(selected));
-                let hover = (!selected).then(|| crate::theme::rgba(noshape_ui::start_cell_hover()));
+                let hover = Some(crate::theme::rgba(noshape_ui::start_cell_hover(selected)));
                 let (left, right) = (pins.block(true, pins.left.iter().map(col_cell).collect(), bg, hover), pins.block(false, pins.right.iter().map(col_cell).collect(), bg, hover));
                 h_flex()
                     // A row is its document (a row that slides up under the pointer is another one: its tooltip shows).

@@ -97,7 +97,7 @@ pub use toggle::*;
 pub use shadows::*;
 pub use tooltip::*;
 
-use gpui_kit::{AbsoluteLength, BoxShadow, DefiniteLength, Div, FontWeight, Hsla, InteractiveElement as _, IntoElement, Length, ParentElement, Pixels, SharedString, Stateful, Styled, div, point, px};
+use gpui_kit::{AbsoluteLength, BoxShadow, DefiniteLength, Div, FontWeight, Hsla, InteractiveElement, IntoElement, Length, ParentElement, Pixels, SharedString, Stateful, Styled, div, point, px};
 pub use noshape_theme::{scoped, shipped};
 use noshape_theme::{Color, Shadow, ShadowLayer, Step, Theme};
 
@@ -384,6 +384,25 @@ pub fn seam(own: impl Into<Hsla>) -> Hsla {
 /// The fill of a chosen row whose colour is typed into the screen.
 pub fn chosen(own: impl Into<Hsla>) -> Hsla {
     if floating() { paint(t().state.selected) } else { own.into() }
+}
+
+/// A chosen row, in the colour typed into the screen in Classic. Elsewhere it still answers the pointer: give it no hover of its own.
+pub fn chosen_row<E: Styled + InteractiveElement>(row: E, own: impl Into<Hsla>) -> E {
+    if !floating() {
+        return row.bg(own.into());
+    }
+    let state = &t().state;
+    let hover = paint(state.selected_hover);
+    row.bg(paint(state.selected)).hover(move |d| d.bg(hover))
+}
+
+/// A row that lights under the pointer in `fill`, in Classic also where it is the chosen one (`on`): elsewhere that is a [`chosen_row`].
+pub fn hovered_row<E: Styled + InteractiveElement>(row: E, on: bool, fill: impl Into<Hsla>) -> E {
+    if on && floating() {
+        return row;
+    }
+    let fill = fill.into();
+    row.hover(move |d| d.bg(fill))
 }
 
 /// The fill of a button that stays pressed in, as [`pane_switch`]'s, whose colour is typed into the screen.
