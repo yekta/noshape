@@ -660,7 +660,7 @@ mod tests {
             // Steel: 24000 mm³ at 7850 kg/m³.
             assert!(mass["mass_kg"].as_f64().is_some_and(|m| (m - 0.1884).abs() < 1e-6), "{name}: {mass}");
         }
-        for name in ["two-blocks-drawing", "chain92", "variant-asm", "variant-drawing", "variant-views", "held-ell", "held-sub",
+        for name in ["two-blocks-drawing", "chain92", "variant-asm", "variant-drawing", "variant-src", "variant-views", "held-ell", "held-sub",
             "cfgasm-drawing", "config-blocks-drawing", "pins-drawn", "two-studios-drawing", "mass-blocks", "upd-nest9", "upd-nest10",
             "pins-walls", "pins-ends", "pins-ends2"] {
             built(name);
