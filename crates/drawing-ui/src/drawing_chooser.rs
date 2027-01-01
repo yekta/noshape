@@ -1671,8 +1671,8 @@ impl DrawingEditor {
         // (Select a Part Studio: 40 px right of the 210 px Custom table dialog, live dom 262.)
         let offset = match (&left, composite) {
             (Some(_), _) => 0.,
-            (None, true) if self.chooser.studio => 210. + f32::from(noshape_ui::card_gap(40.)),
-            (None, true) => noshape_ui::roomy_width(210., 4.) + f32::from(noshape_ui::card_gap(4.)),
+            (None, true) if self.chooser.studio => crate::drawing_table_dlg::insert_width() + f32::from(noshape_ui::card_gap(40.)),
+            (None, true) => crate::drawing_table_dlg::insert_width() + f32::from(noshape_ui::card_gap(4.)),
             (None, false) => crate::drawing_insert::insert_view_width() + f32::from(noshape_ui::card_gap(4.)),
         };
         Some(
