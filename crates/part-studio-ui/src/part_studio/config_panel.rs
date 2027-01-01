@@ -587,6 +587,7 @@ impl PartStudioView {
                             .font_weight(noshape_ui::medium())
                             .text_color(noshape_ui::role::text_emphasis())
                             .map(|d| noshape_ui::pane_name_in(d, 5.))
+                            .when(panel == RightPanel::Appearance, |d| noshape_ui::name_by_tool(d, 4.))
                             .child(div().debug_selector(|| "right-panel-name".into()).child(title))
                             .into_any_element()
                     })

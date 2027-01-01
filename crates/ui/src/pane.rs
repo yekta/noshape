@@ -828,6 +828,11 @@ pub fn beside_pane<E: Styled>(dialog: E) -> E {
     if floating() { dialog.top(px(0.)).right(px(t().shell.gap)) } else { dialog }
 }
 
+/// How far from a side panel's row a dialog opens beside it: clear of the panel, as [`beside_pane`]'s.
+pub fn beside_row() -> Pixels {
+    px(if floating() { t().form.pad + t().shell.gap } else { 0. })
+}
+
 /// A pane's name standing alone: no underline, as there is no other tab beside it.
 pub fn page_title<E: Styled>(title: E) -> E {
     if floating() { panel_name(title.border_color(gpui_kit::transparent_black())) } else { title }
@@ -869,6 +874,12 @@ pub fn pane_name<E: Styled>(title: E) -> E {
 /// [`boxed_pane_name`] of a pane whose content already starts `left` px from its edge.
 pub fn pane_name_in<E: Styled>(title: E, left: f32) -> E {
     if floating() { boxed_pane_name(title).pl(px(t().form.pad + t().form.text_inset - left)) } else { title }
+}
+
+/// A pane's name level with the small tool in the pane's corner ([`crate::corner_room`] from its top), in a bar that keeps
+/// `above` over it already.
+pub fn name_by_tool<E: Styled>(title: E, above: f32) -> E {
+    if floating() { title.h(crate::sm(0.)).mt(px(crate::corner_room(0.)) - spaced(above)).border_b_0() } else { title }
 }
 
 /// [`pane_name`] of a pane whose rows start with a box at its side: further in than the box, as the rows' own names.
