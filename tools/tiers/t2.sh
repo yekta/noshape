@@ -15,5 +15,5 @@ PY=$(command -v python3 || command -v python)
 list=$("$PY" tools/tiers/t2-names.py . | tr -d "\r") || { echo "t2-names.py failed"; exit 1; }
 names=()
 while IFS= read -r n; do [ -n "$n" ] && names+=("$n"); done <<< "$list"
-[ ${#names[@]} -eq 0 ] && { echo "no T2 tests"; exit 0; }
+[ ${#names[@]} -eq 0 ] && { echo "no T2 tests found"; exit 1; }
 cargo test --workspace --no-fail-fast "$@" -- --ignored --exact "${names[@]}"

@@ -75,6 +75,7 @@ def main():
     classes = collections.defaultdict(list)
     errors = 0
     seeds = sorted(set(ours) & set(occt))
+    alone = [f"{s} ({'OCCT' if s in ours else 'ours'} has none)" for s in sorted(set(ours) ^ set(occt))]
     for s in seeds:
         a, b = ours[s], occt[s]
         if "error" in a or "error" in b:
@@ -99,5 +100,7 @@ def main():
         print(f"{len(xs):5d}  {cls:28s} {w}")
         for s, i, detail in xs[:show]:
             print(f"         seed {s} step {i}: {detail[:300]}")
+    if alone or not seeds:
+        sys.exit(f"NOT MEASURED: {len(alone)} seeds in one file only: {', '.join(alone[:20])}" if alone else "NOT MEASURED: no seeds")
 
 main()

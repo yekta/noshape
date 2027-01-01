@@ -96,6 +96,7 @@ def diff(ta, da, tb, db, docs='-'):
                 prev = D
     print('\n'.join(losses + rows))
     print(f'SHAPES {len(losses)} lost over 10 % of a solid; {"" if not bad and nd else "NOT MEASURED for " + str(len(bad)) + " (" + ", ".join(bad[:8]) + "); "}{chg} features differ ({nd} documents, {nf} features, {ns} of them not looked at one by one (slow bodies, every 10th is), {nb} bodies compared; {ta} against {tb})')
+    return not bad and nd > 0
 
 
 def test():
@@ -121,6 +122,6 @@ def test():
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[:1] == ['walk'] and len(a) == 4: walk(*a[1:])
-    elif a[:1] == ['diff'] and len(a) in (5, 6): diff(*a[1:])
+    elif a[:1] == ['diff'] and len(a) in (5, 6): sys.exit(not diff(*a[1:]))
     elif a == ['test']: sys.exit(not test())
     else: sys.exit(__doc__)

@@ -1063,6 +1063,19 @@ fn assembly_studios_take_the_feature_studios_theirs_import() {
     assert_eq!(ids, ["aaa", "bbb"]);
 }
 
+/// The documents under `root` that `has` what the test measures, sorted: some must be there, and every one
+/// NOSHAPE_PARITY_ONLY names (a run that measures nothing never passes).
+fn parity_documents(root: &Path, only: Option<&str>, has: impl Fn(&Path) -> bool) -> Vec<PathBuf> {
+    let mut dirs: Vec<PathBuf> = std::fs::read_dir(root).map(|d| d.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| has(p)).collect()).unwrap_or_default();
+    dirs.sort();
+    assert!(!dirs.is_empty(), "nothing to measure in {}", root.display());
+    let there = |name: &str| dirs.iter().any(|d| d.file_name().is_some_and(|n| n == name));
+    // ("<document>+<assembly>": a document's other assembly.)
+    let missing: Vec<&str> = only.into_iter().flat_map(|o| o.split(',')).filter(|n| !there(n.split('+').next().unwrap_or(n))).collect();
+    assert!(missing.is_empty(), "not in {}: {}", root.display(), missing.join(", "));
+    dirs
+}
+
 /// Every document's Feature Studios (live's FeatureScript corpus, studios/
 /// fetched before its features): each compiled in a new document at the std
 /// its header pins, as parity_models loads them; per document what fails to
@@ -1072,9 +1085,9 @@ fn assembly_studios_take_the_feature_studios_theirs_import() {
 #[ignore = "T2: live's corpus from /root/parity/models (other people's work, never in the repo)"]
 fn parity_feature_studios() {
     let root = PathBuf::from(std::env::var("NOSHAPE_PARITY_MODELS").unwrap_or_else(|_| "/root/parity/models".into()));
-    let mut dirs: Vec<PathBuf> = std::fs::read_dir(&root).map(|d| d.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.join("studios").is_dir()).collect()).unwrap_or_default();
-    dirs.sort();
+    let dirs = parity_documents(&root, None, |p| p.join("studios").is_dir());
     let (mut studios, mut failed) = (0, 0);
+    let mut unread: Vec<String> = Vec::new();
     let mut errors: std::collections::BTreeMap<String, Vec<String>> = Default::default();
     for dir in dirs {
         let name = dir.file_name().unwrap().to_string_lossy().to_string();
@@ -1090,6 +1103,7 @@ fn parity_feature_studios() {
             Ok(t) => t,
             Err(e) => {
                 println!("{name}: not opened: {e}");
+                unread.push(name);
                 continue;
             }
         };
@@ -1114,6 +1128,8 @@ fn parity_feature_studios() {
     for (e, docs) in common.iter().take(15) {
         println!("  {} × {e} ({})", docs.len(), docs.iter().take(4).cloned().collect::<Vec<_>>().join(", "));
     }
+    assert!(unread.is_empty(), "not measured: {}", unread.join(", "));
+    assert!(studios > 0, "no Feature Studio measured");
 }
 
 /// Every document under /root/parity/models (NOSHAPE_PARITY_MODELS; one
@@ -1139,8 +1155,7 @@ fn exchange_round_trip() {
     let models = PathBuf::from(std::env::var("NOSHAPE_PARITY_MODELS").unwrap_or_else(|_| "/root/parity/models".into()));
     let only = std::env::var("NOSHAPE_PARITY_ONLY").ok();
     let read_json = |p: &Path| std::fs::read_to_string(p).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).unwrap_or(Value::Null);
-    let mut dirs: Vec<PathBuf> = std::fs::read_dir(&root).map(|d| d.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.is_dir()).collect()).unwrap_or_default();
-    dirs.sort();
+    let dirs = parity_documents(&root, only.as_deref(), |p| p.is_dir());
     let mesh_counts = |mut v: Vec<PartState>| {
         for p in &mut v {
             (p.faces, p.edges, p.vertices, p.body_type) = (0, 0, 0, String::new());
@@ -1847,6 +1862,7 @@ fn exchange_round_trip() {
         }
     }
     println!("exchange score: ours imports live's files {imports_ok}/{imports}; live imports ours {exports_ok}/{} ({waiting} of {exports} not imported by live yet); ours reads ours back {selfs_ok}/{exports}; drawings' DXF {drawings_ok}/{drawings}; live's option exports in ours {option_imports_ok}/{option_imports}, ours with options read back {option_exports_ok}/{option_exports}; times at or under live's {faster}/{timed}", exports - waiting);
+    assert!(imports + exports > 0, "no file measured");
 }
 
 /// Give `drawing`'s first sheet the scale and view positions of live's stored drawing (`live`, DRAWING_JSON: sheet
@@ -2673,10 +2689,10 @@ fn stored_sketches_alone_keep_their_constraints() {
 fn parity_models() {
     let root = PathBuf::from(std::env::var("NOSHAPE_PARITY_MODELS").unwrap_or_else(|_| "/root/parity/models".into()));
     let only = std::env::var("NOSHAPE_PARITY_ONLY").ok();
-    let mut dirs: Vec<PathBuf> = std::fs::read_dir(&root).map(|d| d.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.join("features.json").is_file()).collect()).unwrap_or_default();
-    dirs.sort();
+    let dirs = parity_documents(&root, only.as_deref(), |p| p.join("features.json").is_file());
     let mut results = Vec::new();
     let mut index = Vec::new();
+    let mut unread: Vec<String> = Vec::new();
     // Documents left out of the score, with why; built in, so that a copied test program scores the same without its build folder.
     let unscored: Vec<Value> = serde_json::from_str(include_str!("../../../tests/parity-models/unscored.json")).expect("tests/parity-models/unscored.json");
     for dir in dirs {
@@ -2713,6 +2729,7 @@ fn parity_models() {
         }
         let Some((features, mut live, refs)) = read_model(&dir) else {
             println!("{name}: unreadable features.json");
+            unread.push(name);
             continue;
         };
         if let Some((from, why)) = unscored_from {
@@ -2806,6 +2823,8 @@ fn parity_models() {
         let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/parity-models/index.json");
         std::fs::write(file, serde_json::to_string_pretty(&index).unwrap() + "\n").unwrap();
     }
+    assert!(unread.is_empty(), "not measured: {}", unread.join(", "));
+    assert!(total > 0 || std::env::var_os("NOSHAPE_PARITY_UNSCORED").is_some(), "no feature measured");
 }
 
 /// One docs/parity/SCORE.md row, to paste as is: UTC date, the build
@@ -2822,8 +2841,7 @@ fn parity_models() {
 fn fs_closures_answer_as_the_tree_walker() {
     let root = PathBuf::from(std::env::var("NOSHAPE_PARITY_MODELS").unwrap_or_else(|_| "/root/parity/models".into()));
     let only = std::env::var("NOSHAPE_PARITY_ONLY").ok();
-    let mut dirs: Vec<PathBuf> = std::fs::read_dir(&root).map(|d| d.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.join("features.json").is_file()).collect()).unwrap_or_default();
-    dirs.sort();
+    let dirs = parity_documents(&root, only.as_deref(), |p| p.join("features.json").is_file());
     // Times left out; measures to 7 significant digits (a kernel's volume moves in its 10th from run to run:
     // cf-sheet-metal-shaped-flange's 119029.738509 / .738464 mm³ with either).
     fn timeless(v: &mut Value) {
@@ -2890,6 +2908,7 @@ fn fs_closures_answer_as_the_tree_walker() {
     noshape_featurescript::interp::set_tree_walker_default(false);
     noshape_featurescript::interp::set_compact_default(true);
     println!("fs closures: {same} documents as the tree walker, {} differ {differ:?}; {} differ between two tree-walker runs {unsteady:?}", differ.len(), unsteady.len());
+    assert!(same + differ.len() > 0, "no document measured");
     assert!(differ.is_empty(), "closures differ from the tree walker: {differ:?}");
 }
 
@@ -5224,8 +5243,7 @@ fn a_second_part_studio_goes_into_its_own_tab() {
 #[ignore = "T2: live's assemblies from /root/parity/models (other people's work, never in the repo)"]
 fn parity_assemblies() {
     let root = PathBuf::from(std::env::var("NOSHAPE_PARITY_ASSEMBLIES").unwrap_or_else(|_| "/root/parity/models".into()));
-    let mut dirs: Vec<PathBuf> = std::fs::read_dir(&root).map(|d| d.filter_map(|e| e.ok().map(|e| e.path())).filter(|p| p.join("assembly.json").is_file()).collect()).unwrap_or_default();
-    dirs.sort();
+    let dirs = parity_documents(&root, std::env::var("NOSHAPE_PARITY_ONLY").ok().as_deref(), |p| p.join("assembly.json").is_file());
     let read = |p: &Path| std::fs::read_to_string(p).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok());
     let (mut docs, mut matching, mut mates, mut mates_matching, mut occurrences, mut occurrences_matching) = (0, 0, 0, 0, 0, 0);
     let (mut bom_rows, mut bom_matching) = (0, 0);
@@ -5244,9 +5262,11 @@ fn parity_assemblies() {
         }
     }
     cases.retain(|(_, name, _, _)| only.as_deref().is_none_or(|o| o.split(',').any(|x| x == name)));
+    let mut unread: Vec<String> = Vec::new();
     for (dir, name, asm_dir, only_studios) in cases {
         let Some(mut asm) = read(&asm_dir.join("assembly.json")) else {
             println!("{name}: unreadable assembly.json");
+            unread.push(name);
             continue;
         };
         // Live's multi-level BOM (live 11-15 19:49: GET …/bom?indented=true&multiLevel=true).
@@ -5441,6 +5461,8 @@ fn parity_assemblies() {
         }
     }
     println!("assemblies: {matching}/{docs} as live, occurrences {occurrences_matching}/{occurrences}, mates {mates_matching}/{mates}, BOM rows {bom_matching}/{bom_rows}");
+    assert!(unread.is_empty(), "not measured: {}", unread.join(", "));
+    assert!(docs > 0, "no assembly measured");
 }
 
 /// A sketch inserted into an assembly (live's instance of type "Feature", asm-keyboard-pattern's "Sketch 1 <1>"): ours
