@@ -3,7 +3,7 @@
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 0. Now (before anything below), 1 Jan 00:07
+## 0. Now (before anything below), 1 Jan 00:12
 The lead, 31 Dec: the switch stays off until the full run on spark is green (both parts), every line of 0b is closed or crossed out with a reason, and qa's run
 shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list is empty. Rebase agent/design-switch-new on main regularly.
 - **On main** (31 Dec): the dialogs' switches (e89a8b68), translated texts (3c28375b), default tolerances (cf6a2863), eight small New look fixes (f096b94c70), Feature Studio search tests (805e3e197c), 150 error messages (aedb2fd7), the charts' language test, the look constant NEW_BY_DEFAULT = false with the start screen's tests (0c5c5615f7: f914ad093b, 117bac9101 and two more), and the switch tests with Compare's, the previews' and the code sheet's fixes (dce96f44c1: 030bfecace, 9800aa7b4f, 4ece0dc1d2, 9f699cc304, 08eed7d9cd). Lines for users are in
@@ -12,7 +12,7 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 
 | Branch | Worktree | Head | Run | Log | Machine |
 |---|---|---|---|---|---|
-| agent/design-pins: Part Studio's tests and hover matrix in both looks | design-switch | 707c2b6338 + hover_matrix_tests.rs uncommitted | design-pinse: matrix in both looks, its faults | one/pinse.log | ymini, waits. Green: commit by path, `git rebase --onto origin/main 55393ddcaf`, guards, land; then the faults of table 0c (one more run) |
+| agent/design-pins: Part Studio's tests and hover matrix in both looks | design-switch | 707c2b6338 + hover_matrix_tests.rs uncommitted | design-pinse: matrix in both looks, clippy, then its 15 faults x both looks (hmbreak.tmp.{py,list}; "STILL GREEN" names a test a fault did not redden) | one/pinse.log | ymini, waits. Green: commit by path, `git rebase --onto origin/main 55393ddcaf`, guards, land |
 | agent/design-longlists: taller lists; the scene's 23 sketch tests in both looks | design-rnext | 8e83cdaf09 + uncommitted (below) | design-longl: clippy, the scene's tests and faults | one/longl-mac.log | ymini2, waits. Green: the scene's files as one commit, land |
 | five more commits, uncommitted in design-rnext: pale part outlines in New; the hidden failing mate's name; start-ui's row test; the assembly tests; drawing, variable and part tests with the open sheet's tint | design-rnext | - | `asb.tmp.sh`, then `oth.tmp.sh`, **start each only when the run before has ended** (rb.sh copies the folder again) | one/asb-mac.log, one/oth-mac.log | ymini2 |
 | agent/design-prefswitch: the settings pages' tick boxes are switches in New | design-callout | 3a821d5552 | type check `prefsw.tmp.sh` after the above; pictures (pid 3634013, ~/tmp/design/swpics) | one/prefsw-mac.log | ymini2; spark. Each picture at 200 %, one light and one dark to the lead, **land only after the answer**, then look rebases |
@@ -53,7 +53,7 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
   feature list taller sets it off: the window, the parts list below it closed or dragged down. All are cured by the one change.
 - **Step list's other lines**: 12 (Classic's own numbers) waits until after the switch (lead, 31 Dec): Classic stays until the user or the lead says otherwise.
 
-## 0b. What still blocks New as the default (against main, 1 Jan 00:07)
+## 0b. What still blocks New as the default (against main, 1 Jan 00:12)
 **Left: 6, 11, and the switch itself.** Nine of twelve are closed. Every line has a ticket in docs/TICKETS.md (section "design 12-31").
 
 | # | What | State | What closes it |
@@ -63,7 +63,7 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 | 3 | ~~qa's two lines: Mass properties' Face tab, a hidden part's tooltip~~ | closed: cf6a2863 on main | |
 | 4 | ~~The old colour table~~ (NEW-DEFAULT-OLD-COLOURS) | closed: ec85344eb4 on main | |
 | 5 | ~~Looks typed into the code~~ (NEW-DEFAULT-STYLE-GUARD-EMPTY) | closed: ec85344eb4, the style guard's list is empty | |
-| 6 | **Every UI test with New as the default** (NEW-DEFAULT-UI-TESTS) | the crates before Part Studio: 1228 pass, its 3 failures mended on main. Part Studio: 1381 pass, 269 fail: all but the hover matrix's last sorted and mended on design-pins | in this order: (a) design-pinse green, ymini; (b) land design-pins, vibe2; (c) design-longl and land, ymini2; (d) asb and oth, land crate by crate, ymini2; (e) the faults of 0c for Part Studio, ymini; (f) one full run with New on, both parts, spark |
+| 6 | **Every UI test with New as the default** (NEW-DEFAULT-UI-TESTS) | the crates before Part Studio: 1228 pass, its 3 failures mended on main. Part Studio: 1381 pass, 269 fail: all but the hover matrix's last sorted and mended on design-pins | in this order: (a) design-pinse green, ymini; (b) land design-pins, vibe2; (c) design-longl and land, ymini2; (d) asb and oth, land crate by crate, ymini2; (e) one full run with New on, both parts, spark |
 | 7 | ~~New no slower than Classic~~ | closed: measured (NEW-DEFAULT-SPEED) | |
 | 8 | ~~Whole windows at 100 %, 125 % and 1280 x 720~~ | closed: pictures read | |
 | 9 | ~~Compare's result, print and the file previews~~ | closed: dce96f44c1; five changed scenes read in light and dark with green c1c0d2260b | |
@@ -82,11 +82,14 @@ Not proven until its run is green and its faults are red; "fault" names the BRK 
 | Part Studio matrix: edge_line_rest, edge_spline_rest | dark line px | a px within 1.5 at least 40 below the shading on both sides | New's edges aren't black | edge |
 | silhouette_rest | 24 darker than the target colour | 12 darker than both neighbours | the same | edge |
 | silhouette_hovered | not without #ffc685 | the same colour shows (both looks) | stricter | hover |
-| field_hovered, edge_arc and spline | 97 % alike with a hover outside the dialog | alike but for the field's own ring | New rings the field | hover |
-| a_hovered_triad_arrow | each outline px | 70 % of them | New's outline is smoothed | triad |
-| the_line_end_dot "point" | solid | the hover disc over the preview's colour | New's disc is see-through | disc |
+| edge, silhouette and midpoint, selected and selected + hovered | no px near the hover's orange | none within 3 of it | New's soft side passes near that orange | select, hoverwins |
+| a part in a field, list matrix, connector infers: the part's band | #ffc04c | the theme's selection | New's own | band |
+| dimension line, hovered and selected | soft gold, none full | at least 8 px of full gold | New's line is solid | dimlit |
+| field_hovered, edge_arc and spline | 97 % alike with a hover outside the dialog | alike but for the field's own ring | New rings the field | fieldhover |
+| a_hovered_triad_arrow | each outline px | 70 % of them | New's outline is smoothed | triad, rim |
+| the_line_end_dot "point" | solid | the hover disc over the preview's colour | New's disc is see-through | nodot, dotover |
 | sk_a_construction_circle_is_dashed | 3 x 3 px bare in a gap | without the corners | round dash ends | dash |
-| ps-ctop | white e0 | d8 | New's light is softer | - |
+| ps-ctop | white e0 | d8 | New's light is softer | marks |
 | variables_made... | click at .6 | at .85, both looks | New's card covered the place | - |
 | delete_parts_preview "1" | 40 from the top's colour | front face about a quarter opaque (both looks; live dp59) | the old one held by luck | ghost |
 | Assembly matrix: rings, discs, bands | Classic's colours, 16 or 30 apart | the theme's colours, 8 or 12 apart | New's are its own | ring, ringhover, hollow |
