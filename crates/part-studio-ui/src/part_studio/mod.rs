@@ -7202,7 +7202,7 @@ impl PartStudioView {
         }
     }
 
-    /// The dialog in which the feature or sketch `id` is open, a new one too.
+    /// The dialog in which the feature or sketch `id` is open.
     fn dialog_of_row(&self, id: FeatureId, cx: &App) -> Option<Entity<FeatureDialog>> {
         self.edit.as_ref().map(|e| &e.dialog).filter(|d| d.read(cx).feature.id == id).cloned()
     }
@@ -8622,8 +8622,8 @@ impl PartStudioView {
             })
             .flatten();
         row.os_context_menu_ctrl_click_offset(crate::os_menu::MENU_AT_ROW, move |menu, window, cx| {
-            // The open feature's own row has no menu, a new one's and a sketch's neither (live hm0101-rowown); the press
-            // takes the keyboard from a feature's fields (hm0101-rowesc s83).
+            // The open feature's own row has no menu, a sketch's neither (live hm0101-rowown; a new one's row has
+            // none anyway); the press takes the keyboard from a feature's fields (hm0101-rowesc s83).
             if let Some(dialog) = view.read(cx).dialog_of_row(id, cx) {
                 if view.read(cx).sketch.is_none() {
                     dialog.update(cx, |d, cx| d.apply_typed(window, cx));
