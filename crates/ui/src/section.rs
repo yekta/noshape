@@ -1,6 +1,6 @@
 use crate::{floating, form_tab, form_tabs, medium, paint, t};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, Hsla, IntoElement, ParentElement as _, Pixels, Stateful, Styled, div, px};
+use gpui_kit::{Div, Hsla, InteractiveElement, IntoElement, ParentElement as _, Pixels, Stateful, Styled, div, px};
 use noshape_theme::{SectionLook, TabStyle};
 
 fn s() -> &'static SectionLook {
@@ -60,8 +60,11 @@ pub fn section_plane<E: Styled>(card: E) -> E {
     card.bg(paint(look.fill)).border_1().border_color(paint(look.frame)).rounded(px(look.radius))
 }
 
-/// Its choices, open.
-pub fn section_plane_list<E: Styled>(list: E) -> E {
+/// Its choices, open: a menu in the new look.
+pub fn section_plane_list<E: Styled + InteractiveElement>(list: E) -> E {
+    if floating() {
+        return crate::page_menu(list);
+    }
     let look = &s().plane;
     list.bg(paint(look.fill)).border_1().border_color(paint(look.frame))
 }

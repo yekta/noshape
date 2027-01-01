@@ -184,6 +184,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
         let opt = |i: usize, label: &'static str| {
             div()
                 .id(SharedString::from(format!("sec-pop-{label}")))
+                .debug_selector(move || format!("sec-pop-{label}"))
                 .h(noshape_ui::item_height(26.))
                 .px(noshape_ui::spaced(8.))
                 .flex()
@@ -191,7 +192,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                 .text_size(noshape_ui::text_step(14.))
                 .text_color(noshape_ui::role::text_primary())
                 .cursor_pointer()
-                .map(noshape_ui::list_item)
+                .map(if noshape_ui::floating() { noshape_ui::menu_row } else { noshape_ui::list_item })
                 .hover(|d| d.bg(noshape_ui::role::row_hover()))
                 .child(label)
                 .on_click(act(Action::PopupPick(i)))
@@ -208,7 +209,11 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
             .w(noshape_ui::text_width(308.))
             .map(noshape_ui::form_edge)
             .map(noshape_ui::section_plane)
-            .child(h_flex().h(noshape_ui::text_line(16.)).justify_center().gap(noshape_ui::between(1.)).border_b_1().border_color(frame).child(square()).child(square()).child(square()))
+            .child(if noshape_ui::floating() {
+                noshape_ui::grip(h_flex().h(noshape_ui::text_line(16.)).justify_center())
+            } else {
+                h_flex().h(noshape_ui::text_line(16.)).justify_center().gap(noshape_ui::between(1.)).border_b_1().border_color(frame).child(square()).child(square()).child(square())
+            })
             .child(
                 h_flex()
                     .px(noshape_ui::spaced(5.))
@@ -221,6 +226,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                             .child(
                                 h_flex()
                                     .id("sec-pop-select")
+                                    .debug_selector(|| "sec-pop-select".into())
                                     .map(|d| match floating {
                                         true => noshape_ui::select_box(d, false),
                                         false => d.h(noshape_ui::item_height(26.)).px(noshape_ui::spaced(6.)).border_b_1().border_color(inks.line).cursor_pointer(),
@@ -230,7 +236,7 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
                                     .on_click(act(Action::PopupList)),
                             )
                             .when(pp.list_open, |d| {
-                                d.child(v_flex().absolute().top(noshape_ui::spaced(27.)).left_0().w(noshape_ui::text_width(203.)).map(noshape_ui::section_plane_list).child(opt(0, "Top")).child(opt(1, "Front")).child(opt(2, "Right")))
+                                d.child(noshape_ui::under(v_flex().absolute().occlude().debug_selector(|| "sec-pop-list".into()), 27.).left_0().w(noshape_ui::text_width(203.)).map(noshape_ui::section_plane_list).child(opt(0, "Top")).child(opt(1, "Front")).child(opt(2, "Right")))
                             }),
                     )
                     .child(button("sec-pop-flip", "Flip plane", Action::PopupFlip).border_1().border_color(frame).hover(|d| d.bg(noshape_ui::role::state_hover())).map(noshape_ui::pane_button).child(crate::assets::icon("flip-direction", 20., cx)))
