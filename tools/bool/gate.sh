@@ -121,11 +121,13 @@ hassaved() { ssh -o BatchMode=yes "$host" "test -d ~/agents/bool-gate/saved/$1";
 ended() { [ "$1" -ge 128 ] || { [ "$1" != 0 ] && grep -qE 'signal: (9|15)\b' "$2"; }; }
 # remote <what> <log> <worktree> <before: a folder, settings, the slot> <command>: the command on the host. Ended from
 # outside it is started again, 40 times while it waited for its turn and 3 times once it ran. (It waits at the normal
-# out-of-memory score, not the builds' 200: the memory guard ended waiting tickets first. ~/bin/slot scores the run.)
+# out-of-memory score, and so does the shell rb.sh starts around it: the memory guard ended those first, at the builds'
+# 200. The run itself gets the 200 back, or ~/bin/slot's 300.)
 remote() {
   local what=$1 to=$2 wt=$3 before=$4 cmd=$5 rc ran=0 try
+  local run='{ read -r s < /proc/$$/oom_score_adj && [ "$s" -lt 200 ] && echo 200 > /proc/$$/oom_score_adj; } 2>/dev/null; '
   for try in $(seq 40); do
-    (cd "$wt" && NOSHAPE_RB_HOST=$host "$here/../tiers/rb.sh" bash -c "{ echo 0 > /proc/\$\$/oom_score_adj; } 2>/dev/null; $before bash -c $(printf %q "echo 'gate: started'; $cmd")") 2>&1 | tee "$to"
+    (cd "$wt" && NOSHAPE_RB_HOST=$host "$here/../tiers/rb.sh" bash -c "{ echo 0 > /proc/\$PPID/oom_score_adj; echo 0 > /proc/\$\$/oom_score_adj; } 2>/dev/null; $before bash -c $(printf %q "echo 'gate: started'; $run$cmd")") 2>&1 | tee "$to"
     rc=${PIPESTATUS[0]}
     ended "$rc" "$to" || break
     grep -q '^gate: started' "$to" && ran=$((ran + 1))
