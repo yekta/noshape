@@ -3410,6 +3410,20 @@ fn pattern_errors_as_onshape() {
     let mut s = block();
     s.add("mirror", |p| p.set("patternType", en("FEATURE")));
     assert_eq!(s.last_status(), (FeatureStatus::Error, "Select features to mirror.".to_string()));
+    // Nothing left to apply again: in the mirror's words too (live hm0101-rowredtip).
+    for (ty, verb) in [("linearPattern", "pattern"), ("mirror", "mirror")] {
+        let mut s = block();
+        let extrude = s.ps.features.last().unwrap().id;
+        s.ps.feature_mut(extrude).unwrap().suppressed = true;
+        s.add(ty, move |p| {
+            p.set("patternType", en("FEATURE"));
+            p.set("instanceFunction", q(Reference::Feature(extrude)));
+            p.set("fullFeaturePattern", ParamValue::Bool(true));
+            p.set("directionOne", q(Reference::Plane(DatumPlane::Right)));
+            p.set("mirrorPlane", q(Reference::Plane(DatumPlane::Right)));
+        });
+        assert_eq!(s.last_status(), (FeatureStatus::Error, format!("Select features to {verb}.")));
+    }
     let mut s = block();
     let r = s.ok();
     let top = face_at(&r, 0, DVec3::new(mm(50.0), mm(25.0), mm(25.0)));

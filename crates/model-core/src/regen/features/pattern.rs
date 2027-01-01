@@ -2160,7 +2160,7 @@ fn reapply_features(ev: &mut EvalCtx, feats: &[FeatureId], instances: &[Instance
     }
     let mut seeds: Vec<&EffectiveFeature> = Vec::new();
     for f in feats {
-        let Some(i) = ev.features.iter().position(|x| x.id == *f) else { return err_at(&["instanceFunction"], "Select features to pattern.") };
+        let Some(i) = ev.features.iter().position(|x| x.id == *f) else { return err_at(&["instanceFunction"], format!("Select features to {}.", verb(ev))) };
         let fd = &ev.features.list()[i];
         if fd.suppressed || fd.type_id == "sketch" {
             continue;
@@ -2171,7 +2171,7 @@ fn reapply_features(ev: &mut EvalCtx, feats: &[FeatureId], instances: &[Instance
         seeds.push(fd);
     }
     if seeds.is_empty() {
-        return crate::regen::eval::err_at(&["instanceFunction"], "Select features to pattern.");
+        return err_at(&["instanceFunction"], format!("Select features to {}.", verb(ev)));
     }
     // Add / Remove features: each instance's tool is made against the model
     // before the pattern (as New), then all go into one boolean. Linear in
