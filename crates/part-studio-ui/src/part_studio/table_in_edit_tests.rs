@@ -1226,6 +1226,10 @@ fn planes_hidden_in_a_new_features_dialog_are_one_step_with_it(cx: &mut TestAppC
     view.update(cx, |v, _| v.selected_features = vec![sketch]);
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| v.start_feature("extrude", w, cx));
+    })
+    .unwrap();
+    settle(cx, window, &view);
+    cx.update_window(window, |_, w, cx| {
         let dialog = view.read(cx).edit.as_ref().expect("the dialog").dialog.clone();
         dialog.update(cx, |d, cx| d.focus_field_selected("depth", w, cx));
     })
@@ -1626,7 +1630,7 @@ fn a_stored_dimension_follows_a_rename_in_the_open_sketch(cx: &mut TestAppContex
     open_dimension(cx, window, &view);
     keys(cx, window, &["secondary-a", "#", "p", "i", "t", "c", "h", "enter"]);
     accept(cx, window, &view);
-    // The named dimension's text and mm, whether anything is drawn red, the message, the title's red.
+    // The named dimension's text and mm, whether anything is drawn red, a message other than the rename's own, the title's red.
     let seen = |cx: &mut TestAppContext| {
         cx.update(|cx| {
             let v = view.read(cx);
@@ -1634,10 +1638,11 @@ fn a_stored_dimension_follows_a_rename_in_the_open_sketch(cx: &mut TestAppContex
             let named = |id| d.dimension_exprs.get(&id).filter(|e| e.text.starts_with('#'));
             let (text, mm) = d.sketch.constraints().find_map(|c| Some((named(c.id.0)?.text.clone(), c.value().map(|v| (v * 1e6).round() / 1e3)))).expect("the named dimension");
             let red = v.sketch.as_ref().is_some_and(|ed| !ed.conflicting.is_empty());
-            (text, mm, red, v.message.is_some(), v.edit.as_ref().expect("the dialog").dialog.read(cx).title_red())
+            let message = v.message.clone().map(|m| m.1).filter(|m| !m.starts_with("Renamed variable '"));
+            (text, mm, red, message, v.edit.as_ref().expect("the dialog").dialog.read(cx).title_red())
         })
     };
-    let healthy = |name: &str| (name.to_string(), Some(31.), false, false, false);
+    let healthy = |name: &str| (name.to_string(), Some(31.), false, None, false);
     edit(cx, window, &view, "Sketch 1");
     assert_eq!(seen(cx), healthy("#pitch"));
     set_cell(cx, window, &view, "name", "pitch", "gap");
@@ -1734,6 +1739,8 @@ fn features_below_an_open_pattern_are_taken_but_not_copied(cx: &mut TestAppConte
         cx.update(|cx| dialog.update(cx, |d, _| d.user_focus_query("instanceFunction")));
         draw(cx, window);
         let click = |cx: &mut TestAppContext, row: &str| {
+            // (Not the second click of a double click.)
+            cx.executor().advance_clock(std::time::Duration::from_secs(1));
             press_row(cx, window, row, MouseButton::Left);
             settle(cx, window, &view);
             cx.update(|cx| {
