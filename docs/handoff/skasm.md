@@ -1,16 +1,18 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 01-01 13:20
+## State 01-01 13:35
 
-**On main:** P1 DOC-MOVE-TABS-BREAK-REFERENCES (part 1), 9a2883c56c.
+**On main:** P1 DOC-MOVE-TABS-BREAK-REFERENCES (part 1), 9a2883c56c; ASM-TANGENT-HALF-ROUND's tilted pins, a1a4e72221.
 
-**In the land queue:** part 2, DOC-MOVE-TAB-ALONE-LOSES-REFERENCES (agent/skasm-tabref 57202810: then the user's case in all three ways, /root/tmp/skasm/usercase/run.py); ASM-TANGENT-HALF-ROUND's tilted pins (f0e27866; half round pins, Revolve and Sweep ends stay open); the saved plate and the unsolvable line (80dfd8c7; once hm1229-sk-refusals is on main, the 11-08 take sketch-constraint-refusals goes); SKETCH-ARC-PROFILE-DRAG-LATER-STEPS s185 (4f6efecb).
+**Worktrees (the lead, 01-01): at most three here at a time.** Nine landed or queued ones removed, their branches are pushed; a red one is made again with tools/tiers/small-worktree.sh. The recordings: `git show origin/main:tests/ui-parity/live/NAME.json`.
+
+**In the land queue:** part 2, DOC-MOVE-TAB-ALONE-LOSES-REFERENCES (agent/skasm-tabref 57202810: then the user's case in all three ways, /root/tmp/skasm/usercase/run.py); the saved plate and the unsolvable line (80dfd8c7; once hm1229-sk-refusals is on main, the 11-08 take sketch-constraint-refusals goes); SKETCH-ARC-PROFILE-DRAG-LATER-STEPS s185 (4f6efecb).
 
 **In checks:**
 1. P2 DOC-MOVED-EARLIER-RELINK: worktree skasm-relink 9a79a131c3, relink.txt (ymini); lands after part 2.
 2. qa's slot tickets and five more: agent/skasm-slotpick a071da50ff, nine commits, one per fix; sp3.txt (ymini), then the player's replays old against new.
 3. The slot's width rule and the free line end (SKETCH-SLOT-UPRIGHT-ARC-LINE-SHIFTS, SKETCH-SIZE-FREE-LINE-END-HUNDREDTHS): worktree skasm-slotshift on slotpick, not committed yet; ss.txt (ymini2).
-4. The tile stack: agent/skasm-pair 0d986459a3, five commits together; pairland.txt (ymini2). 17 takes better than main, one worse: hm1223-feel-flange t1 s224 (live's own t2 and t3 go the other way and match now).
+4. The tile stack: agent/skasm-pair 0d986459a3, five commits together; pairland.txt (ymini2). 13:26: one test red, a clicked spline's Offset tile jumped onto the value beside it, so the second click of a double-click took the tile; fixed, in the same run's recheck. 17 takes better than main, one worse: hm1223-feel-flange t1 s224 (live's own t2 and t3 go the other way and match now).
 5. The take player: agent/skasm-rest 75c581653d. 38 of 49 takes compared, 11 better, none worse; the other 11 in more4.txt (vibe2). With its landing: tick SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK and SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX (not ASM-INSERT-TWO-CLICKS-ONE-INSTANCE), tell lead, qa (the new sha) and psui.
 6. SPEED-ASM-OPEN after these, see below.
 
@@ -23,7 +25,7 @@ On main: the offset value's delete (e631b893b1), slotpx (9af7427027, 58a3a00284)
 **agent/skasm-rest (P1, SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX):** the player's fault, see the ticket: 44 of 44 right in Dark and Light with the mapped resting pixels.
 
 **SPEED-ASM-OPEN, split with core (12-31):** core has the fillets and the inside-out check after each feature (agent core-ofil8 928560347e: regen/mod.rs near 721, rust_boolean.cpp, noshape_occt.hpp, ffi.rs, shape.rs; don't touch these). core's branches also change offset.cpp and features.cpp: whoever lands second runs the other's Move face and Offset tests after the rebase.
-- A, agent/skasm-mface: the moved faces' own offset before OCCT's (`NOSHAPE_OFFSET_OCCT` = OCCT's way). Before landing: `a_moved_faces_records_are_all_generated` must fail without the conversion, names equal, P0 IMPELLER-MOVE-FACE-2-REF, c2-impeller-loft, c2-sm-hem-plus Transform 1; kernel_robustness, sheetmetal_std, qa_regressions, oracle_p1; tell bool.
+- A, agent/skasm-mface (224948dd45, no worktree now; what stands in its way: the ticket's 01-01 13:35 note; probe of the names and Transform 1: /root/tmp/skasm/mf3.sh, at the end of relink's ticket, result ymini ~/noshape-host/skasm-keep/mfab2/mf3.txt): the moved faces' own offset before OCCT's (`NOSHAPE_OFFSET_OCCT` = OCCT's way). Before landing: `a_moved_faces_records_are_all_generated` must fail without the conversion, names equal, P0 IMPELLER-MOVE-FACE-2-REF, c2-impeller-loft, c2-sm-hem-plus Transform 1; kernel_robustness, sheetmetal_std, qa_regressions, oracle_p1; tell bool.
 - B, agent/skasm-remove: fillets removed once for both tries, and several bodies' ahead. `a_fillet_is_removed_once_for_both_tries` must fail without the memory. Expected: 404ddb Move face 2 35.9 to about 14 s, 57725f Move face 1 10.5 to about 5 s.
 
 **base10 (12:22, skasm-runner's player on main):** ofsorigloop t1 s56, ofssplline t1 t2 s53 = the spline pair (agent/skasm-pair); slotvar t1 s142 = SKETCH-SLOT-CLOSED-WIDTH-VALUE-PLACE; slotbreak1 t2 s105 0.011 mm in x, not analysed.
