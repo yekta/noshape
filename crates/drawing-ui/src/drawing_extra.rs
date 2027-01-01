@@ -473,17 +473,6 @@ impl DrawingEditor {
         });
     }
 
-    /// Drawing tab › Change to version…: every base view on every sheet shows
-    /// the document at that version (None: back to the workspace).
-    pub fn pin_drawing(&mut self, pin: Option<noshape_model::drawing::PinnedVersion>, cx: &mut Context<Self>) {
-        self.edit("Change to version", cx, |d| {
-            for v in d.sheets.iter_mut().flat_map(|s| s.views.iter_mut()).filter(|v| matches!(v.kind, ViewKind::Base { .. })) {
-                v.pinned = pin.clone();
-            }
-        });
-        self.ensure_sources(false, cx);
-    }
-
     /// The reference row's menu (live dom/context-menus-drawing-sheets.txt):
     /// Switch to reference | Replace... (on every sheet; the chooser) |
     /// Change configuration... (configured sources), then on a version Pin /

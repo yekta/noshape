@@ -7086,6 +7086,18 @@ fn the_reference_managers_row_marks_a_version_and_a_newer_one(cx: &mut TestAppCo
     assert_eq!(mark(cx), Some("Versioned reference from current document"));
     version(cx, "V2");
     assert_eq!(mark(cx), Some("Versioned reference from current document with newer version"));
+    // At the document's Start the row is still this document's, and its workspace can be chosen again.
+    cx.update(|cx| editor.update(cx, |e, cx| {
+        let doc = e.ref_manager.as_ref().unwrap().docs[0].clone();
+        let (name, start) = doc.choices.last().unwrap().clone();
+        e.update_reference(&doc, &start, &name, cx);
+        e.open_change_to_version(cx);
+        let docs = &e.ref_manager.as_ref().unwrap().docs;
+        assert_eq!((docs.len(), docs[0].path.is_none(), docs[0].current.as_str()), (1, true, "Start"));
+        let (doc, main) = (docs[0].clone(), docs[0].choices[0].clone());
+        e.update_reference(&doc, &main.1, &main.0, cx);
+        assert!(e.drawing_sheet().views.iter().all(|v| v.pinned.is_none()), "back to the workspace");
+    }));
 }
 
 /// Live hm1228-drw-tworefs (two takes): with every view at a version, a part inserted again is the part as it is now,
@@ -7093,6 +7105,7 @@ fn the_reference_managers_row_marks_a_version_and_a_newer_one(cx: &mut TestAppCo
 #[gpui::test]
 fn a_view_inserted_beside_views_at_a_version_shows_the_part_as_it_is_now(cx: &mut TestAppContext) {
     use noshape_model::drawing::ViewKind;
+    use noshape_ops::workspace_update::{OwnState, own_views_to};
     SUGGESTED.set(true);
     let (window, editor) = drawing(cx, "insert-beside-version");
     real_sheet(cx, window, &editor);
@@ -7102,7 +7115,10 @@ fn a_view_inserted_beside_views_at_a_version_shows_the_part_as_it_is_now(cx: &mu
                 d.session.create_version("VD", "").unwrap();
                 d.session.store.list_versions().unwrap().last().unwrap().id.to_string()
             });
-            e.pin_drawing(Some(noshape_model::drawing::PinnedVersion { id, name: "VD".into(), locked: false }), cx);
+            let to = OwnState::Version(noshape_model::drawing::PinnedVersion { id, name: "VD".into(), locked: false });
+            let own = e.doc.read(cx).session.path.clone();
+            e.edit("Change to version : VD", cx, |d| _ = own_views_to(d, &own, &to));
+            e.ensure_sources(false, cx);
             let base = e.current_sheet().views.iter().find_map(|v| match &v.kind {
                 ViewKind::Base { source, orientation, part, .. } => Some((*source, *orientation, part.clone())),
                 _ => None,

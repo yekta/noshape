@@ -360,6 +360,7 @@ pub const EXAMPLES: &[(&str, &[&str])] = &[
     ("drawing_replicate", &[r##"{"drawing": "Part 1 Drawing 1", "from": 1, "to": 5}"##, r##"{"drawing": "Part 1 Drawing 1", "from": 1, "region": [[180, 150], [230, 190]], "to": 5, "at": [320, 170]}"##]),
     ("drawing_switch_to_reference", &[r##"{"drawing": "Part 1 Drawing 1", "view": 1}"##, r##"{"drawing": "Part 1 Drawing 1", "table": 3, "feature_studio": true}"##]),
     ("drawing_pin_reference", &[r##"{"drawing": "Part 1 Drawing 1", "view": 1}"##, r##"{"drawing": "Part 1 Drawing 1", "view": 1, "pin": false}"##]),
+    ("drawing_change_to_version", &[r##"{"drawing": "Part 1 Drawing 1", "version": "V1"}"##, r##"{"drawing": "Part 1 Drawing 1", "version": "Main"}"##]),
     ("drawing_update_references", &[r##"{"drawing": "Part 1 Drawing 1"}"##, r##"{"drawing": "Part 1 Drawing 1", "document": "Bracket library", "version": "V1"}"##]),
     ("drawing_open_feature_studio", &[r##"{"drawing": "Part 1 Drawing 1", "table": 3}"##]),
     ("drawing_view_move", &[r##"{"drawing": "Part 1 Drawing 1", "view": 1, "by": [40, -20]}"##]),

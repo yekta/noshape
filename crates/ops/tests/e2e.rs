@@ -6279,6 +6279,45 @@ fn a_reference_at_one_version_changes_without_the_other() {
     assert!(replaced[0].1.is_none() && replaced[1] == large[1], "{replaced:?}");
 }
 
+/// Drawing tab › Change to version…: this document's views go to a version, its Start or back to its workspace, in one
+/// edit each; another document's view keeps its own version.
+#[test]
+fn a_drawings_own_views_change_to_a_version_start_and_back() {
+    let mut ctx = Ctx::new();
+    block_with_hole(&mut ctx, "drawing_to_version_lib.noshape");
+    call(&mut ctx, "history_create_version", json!({ "name": "L1" }));
+    let lib = call(&mut ctx, "document_info", json!({}))["path"].as_str().unwrap().to_string();
+    block_with_hole(&mut ctx, "drawing_to_version_user.noshape");
+    call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
+    let tab = call(&mut ctx, "drawing_create", json!({ "template": "ISO A3" }))["drawing"].clone();
+    call(&mut ctx, "drawing_insert_view", json!({ "drawing": tab, "document": lib, "version": "L1", "source": "Part Studio 1", "position": [100, 150] }));
+    let none = try_call(&mut ctx, "drawing_change_to_version", json!({ "drawing": tab, "version": "V1" })).unwrap_err();
+    assert!(none.to_string().contains("no view of this document"), "{none}");
+    for x in [200, 300] {
+        call(&mut ctx, "drawing_insert_view", json!({ "drawing": tab, "source": "Part Studio 1", "position": [x, 150] }));
+    }
+    let shown = |ctx: &mut Ctx| {
+        let doc = ctx.doc(None).unwrap().doc();
+        let d = doc.tabs.iter().find_map(|t| if let noshape_model::TabContent::Drawing(d) = &t.content { Some(d) } else { None }).unwrap();
+        d.sheets[0].views.iter().map(|v| v.pinned.as_ref().map(|p| p.name.clone())).collect::<Vec<_>>()
+    };
+    let at = |own: Option<&str>| [Some("L1"), own, own].map(|n| n.map(String::from)).to_vec();
+    assert_eq!(shown(&mut ctx), at(None));
+    let mut to = |version: &str, changed: u64| {
+        let out = call(&mut ctx, "drawing_change_to_version", json!({ "drawing": tab, "version": version }));
+        assert_eq!(out["changed"], changed, "{version}: {out}");
+        shown(&mut ctx)
+    };
+    assert_eq!(to("V1", 2), at(Some("V1")));
+    assert_eq!(to("V1", 0), at(Some("V1")), "already there: no edit");
+    assert_eq!(to("Start", 2), at(Some("Start")));
+    assert_eq!(to("Main", 2), at(None));
+    call(&mut ctx, "history_undo", json!({}));
+    assert_eq!(shown(&mut ctx), at(Some("Start")), "one step back");
+    let unknown = try_call(&mut ctx, "drawing_change_to_version", json!({ "drawing": tab, "version": "V9" })).unwrap_err().to_string();
+    assert!(unknown.contains("version") && unknown.contains("Main, V1, Start"), "{unknown}");
+}
+
 /// Insert view of an assembly at a configuration: scaled by what is left in it, centred on that where it was put. A BOM
 /// table keeps the configuration it was made at when its views go to another (live hm1228-drw-varlite, -varviews).
 #[test]

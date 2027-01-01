@@ -14,19 +14,16 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use noshape_app_core::reference_panel::ReferenceMark;
 use noshape_model::drawing::{PinnedVersion, TableKind, ViewId, ViewKind, views};
+use noshape_ops::workspace_update::{OwnState, own_views_to, shows_own_document};
 use std::collections::{HashMap, HashSet};
 
 /// Where a referenced document's views go.
 #[derive(Clone, Debug, PartialEq)]
 pub enum RefTarget {
-    /// This document's workspace.
-    Main,
-    /// This document at a version.
-    Version(PinnedVersion),
+    /// This document (Change to version… offers its Start too, live doc-tab-menu-change-to-version).
+    Own(OwnState),
     /// Another document at a microversion.
     External(noshape_store::MicroversionId),
-    /// This document's first state (Change to version…'s Start, live doc-tab-menu-change-to-version).
-    Start(noshape_store::MicroversionId),
 }
 
 /// A referenced document with newer versions.
@@ -77,12 +74,6 @@ pub(crate) struct LinkedView {
     /// Its key in [`DrawingEditor::version_docs`].
     key: String,
     of: crate::derived::ExternalRef,
-}
-
-/// A base view's own reference: this document (workspace or a version id)
-/// or another document's (its path).
-fn other_path(pin: Option<&PinnedVersion>) -> Option<std::path::PathBuf> {
-    pin.and_then(|p| crate::derived::ExternalRef::parse(&p.id)).map(|r| r.path)
 }
 
 /// A Reference manager row's control named for the ui-parity runner by its document, and this document's also as
@@ -198,18 +189,19 @@ impl DrawingEditor {
         let bases: Vec<Option<PinnedVersion>> = self.drawing.sheets.iter().flat_map(|s| &s.views).filter(|v| matches!(v.kind, ViewKind::Base { .. })).map(|v| v.pinned.clone()).collect();
         let mut out = Vec::new();
         // This document: its views on Main or a version of it.
-        let own: Vec<&Option<PinnedVersion>> = bases.iter().filter(|p| other_path(p.as_ref()).is_none()).collect();
+        let own: Vec<&Option<PinnedVersion>> = bases.iter().filter(|p| shows_own_document(p.as_ref(), &dm.session.path)).collect();
         if let Some(first) = own.first() {
             let versions = dm.session.store.list_versions().unwrap_or_default();
             let behind = versions.last().is_some_and(|newest| own.iter().any(|p| p.as_ref().is_none_or(|p| p.id != newest.id.to_string())));
             if behind || change_to_version {
                 let branch = dm.session.store.branch(dm.session.branch).map(|b| b.name).unwrap_or_else(|_| "Main".into());
                 let current = first.as_ref().map_or(branch.clone(), |p| p.name.clone());
-                let mut choices = vec![(branch, RefTarget::Main)];
-                choices.extend(versions.iter().rev().map(|v| (v.name.clone(), RefTarget::Version(PinnedVersion { locked: false, id: v.id.to_string(), name: v.name.clone() }))));
+                let mut choices = vec![(branch, RefTarget::Own(OwnState::Workspace))];
+                choices.extend(versions.iter().rev().map(|v| (v.name.clone(), RefTarget::Own(OwnState::Version(PinnedVersion { locked: false, id: v.id.to_string(), name: v.name.clone() })))));
                 // Change to version… offers the document's Start too (as the assembly's, live asm-menu-change-to-version).
                 if change_to_version && let Some(root) = dm.session.store.graph().ok().and_then(|g| g.microversions.iter().find(|m| m.parents.is_empty()).map(|m| m.id)) {
-                    choices.push((dm.session.store.start_name(), RefTarget::Start(root)));
+                    let name = dm.session.store.start_name();
+                    choices.push((name.clone(), RefTarget::Own(OwnState::Start(root, name))));
                 }
                 if choices.len() > 1 {
                     let thumbnail = dm.session.store.get_meta("thumbnail").ok().flatten().as_deref().and_then(crate::library::decode_thumbnail);
@@ -222,7 +214,7 @@ impl DrawingEditor {
         // (Pinned ones, Pin reference, stay at their version: live 2303.)
         for p in bases.iter().flatten().filter(|p| !p.locked) {
             let Some(r) = crate::derived::ExternalRef::parse(&p.id) else { continue };
-            if seen.contains(&r.path) {
+            if seen.contains(&r.path) || crate::derived::same_document(&r.path, &dm.session.path) {
                 continue;
             }
             seen.push(r.path.clone());
@@ -240,41 +232,34 @@ impl DrawingEditor {
     }
 
     /// Move one document's views (and BOM tables of it) to `target`.
-    fn update_reference(&mut self, d: &RefDoc, target: &RefTarget, label: &str, cx: &mut Context<Self>) {
+    pub(crate) fn update_reference(&mut self, d: &RefDoc, target: &RefTarget, label: &str, cx: &mut Context<Self>) {
         let (path, name) = (d.path.clone(), d.name.clone());
         let target = target.clone();
         let own = self.doc.read(cx).session.path.clone();
         self.edit(&format!("Change to version : {label}"), cx, |dr| {
+            let (path, mv) = match (&path, &target) {
+                (_, RefTarget::Own(to)) => {
+                    own_views_to(dr, &own, to);
+                    return;
+                }
+                (Some(path), RefTarget::External(mv)) => (path, *mv),
+                _ => return,
+            };
             for v in dr.sheets.iter_mut().flat_map(|s| s.views.iter_mut()).filter(|v| matches!(v.kind, ViewKind::Base { .. })) {
-                match (&path, &target) {
-                    (None, RefTarget::Main) if other_path(v.pinned.as_ref()).is_none() => v.pinned = None,
-                    (None, RefTarget::Version(pin)) if other_path(v.pinned.as_ref()).is_none() => v.pinned = Some(pin.clone()),
-                    // This document's Start: its state there, by reference.
-                    (None, RefTarget::Start(mv)) if other_path(v.pinned.as_ref()).is_none() => {
-                        if let ViewKind::Base { source, .. } = &v.kind {
-                            v.pinned = Some(PinnedVersion { locked: false, id: crate::derived::ExternalRef { path: own.clone(), microversion: *mv, tab: source.to_string() }.key(), name: "Start".into() });
-                        }
-                    }
-                    (Some(path), RefTarget::External(mv)) => {
-                        if let Some(r) = v.pinned.as_ref().filter(|p| !p.locked).and_then(|p| crate::derived::ExternalRef::parse(&p.id)).filter(|r| crate::derived::same_document(&r.path, path)) {
-                            v.pinned = Some(PinnedVersion { locked: false, id: crate::derived::ExternalRef { microversion: *mv, ..r }.key(), name: format!("{name} {label}") });
-                        }
-                    }
-                    _ => {}
+                if let Some(r) = v.pinned.as_ref().filter(|p| !p.locked).and_then(|p| crate::derived::ExternalRef::parse(&p.id)).filter(|r| crate::derived::same_document(&r.path, path)) {
+                    v.pinned = Some(PinnedVersion { locked: false, id: crate::derived::ExternalRef { microversion: mv, ..r }.key(), name: format!("{name} {label}") });
                 }
             }
             // BOM tables of another document's assembly (drawing.md TB14).
-            if let (Some(path), RefTarget::External(mv)) = (&path, &target) {
-                for t in dr.sheets.iter_mut().flat_map(|s| s.tables.iter_mut()) {
-                    // (And cut lists of its composite parts.)
-                    let version = match &mut t.kind {
-                        TableKind::Bom { source: Some(s), .. } => &mut s.version,
-                        TableKind::CutList { source: Some(s), .. } => &mut s.version,
-                        _ => continue,
-                    };
-                    if let Some(r) = version.as_deref().and_then(crate::derived::ExternalRef::parse).filter(|r| crate::derived::same_document(&r.path, path)) {
-                        *version = Some(crate::derived::ExternalRef { microversion: *mv, ..r }.key());
-                    }
+            for t in dr.sheets.iter_mut().flat_map(|s| s.tables.iter_mut()) {
+                // (And cut lists of its composite parts.)
+                let version = match &mut t.kind {
+                    TableKind::Bom { source: Some(s), .. } => &mut s.version,
+                    TableKind::CutList { source: Some(s), .. } => &mut s.version,
+                    _ => continue,
+                };
+                if let Some(r) = version.as_deref().and_then(crate::derived::ExternalRef::parse).filter(|r| crate::derived::same_document(&r.path, path)) {
+                    *version = Some(crate::derived::ExternalRef { microversion: mv, ..r }.key());
                 }
             }
         });

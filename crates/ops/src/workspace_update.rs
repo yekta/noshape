@@ -231,6 +231,42 @@ pub fn drawing_refs(d: &noshape_model::drawing::Drawing) -> Vec<ExternalRef> {
     out
 }
 
+/// Where Change to version… takes the views of this document's own models.
+#[derive(Clone, Debug, PartialEq)]
+pub enum OwnState {
+    Workspace,
+    Version(noshape_model::drawing::PinnedVersion),
+    /// The document's first state, by its name.
+    Start(noshape_store::MicroversionId, String),
+}
+
+/// Whether a view with this version shows the document at `own` (its workspace, a version or its Start), not another.
+pub fn shows_own_document(pin: Option<&noshape_model::drawing::PinnedVersion>, own: &std::path::Path) -> bool {
+    pin.and_then(|p| ExternalRef::parse(&p.id)).is_none_or(|r| derived::same_document(&r.path, own))
+}
+
+/// Drawing tab › Change to version…: every view of this document's own models shows `to`. Returns how many changed.
+pub fn own_views_to(d: &mut noshape_model::drawing::Drawing, own: &std::path::Path, to: &OwnState) -> usize {
+    use noshape_model::drawing::{PinnedVersion, ViewKind};
+    let mut n = 0;
+    for v in d.sheets.iter_mut().flat_map(|s| s.views.iter_mut()) {
+        let ViewKind::Base { source, .. } = &v.kind else { continue };
+        if !shows_own_document(v.pinned.as_ref(), own) {
+            continue;
+        }
+        let pin = match to {
+            OwnState::Workspace => None,
+            OwnState::Version(pin) => Some(pin.clone()),
+            OwnState::Start(mv, name) => Some(PinnedVersion { locked: false, id: ExternalRef { path: own.to_path_buf(), microversion: *mv, tab: source.to_string() }.key(), name: name.clone() }),
+        };
+        if v.pinned != pin {
+            v.pinned = pin;
+            n += 1;
+        }
+    }
+    n
+}
+
 /// The version name of another document's microversion ("V1").
 pub fn version_label(r: &ExternalRef) -> Option<String> {
     derived::external_doc_info(&r.path).ok()?.versions.into_iter().find(|v| v.microversion == r.microversion && v.label != "Current state").map(|v| v.label)

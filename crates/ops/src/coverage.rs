@@ -498,6 +498,7 @@ pub const MENUS: &[(&str, Cover)] = &[
     // (A part's Where used; another document's part: its Where used in that document.)
     ("assembly:Where used…", Op("part_where_used")),
     ("assembly:Unpin reference", Op("assembly_pin_reference")),
+    ("drawing:Change to version…", Op("drawing_change_to_version")),
     ("drawing:Pin reference", Op("drawing_pin_reference")),
     ("drawing:Unmerge", Op("drawing_table_edit")),
     ("drawing:Unpin reference", Op("drawing_pin_reference")),

@@ -18,7 +18,7 @@ use noshape_model::configuration::Configuration;
 use noshape_model::document::{Document, TabId};
 use noshape_model::drawing::clipboard::ViewClipboard;
 use noshape_model::drawing::views::SourceKey;
-use noshape_model::drawing::{TableKind, ViewId};
+use noshape_model::drawing::{TableKind, ViewId, ViewKind};
 use noshape_scene::drawing_tools::{self as dt, Tool, replicate, table_edit as te, view_edit as ve};
 use serde_json::{Value, json};
 
@@ -171,6 +171,16 @@ pub fn ops() -> Vec<Op> {
             mutates: true,
             destructive: false,
             run: pin_reference,
+        },
+        Op {
+            group: "drawing",
+            verb: "change_to_version",
+            summary: "Change to version: the drawing's views show a version of this document",
+            description: "Drawing tab › Change to version… (the Reference manager, this document's row): every view of this document's own models, on every sheet, shows `version` instead of what it showed: a version's name, \"Start\" (the document's first state) or the workspace's name (\"Main\"), which takes the views back to the models as they are now. Views of other documents stay (drawing_update_references). One edit (\"Change to version : <version>\"). Versions: history_create_version.",
+            fields: with(common(), vec![req("version", s(), "A version's name, \"Start\", or the workspace's name (\"Main\").")]),
+            mutates: true,
+            destructive: false,
+            run: change_to_version,
         },
         Op {
             group: "drawing",
@@ -543,6 +553,41 @@ fn pin_reference(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     crate::workspace_update::pin_drawing_reference(&mut t.d, &of, pin);
     let id = v.0;
     done(od, t, if pin { "Pin reference" } else { "Unpin reference" }, "view", id)
+}
+
+fn change_to_version(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
+    use crate::workspace_update::{OwnState, own_views_to, shows_own_document};
+    let od = ctx.doc(a.opt_str("doc")?)?;
+    let mut t: Target = target(od, a)?;
+    let want = a.str("version")?;
+    let io = |e: noshape_store::StoreError| OpError::new("store", e.to_string());
+    let store = &od.session.store;
+    let versions = store.list_versions().map_err(io)?;
+    let branch = store.branch(od.session.branch).map_err(io)?.name;
+    let start = store.start_name();
+    let to = if let Some(v) = versions.iter().find(|v| v.name == want) {
+        OwnState::Version(noshape_model::drawing::PinnedVersion { locked: false, id: v.id.to_string(), name: v.name.clone() })
+    } else if want == branch {
+        OwnState::Workspace
+    } else if want == start || want == "Start" {
+        let root = store.graph().map_err(io)?.microversions.iter().find(|m| m.parents.is_empty()).map(|m| m.id).ok_or_else(|| OpError::param("version", "the document has no Start"))?;
+        OwnState::Start(root, start)
+    } else {
+        let names: Vec<&str> = [branch.as_str()].into_iter().chain(versions.iter().rev().map(|v| v.name.as_str())).chain([start.as_str()]).collect();
+        return Err(OpError::param("version", &format!("this document has no version `{want}`; choices: {}", names.join(", "))));
+    };
+    let path = od.session.path.clone();
+    if !t.d.sheets.iter().flat_map(|s| &s.views).any(|v| matches!(v.kind, ViewKind::Base { .. }) && shows_own_document(v.pinned.as_ref(), &path)) {
+        return Err(OpError::invalid("the drawing has no view of this document's own models"));
+    }
+    let changed = own_views_to(&mut t.d, &path, &to);
+    let sheet = t.sheet;
+    if changed > 0 {
+        commit(od, t.tab, sheet, t.d, &format!("Change to version : {want}"))?;
+    }
+    let mut out = reply(od, t.tab, sheet, false)?;
+    out["changed"] = json!(changed);
+    Ok(out.into())
 }
 
 fn update_references(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
