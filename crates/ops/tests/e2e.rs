@@ -8703,6 +8703,47 @@ fn tabs_left_behind_follow_the_moved_ones() {
     }
 }
 
+/// A Feature Studio left behind imports a moved one that imports another moved one: that import is of the new document.
+#[test]
+fn a_moved_studios_own_imports_are_found_from_the_one_left_behind() {
+    let mut ctx = Ctx::new();
+    let path = scratch("move-imported.noshape");
+    document_of_references(&mut ctx, &path);
+    call(&mut ctx, "tab_create", json!({ "kind": "featurestudio", "name": "Again" }));
+    let source = r#"FeatureScript 3095;
+import(path : "onshape/std/geometry.fs", version : "3095.0");
+
+annotation { "Feature Type Name" : "Slab again" }
+export const slabAgain = defineFeature(function(context is Context, id is Id, definition is map)
+    precondition
+    {
+    }
+    {
+        slab(context, id + "slab", { "width" : 40 * millimeter });
+    });
+"#;
+    call(&mut ctx, "featurestudio_edit", json!({ "tab": "Again", "source": source }));
+    call(&mut ctx, "featurestudio_import", json!({ "tab": "Again", "import": "Blocks" }));
+    let types = call(&mut ctx, "featurestudio_commit", json!({ "tab": "Again" }));
+    let again = types["feature_types"].as_array().unwrap().iter().find(|t| t["name"] == "Slab again").unwrap_or_else(|| panic!("{types}"));
+    let ty = again["type"].as_str().unwrap().to_string();
+    call(&mut ctx, "tab_create", json!({ "kind": "partstudio", "name": "Slabs" }));
+    let r = call(&mut ctx, "feature_add", json!({ "tab": "Slabs", "type": ty, "params": {} }));
+    assert_eq!(r["feature_status"]["status"], "Ok", "{r}");
+    let r = call(&mut ctx, "tab_move_to_document", json!({ "tabs": ["Blocks", "Sizes"], "name": "move-imported-new" }));
+    let new = std::path::PathBuf::from(r["document"].as_str().unwrap());
+    call(&mut ctx, "document_close", json!({}));
+    call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+    let l = call(&mut ctx, "feature_list", json!({ "tab": "Slabs" }));
+    assert_eq!(l["features"][0]["status"], "Ok", "{l}");
+    let p = call(&mut ctx, "query_parts", json!({ "tab": "Slabs" }));
+    assert!((num(&p["parts"][0]["volume"]) - 8000.0).abs() < 1e-6, "40 × 20 × 10: {p}");
+    call(&mut ctx, "document_close", json!({}));
+    for f in [&new, &path] {
+        let _ = std::fs::remove_file(f);
+    }
+}
+
 /// Tabs moved without those they use (live2 hm0101-mv-custom-alone): they refer to the document they came from, at a
 /// version the move makes there; the new one gets none. Also into a copy of that document, whose tabs have the same ids.
 #[test]

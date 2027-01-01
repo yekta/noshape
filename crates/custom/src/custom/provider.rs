@@ -74,8 +74,7 @@ pub fn external_studio(key: &str) -> Option<Arc<CompiledStudio>> {
     }
     let compiled = external_tab(key).and_then(|tab| {
         let TabContent::FeatureStudio(fs) = &tab.content else { return None };
-        // Its own imports of std and of versions resolve; one of a tab of its document by tab id does not.
-        let resolver = DocResolver { studios: &[], compiled: &HashMap::new(), others: &[] };
+        let resolver = ExternalResolver { studio: key };
         Some(Arc::new(super::studio::compile_external(tab.id, key, &fs.source, &resolver)))
     });
     if let Some(c) = compiled.as_ref().filter(|c| !c.has_errors()) {
@@ -84,6 +83,48 @@ pub fn external_studio(key: &str) -> Option<Arc<CompiledStudio>> {
     }
     EXTERNAL_STUDIOS.write().insert(key.to_string(), compiled.clone());
     compiled
+}
+
+/// The key of tab `tab` in the same document and version as the tab of `key` (an `ext:` key or an import's
+/// `<document>/<version>/<tab>`); None when `key` is neither or `tab` isn't a tab id.
+fn sibling_key(key: &str, tab: &str) -> Option<String> {
+    if tab.len() != 16 || !tab.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    if let Some(rest) = key.strip_prefix("ext:") {
+        let mut parts = rest.splitn(3, '|');
+        let (version, _, file) = (parts.next()?, parts.next()?, parts.next()?);
+        return Some(format!("ext:{version}|{tab}|{file}"));
+    }
+    let (place, _) = key.rsplit_once('/')?;
+    Some(format!("{place}/{tab}"))
+}
+
+/// A tab of another document or version as an imported module.
+fn external_import(path: &str) -> Option<(Arc<str>, Arc<str>)> {
+    let tab = external_tab(path)?;
+    let src = match &tab.content {
+        TabContent::FeatureStudio(fs) => fs.source.clone(),
+        TabContent::File(_) => imported_source(path, Importable::File),
+        TabContent::PartStudio(_) => imported_source(path, Importable::PartStudio),
+        TabContent::VariableStudio(_) => imported_source(path, Importable::VariableStudio),
+        _ => return None,
+    };
+    Some((path.into(), src.into()))
+}
+
+/// The imports of a Feature Studio of another document or version: a bare tab id is a tab of that document.
+struct ExternalResolver<'a> {
+    studio: &'a str,
+}
+
+impl Resolver for ExternalResolver<'_> {
+    fn resolve(&self, path: &str) -> Option<(Arc<str>, Arc<str>)> {
+        external_import(&sibling_key(self.studio, path).unwrap_or_else(|| path.to_string()))
+    }
+    fn resolve_in(&self, importer: &str, path: &str) -> Option<(Arc<str>, Arc<str>)> {
+        sibling_key(importer, path).map_or_else(|| self.resolve(path), |k| external_import(&k))
+    }
 }
 
 /// A non-FeatureScript tab that can be imported.
@@ -103,6 +144,8 @@ enum Importable {
 /// an imported element is no newer than any Feature Studio importing it
 /// (Onshape's public Spur Gear, at 1576, imports its icon).
 fn imported_source(tab: impl std::fmt::Display, what: Importable) -> String {
+    // A Windows file's path in an `ext:` key has backslashes.
+    let tab = tab.to_string().replace('\\', "\\\\");
     match what {
         Importable::File => format!("FeatureScript 1;\nexport const BLOB_DATA = @blobData(\"{tab}\");\nexport const processedForeingDataInfo = @processedForeignDataInfo(\"{tab}\");\n"),
         Importable::PartStudio => format!("FeatureScript 1;\n\n\n\n\nexport const build = function(configuration)\n{{\n    return @buildPartStudio(\"{tab}\", configuration);\n}};\n"),
@@ -117,18 +160,13 @@ impl Resolver for DocResolver<'_> {
         }
         // Another document or version (Import › Other documents, or a version).
         if path.starts_with("ext:") || path.contains('/') {
-            let tab = external_tab(path)?;
-            let src = match &tab.content {
-                TabContent::FeatureStudio(fs) => fs.source.clone(),
-                TabContent::File(_) => imported_source(path, Importable::File),
-                TabContent::PartStudio(_) => imported_source(path, Importable::PartStudio),
-                TabContent::VariableStudio(_) => imported_source(path, Importable::VariableStudio),
-                _ => return None,
-            };
-            return Some((path.into(), src.into()));
+            return external_import(path);
         }
         let (tab, what) = self.others.iter().find(|(t, _)| t.to_string() == path || module_path(*t) == path)?;
         Some((module_path(*tab).into(), imported_source(*tab, *what).into()))
+    }
+    fn resolve_in(&self, importer: &str, path: &str) -> Option<(Arc<str>, Arc<str>)> {
+        sibling_key(importer, path).map_or_else(|| self.resolve(path), |k| external_import(&k))
     }
     fn cached(&self, path: &str) -> Option<Arc<CompiledModule>> {
         let (tab, _, _) = self.studios.iter().find(|(t, _, _)| module_path(*t) == path)?;
