@@ -803,7 +803,7 @@ fn a_dragged_fixed_part_shows_the_ground_glyph_where_the_drag_started(cx: &mut T
 /// a two-level path) and a click selects that part's face inside the sub, the collapsed sub's row grey (related).
 #[gpui::test]
 fn a_part_inside_a_subassembly_hovers_and_is_taken_alone(cx: &mut TestAppContext) {
-    if !noshape_ui_test_support::in_classic(module_path!(), "a_part_inside_a_subassembly_hovers_and_is_taken_alone", crate::theme::set_dark) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_part_inside_a_subassembly_hovers_and_is_taken_alone", crate::theme::set_dark) {
         return;
     }
     let Some(_gpu) = gpu_pointer() else { return };
@@ -837,7 +837,8 @@ fn a_part_inside_a_subassembly_hovers_and_is_taken_alone(cx: &mut TestAppContext
         assert_eq!((h.kind, &h.path), (crate::scene_builder::PickKind::Face, &part1), "the pre-selection: that part's face, its two-level path");
         // asm-feel2 (c): the face's edges in the hover colour and that part's silhouette in #FFC20E, nothing filled.
         let scene = v.viewport.read(cx).scene();
-        assert!(scene.hover_outline && scene.hover_outline_rgb == Some([0xff, 0xc2, 0x0e]), "the part's silhouette band, #FFC20E");
+        let [r, g, b, _] = if noshape_ui::floating() { noshape_scene::palette::view().highlight.hover.rgb8() } else { [0xff, 0xc2, 0x0e, 255] };
+        assert!(scene.hover_outline && scene.hover_outline_rgb == Some([r, g, b]), "the part's silhouette band, #FFC20E in Classic");
         let built = v.built.as_ref().unwrap();
         let outlined: Vec<u32> = (1..scene.states.len() as u32).filter(|id| scene.states[*id as usize] & noshape_render::state::OUTLINE != 0).collect();
         assert!(!outlined.is_empty() && outlined.iter().all(|id| built.picks.get(*id).is_some_and(|t| t.path == part1)), "only that part outlined");
@@ -3596,7 +3597,7 @@ fn a_ring_shows_no_minus_and_a_picked_parts_triad_lies_on_its_axes(cx: &mut Test
 /// the arrow on the moved part; a committed 30 mm names it "Explode step 1".
 #[gpui::test]
 fn an_explode_drag_opens_its_step_dialog_with_the_arrow_on_the_moved_part(cx: &mut TestAppContext) {
-    if !noshape_ui_test_support::in_classic(module_path!(), "an_explode_drag_opens_its_step_dialog_with_the_arrow_on_the_moved_part", crate::theme::set_dark) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "an_explode_drag_opens_its_step_dialog_with_the_arrow_on_the_moved_part", crate::theme::set_dark) {
         return;
     }
     use noshape_render::state;
@@ -3659,7 +3660,16 @@ fn an_explode_drag_opens_its_step_dialog_with_the_arrow_on_the_moved_part(cx: &m
         }
         n
     };
-    assert!(near([117, 152, 200]) > 0 && near([0x3e, 0x94, 0xff]) == 0, "live's hollow hover, not a filled blue: {} / {}", near([117, 152, 200]), near([0x3e, 0x94, 0xff]));
+    let (hollow, filled) = if noshape_ui::floating() {
+        let of = |c: [u8; 4]| [c[0], c[1], c[2]].map(i32::from);
+        let handle = &noshape_scene::palette::view().handle;
+        (of(handle.triad_hovered.middle.rgb8()), of(handle.dragged.middle.rgb8()))
+    } else {
+        ([117, 152, 200], [0x3e, 0x94, 0xff])
+    };
+    // (The new look's rims have the filled handle's blue: the middle is what tells them apart, and wider than they are.)
+    let (hollow, filled) = (near(hollow), near(filled));
+    assert!(hollow > 0 && if noshape_ui::floating() { hollow > filled } else { filled == 0 }, "live's hollow hover, not a filled blue: {hollow} / {filled}");
     // Dragged 40 px up the arrow.
     let up = cx.update(|cx| view.read(cx).viewport.read(cx).project(f.origin + f.z() * size).unwrap() - shaft).normalize();
     drag(cx, window, &view, shaft, shaft + up * 40.0);
@@ -4183,7 +4193,7 @@ fn a_cold_second_face_click_under_fastened_reads_busy_until_its_connector_is_in(
 /// turns from the dark amber edges to a solid #ffc368, the amber fill kept.
 #[gpui::test]
 fn a_selected_instances_hovered_face_lights_its_boundary(cx: &mut TestAppContext) {
-    if !noshape_ui_test_support::in_classic(module_path!(), "a_selected_instances_hovered_face_lights_its_boundary", crate::theme::set_dark) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_selected_instances_hovered_face_lights_its_boundary", crate::theme::set_dark) {
         return;
     }
     let Some(_gpu) = gpu_pointer() else { return };
@@ -4200,7 +4210,6 @@ fn a_selected_instances_hovered_face_lights_its_boundary(cx: &mut TestAppContext
             vp.camera.fit_sphere((lo + hi) * 0.5, (hi - lo).length() * 0.6, s.x / s.y);
             vp.request_frame(cx);
         });
-        v.selected = vec![p1];
         v.refresh_scene(false, cx);
     }));
     settle(cx, window, &view);
@@ -4222,9 +4231,25 @@ fn a_selected_instances_hovered_face_lights_its_boundary(cx: &mut TestAppContext
         let across: Vec<Vec<[u8; 3]>> = edges.iter().map(|(a, d)| (-6..=6).map(|k| rgb(*a + *d * (f64::from(k) / scale))).collect()).collect();
         (across, rgb(fill_at))
     };
+    let (_, plain) = look(cx);
+    cx.update(|cx| view.update(cx, |v, cx| {
+        v.selected = vec![p1];
+        v.refresh_scene(false, cx);
+    }));
+    settle(cx, window, &view);
     let (rest, fill) = look(cx);
-    assert!(near(fill, 0xf3b648, 8), "the selected fill as live's #f3b648: {fill:?}");
-    assert!(rest.iter().all(|e| !e.iter().any(|c| near(*c, 0xffc368, 6))), "at rest no edge #ffc368: {rest:?}");
+    // Live's fill and lit boundary; in the new look the theme's.
+    let new = noshape_ui::floating();
+    let lit = &noshape_scene::palette::view().highlight;
+    let boundary = if new { lit.hover.hex() } else { 0xffc368 };
+    if new {
+        let [to, from, now] = [lit.selected_fill.rgb8(), [plain[0], plain[1], plain[2], 255], [fill[0], fill[1], fill[2], 255]];
+        let off = |a: [u8; 4], b: [u8; 4]| (0..3).map(|k| u32::from(a[k].abs_diff(b[k]))).sum::<u32>();
+        assert!(off(now, to) * 4 < off(from, to) * 3, "the selected fill {fill:?} nearer the theme's {to:?} than the part's {plain:?}");
+    } else {
+        assert!(near(fill, 0xf3b648, 8), "the selected fill as live's #f3b648: {fill:?}");
+    }
+    assert!(rest.iter().all(|e| !e.iter().any(|c| near(*c, boundary, 6))), "at rest no edge #{boundary:06x}: {rest:?}");
     let face = screen(cx, &view, [8., 5., 10.]);
     move_to(cx, window, &view, face + DVec2::new(300.0, 300.0));
     settle(cx, window, &view);
@@ -4233,7 +4258,7 @@ fn a_selected_instances_hovered_face_lights_its_boundary(cx: &mut TestAppContext
     assert_eq!(hovered_face(cx, &view).as_deref(), Some("Part 1 <1>"), "its top under the pointer");
     let (lit, hovered_fill) = look(cx);
     for (k, e) in lit.iter().enumerate() {
-        assert!(e.iter().any(|c| near(*c, 0xffc368, 6)) && !e.iter().any(|c| near(*c, 0xffc685, 3)), "edge {k} solid #ffc368 (live d1a), not the hover #ffc685: {e:?}");
+        assert!(e.iter().any(|c| near(*c, boundary, 6)) && (new || !e.iter().any(|c| near(*c, 0xffc685, 3))), "edge {k} solid #{boundary:06x} (live d1a: #ffc368, not the hover #ffc685): {e:?}");
     }
     assert_eq!(hovered_fill, fill, "the fill kept");
 }
