@@ -5222,6 +5222,28 @@ fn in_the_new_look_a_long_switch_name_takes_a_second_line(cx: &mut TestAppContex
     assert_eq!((one, two), (size.row + size.item_gap, size.lg.height + size.item_gap), "each lights up a gap lower than it is");
 }
 
+/// Drawing properties' arrowhead and text height.
+#[gpui::test]
+fn a_second_click_on_a_drawing_propertys_field_closes_its_list(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_second_click_on_a_drawing_propertys_field_closes_its_list", crate::theme::set_dark) {
+        return;
+    }
+    let (window, editor) = drawing(cx, "drawprops-twice");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            e.open_drawing_props(cx);
+            e.drawing_props.tab = 1;
+        })
+    });
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let height = (0..40).find(|i| vcx.debug_bounds(format!("dp-wt-dd-{i}").leak()).is_some()).expect("a height with a list");
+    for (field, list) in [("dp-darrow".to_string(), "dp-darrow-menu".to_string()), (format!("dp-wt-dd-{height}"), format!("dp-wt-list-{height}"))] {
+        noshape_ui_test_support::assert_field_toggles_its_list(&mut vcx, field.leak(), list.leak(), |cx| draw(cx, window));
+    }
+}
+
 /// Note: Flag notes' switch has a row of its own, so its name never runs under the two fields, which end where it does.
 #[gpui::test]
 fn in_the_new_look_flag_notes_stands_above_its_fields(cx: &mut TestAppContext) {

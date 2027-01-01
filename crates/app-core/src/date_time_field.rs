@@ -219,7 +219,7 @@ impl DateTimeField {
         self.changed(cx);
     }
 
-    fn render_calendar(&self, (year, month): (i32, u32), cx: &mut Context<Self>) -> AnyElement {
+    fn render_calendar(&self, (year, month): (i32, u32), button_at: &noshape_ui::Place, cx: &mut Context<Self>) -> AnyElement {
         let first = NaiveDate::from_ymd_opt(year, month, 1).unwrap_or_default();
         let lead = first.weekday().num_days_from_sunday() as i64;
         let shift = |y: i32, m: u32, by: i32| {
@@ -271,7 +271,7 @@ impl DateTimeField {
             grid = grid.child(row);
         }
         v_flex()
-            .id("dtf-calendar")
+            .id("dtf-calendar").debug_selector(|| "dtf-calendar".into())
             .occlude()
             .p(noshape_ui::spaced(8.))
             .gap(noshape_ui::between(6.))
@@ -283,10 +283,10 @@ impl DateTimeField {
             .map(noshape_ui::page_popover)
             .text_size(noshape_ui::text_step(12.))
             .text_color(noshape_ui::role::text_primary())
-            .on_mouse_down_out(cx.listener(|t, _: &MouseDownEvent, _, cx| {
+            .on_mouse_down_out(noshape_ui::press_elsewhere(button_at, cx.listener(|t, _: &MouseDownEvent, _, cx| {
                 t.calendar = None;
                 cx.notify();
-            }))
+            })))
             .child(h_flex().justify_between().child(nav("dtf-prev", "‹", -1, cx)).child(first.format("%B %Y").to_string()).child(nav("dtf-next", "›", 1, cx)))
             .child(grid)
             .into_any_element()
@@ -328,7 +328,8 @@ impl Render for DateTimeField {
                 )
                 .when(!sep.is_empty(), |d| d.child(div().text_color(noshape_ui::role::text_secondary()).child(*sep)));
         }
-        let calendar = self.calendar.map(|m| self.render_calendar(m, cx));
+        let button_at = noshape_ui::Place::default();
+        let calendar = self.calendar.map(|m| self.render_calendar(m, &button_at, cx));
         h_flex()
             .id("date-time-field")
             .key_context("DateTimeField")
@@ -354,7 +355,8 @@ impl Render for DateTimeField {
             .child(segments)
             .child(
                 div()
-                    .id("dtf-calendar-button")
+                    .id("dtf-calendar-button").debug_selector(|| "dtf-calendar-button".into())
+                    .child(noshape_ui::keep_place(&button_at))
                     .map(|d| noshape_ui::field_end(d, 6., crate::assets::icon("calendar", 16., cx)))
                     .cursor_pointer()
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
