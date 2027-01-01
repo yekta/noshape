@@ -485,8 +485,9 @@ impl AssemblyView {
         noshape_ui::settings_foot(buttons.debug_selector(|| "main-button standard content".into()).relative().flex_none().justify_center().pt(px(noshape_ui::row_gap(0.))).pb(px(noshape_ui::row_gap(0.)))).into_any_element()
     }
 
-    /// A white button standing alone under the tab (Update, the custom content's Insert).
-    pub(super) fn std_button(id: &'static str, label: &'static str) -> Stateful<Div> {
+    /// A white button standing alone under the tab (Update, the custom content's Insert), greyed unless `on`.
+    pub(super) fn std_button(id: &'static str, label: &'static str, on: bool) -> Stateful<Div> {
+        let grey = !on && noshape_ui::floating();
         div()
             .id(id)
             .debug_selector(move || id.into())
@@ -499,9 +500,9 @@ impl AssemblyView {
             .border_color(noshape_ui::role::border_control())
             .rounded(noshape_ui::corner(5.25))
             .text_size(noshape_ui::text_step(14.))
-            .text_color(noshape_ui::role::text_primary())
-            .cursor_pointer()
-            .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_well())))
+            .text_color(if grey { noshape_ui::role::text_faint() } else { noshape_ui::role::text_primary() })
+            .when(on, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_well()))))
+            .when(!on && !grey, |d| d.opacity(0.4))
             .map(noshape_ui::pane_button)
             .child(label)
     }
@@ -692,7 +693,7 @@ impl AssemblyView {
         }
         let action = if editing {
             // Live 807: one white [Update] button under the preview.
-            Self::std_button("std-update", "Update")
+            Self::std_button("std-update", "Update", true)
                 .map(|d| crate::ui_script::mark(d, || "button:Update".into()))
                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.std_update(cx)))
                 .into_any_element()

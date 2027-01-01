@@ -7131,6 +7131,96 @@ fn custom_standard_content_is_found_configured_and_inserted(cx: &mut TestAppCont
     assert_eq!(config(cx), small);
 }
 
+/// The user's own library: "Loading…" until it is read, a long list of hits with its scroll bar and the names inside the
+/// rows' fills, and an Insert that waits for its preview without a hand or a light.
+#[gpui::test]
+fn custom_standard_content_says_what_waits_and_what_scrolls(cx: &mut TestAppContext) {
+    use gpui_kit::Styled as _;
+    const TEST: &str = "custom_standard_content_says_what_waits_and_what_scrolls";
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), TEST, crate::theme::set_dark) {
+        return;
+    }
+    let new = noshape_ui::floating();
+    let (_, mut library) = own_library(cx, "std-waits-src");
+    let configured = library.types[0].content[0].clone();
+    const LONG: &str = "Bolt with a name that is a good deal longer than the row it stands in";
+    let plain = noshape_ops::standard_library::StandardItem { name: LONG.into(), configuration: Default::default(), ..configured.clone() };
+    library.types[0].content = (0..12).map(|i| noshape_ops::standard_library::StandardItem { key: format!("{}{i}", plain.key), name: if i == 0 { LONG.into() } else { format!("{LONG} {i}") }, ..plain.clone() }).collect();
+    library.types[0].content.insert(0, configured);
+    let path = two_parts_document(cx, "std-waits", |_| {});
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).scrollbar_mode = gpui_kit::component::scroll::ScrollbarMode::Always);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.ui.insert_memory = Some(noshape_ops::prefs::InsertMemory::default());
+            v.toggle_insert(w, cx);
+            v.ui.insert_source = 2;
+            v.ui.std.custom.on = Some(true);
+            v.ui.std.custom.library = None;
+        });
+        w.draw(cx).clear(cx);
+    })
+    .unwrap();
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    assert!(cx.debug_bounds("std-custom-loading").is_some(), "still being read");
+    cx.update(|_, cx| view.update(cx, |v, cx| {
+        v.ui.std.custom.take(None);
+        cx.notify();
+    }));
+    draw(&mut cx, window);
+    assert!(cx.debug_bounds("std-custom-loading").is_none() && cx.debug_bounds("std-custom-none").is_some(), "read, and there is none");
+    cx.run_until_parked();
+    cx.update(|_, cx| view.update(cx, |v, cx| {
+        v.ui.std.custom.take(Some(library));
+        cx.notify();
+    }));
+    draw(&mut cx, window);
+
+    let fill = |cx: &mut gpui_kit::VisualTestContext, pointed: bool| {
+        let button = cx.debug_bounds("std-custom-insert").unwrap();
+        let to = if pointed { button.center() } else { button.center() - gpui_kit::point(px(0.), px(200.)) };
+        cx.simulate_mouse_move(to, None, gpui_kit::Modifiers::default());
+        draw(cx, window);
+        cx.update(|w, _| {
+            let at = button.scale(w.scale_factor());
+            let fills: Vec<String> = w.painted_quads().iter().filter(|q| q.bounds == at).map(|q| format!("{:?}", q.background)).collect();
+            assert!(!fills.is_empty(), "the button is painted");
+            fills
+        })
+    };
+    assert_eq!(fill(&mut cx, false), fill(&mut cx, true), "configured content waits for its preview: no light");
+    let [mut on, mut off] = [true, false].map(|on| AssemblyView::std_button("std-update", "Update", on));
+    assert!(on.style().mouse_cursor.is_some() && off.style().mouse_cursor.is_none(), "no hand");
+    let (lit, grey) = (on.style().text.color, off.style().text.color);
+    let like = super::panels::input_button("other".into(), "Other", 80., false).style().text.color;
+    if new {
+        assert!(grey == like && grey != lit && off.style().opacity.is_none(), "greyed as Generate preview");
+    } else {
+        assert!(grey == lit && off.style().opacity == Some(0.4), "faded as it was");
+    }
+
+    let search = cx.debug_bounds("std-custom-search").unwrap().center();
+    cx.simulate_click(search, gpui_kit::Modifiers::default());
+    cx.simulate_input("bolt");
+    draw(&mut cx, window);
+    draw(&mut cx, window);
+    let list = cx.debug_bounds("std-custom-hits").expect("the hits show");
+    let bars = cx.update(|w, _| {
+        let (scale, list) = (w.scale_factor(), list.scale(w.scale_factor()));
+        w.painted_quads().iter().filter(|q| q.bounds.size.width <= px(8.5).scale(scale) && q.bounds.size.height >= px(40.).scale(scale) && list.contains(&q.bounds.center())).count()
+    });
+    assert_eq!(bars > 0, new, "the thin bar of the other lists: {bars}");
+    let hit: &'static str = Box::leak(format!("std-custom-hit {LONG}").into_boxed_str());
+    let (row, name) = (cx.debug_bounds(hit).unwrap(), cx.debug_bounds("std-custom-hit-name").unwrap());
+    let room = if new { px(noshape_ui::t().row.side) + noshape_ui::text_inset() } else { px(8.) };
+    assert!((row.right() - name.right() - room).abs() < px(0.6), "{name:?} in {row:?}, {room:?} free at its end");
+
+    cx.simulate_click(row.center(), gpui_kit::Modifiers::default());
+    draw(&mut cx, window);
+    assert!(cx.debug_bounds(hit).is_none(), "picked");
+    assert_ne!(fill(&mut cx, false), fill(&mut cx, true), "content without a configuration is ready: Insert lights up");
+}
+
 /// Edit standard content on the user's own content (live hm1231-asm-mystd11, -mystd12, -mystd13): Update applies and
 /// the dialog stays; the ✓ waits for Update and keeps it as one step; the ✕ takes it back and leaves no Redo; Undo has
 /// only the Update to take back. The same part from Other documents is an ordinary linked part.

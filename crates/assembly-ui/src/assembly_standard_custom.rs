@@ -5,6 +5,7 @@
 use super::panels::{ExternalPick, OtherConfigured, input_button, slot_of};
 use super::*;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
+use gpui_kit::component::scroll::ScrollableElement as _;
 use noshape_model::assembly::{Instance, InstanceId, InstanceSource};
 use noshape_model::configuration::{ConfigInput, ConfigValues, Configuration};
 use noshape_model::reference::BodyId;
@@ -23,6 +24,7 @@ pub struct CustomContent {
     search: Option<(Entity<InputState>, Subscription)>,
     /// A hit was picked: the hits close, the text stays (live hm1231-asm-mystd4), until the box is used again.
     found: bool,
+    hits_scroll: ScrollHandle,
     /// The key of the content picked.
     pick: String,
     pub(super) configured: Option<OtherConfigured>,
@@ -195,9 +197,9 @@ impl AssemblyView {
         let mut body = v_flex().when(newer, |d| d.pt(px(noshape_ui::t().space.xs))).child(self.std_source_row(false, cx));
         let Some(library) = self.ui.std.custom.library() else {
             let read = self.ui.std.custom.library.is_some();
-            let none = "No folder is set as My standard content yet. Set one in Documents to insert its parts here.";
-            let text = div().px(beside).py(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(div().ml(noshape_ui::text_inset()).child(none));
-            return (body.children(read.then_some(text)).into_any_element(), None);
+            let none = if read { "No folder is set as My standard content yet. Set one in Documents to insert its parts here." } else { "Loading…" };
+            let text = div().px(beside).py(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(div().debug_selector(move || if read { "std-custom-none" } else { "std-custom-loading" }.into()).ml(noshape_ui::text_inset()).child(none));
+            return (body.child(text).into_any_element(), None);
         };
 
         let search = self.std_custom_search(window, cx);
@@ -261,9 +263,8 @@ impl AssemblyView {
             .child(picture)
             .child(div().pb(px(noshape_ui::row_gap(6.))).flex().justify_center().child(preview));
 
-        let insert = Self::std_button("std-custom-insert", "Insert")
+        let insert = Self::std_button("std-custom-insert", "Insert", ready)
             .map(|d| crate::ui_script::mark(d, || "button:Insert".into()))
-            .when(!ready, |d| d.opacity(noshape_ui::faded(0.4)))
             .when(ready, |d| d.on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.std_insert_custom(&item, cx))));
         let buttons = h_flex().justify_center().child(insert);
         if newer {
@@ -376,9 +377,8 @@ impl AssemblyView {
         }
         let shown = self.insert_config_of(slot);
         body = body.child(self.std_custom_picture(&item.key, &item.part, &shown, cx));
-        let update = Self::std_button("std-update", "Update")
+        let update = Self::std_button("std-update", "Update", on)
             .map(|d| crate::ui_script::mark(d, || "button:Update".into()))
-            .when(!on, |d| d.opacity(noshape_ui::faded(0.4)))
             .when(on, |d| d.on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.std_update_own(window, cx))));
         let buttons = h_flex().justify_center().child(update);
         if noshape_ui::floating() {
@@ -418,7 +418,10 @@ impl AssemblyView {
         if hits.is_empty() {
             return div().px(px(noshape_ui::side_room(7.))).py(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(div().ml(noshape_ui::text_inset()).child("No results found")).into_any_element();
         }
-        let mut list = v_flex().id("std-custom-hits").max_h(noshape_ui::spaced(180.)).flex_none().overflow_y_scroll();
+        let newer = noshape_ui::floating();
+        let end = if newer { px(noshape_ui::t().row.side) + noshape_ui::text_inset() } else { noshape_ui::spaced(8.) };
+        let handle = self.ui.std.custom.hits_scroll.clone();
+        let mut list = v_flex().id("std-custom-hits").debug_selector(|| "std-custom-hits".into()).max_h(noshape_ui::spaced(180.)).flex_none().overflow_y_scroll().track_scroll(&handle);
         for (i, item) in hits.into_iter().enumerate() {
             let config = ConfigValues::default();
             self.request_external_thumbs(item.key.clone(), config.clone(), cx);
@@ -432,7 +435,7 @@ impl AssemblyView {
                     .flex_none()
                     .h(noshape_ui::lg(40.))
                     .pl(noshape_ui::spaced(4.))
-                    .pr(noshape_ui::spaced(8.))
+                    .pr(end)
                     .gap(noshape_ui::between(4.))
                     .cursor_pointer()
                     .map(noshape_ui::list_item)
@@ -445,7 +448,7 @@ impl AssemblyView {
                         v_flex()
                             .flex_1()
                             .min_w_0()
-                            .child(div().truncate().text_size(noshape_ui::text_step(13.33)).child(crate::ui::user_text(item.name.clone())))
+                            .child(div().debug_selector(|| "std-custom-hit-name".into()).truncate().text_size(noshape_ui::text_step(13.33)).child(crate::ui::user_text(item.name.clone())))
                             .child(div().truncate().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_secondary()).child(crate::ui::user_text(item.place.clone()))),
                     )
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -454,6 +457,6 @@ impl AssemblyView {
                     })),
             );
         }
-        list.into_any_element()
+        div().relative().flex_none().child(list).when(newer, |d| d.vertical_scrollbar(&handle)).into_any_element()
     }
 }
