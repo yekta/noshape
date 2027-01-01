@@ -306,15 +306,15 @@ impl Render for ReleasePrefsView {
         };
         let workflow = if self.workflow_tab == 0 {
             v_flex()
-                .child(div().pt(noshape_ui::room(12.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child("Noshape default release workflow"))
+                .child(noshape_ui::bare_text(div()).pt(noshape_ui::room(12.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child("Noshape default release workflow"))
                 .children(self.chart.as_ref().map(|(.., img)| img_el(img.clone()).mt(noshape_ui::room(8.))))
-                .child(div().pt(noshape_ui::room(8.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child("This is Noshape's default release workflow."))
-                .child(div().pt(noshape_ui::room(14.)).max_w(px(noshape_ui::t().release.note)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child("Whoever creates a Release candidate chooses its approvers and its observers. Observers are told about each step and are optional; the settings decide whether approvers are."))
+                .child(noshape_ui::bare_text(div()).pt(noshape_ui::room(8.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child("This is Noshape's default release workflow."))
+                .child(noshape_ui::bare_text(div()).pt(noshape_ui::room(14.)).max_w(px(noshape_ui::t().release.note)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child("Whoever creates a Release candidate chooses its approvers and its observers. Observers are told about each step and are optional; the settings decide whether approvers are."))
         } else {
             v_flex()
-                .child(div().pt(noshape_ui::room(12.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child("Noshape default obsoletion workflow"))
+                .child(noshape_ui::bare_text(div()).pt(noshape_ui::room(12.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child("Noshape default obsoletion workflow"))
                 .children(self.chart.as_ref().map(|(.., img)| img_el(img.clone()).mt(noshape_ui::room(8.))))
-                .child(div().pt(noshape_ui::room(8.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child("This is Noshape's default obsoletion workflow."))
+                .child(noshape_ui::bare_text(div()).pt(noshape_ui::room(8.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).child("This is Noshape's default obsoletion workflow."))
         };
         let workflows = section("Workflows", Some(crate::ui::help_link("Release management", div()).child(crate::assets::icon("help-gray", 20., cx)).into_any_element()))
             .child(
