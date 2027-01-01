@@ -4761,7 +4761,7 @@ impl AssemblyView {
         if self.assembly(cx).and_then(|a| a.instance(top)).is_some_and(|i| i.fixed) {
             // Fixed instances do not move; a click still picks their connector.
             if let Some(c) = self.connector_from_hover(cx) {
-                self.snap_drag = Some(SnapDrag { top, press: position, started: false, sources: vec![c], source_ix: 0, target: None, start: Placement::default(), grab: DVec3::ZERO, normal: DVec3::Z, off_parts: false });
+                self.snap_drag = Some(SnapDrag { top, nested: None, press: position, started: false, sources: vec![c], source_ix: 0, face: None, target: None, start: Placement::default(), grab: DVec3::ZERO, normal: DVec3::Z, met_a_part: false, off_parts: false });
                 self.snap_fixed = true;
             }
             return;
@@ -4769,14 +4769,15 @@ impl AssemblyView {
         self.snap_fixed = false;
         let Some(first) = self.connector_from_hover(cx) else { return };
         let units = self.units(cx);
+        let nested = self.dragged_alone(&t.path);
         // Sources: the picked point, then explicit mate connectors on the
         // instance (live 570: with none, Ctrl keeps the picked point).
         let mut sources = vec![first];
-        for c in self.result.connectors.iter().filter(|c| c.owner == top) {
+        for c in self.result.connectors.iter().filter(|c| c.owner == top && nested.is_none()) {
             sources.push(MateConnectorRef::assembly_connector(c.id, c.owner));
         }
         let mut seen = HashSet::new();
-        for o in self.result.occurrences.iter().filter(|o| o.top() == top) {
+        for o in self.result.occurrences.iter().filter(|o| o.path.starts_with(nested.as_deref().unwrap_or(&[top]))) {
             if !seen.insert(o.path.clone()) {
                 continue;
             }
@@ -4790,21 +4791,56 @@ impl AssemblyView {
                 uniq.push(s);
             }
         }
-        let Some(start) = self.result.solved.placement(top) else { return };
+        let Some(start) = self.dragged_placement(top, nested.as_deref()) else { return };
         let (o, d) = self.viewport.read(cx).ray(position);
         let center = self.result.instance_bounds(top).map(|(a, b)| (a + b) * 0.5).unwrap_or(DVec3::ZERO);
         let grab = o + d * (center - o).dot(d);
         let normal = self.viewport.read(cx).camera.forward();
-        self.snap_drag = Some(SnapDrag { top, press: position, started: false, sources: uniq, source_ix: 0, target: None, start, grab, normal, off_parts: false });
-        // Live hm0101-asm-snaplock: with nothing to snap to, a locked subassembly turns on its mates as without Snap mode,
-        // but held by the pressed point (60.56°; the pressed part's centre, as without it, gives 9.70°).
-        let locked = self.assembly(cx).and_then(|a| a.instance(top)).is_some_and(|i| i.lock != SubassemblyLock::Flexible);
-        self.drag = if locked && !self.result.prepared.moves_alone(&top) {
-            self.raycast_hit(position, &[], cx).map(|(_, pressed)| self.free_drag(position, top, pressed, self.dragged_with(top, cx), None, cx))
-        } else {
-            None
-        };
+        // With nothing to snap to, what its mates hold turns on them as without Snap mode, a locked subassembly as a
+        // whole, but held at the connector's depth (live hm0101-asm-snapell4, -snapsub3, -snaplock).
+        let mated = nested.is_some() || !self.result.prepared.moves_alone(&top);
+        self.drag = mated.then(|| self.result.connector_world(&uniq[0], &units)).flatten().map(|c| {
+            let ids = if nested.is_some() { vec![top] } else { self.dragged_with(top, cx) };
+            self.free_drag(position, top, o + d * (c.origin - o).dot(d), ids, nested.clone(), cx)
+        });
+        let face = self.pressed_face(&uniq[0], &start);
+        self.snap_drag = Some(SnapDrag { top, nested, press: position, started: false, sources: uniq, source_ix: 0, face, target: None, start, grab, normal, met_a_part: false, off_parts: false });
     }
+
+    /// The world placement of what a drag moves: the instance `top`, or its part `nested`.
+    fn dragged_placement(&self, top: InstanceId, nested: Option<&[InstanceId]>) -> Option<Placement> {
+        match nested {
+            Some(k) => self.result.solved.nested_world(k).map(|f| noshape_model::assembly::eval::frame_to_placement(&f)),
+            None => self.result.solved.placement(top),
+        }
+    }
+
+    /// The hovered entity with its inference points, when `first` is one of them.
+    fn pressed_face(&self, first: &MateConnectorRef, start: &Placement) -> Option<PressedFace> {
+        let ((path, on), occ, cands) = self.infer.as_ref()?;
+        let transform = self.result.occurrences.get(*occ)?.transform;
+        let points: Vec<_> = cands.iter().map(|p| (p.reference.clone(), p.connector(path), transform.transform_point3(p.frame.origin))).collect();
+        points.iter().any(|(_, c, _)| c == first).then(|| PressedFace { on: on.clone(), points, into_part: placement_to_frame(start).inverse() })
+    }
+
+    /// Live chooses the connector again as the drag starts: the pressed face's nearest the pointer by then, its centre
+    /// with none in reach (hm0101-asm-snapell4, -snapsub3, -snapfree: as of the second move).
+    fn choose_snap_source_again(&mut self, position: DVec2, cx: &App) {
+        use noshape_model::assembly::inference::{OnScreen, choose};
+        let Some(s) = &mut self.snap_drag else { return };
+        let Some(face) = s.face.take() else { return };
+        let vp = self.viewport.read(cx);
+        let points = face.points.iter().map(|(r, _, at)| (r, vp.project(*at))).collect();
+        let Some(i) = choose(&OnScreen { on: &face.on, points }, position, false) else { return };
+        let (_, connector, at) = &face.points[i];
+        s.sources.retain(|c| c != connector);
+        s.sources.insert(0, connector.clone());
+        let Some(drag) = &mut self.drag else { return };
+        let (o, d) = vp.ray(s.press);
+        let grab = o + d * (*at - o).dot(d);
+        (drag.local, drag.plane_point, drag.grab0) = (face.into_part.transform_point(grab), grab, grab);
+    }
+
 
     /// Target connector near the cursor on another instance: assembly mate
     /// connectors and the origin within a few pixels, else the nearest
@@ -4850,7 +4886,7 @@ impl AssemblyView {
         let units = self.units(cx);
         if let (Some(src), Some(dst)) = (s.sources.get(s.source_ix), &s.target) {
             // Source frame relative to the instance, from its start placement.
-            let cur = self.result.solved.placement(s.top)?;
+            let cur = self.dragged_placement(s.top, s.nested.as_deref())?;
             let src_now = self.result.connector_world(src, &units)?;
             let src_start = placement_to_frame(&s.start).mul(&placement_to_frame(&cur).inverse().mul(&src_now));
             let dst = self.result.connector_world(dst, &units)?;
@@ -4879,15 +4915,20 @@ impl AssemblyView {
             if self.drag.is_some() {
                 self.rebuild_scene(true, cx);
             }
+        } else {
+            self.choose_snap_source_again(position, cx);
         }
         self.pointer = position;
         let Some(top) = self.snap_drag.as_ref().map(|s| s.top) else { return };
-        // Live snap-diag-1118: off every other part the connector stays where it last was.
+        // Until it has been over another part it follows the pointer (live hm0101-asm-snapfree); then, off every part,
+        // the connector stays where it last was (live snap-diag-1118).
         let off = self.raycast(position, &[top], cx).is_none();
-        if let Some(s) = &mut self.snap_drag {
-            s.off_parts = off;
-        }
-        if off && self.drag.is_none() {
+        let left = self.snap_drag.as_mut().is_some_and(|s| {
+            s.met_a_part |= !off;
+            s.off_parts = off && s.met_a_part;
+            s.off_parts
+        });
+        if left && self.drag.is_none() {
             return;
         }
         let target = if off { None } else { self.snap_target(position, top, cx) };
@@ -4900,6 +4941,9 @@ impl AssemblyView {
                     // Back on its mates: from where the drag began.
                     let mut solved = self.result.solved.clone();
                     solved.placements.iter_mut().for_each(|(id, p)| *p = d.origin.get(id).copied().unwrap_or(*p));
+                    if let (Some(s), Some(k)) = (&self.snap_drag, &d.nested) {
+                        place_nested(&mut solved, k, &s.start);
+                    }
                     self.apply_solved(solved, cx);
                 }
                 return;
@@ -4909,12 +4953,16 @@ impl AssemblyView {
     }
 
     pub(super) fn refresh_snap_preview(&mut self, cx: &mut Context<Self>) {
-        let Some(top) = self.snap_drag.as_ref().map(|s| s.top) else { return };
+        let Some((top, nested)) = self.snap_drag.as_ref().map(|s| (s.top, s.nested.clone())) else { return };
         let Some(p) = self.snap_preview_placement(self.pointer, cx) else { return };
         let mut solved = self.result.solved.clone();
-        for (id, pl) in &mut solved.placements {
-            if *id == top {
-                *pl = p;
+        if let Some(k) = nested {
+            place_nested(&mut solved, &k, &p);
+        } else {
+            for (id, pl) in &mut solved.placements {
+                if *id == top {
+                    *pl = p;
+                }
             }
         }
         self.apply_solved(solved, cx);
@@ -5419,6 +5467,13 @@ const SNAP_DRAG_REACH_PX: f64 = 51.0;
 pub(super) fn in_snap_reach(point: DVec2, pointer: DVec2) -> bool {
     let d = (point - pointer).abs();
     d.x.max(d.y) <= SNAP_DRAG_REACH_PX
+}
+
+/// Puts a subassembly's part at `world`.
+fn place_nested(solved: &mut noshape_model::assembly::eval::Solved, path: &[InstanceId], world: &Placement) {
+    let Some(holder) = solved.placement(path[0]) else { return };
+    let within = placement_to_frame(&holder).inverse().mul(&placement_to_frame(world));
+    solved.nested.insert(path.to_vec(), noshape_model::assembly::eval::frame_to_placement(&within));
 }
 
 const OTHER_SOURCES: [(&str, &str); 5] = [("Owned by me", "src-owned"), ("Recently opened", "src-recent"), ("Created by me", "src-created"), ("Shared with me", "src-shared"), ("Public", "src-public")];

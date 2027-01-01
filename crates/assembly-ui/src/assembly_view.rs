@@ -348,23 +348,38 @@ pub enum AfterTriadDrag {
     FirstClick,
 }
 
+/// The entity a Snap mode drag was pressed on, as it lay then.
+struct PressedFace {
+    on: Reference,
+    /// Its inference points: the reference, the connector and its place in the world.
+    points: Vec<(Reference, MateConnectorRef, DVec3)>,
+    /// From the world into the dragged part.
+    into_part: Frame,
+}
+
 /// Snap mode drag: a connector of one instance dragged onto another's.
 struct SnapDrag {
     top: InstanceId,
+    /// The flexible subassembly's part that is dragged on its own.
+    nested: Option<Vec<InstanceId>>,
     press: DVec2,
     started: bool,
     /// Connectors on the dragged instance (Ctrl cycles) and the current one.
     sources: Vec<MateConnectorRef>,
+    /// The pressed face, until the connector is chosen again as the drag starts.
+    face: Option<PressedFace>,
     source_ix: usize,
     /// Target connector under the cursor.
     target: Option<MateConnectorRef>,
-    /// Placement of the dragged instance when the drag started.
+    /// Placement of the dragged instance (or part) when the drag started.
     start: Placement,
     /// Grab point (world) and camera plane normal for the free follow.
     grab: DVec3,
     normal: DVec3,
-    /// The pointer is off every other part (live snap-diag-1118: the connector stays at its last spot; a release there
-    /// moves nothing).
+    /// The pointer has been over another part since the drag started.
+    met_a_part: bool,
+    /// The pointer left the other parts again (live snap-diag-1118: the connector stays at its last spot; a release
+    /// there moves nothing).
     off_parts: bool,
 }
 
@@ -4373,8 +4388,7 @@ impl AssemblyView {
                 }
                 let Some(t) = under else { return };
                 let top = t.path[0];
-                // A part of a flexible subassembly is dragged on its own (Onshape).
-                let nested = (2..=t.path.len()).rev().map(|n| t.path[..n].to_vec()).find(|p| self.result.prepared.is_flexible_child(p));
+                let nested = self.dragged_alone(&t.path);
                 let (origin, dir) = self.viewport.read(cx).ray(*position);
                 let part = self.result.occurrences.iter().filter(|o| o.path.starts_with(&t.path)).filter_map(|o| o.world_bounds()).reduce(|(x, y), (a, b)| (x.min(a), y.max(b)));
                 let center = part.or_else(|| self.result.instance_bounds(top)).map(|(a, b)| (a + b) * 0.5).unwrap_or(DVec3::ZERO);
@@ -4710,6 +4724,11 @@ impl AssemblyView {
     fn selected_free(&self, cx: &App) -> Vec<InstanceId> {
         let Some(asm) = self.assembly(cx) else { return Vec::new() };
         self.selected.iter().copied().filter(|id| asm.instance(*id).is_some_and(|i| !i.fixed && !i.suppressed && !i.hidden)).collect()
+    }
+
+    /// The part of a flexible subassembly that a press on `path` drags on its own (Onshape).
+    fn dragged_alone(&self, path: &[InstanceId]) -> Option<Vec<InstanceId>> {
+        (2..=path.len()).rev().map(|n| path[..n].to_vec()).find(|p| self.result.prepared.is_flexible_child(p))
     }
 
     /// A drag in the plane of the screen of `ids`, or of the flexible subassembly's part `nested`, by the world point
