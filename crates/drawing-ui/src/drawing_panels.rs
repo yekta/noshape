@@ -213,7 +213,7 @@ impl DrawingEditor {
                 }))
         };
         const COLS: [(&str, f32); 8] = [("Item", 87.), ("Sheet", 147.), ("Type", 147.), ("Units", 147.), ("Nominal value", 147.), ("Tolerance", 147.), ("Upper limit", 147.), ("Lower limit", 147.)];
-        let cell_box = |w: f32, grey: bool| div().w(px(w)).h(noshape_ui::md(34.)).flex_none().px(noshape_ui::spaced(3.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_ellipsis().border_r_1().border_color(rule).when(grey, |d| d.bg(noshape_ui::role::drawing_shape_off()));
+        let cell_box = |w: f32, grey: bool| div().w(px(w)).h(noshape_ui::md(34.)).flex_none().px(noshape_ui::field_side(3.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_ellipsis().border_r_1().border_color(rule).when(grey, |d| d.bg(noshape_ui::role::drawing_shape_off()));
         let cell = |text: SharedString, w: f32, grey: bool| cell_box(w, grey).child(text);
         let sheet_name = |n: usize| format!("{} ({n})", self.drawing.sheets.get(n - 1).map(|s| s.name.as_str()).unwrap_or(""));
         let table = |rows: &[noshape_model::drawing::inspection::InspectionRow], key: &'static str, cx: &mut Context<Self>| -> AnyElement {
@@ -429,13 +429,13 @@ impl DrawingEditor {
         let rows = self.mbd_status_rows(current, current.checked_sub(2).and_then(|k| model_tabs.get(k).copied()), cx);
         let missing: Vec<&noshape_model::drawing::mbd::MbdRow> = rows.iter().filter(|r| !r.visible).collect();
         let header = |cells: &[&'static str]| {
-            h_flex().h(noshape_ui::md(30.)).bg(noshape_ui::role::surface_quiet()).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())).children(cells.iter().map(|c| div().w(noshape_ui::length::column()).px(noshape_ui::spaced(3.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child(*c)))
+            h_flex().h(noshape_ui::md(30.)).bg(noshape_ui::role::surface_quiet()).border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())).children(cells.iter().map(|c| div().w(noshape_ui::length::column()).px(noshape_ui::field_side(3.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child(*c)))
         };
         // Missing datums in Datums (Name), missing dimensions in
         // Characteristics (Type, Nominal Value, Tolerance, Upper / Lower
         // Limit; live request 1721), each grey with right-click › Show.
         let mut datums = v_flex().map(|d| noshape_ui::pane_tables(d, 0.)).child(header(&["Name"]));
-        let mut chars = v_flex().map(|d| noshape_ui::pane_tables(d, 0.)).child(header(&["Type", "Nominal Value", "Tolerance", "Upper Limit", "Lower Limit"]));
+        let mut chars = v_flex().debug_selector(|| "mbd-chars".into()).map(|d| noshape_ui::pane_tables(d, 0.)).child(header(&["Type", "Nominal Value", "Tolerance", "Upper Limit", "Lower Limit"]));
         // Their texts for the ui-parity runner: (datums', characteristics').
         let mut texts: (Vec<String>, Vec<String>) = Default::default();
         for r in &missing {
@@ -445,13 +445,13 @@ impl DrawingEditor {
             let row = h_flex()
                 .id(SharedString::from(format!("mbd-row-{}-{id}", tab.0)))
                 .h(noshape_ui::md(34.))
-                .px(noshape_ui::spaced(3.))
+                .when(!noshape_ui::floating(), |d| d.px(noshape_ui::spaced(3.)))
                 .map(noshape_ui::list_item)
                 .map(|d| noshape_ui::line_below(d, noshape_ui::role::surface_well()))
                 .text_size(noshape_ui::text_step(13.))
                 .text_color(noshape_ui::role::text_hint())
                 .hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_group())))
-                .children(cells.into_iter().map(|c| div().w(noshape_ui::length::column()).px(noshape_ui::spaced(3.)).child(crate::ui::user_text(c))))
+                .children(cells.into_iter().map(|c| div().w(noshape_ui::length::column()).px(noshape_ui::field_side(3.)).child(crate::ui::user_text(c))))
                 .on_mouse_down(
                     MouseButton::Right,
                     cx.listener(move |_, e: &MouseDownEvent, window, cx| {
