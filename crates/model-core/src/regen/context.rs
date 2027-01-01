@@ -1697,8 +1697,6 @@ impl Context {
     }
 }
 
-/// A body's names as stored: the pieces shown as one face share one Arc ([`join_face_names`], found by `Arc::ptr_eq`), so
-/// each name is written once and a piece sharing an earlier one's as its index.
 /// A map keyed by a struct ([`BodyId`]) as a list of pairs: JSON keys are strings only ([`super::persist`]).
 mod pairs {
     use serde::{Deserialize, Deserializer, Serialize, Serializer};
@@ -1765,6 +1763,8 @@ mod fs_values {
     }
 }
 
+/// A body's names as stored: the pieces shown as one face share one Arc ([`join_face_names`], found by `Arc::ptr_eq`), so
+/// each name is written once and a piece sharing an earlier one's as its index.
 mod shared_names {
     use super::{Name, TopoName};
     use serde::{Deserialize, Deserializer, Serialize, Serializer};

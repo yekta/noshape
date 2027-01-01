@@ -92,8 +92,11 @@ fn exact_text(s: &Shape) -> String {
 
 /// The first lines two shapes' BREP texts differ in.
 fn text_differs(a: &Shape, b: &Shape) -> String {
-    let text = |s: &Shape| exact_text(s).replace("-0 ", "0 ");
-    let (x, y) = (text(a), text(b));
+    lines_differ(&exact_text(a), &exact_text(b))
+}
+
+fn lines_differ(a: &str, b: &str) -> String {
+    let (x, y) = (a.replace("-0 ", "0 "), b.replace("-0 ", "0 "));
     let lines: Vec<_> = x.lines().zip(y.lines()).enumerate().filter(|(_, (v, w))| v != w).map(|(i, (v, w))| format!("line {i}: {v} became {w}")).collect();
     format!("{} lines of {} differ: {}", lines.len(), x.lines().count(), lines.iter().take(3).cloned().collect::<Vec<_>>().join("; "))
 }
@@ -270,6 +273,66 @@ fn compare(path: &Path, scratch: &Path) -> Compared {
     c
 }
 
+/// A shape's points and tolerances, from its BREP text: not the curves OCCT adds on a face to an edge that had none there,
+/// which say where the edge is anyway.
+fn points_and_tolerances(s: &Shape) -> String {
+    let text = exact_text(s);
+    let mut lines = text.lines();
+    let mut out = String::new();
+    while let Some(l) = lines.next() {
+        let (kept, words) = match l.trim() {
+            "Ve" => (2, 3),
+            "Ed" => (1, 1),
+            "Fa" => (1, 2),
+            _ => continue,
+        };
+        for l in lines.by_ref().take(kept) {
+            out.extend(l.split_whitespace().take(words).chain(["\n"]).flat_map(|w| [w, " "]));
+        }
+    }
+    out
+}
+
+/// Each studio made one feature after the other: whether one of them moves or loosens what those before it made, which
+/// the steps before it still show, an edit goes on from and the results folder keeps.
+fn changed_in_place(path: &Path, scratch: &Path) -> Compared {
+    let mut c = Compared::default();
+    let session = match open_copy(path, scratch) {
+        Ok(s) => s,
+        Err(e) => return Compared { unreadable: Some(e), ..c },
+    };
+    let open = OpenDoc::new(session);
+    let units = open.doc().settings.units;
+    for tab in open.doc().ordered_tabs() {
+        let TabContent::PartStudio(ps) = &tab.content else { continue };
+        c.studios += 1;
+        let config = open.current_config(tab.id).unwrap();
+        let (mut regenerator, mut made, mut seen) = (Regenerator::new(), Vec::<(Shape, String, usize)>::new(), HashSet::new());
+        for (i, feature) in ps.features.iter().enumerate() {
+            let now = regenerator.regenerate(ps, &config, &units, &RegenOptions { upto: Some(i + 1), ..open.regen_options(tab.id) });
+            for (shape, was, by) in &mut made {
+                let text = points_and_tolerances(shape);
+                if text != *was {
+                    c.problems.push(format!("{}: feature {} ({}) changes what feature {} ({}) made: {}", tab.name, i + 1, feature.type_id, *by + 1, ps.features[*by].type_id, lines_differ(was, &text)));
+                    *was = text;
+                }
+            }
+            c.contexts += 1;
+            let mut left = written(&(&now.context.bodies, &now.context.sketches)).unwrap().1;
+            while let Some(shape) = left.pop() {
+                if shape.shape_type() == ShapeType::Compound {
+                    left.extend(shape.children());
+                } else if seen.insert(shape.partner_hash()) {
+                    let shape = shape.unlocated().unwrap();
+                    made.push((shape.clone(), points_and_tolerances(&shape), i));
+                }
+            }
+        }
+        c.shapes.extend(seen.into_iter().map(|h| (h, h)));
+    }
+    c
+}
+
 /// Each studio opened ten times in a row, a feature further down renamed in each (it and all after it are made again, from
 /// what the opening before kept), against a regeneration of where that ends.
 fn ten_openings(path: &Path, scratch: &Path) -> Compared {
@@ -424,6 +487,12 @@ fn edits_after(path: &Path, scratch: &Path) -> Compared {
 #[ignore = "T2: saved documents from outside the repo (other people's work)"]
 fn kept_results_are_what_a_regeneration_makes() {
     over_the_documents("one", compare);
+}
+
+#[test]
+#[ignore = "T2: saved documents from outside the repo (other people's work)"]
+fn no_feature_changes_what_those_before_it_made() {
+    over_the_documents("changed", changed_in_place);
 }
 
 #[test]
