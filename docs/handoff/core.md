@@ -1,6 +1,6 @@
 # core: state
 
-(08:49 01-01 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
+(10:43 01-01 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
 
 ## Landed since 12-28
 - The fillet cures for 0.4.124, last the fins' mend (5b319c775d, the release commit). Every body they change: ticket FILLET-BODIES-CHANGED-0124.
@@ -11,10 +11,12 @@
 1. **P0 PREVIEW-REBUILD-CRASH-IMPELLER** landed at 14:35 on 12-31: 53886cfd2e (patch 0059, the library is on vibe2, here, both Macs and spark) and f473fd29b8. CI run 52983076614 on it at 15:21: Linux build, release build, Test 2 and 3 green; Linux Test 1, macOS and Windows still running, nothing failed. Red because of the library: `cd /root/core-scratch/off/occt59 && bash go.sh back`, then tell the lead. `go.sh`, the kit59 folders and the `.pre0059` libraries stay until the lead says 0.4.126 is published. qa's crash runs of app0059: 26 clean; five more on qa's own app are to come.
 
 ## For 0.4.127
-2. **core-second 1b576ea096** (27 commits on main 78a73135af; not final). Ticks FILLET-IMPELLER-TWICE-AS-SLOW, FILLET-SECOND-BUILD-COSTS, FILLET-STUB-PAST-INNER-FACE, FILLET-TIP-PAST-A-NARROW-FLAT, FILLET-RUNS-ON-ALONG-SEAM and the four draft-pool Shells.
+2. **core-second e08312b82c** (29 commits on main 78a73135af; the candidate, not built yet). Ticks FILLET-IMPELLER-TWICE-AS-SLOW, FILLET-SECOND-BUILD-COSTS, FILLET-STUB-PAST-INNER-FACE, FILLET-TIP-PAST-A-NARROW-FLAT, FILLET-RUNS-ON-ALONG-SEAM and the four draft-pool Shells.
    - Since 122de76334: a face beside a curved wall builds again (the three picks of bushing2-0-joshua and cf-lighten), a concave round hanging over another's cut is refused, sprockets' slower rounds are cured. 24dce2987e is green on the Mac (model 959, model-core 182, clippy 0).
-   - **Now (lead, after 07:25): refusals may take twice main's time or 1 s, by counted work.** Picks where only a cylinder's seam follows get OCCT's first build, then sections, and nothing more (cb9cd0a8d9, 1b576ea096). Lists of slow and named picks run here (off/f23.sh, results off/f23/r*.jsonl, table /tmp/core-f23r.py) and on ymini (core-sec23, then tests core-sec23t). x86 CLI: core-vq24.
-   - Only when those are good: the full replays at 3 and 1 mm once, then one report to the lead with the sha; bool's gate starts on the lead's word.
+   - **Slow refusals cured (feaeb214a4):** 903 picks on a Mac, no result changed. Just over the limit: c2-valve-config face (0.8694,47.6923,6.5003) with propagation, 3 mm, 1.17 to 2.37 s, and the allowed socket face (0,-1.5,2.912) with propagation, 1 mm, 0.51 to 1.13 s. The lead expects to accept both.
+   - **One newly building pick was wrong, cured in e08312b82c:** cli-delete-crash face (60,20.265,11.3648), 1 and 3 mm. The foot round of a round pin 0.1 mm high hung over the rim's round, because only feet between flat faces were checked. Queued: sec24t (CLI and named picks, then sec25t's tests) on ymini, the x86 CLI on vibe2.
+   - When those are good: `bash /root/core-scratch/off/go25.sh` starts the full 3 and 1 mm replays once, then one report to the lead with the sha. bool's gate starts on the lead's word.
+   - Nearly equal bodies at 3 mm (362 picks, x86): compared face by face with main, the largest difference in area is 0.0007 mm². The same at 1 mm is running (off/f23/near1.log), and a ball check of one pick per group (off/ball1.log).
    - The whole 3 mm replay of 01a1ddd88e: 33,410 picks, 31 lost, all allowed by name; 206 newly Ok, each group checked (STATE.md); 133 bodies changed, judged.
    - **For a ruling (1 mm, main's body has a round hanging in the air):** draft-pool-hang-2133 and -b184 face (35.0154,-1.3388,3), clamp-guillem faces (92.5|7.5,-7,8), (-27.5,0,23.0634), cli-suppress-stall face (1,-39.431,-0.569).
    - cli-suppress-segv "Chamfer 4" now builds (accepted by name). Its Part 5 is 52217.9657 mm³ after Chamfer 3, main 52217.9533, by hand 52217.9529: 0.013 mm³ whose cause is inferred, not proven.
@@ -56,11 +58,11 @@
      | ymini2: core-slit, core-slitd | INFENTO-EXTRUDE-51-SLIT-ARC (P1, lead 01-01), branch core-slit on main, in worktree core-cuts: an arc several holes lie on is cut out of the outline as a line already was, and regions that differ only by slivers unite. The sketch crate's tests pass (473). slitx: the three crates' tests, and the new tests against main's code; slitd: every saved document against main |
 
 **After core-second, in this order (lead 01-01):**
-   1. PATTERN-ADD-CHECKS-EVERY-FACE and PATTERN-HANGING-BOSS-COPIES-FILL-DOWN: branch core-patfaces (worktree core-cand) 8df8e18b75, 858d3fab66, on main; building on vibe2 (off/pat.log). Then times on the user's board and the ticks.
-   2. STEP-IMPORT-REFUSED-FOR-A-TINY-FACE and LOFT-UNDER-A-MILLIMETRE-INSIDE-OUT: branch core-step (worktree core-dip), uncommitted; build after that (off/step.log). Need bool's gate.
-   3. LOFT-SPACING-OF-THE-PROFILES: measured against live (off/loft/cases.py); more cases asked of live2.
-   4. INFENTO-EXTRUDE-51-SLIT-ARC: core-slit, waiting for ymini2.
-   5. core-plate 142f816def (FILLET-UNDER-PLATE-ONE-ROUNDED-CORNER, FILLET-CONE-WALL-ROUND, FILLET-LOW-BOSS-FOOT-CORNERS): rebase onto core-second's final head, then tests and picks. FILLET-TOP-BETWEEN-DRAFTED-WALLS is parked on branch core-lug (e01c18ce9d).
+   1. PATTERN-ADD-CHECKS-EVERY-FACE and PATTERN-HANGING-BOSS-COPIES-FILL-DOWN: 860bade5fa, queued to land (the user's pattern 23.6 to 6.0 s, its board 350 to 307 s, nothing changed). Once landed: tell bool, remove worktree core-cand.
+   2. core-step (worktree core-dip), three commits that land one by one: 4fdb44bbd7 STEP-IMPORT-REFUSED-FOR-A-TINY-FACE, 7af9cb8f03 LOFT-UNDER-A-MILLIMETRE-INSIDE-OUT, a424b78ff5 LOFT-SPACING-OF-THE-PROFILES (live's rule found, its seven answers in the test). Not built yet (off/loftrun.log, vibe2). Each needs bool's gate.
+   3. FILLET-FACE-BESIDE-CURVED-WALL: cure open, waits for live2's shape of the top round (REQUESTS.md, 10:32).
+   4. INFENTO-EXTRUDE-51-SLIT-ARC: core-slit, green with the cure and failing without it; the made-up cases' STL is closed. The saved documents' comparison (slitd) waits for ymini2.
+   5. core-plate 94622b03d1, rebased onto core-second e08312b82c, not built (FILLET-UNDER-PLATE-ONE-ROUNDED-CORNER, FILLET-CONE-WALL-ROUND, FILLET-LOW-BOSS-FOOT-CORNERS): tests and picks. FILLET-TOP-BETWEEN-DRAFTED-WALLS is parked on branch core-lug (e01c18ce9d).
 
 ## The rest of the fillet stack, each on the one before
 3. **core-ledge** 084ce0f96a (worktree core-arcc): the lead's three P1s of 12-30, FILLET-LEDGE-CUT-OFF, -RUN-ON-CUT-BY-ANOTHER-FACE, -INTO-AN-EARLIER-ROUNDS-SEAM, -CORNER-BESIDE-THIN-WALL, BOOLEAN-INTERSECT-THREE-PARTS, BOOLEAN-SUBTRACT-OFFSET-DROPPED, five of Infento's failures. Three red tests in run led6, all three changed since and not committed: a crease that runs out at 1 mm (its loft is only approximated: run led7 on ymini2 tries a finer tolerance), a lost edge name, Subtract's offset at 9.9 mm.
