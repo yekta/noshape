@@ -426,7 +426,7 @@ impl DrawingEditor {
         let studio_name = d.external.clone().or_else(|| d.studio.and_then(|s| studios.iter().find(|x| x.0 == s)).map(|s| s.1.clone()));
         // The dialog that inserts one names only "Order".
         let names = if editing { crate::drawing_table_dlg::NAMES } else { 40. };
-        let row = |label: &'static str, body: AnyElement| noshape_ui::table_setting(label, names, [28., 8., 8., 90., 12.], div().flex_1().min_w_0().child(body).into_any_element()).into_any_element();
+        let row = |label: &'static str, body: AnyElement| noshape_ui::table_fact(label, names, [28., 8., 8., 90., 12.], div().flex_1().min_w_0().child(body).into_any_element()).into_any_element();
         let value = || noshape_ui::table_value(13.);
         // A select: label ▾ with a natural-width list (live custom-tables-02).
         type Set = std::rc::Rc<dyn Fn(&mut DrawingEditor, &mut Context<DrawingEditor>)>;
