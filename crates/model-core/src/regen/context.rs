@@ -856,6 +856,19 @@ impl Bodies {
     pub fn position_id(&self, id: &BodyId) -> Option<usize> {
         self.v.iter().position(|b| &b.id == id)
     }
+    /// Open composites made of their members' own shapes again: each body is written by itself, so a context read back
+    /// holds copies, and the next feature would count every composite as changed.
+    pub fn join_open_composites(&mut self) {
+        let counts = |s: &Shape| [ShapeType::Face, ShapeType::Edge, ShapeType::Vertex].map(|k| s.count(k));
+        for i in 0..self.v.len() {
+            let Some(c) = self.v[i].composite.as_ref().filter(|c| !c.closed) else { continue };
+            let members: Option<Vec<Shape>> = c.members.iter().map(|id| self.v.iter().find(|b| &b.id == id).map(|b| b.shape.clone())).collect();
+            let Some(shape) = members.map(|m| Shape::compound(&m)).filter(|s| counts(s) == counts(&self.v[i].shape)) else { continue };
+            if let Some(b) = Arc::get_mut(&mut self.v[i]) {
+                b.shape = shape;
+            }
+        }
+    }
     /// The bodies without noting a read (the regenerator's own bookkeeping, not features).
     pub fn untracked(&self) -> &[Arc<Body>] {
         &self.v

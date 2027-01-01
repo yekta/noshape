@@ -31,7 +31,8 @@ pub fn encode_result(ctx: &Context, states: &[FeatureState]) -> Option<Vec<u8>> 
 
 /// What [`encode_result`] wrote.
 pub fn decode_result(bytes: &[u8]) -> Option<(Context, Vec<FeatureState>)> {
-    let (states, ctx): (Vec<FeatureState>, Context) = unframe(bytes)?;
+    let (states, mut ctx): (Vec<FeatureState>, Context) = unframe(bytes)?;
+    ctx.bodies.join_open_composites();
     Some((ctx, states))
 }
 
@@ -388,7 +389,9 @@ pub fn decode_context(store: std::sync::Arc<dyn super::ResultStore>, bytes: &[u8
     }
     let reader = BlobReader { store, hashes };
     let (value, _) = noshape_kernel::with_shape_codec(Box::new(reader), || crate::deep_names::read_json::<Context>(&json));
-    value.ok()
+    let mut ctx = value.ok()?;
+    ctx.bodies.join_open_composites();
+    Some(ctx)
 }
 
 /// The key what a custom feature's run said is kept under, beside its state or the whole result.

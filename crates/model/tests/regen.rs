@@ -351,6 +351,57 @@ fn a_regeneration_with_part_keyed_maps_is_kept() {
     assert_eq!(states.len(), first.display.features.len());
 }
 
+/// An arrow that can be dragged without end is kept with its limits. (JSON has no infinity: such a feature's state and its
+/// studio's whole result never read back, so a studio with a Ruled or Boundary surface regenerated on every open.)
+#[test]
+fn a_feature_with_endless_arrows_is_kept() {
+    use noshape_model::display::FeatureManipulator as M;
+    use noshape_model::regen::persist;
+    let (ps, units) = studio_with_block();
+    let first = Regenerator::new().regenerate(&ps, &ConfigValues::default(), &units, &RegenOptions::default());
+    let mut states = first.display.features.clone();
+    let (o, x) = (glam::DVec3::ZERO, glam::DVec3::X);
+    let linear = |min, max| M::Linear { base: o, direction: x, offset: 0.01, min, max, secondary: false, tangential: false, primary: None };
+    let angular = |min, max| M::Angular { axis_origin: o, axis_direction: x, rotation_origin: o, angle: 0.5, min, max, secondary: false, primary: None };
+    let (least, most) = (f64::NEG_INFINITY, f64::INFINITY);
+    states[1].manipulators = [linear(least, most), linear(0.0, most), linear(least, 2.0), angular(least, most), angular(-1.0, 1.0)].into_iter().enumerate().map(|(i, m)| (format!("arrow {i}"), m)).collect();
+    let state = persist::decode_feature_state(&persist::encode_feature_state(&states[1], &first.context).unwrap()).expect("a state read back").state;
+    assert_eq!(state.manipulators, states[1].manipulators);
+    let (_, back) = persist::decode_result(&persist::encode_result(&first.context, &states).unwrap()).expect("a result read back");
+    assert_eq!(back[1].manipulators, states[1].manipulators);
+}
+
+/// An open composite read back is still made of its members' own shapes: the next feature doesn't count it as changed.
+#[test]
+fn a_kept_open_composite_still_holds_its_members() {
+    use noshape_model::regen::persist;
+    let (mut ps, units) = studio_with_block();
+    let open = |ps: &PartStudio, opts: &RegenOptions| Regenerator::new().regenerate(ps, &ConfigValues::default(), &units, opts);
+    let part = open(&ps, &RegenOptions::default()).context.bodies.untracked()[0].id.clone();
+    let mut composite = ps.new_feature("compositePart", &units).unwrap();
+    composite.params.set("bodies", ParamValue::Query(vec![Reference::Body(part)]));
+    let id = composite.id;
+    ps.features.push(composite);
+    let mut plane = ps.new_feature("cPlane", &units).unwrap();
+    plane.params.set("entities", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+    ps.features.push(plane);
+    let store = std::sync::Arc::new(MemStore::default());
+    let opts = RegenOptions { store: Some(store.clone()), custom_features: Some(std::sync::Arc::new(NoStudios)), ..Default::default() };
+    let first = open(&ps, &opts);
+    persist::keep_now(store.clone(), &first);
+    let whole = open(&ps, &opts);
+    assert!(whole.from_store);
+    ps.features[3].name = "Other plane".into();
+    let kept = open(&ps, &opts);
+    assert_eq!(kept.evaluated, vec![ps.features[3].id]);
+    for r in [&first, &whole, &kept] {
+        let bodies = r.context.bodies.untracked();
+        let (member, composite) = (bodies.iter().find(|b| b.composite.is_none()).unwrap(), bodies.iter().find(|b| b.id.feature == id).unwrap());
+        assert!(member.shape.faces().iter().all(|f| composite.shape.index_of(f, noshape_kernel::ShapeType::Face).is_some()));
+        assert_eq!(r.context.bodies.modified(), first.context.bodies.modified());
+    }
+}
+
 /// A pattern's instances share one shape, so one mesh serves them all: read back they still do, each exactly where it
 /// was. (Each came back as a shape of its own: a reopened studio of 1000 instances meshed and uploaded 1000 parts.)
 #[test]

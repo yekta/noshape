@@ -47,6 +47,8 @@ fn differs(at: &str, a: &Value, b: &Value) -> Option<String> {
             }
         }
         _ if a == b => None,
+        // (A moved sketch's place is read back as the same one, multiplied out in other steps.)
+        (Value::Number(x), Value::Number(y)) if x.as_f64().zip(y.as_f64()).is_some_and(|(x, y)| (x - y).abs() <= 1e-12 * x.abs().max(1e-3)) => None,
         _ => {
             let short = |v: &Value| v.to_string().chars().take(160).collect::<String>();
             Some(format!("{at}: {} became {}", short(a), short(b)))
@@ -61,7 +63,8 @@ fn shape_differs(a: &Shape, b: &Shape) -> Option<String> {
             return Some(format!("{} of {kind:?} became {}", a.count(kind), b.count(kind)));
         }
     }
-    let boxes = |s: &Shape| s.bounding_box(false).map(|b| [b.min, b.max].map(|p| p.to_array()).concat()).unwrap_or_default();
+    // (A shape remembers its box from before a later feature loosened a face it shares: each is measured anew.)
+    let boxes = |s: &Shape| Shape::compound(std::slice::from_ref(s)).bounding_box(false).map(|b| [b.min, b.max].map(|p| p.to_array()).concat()).unwrap_or_default();
     let measures = |s: &Shape| [vec![s.area().unwrap_or(-1.0), s.volume().unwrap_or(-1.0)], boxes(s)].concat();
     let (x, y) = (measures(a), measures(b));
     let same = x.len() == y.len() && x.iter().zip(&y).all(|(p, q)| (p - q).abs() <= 1e-9 * p.abs().max(1e-3));
@@ -70,7 +73,7 @@ fn shape_differs(a: &Shape, b: &Shape) -> Option<String> {
 
 /// The first lines two shapes' BREP texts differ in.
 fn text_differs(a: &Shape, b: &Shape) -> String {
-    let text = |s: &Shape| s.to_brep_bytes().map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
+    let text = |s: &Shape| s.to_brep_bytes().map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default().replace("-0 ", "0 ");
     let (x, y) = (text(a), text(b));
     let lines: Vec<_> = x.lines().zip(y.lines()).enumerate().filter(|(_, (v, w))| v != w).map(|(i, (v, w))| format!("line {i}: {v} became {w}")).collect();
     format!("{} lines of {} differ: {}", lines.len(), x.lines().count(), lines.iter().take(3).cloned().collect::<Vec<_>>().join("; "))
@@ -158,11 +161,18 @@ fn compare(path: &Path, scratch: &Path) -> Compared {
         match kept.from_store {
             true => c.results(&at, &fresh, &kept),
             false => {
+                if fresh.result_key.is_some_and(|k| all.get(k).is_some()) {
+                    c.problems.push(format!("{at}: the whole result was kept and not used"));
+                }
                 let why = if !ps.contexts.is_empty() { "edited in an assembly's context" } else if fresh.result_key.is_none() { "a feature ran out of time" } else { "NOT FOUND" };
                 c.not_kept.push(format!("{at}: {} of {} features kept, not the whole: {why}", fresh.fresh.len(), fresh.keys.len()));
             }
         }
         for (i, (key, ctx, state)) in fresh.fresh.iter().enumerate() {
+            let kept = all.get(persist::feature_key(*key)).map(|b| persist::decode_feature_state(&b).map(|l| format!("{:?}", l.state)));
+            if kept.is_some_and(|k| k != Some(format!("{state:?}"))) {
+                c.problems.push(format!("{at}: feature {}'s state ({:?}) doesn't read back as it was", i + 1, state.id));
+            }
             match all.get(persist::context_key(*key)).and_then(|b| persist::decode_context(all.clone(), &b)) {
                 Some(kept) => c.contexts(&format!("{at}: after feature {} ({:?})", i + 1, state.id), ctx, &kept),
                 None => c.not_kept.push(format!("{at}: feature {} of {}", i + 1, fresh.keys.len())),

@@ -602,6 +602,22 @@ pub struct FeatureState {
     pub manipulators: Vec<(String, FeatureManipulator)>,
 }
 
+/// A limit as written, or `open` where there is none (JSON writes an infinite one as null).
+fn limit<'de, D: serde::Deserializer<'de>>(d: D, open: f64) -> Result<f64, D::Error> {
+    if !d.is_human_readable() {
+        return f64::deserialize(d);
+    }
+    Ok(Option::<f64>::deserialize(d)?.unwrap_or(open))
+}
+
+fn or_least<'de, D: serde::Deserializer<'de>>(d: D) -> Result<f64, D::Error> {
+    limit(d, f64::NEG_INFINITY)
+}
+
+fn or_most<'de, D: serde::Deserializer<'de>>(d: D) -> Result<f64, D::Error> {
+    limit(d, f64::INFINITY)
+}
+
 /// A manipulator of FeatureScript's `addManipulators` (std manipulator.fs),
 /// lengths in metres, angles in radians.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -612,7 +628,9 @@ pub enum FeatureManipulator {
         base: DVec3,
         direction: DVec3,
         offset: f64,
+        #[serde(deserialize_with = "or_least")]
         min: f64,
+        #[serde(deserialize_with = "or_most")]
         max: f64,
         secondary: bool,
         #[serde(default)]
@@ -620,7 +638,18 @@ pub enum FeatureManipulator {
         primary: Option<String>,
     },
     /// `angularManipulator`: turned about the axis from `rotation_origin`.
-    Angular { axis_origin: DVec3, axis_direction: DVec3, rotation_origin: DVec3, angle: f64, min: f64, max: f64, secondary: bool, primary: Option<String> },
+    Angular {
+        axis_origin: DVec3,
+        axis_direction: DVec3,
+        rotation_origin: DVec3,
+        angle: f64,
+        #[serde(deserialize_with = "or_least")]
+        min: f64,
+        #[serde(deserialize_with = "or_most")]
+        max: f64,
+        secondary: bool,
+        primary: Option<String>,
+    },
     /// `flipManipulator`: an arrow along `direction` (flipped: the other
     /// way, or `other_direction`), a click flips it.
     Flip { base: DVec3, direction: DVec3, flipped: bool, other_direction: Option<DVec3>, secondary: bool },
