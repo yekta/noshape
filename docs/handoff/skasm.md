@@ -4,7 +4,7 @@
 
 **On main:** the fold P1 (b4f47ced59; qa 30 of 30 groups, twice, none folded) and the offset stack (86005ab27f, 11 commits); their tickets are ticked.
 **Queued for 0.4.127:** ASM-TANGENT-HALF-ROUND, standing pins: 7610f827, in a batch since 07:30. Not played in the app: qa plays the tangent recordings in its next build. Half round pins and the end faces of Revolve and Sweep stay open.
-SKETCH-SLOT-END-TIED-TO-OWN-CORNER is on main (bbbf640953): tick after qa's counts (0 and 0 so far).
+SKETCH-SLOT-END-TIED-TO-OWN-CORNER is on main (bbbf640953) and ticked (qa: 0 of 70 drags).
 
 **In checks:**
 4. P1 DOC-MOVE-TABS-BREAK-REFERENCES: worktree skasm-tabmove, not committed; tabm2.txt (ymini): its test with and without the cure, the rest is green. DOC-MOVE-TAB-ALONE-LOSES-REFERENCES: worktree skasm-tabref on top of it, first compile and tests in tabr.txt (ymini), before spm.txt; what the moved tab itself refers to waits for live2's recordings.
