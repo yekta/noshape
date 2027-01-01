@@ -7276,6 +7276,10 @@ fn a_pinned_reference_inserted_again_has_a_row_of_its_own(cx: &mut TestAppContex
     assert_eq!(rows(cx), [(true, before + 1, Some(false))], "one reference again");
     cx.update(|cx| editor.update(cx, |e, cx| e.doc.update(cx, |d, cx| d.undo(cx))));
     assert_eq!(rows(cx), [pinned, plain], "the pinned one, back, is on top");
+    // A drawing opened anew has the one inserted last on top, whatever was pinned (live hm0101-drw-reopenswap).
+    let noted = cx.update(|cx| editor.update(cx, |e, _| std::mem::take(&mut e.refs_changed)));
+    assert_eq!(rows(cx), [plain, pinned], "opened anew");
+    cx.update(|cx| editor.update(cx, |e, _| e.refs_changed = noted));
     let lower = row(cx, 1);
     cx.update(|cx| editor.update(cx, |e, cx| e.lock_reference(&lower, true, cx)));
     assert_eq!(rows(cx), [(true, before + 1, Some(true))], "both pinned");
