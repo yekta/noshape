@@ -4613,7 +4613,7 @@ impl FeatureDialog {
                             || "button:Create selection".to_string(),
                         ))
                     })
-                    .children(flips)
+                    .children(flips.into_iter().map(|f| if noshape_ui::floating() { noshape_ui::beside_picks(div().flex_none()).child(f).into_any_element() } else { f }))
                     .into_any_element()
             }
             ParamKind::Array { item, item_label } => {
