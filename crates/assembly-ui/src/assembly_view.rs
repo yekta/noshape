@@ -6774,7 +6774,7 @@ impl AssemblyView {
                     .text_size(noshape_ui::text_step(13.))
                     .font_weight(noshape_ui::medium())
                     .map(noshape_ui::own_header)
-                    .child(noshape_ui::form_title(div()).truncate().child(title.to_string()))
+                    .child(noshape_ui::cut_title(div()).child(title.to_string()))
                     // Live (dom dialog-animate): an 11 px #333 × at opacity .5; the icon
                     // itself carries .58, so .86 here.
                     .child(Button::new(id).debug_selector(move || id.into()).ghost().child(crate::ui::glyph("close", 21., noshape_ui::role::text_primary())).map(|b| crate::ui_script::mark(b, || "button:close".into())).opacity(noshape_ui::whole(0.86)).p_0().rounded(noshape_ui::corner(0.)).map(|b| noshape_ui::header_end(noshape_ui::icon_square(b, 28., 28.))).on_click(close)),
@@ -7366,7 +7366,7 @@ impl AssemblyView {
         // Inserted / Undo footer.
         if self.picking_replacement() {
             return noshape_ui::form_header()
-                        .child(noshape_ui::form_title(div()).truncate().child("Select replacement component"))
+                        .child(noshape_ui::cut_title(div()).child("Select replacement component"))
                         .child(
                             div()
                                 .id("rep-picker-close")
@@ -7386,7 +7386,7 @@ impl AssemblyView {
         let inserted = self.inserted_count(cx);
         // Header: title, green check (dim until something is inserted), red X.
                 noshape_ui::form_header()
-                    .child(noshape_ui::form_title(div()).truncate().child("Insert parts and assemblies"))
+                    .child(noshape_ui::cut_title(div()).child("Insert parts and assemblies"))
                     .child(
                         div()
                             .id("insert-ok")

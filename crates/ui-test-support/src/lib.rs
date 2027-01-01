@@ -233,6 +233,23 @@ pub fn assert_named_above(cx: &mut gpui::VisualTestContext, field: &'static str,
     assert!((room - gap).abs() < 0.1, "{field}'s name ends {room} px over it, not {gap}");
 }
 
+/// A dialog's title (the words its code has) is shown whole in every one of `languages`, in two lines at most. `say` sets
+/// the language and draws.
+pub fn assert_title_whole(cx: &mut gpui::VisualTestContext, title: &str, languages: &[(&'static str, &'static str)], mut say: impl FnMut(&mut gpui::VisualTestContext, &'static str)) {
+    use gpui::{PaintedItem, px};
+    for (code, language) in languages {
+        say(cx, code);
+        let (items, cut) = cx.update(|window, _| (window.painted_in_order(), window.cut_texts()));
+        let place = items.iter().find_map(|item| match item {
+            PaintedItem::Text { text, bounds, seen } if text == title => Some((*bounds, *seen)),
+            _ => None,
+        });
+        let (area, seen) = place.unwrap_or_else(|| panic!("{title} in {language}: not drawn"));
+        assert!(cut.iter().all(|(text, _)| text != title), "{title} in {language} is cut short");
+        assert!(area.size.height <= px(40.) && area.bottom() <= seen.bottom() + px(0.5) && area.top() >= seen.top() - px(0.5), "{title} in {language} stands {area:?} in {seen:?}");
+    }
+}
+
 /// A side panel of the new look and the table in it that is wider than it, by their debug selectors.
 pub struct WideTable {
     pub panel: &'static str,
