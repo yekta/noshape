@@ -162,7 +162,6 @@ impl DrawingEditor {
             let saved = cx
                 .background_spawn(async move {
                     let key = key(&doc, tab, si)?;
-                    // (Already in both places; one shown from the cache directory alone gets its document row now.)
                     if cache::contains(&shelf, &key) {
                         return Some(key);
                     }

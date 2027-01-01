@@ -4,6 +4,17 @@ T2 failures and QA findings, by area and priority (docs/PRIORITIES.md). The area
 fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now deterministic and fast
 (docs/TESTS.md).
 
+## psui 01-01: a document that grows, and its reopening (user)
+
+- [x] (lands with this fix) P1 **DOC-GROWS-BY-OPENING (psui)** (side: ours; the user, 01-01) Opening an 8 MB document with 414 parts made it 82 MB: the display kept for an instant reopening was written into the .noshape.
+  Now it lies in the cache folder only (1 GB cap, as before), and the next save of a document takes old ones out and gives the room back: at once as it closes (up to 64 MB of content, about 0.3 s), else once it has been idle
+  a moment; an edit stops that and goes first. Save as and Duplicate leave them behind too. The thumbnail stays. Price: on another machine, or after the cache was emptied, the first opening shows nothing until the regeneration
+  ends. Tests: four in crates/store (a_save_takes_old_displays_out_and_gives_the_room_back and three more), two in app-core's display_cache.
+- [ ] P1 **DOC-GROWS-PER-EDIT (psui)** (side: ours; the user, 01-01) Every commit stores each changed tab whole: with a Part Studio of 17.8 MB of JSON (1.3 MB packed) ten renames make 8 MB into 21 MB. The difference between two such
+  states packs to 2 KB. Plan with the lead (the format of older states).
+- [ ] P1 **REOPEN-REGENERATES-AFTER-A-CLOSE (psui)** (side: ours; the user, 01-01) The regeneration is kept for the next opening only once all of it has ended: closed before that (minutes, with 383 features), the next opening starts at
+  the first feature again. Estimate for the lead first (size, load time).
+
 ## design 12-31: what still blocks the New look as the default (the list with its proofs: docs/handoff/design.md 0b)
 - [x] (design 12-31, 4a95698ff7) P2 **NEW-DEFAULT-APPEARANCE-STORES-THEME (design)** (side: ours, New only; read from the source) Edit appearance: changing only the transparency stores the
   theme's part colour in the document, so the file depends on the look (part_studio/appearance.rs, `ConfiguredCell`). Done: a test that it stores the same in New, light and dark, as in Classic.

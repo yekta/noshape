@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::manifest::{self, Manifest, NameChange};
 use crate::schema;
+use crate::tidy::Tidying;
 use crate::{BlobHash, BranchId, MicroversionId, Result, StoreError, VersionId, Volume};
 
 /// Name of the branch created with every document.
@@ -290,8 +291,10 @@ pub struct Document {
 
 /// Keeps a writable document's file complete on its own: once its write-ahead log has stopped changing for
 /// [`IDLE_CHECKPOINT`], a thread of its own copies the log into the file and empties it (`wal_checkpoint(TRUNCATE)`,
-/// over its own connection, never waiting on a reader), so the `.noshape` alone can be copied or sent at any time.
+/// over its own connection, never waiting on a reader), so the `.noshape` alone can be copied or sent at any time. What
+/// older builds left in it goes first ([`crate::tidy`]).
 struct IdleCheckpoint {
+    tidying: Tidying,
     stop: Option<std::sync::mpsc::Sender<()>>,
     thread: Option<std::thread::JoinHandle<()>>,
 }
@@ -302,6 +305,8 @@ pub const IDLE_CHECKPOINT: std::time::Duration = std::time::Duration::from_milli
 impl IdleCheckpoint {
     fn start(path: &Path) -> Option<Self> {
         let (stop, rx) = std::sync::mpsc::channel::<()>();
+        let tidying = Tidying::default();
+        let tidy = tidying.clone();
         let path = path.to_path_buf();
         let wal = side_files(&path)[0].clone();
         let thread = std::thread::Builder::new()
@@ -319,6 +324,9 @@ impl IdleCheckpoint {
                     match seen {
                         Some((s, since)) if s == now => {
                             if since.elapsed() >= IDLE_CHECKPOINT {
+                                if let Err(e) = tidy.run(&path) {
+                                    log::debug!("{}: not tidied: {e}", path.display());
+                                }
                                 if let Err(e) = checkpoint_truncate(&path) {
                                     log::debug!("{}: idle checkpoint: {e}", path.display());
                                 }
@@ -331,7 +339,7 @@ impl IdleCheckpoint {
                 }
             })
             .ok()?;
-        Some(Self { stop: Some(stop), thread: Some(thread) })
+        Some(Self { tidying, stop: Some(stop), thread: Some(thread) })
     }
 }
 
@@ -379,6 +387,10 @@ impl Drop for IdleCheckpoint {
         // Its connection is closed before the document's own, so the document's close removes the log.
         drop(self.stop.take());
         if let Some(t) = self.thread.take() {
+            while !t.is_finished() {
+                self.tidying.stop();
+                std::thread::sleep(std::time::Duration::from_millis(1));
+            }
             let _ = t.join();
         }
     }
@@ -855,9 +867,17 @@ impl Document {
     /// for that), so an empty log is then read once more over a writable connection, whose close removes both unless
     /// another connection still has the file open (an empty log has nothing to replay).
     fn close_connection(&mut self) {
-        if self.db.take().is_none() || !self.read_only {
+        let Some(db) = self.db.take() else { return };
+        if !self.read_only {
+            let conn = db.lock();
+            if conn.total_changes() > 0
+                && let Err(e) = crate::tidy::tidy_closing(&conn)
+            {
+                log::debug!("{}: not tidied: {e}", self.path.display());
+            }
             return;
         }
+        drop(db);
         let [wal, _] = side_files(&self.path);
         if !wal.metadata().is_ok_and(|m| m.len() == 0) {
             return;
@@ -906,6 +926,9 @@ impl Document {
         }
         self.conn()?
             .execute("VACUUM INTO ?1", [dest.to_string_lossy()])?;
+        if let Err(e) = Tidying::default().run(dest) {
+            log::debug!("{}: not tidied: {e}", dest.display());
+        }
         Ok(())
     }
 
@@ -917,12 +940,15 @@ impl Document {
         Ok(())
     }
 
+    /// Before every write: refused on a read-only handle; the file's clean-up makes way.
     fn writable(&self) -> Result<()> {
         if self.read_only {
-            Err(StoreError::ReadOnly)
-        } else {
-            Ok(())
+            return Err(StoreError::ReadOnly);
         }
+        if let Some(c) = &self._idle_checkpoint {
+            c.tidying.stop();
+        }
+        Ok(())
     }
 
     // -----------------------------------------------------------------------
