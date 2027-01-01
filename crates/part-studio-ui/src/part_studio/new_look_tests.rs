@@ -761,8 +761,8 @@ fn add_custom_features_stands_off_the_windows_edge(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-fn add_custom_tables_has_a_line_round_it_over_the_tables(cx: &mut TestAppContext) {
-    if !in_theme("add_custom_tables_has_a_line_round_it_over_the_tables") {
+fn add_custom_tables_has_a_line_round_it_like_default_tolerances(cx: &mut TestAppContext) {
+    if !in_theme("add_custom_tables_has_a_line_round_it_like_default_tolerances") {
         return;
     }
     let (window, view, _, _) = block_part(cx, "new-look-custom-tables-line");
@@ -776,6 +776,19 @@ fn add_custom_tables_has_a_line_round_it_over_the_tables(cx: &mut TestAppContext
     let mut vcx = VisualTestContext::from_window(window, cx);
     let panel = vcx.debug_bounds("cta-panel").expect("the panel");
     assert_eq!(vcx.debug_bounds("form-outline"), Some(panel), "a line parts it from the tables of its colour");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.ui.ct.add = None;
+            let tab = v.edit_shop_tolerances(cx);
+            v.open_tolerance_editor(tab, w, cx);
+            cx.notify();
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let editor = vcx.debug_bounds("dtol-editor").expect("the default tolerances");
+    assert_eq!(vcx.debug_bounds("form-outline"), Some(editor), "it stands over a wide panel too");
 }
 
 /// The dialogs with tabs or long names in every language: a tab keeps its room beside a longer word, a field its line.
