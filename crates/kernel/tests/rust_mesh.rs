@@ -384,6 +384,23 @@ fn a_lofts_bspline_sides_mesh_here_within_brepmeshs_area() {
     assert_normals(&s, &rust, &occt);
 }
 
+/// A patch whose middle runs back over itself (as a loft's side does where its rounded corners pass each other): the normal
+/// turns over there in no length, which no step however short follows. It took 442,036 triangles.
+#[test]
+fn a_bspline_face_folded_back_over_itself_meshes_with_few_triangles() {
+    let patch = |middle: [f64; 4]| {
+        let flat = [0.0, 10.0 / 3.0, 20.0 / 3.0, 10.0];
+        let poles = (0..4).flat_map(|i| [(flat[i], 0.0), (middle[i], 6.0), (flat[i], 0.0)].into_iter().enumerate().map(|(j, (x, z))| DVec3::new(x, 5.0 * j as f64, z) * MM)).collect();
+        let (u_knots, v_knots) = ([[0.0; 4], [1.0; 4]].concat(), [[0.0; 3], [1.0; 3]].concat());
+        let data = BSplineSurfaceData { poles, nu: 4, nv: 3, weights: None, u_knots, v_knots, u_degree: 3, v_degree: 2, u_periodic: false, v_periodic: false };
+        let t = mesh(&make_bspline_surface(&data, &[], false).unwrap(), true);
+        assert_eq!(t.rust_faces, 1, "meshed here");
+        t.indices.len() / 3
+    };
+    let folded = patch([0.0, 25.0, -15.0, 10.0]);
+    assert!(folded <= 100_000, "{folded} triangles");
+}
+
 #[test]
 fn a_bspline_tube_with_a_seam_meshes_here_within_brepmeshs_area() {
     // A wavy tube, periodic round u (a Displacement map wrapped round a cylinder): one face with a seam, its two

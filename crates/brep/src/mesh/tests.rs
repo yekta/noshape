@@ -529,3 +529,57 @@ fn a_cone_ending_at_its_apex_is_meshed_without_rows_crowding_the_apex() {
         }
     }
 }
+
+/// A B-spline patch, its rows by u cubic through `rows` (x and z), a parabola along y; meshed with its four sides as edges.
+fn rows_patch(rows: [[(f64, f64); 4]; 3], defl: Deflection) -> FaceMesh {
+    use crate::nurbs::{NurbsCurve, NurbsSurface};
+    let pole = |i: usize, j: usize| DVec3::new(rows[j][i].0, 0.5 * j as f64, rows[j][i].1) * 0.01;
+    let (cubic, parabola) = (vec![0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0], vec![0.0, 0.0, 0.0, 1.0, 1.0, 1.0]);
+    let surface = NurbsSurface { udegree: 3, vdegree: 2, uknots: cubic.clone(), vknots: parabola.clone(), nu: 4, nv: 3, poles: (0..4).flat_map(|i| (0..3).map(move |j| pole(i, j))).collect(), weights: Vec::new() };
+    let side = |poles: Vec<DVec3>| NurbsCurve { degree: poles.len() - 1, knots: if poles.len() == 4 { cubic.clone() } else { parabola.clone() }, poles, weights: Vec::new(), spans: Default::default() };
+    let curves = [side((0..4).map(|i| pole(i, 0)).collect()), side((0..3).map(|j| pole(3, j)).collect()), side((0..4).map(|i| pole(i, 2)).collect()), side((0..3).map(|j| pole(0, j)).collect())];
+    let v = [pole(0, 0), pole(3, 0), pole(3, 2), pole(0, 2)];
+    let e: Vec<MeshEdge> = [[0, 1], [1, 2], [3, 2], [0, 3]].iter().enumerate().map(|(k, &v)| MeshEdge { curve: Some(Curve::Nurbs { index: k as u32, t0: 0.0, t1: 1.0 }), v, t0: 0.0, t1: 1.0 }).collect();
+    let uses = [(0, false), (1, false), (2, true), (3, true)].map(|(edge, reversed)| Use { edge, reversed });
+    let face = MeshFace { surface: MeshSurface::Nurbs { index: 0 }, loops: vec![uses.to_vec()] };
+    let mut out = mesh_body_with(&v, &e, std::slice::from_ref(&face), defl, MeshNurbs { curves: &curves, surfaces: &[surface], face_pcurves: &[] });
+    out.faces[0].take().expect("meshed here")
+}
+
+/// The display's deflections: the body's size, 72 segments a turn.
+const SHOWN: Deflection = Deflection { linear: 0.02, angular: 2.0 * std::f64::consts::TAU / 72.0 };
+
+/// A surface that runs back over itself in the middle (a loft whose rounded corners pass each other between its sections): the
+/// normal turns over at the fold in no length, which no step however short follows. It took 442,182 triangles.
+#[test]
+fn a_surface_folded_back_over_itself_takes_no_more_triangles_than_its_bending_asks() {
+    let arch = |x: [f64; 4], h: f64| [(x[0], h), (x[1], h), (x[2], h), (x[3], h)];
+    let flat = [0.0, 1.0 / 3.0, 2.0 / 3.0, 1.0];
+    let fine = Deflection { angular: 0.25 * SHOWN.angular, ..SHOWN };
+    let folded = rows_patch([arch(flat, 0.0), arch([0.0, 2.5, -1.5, 1.0], 0.6), arch(flat, 0.0)], fine);
+    assert!(folded.triangles.len() <= 100_000, "{} triangles", folded.triangles.len());
+}
+
+/// The triangles over a fold are narrow: a wide one from one side of it to the other stood out of the surface as a tooth.
+#[test]
+fn the_triangles_over_a_fold_are_narrow() {
+    let at = |x: [f64; 4], h: f64| [(x[0], h), (x[1], h), (x[2], h), (x[3], h)];
+    let flat = [0.0, 1.0 / 3.0, 2.0 / 3.0, 1.0];
+    let m = rows_patch([at(flat, 0.0), at([0.0, 2.5, -1.5, 1.0], 0.6), at(flat, 0.0)], SHOWN);
+    let width = |t: &[u32; 3]| {
+        let p = t.map(|k| m.points[k as usize]);
+        (p[1] - p[0]).cross(p[2] - p[0]).length() / (0..3).map(|k| p[k].distance(p[(k + 1) % 3])).fold(0.0, f64::max)
+    };
+    let over: Vec<f64> = m.triangles.iter().filter(|t| (0..3).any(|k| m.normals[t[k] as usize].dot(m.normals[t[(k + 1) % 3] as usize]) < 0.0)).map(width).collect();
+    let widest = over.iter().copied().fold(0.0, f64::max);
+    assert!(!over.is_empty() && widest < 5e-5, "{} triangles over the fold, the widest {widest:.1e} on a 1e-2 patch, {} in all", over.len(), m.triangles.len());
+}
+
+/// A thin lip (up, a tight bend and back) is no fold: its bend is still rounded by the display's angle.
+#[test]
+fn a_tight_bend_is_still_followed() {
+    let lip = [(0.0, 0.0), (1.0, 0.0), (1.0, 0.05), (0.2, 0.05)];
+    let m = rows_patch([lip, lip, lip], SHOWN);
+    let upright = m.normals.iter().filter(|n| n.x.abs() > 0.9).count();
+    assert!(upright >= 2, "{upright} nodes on the bend, {} triangles", m.triangles.len());
+}

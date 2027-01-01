@@ -27,6 +27,18 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   states packs to 2 KB. Plan with the lead (the format of older states).
 - [ ] P1 **REOPEN-REGENERATES-AFTER-A-CLOSE (psui)** (side: ours; the user, 01-01) The regeneration is kept for the next opening only once all of it has ended: closed before that (minutes, with 383 features), the next opening starts at
   the first feature again. Estimate for the lead first (size, load time).
+## look 01-01: a small loft whose side folds back over itself
+- [x] (look 01-01) P1 **MESH-FOLDED-LOFT (look)** (side: ours, the view only; the user's ESP32 thread, 01-01, /root/noshape-bug-reports-2027-01-01/7-display-size/loft-corners.noshape) A solder joint of 0.6 x 1 mm was drawn
+  with 460,000 triangles. Cause: the loft's three rounded rectangles have almost no short side left at the last two (36 and 12 um at 45 % corners), so its smooth side runs 13 um back over itself. The normal turns over there
+  in no length at all; the display mesher read that as a bend that gets tighter and tighter, and split without coming any closer to the surface. Now a normal that still turns more than a quarter turn after twenty halvings is
+  a fold: only what it turns beside that counts, and the cells the fold crosses are cut small (1/2300 of the face), so that no wide triangle stands across it as a tooth. The trigger is the fold, not this loft's shape or size.
+  Triangles in the view at Fine, 0.4.124 against now: the chip joint (16 um short side) 263,690, now 6,840; the rgb joint 463,188, now 11,570 (the export's finest mesh of it: 45,862). At Very fine 486,056, now 48,992, and 622,252,
+  now 82,154. Time at Fine on a busy vibe2, in turns: 3.3 s, now 0.04 s, and 2.5 s, now 0.04 s. The same joints at 35 % corners, where nothing folds, keep their 5,614 and 8,050 triangles and their time. No holes: every edge has
+  its two triangles. Accuracy: the finest export's points lie at most 2.1 um from the limited meshes, as near as on the unfolded joints (2.2 and 5.1 um). At the fold's line itself no triangles can meet the display tolerance's angle
+  (the surface has two normals there); the dark line stays, it is the fold, its edges as smooth as before.
+  Tests: brep mesh::tests::a_surface_folded_back_over_itself_takes_no_more_triangles_than_its_bending_asks (442,182 triangles without the cure, at most 100,000 with it) and the_triangles_over_a_fold_are_narrow; kernel
+  rust_mesh::a_bspline_face_folded_back_over_itself_meshes_with_few_triangles (442,036, now 43,008); a_tight_bend_is_still_followed keeps real thin lips round. Live (behaviours.md, "opLoft through three rounded rectangles") refuses
+  both sizes at 45 %, so there is no surface of its own to compare; at 35 % neither folds. Exports were fine before.
 
 ## design 12-31: what still blocks the New look as the default (the list with its proofs: docs/handoff/design.md 0b)
 - [x] (design 12-31, 4a95698ff7) P2 **NEW-DEFAULT-APPEARANCE-STORES-THEME (design)** (side: ours, New only; read from the source) Edit appearance: changing only the transparency stores the

@@ -16,7 +16,7 @@ pub mod cdt;
 use crate::nurbs::{NurbsCurve, NurbsSurface};
 use crate::{Curve, Use};
 use glam::{DVec2, DVec3};
-use std::f64::consts::{FRAC_PI_2, TAU};
+use std::f64::consts::{FRAC_PI_2, PI, TAU};
 
 /// A face's surface (the kernel reads it from OCCT's geometry).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -1318,6 +1318,32 @@ fn uv_from_curves(face: &MeshFace, edge_nodes: &[Vec<Vec<u32>>], nodes: &[Option
     Some(uv)
 }
 
+/// Whether the surface's normal turns over between two points all at once (the surface folds back there), not round a bend:
+/// halved twenty times, one half still holds more than a quarter turn.
+fn folds_back(s: &impl GridSurface, mut a: DVec2, mut b: DVec2) -> bool {
+    let normal = |q: DVec2| {
+        let [_, du, dv] = s.d1(q.x, q.y);
+        let n = du.cross(dv);
+        if n.length() > 1e-6 * du.length() * dv.length() { n.normalize() } else { DVec3::ZERO }
+    };
+    let (mut na, mut nb) = (normal(a), normal(b));
+    for _ in 0..20 {
+        let m = (a + b) * 0.5;
+        let nm = normal(m);
+        if nm == DVec3::ZERO {
+            return true;
+        }
+        if na.dot(nm) < 0.0 {
+            (b, nb) = (m, nm);
+        } else if nm.dot(nb) < 0.0 {
+            (a, na) = (m, nm);
+        } else {
+            return false;
+        }
+    }
+    true
+}
+
 fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, nodes: &[Option<EdgeNodes>], defl: Deflection, pcurves: Option<FaceCurves>) -> Result<FaceMesh, &'static str> {
     let mut seen = std::collections::HashSet::new();
     if !s.closed() && !face.loops.iter().flatten().all(|u| seen.insert(u.edge)) {
@@ -1659,13 +1685,23 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
     // How far the normal turns across each raster cell, each way (a twist turns it too, where the second derivatives
     // along the rows don't see it): the steps that turn it by the angular deflection.
     // (Each raster side's turn once: two cells share it.)
-    let angle = |a: DVec3, b: DVec3| if a == DVec3::ZERO || b == DVec3::ZERO { 0.0 } else { a.angle_between(b) };
-    let along_u: Vec<f64> = (0..=nv).flat_map(|j| (0..nu).map(move |i| (j, i))).map(|(j, i)| angle(normal[j * (nu + 1) + i], normal[j * (nu + 1) + i + 1])).collect();
-    let along_v: Vec<f64> = (0..nv).flat_map(|j| (0..=nu).map(move |i| (j, i))).map(|(j, i)| angle(normal[j * (nu + 1) + i], normal[(j + 1) * (nu + 1) + i])).collect();
+    // (Where the surface folds back over itself the normal turns over in no length at all, and steps however short still
+    // see half a turn: only what it turns beside that counts. A loft's corners pulled past each other: 463k triangles on
+    // a 1 mm joint.)
+    let angle = |(i, j): (usize, usize), (k, l): (usize, usize)| {
+        let (a, b) = (normal[j * (nu + 1) + i], normal[l * (nu + 1) + k]);
+        if a == DVec3::ZERO || b == DVec3::ZERO {
+            return (0.0, false);
+        }
+        let turn = a.angle_between(b);
+        if turn > FRAC_PI_2 && folds_back(s, DVec2::new(us[i], vs[j]), DVec2::new(us[k], vs[l])) { (PI - turn, true) } else { (turn, false) }
+    };
+    let along_u: Vec<(f64, bool)> = (0..=nv).flat_map(|j| (0..nu).map(move |i| (j, i))).map(|(j, i)| angle((i, j), (i + 1, j))).collect();
+    let along_v: Vec<(f64, bool)> = (0..nv).flat_map(|j| (0..=nu).map(move |i| (j, i))).map(|(j, i)| angle((i, j), (i, j + 1))).collect();
     let turned: Vec<(f64, f64)> = (0..nu * nv)
         .map(|c| {
             let (i, j) = (c % nu, c / nu);
-            let (tu, tv) = (along_u[j * nu + i].max(along_u[(j + 1) * nu + i]), along_v[j * (nu + 1) + i].max(along_v[j * (nu + 1) + i + 1]));
+            let (tu, tv) = (along_u[j * nu + i].0.max(along_u[(j + 1) * nu + i].0), along_v[j * (nu + 1) + i].0.max(along_v[j * (nu + 1) + i + 1].0));
             let step = |size: f64, turn: f64| if turn > 0.0 { size * defl.angular / turn } else { f64::MAX };
             (step(cw, tu), step(ch, tv))
         })
@@ -1756,6 +1792,47 @@ fn mesh_grid_why(edges: &[MeshEdge], face: &MeshFace, s: &impl GridSurface, node
                 queue.push_back([at(c[0], c[1], cu, i), at(c[0], c[1], cu, i + 1), at(c[2], c[3], cv, j), at(c[2], c[3], cv, j + 1)]);
             }
         }
+    }
+    // Along a fold, small cells: a longer triangle from one side of it to the other stands out as a tooth.
+    let folded = |c: usize| {
+        let (i, j) = (c % nu, c / nu);
+        along_u[j * nu + i].1 || along_u[(j + 1) * nu + i].1 || along_v[j * (nu + 1) + i].1 || along_v[j * (nu + 1) + i + 1].1
+    };
+    let folded: Vec<bool> = (0..nu * nv).map(folded).collect();
+    if folded.contains(&true) {
+        // Which ways a fold crosses a cell (one larger than the raster's, that it might).
+        let crossed = |c: &[f64; 4]| {
+            if !raster(c[2], c[3], lo.y, hi.y, nv).any(|j| raster(c[0], c[1], lo.x, hi.x, nu).any(|i| folded[j * nu + i])) {
+                return (false, false);
+            }
+            let long = ((c[1] - c[0]) * su > cw * 1.0001, (c[3] - c[2]) * sv > ch * 1.0001);
+            if long.0 || long.1 {
+                return long;
+            }
+            let n = [(c[0], c[2]), (c[1], c[2]), (c[1], c[3]), (c[0], c[3])].map(|(u, v)| {
+                let [_, du, dv] = s.d1(u, v);
+                du.cross(dv)
+            });
+            (n[0].dot(n[1]) < 0.0 || n[2].dot(n[3]) < 0.0, n[1].dot(n[2]) < 0.0 || n[3].dot(n[0]) < 0.0)
+        };
+        // (1/2300 of the face's larger side at the display's angle.)
+        let least = 0.005 * defl.angular * w.max(h);
+        let mut fine = Vec::with_capacity(leaves.len());
+        while let Some(c) = leaves.pop() {
+            let over = crossed(&c);
+            let (cu, cv) = (over.0 && (c[1] - c[0]) * su > least, over.1 && (c[3] - c[2]) * sv > least);
+            if !(cu || cv) || leaves.len() + fine.len() > MAX_CELLS {
+                fine.push(c);
+                continue;
+            }
+            let (mu, mv) = (0.5 * (c[0] + c[1]), 0.5 * (c[2] + c[3]));
+            for (a, b) in if cu { vec![(c[0], mu), (mu, c[1])] } else { vec![(c[0], c[1])] } {
+                for (d, e) in if cv { vec![(c[2], mv), (mv, c[3])] } else { vec![(c[2], c[3])] } {
+                    leaves.push([a, b, d, e]);
+                }
+            }
+        }
+        leaves = fine;
     }
     // The cells' corners inside the box, each with its least cell's smaller side (on that plane). One corner reached by two
     // cells' cuts differs in its last digits: snapped to a grid four times the triangulation's (2^22 across), so it
