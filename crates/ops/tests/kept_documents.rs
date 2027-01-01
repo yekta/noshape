@@ -91,6 +91,8 @@ struct Compared {
     problems: Vec<String>,
     /// What an edit there and back in one session changes just so.
     as_an_edit: Vec<String>,
+    /// Compares to the last digit: what was only kept and read.
+    exactly: bool,
 }
 
 impl Compared {
@@ -98,6 +100,9 @@ impl Compared {
         self.contexts += 1;
         let ((a, x), (b, y)) = (written(fresh), written(kept));
         self.problems.extend(differs(&format!("{at}: context"), &a, &b));
+        if self.exactly && a != b {
+            self.problems.push(format!("{at}: context: last digits"));
+        }
         if x.len() != y.len() {
             self.problems.push(format!("{at}: {} shapes became {}", x.len(), y.len()));
         }
@@ -110,7 +115,8 @@ impl Compared {
     fn shapes(&mut self, at: &str, fresh: &Shape, kept: &Shape) {
         // (Copies share what is measured, not where they stand.)
         let apart = fresh.location().iter().zip(kept.location()).map(|(p, q)| (p - q).abs()).fold(0.0, f64::max);
-        if apart > 1e-12 || fresh.orientation() != kept.orientation() {
+        let near = if self.exactly { 0.0 } else { 1e-12 };
+        if apart > near || fresh.orientation() != kept.orientation() {
             self.problems.push(format!("{at}: stands {apart:e} away, {:?} became {:?}", fresh.orientation(), kept.orientation()));
         }
         if !self.shapes.insert((fresh.partner_hash(), kept.partner_hash())) {
@@ -118,7 +124,11 @@ impl Compared {
         }
         let (x, y) = match [fresh, kept].map(Shape::shape_type) {
             [ShapeType::Compound, ShapeType::Compound] => (fresh.children(), kept.children()),
-            _ => return self.problems.extend(shape_differs(fresh, kept).map(|d| format!("{at}: {d}"))),
+            _ => {
+                let text = |s: &Shape| s.unlocated().and_then(|s| s.to_brep_bytes()).unwrap_or_default();
+                let digits = (self.exactly && text(fresh) != text(kept)).then(|| format!("digits: {}", text_differs(fresh, kept)));
+                return self.problems.extend(shape_differs(fresh, kept).or(digits).map(|d| format!("{at}: {d}")));
+            }
         };
         if x.len() != y.len() {
             self.problems.push(format!("{at}: {} members became {}", x.len(), y.len()));
@@ -144,8 +154,7 @@ impl Compared {
     }
 }
 
-fn compare(path: &Path, scratch: &Path) -> Compared {
-    let mut c = Compared::default();
+fn open_copy(path: &Path, scratch: &Path) -> Result<Session, String> {
     let copy = scratch.join("document.noshape");
     for end in ["", "-wal", "-shm"] {
         let with = |p: &Path| PathBuf::from(format!("{}{end}", p.display()));
@@ -154,9 +163,14 @@ fn compare(path: &Path, scratch: &Path) -> Compared {
             std::fs::write(with(&copy), std::fs::read(with(path)).unwrap()).unwrap();
         }
     }
-    let session = match Session::open(&copy) {
+    Session::open(&copy).map_err(|e| format!("{e:?}"))
+}
+
+fn compare(path: &Path, scratch: &Path) -> Compared {
+    let mut c = Compared::default();
+    let session = match open_copy(path, scratch) {
         Ok(s) => s,
-        Err(e) => return Compared { unreadable: Some(format!("{e:?}")), ..c },
+        Err(e) => return Compared { unreadable: Some(e), ..c },
     };
     let open = OpenDoc::new(session);
     let units = open.doc().settings.units;
@@ -175,6 +189,7 @@ fn compare(path: &Path, scratch: &Path) -> Compared {
         let fresh = run(&all);
         persist::keep_now(all.clone(), &fresh);
 
+        c.exactly = true;
         let kept = run(&all);
         match kept.from_store {
             true => c.results(&at, &fresh, &kept),
@@ -196,6 +211,7 @@ fn compare(path: &Path, scratch: &Path) -> Compared {
                 None => c.not_kept.push(format!("{at}: feature {} of {}", i + 1, fresh.keys.len())),
             }
         }
+        c.exactly = false;
         // Gone on from the stored first half, its last context and every second one before it missing.
         if fresh.fresh.len() > 1 {
             let half = store("half");
@@ -237,10 +253,78 @@ fn compare(path: &Path, scratch: &Path) -> Compared {
     c
 }
 
-/// NOSHAPE_KEPT_DOCS: a folder of documents (or one); NOSHAPE_KEPT_PART=i/n: every n-th of them from the i-th on.
+/// Each studio opened ten times in a row, a feature further down renamed in each (it and all after it are made again, from
+/// what the opening before kept), against a regeneration of where that ends.
+fn ten_openings(path: &Path, scratch: &Path) -> Compared {
+    let mut c = Compared::default();
+    let session = match open_copy(path, scratch) {
+        Ok(s) => s,
+        Err(e) => return Compared { unreadable: Some(e), ..c },
+    };
+    let open = OpenDoc::new(session);
+    let units = open.doc().settings.units;
+    for tab in open.doc().ordered_tabs() {
+        let TabContent::PartStudio(ps) = &tab.content else { continue };
+        if ps.features.is_empty() {
+            continue;
+        }
+        c.studios += 1;
+        let config = open.current_config(tab.id).unwrap();
+        let dir = scratch.join("results");
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Arc::new(persist::DirStore::new(dir, "a", 8 << 30)) as Arc<dyn ResultStore>;
+        let run = |session: &mut Regenerator, ps: &_, store: Option<&Arc<dyn ResultStore>>| {
+            let opts = RegenOptions { store: store.cloned(), ..open.regen_options(tab.id) };
+            let r = session.regenerate(ps, &config, &units, &opts);
+            if let Some(store) = store {
+                persist::keep_now(store.clone(), &r);
+            }
+            r
+        };
+        let mut edited = vec![ps.clone()];
+        for i in 0..10 {
+            let mut next = edited[i].clone();
+            let at = i * next.features.len() / 10;
+            next.features[at].name += " again";
+            edited.push(next);
+        }
+        run(&mut Regenerator::new(), ps, Some(&store));
+        for two in edited.windows(2) {
+            let mut session = Regenerator::new();
+            two.iter().for_each(|ps| drop(run(&mut session, ps, Some(&store))));
+        }
+        let kept = run(&mut Regenerator::new(), &edited[10], Some(&store));
+        if !kept.from_store {
+            c.not_kept.push(tab.name.clone());
+        }
+        c.results(&format!("{}: after ten openings", tab.name), &run(&mut Regenerator::new(), &edited[10], None), &kept);
+        if !c.problems.is_empty() {
+            let (mut session, mut edit) = (Regenerator::new(), Compared::default());
+            let last = edited.iter().map(|ps| run(&mut session, ps, None)).last().unwrap();
+            edit.results(&format!("{}: after ten openings, against ten edits in one session", tab.name), &last, &kept);
+            if edit.problems.is_empty() {
+                c.as_an_edit.append(&mut c.problems);
+            }
+            c.problems.extend(edit.problems);
+        }
+    }
+    c
+}
+
 #[test]
 #[ignore = "T2: saved documents from outside the repo (other people's work)"]
 fn kept_results_are_what_a_regeneration_makes() {
+    over_the_documents("one", compare);
+}
+
+#[test]
+#[ignore = "T2: saved documents from outside the repo (other people's work)"]
+fn ten_openings_in_a_row_end_where_a_regeneration_does() {
+    over_the_documents("ten", ten_openings);
+}
+
+/// NOSHAPE_KEPT_DOCS: a folder of documents (or one); NOSHAPE_KEPT_PART=i/n: every n-th of them from the i-th on.
+fn over_the_documents(name: &str, compare: fn(&Path, &Path) -> Compared) {
     let Some(docs) = std::env::var_os("NOSHAPE_KEPT_DOCS").map(PathBuf::from) else {
         eprintln!("skipped: no NOSHAPE_KEPT_DOCS");
         return;
@@ -252,7 +336,7 @@ fn kept_results_are_what_a_regeneration_makes() {
     paths.sort();
     let part = std::env::var("NOSHAPE_KEPT_PART").unwrap_or_else(|_| "0/1".into());
     let (i, n) = part.split_once('/').map(|(i, n)| (i.parse().unwrap(), n.parse().unwrap())).unwrap();
-    let scratch = std::env::temp_dir().join(format!("noshape-kept-documents-{}", std::process::id()));
+    let scratch = std::env::temp_dir().join(format!("noshape-kept-documents-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&scratch).unwrap();
     let (mut documents, mut problems, mut unreadable) = (0, Vec::new(), Vec::new());
     for path in paths.iter().skip(i).step_by(n) {

@@ -30,6 +30,8 @@
 #include <Geom_TrimmedCurve.hxx>
 #include <Geom_OffsetCurve.hxx>
 #include <Geom_OffsetSurface.hxx>
+#include <Geom_Conic.hxx>
+#include <Geom_SurfaceOfRevolution.hxx>
 #include <ShapeCustom.hxx>
 #include <GeomConvert_ApproxCurve.hxx>
 #include <optional>
@@ -39,6 +41,8 @@
 #include <Geom2d_BSplineCurve.hxx>
 #include <Geom2d_Line.hxx>
 #include <Geom2d_TrimmedCurve.hxx>
+#include <Geom2d_Conic.hxx>
+#include <Geom2d_OffsetCurve.hxx>
 #include <Precision.hxx>
 #include <ShapeFix_Edge.hxx>
 #include <ShapeFix_Solid.hxx>
@@ -46,12 +50,20 @@
 #include <algorithm>
 #include <numeric>
 #include <array>
+#include <cstring>
 #include <iterator>
+#include <type_traits>
+#include <unordered_set>
 #include <regex>
 
 #include <BRepTools.hxx>
 #include <BRep_Builder.hxx>
+#include <BRep_CurveRepresentation.hxx>
+#include <BRep_TEdge.hxx>
+#include <BRep_TFace.hxx>
 #include <BinTools.hxx>
+#include <TopLoc_Datum3D.hxx>
+#include <TopoDS_Iterator.hxx>
 #include <IFSelect_ReturnStatus.hxx>
 #include <Message.hxx>
 #include <Message_Messenger.hxx>
@@ -963,16 +975,17 @@ std::string kept_marks(const TopoDS_Shape& s)
   return marks.append(KEPT_MARKS);
 }
 
-void read_kept_marks(const TopoDS_Shape& s, std::string_view bytes)
+// (The bytes before them.)
+std::string_view read_kept_marks(const TopoDS_Shape& s, std::string_view bytes)
 {
   if (bytes.size() < KEPT_MARKS.size() || bytes.substr(bytes.size() - KEPT_MARKS.size()) != KEPT_MARKS)
-    return;
+    return bytes;
   bytes.remove_suffix(KEPT_MARKS.size());
   ShapeIMap edges;
   TopExp::MapShapes(s, TopAbs_EDGE, edges);
   const auto n = static_cast<size_t>(edges.Extent());
   if (bytes.size() < n)
-    return;
+    return bytes;
   const std::string_view marks = bytes.substr(bytes.size() - n);
   for (size_t i = 0; i < n; ++i)
   {
@@ -981,6 +994,307 @@ void read_kept_marks(const TopoDS_Shape& s, std::string_view bytes)
     if (marks[i] & 2)
       mark_kept_ends(edges(static_cast<int>(i) + 1));
   }
+  return bytes.substr(0, bytes.size() - n);
+}
+
+constexpr std::string_view EXACT_NUMBERS = "NSEXACT1";
+
+// gp_Trsf as it lies in memory: its form and its matrix have no setters of their own.
+struct TrsfParts
+{
+  double                scale;
+  int                   form;
+  int                   unused;
+  std::array<double, 9> matrix;
+  std::array<double, 3> shift;
+};
+static_assert(sizeof(TrsfParts) == sizeof(gp_Trsf) && std::is_trivially_copyable_v<gp_Trsf>);
+
+// What BinTools computes anew as it reads: every direction (made one long again), a system's other axes from two of
+// them, and a location's transformation. The last digits come out otherwise, and what is built on them drifts. Goes
+// over those numbers in the same order for a shape and for what was read of it: writing notes the ones reading would
+// change, reading puts those back.
+class ExactNumbers
+{
+public:
+  ExactNumbers() = default;
+  explicit ExactNumbers(std::string_view noted)
+      : reading(true),
+        in(noted)
+  {
+  }
+
+  void shape(const TopoDS_Shape& s)
+  {
+    location(s.Location());
+    if (!shapes.insert(s.TShape().get()).second)
+      return;
+    if (s.ShapeType() == TopAbs_FACE)
+      face(*static_cast<const BRep_TFace*>(s.TShape().get()));
+    else if (s.ShapeType() == TopAbs_EDGE)
+      edge(*static_cast<const BRep_TEdge*>(s.TShape().get()));
+    for (TopoDS_Iterator it(s, false, false); it.More(); it.Next())
+      shape(it.Value());
+  }
+
+  // The notes, with how many numbers were gone over and how long they are; none when reading changes nothing.
+  std::string notes() const
+  {
+    if (out.empty())
+      return {};
+    std::string all = out;
+    append(all, count);
+    append(all, static_cast<uint64_t>(all.size()));
+    return all.append(EXACT_NUMBERS);
+  }
+
+  uint64_t gone_over() const { return count; }
+  bool     all_used() const { return in.empty(); }
+
+private:
+  bool                            reading = false;
+  std::string_view                in;
+  std::string                     out;
+  uint64_t                        count = 0;
+  std::unordered_set<const void*> shapes, geometry, datums;
+
+  template <class T>
+  static void append(std::string& to, const T& value)
+  {
+    static_assert(std::is_trivially_copyable_v<T>);
+    to.append(reinterpret_cast<const char*>(&value), sizeof(T));
+  }
+
+  // One value: `as_read` gives what reading makes of it, `put` takes the exact one.
+  template <class T, class AsRead, class Put>
+  void value(const T& v, AsRead as_read, Put put)
+  {
+    const uint64_t at = count++;
+    if (!reading)
+    {
+      const T read = as_read();
+      if (std::memcmp(&v, &read, sizeof(T)) == 0)
+        return;
+      append(out, at);
+      append(out, v);
+      return;
+    }
+    if (in.size() < sizeof(at) + sizeof(T) || std::memcmp(in.data(), &at, sizeof(at)) != 0)
+      return;
+    T exact = v;
+    std::memcpy(static_cast<void*>(&exact), in.data() + sizeof(at), sizeof(T));
+    in.remove_prefix(sizeof(at) + sizeof(T));
+    put(exact);
+  }
+
+  static gp_Dir read_again(const gp_Dir& d)
+  {
+    gp_Dir r(gp_Dir::D::X);
+    r.SetCoord(d.X(), d.Y(), d.Z());
+    return r;
+  }
+
+  static gp_Dir2d read_again(const gp_Dir2d& d)
+  {
+    gp_Dir2d r(gp_Dir2d::D::X);
+    r.SetCoord(d.X(), d.Y());
+    return r;
+  }
+
+  static gp_Ax3 read_again(const gp_Ax3& a)
+  {
+    const gp_Dir z = read_again(a.Direction()), x = read_again(a.XDirection()), y = read_again(a.YDirection());
+    gp_Ax3       r(a.Location(), z, x);
+    if (y.DotCross(z, x) < 0)
+      r.YReverse();
+    return r;
+  }
+
+  static gp_Ax2 read_again(const gp_Ax2& a)
+  {
+    return gp_Ax2(a.Location(), read_again(a.Direction()), read_again(a.XDirection()));
+  }
+
+  static gp_Ax22d read_again(const gp_Ax22d& a)
+  {
+    return gp_Ax22d(a.Location(), read_again(a.XDirection()), read_again(a.YDirection()));
+  }
+
+  static TrsfParts parts(const gp_Trsf& t)
+  {
+    TrsfParts p;
+    std::memcpy(&p, &t, sizeof(p));
+    p.unused = 0;
+    return p;
+  }
+
+  static gp_Trsf read_again(const gp_Trsf& t)
+  {
+    gp_Trsf r;
+    r.SetValues(t.Value(1, 1), t.Value(1, 2), t.Value(1, 3), t.Value(1, 4), t.Value(2, 1), t.Value(2, 2), t.Value(2, 3),
+                t.Value(2, 4), t.Value(3, 1), t.Value(3, 2), t.Value(3, 3), t.Value(3, 4));
+    return r;
+  }
+
+  template <class T, class Put>
+  void axes(const T& v, Put put)
+  {
+    value(v, [&] { return read_again(v); }, put);
+  }
+
+  void location(const TopLoc_Location& l)
+  {
+    if (l.IsIdentity())
+      return;
+    location(l.NextLocation());
+    const occ::handle<TopLoc_Datum3D>& datum = l.FirstDatum();
+    if (datums.insert(datum.get()).second)
+      value(
+        parts(datum->Trsf()),
+        [&] { return parts(read_again(datum->Trsf())); },
+        [&](const TrsfParts& exact) { set(datum->Trsf(), exact); });
+    if (!reading)
+      return;
+    // A location keeps the product of its chain from here on.
+    gp_Trsf product = datum->Trsf().Powered(l.FirstPower());
+    if (!l.NextLocation().IsIdentity())
+      product.PreMultiply(l.NextLocation().Transformation());
+    set(l.Transformation(), parts(product));
+  }
+
+  // (Of what was just read, which nothing else holds yet.)
+  static void set(const gp_Trsf& t, const TrsfParts& exact)
+  {
+    std::memcpy(static_cast<void*>(const_cast<gp_Trsf*>(&t)), &exact, sizeof(exact));
+  }
+
+  void face(const BRep_TFace& f)
+  {
+    location(f.Location());
+    top(f.Surface());
+  }
+
+  void edge(const BRep_TEdge& e)
+  {
+    for (NCollection_List<occ::handle<BRep_CurveRepresentation>>::Iterator it(e.Curves()); it.More(); it.Next())
+    {
+      const occ::handle<BRep_CurveRepresentation>& c = it.Value();
+      if (c->IsCurve3D())
+      {
+        if (c->Curve3D().IsNull())
+          continue;
+        location(c->Location());
+        top(c->Curve3D());
+      }
+      else if (c->IsCurveOnSurface())
+      {
+        location(c->Location());
+        top(c->Surface());
+        top(c->PCurve());
+        if (c->IsCurveOnClosedSurface())
+          top(c->PCurve2());
+      }
+      else if (c->IsRegularity())
+      {
+        location(c->Location());
+        location(c->Location2());
+        top(c->Surface());
+        top(c->Surface2());
+      }
+    }
+  }
+
+  // (A basis is never looked up here: the shape may use one by itself too, and reading makes two of it.)
+  template <class T>
+  void top(const occ::handle<T>& g)
+  {
+    if (!g.IsNull() && geometry.insert(g.get()).second)
+      numbers(g);
+  }
+
+  void numbers(const occ::handle<Geom_Surface>& s)
+  {
+    if (const auto elementary = occ::down_cast<Geom_ElementarySurface>(s); !elementary.IsNull())
+      axes(elementary->Position(), [&](const gp_Ax3& a) { elementary->SetPosition(a); });
+    else if (const auto trimmed = occ::down_cast<Geom_RectangularTrimmedSurface>(s); !trimmed.IsNull())
+      numbers(trimmed->BasisSurface());
+    else if (const auto offset = occ::down_cast<Geom_OffsetSurface>(s); !offset.IsNull())
+      numbers(offset->BasisSurface());
+    else if (const auto extrusion = occ::down_cast<Geom_SurfaceOfLinearExtrusion>(s); !extrusion.IsNull())
+      swept(extrusion);
+    else if (const auto revolution = occ::down_cast<Geom_SurfaceOfRevolution>(s); !revolution.IsNull())
+      swept(revolution);
+  }
+
+  template <class T>
+  void swept(const occ::handle<T>& s)
+  {
+    numbers(s->BasisCurve());
+    axes(s->Direction(), [&](const gp_Dir& d) { s->SetDirection(d); });
+  }
+
+  void numbers(const occ::handle<Geom_Curve>& c)
+  {
+    if (const auto line = occ::down_cast<Geom_Line>(c); !line.IsNull())
+      axes(line->Position().Direction(), [&](const gp_Dir& d) { line->SetDirection(d); });
+    else if (const auto conic = occ::down_cast<Geom_Conic>(c); !conic.IsNull())
+      axes(conic->Position(), [&](const gp_Ax2& a) { conic->SetPosition(a); });
+    else if (const auto trimmed = occ::down_cast<Geom_TrimmedCurve>(c); !trimmed.IsNull())
+      numbers(trimmed->BasisCurve());
+    else if (const auto offset = occ::down_cast<Geom_OffsetCurve>(c); !offset.IsNull())
+    {
+      numbers(offset->BasisCurve());
+      axes(offset->Direction(), [&](const gp_Dir& d) { offset->SetDirection(d); });
+    }
+  }
+
+  void numbers(const occ::handle<Geom2d_Curve>& c)
+  {
+    if (const auto line = occ::down_cast<Geom2d_Line>(c); !line.IsNull())
+      axes(line->Direction(), [&](const gp_Dir2d& d) { line->SetDirection(d); });
+    else if (const auto conic = occ::down_cast<Geom2d_Conic>(c); !conic.IsNull())
+      axes(conic->Position(), [&](const gp_Ax22d& a) { conic->SetAxis(a); });
+    else if (const auto trimmed = occ::down_cast<Geom2d_TrimmedCurve>(c); !trimmed.IsNull())
+      numbers(trimmed->BasisCurve());
+    else if (const auto offset = occ::down_cast<Geom2d_OffsetCurve>(c); !offset.IsNull())
+      numbers(offset->BasisCurve());
+  }
+};
+
+std::string exact_numbers(const TopoDS_Shape& s)
+{
+  ExactNumbers numbers;
+  numbers.shape(s);
+  return numbers.notes();
+}
+
+// Takes the last `T` off `bytes`.
+template <class T>
+std::optional<T> last(std::string_view& bytes)
+{
+  if (bytes.size() < sizeof(T))
+    return std::nullopt;
+  T value;
+  std::memcpy(&value, bytes.data() + bytes.size() - sizeof(T), sizeof(T));
+  bytes.remove_suffix(sizeof(T));
+  return value;
+}
+
+// `bytes`: all but the kept marks.
+void read_exact_numbers(const TopoDS_Shape& s, std::string_view bytes)
+{
+  if (bytes.size() < EXACT_NUMBERS.size() || bytes.substr(bytes.size() - EXACT_NUMBERS.size()) != EXACT_NUMBERS)
+    return;
+  bytes.remove_suffix(EXACT_NUMBERS.size());
+  const auto size = last<uint64_t>(bytes);
+  if (!size || bytes.size() < *size)
+    fail_io("the shape's exact numbers are cut off");
+  bytes             = bytes.substr(bytes.size() - *size);
+  const auto  count = last<uint64_t>(bytes);
+  ExactNumbers numbers(bytes);
+  numbers.shape(s);
+  if (!count || numbers.gone_over() != *count || !numbers.all_used())
+    fail_io("the shape's exact numbers belong to another shape");
 }
 } // namespace
 
@@ -992,6 +1306,7 @@ rust::Vec<uint8_t> bin_to_bytes(const OcShape& s, bool with_triangles)
     const LockedSection locked_section_219;
     std::lock_guard<std::shared_mutex> lock(mesh_mutex());
     BinTools::Write(s.shape, os, with_triangles, false, BinTools_FormatVersion_CURRENT);
+    os << exact_numbers(s.shape);
   }
   const std::string  str = os.str() + kept_marks(s.shape);
   rust::Vec<uint8_t> v;
@@ -1009,7 +1324,7 @@ std::unique_ptr<OcShape> bin_from_bytes(rust::Slice<const uint8_t> bytes)
   BinTools::Read(s, is);
   if (s.IsNull())
     fail_io("could not parse binary BREP data");
-  read_kept_marks(s, str);
+  read_exact_numbers(s, read_kept_marks(s, str));
   return wrap(s);
 }
 

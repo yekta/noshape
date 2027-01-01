@@ -448,6 +448,69 @@ fn brep_and_bin_round_trip() {
     assert!(Shape::from_brep_bytes(b"garbage").is_err());
 }
 
+/// Binary bytes give back every number as it was: OCCT's reader makes each direction one long again, works an axis system
+/// out anew and straightens a place's matrix, each a last digit off, and what is built on them drifts.
+#[test]
+fn a_shape_read_from_its_bytes_has_its_very_numbers() {
+    let axis = |x: f64, y: f64, z: f64| DVec3::new(x, y, z).normalize();
+    let frames: Vec<Plane> = (1..40)
+        .map(|i| {
+            let (t, n) = (f64::from(i), axis(f64::from(i % 7) - 3.1, 0.3 + f64::from(i % 5), 0.7 + f64::from(i % 3)));
+            Plane::new(DVec3::new(t / 7.0, 1.0 / t, -t / 3.0), n, n.cross(axis(t, 1.3, -0.4)).normalize())
+        })
+        .collect();
+    let arch = [
+        Segment2d::EllipseArc { center: DVec2::new(3.0, 0.0), major_radius: 1.1, minor_radius: 0.7, rotation: 0.3, start_angle: 0.1, end_angle: 2.9 },
+    ];
+    let mut shapes = Vec::new();
+    for f in &frames {
+        let solids = [
+            make_box(f, 1.1, 2.3, 3.7).unwrap(),
+            make_cylinder(f, 0.7, 1.9, 2.0).unwrap(),
+            make_cone(f, 1.3, 0.4, 2.1, 2.0).unwrap(),
+            make_torus(f, 3.1, 0.7, 2.0).unwrap(),
+            make_sphere(f, 1.7, 2.0).unwrap(),
+        ];
+        // (An ellipse swept is a face of its own kind, over the curve it came from.)
+        let wire = make_wire_2d(f, &arch).unwrap();
+        let sheets = [extrude(&wire, f.normal * 1.7).unwrap().shape, revolve(&wire, f.origin, f.normal.cross(f.x_dir), 1.1).unwrap().shape];
+        let turned = |s: &Shape, by: &Plane, copy: bool| transform(s, &Transform::frame_to_frame(&Plane::xy(), by), copy).unwrap().shape;
+        for s in solids.iter().chain(&sheets) {
+            let once = turned(s, f, false);
+            let mirrored = transform(s, &Transform::Mirror(*f), false).unwrap().shape;
+            shapes.extend([turned(&once, &frames[3], false), turned(s, &frames[5], true), mirrored, once]);
+        }
+        let moved = turned(&solids[0], f, false);
+        shapes.push(Shape::compound(&[solids[0].clone(), moved.clone(), turned(&moved, f, false)]));
+        shapes.extend(solids.into_iter().chain(sheets));
+    }
+    let text = |s: &Shape| String::from_utf8(s.to_brep_bytes().unwrap()).unwrap();
+    for (i, s) in shapes.iter().enumerate() {
+        let bytes = s.to_bin_bytes(false).unwrap();
+        let read = Shape::from_bin_bytes(&bytes).unwrap();
+        let (was, is) = (text(s), text(&read));
+        let changed = was.lines().zip(is.lines()).find(|(a, b)| a != b);
+        assert!(was == is, "shape {i}: {changed:?}");
+        assert_eq!(s.location(), read.location(), "shape {i}");
+        assert!(bytes == read.to_bin_bytes(false).unwrap(), "shape {i}: other bytes the second time");
+    }
+}
+
+/// Results are written in the background while the same shapes are meshed, which puts polygons on their edges: each
+/// time the same bytes.
+#[test]
+fn a_shape_is_written_as_it_is_meshed() {
+    let solids: Vec<Shape> = (0..40).map(|i| make_cylinder(&Plane::new(DVec3::X * f64::from(i), DVec3::Z, DVec3::X), 0.4, 1.0, 2.0).unwrap()).collect();
+    let all = Shape::compound(&solids);
+    let bytes = all.to_bin_bytes(false).unwrap();
+    std::thread::scope(|threads| {
+        let meshing = threads.spawn(|| (0..60).for_each(|i| drop(tessellate_closed(&all, 0.01 + f64::from(i) * 1e-4, 0.3).unwrap())));
+        while !meshing.is_finished() {
+            assert!(bytes == all.to_bin_bytes(false).unwrap());
+        }
+    });
+}
+
 /// A STEP part whose cylinder comes as two bands with their seams half a turn apart, each ended by a round (a torus,
 /// not a plane: c2-gamma-imported's PEM FH4 studs, live one face): read as one cylinder face, each round keeping its own
 /// seam's vertex on the circle it meets.
