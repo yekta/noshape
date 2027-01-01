@@ -7199,6 +7199,12 @@ impl PartStudioView {
         }
     }
 
+    /// The dialog in which the accepted feature `id` is open.
+    fn dialog_of_row(&self, id: FeatureId, cx: &App) -> Option<Entity<FeatureDialog>> {
+        let open = self.edit.as_ref().filter(|e| !e.is_new && self.sketch.is_none())?;
+        (open.dialog.read(cx).feature.id == id).then(|| open.dialog.clone())
+    }
+
     /// The Escape that closes a right-click menu closes the open feature's dialog with it (live hm0101-hidenew s109,
     /// hm1231-hideopen-show s158; 2d3c16c1fe in the view); an open sketch stays (hm1231-hideopen-menus s81).
     pub(super) fn escape_closes_dialog(menu: crate::os_menu::OsMenu, view: &Entity<Self>) -> crate::os_menu::OsMenu {
@@ -8604,6 +8610,11 @@ impl PartStudioView {
             })
             .flatten();
         row.os_context_menu_ctrl_click_offset(crate::os_menu::MENU_AT_ROW, move |menu, window, cx| {
+            // The open feature's own row has no menu; the press takes the keyboard from its fields (live hm0101-rowesc s83).
+            if let Some(dialog) = view.read(cx).dialog_of_row(id, cx) {
+                dialog.update(cx, |d, cx| d.apply_typed(window, cx));
+                return menu;
+            }
             let menu = Self::escape_closes_dialog(menu, &view);
             view.update(cx, |this, cx| {
                 // A right press on a row takes the keyboard out of a panel's field (live feature-menu-configure-suppression:

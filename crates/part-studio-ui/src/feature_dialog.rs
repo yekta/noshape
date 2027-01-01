@@ -2350,7 +2350,7 @@ impl FeatureDialog {
     }
 
     /// Applies the focused field's typed text and takes the keyboard from it (live: a click on ✓ then).
-    fn apply_typed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn apply_typed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let focused = self.inputs.iter().find(|(_, st)| st.read(cx).focus_handle(cx).is_focused(window)).map(|(p, st)| (p.clone(), st.clone()));
         if let Some((path, st)) = focused {
             self.commit_number(&path, &st, window, cx);

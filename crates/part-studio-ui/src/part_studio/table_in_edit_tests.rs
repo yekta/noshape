@@ -1262,6 +1262,25 @@ fn escape_in_a_rows_menu_closes_the_features_dialog_too(cx: &mut TestAppContext)
     assert_eq!(cx.update(|cx| (crate::os_menu::open_menu(cx).is_some(), view.read(cx).sketch.is_some())), (false, true), "(menu, sketch)");
 }
 
+/// Live hm0101-rowesc s83-s87: a right-click on the open feature's own row opens no menu and changes nothing but the
+/// keyboard, which leaves the fields; Escape then closes the dialog.
+#[gpui::test]
+fn the_open_features_own_row_has_no_menu(cx: &mut TestAppContext) {
+    let (window, view) = extrude_open(cx, "own-row-menu");
+    let focus = |cx: &mut TestAppContext| cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["focus"]["kind"].clone()).unwrap();
+    assert_eq!(focus(cx), "field", "a field of the dialog has the keyboard");
+    let before = field_texts(cx, &view, "Extrude 1", "depth");
+    press_row(cx, window, "Extrude 1", MouseButton::Right);
+    settle(cx, window, &view);
+    assert_eq!(cx.update(|cx| (crate::os_menu::open_menu(cx).is_some(), view.read(cx).edit.is_some())), (false, true), "(menu, dialog)");
+    assert_eq!((focus(cx), field_texts(cx, &view, "Extrude 1", "depth")), ("none".into(), before), "the keyboard, the Depth");
+    keys(cx, window, &["escape"]);
+    settle(cx, window, &view);
+    assert!(cx.update(|cx| view.read(cx).edit.is_none()), "Escape closes the dialog");
+    press_row(cx, window, "Extrude 1", MouseButton::Right);
+    assert!(cx.update(|cx| crate::os_menu::open_menu(cx).is_some()), "with no dialog the row has its menu");
+}
+
 /// Live (behaviours "Right-click inside an open Extrude dialog"): the Escape that closes a field's menu cancels the
 /// dialog too; the press that closes it leaves the dialog open.
 #[gpui::test]
