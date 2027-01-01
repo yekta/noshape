@@ -1201,7 +1201,7 @@ pub fn tree_row(id: impl Into<ElementId>, selected: bool) -> Stateful<Div> {
         .gap(noshape_ui::tree_gap(3.))
         .text_size(px(ROW_TEXT))
         .text_color(row_ink(selected))
-        .when(selected, |d| d.bg(noshape_ui::role::state_selected()))
+        .when(selected, |d| noshape_ui::chosen_row(d, noshape_ui::role::state_selected()))
         .when(!selected, |d| d.hover(|d| d.bg(noshape_ui::role::row_hover())))
 }
 

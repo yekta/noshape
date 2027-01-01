@@ -1644,6 +1644,8 @@ tokens! {
         hover: Color,
         pressed: Color,
         selected: Color,
+        /// A selected one under the pointer.
+        selected_hover: Color,
         /// Belongs to the selected item: the sketch of a selected extrude.
         related: Color,
         /// The shade inside a button that is pressed in.

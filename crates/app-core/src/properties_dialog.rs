@@ -1539,7 +1539,7 @@ fn parts_list(m: &Multi, dirty: bool, form: impl IntoElement, h: Pixels, cx: &mu
             .pr(noshape_ui::spaced(8.))
             .when(!noshape_ui::floating(), |d| noshape_ui::line_below(d, noshape_ui::role::border_divider()))
             .cursor_pointer()
-            .when(on, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
+            .when(on, |d| noshape_ui::chosen_row(d, noshape_ui::role::accent_outline()))
             .when(!on, |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft()))))
             .child(div().w(noshape_ui::length::picture_width()).h(noshape_ui::length::picture_height()).flex_none().flex().items_center().justify_center().child(picture))
             .child(

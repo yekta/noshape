@@ -5,7 +5,7 @@ use gpui_kit::{relative, AnyElement, Div, ElementId, InteractiveElement as _, Pa
 /// A line of a list or tree, `depth` levels in. The caller adds the icon, the name and what stands at the end.
 pub fn row(id: impl Into<ElementId>, depth: usize, state: State) -> Stateful<Div> {
     let t = t();
-    let hover = paint(t.row.hover);
+    let hover = paint(if state == State::On { t.state.selected_hover } else { t.row.hover });
     let fill = match state {
         State::Hover => Some(t.row.hover),
         State::Pressed => Some(t.state.pressed),
@@ -26,7 +26,7 @@ pub fn row(id: impl Into<ElementId>, depth: usize, state: State) -> Stateful<Div
             _ => t.text.primary,
         }))
         .when_some(fill, |d, fill| d.bg(paint(fill)))
-        .when(state == State::Idle, |d| d.hover(move |d| d.bg(hover)))
+        .when(matches!(state, State::Idle | State::On), |d| d.hover(move |d| d.bg(hover)))
 }
 
 /// The columns of a list with icons and arrows. A row's icon or arrow stands in the first, its name starts at the second;

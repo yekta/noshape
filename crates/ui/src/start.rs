@@ -20,8 +20,14 @@ pub fn start_cell_fill(on: bool) -> Color {
     if on { s.table.on.over(s.page) } else { s.page }
 }
 
-pub fn start_cell_hover() -> Color {
-    s().table.hover.over(s().page)
+/// The same under the pointer: in Classic a chosen row stays as it is.
+pub fn start_cell_hover(on: bool) -> Color {
+    let s = s();
+    match (on, crate::floating()) {
+        (true, true) => t().state.selected_hover.over(s.page),
+        (true, false) => start_cell_fill(true),
+        (false, _) => s.table.hover.over(s.page),
+    }
 }
 
 pub fn start_side<E: Styled>(side: E) -> E {
@@ -110,14 +116,14 @@ pub fn start_search_go(button: Stateful<Div>) -> Stateful<Div> {
 /// A line of the page's tables.
 pub fn start_row(row: Stateful<Div>, on: bool) -> Stateful<Div> {
     let r = &s().table;
-    let hover = paint(start_cell_hover());
+    let hover = paint(start_cell_hover(on));
     row.cursor_pointer()
         .text_size(px(r.text))
         .text_color(paint(t().text.primary))
         .border_b(px(t().size.border))
         .border_color(paint(r.line))
         .when(on, |d| d.bg(paint(r.on)))
-        .when(!on, |d| d.hover(move |d| d.bg(hover)))
+        .hover(move |d| d.bg(hover))
 }
 
 pub fn start_head<E: Styled>(head: E) -> E {
@@ -158,10 +164,10 @@ pub fn start_caption<E: Styled>(caption: E) -> E {
 /// A folder's tile, or a document's with its picture.
 pub fn start_tile(tile: Stateful<Div>, folder: bool, on: bool, hovered: bool) -> Stateful<Div> {
     let (l, r) = (&s().tile, &s().table);
-    let hover = paint(start_cell_hover());
+    let hover = paint(start_cell_hover(on));
     let tile = tile.group(START_TILE).rounded(px(if folder { l.folder_radius } else { l.radius })).border(px(t().size.border)).cursor_pointer().text_size(px(r.text)).text_color(paint(t().text.primary));
     match (on, folder) {
-        (true, _) => tile.bg(paint(r.on)).border_color(paint(r.on)),
+        (true, _) => tile.bg(paint(r.on)).border_color(paint(r.on)).when(crate::floating(), |d| d.hover(move |d| d.bg(hover))),
         (_, false) => tile.bg(paint(l.fill)).border_color(paint(l.line)).hover(move |d| d.bg(hover)),
         (_, true) if hovered => tile.bg(paint(l.fill)).border_color(paint(l.line)).shadow(layers(&l.shadow)),
         (_, true) => tile.bg(paint(l.folder)).border_color(paint(l.line)),

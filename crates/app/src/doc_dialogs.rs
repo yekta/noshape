@@ -752,7 +752,7 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
                         .gap(noshape_ui::between(6.))
                         .text_size(noshape_ui::text_step(14.))
                         .cursor_pointer()
-                        .when(on, |d| d.bg(noshape_ui::role::state_selected()))
+                        .when(on, |d| noshape_ui::chosen_row(d, noshape_ui::role::state_selected()))
                         .map(noshape_ui::list_item)
                         .when(!on, |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft()))))
                         .child(os::page_icon(os::GLYPH_DOCUMENT, 18., noshape_ui::role::text_secondary(), cx))

@@ -105,12 +105,14 @@ grey.150 = "#ece6db"
 grey.200 = "#e2dbcd"
 grey.300 = "#d2c9b8"
 grey.500 = "#857d6f"
-grey.600 = "#686153"
-grey.700 = "#524c41"
+grey.600 = "#575043"
+grey.700 = "#48423a"
 grey.800 = "#3d3830"
 grey.900 = "#2b2721"
 # New names, for the accent below.
 teal.50 = "#e3f0ed"
+teal.100 = "#c8e6df"
+teal.150 = "#b8ded6"
 teal.200 = "#acd3cb"
 teal.500 = "#1f7d72"
 teal.600 = "#196a60"
@@ -124,8 +126,9 @@ text = "teal.800"
 
 # What is chosen, what a hovered row belongs to, the frame around a focused field, links.
 [state]
-selected = "teal.50"
-related = "teal.500 / 6%"
+selected = "teal.100"
+selected-hover = "teal.150"
+related = "#d9f0eb"
 
 [border]
 focus = "teal.500"
@@ -140,6 +143,10 @@ accent = "teal.500"
 # In the 3D view, a dialog's arrows that have nothing to drag: a little darker, to be seen on the warm ground.
 [view3d.handle.quiet]
 outline = "grey.500"
+
+# The name of a hidden row that fails, which has to be read on a selected one too.
+[assembly]
+failed-hidden = "#86443f"
 ```
 
 ## Midnight, a finished dark theme
@@ -157,8 +164,8 @@ grey.50 = "#f6f8fc"
 grey.100 = "#e6eaf3"
 grey.150 = "#d7ddea"
 grey.200 = "#bfc7d9"
-grey.300 = "#a9b3c9"
-grey.400 = "#8f9ab4"
+grey.300 = "#b4bdd1"
+grey.400 = "#a3aec7"
 grey.500 = "#6f7b98"
 grey.600 = "#46516b"
 grey.700 = "#303a52"
@@ -169,6 +176,8 @@ grey.900 = "#0f1524"
 violet.200 = "#cfc3fb"
 violet.400 = "#a18bf5"
 violet.700 = "#54468f"
+violet.800 = "#3c3475"
+violet.850 = "#322b5f"
 violet.900 = "#2c2750"
 
 [accent]
@@ -178,8 +187,9 @@ outline = "violet.700"
 text = "violet.200"
 
 [state]
-selected = "violet.900"
-related = "violet.400 / 9%"
+selected = "violet.850"
+selected-hover = "violet.800"
+related = "violet.400 / 16%"
 
 [border]
 focus = "violet.400"
@@ -206,6 +216,10 @@ control = [{ y = 1, blur = 1, color = "black / 35%" }]
 panel = []
 popup = [{ y = 4, blur = 12, color = "black / 45%" }]
 dialog = [{ y = 8, blur = 32, color = "black / 55%" }]
+
+# The name of a hidden row that fails, which has to be read on a selected one too.
+[assembly]
+failed-hidden = "#d9a09c"
 ```
 
 ## Palette
@@ -222,13 +236,16 @@ The colours the other keys refer to. Change one here and everything drawn with i
 | `palette.amber.800` | `#7d4a00` |  |
 | `palette.amber.900` |  | `#3a2d17` |
 | `palette.black` | `#000000` |  |
+| `palette.blue.100` | `#d4e2fa` |  |
+| `palette.blue.150` | `#c4d8fd` |  |
 | `palette.blue.200` | `#c0d0ec` | `#aac4f3` |
 | `palette.blue.400` |  | `#6c97e6` |
 | `palette.blue.50` | `#e9eef7` |  |
 | `palette.blue.500` | `#4474c9` |  |
 | `palette.blue.600` | `#2f5cad` |  |
 | `palette.blue.700` |  | `#3c5a92` |
-| `palette.blue.800` | `#1d3f75` |  |
+| `palette.blue.800` | `#1d3f75` | `#213a69` |
+| `palette.blue.850` |  | `#1e3256` |
 | `palette.blue.900` |  | `#25314a` |
 | `palette.green.200` | `#b3dcc0` | `#9bd9b1` |
 | `palette.green.400` |  | `#4fb477` |
@@ -241,11 +258,11 @@ The colours the other keys refer to. Change one here and everything drawn with i
 | `palette.grey.150` | `#ececee` | `#e0e0e3` |
 | `palette.grey.200` | `#e3e3e6` | `#c9c9ce` |
 | `palette.grey.300` | `#d3d3d8` | `#b4b4ba` |
-| `palette.grey.400` |  | `#9c9ca4` |
+| `palette.grey.400` |  | `#a4a4ac` |
 | `palette.grey.50` | `#f8f8f9` | `#fafafa` |
 | `palette.grey.500` | `#86868d` | `#7e7e86` |
-| `palette.grey.600` | `#6a6a71` | `#4d4d54` |
-| `palette.grey.700` | `#54545a` | `#38383d` |
+| `palette.grey.600` | `#5c5c62` | `#4d4d54` |
+| `palette.grey.700` | `#4c4c52` | `#38383d` |
 | `palette.grey.800` | `#3e3e43` | `#2c2c30` |
 | `palette.grey.850` |  | `#232326` |
 | `palette.grey.900` | `#29292d` | `#161618` |
@@ -301,7 +318,7 @@ Dark is empty where it is as in Light.
 | `surface.search` | The search field in the middle of the title bar. | `surface.control` |  |
 | `surface.shade` | Laid over the window behind the sheet of shortcuts. | `black / 20%` |  |
 | `surface.table-head` | The head of a table that is edited cell by cell. | `surface.control` |  |
-| `surface.table-head-on` | The head above the cell being edited. | `border.subtle` |  |
+| `surface.table-head-on` | The head above the cell being edited. | `grey.200` |  |
 | `surface.cell` | A cell of such a table. | `surface.panel` |  |
 | `surface.query` | The list in a tool's panel that takes the next pick. | `accent.soft` |  |
 | `surface.title-bar` | The title bar of a window beside the main one. | `surface.control` |  |
@@ -316,8 +333,9 @@ Fills laid on a surface.
 |---|---|---|---|
 | `state.hover` | While the pointer is on it. | `black / 5%` | `white / 6%` |
 | `state.pressed` | While pressed. | `black / 9%` | `white / 11%` |
-| `state.selected` | While selected. | `blue.50` | `blue.900` |
-| `state.related` | Belongs to the selected item: the sketch of a selected extrude. | `blue.500 / 5%` | `blue.400 / 9%` |
+| `state.selected` | While selected. | `blue.100` | `blue.850` |
+| `state.selected-hover` | A selected one under the pointer. | `blue.150` | `blue.800` |
+| `state.related` | Belongs to the selected item: the sketch of a selected extrude. | `#e3ecfc` | `#4a86ff / 14%` |
 | `state.sunken` | The shade inside a button that is pressed in. | `white / 0%` |  |
 
 ### text
@@ -858,7 +876,7 @@ The document's tabs under the 3D view.
 | `shell.tab.radius` | Corner radius. | `size.md.radius` |  |
 | `shell.tab.gap` | Room between its parts. | `4` |  |
 | `shell.tab.fill` | Background. | `white / 0%` |  |
-| `shell.tab.on` | While switched on or shown. | `surface.panel` |  |
+| `shell.tab.on` | While switched on or shown. | `surface.panel` | `#252528` |
 | `shell.tab.text` | Text. | `text.secondary` |  |
 | `shell.tab.on-text` | While switched on or shown, text. | `text.primary` |  |
 | `shell.tab.on-line` | While switched on or shown, outline or dividing line. | `white / 0%` |  |
@@ -975,8 +993,8 @@ The feature dialogs.
 | `form.action.accept-off` | Accept: while it can't be used. | `action.fill` |  |
 | `form.action.off-opacity` | Of the whole button while OK can't be pressed. | `opacity.disabled` |  |
 | `form.action.cancel` | ✕ at rest. | `surface.control` |  |
-| `form.action.cancel-hover` | Cancel: while the pointer is on it. | `grey.150` | `grey.700` |
-| `form.action.cancel-pressed` | Cancel: while pressed. | `grey.200` | `grey.600` |
+| `form.action.cancel-hover` | Cancel: while the pointer is on it. | `grey.200` | `grey.700` |
+| `form.action.cancel-pressed` | Cancel: while pressed. | `grey.300` | `grey.600` |
 | `form.action.cancel-mark` | Cancel: sign in it. | `text.primary` |  |
 
 ### form.side
@@ -1288,7 +1306,7 @@ The Measure panel and Mass and section properties.
 | `measure.number-line` | Number: outline or dividing line. | `white / 0%` |  |
 | `measure.picked` | A number clicked to be copied, and its row. | `accent.fill` |  |
 | `measure.picked-ink` | While picked, text and icons. | `text.on-accent` |  |
-| `measure.picked-row` | While picked, row. | `accent.soft` |  |
+| `measure.picked-row` | While picked, row. | `state.selected` |  |
 | `measure.axis` | The width of X, Y and Z before their values. | `12` |  |
 | `measure.axis-ink` | Axis: text and icons. | `text.secondary` |  |
 | `measure.x` | The X value's letter. | `view3d.axis.x` |  |
@@ -1438,7 +1456,7 @@ Right-click menus and the menus of buttons; `inset` is the room around the rows,
 | `menu.inset` | Room between its edge and what is in it. | `4` |  |
 | `menu.corner` | Corner radius. | `size.md.radius` |  |
 | `menu.hover` | While the pointer is on it. | `state.hover` |  |
-| `menu.checked` | The row in use, in menus that mark it with a fill. | `accent.soft` |  |
+| `menu.checked` | The row in use, in menus that mark it with a fill. | `state.selected` |  |
 | `menu.separator` | The line between groups of commands. | `border.subtle` |  |
 | `menu.dropdown-text` | A button's menu: the text's colour and the least width. | `text.primary` |  |
 | `menu.dropdown-width` | Dropdown: width. | `208` |  |
@@ -1589,7 +1607,7 @@ The Documents page.
 | `start.table.text` | Text size. | `13` |  |
 | `start.table.line` | Outline or dividing line. | `border.subtle` |  |
 | `start.table.hover` | While the pointer is on it. | `state.hover` |  |
-| `start.table.on` | While switched on or shown. | `accent.soft` |  |
+| `start.table.on` | While switched on or shown. | `state.selected` |  |
 | `start.table.head-text` | Head: text size. | `12` |  |
 | `start.table.head-weight` | Head: font weight. | `font.weight.medium` |  |
 | `start.table.head-ink` | Head: text and icons. | `text.secondary` |  |
@@ -1709,7 +1727,7 @@ The lines and dots beside the versions in the history.
 | `version-graph.release` | The triangle of a release: half its width. | `6` |  |
 | `version-graph.stem` | The line down from Start. | `8` |  |
 | `version-graph.foot` | The bar under it: half its width. | `6` |  |
-| `version-graph.row-on` | The chosen row. | `accent.soft` |  |
+| `version-graph.row-on` | The chosen row. | `state.selected` |  |
 | `version-graph.row-hover` | The row under the pointer. | `state.hover` |  |
 | `version-graph.pending` | The badge of a release that waits to be approved. | `accent.fill` |  |
 | `version-graph.released` | Of one that is out. | `success.fill` |  |
@@ -1951,7 +1969,7 @@ Faces, edges and outlines under the pointer or picked.
 | `view3d.highlight.previewed-hidden` | The same, behind other parts. | `view3d.highlight.hover` |  |
 | `view3d.highlight.hidden` | The edges of a lit part behind other parts. | `view3d.highlight.hover` |  |
 | `view3d.highlight.ghost-edge` | The edges of a part's ghost. | `view3d.highlight.selected` |  |
-| `view3d.highlight.part-of-selected` | The outline of a part while one of its faces, edges or corners is selected. | `#b8621a` | `#ffa033` |
+| `view3d.highlight.part-of-selected` | The outline of a part while one of its faces, edges or corners is selected. | `#b8621a` | `#ffa04a` |
 | `view3d.highlight.part-of-connector` | The outline of the part a lit mate connector is on. | `#a87c2c` | `#f2c36c` |
 
 ### view3d.edge
@@ -2404,7 +2422,7 @@ What a sketch's tools draw: values and dimension lines, the geometry being drawn
 | Key | What it does | Light | Dark |
 |---|---|---|---|
 | `view3d.other-ink.dimension.driving` | One that sets a size. | `#ededef` | `#29292d` |
-| `view3d.other-ink.dimension.driven` | One that only shows a size. | `#9c9ca4` | `#6a6a71` |
+| `view3d.other-ink.dimension.driven` | One that only shows a size. | `#a4a4ac` | `#5c5c62` |
 | `view3d.other-ink.dimension.hover` | The lines of the one under the pointer, and of a picked one. | `#fcda7f` | `#9c7611` |
 | `view3d.other-ink.dimension.selected` | While selected. | `#dba517` | `#6f5610` |
 | `view3d.other-ink.dimension.callout` | A hole's callout. | `#ededef` | `#29292d` |
@@ -2643,8 +2661,8 @@ What only a drawing's panels and dialogs have.
 | `drawing.banned` | The cross where a view can't go. | `danger.fill` |  |
 | `drawing.tool-line` | Around a panel's tool that is in use. | `border.control` |  |
 | `drawing.field-line` | Around a field of the table dialog. | `border.control` |  |
-| `drawing.sheet-selected` | A sheet's row that is selected. | `accent.soft` |  |
-| `drawing.sheet-selected-hover` | The same row under the pointer. | `accent.soft` |  |
+| `drawing.sheet-selected` | A sheet's row that is selected. | `state.selected` |  |
+| `drawing.sheet-selected-hover` | The same row under the pointer. | `state.selected-hover` |  |
 | `drawing.sheet-hover` | Any other row under the pointer. | `state.hover` |  |
 | `drawing.sheet-tinted` | The row of the sheet that is open, the reference of the view that is selected. | `state.related` |  |
 | `drawing.sheet-line` | Under each of these rows. | `surface.control` |  |
@@ -2714,7 +2732,7 @@ What only a drawing's panels and dialogs have.
 | `drawing.ruler-tick` | The marks of the ruler. | `text.secondary` |  |
 | `drawing.ruler-grip` | Around its grips. | `text.primary` |  |
 | `drawing.grid-line` | Between the cells of the inspection items. | `border.subtle` |  |
-| `drawing.row-on` | An inspection item that is selected. | `accent.soft` |  |
+| `drawing.row-on` | An inspection item that is selected. | `state.selected` |  |
 | `drawing.tool-on` | Behind the tool in use. | `state.selected` |  |
 | `drawing.invalid` | Behind a number that can't be. | `danger.soft` |  |
 | `drawing.watermark` | What an unreleased sheet says across itself. | `#c0c0c0` |  |
@@ -2740,7 +2758,7 @@ What only an assembly's panels have.
 | `assembly.auto-size` | Behind the button that finds a fastener's size, when on. | `accent.soft` |  |
 | `assembly.scroll-arrow` | The arrows of the fasteners' scrollbar. | `text.faint` |  |
 | `assembly.scroll-thumb` | Its thumb. | `border.control` |  |
-| `assembly.failed-hidden` | The name of a hidden mate that failed. | `#a8524e` | `#c98a86` |
+| `assembly.failed-hidden` | The name of a hidden mate that failed. | `#8c4a47` | `#d19692` |
 | `assembly.related` | Behind a row that belongs to what is hovered. | `surface.control` |  |
 | `assembly.axis-x` | X beside a centre of mass. | `view3d.axis.x` |  |
 | `assembly.axis-y` | Y beside it. | `view3d.axis.y` |  |

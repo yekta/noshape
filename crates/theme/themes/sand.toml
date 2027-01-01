@@ -12,12 +12,14 @@ grey.150 = "#ece6db"
 grey.200 = "#e2dbcd"
 grey.300 = "#d2c9b8"
 grey.500 = "#857d6f"
-grey.600 = "#686153"
-grey.700 = "#524c41"
+grey.600 = "#575043"
+grey.700 = "#48423a"
 grey.800 = "#3d3830"
 grey.900 = "#2b2721"
 # New names, for the accent below.
 teal.50 = "#e3f0ed"
+teal.100 = "#c8e6df"
+teal.150 = "#b8ded6"
 teal.200 = "#acd3cb"
 teal.500 = "#1f7d72"
 teal.600 = "#196a60"
@@ -31,8 +33,9 @@ text = "teal.800"
 
 # What is chosen, what a hovered row belongs to, the frame around a focused field, links.
 [state]
-selected = "teal.50"
-related = "teal.500 / 6%"
+selected = "teal.100"
+selected-hover = "teal.150"
+related = "#d9f0eb"
 
 [border]
 focus = "teal.500"
@@ -47,3 +50,7 @@ accent = "teal.500"
 # In the 3D view, a dialog's arrows that have nothing to drag: a little darker, to be seen on the warm ground.
 [view3d.handle.quiet]
 outline = "grey.500"
+
+# The name of a hidden row that fails, which has to be read on a selected one too.
+[assembly]
+failed-hidden = "#86443f"

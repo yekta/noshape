@@ -247,7 +247,7 @@ pub fn swatch_row(row: Stateful<Div>, on: bool) -> Stateful<Div> {
         return row;
     }
     let row = crate::list_item(row.border(px(0.)).h(px(t().size.control)).bg(gpui_kit::transparent_black()));
-    if on { row.bg(paint(t().state.selected)) } else { row.hover(|d| d.bg(paint(t().row.hover))) }
+    if on { crate::chosen_row(row, gpui_kit::transparent_black()) } else { row.hover(|d| d.bg(paint(t().row.hover))) }
 }
 
 /// A part of a [`swatch_row`]: the name, or what stands around the colour.

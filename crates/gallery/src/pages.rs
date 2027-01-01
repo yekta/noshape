@@ -328,7 +328,7 @@ fn neighbours() -> Vec<Div> {
     let icon = || sample_icon(ink());
     let list = || div().v_flex().joined().w(px(220.));
     let rows = list().children((0..3).map(|i| row(TRIO[i], 0, LOOKS[i]).child(TRIO[i])));
-    let made = list().children(trio(|i, d| list_item(d.h(px(28.)).px(px(12.)).flex().items_center().child(TRIO[i])).when(i == 1, |d| d.bg(paint(t().state.selected))), hover));
+    let made = list().children(trio(|i, d| list_item(d.h(px(28.)).px(px(12.)).flex().items_center().child(TRIO[i])).when(i == 1, |d| chosen_row(d, paint(t().state.selected))), hover));
     let menu = menu().w(px(220.)).children((0..3).map(|i| menu_item(TRIO[i], None, TRIO[i], "", false, LOOKS[i])));
     let options = dropdown_list().w(px(220.)).children(trio(|i, d| dropdown_row(d, i == 1).child(TRIO[i]), hover));
     let places = div().v_flex().joined().w(px(220.)).children(trio(|i, d| start_nav(d, i == 1, false).px(px(12.)).child(TRIO[i]), hover));

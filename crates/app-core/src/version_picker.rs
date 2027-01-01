@@ -52,7 +52,7 @@ pub fn version_picker(name: &str, rows: &[String], picked: usize, on_back: impl 
                 .cursor_pointer()
                 .text_size(noshape_ui::text_step(13.))
                 .text_color(noshape_ui::role::text_primary())
-                .when(k == picked, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
+                .when(k == picked, |d| noshape_ui::chosen_row(d, noshape_ui::role::accent_outline()))
                 .map(noshape_ui::list_item)
                 .when(k != picked, |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::surface_group()))))
                 .child(crate::assets::icon(icon, 16., cx))

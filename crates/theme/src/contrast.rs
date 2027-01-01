@@ -43,11 +43,13 @@ pub fn shortfalls(t: &Theme) -> Vec<Shortfall> {
         check("text.primary", t.text.primary, on, fill.over(panel), TEXT);
         check("icon.primary", t.icon.primary, on, fill.over(panel), GRAPHIC);
     }
-    for (on, fill) in [("state.hover", t.state.hover), ("state.selected", t.state.selected)] {
+    for (on, fill) in [("state.hover", t.state.hover), ("state.selected", t.state.selected), ("state.selected-hover", t.state.selected_hover)] {
         check("text.secondary", t.text.secondary, on, fill.over(panel), TEXT);
         check("text.faint", t.text.faint, on, fill.over(panel), TEXT);
     }
-    check("text.selected", t.text.selected, "state.selected", t.state.selected.over(panel), TEXT);
+    for (on, fill) in [("state.selected", t.state.selected), ("state.selected-hover", t.state.selected_hover)] {
+        check("text.selected", t.text.selected, on, fill.over(panel), TEXT);
+    }
     for (on, fill) in [("action.fill", t.action.fill), ("action.hover", t.action.hover), ("action.pressed", t.action.pressed)] {
         check("action.text", t.action.text, on, fill.over(panel), TEXT);
     }

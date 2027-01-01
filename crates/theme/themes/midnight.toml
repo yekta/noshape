@@ -8,8 +8,8 @@ grey.50 = "#f6f8fc"
 grey.100 = "#e6eaf3"
 grey.150 = "#d7ddea"
 grey.200 = "#bfc7d9"
-grey.300 = "#a9b3c9"
-grey.400 = "#8f9ab4"
+grey.300 = "#b4bdd1"
+grey.400 = "#a3aec7"
 grey.500 = "#6f7b98"
 grey.600 = "#46516b"
 grey.700 = "#303a52"
@@ -20,6 +20,8 @@ grey.900 = "#0f1524"
 violet.200 = "#cfc3fb"
 violet.400 = "#a18bf5"
 violet.700 = "#54468f"
+violet.800 = "#3c3475"
+violet.850 = "#322b5f"
 violet.900 = "#2c2750"
 
 [accent]
@@ -29,8 +31,9 @@ outline = "violet.700"
 text = "violet.200"
 
 [state]
-selected = "violet.900"
-related = "violet.400 / 9%"
+selected = "violet.850"
+selected-hover = "violet.800"
+related = "violet.400 / 16%"
 
 [border]
 focus = "violet.400"
@@ -57,3 +60,7 @@ control = [{ y = 1, blur = 1, color = "black / 35%" }]
 panel = []
 popup = [{ y = 4, blur = 12, color = "black / 45%" }]
 dialog = [{ y = 8, blur = 32, color = "black / 55%" }]
+
+# The name of a hidden row that fails, which has to be read on a selected one too.
+[assembly]
+failed-hidden = "#d9a09c"

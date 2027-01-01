@@ -50,13 +50,19 @@ drawing's sheet) use a scoped light theme. Users can add theme files of their ow
 **Contrast**, checked by a test for every shipped theme: text at least 4.5:1 on its surface, icons and control outlines that
 carry meaning 3:1. Disabled items and an icon's pale secondary tone are exempt: the primary shape alone must say what the icon is. State is never shown by colour alone.
 
-**States look different**, checked by a test for the light and the dark theme (`crates/theme/src/apart.rs`): at rest, hovered,
-selected, open, running, failing, hidden and greyed, each pair a user may have to tell apart, drawn on what it stands on.
-The distance (OKLab times 100) is at least 1.8 between two fills, 2.5 between two lines or two things in the 3D view, and 6
-between two texts. Lines in the 3D view have 3:1 on the background. A hidden edge is the weakest line there is, but has
-1.2:1 on every colour a part can get by itself, or a distance of 12 (grey on the blue part). What is selected may look the
-same under the pointer, what runs or is open must not look like a hovered one that isn't. A new state gets its pair in that
-test.
+**States look different**, checked by a test for Light, Dark, Sand and Midnight (`crates/theme/src/apart.rs`): at rest,
+hovered, selected, open, running, failing, hidden and greyed, each pair a user may have to tell apart, drawn on what it
+stands on. The limits come from what an eye can see, never from the colours we happen to have. The distance is OKLab times
+100. CSS Color 4 puts the smallest difference an eye sees, with both colours side by side, at 2 on that scale.
+- Any two states of one thing: 3, half as much again, as they are seen apart or one after the other. That holds for what is
+  selected and what is selected under the pointer, and for fills, lines and things in the 3D view alike.
+- Selected and hovered: 4, twice the smallest, to be clear at a glance. The selected fill is made stronger for it, the
+  hover stays light. A hidden edge has the same 4 from every colour a part can get by itself, and from a visible edge;
+  it also has 1.2:1 on the part, or a distance of 12 (grey on the blue part).
+- Two texts: 6, three times the smallest, as their strokes are thin.
+- Contrast is WCAG's, as above: text 4.5:1, lines in the 3D view 3:1 on the background.
+
+A colour that only just fails is changed, not the limit. A new state gets its pair in that test.
 
 **3D highlights stay warm** (amber): under-defined sketch lines are blue, so a blue selection would be lost among them.
 

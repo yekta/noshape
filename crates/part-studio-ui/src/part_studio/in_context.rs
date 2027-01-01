@@ -702,7 +702,7 @@ impl PartStudioView {
                 .gap(noshape_ui::between(4.))
                 .text_size(noshape_ui::text_step(13.33))
                 .text_color(if hidden { noshape_ui::role::text_hint() } else { noshape_ui::role::text_primary() })
-                .when(selected, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
+                .when(selected, |d| noshape_ui::chosen_row(d, noshape_ui::role::accent_outline()))
                 .map(noshape_ui::list_item)
                 .when(!selected, |d| d.hover(|d| d.bg(noshape_ui::pointed(noshape_ui::role::accent_soft()))))
                 .child(crate::assets::icon(icon, 16., cx))

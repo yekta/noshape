@@ -97,8 +97,8 @@ fn extending_a_missing_theme_or_in_a_circle() {
 #[test]
 fn themes_can_be_read() {
     let known: [(&str, &[&str]); 2] = [
-        ("classic-light", &["text.secondary on state.selected", "text.faint on state.hover", "text.faint on state.selected", "text.faint on surface.app", "text.faint on surface.panel", "text.faint on surface.raised", "text.faint on surface.control", "border.control on surface.panel", "action.text on action.hover", "success.text on success.soft", "warning.fill on surface.panel", "dimension.configured on view3d.background", "typing.comment on surface.panel", "typing.variable on surface.panel"]),
-        ("classic-dark", &["text.secondary on state.hover", "text.faint on state.hover", "text.faint on state.selected", "text.faint on surface.app", "text.faint on surface.panel", "text.faint on surface.raised", "text.faint on surface.control", "action.text on action.hover", "danger.text on danger.soft", "typing.string on surface.panel", "typing.digits on surface.panel", "typing.variable on surface.panel"]),
+        ("classic-light", &["text.secondary on state.selected", "text.secondary on state.selected-hover", "text.faint on state.hover", "text.faint on state.selected", "text.faint on state.selected-hover", "text.faint on surface.app", "text.faint on surface.panel", "text.faint on surface.raised", "text.faint on surface.control", "border.control on surface.panel", "action.text on action.hover", "success.text on success.soft", "warning.fill on surface.panel", "dimension.configured on view3d.background", "typing.comment on surface.panel", "typing.variable on surface.panel"]),
+        ("classic-dark", &["text.secondary on state.hover", "text.faint on state.hover", "text.faint on state.selected", "text.faint on state.selected-hover", "text.faint on surface.app", "text.faint on surface.panel", "text.faint on surface.raised", "text.faint on surface.control", "action.text on action.hover", "danger.text on danger.soft", "typing.string on surface.panel", "typing.digits on surface.panel", "typing.variable on surface.panel"]),
     ];
     let mut bad = Vec::new();
     for (name, _) in SHIPPED {
@@ -311,6 +311,19 @@ mod own {
         assert_eq!((deep.mode, deep.accent.fill, deep.radius.md, deep.radius.sm), (Mode::Dark, crate::Color::parse("#2f7d6b").unwrap(), 10., dark.radius.sm));
         assert_eq!(deep.size.md.radius, 10., "a corner that refers to the changed one follows");
         assert_eq!(all[1].theme.as_ref().unwrap().mode, Mode::Light);
+    }
+
+    #[test]
+    fn a_theme_that_changes_the_selected_fill_alone_keeps_it_under_the_pointer() {
+        let read = |name: &str, text: &str| {
+            let folder = Folder::new(name, &[("mine.toml", text)]);
+            own(&folder.0, "mine.toml").unwrap().theme.unwrap().state
+        };
+        let alone = read("selected", "extends = \"dark\"\n[state]\nselected = \"#1f4d3a\"\n");
+        assert_eq!(alone.selected_hover, alone.selected);
+        let both = read("selected-hover", "extends = \"dark\"\n[state]\nselected = \"#1f4d3a\"\nselected-hover = \"#286349\"\n");
+        assert_eq!(both.selected_hover, crate::Color::parse("#286349").unwrap());
+        assert_eq!(read("neither", "extends = \"dark\"\n").selected_hover, shipped("dark").unwrap().state.selected_hover);
     }
 
     #[test]

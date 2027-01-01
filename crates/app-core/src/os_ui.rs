@@ -695,7 +695,7 @@ pub fn query_x(cell: Stateful<Div>) -> Stateful<Div> {
 
 /// Hover/selected styling of a plain clickable row.
 pub fn row_states(d: Stateful<Div>, selected: bool) -> Stateful<Div> {
-    d.map(noshape_ui::list_item).when(selected, |d| d.bg(noshape_ui::role::state_selected())).when(!selected, |d| d.hover(|d| d.bg(noshape_ui::role::row_hover())))
+    d.map(noshape_ui::list_item).when(selected, |d| noshape_ui::chosen_row(d, noshape_ui::role::state_selected())).when(!selected, |d| d.hover(|d| d.bg(noshape_ui::role::row_hover())))
 }
 
 

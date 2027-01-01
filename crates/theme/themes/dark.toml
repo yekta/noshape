@@ -9,7 +9,7 @@ grey.100 = "#ededef"
 grey.150 = "#e0e0e3"
 grey.200 = "#c9c9ce"
 grey.300 = "#b4b4ba"
-grey.400 = "#9c9ca4"
+grey.400 = "#a4a4ac"
 grey.500 = "#7e7e86"
 grey.600 = "#4d4d54"
 grey.700 = "#38383d"
@@ -20,6 +20,8 @@ blue.200 = "#aac4f3"
 blue.400 = "#6c97e6"
 blue.700 = "#3c5a92"
 blue.900 = "#25314a"
+blue.800 = "#213a69"
+blue.850 = "#1e3256"
 green.200 = "#9bd9b1"
 green.400 = "#4fb477"
 green.700 = "#2f6b47"
@@ -43,8 +45,9 @@ control = "grey.800"
 [state]
 hover = "white / 6%"
 pressed = "white / 11%"
-selected = "blue.900"
-related = "blue.400 / 9%"
+selected = "blue.850"
+selected-hover = "blue.800"
+related = "#4a86ff / 14%"
 
 [text]
 primary = "grey.100"
@@ -110,6 +113,7 @@ thumb = "grey.700"
 
 [shell.tab]
 cell-hover = "white / 3%"
+on = "#252528"
 on-shadow = [{ y = 1, blur = 2, color = "black / 20%" }, { y = 4, blur = 16, color = "black / 20%" }]
 
 [list]
@@ -133,7 +137,7 @@ button.on = "grey.600"
 on-hover = "white / 16%"
 
 [assembly]
-failed-hidden = "#c98a86"
+failed-hidden = "#d19692"
 
 [notice]
 shadow = [{ y = 1, blur = 3, color = "black / 35%" }, { y = 8, blur = 24, color = "black / 40%" }]
@@ -157,7 +161,7 @@ unshaded-face = "#161618"
 hover = "#ffc685"
 selected = "#ffa90a"
 chip = "#f2ff80"
-part-of-selected = "#ffa033"
+part-of-selected = "#ffa04a"
 part-of-connector = "#f2c36c"
 
 [view3d.edge]
@@ -287,7 +291,7 @@ mirror = "#7c8500"
 
 [view3d.other-ink.dimension]
 driving = "#29292d"
-driven = "#6a6a71"
+driven = "#5c5c62"
 hover = "#9c7611"
 selected = "#6f5610"
 callout = "#29292d"
