@@ -104,7 +104,7 @@ impl DrawingEditor {
                                 })),
                         ),
                 )
-                .child(div().mx(noshape_ui::spaced(3.)).mt(noshape_ui::spaced(3.)).px(noshape_ui::spaced(7.)).py(noshape_ui::spaced(4.)).bg(noshape_ui::role::surface_callout()).border_1().border_color(noshape_ui::role::border_pane_active()).rounded(px(noshape_ui::t().radius.small)).map(|d| noshape_ui::pane_picks(d, true)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_caption()).child(PROMPT))
+                .child(div().debug_selector(|| "fp-box".into()).mx(noshape_ui::spaced(3.)).mt(noshape_ui::spaced(3.)).px(noshape_ui::spaced(7.)).py(noshape_ui::spaced(4.)).bg(noshape_ui::role::surface_callout()).border_1().border_color(noshape_ui::role::border_pane_active()).rounded(px(noshape_ui::t().radius.small)).map(|d| noshape_ui::pane_picks(d, true)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_caption()).child(noshape_ui::picks_words(div()).debug_selector(|| "fp-words".into()).child(PROMPT)))
                 .child(
                     v_flex()
                         .p(noshape_ui::spaced(3.))
