@@ -6,11 +6,6 @@
 - After a document is saved with this version, an older Noshape can't open it if a sketch or feature uses a face that about 47 or more features have each cut a piece off.
 
 ## Sketches
-- Changing values that several dimensions share through a variable no longer throws a loose part of the sketch away or folds it over.
-- An offset keeps working after you delete or trim one of its curves: it takes new values, and the copies move along.
-- A new value on an offset's line moves the copies. If it is the sketch's only size, the sketch is scaled.
-- A slot's end, corner or centre you drag is no longer tied to its own slot, and a closed slot keeps a drawn Vertical or Horizontal between its ends.
-- Changing the radius of a small rounding between slanted lines no longer ends in "Sketch could not be solved."
 - A Point dropped level or plumb with the Origin takes the constraint wherever it stood before.
 
 ## Assemblies

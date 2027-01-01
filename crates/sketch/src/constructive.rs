@@ -228,15 +228,15 @@ impl Sketch {
             let was: Vec<(EntityId, Geometry)> = own.iter().filter_map(|e| self.entity(*e).map(|x| (*e, x.geometry.clone()))).collect();
             let before: HashMap<EntityId, Geometry> = was.iter().cloned().collect();
             if !self.place_component(&comp, &comp_cons, &unit_of) {
-                self.put_back(was.clone());
+                for (e, g) in was {
+                    if let Some(x) = self.entity_mut_silent(e) {
+                        x.geometry = g;
+                    }
+                }
                 if !self.hold_the_base(&comp, &comp_cons) {
                     left.extend(own);
                     continue;
                 }
-            }
-            if self.flung(&was, &comp_cons) {
-                left.extend(own);
-                continue;
             }
             self.refit_free_arcs(&comp, &|p| match before.get(&p) {
                 Some(Geometry::Point { pos }) => Some(*pos),
@@ -244,41 +244,6 @@ impl Sketch {
             });
         }
         left
-    }
-
-    /// Whether placing the part that began as `was` sent it away or turned a line of it end for end, though what it is held by
-    /// is met with hardly a move that turns none (qa's snap-v2: a hook went 102 mm, or 4 mm over to its other side; 0.3 do).
-    /// It's back at `was` then.
-    fn flung(&mut self, was: &[(EntityId, Geometry)], cons: &[(crate::ids::ConstraintId, Vec<EntityId>)]) -> bool {
-        let points: HashMap<EntityId, DVec2> = was.iter().filter_map(|(e, g)| if let Geometry::Point { pos } = g { Some((*e, *pos)) } else { None }).collect();
-        let went = |s: &Sketch| points.iter().filter_map(|(e, was)| Some(s.point(*e)?.distance(*was))).fold(0.0, f64::max);
-        let turned = |s: &Sketch| {
-            was.iter().any(|(_, g)| {
-                let Geometry::Line { start, end } = g else { return false };
-                let (Some(a), Some(b), Some(from), Some(to)) = (points.get(start), points.get(end), s.point(*start), s.point(*end)) else { return false };
-                (*b - *a).dot(to - from) < 0.0
-            })
-        };
-        let (far, over) = (went(self), turned(self));
-        let (lo, hi) = points.values().fold((DVec2::INFINITY, DVec2::NEG_INFINITY), |(lo, hi), p| (lo.min(*p), hi.max(*p)));
-        if !over && 10.0 * far <= (hi - lo).max(DVec2::ZERO).length() {
-            return false;
-        }
-        let placed = self.clone();
-        self.put_back(was.to_vec());
-        let flung = self.least_change(cons).is_some_and(|k| 10.0 * went(&k) < far || over && !turned(&k));
-        if !flung {
-            *self = placed;
-        }
-        flung
-    }
-
-    /// This sketch with only `cons`, solved from where it stands with nothing held, in steps where one solve doesn't do (a
-    /// rounding of 0.2 mm to 0.35).
-    fn least_change(&self, cons: &[(crate::ids::ConstraintId, Vec<EntityId>)]) -> Option<Sketch> {
-        let mut sub = self.sub_sketch(&[], cons, &|_| true, &BTreeSet::new())?;
-        let (before, opts) = (sub.clone(), SolveOptions { analyze: false, constructive: false, ..Default::default() });
-        (sub.solve_inner(&opts).is_solved() && sub.collapsed_beyond(&before, &opts).is_empty()).then_some(sub)
     }
 
     /// Whether constraint `c` joins geometry by position (a shared point, a
@@ -1318,14 +1283,6 @@ impl Sketch {
         // L-bracket's dimensioned short leg doesn't take the riser's move).
         let sized = |v: EntityId| self.constraints().any(|c| c.driving && matches!(c.kind, ConstraintKind::Length { curve, .. } if curve == v));
         let along = |v: EntityId, d: DVec2| d.length() <= 1e-9 || (!sized(v) && self.placing_line_dir(v).filter(|x| x.length() > 0.0).is_some_and(|dir| dir.normalize().perp_dot(d).abs() <= 1e-9));
-        // A line of no size and no direction comes along whole, unless a length and a distance leave the line before it
-        // nothing but its place across: that one stays (live2 hm1231-sk-wildc1 to -wildc3 against -wildqb).
-        let loose = |w: EntityId| !sized(w) && !self.direction_bound(w);
-        let set_along = |v: EntityId| {
-            let mut its: Vec<EntityId> = self.entity(v).into_iter().flat_map(|e| e.point_refs()).flat_map(|p| std::iter::once(p).chain(self.coincident_class(p))).collect();
-            its.push(v);
-            sized(v) && self.constraints().any(|c| c.driving && c.kind.is_dimension() && !matches!(c.kind, ConstraintKind::Length { .. }) && c.kind.entities().iter().any(|x| its.contains(x)))
-        };
         // The units sharing point p (through a Coincident), but `not`.
         let sharing = |p: EntityId, not: EntityId| -> Vec<(EntityId, EntityId)> {
             self.constraints()
@@ -1380,7 +1337,7 @@ impl Sketch {
                             let (Some(a), Some(b)) = (self.point(wq), self.point(q)) else { return false };
                             ((a - b) - t).dot(n).abs() <= 1e-9
                         } else {
-                            self.kind(w) != Some(EntityKind::Line) || along(w, t) || (loose(w) && !set_along(v))
+                            self.kind(w) != Some(EntityKind::Line) || along(w, t)
                         };
                         if !follows {
                             return false;
@@ -3182,34 +3139,5 @@ impl Sketch {
             }
         }
         at
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// A 3 mm line with its length given, placed `by` from where it stood: sent away without turning it goes back; near, or
-    /// where its constraints ask for the way, it stays.
-    #[test]
-    fn a_part_sent_away_without_turning_goes_back() {
-        let way = DVec2::new(0.102, 0.0);
-        for (by, asked, back) in [(way, false, true), (DVec2::new(0.0002, 0.0), false, false), (way, true, false)] {
-            let mut sk = Sketch::new();
-            let line = sk.add_line(DVec2::ZERO, DVec2::new(0.003, 0.0));
-            let (a, b) = sk.endpoints(line).unwrap();
-            let mut cons = vec![(sk.add_constraint(ConstraintKind::Length { curve: line, value: 0.003 }).unwrap(), vec![line])];
-            let was: Vec<_> = [line, a, b].into_iter().map(|e| (e, sk.entity(e).unwrap().geometry.clone())).collect();
-            if asked {
-                let wall = sk.add_point(DVec2::new(0.202, 0.0));
-                cons.push((sk.add_constraint(ConstraintKind::HorizontalDistance { a: b, b: wall, value: 0.097 }).unwrap(), vec![line, wall]));
-            }
-            for p in [a, b] {
-                let to = sk.point(p).unwrap() + by;
-                sk.set_point(p, to).unwrap();
-            }
-            assert_eq!(sk.flung(&was, &cons), back, "moved {by:?}, its constraints asking for it: {asked}");
-            assert_eq!(sk.point(a).unwrap(), if back { DVec2::ZERO } else { by });
-        }
     }
 }

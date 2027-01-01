@@ -278,19 +278,11 @@ impl Sketch {
         }
         let points = |sk: &Sketch, ids: &[EntityId]| -> HashSet<EntityId> { ids.iter().flat_map(|m| sk.entity(*m).map(|e| e.point_refs()).unwrap_or_default().into_iter().chain([*m])).collect() };
         let (own, slot) = (points(self, &path), points(self, &outlines));
-        // (A piece keeps its direction, so its two ends stay level or plumb: live2 hm1230-sk-slotvar.)
-        let spans_a_piece = |sk: &Sketch, a: EntityId, b: EntityId| {
-            let (Some(a), Some(b)) = (sk.point(a), sk.point(b)) else { return false };
-            path.iter().filter_map(|m| sk.endpoints(*m)).filter_map(|(p, q)| Some((sk.point(p)?, sk.point(q)?))).any(|(p, q)| {
-                (p.distance(a) < JOINT && q.distance(b) < JOINT) || (p.distance(b) < JOINT && q.distance(a) < JOINT)
-            })
-        };
         let tied = self.constraints().filter(|c| c.driving).any(|c| {
             let es = c.kind.entities();
             // (A drawn half circle's centre is the midpoint of its ends: live2 hm1228-sk-slotclosedw2.)
             let kept = match c.kind {
                 ConstraintKind::Coincident { .. } | ConstraintKind::Tangent { .. } | ConstraintKind::OffsetPair { .. } | ConstraintKind::Horizontal { b: None, .. } | ConstraintKind::Vertical { b: None, .. } => true,
-                ConstraintKind::Horizontal { a, b: Some(b) } | ConstraintKind::Vertical { a, b: Some(b) } => spans_a_piece(self, a, b),
                 ConstraintKind::MidpointOf { point, .. } => path.iter().any(|m| matches!(self.entity(*m).map(|e| &e.geometry), Some(Geometry::Arc { center, .. }) if *center == point)),
                 _ => false,
             };
@@ -732,13 +724,11 @@ impl Sketch {
     pub fn slot_end_at(&self, p: EntityId) -> Option<EntityId> {
         let at = self.point(p)?;
         let here = |q: EntityId| self.point(q).is_some_and(|q| q.distance(at) < JOINT);
-        let capped = |end: EntityId, cap: EntityId| {
-            let (a, b) = self.endpoints(cap).filter(|_| self.kind(end) == Some(EntityKind::Point))?;
-            [end, a, b].into_iter().any(here).then_some(end)
-        };
         self.constraints().filter(|c| c.driving).find_map(|c| match c.kind {
-            // (Every offset of a slot is from its first cap.)
-            ConstraintKind::Offset { reference, curve, master_ref, master, .. } => capped(master, curve).or_else(|| capped(master_ref, reference)),
+            ConstraintKind::Offset { curve, master, .. } if self.kind(master) == Some(EntityKind::Point) => {
+                let (a, b) = self.endpoints(curve)?;
+                [master, a, b].into_iter().any(here).then_some(master)
+            }
             _ => None,
         })
     }
