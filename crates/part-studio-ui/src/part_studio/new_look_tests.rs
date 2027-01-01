@@ -1396,6 +1396,28 @@ fn a_feature_dialogs_body_holds_its_fields(cx: &mut TestAppContext) {
     }
 }
 
+/// The line beside the settings of a group runs from the first to the last of them, through the room between them.
+#[gpui::test]
+fn a_groups_line_runs_through_the_room_between_its_settings(cx: &mut TestAppContext) {
+    // Classic too, in this run.
+    in_theme("a_groups_line_runs_through_the_room_between_its_settings");
+    let (window, view, _, _) = block_part(cx, "new-look-group-line");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("sheetMetalStart", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(1280.), px(1400.)));
+    draw(cx, window);
+    draw(cx, window);
+    let lines: Vec<Option<Bounds<Pixels>>> = (0..40).map(|k| VisualTestContext::from_window(window, cx).debug_bounds(format!("group-line-{k}-0").leak())).collect();
+    let pairs: Vec<_> = lines.windows(2).filter_map(|w| Some((w[0]?, w[1]?))).collect();
+    assert!(pairs.len() >= 4, "two groups of several settings: {lines:?}");
+    for (line, next) in &pairs {
+        assert!(line.bottom() >= next.top() - px(0.5), "the line stops at {:?}, its next piece starts at {:?}", line.bottom(), next.top());
+        assert!(line.bottom() <= next.bottom(), "the line {line:?} runs past the next setting's {next:?}");
+    }
+    let last = lines.windows(2).filter(|w| w[0].is_some() && w[1].is_none()).count();
+    assert!(last >= 2, "each group's line ends: {lines:?}");
+}
+
 /// Measure's lists are as wide as each other, up to the panel's room, each arrow at the end and off its text.
 #[gpui::test]
 fn measures_lists_end_together_with_their_arrows(cx: &mut TestAppContext) {
