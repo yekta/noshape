@@ -2,7 +2,7 @@
 
 ## State 12-31 23:34
 
-**0.4.126:** the own-slot cure alone on it ships as it is: worktree skasm-126f (untouched until it is published), agent/skasm-ownslot-126, eaacedfc81. Known: SLOT-END-PLUMB-WITH-OTHER-END-0.4.126 (DECISIONS). The proof in the app is still qa's 40 + 40 drags.
+**0.4.126:** the own-slot cure alone on it ships as it is: worktree skasm-126f (untouched until it is published), agent/skasm-ownslot-126, eaacedfc81. Known: SLOT-END-PLUMB-WITH-OTHER-END-0.4.126 (DECISIONS). Proved in the app by qa's 80 drags: 0 extra, 0 unsolved (f0818dd1 7 and 5 in the same runs).
 
 **Landing for 0.4.127** (each queued as soon as it's green, without waiting for the one before; only from worktrees on main):
 1. SKETCH-SLOT-END-TIED-TO-OWN-CORNER: worktree skasm-ownslot (small: disable sparse before landing), 57439127a1, aa00953687 and, not committed, the narrower rule: level and plumb with the slot's other end again (live2 hm1228-sk-slotpin s88), nothing merges with it. `slot_end_at` knew only one end of a slot (every Offset has the first end as its `reference`); now both, which the pick at a slot's start uses too. vibe2 green: the old fault's drags at both pixels, 4,425 drags about plumb and level with the other end, slotpin's own drop. Left: own2.txt "wide" (slotpin's test red without the rule), ymini owntakes.txt (the 126 takes, compare ownwide with ownwithout) and ownmain.txt (red, sketch, scene, ui, clippy). Never queue aa00953687 without it.
