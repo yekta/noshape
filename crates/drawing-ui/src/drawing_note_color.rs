@@ -159,6 +159,7 @@ impl DrawingEditor {
         let side = px(noshape_ui::swatch_room(f32::from(noshape_ui::length::glyph_lg()), 2));
         let swatch = |id: SharedString, c: [u8; 3], cx: &mut Context<Self>| {
             let dark = (c[0] as u32 + c[1] as u32 + c[2] as u32) < 384;
+            let own = if dark { noshape_ui::role::text_on_accent() } else { noshape_ui::role::drawing_swatch_black() };
             div()
                 .id(id)
                 .size(side)
@@ -168,7 +169,7 @@ impl DrawingEditor {
                 .bg(gpui_kit::rgb(join(c)))
                 .map(|d| noshape_ui::swatch_button(d, join(c)))
                 .cursor_pointer()
-                .when(c == color, |d| d.child(crate::ui::glyph("check", 12., if dark { noshape_ui::role::text_on_accent() } else { noshape_ui::role::drawing_swatch_black() })))
+                .when(c == color, |d| d.child(crate::ui::glyph("check", 12., noshape_ui::swatch_check(join(c), own))))
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.pick_note_color(c, w, cx)))
         };
         let group = |cells: &[u32], key: &str, cx: &mut Context<Self>| {
