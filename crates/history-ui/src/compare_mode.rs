@@ -557,6 +557,9 @@ pub fn ui_state(doc: &Entity<DocModel>, tab: Option<TabId>, cx: &App) -> Option<
     Some(out)
 }
 
+/// Classic's head is 48 px high: a name and its units one under the other fit in it only this close together.
+const HEAD_LINES: f32 = 1.3;
+
 /// The Part Studio compare panel (live 953): 400 px in place of the
 /// feature list. `tab` must be a Part Studio on both sides.
 pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyElement> {
@@ -577,6 +580,7 @@ pub fn render_panel(doc: &Entity<DocModel>, tab: TabId, cx: &App) -> Option<AnyE
     let side = |name: String, color: Rgba, units: String| {
         v_flex()
             .w(px(side_w))
+            .when(!noshape_ui::floating(), |d| d.line_height(relative(HEAD_LINES)))
             .child(div().text_size(noshape_ui::name_size(18.)).font_weight(noshape_ui::semibold()).text_color(color).map(noshape_ui::one_line).child(crate::ui::user_text(name)))
             .child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::compare_units()).child(units))
     };

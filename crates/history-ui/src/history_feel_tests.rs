@@ -549,6 +549,26 @@ fn the_compare_panel_has_one_edge(cx: &mut TestAppContext) {
     cx.update(|cx| crate::compare_mode::stop(&doc, cx));
 }
 
+/// No line runs through the units under the compared names.
+#[gpui::test]
+fn the_compared_units_stand_over_the_heads_line(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_compared_units_stand_over_the_heads_line", crate::theme::set_dark) {
+        return;
+    }
+    let (window, doc, _, _) = compare_panel(cx, "cmp-units");
+    draw(cx, window);
+    let (scale, quads, inks) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads(), w.painted_inks())).unwrap();
+    let units: Vec<_> = inks.iter().filter(|(text, ..)| text.starts_with("(millimeter")).map(|(_, bounds, _)| *bounds).collect();
+    assert_eq!(units.len(), 2, "the units of both sides");
+    let features = inks.iter().find(|(text, ..)| *text == "Features").expect("the list's head").1;
+    for units in units {
+        // A border at the foot of a box, or a line of its own.
+        let line = quads.iter().map(|q| (q.bounds.map(|v| px(v.0 / scale)), q.border_widths.bottom.0 / scale)).filter(|(b, foot)| (*foot > 0. || b.size.height <= px(1.)) && b.size.width > px(300.)).map(|(b, foot)| b.bottom() - px(foot)).filter(|y| *y > units.top() && *y < features.top()).min_by(|a, b| a.partial_cmp(b).unwrap()).expect("the line under the head");
+        assert!(units.bottom() <= line, "the units {units:?}, the line {line:?}");
+    }
+    cx.update(|cx| crate::compare_mode::stop(&doc, cx));
+}
+
 /// Live fv-1121 (4): hovering a version graph node tooltips its branch ("Main"), not the row's "Open version …", and
 /// doesn't tint the row; a click on it opens nothing.
 #[gpui::test]
