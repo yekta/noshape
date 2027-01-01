@@ -92,6 +92,7 @@ impl DrawingEditor {
         Some(
             v_flex()
                 .id("dr-panel")
+                .debug_selector(|| "dr-panel".into())
                 // Live (qa4's input audit): Esc in Rename sheet (and the other
                 // small panels) cancels: the panel closes, nothing applied.
                 // In a field Esc is the input's Escape action (dispatched
@@ -117,7 +118,7 @@ impl DrawingEditor {
                 .p(noshape_ui::room(10.5))
                 .joined()
                 .gap(noshape_ui::room(7.))
-                .bg(noshape_ui::role::surface_raised())
+                .bg(noshape_ui::form_ground(noshape_ui::role::surface_raised().into()))
                 .border_1()
                 .border_color(noshape_ui::role::border_control())
                 .rounded(noshape_ui::corner(5.25))

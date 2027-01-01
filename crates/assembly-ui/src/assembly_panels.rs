@@ -3308,6 +3308,7 @@ impl AssemblyView {
         let add_button = |id: &'static str, cx: &mut Context<Self>| {
             div()
                 .id(id)
+                .debug_selector(move || id.into())
                 .h(noshape_ui::md(26.))
                 .px(noshape_ui::spaced(11.))
                 .flex()
@@ -3340,7 +3341,7 @@ impl AssemblyView {
                 .map(noshape_ui::tree_pane_name)
                 .child("Exploded views"),
         );
-        let mut pane = crate::ui::right_docked_resizable(v_flex().id("ex-pane").relative()).w_full().h_full().occlude().bg(noshape_ui::role::surface_panel()).text_color(noshape_ui::role::text_primary()).child(title);
+        let mut pane = crate::ui::right_docked_resizable(v_flex().id("ex-pane").debug_selector(|| "ex-pane".into()).relative()).w_full().h_full().occlude().bg(noshape_ui::role::surface_panel()).text_color(noshape_ui::role::text_primary()).child(title);
         if views.is_empty() {
             // Zero state: the button, an illustration and the how-to.
             // Live 800: the button centred on a 33 px #eaeaea band (1 px #aaa
@@ -3349,7 +3350,17 @@ impl AssemblyView {
                 v_flex()
                     .flex_1()
                     .items_center()
-                    .child(h_flex().mt(noshape_ui::spaced(2.)).w_full().h(noshape_ui::md(34.)).justify_center().bg(noshape_ui::table_head(noshape_ui::role::surface_band())).border_l_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_control())).child(add_button("ex-add-top", cx)))
+                    .child(
+                        h_flex()
+                            .justify_center()
+                            .map(|bar| {
+                                if noshape_ui::floating() {
+                                    return bar.mt(noshape_ui::spaced(8.));
+                                }
+                                bar.mt(noshape_ui::spaced(2.)).w_full().h(noshape_ui::md(34.)).bg(noshape_ui::table_head(noshape_ui::role::surface_band())).border_l_1().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::border_control()))
+                            })
+                            .child(add_button("ex-add-top", cx)),
+                    )
                     // Live assembly/800: the illustration is 148x149 px of ink at 1489,243.
                     .child(div().mt(px(noshape_ui::empty_top(92.))).child(crate::ui::empty_art("exploded-views-empty", crate::assets::icon("exploded-views-empty", 170., cx))))
                     .child(
@@ -4337,7 +4348,7 @@ impl AssemblyView {
             .cursor_pointer()
             .child(div().opacity(if replacement.is_some() { 1.0 } else { 0.4 }).child(crate::assets::icon("part", noshape_ui::field_sign(20.), cx)))
             .child(match replacement {
-                Some(n) => div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).child(n),
+                Some(n) => div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).child(n),
                 None => div().flex_1().min_w_0().truncate().text_size(noshape_ui::text_step(13.33)).text_color(if missing { red } else { noshape_ui::role::text_faint() }).child("Select replacement component…"),
             })
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -5573,7 +5584,7 @@ impl AssemblyView {
                     .id(SharedString::from(format!("ins-other-sort-{ix}-{k}")))
                     .h(noshape_ui::md(27.))
                     .text_size(noshape_ui::text_step(14.))
-                    .text_color(noshape_ui::role::text_label())
+                    .text_color(noshape_ui::ink(noshape_ui::role::text_label()))
                     .cursor_pointer()
                     .when(on, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())))
                     .map(noshape_ui::menu_row)
@@ -6320,7 +6331,7 @@ impl AssemblyView {
             col = col.child(self.render_insert_sort_menu(ix, &memory, cx));
         }
         if docs.is_empty() && !loading && !(q.is_none() && closed[1]) {
-            col = col.child(noshape_ui::empty_line(div().pl(noshape_ui::spaced(10.)).h(noshape_ui::md(28.)).flex().items_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary())).child("No documents found"));
+            col = col.child(noshape_ui::empty_list_line(div().pl(noshape_ui::spaced(10.)).h(noshape_ui::md(28.)).flex().items_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary())).child("No documents found"));
         }
         for (i, d) in docs.into_iter().enumerate() {
             let path = d.path.clone();
