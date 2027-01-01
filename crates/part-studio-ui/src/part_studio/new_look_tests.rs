@@ -1601,6 +1601,18 @@ fn a_direction_button_stands_level_with_its_selection_box(cx: &mut TestAppContex
     assert_eq!(flip.center().y, field.center().y);
 }
 
+/// The name of Derived's Part Studio field is as far from it as a name from every other field.
+#[gpui::test]
+fn a_reference_fields_name_stands_over_it(cx: &mut TestAppContext) {
+    if !in_theme("a_reference_fields_name_stands_over_it") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-ref-name");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("importDerived", w, cx))).unwrap();
+    draw(cx, window);
+    noshape_ui_test_support::assert_named_above(&mut VisualTestContext::from_window(window, cx), "ref-partStudio", noshape_ui::label_gap());
+}
+
 /// Its list of criteria is a box like the Selection field under it; the help stands under the cross.
 #[gpui::test]
 fn create_selection_has_a_box_for_its_list(cx: &mut TestAppContext) {
