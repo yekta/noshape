@@ -573,6 +573,11 @@ pub fn menu_side() -> gpui_kit::Pixels {
     px(if floating() { t().menu.inset - t().size.border } else { 0. })
 }
 
+/// Beside the text of a [`menu_row`](crate::menu_row), which begins where every menu's names do.
+pub fn menu_text_side(own: f32) -> gpui_kit::Pixels {
+    if floating() { menu_side() + px(t().size.md.side) } else { px(own) }
+}
+
 /// A push button that is an item of a [`page_menu`].
 pub fn menu_button(button: crate::Button) -> crate::Button {
     if !floating() {

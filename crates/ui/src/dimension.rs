@@ -37,7 +37,7 @@ pub fn dimension_grip(cell: Stateful<Div>) -> Stateful<Div> {
 /// The handle a small toolbar over the graphics is moved by, drawn into the bar at its top.
 pub fn grip<E: Styled + ParentElement>(bar: E) -> E {
     if floating() {
-        return bar.border_0().child(div().w(px(24.)).h(px(3.)).rounded(px(1.5)).bg(paint(t().border.control)));
+        return bar.border_0().child(div().debug_selector(|| "grip".into()).w(px(24.)).h(px(3.)).rounded(px(1.5)).bg(paint(t().border.control)));
     }
     bar.child("◻◻◻")
 }

@@ -184,59 +184,66 @@ pub fn render<V: 'static>(props: Props, key: &'static str, view: &Entity<V>, on:
         let opt = |i: usize, label: &'static str| {
             div()
                 .id(SharedString::from(format!("sec-pop-{label}")))
+                .debug_selector(move || format!("sec-pop-{label}"))
                 .h(noshape_ui::item_height(26.))
-                .px(noshape_ui::spaced(8.))
+                .px(noshape_ui::menu_text_side(8.))
                 .flex()
                 .items_center()
                 .text_size(noshape_ui::text_step(14.))
                 .text_color(noshape_ui::role::text_primary())
                 .cursor_pointer()
-                .map(noshape_ui::list_item)
+                .map(if noshape_ui::floating() { noshape_ui::menu_row } else { noshape_ui::list_item })
                 .hover(|d| d.bg(noshape_ui::role::row_hover()))
                 .child(label)
                 .on_click(act(Action::PopupPick(i)))
         };
         let square = || div().size(noshape_ui::dot(6.)).border_1().border_color(inks.dot);
-        let button = |id: &'static str, tip: &'static str, a: Action| div().id(id).size(noshape_ui::item_height(26.)).flex_none().flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.control)).cursor_pointer().tooltip(crate::ui::tooltip(tip)).on_click(act(a));
-        v_flex()
+        let button = |id: &'static str, tip: &'static str, a: Action| noshape_ui::field_button(div().id(id).debug_selector(move || id.into()), noshape_ui::t().radius.control).cursor_pointer().tooltip(crate::ui::tooltip(tip)).on_click(act(a));
+        let card = v_flex()
             .id("sec-plane-popup")
+            .debug_selector(|| "sec-plane-popup".into())
             .occlude()
-            .absolute()
-            // Live ui-snapv/25: 14 px right of the plane button, 69 px below the dialog's top.
-            .left(noshape_ui::dialog_width(220.) + noshape_ui::spaced(11.))
-            .top(noshape_ui::spaced(71.))
             .w(noshape_ui::text_width(308.))
             .map(noshape_ui::form_edge)
             .map(noshape_ui::section_plane)
-            .child(h_flex().h(noshape_ui::text_line(16.)).justify_center().gap(noshape_ui::between(1.)).border_b_1().border_color(frame).child(square()).child(square()).child(square()))
+            .child(if noshape_ui::floating() {
+                noshape_ui::grip(h_flex().h(noshape_ui::text_line(16.)).justify_center())
+            } else {
+                h_flex().h(noshape_ui::text_line(16.)).justify_center().gap(noshape_ui::between(1.)).border_b_1().border_color(frame).child(square()).child(square()).child(square())
+            })
             .child(
                 h_flex()
-                    .px(noshape_ui::spaced(5.))
-                    .py(noshape_ui::spaced(4.))
-                    .gap(noshape_ui::between(5.))
+                    .map(noshape_ui::section_plane_row)
                     .child(
                         v_flex()
                             .relative()
-                            .w(noshape_ui::text_width(203.))
+                            .map(|d| if floating { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(203.)) })
                             .child(
                                 h_flex()
                                     .id("sec-pop-select")
+                                    .debug_selector(|| "sec-pop-select".into())
                                     .map(|d| match floating {
                                         true => noshape_ui::select_box(d, false),
                                         false => d.h(noshape_ui::item_height(26.)).px(noshape_ui::spaced(6.)).border_b_1().border_color(inks.line).cursor_pointer(),
                                     })
-                                    .child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(inks.ink).child("Select a plane"))
+                                    .child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::placeholder_ink(inks.ink)).child("Select a plane"))
                                     .child(crate::ui::glyph("ui-caret-down", 12., noshape_ui::role::text_primary()))
                                     .on_click(act(Action::PopupList)),
                             )
                             .when(pp.list_open, |d| {
-                                d.child(v_flex().absolute().top(noshape_ui::spaced(27.)).left_0().w(noshape_ui::text_width(203.)).map(noshape_ui::section_plane_list).child(opt(0, "Top")).child(opt(1, "Front")).child(opt(2, "Right")))
+                                d.child(noshape_ui::under(v_flex().absolute().occlude().debug_selector(|| "sec-pop-list".into()), 27.).left_0().w_full().map(noshape_ui::section_plane_list).child(opt(0, "Top")).child(opt(1, "Front")).child(opt(2, "Right")))
                             }),
                     )
                     .child(button("sec-pop-flip", "Flip plane", Action::PopupFlip).border_1().border_color(frame).hover(|d| d.bg(noshape_ui::role::state_hover())).map(noshape_ui::pane_button).child(crate::assets::icon("flip-direction", 20., cx)))
                     .child(button("sec-pop-ok", "Commit current plane", Action::PopupCommit).bg(inks.accept).map(|d| noshape_ui::page_accept_box(d, false)).child(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 20., cx))))
                     .child(button("sec-pop-cancel", "Cancel", Action::PopupCancel).when(!floating, |d| d.border_1().border_color(frame).hover(|d| d.bg(noshape_ui::role::state_hover()))).map(noshape_ui::page_cancel_box).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 20., cx)))),
-            )
+            );
+        // Live ui-snapv/25: 14 px right of the plane button, 69 px below the dialog's top.
+        let place = div().absolute().left(noshape_ui::dialog_width(220.) + noshape_ui::spaced(11.)).top(noshape_ui::spaced(71.));
+        if !floating {
+            return place.child(card);
+        }
+        place.child(deferred(anchored().snap_to_window_with_margin(noshape_ui::window_room()).child(card)))
     });
     v_flex()
         .id("section-dialog")
