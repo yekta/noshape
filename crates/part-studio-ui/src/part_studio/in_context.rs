@@ -998,12 +998,14 @@ impl PartStudioView {
         let shown = current.as_ref().map_or_else(|| "None".to_string(), |c| c.1.clone());
         let dropdown = h_flex()
             .id("ctx-select")
+            .debug_selector(|| "ctx-select".into())
             .track_focus(&self.context_select_focus)
             .on_mouse_down(MouseButton::Left, cx.listener(|this, _, window, cx| window.focus(&this.context_select_focus, cx)))
             .map(|d| crate::ui_script::mark(d, move || format!("dropdown:{shown}")))
             .w(noshape_ui::text_width(153.))
             .h(noshape_ui::item_height(30.))
-            .pl(noshape_ui::spaced(3.))
+            // A name being typed brings its own room.
+            .pl(if renaming.is_some() { noshape_ui::spaced(3.) } else { noshape_ui::field_side(3.) })
             .pr(noshape_ui::spaced(8.))
             .rounded(noshape_ui::corner(5.25))
             .border_1()
@@ -1013,7 +1015,7 @@ impl PartStudioView {
             .text_size(noshape_ui::text_step(13.))
             .text_color(noshape_ui::role::text_primary())
             .when(!editing, |d| d.cursor_pointer())
-            .child(label)
+            .child(div().debug_selector(|| "ctx-select-words".into()).flex_1().min_w_0().flex().child(label))
             .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., if editing { noshape_ui::role::border_field() } else { noshape_ui::role::text_primary() }))
             .on_click(move |e: &ClickEvent, window, cx| {
                 if editing {
