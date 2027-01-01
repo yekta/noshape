@@ -12,6 +12,7 @@ use gpui_kit::*;
 use noshape_ops::session::{SavedState, Session};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -23,6 +24,8 @@ const MAGIC: &[u8; 8] = b"NSDISP03";
 const MAGIC_WITHOUT_LAYOUT: &[u8; 8] = b"NSDISP02";
 /// The cache directory's size bound.
 const CAP_BYTES: u64 = 1 << 30;
+/// The largest display kept, uncompressed: a larger one would push the other documents' out.
+const LARGEST_BYTES: u64 = 1 << 30;
 
 /// The message while an action waits for the regeneration.
 pub const WAITING: &str = "Regenerating the model: this opens as soon as it is ready.";
@@ -293,15 +296,33 @@ fn parts(body: &[u8]) -> Option<(Option<&[u8]>, &[u8])> {
     Some((Some(layout), packed))
 }
 
+/// Compressed at the fastest level, with repeats seen however far apart they are (a large display's are many MB apart).
+fn pack(raw: &[u8]) -> std::io::Result<Vec<u8>> {
+    let mut z = zstd::bulk::Compressor::new(1)?;
+    z.long_distance_matching(true)?;
+    z.window_log(raw.len().max(1).ilog2().saturating_add(1).clamp(17, 30))?;
+    z.compress(raw)
+}
+
+/// What was compressed, at most [`LARGEST_BYTES`] of it (a file up to 0.4.127 doesn't say how much that is).
+fn unpack(packed: &[u8]) -> Option<Vec<u8>> {
+    if let Some(size) = zstd::zstd_safe::get_frame_content_size(packed).ok()? {
+        return (size <= LARGEST_BYTES).then(|| zstd::bulk::decompress(packed, size as usize).ok())?;
+    }
+    let mut raw = Vec::new();
+    zstd::Decoder::new(packed).ok()?.take(LARGEST_BYTES + 1).read_to_end(&mut raw).ok()?;
+    (raw.len() as u64 <= LARGEST_BYTES).then_some(raw)
+}
+
 fn decode<T: DeserializeOwned>(body: &[u8]) -> Option<T> {
-    bincode::deserialize(&zstd::decode_all(parts(body)?.1).ok()?).ok()
+    bincode::deserialize(&unpack(parts(body)?.1)?).ok()
 }
 
 /// Another build's display, if it reads as what that build wrote: encoded again it is the same bytes, and its fields
 /// have the names they had there.
 fn decode_from_another_build<T: DeserializeOwned + Serialize>(body: &[u8]) -> Option<T> {
     let (layout, packed) = parts(body)?;
-    let raw = zstd::decode_all(packed).ok()?;
+    let raw = unpack(packed)?;
     let value: T = bincode::deserialize(&raw).ok()?;
     if bincode::serialize(&value).ok()? != raw {
         return None;
@@ -460,12 +481,16 @@ impl<T> Decoding<T> {
     }
 }
 
-/// Keep `value` under `key` (then evicted to size).
+/// Keep `value` under `key` (then evicted to size); an error for one larger than [`LARGEST_BYTES`].
 pub fn store<T: Serialize>(shelf: &Shelf, key: &str, value: &T) -> std::io::Result<()> {
+    if bincode::serialized_size(value).map_err(std::io::Error::other)? > LARGEST_BYTES {
+        return Err(std::io::Error::other("the display is too large to keep"));
+    }
     let raw = bincode::serialize(value).map_err(std::io::Error::other)?;
     let mut bytes = MAGIC.to_vec();
     bytes.extend(layout_of(value).unwrap_or_default());
-    bytes.extend(zstd::encode_all(raw.as_slice(), 1)?);
+    bytes.extend(pack(&raw)?);
+    drop(raw);
     if let Some(doc) = &shelf.doc {
         prefetched().lock().remove(doc);
     }
@@ -607,8 +632,37 @@ mod tests {
         store(&shelf, "k1", &(vec![1u32, 2, 3], "x".to_string())).unwrap();
         assert_eq!(load::<(Vec<u32>, String)>(&shelf, "k1"), Some((vec![1, 2, 3], "x".to_string())));
         assert_eq!(load::<(Vec<u32>, String)>(&shelf, "k2"), None);
-        std::fs::write(path(&d, "k1"), b"NSDISP03garbage").unwrap();
-        assert_eq!(load::<(Vec<u32>, String)>(&shelf, "k1"), None);
+        for damaged in [b"NSDISP03garbage".as_slice(), b"NSDISP03", b"NSDISP02", b""] {
+            std::fs::write(path(&d, "k1"), damaged).unwrap();
+            assert_eq!(load::<(Vec<u32>, String)>(&shelf, "k1"), None);
+        }
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// User 01-01: what repeats in a display is kept once, 40 MB apart too (the compression's own reach was half a MB).
+    #[test]
+    fn a_repeat_far_off_costs_nothing() {
+        let d = std::env::temp_dir().join(format!("noshape-display-cache-far-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let shelf = Shelf::dir(&d);
+        // (Numbers that don't compress by themselves.)
+        let mut n = 1u64;
+        let mut noise = |len: usize| -> Vec<u64> {
+            (0..len)
+                .map(|_| {
+                    n ^= n << 13;
+                    n ^= n >> 7;
+                    n ^= n << 17;
+                    n
+                })
+                .collect()
+        };
+        let (mesh, between) = (noise(1 << 17), noise(5 << 20));
+        store(&shelf, "once", &(&mesh, &between)).unwrap();
+        store(&shelf, "twice", &(&mesh, &between, &mesh)).unwrap();
+        let size = |key: &str| std::fs::metadata(path(&d, key)).unwrap().len();
+        assert!(size("twice") < size("once") + (1 << 16), "{} and {} bytes for a repeat of 1 MB", size("once"), size("twice"));
+        assert!(load::<(Vec<u64>, Vec<u64>, Vec<u64>)>(&shelf, "twice") == Some((mesh.clone(), between, mesh)));
         let _ = std::fs::remove_dir_all(&d);
     }
 
@@ -826,9 +880,12 @@ mod tests {
             written(&whole[..cut]);
             assert_eq!(load::<Theirs>(&shelf, &key), None, "cut at {cut}");
         }
-        // 0.4.127 and older wrote no layout.
-        written(&[b"NSDISP02", &whole[40..]].concat());
+        // 0.4.127 and older wrote no layout, and compressed without saying how much.
+        let older = zstd::encode_all(bincode::serialize(&theirs).unwrap().as_slice(), 1).unwrap();
+        written(&[b"NSDISP02", older.as_slice()].concat());
         assert_eq!(load::<Theirs>(&shelf, &key).as_ref(), Some(&theirs));
+        written(&[b"NSDISP02", &older[..older.len() - 1]].concat());
+        assert_eq!(load::<Theirs>(&shelf, &key), None, "cut");
 
         // JSON inside: its names are its own.
         store(&shelf, &key, &super::Json(&theirs)).unwrap();
