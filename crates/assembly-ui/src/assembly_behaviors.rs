@@ -4550,7 +4550,7 @@ impl AssemblyView {
             );
         }
         if states.is_empty() {
-            body = body.child(noshape_ui::empty_line(div().px(noshape_ui::inset(3.5)).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary())).child("No display states created"));
+            body = body.child(noshape_ui::empty_line(div().px(noshape_ui::inset(3.5)).when(noshape_ui::floating(), |d| d.px(noshape_ui::text_inset())).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary())).child("No display states created"));
         } else {
             // Sorted by name; the select's indices map back to the states'.
             let mut order: Vec<usize> = (0..states.len()).collect();
@@ -4608,7 +4608,7 @@ impl AssemblyView {
             );
         }
         if self.ui.ds_duplicate {
-            body = body.child(div().w(noshape_ui::text_width(255.)).p(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::danger_fill()).child("There is already a display state with this name."));
+            body = body.child(div().w(noshape_ui::text_width(255.)).p(noshape_ui::spaced(6.)).when(noshape_ui::floating(), |d| d.px(noshape_ui::text_inset())).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::danger_fill()).child("There is already a display state with this name."));
         }
         // Live: the plain ns-dialog × (no ✓), 265 px wide.
         Self::panel_frame_with("Display states", 280., div().map(|d| if noshape_ui::floating() { d.w_full() } else { d.w(noshape_ui::text_width(265.)) }).child(body), cx.listener(|this, _: &ClickEvent, _, cx| {
