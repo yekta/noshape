@@ -192,7 +192,7 @@ pub fn build(ev: &mut EvalCtx, ef: &EdgeFrame, g: &FlangeGeom, data: &mut SheetM
         }
     }
     let frame = crate::display::PlaneFrame { origin, x: ef.u, y: ef.v, normal: ef.n() };
-    let profile = Profile { shape: tracked.shape, frame, edge_sources, key: Source::Topo(ef.name.clone()), from_face: false };
+    let profile = Profile { shape: tracked.shape, frame, edge_sources, key: Source::Topo(ef.name.clone()), from_face: false, was: Default::default() };
     let res = k::extrude(&profile.shape, ef.d * (sb - sa))?;
     let names = sweep_names(ev, &profile, &res, true, true);
     let tool = NamedShape::new(res.shape, names);

@@ -4181,6 +4181,61 @@ fn a_region_around_holes_on_one_arc_extrudes() {
     }
 }
 
+/// INFENTO-EXTRUDE-51-SLIT-ARC's names: up to 0.4.127 the region around three holes on one drawn arc was one wall along
+/// the whole arc (its segment 0) and a zero-thickness wall back between two holes each (1 and 2). A reference saved then
+/// finds the same edges and corners, and the whole wall's finds what is left of it.
+#[test]
+fn a_region_around_holes_on_one_arc_keeps_its_edges_and_corners() {
+    use noshape_model::reference::{Role, Source, TopoName};
+    use noshape_model::regen::context::LookupKind;
+    let mut t = T::new();
+    let mut sk = noshape_sketch::Sketch::new();
+    let polar = |r: f64, deg: f64| DVec2::from_angle(deg.to_radians()) * r * 1e-3;
+    let corners = [DVec2::new(-0.05, -0.05), DVec2::new(0.05, -0.05), DVec2::new(0.05, 0.05), DVec2::new(-0.05, 0.05)];
+    for i in 0..4 {
+        sk.add_line(corners[i], corners[(i + 1) % 4]);
+    }
+    let ends = [(30.0, 0), (50.0, 2), (80.0, 2), (100.0, 1), (130.0, 1), (150.0, 0)];
+    let lines = ends.map(|(at, _)| sk.add_line(polar(20.0, at), polar(35.0, at)));
+    let arc = sk.add_arc(DVec2::ZERO, polar(20.0, 30.0), polar(20.0, 150.0));
+    for at in [30.0, 80.0, 130.0] {
+        sk.add_arc(DVec2::ZERO, polar(35.0, at), polar(35.0, at + 20.0));
+    }
+    let s = t.add("sketch", &[("sketchPlane", q(vec![Reference::Plane(DatumPlane::Top)])), ("sketch", ParamValue::Sketch(std::sync::Arc::new(SketchData { sketch: sk, ..Default::default() })))]);
+    let r = t.regen();
+    let regions = &r.display.sketches.iter().find(|x| x.feature == s).unwrap().regions;
+    let key = regions.iter().max_by(|a, b| a.area.total_cmp(&b.area)).unwrap().key.clone();
+    let x = t.add("extrude", &[("entities", q(vec![Reference::SketchRegion { sketch: s, key: key.clone() }])), ("depth", e("3 mm")), ("operationType", en("NEW"))]);
+    let r = t.ok(x);
+    let of = |role: Role| std::sync::Arc::new(TopoName::face(x, role));
+    let side = |entity: u32, segment: u16| of(Role::Side(Source::Sketch { sketch: s, entity, segment }));
+    let region = Source::Region { sketch: s, key };
+    let shape = &r.context.bodies[0].shape;
+    let one = |kind: LookupKind, n: &TopoName| match r.context.bodies.find_untracked(kind, n)[..] {
+        [(0, i)] => i,
+        ref other => panic!("{n:?}: {other:?}"),
+    };
+    let mut edges = Vec::new();
+    for ((at, segment), line) in ends.into_iter().zip(lines) {
+        let (a, b) = (side(line.0, 0), side(arc.0, segment));
+        let edge = TopoName::edge(a.clone(), b.clone(), 0);
+        let info = shape.edges()[one(LookupKind::Edge, &edge)].edge_info().unwrap();
+        let foot = polar(20.0, at);
+        assert!(vertical(&info) && (info.start.truncate() - foot).length() < 1e-8, "{at}: the edge at {}", info.start);
+        edges.push(Reference::Edge(edge));
+        for (cap, z) in [(Role::CapStart(Some(region.clone())), 0.0), (Role::CapEnd(Some(region.clone())), 0.003)] {
+            let corner = TopoName::vertex(vec![of(cap), a.clone(), b.clone()], 0);
+            let p = shape.vertices()[one(LookupKind::Vertex, &corner)].vertex_point().unwrap();
+            assert!((p - foot.extend(z)).length() < 1e-8, "{at}: the corner at {p}");
+        }
+    }
+    let walls = r.context.bodies.find_untracked(LookupKind::Face, &side(arc.0, 0));
+    assert_eq!(walls.len(), 3, "the whole wall's pieces");
+    let f = t.fillet(edges, "0.3 mm");
+    let r = t.ok(f);
+    assert_eq!(r.context.bodies[0].shape.count(noshape_kernel::ShapeType::Face), 24);
+}
+
 /// CUT-LUMPS-TOUCHING (live: asm-infento-subs' Extrude 13 makes two parts of a cut whose lumps meet along a line): a
 /// 20 x 20 x 10 block cut through by two 10 mm squares meeting at a corner leaves two cubes touching along an edge:
 /// two parts, not Parasolid's non-manifold refusal (that is for one body touching itself).
