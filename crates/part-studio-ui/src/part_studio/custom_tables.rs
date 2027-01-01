@@ -226,7 +226,7 @@ impl PartStudioView {
             let rows: Vec<String> = mine.iter().chain(ws.iter()).map(|t| t.display.to_string()).collect();
             crate::ui_script::note_list(Some(serde_json::json!({ "kind": "context-menu", "rows": rows, "highlighted": null, "disabled": [] })));
             let ed = cx.entity();
-            let list = ct::table_list("ct-list", &mine, &ws, Some(&shown), if noshape_ui::floating() { 220. } else { 218. }, move |t, _, cx| {
+            let list = ct::table_list("ct-list", &mine, &ws, Some(&shown), Some(if noshape_ui::floating() { 220. } else { 218. }), move |t, _, cx| {
                 ed.update(cx, |this, cx| {
                     this.ui.ct.selected = Some(t);
                     this.ui.ct.list_open = false;
