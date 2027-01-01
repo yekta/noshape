@@ -1018,6 +1018,14 @@ impl<'a> EvalCtx<'a> {
         Ok(out)
     }
 
+    /// `refs` with a whole sketch (qSketchRegion(…, true)) as the regions it has now.
+    pub fn sketches_as_regions(&self, refs: &[Reference]) -> Vec<Reference> {
+        refs.iter().flat_map(|r| match r {
+            Reference::Sketch(sketch) => self.ctx.sketch(*sketch).map(|s| super::features::sketch::whole_regions(s)).unwrap_or_default(),
+            _ => vec![r.clone()],
+        }).collect()
+    }
+
     /// `refs` with each sketch region once (an extrude's query is a set: c2-impeller-loft's Extrude 4, two queries of one
     /// region, made its prism twice and fused the copies). Not a sweep's profiles: live sweeps a region as often as it is
     /// picked (c2-genesis-trunk-hanger's Sweep 1, regions A, B, A).
@@ -1109,10 +1117,10 @@ impl<'a> EvalCtx<'a> {
                 // regions as they are now, not the face's imprinted pieces nor what its holes hold (qSketchRegion(…,
                 // true): a plate with a circle in it extrudes with the hole, as live).
                 Reference::Sketch(sketch) => {
-                    let Some(s) = self.ctx.sketch(*sketch).cloned() else {
+                    if self.ctx.sketch(*sketch).is_none() {
                         return err("A selected sketch no longer exists");
-                    };
-                    out.extend(self.profiles(&super::features::sketch::whole_regions(&s))?);
+                    }
+                    out.extend(self.profiles(&self.sketches_as_regions(std::slice::from_ref(r)))?);
                 }
                 _ => {}
             }

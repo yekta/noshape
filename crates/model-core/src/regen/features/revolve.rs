@@ -56,7 +56,11 @@ pub fn eval(ev: &mut EvalCtx) -> FResult<()> {
         if d == DVec3::ZERO { f.normal } else { d }
     };
     let axis = if ev.bool("oppositeDirection") { -axis } else { axis };
-    let profiles = if thin { super::thin::thin_profiles_sided(ev, refs, super::thin::WallSide::Along(&turning), true)? } else { ev.profiles(refs)? };
+    let profiles = if thin { super::thin::thin_profiles_sided(ev, refs, super::thin::WallSide::Along(&turning), true)? } else { ev.profiles(&ev.sketches_as_regions(refs))? };
+    if !thin && profiles.is_empty() {
+        // (A whole sketch without a region: std's query is empty.)
+        return crate::regen::eval::err_at(&["entities"], "Select face or sketch region to revolve.");
+    }
     // (Live's kernel: REVOLVE_PERPENDICULAR, no field marked; rv131-axis-normal.)
     if !thin && perpendicular_to(&profiles, axis) {
         return err(PERPENDICULAR);
