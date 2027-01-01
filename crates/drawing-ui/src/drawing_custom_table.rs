@@ -603,7 +603,7 @@ impl DrawingEditor {
         let insert_row = h_flex()
             .joined()
             .px(px(noshape_ui::padded_side(4., 8.)))
-            .pt(noshape_ui::spaced(2.))
+            .pt(px(noshape_ui::row_gap(2.)))
             .gap(noshape_ui::between(4.))
             .child(action("ct-insert", "table-insert", "Insert", d.studio.is_some(), d.chosen.is_none(), cx))
             .when_some(d.chosen.as_ref().map(|t| t.display.clone()), |r, n| r.child(div().flex_1().min_w_0().child(select("ct-table", n, table_items))));
@@ -662,8 +662,8 @@ impl DrawingEditor {
         }
         dlg = dlg
             .child(
-                noshape_ui::table_field("Order", names, [28., 8., 8., 68., 12.], div().flex_1().min_w_0().child(select("ct-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, orders)).into_any_element())
-                    .mt(noshape_ui::spaced(4.)),
+                noshape_ui::table_field("Order", names, [28., 8., 8., 68., 12.], div().flex_1().min_w_0().debug_selector(|| "ct-order".into()).child(select("ct-order", if d.bottom_to_top { "Bottom to top".into() } else { "Top to bottom".into() }, orders)).into_any_element())
+                    .mt(px(noshape_ui::row_gap(4.))),
             )
             .child(div().px(noshape_ui::spaced(8.)).ml(noshape_ui::text_inset()).pt(noshape_ui::spaced(6.)).text_size(noshape_ui::text_step(11.)).map(noshape_ui::corner_title).child("Select fixed corner"))
             .child(h_flex().pl(px(noshape_ui::padded_side(15., 8.))).pt(noshape_ui::spaced(5.)).gap(noshape_ui::between(26.)).children(corners));
@@ -692,7 +692,7 @@ impl DrawingEditor {
                             crate::ui_script::mark(d, move || format!("dropdown:{shown}"))
                         })
                         .h(noshape_ui::item_height(32.))
-                        .px(noshape_ui::spaced(6.))
+                        .px(if noshape_ui::floating() { noshape_ui::text_inset() } else { noshape_ui::spaced(6.) })
                         .gap(noshape_ui::between(5.))
                         .rounded(px(noshape_ui::t().radius.control))
                         .border_1()
@@ -701,8 +701,8 @@ impl DrawingEditor {
                         .map(noshape_ui::input_box)
                         .cursor_pointer()
                         .when_some(pending.as_ref(), |r, t| r.child(ct::badge(&t.display)))
-                        .child(div().flex_1().text_size(noshape_ui::text_step(14.)).child(label))
-                        .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CHEVRON_DOWN, 14., ink))
+                        .child(div().flex_1().text_size(noshape_ui::text_step(14.)).when(pending.is_none(), |d| d.text_color(noshape_ui::placeholder_ink(ink))).child(label))
+                        .child(crate::os_ui::glyph(crate::os_ui::GLYPH_CHEVRON_DOWN, 14., noshape_ui::arrow_ink(ink)))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(CustomDlg { picker: Some(Picker::Table { list_open, .. }), .. }) = &mut this.custom_tables.dlg {
                                 *list_open = !*list_open;
