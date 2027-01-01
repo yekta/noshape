@@ -1642,7 +1642,8 @@ export const sizes = defineTable(function(context is Context, definition is map)
     });
     toggles(&mut vcx, "ct-selector", "ct-list");
     edit(&mut vcx, &|v, w, cx| {
-        v.edit_config("Configure", cx, |ps| _ = noshape_ops::config::add_input(ps, "List"));
+        // The first list is always visible; two more fold, which brings the dialog's menu.
+        v.edit_config("Configure", cx, |ps| (0..3).for_each(|_| _ = noshape_ops::config::add_input(ps, "List")));
         v.open_visibility_conditions(None, w, cx);
     });
     let input = view.read_with(&vcx, |v, cx| v.studio(cx).unwrap().configuration.inputs[0].id.clone());

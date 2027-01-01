@@ -742,7 +742,7 @@ pub fn with_list_under(field: impl IntoElement, list: Option<gpui_kit::AnyElemen
     let at = Place::default();
     let field = div().relative().child(field).child(keep_place(&at));
     let Some(list) = list else { return field };
-    let list = under(div().absolute().left_0().right_0().occlude(), 0.).child(list).on_mouse_down_out(press_elsewhere(&at, move |_, window, cx| close(window, cx)));
+    let list = div().absolute().left_0().right_0().top_full().mt(menu_gap(0.)).occlude().child(list).on_mouse_down_out(press_elsewhere(&at, move |_, window, cx| close(window, cx)));
     field.child(gpui_kit::deferred(list).with_priority(1))
 }
 
