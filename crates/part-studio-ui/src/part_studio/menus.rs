@@ -2466,7 +2466,7 @@ impl PartStudioView {
                             // title red; hovering it gives the reason.
                             .child({
                                 let bad = face_view.as_ref().is_some_and(|f| !f.coplanar);
-                                crate::ui::panel_title("ps-mass", div().flex_1().when(bad, |d| d.text_color(noshape_ui::role::danger_text())).child("Mass and section properties"))
+                                crate::ui::panel_title("ps-mass", noshape_ui::form_title(div()).when(bad, |d| d.text_color(noshape_ui::role::danger_text())).child("Mass and section properties"))
                                     .when(bad, |d| d.tooltip(crate::ui::tooltip("Face selections are not coplanar")))
                             })
                             // Live (ui-mass/07, 10): ✓ turns solid once there is

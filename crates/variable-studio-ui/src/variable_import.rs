@@ -241,7 +241,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
                 .border_0()
                 .bg(noshape_ui::form_fill())
                 .map(noshape_ui::form_edge)
-                .child(noshape_ui::form_header().child(noshape_ui::form_title(div()).min_w_0().truncate().child(title)).child(accept).child(cancel))
+                .child(noshape_ui::form_header().child(noshape_ui::cut_title(div().min_w_0()).child(title)).child(accept).child(cancel))
         } else {
             dialog.w(noshape_ui::text_width(260.)).title(
                 h_flex()
