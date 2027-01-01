@@ -346,8 +346,8 @@ impl DrawingEditor {
         let (shown, value) = (cur.clone(), cur.clone());
         let moves = d.sheet != d.from;
         // Live 284: 120 px, the value at 13.33 px; ✓ pale until another sheet is picked.
-        let sheet = Button::new("ms-sheet").accessibility_label(cur.clone()).child(div().map(noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).child(crate::ui::user_text(cur))).ghost().xsmall().w(noshape_ui::length::field_lg()).h(noshape_ui::md(25.)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none().map(noshape_ui::choice_value).map(noshape_ui::input_box);
-        let sheet = self.first_lit_underline(sheet).os_dropdown_menu("ms-sheet-dd", true, move |mut m, _, _| {
+        let sheet = Button::new("ms-sheet").accessibility_label(cur.clone()).child(div().map(noshape_ui::choice_name).text_size(noshape_ui::text_step(13.33)).child(crate::ui::user_text(cur))).ghost().xsmall().w(noshape_ui::length::field_lg()).h(noshape_ui::md(25.)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).dropdown_caret(true).border_b_1().border_color(noshape_ui::role::border_divider()).rounded_none();
+        let sheet = noshape_ui::input_box(noshape_ui::choice_value(self.first_lit_underline(sheet))).debug_selector(|| "ms-sheet".into()).os_dropdown_menu("ms-sheet-dd", true, move |mut m, _, _| {
             for (i, n) in names.iter().enumerate() {
                 let e = ed.clone();
                 m = m.item(crate::os_menu::OsMenuItem::new(n.clone()).user().on_click(move |_, _, cx| {
@@ -370,10 +370,12 @@ impl DrawingEditor {
         Some(
             v_flex()
                 .id("dr-move-sheet")
+                .debug_selector(|| "dr-move-sheet".into())
                 .absolute()
                 .left(px(at[0] as f32))
                 .top(px(at[1] as f32))
                 .w(px(noshape_ui::roomy_width(223., 4.)))
+                .pb(px(noshape_ui::side_room(0.)))
                 .bg(noshape_ui::role::form_fill())
                 .map(noshape_ui::drawing_card)
                 .text_color(noshape_ui::role::text_primary())
@@ -385,7 +387,7 @@ impl DrawingEditor {
                     t.cancel_move_sheet(cx);
                     cx.notify();
                 }, ("ms-ok", "ms-close"), cx))
-                .child(h_flex().h(noshape_ui::md(27.)).pl(px(noshape_ui::side_room(10.))).pr(px(noshape_ui::side_room(4.))).justify_between().child(div().pt(noshape_ui::spaced(6.)).child("Sheet")).child(sheet))
+                .child(h_flex().h(noshape_ui::md(27.)).pl(px(noshape_ui::side_room(10.))).pr(px(noshape_ui::side_room(4.))).justify_between().child(div().debug_selector(|| "ms-name".into()).ml(noshape_ui::text_inset()).pt(noshape_ui::inset(6.)).child("Sheet")).child(sheet))
                 .into_any_element(),
         )
     }

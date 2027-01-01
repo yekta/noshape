@@ -5832,6 +5832,29 @@ fn in_the_new_look_the_format_painters_prompt_has_room_in_its_box(cx: &mut TestA
     }
 }
 
+/// "Move to sheet": its field keeps the card's room under it, and its name stands on the title's line, level with the field.
+#[gpui::test]
+fn in_the_new_look_move_to_sheets_field_has_room_under_it(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_move_to_sheets_field_has_room_under_it", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "move-sheet-room");
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            let view = e.built.as_ref().expect("built").placements.first().expect("a view").id;
+            e.open_move_sheet(crate::drawing_move_sheet::MoveTarget::View(view), cx);
+        })
+    });
+    draw(cx, window);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let [card, title, name, field] = ["dr-move-sheet", "dr-title", "ms-name", "ms-sheet"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+    let t = noshape_ui::t();
+    let under = f32::from(card.bottom() - field.bottom()) - t.size.border;
+    assert!((under - t.form.pad).abs() < 0.6, "{under} px under {field:?} in {card:?}");
+    assert!((name.left() - title.left()).abs() < px(0.6), "{name:?} under {title:?}");
+    assert!((name.center().y - field.center().y).abs() < px(1.), "{name:?} beside {field:?}");
+}
+
 /// A BOM's long source ends before the arrow of its field, and most of the field is the name's.
 #[gpui::test]
 fn a_bom_tables_long_source_ends_before_its_arrow(cx: &mut TestAppContext) {
