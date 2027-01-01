@@ -1,18 +1,18 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 01-01 12:01
+## State 01-01 13:20
 
-**On main:** P1 DOC-MOVE-TABS-BREAK-REFERENCES (part 1), 9a2883c56c. Part 2 (agent/skasm-tabref) is in its check; the user's file is tried again once both are on main.
+**On main:** P1 DOC-MOVE-TABS-BREAK-REFERENCES (part 1), 9a2883c56c.
+
+**In the land queue:** part 2, DOC-MOVE-TAB-ALONE-LOSES-REFERENCES (agent/skasm-tabref 57202810: then the user's case in all three ways, /root/tmp/skasm/usercase/run.py); ASM-TANGENT-HALF-ROUND's tilted pins (f0e27866; half round pins, Revolve and Sweep ends stay open); the saved plate and the unsolvable line (80dfd8c7; once hm1229-sk-refusals is on main, the 11-08 take sketch-constraint-refusals goes); SKETCH-ARC-PROFILE-DRAG-LATER-STEPS s185 (4f6efecb).
 
 **In checks:**
-1. P1 DOC-MOVE-TAB-ALONE-LOSES-REFERENCES (part 2): worktree skasm-tabref, fc32558fbe, three commits on part 1 (an external part's own sources; tabs moved alone and pasted; a studio's imports beside it). Rechecked first in tg2.txt (ymini; one test corrected). Due on main by 02:00 UTC 01-02, both parts go into the 04:57 release. Before it's reported done: the user's case on a main with both parts, `python3 -I /root/tmp/skasm/usercase/run.py <cli> both|studio|features`, each after closing and reopening. Then P2 DOC-MOVED-EARLIER-RELINK (agent/skasm-relink 9a79a131c3, on part 2, relink.txt): sets the links of tabs moved earlier, only where it is certainly the same tab; a tab moved alone isn't covered.
-2. ASM-TANGENT-HALF-ROUND, pins tilted 150°: agent/skasm-tangent-tilt dccfe1ae02; second half of tg2.txt, then land. live2's three other tilted starts fit the rule and are tests now. Half round pins, and the ends of a Revolve or Sweep, stay open.
-3. qa's slot tickets and five more: agent/skasm-slotpick a071da50ff, nine commits on 55f875d551, one per fix: a slot on a whole circle; curves picked in any order; an upright side typed shorter; slots made together on one width; a slot too narrow for its cap; a spline's point beside its copy; the Point tool beside a crossed edge; an angle's extension lines (SKETCH-ANGLE-UNDER-60-EXTENSION); the player's whole pixels. The sketch tests are green (481); sp3.txt (ymini, last) runs scene, player, 117 takes and each test without its fix. Then rebase, test again, land. SKETCH-SLOT-ARCS-NARROWED-MOVES-PATH stays open (within 1.1 mm of live).
-4. P3 SKETCH-SLOT-SAVED-PLATE-LOST-6-TO-20 and SKETCH-UNSOLVABLE-LINE-STRETCHED: worktree skasm-plate, plate2.txt (ymini2). Once hm1229-sk-refusals is on main, the 11-08 take sketch-constraint-refusals goes.
-5. The tile stack: worktree skasm-pair, 0d986459a3, five commits together; pairland.txt (ymini2, after plate2). It replaces 968e6fb290. 17 takes better than main, one worse: hm1223-feel-flange t1 s224 (live's own t2 and t3 go the other way and match now).
-6. The take player: agent/skasm-rest 75c581653d. 38 of 49 takes compared, 11 better, none worse; the other 11 in more4.txt (vibe2). With its landing: tick SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK and SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX (not ASM-INSERT-TWO-CLICKS-ONE-INSTANCE), tell the lead that New is free, qa that runs from before and after don't compare in Dark and Light, and the new sha (agent/qa-cutlist stacks on it), psui that it is in.
-7. SKETCH-ARC-PROFILE-DRAG-LATER-STEPS s185: agent/skasm-rimarc 7a64e00216, rimr.txt (ymini, after 2), 114 takes against stackf and stackr.
-8. SPEED-ASM-OPEN after these, see below.
+1. P2 DOC-MOVED-EARLIER-RELINK: worktree skasm-relink 9a79a131c3, relink.txt (ymini); lands after part 2.
+2. qa's slot tickets and five more: agent/skasm-slotpick a071da50ff, nine commits, one per fix; sp3.txt (ymini), then the player's replays old against new.
+3. The slot's width rule and the free line end (SKETCH-SLOT-UPRIGHT-ARC-LINE-SHIFTS, SKETCH-SIZE-FREE-LINE-END-HUNDREDTHS): worktree skasm-slotshift on slotpick, not committed yet; ss.txt (ymini2).
+4. The tile stack: agent/skasm-pair 0d986459a3, five commits together; pairland.txt (ymini2). 17 takes better than main, one worse: hm1223-feel-flange t1 s224 (live's own t2 and t3 go the other way and match now).
+5. The take player: agent/skasm-rest 75c581653d. 38 of 49 takes compared, 11 better, none worse; the other 11 in more4.txt (vibe2). With its landing: tick SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK and SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX (not ASM-INSERT-TWO-CLICKS-ONE-INSTANCE), tell lead, qa (the new sha) and psui.
+6. SPEED-ASM-OPEN after these, see below.
 
 Each lands at once when green, no bundling.
 
