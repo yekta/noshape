@@ -97,6 +97,11 @@ pub trait ResultStore: Send + Sync + std::fmt::Debug {
     fn has_blob(&self, _hash: &[u8; 16]) -> bool {
         false
     }
+    /// How long the features since the last kept context must have taken for the next one to be kept (an edit after a
+    /// reopening goes on from the last one before it).
+    fn step(&self) -> std::time::Duration {
+        std::time::Duration::ZERO
+    }
 }
 
 /// Stops a running regeneration that a newer edit made stale (live
@@ -188,16 +193,26 @@ pub struct RegenResult {
     /// Each feature's key up to the rollback bar ([`RegenKey`]); none for a studio with Assembly contexts or a
     /// touch-probe run.
     pub keys: Vec<(FeatureId, RegenKey)>,
-    /// The whole result's key where a [`ResultStore`] may keep it (a full run, not one read from the store; none once a
-    /// time budget or a crash cut a feature short: another run may finish it).
+    /// The whole result's key where a [`ResultStore`] may keep it (a full run, not one read from the store or
+    /// remembered from an earlier run; none once a time budget or a crash cut a feature short: another run may finish it).
     pub result_key: Option<RegenKey>,
     /// Read from the [`ResultStore`]: no feature was evaluated.
     pub from_store: bool,
     /// The features this run evaluated (or reused), up to the first one cut short: their keys, contexts and states, for
     /// a [`ResultStore`].
-    pub fresh: Vec<(RegenKey, Arc<Context>, FeatureState)>,
+    pub fresh: Vec<Fresh>,
     /// What the custom features up to the rollback bar said in the runs these results are of.
     pub said: Vec<(FeatureId, Arc<str>)>,
+}
+
+/// A feature a run evaluated or reused.
+#[derive(Clone)]
+pub struct Fresh {
+    pub key: RegenKey,
+    pub ctx: Arc<Context>,
+    pub state: FeatureState,
+    /// How long evaluating it takes (a reused one: took).
+    pub cost: std::time::Duration,
 }
 
 #[derive(Clone)]
@@ -205,6 +220,7 @@ struct CacheEntry {
     key: RegenKey,
     ctx: Arc<Context>,
     state: FeatureState,
+    cost: std::time::Duration,
     /// The run that last used it ([`Regenerator::run`]).
     last_run: u64,
     /// The feature's own key (its definition and the run's settings, not what came before it), its input and what
@@ -535,6 +551,11 @@ impl Regenerator {
     }
 
     pub fn regenerate(&mut self, studio: &PartStudio, config: &ConfigValues, units: &UnitPrefs, opts: &RegenOptions) -> RegenResult {
+        self.regenerate_from(studio, config, units, opts, usize::MAX)
+    }
+
+    /// [`Self::regenerate`], with only the first `stored` features read from the store.
+    fn regenerate_from(&mut self, studio: &PartStudio, config: &ConfigValues, units: &UnitPrefs, opts: &RegenOptions, stored: usize) -> RegenResult {
         let t0 = Instant::now();
         let _sheet_metal = std_route::LegacySheetMetal::set(studio.legacy_sheet_metal);
         let _blends = std_route::BlendKernel::set(!studio.legacy_blends);
@@ -579,9 +600,11 @@ impl Regenerator {
         let mut live: Vec<FeatureId> = Vec::new();
         let (mut evaluated, mut cached): (Vec<FeatureId>, usize) = (Vec::new(), 0);
         let mut keys: Vec<(FeatureId, RegenKey)> = Vec::new();
-        let mut fresh: Vec<(RegenKey, Arc<Context>, FeatureState)> = Vec::new();
+        let mut fresh: Vec<Fresh> = Vec::new();
         // A stored feature's context not read yet: its key, variables and whether sheet metal is active.
         let mut pending: Option<Pending> = None;
+        // The features whose states came from the store.
+        let mut from_store: Vec<(usize, RegenKey)> = Vec::new();
         let mut whole = true;
         let mut said: Vec<(FeatureId, Arc<str>)> = Vec::new();
         self.run += 1;
@@ -600,6 +623,7 @@ impl Regenerator {
             self.results.insert(0, entry);
             persist::say_again(&r.said);
             r.evaluated = Vec::new();
+            r.result_key = None;
             r.display.regen_ms = t0.elapsed().as_secs_f32() * 1000.0;
             return r;
         }
@@ -703,6 +727,7 @@ impl Regenerator {
             // its context is read only if a feature after it runs (`pending`).
             let storable = studio.contexts.is_empty() && !probing;
             if storable
+                && i < stored
                 && let Some(store) = &opts.store
                 && let Some(light) = store.get(persist::feature_key(ekey)).and_then(|b| persist::decode_feature_state(&b))
                 && light.state.id == f.id
@@ -714,6 +739,7 @@ impl Regenerator {
                 }
                 states.push(light.state);
                 pending = Some(Pending { key: ekey, variables: light.variables, sheet_metal: light.sheet_metal });
+                from_store.push((i, ekey));
                 cached += 1;
                 continue;
             }
@@ -721,8 +747,7 @@ impl Regenerator {
             if let Some(p) = pending.take() {
                 match opts.store.as_ref().and_then(|s| s.get(persist::context_key(p.key)).and_then(|b| persist::decode_context(s.clone(), &b))) {
                     Some(c) => ctx = Arc::new(c),
-                    // Missing or damaged: the whole studio again without the store.
-                    None => return self.regenerate(studio, config, units, &RegenOptions { store: None, ..opts.clone() }),
+                    None => return self.regenerate_from(studio, config, units, opts, readable(opts, &from_store)),
                 }
             }
             if !suppressed
@@ -744,7 +769,7 @@ impl Regenerator {
                 })
             {
                 let t = Instant::now();
-                let (reads, mut state, words) = (e.reads.clone(), e.state.clone(), e.said.clone());
+                let (reads, mut state, words, cost) = (e.reads.clone(), e.state.clone(), e.said.clone(), e.cost);
                 whole &= e.whole;
                 if let Some(text) = &words {
                     said.push((f.id, text.clone()));
@@ -753,10 +778,10 @@ impl Regenerator {
                 state.time_ms = t.elapsed().as_secs_f32() * 1000.0;
                 let input = ctx.clone();
                 ctx = Arc::new(out);
-                versions.insert(0, CacheEntry { key: ekey, ctx: ctx.clone(), state: state.clone(), last_run: run, local: elocal, input: Some(input), reads, whole, said: words });
+                versions.insert(0, CacheEntry { key: ekey, ctx: ctx.clone(), state: state.clone(), cost, last_run: run, local: elocal, input: Some(input), reads, whole, said: words });
                 versions.truncate(VERSIONS);
                 if storable && whole {
-                    fresh.push((ekey, ctx.clone(), state.clone()));
+                    fresh.push(Fresh { key: ekey, ctx: ctx.clone(), state: state.clone(), cost });
                 }
                 states.push(state);
                 cached += 1;
@@ -961,7 +986,8 @@ impl Regenerator {
                     }
                 }
             }
-            state.time_ms = ft.elapsed().as_secs_f32() * 1000.0;
+            let cost = ft.elapsed();
+            state.time_ms = cost.as_secs_f32() * 1000.0;
             if kernel_profiling() {
                 noshape_kernel::kernel_profile_mark(&format!("{} {:.1} ms", f.name, state.time_ms));
             }
@@ -983,17 +1009,17 @@ impl Regenerator {
             let words = persist::said(f);
             said.extend(words.iter().map(|text| (f.id, text.clone())));
             let versions = self.entries.entry(f.id).or_default();
-            versions.insert(0, CacheEntry { key: ekey, ctx: ctx.clone(), state: state.clone(), last_run: run, local: elocal, input: Some(input), reads, whole, said: words });
+            versions.insert(0, CacheEntry { key: ekey, ctx: ctx.clone(), state: state.clone(), cost, last_run: run, local: elocal, input: Some(input), reads, whole, said: words });
             versions.truncate(VERSIONS);
             if storable && whole {
-                fresh.push((ekey, ctx.clone(), state.clone()));
+                fresh.push(Fresh { key: ekey, ctx: ctx.clone(), state: state.clone(), cost });
             }
             states.push(state);
         }
         if let Some(p) = pending.take() {
             match opts.store.as_ref().and_then(|s| s.get(persist::context_key(p.key)).and_then(|b| persist::decode_context(s.clone(), &b))) {
                 Some(c) => ctx = Arc::new(c),
-                None => return self.regenerate(studio, config, units, &RegenOptions { store: None, ..opts.clone() }),
+                None => return self.regenerate_from(studio, config, units, opts, readable(opts, &from_store)),
             }
         }
         // Features gone from this run: the most recently used few stay a while.
@@ -1034,7 +1060,7 @@ impl Regenerator {
         // push out the states undo goes back to.)
         if let Some(k) = result_key.filter(|_| !result.needs_refine) {
             self.results.retain(|(x, _)| *x != k);
-            self.results.insert(0, (k, result.clone()));
+            self.results.insert(0, (k, RegenResult { fresh: Vec::new(), ..result.clone() }));
             self.results.truncate(RESULTS);
             let mut seen = std::collections::HashSet::new();
             let mut bytes = 0;
@@ -1055,6 +1081,14 @@ impl Regenerator {
         }
         result
     }
+}
+
+/// How many of the first features can be read from the store where the last one's context isn't there or is damaged: up
+/// to the last one before it that has its context.
+fn readable(opts: &RegenOptions, from_store: &[(usize, RegenKey)]) -> usize {
+    let Some((_, before)) = from_store.split_last() else { return 0 };
+    let has = |key| opts.store.as_ref().is_some_and(|s| s.has(persist::context_key(key)));
+    before.iter().rev().find(|(_, key)| has(*key)).map_or(0, |(i, _)| i + 1)
 }
 
 /// Truth value of a boolean expression (`#a > 3 in`, `#flag && #b < 2`):

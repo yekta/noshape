@@ -10,6 +10,7 @@ use crate::reference::FeatureId;
 use noshape_kernel::with_shape_blobs;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
+use std::time::{Duration, Instant};
 
 /// What starts every entry: a different start (another format) is never read.
 const MAGIC: &[u8; 8] = b"NSCTX004";
@@ -90,9 +91,13 @@ pub struct DirStore {
     /// What tells this build's results from another's (its version and executable).
     pub build: String,
     pub cap: u64,
+    step: Duration,
     /// The directory's bytes as last counted with what was written since, and the writes since.
     held: parking_lot::Mutex<Option<(u64, u32)>>,
 }
+
+/// The [`super::ResultStore::step`] of the app's and the command line's stores.
+pub const STEP: Duration = Duration::from_millis(25);
 
 /// Writes between two counts of the directory (another process may write there too).
 const COUNTED_EVERY: u32 = 256;
@@ -110,7 +115,12 @@ fn used_now(path: &std::path::Path) -> bool {
 
 impl DirStore {
     pub fn new(dir: impl Into<std::path::PathBuf>, build: impl Into<String>, cap: u64) -> Self {
-        Self { dir: dir.into(), build: build.into(), cap, held: Default::default() }
+        Self { dir: dir.into(), build: build.into(), cap, step: Duration::ZERO, held: Default::default() }
+    }
+
+    /// With a context kept only after features that took `step` or longer ([`super::ResultStore::step`]).
+    pub fn keeping_every(self, step: Duration) -> Self {
+        Self { step, ..self }
     }
 
     fn path(&self, key: super::RegenKey) -> std::path::PathBuf {
@@ -171,6 +181,10 @@ impl DirStore {
 }
 
 impl super::ResultStore for DirStore {
+    fn step(&self) -> Duration {
+        self.step
+    }
+
     fn get(&self, key: super::RegenKey) -> Option<Vec<u8>> {
         let p = self.path(key);
         let bytes = std::fs::read(&p).ok()?;
@@ -204,7 +218,6 @@ impl super::ResultStore for DirStore {
     }
 }
 
-
 /// The key a feature's entry is kept under: its chain key, apart from whole results' keys.
 pub fn feature_key(key: super::RegenKey) -> super::RegenKey {
     super::hash_bytes(key, b"feature entry")
@@ -216,22 +229,75 @@ fn content_hash(bytes: &[u8]) -> [u8; 16] {
     h
 }
 
-/// Shapes written once across a writer's entries: by identity (OCCT's IsSame hash, then IsEqual), their content hash.
+/// What a writer's entries have put in the store so far, each once, with its content hash: shapes by identity (OCCT's
+/// IsSame hash, then IsEqual), bodies and sketches by their `Arc` (held, so that its address stays its own).
 #[derive(Default)]
-pub struct ShapeMemo(std::collections::HashMap<u64, Vec<(noshape_kernel::Shape, [u8; 16])>>);
-
-/// Writing: each shape a number into the entry's list of content hashes, its bytes put in the store once.
-struct BlobWriter {
-    store: std::sync::Arc<dyn super::ResultStore>,
-    memo: ShapeMemo,
-    hashes: Vec<[u8; 16]>,
+pub struct ShapeMemo {
+    shapes: std::collections::HashMap<u64, Vec<(noshape_kernel::Shape, [u8; 16])>>,
+    pieces: std::collections::HashMap<usize, (std::sync::Arc<dyn std::any::Any + Send + Sync>, [u8; 16])>,
 }
 
-impl BlobWriter {
+/// The content hashes an entry's numbers stand for.
+#[derive(Default)]
+struct Hashes {
+    all: Vec<[u8; 16]>,
+    at: std::collections::HashMap<[u8; 16], u64>,
+}
+
+impl Hashes {
+    fn number(&mut self, hash: [u8; 16]) -> u64 {
+        *self.at.entry(hash).or_insert_with(|| {
+            self.all.push(hash);
+            self.all.len() as u64 - 1
+        })
+    }
+}
+
+/// The store an entry being written or read has its shapes, bodies and sketches in.
+struct Entry {
+    store: std::sync::Arc<dyn super::ResultStore>,
+    memo: ShapeMemo,
+    hashes: Hashes,
+}
+
+thread_local! {
+    static ENTRY: std::cell::RefCell<Option<Entry>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Runs `f` with shapes, bodies and sketches as numbers into `entry`'s hashes: its value and the entry.
+fn within<R>(entry: Entry, codec: Box<dyn noshape_kernel::ShapeCodec>, f: impl FnOnce() -> R) -> (R, Entry) {
+    struct Ended(Option<Entry>);
+    impl Drop for Ended {
+        fn drop(&mut self) {
+            ENTRY.set(self.0.take());
+        }
+    }
+    let _ended = Ended(ENTRY.replace(Some(entry)));
+    let (r, _) = noshape_kernel::with_shape_codec(codec, f);
+    (r, ENTRY.take().expect("the entry put in above"))
+}
+
+fn in_entry<R>(f: impl FnOnce(&mut Entry) -> Result<R, String>) -> Result<R, String> {
+    ENTRY.with_borrow_mut(|e| e.as_mut().ok_or_else(|| "no entry".to_string()).and_then(f))
+}
+
+/// Writing: each shape a number into the entry's list of content hashes, its bytes put in the store once.
+struct BlobWriter;
+
+impl Entry {
+    /// The bytes' hash, in the store from now on.
+    fn keep_bytes(&self, bytes: Vec<u8>) -> [u8; 16] {
+        let h = content_hash(&bytes);
+        if !self.store.has_blob(&h) {
+            self.store.put_blob(&h, bytes);
+        }
+        h
+    }
+
     /// The shape's bytes in the store: their hash.
     fn keep(&mut self, shape: &noshape_kernel::Shape) -> Result<[u8; 16], String> {
         let id = shape.hash_code();
-        if let Some((_, h)) = self.memo.0.get(&id).and_then(|v| v.iter().find(|(s, _)| s.is_equal(shape))) {
+        if let Some((_, h)) = self.memo.shapes.get(&id).and_then(|v| v.iter().find(|(s, _)| s.is_equal(shape))) {
             return Ok(*h);
         }
         let text = |e: noshape_kernel::KernelError| e.to_string();
@@ -242,29 +308,83 @@ impl BlobWriter {
         } else {
             shape.to_bin_bytes(false).map_err(text)?
         };
-        let h = content_hash(&bytes);
-        if !self.store.has_blob(&h) {
-            self.store.put_blob(&h, bytes);
-        }
-        self.memo.0.entry(id).or_default().push((shape.clone(), h));
+        let h = self.keep_bytes(bytes);
+        self.memo.shapes.entry(id).or_default().push((shape.clone(), h));
         Ok(h)
     }
 }
 
 impl noshape_kernel::ShapeCodec for BlobWriter {
     fn put(&mut self, shape: &noshape_kernel::Shape) -> Result<u64, String> {
-        let hash = self.keep(shape)?;
-        let at = match self.hashes.iter().position(|x| *x == hash) {
-            Some(i) => i,
-            None => {
-                self.hashes.push(hash);
-                self.hashes.len() - 1
-            }
-        };
-        Ok(at as u64)
+        in_entry(|e| {
+            let hash = e.keep(shape)?;
+            Ok(e.hashes.number(hash))
+        })
     }
     fn get(&mut self, _at: u64) -> Result<noshape_kernel::Shape, String> {
         Err("a writer reads nothing".into())
+    }
+}
+
+/// Bodies and sketches in a context's entry as numbers of entries of their own, each in the store once: most are the
+/// same from feature to feature. Anywhere else a plain list.
+pub(super) mod pieces {
+    use super::{ENTRY, Hashes, in_entry, sealed, unsealed};
+    use serde::{Deserialize, Deserializer, Serialize, Serializer, de::DeserializeOwned};
+    use std::sync::Arc;
+
+    fn within_an_entry() -> bool {
+        ENTRY.with_borrow(Option::is_some)
+    }
+
+    fn put<T: Serialize + Send + Sync + 'static>(piece: &Arc<T>) -> Result<u64, String> {
+        let id = Arc::as_ptr(piece) as usize;
+        if let Some(at) = in_entry(|e| Ok(e.memo.pieces.get(&id).map(|(_, h)| *h).map(|h| e.hashes.number(h))))? {
+            return Ok(at);
+        }
+        let outer = in_entry(|e| Ok(std::mem::take(&mut e.hashes)))?;
+        let json = serde_json::to_vec(&**piece);
+        let own = in_entry(|e| Ok(std::mem::replace(&mut e.hashes, outer)))?;
+        let bytes = sealed(&json.map_err(|e| e.to_string())?, &own.all).ok_or("not packed")?;
+        in_entry(|e| {
+            let h = e.keep_bytes(bytes);
+            e.memo.pieces.insert(id, (piece.clone(), h));
+            Ok(e.hashes.number(h))
+        })
+    }
+
+    fn get<T: DeserializeOwned>(at: u64) -> Result<Arc<T>, String> {
+        let (hash, bytes) = in_entry(|e| {
+            let hash = *e.hashes.all.get(at as usize).ok_or("no such piece")?;
+            Ok((hash, e.store.get_blob(&hash).ok_or("piece not kept")?))
+        })?;
+        if super::content_hash(&bytes) != hash {
+            return Err("piece changed".into());
+        }
+        let (json, all) = unsealed(&bytes).ok_or("piece changed")?;
+        let outer = in_entry(|e| Ok(std::mem::replace(&mut e.hashes, Hashes { all, ..Default::default() })))?;
+        let value = crate::deep_names::read_json::<T>(&json);
+        in_entry(|e| {
+            e.hashes = outer;
+            Ok(())
+        })?;
+        value.map(Arc::new).map_err(|e| e.to_string())
+    }
+
+    pub fn serialize<T: Serialize + Send + Sync + 'static, S: Serializer>(v: &[Arc<T>], s: S) -> Result<S::Ok, S::Error> {
+        if !within_an_entry() {
+            return v.serialize(s);
+        }
+        let numbers = v.iter().map(put).collect::<Result<Vec<u64>, String>>();
+        numbers.map_err(serde::ser::Error::custom)?.serialize(s)
+    }
+
+    pub fn deserialize<'de, T: DeserializeOwned, D: Deserializer<'de>>(d: D) -> Result<Vec<Arc<T>>, D::Error> {
+        if !within_an_entry() {
+            return Vec::<Arc<T>>::deserialize(d);
+        }
+        let numbers = Vec::<u64>::deserialize(d)?;
+        numbers.into_iter().map(get).collect::<Result<_, String>>().map_err(serde::de::Error::custom)
     }
 }
 
@@ -275,12 +395,9 @@ fn read_cache() -> &'static parking_lot::Mutex<std::collections::HashMap<[u8; 16
 }
 
 /// Reading: each number an entry's content hash, its shape from the cache or the store (the bytes checked against it).
-struct BlobReader {
-    store: std::sync::Arc<dyn super::ResultStore>,
-    hashes: Vec<[u8; 16]>,
-}
+struct BlobReader;
 
-impl BlobReader {
+impl Entry {
     fn read(&self, hash: [u8; 16]) -> Result<noshape_kernel::Shape, String> {
         if let Some(s) = read_cache().lock().get(&hash) {
             return Ok(s.clone());
@@ -311,7 +428,7 @@ impl noshape_kernel::ShapeCodec for BlobReader {
         Err("a reader writes nothing".into())
     }
     fn get(&mut self, at: u64) -> Result<noshape_kernel::Shape, String> {
-        self.read(*self.hashes.get(at as usize).ok_or("no such shape")?)
+        in_entry(|e| e.read(*e.hashes.all.get(at as usize).ok_or("no such shape")?))
     }
 }
 
@@ -322,7 +439,7 @@ pub fn context_key(key: super::RegenKey) -> super::RegenKey {
 }
 
 /// What starts a feature's context entry.
-const CONTEXT_MAGIC: &[u8; 8] = b"NSCTF003";
+const CONTEXT_MAGIC: &[u8; 8] = b"NSCTF004";
 
 /// A stored feature's state, without its context: what stepping past it needs.
 pub struct FeatureLight {
@@ -345,31 +462,23 @@ pub fn decode_feature_state(bytes: &[u8]) -> Option<FeatureLight> {
     Some(FeatureLight { state, variables, sheet_metal })
 }
 
-/// A feature's context as its entry, its shapes put in `store` (once, `memo` across a writer's entries).
-pub fn encode_context(store: std::sync::Arc<dyn super::ResultStore>, memo: &mut ShapeMemo, ctx: &Context) -> Option<Vec<u8>> {
-    if !storable(ctx) {
-        return None;
-    }
-    let writer = BlobWriter { store, memo: std::mem::take(memo), hashes: Vec::new() };
-    let (json, codec) = noshape_kernel::with_shape_codec(Box::new(writer), || serde_json::to_vec(ctx));
-    let any: Box<dyn std::any::Any> = codec;
-    let writer = any.downcast::<BlobWriter>().ok()?;
-    *memo = writer.memo;
-    let json = zstd::encode_all(&json.ok()?[..], 3).ok()?;
-    let mut out = Vec::with_capacity(json.len() + 16 * writer.hashes.len() + 48);
+/// JSON and the content hashes its numbers stand for, with a checksum.
+fn sealed(json: &[u8], hashes: &[[u8; 16]]) -> Option<Vec<u8>> {
+    let json = zstd::encode_all(json, 3).ok()?;
+    let mut out = Vec::with_capacity(json.len() + 16 * hashes.len() + 48);
     out.extend_from_slice(CONTEXT_MAGIC);
     out.extend_from_slice(&(json.len() as u64).to_le_bytes());
     out.extend_from_slice(&json);
-    out.extend_from_slice(&(writer.hashes.len() as u64).to_le_bytes());
-    for h in &writer.hashes {
+    out.extend_from_slice(&(hashes.len() as u64).to_le_bytes());
+    for h in hashes {
         out.extend_from_slice(h);
     }
     out.extend_from_slice(&blake3::hash(&out).as_bytes()[..16]);
     Some(out)
 }
 
-/// What [`encode_context`] wrote, its shapes from `store`; `None` for anything missing, cut short or changed.
-pub fn decode_context(store: std::sync::Arc<dyn super::ResultStore>, bytes: &[u8]) -> Option<Context> {
+/// What [`sealed`] wrote; `None` for anything cut short or changed.
+fn unsealed(bytes: &[u8]) -> Option<(Vec<u8>, Vec<[u8; 16]>)> {
     let (body, sum) = bytes.split_at_checked(bytes.len().checked_sub(16)?)?;
     if blake3::hash(body).as_bytes()[..16] != *sum {
         return None;
@@ -387,9 +496,28 @@ pub fn decode_context(store: std::sync::Arc<dyn super::ResultStore>, bytes: &[u8
     for _ in 0..count {
         hashes.push(take(16)?.try_into().ok()?);
     }
-    let reader = BlobReader { store, hashes };
-    let (value, _) = noshape_kernel::with_shape_codec(Box::new(reader), || crate::deep_names::read_json::<Context>(&json));
-    let mut ctx = value.ok()?;
+    Some((json, hashes))
+}
+
+/// A feature's context as its entry, its shapes, bodies and sketches put in `store` (once, `memo` across a writer's
+/// entries).
+pub fn encode_context(store: std::sync::Arc<dyn super::ResultStore>, memo: &mut ShapeMemo, ctx: &Context) -> Option<Vec<u8>> {
+    if !storable(ctx) {
+        return None;
+    }
+    let entry = Entry { store, memo: std::mem::take(memo), hashes: Hashes::default() };
+    let (json, entry) = within(entry, Box::new(BlobWriter), || serde_json::to_vec(ctx));
+    *memo = entry.memo;
+    let json = json.inspect_err(|e| log::warn!("regeneration cache: a feature isn't kept: {e}")).ok()?;
+    sealed(&json, &entry.hashes.all)
+}
+
+/// What [`encode_context`] wrote, the rest from `store`; `None` for anything missing, cut short or changed.
+pub fn decode_context(store: std::sync::Arc<dyn super::ResultStore>, bytes: &[u8]) -> Option<Context> {
+    let (json, all) = unsealed(bytes)?;
+    let entry = Entry { store, memo: ShapeMemo::default(), hashes: Hashes { all, ..Default::default() } };
+    let (ctx, _) = within(entry, Box::new(BlobReader), || crate::deep_names::read_json::<Context>(&json));
+    let mut ctx = ctx.ok()?;
     ctx.bodies.join_open_composites();
     Some(ctx)
 }
@@ -452,6 +580,9 @@ pub fn keep_now(store: std::sync::Arc<dyn super::ResultStore>, result: &super::R
     }
 }
 
+/// How many times longer than writing the last context the features since it must have taken.
+const WORK_PER_WRITING: u32 = 10;
+
 fn write(store: std::sync::Arc<dyn super::ResultStore>, result: &super::RegenResult) {
     // (What was said before the result it belongs to: a result is only read with it there.)
     let keep_said = |key, said: Vec<(FeatureId, &str)>| {
@@ -469,14 +600,24 @@ fn write(store: std::sync::Arc<dyn super::ResultStore>, result: &super::RegenRes
         store.put(key, bytes);
     }
     let mut memo = ShapeMemo::default();
-    for (key, ctx, state) in &result.fresh {
-        // (The context first: a state is only read with its context there.)
-        if let Some(bytes) = encode_context(store.clone(), &mut memo, ctx)
-            && let Some(light) = encode_feature_state(state, ctx)
-        {
-            keep_said(*key, result.said.iter().filter(|(id, _)| *id == state.id).map(|(id, text)| (*id, &**text)).collect());
-            store.put(context_key(*key), bytes);
-            store.put(feature_key(*key), light);
+    let step = store.step();
+    let (mut unkept, mut work, mut took) = (Vec::new(), Duration::ZERO, Duration::ZERO);
+    for f in &result.fresh {
+        unkept.push(f);
+        work += f.cost;
+        if !step.is_zero() && work < step.max(took * WORK_PER_WRITING) {
+            continue;
         }
+        let began = Instant::now();
+        // (The context first: one that is there can be gone on from.)
+        let Some(bytes) = encode_context(store.clone(), &mut memo, &f.ctx) else { continue };
+        store.put(context_key(f.key), bytes);
+        for f in std::mem::take(&mut unkept) {
+            keep_said(f.key, result.said.iter().filter(|(id, _)| *id == f.state.id).map(|(id, text)| (*id, &**text)).collect());
+            if let Some(light) = encode_feature_state(&f.state, &f.ctx) {
+                store.put(feature_key(f.key), light);
+            }
+        }
+        (work, took) = (Duration::ZERO, began.elapsed());
     }
 }

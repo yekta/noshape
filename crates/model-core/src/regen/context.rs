@@ -568,6 +568,7 @@ impl BodyReads {
 /// (`bodies[i]`, `get`) are noted one by one; anything else (`iter`, slices, `retain`) as reading them all.
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Bodies {
+    #[serde(with = "super::persist::pieces")]
     v: Vec<Arc<Body>>,
     #[serde(skip)]
     reads: Option<Arc<BodyReads>>,
@@ -1034,6 +1035,7 @@ pub struct Context {
     /// ([`crate::partstudio::PartStudio::legacy_revolve_edge_directions`]).
     pub legacy_revolve_edge_directions: bool,
     pub bodies: Bodies,
+    #[serde(with = "super::persist::pieces")]
     pub sketches: Vec<Arc<SketchResult>>,
     /// Sketches a Derived feature brought in from its source: (the Derived
     /// feature, the source sketch's feature id, which the copy keeps).
@@ -1111,6 +1113,7 @@ pub struct Context {
     /// Bodies FeatureScript keeps out of the Part Studio (std sheet metal's
     /// definition sheets): no part, no display; custom features see them
     /// through attribute queries only.
+    #[serde(with = "super::persist::pieces")]
     pub fs_hidden_bodies: Vec<Arc<Body>>,
     /// Transient ids FeatureScript stored in attributes that must outlive the
     /// feature (std Form's tool bodies, kept in the walls' attributes).

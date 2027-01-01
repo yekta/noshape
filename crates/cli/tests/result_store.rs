@@ -55,3 +55,27 @@ fn an_assembly_read_by_a_second_process_takes_its_parts_from_the_store() {
     assert_eq!(first, second);
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// A document changed between two openings, by a process that keeps nothing, never shows its earlier result.
+#[test]
+fn a_document_changed_between_openings_shows_the_change() {
+    let dir = std::env::temp_dir().join(format!("noshape-cli-changed-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let (store, path) = (dir.join("store"), dir.join("Block.noshape"));
+    let doc = path.to_str().unwrap();
+    call("document_create", json!({ "path": doc }), None);
+    let sketch = call("sketch_create", json!({ "doc": doc, "plane": "plane:top" }), None)["sketch"].clone();
+    call("sketch_draw", json!({ "doc": doc, "sketch": sketch, "tool": "corner_rectangle", "points": [[0, 0], [20, 10]] }), None);
+    let region = call("sketch_get", json!({ "doc": doc, "sketch": sketch }), None)["regions"][0]["id"].clone();
+    call("feature_add", json!({ "doc": doc, "type": "extrude", "params": { "entities": [region], "depth": "5 mm" } }), None);
+    let parts = |store: Option<&Path>| call("query_mass_properties", json!({ "doc": doc }), store);
+    let before = parts(Some(&store));
+    assert!(!files(&store).is_empty());
+    assert_eq!(parts(Some(&store)), before);
+    call("feature_edit", json!({ "doc": doc, "feature": "Extrude 1", "params": { "depth": "9 mm" } }), None);
+    let after = parts(Some(&store));
+    assert_ne!(after, before);
+    assert_eq!(after, parts(None));
+    std::fs::remove_dir_all(&dir).unwrap();
+}

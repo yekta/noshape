@@ -4,7 +4,7 @@
 use noshape_kernel::{Shape, ShapeCodec, ShapeType};
 use noshape_model::document::TabContent;
 use noshape_model::regen::context::Context;
-use noshape_model::regen::{RegenOptions, RegenResult, Regenerator, ResultStore, persist};
+use noshape_model::regen::{Fresh, RegenOptions, RegenResult, Regenerator, ResultStore, persist};
 use noshape_ops::doc::OpenDoc;
 use noshape_ops::session::Session;
 use noshape_ops::{Ctx, registry};
@@ -89,6 +89,8 @@ struct Compared {
     contexts: usize,
     shapes: HashSet<(u64, u64)>,
     problems: Vec<String>,
+    /// What an edit there and back in one session changes just so.
+    as_an_edit: Vec<String>,
 }
 
 impl Compared {
@@ -100,12 +102,28 @@ impl Compared {
             self.problems.push(format!("{at}: {} shapes became {}", x.len(), y.len()));
         }
         for (i, (a, b)) in x.iter().zip(&y).enumerate() {
-            if self.shapes.insert((a.partner_hash(), b.partner_hash()))
-                && let Some(d) = shape_differs(a, b)
-            {
-                self.problems.push(format!("{at}: shape {i}: {d}"));
-            }
+            self.shapes(&format!("{at}: shape {i}"), a, b);
         }
+    }
+
+    /// (A compound is made anew in every context, of members that stay: each member is measured once.)
+    fn shapes(&mut self, at: &str, fresh: &Shape, kept: &Shape) {
+        // (Copies share what is measured, not where they stand.)
+        let apart = fresh.location().iter().zip(kept.location()).map(|(p, q)| (p - q).abs()).fold(0.0, f64::max);
+        if apart > 1e-12 || fresh.orientation() != kept.orientation() {
+            self.problems.push(format!("{at}: stands {apart:e} away, {:?} became {:?}", fresh.orientation(), kept.orientation()));
+        }
+        if !self.shapes.insert((fresh.partner_hash(), kept.partner_hash())) {
+            return;
+        }
+        let (x, y) = match [fresh, kept].map(Shape::shape_type) {
+            [ShapeType::Compound, ShapeType::Compound] => (fresh.children(), kept.children()),
+            _ => return self.problems.extend(shape_differs(fresh, kept).map(|d| format!("{at}: {d}"))),
+        };
+        if x.len() != y.len() {
+            self.problems.push(format!("{at}: {} members became {}", x.len(), y.len()));
+        }
+        x.iter().zip(&y).for_each(|(a, b)| self.shapes(at, a, b));
     }
 
     fn results(&mut self, at: &str, fresh: &RegenResult, kept: &RegenResult) {
@@ -168,7 +186,7 @@ fn compare(path: &Path, scratch: &Path) -> Compared {
                 c.not_kept.push(format!("{at}: {} of {} features kept, not the whole: {why}", fresh.fresh.len(), fresh.keys.len()));
             }
         }
-        for (i, (key, ctx, state)) in fresh.fresh.iter().enumerate() {
+        for (i, Fresh { key, ctx, state, .. }) in fresh.fresh.iter().enumerate() {
             let kept = all.get(persist::feature_key(*key)).map(|b| persist::decode_feature_state(&b).map(|l| format!("{:?}", l.state)));
             if kept.is_some_and(|k| k != Some(format!("{state:?}"))) {
                 c.problems.push(format!("{at}: feature {}'s state ({:?}) doesn't read back as it was", i + 1, state.id));
@@ -178,12 +196,42 @@ fn compare(path: &Path, scratch: &Path) -> Compared {
                 None => c.not_kept.push(format!("{at}: feature {} of {}", i + 1, fresh.keys.len())),
             }
         }
-        // Gone on from the stored first half.
+        // Gone on from the stored first half, its last context and every second one before it missing.
         if fresh.fresh.len() > 1 {
             let half = store("half");
             let first = RegenResult { fresh: fresh.fresh[..fresh.fresh.len() / 2].to_vec(), result_key: None, ..fresh.clone() };
             persist::keep_now(half.clone(), &first);
-            c.results(&format!("{at}: from the middle on"), &fresh, &run(&half));
+            for f in first.fresh.iter().rev().step_by(2) {
+                let _ = std::fs::remove_file(dir.join("half").join(format!("{:032x}-a.result", persist::context_key(f.key))));
+            }
+            let (before, going) = (c.problems.len(), run(&half));
+            c.results(&format!("{at}: from the middle on"), &fresh, &going);
+            // (A later feature loosens the shapes it shares with those before it: what goes on from them again, as after
+            // an edit in one session, may come out some digits apart.)
+            if c.problems.len() > before {
+                let opts = RegenOptions { store: None, ..open.regen_options(tab.id) };
+                let mut session = Regenerator::new();
+                let mut edited = ps.clone();
+                edited.features.iter_mut().filter(|f| f.id == going.evaluated[0]).for_each(|f| f.suppressed = true);
+                let [_, _, back] = [ps, &edited, ps].map(|ps| session.regenerate(ps, &config, &units, &opts));
+                let mut edit = Compared::default();
+                edit.results(&format!("{at}: from the middle on, against an edit there and back"), &back, &going);
+                if edit.problems.is_empty() {
+                    c.as_an_edit.extend(c.problems.drain(before..));
+                }
+                c.problems.extend(edit.problems);
+            }
+            if c.problems.len() > before {
+                let mut each = Compared::default();
+                for f in &going.fresh {
+                    let Some(i) = fresh.fresh.iter().position(|g| g.key == f.key) else { continue };
+                    each.contexts(&format!("{at}: from the middle on, first after feature {} ({})", i + 1, ps.features[i].type_id), &fresh.fresh[i].ctx, &f.ctx);
+                    if !each.problems.is_empty() {
+                        break;
+                    }
+                }
+                c.problems.splice(before..before, each.problems.into_iter().take(2));
+            }
         }
     }
     c
@@ -214,7 +262,9 @@ fn kept_results_are_what_a_regeneration_makes() {
         let name = path.file_stem().unwrap().to_string_lossy();
         eprintln!("{name}: {} studios, {} contexts, {} shapes, {} differences, {:.0} s{}", c.studios, c.contexts, c.shapes.len(), c.problems.len(), t.elapsed().as_secs_f64(), if c.not_kept.is_empty() { "" } else { ", not kept:" });
         c.not_kept.iter().take(5).for_each(|m| eprintln!("  {m}"));
+        c.as_an_edit.iter().take(2).for_each(|p| eprintln!("  as after an edit: {}", p.chars().take(300).collect::<String>()));
         unreadable.extend(c.unreadable.iter().map(|e| format!("{name}: {e}")));
+        c.problems.iter().take(5).for_each(|p| eprintln!("  DIFFERS {}", p.chars().take(600).collect::<String>()));
         problems.extend(c.problems.iter().map(|p| format!("{name}: {p}")));
     }
     let _ = std::fs::remove_dir_all(&scratch);

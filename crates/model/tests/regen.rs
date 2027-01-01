@@ -432,6 +432,48 @@ fn kept_pattern_instances_still_share_their_shape() {
     }
 }
 
+/// A body or sketch that features leave alone is written once for all their contexts, and a context is read only with
+/// every one of its own there and unchanged.
+#[test]
+fn contexts_share_the_bodies_and_sketches_they_have_in_common() {
+    use noshape_model::regen::{context::Context, persist};
+    let (ps, units) = studio_of_six();
+    let first = Regenerator::new().regenerate(&ps, &ConfigValues::default(), &units, &RegenOptions::default());
+    let ctx = (*first.context).clone();
+    let (bodies, sketches) = (ctx.bodies.untracked().len(), ctx.sketches.len());
+    assert!(bodies > 0 && sketches > 0);
+    let store = std::sync::Arc::new(MemStore::default());
+    let mut memo = Default::default();
+    let entry = persist::encode_context(store.clone(), &mut memo, &ctx).expect("kept");
+    let written = store.0.lock().unwrap().len();
+    let later = Context { next_part: ctx.next_part + 1, ..ctx.clone() };
+    let later_entry = persist::encode_context(store.clone(), &mut memo, &later).expect("kept");
+    persist::encode_context(store.clone(), &mut Default::default(), &later).expect("kept");
+    assert_eq!(store.0.lock().unwrap().len(), written, "nothing new");
+
+    let told = |ctx: &Context| (ctx.bodies.untracked().iter().map(|b| (b.id.clone(), b.faces.clone(), b.edges.clone())).collect::<Vec<_>>(), serde_json::to_value(&ctx.sketches).unwrap());
+    let back = persist::decode_context(store.clone(), &later_entry).expect("read");
+    assert_eq!((told(&back), back.next_part), (told(&ctx), ctx.next_part + 1));
+
+    let keys: Vec<_> = store.0.lock().unwrap().keys().copied().collect();
+    let mut needed = 0;
+    for key in keys {
+        let was = store.0.lock().unwrap()[&key].clone();
+        let mut damaged = was.clone();
+        *damaged.last_mut().unwrap() ^= 1;
+        store.0.lock().unwrap().insert(key, damaged);
+        let changed = persist::decode_context(store.clone(), &entry);
+        store.0.lock().unwrap().remove(&key);
+        let missing = persist::decode_context(store.clone(), &entry);
+        store.0.lock().unwrap().insert(key, was);
+        // (A shape may come from this session's own.)
+        assert_eq!(changed.is_none(), missing.is_none());
+        needed += missing.is_none() as usize;
+        assert!(missing.is_none_or(|c| told(&c) == told(&ctx)));
+    }
+    assert!(needed >= bodies + sketches, "{needed}");
+}
+
 /// The directory store: kept, read back, another build's entry not read, a missing key nothing, past its cap the
 /// least recently used gone.
 #[test]
@@ -523,8 +565,8 @@ fn an_edit_after_reopening_runs_from_the_edit_on() {
     assert_eq!(r.display.features.iter().map(|s| s.status).collect::<Vec<_>>(), fresh.display.features.iter().map(|s| s.status).collect::<Vec<_>>());
     // The states kept but the contexts damaged: the extrude's input can't be read, so everything runs again.
     let saved = store.0.lock().unwrap().clone();
-    for (key, ..) in &first.fresh {
-        if let Some(v) = store.0.lock().unwrap().get_mut(&persist::context_key(*key)) {
+    for f in &first.fresh {
+        if let Some(v) = store.0.lock().unwrap().get_mut(&persist::context_key(f.key)) {
             let n = v.len() / 2;
             v[n] ^= 1;
         }
@@ -659,6 +701,9 @@ impl noshape_model::custom::CustomFeatureProvider for CrashesOnce {
     fn version(&self, _tab: &str) -> u64 {
         1
     }
+    fn part_studios(&self, _tab: &str) -> Vec<String> {
+        Vec::new()
+    }
 }
 
 /// A feature a crash or a time budget cut short may come out next time: neither it nor anything after it is kept.
@@ -683,6 +728,86 @@ fn a_feature_cut_short_is_not_kept() {
     assert_ne!(again.display.features[1].message, first.display.features[1].message);
     persist::keep_now(store.clone(), &again);
     assert!(open(&ps).from_store);
+}
+
+/// A variable, a block as deep as it and planes: six features.
+fn studio_of_six() -> (PartStudio, UnitPrefs) {
+    let (mut ps, units) = studio_with_block();
+    let mut var = ps.new_feature("assignVariable", &units).unwrap();
+    var.params.set("name", ParamValue::Text("deep".into()));
+    var.params.set("lengthValue", ParamValue::Expr(ExprValue::new("25 mm")));
+    ps.features.insert(0, var);
+    ps.features[2].params.set("depth", ParamValue::Expr(ExprValue::new("#deep")));
+    for at in [DatumPlane::Top, DatumPlane::Front, DatumPlane::Right] {
+        let mut plane = ps.new_feature("cPlane", &units).unwrap();
+        plane.params.set("entities", ParamValue::Query(vec![Reference::Plane(at)]));
+        ps.features.push(plane);
+    }
+    (ps, units)
+}
+
+/// A result a session answers from memory has nothing left to keep; one it had to make has what is new in it.
+#[test]
+fn a_result_asked_for_again_is_not_written_again() {
+    use noshape_model::regen::persist;
+    let (ps, units) = studio_of_six();
+    let store = std::sync::Arc::new(MemStore::default());
+    let opts = RegenOptions { store: Some(store.clone()), custom_features: Some(std::sync::Arc::new(NoStudios)), ..Default::default() };
+    let mut session = Regenerator::new();
+    let mut keep = |ps: &PartStudio| {
+        store.0.lock().unwrap().clear();
+        let r = session.regenerate(ps, &ConfigValues::default(), &units, &opts);
+        persist::keep_now(store.clone(), &r);
+        (made(&r), store.0.lock().unwrap().len())
+    };
+    let (first, written) = keep(&ps);
+    assert!(written > 12, "the whole result, six states and six contexts: {written}");
+    assert_eq!(keep(&ps), (first.clone(), 0));
+    let mut edited = ps.clone();
+    edited.features[5].suppressed = true;
+    let (_, after) = keep(&edited);
+    assert!(after > 0 && after < written, "the new result, and nothing of the features before the edit: {after}");
+    assert_eq!(keep(&ps), (first, 0), "back again");
+}
+
+/// A context is kept only where the features since the last one took long: an edit goes on from the last one before it,
+/// or from the one before that where it's damaged, with the same result; a quick studio keeps its whole result alone.
+#[test]
+fn contexts_are_kept_by_the_work_they_save() {
+    use noshape_model::regen::{ResultStore, persist};
+    use std::time::Duration;
+    let (ps, units) = studio_of_six();
+    let dir = std::env::temp_dir().join(format!("noshape-kept-steps-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let store = |name: &str| std::sync::Arc::new(persist::DirStore::new(dir.join(name), "a", 1 << 30).keeping_every(Duration::from_secs(250)));
+    let opts = |store: &std::sync::Arc<persist::DirStore>| RegenOptions { store: Some(store.clone()), custom_features: Some(std::sync::Arc::new(NoStudios)), ..Default::default() };
+    let open = |ps: &PartStudio, opts: &RegenOptions| Regenerator::new().regenerate(ps, &ConfigValues::default(), &units, opts);
+    let slow = store("slow");
+    let mut first = open(&ps, &opts(&slow));
+    first.fresh.iter_mut().for_each(|f| f.cost = Duration::from_secs(100));
+    persist::keep_now(slow.clone(), &first);
+    let kept: Vec<_> = first.fresh.iter().map(|f| (slow.has(persist::feature_key(f.key)), slow.has(persist::context_key(f.key)))).collect();
+    assert_eq!(kept, [(true, false), (true, false), (true, true), (true, false), (true, false), (true, true)]);
+
+    let mut edited = ps.clone();
+    edited.features[5].name = "Other plane".into();
+    let ids: Vec<_> = ps.features.iter().map(|f| f.id).collect();
+    let without = made(&open(&edited, &RegenOptions { store: None, ..opts(&slow) }));
+    let r = open(&edited, &opts(&slow));
+    assert_eq!(r.evaluated, ids[3..]);
+    assert_eq!(made(&r), without);
+    std::fs::write(dir.join("slow").join(format!("{:032x}-a.result", persist::context_key(first.fresh[2].key))), b"cut short").unwrap();
+    let r = open(&edited, &opts(&slow));
+    assert_eq!(r.evaluated, ids);
+    assert_eq!(made(&r), without);
+
+    let quick = store("quick");
+    persist::keep_now(quick.clone(), &open(&ps, &opts(&quick)));
+    assert_eq!(std::fs::read_dir(dir.join("quick")).unwrap().count(), 1);
+    assert!(open(&ps, &opts(&quick)).from_store);
+    let another_build = std::sync::Arc::new(persist::DirStore::new(dir.join("quick"), "b", 1 << 30));
+    assert!(!open(&ps, &opts(&another_build)).from_store);
+    std::fs::remove_dir_all(&dir).unwrap();
 }
 
 /// A store that can't be written (its folder's name taken by a file, or a full disk: every write fails) or read costs

@@ -4,7 +4,7 @@
 //! [`CAP_BYTES`] ([`noshape_model::regen::persist::DirStore`]).
 
 use noshape_model::regen::ResultStore;
-use noshape_model::regen::persist::DirStore;
+use noshape_model::regen::persist::{DirStore, STEP};
 use std::sync::Arc;
 
 /// The store's size bound.
@@ -18,7 +18,7 @@ pub fn store() -> Option<Arc<dyn ResultStore>> {
     }
     let s = STORE.get_or_init(|| {
         let build = blake3::hash(super::display_cache::build_id().as_bytes()).to_hex()[..16].to_string();
-        Arc::new(DirStore::new(crate::paths::cache_dir().join("results"), build, CAP_BYTES))
+        Arc::new(DirStore::new(crate::paths::cache_dir().join("results"), build, CAP_BYTES).keeping_every(STEP))
     });
     Some(s.clone())
 }
