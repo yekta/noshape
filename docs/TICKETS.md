@@ -14252,6 +14252,9 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   edge. English and Japanese fit.
 - [x] (design 12-31, 3c28375b) P3 **DRAWING-SHEET-SIZE-PORTRAIT-ENGLISH (design)** (qa 12-31, 0931552919, German and Japanese; side: not known yet) A drawing, Sheet properties, Size: "A Portrait" stays English in German and Japanese ("A4 Portrait" is built the same
   way). Our tables have "Portrait" ("Hochformat"), not the whole name. Look at live in German first: if live shows it in English too, close this. All other words the 18 recorded drawing dialogs paint are translated.
+- [ ] P2 **NEW-LOOK-PART-OUTLINES-PALE (design)** (design 1-1, from the assembly hover tests in both looks; side: ours, New only) Assembly, New light: with one of a part's faces, edges or corners selected, the part's outline is 1.9:1 against the page; with one of its mate connectors hovered, 1.5:1. Cure written (two colours of their own, light and dark), waits for its run.
+- [ ] P3 **NEW-LOOK-HIDDEN-FAILING-MATE-PALE (design)** (design 1-1, from a theme test; side: ours, New only) The mate list: the name of a mate that is hidden and fails is 1.6:1 (light) and 2.1:1 (dark) against the panel. Cure written, waits for its run.
+- [ ] P3 **NEW-LOOK-OPEN-SHEET-LOOKS-HOVERED (design)** (design 1-1, from a drawing test in both looks; side: ours, New light only) A drawing's Sheets panel: the open sheet's row (#f3f3f4) can't be told from a hovered one (#f2f2f2). Cure written, waits for its run.
 - [x] P2 **ASM-CONFIG-BOX-NO-SPLITTER, ASM-CONFIG-BOX-GROWS (psui)** (live2 12-30, two takes alike; side: ours) An assembly's Configurations box grows with every input; live's stays 80 px high
   (title 35, one row, room), scrolls, and has the Part Studio box's row-resize splitter. Both boxes are `config_box.rs` now, one height at rest for both; tests
   `the_configurations_box_keeps_its_height_and_scrolls`, `the_configurations_box_stays_one_input_tall_with_two`.
