@@ -30,19 +30,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (01-01 07:55 UTC; older history: git log of this file)
-- **FIRST: the user's P1 of 01-01 (a document grows by being opened and edited; private document: this machine and vibe2 only, mode-700 copies in vibe2 ~/tmp/psui/esp, local psui-scratch/esp32; the brief is in the lead's relay folder
-  of 01-01).** One stack on main 21756340f7, each parked as parked/<branch>, landing one at a time from the bottom:
-  1. **psui-slimfile** 1bb3c9dbfe, lands first and alone: the display picture is kept in the cache folder only; old display rows leave a file when it is next saved, and the room is given back. Lint clean. Waits for esp2 (ymini) and for
-     back82.py with cli2 on vibe2's 82.5 MB copy (the run at 07:47 used a program without the fix: void).
-  2. **psui-quitmark** 40402d9263: closing, Quit, an update's restart or a log-out during a regeneration is no crash; a force quit still is. CLI test with a really running rebuild in esp2. Owed: one run of the real app.
-  3. **psui-older** 9517700832: an edit adds only what it changed (store/src/older.rs; the lead's conditions a to e, no new version number). Waits for esp3 (ymini), the ops test of 200 edits (esp4) and the check with the published
-     0.4.126 (compat126.py on vibe2, /tmp/psui-compat.out); if that one fails, tell the lead before going on. Then Undo and closing times on the private copy. A workspace copy: as live, live2 looks.
-  4. **psui-picture** 111f689c04: equal meshes once, compression that sees far repeats, at most 256 MB of meshes in a kept picture. Tests and must-fails in esp4; sizes and times to be measured.
-  5. **psui-keep** ca4ce7132a, a TRIAL, not to land before the lead has the estimate (size, load time, risk, server and Mac figure): results of documents with custom features are kept, so a reopening doesn't regenerate them. Before it:
-     214 s first, 96 s second run on vibe2 (everything from the first custom feature on ran again). Measure with cli3 (ck6.sh).
-  Ticket rows: psui-scratch/rows-{slim,quit,older,picture}.md (own section on top of TICKETS.md); release lines are in release-lines.md. Delete before landing: ck*.sh in both worktrees, crates/store/examples/convert.rs in psui-older.
-  ymini's order: esp3, esp2, then send esp4 (`SRC=psui-varuser sendfrom.sh ymini psui-fsk9 keep esp4.sh ESP4-DONE`).
+## NOW (01-01 09:30 UTC; older history: git log of this file)
+- **FIRST: P0 DEEP-NAME-DOCUMENT-DOESNT-OPEN, for the cut at 16:57 UTC today** (lead 08:43). About 57 cuts of one face that a sketch or feature names make a document impossible to open (two JSON levels a cut, the reader stops at 128;
+  every release since v0.1.0, seen in 0.4.126). Branch **psui-deepnames** (worktree psui-varuser, parked, one commit, tag psui-deeppre): names past 100 levels are written flat, every reader also reads the old nested text, a change that
+  couldn't be read back is refused while saving (12 to 30 ms on a 17.8 MB tab). Clippy clean. Runs: dn1 on ymini (own tests, must-fails), then dn2a (ymini) and dn2b (ymini2): whole suites (psui-scratch/dn*.sh); proof4.sh on vibe2
+  (~/tmp/psui/slow/p4/log: two files that don't open today, and reopening times). Then it lands alone. The user's ESP32 document: 18 of 128 levels, kept results 45.
+- **THEN the user's P1 of 01-01 (a document grows by being opened and edited; private document: this machine and vibe2 only, mode-700 copies in vibe2 ~/tmp/psui/esp, local psui-scratch/esp32; the brief is in the lead's relay folder
+  of 01-01).** One stack, each parked as parked/<branch>, landing one at a time from the bottom:
+  1. Display picture out of the file: on main f5634ce80f (09:09 UTC).
+  2. **psui-quitland** dfaa3c9419 (closing, Quit, an update's restart, a log-out during a regeneration is no crash): in the land queue since 09:17 UTC. Afterwards one run of the real app (psui-scratch/slow/realquit.py with /root/green/noshape).
+  3. **psui-older** ad25c940d9: an edit adds only what it changed (store/src/older.rs; the lead's conditions a to e, no new version number). The check with the published 0.4.126 is accepted. Waits for esp4 (ymini). Then rebase (the stack still
+     stands on psui-quitmark: `git rebase --update-refs --onto origin/main psui-quitmark psui-keep`).
+  4. **psui-picture** fff7d8094b: equal meshes once, compression that sees far repeats, at most 256 MB of meshes in a kept picture. Tests and must-fails in esp4; sizes and times to be measured.
+  5. **psui-keep** f7cfe7de57, a TRIAL, not to land before the lead has the estimate (size, load time, risk, server and Mac figure): results of documents with custom features are kept. vibe2, first / second opening: main 214 / 96 s, trial
+     344 (loaded host) / 13.4 s, store 545 MB. Mac figures: esp5 (ymini, after esp4).
+  Ticket rows: psui-scratch/rows-{older,picture}.md; release lines are in release-lines.md. Delete before landing: ck*.sh in both worktrees, crates/store/examples/convert.rs in psui-older.
 - **Snap mode rule settled 01-01** (behaviours.md 58286): adbfd94ab3 and bc357461f8 may land with the stack.
 - **On main today:** psui-dragundo 4a4f9b6b19 (then qa replays hm1228-sk-ofsdragsrc), psui-var4 bdfe7eda4e (replay hm1220-edgepick-use13-tilt), psui-edgerow 861cb4700f, psui-var3 0ef9b5fe7a (qa: hm1229-var-insketch,
   -cancel; replay hm1229-var-infield). All after 0.4.124's commit 88d3d1de71, so in 0.4.125.
