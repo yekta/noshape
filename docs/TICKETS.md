@@ -763,6 +763,8 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   triangulation refused the face and BRepMesh drew it black or in part. Fix (6db614f02e): such an outline gets finer steps, on
   that face alone. Test a_face_with_a_slit_narrower_than_its_steps_sag_is_meshed_whole. look 12-30: the three plates of the report
   export without an open side at Coarse, Medium and Fine (their first four parts each).
+  look 01-01: nothing new to write. The cure and its made-up face (a flat B-spline face of 100 x 50 mm with a curved slit 0.1 mm wide) are in both branches of 0.4.127:
+  exports with 26617e0f06, the 3D view with the smooth surfaces. The two speed cures don't touch it. Its test hadn't been seen to fail without the cure: that run is queued on spark.
 - [x] (fixed skasm, landed cd934f02 12-27) P1 **FS-SPLIT-ATTRIBUTE-ONE-PIECE (skasm; live2 captures first)** setAttribute by name on a body, then opSplitPart: the attribute is on
   one of the 2 pieces (main). Live unknown. Case attribute_after_split.fs.
   **Live (live2 12-27, two runs):** on both pieces, by name and legacy unnamed; split faces and edges too, and the pieces a Boolean makes.
@@ -839,6 +841,8 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   The fix: 22bb14764f (all taken out by dabfb5b99c).
   1.5e-7 past its B-spline curve's end is refused by our mesher, and every face on such edges goes to BRepMesh: 73 of 207 faces of one part, up to 59 open
   sides in its export at Coarse. With the edge cut at the curve's end all 207 are ours and it is closed at every quality.
+  look 01-01: nothing new to write. The cure is in both branches of 0.4.127 (exports 26617e0f06, 3D view the smooth surfaces), with the test
+  an_edge_that_ends_a_hair_past_its_curve_is_split. Its runs with and without the cure are queued on vibe2.
 - [ ] P1 **STL-OPEN-UNTICKETED (look 12-31)** (side: ours; the fixes had no ticket of their own; taken out by dabfb5b99c, back for 0.4.126) Exports with open sides or
   missing area as in v0.4.124: sides that are hyperbolas or parabolas, a chamfered hex nut (fa4d6846f5); a chamfer's corner that ends in an arc of next to no
   radius, 9 open sides (9fdbd3ec30); a revolved Shell's inner wall and a Bezier edge (ba7f3b2c93); walls beside a freeform face, a Shell's inner sides
@@ -849,6 +853,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   look 01-01, the 18 STL files of public parts still open in 0.4.125, each with its cause: 12 (four bodies: c2-parting-line Part 1 and Part 2, the strengthening sheet of
   c2-gamma-imported and c2-wire-clip-imported, which is one body, and cli-fillet-segv Part 1) are closed by the export fixes (26617e0f06), 0 open sides in each. The other 6 are two faulty bodies, not
   the mesher: cli-draft-hang Part 3 (BLEND-THROUGH-THIN-WALL) and infento 1dc32b Part 17 (INFENTO-EXTRUDE-51-SLIT-ARC).
+  The mesher has nothing left to cure in those 6: both bodies are wrong before they are meshed. Their made-up bodies and right volumes stand in the two tickets named, which are core's.
 - [ ] P1 **VIEW-SMOOTH-SURFACES (look 12-31)** (side: ours; taken out by dabfb5b99c, back for 0.4.126 once every named pick takes 0.4.124's time) Free-form faces and edges
   are drawn with flat patches again: within half a pixel of the true shape with 51fcaf4c3c; a narrow round's rims with their nodes across from each other
   d561290a7e, 349ae8a2f9; long rounded bands without a crease 479e24f510; the grid's limits 07264421c4. The cure on top is on branch agent/look-ringfix.
