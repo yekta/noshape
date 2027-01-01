@@ -1848,6 +1848,54 @@ fn select_items_to_insert_names_its_box_and_hide_show_has_its_title(cx: &mut Tes
     assert_eq!(panel.size.width, px(noshape_ui::card_width(0.)), "its title needs a feature dialog's width");
 }
 
+/// A dialog's title too long for one line beside its buttons goes on in a second one, in every language.
+#[gpui::test]
+fn the_dialogs_long_titles_are_whole_in_every_language(cx: &mut TestAppContext) {
+    if !in_theme("the_dialogs_long_titles_are_whole_in_every_language") {
+        return;
+    }
+    fn in_an_assembly(v: &mut PartStudioView, cx: &mut gpui_kit::Context<PartStudioView>) {
+        let context = noshape_app_core::assembly_context::AssemblyContext {
+            assembly: v.tab,
+            assembly_name: "Assembly 1".into(),
+            part: None,
+            occurrences: Vec::new(),
+            insert_at: Some(Default::default()),
+            camera: None,
+            context: None,
+            other: None,
+        };
+        v.set_assembly_context(Some(context), cx);
+    }
+    let dialogs: [(&str, OpenDialog); 4] = [
+        ("Mass and section properties", |v, _, cx| v.open_mass(cx)),
+        ("Add custom tables", |v, w, cx| {
+            v.right_panel = Some(crate::part_studio::config_panel::RightPanel::CustomTables);
+            v.open_add_tables(w, cx);
+        }),
+        ("Select items to insert", |v, _, cx| {
+            in_an_assembly(v, cx);
+            v.open_insert_go(cx);
+        }),
+        ("Hide/show context instances", |v, _, cx| {
+            in_an_assembly(v, cx);
+            v.ui.in_context.as_mut().unwrap().hide_show_open = true;
+        }),
+    ];
+    for (k, (title, open)) in dialogs.into_iter().enumerate() {
+        let (window, view, _, _) = block_part(cx, &format!("new-look-long-titles-{k}"));
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| (open(v, w, cx), cx.notify()))).unwrap();
+        draw(cx, window);
+        noshape_ui_test_support::assert_title_whole(&mut VisualTestContext::from_window(window, cx), title, &crate::i18n::LANGUAGES, |vcx, code| {
+            crate::i18n::set_current(code);
+            vcx.update(|w, cx| (w.refresh(), w.draw(cx).clear(cx)));
+            vcx.run_until_parked();
+        });
+        crate::i18n::set_current("en");
+        close_windows(cx);
+    }
+}
+
 /// Its list of criteria is a box like the Selection field under it; the help stands under the cross.
 #[gpui::test]
 fn create_selection_has_a_box_for_its_list(cx: &mut TestAppContext) {

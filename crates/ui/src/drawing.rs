@@ -39,8 +39,8 @@ pub fn drawing_bar_more(height: f32) -> f32 {
 
 /// The dialog's name in its header.
 pub fn drawing_title(name: impl IntoElement) -> Div {
-    let name = div().flex_1().child(name);
-    if floating() { name.truncate() } else { name.text_size(px(t().drawing_dialog.text)).font_weight(FontWeight::MEDIUM) }
+    let name = crate::form_title(div()).child(name);
+    if floating() { name } else { name.text_size(px(t().drawing_dialog.text)).font_weight(FontWeight::MEDIUM) }
 }
 
 /// A drawing's dialog, `width` px where its settings have `own` px beside and under them: what the look adds makes it larger.

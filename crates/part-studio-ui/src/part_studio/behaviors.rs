@@ -2988,7 +2988,7 @@ impl PartStudioView {
                 }))
                 .child(
                     noshape_ui::narrow_header()
-                        .child(noshape_ui::form_title(div()).truncate().child("Dynamic suppression"))
+                        .child(noshape_ui::cut_title(div()).child("Dynamic suppression"))
                         .child(
                             div()
                                 .id("dyn-ok")

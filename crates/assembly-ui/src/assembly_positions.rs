@@ -907,7 +907,7 @@ impl AssemblyView {
                 .map(|d| noshape_ui::narrow_form(d, noshape_ui::feature_room(220.)))
                 .child(
                     noshape_ui::narrow_header()
-                        .child(noshape_ui::form_title(div()).truncate().child("Driving mate selector"))
+                        .child(noshape_ui::cut_title(div()).child("Driving mate selector"))
                         .child(
                             div()
                                 .id("npd-ok")

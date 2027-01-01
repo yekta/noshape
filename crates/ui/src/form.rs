@@ -189,10 +189,19 @@ pub fn padded_header(header: Div, own: f32) -> Div {
     if floating() { header.mx(px(own - side_room(own))) } else { header }
 }
 
-/// The name in a dialog's header, cut short before the buttons beside it.
+/// The name in a dialog's header: a long one takes a second line beside the buttons, as high as they are.
 pub fn form_title<E: Styled>(name: E) -> E {
     let name = name.flex_1();
-    if floating() { name_beside(name, px(t().form.header.gap)).truncate() } else { name }
+    if !floating() {
+        return name;
+    }
+    name_beside(name, px(t().form.header.gap)).line_height(crate::text_line(18.)).line_clamp(2).text_ellipsis()
+}
+
+/// [`form_title`] of a dialog that cuts a long name short in Classic.
+pub fn cut_title<E: Styled>(name: E) -> E {
+    let name = form_title(name);
+    if floating() { name } else { name.truncate() }
 }
 
 /// The name in a [`list_header`]; Classic sets it `left` px in, at `size` and `weight`.
