@@ -914,10 +914,16 @@ fn every_box_of_the_part_studios_panels_stands_on_the_scale(cx: &mut TestAppCont
     use crate::part_studio::sheet_metal_panel::{FlatRow, FlatSelectOther};
     use crate::part_studio::{analysis_tools::ToolKind, config_panel::RightPanel, in_context::AssemblyContext};
     use noshape_model::tolerance_rules::RuleType;
-    let panels: [(&str, OpenDialog); 25] = [
+    let panels: [(&str, OpenDialog); 26] = [
         ("Section view", |v, w, cx| {
             v.selection.clear();
             v.open_section_dialog(w, cx);
+        }),
+        ("Section view's planes", |v, w, cx| {
+            v.selection.clear();
+            v.open_section_dialog(w, cx);
+            v.on_section_action(crate::section_dialog::Action::PlaneButton, w, cx);
+            v.on_section_action(crate::section_dialog::Action::PopupList, w, cx);
         }),
         ("Section view of a face", |v, w, cx| v.edit_section(w, cx)),
         ("Appearance panel", |v, w, cx| v.toggle_panel(RightPanel::Appearance, w, cx)),
@@ -1146,6 +1152,42 @@ fn a_dropdowns_list_stands_4_px_from_its_field(cx: &mut TestAppContext) {
         cx.simulate_keystrokes("escape");
         cx.run_until_parked();
     }
+}
+
+/// Section view's planes: the grip is a dialog's bar, and the list stands under its field with a menu's rows.
+#[gpui::test]
+fn section_views_plane_list_is_a_menu(cx: &mut TestAppContext) {
+    if !in_theme("section_views_plane_list_is_a_menu") {
+        return;
+    }
+    use crate::section_dialog::Action;
+    let (window, view, _, _) = block_part(cx, "new-look-section-planes");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.open_section_dialog(w, cx);
+            v.on_section_action(Action::PlaneButton, w, cx);
+            v.on_section_action(Action::PopupList, w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let t = noshape_ui::t();
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let mut at = |id: &'static str| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}"));
+    assert!(at("grip").size.width > at("grip").size.height * 4., "a bar: {:?}", at("grip"));
+    let (field, list) = (at("sec-pop-select"), at("sec-pop-list"));
+    assert!((list.top() - field.bottom() - px(t.space.xs)).abs() < px(0.51), "{list:?} under {field:?}");
+    assert_eq!(list.left(), field.left());
+    let (card, flip) = (at("sec-plane-popup"), at("sec-pop-flip"));
+    assert_eq!((flip.size.height, flip.size.width), (field.size.height, field.size.height), "{flip:?} beside {field:?}");
+    assert_eq!((field.left() - card.left(), card.right() - at("sec-pop-cancel").right()), (px(t.form.pad + t.size.border), px(t.form.pad + t.size.border)), "{card:?}");
+    let rows = ["sec-pop-Top", "sec-pop-Front", "sec-pop-Right"].map(&mut at);
+    // A row takes clicks up to the menu's line and halfway to the next one; its fill is drawn a menu's inset inside.
+    let (line, above) = (px(t.size.border), px(t.menu.inset - t.size.item_gap / 2.));
+    for row in &rows {
+        assert_eq!((row.left() - list.left(), list.right() - row.right(), row.size.height), (line, line, px(t.menu.row)), "{row:?} in {list:?}");
+    }
+    assert_eq!((rows[0].top() - list.top(), list.bottom() - rows[2].bottom()), (above, above), "{rows:?} in {list:?}");
 }
 
 /// The ⋯ of the empty Inspection panel is the small round-cornered button of the other panels, also while it is open.
