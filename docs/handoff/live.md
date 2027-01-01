@@ -9,12 +9,19 @@ Next section. Now: second takes as they come, each posted to who waits for it; a
 Tabs: delete only a tab my own void take created and named in its file. Kept in the REST scratch document: "live2 corners t1", "live2 corners t2" (never delete), "live2 L corner ...", "live2 uvflat ...", "live2 floor t1/t2", "live2 tilt try/t1 to t6", "live2 wide round t1/t2", "live2 blade t1/t2", "live2 narrow rims t1/t2". In L4's document "start hole-plate Copy 1" (e20ed0eebb3f1ecaaa7a1625) and perhaps "Part 1 Drawing 1 (4)" are left: the drawing can't be told from the four that stay.
 After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: skip that one action, name it, carry on. Queue finished takes to land as they come.
 
-## State 01-01 06:35 (older)
+## State 01-01 09:32 (the three big orders, ESP32, skasm, bool 07:30, core 07:23 and 08:35, psui 06:06 are all DONE and SENT)
+- No context limit any more (lead 06:58): never end a turn because of context size.
+- **core 08:35 (REQUESTS 12902):** 21 lofts SENT 08:50; table in behaviours.md "Lofts where only the first step differs". The rule is unknown; core may name deciding shapes (script c436/loft6.js, c436/loft6.fs, reader c436/step6.py).
+- **bool 08:48 (REQUESTS 12913):** all SENT by 09:18: ignored up to a tenth of the shortest edge at the contact, at most 10 µm. Nothing open.
+- **psui:** tabredo, yorder and tabredo-tabs2 t1 answered (deleting a tab keeps the other tab's Redo; relay 09:25). On L4: tabredo-insert t2, tabredo-tabs2 t2; near the back hm0101-asm-hidebeside3 t1 (is the tick greyed with only a hide in Insert). Never land hm1230-tabredo-tabs (failed delete steps).
+- **qa:** hm1231-sk-dropquick: t2 differs from t1 in the quick pull let go at once (steps 25, 27, 28, 29: no Vertical). By the lead's word those four steps are marked not compared (state null, `not_compared`) in both recordings and the pair lands with the NEXT batch (in rt/next1230.txt; **don't run put.py on it again**, it would put the states back). skasm told through the relay only.
+
+**Older, from 06:35 (one "## State" heading only in this file: pushhand.sh drops all but the last):**
 - **Batch of 20 recordings + 5 starts** (branch live2-0101b, worktree live-handoff): committed, waits for its test on spark (`the_starts_made_by_ops`, rt/rb-starts2.log); then land.sh there (queue vibe2), then move only the FIRST 20 names of rt/next1230.txt to rt/landed0101b.txt, then c435/shotlink.py. Start pins-ends2 waits in rt/morestarts.json for the next batch.
 - **Open answers, all psui:**
   - 02:58 (REQUESTS 12775): all three SENT 05:41 (hideothers2, parteye-ok; matepicked); tick 12775 once matepicked is confirmed sent.
   - (older) 03:41 (12786 to 12789, P3): usedbelow, drw-resettext, hidebeside, snapfree all SENT; only drw-pinagain t1 is left (L4); then tick 12786.
-- **Answered 01-01 by 06:40:** core 06:00 hm0101-lowtop (two runs); skasm 06:05 hm0101-sk-slotapart and -slotgap8 (both two takes alike, listed for the next batch). **Open:** psui hidebeside3 and pinjoin2 (L4), 05:50 hm0101-asm-snaptime / -snapslow / -snapoff (L2).
+- **Answered 01-01 by 06:40:** core 06:00 hm0101-lowtop (two runs); skasm 06:05 hm0101-sk-slotapart and -slotgap8 (both two takes alike, listed for the next batch). **Open:** psui hidebeside3 and pinjoin2 (L4), 
   - Shift+Y over empty space with nothing selected (showlast t1): does nothing, SENT; t2 on L4.
 - **skasm:** tangent of round pins (walls, ends, ends2) SENT, rule holds in all cases. Open P3: slotties, parturn, parturnr, ellarcside, angle60, all queued on L4. The 11-08 take sketch-constraint-refusals: skasm drops it itself after the batch lands.
 - **core** 05:38 facebypost: first pass SENT (3 mm -74.79, 1 mm -8.16 mm3, both 13 faces); second run alike, written, ticked. **bool, design:** nothing open.
