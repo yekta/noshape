@@ -5247,7 +5247,7 @@ fn lofts_thin_tab_after_surface_leaves_no_field_focused(cx: &mut TestAppContext)
 /// stand there for another part too; right-click › Delete takes one away with the dialog left open.
 #[gpui::test]
 fn custom_colors_are_kept_for_every_part(cx: &mut TestAppContext) {
-    if !noshape_ui_test_support::run_alone(module_path!(), "custom_colors_are_kept_for_every_part", None) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "custom_colors_are_kept_for_every_part", crate::theme::set_dark) {
         return;
     }
     let (window, view) = block(cx, "appearance-custom-colors");
