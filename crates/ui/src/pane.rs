@@ -502,6 +502,21 @@ pub fn side_text(own: f32) -> gpui_kit::Pixels {
     px(if floating() { t().shell.list_side + t().space.sm } else { own })
 }
 
+/// How far in everything else of such a panel stands that is as wide as its list: fields, a switch's row; Classic's `own`.
+pub fn side_edge(own: f32) -> gpui_kit::Pixels {
+    px(if floating() { t().shell.list_side } else { own })
+}
+
+/// The line over a row of such a panel, as wide as the list's rows; Classic's `row` has its own from edge to edge.
+pub fn side_line_over<E: Styled + ParentElement>(row: E) -> E {
+    if floating() { row.border_t(px(0.)).child(line_between(side_edge(0.)).top_0()) } else { row }
+}
+
+/// The line under such a row.
+pub fn side_line_under<E: Styled + ParentElement>(row: E) -> E {
+    if floating() { row.border_b(px(0.)).child(line_between(side_edge(0.)).bottom_0()) } else { row }
+}
+
 /// A split button a screen draws itself, around its two [`pane_half`]s.
 pub fn pane_split<E: Styled>(frame: E) -> E {
     let frame = pane_button(frame);

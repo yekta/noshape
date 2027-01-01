@@ -521,6 +521,32 @@ fn a_compared_checkbox_has_its_switch_at_the_rows_end(cx: &mut TestAppContext) {
     cx.update(|cx| crate::compare_mode::stop(&doc, cx));
 }
 
+/// In the new look the compared feature's fields, the switch's row and the lines start where the rows of the list light
+/// up, so that every text starts under "Features".
+#[gpui::test]
+fn the_compare_panel_has_one_edge(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "the_compare_panel_has_one_edge", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, doc, _, extrude2) = compare_panel(cx, "cmp-edge");
+    cx.update(|cx| crate::compare_mode::select_feature(&doc, Some(extrude2), cx));
+    draw(cx, window);
+    let (scale, quads, inks) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads(), w.painted_inks())).unwrap();
+    let text = |name: &str| inks.iter().find(|(text, ..)| *text == name).unwrap_or_else(|| panic!("no {name}")).1;
+    let (head, only) = (text("Features"), text("Only show differences"));
+    assert!((head.left() - only.left()).abs() < px(1.), "Features {head:?}, the switch's name {only:?}");
+    let row = bounds(cx, window, "compare-only-diffs");
+    let lines: Vec<_> = quads.iter().map(|q| q.bounds.map(|v| px(v.0 / scale))).filter(|b| b.size.height <= px(1.) && b.size.width > row.size.width / 2.).filter(|b| (b.top() - row.top()).abs() < px(8.) || (b.bottom() - row.bottom()).abs() < px(8.)).collect();
+    assert!(lines.len() >= 2, "a line over and one under {row:?}: {lines:?}");
+    for line in lines {
+        assert!((line.left() - row.left()).abs() < px(1.) && (line.right() - row.right()).abs() < px(1.), "the line {line:?} is as wide as the row {row:?}");
+    }
+    let field = noshape_ui::t().size.control;
+    let left = quads.iter().map(|q| q.bounds.map(|v| px(v.0 / scale))).filter(|b| b.top() > row.bottom() && (b.size.height - px(field)).abs() < px(0.5) && b.right() < row.center().x).map(|b| b.left()).min().expect("the base's fields");
+    assert!((left - row.left()).abs() < px(1.), "the first field at {left:?}, the row {row:?}");
+    cx.update(|cx| crate::compare_mode::stop(&doc, cx));
+}
+
 /// Live fv-1121 (4): hovering a version graph node tooltips its branch ("Main"), not the row's "Open version …", and
 /// doesn't tint the row; a click on it opens nothing.
 #[gpui::test]
