@@ -14549,7 +14549,7 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   65,301.41 mm3, closed (0 open edges as STL at Fine); on x86 14 faces, 38 edges, 27 vertices, 64,512.20 mm3, NOT closed (152 open edges, mesh volume 63,302.59): four faces lost, and it still says Ok.
   The two solids already differ a little: feature 20, Shell Gehäuse 49,408.53 (x86) and 49,408.39 mm3 (ARM); 21, Extrude Flansch 5,328.43 and 5,326.50 mm3. Features 1-19 have the same bodies on both.
   The union's two bodies, as it got them: x86 /root/keep/qa/impeller-union/x86/9df1935ec46ddc9e.{bin,brep,txt} (the .bin is exact; recorded with NOSHAPE_RECORD_BOOLEANS and NOSHAPE_RECORD_EXACT=1, program 0.4.127; our
-  recorder already notes its result as not valid: 15 faces, 42 edges before the merging of faces); ARM: /root/keep/qa/impeller-union/arm/ (same way; waits for its turn on the ARM machine, 01-01 21:47).
+  recorder already notes its result as not valid: 15 faces, 42 edges before the merging of faces); ARM: /root/keep/qa/impeller-union/arm/a8a60d9794886baf.{bin,brep,txt} (same way; valid, 19 faces, 51 edges, 65,301.406 mm³).
   Done when: both machines end with the same closed body, and a union (or any other Boolean) whose result isn't closed never says Ok: a body with 152 open edges is part of the fault, not only the difference.
   Extrude 3 then adds nothing to x86's open solid and leaves a second part of 3 faces, 2 edges, no vertices; on ARM it joins (22 faces, 51 edges, 116,138.86 mm3).
   Live: not measured for the changed document; the unedited one (2026-12-11) has no error in live.
