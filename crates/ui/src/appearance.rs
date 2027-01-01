@@ -41,6 +41,15 @@ pub fn appearance_swatch(cell: Stateful<Div>, hex: u32, taken: Option<impl IntoE
     cell.child(fill.when_some(taken, |d, mark| d.shadow(vec![glow()]).child(mark)))
 }
 
+/// The check on the colour `hex` in use, `own` in Classic: white or black, whichever stands out on it.
+pub fn swatch_check(hex: u32, own: Hsla) -> Hsla {
+    if !floating() {
+        return own;
+    }
+    let (white, black, on) = (Color::rgb(0xffffff), Color::rgb(0), swatch_colour(hex));
+    paint(if on.contrast(white) >= on.contrast(black) { white } else { black })
+}
+
 /// The colour the part gets. Classic dark shows some in a colour of its own, as it always has.
 pub(crate) fn swatch_colour(hex: u32) -> Color {
     let map = if floating() { &[][..] } else { &t().bridge_hex.0[..] };
@@ -272,4 +281,26 @@ pub fn swatch_paint_corner(own: Pixels) -> Pixels {
 /// How many faces a [`swatch_row`] colours.
 pub fn swatch_count(count: Div) -> Div {
     if floating() { count.w_auto().flex_1().border_color(gpui_kit::transparent_black()).text_color(paint(t().text.secondary)) } else { count }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_check_stands_out_on_every_colour() {
+        let own = paint(t().text.primary);
+        let steps = [0u32, 51, 102, 153, 204, 255];
+        for (r, g, b) in steps.iter().flat_map(|r| steps.iter().flat_map(move |g| steps.iter().map(move |b| (r, g, b)))) {
+            let hex = r << 16 | g << 8 | b;
+            let check = swatch_check(hex, own);
+            if !floating() {
+                assert_eq!(check, own);
+                continue;
+            }
+            let ink = [0xffffff, 0].into_iter().map(Color::rgb).find(|c| paint(*c) == check).expect("white or black");
+            let apart = ink.contrast(Color::rgb(hex));
+            assert!(apart >= 4.5, "{apart:.1} on #{hex:06x}");
+        }
+    }
 }
