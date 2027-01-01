@@ -554,7 +554,8 @@ impl AssemblyView {
             }),
             None => rename,
         };
-        let focus = focus.or_else(|| self.ui.panel_focus.then(|| json!({ "kind": "other", "label": null, "text": null, "selection": null, "all": false })));
+        // (A configuration table's selected cell too: live hm1231-asm-cfgclick s15.)
+        let focus = focus.or_else(|| (self.ui.panel_focus || self.ui.cfg_framed.is_some()).then(|| json!({ "kind": "other", "label": null, "text": null, "selection": null, "all": false })));
         // The Insert dialog's search box: an unlabelled field (live asm-insert-search).
         let focus = focus.or_else(|| {
             self.ui.insert_search.as_ref().filter(|_| self.insert_open && self.ui.insert_search_focused).map(|st| {

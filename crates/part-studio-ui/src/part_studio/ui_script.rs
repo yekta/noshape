@@ -91,8 +91,11 @@ impl PartStudioView {
             // The Configurations box's list after a pick (live config-list-three-rows-pick: its empty focusser input),
             // a Variable table type cell's select, open or after its pick (live vt469-type-select s14, s16).
             json!({ "kind": "other", "label": null, "text": "", "selection": [0, 0], "all": false })
-        } else if self.panel_row_focus.is_focused(window) || self.context_select_focus.is_focused(window) {
-            // A pressed panel row, the contexts selector (live: a focused div, "other").
+        } else if self.panel_row_focus.is_focused(window)
+            || self.context_select_focus.is_focused(window)
+            || self.ui.cfg_framed.as_ref().is_some_and(|(_, f)| f.is_focused(window))
+        {
+            // A pressed panel row, the contexts selector, a configuration table's selected cell (live: a focused div, "other").
             json!({ "kind": "other", "label": null, "text": null, "selection": null, "all": false })
         } else if let Some(st) = self.palette.as_ref().map(|p| p.0.read(cx)).filter(|s| s.focus_handle(cx).is_focused(window)) {
             let mut f = crate::feature_dialog::field_focus("", st);

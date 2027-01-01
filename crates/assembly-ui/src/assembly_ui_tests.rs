@@ -3298,6 +3298,7 @@ fn the_cells_of_an_assemblys_checkbox_table(cx: &mut TestAppContext) {
             let on = &v.asm_configuration(cx).configured[0].values;
             let ticked = ["false", "true"].map(|row| if matches!(on.get(row), Some(ParamValue::Bool(true))) { 'x' } else { '-' });
             let framed = v.ui.cfg_framed.as_ref().filter(|(_, f, _)| f.is_focused(w)).map(|(k, ..)| k.clone());
+            assert_eq!(v.ui_state(cx)["focus"]["kind"] == "other", framed.is_some(), "a selected cell has the keyboard (live hm1231-asm-cfgclick)");
             let cell = framed.map_or("none".to_string(), |k| format!("{} {}", k.rsplit('-').next().unwrap(), if k.starts_with("cv-0-") { "box" } else { "value" }));
             format!("{cell} {}{}", ticked[0], ticked[1])
         })
