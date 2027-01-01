@@ -1,7 +1,7 @@
 //! Pieces of a studio's side panes that a screen lays out itself: laid over its own look, they leave Classic as it is.
 
 use crate::split::{Whole, held, whole};
-use crate::{apart_across, apart_down, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, spaced, t};
+use crate::{apart_across, apart_down, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, spaced, t, text_line};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{BoxShadow, Div, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Stateful, Styled, div, hsla, point, px, relative, rgb};
 use noshape_theme::{FieldStyle, TabStyle};
@@ -444,6 +444,16 @@ fn pick_room() -> (f32, f32) {
 /// What a [`pane_picks`] asks for, on a line above its picks.
 pub fn picks_hint(name: Div) -> Div {
     if floating() { name.h(px(t().size.control_small)).flex().flex_none().items_center() } else { name }
+}
+
+/// The words in a [`pane_picks`] that may take several lines: as far from its edges as the words of one line.
+pub fn picks_words(words: Div) -> Div {
+    if !floating() {
+        return words;
+    }
+    let (t, line) = (t(), text_line(16.));
+    let room = (px(t.size.control) - line) / 2. - px(pick_room().1 + t.size.border);
+    words.py(room.max(px(0.))).line_height(line)
 }
 
 /// A box that takes picks around lines and fields that bring their own room.
