@@ -1103,10 +1103,10 @@ fn the_dimension_palettes_value_follows_a_precision_picked(cx: &mut TestAppConte
 }
 
 /// Live hm1222-paltol: with a MAX or MIN tolerance the word stands 7 px right of the tolerance button, and the units
-/// move 35 px right; none with another tolerance.
+/// move 35 px right; none with another tolerance. In the new look the word stands between the two as well.
 #[gpui::test]
 fn a_max_or_min_tolerance_shows_its_word_beside_the_button(cx: &mut TestAppContext) {
-    if !noshape_ui_test_support::in_classic(module_path!(), "a_max_or_min_tolerance_shows_its_word_beside_the_button", crate::theme::set_dark) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_max_or_min_tolerance_shows_its_word_beside_the_button", crate::theme::set_dark) {
         return;
     }
     SUGGESTED.set(true);
@@ -1124,11 +1124,15 @@ fn a_max_or_min_tolerance_shows_its_word_beside_the_button(cx: &mut TestAppConte
         let units = v.debug_bounds("dp-units").expect("the units");
         (v.debug_bounds("dp-limit-word").map(|b| f32::from(b.left() - button.right())), f32::from(units.left() - button.right()))
     };
-    assert_eq!(places("None"), (None, 6.));
-    for t in ["MAX", "MIN"] {
-        assert_eq!(places(t), (Some(2.), 41.), "(its text 5 px in)");
+    let (none, max, min, basic) = (places("None"), places("MAX"), places("MIN"), places("Basic"));
+    if !noshape_ui::floating() {
+        assert_eq!([none, max, min, basic], [(None, 6.), (Some(2.), 41.), (Some(2.), 41.), (None, 6.)], "(its text 5 px in)");
     }
-    assert_eq!(places("Basic"), (None, 6.));
+    assert!(none.0.is_none() && basic == none, "no word: {none:?} {basic:?}");
+    for (word, units) in [max, min] {
+        let word = word.expect("the word");
+        assert!(word >= 0. && units > none.1 && word < units, "the word between the button and the units: {word} {units}");
+    }
 }
 
 /// Live2 dim-palette-halo: a transparent halo (40 px left, 20 right, 30 above and below) around the dimension palette
@@ -2005,7 +2009,7 @@ fn esc_in_the_note_editor_ends_the_note_tool(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_notes_custom_colours_are_the_users(cx: &mut TestAppContext) {
     use noshape_scene::drawing_tools::Tool;
-    if !noshape_ui_test_support::run_alone(module_path!(), "a_notes_custom_colours_are_the_users", None) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_notes_custom_colours_are_the_users", crate::theme::set_dark) {
         return;
     }
     let (green, red, blue) = ([0x3a, 0x7b, 0x11], [0xcc, 0x10, 0x20], [0x10, 0x20, 0xcc]);
