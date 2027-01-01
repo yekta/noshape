@@ -740,6 +740,26 @@ fn frames_sketch_picker_stands_a_cards_gap_from_its_dialog(cx: &mut TestAppConte
     ruler.assert_on_scale();
 }
 
+/// "Add custom features" opens level with the other cards and as far from the window's edge as they are.
+#[gpui::test]
+fn add_custom_features_stands_off_the_windows_edge(cx: &mut TestAppContext) {
+    if !in_theme("add_custom_features_stands_off_the_windows_edge") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-custom-features");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_add_custom_features(w, cx))).unwrap();
+    draw(cx, window);
+    let edge = cx.update_window(window, |_, w, _| w.viewport_size().width).unwrap();
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let panel = vcx.debug_bounds("select-item-panel").expect("the panel");
+    assert_eq!(edge - panel.right(), gpui_kit::px(noshape_ui::t().shell.side), "{panel:?} in a window {edge:?} wide");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("extrude", w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let dialog = VisualTestContext::from_window(window, cx).debug_bounds("feature-dialog").expect("Extrude's dialog");
+    assert_eq!(panel.top(), dialog.top(), "{panel:?} beside {dialog:?}");
+}
+
 /// The dialogs with tabs or long names in every language: a tab keeps its room beside a longer word, a field its line.
 #[gpui::test]
 fn the_dialogs_with_tabs_stand_on_the_scale_in_every_language(cx: &mut TestAppContext) {
