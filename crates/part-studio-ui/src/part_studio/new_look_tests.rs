@@ -1603,6 +1603,56 @@ fn create_selection_has_a_box_for_its_list(cx: &mut TestAppContext) {
     assert_eq!(help.center().x, cross.center().x);
 }
 
+/// Create selection's criteria, the panels' menus and lists, the visibility conditions' and a date's calendar.
+#[gpui::test]
+fn a_second_click_on_a_lists_field_closes_it(cx: &mut TestAppContext) {
+    use crate::part_studio::{config_panel::RightPanel, create_selection::CsTarget};
+    const TABLE: &str = r#"FeatureScript 3095;
+import(path : "onshape/std/geometry.fs", version : "3095.0");
+annotation { "Table Type Name" : "Sizes" }
+export const sizes = defineTable(function(context is Context, definition is map) returns Table
+    precondition
+    {
+    }
+    {
+        return table("Sizes", [tableColumnDefinition("size", "Size")], [tableRow({ "size" : "S" })]);
+    });
+"#;
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_second_click_on_a_lists_field_closes_it", crate::theme::set_dark) {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "list-field-twice");
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let toggles = |cx: &mut VisualTestContext, field: &str, list: &'static str| {
+        noshape_ui_test_support::assert_field_toggles_its_list(cx, field.to_string().leak(), list, draw_switch);
+    };
+    let edit = |cx: &mut VisualTestContext, change: &dyn Fn(&mut PartStudioView, &mut Window, &mut Context<PartStudioView>)| {
+        cx.update(|w, cx| view.update(cx, |v, cx| (change(v, w, cx), cx.notify())));
+    };
+    edit(&mut vcx, &|v, _, cx| v.open_create_selection(point(px(300.), px(200.)), CsTarget::Selection, cx));
+    toggles(&mut vcx, "cs-kind", "cs-kind-list");
+    edit(&mut vcx, &|v, _, _| (v.ui.create_selection, v.right_panel) = (None, Some(RightPanel::Inspection)));
+    toggles(&mut vcx, "insp-more", "insp-more-menu");
+    edit(&mut vcx, &|v, _, cx| v.edit_config("Select default tolerances", cx, |ps| ps.default_tolerances = Some("ISO 2768-c".into())));
+    toggles(&mut vcx, "insp-types", "insp-types-list");
+    edit(&mut vcx, &|v, _, cx| {
+        let sizes = noshape_model::document::TabContent::FeatureStudio(noshape_model::custom::FeatureStudio { source: TABLE.into(), draft: None });
+        v.doc.clone().update(cx, |d, cx| d.edit_document("Insert tab", cx, |doc| _ = doc.add_tab("Sizes", sizes)));
+        v.right_panel = Some(RightPanel::CustomTables);
+    });
+    toggles(&mut vcx, "ct-selector", "ct-list");
+    edit(&mut vcx, &|v, w, cx| {
+        v.edit_config("Configure", cx, |ps| _ = noshape_ops::config::add_input(ps, "List"));
+        v.open_visibility_conditions(None, w, cx);
+    });
+    let input = view.read_with(&vcx, |v, cx| v.studio(cx).unwrap().configuration.inputs[0].id.clone());
+    for field in ["vis-more", &format!("vis-pv-{input}")] {
+        toggles(&mut vcx, field, "vis-dropdown");
+    }
+    let date = vcx.update(|_, cx| cx.open_window(WindowOptions::default(), |_, cx| cx.new(crate::date_time_field::DateTimeField::new)).unwrap());
+    toggles(&mut VisualTestContext::from_window(date.into(), &vcx), "dtf-calendar-button", "dtf-calendar");
+}
+
 /// A name in the Configurations box keeps the names' room to its field, a long one by being cut (user 12-30: "Case size"
 /// stood 5 px from its dropdown); the field gives way no further than its smallest width, and still ends in line.
 #[gpui::test]
