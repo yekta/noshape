@@ -535,6 +535,35 @@ fn every_box_of_the_document_window_stands_on_the_scale(cx: &mut TestAppContext)
     ruler.assert_on_scale();
 }
 
+/// Live doc-tab-manager-search s3: "studio 2" typed with the pointer on the Tab manager's Search tabs switch opens
+/// nothing; S over the view opens the shortcut toolbar.
+#[gpui::test]
+fn s_over_the_tab_managers_head_opens_no_tools(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "s_over_the_tab_managers_head_opens_no_tools", crate::theme::set_dark) {
+        return;
+    }
+    let (w, ws, [part, ..]) = workspace(cx, "s-over-tabs");
+    cx.update_window(w, |_, window, cx| ws.update(cx, |ws, cx| {
+        ws.activate(part, window, cx);
+        ws.toggle_tab_manager(window, cx);
+    }))
+    .unwrap();
+    draw(cx, w);
+    let press_s = |cx: &mut TestAppContext, at: Point<gpui_kit::Pixels>| {
+        let mut vcx = VisualTestContext::from_window(w, cx);
+        vcx.simulate_mouse_move(at, None, Modifiers::default());
+        vcx.simulate_keystrokes("s");
+        draw(cx, w);
+        VisualTestContext::from_window(w, cx).debug_bounds("mini-toolbar").is_some()
+    };
+    let switch = VisualTestContext::from_window(w, cx).debug_bounds("tm-search").expect("the Search tabs switch").center();
+    VisualTestContext::from_window(w, cx).simulate_click(switch, Modifiers::default());
+    draw(cx, w);
+    assert!(!press_s(cx, switch), "S over the Search tabs switch");
+    let view = VisualTestContext::from_window(w, cx).debug_bounds("viewport-area").expect("the view").center();
+    assert!(press_s(cx, view), "S over the view");
+}
+
 /// In the smallest window a studio's graphics end where the tab bar begins, and a tall dialog fills them to their foot.
 #[gpui::test]
 fn a_tall_dialog_ends_where_the_tab_bar_begins(cx: &mut TestAppContext) {
