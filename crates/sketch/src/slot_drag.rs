@@ -23,6 +23,11 @@ impl ArcSlot {
     pub(crate) fn curves(&self) -> impl Iterator<Item = EntityId> + '_ {
         self.round.iter().copied().chain(self.sides.iter().map(|s| s.0))
     }
+
+    /// Whether a piece of the path has one side only.
+    fn is_cut(&self) -> bool {
+        self.sides.iter().any(|(_, m)| self.sides.iter().filter(|o| o.1 == *m).count() == 1)
+    }
 }
 
 /// An offset of a slot: its constraint, its curve, and the piece or end of the path that goes round.
@@ -254,12 +259,19 @@ impl Sketch {
         }
     }
 
+    /// Of a slot that is only its outside, the centre of the cap with one of `widths`: a width too narrow for the cap to
+    /// reach the other side moves the free path, that end of it stays (live2 hm1228-sk-slotfree s182, -slotbreak2 t2 s92).
+    pub(crate) fn capped_end_of_cut_slot(&self, widths: &[ConstraintId]) -> Option<EntityId> {
+        let [width] = widths else { return None };
+        let (ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. }) = self.constraint(*width)?.kind else { return None };
+        self.arc_slots().iter().any(|s| s.is_cut() && s.round.contains(&curve)).then(|| self.entity(curve)?.center())?
+    }
+
     /// The sized arcs of a path that a new width alone has moved, its slot only its outside: the cap no longer reaches the
     /// side it ended on. Live leaves all as it was and doesn't solve (live2 hm1228-sk-slotpick s267: R 30 and 32.5, 20 to 1.2 wide).
     pub(crate) fn sized_path_moved_by_width(&self, before: &Sketch) -> Vec<EntityId> {
         let sized = |arc: EntityId| self.constraints().any(|c| c.driving && matches!(c.kind, ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } if curve == arc));
-        let cut = |s: &ArcSlot| s.sides.iter().any(|(_, m)| s.sides.iter().filter(|o| o.1 == *m).count() == 1);
-        let slots: Vec<ArcSlot> = self.arc_slots().into_iter().filter(|s| cut(s) && s.sides.iter().all(|(_, m)| sized(*m))).collect();
+        let slots: Vec<ArcSlot> = self.arc_slots().into_iter().filter(|s| s.is_cut() && s.sides.iter().all(|(_, m)| sized(*m))).collect();
         if slots.is_empty() {
             return Vec::new();
         }
