@@ -100,6 +100,7 @@ fn alike(t: &Theme) -> Vec<String> {
     c.states("a dialog's main button", t.surface.raised, FILL, 1.0, &[("at rest", t.action.fill), ("greyed", t.action.disabled)]);
     c.states("a button's text", t.surface.raised, INK, 1.0, &[("at rest", t.text.primary), ("greyed", t.button.off_text)]);
     c.fills("a menu", t.surface.raised, &[("hovered", t.menu.hover), ("ticked", t.menu.checked)]);
+    c.states("a group's arrow", panel, INK, 2.0, &[("at rest", t.icon.faint), ("with nothing to unfold", t.icon.quiet)]);
     c.fills("tiles", panel, &[("hovered", hover), ("chosen", selected)]);
     c.states("a detail's shapes, greyed", panel, FILL, 1.0, &[("the others", t.drawing.shape_off), ("the chosen one", t.drawing.shape_on)]);
 
@@ -166,6 +167,8 @@ fn a_state_that_looks_like_another_is_reported() {
         ("light", "tool", "on-hover = \"state.hover\"", "toolbar", "hovered and running and hovered look alike"),
         ("dark", "tool", "on-hover = \"state.hover\"", "toolbar", "hovered and running and hovered look alike"),
         ("light", "drawing", "shape-on = \"surface.control\"", "detail's shapes", "the others and the chosen one look alike"),
+        ("light", "icon", "quiet = \"border.subtle\"", "group's arrow", "with nothing to unfold can't be seen"),
+        ("dark", "icon", "quiet = \"border.subtle\"", "group's arrow", "with nothing to unfold can't be seen"),
         ("dark", "shell.tab", "cell-hover = \"state.hover\"", "document's tabs", "hovered and open look alike"),
     ] {
         let theme = parse("old", &format!("name = \"Old\"\nextends = \"{name}\"\n[{section}]\n{old}"), &shipped_source).unwrap();
