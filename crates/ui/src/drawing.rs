@@ -156,6 +156,12 @@ pub fn table_field(name: &'static str, names: f32, own: [f32; 5], field: AnyElem
     table_setting(name, names, own, field).when(floating(), |row| row.mb(px(t().form.gap)))
 }
 
+/// A [`table_setting`] that can only be read: what it says starts where the fields' values do.
+pub fn table_fact(name: &'static str, names: f32, own: [f32; 5], fact: AnyElement) -> Div {
+    let fact = if floating() { div().pl(crate::value_side(0.)).child(fact).into_any_element() } else { fact };
+    table_setting(name, names, own, fact)
+}
+
 /// The name of a setting in a small drawing panel, its size and colour the panel's own in Classic.
 pub fn setting_name<E: Styled>(name: E) -> E {
     let t = t();
