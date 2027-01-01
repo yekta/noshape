@@ -5426,6 +5426,35 @@ fn in_the_new_look_a_custom_tables_rows_stand_evenly(cx: &mut TestAppContext) {
     assert_eq!([rows[1].top() - rows[0].bottom(), rows[2].top() - rows[1].bottom()], [gap, gap]);
 }
 
+/// Select a custom table: the open list lies over the button under it; a second click on the field closes it.
+#[gpui::test]
+fn in_the_new_look_the_list_of_custom_tables_lies_over_the_dialog(cx: &mut TestAppContext) {
+    use crate::drawing_custom_table::Picker;
+    use noshape_scene::drawing_tools::{TableTool, Tool};
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_list_of_custom_tables_lies_over_the_dialog", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = heights_table(cx, "custom-table-list");
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            e.set_tool(Tool::Table { kind: TableTool::Custom, view: None, origin: None }, cx);
+            e.custom_tables.dlg.as_mut().expect("the dialog").picker = Some(Picker::Table { pending: None, list_open: false });
+            cx.notify();
+        })
+    });
+    draw(cx, window);
+    draw(cx, window);
+    let at = |cx: &mut TestAppContext, id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id);
+    let (field, done) = (at(cx, "ct-pick-table").expect("the field"), at(cx, "ct-pick-done").expect("Done"));
+    press(cx, window, "ct-pick-table");
+    let list = at(cx, "ct-pick-list").expect("the list");
+    assert_eq!((list.left(), list.right()), (field.left(), field.right()), "as wide as its field");
+    assert_eq!(at(cx, "ct-pick-done"), Some(done), "Done stays");
+    noshape_ui_test_support::assert_lies_over(&mut gpui_kit::VisualTestContext::from_window(window, cx), "ct-pick-list", "Done");
+    press(cx, window, "ct-pick-table");
+    assert_eq!(at(cx, "ct-pick-list"), None, "a second click closes it");
+}
+
 /// Callout: "2 Characters" leaves room before its list's arrow.
 #[gpui::test]
 fn in_the_new_look_a_callouts_size_keeps_off_its_arrow(cx: &mut TestAppContext) {
