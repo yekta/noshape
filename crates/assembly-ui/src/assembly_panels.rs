@@ -4796,6 +4796,14 @@ impl AssemblyView {
         let grab = o + d * (center - o).dot(d);
         let normal = self.viewport.read(cx).camera.forward();
         self.snap_drag = Some(SnapDrag { top, press: position, started: false, sources: uniq, source_ix: 0, target: None, start, grab, normal, off_parts: false });
+        // Live hm0101-asm-snaplock: with nothing to snap to, a locked subassembly turns on its mates as without Snap mode,
+        // but held by the pressed point (60.56°; the pressed part's centre, as without it, gives 9.70°).
+        let locked = self.assembly(cx).and_then(|a| a.instance(top)).is_some_and(|i| i.lock != SubassemblyLock::Flexible);
+        self.drag = if locked && !self.result.prepared.moves_alone(&top) {
+            self.raycast_hit(position, &[], cx).map(|(_, pressed)| self.free_drag(position, top, pressed, self.dragged_with(top, cx), None, cx))
+        } else {
+            None
+        };
     }
 
     /// Target connector near the cursor on another instance: assembly mate
@@ -4868,20 +4876,34 @@ impl AssemblyView {
             }
             // Live 569: no message while snap-dragging.
             s.started = true;
+            if self.drag.is_some() {
+                self.rebuild_scene(true, cx);
+            }
         }
         self.pointer = position;
-        let top = s.top;
+        let Some(top) = self.snap_drag.as_ref().map(|s| s.top) else { return };
         // Live snap-diag-1118: off every other part the connector stays where it last was.
         let off = self.raycast(position, &[top], cx).is_none();
         if let Some(s) = &mut self.snap_drag {
             s.off_parts = off;
         }
-        if off {
+        if off && self.drag.is_none() {
             return;
         }
-        let target = self.snap_target(position, top, cx);
-        if let Some(s) = &mut self.snap_drag {
-            s.target = target;
+        let target = if off { None } else { self.snap_target(position, top, cx) };
+        let snapped = self.snap_drag.as_mut().is_some_and(|s| std::mem::replace(&mut s.target, target).is_some());
+        if let Some(d) = &mut self.drag {
+            if self.snap_drag.as_ref().is_some_and(|s| s.target.is_some()) {
+                (d.pending, d.solved) = (None, None);
+            } else {
+                if snapped {
+                    // Back on its mates: from where the drag began.
+                    let mut solved = self.result.solved.clone();
+                    solved.placements.iter_mut().for_each(|(id, p)| *p = d.origin.get(id).copied().unwrap_or(*p));
+                    self.apply_solved(solved, cx);
+                }
+                return;
+            }
         }
         self.refresh_snap_preview(cx);
     }

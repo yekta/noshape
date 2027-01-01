@@ -274,6 +274,7 @@ visibility, rename, filter, folders, subassemblies, display states, animate, sho
 | S3 | Ctrl cycles the dragged instance's MCs | E§20 | ✅ | see K11 | not re-run 10-31 (snap-mode drag; no test); live (snap mode, assembly/570): Ctrl tapped 3× didn't cycle an instance with no other connector, as K11's rule (only with more than the picked one), skasm 11-03 |
 | S4 | `a` / `q` change alignment during the drag | E§20 | ✅ | | not re-run 10-31: in a plain Insert drag a / q change nothing (no snap there); snap mode not re-run |
 | S5 | Fixed instances cannot be dragged | E§20 | ✅ | | 0.4.10+ / 77870dd4 10-28 |
+| S6 | A locked subassembly held by a mate, dragged with nothing to snap to, turns on the mate as in a plain drag but held by the pressed point; released there it stays, no mate is added, Snap mode stays on | live hm0101-asm-snaplock | ✅ | one take; drawn as the ghost while held. A free part doesn't move off the parts (live snap-diag-1118); a mated single part and an unlocked subassembly: takes hm0101-asm-snapell / -snapsub to come, unchanged until then | psui 01-01: assembly-ui `a_snap_mode_drag_turns_a_locked_subassembly_by_the_pressed_point` |
 
 ## 11. Animate (H:mates "Animating movement", E§6.6)
 

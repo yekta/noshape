@@ -3945,6 +3945,95 @@ fn held_at_the_parts_own_depth(cx: &mut TestAppContext, locked: bool) {
     }
 }
 
+/// Live hm0101-asm-snaplock: with Snap mode on and nothing to snap to, a locked subassembly on a Revolute turns as in a
+/// plain drag, but held by the pressed point; letting go keeps it, adds no mate and leaves Snap mode on. What it snapped
+/// to on the way counts for nothing.
+#[gpui::test]
+fn a_snap_mode_drag_turns_a_locked_subassembly_by_the_pressed_point(cx: &mut TestAppContext) {
+    use crate::viewport::ViewportEvent;
+    use gpui_kit::Modifiers;
+    let (window, view) = sub_assembly_with(cx, "snap-locked", |ctx| {
+        call(ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": "Part 1" }));
+        call(ctx, "assembly_set_state", json!({ "tab": "Assembly 1", "instances": ["Part 1 <1>"], "fixed": true }));
+        let face = |ctx: &mut Ctx, i: &str, z: i32| call(ctx, "assembly_entities", json!({ "tab": "Assembly 1", "instance": i, "kind": "faces", "normal": [0, 0, z] }))["faces"][0]["id"].clone();
+        let (a, b) = (face(ctx, "Sub <1> > Part 1 <1>", -1), face(ctx, "Part 1 <1>", 1));
+        call(ctx, "assembly_mate", json!({ "tab": "Assembly 1", "type": "revolute", "a": { "instance": "Sub <1> > Part 1 <1>", "entity": a }, "b": { "instance": "Part 1 <1>", "entity": b } }));
+        call(ctx, "assembly_lock", json!({ "tab": "Assembly 1", "instance": "Sub <1>", "lock": "current" }));
+    });
+    for _ in 0..600 {
+        if cx.update(|cx| view.read(cx).ui.real_result_in) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+        cx.executor().advance_clock(std::time::Duration::from_millis(50));
+        cx.run_until_parked();
+    }
+    draw(cx, window);
+    let send = |ev: ViewportEvent, cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let vp = v.viewport.clone();
+                v.on_viewport_event(&vp, &ev, w, cx);
+            })
+        })
+        .unwrap();
+        cx.executor().advance_clock(std::time::Duration::from_millis(100));
+        cx.run_until_parked();
+    };
+    let sub_frame = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            super::placement_to_frame(&v.result.solved.placement(instance(v, "Sub <1>", cx)).unwrap())
+        })
+    };
+    // Pressed off the middle of the subassembly's round part; then where that point is a 25° turn on.
+    let (at, pressed, goal, to, over) = cx
+        .update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                v.toggle_snap(w, cx);
+                let sub = instance(v, "Sub <1>", cx);
+                let round = v.result.occurrences.iter().filter(|o| o.top() == sub).max_by(|a, b| a.world_bounds().unwrap().0.x.total_cmp(&b.world_bounds().unwrap().0.x)).unwrap();
+                let (lo, hi) = round.world_bounds().unwrap();
+                let round = round.path.clone();
+                let m = v.assembly(cx).unwrap().mates[0].clone();
+                let hinge = v.result.connector_world(&m.b, &v.units(cx)).unwrap();
+                let vp = v.viewport.read(cx);
+                let at = vp.project((lo + hi) * 0.5 + (hi - lo) * glam::DVec3::new(0.2, 0.0, 0.5)).unwrap();
+                let (t, pressed) = v.raycast_hit(at, &[], cx).expect("the round part under the pointer");
+                assert_eq!(t.path, round);
+                let goal = hinge.origin + glam::DQuat::from_axis_angle(hinge.z(), 25f64.to_radians()) * (pressed - hinge.origin);
+                let (to, over) = (vp.project(goal).unwrap(), vp.project(hinge.origin).unwrap());
+                assert!(v.raycast(to, &[sub], cx).is_none(), "nothing to snap to there");
+                v.hover = Some(t);
+                v.pointer = at;
+                (at, pressed, goal, to, over)
+            })
+        })
+        .unwrap();
+    let before = sub_frame(cx);
+    let turned = |cx: &mut TestAppContext| sub_frame(cx).mul(&before.inverse()).transform_point(pressed);
+    send(ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 }, cx);
+    // (A drag starts past 2 px and 50 ms.)
+    std::thread::sleep(std::time::Duration::from_millis(60));
+    send(ViewportEvent::ToolDrag { position: at + (to - at) * 0.5 }, cx);
+    assert!(turned(cx).distance(pressed) > 1e-3, "it turns on its mate");
+    send(ViewportEvent::ToolDrag { position: over }, cx);
+    assert!(cx.update(|cx| view.read(cx).snap_drag.as_ref().is_some_and(|s| s.target.is_some())), "snapped to the fixed part");
+    for k in [0.5, 0.8, 1.0] {
+        send(ViewportEvent::ToolDrag { position: over + (to - over) * k }, cx);
+    }
+    let off = turned(cx).distance(goal);
+    assert!(off < 2e-4, "the pressed point follows the pointer: {off} m away");
+    send(ViewportEvent::ToolUp { position: to, modifiers: Modifiers::default() }, cx);
+    assert!(turned(cx).distance(goal) < 2e-4, "kept when let go");
+    cx.update(|cx| {
+        let v = view.read(cx);
+        assert_eq!(v.assembly(cx).unwrap().mates.len(), 1, "no mate added");
+        assert!(v.mate.is_none() && v.drag.is_none() && v.snap_drag.is_none());
+        assert!(v.snap.is_some(), "Snap mode stays on");
+    });
+}
+
 /// Live mate-keys-1118: Q in an edited Revolute turns the free part a quarter turn about the mate's axis, +90° about the
 /// connectors' Z (pin-block: −90° about world Z, the connectors' Z pointing down); its free rotation doesn't absorb it.
 #[gpui::test]

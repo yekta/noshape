@@ -4348,44 +4348,8 @@ impl AssemblyView {
                 // its box's centre, not its mass's (hm1229-asm-held-ell), the pressed part's own in a
                 // subassembly too, also a locked one (hm0101-asm-heldsub3, -heldlock).
                 let grab = origin + dir * (center - origin).dot(dir);
-                let pose = match &nested {
-                    Some(k) => self.result.solved.nested_world(k).unwrap_or_default(),
-                    None => self.result.solved.placement(top).map(|p| placement_to_frame(&p)).unwrap_or_default(),
-                };
-                let local = pose.inverse().transform_point(grab);
-                let normal = self.viewport.read(cx).camera.forward();
                 let ids = if nested.is_some() { vec![top] } else { self.dragged_with(top, cx) };
-                let start = if ids != [top] { ids.iter().filter_map(|id| self.result.solved.placement(*id).map(|p| (*id, p))).collect() } else { HashMap::new() };
-                self.drag = Some(DragState {
-                    top: ids[0],
-                    press: *position,
-                    pressed_at: std::time::Instant::now(),
-                    started: false,
-                    local,
-                    plane_point: grab,
-                    plane_normal: normal,
-                    pending: None,
-                    busy: false,
-                    handle: None,
-                    ids,
-                    start,
-                    ring_v0: DVec3::ZERO,
-                    value: 0.0,
-                    base: 0.0,
-                    grab0: grab,
-                    offset: DVec3::ZERO,
-                    triad_preview: None,
-                    ball_snap: None,
-                    ball_at: None,
-                    explode: false,
-                    nested,
-                    solved: None,
-                    origin: self.result.solved.placements.iter().cloned().collect(),
-                    landed: true,
-                    released: false,
-                    no_box: false,
-                    moved: false,
-                });
+                self.drag = Some(self.free_drag(*position, top, grab, ids, nested, cx));
             }
             ViewportEvent::PressPick { position, pick } if self.press_unsure == Some(*position) => {
                 self.press_unsure = None;
@@ -4408,7 +4372,10 @@ impl AssemblyView {
                 }
                 if self.snap_drag.is_some() {
                     self.update_snap_drag(*position, cx);
-                    return;
+                    // (With nothing to snap to, what its mates hold goes on as a plain drag.)
+                    if self.drag.is_none() || self.snap_drag.as_ref().is_some_and(|s| !s.started || s.target.is_some()) {
+                        return;
+                    }
                 }
                 let Some(d) = &self.drag else { return };
                 // Live drag-delay-1120: the first move past 2 px and 50 ms drags, taking the whole delta from the press.
@@ -4509,9 +4476,15 @@ impl AssemblyView {
                     self.refresh_scene(false, cx);
                     cx.notify();
                 }
-                if self.snap_drag.is_some() {
-                    self.finish_snap_drag(window, cx);
-                    return;
+                if let Some(s) = &self.snap_drag {
+                    if !s.started || s.target.is_some() || self.drag.as_ref().is_none_or(|d| !d.started) {
+                        self.drag = None;
+                        self.finish_snap_drag(window, cx);
+                        return;
+                    }
+                    self.snap_drag = None;
+                    self.snap = Some(None);
+                    self.rebuild_scene(true, cx);
                 }
                 let glyph = self.glyph_press.take();
                 let Some(d) = self.drag.take() else { return };
@@ -4701,6 +4674,46 @@ impl AssemblyView {
     fn selected_free(&self, cx: &App) -> Vec<InstanceId> {
         let Some(asm) = self.assembly(cx) else { return Vec::new() };
         self.selected.iter().copied().filter(|id| asm.instance(*id).is_some_and(|i| !i.fixed && !i.suppressed && !i.hidden)).collect()
+    }
+
+    /// A drag in the plane of the screen of `ids`, or of the flexible subassembly's part `nested`, by the world point
+    /// `grab` of `top`.
+    fn free_drag(&self, position: DVec2, top: InstanceId, grab: DVec3, ids: Vec<InstanceId>, nested: Option<Vec<InstanceId>>, cx: &App) -> DragState {
+        let pose = match &nested {
+            Some(k) => self.result.solved.nested_world(k).unwrap_or_default(),
+            None => self.result.solved.placement(top).map(|p| placement_to_frame(&p)).unwrap_or_default(),
+        };
+        let start = if ids != [top] { ids.iter().filter_map(|id| self.result.solved.placement(*id).map(|p| (*id, p))).collect() } else { HashMap::new() };
+        DragState {
+            top: ids[0],
+            press: position,
+            pressed_at: std::time::Instant::now(),
+            started: false,
+            local: pose.inverse().transform_point(grab),
+            plane_point: grab,
+            plane_normal: self.viewport.read(cx).camera.forward(),
+            pending: None,
+            busy: false,
+            handle: None,
+            ids,
+            start,
+            ring_v0: DVec3::ZERO,
+            value: 0.0,
+            base: 0.0,
+            grab0: grab,
+            offset: DVec3::ZERO,
+            triad_preview: None,
+            ball_snap: None,
+            ball_at: None,
+            explode: false,
+            nested,
+            solved: None,
+            origin: self.result.solved.placements.iter().cloned().collect(),
+            landed: true,
+            released: false,
+            no_box: false,
+            moved: false,
+        }
     }
 
     /// The instances a drag of `top` moves by the same move: `top` and the other selected ones, `top` selected or not; a
@@ -5170,6 +5183,10 @@ impl AssemblyView {
             let _ = this.update_in(cx, |this: &mut Self, window, cx| {
                 let Some(d) = &mut this.drag else { return };
                 d.busy = false;
+                // (It has snapped meanwhile.)
+                if this.snap_drag.as_ref().is_some_and(|s| s.target.is_some()) {
+                    return;
+                }
                 d.landed = landed;
                 d.moved |= !d.at_start(&solved.placements);
                 let again = d.pending.is_some();
