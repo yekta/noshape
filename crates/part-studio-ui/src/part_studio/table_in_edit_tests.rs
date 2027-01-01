@@ -1060,10 +1060,19 @@ fn a_hidden_part_of_another_feature_keeps_its_eye(cx: &mut TestAppContext) {
         doc_undo(cx, window, &view, true);
         assert!(hidden(cx));
     }
-    edit(cx, window, &view, "Fillet 1");
-    press_part_eye(cx, window, &view);
-    accept(cx, window, &view);
-    assert_eq!((hidden(cx), steps(cx)), (false, before + 1), "one step with the dialog");
+    // Live hm0101-parteye-ok.
+    for open in ["Fillet 1", "Extrude 2"] {
+        edit(cx, window, &view, open);
+        press_part_eye(cx, window, &view);
+        accept(cx, window, &view);
+        assert_eq!((hidden(cx), steps(cx)), (false, before + 1), "{open}: one step with the dialog");
+        doc_undo(cx, window, &view, false);
+        assert!(hidden(cx), "{open}: Undo takes the dialog's Show");
+        doc_undo(cx, window, &view, false);
+        assert!(!hidden(cx), "{open}: and then the Hide made before");
+        doc_undo(cx, window, &view, true);
+        assert!(hidden(cx), "{open}: Redo hides it again");
+    }
 }
 
 /// Live hm0101-parteye-open: a part's eye in an open sketch is a step of its dialog.
