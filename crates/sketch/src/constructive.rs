@@ -424,11 +424,14 @@ impl Sketch {
                 self.put_back(was.clone());
                 settled = self.hold_the_base(&comp, &comp_cons);
             }
-            if !settled || self.resized_a_free_round(&comp, &before) {
+            let resized = settled && self.resized_a_free_round(&comp, &before);
+            if !settled || resized || self.turned_a_line_at_an_arc(&comp, &before) {
                 let other = settled.then(|| self.clone());
                 self.put_back(was.clone());
-                // (Where a free round has to change anyway, it's as placed.)
-                if self.hold_the_lines(&comp, &comp_cons, true) && (other.is_none() || !self.resized_a_free_round(&comp, &before)) {
+                // (Where a free round has to change anyway, it's as placed; so it is where only a line turned, and holding it moves
+                // what stayed.)
+                let better = |now: &Sketch, other: &Sketch| !now.resized_a_free_round(&comp, &before) && (resized || now.leaves_what_stayed(other, &before));
+                if self.hold_the_lines(&comp, &comp_cons, true) && other.as_ref().is_none_or(|other| better(self, other)) {
                     continue;
                 }
                 if let Some(other) = other {
@@ -716,6 +719,29 @@ impl Sketch {
         })
     }
 
+    /// Whether every point of `before` that's still there in `other` is so here.
+    fn leaves_what_stayed(&self, other: &Sketch, before: &HashMap<EntityId, Geometry>) -> bool {
+        before.iter().all(|(e, g)| {
+            let Geometry::Point { pos } = g else { return true };
+            let stays = |s: &Sketch| s.point(*e).is_some_and(|p| p.distance(*pos) < 1e-9);
+            !stays(other) || stays(self)
+        })
+    }
+
+    /// Whether a line of `comp` that runs on into an arc, and that nothing gives a direction, points another way than in `before`.
+    fn turned_a_line_at_an_arc(&self, comp: &[EntityId], before: &HashMap<EntityId, Geometry>) -> bool {
+        let point = |p: EntityId| match before.get(&p) {
+            Some(Geometry::Point { pos }) => Some(*pos),
+            _ => None,
+        };
+        comp.iter().filter(|u| self.kind(**u) == Some(EntityKind::Line)).any(|u| {
+            let Some((a, b)) = self.endpoints(*u) else { return false };
+            let was = point(a).zip(point(b)).map(|(p, q)| (q - p).normalize_or_zero());
+            let now = self.point(a).zip(self.point(b)).map(|(p, q)| (q - p).normalize_or_zero());
+            was.zip(now).is_some_and(|(was, now)| was.perp_dot(now).abs() > 1e-9) && self.lines_turning_with(*u).is_some() && self.runs_on_into_an_arc(*u)
+        })
+    }
+
     /// Solves `comp` with its lines keeping their directions, and the level and upright ones no distance places their
     /// place where the rest allows it (live2 bottle-madeup: a free shoulder arc comes down with a shorter neck, the line
     /// between them keeps its slant, the neck its place across), and with `rounds` its arcs and circles without a size
@@ -731,8 +757,8 @@ impl Sketch {
             }
         }
         let free: Vec<EntityId> = comp.iter().copied().filter(|u| rounds && matches!(self.kind(*u), Some(EntityKind::Circle | EntityKind::Arc)) && !self.size_is_given(*u)).collect();
-        // (Without the rounds' sizes only where such a line runs on into an arc, as the bottle's shoulder.)
-        let worth_holding = if rounds { !free.is_empty() } else { slanted.iter().any(|u| self.runs_on_into_an_arc(*u)) };
+        // (Without a round of no size only where such a line runs on into an arc, as the bottle's shoulder.)
+        let worth_holding = (rounds && !free.is_empty()) || slanted.iter().any(|u| self.runs_on_into_an_arc(*u));
         if !worth_holding {
             return false;
         }

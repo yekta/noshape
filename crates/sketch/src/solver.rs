@@ -2897,8 +2897,8 @@ impl Sketch {
         rep
     }
 
-    /// Whether the line at `j` runs backwards on its slope of `before`, nothing giving it that direction, and the arc kept a
-    /// radius nothing gives it: live takes that (live2 01-01, a free S at #t 1).
+    /// Whether the line at `j` runs backwards on its slope of `before`, nothing giving it that direction, and the arc kept its
+    /// radius: live takes that (live2 01-01, a free S at #t 1; a much narrower bottle).
     fn ran_back(&self, j: &ArcJoint, before: &Sketch) -> bool {
         let along = |sk: &Sketch| sk.end_places(j.line).and_then(|(p, q)| (q - p).try_normalize());
         let radius = |sk: &Sketch| match sk.curve(j.arc) {
@@ -2908,7 +2908,6 @@ impl Sketch {
         along(before).zip(along(self)).is_some_and(|(was, now)| was.perp_dot(now).abs() < 1e-7)
             && radius(before).zip(radius(self)).is_some_and(|(was, now)| (was - now).abs() < 1e-9)
             && before.lines_turning_with(j.line).is_some()
-            && !before.size_is_given(j.arc)
     }
 
     /// `self` solved with the lines at the arcs `solved` folded a line over held in their directions.
