@@ -303,7 +303,7 @@ impl Render for NumberingPrefsView {
                                 this.edited.drawing_reuse = true;
                                 cx.notify();
                             })))
-                            .child(h_flex().pt(noshape_ui::room(8.)).gap(noshape_ui::room(6.)).child(bold("Part number propagation")).child(crate::assets::icon("help", 18., cx)))
+                            .child(h_flex().id("numbering-propagation").debug_selector(|| "numbering-propagation".into()).pt(noshape_ui::room(8.)).gap(noshape_ui::room(6.)).child(bold("Part number propagation")).child(crate::ui::help_link("Release management", div()).child(crate::assets::icon(if noshape_ui::floating() { "help-gray" } else { "help" }, 18., cx))))
                             .child(select(
                                 "numbering-prop",
                                 prop.label(),

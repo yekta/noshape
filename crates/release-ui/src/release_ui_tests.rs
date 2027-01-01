@@ -399,6 +399,32 @@ fn every_page_of_company_settings_opens_in_every_theme(cx: &mut TestAppContext) 
     }
 }
 
+/// The "?" beside Part number propagation opens the guide.
+#[gpui::test]
+fn the_propagation_question_mark_opens_the_guide(cx: &mut TestAppContext) {
+    use crate::company_settings::{Section, show};
+    static OPENED: parking_lot::Mutex<Vec<String>> = parking_lot::Mutex::new(Vec::new());
+    // Its own process: the guide's opener is set once in each.
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_propagation_question_mark_opens_the_guide", crate::theme::set_dark) {
+        return;
+    }
+    noshape_app_core::help::set_opener(|section, _| OPENED.lock().push(section.to_string()));
+    cx.update(gpui_kit::init);
+    register_hooks();
+    cx.update(|cx| show(Section::NumberingSchemes, cx));
+    let window = *cx.windows().first().expect("its window");
+    draw(cx, window);
+    let mut window_cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    window_cx.simulate_resize(size(px(1280.), px(2000.)));
+    draw(cx, window);
+    let mut window_cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let row = window_cx.debug_bounds("numbering-propagation").expect("the heading");
+    let sign = window_cx.debug_bounds("help-Release management").expect("its ?");
+    assert!(row.contains(&sign.center()), "{sign:?} in {row:?}");
+    window_cx.simulate_click(sign.center(), gpui_kit::Modifiers::default());
+    assert_eq!(*OPENED.lock(), ["Release management"]);
+}
+
 /// The sample revision list tells that it was written, with a button that shows the file and goes with the banner after
 /// 10 s, or why it was not, until its ×.
 #[gpui::test]
