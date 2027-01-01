@@ -896,9 +896,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
                 };
                 let mesh = match opts.display_mode {
                     DisplayMode::ShadedWithEdges | DisplayMode::Shaded => mesh.with_color(color).zebra(opts.zebra.filter(|_| replaced.is_none())).reflection(opts.reflection.clone().filter(|_| replaced.is_none())).ambient(if opts.dims_shown { DIMS_SHOWN_AMBIENT } else { 0.0 }),
-                    // Onshape's TRANSLUCENT_PASS_ALPHA: the shaded part's front faces at 25 % (live 11-02: a plate's top one
-                    // layer, each channel a quarter of the way from white).
-                    DisplayMode::Translucent => mesh.with_color([color[0], color[1], color[2], color[3].min(0.25)]).front_only(),
+                    DisplayMode::Translucent => mesh.with_color(crate::view_look::shown_in(DisplayMode::Translucent, color)).front_only(),
                     // Faces drawn flat in the background color hide what is behind
                     // them (live part-studio/61: white, unlit, only the edges show).
                     DisplayMode::HiddenLine => mesh.with_color(theme::linear(theme::view().unshaded_face)).unlit(),
@@ -931,7 +929,7 @@ pub fn build(display: &StudioDisplay, opts: &SceneOptions, cache: &mut GpuCache,
             let edge_color = match (b.kind, opts.display_mode) {
                 (BodyKind::Wire, _) => theme::linear(theme::view().edge.shaded),
                 (_, DisplayMode::HiddenLine) => theme::linear(theme::view().edge.unshaded),
-                _ => crate::view_look::edge(color),
+                (_, mode) => crate::view_look::edge_in(mode, color),
             };
             let edge_color = if opts.ghost_bodies.contains(&b.id) { ghost_color(edge_color, opts.ghost_mix.unwrap_or(ISOLATE_GHOST)) } else { edge_color };
             // A mesh part's triangle sides: thin dark-grey lines at every zoom

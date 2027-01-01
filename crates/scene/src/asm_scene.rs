@@ -349,7 +349,7 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
         // Isolate's knob at the far left: the others aren't drawn (live asm/isolate-1122 ps-01-off-0).
         let gone = dimmed && !ghost && color[3] <= 0.0;
         let front = opts.front_internal && opts.isolate.is_some() && !dimmed && !sketch;
-        let edge_color = if sketch { theme::linear(theme::view().sketch.inactive) } else if previewed { theme::linear(theme::view().highlight.previewed_edge) } else { view_look::edge(color) };
+        let edge_color = if sketch { theme::linear(theme::view().sketch.inactive) } else if previewed { theme::linear(theme::view().highlight.previewed_edge) } else { view_look::edge_in(mode, color) };
         let mut finest_cached = None;
         for (li, mesh) in levels.iter().enumerate() {
             let is_finest = li + 1 == levels.len();
@@ -389,7 +389,7 @@ pub fn build(result: &AssemblyResult, opts: &AsmSceneOptions, cache: &mut AsmGpu
                 // faces in the background color (Unshaded).
                 if !sketch {
                     inst = match mode {
-                        DisplayMode::Translucent => inst.with_color([color[0], color[1], color[2], color[3].min(0.25)]).front_only(),
+                        DisplayMode::Translucent => inst.with_color(view_look::shown_in(DisplayMode::Translucent, color)).front_only(),
                         DisplayMode::HiddenLine => inst.with_color(theme::linear(theme::view().unshaded_face)).unlit(),
                         DisplayMode::ShadedWithEdges | DisplayMode::Shaded => inst,
                     };
