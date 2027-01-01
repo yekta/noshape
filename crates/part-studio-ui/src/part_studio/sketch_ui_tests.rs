@@ -6312,6 +6312,67 @@ fn a_dimension_label_follows_its_variable(cx: &mut TestAppContext) {
     assert!((along - 0.8).abs() < 1e-6 && (across - 10.0).abs() < 1e-6, "{along} along, {across} mm across");
 }
 
+/// Live2 hm0101-sk-slotedit3: a variable moved a sketch since it was drawn. Opened and ticked with nothing changed, the
+/// document keeps the sketch it had (the variable taken back shows it exactly as drawn); a line drawn in it, and the
+/// whole shape shown is stored.
+#[gpui::test]
+fn a_sketch_ticked_unchanged_keeps_its_drawn_shape(cx: &mut TestAppContext) {
+    let start = serde_json::json!({ "units": "mm", "features": [
+        { "type": "assignVariable", "params": { "mode": "ASSIGNED", "variableType": "LENGTH", "name": "height", "lengthValue": "80 mm" } },
+        { "type": "newSketch", "name": "Sketch 1", "plane": "Top", "shapes": [{ "line": [[0, 0], [80, 0]] }] }
+    ] });
+    let (window, view) = part_studio_with(cx, "tick-unchanged", |path| {
+        let mut ctx = noshape_ops::Ctx::new();
+        noshape_ops::ui_parity::build_start(&mut ctx, path, &start).unwrap();
+        let mut call = |tool: &str, args: serde_json::Value| {
+            let op = noshape_ops::registry::by_tool_name(tool).unwrap();
+            noshape_ops::registry::run(&mut ctx, op, &args).unwrap_or_else(|e| panic!("{tool}: {}", e.to_json())).value
+        };
+        let g = call("sketch_get", serde_json::json!({ "sketch": "Sketch 1" }));
+        let line = g["entities"].as_array().unwrap().iter().find(|e| e["type"] == "line").unwrap()["id"].clone();
+        call("sketch_constrain", serde_json::json!({ "sketch": "Sketch 1", "constraint": "horizontal", "entities": [line] }));
+        call("sketch_dimension", serde_json::json!({ "sketch": "Sketch 1", "entities": [line], "value": "#height", "label": [40, 10] }));
+        call("feature_edit", serde_json::json!({ "feature": "Variable 1", "params": { "lengthValue": "95 mm" } }));
+        crate::session::Session::open(path).unwrap()
+    });
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    let id = cx.update(|cx| view.read(cx).studio(cx).unwrap().features.iter().find(|f| f.name == "Sketch 1").unwrap().id);
+    let stored = |cx: &mut TestAppContext| {
+        cx.update(|cx| match view.read(cx).studio(cx).unwrap().feature(id).unwrap().params.get("sketch") {
+            Some(noshape_model::ParamValue::Sketch(d)) => d.clone(),
+            other => panic!("{other:?}"),
+        })
+    };
+    let width = |d: &noshape_model::sketch_feature::SketchData| label_on_line(d).1 * 1e-3;
+    let open = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.edit_feature(id, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy() && view.read(cx).sketch.as_ref().is_some_and(|ed| ed.draft_solved));
+        let shown = cx.update(|cx| view.read(cx).sketch_data(cx).unwrap());
+        assert!((width(&shown) - 0.095).abs() < 1e-9, "the opened sketch shows the variable's 95 mm: {}", width(&shown));
+    };
+    let tick = |cx: &mut TestAppContext| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.accept_edit(false, w, cx))).unwrap();
+        wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    };
+    let drawn = stored(cx);
+    assert!((width(&drawn) - 0.08).abs() < 1e-9, "drawn at 80 mm: {}", width(&drawn));
+
+    open(cx);
+    tick(cx);
+    assert!(*stored(cx) == *drawn, "ticked unchanged, the sketch stored is {} long, drawn 0.08", width(&stored(cx)));
+
+    open(cx);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.with_sketch(cx, |_, d| d.sketch.add_line(DVec2::new(0.0, 0.03), DVec2::new(0.02, 0.03)));
+            v.regen_sync(w, cx);
+        })
+    })
+    .unwrap();
+    tick(cx);
+    assert!((width(&stored(cx)) - 0.095).abs() < 1e-9, "a line drawn stores what is shown: {}", width(&stored(cx)));
+}
+
 /// Live2 hm1218-vars-a s139-s172 (user P0 12-17): a line dimensioned "#w" from a Variable Studio, the variable changed from
 /// 80 to 85 mm in its own tab while the sketch is open, then again with it closed: the label reads the new value, in the
 /// open sketch and in the reopened one, and stays halfway along the line, 18 mm under it.
