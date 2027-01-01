@@ -9,18 +9,19 @@ struct Choice(bool);
 
 impl Render for Choice {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let field = div().id("field").debug_selector(|| "field".into()).w(px(100.)).h(px(28.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+        let field = div().id("field").debug_selector(|| "field".into()).w_full().h(px(28.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
             this.0 = !this.0;
             cx.notify();
         }));
         let list = self.0.then(|| div().debug_selector(|| "list".into()).h(px(60.)).into_any_element());
         let this = cx.entity();
-        div().size_full().p(px(20.)).child(with_list_under(field, list, move |_, cx| {
+        let field = with_list_under(field, list, move |_, cx| {
             this.update(cx, |this, cx| {
                 this.0 = false;
                 cx.notify();
             })
-        }))
+        });
+        div().size_full().p(px(20.)).child(field.w(px(100.)))
     }
 }
 
