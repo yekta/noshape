@@ -99,7 +99,7 @@ const COLS: [(&str, f32); 9] = [("Part number", 110.), ("Type", 52.), ("Revision
 
 impl Render for RevisionToolsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let label = |t: &'static str| div().pt(noshape_ui::room(16.)).pb(noshape_ui::room(6.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).child(t);
+        let label = |t: &'static str| div().pt(noshape_ui::room(16.)).pb(noshape_ui::room(6.)).text_size(noshape_ui::text_step(14.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_primary()).map(noshape_ui::page_name).child(t);
         let can_find = self.kind.is_some() && !self.part_number.read(cx).value().trim().is_empty();
         let kinds: Vec<String> = std::iter::once(String::new()).chain(KINDS.iter().map(|k| kind_label(*k).to_string())).collect();
         let view = cx.entity();
@@ -156,7 +156,7 @@ impl Render for RevisionToolsView {
                         .pl(noshape_ui::room(15.))
                         .text_size(noshape_ui::text_step(14.))
                         .text_color(noshape_ui::role::text_primary())
-                        .child(div().pt(noshape_ui::room(10.)).child("A part number belongs to one type of object. Resetting that type:"))
+                        .child(noshape_ui::bare_text(div()).pt(noshape_ui::room(10.)).child("A part number belongs to one type of object. Resetting that type:"))
                         .child(bullet("Makes all earlier revisions with the old type obsolete"))
                         .child(bullet("Lets you release the part number again with another type"))
                         .child(label("Part number:"))
