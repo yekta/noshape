@@ -108,6 +108,8 @@ pub struct SourceModel {
     /// Content hash of the source (+ configuration); keys the HLR cache.
     pub hash: u64,
     pub context: Arc<Context>,
+    /// The colours of the context's bodies.
+    pub colours: crate::regen::PartColours,
     /// Tab name.
     pub name: String,
     pub assembly: bool,
@@ -507,7 +509,8 @@ fn studio_model(ps: &PartStudio, name: &str, hash: u64, context: Arc<Context>) -
         })
         .collect();
     let part_order = parts_as_made(Some(ps), &context.bodies).into_iter().enumerate().map(|(i, id)| (id, (0, i))).collect();
-    SourceModel { hash, context, name: name.to_string(), assembly: false, parts, bom: vec![], bom_structured: vec![], bom_columns: vec![], bom_cells: vec![], model_annotations: ps.annotations.clone(), own: None, sketch_colors, explode_trails: Vec::new(), designators: HashMap::new(), part_order }
+    let colours = crate::regen::PartColours::new(&context, ps);
+    SourceModel { hash, context, colours, name: name.to_string(), assembly: false, parts, bom: vec![], bom_structured: vec![], bom_columns: vec![], bom_cells: vec![], model_annotations: ps.annotations.clone(), own: None, sketch_colors, explode_trails: Vec::new(), designators: HashMap::new(), part_order }
 }
 
 /// A Part Studio source of `doc` from the regeneration its tab already shows
@@ -625,6 +628,7 @@ pub fn assembly_source(doc: &Document, asm: &crate::assembly::Assembly, result: 
     let mut designators = HashMap::new();
     let mut part_order = HashMap::new();
     let mut as_made: HashMap<*const Context, Vec<BodyId>> = HashMap::new();
+    let mut colours: HashMap<*const Context, crate::regen::PartColours> = HashMap::new();
     for (i, o) in result.occurrences.iter().enumerate() {
         // Inserted sketches come as wire bodies (drawn only with Show
         // sketches; views otherwise show the solids).
@@ -639,7 +643,8 @@ pub fn assembly_source(doc: &Document, asm: &crate::assembly::Assembly, result: 
             ctx.bodies.push(Arc::new(Body::new(id, o.instance_name.clone(), BodyKind::Wire, shape, Vec::new(), b.color, b.id.feature)));
             continue;
         }
-        let nb = Body::new(id.clone(), o.instance_name.clone(), BodyKind::Solid, shape, b.faces.clone(), b.color, b.id.feature);
+        let color = studio_of(doc, o.studio).map_or(b.color, |ps| colours.entry(Arc::as_ptr(&o.context)).or_insert_with(|| crate::regen::PartColours::new(&o.context, ps)).index(b));
+        let nb = Body::new(id.clone(), o.instance_name.clone(), BodyKind::Solid, shape, b.faces.clone(), color, b.id.feature);
         let mut info = match crate::assembly::bom::occurrence_props(doc, result, o) {
             Some(p) => part_info(Some(&p), b),
             None if studio_of(doc, o.studio).is_some() => part_info(None, b),
@@ -720,7 +725,7 @@ pub fn assembly_source(doc: &Document, asm: &crate::assembly::Assembly, result: 
     for (i, e) in bom.iter_mut().enumerate() {
         e.item = i + 1;
     }
-    SourceModel { hash, context: Arc::new(ctx), name, assembly: true, parts, bom, bom_structured: Vec::new(), bom_columns: Vec::new(), bom_cells: Vec::new(), model_annotations: Vec::new(), own: None, sketch_colors: Vec::new(), explode_trails: result.explode_trails.clone(), designators, part_order }
+    SourceModel { hash, context: Arc::new(ctx), colours: Default::default(), name, assembly: true, parts, bom, bom_structured: Vec::new(), bom_columns: Vec::new(), bom_cells: Vec::new(), model_annotations: Vec::new(), own: None, sketch_colors: Vec::new(), explode_trails: result.explode_trails.clone(), designators, part_order }
 }
 
 /// Regenerate every source a drawing references (headless helper for

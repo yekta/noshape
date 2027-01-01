@@ -1017,6 +1017,9 @@ pub struct Context {
     pub next_surface: usize,
     pub next_curve: usize,
     pub next_color: usize,
+    /// The features that took colours, in list order, each with the first it took.
+    #[serde(default)]
+    pub colour_starts: Vec<(FeatureId, usize)>,
     // --- batch SM: sheet metal models and frame members ---
     /// Sheet metal models by body (see `crate::sheetmetal`).
     #[serde(with = "pairs")]
@@ -1231,6 +1234,7 @@ impl Context {
             next_surface,
             next_curve,
             next_color,
+            colour_starts,
             sheet_metal,
             sheet_metal_flats,
             frame_members,
@@ -1281,6 +1285,7 @@ impl Context {
             && *variables == o.variables
             && *query_variables == o.query_variables
             && (*next_part, *next_surface, *next_curve, *next_color) == (o.next_part, o.next_surface, o.next_curve, o.next_color)
+            && *colour_starts == o.colour_starts
             && same_map(sheet_metal, &o.sheet_metal)
             && same_map(sheet_metal_flats, &o.sheet_metal_flats)
             && same_map(frame_members, &o.frame_members)

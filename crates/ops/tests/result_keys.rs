@@ -73,6 +73,27 @@ fn a_derived_source_tab_changes_the_key() {
     assert_ne!(k0, d.key(b), "the source's depth");
 }
 
+/// Storing the colours its features got doesn't make a studio's kept results useless, but a picture of them isn't reused
+/// with other colours.
+#[test]
+fn stored_part_colours_keep_the_key_but_not_the_picture() {
+    let mut doc = Document::new();
+    let mut cube = PartStudio::new();
+    cube.features.push(cube.new_feature("cube", &UnitPrefs::default()).unwrap());
+    let tab = doc.add_tab("Part Studio 1", TabContent::PartStudio(cube));
+    let id = studio_mut(&mut doc, tab).features[0].id;
+    let mut d = Doc::new(doc, "colours");
+    let shown = |d: &mut Doc| {
+        let r = d.open.regenerate(tab, None).unwrap();
+        (r.result_key.expect("a full run has a key"), r.display.bodies.iter().map(|b| b.color).collect::<Vec<_>>())
+    };
+    let palette = noshape_model::regen::PART_COLORS;
+    let (key, first) = shown(&mut d);
+    assert_eq!(first, [palette[0]]);
+    d.edit(|doc| studio_mut(doc, tab).part_colours = vec![(id, 2)]);
+    assert_eq!(shown(&mut d), (key, vec![palette[2]]));
+}
+
 /// A Part Studio open as a tab and imported by a Derived feature is regenerated once: the tab takes what the Derived
 /// built of it (asm-scissor-lift's sources were regenerated again in their tabs).
 #[test]

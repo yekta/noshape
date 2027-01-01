@@ -37,6 +37,8 @@ pub fn serve(mut ctx: Ctx, all_tools: bool) -> anyhow::Result<()> {
             out.flush()?;
         }
     }
+    ctx.resume_files();
+    ctx.finish();
     Ok(())
 }
 

@@ -257,7 +257,7 @@ impl Job {
                     d1 = d1.max(c.dot(frame.dir));
                 }
             }
-            let color = noshape_model::regen::PART_COLORS[b.color % noshape_model::regen::PART_COLORS.len()];
+            let color = src.colours.of(b);
             display.bodies.push(BodyDisplay {
                 id: b.id.clone(),
                 name: b.name.clone(),

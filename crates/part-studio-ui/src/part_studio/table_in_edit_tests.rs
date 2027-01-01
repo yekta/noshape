@@ -1755,3 +1755,54 @@ fn features_below_an_open_pattern_are_taken_but_not_copied(cx: &mut TestAppConte
         assert_eq!((bodies(cx), failed(cx, &view)), (3, Vec::new()), "accepted");
     }
 }
+
+/// Live's studio of 01-01: a pattern with Reapply on put in above Extrude 2 gives its copy the second colour, and
+/// Extrude 2 keeps its own, also through Undo and Redo and in the file. ✓ without a change stays no step.
+#[gpui_kit::test]
+fn a_part_keeps_its_colour_when_a_pattern_goes_in_above_it(cx: &mut TestAppContext) {
+    let (window, view) = part_studio_from(cx, "part-colour-kept", Some(serde_json::from_str(START).unwrap()));
+    settle(cx, window, &view);
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.len() == 2);
+    let colours = |cx: &mut TestAppContext| -> Vec<Option<usize>> {
+        cx.update(|cx| view.read(cx).display.bodies.iter().map(|b| noshape_model::regen::PART_COLORS.iter().position(|c| *c == b.color)).collect())
+    };
+    assert_eq!(colours(cx), [Some(0), Some(1)]);
+    let (first, second) = (feature(cx, &view, "Extrude 1"), feature(cx, &view, "Extrude 2"));
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let (tab, units) = (v.tab, v.doc.read(cx).session.doc.settings.units);
+            v.doc.update(cx, |d, cx| {
+                d.edit_studio(tab, "Add Linear pattern 1", cx, |ps| {
+                    let mut f = ps.new_feature("linearPattern", &units).unwrap();
+                    f.params.set("patternType", ParamValue::Enum("FEATURE".into()));
+                    f.params.set("instanceFunction", ParamValue::Query(vec![Reference::Feature(first)]));
+                    f.params.set("directionOne", ParamValue::Query(vec![Reference::Plane(DatumPlane::Front)]));
+                    f.params.set("distance", ParamValue::Expr(noshape_units::ExprValue::new("50 mm")));
+                    f.params.set("fullFeaturePattern", ParamValue::Bool(true));
+                    ps.features.insert(2, f);
+                })
+            });
+        })
+    });
+    settle(cx, window, &view);
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.len() == 3);
+    assert_eq!(colours(cx), [Some(0), Some(1), Some(1)], "the copy, then Extrude 2");
+
+    doc_undo(cx, window, &view, false);
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.len() == 2);
+    assert_eq!(colours(cx), [Some(0), Some(1)]);
+    doc_undo(cx, window, &view, true);
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.len() == 3);
+    assert_eq!(colours(cx), [Some(0), Some(1), Some(1)]);
+
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let before = steps(cx);
+    edit(cx, window, &view, "Linear pattern 1");
+    accept(cx, window, &view);
+    assert_eq!(steps(cx), before, "✓ without a change is no step");
+
+    let path = cx.update(|cx| view.read(cx).doc.read(cx).session.path.clone());
+    let tab = cx.update(|cx| view.read(cx).tab);
+    let saved = noshape_ops::session::Session::open(&path).unwrap();
+    assert_eq!(noshape_ops::doc::studio(&saved.doc, tab).unwrap().part_colour(second), Some(1));
+}

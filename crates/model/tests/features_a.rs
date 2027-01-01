@@ -6635,3 +6635,115 @@ fn a_round_wider_than_its_corners_runs_round_them() {
         assert!((v - volume).abs() < 1e-5 * volume, "{radius}: {v}");
     }
 }
+
+/// The parts' colours in the order they are made, as places in the palette (the first is 1).
+fn part_colours(t: &mut T) -> Vec<usize> {
+    let r = t.ok();
+    let colours = noshape_model::regen::PartColours::new(&r.context, &t.ps);
+    for (body, shown) in r.context.bodies.iter().zip(&r.display.bodies) {
+        assert_eq!(shown.color, colours.of(body), "{:?} is drawn in another colour", body.id);
+    }
+    r.context.bodies.iter().map(|b| colours.index(b) + 1).collect()
+}
+
+/// What a document's next change stores.
+fn keep_part_colours(t: &mut T) {
+    let r = t.ok();
+    let made = noshape_model::regen::PartColours::new(&r.context, &t.ps).made();
+    t.ps.keep_part_colours(&made);
+}
+
+/// Extrude `n` of live's studios, in a row along Y (the patterns go along X).
+fn extrude_in_row(t: &mut T, n: usize) -> FeatureId {
+    let y = 0.03 * n as f64;
+    let x = t.block(0.0, y, 0.01, y + 0.01, "10 mm").1;
+    keep_part_colours(t);
+    x
+}
+
+fn pattern_of(t: &mut T, kind: &str, of: FeatureId, at: &str, reapply: bool) -> FeatureId {
+    let field = if kind == "mirror" { "mirrorPlane" } else { "directionOne" };
+    let mut params = vec![("patternType", en("FEATURE")), ("instanceFunction", q(vec![Reference::Feature(of)])), (field, q(vec![x_axis_dir()])), ("fullFeaturePattern", b(reapply))];
+    if kind != "mirror" {
+        params.extend([("distance", e(at)), ("instanceCount", e("3"))]);
+    }
+    let id = t.add(kind, &params);
+    keep_part_colours(t);
+    id
+}
+
+/// Live's studios of 01-01 (hm0101-rowreapply and after): a re-applied pattern's or mirror's copies share the colour
+/// after the highest one above, and the features after them go on from there.
+#[test]
+fn copies_of_a_reapplied_feature_take_the_next_colour_together() {
+    let studio = |patterns: &[(&str, &str, bool)]| {
+        let mut t = T::new();
+        let first = extrude_in_row(&mut t, 0);
+        for (kind, at, reapply) in patterns {
+            pattern_of(&mut t, kind, first, at, *reapply);
+        }
+        extrude_in_row(&mut t, 1);
+        extrude_in_row(&mut t, 2);
+        part_colours(&mut t)
+    };
+    assert_eq!(studio(&[("linearPattern", "20 mm", true)]), [1, 2, 2, 3, 4]);
+    assert_eq!(studio(&[("linearPattern", "20 mm", true), ("linearPattern", "70 mm", true)]), [1, 2, 2, 3, 3, 4, 5]);
+    assert_eq!(studio(&[("linearPattern", "20 mm", false)]), [1, 1, 1, 2, 3]);
+}
+
+#[test]
+fn a_reapplied_mirrors_copy_takes_the_next_colour() {
+    for (reapply, colours) in [(true, [1, 2, 3, 4]), (false, [1, 1, 2, 3])] {
+        let mut t = T::new();
+        let first = t.block(0.02, 0.0, 0.03, 0.01, "10 mm").1;
+        keep_part_colours(&mut t);
+        pattern_of(&mut t, "mirror", first, "", reapply);
+        extrude_in_row(&mut t, 1);
+        extrude_in_row(&mut t, 2);
+        assert_eq!(part_colours(&mut t), colours, "reapply {reapply}");
+    }
+}
+
+/// A feature keeps the colour it got when it was made: Reapply turned on or off above it, or a pattern put in above it,
+/// changes only the copies.
+#[test]
+fn features_keep_their_colour_when_a_pattern_above_them_changes() {
+    let set_reapply = |t: &mut T, pattern, on| {
+        t.set(pattern, "fullFeaturePattern", b(on));
+        keep_part_colours(t);
+        part_colours(t)
+    };
+
+    let mut t = T::new();
+    let first = extrude_in_row(&mut t, 0);
+    let pattern = pattern_of(&mut t, "linearPattern", first, "20 mm", false);
+    extrude_in_row(&mut t, 1);
+    extrude_in_row(&mut t, 2);
+    assert_eq!(set_reapply(&mut t, pattern, true), [1, 2, 2, 2, 3]);
+    assert_eq!(set_reapply(&mut t, pattern, false), [1, 1, 1, 2, 3]);
+    extrude_in_row(&mut t, 3);
+    assert_eq!(part_colours(&mut t), [1, 1, 1, 2, 3, 4]);
+
+    let mut t = T::new();
+    let first = extrude_in_row(&mut t, 0);
+    let pattern = pattern_of(&mut t, "linearPattern", first, "20 mm", true);
+    extrude_in_row(&mut t, 1);
+    extrude_in_row(&mut t, 2);
+    assert_eq!(set_reapply(&mut t, pattern, false), [1, 1, 1, 3, 4]);
+    assert_eq!(set_reapply(&mut t, pattern, true), [1, 2, 2, 3, 4]);
+    extrude_in_row(&mut t, 3);
+    assert_eq!(part_colours(&mut t), [1, 2, 2, 3, 4, 5]);
+
+    let mut t = T::new();
+    let first = extrude_in_row(&mut t, 0);
+    extrude_in_row(&mut t, 1);
+    extrude_in_row(&mut t, 2);
+    let pattern = pattern_of(&mut t, "linearPattern", first, "20 mm", true);
+    let inserted = t.ps.features.pop().unwrap();
+    t.ps.part_colours.retain(|c| c.0 != pattern);
+    t.ps.features.insert(2, inserted);
+    keep_part_colours(&mut t);
+    assert_eq!(part_colours(&mut t), [1, 2, 2, 2, 3]);
+    extrude_in_row(&mut t, 3);
+    assert_eq!(part_colours(&mut t), [1, 2, 2, 2, 3, 4]);
+}

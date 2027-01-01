@@ -6499,3 +6499,31 @@ fn a_feature_moved_in_the_list_leaves_the_parts_order_for_the_hatches() {
         assert_eq!(order(&mut doc, &ps, source), want, "the third pin moved to the top");
     }
 }
+
+/// A Part Studio's view and an assembly's both draw the parts in the colours their features keep (live hm0101-rowreapply).
+#[test]
+fn views_draw_the_colours_the_features_keep() {
+    let (mut doc, mut drawing) = demo();
+    let asm = assembly_tab(&doc);
+    let si = drawing.add_sheet(0);
+    for (i, tab) in doc.tabs.iter().filter(|t| matches!(t.content, TabContent::PartStudio(_) | TabContent::Assembly(_))).enumerate() {
+        drawing.sheets[si].views.push(base_view(i as u64 + 1, tab.id, ViewOrientation::Isometric, [150.0, 160.0]));
+    }
+    let indices = |doc: &crate::Document| -> Vec<(SourceKey, Vec<usize>)> {
+        let sources = regenerate_sources(doc, &drawing);
+        let mut all: Vec<_> = sources.iter().map(|(k, s)| (k.clone(), s.context.bodies.iter().filter(|b| b.kind == crate::display::BodyKind::Solid).map(|b| s.colours.index(b)).collect())).collect();
+        all.sort_by_key(|(k, _): &(SourceKey, Vec<usize>)| k.tab);
+        all
+    };
+    let before = indices(&doc);
+    let assembled = before.iter().find(|(k, _)| k.tab == asm).expect("the assembly's source");
+    assert!(before.len() > 1 && !assembled.1.is_empty(), "{before:?}");
+
+    let sources = regenerate_sources(&doc, &drawing);
+    for tab in &mut doc.tabs {
+        let TabContent::PartStudio(ps) = &mut tab.content else { continue };
+        ps.part_colours = sources[&SourceKey::studio(tab.id)].colours.made().into_iter().map(|(f, c)| (f, c + 3)).collect();
+    }
+    let want: Vec<_> = before.iter().map(|(k, c)| (k.clone(), c.iter().map(|c| c + 3).collect::<Vec<_>>())).collect();
+    assert_eq!(indices(&doc), want);
+}

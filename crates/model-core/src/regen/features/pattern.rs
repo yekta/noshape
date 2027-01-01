@@ -2199,10 +2199,13 @@ fn reapply_features(ev: &mut EvalCtx, feats: &[FeatureId], instances: &[Instance
     let features = ev.features;
     let mut ok = 0usize;
     let mut failures: Vec<String> = Vec::new();
+    // (The copies of all instances share their colours: live hm0101-rowreapply.)
+    let (first_colour, mut free_colour) = (ev.ctx.next_color, ev.ctx.next_color);
     for inst in instances {
         if ev.cancelled() {
             return err("Cancelled");
         }
+        ev.ctx.next_color = first_colour;
         let m = inst.t.matrix();
         let total = match &ev.xform {
             Some(outer) => m * *outer,
@@ -2255,7 +2258,9 @@ fn reapply_features(ev: &mut EvalCtx, feats: &[FeatureId], instances: &[Instance
             let a: f64 = solid_volumes(ev).iter().map(|(.., v)| v).sum();
             trace(ev, format!("instance {}: re-applied, parts {:+.6} mm³", inst.code, (a - b) * 1e9));
         }
+        free_colour = free_colour.max(ev.ctx.next_color);
     }
+    ev.ctx.next_color = free_colour;
     // patternUtils.fs: instances that fail are skipped silently; only when
     // none works the feature fails.
     if ok == 0 {
@@ -2639,7 +2644,7 @@ pub fn transform(ev: &mut EvalCtx) -> FResult<()> {
         let copies = copy_bodies(ev, &bodies, &inst)?;
         pattern_connectors(ev, refs, &inst);
         // Live ("qa5 booleans", Copy here…): a copy keeps its source's
-        // colour (a Part pattern's copies take the next colours instead).
+        // colour.
         for (_, bj, kind, ns) in copies {
             let color = ev.ctx.bodies[bodies[bj]].color;
             let name = ev.ctx.alloc_part_name(kind);

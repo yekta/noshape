@@ -16953,3 +16953,54 @@ fn a_whole_part_studio_brings_in_what_its_edit_says() {
     let e = try_call(&mut ctx, "assembly_edit_part_studio", json!({ "instance": one, "surfaces": true })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("instance"), "{e:?}");
 }
+
+/// Each call in a process of its own, as the CLI: a part keeps its colour (live hm0101-rowreapply) when a pattern with
+/// Reapply goes in above it. Storing the colours is part of the change that made them, and a read stores nothing.
+#[test]
+fn a_part_keeps_its_colour_from_one_process_to_the_next() {
+    let path = scratch("part-colours.noshape");
+    let doc = path.to_str().unwrap().to_string();
+    let once = |tool: &str, mut args: Value| {
+        let mut ctx = Ctx::new();
+        args["doc"] = json!(doc);
+        let v = call(&mut ctx, tool, args);
+        ctx.finish();
+        v
+    };
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_create", json!({ "path": doc }));
+    drop(ctx);
+    let block = |y: f64| {
+        let sk = once("sketch_create", json!({ "plane": "plane:top" }))["sketch"].clone();
+        once("sketch_draw", json!({ "sketch": sk, "tool": "corner_rectangle", "points": [[0, y], [10, y + 10.0]] }));
+        let region = once("sketch_get", json!({ "sketch": sk }))["regions"][0]["id"].clone();
+        once("feature_add", json!({ "type": "extrude", "params": { "entities": [region], "depth": "5 mm" } }))["feature"].as_str().unwrap().to_string()
+    };
+    let (first, second) = (block(0.0), block(30.0));
+    let stored = |feature: &str| {
+        let session = noshape_ops::session::Session::open(&path).unwrap();
+        let entries = session.store.history(session.branch).unwrap();
+        let studio = session.doc.tabs.iter().find_map(|t| match &t.content {
+            noshape_model::document::TabContent::PartStudio(ps) => Some(ps.clone()),
+            _ => None,
+        });
+        let studio = studio.unwrap();
+        let id = studio.features.iter().find(|f| f.id.to_string() == feature).unwrap_or_else(|| panic!("no {feature}")).id;
+        (studio.part_colour(id), session.undo_len(), entries.len(), entries[0].description.clone())
+    };
+    let (colour, steps, entries, description) = stored(&second);
+    assert_eq!(colour, Some(1));
+    assert!(description.contains("Extrude 2"), "{description}");
+    once("query_parts", json!({}));
+    assert_eq!(stored(&second), (Some(1), steps, entries, description), "a read changes nothing");
+
+    once("feature_rollback", json!({ "after": "Extrude 1" }));
+    let p = once("feature_add", json!({ "type": "linearPattern", "params": { "patternType": "FEATURE", "instanceFunction": [format!("feature:{first}")], "directionOne": ["plane:right"], "distance": "20 mm", "instanceCount": 3, "fullFeaturePattern": true } }));
+    assert_eq!(p["feature_status"]["status"], "Ok", "{p}");
+    let pattern = p["feature"].as_str().unwrap().to_string();
+    once("feature_rollback", json!({}));
+    assert_eq!((stored(&first).0, stored(&pattern).0, stored(&second).0), (Some(0), Some(1), Some(1)));
+    once("history_undo", json!({}));
+    once("history_undo", json!({}));
+    assert_eq!(stored(&second).0, Some(1), "Undo takes the pattern back, not the colour");
+}

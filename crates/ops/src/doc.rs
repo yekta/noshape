@@ -147,6 +147,9 @@ impl OpenDoc {
         if let Some(store) = opts.store.clone() {
             noshape_model::regen::persist::keep_now(store, &r);
         }
+        if opts.upto.is_none() && opts.editing_sketch.is_none() {
+            self.session.note_part_colours(tab, &r.context);
+        }
         Ok(r)
     }
 
@@ -273,6 +276,15 @@ impl Ctx {
     pub fn new() -> Self {
         init_once();
         Ctx::default()
+    }
+
+    /// Before the process ends: what the documents' last changes made is stored with them.
+    pub fn finish(&mut self) {
+        for (p, od) in &mut self.docs {
+            if let Err(e) = od.session.finish_part_colours() {
+                log::warn!("{}: its parts' colors aren't stored: {e:#}", p.display());
+            }
+        }
     }
 
     /// Closes every open document's file until [`Ctx::resume_files`] (the MCP server between calls): no `-wal` or

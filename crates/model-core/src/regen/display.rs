@@ -416,6 +416,7 @@ pub fn build(ctx: &Context, studio: &PartStudio, opts: &RegenOptions, meshes: &m
     let t_all = std::time::Instant::now();
     let mut d = StudioDisplay::defaults();
     d.pieces = ctx.pieces();
+    let colours = super::PartColours::new(ctx, studio);
     let mut used = std::collections::HashSet::new();
     // Bodies per TShape (pattern partners share one).
     let mut partners: HashMap<u64, usize> = HashMap::new();
@@ -527,7 +528,7 @@ pub fn build(ctx: &Context, studio: &PartStudio, opts: &RegenOptions, meshes: &m
             .or_else(|| looks[..cuts].iter().find_map(|l| l.1))
             .or_else(|| ctx.part_appearance.get(&b.id).copied())
             .or_else(|| looks.iter().zip(&sources).skip(cuts).find_map(|(l, s)| l.1.or_else(|| ctx.part_appearance.get(s.0).copied())))
-            .unwrap_or(PART_COLORS[b.color % PART_COLORS.len()]);
+            .unwrap_or_else(|| colours.of(b));
         let name = props.and_then(|p| p.name.clone()).or_else(|| looks[..cuts].iter().find_map(|l| l.0.cloned()));
         // Faces a feature colored (an import's face colours), kept on a part another was merged into (live psui
         // step-colours-1122: a union keeps both parts' face appearances, split faces' pieces included).

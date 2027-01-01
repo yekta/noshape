@@ -1262,7 +1262,7 @@ impl PartStudioView {
                 }
                 this.note_real_display(!refine, window, cx);
                 this.note_variable_texts(cx);
-                this.note_done(done_studio, upto, done_config, full.clone());
+                this.note_done(done_studio, upto, done_config, full.clone(), cx);
                 this.perf_script_note("display applied");
                 if !refine {
                     this.perf_script_step(cx);
@@ -1312,7 +1312,7 @@ impl PartStudioView {
                     this.ui.first_full_shown = true;
                     this.note_real_display(true, window, cx);
                     this.note_variable_texts(cx);
-                    this.note_done(studio, upto, config, full);
+                    this.note_done(studio, upto, config, full, cx);
                     this.perf_script_step(cx);
                 });
             }
@@ -1322,8 +1322,11 @@ impl PartStudioView {
 
     /// A result just shown: with no dialog open it is the committed
     /// document's, what a later cancel goes back to (`last_done`).
-    fn note_done(&mut self, studio: Arc<PartStudio>, upto: Option<usize>, config: noshape_model::configuration::ConfigValues, full: Option<std::collections::BTreeMap<String, noshape_units::Quantity>>) {
+    fn note_done(&mut self, studio: Arc<PartStudio>, upto: Option<usize>, config: noshape_model::configuration::ConfigValues, full: Option<std::collections::BTreeMap<String, noshape_units::Quantity>>, cx: &mut Context<Self>) {
         if self.edit.is_none() {
+            if let Some(context) = &self.context {
+                self.doc.update(cx, |d, _| d.session.note_part_colours(self.tab, context));
+            }
             self.last_done = Some(ShownResult { studio, upto, config, display: self.display.clone(), context: self.context.clone(), full });
         }
     }

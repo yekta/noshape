@@ -7,7 +7,9 @@ use crate::studio::{Visibility, VisibilityTargets};
 use anyhow::{Context as _, Result};
 use noshape_model::document::{Document, DocumentSettings, META_BLOB, Tab, TabContent, TabId};
 use noshape_model::partstudio::PartStudio;
+use noshape_model::reference::FeatureId;
 use noshape_store::{BranchId, Document as Store, MicroversionId, UndoStack, VersionId};
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 /// What edits on a historical (read-only) view report.
@@ -181,6 +183,10 @@ pub struct Session {
     held: Option<Held>,
     /// [`Session::draft_visibility`]: what each such Part Studio has stored.
     drafted: Vec<(TabId, Visibility)>,
+    /// [`Session::note_part_colours`]: each Part Studio's colours as last regenerated.
+    part_colours: HashMap<TabId, Vec<(FeatureId, usize)>>,
+    /// The tabs this session changed (their blobs' names).
+    written: HashSet<String>,
 }
 
 #[derive(Default)]
@@ -220,7 +226,7 @@ impl Session {
         if let Some(dir) = noshape_model::regen::crash_guard::dir() {
             note_open(dir, &path);
         }
-        Ok(Self { path, store, doc, branch, undo: UndoStack::new(branch).with_limit(500), viewing: None, active_tab: None, view_only: false, recovered: Vec::new(), protection_lifted: false, seen, held: None, drafted: Vec::new() })
+        Ok(Self { path, store, doc, branch, undo: UndoStack::new(branch).with_limit(500), viewing: None, active_tab: None, view_only: false, recovered: Vec::new(), protection_lifted: false, seen, held: None, drafted: Vec::new(), part_colours: HashMap::new(), written: HashSet::new() })
     }
 
     pub fn open(path: impl AsRef<Path>) -> Result<Self> {
@@ -244,7 +250,7 @@ impl Session {
         noshape_model::custom::register();
         // Undo works across sessions: rebuild the stack from the history.
         let undo = UndoStack::from_history(&store, branch, 500).unwrap_or_else(|_| UndoStack::new(branch).with_limit(500));
-        let mut s = Self { path, store, doc, branch, undo, viewing: None, active_tab: None, view_only: false, recovered: Vec::new(), protection_lifted: false, seen: head, held: None, drafted: Vec::new() };
+        let mut s = Self { path, store, doc, branch, undo, viewing: None, active_tab: None, view_only: false, recovered: Vec::new(), protection_lifted: false, seen: head, held: None, drafted: Vec::new(), part_colours: HashMap::new(), written: HashSet::new() };
         if let Some(dir) = markers {
             s.recovered = s.recover_crashed_features(dir);
             note_open(dir, &s.path);
@@ -528,6 +534,7 @@ impl Session {
         self.without_drafted(|s| {
             let mut changes: Vec<(String, Option<Vec<u8>>)> = Vec::new();
             for &t in tabs {
+                s.store_part_colours(t)?;
                 changes.push((Document::blob_name(t), s.doc.tab_blob(t)));
             }
             if settings {
@@ -535,6 +542,56 @@ impl Session {
             }
             s.write(changes, description, undo)
         })
+    }
+
+    /// The colours the features of `tab` got, from a regeneration of it as it is in `doc`: its next change stores them,
+    /// so that a feature keeps its colour whatever is changed above it.
+    pub fn note_part_colours(&mut self, tab: TabId, context: &noshape_model::regen::context::Context) {
+        let Some(ps) = studio_mut(&mut self.doc, tab).filter(|_| self.viewing.is_none()) else { return };
+        let mut made = noshape_model::regen::PartColours::new(context, ps).made();
+        // (Below the rollback bar: as they were.)
+        let bar = ps.rollback_index();
+        let below = |id: FeatureId| ps.index_of(id).is_some_and(|i| i >= bar);
+        let last = self.part_colours.remove(&tab).unwrap_or_default();
+        made.extend(last.into_iter().filter(|(id, _)| below(*id)));
+        self.part_colours.insert(tab, made);
+    }
+
+    /// [`Self::note_part_colours`]'s colours into `tab`, if it changed (they are no change of their own).
+    fn store_part_colours(&mut self, tab: TabId) -> Result<()> {
+        let Some(made) = self.part_colours.get(&tab) else { return Ok(()) };
+        let Some(ps) = studio_mut(&mut self.doc, tab) else { return Ok(()) };
+        if made.iter().all(|(id, _)| ps.part_colour(*id).is_some() || ps.index_of(*id).is_none()) {
+            return Ok(());
+        }
+        if self.store.read(self.seen, &Document::blob_name(tab))? == self.doc.tab_blob(tab) {
+            return Ok(());
+        }
+        if let Some(ps) = studio_mut(&mut self.doc, tab) {
+            ps.keep_part_colours(made);
+        }
+        Ok(())
+    }
+
+    /// Stores the colours noted since the last change with the step that made them: for a process that ends with its
+    /// call, as the next one may change what is above them. Nothing in a document it only read.
+    pub fn finish_part_colours(&mut self) -> Result<()> {
+        let head = self.head()?;
+        let Some(step) = self.undo_tops().0.filter(|t| *t == head && head == self.seen) else { return Ok(()) };
+        if self.read_only() || self.held.is_some() || self.ensure_unprotected().is_err() {
+            return Ok(());
+        }
+        let mut tabs = Vec::new();
+        for (tab, made) in &self.part_colours {
+            if self.written.contains(&Document::blob_name(*tab)) && studio_mut(&mut self.doc, *tab).is_some_and(|ps| ps.keep_part_colours(made)) {
+                tabs.push(*tab);
+            }
+        }
+        if tabs.is_empty() {
+            return Ok(());
+        }
+        self.commit_late(&tabs, "Part colors", Some(step))?;
+        Ok(())
     }
 
     /// Hides or shows planes for the open sketch of `tab`: seen in `doc`, stored only with the sketch (live
@@ -624,6 +681,7 @@ impl Session {
         // Merged with the head, committed only onto that head: another process committing in between makes it merge
         // again with theirs (never writes over it).
         let mut tries = 0;
+        let names: Vec<String> = changes.iter().map(|c| c.0.clone()).collect();
         let (after, moved) = loop {
             let (merged, moved, head) = self.rebase(changes.clone())?;
             let undoable = undo != Undo::No && !noshape_store::is_not_undoable(description) && !self.tab_bar_only(&merged)?;
@@ -642,6 +700,9 @@ impl Session {
         };
         if moved {
             self.reload(after)?;
+        }
+        if after != self.seen {
+            self.written.extend(names);
         }
         self.seen = after;
         Ok(after)

@@ -102,6 +102,7 @@ pub fn merge_part_studio_with(base: &PartStudio, ours: &PartStudio, theirs: &Par
     if ours.default_tolerances == base.default_tolerances && theirs.default_tolerances != base.default_tolerances {
         result.default_tolerances = theirs.default_tolerances.clone();
     }
+    result.keep_part_colours(&theirs.part_colours);
     result.rollback = None;
     (result, report)
 }
@@ -316,6 +317,28 @@ mod tests {
             ps.features.push(f);
         }
         ps
+    }
+
+    #[test]
+    fn a_merge_keeps_the_part_colours_of_both_sides() {
+        let mut base = studio_with(1);
+        let common = base.features[0].id;
+        base.part_colours = vec![(common, 0)];
+        let add = |ps: &PartStudio, depth: u64, colour: usize| {
+            let mut ps = ps.clone();
+            let mut f = ps.new_feature("extrude", &UnitPrefs::default()).unwrap();
+            f.id = crate::reference::FeatureId(1000 + depth);
+            ps.part_colours.push((f.id, colour));
+            ps.features.push(f);
+            ps
+        };
+        let (ours, theirs) = (add(&base, 1, 1), add(&base, 2, 4));
+        let (merged, _) = merge_part_studio(&base, &ours, &theirs);
+        let colours: Vec<_> = merged.features.iter().map(|f| merged.part_colour(f.id)).collect();
+        assert_eq!((colours.len(), merged.part_colours.len()), (3, 3));
+        for (id, colour) in [(common, 0), (ours.features[1].id, 1), (theirs.features[1].id, 4)] {
+            assert_eq!(merged.part_colour(id), Some(colour));
+        }
     }
 
     /// Redo of an edit undone when an arrow's value came in: the edit's own changes, and that value where it changed none.

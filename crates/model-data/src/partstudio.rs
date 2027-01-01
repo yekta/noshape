@@ -602,6 +602,10 @@ pub struct PartStudio {
     /// shows or hides them by hand.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub auto_hidden: Vec<FeatureId>,
+    /// The colour (counted from 0) each feature's first new part got when it was made: it keeps it whatever is added,
+    /// changed or moved above it later (live hm0101-rowreapply and the six studios after it).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub part_colours: Vec<(FeatureId, usize)>,
     /// Renamed default geometry (Onshape: Rename on Origin / Top / Front / Right).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub default_names: Vec<(Reference, String)>,
@@ -920,6 +924,17 @@ impl PartStudio {
         let f = self.features.remove(i);
         self.tidy_made_order();
         Some(f)
+    }
+
+    /// Stores the colours of features that have none yet; whether any was new.
+    pub fn keep_part_colours(&mut self, made: &[(FeatureId, usize)]) -> bool {
+        let new: Vec<(FeatureId, usize)> = made.iter().filter(|(id, _)| self.part_colour(*id).is_none() && self.index_of(*id).is_some()).copied().collect();
+        self.part_colours.extend(&new);
+        !new.is_empty()
+    }
+
+    pub fn part_colour(&self, id: FeatureId) -> Option<usize> {
+        self.part_colours.iter().find(|c| c.0 == id).map(|c| c.1)
     }
 
     /// To call before the list's order changes or a feature goes in before others: from then on `made_order` holds

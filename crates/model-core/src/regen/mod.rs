@@ -9,6 +9,7 @@
 //! cached per shape, so unchanged bodies are never re-meshed.
 
 pub mod blame;
+mod colours;
 pub mod context;
 pub mod custom_features;
 pub mod crash_guard;
@@ -16,6 +17,7 @@ pub mod derived;
 mod display;
 pub mod runs;
 pub mod std_route;
+pub use colours::PartColours;
 pub use display::flat_view_display;
 pub use display::{PART_COLORS, angle_display_mesh, cell_color, display_deflection, keep_shown, mesh_box, set_angle_display_mesh, shown_vertices, tessellate_shape};
 pub mod eval;
@@ -367,7 +369,9 @@ fn result_key(studio: &PartStudio, config: &ConfigValues, units: &UnitPrefs, opt
         return None;
     }
     let settings = (config, units, opts.upto, opts.editing_sketch, opts.touch_probe, opts.relative_deflection.to_bits(), opts.angular_deflection.to_bits(), display::angle_display_mesh(), opts.coarser_levels);
-    let mut key = hash_bytes(hash_bytes(1, &serde_json::to_vec(studio).ok()?), &serde_json::to_vec(&settings).ok()?);
+    // (Without the stored colours: nothing that is kept depends on them, and a commit adds them.)
+    let plain = (!studio.part_colours.is_empty()).then(|| PartStudio { part_colours: Vec::new(), ..studio.clone() });
+    let mut key = hash_bytes(hash_bytes(1, &serde_json::to_vec(plain.as_ref().unwrap_or(studio)).ok()?), &serde_json::to_vec(&settings).ok()?);
     for (name, v) in &opts.document_variables {
         key = hash_bytes(hash_bytes(key, name.as_bytes()), &v.value.to_le_bytes());
     }
@@ -475,7 +479,9 @@ impl Regenerator {
         let aborted = || opts.cancel.as_ref().is_some_and(RegenCancel::aborted);
         let cancelled = || RegenResult { cancelled: true, ..Default::default() };
         let result_key = result_key(studio, config, units, opts, &effective);
-        if let Some(k) = result_key
+        // (A display holds its parts' colours.)
+        let shown_key = result_key.map(|k| studio.part_colours.iter().fold(k, |k, (id, c)| hash_bytes(k, &[id.0.to_le_bytes(), (*c as u64).to_le_bytes()].concat())));
+        if let Some(k) = shown_key
             && let Some(i) = self.results.iter().position(|(x, r)| *x == k && (opts.preview_meshes || !r.needs_refine))
         {
             let entry = self.results.remove(i);
@@ -500,7 +506,7 @@ impl Regenerator {
             display.variables = ctx.variables.clone();
             display.regen_ms = t0.elapsed().as_secs_f32() * 1000.0;
             let result = RegenResult { display, needs_refine, context: ctx, from_store: true, ..Default::default() };
-            if !needs_refine {
+            if let Some(k) = shown_key.filter(|_| !needs_refine) {
                 self.results.retain(|(x, _)| *x != k);
                 self.results.insert(0, (k, result.clone()));
                 self.results.truncate(RESULTS);
@@ -787,6 +793,9 @@ impl Regenerator {
                                 }
                                 ev.flush_aliases();
                                 ev.ctx.bodies.note_changes(ctx.bodies.untracked(), f.id, matches!(f.type_id.as_str(), "draft" | "moveFace" | "replaceFace" | "modifyFillet"));
+                                if ev.ctx.next_color > ctx.next_color {
+                                    ev.ctx.colour_starts.push((f.id, ctx.next_color));
+                                }
                                 ctx = Arc::new(ev.ctx);
                                 if f.type_id == "assignVariable" {
                                     let name = params.text("name").trim().trim_start_matches('#').to_string();
@@ -891,7 +900,7 @@ impl Regenerator {
         let result = RegenResult { display, needs_refine, context: ctx, cancelled: false, evaluated, keys, result_key: result_key.filter(|_| !opts.context_only), from_store: false, fresh };
         // (Full results only: a preview can't serve a full run, and the dialog's previews as values are typed would
         // push out the states undo goes back to.)
-        if let Some(k) = result_key.filter(|_| !result.needs_refine) {
+        if let Some(k) = shown_key.filter(|_| !result.needs_refine) {
             self.results.retain(|(x, _)| *x != k);
             self.results.insert(0, (k, result.clone()));
             self.results.truncate(RESULTS);

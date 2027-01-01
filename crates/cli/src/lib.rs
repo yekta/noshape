@@ -191,6 +191,7 @@ pub fn run_to(args: Vec<OsString>, out: &mut dyn Write) -> i32 {
                 failed |= r.is_err();
                 emit(out, &format!("{}\n", serde_json::to_string(&r.unwrap_or_else(|e| e)).unwrap_or_default()));
             }
+            ctx.finish();
             return if failed { 2 } else { 0 };
         }
         Some((group, gm)) => {
@@ -217,6 +218,7 @@ pub fn run_to(args: Vec<OsString>, out: &mut dyn Write) -> i32 {
         }
         None => return 1,
     };
+    ctx.finish();
     match result {
         Ok(v) => {
             print(out, &v);
