@@ -649,6 +649,39 @@ fn the_menus_stay_in_the_smallest_window(cx: &mut TestAppContext) {
     assert!(legend.left() >= px(19.) && legend.right() <= least.width - px(19.), "{legend:?}");
 }
 
+/// Live hm0101-dialog-beside: a press beside the Keyboard shortcuts sheet leaves it open, with the keyboard; the sheet
+/// grows a little and is back within 150 ms. With less motion it stays still.
+#[gpui::test]
+fn a_press_beside_the_shortcut_sheet_nudges_it(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_press_beside_the_shortcut_sheet_nudges_it", crate::theme::set_dark) {
+        return;
+    }
+    let (w, view) = page(cx, "nudge");
+    cx.update_window(w, |_, window, cx| view.update(cx, |v, cx| v.toggle_shortcut_sheet(window, cx))).unwrap();
+    draw(cx, w);
+    let sheet = |cx: &mut TestAppContext| bounds(cx, w, "shortcut-panel");
+    let after = |cx: &mut TestAppContext, millis: u64| {
+        cx.executor().advance_clock(std::time::Duration::from_millis(millis));
+        draw(cx, w);
+        bounds(cx, w, "shortcut-panel")
+    };
+    let still = sheet(cx);
+    for beside in [point(px(8.), px(300.)), point(still.center().x, still.bottom() + px(40.))] {
+        click(cx, w, beside, Modifiers::none());
+        let most = after(cx, 75);
+        let (wider, moved) = (most.size.width / still.size.width, most.center() - still.center());
+        assert!((1.01..=1.021).contains(&wider), "{beside:?}: {most:?} from {still:?}");
+        assert!(moved.x.abs() <= px(1.) && moved.y.abs() <= px(1.), "{beside:?}: about its middle, moved {moved:?}");
+        assert_eq!(after(cx, 76), still, "{beside:?}: back after 150 ms");
+    }
+    cx.update(|cx| cx.set_reduce_motion(true));
+    click(cx, w, point(px(8.), px(300.)), Modifiers::none());
+    assert_eq!(after(cx, 75), still, "with less motion");
+    VisualTestContext::from_window(w, cx).simulate_keystrokes("escape");
+    draw(cx, w);
+    assert!(view.read_with(cx, |v, _| v.shortcut_sheet.is_none()), "Escape closes it: the sheet still had the keyboard");
+}
+
 /// docs/DESIGN.md "Rounding is a scale" on an open menu: the row under the pointer is as far from the box at the side as at the corner,
 /// so the box's rounding is the row's and that room.
 fn a_menus_row_is_concentric(cx: &mut TestAppContext, w: AnyWindowHandle, what: &str) {

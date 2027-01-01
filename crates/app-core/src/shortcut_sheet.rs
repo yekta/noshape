@@ -5,8 +5,8 @@
 //! General, Part Studio, Assembly, 3D view, Sketch, Feature Studio, Drawing;
 //! rows of right-aligned key chips and the action (🔒 = Onshape
 //! controlled); a legend at the bottom. Searching lists matches of every
-//! tab. It emits [`DismissEvent`] to be closed (Esc, Shift+/, ×, a click
-//! outside); the host drops it and takes the focus back.
+//! tab. It emits [`DismissEvent`] to be closed (Esc, Shift+/, ×); the host
+//! drops it and takes the focus back. A press beside it nudges it.
 
 use crate::shortcuts::{self, KeyStyle, SheetRow, Tab};
 use crate::theme::with_alpha;
@@ -16,6 +16,7 @@ use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use std::sync::OnceLock;
+use std::time::{Duration, Instant};
 
 /// What the sheet needs of the app: the key chip (Preferences' look), and
 /// the Preferences page / the shortcuts page window.
@@ -31,6 +32,10 @@ static HOOKS: OnceLock<Hooks> = OnceLock::new();
 const AROUND: f32 = 154.;
 const HEAD_AND_FOOT: f32 = 160.;
 const ROWS_PAD: f32 = 21.;
+
+/// How long a press beside the sheet nudges it, and how much bigger it gets (live: 1.02, gone within 150 ms).
+pub const NUDGE: Duration = Duration::from_millis(150);
+const NUDGED: f32 = 0.02;
 
 /// Called once at startup by the app.
 pub fn register(hooks: Hooks) {
@@ -94,6 +99,8 @@ pub struct ShortcutSheet {
     scroll: ScrollHandle,
     /// The rows' list: it has the keyboard while the sheet is open.
     list: FocusHandle,
+    /// The last press beside the sheet, while it still moves.
+    nudged: Option<Instant>,
     _sub: Subscription,
 }
 
@@ -116,12 +123,32 @@ impl ShortcutSheet {
             let list = cx.focus_handle();
             window.focus(&list, cx);
             let tab = Tab::SHEET.iter().position(|t| *t == tab).unwrap_or(0);
-            Self { query: String::new(), search, tab, scroll: ScrollHandle::new(), list, _sub }
+            Self { query: String::new(), search, tab, scroll: ScrollHandle::new(), list, nudged: None, _sub }
         })
     }
 
     fn close(&mut self, cx: &mut Context<Self>) {
         cx.emit(DismissEvent);
+    }
+
+    fn nudge(&mut self, cx: &mut Context<Self>) {
+        if cx.reduce_motion() {
+            return;
+        }
+        self.nudged = Some(cx.background_executor().now());
+        cx.notify();
+    }
+
+    /// The sheet's size now, of its own: bigger and back after a press beside it.
+    fn grown(&mut self, window: &Window, cx: &App) -> f32 {
+        let Some(start) = self.nudged else { return 1. };
+        let at = cx.background_executor().now().saturating_duration_since(start).as_secs_f32() / NUDGE.as_secs_f32();
+        if at >= 1. {
+            self.nudged = None;
+            return 1.;
+        }
+        window.request_animation_frame();
+        1. + NUDGED * (at * std::f32::consts::PI).sin()
     }
 }
 
@@ -198,6 +225,8 @@ impl Render for ShortcutSheet {
         // too), 1000 px wide and centred, 26 px from the top, the window's
         // height less 154 px tall.
         let vp = window.viewport_size();
+        let grown = self.grown(window, cx);
+        let (wide, tall) = (noshape_ui::length::page().min(vp.width * 0.95), (vp.height - px(AROUND)).max(noshape_ui::length::pane()));
         let sheet = div()
             .id("shortcut-sheet")
             .occlude()
@@ -212,13 +241,16 @@ impl Render for ShortcutSheet {
                     this.close(cx);
                 }
             }))
-            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close(cx)))
+            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.nudge(cx)))
             .child(
                 v_flex()
                     .id("shortcut-panel")
-                    .w(noshape_ui::length::page())
-                    .max_w(relative(0.95))
-                    .h((vp.height - px(AROUND)).max(noshape_ui::length::pane()))
+                    .debug_selector(|| "shortcut-panel".into())
+                    .flex_none()
+                    .w(wide * grown)
+                    .h(tall * grown)
+                    .relative()
+                    .top(tall * (1. - grown) / 2.)
                     .bg(noshape_ui::role::surface_panel())
                     .shadow(noshape_ui::large_shadow())
                     .map(noshape_ui::page_modal)
