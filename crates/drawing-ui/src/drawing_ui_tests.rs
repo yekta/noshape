@@ -5864,6 +5864,8 @@ fn in_the_new_look_the_stacked_callouts_texts_line_up(cx: &mut TestAppContext) {
         })
         .collect();
     assert_eq!(words.last().map(String::as_str), Some("Stacked callouts"), "the title in {title:?} of {card:?}, over what the sheet shows there");
+    let cut = cx.update_window(window, |_, w, _| w.cut_texts()).unwrap();
+    assert!(cut.iter().all(|(text, _)| text != "Stacked callouts"), "cut short in {card:?}: {cut:?}");
     assert!((anchor.left() - title.left()).abs() < px(0.6), "{anchor:?} under {title:?}");
     assert!((hint.center().y - list.center().y).abs() < px(0.6), "{hint:?} in {list:?}");
 }
@@ -5896,6 +5898,8 @@ fn in_the_new_look_table_properties_shows_its_whole_title(cx: &mut TestAppContex
         })
         .collect();
     assert_eq!(words.last().map(String::as_str), Some("Table properties"), "the title in {title:?} of {card:?}, over what the sheet shows there");
+    let cut = cx.update_window(window, |_, w, _| w.cut_texts()).unwrap();
+    assert!(cut.iter().all(|(text, _)| text != "Table properties"), "cut short in {card:?}: {cut:?}");
 }
 
 /// The colour's numbers in Note color and in Drawing properties' Color have Appearance's fields, which show all of
