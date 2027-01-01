@@ -1,6 +1,15 @@
 # core: state
 
-(18:41 01-01 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
+(21:48 01-01 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
+
+## First now: the Infento files (P0, on main by 01-02 12:00 UTC)
+- **Landed 88d2a70b68:** the names a region around holes on one arc had (943 changed-size files the same as main before it).
+- **core-infento (d0413f90ee plus a correction, worktree core-infento):** a feature's saved piece numbers move together with the parts list, and joined regions keep every region's names. Tests on ymini2 (off/sec30u.log, markers "## INF2 DONE", "## PM DONE"), then the nine Infento files, the 943 and 261 public documents on ymini (off/infchk.log). Expected against 0.4.127: only Extrude 51 from Error to Ok with its 36,543.5 mm³ part. Then the program's path to qa (/root/qa-scratch/cure/nine.py), rebase, land. No cure by the time above: a574662aba comes off main.
+- **core-piecemark (second landing, not compiled yet):** a piece is named by its part and faces; old picks get that name with a file's first change. Two tests written. Still to check: does 0.4.127 open such a file (for the release note)?
+- **Then core-faulty (P1 IMPORT-ALLOW-FAULTY-PARTS-DOES-NOTHING):** live's fault is a body whose tube wall dips 0.133 mm through a flat face; a check for that is being measured on spark (off/cross.log).
+- **Extrude that keeps both pieces (P1 EXTRUDE-SPLIT-COPY-ONE-LOOP), branch core-regionsplit in core-slitland:** cure and tests ready, 221 documents the same; goes after the Infento cure.
+- **core-step has four commits (1fe284c830, 58db061b9a, 48d9ee2cda, 62eb64fd12):** five kernel and five model tests still fail (STATE.md).
+- Every opening check compares bodies and places as well: /root/keep/core/opencheck.py.
 
 ## Landed since 12-28
 - The fillet cures for 0.4.124, last the fins' mend (5b319c775d, the release commit). Every body they change: ticket FILLET-BODIES-CHANGED-0124.
