@@ -29,6 +29,11 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 const MAX_UNITS: usize = 60;
 
 
+/// Smaller x first, then smaller y. Two x within a solve's noise (1e-9 m) are one: an upright line's lower end comes first.
+fn leftmost_first(p: DVec2, q: DVec2) -> std::cmp::Ordering {
+    if (p.x - q.x).abs() <= 1e-9 { p.y.total_cmp(&q.y) } else { p.x.total_cmp(&q.x) }
+}
+
 /// A free arc's start and end carriers and the points joined to its ends (0 start, 1 end).
 type FreeArcCarriers = (crate::geom::Curve2, crate::geom::Curve2, Vec<(usize, EntityId)>);
 
@@ -3001,17 +3006,11 @@ impl Sketch {
             // its lower-left corner as a plain one does (live fuzz s662 /
             // s680: an L-bracket with a filleted inner corner, its height
             // and width changed, didn't keep the short right side).
-            let leftmost = lp.iter().copied().filter(|v| hv(*v) == Some(1)).min_by(|a, b| {
-                let (p, q) = (lower(*a), lower(*b));
-                (p.x, p.y).partial_cmp(&(q.x, q.y)).unwrap_or(std::cmp::Ordering::Equal)
-            });
+            let leftmost = lp.iter().copied().filter(|v| hv(*v) == Some(1)).min_by(|a, b| leftmost_first(lower(*a), lower(*b)));
             if leftmost.is_some_and(|v| !steady(v)) {
                 continue;
             }
-            if let Some(a) = lp.iter().copied().filter(|v| steady(*v)).min_by(|a, b| {
-                let (p, q) = (lower(*a), lower(*b));
-                (p.x, p.y).partial_cmp(&(q.x, q.y)).unwrap_or(std::cmp::Ordering::Equal)
-            }) {
+            if let Some(a) = lp.iter().copied().filter(|v| steady(*v)).min_by(|a, b| leftmost_first(lower(*a), lower(*b))) {
                 out.push(a);
             }
         }
@@ -3215,7 +3214,7 @@ impl Sketch {
         let mut best = tied[0];
         for &u in &tied[1..] {
             let (p, q) = (lower(u), lower(best));
-            if (p.x, p.y) < (q.x, q.y) {
+            if leftmost_first(p, q).is_lt() {
                 best = u;
             }
         }
@@ -3290,7 +3289,7 @@ impl Sketch {
             g => {
                 let _ = g;
                 let e = self.entity(u)?;
-                e.point_refs().into_iter().filter_map(|p| self.point(p).map(|q| (p, q))).min_by(|a, b| (a.1.x, a.1.y).partial_cmp(&(b.1.x, b.1.y)).unwrap_or(std::cmp::Ordering::Equal)).map(|(p, _)| p)
+                e.point_refs().into_iter().filter_map(|p| self.point(p).map(|q| (p, q))).min_by(|a, b| leftmost_first(a.1, b.1)).map(|(p, _)| p)
             }
         }
     }
@@ -3300,7 +3299,7 @@ impl Sketch {
     fn lowest_point(&self, ids: impl Iterator<Item = EntityId>) -> Option<EntityId> {
         ids.filter_map(|id| if self.kind(id) == Some(EntityKind::Point) { Some(id) } else { self.anchor(id) })
             .filter_map(|p| self.point(p).map(|q| (p, q)))
-            .min_by(|a, b| (a.1.x, a.1.y).partial_cmp(&(b.1.x, b.1.y)).unwrap_or(std::cmp::Ordering::Equal))
+            .min_by(|a, b| leftmost_first(a.1, b.1))
             .map(|(p, _)| p)
     }
 
