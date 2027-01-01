@@ -577,7 +577,7 @@ impl AssemblyView {
                         .map(|d| noshape_ui::pane_switch(d, picking))
                         .cursor_pointer()
                         .when(picking, |d| d.opacity(noshape_ui::greyed(0.5)))
-                        .hover(|d| d.bg(noshape_ui::role::state_hover()))
+                        .when(noshape_ui::answers(!picking), |d| d.hover(|d| d.bg(noshape_ui::role::state_hover())))
                         .tooltip(crate::ui::tooltip("Choose instances and mate parameters to be driven by this configuration input"))
                         .child(div().flex_none().child(crate::ui::glyph("plus", 14., noshape_ui::role::text_primary())))
                         .child(noshape_ui::cut_label("Configure assembly features").text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()))

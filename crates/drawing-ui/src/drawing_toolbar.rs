@@ -50,9 +50,10 @@ fn sep() -> Div {
 }
 
 /// [`crate::ui::tool_group`] at the drawing's sizes.
-fn split(name: SharedString, main: Button, caret: Button) -> Div {
+/// `off`: none of its tools can be used.
+fn split(name: SharedString, main: Button, caret: Button, off: bool) -> Div {
     if noshape_ui::floating() {
-        return crate::ui::tool_group(name, main.w(cell()).h(cell()), caret.w(px(crate::ui::tool_caret_w())).h(cell()));
+        return noshape_ui::still_group(name, main.w(cell()).h(cell()), caret.w(px(crate::ui::tool_caret_w())).h(cell()), [off; 2]);
     }
     crate::ui::tool_group(name, main.w(px(CELL)).h(px(CELL)), caret.w(px(CARET_W)).h(px(CELL))).ml(noshape_ui::spaced(1.)).mr(noshape_ui::spaced(2.))
 }
@@ -93,8 +94,8 @@ impl TbTool {
     fn render_button(self, ed: &Entity<DrawingEditor>, quiet: bool, cx: &mut Context<DrawingEditor>) -> AnyElement {
         if self.disabled {
             let b = match self.more {
-                None => crate::ui::tool_button(self.id, self.icon, false, cx).debug_selector(|| self.id.into()).w(cell()).h(cell()).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())).into_any_element(),
-                Some((caret, _)) => split(SharedString::from(format!("drg-{}", self.id)), crate::ui::split_tool_button(self.id, self.icon, false, cx).debug_selector(|| self.id.into()).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())), crate::ui::tool_caret_blue(caret, cx).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay()))).into_any_element(),
+                None => crate::ui::tool_button(self.id, self.icon, false, cx).debug_selector(|| self.id.into()).w(cell()).h(cell()).map(|b| noshape_ui::still_button(b, true)).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())).into_any_element(),
+                Some((caret, _)) => split(SharedString::from(format!("drg-{}", self.id)), crate::ui::split_tool_button(self.id, self.icon, false, cx).debug_selector(|| self.id.into()).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())), crate::ui::tool_caret_blue(caret, cx).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())), true).into_any_element(),
             };
             return div().opacity(noshape_ui::faded(0.3)).child(b).into_any_element();
         }
@@ -110,7 +111,7 @@ impl TbTool {
                 let ed = ed.clone();
                 // The ▾ for the ui-parity driver (`{"tool": "Dimension", "menu": …}`).
                 let more = crate::ui_script::mark(crate::ui::tool_caret_blue(caret, cx).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())).on_click(move |e, w, cx| open_tool_menu(&items, &ed, e, w, cx)), || format!("caret:{}", tip.split(" (").next().unwrap_or(tip)));
-                split(SharedString::from(format!("drg-{}", self.id)), crate::ui::split_tool_button(self.id, self.icon, self.active, cx).debug_selector(|| self.id.into()).map(|b| active_fill(b, self.active)).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())).on_click(click), more).into_any_element()
+                split(SharedString::from(format!("drg-{}", self.id)), crate::ui::split_tool_button(self.id, self.icon, self.active, cx).debug_selector(|| self.id.into()).map(|b| active_fill(b, self.active)).when(!quiet, |b| b.tooltip(self.tip).tooltip_show_delay(crate::drawing_help::tip_delay())).on_click(click), more, false).into_any_element()
             }
         }
     }
@@ -145,7 +146,7 @@ fn collapsed(gi: usize, group: Vec<TbTool>, ed: &Entity<DrawingEditor>, cx: &mut
     let mut seen = std::collections::HashSet::new();
     let items: Vec<MenuEntry> = group.iter().filter(|t| !t.disabled).flat_map(|t| t.menu_rows()).filter(|m| !matches!(m, MenuEntry::Item { label, .. } if !seen.insert(label.clone()))).collect();
     if all_disabled {
-        return Some(div().opacity(noshape_ui::faded(0.3)).child(split(SharedString::from(format!("drg-c{gi}")), crate::ui::split_tool_button(SharedString::from(format!("dr-c{gi}")), icon, false, cx).tooltip(tip).tooltip_show_delay(crate::drawing_help::tip_delay()), crate::ui::tool_caret_blue(SharedString::from(format!("dr-c{gi}-more")), cx).tooltip(tip).tooltip_show_delay(crate::drawing_help::tip_delay()))).into_any_element());
+        return Some(div().opacity(noshape_ui::faded(0.3)).child(split(SharedString::from(format!("drg-c{gi}")), crate::ui::split_tool_button(SharedString::from(format!("dr-c{gi}")), icon, false, cx).tooltip(tip).tooltip_show_delay(crate::drawing_help::tip_delay()), crate::ui::tool_caret_blue(SharedString::from(format!("dr-c{gi}-more")), cx).tooltip(tip).tooltip_show_delay(crate::drawing_help::tip_delay()), true)).into_any_element());
     }
     let run = run?;
     let ed = ed.clone();
@@ -154,6 +155,7 @@ fn collapsed(gi: usize, group: Vec<TbTool>, ed: &Entity<DrawingEditor>, cx: &mut
             SharedString::from(format!("drg-c{gi}")),
             crate::ui::split_tool_button(SharedString::from(format!("dr-c{gi}")), icon, active, cx).map(|b| active_fill(b, active)).tooltip(tip).tooltip_show_delay(crate::drawing_help::tip_delay()).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| run(this, window, cx))),
             crate::ui::tool_caret_blue(SharedString::from(format!("dr-c{gi}-more")), cx).tooltip(tip).tooltip_show_delay(crate::drawing_help::tip_delay()).on_click(move |e, w, cx| open_tool_menu(&items, &ed, e, w, cx)),
+            false,
         )
         .into_any_element(),
     )
@@ -344,6 +346,7 @@ impl DrawingEditor {
                     .h(cell())
                     .when(out_of_date, |b| b.bg(noshape_ui::role::border_warning()).border(noshape_ui::strong_line()).border_color(noshape_ui::role::border_editing()))
                     .opacity(if imported { noshape_ui::faded(0.3) } else if up_to_date { noshape_ui::faded(0.4) } else { 1.0 })
+                    .map(|b| noshape_ui::still_button(b, up_to_date || imported))
                     .when(help != Some("Update from this workspace (ctrl+q)"), |b| b.tooltip("Update from this workspace (ctrl+q)").tooltip_show_delay(crate::drawing_help::tip_delay()))
                     .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                         this.tool_clicked("Update from this workspace (ctrl+q)", cx);

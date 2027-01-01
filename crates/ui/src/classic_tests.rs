@@ -16,8 +16,17 @@ impl Render for Stage {
 
 /// Draws an element near the window's corner in Classic light and dark, and calls `check` with the window and whether it is dark.
 fn in_classic(cx: &mut TestAppContext, element: fn() -> AnyElement, check: impl Fn(&mut VisualTestContext, bool)) {
+    in_themes(cx, [("classic-light", false), ("classic-dark", true)], element, check);
+}
+
+/// The same in the new look.
+fn in_new(cx: &mut TestAppContext, element: fn() -> AnyElement, check: impl Fn(&mut VisualTestContext, bool)) {
+    in_themes(cx, [("light", false), ("dark", true)], element, check);
+}
+
+fn in_themes(cx: &mut TestAppContext, themes: [(&str, bool); 2], element: fn() -> AnyElement, check: impl Fn(&mut VisualTestContext, bool)) {
     cx.update(gpui_kit::init);
-    for (theme, dark) in [("classic-light", false), ("classic-dark", true)] {
+    for (theme, dark) in themes {
         noshape_theme::scoped(noshape_theme::shipped(theme).unwrap(), || {
             let bounds = Bounds { origin: point(px(0.), px(0.)), size: size(px(400.), px(200.)) };
             let window = cx.update(|cx| cx.open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, |_, cx| cx.new(|_| Stage(element))).unwrap());
@@ -93,6 +102,50 @@ fn seen(cx: &mut VisualTestContext, x: f32, held: bool) -> Option<Background> {
         cx.simulate_mouse_up(at, gpui::MouseButton::Left, Modifiers::default());
     }
     fill
+}
+
+fn undo() -> Button {
+    tool_button("undo", div(), None, State::Idle)
+}
+
+fn halves(off: [bool; 2]) -> AnyElement {
+    still_group("undo-group", split_tool_button("undo", div(), State::Idle), tool_caret("undo-caret", div(), State::Idle), off).into_any_element()
+}
+
+/// In the new look a tool with nothing to do stays dark under the pointer; in Classic it lights up, as it always has.
+#[gpui::test]
+fn a_tool_with_nothing_to_do_stays_dark(cx: &mut TestAppContext) {
+    let lights = |cx: &mut VisualTestContext| fills(cx, false) != fills(cx, true);
+    in_new(cx, || still_button(undo(), true).into_any_element(), |cx, dark| assert!(!lights(cx), "dark: {dark}"));
+    in_new(cx, || still_button(undo(), false).into_any_element(), |cx, dark| assert!(lights(cx), "dark: {dark}"));
+    in_classic(cx, || still_button(undo(), true).into_any_element(), |cx, dark| assert!(lights(cx), "dark: {dark}"));
+}
+
+/// Of a split tool only the half that can be used lights up; with both off nothing does. In Classic all of them light up.
+#[gpui::test]
+fn only_the_half_that_can_be_used_lights_up(cx: &mut TestAppContext) {
+    /// Which halves are lit with the pointer on the tool, then on its arrow.
+    fn lit(cx: &mut VisualTestContext) -> [[bool; 2]; 2] {
+        let it = cx.debug_bounds("it").unwrap();
+        let at = [it.left() + px(8.), it.right() - px(6.)].map(|x| point(x, it.center().y));
+        let shown = |cx: &mut VisualTestContext, pointer| {
+            cx.simulate_mouse_move(pointer, None, Modifiers::default());
+            cx.update(|window, _| window.refresh());
+            cx.run_until_parked();
+            let shapes = cx.filled_shapes();
+            at.map(|at| shapes.iter().filter(|(shape, _)| shape.contains(&at)).map(|(_, fill)| *fill).collect::<Vec<_>>())
+        };
+        let rest = shown(cx, point(px(390.), px(190.)));
+        at.map(|pointer| {
+            let now = shown(cx, pointer);
+            [now[0] != rest[0], now[1] != rest[1]]
+        })
+    }
+    in_new(cx, || halves([true, true]), |cx, dark| assert_eq!(lit(cx), [[false; 2]; 2], "dark: {dark}"));
+    in_new(cx, || halves([true, false]), |cx, dark| assert_eq!(lit(cx), [[false; 2], [false, true]], "dark: {dark}"));
+    in_new(cx, || halves([false, true]), |cx, dark| assert_eq!(lit(cx), [[true, false], [false; 2]], "dark: {dark}"));
+    in_new(cx, || halves([false, false]), |cx, dark| assert!(lit(cx).iter().enumerate().all(|(i, lit)| lit[i]), "dark: {dark}"));
+    in_classic(cx, || halves([true, true]), |cx, dark| assert!(lit(cx).iter().enumerate().all(|(i, lit)| lit[i]), "dark: {dark}"));
 }
 
 /// The arrow of a split tool is a step darker than its tool in light, the same in dark, whichever half is pointed at.

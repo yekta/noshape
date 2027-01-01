@@ -64,7 +64,7 @@ mod wide;
 mod wide_tests;
 
 pub use appearance::*;
-pub use button::{Button, Kind, State, arrow_ink, arrow_size, button, form_tool, form_tool_group, icon_button, icon_gap, off_button, off_label, off_main, off_mark, outlined_word_off, page_icon_button, plain_look, quiet_button, sketch_split_tool_button, split_arrow, split_box, split_toggle, split_tool_button, tool_button, tool_caret, tool_group};
+pub use button::{Button, Kind, State, arrow_ink, arrow_size, button, form_tool, form_tool_group, icon_button, icon_gap, off_button, off_label, off_main, off_mark, outlined_word_off, page_icon_button, plain_look, quiet_button, sketch_split_tool_button, split_arrow, split_box, split_toggle, split_tool_button, still_button, still_group, tool_button, tool_caret, tool_group};
 pub use dimension::*;
 pub use drawing::*;
 pub use empty::*;
@@ -671,6 +671,11 @@ pub fn word_room(words: Stateful<Div>) -> Stateful<Div> {
 /// The opacity of something that can't be used, faded to `own` in Classic.
 pub fn faded(own: f32) -> f32 {
     if floating() { t().opacity.disabled } else { own }
+}
+
+/// Whether a control lights up under the pointer, where it `can` be used: Classic's greyed ones do all the same.
+pub fn answers(can: bool) -> bool {
+    can || !floating()
 }
 
 /// The opacity of text, or a control with a label, that can't be used: it can still be read. Faded to `own` in Classic.
