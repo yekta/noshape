@@ -144,6 +144,10 @@ impl CompiledModule {
 pub trait Resolver {
     /// (canonical module path, source) for an import path.
     fn resolve(&self, path: &str) -> Option<(Arc<str>, Arc<str>)>;
+    /// The same for an import written in the module `importer` (its canonical path).
+    fn resolve_in(&self, _importer: &str, path: &str) -> Option<(Arc<str>, Arc<str>)> {
+        self.resolve(path)
+    }
     /// An already compiled module for a canonical path (cache).
     fn cached(&self, _path: &str) -> Option<Arc<CompiledModule>> {
         None
@@ -353,7 +357,7 @@ fn compile_with(path: Arc<str>, src: &str, resolver: &dyn Resolver, loading: &mu
             imports.push(Some(std_module_at(import_version(version), n).map_err(|_| err(format!("Standard library module \"{p}\" does not exist")))?));
             continue;
         }
-        let Some((canon, source)) = resolver.resolve(p) else {
+        let Some((canon, source)) = resolver.resolve_in(&path, p) else {
             return Err(err(format!("Imported element \"{p}\" not found")));
         };
         if loading.iter().any(|l| **l == *canon) {
