@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2027-01-01 07:50)
+# QA handoff (agent qa; current state only, updated 2027-01-01 09:15)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (2027-01-01 07:50 UTC)
+## START HERE (2027-01-01 09:15 UTC)
 
 - **0.4.126: GO given 02:27 for eaacedfc81; tagged v0.4.126, release run 53076865795.** Verdict /root/qa-scratch/compat/verdict-0.4.126.md (what ran on which build, what wasn't
   measured), short form go-0.4.126.txt beside it, everything after 0.4.125 in after-go-0.4.125.md (newest last).
@@ -22,8 +22,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 - **For 0.4.127's checks (lead 01-01):** the waiting download over two restarts with the RELEASE program 0.4.126: `gh workflow run qa-os.yml -f update_from=0.4.126 -f restarts=2`
   (Linux, macOS, Windows; check_restart.py closes and starts the app while the update waits; a second download is a fail). Tried 07:06 from 0.4.125
   (run 53104590137): all three systems download 0.4.126 again after a restart, as they must: the cure f7476dd020 came with 0.4.126. So 0.4.126 has to pass. On Windows
-  the app is ended by force (it runs as another account). The change is on agent/qa-updwait (worktree noshape-wt/qa-upd, 7c371e08), in a land check since 07:30; if it fails on a
-  time limit, tell the lead, who has it checked again.
+  the app is ended by force (it runs as another account). On main since 08:26 (9d55a982).
 - **The 44 dialogs in New (dab6101274; newlook/dsg/a125-new.txt): 33 match live, the other 11 gone through 01-01.**
   - Tickets: doc-tab-manager-search (TAB-MANAGER-S-OPENS-TOOLS-NEW-LOOK, P3 design), cl100-picked-frames (PLAYER-CUT-LIST-TOOL-TAKES-THE-STRIP-BUTTON-NEW-LOOK, P3 psui:
     46 takes that start from frame-l say nothing about New until the player is fixed).
@@ -35,8 +34,8 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
     Include border; needs a take that names them.
 - **Cleared 01-01:** vibe2 ~/agents/qa-cand; here the builds 21f3f770, 805e3e19, 9b986492, dab61012. **vibe2 ~/agents/qa-keep is a LINK to ~/keep/qa: never
   delete through it.** qa-dbllane now takes green 673c1110 as main (its first 11 pairs were on 21f3f770). Kept: a5/eaacedfc (0.4.126), a5/eeacf2ae (0.4.125), cand126.
-- **On spark, nothing of it holds the release:** New look 47 (1386062), the other 122 drag recordings
-  (1177581, list recut/drag-eaacedfc.txt). `dropturns-1.sh` there plays two versions in turns with the load written down.
+- **On spark, nothing of it holds the release:** the rest of the 122 drag recordings (unit qa-dragfollow,
+  list recut/drag-eaacedfc.txt), New part A (unit qa-whole2). `dropturns-1.sh` there plays two versions in turns with the load written down.
 - **SKETCH-DROP-LEVEL-MISSED-ON-ARM (P2 skasm):** 30 plays in turns on spark: 13 of 90 drops missed, the same in 0.4.125 and 0.4.126, always a Vertical, always the same five drops
   (`cand126/dropturns.py`). Left: the same plays with the new player once skasm-rest is on main.
 - **New look on 673c1110, four differences looked into, none is New's fault, no tickets:** rigid-more s32 and nplock2 s59 are the same in Classic; bomrows4 s31: live's click lay outside
@@ -54,15 +53,21 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
   4. Done: the "same miss in both" list is sorted, 11 new tickets for skasm and a note at SKETCH-POINT-PLUMB-WITH-CORNER (aab0ec8416).
 - **After skasm-pair is on main:** count over the 261 double-clicks and 8 plays at (-32, 48).
 - **design's part F:** New look whole-app check on the first green that holds dce96f44c1, light and dark; only what is wrong in New alone.
-- **The other 19 crash runs of 0.4.126:** running on vibe2 since 07:48:52 (ticket 2910277, label hn1, ~/keep/qa/crash59/run126h.sh, hn1.log, ends RUN126-END): leave the lead's
-  ~/lead/crash-turn.sh, ~/land/hold and the ticket number alone. Count only if the 0.4.124 controls (runs 01, 24) crash. Planned load 82 to 94: if the log shows it over
-  100 most of the time, write that beside the results (124 at 07:50). Runs it skips as NOT RUN: queue only those again, with a 0.4.124 control. Tell the lead the
-  end time. See: `bin/crashsee.sh hn1 21`.
-- **The other 46 New-look differences on main 673c1110 (light):** 38 played by 07:50, nothing wrong in New alone; the last eight are running (newseven/d46-1.txt).
-  `bin/newalone.py newseven/673c1110` lists what differs from live in New and not in Classic. Steps that click a fixed window pixel were played again aimed at
-  the same thing in New (newseven/tan: custom zones with its tooltip and Include border, linestyle, datum, tolerance type, section + projected view): as live.
-  The rest: the default appearance's own grey, a view of another scale, the player's pointer on the pin icon of a row, a row below the fold.
-  Camera menu, Tangent edges: a straight jump to the third row leaves the old choice in Classic and in live's recording; along the list every choice works.
+- **The crash runs of 0.4.126 are done (vibe2, 07:48:52 to 08:48:27, ~/keep/qa/crash59/hn1.log):** 10 of 10 runs clean (644 to 835 s), one cut at 542 s by the 3 GB stop and not
+  counted; 0.4.124 beside it crashed 2 of 2 (751 and 848 s). Load 98 on average, over 100 in 89 of 247 readings. The other 9 are not needed: 0.4.124 crashed in 14 of 19 runs at a load
+  of 60 or more, 3 of 5 at 80 or more, 8 of 8 in this same setup. Should it ever run again (the lead): two lanes, 10 GB free before each run, room for the land checks' own load,
+  and tell the lead when the ticket is next.
+- **skasm's recordings (Classic, this machine, one at a time by one.sh):**
+  - Sketch, on main 5190c57c: `same/skrest-a`, `same/skrest-b` (bin/takes.sh, each ends TAKES-END), then hm1230-sk-ofsorder t1. So far ofsd3all t1 and userflow4 t1 match; slotgrab t1,
+    slotgrabsep t1 and dimsigntyped t1 lose live's path at a value that stays shut on a double-click (not measured from there; again once skasm-pair is on main).
+  - Tangent for standing pins (6db1f1e5d7), on green 0d53f01f: `bin/tan.sh` (28 recordings, same/tan/new; 0.4.125 in same/tan/0125 only for what differs; ends TAN-END). Send skasm the names of
+    any that differ from live or are worse than 0.4.125, except half round pins and the end faces of a Revolve or a Sweep. hm1228-asm-tangent-half has no live recording: not measured.
+- **New look 47 on f0818dd1 (cand126/look-f0818dd1.txt):** 46 of 47 played, nothing wrong in New alone. Six are the same in both looks and run on main and 0.4.125 (bin/both6.sh, same/both6-*),
+  with hm1224-rare-level t1, which spark didn't play.
+- **Thin pads in a pattern (lead's check):** 6 of 8 as live; PATTERN-HANGING-BOSS-COPIES-FILL-DOWN (P1 core).
+- **The other 46 New-look differences on main 673c1110 (light): done, nothing wrong in New alone** (newseven/, told design, whose line 11 stays open until the whole-app check is done light
+  and dark). `bin/newalone.py newseven/673c1110` lists what differs in New and not in Classic. Don't file, design has them fixed on branches: NEW-LOOK-SECTION-POPUP,
+  -SEE-THROUGH-PART-EDGES, -SMALL-DIALOG-FAULTS, -REVISION-TEMPLATE-SWITCH-ROW, -ASM-HOVERED-FACE-OUTLINE-COVERED, TAB-MANAGER-S-OPENS-TOOLS-NEW-LOOK.
 - **The 22:54 alert "roundf eaacedfc: spark build FAILED" was false.** It was the spark release build of eaacedfc81 itself: built at 22:48:01 (program sha256
   3c2d4adb679a); my follower copied only the last 25 lines of the build log and looked for the BUILT line there. Every spark result for eaacedfc in the
   0.4.126 verdict comes from that program; no line of the verdict rests on the alert.
