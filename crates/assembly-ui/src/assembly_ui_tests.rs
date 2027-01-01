@@ -4587,30 +4587,93 @@ fn a_snap_mode_drag_keeps_its_move_through_esc_and_stays_in_snap_mode(cx: &mut T
     .unwrap();
 }
 
+/// Drags the pin by its top face's connector onto the block's top-face centre in Snap mode: the two connectors.
+fn snap_the_pin_onto_the_block(v: &mut AssemblyView, w: &mut gpui_kit::Window, cx: &mut gpui_kit::Context<AssemblyView>) -> (MateConnectorRef, MateConnectorRef) {
+    use noshape_scene::{asm_scene::AsmPickTarget, builder::PickKind};
+    let pin = instance(v, "Part 2 <1>", cx);
+    let top = face_connector(v, "Part 2 <1>", true, cx);
+    let Reference::Implicit { on, .. } = &top.reference else { panic!("an implicit connector") };
+    let occ = v.result.occurrences.iter().position(|o| o.top() == pin).unwrap();
+    v.hover = Some(AsmPickTarget { path: vec![pin], reference: (**on).clone(), kind: PickKind::Face, occ, anchor: None });
+    let units = v.units(cx);
+    let from = v.viewport.read(cx).project(v.result.connector_world(&top, &units).unwrap().origin).unwrap();
+    v.pointer = from;
+    v.start_snap_drag(from, cx);
+    let target = face_connector(v, "Part 1 <1>", true, cx);
+    let onto = v.viewport.read(cx).project(v.result.connector_world(&target, &units).unwrap().origin).unwrap();
+    v.update_snap_drag(onto + glam::DVec2::new(5.0, 5.0), cx);
+    v.finish_snap_drag(w, cx);
+    (top, target)
+}
+
+/// Live hm0101-asm-snapsub2: let go over a snap target, a part that already has a mate gets the Fastened dialog with both
+/// connectors too, its title red for the other mate; nothing to undo in it.
+#[gpui::test]
+fn a_snap_mode_drag_of_a_mated_part_opens_a_fastened_with_a_red_title(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "snap-mated");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let (a, b) = (face_connector(v, "Part 2 <1>", false, cx), face_connector(v, "Part 1 <1>", true, cx));
+            v.edit("Insert : mate", cx, |asm| {
+                asm.mates.push(noshape_model::assembly::Mate::new(noshape_model::assembly::MateId(901), "Revolute 1".into(), MateType::Revolute, a, b));
+            });
+            v.schedule_eval(w, cx);
+        })
+    })
+    .unwrap();
+    let solved = |v: &AssemblyView, cx: &gpui_kit::App| {
+        let at = |name, up| v.result.connector_world(&face_connector(v, name, up, cx), &v.units(cx)).unwrap().origin;
+        at("Part 2 <1>", false).distance(at("Part 1 <1>", true)) < 1e-6
+    };
+    for _ in 0..400 {
+        if cx.update(|cx| solved(view.read(cx), cx)) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+        cx.executor().advance_clock(std::time::Duration::from_millis(50));
+        cx.run_until_parked();
+    }
+    assert!(cx.update(|cx| solved(view.read(cx), cx)), "the pin on its Revolute");
+    let picks = cx
+        .update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                v.toggle_snap(w, cx);
+                snap_the_pin_onto_the_block(v, w, cx)
+            })
+        })
+        .unwrap();
+    let error = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).mate.as_ref().and_then(|s| s.dialog.read(cx).regen_error(cx)));
+    for _ in 0..400 {
+        if error(cx).is_some() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+        cx.executor().advance_clock(std::time::Duration::from_millis(50));
+        cx.run_until_parked();
+    }
+    assert!(error(cx).is_some(), "a red title beside the Revolute");
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let d = v.mate.as_ref().expect("the Fastened dialog").dialog.read(cx);
+        assert_eq!(d.mate_type(), MateType::Fastened);
+        assert_eq!(d.slots()[..2], [Some(picks.0), Some(picks.1)]);
+        assert_eq!(d.pick_history(), (false, false), "nothing to undo or redo");
+        assert_eq!(v.assembly(cx).unwrap().mates.last().unwrap().name, "Revolute 1", "nothing committed");
+    });
+}
+
 /// Live snapmode-1118: a snap-mode drag of the pin's top-face connector onto the block's top-face centre lands it there
 /// with the frames aligned (the tops flush, the pin sunk in), opens an uncommitted Fastened dialog with both
 /// connectors (Ctrl+Z in it does nothing), and Esc closes it with no mate, the pin staying where it snapped.
 #[gpui::test]
 fn a_snap_mode_drag_lands_aligned_and_opens_an_uncommitted_fastened(cx: &mut TestAppContext) {
-    use noshape_scene::{asm_scene::AsmPickTarget, builder::PickKind};
     let (window, view) = pattern_assembly(cx, "snap-onto");
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
-            let pin = instance(v, "Part 2 <1>", cx);
             let mates = v.assembly(cx).unwrap().mates.len();
             v.toggle_snap(w, cx);
-            let top = face_connector(v, "Part 2 <1>", true, cx);
-            let Reference::Implicit { on, .. } = &top.reference else { panic!("an implicit connector") };
-            let occ = v.result.occurrences.iter().position(|o| o.top() == pin).unwrap();
-            v.hover = Some(AsmPickTarget { path: vec![pin], reference: (**on).clone(), kind: PickKind::Face, occ, anchor: None });
+            let (top, target) = snap_the_pin_onto_the_block(v, w, cx);
             let units = v.units(cx);
-            let from = v.viewport.read(cx).project(v.result.connector_world(&top, &units).unwrap().origin).unwrap();
-            v.pointer = from;
-            v.start_snap_drag(from, cx);
-            let target = face_connector(v, "Part 1 <1>", true, cx);
-            let onto = v.viewport.read(cx).project(v.result.connector_world(&target, &units).unwrap().origin).unwrap();
-            v.update_snap_drag(onto + glam::DVec2::new(5.0, 5.0), cx);
-            v.finish_snap_drag(w, cx);
             let (a, b) = (v.result.connector_world(&top, &units).unwrap(), v.result.connector_world(&target, &units).unwrap());
             assert!(a.origin.distance(b.origin) < 1e-9 && a.z().dot(b.z()) > 0.999, "aligned onto the centre: {a:?} {b:?}");
             let s = v.mate.as_ref().expect("the Fastened dialog");
