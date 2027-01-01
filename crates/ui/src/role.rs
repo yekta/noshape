@@ -81,6 +81,7 @@ roles! {
     border_ruler = border.ruler;
     icon_help = icon.help;
     icon_help_strong = icon.help_strong;
+    icon_quiet = icon.quiet;
     icon_help_soft = icon.help_soft;
     icon_help_faint = icon.help_faint;
     surface_picked = surface.picked;
