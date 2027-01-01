@@ -88,7 +88,7 @@ impl Render for SystemCheckPage {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let row = |k: &'static str, v: String, warn: Option<&'static str>, cx: &App| {
             h_flex()
-                .map(|d| if noshape_ui::floating() { d } else { d.min_h(noshape_ui::item_height(30.)) })
+                .map(|d| if noshape_ui::floating() { noshape_ui::bare_text(d) } else { d.min_h(noshape_ui::item_height(30.)) })
                 .items_start()
                 .gap(noshape_ui::room(10.))
                 .text_size(noshape_ui::text_step(14.))
