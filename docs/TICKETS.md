@@ -483,6 +483,16 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   - Short edge (3 mm long, the hollow wider past both ends), 3 mm round: a straight cylinder laid against the cone's tangent plane, so it doesn't touch the cone: 5.2271 mm³ on main, 2.5149 in core-second. Sections square to the edge give 10.44 with square ends; what live does at the ends isn't known yet.
   - Short edge whose line goes on as the wall's own sharp edge (cli-delete-crash, edges (16.25, 25.9825, ±1.9393) and (23.7853, 25.9603, ±1.9393), 3 mm): main runs the round on past the edge's end, a bar in the air, 16.7497 mm³ with its end plane at z 6.77 though the edge ends at z 3. On a made-up hollow 22.5439 mm³. The right volume isn't known.
   A plain cylinder wall is right (radius 10, 3 mm round: 35.9703 mm³, exact 35.9704).
+- [ ] P1 **FILLET-RUNS-ON-ALONG-SEAM (core)** (side: ours, not new: the same on main and core-second; core 01-01) A round or chamfer that
+  meets a round face exactly on that face's seam (the line where the face closes, which nobody sees) runs on along the seam. Repro: cylinder
+  radius 15.4 mm, 20 mm high, a block 2 mm high (z 9 to 11) and 4 mm wide (y 0 to 4) standing out of it along x, its side on y = 0; the
+  2 mm edge between that side and the cylinder. At x = +15.4 a 1 mm round adds 0.3898 mm³ and a 1 mm chamfer 0.9887 mm³; at x = -15.4, on the
+  seam, the round adds 4.7749 mm³ and the chamfer 11.125 mm³ (over the cylinder's whole height, 14 faces instead of 9), and with Tangent
+  propagation both are refused. c2-config-parts-screws edge (-1.7321, 0, 3) at 3 mm with propagation goes the same way (cone's seam).
+  Cause: a seam counts as the picked edge's tangent continuation. Cure with a test written in core-second's stack, not yet run.
+- [ ] P1 **FILLET-END-CAP-HUGE-VOLUME (core)** (side: ours, not new: the same on main and core-second; core 01-01) c2-cov2-face-blend-partial-fillet,
+  the flat end face of a partial round (345, 1.1168, 18.8832), all its edges at 1 mm: on the Mac the fillet is accepted after 18 to 28 s with a
+  volume of -59,920,196 mm³ (the part has about 102,055); its twin (310, 1.1168, 18.8832) gets 9,690,792 mm³. On x86 it is refused.
 - [ ] P1 **FILLET-UNDER-PLATE-ONE-ROUNDED-CORNER (core)** (side: ours, not new: on main too; core 12-31; live asked as hm0101-platecorner) the edge under a 3 mm overhanging plate with only one rounded corner (R 3), tangent propagation on: the round is cut short without a message, 11.0510 mm³ at 3 mm (by hand 38.3596), 7.7965 at 2.5 (26.6997), 12.4764 at 3.2 (43.589). Propagation off: 38.6283, 0.27 mm³ of it in the air past the corner. Likely cause, read in the code, not proven: the run-on keeps only the tool's pieces inside each extended wall, and the corner's cylinder covers just the first 6 mm.
 - [ ] P2 **FILLET-RIB-END-EDGE-ALONE (core)** (side: ours, not new: on main too; core 12-31; live not asked) c2-rib-wrap, edge (2.8393, -15.1623, 45.5934), 3 mm, propagation off: Ok with +3.424 mm³, by hand 2.631. With propagation on main it is right (2.6264).
 - [ ] P1 **FILLET-LOW-RIB-WALL (core)** (side: ours, not new; bool + core 12-31; DECISIONS FILLET-LOW-WALL-MAY-REFUSE) a Fillet on a rib's wall lower than two radii, 3 mm on 5 mm: the round of the top
