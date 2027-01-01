@@ -521,6 +521,7 @@ In USER-FLOW-3, live builds a 2.5 mm Shell on the split face (s444-453), through
 live2 sent /featurescript one call per edge and retried after a 503; the account was blocked on that endpoint for about 24 h (until about 12-22 21:10 UTC).
 - One script per question that reads every edge or face it needs, not one call per entity. Say in the relay how many calls a job needs when it is more than about 20.
 - On the first 429 or 503: stop, note any Retry-After, report it. No retry loop, and no moving the same calls to the second account (it is for release captures only).
+- 01-01 (lead) That stop holds for every call, also the recorder's own from the page (copy, list, read and delete a tab): a shared stop file that the recorder and every REST script read before each call. A take in progress may still end and delete its own tab. Takes start again when the Retry-After time is over and one small run after it has met no 429.
 
 ## Mac slots: overflow goes to the other Mac (lead, 12-21)
 ymini2's slot was 3 deep at load 21 while ymini stood idle (vibex9, the old overflow host, is gone).
