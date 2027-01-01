@@ -3232,6 +3232,29 @@ fn tab_from_a_ticked_limits_goes_into_its_boxes(cx: &mut TestAppContext) {
     });
 }
 
+/// A mate's two limits are two fields with room between them.
+#[gpui::test]
+fn in_the_new_look_a_mates_limits_dont_touch(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_mates_limits_dont_touch", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let path = pattern_document(cx, "limit-room");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Revolute, w, cx);
+            v.mate.as_ref().unwrap().dialog.clone().update(cx, |d, cx| d.tick_limits(cx));
+        });
+    })
+    .unwrap();
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let [low, high] = ["mate-limit-rz-false", "mate-limit-rz-true"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+    assert_eq!(high.top() - low.bottom(), px(noshape_ui::label_gap()));
+    let switch = vcx.debug_bounds("mate-limits").expect("the Limits switch");
+    assert_eq!(low.top() - switch.bottom(), px(noshape_ui::row_gap(0.)));
+}
+
 /// qa P1 (ASM-LIMIT-TYPED-NO-PREVIEW), live mate limits r1-r4 (11-18): in an edited Revolute a typed limit turns the
 /// preview into its range at once (min 30 / max 35 → 30°, then min 0 / max 5 → 5°), before Solve or ✓ (ours held the
 /// edited mate's angle where it was).

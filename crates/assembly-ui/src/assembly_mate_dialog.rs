@@ -1267,7 +1267,7 @@ impl Render for MateDialog {
         let (ox, oy, oz, orot) = offset_axes(t);
         let has_offset = ox || oy || oz || orot;
         let lkeys = limit_keys(t);
-        let mut offset_rows = v_flex();
+        let mut offset_rows = v_flex().mt(px(noshape_ui::row_gap(0.))).gap(noshape_ui::under_label(0.));
         if self.use_offset {
             // Live (dom/dialog-mate-fastened-offset.txt): per axis a 26 px
             // "along X/Y/Z" icon and a 168 px quantity field; then the
@@ -1278,6 +1278,7 @@ impl Render for MateDialog {
                 h_flex()
                     .w(noshape_ui::row_width(194.))
                     .h(noshape_ui::md(29.))
+                    .gap(noshape_ui::under_label(0.))
                     .child(div().size(noshape_ui::sm(26.)).flex_none().flex().items_center().justify_center().child(crate::assets::icon(icon, 26., cx)))
                     .child(crate::ui_script::mark(div().w(noshape_ui::text_width(168.)).flex_grow(1.).h(noshape_ui::md(26.)).child(st.clone()), move || format!("field:#{n}")))
             };
@@ -1335,7 +1336,7 @@ impl Render for MateDialog {
                 offset_rows = offset_rows.child(crate::ui_script::mark(div().py(noshape_ui::spaced(1.5)).child(select), move || format!("dropdown:{label}"))).child(self.cfg_param(noshape_model::assembly::config::param::ROTATION, angle, cx));
             }
         }
-        let mut limit_rows = v_flex();
+        let mut limit_rows = v_flex().mt(px(noshape_ui::row_gap(0.))).gap(noshape_ui::under_label(0.));
         if self.use_limits {
             // Onshape (dom/dialog-mate-revolute-limits): per limit one 26 px
             // icon (axis letter + min / max glyph in the axis colour: X red,
@@ -1366,9 +1367,11 @@ impl Render for MateDialog {
                 let target = format!("field:{end} {}", limit_label(key));
                 crate::ui_script::mark(h_flex()
                     .id(SharedString::from(format!("mate-limit-{key}-{max}")))
+                    .debug_selector(move || format!("mate-limit-{key}-{max}"))
                     // Live: a 194 x 29 row, the field ends 26 px before the dialog's edge.
                     .w(noshape_ui::row_width(194.))
                     .h(noshape_ui::md(29.))
+                    .gap(noshape_ui::under_label(0.))
                     // Crossed, the field's tooltip is the error (live2 errors-1119 a5).
                     .tooltip(crate::ui::tooltip(tip))
                     .child(crate::assets::icon(&icon_path(icon), 26., cx))
