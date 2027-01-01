@@ -2387,7 +2387,7 @@ fn an_outline_covers_the_picked_faces_boundary_beside_it() {
         let mut style = Style { background_top: [0.02, 0.02, 0.02, 1.0], background_bottom: [0.02, 0.02, 0.02, 1.0], ..Style::default() };
         let gold = [1.0, 0.397, 0.003];
         style.look.solid_marks = true;
-        style.look.marks = Some(Marks { hover: gold, selected: gold, chip: gold, hover_fill: gold, selected_fill: gold, chip_fill: gold });
+        style.look.marks = Some(Marks { hover: gold, selected: gold, chip: gold, hover_fill: gold, selected_fill: gold, chip_fill: gold, part_of_selected: gold, part_of_connector: gold });
         let mut frame = |bounded: bool| {
             let mut scene = Scene::default();
             scene.instances.push(Instance::new(Drawable::Mesh(mesh.clone())).with_color([0.3, 0.3, 0.3, 1.0]).unlit());
