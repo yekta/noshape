@@ -414,10 +414,11 @@ impl DrawingEditor {
         Some(
             v_flex()
                 .id("dr-table-props")
+                .debug_selector(|| "dr-table-props".into())
                 .absolute()
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
-                .w(noshape_ui::text_width(200.))
+                .w(noshape_ui::text_width(if noshape_ui::floating() { 240. } else { 200. }))
                 .pb(px(noshape_ui::side_room(3.)))
                 .bg(noshape_ui::role::form_fill())
                 .map(noshape_ui::drawing_card)
@@ -428,7 +429,7 @@ impl DrawingEditor {
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(Self::dialog_header("Table properties", true, |t, cx| t.close_table_props(true, cx), |t, cx| t.close_table_props(false, cx), ("tp-ok", "tp-close"), cx))
                 .child(div().pl(px(noshape_ui::side_room(11.))).ml(noshape_ui::text_inset()).pt(noshape_ui::spaced(14.)).h(noshape_ui::md(34.)).text_size(noshape_ui::text_step(13.33)).map(noshape_ui::corner_title).child("Select fixed corner"))
-                .child(h_flex().pl(px(noshape_ui::side_room(16.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::between(24.)).children(corners))
+                .child(h_flex().pl(px(noshape_ui::side_room(16.))).pt(noshape_ui::spaced(6.)).gap(noshape_ui::between(24.)).when(noshape_ui::floating(), |d| d.pr(px(noshape_ui::side_room(0.))).justify_between()).children(corners))
                 .into_any_element(),
         )
     }
