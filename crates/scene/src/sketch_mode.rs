@@ -2194,13 +2194,6 @@ pub const NO_COPY: &str = "Offset failed. No corresponding offset for reference 
 pub const NOT_AT_DISTANCE: &str = "Offset could not be created at this distance.";
 /// Slot on a curve too tight for its width (live sketch-slot-on-circle).
 pub const SLOT_REFUSED: &str = "A slot could not be created for the selected curve.";
-
-/// Curve `c` shares an end with one of `curves`.
-fn joins(sk: &Sketch, c: EntityId, curves: &[EntityId]) -> bool {
-    let ends = |e: EntityId| sk.endpoints(e).map(|(a, b)| [a, b].into_iter().filter_map(|p| sk.point(p)).collect::<Vec<_>>()).unwrap_or_default();
-    let mine = ends(c);
-    curves.iter().filter(|x| **x != c).any(|x| ends(*x).iter().any(|q| mine.iter().any(|m| m.distance(*q) < 1e-9)))
-}
 pub const CIRCLE_REFUSED: &str = "The circle could not be created with selected points.";
 pub const ELLIPSE_REFUSED: &str = "The ellipse could not be created with selected points.";
 pub const DIM_NOT_NEGATIVE: &str = "This dimension can't be negative";
@@ -5588,9 +5581,9 @@ impl SketchEditor {
                 });
                 // A click on the pending slot's own curve only commits it (live sketch-slot-on-spline s12: nothing selected after).
                 let hovered = hovered.filter(|h| !(self.slot_pending() && self.selection.contains(h)));
-                // A curve joined to the previewed ones adds itself: one slot goes round the chain (live2
-                // hm1219-sktools2-slot s181; behaviours "Slot on a connected chain": each pick adds one segment).
-                if let Some(h) = hovered.filter(|h| self.pending_slot.as_ref().is_some_and(|p| !p.1.is_empty()) && joins(&data.sketch, *h, &self.selection)) {
+                // Each curve clicked adds itself, joined to the picked ones or not (live2 hm1219-sktools2-slot s181,
+                // hm1230-sk-hookoffmid s64 to s73: a chain picked in any order is one slot).
+                if let Some(h) = hovered.filter(|h| self.slot_pending() && !is_point(&data.sketch, *h)) {
                     let mut ids = std::mem::take(&mut self.selection);
                     ids.push(h);
                     self.pending_slot = None;
@@ -21464,6 +21457,34 @@ mod tests {
         let report = d.sketch.solve();
         let width = d.sketch.constraints().find(|c| matches!(c.kind, ConstraintKind::Diameter { .. })).unwrap().id;
         assert!(report.is_solved() && !report.redundant.contains(&width), "the slot solves, its width drives: {:?}", report.redundant);
+    }
+
+    /// Live2 hm1230-sk-hookoffmid s64 to s76: four joined lines picked with the third before the second, so that the second
+    /// pick touches nothing picked yet, are one slot.
+    #[test]
+    fn a_slot_goes_round_curves_picked_in_any_order() {
+        let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
+        let (mut ed, mut d) = editor(Tool::Slot);
+        ed.slot_width = 0.02;
+        let at = [(5.232, 5.094), (65.261, 5.094), (65.261, 65.124), (35.247, 65.124), (35.247, 30.152)].map(|(x, y)| mm(x, y));
+        let lines: Vec<_> = at.windows(2).map(|w| d.sketch.add_line(w[0], w[1])).collect();
+        for w in lines.windows(2) {
+            let (a, b) = (d.sketch.endpoints(w[0]).unwrap().1, d.sketch.endpoints(w[1]).unwrap().0);
+            d.sketch.add_constraint(ConstraintKind::Coincident { a, b }).unwrap();
+        }
+        for p in [mm(35.247, 54.0), mm(18.0, 5.094), mm(65.261, 18.0), mm(48.0, 65.124)] {
+            click(&mut ed, &mut d, p);
+        }
+        assert_eq!(ed.selection, [lines[3], lines[0], lines[1], lines[2]], "all picked");
+        assert_eq!(count(&d, EntityKind::Arc), 0, "nothing committed yet");
+        click(&mut ed, &mut d, mm(150.0, 150.0));
+        let n = |f: fn(&ConstraintKind) -> bool| d.sketch.constraints().filter(|c| f(&c.kind)).count();
+        let widths: Vec<f64> = d.sketch.constraints().filter_map(|c| c.kind.value()).collect();
+        assert_eq!((count(&d, EntityKind::Line), count(&d, EntityKind::Arc)), (12, 5));
+        let kinds = [n(|k| matches!(k, ConstraintKind::Coincident { .. })), n(|k| matches!(k, ConstraintKind::Offset { .. })), n(|k| matches!(k, ConstraintKind::Tangent { .. }))];
+        assert_eq!(kinds, [21, 12, 10], "COINCIDENT, OFFSET, TANGENT");
+        assert!(widths.len() == 1 && (widths[0] - 0.02).abs() < 1e-9 && n(|k| matches!(k, ConstraintKind::Diameter { .. })) == 1, "one Ø20: {widths:?}");
+        assert!(d.sketch.solve().is_solved());
     }
 
     /// SKETCH-SLOT-CAP-FOLDS-IN (the user's document of 2026-12-28): Slot over two tangent arcs, the upper one of exactly
