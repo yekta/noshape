@@ -5237,6 +5237,40 @@ fn in_the_new_look_flag_notes_stands_above_its_fields(cx: &mut TestAppContext) {
     assert!(flag.bottom() <= shape.top(), "{flag:?} {shape:?}");
     assert_eq!((shape.left(), size.right()), (flag.left(), flag.right()));
     assert!(shape.right() < size.left(), "{shape:?} {size:?}");
+    // No line has a flag yet: the switch's name is greyed once, and the size leaves room before its arrow.
+    let inks = inks_now(cx, window);
+    let ink = |text: &str| inks.iter().find(|i| i.0 == text).unwrap_or_else(|| panic!("{text} not drawn"));
+    assert!(ink("Flag notes").2.a >= noshape_ui::t().opacity.disabled - 0.01, "{:?}", ink("Flag notes"));
+    let arrow = px(8. + noshape_ui::t().space.sm);
+    assert!(ink("2 Characters").1.right() + px(4.) <= size.right() - arrow, "{:?} in {size:?}", ink("2 Characters"));
+}
+
+/// Cell: its two rows of tools stand apart, and its tools are as flat as a note's.
+#[gpui::test]
+fn in_the_new_look_a_cells_tools_are_as_a_notes(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{Table, TableKind};
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_cells_tools_are_as_a_notes", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "cell-tools");
+    real_sheet(cx, window, &editor);
+    cx.update_window(window, |_, _, cx| {
+        editor.update(cx, |e, cx| {
+            let id = e.current_sheet().next_table_id();
+            let cells = vec![vec!["a".into(), "b".into()], vec!["c".into(), "d".into()]];
+            e.edit_sheet("Table", cx, |s| s.tables.push(Table::new(id, TableKind::General { cells, title: None, header: false }, [200.0, 200.0])));
+            e.cell_sel = Some(crate::drawing_cells::CellSel { table: id, a: (0, 0), b: (0, 0) });
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (table, text) = (at("cp-row-table"), at("cp-row-text"));
+    assert!(text.top() - table.bottom() >= px(noshape_ui::t().form.gap), "{table:?} {text:?}");
+    let (scale, quads) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
+    let tools = table.scale(scale);
+    let lit: Vec<_> = quads.iter().filter(|q| q.background.as_solid().is_some_and(|fill| fill.a > 0.) && tools.contains(&q.bounds.center()) && q.bounds.size.width < tools.size.width / 4.).map(|q| q.bounds).collect();
+    assert!(lit.is_empty(), "{lit:?}");
 }
 
 /// Note: the font and the height stand over the flag's shape and size, in line with them, and the colour is a button as wide
@@ -5343,6 +5377,24 @@ fn in_the_new_look_create_drawings_words_start_in_line(cx: &mut TestAppContext) 
     draw(cx, window);
     let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
     assert_eq!(at("cd-title").left(), at("cd-options").left());
+}
+
+/// Callout: "2 Characters" leaves room before its list's arrow.
+#[gpui::test]
+fn in_the_new_look_a_callouts_size_keeps_off_its_arrow(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::Tool;
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_callouts_size_keeps_off_its_arrow", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "callout-size-arrow");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Balloon { anchor: None }, cx)));
+    draw(cx, window);
+    draw(cx, window);
+    let name = inks_now(cx, window).into_iter().find(|i| i.0 == "2 Characters").expect("the size's name").1;
+    let field = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("callout-size").expect("the size's list");
+    let arrow = px(8. + noshape_ui::t().space.sm);
+    assert!(name.right() + px(4.) <= field.right() - arrow, "{name:?} in {field:?}");
 }
 
 /// Note and Cell: the text height stands in its field whole, before the list's arrow.
