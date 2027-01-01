@@ -1681,8 +1681,8 @@ fn a_reference_fields_name_stands_over_it(cx: &mut TestAppContext) {
 
 /// "Select items to insert" is as wide as every other dialog and names its box over it.
 #[gpui::test]
-fn select_items_to_insert_names_its_box(cx: &mut TestAppContext) {
-    if !in_theme("select_items_to_insert_names_its_box") {
+fn select_items_to_insert_names_its_box_and_hide_show_has_its_title(cx: &mut TestAppContext) {
+    if !in_theme("select_items_to_insert_names_its_box_and_hide_show_has_its_title") {
         return;
     }
     let (window, view, _, _) = block_part(cx, "new-look-insert-go");
@@ -1707,6 +1707,16 @@ fn select_items_to_insert_names_its_box(cx: &mut TestAppContext) {
     let mut vcx = VisualTestContext::from_window(window, cx);
     assert_eq!(vcx.debug_bounds("insert-go").expect("the dialog").size.width, px(noshape_ui::t().form.width));
     noshape_ui_test_support::assert_named_above(&mut vcx, "picks", noshape_ui::label_gap());
+    cx.update_window(window, |_, _, cx| {
+        view.update(cx, |v, cx| {
+            v.ui.in_context.as_mut().unwrap().hide_show_open = true;
+            cx.notify();
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let panel = VisualTestContext::from_window(window, cx).debug_bounds("hs-panel").expect("Hide/show context instances");
+    assert_eq!(panel.size.width, px(noshape_ui::card_width(0.)), "its title needs a feature dialog's width");
 }
 
 /// Its list of criteria is a box like the Selection field under it; the help stands under the cross.
