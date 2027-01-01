@@ -178,6 +178,6 @@ pub fn render<V: 'static>(props: Props, input: &Entity<InputState>, key: &'stati
                     .child(NAME_IN_USE),
             )
         })
-        .child(noshape_ui::help_foot(4., false).child(crate::ui::help_mark("Named views", noshape_ui::role::icon_help_faint())))
+        .child(noshape_ui::padded_help(4., 5.).child(crate::ui::help_mark("Named views", noshape_ui::role::icon_help_faint())))
         .into_any_element()
 }

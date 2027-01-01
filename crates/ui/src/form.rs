@@ -1685,6 +1685,13 @@ pub fn help_foot(own: f32, inside: bool) -> Div {
     foot.items_start().h(px(t().size.md.height + below)).pr(px(right))
 }
 
+/// The [`help_foot`] of a [`padded`] dialog whose rows keep `pad` px beside themselves in Classic: its "?" stands under the
+/// dialog's ✕.
+pub fn padded_help(own: f32, pad: f32) -> Div {
+    let foot = help_foot(own, false);
+    if floating() { foot.pr(px(pad)) } else { foot }
+}
+
 /// How high a card is that holds a [`form_header`], a list `list` high and its [`help_foot`].
 pub fn list_card_height(list: f32) -> f32 {
     if !floating() {
