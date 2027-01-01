@@ -866,7 +866,7 @@ The document's tabs under the 3D view.
 | `shell.tab.on-shadow` | On: shadow. | `{ blur = 2, color = black / 4%, y = 1 }, { blur = 16, color = black / 5%, y = 4 }` | `{ blur = 2, color = black / 20%, y = 1 }, { blur = 16, color = black / 20%, y = 4 }` |
 | `shell.tab.add` | The + after the last tab. | `text.secondary` |  |
 | `shell.tab.add-off` | The + where no tab can be added. | `text.faint` |  |
-| `shell.tab.cell-hover` | Behind the bar's buttons under the pointer. | `state.hover` |  |
+| `shell.tab.cell-hover` | Behind a tab and the bar's buttons under the pointer. | `state.hover` | `white / 3%` |
 | `shell.tab.compare-off` | A tab that has nothing to compare. | `white / 0%` |  |
 | `shell.tab.drop` | A folder a dragged tab would go into. | `accent.outline` |  |
 | `shell.tab.crumb-shadow` | Under the names of the folders one is in. | `[]` |  |
