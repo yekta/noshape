@@ -418,6 +418,9 @@ TopoDS_Shape exact_vertex_blends(const TopoDS_Shape& s, occ::handle<BRepTools_Hi
 // the merged nodes, `tris` renumbered.
 void mesh_weld(const std::vector<gp_Pnt>& nodes, std::vector<std::array<int, 3>>& tris, double weld, std::vector<gp_Pnt>& pts);
 
+// A triangulated face's normals at its nodes, on the surface's own side (mesh.cpp).
+void face_normals(const TopoDS_Face& f, const occ::handle<Poly_Triangulation>& tri);
+
 // Mesh bodies (mesh_body.cpp): faces with a triangulation and no surface.
 bool is_mesh_face(const TopoDS_Face& f);
 bool has_mesh_faces(const TopoDS_Shape& s);

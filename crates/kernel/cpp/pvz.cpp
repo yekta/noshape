@@ -16,7 +16,6 @@
 #include <BRepBuilderAPI_NurbsConvert.hxx>
 #include <ShapeFix_Shape.hxx>
 #include <BRepGProp.hxx>
-#include <BRepLib_ToolTriangulatedShape.hxx>
 #include <BRepMesh_IncrementalMesh.hxx>
 #include <BRepTools.hxx>
 #include <BRepTools_WireExplorer.hxx>
@@ -303,7 +302,7 @@ pvz::Part pvz_part(const TopoDS_Shape& shape, const std::string& name)
     if (!T.IsNull())
     {
       if (!T->HasNormals())
-        BRepLib_ToolTriangulatedShape::ComputeNormals(F, T);
+        face_normals(F, T);
       const gp_Trsf tr  = loc.Transformation();
       const bool    rev = F.Orientation() == TopAbs_REVERSED;
       for (int i = 1; i <= T->NbNodes(); ++i)
