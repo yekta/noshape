@@ -1397,6 +1397,7 @@ fn in_the_new_look_the_reference_managers_documents_stand_clear_of_its_line(cx: 
         assert!((close.center().x - help.center().x).abs() <= px(1.), "the ? stands under the ✕: {close:?} {help:?}");
         let (icon, title) = (at("rm-newer-icon"), at("rm-title"));
         assert!((icon.left() + px(noshape_ui::t().tool.icon_room) - title.left()).abs() <= px(1.), "the line starts with the title: {icon:?} {title:?}");
+        assert!(at("form-outline").contains(&title.origin), "a line parts the manager from a page of its colour");
     }
 }
 
@@ -1417,6 +1418,7 @@ fn in_the_new_look_workspace_units_line_is_as_wide_as_its_settings(cx: &mut Test
     let [line, unit, decimals] = ["line-over-fields", "wu-Length default unit", "wu-Length display decimals"].map(&mut at);
     assert_eq!((line.left(), line.right()), (unit.left(), decimals.right()));
     assert_eq!(at("wu-name-Length default unit").left(), unit.left() + noshape_ui::text_inset());
+    assert!(at("form-outline").contains(&line.origin), "a line parts the dialog from a page of its colour");
 }
 
 /// An empty document at `path`.

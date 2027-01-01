@@ -483,6 +483,7 @@ impl Render for WorkspaceUnits {
                     ),
             )
             .child(body)
+            .map(noshape_ui::form_outline)
     }
 }
 

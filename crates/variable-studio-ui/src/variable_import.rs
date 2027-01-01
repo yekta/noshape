@@ -259,6 +259,7 @@ pub fn open(doc: Entity<DocModel>, tab: TabId, i: usize, window: &mut Window, cx
             .close_button(false)
             .child(tabs)
             .child(body)
+            .when(newer, noshape_ui::form_outline)
             .on_ok(move |_, _, cx| {
                 let mut s = imp2.borrow().clone();
                 row2.apply(&mut s.row, cx);
