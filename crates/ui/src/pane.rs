@@ -894,9 +894,13 @@ pub fn pane_name_in<E: Styled>(title: E, left: f32) -> E {
 }
 
 /// A pane's name level with the small tool in the pane's corner ([`crate::corner_room`] from its top), in a bar that keeps
-/// `above` over it already.
+/// `above` over it already. The bar ends where one without a tool does.
 pub fn name_by_tool<E: Styled>(title: E, above: f32) -> E {
-    if floating() { title.h(crate::sm(0.)).mt(px(crate::corner_room(0.)) - spaced(above)).border_b_0() } else { title }
+    if !floating() {
+        return title;
+    }
+    let (height, down) = (crate::sm(0.), px(crate::corner_room(0.)) - spaced(above));
+    title.h(height).mt(down).mb(crate::md(0.) - height - down).border_b_0()
 }
 
 /// [`pane_name`] of a pane whose rows start with a box at its side: further in than the box, as the rows' own names.
