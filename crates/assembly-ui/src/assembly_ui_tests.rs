@@ -9023,6 +9023,38 @@ fn in_the_new_look_the_first_exploded_views_button_has_room_round_it(cx: &mut Te
     assert_eq!(band, None, "a band behind the button");
 }
 
+/// The cells of Named positions and the lists of Measure light up under the pointer, like every other field and row.
+#[gpui::test]
+fn in_the_new_look_named_positions_and_measures_lists_answer_the_pointer(cx: &mut TestAppContext) {
+    let name = "in_the_new_look_named_positions_and_measures_lists_answer_the_pointer";
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), name, crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let path = two_parts_document(cx, "new-look-pointed", |ctx| {
+        call(ctx, "assembly_named_position", json!({ "action": "add", "name": "Open" }));
+    });
+    let (window, view) = open_assembly_with_front(cx, &path);
+    let off = gpui_kit::point(px(300.), px(400.));
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.panel = Some(super::SidePanel::Positions);
+            cx.notify();
+        })
+    });
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    noshape_ui_test_support::assert_answers_the_pointer(&mut vcx, &["np-cell-0-0", "np-cell-1-0"], off, |cx| draw(cx, window));
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.panel = None;
+            v.toggle_measure(cx);
+        })
+    });
+    draw(cx, window);
+    let lists = ["measure-type-value", "measure-length-unit-value", "measure-angle-unit-value"];
+    noshape_ui_test_support::assert_answers_the_pointer(&mut vcx, &lists, off, |cx| draw(cx, window));
+}
+
 /// The arrow disc on the assembly's own row stands in the place its icon leaves.
 #[gpui::test]
 fn the_roots_error_mark_stands_in_the_place_its_icon_leaves(cx: &mut TestAppContext) {
