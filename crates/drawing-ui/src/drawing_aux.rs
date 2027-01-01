@@ -191,7 +191,7 @@ impl DrawingEditor {
                                         .border_color(noshape_ui::role::border_frame())
                                         .when(reverse, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                                         .cursor_pointer()
-                                        .map(|d| noshape_ui::pane_push(d, !reverse))
+                                        .map(|d| noshape_ui::pane_toggle(d, reverse))
                                         .tooltip(crate::ui::tooltip("Reverse"))
                                         .child(crate::assets::icon(&crate::assets::icon_path("flip"), 18., cx))
                                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -338,7 +338,7 @@ impl DrawingEditor {
                                         .border_color(noshape_ui::role::border_frame())
                                         .when(reverse, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                                         .cursor_pointer()
-                                        .map(|d| noshape_ui::pane_push(d, !reverse))
+                                        .map(|d| noshape_ui::pane_toggle(d, reverse))
                                         .tooltip(crate::ui::tooltip("Reverse"))
                                         .child(crate::assets::icon(&crate::assets::icon_path("flip"), 18., cx))
                                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

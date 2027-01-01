@@ -489,7 +489,7 @@ impl DrawingEditor {
                                         .border_color(noshape_ui::role::border_frame())
                                         .when(flip, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                                         .cursor_pointer()
-                                        .map(|d| noshape_ui::pane_push(d, !flip))
+                                        .map(|d| noshape_ui::pane_toggle(d, flip))
                                         .tooltip(crate::ui::tooltip("Opposite direction"))
                                         .child(crate::assets::icon("section-flip", 20., cx))
                                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -549,7 +549,7 @@ impl DrawingEditor {
                                                 .border_color(noshape_ui::role::border_frame())
                                                 .when(opp, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                                                 .cursor_pointer()
-                                                .map(|d| noshape_ui::pane_push(d, !opp))
+                                                .map(|d| noshape_ui::pane_toggle(d, opp))
                                                 .child(crate::assets::icon(&crate::assets::icon_path("flip"), 16., cx))
                                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                                     if let Some(d) = &mut this.section_dlg {
@@ -664,7 +664,7 @@ impl DrawingEditor {
                                                 .border_color(noshape_ui::role::border_frame())
                                                 .when(flip, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                                                 .cursor_pointer()
-                                                .map(|d| noshape_ui::pane_push(d, !flip))
+                                                .map(|d| noshape_ui::pane_toggle(d, flip))
                                                 .tooltip(crate::ui::tooltip("Opposite direction"))
                                                 .child(crate::assets::icon(&crate::assets::icon_path("flip"), 16., cx))
                                                 .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

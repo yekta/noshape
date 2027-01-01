@@ -2076,7 +2076,7 @@ impl DrawingEditor {
                 .border_1()
                 .border_color(if on { noshape_ui::role::drawing_choice_line_on() } else { noshape_ui::role::drawing_choice_line() })
                 .bg(if on { noshape_ui::role::surface_switched() } else { noshape_ui::role::surface_quiet() })
-                .map(|d| noshape_ui::pane_push(d, !on))
+                .map(|d| noshape_ui::pane_toggle(d, on))
                 .cursor_pointer()
                 .tooltip(crate::ui::tooltip(tip))
                 // Live (asb/u-930): the part + reference art on a 48 px canvas.

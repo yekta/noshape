@@ -2251,7 +2251,7 @@ impl SelectItemPanel {
                         .rounded_r(px(noshape_ui::t().radius.control))
                         .when(url_empty && noshape_ui::answers(!searched), |d| d.opacity(noshape_ui::faded(0.25)))
                         .when(noshape_ui::answers(!url_empty || searched), |d| d.cursor_pointer())
-                        .map(|d| noshape_ui::pane_push(d, !url_empty || searched))
+                        .map(|d| noshape_ui::pane_push(d, searched || !url_empty))
                         .child(crate::ui::glyph("search", 20., noshape_ui::role::text_primary()))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             let text = this.url.read(cx).value().trim().to_string();

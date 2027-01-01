@@ -675,7 +675,7 @@ impl DrawingEditor {
                     };
                     let flip = |id: (&'static str, usize), label: &'static str, on: bool, x: bool, cx: &mut Context<Self>| {
                         v_flex().w(noshape_ui::text_width(25.)).items_center().child(div().text_size(noshape_ui::text_step(10.)).whitespace_nowrap().child(label)).child(
-                            div().id(id).tooltip(crate::ui::tooltip("Opposite direction")).size(noshape_ui::length::glyph_xl()).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.small)).border_1().border_color(noshape_ui::role::border_field()).bg(if on { noshape_ui::role::surface_tool_on() } else { noshape_ui::role::surface_panel() }).map(|d| noshape_ui::pane_push(d, !on)).cursor_pointer().child(crate::assets::icon_inked("flip-direction", 16., noshape_ui::t().drawing.icon.hex(), cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                            div().id(id).tooltip(crate::ui::tooltip("Opposite direction")).size(noshape_ui::length::glyph_xl()).flex().items_center().justify_center().rounded(px(noshape_ui::t().radius.small)).border_1().border_color(noshape_ui::role::border_field()).bg(if on { noshape_ui::role::surface_tool_on() } else { noshape_ui::role::surface_panel() }).map(|d| noshape_ui::pane_toggle(d, on)).cursor_pointer().child(crate::assets::icon_inked("flip-direction", 16., noshape_ui::t().drawing.icon.hex(), cx)).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                                 if let Some(d) = &mut this.datum_dlg
                                     && let Some(r) = d.rows.get_mut(k)
                                 {
@@ -778,7 +778,7 @@ impl DrawingEditor {
                                             .border_1()
                                             .border_color(if has_origin { noshape_ui::role::border_field() } else { noshape_ui::role::border_row() })
                                             .bg(if on { noshape_ui::role::surface_tool_on() } else { noshape_ui::role::surface_panel() })
-                                            .map(|d| noshape_ui::pane_push(d, has_origin && !on))
+                                            .map(|d| if on { noshape_ui::pane_switch(d, true) } else { noshape_ui::pane_push(d, has_origin) })
                                             .child(crate::assets::icon_inked(icon, 16., if has_origin { noshape_ui::t().drawing.icon } else { noshape_ui::t().drawing.icon_off }.hex(), cx))
                                             .when(has_origin, |e| e.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, window, cx| f(this, window, cx)))),
                                     )
@@ -833,7 +833,7 @@ impl DrawingEditor {
                                                     .border_1()
                                                     .border_color(noshape_ui::role::border_field())
                                                     .bg(noshape_ui::paint(if !rev_on { noshape_ui::t().drawing.toggle_off } else if opts.instances_reverse { noshape_ui::t().drawing.toggle_on } else { noshape_ui::t().drawing.toggle }))
-                                                    .map(|d| noshape_ui::pane_push(d, rev_on && !opts.instances_reverse))
+                                                    .map(|d| if rev_on && opts.instances_reverse { noshape_ui::pane_switch(d, true) } else { noshape_ui::pane_push(d, rev_on) })
                                                     .child(crate::assets::icon_inked("flip-circular-opposite", 18., if rev_on { noshape_ui::t().drawing.icon } else { noshape_ui::t().drawing.icon_off }.hex(), cx))
                                                     .when(rev_on, |e| {
                                                         e.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
