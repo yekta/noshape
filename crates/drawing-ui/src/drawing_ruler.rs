@@ -264,11 +264,11 @@ impl DrawingEditor {
                     .justify_center()
                     .bg(noshape_ui::role::surface_panel())
                     .border_1()
-                    .border_color(noshape_ui::role::text_strong())
+                    .border_color(noshape_ui::role::drawing_field_ink())
                     .text_size(noshape_ui::text_step(12.))
                     .font_weight(noshape_ui::bold())
                     .cursor_pointer()
-                    .when(noshape_ui::floating(), |d| d.text_color(noshape_ui::role::text_strong()).hover(|d| d.bg(noshape_ui::paint(noshape_ui::t().state.hover.over(noshape_ui::t().surface.panel)))))
+                    .when(noshape_ui::floating(), |d| d.text_color(noshape_ui::role::drawing_field_ink()).hover(|d| d.bg(noshape_ui::paint(noshape_ui::t().state.hover.over(noshape_ui::t().surface.panel)))))
                     .tooltip(crate::ui::tooltip(format!("Tab stop alignment: {}", kind.name())))
                     .child(glyph(kind))
                     // Not a click on the sheet: the note stays in edit (qa

@@ -463,7 +463,7 @@ impl DrawingEditor {
                         .h(noshape_ui::md(28.))
                         .rounded_l(gpui_kit::px(0.))
                         .rounded_r(noshape_ui::corner(0.))
-                        .child(crate::ui::menu_arrow("ui-caret-down", 10., noshape_ui::role::text_strong()))
+                        .child(crate::ui::menu_arrow("ui-caret-down", 10., noshape_ui::role::drawing_field_ink()))
                         .os_dropdown_menu(SharedString::from(format!("{menu_id}-dd")), true, move |menu, _, _| {
                             let (e1, e2, a, b) = (ed.clone(), ed.clone(), s2.clone(), s2.clone());
                             menu.item(crate::os_menu::OsMenuItem::new("Set to last viewed").on_click(move |_, w, cx| e1.update(cx, |t, cx| a(t, true, w, cx))))
