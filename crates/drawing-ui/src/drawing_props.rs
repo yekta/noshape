@@ -927,7 +927,7 @@ impl DrawingEditor {
         let parent_is_section = parent.and_then(|p| sheet.view(p)).is_some_and(|p| matches!(p.kind, ViewKind::Section { .. }));
         let parent_cut_row = parent_is_section && multi.is_none() && matches!(v.kind, ViewKind::Projected { .. });
         let ink = noshape_ui::role::text_primary();
-        let field_ink = noshape_ui::role::text_label();
+        let field_ink = noshape_ui::ink(noshape_ui::role::text_label());
         let line = noshape_ui::role::border_divider();
         let label = |w: f32, t: &'static str| div().ml(noshape_ui::text_inset()).w(px(w)).flex_none().pl(noshape_ui::inset(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(t);
         let info_row = |t: &'static str, body: AnyElement| h_flex().items_start().min_h(noshape_ui::item_height(25.)).child(label(76., t)).child(div().flex_1().min_w_0().pl(noshape_ui::spaced(5.)).pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(12.)).text_color(ink).child(body)).into_any_element();

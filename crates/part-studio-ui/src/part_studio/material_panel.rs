@@ -689,7 +689,7 @@ impl PartStudioView {
                                     cx.notify();
                                 }
                             }))
-                            .child(div().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_label()).child(StyledText::new(name).with_highlights(bold)))
+                            .child(div().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).child(StyledText::new(name).with_highlights(bold)))
                             // Live: <small> 11.67 px #555 at opacity .65.
                             .child(div().text_size(noshape_ui::text_step(11.67)).text_color(noshape_ui::role::text_label()).opacity(noshape_ui::muted(0.65)).child(format!("Density: {dens}")))
                             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.pick_material_row(e.clone(), window, cx)))

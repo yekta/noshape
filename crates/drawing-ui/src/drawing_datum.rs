@@ -632,7 +632,7 @@ impl DrawingEditor {
                     let mode_btn = {
                         let ed = ed.clone();
                         // Live's Wt dropdown: 13.33 px, #555 (as the hole table's).
-                        Button::new(("dt-mode", k)).ghost().xsmall().w_full().accessibility_label(mode_name).child(div().text_size(noshape_ui::text_step(13.33)).child(mode_name)).text_color(noshape_ui::role::text_label()).dropdown_caret(true).map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("dt-mode-dd-{k}")), true, move |mut m, _, _| {
+                        Button::new(("dt-mode", k)).ghost().xsmall().w_full().accessibility_label(mode_name).child(div().text_size(noshape_ui::text_step(13.33)).child(mode_name)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).dropdown_caret(true).map(noshape_ui::choice_value).map(noshape_ui::input_box).os_dropdown_menu(SharedString::from(format!("dt-mode-dd-{k}")), true, move |mut m, _, _| {
                             for (l, on, v) in &modes {
                                 let (e, v) = (ed.clone(), *v);
                                 m = m.item(crate::os_menu::OsMenuItem::new(l.clone()).checked(*on).on_click(move |_, window, cx| {

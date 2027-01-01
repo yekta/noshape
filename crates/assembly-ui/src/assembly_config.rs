@@ -1224,7 +1224,7 @@ impl AssemblyView {
             }
             // Live2 config.json: a kind toggle (or the filter) leaving no input shows "No results found".
             if shown == 0 {
-                col = col.child(noshape_ui::empty_line(div().px(noshape_ui::spaced(10.)).py(noshape_ui::spaced(12.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_secondary())).child("No results found"));
+                col = col.child(noshape_ui::empty_list_line(div().px(noshape_ui::spaced(10.)).py(noshape_ui::spaced(12.)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_secondary())).child("No results found"));
             }
             col.into_any_element()
         };
