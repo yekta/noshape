@@ -2185,7 +2185,7 @@ pub const CONSTRAINT_NEEDS_SKETCH: &str = "A constraint must involve something f
 pub const NO_COPY: &str = "Offset failed. No corresponding offset for reference curve.";
 /// The arrow dragged past a picked arc's radius (live rnddrag), or a pick that leaves nothing to make (live ofsmiss).
 pub const NOT_AT_DISTANCE: &str = "Offset could not be created at this distance.";
-/// Slot on a closed curve (live sketch-slot-on-circle).
+/// Slot on a curve too tight for its width (live sketch-slot-on-circle).
 pub const SLOT_REFUSED: &str = "A slot could not be created for the selected curve.";
 
 /// Curve `c` shares an end with one of `curves`.
@@ -6778,8 +6778,13 @@ impl SketchEditor {
         if curves.is_empty() {
             return if committed { EditOutcome::changed() } else { EditOutcome::redraw() };
         }
-        // A circle or an ellipse is picked with no preview; the next click refuses it (live sketch-slot-on-circle).
-        if curves.iter().any(|c| matches!(data.sketch.kind(*c), Some(EntityKind::Circle | EntityKind::Ellipse))) {
+        // An ellipse, or a circle with no room for the inner outline, is picked with no preview; the next click refuses it
+        // (live sketch-slot-on-circle r 9.9; live2 hm1228-sk-slotcirc r 8 refused, r 20 and 30 made).
+        let no_room = |c: &EntityId| match data.sketch.curve(*c) {
+            Some(Curve2::Circle { radius, .. }) => radius <= self.slot_width * 0.5,
+            _ => data.sketch.kind(*c) == Some(EntityKind::Ellipse),
+        };
+        if curves.iter().any(no_room) {
             self.pending_slot = Some((data.clone(), Vec::new()));
             self.selection = curves;
             return if committed { EditOutcome::changed() } else { EditOutcome::redraw() };
@@ -18647,6 +18652,7 @@ mod tests {
     #[test]
     fn a_slot_on_a_circle_is_refused() {
         let (mut ed, mut d) = editor(Tool::Slot);
+        ed.slot_width = 0.02;
         let c = d.sketch.add_point(v(0.0, 0.0));
         let circle = d.sketch.add_entity(noshape_sketch::Geometry::Circle { center: c, radius: 0.01 }, false, false).unwrap();
         let before = d.sketch.entities().count();
@@ -18660,6 +18666,38 @@ mod tests {
         // s10: Esc leaves the toast up.
         ed.cancel();
         assert_eq!(ed.tool, Tool::Select);
+        assert_eq!(ed.message.as_deref(), Some(SLOT_REFUSED));
+    }
+
+    /// Live2 hm1228-sk-slotcirc (t1 = t2): 20 mm wide, a circle with room for the inner outline takes a slot of two circles,
+    /// one OFFSET and the width between them, and a width typed as the sketch's only size scales it all; r 7.986 is refused.
+    #[test]
+    fn a_slot_on_a_circle_with_room_is_two_circles() {
+        let radii = |d: &SketchData| d.sketch.entities().filter_map(|e| if let Some(Curve2::Circle { radius, .. }) = d.sketch.curve(e.id) { Some(radius * 1e3) } else { None }).collect::<Vec<_>>();
+        let close = |got: Vec<f64>, want: &[f64]| assert!(got.len() == want.len() && got.iter().zip(want).all(|(g, w)| (g - w).abs() < 2e-3), "{got:?}, live {want:?}");
+        let circle = |r: f64| {
+            let (mut ed, mut d) = editor(Tool::Slot);
+            ed.slot_width = 0.02;
+            let c = d.sketch.add_point(v(-0.109871, 0.010051));
+            d.sketch.add_entity(noshape_sketch::Geometry::Circle { center: c, radius: r * 1e-3 }, false, false).unwrap();
+            let on = v(-0.109871, 0.010051 + r * 1e-3);
+            click(&mut ed, &mut d, on);
+            click(&mut ed, &mut d, on + v(0.0, 0.1));
+            (ed, d)
+        };
+        let (mut ed, mut d) = circle(30.015);
+        assert_eq!(ed.message, None);
+        close(radii(&d), &[30.015, 20.015, 40.015]);
+        let offsets = d.sketch.constraints().filter(|c| matches!(c.kind, ConstraintKind::Offset { .. } | ConstraintKind::OffsetPair { .. })).count();
+        let widths: Vec<_> = d.sketch.constraints().filter(|c| c.kind.value().is_some()).map(|c| (c.id, c.kind.clone())).collect();
+        assert!(offsets == 1 && matches!(widths[..], [(_, ConstraintKind::Distance { .. })]), "{offsets} {widths:?}");
+        for (typed, want) in [("10", [15.007, 10.007, 20.007]), ("30", [45.022, 30.022, 60.022])] {
+            ed.apply_dimension(&mut d, widths[0].0, typed, &UnitPrefs::default(), &noshape_units::EmptyScope).unwrap();
+            close(radii(&d), &want);
+        }
+        close(radii(&circle(20.102).1), &[20.102, 10.102, 30.102]);
+        let (ed, d) = circle(7.986);
+        close(radii(&d), &[7.986]);
         assert_eq!(ed.message.as_deref(), Some(SLOT_REFUSED));
     }
 
