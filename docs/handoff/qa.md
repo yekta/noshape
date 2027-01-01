@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2027-01-01 02:30)
+# QA handoff (agent qa; current state only, updated 2027-01-01 02:45)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,14 +7,14 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (2027-01-01 02:30 UTC)
+## START HERE (2027-01-01 02:45 UTC)
 
-- **0.4.126: GO given 02:27 for eaacedfc81** (the lead cuts). Verdict /root/qa-scratch/compat/verdict-0.4.126.md (what ran on which build, what wasn't
+- **0.4.126: GO given 02:27 for eaacedfc81; tagged v0.4.126, release run 53076865795.** Verdict /root/qa-scratch/compat/verdict-0.4.126.md (what ran on which build, what wasn't
   measured), short form go-0.4.126.txt beside it, everything after 0.4.125 in after-go-0.4.125.md (newest last).
 - **Right after publishing:** installs and in-app update on 3 systems (bin/updfrom.sh, bin/macinst.sh), set `TIDY_FROM` in
   .github/release/updates_folder.py to this release, land, bin/updfolder.sh; by hand a waiting download survives a restart (note line 43); then tick
   UPDATE-DOWNLOADS-NEVER-REMOVED. CLI and `open` only on ymini2, never its documents folder.
-- **On spark, nothing of it holds the release:** New look 47 (1386062), last 12 double-click plays (1726412), the other 122 drag recordings
+- **On spark, nothing of it holds the release:** New look 47 (1386062), the other 122 drag recordings
   (1177581, list recut/drag-eaacedfc.txt). `dropturns-1.sh` there plays two versions in turns with the load written down.
 - **SKETCH-DROP-LEVEL-MISSED-ON-ARM (P2 skasm, new):** a drop plumb or level with the Origin misses its Vertical on ARM, 12 of 78 in 0.4.125 and 0.4.126.
 - **Waiting for skasm's commits on main:** the narrower slot rule (57439127a1 and a following one): 80 slot drags on that build
@@ -26,20 +26,20 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
   (both runs in compat/updfolder.log). When psui sends the cure's sha: set `TIDY_FROM` in
   .github/release/updates_folder.py to its release, land, run bin/updfolder.sh for it. By hand: a download still waiting survives a restart and isn't
   fetched again. Not in 0.4.126 = doesn't hold it.
-- **Blind guards (looked through 12-31; hosts vibex6 to vibex9 are all gone):**
-  - qa-tabwatch (dock tab return after psui's commits): last real number 12-07 (75938887, 83 ms against 86 of 0.4.53), then "A/B started" alerts with
-    nothing behind them. Stopped; tabret.py above replaces it, by hand per release.
-  - qa-index-daily (parity index row in SCORE.md): last row 12-08, no full suite has run since. It never warned. Stopped; no index now, no release uses it.
-  - qa-cut-0450/-1650: work, but only say NO VERDICT unless compat/cut-pin names a commit; the script behind (cut-verdict.sh) still expects vibex9 and
-    qa-bisect, so don't name one: verdicts are given by hand from the round above.
-  - Repaired 12-31 11:5x, each seen catching a planted fault:
-    round126 ends with bin/roundcheck126.py: every part counted (160 rectangles, 24, 11 slots, 26 picks x3 in both versions, 72 value sets x3, 138
-    recordings in both, 47 New-look takes); short, empty or absent = ROUND NOT COMPLETE with its name (bin/roundcheck126-test.py: a full round passes,
-    13 faults are named). Its early exits (no commit, tree, copy) now send an alert; before, only the build did.
-    bigalert did not wake for any round126 line, an update check's NO-GO or a cut verdict; it does now.
-    cut-auto refuses a named commit (cut-verdict.sh behind it expects the vanished hosts). dblcmp.py ends with "COMPARED n of 70".
-  - Changed too, their new lines not all played: whole2 (alert after 20 silent answers from spark, tested; its end now names how many of the 2293 weren't
-    played, from the next start on), updfolder (3 of 3 systems or NOT MEASURED; both old runs count 3), macinst (alert when ymini2 isn't reached).
+- **The 22:54 alert "roundf eaacedfc: spark build FAILED" was false.** It was the spark release build of eaacedfc81 itself: built at 22:48:01 (program sha256
+  3c2d4adb679a); my follower copied only the last 25 lines of the build log and looked for the BUILT line there. Every spark result for eaacedfc in the
+  0.4.126 verdict comes from that program; no line of the verdict rests on the alert.
+- **Standing checks that proved nothing (gone through 12-31 and 01-01).** Each repair was seen catching a planted fault; tests in /root/qa-scratch/blind/t-*.sh.
+  - Stopped: qa-tabwatch (last real number 12-07; tabret.py by hand per release), qa-index-daily (last row 12-08, no full suite since),
+    qa-cut-0450/-1650 (could only say NO VERDICT: the script behind expects vibex9 and qa-bisect; verdicts are given by hand), qa-chainwatch (followed two
+    ticket chains that had ended).
+  - Repaired 12-31: round126 (ends with roundcheck126.py: short, empty or absent = ROUND NOT COMPLETE; early exits send an alert), bigalert (wakes for
+    NOT MEASURED, NOT COMPLETE, NO-GO, verdicts), cut-auto (refuses a named commit), dblcmp.py ("COMPARED n of 70").
+  - Repaired 01-01: roundf3 (asks spark for the BUILT line in the whole log and for the program; no answer = NOT MEASURED), dragfollow (20 silent answers, or
+    its limit before the end = an alert), macinst and updfrom (waited for ever, silently, for a release that isn't published; now an alert after 3 h),
+    play126u (a recording that isn't there ended like a played one; now it stops with NOT MEASURED).
+  - Tested 01-01, already right: the end lines of whole2 (missing or double results), updfolder (one system missing or not updated), macinst (checksum,
+    Gatekeeper, opening, commit, saved document).
 - **Loop region:** live's 3906.4 mm2 is the outline of both round ends joined; ours left the overlap as a region of its own. That is
   SKETCH-SLOT-ENDS-OVERLAP, cured on main by b3a310b35c; to be seen there with the loop, U and saved-slot checks (slotgap/play.sh, chk.py).
 - **70 takes whose double-click the player skipped** (dblskip/takes; it plays them since 9e568b7aba): unit `qa-dbllane` replays them on 0.4.124 and main
