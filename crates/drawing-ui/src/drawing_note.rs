@@ -219,7 +219,7 @@ impl DrawingEditor {
         // 45 × 30 popup buttons: the icon and a 8 × 4 caret.
         let popup = |id: &'static str, icon: &'static str, tip: &'static str, enabled: bool, cx: &App| {
             crate::ui_script::mark(div().id(id).debug_selector(move || id.to_string()), move || format!("button:{tip}"))
-                .w(noshape_ui::text_width(45.))
+                .w(noshape_ui::text_width(noshape_ui::padded_side(45., 42.)))
                 .h(noshape_ui::md(30.))
                 .p(noshape_ui::spaced(1.))
                 .flex()
@@ -269,12 +269,13 @@ impl DrawingEditor {
         let font_names: Vec<String> = fonts.iter().flatten().map(|e| e.0.clone()).collect();
         let font_value = font_label.clone();
         let field = |w: f32| div().w(px(w)).h(noshape_ui::md(24.)).bg(crate::drawing_view::panel_ground()).border_1().border_color(noshape_ui::role::border_frame()).rounded(px(noshape_ui::t().radius.small)).map(noshape_ui::input_box);
-        // The height is shown whole; the font gives the room.
-        let more = if noshape_ui::floating() { 5. } else { 0. };
+        // The height is shown whole, as wide as the flag's size; the font takes the rest.
+        let height_wide = noshape_ui::padded_side(75., 105.);
         // (Found by its value, as live's select: live2 drw-note-panel-dropdowns.)
-        let font_box = crate::ui_script::mark(field(238. - more), { let v = font_label.clone(); move || format!("dropdown:{v}") })
+        let font_box = crate::ui_script::mark(field(238.).when(noshape_ui::floating(), |d| d.w_full()), { let v = font_label.clone(); move || format!("dropdown:{v}") })
             .id("note-font")
-            .pl(noshape_ui::spaced(6.))
+            .debug_selector(|| "note-font".into())
+            .pl(noshape_ui::field_side(6.))
             .pr(noshape_ui::spaced(6.))
             .flex()
             .items_center()
@@ -286,10 +287,9 @@ impl DrawingEditor {
             .child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark()));
         let row1 = h_flex()
             .h(noshape_ui::md(30.))
-            .ml(noshape_ui::spaced(-1.))
-            .gap(noshape_ui::between(1.))
-            .child(with_menu(font_box, "note-font", true, true, fonts))
-            .child(field(75. + more).flex().items_center().pr(noshape_ui::spaced(6.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).xsmall().px(noshape_ui::typed_side(4.)).pr(noshape_ui::typed_end(4.)))).child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark())));
+            .map(|row| if noshape_ui::floating() { row.gap(px(noshape_ui::t().space.sm)) } else { row.ml(noshape_ui::spaced(-1.)).gap(noshape_ui::between(1.)) })
+            .child(div().when(noshape_ui::floating(), |d| d.flex_1()).child(with_menu(font_box, "note-font", true, true, fonts)))
+            .child(field(height_wide).debug_selector(|| "note-height".into()).flex_none().flex().items_center().pr(noshape_ui::spaced(6.)).child(div().flex_1().child(Input::new(&height).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::ink(noshape_ui::role::text_label())).xsmall().px(noshape_ui::typed_side(4.)).pr(noshape_ui::typed_end(4.)))).child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark())));
 
         // Row 2: B I U S, Color, Line spacing, Horizontal alignment, List,
         // Vertical alignment, Note order.
@@ -298,7 +298,15 @@ impl DrawingEditor {
             Some(c) => crate::drawing_color::rgb_hex(c),
             None => 0,
         };
-        let color = crate::ui_script::mark(div().id("note-color").size(noshape_ui::item_height(23.)).mx(noshape_ui::spaced(1.)).bg(gpui_kit::rgb(swatch)).map(|d| noshape_ui::swatch_button(d, swatch)).cursor_pointer().tooltip(crate::ui::tooltip("Color")), || "button:Color".into());
+        let color = div().id("note-color");
+        let color = if noshape_ui::floating() {
+            // A button as its neighbours: the colour is as large as their icons.
+            let shown = noshape_ui::page_swatch(div().size(px(noshape_ui::t().size.md.icon)), swatch);
+            color.size(noshape_ui::md(30.)).flex().items_center().justify_center().map(|d| noshape_ui::page_toggle(d, false)).hover(|d| d.bg(noshape_ui::role::row_hover())).child(shown)
+        } else {
+            color.size(noshape_ui::item_height(23.)).mx(noshape_ui::spaced(1.)).bg(gpui_kit::rgb(swatch))
+        };
+        let color = crate::ui_script::mark(color.cursor_pointer().tooltip(crate::ui::tooltip("Color")), || "button:Color".into());
         let mut spacing: Vec<Entry> = SPACINGS.iter().map(|&v| entry(&format!("{v:.1}"), None, (st.line_spacing - v).abs() < 1e-9, std::rc::Rc::new(move |s: &mut NoteStyle| s.line_spacing = v))).collect();
         spacing.push(None);
         spacing.push(entry(if st.space_before { "Remove space before paragraph" } else { "Add space before paragraph" }, None, false, std::rc::Rc::new(|s: &mut NoteStyle| s.space_before = !s.space_before)));
@@ -388,7 +396,7 @@ impl DrawingEditor {
         let symbol_btn = crate::ui_script::mark(div(), || "button:Insert symbol".into())
             .id("note-symbol")
             .debug_selector(|| "note-symbol".into())
-            .w(noshape_ui::text_width(45.))
+            .w(noshape_ui::text_width(noshape_ui::padded_side(45., 42.)))
             .h(noshape_ui::md(30.))
             .p(noshape_ui::spaced(1.))
             .flex()
@@ -541,7 +549,7 @@ impl DrawingEditor {
                 .debug_selector(move || id.to_string())
                 .w(px(w))
                 .h(noshape_ui::md(26.))
-                .pl(noshape_ui::spaced(6.))
+                .pl(noshape_ui::field_side(6.))
                 .pr(noshape_ui::spaced(4.))
                 .flex()
                 .items_center()
