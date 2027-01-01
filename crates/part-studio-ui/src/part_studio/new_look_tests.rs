@@ -162,6 +162,30 @@ fn a_sketch_line_reads_on_a_light_part_a_dark_part_and_beside_them(cx: &mut Test
 }
 
 #[gpui::test]
+fn a_datum_reads_on_a_light_part_and_on_a_dark_one(cx: &mut TestAppContext) {
+    if !in_theme("a_datum_reads_on_a_light_part_and_on_a_dark_one") {
+        return;
+    }
+    let Some(_gpu) = gpu_pointer() else { return };
+    let m = a_line_across_an_edge(cx, "new-look-datum-ink");
+    cx.update_window(m.window, |_, _, cx| {
+        m.view.update(cx, |v, cx| {
+            let kind = noshape_model::annotations::AnnotationKind::Datum { letter: "A".into() };
+            let face = Reference::FeaturePlane(FeatureId(1));
+            let a = noshape_model::annotations::Annotation { id: 1, kind, face, at: [0.02, 0.02, 0.], normal: [0., 0., 1.], up: [0., 1., 0.], offset: None };
+            v.edit_config("Datum", cx, |ps| ps.annotations.push(a));
+        })
+    })
+    .unwrap();
+    for (colour, part) in [(LIGHT_PART, Color::rgb(0xd0d0d0)), (DARK_PART, Color::rgb(0x303030))] {
+        paint(cx, &m, colour);
+        let drawn: Vec<Color> = cx.update(|cx| m.view.read(cx).annotation_fills(cx)).iter().map(|f| Color::rgb(f.color[..3].iter().fold(0, |c, v| c << 8 | (v * 255.).round() as u32))).collect();
+        assert_eq!(drawn.len(), 1);
+        assert!(drawn[0].contrast(part) >= 4.5, "{:?} on {part:?}", drawn[0]);
+    }
+}
+
+#[gpui::test]
 fn a_value_keeps_its_ink_while_the_view_turns(cx: &mut TestAppContext) {
     if !in_theme("a_value_keeps_its_ink_while_the_view_turns") {
         return;
