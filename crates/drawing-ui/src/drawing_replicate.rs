@@ -219,11 +219,13 @@ impl DrawingEditor {
         });
         let field = div()
             .id("rr-field")
+            .debug_selector(|| "rr-field".into())
             // Live drawing-replicate-region-dialog: the field's tooltip.
             .when(!profile, |d| d.tooltip(crate::ui::tooltip("No closed profile selected")))
             .mx(noshape_ui::spaced(3.))
             .mb(noshape_ui::spaced(3.))
-            .px(noshape_ui::spaced(6.))
+            .pl(noshape_ui::field_side(6.))
+            .pr(noshape_ui::spaced(6.))
             .rounded(px(noshape_ui::t().radius.small))
             .border_1()
             .border_color(noshape_ui::role::drawing_picks_line())
@@ -242,7 +244,7 @@ impl DrawingEditor {
                         }))),
                     )
                 } else {
-                    e.h(noshape_ui::md(25.)).flex().items_center().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_heading()).child(prompt)
+                    e.h(noshape_ui::md(25.)).flex().items_center().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::text_heading()).child(div().debug_selector(|| "rr-field-words".into()).child(prompt))
                 }
             });
         Some(
