@@ -14536,6 +14536,18 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   Where it is (two stacks at 3.3 mm, seconds apart, the same): split_faces (regen/features/split.rs:742) > imprint_kept, imprint (kernel boolean.rs:857, 843) > op_split (cpp/boolean.cpp:14098) > split_by_edges_on_faces (13752) > Extrema_ExtCC::Perform > Extrema_GGenExtCC > math_GlobOptMin::computeGlobalExtremum.
   Split 3 takes the sketch's six lines, Direction, the sketch's plane. perf shows sincos, sinh and cosh, so one curve is probably a hyperbola (the cone cut by a plane of the hexagon); not proven. Wanted: an answer in normal time, live's result or its error. What live does at 3.1 mm isn't checked.
   Replay: /root/qa-scratch/rel127/screws/onesym.py (the lead's machine; `<name> 127 <dimension number>=<value>`, stops itself after about a minute).
-- [ ] P3 **STL-EXPORT-SLOW-PART-NO-GAIN (qa 01-01, for look)** a part that stays open at a few edges now takes seconds to export, for the same file as before: infento-1dc32b, Part 17, STL at Coarse, Medium or Fine:
+- [ ] P1 **IMPELLER-LOFT-1-DIFFERS-X86-ARM (core)** (side: ours; 0.4.126 and 0.4.127 alike on ARM; qa 01-01) the same file with the same program version ends differently on an Intel/AMD PC and on an ARM machine: 19 features in Error
+  on x86, 8 on ARM (each the same in two runs). Most users have an Intel or AMD processor, so they see the worse result. c2-impeller-loft (public) with every size a little changed, saved by 0.4.126 on ARM:
+  /root/keep/qa/impeller-loft-1-mild.noshape (the lead's machine); three other changes of the same document give the same on both.
+  Features 1-25 have the same status. Differing (number, x86 | ARM): 26 Extrude 3 Info "no geometry change" | Ok; 27 Delete face 1 Error "Could not delete selected faces." | Ok; 30 Fillet 1 Error | Ok;
+  32 Extrude 1 Ok | Info; 36-38 Fillet 3, Stevenrohr einnschub, zum Halter Error | Ok; 39 Sketch Stroemungskanal Warning | Ok; 40 Extrude impellerraum Error "non-manifold body" | Ok; 41 Extrude 6, 42 Move face 1,
+  43 Boolean 3 Error | Ok; 53 Sketch Bohrung Ansaugflansch Error | Warning; 54 Remove Bohrung Ansaugflansch Error | Ok. At the end: x86 two parts, 54,308.68 mm3 and 79,027 mm3 (19 faces); ARM one part, 59 faces, 114,964.66 mm3.
+  **Where it starts: feature 24, Boolean Flansch+Gehäuse (a union), Ok on both.** It gets the same two solids (6 faces, 16 edges, 12 vertices and 8 faces, 18 edges, 12 vertices) and gives on ARM 18 faces, 47 edges, 32 vertices,
+  65,301.41 mm3, closed (0 open edges as STL at Fine); on x86 14 faces, 38 edges, 27 vertices, 64,512.20 mm3, NOT closed (152 open edges, mesh volume 63,302.59): four faces lost, and it still says Ok.
+  The two solids already differ a little: feature 20, Shell Gehäuse 49,408.53 (x86) and 49,408.39 mm3 (ARM); 21, Extrude Flansch 5,328.43 and 5,326.50 mm3. Features 1-19 have the same bodies on both.
+  Extrude 3 then adds nothing to x86's open solid and leaves a second part of 3 faces, 2 edges, no vertices; on ARM it joins (22 faces, 51 edges, 116,138.86 mm3).
+  Live: not measured for the changed document; the unedited one (2026-12-11) has no error in live.
+  Replay: /root/qa-scratch/cure/imp3.py <program> (every status) and imp4.py <program> (the bodies after each of the first 26 features; imp4-x86.txt and imp4-spark.txt).
+- [ ] P1 **STL-EXPORT-SLOW-PART-NO-GAIN (qa 01-01, for look)** a part that stays open at a few edges now takes seconds to export, for the same file as before: infento-1dc32b, Part 17, STL at Coarse, Medium or Fine:
   0.1-0.2 s in 0.4.126, 3.0-3.2 s in 0.4.127 (spark, release builds); on a loaded machine 0.3-0.6 s and 13-23 s, in both turns. Part 16 beside it is unchanged (under 0.13 s). Probably the new work that
   closes a part's mesh runs here and finds nothing it can close (the body itself is faulty: INFENTO-EXTRUDE-51-SLIT-ARC); not profiled.
