@@ -319,6 +319,7 @@ fn the_mate_toolbars_buttons_are_never_squeezed(cx: &mut TestAppContext) {
     .unwrap();
     draw(cx, window);
     let bounds = |cx: &mut TestAppContext, s: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(s).unwrap_or_else(|| panic!("{s} not drawn"));
+    noshape_ui_test_support::assert_keeps_the_pointer(&mut gpui_kit::VisualTestContext::from_window(window, cx), "mate-hud");
     let bar = bounds(cx, "mate-hud");
     for s in ["mate-hud-flip", "mate-hud-reorient", "mate-hud-solve", "mate-hud-ok", "mate-hud-cancel"] {
         let b = bounds(cx, s);
@@ -10496,4 +10497,31 @@ fn the_s_toolbar_stays_whole_in_the_corner(cx: &mut TestAppContext) {
     });
     draw(cx, window);
     noshape_ui_test_support::assert_stands_inside(&mut gpui_kit::VisualTestContext::from_window(window, cx), "asm-mini-toolbar", room);
+}
+
+/// A dialog dragged away gives the view its old place back.
+#[gpui::test]
+fn a_dragged_dialog_leaves_its_old_place_to_the_view(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_dragged_dialog_leaves_its_old_place_to_the_view", crate::theme::set_dark) {
+        return;
+    }
+    let path = two_parts_document(cx, "dragged-dialog", |_| {});
+    let (window, view) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.open_named_views(w, cx))).unwrap();
+    draw(cx, window);
+    let place = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("asm-left-dialogs").expect("the dialog's place").center();
+    let reaches_the_view = |cx: &mut TestAppContext| {
+        let width = cx.update(|cx| view.read(cx).viewport.read(cx).page_size().x as f32);
+        let reached = cx.update_window(window, |_, w, _| w.reached_at(place)).unwrap();
+        reached.iter().any(|b| f32::from(b.size.width) > width * 0.9)
+    };
+    assert!(!reaches_the_view(cx), "the open dialog keeps the pointer");
+    view.update(cx, |v, cx| {
+        v.ui.panels.place_first("asm-named-views", gpui_kit::point(px(420.), px(260.)));
+        cx.notify();
+    });
+    draw(cx, window);
+    draw(cx, window);
+    assert!(reaches_the_view(cx), "the dialog's old place at {place:?} belongs to the view");
 }
