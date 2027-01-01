@@ -6,7 +6,7 @@
 //! features: they appear only in Model definitions. Right-click on one:
 //! Show all | Select | Zoom to fit | Delete annotation.
 
-use super::PartStudioView;
+use super::{PartStudioView, value_ink};
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::{Sizable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -296,6 +296,21 @@ impl PartStudioView {
             out.push((contours, self.ui.annotation_selected == Some(a.id)));
         }
         out
+    }
+
+    /// The inspection datums as drawn: in the ink that reads on the part under each, the selected one in the
+    /// selection colour.
+    pub(super) fn annotation_fills(&self, cx: &App) -> Vec<noshape_render::overlay::WorldFill> {
+        let own = if noshape_scene::view_look::new_look() { crate::theme::view().dimension.callout } else { noshape_theme::Color::rgb(0) };
+        let fill = |(n, (contours, selected)): (usize, (Vec<Vec<DVec3>>, bool))| {
+            let c = match value_ink::middle(&contours) {
+                _ if selected => Rgba::from(Hsla::from(noshape_ui::role::accent_fill())),
+                Some(at) => crate::theme::rgba(self.text_ink(value_ink::Value::Datum(n), at, own, cx)),
+                None => crate::theme::rgba(own),
+            };
+            noshape_render::overlay::WorldFill { contours: std::sync::Arc::new(contours), color: [c.r, c.g, c.b, 1.0] }
+        };
+        self.annotation_contours(cx).into_iter().enumerate().map(fill).collect()
     }
 
     /// The middle of datum `letter`'s box on screen (viewport pixels): a scenario's `{"annotation": "A"}`.

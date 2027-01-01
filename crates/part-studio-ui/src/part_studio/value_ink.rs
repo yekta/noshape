@@ -31,6 +31,8 @@ pub(super) enum Value {
     Slot,
     /// The sketch's name.
     Name,
+    /// An inspection datum's letter and box.
+    Datum(usize),
 }
 
 /// The inks chosen, for one view of the parts.

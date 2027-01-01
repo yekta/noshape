@@ -9006,14 +9006,7 @@ impl PartStudioView {
         // hidden by parts in front, live selection/02); in-plane text the
         // parts don't hide goes here.
         let mut fills = Vec::new();
-        // Inspection datums: black, the selected one in the selection
-        // color.
-        let sel = Rgba::from(Hsla::from(noshape_ui::role::accent_fill()));
-        let ink = if noshape_scene::view_look::new_look() { crate::theme::rgba(crate::theme::view().dimension.callout) } else { Rgba::default() };
-        for (contours, selected) in self.annotation_contours(cx) {
-            let color = if selected { [sel.r, sel.g, sel.b, 1.0] } else { [ink.r, ink.g, ink.b, 1.0] };
-            fills.push(noshape_render::overlay::WorldFill { contours: std::sync::Arc::new(contours), color });
-        }
+        fills.extend(self.annotation_fills(cx));
         // Shown dimensions' labels, in their sketch plane.
         fills.extend(self.shown_dims_fills(cx));
         // An open sketch's dimension labels in an oblique view.
