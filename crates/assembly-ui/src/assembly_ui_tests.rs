@@ -3300,6 +3300,54 @@ fn in_the_new_look_the_small_pick_dialogs_name_their_box(cx: &mut TestAppContext
     check(cx, "psic", "picks");
 }
 
+/// A message at the top stands in the middle of the window, as live's; in New it leaves the open dialog's ✓ and ✕ free.
+#[gpui::test]
+fn a_message_covers_no_open_dialog(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_message_covers_no_open_dialog", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let path = pattern_document(cx, "message-beside-dialog");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Revolute, w, cx);
+            let (a, b) = (face_connector(v, "Part 2 <1>", false, cx), face_connector(v, "Part 1 <1>", true, cx));
+            v.deliver_connector(a, w, cx);
+            v.deliver_connector(b, w, cx);
+            v.accept_mate(w, cx);
+        });
+    })
+    .unwrap();
+    cx.executor().advance_clock(std::time::Duration::from_millis(100));
+    cx.run_until_parked();
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let mate = v.assembly(cx).unwrap().mates.iter().find(|m| m.name == "Revolute 1").expect("Revolute 1").id;
+            v.open_np_driver(mate, cx);
+            v.toggle_np_driver(mate, 0, cx);
+        })
+    });
+    let mut at = |width: f32| {
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_resize(gpui_kit::size(px(width), px(800.)));
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        (vcx.debug_bounds("message-bubble").expect("the message"), vcx.debug_bounds("npd").expect("the dialog"))
+    };
+    // This window holds the view alone: the app's rail left of it is part of the whole window's width.
+    let rail = crate::ui::rail_w();
+    let centred = |message: gpui_kit::Bounds<gpui_kit::Pixels>, width: f32| (rail + f32::from(message.center().x) - (rail + width) / 2.).abs() <= 1.;
+    let (wide, dialog) = at(1900.);
+    assert!(centred(wide, 1900.) && wide.left() > dialog.right(), "{wide:?} beside {dialog:?}");
+    let (narrow, dialog) = at(1200.);
+    assert_eq!(narrow.size, wide.size, "it stays on one line");
+    if noshape_ui::floating() {
+        assert!(narrow.left() >= dialog.right(), "{narrow:?} over {dialog:?}");
+        assert!(narrow.right() <= px(1200.), "{narrow:?} leaves the window");
+    } else {
+        assert!(centred(narrow, 1200.), "{narrow:?}");
+    }
+}
+
 /// qa P1 (ASM-LIMIT-TYPED-NO-PREVIEW), live mate limits r1-r4 (11-18): in an edited Revolute a typed limit turns the
 /// preview into its range at once (min 30 / max 35 → 30°, then min 0 / max 5 → 5°), before Solve or ✓ (ours held the
 /// edited mate's angle where it was).
