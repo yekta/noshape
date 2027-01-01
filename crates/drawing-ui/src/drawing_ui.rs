@@ -127,7 +127,7 @@ impl DrawingEditor {
                 .text_size(noshape_ui::text_step(12.25))
                 .text_color(noshape_ui::role::text_primary())
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+                .map(|d| Self::over_sheet(d, cx))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
                     h_flex()
@@ -196,7 +196,7 @@ impl DrawingEditor {
                 .text_color(noshape_ui::role::text_primary())
                 .capture_any_mouse_down(cx.listener(|this, _: &MouseDownEvent, window, cx| this.note_color_press_outside(window, cx)))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_mouse_move(cx.listener(Self::pointer_off_sheet))
+                .map(|d| Self::over_sheet(d, cx))
                 .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .child(
                     noshape_ui::drawing_header()
