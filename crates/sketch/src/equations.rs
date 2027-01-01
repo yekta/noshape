@@ -1398,9 +1398,6 @@ pub(crate) struct SlotJoints {
     round: Vec<(EntityId, EntityId, Vec<EntityId>)>,
 }
 
-/// An offset of a slot: its constraint, its curve and the curve it runs along.
-type SlotOffset = (ConstraintId, EntityId, EntityId);
-
 impl SlotJoints {
     fn held(&self, side: EntityId, end: EntityId) -> bool {
         self.held.contains(&(side, end))
@@ -1436,16 +1433,9 @@ impl SlotJoints {
     pub fn of(sk: &Sketch, lk: &impl Lookup, excluded: &HashSet<ConstraintId>) -> SlotJoints {
         let mut out = SlotJoints::default();
         let live = || sk.constraints().filter(|c| c.driving && !excluded.contains(&c.id));
-        let mut slots: Vec<(EntityId, Vec<SlotOffset>)> = Vec::new();
-        for c in live() {
-            let ConstraintKind::Offset { reference, curve, master, .. } = c.kind else { continue };
-            match slots.iter_mut().find(|s| s.0 == reference) {
-                Some(s) => s.1.push((c.id, curve, master)),
-                None => slots.push((reference, vec![(c.id, curve, master)])),
-            }
-        }
+        let mut slots = sk.slot_offsets(live());
         // (A slot round one curve: its two sides and the other cap.)
-        slots.retain(|s| s.1.len() > 3);
+        slots.retain(|s| s.offsets.len() > 3);
         if slots.is_empty() {
             return out;
         }
@@ -1459,8 +1449,8 @@ impl SlotJoints {
         }).collect();
         let touch = |a: EntityId, b: EntityId| tangent.contains(&(a.min(b), a.max(b)));
         let still = |e: EntityId| fixed.contains(&e) || sk.entity(e).is_some_and(|e| e.external);
-        for (reference, offsets) in slots {
-            let round: Vec<EntityId> = offsets.iter().filter(|o| sk.kind(o.2) == Some(EntityKind::Point)).map(|o| o.1).chain([reference]).collect();
+        for crate::slot_drag::SlotOffsets { cap, offsets, .. } in slots {
+            let round: Vec<EntityId> = offsets.iter().filter(|o| sk.kind(o.2) == Some(EntityKind::Point)).map(|o| o.1).chain([cap]).collect();
             let sides: Vec<_> = offsets.iter().filter(|o| matches!(sk.kind(o.1), Some(EntityKind::Line | EntityKind::Arc)) && sk.kind(o.2) != Some(EntityKind::Point)).collect();
             for &&(cid, side, master) in &sides {
                 let Some((a, b)) = sk.endpoints(side) else { continue };
