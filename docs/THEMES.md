@@ -1066,8 +1066,8 @@ The toolbar's buttons.
 | `tool.room` | From a toolbar's edge to its buttons. | `6` |  |
 | `tool.bar-radius` | Corners of a toolbar. | `tool.radius + tool.room` |  |
 | `tool.on` | Fill of a running tool. | `state.pressed` |  |
-| `tool.on-hover` | While switched on or shown, while the pointer is on it. | `state.hover` |  |
-| `tool.sketch-on-hover` | The same for a sketch tool with an arrow. | `state.hover` |  |
+| `tool.on-hover` | While switched on or shown, while the pointer is on it. | `black / 13%` | `white / 16%` |
+| `tool.sketch-on-hover` | The same for a sketch tool with an arrow. | `tool.on-hover` |  |
 | `tool.arrow` | Of a split tool's arrow while the pointer is on either half. | `state.pressed` |  |
 | `tool.pressed` | A running tool's button looks pushed in, or is only filled. One of `"sunken"`, `"flat"`. | `flat` |  |
 | `tool.page-radius` | Corners of an icon button outside the toolbar. | `radius.control` |  |
