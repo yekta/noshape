@@ -1184,6 +1184,34 @@ fn the_list_of_material_libraries_lies_over_the_panel(cx: &mut TestAppContext) {
     assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "a second click closes it");
 }
 
+/// The lit row of a list that scrolls leaves the same room on both sides: its bar lies over the rows.
+#[gpui::test]
+fn a_long_dropdowns_lit_row_is_as_far_from_both_sides(cx: &mut TestAppContext) {
+    if !in_theme("a_long_dropdowns_lit_row_is_as_far_from_both_sides") {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    let window = cx.add_window(|_, cx| {
+        TwoLists(vec![cx.new(|_| {
+            let mut s = crate::os_select::OsSelect::new("long");
+            s.set_items((1..=12).map(|n| (format!("{n}").into(), format!("Plane {n}").into())).collect(), "1");
+            s
+        })])
+    });
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    cx.run_until_parked();
+    let field = cx.debug_bounds("os-select:long").unwrap();
+    cx.simulate_click(field.center(), Modifiers::none());
+    cx.run_until_parked();
+    cx.update(|w, _| w.refresh());
+    cx.run_until_parked();
+    let list = cx.debug_bounds("os-select-list").unwrap();
+    let t = noshape_ui::t();
+    let lit: Vec<_> = cx.filled_shapes().into_iter().map(|(b, _)| b).filter(|b| list.contains(&b.center()) && b.size.height <= px(t.menu.row) && b.size.width > list.size.width / 2.).collect();
+    assert_eq!(lit.len(), 1, "one lit row in {list:?}: {lit:?}");
+    assert_eq!(lit[0].left() - list.left(), list.right() - lit[0].right(), "{:?} in {list:?}", lit[0]);
+}
+
 /// Section view's planes: the grip is a dialog's bar, and the list stands under its field with a menu's rows.
 #[gpui::test]
 fn section_views_plane_list_is_a_menu(cx: &mut TestAppContext) {

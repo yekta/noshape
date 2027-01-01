@@ -579,7 +579,7 @@ impl DrawingEditor {
                 .track_scroll(&d.scroll)
                 .px(px(if d.rows.is_empty() { noshape_ui::padded_side(6., 11.) } else { f32::from(noshape_ui::spaced(6.)) }))
                 .py(noshape_ui::spaced(4.))
-                .when(overflow, |e| e.pr(px(gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH)))
+                .when(overflow && !noshape_ui::floating(), |e| e.pr(px(gpui_kit::component::menu::NATIVE_SCROLLBAR_WIDTH)))
                 .when(d.rows.is_empty(), |e| e.bg(noshape_ui::chosen(noshape_ui::role::surface_next())))
                 .when(d.rows.is_empty() && noshape_ui::floating(), |e| e.min_h(noshape_ui::md(0.)).justify_center())
                 // The targets' own fields are filled, so the box around them isn't.
