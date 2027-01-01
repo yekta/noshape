@@ -5243,6 +5243,54 @@ fn an_evaluation_makes_the_sources_options_once() {
     assert_eq!(made.load(std::sync::atomic::Ordering::Relaxed), 1);
 }
 
+/// A part inserted from another document has what its Part Studio uses there: its Variable Studio's values and the
+/// source of its Derived part (custom features the same way), the options for them made once for the document.
+#[test]
+fn a_part_of_another_document_finds_its_sources_there() {
+    let units = UnitPrefs::default();
+    let mut tall = block_studio();
+    tall.features[1].params.set("depth", ParamValue::Expr(ExprValue::new("#h")));
+    let mut o = doc_with(vec![tall, block_studio()]);
+    let h = crate::variables::VariableDef {
+        name: "h".into(),
+        expr: ExprValue::new("25 mm"),
+        kind: None,
+        description: String::new(),
+        description_expr: false,
+        import: None,
+        other_values: Default::default(),
+    };
+    o.doc.add_tab("Variable Studio 1", TabContent::VariableStudio(crate::variables::VariableStudio { variables: vec![h], ..Default::default() }));
+    let mut tabs = vec![o.studios[0]];
+    for name in ["Derived 1", "Derived 2"] {
+        let mut ps = PartStudio::new();
+        let mut d = ps.new_feature("importDerived", &units).unwrap();
+        d.params.set("partStudio", ParamValue::Text(o.studios[1].to_string()));
+        ps.features.push(d);
+        tabs.push(o.doc.add_tab(name, TabContent::PartStudio(ps)));
+    }
+    let doc = std::sync::Arc::new(o.doc);
+    let made = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let counter = made.clone();
+    let mut ev = AssemblyEvaluator::new();
+    ev.set_external(std::sync::Arc::new(TestExternal { docs: tabs.iter().map(|t| (t.to_string(), doc.clone(), *t)).collect() }));
+    ev.set_studio_options(std::sync::Arc::new(move |d: &Document| {
+        counter.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        RegenOptions { derived: Some(std::sync::Arc::new(DocSources(d.clone()))), ..Default::default() }
+    }));
+    let heights: Vec<f64> = tabs
+        .iter()
+        .map(|t| {
+            let (_, r) = ev.external_studio(&t.to_string(), &ConfigValues::default()).expect("resolved");
+            assert_eq!(r.context.bodies.len(), 1, "{:?}", r.display.features.iter().map(|x| (&x.status, &x.message)).collect::<Vec<_>>());
+            let size = r.context.bodies[0].shape.bounding_box(false).expect("a block").size();
+            size.z
+        })
+        .collect();
+    assert!(heights.iter().zip([0.025, 0.01, 0.01]).all(|(a, b)| (a - b).abs() < 1e-6), "{heights:?}");
+    assert_eq!(made.load(std::sync::atomic::Ordering::Relaxed), 1);
+}
+
 /// A new mate's Offset rotation defaults to "Rotate about X" (qa5 MT6: Fastened; live behaviours 1256, 19950:
 /// Revolute too).
 #[test]

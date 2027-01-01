@@ -1475,6 +1475,8 @@ pub struct AssemblyEvaluator {
     /// Regeneration options for Part Studios with Derived or custom
     /// features (their sources: the app's / agent API's providers).
     studio_options: Option<StudioOptions>,
+    /// Its options for the other document last read.
+    external_opts: Option<(Arc<Document>, RegenOptions)>,
     /// Part Studio regenerations kept across sessions ([`RegenOptions::store`]; the app's).
     result_store: Option<Arc<dyn crate::regen::ResultStore>>,
     /// Part Studios (and configurations) already checked against the
@@ -1989,6 +1991,11 @@ fn studio_uses(doc: &Document, asm: &Assembly, out: &mut Vec<(TabId, ConfigValue
             _ => {}
         }
     }
+}
+
+/// Whether a Part Studio needs other tabs to regenerate (derived parts, custom features).
+fn needs_sources(ps: &crate::partstudio::PartStudio) -> bool {
+    ps.features.iter().any(|f| crate::features::importing::source_studio(f).is_some() || crate::custom::is_custom(&f.type_id))
 }
 
 fn effective_config(doc: &Document, studio: TabId, cfg: &ConfigValues) -> ConfigValues {
@@ -2708,7 +2715,7 @@ impl AssemblyEvaluator {
         // Derived parts and custom features need their sources (qa5 DER8:
         // a Part Studio of derived parts listed nothing in Insert); the
         // sources' versions are part of the cache key.
-        let needs_sources = ps.features.iter().any(|f| crate::features::importing::source_studio(f).is_some() || crate::custom::is_custom(&f.type_id));
+        let needs_sources = needs_sources(ps);
         let mut opts = match self.studio_options.as_ref().filter(|_| needs_sources) {
             Some(_) if self.evaluating && self.sources_opts.is_some() => self.sources_opts.clone().unwrap_or_default(),
             Some(make) => {
@@ -2814,6 +2821,7 @@ impl AssemblyEvaluator {
     /// sources (without it they regenerate without them).
     pub fn set_studio_options(&mut self, make: StudioOptions) {
         self.studio_options = Some(make);
+        self.external_opts = None;
         self.studios.clear();
     }
 
@@ -2827,6 +2835,18 @@ impl AssemblyEvaluator {
         self.external = Some(provider);
     }
 
+    /// [`Self::studio_options_for`] the document external Part Studios come from, kept for its next one.
+    fn external_options(&mut self, doc: &Arc<Document>) -> RegenOptions {
+        if let Some((of, opts)) = &self.external_opts
+            && Arc::ptr_eq(of, doc)
+        {
+            return opts.clone();
+        }
+        let opts = self.studio_options_for(doc).unwrap_or_default();
+        self.external_opts = Some((doc.clone(), opts.clone()));
+        opts
+    }
+
     /// Regenerate a Part Studio of another document (cached per key and configuration).
     pub fn external_studio(&mut self, key: &str, config: &ConfigValues) -> Option<ExternalStudio> {
         let ck = (key.to_string(), serde_json::to_string(config).unwrap_or_default());
@@ -2837,7 +2857,10 @@ impl AssemblyEvaluator {
         let r = provider.studio(key).and_then(|(doc, tab)| {
             let TabContent::PartStudio(ps) = &doc.tab(tab)?.content else { return None };
             let cfg = effective_config(&doc, tab, config);
-            let r = Regenerator::new().regenerate(ps, &cfg, &doc.settings.units, &RegenOptions::default());
+            // Its sources and Variable Studios are its own document's.
+            let mut opts = if needs_sources(ps) { self.external_options(&doc) } else { RegenOptions::default() };
+            opts.document_variables = crate::variables::element_variables(&doc, tab);
+            let r = Regenerator::new().regenerate(ps, &cfg, &doc.settings.units, &opts);
             Some((tab, Arc::new(r)))
         });
         self.external_studios.insert(ck, r.clone());
