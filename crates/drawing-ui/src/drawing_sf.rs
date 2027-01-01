@@ -103,7 +103,7 @@ impl DrawingEditor {
         };
         let ed2 = ed.clone();
         let picker = Button::new("dr-sf-type").label(kind.name()).small().map(noshape_ui::outlined).dropdown_caret(true).os_dropdown_menu("dr-sf-type-dd", false, move |m, w, cx| fill_os_menu(m, &types, &ed, w, cx));
-        let name = div().text_size(noshape_ui::text_step(10.5)).text_color(noshape_ui::role::text_secondary()).child("Type");
+        let name = noshape_ui::panel_setting_name(div().text_size(noshape_ui::text_step(10.5)).text_color(noshape_ui::role::text_secondary())).child("Type");
         // Live: no All around for the ISO types.
         let around = (!kind.iso()).then(|| check("dr-sf-around", "All around", all_around, |s, v| s.all_around = v, cx));
         let brackets = check("dr-sf-parens", "( )", parens, |s, v| s.parens = v, cx);
