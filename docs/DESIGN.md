@@ -50,6 +50,14 @@ drawing's sheet) use a scoped light theme. Users can add theme files of their ow
 **Contrast**, checked by a test for every shipped theme: text at least 4.5:1 on its surface, icons and control outlines that
 carry meaning 3:1. Disabled items and an icon's pale secondary tone are exempt: the primary shape alone must say what the icon is. State is never shown by colour alone.
 
+**States look different**, checked by a test for the light and the dark theme (`crates/theme/src/apart.rs`): at rest, hovered,
+selected, open, running, failing, hidden and greyed, each pair a user may have to tell apart, drawn on what it stands on.
+The distance (OKLab times 100) is at least 1.8 between two fills, 2.5 between two lines or two things in the 3D view, and 6
+between two texts. Lines in the 3D view have 3:1 on the background. A hidden edge is the weakest line there is, but has
+1.2:1 on every colour a part can get by itself, or a distance of 12 (grey on the blue part). What is selected may look the
+same under the pointer, what runs or is open must not look like a hovered one that isn't. A new state gets its pair in that
+test.
+
 **3D highlights stay warm** (amber): under-defined sketch lines are blue, so a blue selection would be lost among them.
 
 **Sketch ink follows what lies behind it**, not the theme: dark inks on a light part, light inks on a dark one, also in the

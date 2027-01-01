@@ -98,4 +98,6 @@ pub fn set_current(theme: &'static Theme) {
 }
 
 #[cfg(test)]
+mod apart;
+#[cfg(test)]
 mod tests;
