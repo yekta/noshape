@@ -118,7 +118,7 @@ fn in_the_new_look_a_hidden_list_stays_hidden_over_a_tab_without_one(cx: &mut Te
 /// Live: the split button at the view's left edge; a drawing's moves to the open Sheets panel's edge (live drawing/703).
 #[gpui::test]
 fn in_classic_the_button_on_the_views_edge_hides_and_shows_the_list(cx: &mut TestAppContext) {
-    if noshape_ui::floating() {
+    if !noshape_ui_test_support::in_classic(module_path!(), "in_classic_the_button_on_the_views_edge_hides_and_shows_the_list", crate::theme::set_dark) {
         return;
     }
     let (w, ws, tabs) = a_document_of_views(cx, "list-button-classic");
