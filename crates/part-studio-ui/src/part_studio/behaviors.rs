@@ -2743,7 +2743,7 @@ impl PartStudioView {
     pub(super) fn toggle_default_planes(&mut self, cx: &mut Context<Self>) {
         let planes: Vec<Reference> = self.display.planes.iter().map(|p| p.reference.clone()).collect();
         let any_shown = self.display.planes.iter().any(|p| !p.hidden);
-        self.hide_or_show(&planes, any_shown, true, cx);
+        self.set_visibility(&planes, any_shown, cx);
     }
 
     /// Sketch menus' "Show all sketches": every hidden sketch shown, a step of the open dialog (live
@@ -2756,7 +2756,7 @@ impl PartStudioView {
         all.extend(self.sketches_below_the_edit(true, cx));
         all.sort();
         all.dedup();
-        self.hide_or_show(&all.into_iter().map(Reference::Feature).collect::<Vec<_>>(), false, true, cx);
+        self.set_visibility(&all.into_iter().map(Reference::Feature).collect::<Vec<_>>(), false, cx);
     }
 
     /// The hidden (or shown) sketches below the open dialog's feature: rolled back, they aren't in the display.
@@ -2779,7 +2779,7 @@ impl PartStudioView {
         shown.sort();
         shown.dedup();
         let sketches: Vec<Reference> = shown.into_iter().filter(|f| Some(*f) != keep).map(Reference::Feature).collect();
-        self.hide_or_show(&sketches, true, true, cx);
+        self.set_visibility(&sketches, true, cx);
     }
 
     /// "Paste sketch" on a plane or planar face: paste the copied sketch(es)
@@ -3411,26 +3411,19 @@ impl PartStudioView {
         cx.notify();
     }
 
-    /// Hide or show parts, sketches, planes and default geometry.
+    /// Hide or show parts, sketches, planes and default geometry. With a sketch or feature open it is a step of its
+    /// dialog, stored or cancelled with it (live hm1229-var-insketch and hm1230-hideopen-ex1 for P, hm1230-hideopen-sk1 for
+    /// Hide other sketches, -sk2 for a plane's Hide, hm0101-parteye-other for a part's eye, hm0101-sketch-y for Y).
     pub(super) fn set_visibility(&mut self, targets: &[Reference], hidden: bool, cx: &mut Context<Self>) {
-        self.hide_or_show(targets, hidden, false, cx);
-    }
-
-    /// `with_dialog`: with a sketch or feature open it is the dialog's own, stored or cancelled with it (live
-    /// hm1229-var-insketch and hm1230-hideopen-ex1 for P, hm1230-hideopen-sk1 for Hide other sketches, -sk2 for a
-    /// plane's Hide), as is a later change of the same planes and sketches.
-    pub(super) fn hide_or_show(&mut self, targets: &[Reference], hidden: bool, with_dialog: bool, cx: &mut Context<Self>) {
         // A feature that made parts hides its parts; sketches, planes and
         // connectors hide themselves.
         let t = noshape_ops::studio::visibility_targets(targets, |f| self.display.bodies.iter().filter(|b| b.id.feature == f).map(|b| b.id.clone()).collect(), |r| self.body_of(r));
         if t.is_empty() {
             return;
         }
-        let session = &self.doc.read(cx).session;
-        let undo_top = session.undo_tops().0;
         let was = self.sketch_hidden_here();
         let itself = self.sketch.as_ref().is_some_and(|ed| t.features.contains(&ed.feature));
-        if self.edit.is_some() && !session.read_only() && (with_dialog || (itself && was) || session.drafts_visibility(self.tab, &t)) {
+        if self.edit.is_some() && !self.doc.read(cx).session.read_only() {
             let now = if itself { hidden } else { was };
             let used_was = self.ui.edit_hidden.clone();
             let mut used_now = used_was.clone();
@@ -3457,12 +3450,6 @@ impl PartStudioView {
         self.doc.update(cx, |doc, cx| {
             doc.edit_studio(self.tab, noshape_ops::studio::visibility_description(hidden), cx, |ps| noshape_ops::studio::set_visibility(ps, &t, hidden));
         });
-        if self.sketch.is_some()
-            && self.doc.read(cx).session.undo_tops().0 != undo_top
-            && let Some(e) = &mut self.edit
-        {
-            e.history.doc_step(&e.dialog.read(cx).feature);
-        }
         // Hidden parts leave the selection (live hide-two-parts-selected: none selected after Hide).
         if hidden {
             let kept: Vec<bool> = self.selection.iter().map(|r| self.body_of(r).is_none_or(|b| !t.bodies.contains(&b))).collect();
@@ -3567,6 +3554,19 @@ impl PartStudioView {
 
     /// Context menu "Show all": parts, sketches, planes and default geometry.
     pub(super) fn show_everything(&mut self, cx: &mut Context<Self>) {
+        if self.edit.is_some() {
+            let hidden: Vec<Reference> = self.studio(cx).map_or_else(Vec::new, |s| {
+                let parts = s.part_properties.iter().filter(|(_, p)| p.hidden).map(|(b, _)| Reference::Body(b.clone()));
+                let features = s.features.iter().filter(|f| self.feature_hidden(f, cx)).map(|f| Reference::Feature(f.id));
+                parts.chain(features).chain(s.hidden_defaults.iter().cloned()).collect()
+            });
+            self.opts.show_planes = true;
+            self.opts.show_sketches = true;
+            self.set_visibility(&hidden, false, cx);
+            self.rebuild_scene(cx);
+            cx.notify();
+            return;
+        }
         self.doc.update(cx, |doc, cx| {
             doc.edit_studio(self.tab, noshape_ops::studio::SHOW_ALL_DESCRIPTION, cx, noshape_ops::studio::show_all);
         });

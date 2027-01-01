@@ -11105,7 +11105,7 @@ pub(super) fn default_geometry_menu(menu: crate::os_menu::OsMenu, view: &Entity<
             .item(crate::os_menu::OsMenuItem::new("Size to Part Studio").on_click(move |_, _, cx| vs.update(cx, |this, cx| this.size_plane_to_studio(rs.clone(), cx))));
         m = m.separator();
     }
-    m = m.item(crate::os_menu::OsMenuItem::new(if hidden { "Show" } else { "Hide" }).icon_name(if hidden { "eye" } else { "eye-off" }).on_click(move |_, _, cx| v2.update(cx, |this, cx| this.hide_or_show(std::slice::from_ref(&r2), !hidden, true, cx))));
+    m = m.item(crate::os_menu::OsMenuItem::new(if hidden { "Show" } else { "Hide" }).icon_name(if hidden { "eye" } else { "eye-off" }).on_click(move |_, _, cx| v2.update(cx, |this, cx| this.set_visibility(std::slice::from_ref(&r2), !hidden, cx))));
     if is_plane {
         let (vo, ro, va) = (view.clone(), r.clone(), view.clone());
         let (vz, rz) = (view.clone(), r.clone());

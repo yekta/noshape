@@ -1097,6 +1097,71 @@ fn a_parts_eye_in_an_open_sketch_is_a_step_of_it(cx: &mut TestAppContext) {
     assert!(hidden(cx));
 }
 
+/// Live hm0101-sketch-y: Y over a part while a sketch is open is a step of the sketch, as are the other ways to hide and
+/// show; a click on the part's row chooses nothing, so Y over empty space then does nothing.
+#[gpui::test]
+fn hiding_in_an_open_sketch_is_a_step_of_it(cx: &mut TestAppContext) {
+    let (window, view) = extrude_open(cx, "sketch-y");
+    cancel(cx, window, &view);
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let hidden = |cx: &mut TestAppContext| {
+        settle(cx, window, &view);
+        cx.update(|cx| {
+            let d = &view.read(cx).display;
+            (d.bodies[0].hidden, d.planes.iter().filter(|p| p.hidden).count())
+        })
+    };
+    let y = |cx: &mut TestAppContext| {
+        cx.update(|cx| view.update(cx, |v, _| v.hover = Some(Reference::Body(v.display.bodies[0].id.clone()))));
+        keys(cx, window, &["y"]);
+    };
+    let planes = |cx: &mut TestAppContext| cx.update(|cx| view.update(cx, |v, cx| v.hide_planes(None, cx)));
+    let all = |cx: &mut TestAppContext| cx.update(|cx| view.update(cx, |v, cx| v.show_everything(cx)));
+    let can = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).draft_history_state());
+
+    type Press<'a> = &'a dyn Fn(&mut TestAppContext);
+    let ways: [(&str, Press, (bool, usize)); 2] = [("Y", &y, (true, 0)), ("Hide all planes", &planes, (false, 3))];
+    for (name, press, after) in ways {
+        let before = steps(cx);
+        edit(cx, window, &view, "Sketch 2");
+        assert_eq!((hidden(cx), can(cx)), ((false, 0), (false, false)), "{name}: as opened");
+        press(cx);
+        assert_eq!((hidden(cx), steps(cx)), (after, before), "{name}: no step of the document's");
+        draft_undo(cx, window, &view, false);
+        assert_eq!(hidden(cx), (false, 0), "{name}: Undo");
+        draft_undo(cx, window, &view, true);
+        assert_eq!(hidden(cx), after, "{name}: Redo");
+        cancel(cx, window, &view);
+        assert_eq!((hidden(cx), steps(cx)), ((false, 0), before), "{name}: the sketch cancelled");
+
+        edit(cx, window, &view, "Sketch 2");
+        press(cx);
+        accept(cx, window, &view);
+        assert_eq!((hidden(cx), steps(cx)), (after, before + 1), "{name}: one step with the sketch");
+
+        edit(cx, window, &view, "Sketch 2");
+        all(cx);
+        assert_eq!((hidden(cx), steps(cx)), ((false, 0), before + 1), "{name}: Show all");
+        draft_undo(cx, window, &view, false);
+        assert_eq!(hidden(cx), after, "{name}: Undo after Show all");
+        cancel(cx, window, &view);
+        assert_eq!((hidden(cx), steps(cx)), (after, before + 1), "{name}: Show all cancelled");
+
+        doc_undo(cx, window, &view, false);
+        assert_eq!(hidden(cx), (false, 0), "{name}: one Undo");
+    }
+
+    edit(cx, window, &view, "Sketch 2");
+    let part = cx.update(|cx| view.read(cx).display.bodies[0].id.clone());
+    let row = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(format!("part-row-{part}").leak()).expect("Part 1's row").center();
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(row, Modifiers::default());
+    settle(cx, window, &view);
+    assert!(cx.update(|cx| view.read(cx).selection.is_empty()), "the row chooses nothing");
+    cx.update(|cx| view.update(cx, |v, _| v.hover = None));
+    keys(cx, window, &["y"]);
+    assert_eq!((hidden(cx), can(cx)), ((false, 0), (false, false)), "Y over empty space");
+}
+
 /// The labels of a row's menu (Add comment left out: cloud), closed again.
 fn row_menu(cx: &mut TestAppContext, window: AnyWindowHandle, view: &Entity<PartStudioView>, name: &str) -> Vec<String> {
     press_row(cx, window, name, MouseButton::Right);
@@ -1887,21 +1952,25 @@ fn a_pattern_of_only_a_later_feature_is_red_but_not_its_field(cx: &mut TestAppCo
             .unwrap()
         });
         settle(cx, window, &view);
-        for (picks, state) in [(vec![], "error"), (vec![later], "ok")] {
+        for (picks, reapply, state) in [(vec![], false, "error"), (vec![later], false, "ok"), (vec![later], true, "ok")] {
             let items: Vec<&str> = picks.iter().map(|_| "Extrude 2").collect();
             cx.update(|cx| {
                 view.update(cx, |v, cx| {
                     let tab = v.tab;
                     let picks = picks.iter().map(|f| Reference::Feature(*f)).collect();
-                    v.doc.update(cx, |d, cx| d.edit_studio(tab, "Edit feature", cx, |ps| ps.feature_mut(id).unwrap().params.set("instanceFunction", ParamValue::Query(picks))))
+                    v.doc.update(cx, |d, cx| d.edit_studio(tab, "Edit feature", cx, |ps| {
+                        let params = &mut ps.feature_mut(id).unwrap().params;
+                        params.set("instanceFunction", ParamValue::Query(picks));
+                        params.set("fullFeaturePattern", ParamValue::Bool(reapply));
+                    }))
                 })
             });
             settle(cx, window, &view);
             edit(cx, window, &view, name);
             let dialog = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["dialog"].clone()).unwrap();
             let shown = dialog["fields"].as_array().unwrap().iter().find(|f| f["label"] == label).unwrap_or_else(|| panic!("no {label}: {dialog}"));
-            assert_eq!(dialog["titleState"], "error", "{name}, {items:?}");
-            assert_eq!((shown["state"].as_str(), &shown["items"], &shown["redItems"]), (Some(state), &serde_json::json!(items), &serde_json::json!([])), "{name}, {items:?}");
+            assert_eq!(dialog["titleState"], "error", "{name}, {items:?}, Reapply {reapply}");
+            assert_eq!((shown["state"].as_str(), &shown["items"], &shown["redItems"]), (Some(state), &serde_json::json!(items), &serde_json::json!([])), "{name}, {items:?}, Reapply {reapply}");
             let told = cx.update(|cx| {
                 let d = view.read(cx).edit.as_ref().unwrap().dialog.read(cx);
                 d.query_field_error("instanceFunction", d.feature.params.query("instanceFunction"))

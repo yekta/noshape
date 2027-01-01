@@ -612,11 +612,6 @@ impl Session {
         Some((before, after))
     }
 
-    /// Whether the open sketch of `tab` hid or showed any of `t`.
-    pub fn drafts_visibility(&self, tab: TabId, t: &VisibilityTargets) -> bool {
-        self.drafted.iter().any(|(d, v)| *d == tab && v.holds_any(t))
-    }
-
     /// Undo or Redo in the sketch: hidden and shown as in `v`.
     pub fn put_drafted_visibility(&mut self, tab: TabId, v: &Visibility) {
         if let Some(ps) = studio_mut(&mut self.doc, tab) {
@@ -1612,7 +1607,6 @@ mod tests {
         };
         assert!(s.draft_visibility(tab, &targets(&top), true).is_some());
         assert!(s.draft_visibility(tab, &targets(&top), true).is_none(), "already hidden");
-        assert!(s.drafts_visibility(tab, &targets(&top)) && !s.drafts_visibility(tab, &targets(&front)));
         assert_eq!((hidden(&s.doc), stored(&s), s.undo_len()), (vec![top.clone()], vec![], 0));
         hide_front(&mut s);
         assert_eq!((hidden(&s.doc).len(), stored(&s)), (2, vec![front.clone()]), "another edit stores its own only");
@@ -1647,7 +1641,7 @@ mod tests {
         };
         let stored = |s: &Session| hidden(&Session::read_state(&s.store, s.head().unwrap()).unwrap());
         assert!(s.draft_visibility(tab, &targets, false).is_none(), "shown already");
-        assert!(s.draft_visibility(tab, &targets, true).is_some() && s.drafts_visibility(tab, &targets));
+        assert!(s.draft_visibility(tab, &targets, true).is_some());
         assert_eq!((hidden(&s.doc), stored(&s), s.undo_len()), (Some(true), None, 0));
         s.drop_drafted_visibility(tab);
         assert_eq!(hidden(&s.doc), None, "cancelled");

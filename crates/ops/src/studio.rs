@@ -324,10 +324,6 @@ impl Visibility {
         self.features.iter().map(|f| f.0)
     }
 
-    pub fn holds_any(&self, t: &VisibilityTargets) -> bool {
-        self.planes.iter().any(|p| t.defaults.contains(p)) || self.features.iter().any(|f| t.features.contains(&f.0)) || self.bodies().any(|b| t.bodies.contains(b))
-    }
-
     /// Hidden and shown as then; everything else stays.
     pub fn put(&self, ps: &mut PartStudio) {
         for (id, hidden) in &self.bodies {
