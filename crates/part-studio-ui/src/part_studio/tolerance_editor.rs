@@ -611,7 +611,7 @@ impl PartStudioView {
                     .child(crate::os_ui::cancel_button("dtol-cancel", "Cancel", cx).on_click(cx.listener(close)))
                     .child(div().debug_selector(|| "dtol-save".into()).child(crate::os_ui::dimmed(crate::os_ui::primary_button("dtol-save", "Save"), incomplete).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.save_tolerances(window, cx))))),
             );
-        let placed = deferred(anchored().anchor(Anchor::TopRight).snap_to_window_with_margin(edge).child(editor)).with_priority(0);
+        let placed = deferred(anchored().anchor(Anchor::TopRight).snap_to_window_with_margin(edge).child(noshape_ui::form_outline(editor))).with_priority(0);
         Some(div().absolute().top(top).right(edge).size_0().child(placed).into_any_element())
     }
 }
