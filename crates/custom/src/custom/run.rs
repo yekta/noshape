@@ -12,7 +12,8 @@ use crate::params::{NumKind, ParamValue, ParamValues, ReferenceKind, fill_defaul
 use crate::reference::{FeatureId, Inference, Reference};
 use crate::regen::context::PointEntity;
 use crate::regen::eval::{EvalCtx, FResult, FeatureError, err};
-use noshape_featurescript::interp::{Interp, LineProfile, Notice};
+use noshape_featurescript::interp::{Interp, LineProfile, Notice, NoticeKind, TraceFrame};
+use noshape_featurescript::lexer::Pos;
 use noshape_featurescript::compile::{CompiledModule, Resolver, compile_module};
 use noshape_featurescript::ir::GlobalCell;
 use noshape_featurescript::value::{Map, Value, type_info};
@@ -93,6 +94,44 @@ pub fn has_errors(doc: &crate::document::Document) -> bool {
 /// Notices and printed output of the last run of one Part Studio feature.
 pub fn output_of(feature: FeatureId) -> Option<FeatureOutput> {
     OUTPUTS.lock().get(&feature).cloned()
+}
+
+/// A [`FeatureOutput`] as it is kept with the feature's result (without the profile's times).
+type Said = (String, String, String, Vec<(u8, String, String, (u32, u32), Vec<(String, String, (u32, u32))>)>);
+
+/// What the feature's last run said, as text ([`say_again`]).
+pub(crate) fn said(feature: FeatureId) -> Option<String> {
+    let o = output_of(feature)?;
+    let notices = o.notices.iter().map(|n| {
+        let kind = match n.kind {
+            NoticeKind::Error => 0,
+            NoticeKind::Warning => 1,
+            NoticeKind::Info => 2,
+        };
+        let trace = n.trace.iter().map(|t| (t.function.to_string(), t.module.to_string(), (t.pos.line, t.pos.col))).collect();
+        (kind, n.message.clone(), n.module.to_string(), (n.pos.line, n.pos.col), trace)
+    });
+    let said: Said = (o.type_id, o.feature_name, o.output, notices.collect());
+    serde_json::to_string(&said).ok()
+}
+
+/// Records what [`said`] gave as the feature's last output: its result came from the kept ones.
+pub(crate) fn say_again(feature: FeatureId, said: &str) {
+    let Ok((type_id, feature_name, output, notices)) = serde_json::from_str::<Said>(said) else { return };
+    let notices = notices.into_iter().map(|(kind, message, module, (line, col), trace)| Notice {
+        kind: match kind {
+            0 => NoticeKind::Error,
+            1 => NoticeKind::Warning,
+            _ => NoticeKind::Info,
+        },
+        message,
+        module: module.into(),
+        pos: Pos { line, col },
+        trace: trace.into_iter().map(|(f, m, (line, col))| TraceFrame { function: f.into(), module: m.into(), pos: Pos { line, col } }).collect(),
+    });
+    let output = FeatureOutput { type_id, feature_name, notices: notices.collect(), output, line_times: Vec::new() };
+    OUTPUT_GENERATION.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    OUTPUTS.lock().insert(feature, output);
 }
 
 /// `refs` with each whole sketch replaced by its curves (not its points).

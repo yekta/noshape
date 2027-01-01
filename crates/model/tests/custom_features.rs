@@ -6143,6 +6143,10 @@ export const tell = defineFeature(function(context is Context, id is Id, definit
         println(getVariable(context, "where") is Plane);
         println(getVariable(context, "where"));
         println(getVariable(context, "label"));
+        try
+        {
+            throw regenError("a notice of " ~ definition.word);
+        }
     });
 
 annotation { "Feature Type Name" : "Keep a function" }
@@ -6178,7 +6182,9 @@ fn attributes_and_variables_are_kept_with_the_results() {
     let open = |ps: &PartStudio| Regenerator::new().regenerate(ps, &ConfigValues::default(), &units, &opts);
     let first = open(&ps);
     assert_ok(&first);
-    let said = custom::run::output_of(tell).unwrap().output;
+    let notices = || format!("{:?}", custom::run::output_of(tell).unwrap().notices);
+    let (said, noticed) = (custom::run::output_of(tell).unwrap().output, notices());
+    assert!(noticed.contains("a notice of one"), "{noticed}");
     assert!(said.starts_with("one 1 true true 2\n"), "{said}");
     persist::keep_now(store.clone(), &first);
 
@@ -6192,6 +6198,17 @@ fn attributes_and_variables_are_kept_with_the_results() {
     assert_ok(&edited);
     assert_eq!(edited.evaluated, vec![tell], "only the edited feature ran");
     assert_eq!(custom::run::output_of(tell).unwrap().output, said.replacen("one", "two", 1));
+
+    // What the custom features said comes back with the results they belong to.
+    ps.features[1].params.set("word", ParamValue::Text("one".into()));
+    assert!(open(&ps).from_store);
+    assert_eq!((custom::run::output_of(tell).unwrap().output, notices()), (said.clone(), noticed));
+    persist::keep_now(store.clone(), &edited);
+    ps.features[1].params.set("word", ParamValue::Text("two".into()));
+    ps.features.push(ps.new_feature("extrude", &units).unwrap());
+    let _ = open(&ps);
+    assert_eq!(custom::run::output_of(tell).unwrap().output, said.replacen("one", "two", 1));
+    ps.features.pop();
 
     // A function belongs to the run that made it: that studio isn't kept, and regenerates as before.
     let f = ps.new_feature(&custom::type_id(fs, "keepAFunction"), &units).unwrap();

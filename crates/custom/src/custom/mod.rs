@@ -52,6 +52,8 @@ pub fn register() {
             evaluate_custom: run::evaluate,
             evaluate_std: std_feature::evaluate,
             sheet_metal_cut: sm_cut::cut,
+            said: run::said,
+            say_again: run::say_again,
         });
     });
 }

@@ -6,6 +6,7 @@
 
 use super::context::Context;
 use crate::display::FeatureState;
+use crate::reference::FeatureId;
 use noshape_kernel::with_shape_blobs;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
@@ -367,14 +368,34 @@ pub fn decode_context(store: std::sync::Arc<dyn super::ResultStore>, bytes: &[u8
     value.ok()
 }
 
+/// The key what a custom feature's run said is kept under, beside its state or the whole result.
+fn said_key(key: super::RegenKey) -> super::RegenKey {
+    super::hash_bytes(key, b"feature said")
+}
+
+/// What the custom features of `result` said in their last runs (taken before another run can change it).
+fn said(result: &super::RegenResult) -> Vec<(FeatureId, String)> {
+    let Some(host) = super::custom_features::host() else { return Vec::new() };
+    result.display.features.iter().filter_map(|f| Some((f.id, (host.said)(f.id)?))).collect()
+}
+
+/// Shows again what the custom features kept under `key` said.
+pub fn say_again(store: &dyn super::ResultStore, key: super::RegenKey) {
+    let Some(host) = super::custom_features::host() else { return };
+    let Some(said) = store.get(said_key(key)).and_then(|b| unframe::<Vec<(FeatureId, String)>>(&b)) else { return };
+    for (id, text) in &said {
+        (host.say_again)(*id, text);
+    }
+}
+
 /// Keeps a full regeneration's result, and each feature it evaluated, in `store` on a background thread (encoding
 /// big parts takes a while).
 pub fn keep(store: std::sync::Arc<dyn super::ResultStore>, result: &super::RegenResult) {
     if result.cancelled || (result.fresh.is_empty() && (result.result_key.is_none() || result.from_store)) {
         return;
     }
-    let result = result.clone();
-    let Ok(thread) = std::thread::Builder::new().name("noshape-keep-result".into()).spawn(move || keep_now(store, &result)) else { return };
+    let (result, said) = (result.clone(), said(result));
+    let Ok(thread) = std::thread::Builder::new().name("noshape-keep-result".into()).spawn(move || write(store, &result, &said)) else { return };
     let mut keeping = KEEPING.lock();
     keeping.retain(|t| !t.is_finished());
     keeping.push(thread);
@@ -393,13 +414,25 @@ pub fn finish_keeping() {
 
 /// [`keep`] on this thread.
 pub fn keep_now(store: std::sync::Arc<dyn super::ResultStore>, result: &super::RegenResult) {
-    if result.cancelled {
-        return;
+    if !result.cancelled {
+        write(store, result, &said(result));
     }
+}
+
+fn write(store: std::sync::Arc<dyn super::ResultStore>, result: &super::RegenResult, said: &[(FeatureId, String)]) {
+    // (What was said before the result it belongs to: a result is only read with it there.)
+    let keep_said = |key, said: &[&(FeatureId, String)]| {
+        if !said.is_empty()
+            && let Some(bytes) = frame(&said)
+        {
+            store.put(said_key(key), bytes);
+        }
+    };
     // (The whole result first: a reopen needs only it.)
     if let Some(key) = result.result_key.filter(|_| !result.from_store)
         && let Some(bytes) = encode_result(&result.context, &result.display.features)
     {
+        keep_said(key, &said.iter().collect::<Vec<_>>());
         store.put(key, bytes);
     }
     let mut memo = ShapeMemo::default();
@@ -408,6 +441,7 @@ pub fn keep_now(store: std::sync::Arc<dyn super::ResultStore>, result: &super::R
         if let Some(bytes) = encode_context(store.clone(), &mut memo, ctx)
             && let Some(light) = encode_feature_state(state, ctx)
         {
+            keep_said(*key, &said.iter().filter(|(id, _)| *id == state.id).collect::<Vec<_>>());
             store.put(context_key(*key), bytes);
             store.put(feature_key(*key), light);
         }

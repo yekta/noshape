@@ -5,7 +5,7 @@
 //! prewarm, …); a regeneration that needs it before then fails the feature with [`NO_HOST`].
 
 use crate::document::TabId;
-use crate::reference::BodyId;
+use crate::reference::{BodyId, FeatureId};
 use crate::features::FeatureType;
 use crate::params::{Hints, NumKind, NumSpec, QueryFilter};
 use crate::regen::eval::{EvalCtx, FResult, err};
@@ -202,6 +202,10 @@ pub struct CustomHost {
     /// Cut active sheet metal parts (`.0`) with tool bodies (`.1`, consumed) as std's Hole does: the tools
     /// registered on the walls they cut (registerSheetMetalBooleanTools), the rest subtracted (booleanBodies).
     pub sheet_metal_cut: fn(&mut EvalCtx, &[BodyId], &[BodyId]) -> FResult<()>,
+    /// What a custom feature's last run said (its notices and printed output), as text to keep with its result.
+    pub said: fn(FeatureId) -> Option<String>,
+    /// Shows what [`CustomHost::said`] gave as the feature's last run again, its result coming from the store.
+    pub say_again: fn(FeatureId, &str),
 }
 
 static HOST: OnceLock<CustomHost> = OnceLock::new();

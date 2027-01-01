@@ -497,6 +497,9 @@ impl Regenerator {
             && states.iter().zip(&studio.features).all(|(s, f)| s.id == f.id)
         {
             self.kept = Some((k, ctx.clone(), states.clone()));
+            if studio.features.iter().any(|f| crate::custom::is_custom(&f.type_id)) {
+                persist::say_again(&**store, k);
+            }
             let (mut display, needs_refine) = display::build(&ctx, studio, opts, &mut self.meshes, &mut self.mesh_owners, &mut self.sketch_displays, run);
             apply_configured_names(&mut display, studio, config);
             apply_configured_sketch_visibility(&mut display, studio, config);
@@ -588,6 +591,9 @@ impl Regenerator {
                 && let Some(light) = store.get(persist::feature_key(ekey)).and_then(|b| persist::decode_feature_state(&b))
                 && light.state.id == f.id
             {
+                if crate::custom::is_custom(&f.type_id) {
+                    persist::say_again(&**store, ekey);
+                }
                 states.push(light.state);
                 pending = Some(Pending { key: ekey, variables: light.variables, sheet_metal: light.sheet_metal });
                 cached += 1;

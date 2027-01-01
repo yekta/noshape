@@ -7,6 +7,7 @@ use crate::registry::{Args, Op, OpOutput, opt, req};
 use crate::{Ctx, OpenDoc, doc};
 use noshape_model::custom::Severity;
 use noshape_model::document::{TabContent, TabId};
+use noshape_model::regen::RegenOptions;
 use serde_json::{Value, json};
 
 fn is_studio(c: &TabContent) -> bool {
@@ -197,7 +198,8 @@ fn profile(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     use noshape_model::custom::run;
     let od = ctx.doc(a.opt_str("doc")?)?;
     let tab = doc::tab_of_kind(od.doc(), a.opt_str("part_studio")?, "Part Studio", |c| matches!(c, TabContent::PartStudio(_))).map_err(|e| e.with_param("part_studio"))?;
-    let opts = od.regen_options(tab);
+    // (Kept results have no times.)
+    let opts = RegenOptions { store: None, ..od.regen_options(tab) };
     let values = od.current_config(tab)?;
     let units = od.doc().settings.units;
     let ps = doc::studio(od.doc(), tab)?;
