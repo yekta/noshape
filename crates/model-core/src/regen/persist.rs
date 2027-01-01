@@ -174,7 +174,9 @@ impl DirStore {
         if std::fs::create_dir_all(&self.dir).is_err() {
             return;
         }
-        let tmp = self.dir.join(format!("{name}.tmp{}", std::process::id()));
+        static WRITES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let n = WRITES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let tmp = self.dir.join(format!("{name}.tmp{}-{n}", std::process::id()));
         if std::fs::write(&tmp, bytes).is_err() || std::fs::rename(&tmp, path).is_err() {
             let _ = std::fs::remove_file(&tmp);
             return;
@@ -229,6 +231,10 @@ impl super::ResultStore for DirStore {
     /// (An entry about to be written needs it: it goes no earlier than that entry.)
     fn has_blob(&self, hash: &[u8; 16]) -> bool {
         used_now(&self.blob_path(hash))
+    }
+
+    fn forget_blob(&self, hash: &[u8; 16]) {
+        let _ = std::fs::remove_file(self.blob_path(hash));
     }
 }
 
@@ -453,6 +459,7 @@ impl Entry {
         }
         let bytes = store.get_blob(hash).ok_or("shapes not kept")?;
         if content_hash(&bytes) != *hash {
+            store.forget_blob(hash);
             return Err("shapes changed".into());
         }
         let shapes = read(&bytes)?;
@@ -527,6 +534,10 @@ pub(super) mod pieces {
             Ok((hash, shapes, bytes))
         })?;
         if content_hash(&bytes) != hash {
+            in_entry(|e| {
+                e.store.iter().for_each(|s| s.forget_blob(&hash));
+                Ok(())
+            })?;
             return Err("piece changed".into());
         }
         let parts = unsealed(&bytes).ok_or("piece changed")?;
@@ -630,21 +641,40 @@ pub fn keep(store: Arc<dyn super::ResultStore>, result: &super::RegenResult) {
         return;
     }
     let result = result.clone();
-    let Ok(thread) = std::thread::Builder::new().name("noshape-keep-result".into()).spawn(move || write(store, &result)) else { return };
-    let mut keeping = KEEPING.lock();
-    keeping.retain(|t| !t.is_finished());
-    keeping.push(thread);
+    in_background(move || write(store, &result));
 }
 
-/// The threads [`keep`] started that still write.
-static KEEPING: parking_lot::Mutex<Vec<std::thread::JoinHandle<()>>> = parking_lot::Mutex::new(Vec::new());
+fn in_background(work: impl FnOnce() + Send + 'static) -> bool {
+    let writer = Writer::new();
+    let run = move || {
+        let _writer = writer;
+        work();
+    };
+    std::thread::Builder::new().name("noshape-keep-result".into()).spawn(run).is_ok()
+}
+
+/// How many background writers still write, and what tells that one has ended.
+static WRITERS: (parking_lot::Mutex<usize>, parking_lot::Condvar) = (parking_lot::Mutex::new(0), parking_lot::Condvar::new());
+
+struct Writer;
+
+impl Writer {
+    fn new() -> Self {
+        *WRITERS.0.lock() += 1;
+        Self
+    }
+}
+
+impl Drop for Writer {
+    fn drop(&mut self) {
+        *WRITERS.0.lock() -= 1;
+        WRITERS.1.notify_all();
+    }
+}
 
 /// Waits until everything given to [`keep`] is written (a process about to end takes its threads with it).
 pub fn finish_keeping() {
-    let threads = std::mem::take(&mut *KEEPING.lock());
-    for t in threads {
-        let _ = t.join();
-    }
+    WRITERS.1.wait_while(&mut WRITERS.0.lock(), |writers| *writers > 0);
 }
 
 /// [`keep`] on this thread.
@@ -654,23 +684,96 @@ pub fn keep_now(store: Arc<dyn super::ResultStore>, result: &super::RegenResult)
     }
 }
 
+/// What a long regeneration has finished, kept while it goes on: a round in the background every [`super::ResultStore::round`]
+/// of work. The regeneration never waits for one: while one still writes, the next is left to a later feature. A round
+/// writes the context of its last feature only, which a later run goes on from, and every feature's state.
+pub struct Rounds {
+    store: Arc<dyn super::ResultStore>,
+    /// How many of the run's finished features earlier rounds took.
+    taken: usize,
+    writer: Arc<parking_lot::Mutex<RoundWriter>>,
+}
+
+struct RoundWriter {
+    /// When the last round ended (the run began).
+    ended: Instant,
+    writing: bool,
+    memo: ShapeMemo,
+}
+
+impl Rounds {
+    pub fn new(store: Arc<dyn super::ResultStore>) -> Self {
+        let writer = RoundWriter { ended: Instant::now(), writing: false, memo: ShapeMemo::default() };
+        Self { store, taken: 0, writer: Arc::new(parking_lot::Mutex::new(writer)) }
+    }
+
+    /// After a feature: `fresh` and `said` are the run's so far.
+    pub fn finished(&mut self, fresh: &[super::Fresh], said: &[(FeatureId, Arc<str>)]) {
+        let memo = {
+            let mut w = self.writer.lock();
+            if w.writing || w.ended.elapsed() < self.store.round() {
+                return;
+            }
+            w.writing = true;
+            std::mem::take(&mut w.memo)
+        };
+        let round = fresh[self.taken..].to_vec();
+        let said: Vec<_> = said.iter().filter(|(id, _)| round.iter().any(|f| f.state.id == *id)).cloned().collect();
+        self.taken = fresh.len();
+        let (store, writer) = (self.store.clone(), self.writer.clone());
+        let started = in_background(move || {
+            let mut done = RoundDone { writer, memo };
+            write_round(&store, &mut done.memo, &round, &said);
+        });
+        if !started {
+            self.writer.lock().writing = false;
+        }
+    }
+}
+
+/// Ends a round, also one that panicked.
+struct RoundDone {
+    writer: Arc<parking_lot::Mutex<RoundWriter>>,
+    memo: ShapeMemo,
+}
+
+impl Drop for RoundDone {
+    fn drop(&mut self) {
+        *self.writer.lock() = RoundWriter { ended: Instant::now(), writing: false, memo: std::mem::take(&mut self.memo) };
+    }
+}
+
+fn write_round(store: &Arc<dyn super::ResultStore>, memo: &mut ShapeMemo, round: &[super::Fresh], said: &[(FeatureId, Arc<str>)]) {
+    let Some(super::Fresh { key, ctx, .. }) = round.last() else { return };
+    let Some(bytes) = encode_context(store.clone(), memo, ctx) else { return };
+    store.put(context_key(*key), bytes);
+    for super::Fresh { key, ctx, state, .. } in round {
+        if let Some(light) = encode_feature_state(state, ctx) {
+            keep_said(&**store, *key, said.iter().filter(|(id, _)| *id == state.id));
+            store.put(feature_key(*key), light);
+        }
+    }
+}
+
+/// (Before the result it belongs to: a result is only read with it there.)
+fn keep_said<'a>(store: &dyn super::ResultStore, key: super::RegenKey, said: impl Iterator<Item = &'a (FeatureId, Arc<str>)>) {
+    let said: Vec<(FeatureId, &str)> = said.map(|(id, text)| (*id, &**text)).collect();
+    if !said.is_empty()
+        && let Some(bytes) = frame(&said)
+    {
+        store.put(said_key(key), bytes);
+    }
+}
+
 /// How many times longer than writing the last context the features since it must have taken.
 const WORK_PER_WRITING: u32 = 10;
 
 fn write(store: Arc<dyn super::ResultStore>, result: &super::RegenResult) {
-    // (What was said before the result it belongs to: a result is only read with it there.)
-    let keep_said = |key, said: Vec<(FeatureId, &str)>| {
-        if !said.is_empty()
-            && let Some(bytes) = frame(&said)
-        {
-            store.put(said_key(key), bytes);
-        }
-    };
     // (The whole result first: a reopen needs only it.)
     if let Some(key) = result.result_key.filter(|_| !result.from_store)
         && let Some(bytes) = encode_result(&result.context, &result.display.features)
     {
-        keep_said(key, result.said.iter().map(|(id, text)| (*id, &**text)).collect());
+        keep_said(&*store, key, result.said.iter());
         store.put(key, bytes);
     }
     let mut memo = ShapeMemo::default();
@@ -687,7 +790,7 @@ fn write(store: Arc<dyn super::ResultStore>, result: &super::RegenResult) {
         let Some(bytes) = encode_context(store.clone(), &mut memo, &f.ctx) else { continue };
         store.put(context_key(f.key), bytes);
         for f in std::mem::take(&mut unkept) {
-            keep_said(f.key, result.said.iter().filter(|(id, _)| *id == f.state.id).map(|(id, text)| (*id, &**text)).collect());
+            keep_said(&*store, f.key, result.said.iter().filter(|(id, _)| *id == f.state.id));
             if let Some(light) = encode_feature_state(&f.state, &f.ctx) {
                 store.put(feature_key(f.key), light);
             }

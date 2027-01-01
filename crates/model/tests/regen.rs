@@ -874,6 +874,178 @@ fn a_store_that_cannot_be_written_only_costs_time() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// A [`MemStore`] whose rounds the test starts, which can stop taking anything after a number of writes (a process
+/// killed there) or hold its writers.
+#[derive(Debug, Default)]
+struct RoundStore {
+    kept: MemStore,
+    round_now: std::sync::atomic::AtomicBool,
+    writes_left: std::sync::Mutex<Option<usize>>,
+    held: std::sync::Mutex<()>,
+}
+
+impl RoundStore {
+    fn takes_one(&self) -> bool {
+        drop(self.held.lock().unwrap());
+        match &mut *self.writes_left.lock().unwrap() {
+            Some(0) => false,
+            Some(n) => {
+                *n -= 1;
+                true
+            }
+            None => true,
+        }
+    }
+}
+
+impl noshape_model::regen::ResultStore for RoundStore {
+    fn get(&self, key: noshape_model::regen::RegenKey) -> Option<Vec<u8>> {
+        self.kept.get(key)
+    }
+    fn put(&self, key: noshape_model::regen::RegenKey, bytes: Vec<u8>) {
+        if self.takes_one() {
+            self.kept.put(key, bytes);
+        }
+    }
+    fn get_blob(&self, hash: &[u8; 16]) -> Option<Vec<u8>> {
+        self.kept.get_blob(hash)
+    }
+    fn put_blob(&self, hash: &[u8; 16], bytes: Vec<u8>) {
+        if self.takes_one() {
+            self.kept.put_blob(hash, bytes);
+        }
+    }
+    fn has_blob(&self, hash: &[u8; 16]) -> bool {
+        self.kept.has_blob(hash)
+    }
+    fn round(&self) -> std::time::Duration {
+        if self.round_now.load(std::sync::atomic::Ordering::SeqCst) { std::time::Duration::ZERO } else { std::time::Duration::from_secs(3600) }
+    }
+}
+
+/// Regenerates `ps` into `store`, a round kept after each feature of `rounds`, and stops before feature `stop`.
+fn interrupted(ps: &PartStudio, units: &UnitPrefs, store: &std::sync::Arc<RoundStore>, rounds: &'static [usize], stop: usize) {
+    use std::sync::atomic::Ordering::SeqCst;
+    let ids: Vec<_> = ps.features.iter().map(|f| f.id).collect();
+    let cancel = noshape_model::regen::RegenCancel::default();
+    let (stopping, watched) = (cancel.clone(), store.clone());
+    cancel.on_evaluate(move |id| {
+        let i = ids.iter().position(|x| *x == id).unwrap();
+        noshape_model::regen::persist::finish_keeping();
+        watched.round_now.store(rounds.contains(&i), SeqCst);
+        if i == stop {
+            stopping.abort();
+        }
+    });
+    let opts = RegenOptions { store: Some(store.clone()), custom_features: Some(std::sync::Arc::new(NoStudios)), cancel: Some(cancel), ..Default::default() };
+    let r = Regenerator::new().regenerate(ps, &ConfigValues::default(), units, &opts);
+    assert_eq!(r.cancelled, stop < ps.features.len());
+    noshape_model::regen::persist::finish_keeping();
+    store.round_now.store(false, SeqCst);
+}
+
+/// An app closed during a long rebuild: the next opening goes on after the last round kept and ends as a rebuild that
+/// nothing interrupted; an edit before that round's last feature goes back to the round before it.
+#[test]
+fn an_interrupted_rebuild_goes_on_where_its_last_round_ended() {
+    let (ps, units) = studio_of_six();
+    let ids: Vec<_> = ps.features.iter().map(|f| f.id).collect();
+    let open = |ps: &PartStudio, store: Option<std::sync::Arc<RoundStore>>| {
+        let opts = RegenOptions { store: store.map(|s| s as _), custom_features: Some(std::sync::Arc::new(NoStudios)), ..Default::default() };
+        Regenerator::new().regenerate(ps, &ConfigValues::default(), &units, &opts)
+    };
+    let fresh = made(&open(&ps, None));
+    let cases: [(&'static [usize], usize, usize); 4] = [(&[1, 3], 5, 4), (&[1], 5, 2), (&[2], 4, 3), (&[], 5, 0)];
+    for (rounds, stop, from) in cases {
+        let store = std::sync::Arc::new(RoundStore::default());
+        interrupted(&ps, &units, &store, rounds, stop);
+        let r = open(&ps, Some(store.clone()));
+        assert!(!r.from_store);
+        assert_eq!(r.evaluated, ids[from..], "rounds after {rounds:?}");
+        assert_eq!(made(&r), fresh, "rounds after {rounds:?}");
+    }
+    let store = std::sync::Arc::new(RoundStore::default());
+    interrupted(&ps, &units, &store, &[1, 4], 5);
+    for (edited, from) in [(5, 5), (4, 2), (3, 2), (2, 2), (1, 0), (0, 0)] {
+        let mut ps = ps.clone();
+        ps.features[edited].suppressed = true;
+        let r = open(&ps, Some(store.clone()));
+        assert_eq!(r.evaluated, ids[from..], "feature {edited} edited");
+        assert_eq!(made(&r), made(&open(&ps, None)), "feature {edited} edited");
+    }
+}
+
+/// What a run an edit stopped had evaluated is kept with the next run's result, which takes it from memory.
+#[test]
+fn a_cancelled_runs_features_are_kept_with_the_next_ones() {
+    use noshape_model::regen::{RegenCancel, persist};
+    let (ps, units) = studio_of_six();
+    let store = std::sync::Arc::new(MemStore::default());
+    let opts = |cancel| RegenOptions { store: Some(store.clone()), custom_features: Some(std::sync::Arc::new(NoStudios)), cancel, ..Default::default() };
+    let cancel = RegenCancel::default();
+    let (stopping, last) = (cancel.clone(), ps.features[4].id);
+    cancel.on_evaluate(move |id| {
+        if id == last {
+            stopping.abort();
+        }
+    });
+    let mut reg = Regenerator::new();
+    assert!(reg.regenerate(&ps, &ConfigValues::default(), &units, &opts(Some(cancel))).cancelled);
+    let r = reg.regenerate(&ps, &ConfigValues::default(), &units, &opts(None));
+    assert_eq!(r.evaluated.len(), 2, "the rest from memory");
+    persist::keep_now(store.clone(), &r);
+    let mut edited = ps.clone();
+    edited.features[5].suppressed = true;
+    let r = Regenerator::new().regenerate(&edited, &ConfigValues::default(), &units, &opts(None));
+    assert_eq!(r.evaluated, vec![ps.features[5].id]);
+    let mut edited = ps.clone();
+    edited.features[3].suppressed = true;
+    assert_eq!(reg.regenerate(&edited, &ConfigValues::default(), &units, &opts(None)).fresh.len(), 3, "once only");
+}
+
+/// A process killed at any write of a round: what earlier rounds kept stays usable and nothing half-kept is used.
+#[test]
+fn a_rebuild_killed_at_any_write_comes_out_whole() {
+    let (ps, units) = studio_of_six();
+    let open = |store: Option<std::sync::Arc<RoundStore>>| {
+        let opts = RegenOptions { store: store.map(|s| s as _), custom_features: Some(std::sync::Arc::new(NoStudios)), ..Default::default() };
+        Regenerator::new().regenerate(&ps, &ConfigValues::default(), &units, &opts)
+    };
+    let fresh = made(&open(None));
+    let mut least = usize::MAX;
+    for writes in 0.. {
+        let store = std::sync::Arc::new(RoundStore { writes_left: std::sync::Mutex::new(Some(writes)), ..Default::default() });
+        interrupted(&ps, &units, &store, &[1, 3, 4], 5);
+        let all = store.writes_left.lock().unwrap().is_some_and(|n| n > 0);
+        let r = open(Some(store.clone()));
+        assert_eq!(made(&r), fresh, "killed after {writes} writes");
+        assert!(r.evaluated.len() <= least, "killed after {writes} writes: {} evaluated, {least} before", r.evaluated.len());
+        least = r.evaluated.len();
+        if all {
+            break;
+        }
+    }
+    assert_eq!(least, 1);
+}
+
+/// A round that still writes never holds the regeneration: the features finished meanwhile go to a later one.
+#[test]
+fn a_slow_store_never_holds_the_rebuild() {
+    let (ps, units) = studio_of_six();
+    let store = std::sync::Arc::new(RoundStore::default());
+    store.round_now.store(true, std::sync::atomic::Ordering::SeqCst);
+    let opts = RegenOptions { store: Some(store.clone()), custom_features: Some(std::sync::Arc::new(NoStudios)), ..Default::default() };
+    let held = store.held.lock().unwrap();
+    let (done, ended) = std::sync::mpsc::channel();
+    std::thread::scope(|s| {
+        s.spawn(|| done.send(Regenerator::new().regenerate(&ps, &ConfigValues::default(), &units, &opts)).unwrap());
+        let r = ended.recv_timeout(std::time::Duration::from_secs(120));
+        drop(held);
+        assert_eq!(r.expect("it waited for the store").evaluated.len(), 6);
+    });
+    noshape_model::regen::persist::finish_keeping();
+}
+
 /// Live q-extrude-part-order-1119 (A, B, D, E): a New extrude numbers its parts in the sketch's drawing order, either
 /// pick order: circles drawn left then right, right then left, middle / left / right; rectangles bottom then top. Their ids
 /// stay the pick order's.

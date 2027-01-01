@@ -102,6 +102,12 @@ pub trait ResultStore: Send + Sync + std::fmt::Debug {
     fn step(&self) -> std::time::Duration {
         std::time::Duration::ZERO
     }
+    /// Bytes that read back as another shape's: removed, so that the next writer puts the right ones there.
+    fn forget_blob(&self, _hash: &[u8; 16]) {}
+    /// How long a regeneration works on before what it has finished is kept ([`persist::Rounds`]).
+    fn round(&self) -> std::time::Duration {
+        std::time::Duration::from_secs(10)
+    }
 }
 
 /// Stops a running regeneration that a newer edit made stale (live
@@ -371,6 +377,8 @@ pub struct Regenerator {
     results: Vec<(RegenKey, RegenResult)>,
     /// The last result read from a [`ResultStore`] (decoded once: the preview run and the refining one both show it).
     kept: Option<(RegenKey, Arc<Context>, Vec<FeatureState>)>,
+    /// What cancelled runs evaluated, which no result gave its caller to keep: the next run's does.
+    unkept: std::collections::HashSet<RegenKey>,
 }
 
 /// Whether the whole result of this regeneration is in its store: read from there, it asks for no other studio.
@@ -541,7 +549,7 @@ impl Regenerator {
     /// snapshots): it regenerates only what changed since. Not the whole runs' results (each holds a full display).
     /// The app seeds a fresh Regenerator with it when cancelled work still holds this one.
     pub fn snapshot(&self) -> Self {
-        Self { entries: self.entries.clone(), run: self.run, meshes: self.meshes.clone(), mesh_owners: self.mesh_owners.clone(), kept: self.kept.clone(), ..Default::default() }
+        Self { entries: self.entries.clone(), run: self.run, meshes: self.meshes.clone(), mesh_owners: self.mesh_owners.clone(), kept: self.kept.clone(), unkept: self.unkept.clone(), ..Default::default() }
     }
 
     /// How many features this Regenerator has evaluated rather than taken
@@ -603,8 +611,9 @@ impl Regenerator {
         let mut fresh: Vec<Fresh> = Vec::new();
         // A stored feature's context not read yet: its key, variables and whether sheet metal is active.
         let mut pending: Option<Pending> = None;
-        // The features whose states came from the store.
+        // The features whose states came from the store, and what a long run keeps on the way.
         let mut from_store: Vec<(usize, RegenKey)> = Vec::new();
+        let mut rounds = opts.store.clone().map(persist::Rounds::new);
         let mut whole = true;
         let mut said: Vec<(FeatureId, Arc<str>)> = Vec::new();
         self.run += 1;
@@ -706,6 +715,7 @@ impl Regenerator {
                 states.push(FeatureState { id: f.id, status: FeatureStatus::RolledBack, message: None, underdefined: false, time_ms: 0.0, faulty: Vec::new(), invalid_input: false, drawn_failed: false, missing: 0, missing_refs: Vec::new(), computed: Vec::new(), variable: None, touched: Vec::new(), error_mesh: None, error_parts: Vec::new(), error_refs: Vec::new(), touched_behind: Vec::new(), debug: Default::default(), toggle_points: Vec::new(), manipulators: Vec::new() });
                 continue;
             }
+            let storable = studio.contexts.is_empty() && !probing;
             if let Some(versions) = self.entries.get_mut(&f.id)
                 && let Some(i) = versions.iter().position(|e| e.key == ekey)
             {
@@ -718,6 +728,10 @@ impl Regenerator {
                     persist::say_again(&said[said.len() - 1..]);
                 }
                 pending = None;
+                if storable && whole && self.unkept.contains(&ekey) {
+                    fresh.push(Fresh { key: ekey, ctx: ctx.clone(), state: e.state.clone(), cost: e.cost });
+                    rounds.iter_mut().for_each(|r| r.finished(&fresh, &said));
+                }
                 states.push(e.state.clone());
                 versions.insert(0, e);
                 cached += 1;
@@ -725,7 +739,6 @@ impl Regenerator {
             }
             // Kept across sessions: this feature's state from the store (an edit after reopening runs from the edit on);
             // its context is read only if a feature after it runs (`pending`).
-            let storable = studio.contexts.is_empty() && !probing;
             if storable
                 && i < stored
                 && let Some(store) = &opts.store
@@ -782,6 +795,8 @@ impl Regenerator {
                 versions.truncate(VERSIONS);
                 if storable && whole {
                     fresh.push(Fresh { key: ekey, ctx: ctx.clone(), state: state.clone(), cost });
+                    self.unkept.insert(ekey);
+                    rounds.iter_mut().for_each(|r| r.finished(&fresh, &said));
                 }
                 states.push(state);
                 cached += 1;
@@ -1013,6 +1028,8 @@ impl Regenerator {
             versions.truncate(VERSIONS);
             if storable && whole {
                 fresh.push(Fresh { key: ekey, ctx: ctx.clone(), state: state.clone(), cost });
+                self.unkept.insert(ekey);
+                rounds.iter_mut().for_each(|r| r.finished(&fresh, &said));
             }
             states.push(state);
         }
@@ -1032,6 +1049,7 @@ impl Regenerator {
             return cancelled();
         }
         if opts.context_only {
+            self.unkept.clear();
             let display = crate::display::StudioDisplay { features: states, variables: ctx.variables.clone(), regen_ms: t0.elapsed().as_secs_f32() * 1000.0, ..Default::default() };
             return RegenResult { display, needs_refine: false, context: ctx, cancelled: false, evaluated, keys, result_key: None, from_store: false, fresh, said };
         }
@@ -1042,6 +1060,7 @@ impl Regenerator {
         if aborted() {
             return cancelled();
         }
+        self.unkept.clear();
         apply_configured_names(&mut display, studio, config);
         apply_configured_sketch_visibility(&mut display, studio, config);
         // The shown Assembly context: its bodies, translucent and pickable.
@@ -1083,8 +1102,8 @@ impl Regenerator {
     }
 }
 
-/// How many of the first features can be read from the store where the last one's context isn't there or is damaged: up
-/// to the last one before it that has its context.
+/// How many of the first features can be read from the store where the last one's context is missing or damaged: up to
+/// the last one before it that has its context (an interrupted run keeps one a round).
 fn readable(opts: &RegenOptions, from_store: &[(usize, RegenKey)]) -> usize {
     let Some((_, before)) = from_store.split_last() else { return 0 };
     let has = |key| opts.store.as_ref().is_some_and(|s| s.has(persist::context_key(key)));
