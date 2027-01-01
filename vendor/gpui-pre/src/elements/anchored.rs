@@ -23,6 +23,7 @@ pub struct Anchored {
     flip_point: Option<Point<Pixels>>,
     flip_floor: Option<Pixels>,
     edge_room: Pixels,
+    beside: Option<(Pixels, Pixels)>,
 }
 
 /// anchored gives you an element that will avoid overflowing the window bounds.
@@ -38,6 +39,7 @@ pub fn anchored() -> Anchored {
         flip_point: None,
         flip_floor: None,
         edge_room: px(0.),
+        beside: None,
     }
 }
 
@@ -107,6 +109,13 @@ impl Anchored {
     /// NOSHAPE PATCH (agent design): how far the element stays inside the window's edges.
     pub fn edge_room(mut self, room: Pixels) -> Self {
         self.edge_room = room;
+        self
+    }
+
+    /// NOSHAPE PATCH (agent design): what stands from `left` to `right` of this place. An element too tall for the
+    /// window under it stands beside that, where it has the room, instead of moving up over it.
+    pub fn beside(mut self, left: Pixels, right: Pixels) -> Self {
+        self.beside = Some((left, right));
         self
     }
 }
@@ -243,6 +252,15 @@ impl Element for Anchored {
             _ => Edges::default(),
         }
         .map(|edge| *edge + client_inset);
+
+        if let Some((left, right)) = self.beside && desired.bottom() > limits.bottom() - edges.bottom {
+            let (left, right) = (bounds.left() + left - desired.size.width, bounds.left() + right);
+            if right + desired.size.width <= limits.right() - edges.right {
+                desired.origin.x = right;
+            } else if left >= limits.left() + edges.left {
+                desired.origin.x = left;
+            }
+        }
 
         // Snap the horizontal edges of the anchored element to the horizontal edges of the window if
         // its horizontal bounds overflow, aligning to the left if it is wider than the limits.

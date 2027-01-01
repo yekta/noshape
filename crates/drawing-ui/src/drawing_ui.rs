@@ -161,7 +161,8 @@ impl DrawingEditor {
             None => (self.note_inplace_box(cx)?, 27.0),
         };
         let rows = self.note_panel_rows(cx);
-        let color_dlg = self.render_note_color(window, cx);
+        let width = noshape_ui::roomy_width(noshape_ui::padded_side(394., 396.), 4.);
+        let color_dlg = self.render_note_color(px(width), window, cx);
         // Above the text (and the note's ruler); below it (a table: below the
         // whole table) when there is no room under the toolbar (qa
         // NOTE-PANEL-UNDER-PROPS: ✓ ✕ hidden).
@@ -179,7 +180,6 @@ impl DrawingEditor {
         // Inside the graphics area: clear of Drawing properties / the right
         // panels and their icon strip (qa NOTE-PANEL-UNDER-PROPS).
         let right = self.size_px()[0] - if self.drawing_props.open || self.right_panel.is_some() { f64::from(crate::drawing_panels::panel_w()) + 35.0 } else { 0.0 };
-        let width = noshape_ui::roomy_width(noshape_ui::padded_side(394., 396.), 4.);
         let left = (b.left - 3.0).min(right - f64::from(width) - 4.0).max(4.0) as f32;
         Some(
             v_flex()
