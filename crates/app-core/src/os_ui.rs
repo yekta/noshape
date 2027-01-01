@@ -756,6 +756,17 @@ pub fn high_quality_bar(on_disable: impl Fn(&ClickEvent, &mut Window, &mut App) 
         )
 }
 
+/// The row at the top that holds a message: centred over the view and the `right` that the column beside it takes up
+/// (live centres on the window). In New the message moves aside for a dialog that reaches to `dialog`.
+pub fn message_row(right: Pixels, dialog: Option<Pixels>, message: impl IntoElement) -> Div {
+    let row = div().absolute().top(noshape_ui::spaced(9.)).left_0().right_0().flex();
+    let Some(dialog) = dialog.filter(|_| noshape_ui::floating()) else {
+        return row.pr(right).justify_center().child(message);
+    };
+    let side = || div().flex_grow_1().flex_basis(px(0.));
+    row.child(side().min_w(dialog)).child(message).child(side().flex_basis(right).flex_shrink(1000.))
+}
+
 /// Onshape's message bubble (`.osx-message-bubble`, live dom/toast-*.txt,
 /// assembly-bom-copy-toast.txt): 14 px text in a rounded (5.25 px) box,
 /// padding 4/25/4/10 plus the 12 px close cell, an 18 px icon 10 px before
@@ -774,6 +785,7 @@ pub fn message_bubble(id: impl Into<ElementId>, kind: impl Into<BubbleKind>, mes
     };
     h_flex()
         .id(id)
+        .debug_selector(|| "message-bubble".into())
         .occlude()
         .relative()
         .max_w(noshape_ui::length::page())
