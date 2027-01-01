@@ -1,9 +1,9 @@
-# design: current state (1 Jan 2027, 00:53 UTC)
+# design: current state (1 Jan 2027, 01:43 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 0. Now (before anything below), 1 Jan 00:53
+## 0. Now (before anything below), 1 Jan 01:43
 The lead, 31 Dec: the switch stays off until the full run on spark is green (both parts), every line of 0b is closed or crossed out with a reason, and qa's run
 shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list is empty. Rebase agent/design-switch-new on main regularly.
 - **On main** (31 Dec): the dialogs' switches (e89a8b68), translated texts (3c28375b), default tolerances (cf6a2863), eight small New look fixes (f096b94c70), Feature Studio search tests (805e3e197c), 150 error messages (aedb2fd7), the charts' language test, the look constant NEW_BY_DEFAULT = false with the start screen's tests (0c5c5615f7: f914ad093b, 117bac9101 and two more), and the switch tests with Compare's, the previews' and the code sheet's fixes (dce96f44c1: 030bfecace, 9800aa7b4f, 4ece0dc1d2, 9f699cc304, 08eed7d9cd). Lines for users are in
@@ -14,8 +14,8 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 |---|---|---|---|---|---|
 | agent/design-pins: Part Studio's tests and hover matrix in both looks | design-switch | 707c2b6338 + hover_matrix_tests.rs uncommitted | design-hm2, the second run: matrix in both looks, clippy, the faults hover, select, nodot, dotover, stood (hmbreak2.tmp.{sh,list}) | one/hm2.log | ymini. The first run (one/pinse.log): Classic green, light 2 failed; every other fault reddened its tests in both looks. Green: commit by path, `git rebase --onto origin/main 55393ddcaf`, guards, land |
 | agent/design-longlists: taller lists, then 14 commits: the scene's sketch tests, pale part outlines, the hidden failing mate, the open sheet's row, running tool, dark hovered tab, greyed shapes, hidden edges, lit dialog buttons + guard, the theme's state check, drawing, variable, part and start tests | design-rnext (now on the next branch) | caf0a13a35 | design-oth: clippy, scene, theme, ui and the feel tests with their faults, up to "OTH-DONE" | one/oth-mac.log | ymini2, waits its turn. Green: look at the dialog buttons and hidden edges at 200 % (light, dark), then land without asking, without the uncommitted files |
-| agent/design-selected = design-longlists + one commit: stronger selected rows, tabs, tiles and cells | design-rnext | b8ffce1b76 | the second half of design-oth, up to "SEL-DONE"; it writes docs/THEMES.md (copy it back, amend) | one/oth-mac.log | never compiled yet. Pictures: one/selpics, sent to spark, queue only when the type check is green. **Don't queue for landing before the lead's answer** |
-| the assembly tests' commit, still uncommitted in design-rnext (crates/assembly-ui, 3 files) | design-rnext | - | `asb.tmp.sh` | one/asb-mac.log | lands after design-pins |
+| agent/design-selected = design-longlists + one commit: stronger selected rows, tabs, tiles and cells | design-rnext | b8ffce1b76 | the second half of design-oth, up to "SEL-DONE"; it writes docs/THEMES.md (copy it back, amend) | one/oth-mac.log | never compiled yet. Pictures: part of ticket 3634013 on spark, after the settings pictures (~/tmp/design/selpics/selpics.out). **Don't queue for landing before the lead's answer** |
+| the assembly tests' commit, still uncommitted in design-rnext (crates/assembly-ui, 3 files), and agent/design-newtoo 846faf7b50 (the app's list button test; copy one/newtoo/list_button_tests.rs into the worktree before the run) | design-rnext | - | `asb.tmp.sh`, its clippy now with the app | one/asb-mac.log | lands after design-pins |
 | agent/design-prefswitch: the settings pages' tick boxes are switches in New | design-callout | 3a821d5552 | type check `prefsw.tmp.sh` after the above; pictures (pid 3634013, ~/tmp/design/swpics) | one/prefsw-mac.log | ymini2; spark. Each picture at 200 %, one light and one dark to the lead, **land only after the answer**, then look rebases |
 | agent/design-switch-new, New on by default | none (one/swnew.py makes it) | 873c747f9c | - | - | never before the lead's word |
 | base43, Part Studio with New on | ~/agents/design-rows/src-44 | 707c2b6338 | the 269 failures again, three ways | base43.out, one/base43/get.sh | spark, waits |
@@ -34,6 +34,9 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
   - names, limit 6: light failing ~ hidden and failing 7.3; dark hidden ~ hidden and failing 7.5.
   - 3D view: outline of a hovered part ~ of a part with something selected 4.4 (light); hovered ~ a lit connector's part 3.5 (dark); hidden edges at least 5.9 (limit 4).
   - Not covered by a limit: a plane's fill at rest is only 2.1 from the light page; its outline shows it (look's).
+- **look's new 3D colours in the same check**: commit 176bfd3608 (agent/design-apart-look, on look's af715dc06e): joints among each other and on the eight part colours, sketch lines behind a part in both inks.
+  One fault: the G3 joint #3a7bca is only 3.5 from the third part's blue (limit 4); the commit makes it #1c80be (6.2). look takes it by cherry-pick once my branch is on main and theirs is rebased (told 1 Jan).
+  Measured by script, the Rust test not compiled yet.
 - **Scene tests** (run design-longl): 787 passed, 1 failed in light, the test's fault: the sketch's 1 px frame has the same blue as a related line, so it counted the frame. It now counts only
   lines wider than 1 px; its rerun is in design-oth. Clippy failed there only on a stale build product in design-next/target (a field no source of ours has); every run now touches the lib.rs files first.
 - **The hover run's three faults nobody noticed**: for sketch_lineend_hovered and mid_selected the fault missed the code that draws the mark (the fault was widened, the tests
@@ -85,6 +88,26 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 | 10 | ~~The hole callout and a drawing's two panels side by side~~ | closed (psui) | |
 | 11 | **qa's whole-app check in New, parts B to I** (NEW-DEFAULT-WHOLE-APP-CHECK) | stays with qa, after the player's fix; part F queued after its 0.4.126 work | qa's line per part, no fault that only New has |
 | 12 | **The switch** (NEW-DEFAULT-SWITCH) | ready: one constant, agent/design-switch-new, made again on any base by one/swnew.py | 6 and 11 closed, then the lead's word |
+
+**Line 6, which tests stay in Classic only** (counted by one/lookcount.py on design-longlists with the assembly files; "follows" = runs in the look that is the default, so in Classic today and in New
+after the switch; the last full run with New on had those green for every crate before Part Studio, 1228):
+
+| Crate | follows | both looks | New only | Classic only, for its own sizes or colours |
+|---|---|---|---|---|
+| assembly-ui | 340 | 34 | 17 | 3: assembly_rows_fill_24_of_their_26_px, hidden_mate_rows_are_grey and instance_rows_fixed_plain_hidden_and_suppressed_faded (these two only for their last lines, the rule itself runs in both) |
+| drawing-ui | 306 | 6 | 18 | 3: export_drawing_rows_as_live, custom_table_dialog_rows_as_live, the_sheets_panels_rows_fill_as_lives |
+| start-ui | 34 | 4 | 7 | 2: rows_light_and_select_in_lives_blues, a_dragged_row_fades_to_lives_light_blue |
+| variable-studio-ui | 17 | 6 | 5 | 0 |
+| feature-studio-ui | 33 | 1 | 7 | 0 |
+| history-ui | 20 | 3 | 7 | 0 |
+| release-ui | 17 | 0 | 5 | 0 |
+| preferences-ui | 20 | 0 | 3 | 0 |
+| app, app-core | 268 | 0 | 21 | 1: in_classic_the_button_on_the_views_edge... (New has no such button; it would have checked nothing after the switch, mended in 846faf7b50) |
+| scene | 804 | 0 | 0 | 7: live's line colours and widths, the vivid disc, the preview blue, classic_is_as_it_was, three edge and region looks |
+| ui | 73 | 0 | 0 | 12: classic_tests.rs, Classic's own controls |
+
+What those tests check beside sizes and colours has a test of its own in New (0c, "New beside"). "New too" commits: assembly (waits for asb), drawing d52265e5c9, variable e8058b8679, Part Studio 2a9e926628, start caf0a13a35, app 846faf7b50;
+none needed in Feature Studio, history, release and preferences. Lines 11 and 12 need nothing more from me: 11 is qa's run, 12 is made by one/swnew.py.
 
 Doesn't block: the panels' widths by hand (VARIABLE-STUDIO-PANEL-RESIZE and its neighbours, psui) are in both looks.
 The step list (/root/lead-scratch/design/step5-list.md) was read line by line against main on 31 Dec: 1 to 9, 8a to 8d and 15 are done, with commits.
