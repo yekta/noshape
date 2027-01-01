@@ -796,9 +796,9 @@ pub fn spaced(own: f32) -> Pixels {
     px((size + by).copysign(own))
 }
 
-/// A checkbox of the library's own, high enough to click in the new look.
+/// A checkbox of the library's own, high enough to click in the new look, its words level with what stands beside it.
 pub fn check_room<E: Styled>(check: E) -> E {
-    if floating() { check.min_h(xs(0.)) } else { check }
+    if floating() { check.min_h(xs(0.)).items_center() } else { check }
 }
 
 /// Between neighbours: the new look's nearest step, or an icon's room beside its name (5.5 to 7), `own` in Classic.
