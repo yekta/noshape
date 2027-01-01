@@ -1089,18 +1089,27 @@ fn open_by(button: impl IntoElement, id: ElementId, look: ListLook, before: f32,
     });
     let on_key = open.clone();
     // A click on the button while its own menu is open only closes it (live2 drw-hcallout-fit, drw-hatch-panel: a
-    // list opened and closed again by a second click). Read at the press, before the press closes the menu.
-    let was_open: Rc<Cell<bool>> = Default::default();
-    let pressed = was_open.clone();
+    // list opened and closed again by a second click). Read at the press, before the press closes the menu, and kept
+    // outside the button, which is drawn anew before the click.
+    let clicked = own.clone();
     div()
         .id(id)
         .relative()
         .flex_none()
         .child(button)
         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
-        .capture_any_mouse_down(move |_, _, cx| pressed.set(dropdown_open(&own, cx)))
+        .capture_any_mouse_down(move |_, _, cx| {
+            let open = dropdown_open(&own, cx);
+            PRESSED_OPEN.with_borrow_mut(|pressed| {
+                if open {
+                    *pressed = Some(own.clone());
+                } else if pressed.as_ref() == Some(&own) {
+                    *pressed = None;
+                }
+            })
+        })
         .on_click(move |_, window, cx| {
-            if !was_open.take() {
+            if PRESSED_OPEN.take().as_ref() != Some(&clicked) {
                 open(window, cx);
             }
         })
@@ -1114,6 +1123,8 @@ fn open_by(button: impl IntoElement, id: ElementId, look: ListLook, before: f32,
 thread_local! {
     /// The menu each dropdown (by its element id) opened last.
     static OPEN_DROPDOWNS: std::cell::RefCell<std::collections::HashMap<String, WeakEntity<crate::os_menu::OsMenu>>> = Default::default();
+    /// The dropdown whose menu was open when its button was pressed last.
+    static PRESSED_OPEN: std::cell::RefCell<Option<String>> = Default::default();
 }
 
 /// Whether the dropdown `id` ([`OsDropdownExt::os_dropdown_menu`]) has its menu open: its button keeps the open look
