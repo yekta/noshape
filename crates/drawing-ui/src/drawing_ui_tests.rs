@@ -3654,6 +3654,12 @@ fn a_configured_references_hover_shows_its_card(cx: &mut TestAppContext) {
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
     hover(cx, away);
     assert!(bounds(cx, "ref-card").is_none(), "gone with the pointer");
+    // Nor over the small dialog that renames a row (in Classic it stays).
+    hover(cx, row.center());
+    assert!(bounds(cx, "ref-card").is_some(), "pointed at once more");
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_row_rename(crate::drawing_extra::RowRename::Sheet(0), w, cx))).unwrap();
+    draw(cx, window);
+    assert_eq!(bounds(cx, "ref-card").is_none(), noshape_ui::floating(), "the card beside Rename");
 }
 
 /// Two choices ticked before the first one's geometry is in: the model still keeps the place it had before both, and
