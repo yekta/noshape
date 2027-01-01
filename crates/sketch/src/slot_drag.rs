@@ -1,7 +1,7 @@
 //! A drag of a path with arcs that has a slot round it: the path goes where it would without the slot, the slot goes along
 //! (live2 hm1228-sk-slotuser3: a slotted arc's end pulled right across its circle comes to the pointer).
 
-use crate::constraints::ConstraintKind;
+use crate::constraints::{Constraint, ConstraintKind};
 use crate::entities::{EntityKind, Geometry};
 use crate::geom::Curve2;
 use crate::ids::{ConstraintId, EntityId};
@@ -23,6 +23,16 @@ impl ArcSlot {
     pub(crate) fn curves(&self) -> impl Iterator<Item = EntityId> + '_ {
         self.round.iter().copied().chain(self.sides.iter().map(|s| s.0))
     }
+}
+
+/// An offset of a slot: its constraint, its curve, and the piece or end of the path that goes round.
+pub(crate) type SlotOffset = (ConstraintId, EntityId, EntityId);
+
+/// A slot's OFFSETs against its cap, which goes round `end`.
+pub(crate) struct SlotOffsets {
+    pub(crate) cap: EntityId,
+    pub(crate) end: EntityId,
+    pub(crate) offsets: Vec<SlotOffset>,
 }
 
 /// A slot's corner: the path's end it lies beside, and how it lies to the path's direction there.
@@ -61,22 +71,92 @@ impl Sketch {
         self.line_and_arc_slots().into_iter().filter(|s| s.sides.iter().any(|(_, m)| self.kind(*m) == Some(EntityKind::Arc))).collect()
     }
 
-    /// The slots round an open path of lines and arcs.
-    pub(crate) fn line_and_arc_slots(&self) -> Vec<ArcSlot> {
-        let mut slots: Vec<(EntityId, ArcSlot)> = Vec::new();
-        for c in self.constraints().filter(|c| c.driving) {
-            let ConstraintKind::Offset { reference, curve, master, .. } = c.kind else { continue };
-            let i = slots.iter().position(|s| s.0 == reference).unwrap_or_else(|| {
-                slots.push((reference, ArcSlot { round: vec![reference], sides: Vec::new() }));
-                slots.len() - 1
-            });
-            match self.kind(master) {
-                Some(EntityKind::Point) => slots[i].1.round.push(curve),
-                _ => slots[i].1.sides.push((curve, master)),
+    /// The OFFSETs among `constraints` by the slot they make. Slots made in one go share the first one's cap with the width
+    /// (live2 hm0101-sk-slotapart); each later one has a cap of its own here.
+    pub(crate) fn slot_offsets<'a>(&self, constraints: impl Iterator<Item = &'a Constraint>) -> Vec<SlotOffsets> {
+        let mut slots: Vec<SlotOffsets> = Vec::new();
+        for c in constraints {
+            let ConstraintKind::Offset { reference, curve, master_ref, master, .. } = c.kind else { continue };
+            match slots.iter_mut().find(|s| s.cap == reference) {
+                Some(s) => s.offsets.push((c.id, curve, master)),
+                None => slots.push(SlotOffsets { cap: reference, end: master_ref, offsets: vec![(c.id, curve, master)] }),
             }
         }
+        slots.into_iter().flat_map(|s| self.slots_of_one_cap(s)).collect()
+    }
+
+    /// The slots that share `all`'s cap: a run of the path apart from that cap's, with two caps of its own, is another's.
+    fn slots_of_one_cap(&self, mut all: SlotOffsets) -> Vec<SlotOffsets> {
+        // (Of one slot only the cap at the other end goes round a point, and its corners.)
+        if all.offsets.iter().filter(|o| self.kind(o.2) == Some(EntityKind::Point)).count() < 2 {
+            return vec![all];
+        }
+        const APART: f64 = 1e-5;
+        let places = |e: EntityId| -> Vec<DVec2> { self.endpoints(e).map_or(Vec::new(), |(a, b)| [a, b].into_iter().filter_map(|p| self.point(p)).collect()) };
+        let meet = |a: &[DVec2], b: &[DVec2]| a.iter().any(|p| b.iter().any(|q| p.distance(*q) < APART));
+        let mut pieces: Vec<(EntityId, Vec<DVec2>)> = Vec::new();
+        for (_, _, master) in &all.offsets {
+            if self.kind(*master) != Some(EntityKind::Point) && !pieces.iter().any(|p| p.0 == *master) {
+                pieces.push((*master, places(*master)));
+            }
+        }
+        let mut run: Vec<usize> = (0..pieces.len()).collect();
+        for i in 0..pieces.len() {
+            for j in 0..i {
+                if run[i] != run[j] && meet(&pieces[i].1, &pieces[j].1) {
+                    let (from, to) = (run[i], run[j]);
+                    run.iter_mut().filter(|r| **r == from).for_each(|r| *r = to);
+                }
+            }
+        }
+        let run_at = |end: EntityId| self.point(end).and_then(|p| pieces.iter().position(|piece| meet(&piece.1, &[p]))).map(|i| run[i]);
+        let Some(first) = run_at(all.end) else { return vec![all] };
+        // A cap closes both sides of one piece; a corner lies between two.
+        let sides: Vec<(EntityId, Vec<DVec2>)> = all.offsets.iter().filter(|o| self.kind(o.2) != Some(EntityKind::Point)).map(|o| (o.2, places(o.1))).collect();
+        let closes = |arc: EntityId| {
+            let at = places(arc);
+            let on: Vec<EntityId> = sides.iter().filter(|s| meet(&s.1, &at)).map(|s| s.0).collect();
+            on.len() == 2 && on[0] == on[1]
+        };
+        let mut others: Vec<(usize, Vec<SlotOffset>)> = Vec::new();
+        for o in &all.offsets {
+            if let Some(at) = run_at(o.2).filter(|r| *r != first && self.kind(o.2) == Some(EntityKind::Point) && closes(o.1)) {
+                match others.iter_mut().find(|x| x.0 == at) {
+                    Some(x) => x.1.push(*o),
+                    None => others.push((at, vec![*o])),
+                }
+            }
+        }
+        others.retain(|x| x.1.len() == 2);
+        let mut out = Vec::new();
+        for (at, caps) in others {
+            let (cap, end) = (caps[0].1, caps[0].2);
+            let of = |o: &SlotOffset| match self.kind(o.2) {
+                Some(EntityKind::Point) => run_at(o.2) == Some(at),
+                _ => pieces.iter().position(|p| p.0 == o.2).is_some_and(|i| run[i] == at),
+            };
+            let (own, rest): (Vec<_>, Vec<_>) = all.offsets.iter().copied().partition(of);
+            all.offsets = rest;
+            out.push(SlotOffsets { cap, end, offsets: own.into_iter().filter(|o| o.1 != cap).collect() });
+        }
+        out.insert(0, all);
+        out
+    }
+
+    /// The slots round an open path of lines and arcs.
+    pub(crate) fn line_and_arc_slots(&self) -> Vec<ArcSlot> {
         let kind = |id: EntityId| self.kind(id);
-        slots.into_iter().map(|s| s.1).filter(|s| {
+        let slot = |s: SlotOffsets| {
+            let mut slot = ArcSlot { round: vec![s.cap], sides: Vec::new() };
+            for (_, curve, master) in s.offsets {
+                match kind(master) {
+                    Some(EntityKind::Point) => slot.round.push(curve),
+                    _ => slot.sides.push((curve, master)),
+                }
+            }
+            slot
+        };
+        self.slot_offsets(self.constraints().filter(|c| c.driving)).into_iter().map(slot).filter(|s| {
             s.sides.len() > 1
                 && s.round.iter().all(|r| kind(*r) == Some(EntityKind::Arc))
                 && s.sides.iter().all(|(side, m)| [side, m].iter().all(|e| matches!(kind(**e), Some(EntityKind::Line | EntityKind::Arc))))
@@ -762,12 +842,11 @@ impl Sketch {
     /// their caps. (Not a curve and its offset copies.)
     pub fn own_slots(&self, p: EntityId) -> BTreeSet<EntityId> {
         // The curves by the cap that has the width; a spline's or a closed path's slot is OFFSETs of pairs.
-        let mut slots: BTreeMap<EntityId, BTreeSet<EntityId>> = BTreeMap::new();
+        let mut slots: BTreeMap<EntityId, BTreeSet<EntityId>> = self.slot_offsets(self.constraints()).into_iter().map(|s| (s.cap, s.offsets.iter().flat_map(|o| [o.1, o.2]).chain([s.cap, s.end]).collect())).collect();
         let mut paired: BTreeMap<EntityId, [BTreeSet<EntityId>; 2]> = BTreeMap::new();
         let mut at = BTreeSet::from([p]);
         for c in self.constraints() {
             match c.kind {
-                ConstraintKind::Offset { reference, curve, master_ref, master, .. } => slots.entry(reference).or_default().extend([reference, curve, master_ref, master]),
                 ConstraintKind::OffsetPair { source, copy, master_source, master_copy, .. } => {
                     let [path, copies] = paired.entry(master_source).or_default();
                     path.extend([source, master_source]);
@@ -795,7 +874,7 @@ impl Sketch {
             .collect()
     }
 
-    /// Whether a size holds the slot's width: on one of its caps, or on a cap equal to one of them.
+    /// Whether a size holds the slot's width: on one of its caps, or on a cap that one of them is equal to or offset from.
     fn width_is_sized(&self, slot: &ArcSlot) -> bool {
         let mut caps = slot.round.clone();
         let mut k = 0;
@@ -805,6 +884,7 @@ impl Sketch {
                     ConstraintKind::Radius { curve, .. } | ConstraintKind::Diameter { curve, .. } if curve == caps[k] => return true,
                     ConstraintKind::Equal { a, b } if a == caps[k] && !caps.contains(&b) => caps.push(b),
                     ConstraintKind::Equal { a, b } if b == caps[k] && !caps.contains(&a) => caps.push(a),
+                    ConstraintKind::Offset { reference, curve, .. } if curve == caps[k] && !caps.contains(&reference) => caps.push(reference),
                     _ => {}
                 }
             }
