@@ -813,6 +813,8 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [ ] P1 **MESH-THIN-TORUS-COARSE (look 12-30: an export of a thin round keeps to the tolerance asked at every quality)** (core 12-28 20:50, v0.4.120's build; side: ours) A thin round's quarter torus stays flat in the STL at every
   REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back with the export fixes, for 0.4.126.
   The fix: 54726c826c, ec533d7f46, f28b9b4219 (all taken out by dabfb5b99c).
+  look 01-01: written again with the export fixes (26617e0f06), with a made-up round: `a_thin_rounds_export_keeps_to_its_tolerance` (kernel,
+  rust_mesh). Its run without the fix is queued; still to do: the landing, then this part's STL once on vibe2.
   resolution: 0.098 mm off at Fine and at Custom 0.03 mm / 2.5°, 0.08 mm at Custom 0.006 mm / 2° (one chord over its quarter circle would be 0.116 off).
   Private dock (this machine and vibe2 only), tab "B - Cakil Tasi", after feature "USB Pencere R", part "B Govde": six torus faces, major radius
   38.595 mm, minor 0.395 mm, 337° round the axis by 90°, 140 mm² each, middles at x -38.32, y 0, z 7.72, 8.28, 5.32, 5.88, 2.92 and 3.48. The STL is
@@ -832,6 +834,9 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [ ] P1 **MESH-FILLET-PINCH (look 12-27, with STL-OPEN-BIG-FACE: the narrow end's edges take finer steps and triangles are laid along the bend; the face there within 1.2 % at medium)** goggles-1227/native/mesh_pinch_fillet.noshape: the mesh collapses where two
   REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back for 0.4.126.
   The fix: 2c33d6aef5, 89b527ec06, 479e24f510 (all taken out by dabfb5b99c).
+  look 01-01: written again with the smooth surfaces (a5db2a233f), with made-up fillets: `a_side_that_spans_a_bend_is_cut_in_its_middle`,
+  `triangles_that_stand_up_from_a_bend_are_laid_along_it`, `a_face_whose_sides_meet_at_a_pinch_starts_on_the_right_one` (brep, mesh). Their
+  run without the fix is queued; still to do: the landing, once no part opens slower, then both documents once on vibe2.
   fillet faces meet (x 11, y -63.5, z 12.7), in the STL too (reported 0.47 mm off, the exact part right: 4.0 mm either side); high quality
   leaves a dark streak. display_mesh_fillet.noshape: bright and dark diamonds along a variable fillet (9.5 to 4 mm), high quality too.
   look 12-30: the sharpest fold between two triangles in the display mesh 65 to 11 degrees on the first (high quality 4), 178 to
