@@ -616,11 +616,15 @@ fn curve_analysis_settings_are_one_list(cx: &mut TestAppContext) {
     draw(cx, window);
     let texts = inks_now(cx, window);
     let (scale, quads) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads())).unwrap();
-    let middle = |what: &str| texts.iter().find(|(t, ..)| t == what).unwrap_or_else(|| panic!("{what} in {texts:?}")).1.center().y;
-    let rows = ["Curvature combs", "Show U curves", "U curves", "Show V curves", "V curves", "Sketch inflection points"].map(middle);
-    for (above, below) in rows.iter().zip(&rows[1..]) {
-        assert!((*below - *above - noshape_ui::switch_row_height()).abs() < px(1.), "the rows' middles: {rows:?}");
+    let name = |what: &str| texts.iter().find(|(t, ..)| t == what).unwrap_or_else(|| panic!("{what} in {texts:?}")).1;
+    let names = ["Curvature combs", "Show U curves", "U curves", "Show V curves", "V curves", "Sketch inflection points"].map(name);
+    // A name on two lines makes its row taller.
+    let room = px(2. * noshape_ui::t().space.xxs + noshape_ui::t().size.item_gap);
+    let half = |name: &Bounds<Pixels>| noshape_ui::switch_row_height().max(name.size.height + room) / 2.;
+    for (above, below) in names.iter().zip(&names[1..]) {
+        assert!((below.center().y - above.center().y - half(above) - half(below)).abs() < px(1.), "the rows' names: {names:?}");
     }
+    let rows = names.map(|n| n.center().y);
     let height = px(noshape_ui::t().size.xs.height);
     let switch = quads.iter().map(|q| q.bounds.map(|v| px(v.0 / scale))).find(|b| (b.size.height - height).abs() < px(0.5) && (b.center().y - rows[0]).abs() < px(1.)).expect("Curvature combs' switch");
     let slider = VisualTestContext::from_window(window, cx).debug_bounds("analysis-slider").expect("Comb size's slider");
