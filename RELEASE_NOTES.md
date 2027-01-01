@@ -9,10 +9,13 @@
 - A Point dropped level or plumb with the Origin takes the constraint wherever it stood before.
 
 ## Assemblies
-- Tangent lays a standing pin on any flat face as Onshape does: side walls, the bottom, and pins drawn on Front and Right.
+- Tangent lays a standing round pin on a part's side walls and bottom as Onshape does, also when the pin was drawn on Front or Right.
+
+## Part Studios
+- Changing only a part's or a face's transparency keeps its own colour.
 
 ## Export
-- STL, OBJ and 3MF files of some parts had small gaps in their surface. They are closed now.
+- STL, OBJ and 3MF files of some parts had small gaps in their surface. Most of them are closed now.
 
 ## Drawings
 - The Callout dialog offers every part property and the columns of the drawing's own BOM table, with the values of the part the callout is on.
@@ -29,7 +32,6 @@
 ## New look (Preferences, Look)
 - Settings in dialogs, Preferences and Company settings are switches at the end of their rows.
 - Hidden edges can be seen on a part's faces, and a selected part's outline can be seen on the light background.
-- Changing only a part's or a face's transparency keeps its own colour.
 - It's easier to tell apart what is open, chosen, hovered or switched on: document tabs, drawing sheets, running tools and greyed shapes of a detail view.
 - A drawing's Note panel opens under the toolbar.
 - Many names, lines and fields in dialogs and panels line up better.
