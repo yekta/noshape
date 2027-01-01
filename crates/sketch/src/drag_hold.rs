@@ -353,51 +353,6 @@ impl Sketch {
         })
     }
 
-    /// The pull of a free arc by its rim when its corner with a level or upright line lies a set length from the line's
-    /// other end, which a second free arc leaves tangent: the centre stays, the corner slides along the line and takes that
-    /// arc along whole, whose far end goes straight onto its moved circle (live2 hm1224-ses-arcprofile s185, two takes).
-    pub(crate) fn rim_carrying_arc(&self, handles: &[(DragHandle, glam::DVec2)]) -> Option<(Sketch, SolveReport)> {
-        let [(DragHandle::Entity { id, .. }, to)] = *handles else { return None };
-        let Geometry::Arc { center, .. } = self.entity(id)?.geometry else { return None };
-        if self.radius_dimensioned(id) {
-            return None;
-        }
-        let c = self.point(center)?;
-        let r = to.distance(c);
-        let has = |one: EntityId, two: EntityId, kind: fn(&ConstraintKind) -> bool| {
-            self.constraints().any(|k| k.driving && kind(&k.kind) && [one, two].iter().all(|e| k.kind.entities().contains(e)))
-        };
-        let tangent = |k: &ConstraintKind| matches!(k, ConstraintKind::Tangent { .. });
-        let sized = |k: &ConstraintKind| matches!(k, ConstraintKind::Distance { .. } | ConstraintKind::HorizontalDistance { .. } | ConstraintKind::VerticalDistance { .. });
-        let mut carried = self.constraints().filter_map(|k| {
-            let ConstraintKind::Coincident { a, b } = k.kind else { return None };
-            let corner = if a == id { b } else { (b == id).then_some(a)? };
-            let at = self.point(corner)?;
-            let line = self.constraints().find_map(|k| match k.kind {
-                ConstraintKind::Horizontal { a, b: None } | ConstraintKind::Vertical { a, b: None } if has(corner, a, |k| matches!(k, ConstraintKind::Coincident { .. })) => Some(a),
-                _ => None,
-            })?;
-            let (p, q) = self.endpoints(line)?;
-            let far = [p, q].into_iter().find(|e| has(corner, *e, sized))?;
-            let arc = self.users_of_point(far).into_iter().find(|e| *e != id && *e != line && has(*e, line, tangent) && !self.radius_dimensioned(*e))?;
-            let Geometry::Arc { center, start, end } = self.entity(arc)?.geometry else { return None };
-            let along = (self.point(far)? - at).try_normalize()?;
-            let foot = at + along * (c - at).dot(along);
-            let half = (r * r - foot.distance_squared(c)).max(0.0).sqrt();
-            let goes = foot + along * half * (at - foot).dot(along).signum();
-            let middle = self.point(center)? + goes - at;
-            let free = if start == far { end } else { start };
-            let top = middle + (self.point(free)? - middle).try_normalize()? * self.radius_of(arc)?;
-            (half > 1e-6 * r).then_some([(corner, goes), (center, middle), (free, top)])
-        });
-        let goes = carried.next().filter(|_| carried.next().is_none())?;
-        let held: Vec<_> = goes.iter().chain([&(center, c)]).map(|(p, to)| (DragHandle::Point(*p), *to)).collect();
-        let mut kept = self.clone();
-        let report = kept.drag_leaving_lines(&held);
-        let there = goes.iter().all(|(p, to)| kept.point(*p).is_some_and(|q| q.distance(*to) < 1e-3 * r));
-        (report.is_solved() && report.drag_solved && there).then_some((kept, report))
-    }
-
     /// Where the ends of a Parallel pair and of a line joined to it go when one is pulled and the end that gives way
     /// ([`Self::parallel_partners`]) is joined to that third line's end: along the third line, which keeps its direction and
     /// its far end (live2 hm1226-tie-block, both takes' cells of it). None where anything else ties the three.

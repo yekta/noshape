@@ -2590,34 +2590,6 @@ fn a_rim_pull_keeps_the_free_arc_across() {
     }
 }
 
-/// Live2 hm1224-ses-arcprofile s185 (two takes): the free arc pulled out by its rim: its centre stays, its corner with the
-/// bottom side slides along it 70 mm from the half circle's end, which goes along whole, its top end straight onto the
-/// moved circle. Ours moved the free arc's centre instead. (The pointer where live's own radius puts it.)
-#[test]
-fn a_free_arcs_rim_pull_takes_the_half_circle_across_along() {
-    let v = |x: f64, y: f64| DVec2::new(x, y) * 1e-3;
-    let (mut sk, [_, right, b, ..]) = mirrored_arc_closed_profile();
-    let free = sk.entities().map(|e| e.id).find(|a| matches!(sk.curve(*a), Some(Curve2::Arc { radius, .. }) if (radius - 0.028098).abs() < 1e-5)).unwrap();
-    let out = v(-112.0, -14.0) - v(-76.861, -14.870);
-    drag_in(&mut sk, free, v(-105.0, -15.0), v(-76.861, -14.870) + out.normalize() * 0.035001, 1);
-    let circle = |id| match sk.curve(id) {
-        Some(Curve2::Arc { center, radius, .. }) => (center, radius * 1e3),
-        other => panic!("an arc, not {other:?}"),
-    };
-    let ((centre, r), (across, half)) = (circle(free), circle(right));
-    assert!((r - 35.001).abs() < 2e-3 && (half - 24.941).abs() < 2e-3, "r {r:.4} and {half:.4}, live 35.001 and 24.941");
-    let (s, e) = sk.endpoints(right).unwrap();
-    let top = if sk.point(s).unwrap().y > sk.point(e).unwrap().y { s } else { e };
-    for (part, at, live) in [
-        ("centre", centre, v(-76.861, -14.870)),
-        ("half circle's bottom end", sk.point(b).unwrap(), v(-31.418, -39.811)),
-        ("half circle's centre", across, v(-31.418, -14.870)),
-        ("half circle's top end", sk.point(top).unwrap(), v(-20.888, 7.739)),
-    ] {
-        assert!(at.distance(live) < 5e-6, "{part}: {:.4}, live {:.4}", at * 1e3, live * 1e3);
-    }
-}
-
 /// Live2 hm1224-dimown-radius s486 and s510: an arc with a Radius of its own dragged by its rim goes along whole, and
 /// each end straight onto the moved circle. Ours carried the ends along with the centre, 1.5 mm off.
 #[test]

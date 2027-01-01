@@ -264,7 +264,7 @@ pub(crate) fn fit_offset_part(c: &Curve2, d: f64, part: (f64, f64)) -> Option<Nu
 }
 
 /// [`fit_offset_part`], run on straight by `tails` past its ends.
-pub(crate) fn fit_run_on(c: &Curve2, d: f64, part: (f64, f64), tails: [f64; 2]) -> Option<Nurbs> {
+fn fit_run_on(c: &Curve2, d: f64, part: (f64, f64), tails: [f64; 2]) -> Option<Nurbs> {
     let stretches = Tips::of(c).stretches(part);
     let last = stretches.len().checked_sub(1)?;
     let mut whole: Option<Nurbs> = None;
@@ -951,9 +951,7 @@ impl Sketch {
             self.add_offset_run(run, &chain, res, &mut copies)?;
         }
         let before = res.constraints_added.len();
-        if !self.link_from_spline(&copies, picked, d, res) {
-            self.link_offset_copies(&copies, picked, d, res);
-        }
+        self.link_offset_copies(&copies, picked, d, res);
         // (A lone curve whose own ends meet in a corner is a loop too.)
         let corner = chain.len() == 1 && chain[0].curve.is_closed() && !smooth_seam(&chain[0].curve);
         if chain.len() > 1 || corner {
@@ -1634,7 +1632,7 @@ impl Sketch {
         if chain.first().is_some_and(|l| self.is_spline(l.id)) { spline_runs(chain, closed, d) } else { cut_runs(chain, closed, d) }
     }
 
-    pub(crate) fn is_spline(&self, id: EntityId) -> bool {
+    fn is_spline(&self, id: EntityId) -> bool {
         matches!(self.entity(id).map(|e| &e.geometry), Some(Geometry::BSpline { .. } | Geometry::FitSpline { .. }))
     }
 

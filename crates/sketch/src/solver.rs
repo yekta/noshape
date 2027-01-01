@@ -22,7 +22,7 @@ use crate::equations::{Builder, Eq, EqKind, Lookup, SlotJoints};
 use crate::geom::Curve2;
 use crate::ids::{ConstraintId, EntityId};
 use crate::linalg::{EnvelopeSolver, neighbours};
-use crate::offset::{JOINT, NothingLeft};
+use crate::offset::NothingLeft;
 use crate::offset_chain::HeldChains;
 use crate::sketch::Sketch;
 use glam::DVec2;
@@ -160,16 +160,11 @@ pub struct SolveOptions {
     pub widths: Vec<ConstraintId>,
     /// An offset's sources: where `light` alone doesn't solve, whatever else hangs on the copies moves before these do.
     pub sources: Vec<EntityId>,
-    /// A step counts as better with each equation taken as the distance that mends it. The plain sum adds a dimension's metres to a
-    /// Tangent's unitless error, which refuses every step of a rounding of 0.2 mm (qa two:62+snap:28).
-    pub by_distance: bool,
-    /// The dimension being edited, where the lines at its copy go along ([`Sketch::loose_lines`]).
-    pub carries: Option<ConstraintId>,
 }
 
 impl Default for SolveOptions {
     fn default() -> Self {
-        SolveOptions { tolerance: 1e-10, max_iterations: 100, analyze: true, light: Vec::new(), still: Vec::new(), still_across: Vec::new(), allow_collapse: false, constructive: false, unheld: Vec::new(), spare: Vec::new(), least_change: false, widths: Vec::new(), sources: Vec::new(), by_distance: false, carries: None }
+        SolveOptions { tolerance: 1e-10, max_iterations: 100, analyze: true, light: Vec::new(), still: Vec::new(), still_across: Vec::new(), allow_collapse: false, constructive: false, unheld: Vec::new(), spare: Vec::new(), least_change: false, widths: Vec::new(), sources: Vec::new() }
     }
 }
 
@@ -893,9 +888,8 @@ impl System {
 
         let x0: Vec<f64> = comp.vars.iter().map(|&pv| self.p.values[pv as usize]).collect();
         let mut x = x0.clone();
-        let mut per = vec![1.0f64; m];
-        let cost_of = |r: &[f64], per: &[f64]| r.iter().zip(per).map(|(v, p)| (v * p) * (v * p)).sum::<f64>();
-        let mut cost = cost_of(&r, &per);
+        let cost_of = |r: &[f64]| r.iter().map(|v| v * v).sum::<f64>();
+        let mut cost = cost_of(&r);
         let mut lambda = 0.0f64;
         let mut iterations = 0;
         let mut stall = 0;
@@ -919,13 +913,6 @@ impl System {
                 break;
             }
             iterations += 1;
-            if opts.by_distance {
-                for (p, row) in per.iter_mut().zip(&rows) {
-                    let gradient = row.iter().map(|(_, v)| v * v).sum::<f64>().sqrt();
-                    *p = if gradient > 0.0 { 1.0 / gradient } else { 1.0 };
-                }
-                cost = cost_of(&r, &per);
-            }
             // assemble A
             solver.clear();
             if min_norm {
@@ -994,7 +981,7 @@ impl System {
                         self.p.values[pv as usize] = x[k] + alpha * dx[k];
                     }
                     self.eval(comp, &cols, &mut r_new, None);
-                    let c_new = cost_of(&r_new, &per);
+                    let c_new = cost_of(&r_new);
                     if c_new < cost {
                         for (k, &pv) in comp.vars.iter().enumerate() {
                             x[k] = self.p.values[pv as usize];
@@ -1993,15 +1980,6 @@ impl Sketch {
         pieces
     }
 
-    /// Whether an end of `curve` is on another curve's.
-    pub(crate) fn is_joined(&self, curve: EntityId) -> bool {
-        self.endpoints(curve).is_some_and(|(p, q)| {
-            let ends = [p, q];
-            self.entities().any(|e| e.id != curve && self.endpoints(e.id).is_some_and(|(x, y)| ends.contains(&x) || ends.contains(&y)))
-                || self.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if ends.contains(&a) != ends.contains(&b)))
-        })
-    }
-
     /// Options for solving after dimension `cid` got a new value in the
     /// editor: live's least-change placement (`constructive`: with other
     /// dimensions the far side takes all of it, live probes 8 e1–e6), after
@@ -2030,7 +2008,13 @@ impl Sketch {
         // copy moves (live ev1211-offset-side-dim-edit s21: a rectangle's top offset 5 mm in, typed -8: the copy goes
         // 8 mm out, the rectangle stays).
         if let ConstraintKind::Distance { a, b, .. } = c.kind {
-            let joined = |s: EntityId| c.holds_chain() || self.is_joined(s);
+            let joined = |s: EntityId| {
+                c.holds_chain() || self.endpoints(s).is_some_and(|(p, q)| {
+                    let ends = [p, q];
+                    self.entities().any(|e| e.id != s && self.endpoints(e.id).is_some_and(|(x, y)| ends.contains(&x) || ends.contains(&y)))
+                        || self.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if ends.contains(&a) != ends.contains(&b)))
+                })
+            };
             // A free arc drawn counter-clockwise stays when a negative number takes its copy across it (live2
             // hm1228-sk-ofsarcheld s107, -ofsagainst s199); a clockwise one and a circle move themselves (-ofsagainst s143).
             let crossed = |s: EntityId| {
@@ -2052,7 +2036,6 @@ impl Sketch {
             }
             // (An arc and its copy have one centre: it stays.)
             opts.still = kept.iter().filter_map(|id| self.entity(*id)).flat_map(|e| e.point_refs()).collect();
-            opts.carries = Some(cid);
             if !opts.light.is_empty() {
                 opts.sources = kept;
                 return opts;
@@ -2099,11 +2082,6 @@ impl Sketch {
             })
             .filter(|l| self.kind(*l) == Some(EntityKind::Line))
             .collect();
-        if let Some(still) = self.sized_line_of_rounding(&tangent_lines, start, end) {
-            opts.light = self.entities().map(|e| e.id).filter(|e| !still.contains(e)).collect();
-            opts.still = still;
-            return opts;
-        }
         let at = |p: EntityId| tangent_lines.iter().copied().find(|l| self.endpoints(*l).is_some_and(|(s, e)| s == p || e == p));
         let (Some(on_start), Some(on_end)) = (at(start), at(end)) else { return opts };
         // The arc's end on the leftmost line stays, unless that line runs level and its trimmed length is dimensioned
@@ -2134,27 +2112,6 @@ impl Sketch {
         opts.still = if open.is_empty() { vec![kept] } else { open };
         opts.light = self.entities().map(|e| e.id).filter(|e| !opts.still.contains(e)).collect();
         opts
-    }
-
-    /// The end points of a rounding's line (and the rounding's end there) that stay when its radius changes: the line whose
-    /// end at the rounding is sized to the other line's fixed far end; the other line turns about that (live2
-    /// hm1231-sk-roundsmall2).
-    fn sized_line_of_rounding(&self, lines: &[EntityId], start: EntityId, end: EntityId) -> Option<Vec<EntityId>> {
-        let joined = |p: EntityId, q: EntityId| p == q || self.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a, b) == (p, q) || (a, b) == (q, p)));
-        let fixed = |p: EntityId| self.constraints().any(|k| matches!(k.kind, ConstraintKind::Fix { entity } if entity == p));
-        let sized = |p: EntityId, q: EntityId| {
-            self.constraints().any(|k| {
-                k.driving
-                    && matches!(k.kind, ConstraintKind::HorizontalDistance { a, b, .. } | ConstraintKind::VerticalDistance { a, b, .. } if (a, b) == (p, q) || (a, b) == (q, p))
-            })
-        };
-        // (Its end at the rounding, its far end.)
-        let ends = |l: EntityId, at: EntityId| self.endpoints(l).and_then(|(s, e)| if joined(s, at) { Some((s, e)) } else { joined(e, at).then_some((e, s)) });
-        [(start, end), (end, start)].into_iter().find_map(|(here, there)| {
-            let (near, far) = lines.iter().find_map(|l| ends(*l, here))?;
-            let (_, pivot) = lines.iter().find_map(|l| ends(*l, there))?;
-            (fixed(pivot) && sized(near, pivot)).then(|| vec![near, far, here])
-        })
     }
 
     /// A free line's length set anew (its typed box, or its dimension edited when the sketch isn't scaled): its start,
@@ -2260,7 +2217,7 @@ impl Sketch {
     }
 
     /// Whether no other driving dimension but angles is in the sketch.
-    pub(crate) fn is_only_size(&self, cid: ConstraintId) -> bool {
+    fn is_only_size(&self, cid: ConstraintId) -> bool {
         !self.constraints().any(|k| k.driving && k.id != cid && k.kind.is_dimension() && !matches!(k.kind, ConstraintKind::Angle { .. }))
     }
 
@@ -2312,10 +2269,9 @@ impl Sketch {
         }
         // An offset's distance is no first dimension (live psb 10-24 j (c): the free source moves, nothing scales), nor a
         // whole loop's, which only the other sides' offsets name (live2 hm1221-userflow4 s178): that
-        // one may be placed (`place_offset_loop`). A slot's width round a closed path is one (live2 hm1228-sk-slotclosedw2),
-        // and one put on after a chain's own was deleted (live2 hm1231-sk-ofsrevalue2b).
+        // one may be placed (`place_offset_loop`). A slot's width round a closed path is one (live2 hm1228-sk-slotclosedw2).
         if let ConstraintKind::Distance { a, b, .. } = c.kind
-            && !(first && (self.is_closed_arc_width(cid) || self.put_on_again(cid).is_some()))
+            && !(first && self.is_closed_arc_width(cid))
             && self.constraints().any(|o| matches!(o.kind, ConstraintKind::OffsetPair { master_source, master_copy, .. } if (master_source, master_copy) == (a, b) || (master_source, master_copy) == (b, a)))
         {
             return self.place_offset_loop(cid);
@@ -2482,17 +2438,6 @@ impl Sketch {
     /// Solves the sketch, the offset copies of its splines, conics and ellipses put on their sources' offset before and
     /// after. A sketch that can't be solved so (a dimension on the copy that moves its source) is solved for them too.
     pub fn solve_with(&mut self, opts: &SolveOptions) -> SolveReport {
-        let lines = opts.carries.map_or(Vec::new(), |d| self.loose_lines(d));
-        let rep = self.solve_new_offsets(opts);
-        for [(near, was), (far, at)] in lines.into_iter().filter(|_| rep.is_solved()) {
-            if let Some(now) = self.point(near).filter(|now| now.distance(was) > JOINT) {
-                let _ = self.set_point(far, at + now - was);
-            }
-        }
-        rep
-    }
-
-    fn solve_new_offsets(&mut self, opts: &SolveOptions) -> SolveReport {
         if self.cache.new_offsets.is_empty() {
             return self.solve_placing(opts);
         }
@@ -2701,7 +2646,7 @@ impl Sketch {
                 (Geometry::Point { pos: p }, Geometry::Point { pos: q }) => (*p - *q).length() > 1e-9,
                 _ => false,
             }));
-            let kept = rep.is_solved() && !moved && self.collapsed_curves(&snapshot).is_empty() && !self.slot_side_crossed(&snapshot);
+            let kept = rep.is_solved() && !moved && self.collapsed_curves(&snapshot).is_empty();
             let rep = if kept && opts.analyze {
                 *self = at;
                 self.solve_inner(opts)
@@ -2725,7 +2670,6 @@ impl Sketch {
         let rep = if rep.is_solved() { rep } else { self.walk_to_widths(&snapshot, opts).unwrap_or(rep) };
         let rep = if rep.is_solved() { rep } else { self.caps_made_whole(&snapshot, opts).unwrap_or(rep) };
         let rep = if rep.is_solved() && opts.constructive { self.sized_lines_unturned(&snapshot, opts).unwrap_or(rep) } else { rep };
-        let rep = if opts.constructive { self.lines_unfolded(&snapshot, rep, opts) } else { rep };
         let mut rep = rep;
         self.keep_analysis(analysis, &mut rep);
         // Live (qa4 round 5 v3 s6, CON-HV-COLLAPSE): constraints that
@@ -2873,78 +2817,6 @@ impl Sketch {
         Some(rep)
     }
 
-    /// New values never fold a line back over the arc it ran on from: where the solve folded one (the free arc beside it
-    /// left behind), the lines at those arcs keep their directions and what is free follows; else the values go there in
-    /// steps. `rep` and self as solved when neither keeps them all.
-    fn lines_unfolded(&mut self, before: &Sketch, rep: SolveReport, opts: &SolveOptions) -> SolveReport {
-        if !rep.is_solved() {
-            return rep;
-        }
-        let smooth = before.smooth_arc_joints();
-        let folds = |sk: &Sketch| smooth.iter().any(|j| sk.is_cusp(j) && !sk.ran_back(j, before));
-        if !folds(self) {
-            return rep;
-        }
-        let quick = SolveOptions { analyze: false, constructive: false, ..opts.clone() };
-        for try_one in [Sketch::turned_lines_held, Sketch::walked_to_values] {
-            let Some(mut sk) = try_one(before, self, &smooth, &quick) else { continue };
-            let r = sk.solve_inner(opts);
-            if r.is_solved() && !folds(&sk) && sk.collapsed_curves(before).is_empty() {
-                *self = sk;
-                return r;
-            }
-        }
-        rep
-    }
-
-    /// Whether the line at `j` runs backwards on its slope of `before`, nothing giving it that direction, and the arc kept a
-    /// radius nothing gives it: live takes that (live2 01-01, a free S at #t 1).
-    fn ran_back(&self, j: &ArcJoint, before: &Sketch) -> bool {
-        let along = |sk: &Sketch| sk.end_places(j.line).and_then(|(p, q)| (q - p).try_normalize());
-        let radius = |sk: &Sketch| match sk.curve(j.arc) {
-            Some(Curve2::Arc { radius, .. }) => Some(radius),
-            _ => None,
-        };
-        along(before).zip(along(self)).is_some_and(|(was, now)| was.perp_dot(now).abs() < 1e-7)
-            && radius(before).zip(radius(self)).is_some_and(|(was, now)| (was - now).abs() < 1e-9)
-            && before.lines_turning_with(j.line).is_some()
-            && !before.size_is_given(j.arc)
-    }
-
-    /// `self` solved with the lines at the arcs `solved` folded a line over held in their directions.
-    fn turned_lines_held(&self, solved: &Sketch, smooth: &[ArcJoint], opts: &SolveOptions) -> Option<Sketch> {
-        let arcs: HashSet<EntityId> = smooth.iter().filter(|j| solved.is_cusp(j)).map(|j| j.arc).collect();
-        let lines: BTreeSet<EntityId> = smooth.iter().filter(|j| arcs.contains(&j.arc)).map(|j| j.line).collect();
-        let mut held = self.clone();
-        for l in lines {
-            if !self.hold_direction(&mut held, l) {
-                return None;
-            }
-        }
-        if !held.solve_inner(opts).is_solved() {
-            return None;
-        }
-        let mut sk = self.clone();
-        sk.adopt_geometry(&held);
-        Some(sk)
-    }
-
-    /// `self` taken to its values in steps, each solved from the last.
-    fn walked_to_values(&self, _solved: &Sketch, smooth: &[ArcJoint], opts: &SolveOptions) -> Option<Sketch> {
-        const STEPS: usize = 32;
-        let mut sk = self.clone();
-        let dims = self.walk_dims();
-        for k in 1..=STEPS {
-            for (id, a, b) in &dims {
-                sk.constraint_mut_silent(*id)?.kind.set_value(if k == STEPS { *b } else { a + (b - a) * k as f64 / STEPS as f64 });
-            }
-            if !run_ext(&mut sk, opts, &[], false).is_solved() || smooth.iter().any(|j| sk.is_cusp(j)) {
-                return None;
-            }
-        }
-        Some(sk)
-    }
-
     /// The lines with a driving Length that point the other way than in `before`.
     fn sized_lines_turned(&self, before: &Sketch) -> Vec<EntityId> {
         let dir = |sk: &Sketch, l: EntityId| {
@@ -3081,7 +2953,7 @@ impl Sketch {
     }
 
     /// [`Self::collapsed_curves`], or with `allow_collapse` only the circles solved past their centre: no edit takes those.
-    pub(crate) fn collapsed_beyond(&self, before: &Sketch, opts: &SolveOptions) -> Vec<EntityId> {
+    fn collapsed_beyond(&self, before: &Sketch, opts: &SolveOptions) -> Vec<EntityId> {
         let mut out = self.collapsed_curves(before);
         if opts.allow_collapse {
             out.retain(|c| matches!(self.curve(*c), Some(Curve2::Circle { radius, .. }) if radius < -1e-9));
@@ -3121,7 +2993,7 @@ impl Sketch {
         true
     }
 
-    pub(crate) fn solve_inner(&mut self, opts: &SolveOptions) -> SolveReport {
+    fn solve_inner(&mut self, opts: &SolveOptions) -> SolveReport {
         let dims = self.walk_dims();
         // Nothing to walk (every dimension already measures its value): a
         // failed solve would only be repeated, so solve with conflict
@@ -3151,8 +3023,7 @@ impl Sketch {
             *self = snapshot;
             return run(self, opts, &[]);
         }
-        for (steps, by_distance) in [(4usize, false), (16, false), (64, false), (4, true), (16, true)] {
-            let quick = SolveOptions { by_distance, ..quick.clone() };
+        for steps in [4usize, 16, 64] {
             *self = snapshot.clone();
             let mut ok = true;
             for k in 1..=steps {
@@ -3304,10 +3175,6 @@ impl Sketch {
             return SolveReport { drag_solved: true, ..report };
         }
         let handles = &self.chamfers_by_corner(handles);
-        if let Some((kept, report)) = self.rim_carrying_arc(handles) {
-            *self = kept;
-            return report;
-        }
         let rim = self.rim_along_lines(handles);
         if let Some(held) = self.slide_on_joined_line(handles).or_else(|| rim.as_ref().map(RimPull::all)) {
             let mut slid = self.clone();
@@ -3426,10 +3293,6 @@ impl Sketch {
                 .find(|(at_end, far_end)| (if *at_end { b } else { a }).distance(if *far_end { q } else { p }) <= near)
                 .map(|(at_end, from_second)| ArcJoint { arc, line, at_end, from_second })
         }).filter(|j| !self.is_cusp(j)).collect()
-    }
-
-    pub(crate) fn runs_on_into_an_arc(&self, line: EntityId) -> bool {
-        self.smooth_arc_joints().iter().any(|j| j.line == line)
     }
 
     /// The arcs' ends held on a line that ends at the arc's centre.
