@@ -4340,16 +4340,13 @@ impl AssemblyView {
                 // A part of a flexible subassembly is dragged on its own (Onshape).
                 let nested = (2..=t.path.len()).rev().map(|n| t.path[..n].to_vec()).find(|p| self.result.prepared.is_flexible_child(p));
                 let (origin, dir) = self.viewport.read(cx).ray(*position);
-                let center = match &nested {
-                    Some(k) => self.result.occurrences.iter().filter(|o| o.path.starts_with(k)).filter_map(|o| o.world_bounds()).fold(None, |acc: Option<(DVec3, DVec3)>, (a, b)| Some(acc.map(|(x, y)| (x.min(a), y.max(b))).unwrap_or((a, b)))),
-                    None => self.result.instance_bounds(top),
-                }
-                .map(|(a, b)| (a + b) * 0.5)
-                .unwrap_or(DVec3::ZERO);
+                let part = self.result.occurrences.iter().filter(|o| o.path.starts_with(&t.path)).filter_map(|o| o.world_bounds()).reduce(|(x, y), (a, b)| (x.min(a), y.max(b)));
+                let center = part.or_else(|| self.result.instance_bounds(top)).map(|(a, b)| (a + b) * 0.5).unwrap_or(DVec3::ZERO);
                 // Held where the pointer's ray crosses the screen-parallel plane through the part's centre, whatever was
                 // pressed, and brought nearest the pointer on screen (live hinge-drag-anchor-1130: 18 drags on a Revolute
                 // within 1.4°; Cylindrical: hm1226-cylhold, hm1226-drag16-asm-cyl80 within 0.8°; Pin slot: hm1227-asm-limturn):
-                // its box's centre, not its mass's (hm1229-asm-held-ell), its own in a subassembly too (hm0101-asm-heldsub3).
+                // its box's centre, not its mass's (hm1229-asm-held-ell), the pressed part's own in a
+                // subassembly too, also a locked one (hm0101-asm-heldsub3, -heldlock).
                 let grab = origin + dir * (center - origin).dot(dir);
                 let pose = match &nested {
                     Some(k) => self.result.solved.nested_world(k).unwrap_or_default(),

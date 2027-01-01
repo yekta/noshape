@@ -3896,12 +3896,23 @@ fn held_at_its_centres_depth(kind: MateType, name: &'static str, dof: usize, cx:
 }
 
 /// Live hm0101-asm-heldsub3: a subassembly's part is held at the depth of its own box's centre, not the subassembly's and
-/// not where it was pressed (9.70°; the subassembly's centre would give 68.9°, the pressed point 60.3°).
+/// not where it was pressed (9.70°; the subassembly's centre would give 68.9°, the pressed point 60.3°). The same when the
+/// subassembly is locked and turns as a whole (hm0101-asm-heldlock).
 #[gpui::test]
 fn a_subassemblys_part_is_held_at_its_own_centres_depth(cx: &mut TestAppContext) {
+    for locked in [false, true] {
+        held_at_the_parts_own_depth(cx, locked);
+    }
+}
+
+fn held_at_the_parts_own_depth(cx: &mut TestAppContext, locked: bool) {
     use crate::viewport::ViewportEvent;
     use gpui_kit::Modifiers;
-    let (window, view) = sub_assembly_with(cx, "sub-held-depth", |_| {});
+    let (window, view) = sub_assembly_with(cx, &format!("sub-held-depth-{locked}"), |ctx| {
+        if locked {
+            call(ctx, "assembly_lock", json!({ "tab": "Assembly 1", "instance": "Sub <1>", "lock": "current" }));
+        }
+    });
     for _ in 0..600 {
         if cx.update(|cx| view.read(cx).ui.real_result_in) {
             break;
@@ -3922,9 +3933,9 @@ fn a_subassemblys_part_is_held_at_its_own_centres_depth(cx: &mut TestAppContext)
                 let vp = v.viewport.clone();
                 v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
                 let d = v.drag.as_ref().expect("a drag");
-                assert_eq!(d.nested.as_ref(), Some(&path), "the part itself is dragged");
+                assert_eq!(d.nested.as_ref(), (!locked).then_some(&path), "locked {locked}: the part itself is dragged, or the whole");
                 let depth = (d.plane_point - centre).dot(d.plane_normal);
-                assert!(depth.abs() < 1e-9, "part {part}: held {depth} m from its centre's depth");
+                assert!(depth.abs() < 1e-9, "locked {locked}, part {part}: held {depth} m from its centre's depth");
                 v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position: at, modifiers: Modifiers::default() }, w, cx);
             })
         })
