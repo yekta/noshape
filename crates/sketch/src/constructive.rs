@@ -220,6 +220,117 @@ impl Sketch {
         true
     }
 
+    /// A bent sheet held nowhere (a level line, an arc and a second straight line, an upright at the level line's other end,
+    /// all offset once, the thickness a Distance between a line and its copy), its sizes changed, as live places it
+    /// (DECISIONS SKETCH-BENT-SHEET-FOLLOWS). Written with the corner at zero, the level line to +x, the upright to +y.
+    fn bent_sheet(&mut self, comp: &[EntityId], cons: &[(crate::ids::ConstraintId, Vec<EntityId>)]) -> bool {
+        if comp.len() != 8 || comp.iter().filter(|u| self.kind(**u) == Some(EntityKind::Arc)).count() != 2 {
+            return false;
+        }
+        let (mut up, mut level, mut thick, mut bend, mut turn) = (None, None, None, None, None);
+        let (mut tangent, mut copies, mut lengths) = (Vec::new(), Vec::new(), HashMap::new());
+        for c in cons.iter().filter_map(|(c, _)| self.constraint(*c)) {
+            match c.kind {
+                ConstraintKind::Coincident { .. } => {}
+                ConstraintKind::Vertical { a, b: None } if up.is_none() => up = Some(a),
+                ConstraintKind::Horizontal { a, b: None } if level.is_none() => level = Some(a),
+                ConstraintKind::Tangent { a, b } => tangent.push((a, b)),
+                ConstraintKind::OffsetPair { source, copy, master_source, master_copy, .. } => copies.extend([(master_source, master_copy), (source, copy)]),
+                ConstraintKind::Distance { a, b, value, .. } if thick.is_none() => thick = Some((a, b, value)),
+                ConstraintKind::Length { curve, value } if !lengths.contains_key(&curve) => {
+                    lengths.insert(curve, value);
+                }
+                ConstraintKind::Radius { curve, value } if bend.is_none() => bend = Some((curve, value)),
+                ConstraintKind::Angle { a, b, value } if turn.is_none() => turn = Some((a, b, value, c.hints.flip_a != c.hints.flip_b)),
+                _ => return false,
+            }
+        }
+        let (Some(up), Some(level), Some((ta, tb, th)), Some((arc, r)), Some((aa, ab, angle, flipped))) = (up, level, thick, bend, turn) else { return false };
+        let slant = if aa == level { ab } else { aa };
+        let copy = |u: EntityId| copies.iter().find(|(s, _)| *s == u).map(|(_, c)| *c);
+        let (Some(o_up), Some(o_level), Some(o_arc), Some(o_slant)) = (copy(up), copy(level), copy(arc), copy(slant)) else { return false };
+        let whole: BTreeSet<EntityId> = [up, level, arc, slant, o_up, o_level, o_arc, o_slant].into();
+        let pair = |a: EntityId, b: EntityId, x: EntityId, y: EntityId| (a, b) == (x, y) || (a, b) == (y, x);
+        let tied = |a: EntityId, b: EntityId| tangent.iter().any(|(x, y)| pair(*x, *y, a, b));
+        let at_the_level = pair(ta, tb, level, o_level);
+        if whole.len() != 8
+            || comp.iter().any(|u| !whole.contains(u))
+            || tangent.len() != 2
+            || !tied(level, arc)
+            || !tied(arc, slant)
+            || !pair(aa, ab, level, slant)
+            || !(at_the_level || pair(ta, tb, up, o_up))
+            || lengths.keys().any(|u| ![up, o_up, level].contains(u))
+        {
+            return false;
+        }
+        // (Each line with its near end first, seen from the corner along the sheet.)
+        let met = |a: EntityId, b: EntityId| {
+            let ends = [self.endpoints(a)?, self.endpoints(b)?].map(|(s, e)| [s, e]);
+            ends[0].iter().flat_map(|p| ends[1].iter().map(move |q| (*p, *q))).find(|(p, q)| p == q || self.coincident_with(*p).contains(q))
+        };
+        let far = |u: EntityId, near: EntityId| self.endpoints(u).map(|(s, e)| if s == near { e } else { s });
+        let chain = |u: EntityId, l: EntityId, a: EntityId, s: EntityId| {
+            let ((u1, l0), (l1, a0), (a1, s0)) = (met(u, l)?, met(l, a)?, met(a, s)?);
+            let Geometry::Arc { center, .. } = self.entity(a)?.geometry else { return None };
+            Some([far(u, u1)?, u1, l0, l1, a0, a1, s0, far(s, s0)?, center])
+        };
+        let (Some(own), Some(off)) = (chain(up, level, arc, slant), chain(o_up, o_level, o_arc, o_slant)) else { return false };
+        let ends: BTreeSet<EntityId> = own.iter().chain(&off).copied().collect();
+        let outside = cons.iter().filter_map(|(c, _)| self.constraint(*c)).any(|c| matches!(c.kind, ConstraintKind::Coincident { a, b } if !ends.contains(&a) || !ends.contains(&b)));
+        if outside || ends.len() != 18 {
+            return false;
+        }
+        let was: HashMap<EntityId, DVec2> = ends.iter().filter_map(|p| Some((*p, self.point(*p)?))).collect();
+        let corner = was[&own[1]];
+        let m = DVec2::new((was[&own[3]].x - corner.x).signum(), (was[&own[0]].y - corner.y).signum());
+        let f = |p: EntityId| (was[&p] - corner) * m;
+        let (slants, o_slants) = (f(own[7]) - f(own[6]), f(off[7]) - f(off[6]));
+        let (old_angle, old_r) = (slants.y.atan2(slants.x), (f(own[3]) - f(own[8])).length());
+        let along = |u: EntityId, [p, q]: [EntityId; 2]| self.endpoints(u) == Some((p, q));
+        // (The size is the turn itself, or what it leaves of a half turn.)
+        let same_way = along(level, [own[2], own[3]]) == along(slant, [own[6], own[7]]);
+        let angle = if same_way == flipped { std::f64::consts::PI - angle } else { angle };
+        let o = f(off[1]).x;
+        let th = th * o.signum();
+        let o_r = r - th;
+        let turns = 1e-6..std::f64::consts::PI - 1e-6;
+        // (One bend to the upright's side, drawn as its sizes were: nothing else has been measured.)
+        if f(own[3]).x <= 1e-9 || f(own[0]).y <= 1e-9 || o.abs() <= 1e-9 || (f(off[1]).y - o).abs() > 1e-6 || f(own[8]).y <= 0.0 || r <= 0.0 || o_r <= 0.0 || !turns.contains(&angle) || !turns.contains(&old_angle) {
+            return false;
+        }
+        let setback = |r: f64, a: f64| r * (a / 2.0).tan();
+        let gone = setback(r, angle) - setback(old_r, old_angle);
+        let slant_leads = !at_the_level && m.x < 0.0;
+        if slant_leads && lengths.contains_key(&level) {
+            return false;
+        }
+        let (far_x, o_moves) = (f(own[3]).x, at_the_level && m.x * o > 0.0);
+        let (x, o_x) = if o_moves { (0.0, th) } else { (o - th, o) };
+        let y = if at_the_level { o - th } else if slant_leads { -gone * angle.sin() } else { 0.0 };
+        let bend_x = match lengths.get(&level) {
+            Some(long) => x + long,
+            None if slant_leads => far_x + setback(old_r, old_angle) - gone * angle.cos() - setback(r, angle),
+            None => far_x,
+        };
+        let o_y = if at_the_level { o } else { y + th };
+        let top = lengths.get(&up).map(|long| y + long).unwrap_or(f(own[0]).y + if o_moves { 0.0 } else { y });
+        let o_top = lengths.get(&o_up).map(|long| o_y + long).unwrap_or(f(off[0]).y + if o_moves { y } else { 0.0 });
+        let centre = DVec2::new(bend_x, y + r);
+        let (out, to) = (DVec2::new(angle.sin(), -angle.cos()), DVec2::new(angle.cos(), angle.sin()));
+        let (near, o_near) = (centre + out * r, centre + out * o_r);
+        let (foot, o_foot) = (DVec2::new(bend_x, y), DVec2::new(bend_x, o_y));
+        let places = [
+            DVec2::new(x, top), DVec2::new(x, y), DVec2::new(x, y), foot, foot, near, near, near + to * slants.length(), centre,
+            DVec2::new(o_x, o_top), DVec2::new(o_x, o_y), DVec2::new(o_x, o_y), o_foot, o_foot, o_near, o_near, o_near + to * o_slants.length(), centre,
+        ];
+        for (p, at) in own.into_iter().chain(off).zip(places) {
+            let _ = self.set_point(p, corner + at * m);
+        }
+        self.touch();
+        true
+    }
+
     /// [`Sketch::place_constructively`] on a sketch whose curves share no
     /// point entity.
     fn place_split(&mut self, unheld: &HashSet<crate::ids::ConstraintId>) -> Vec<EntityId> {
@@ -319,7 +430,7 @@ impl Sketch {
             let own: Vec<EntityId> = comp.iter().flat_map(|u| std::iter::once(*u).chain(self.entity(*u).map(|e| e.point_refs()).unwrap_or_default())).collect();
             let was: Vec<(EntityId, Geometry)> = own.iter().filter_map(|e| self.entity(*e).map(|x| (*e, x.geometry.clone()))).collect();
             let before: HashMap<EntityId, Geometry> = was.iter().cloned().collect();
-            if self.carry_the_corners(&comp, &comp_cons) {
+            if self.bent_sheet(&comp, &comp_cons) || self.carry_the_corners(&comp, &comp_cons) {
                 continue;
             }
             let mut settled = self.led_by_a_line(&comp, &comp_cons) || self.place_component(&comp, &comp_cons, &unit_of);
