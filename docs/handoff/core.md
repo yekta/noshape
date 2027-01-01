@@ -1,6 +1,6 @@
 # core: state
 
-(10:43 01-01 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
+(14:45 01-01 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
 
 ## Landed since 12-28
 - The fillet cures for 0.4.124, last the fins' mend (5b319c775d, the release commit). Every body they change: ticket FILLET-BODIES-CHANGED-0124.
@@ -11,14 +11,16 @@
 1. **P0 PREVIEW-REBUILD-CRASH-IMPELLER** landed at 14:35 on 12-31: 53886cfd2e (patch 0059, the library is on vibe2, here, both Macs and spark) and f473fd29b8. CI run 52983076614 on it at 15:21: Linux build, release build, Test 2 and 3 green; Linux Test 1, macOS and Windows still running, nothing failed. Red because of the library: `cd /root/core-scratch/off/occt59 && bash go.sh back`, then tell the lead. `go.sh`, the kit59 folders and the `.pre0059` libraries stay until the lead says 0.4.126 is published. qa's crash runs of app0059: 26 clean; five more on qa's own app are to come.
 
 ## For 0.4.127
-2. **core-second e08312b82c** (29 commits on main 78a73135af; the candidate, not built yet). Ticks FILLET-IMPELLER-TWICE-AS-SLOW, FILLET-SECOND-BUILD-COSTS, FILLET-STUB-PAST-INNER-FACE, FILLET-TIP-PAST-A-NARROW-FLAT, FILLET-RUNS-ON-ALONG-SEAM and the four draft-pool Shells.
+2. **core-second 0f5d4d349d** (on main 78a73135af; the x86 CLI is built, g++-13 clean, its Mac tests and 1,196 named picks wait for a slot: off/sec26.log, sec26t.log). Ticks FILLET-IMPELLER-TWICE-AS-SLOW, FILLET-SECOND-BUILD-COSTS, FILLET-STUB-PAST-INNER-FACE, FILLET-TIP-PAST-A-NARROW-FLAT, FILLET-RUNS-ON-ALONG-SEAM and the four draft-pool Shells.
    - Since 122de76334: a face beside a curved wall builds again (the three picks of bushing2-0-joshua and cf-lighten), a concave round hanging over another's cut is refused, sprockets' slower rounds are cured. 24dce2987e is green on the Mac (model 959, model-core 182, clippy 0).
    - **Slow refusals cured (feaeb214a4):** 903 picks on a Mac, no result changed. Just over the limit: c2-valve-config face (0.8694,47.6923,6.5003) with propagation, 3 mm, 1.17 to 2.37 s, and the allowed socket face (0,-1.5,2.912) with propagation, 1 mm, 0.51 to 1.13 s. The lead expects to accept both.
-   - **One newly building pick was wrong, cured in e08312b82c:** cli-delete-crash face (60,20.265,11.3648), 1 and 3 mm. The foot round of a round pin 0.1 mm high hung over the rim's round, because only feet between flat faces were checked. Queued: sec24t (CLI and named picks, then sec25t's tests) on ymini, the x86 CLI on vibe2.
-   - When those are good: `bash /root/core-scratch/off/go25.sh` starts the full 3 and 1 mm replays once, then one report to the lead with the sha. bool's gate starts on the lead's word.
+   - **Two newly building picks were wrong, both cured:** cli-delete-crash face (60,20.265,11.3648), 1 and 3 mm (the foot round of a 0.1 mm high round pin hung over the rim's round; only feet between flat faces were checked), and cli-suppress-stall edges (7.4512,34.0748,±20), 1 mm (the round cut a 0.1 mm deep dish's floor free and the build dropped it).
+   - Replays of e08312b82c against main, 34,170 picks each: 3 mm 105 lost, 216 newly Ok, 138 other bodies; 1 mm 47 lost, 183 newly Ok, 139 other bodies. About 80 of the 105 are main's rounds that hang over a narrow ring; 0f5d4d349d builds them as main again (to be confirmed by sec26). Each group of the same shape is checked: 3 mm done but six (off/q3.log), 1 mm running (off/q1.log).
+   - Wrong on both builds: c2-housing-draft face (-12.36,-13.2115,1.779) alone, 1 mm: a lip hangs over a shelf that narrows to nothing (0.04 mm³ before, 0.16 now).
+   - Left: sec26 and sec26t, full replays at 3 and 1 mm with the final sha (as `bash /root/core-scratch/off/go25.sh`), the rest of the x86 picks (off/pkx18b.sh), then one report to the lead. bool's gate starts on the lead's word.
    - Nearly equal bodies at 3 mm (362 picks, x86): compared face by face with main, the largest difference in area is 0.0007 mm². The same at 1 mm is running (off/f23/near1.log), and a ball check of one pick per group (off/ball1.log).
    - The whole 3 mm replay of 01a1ddd88e: 33,410 picks, 31 lost, all allowed by name; 206 newly Ok, each group checked (STATE.md); 133 bodies changed, judged.
-   - **For a ruling (1 mm, main's body has a round hanging in the air):** draft-pool-hang-2133 and -b184 face (35.0154,-1.3388,3), clamp-guillem faces (92.5|7.5,-7,8), (-27.5,0,23.0634), cli-suppress-stall face (1,-39.431,-0.569).
+   - **For a ruling (1 mm, main's body has a round hanging in the air):** draft-pool-hang-2133 and -b184 face (35.0154,-1.3388,3), clamp-guillem faces (92.5|7.5,-7,8), (-27.5,0,23.0634), cli-suppress-stall face (1,-39.431,-0.569). Also crash957 face (38.8131,20.5,-5.4385), cov2 face (359.3299,4,19.3299) at 3 mm and cli-draft-segv face (57.9193,19.8258,2.0984) at 1 mm.
    - cli-suppress-segv "Chamfer 4" now builds (accepted by name). Its Part 5 is 52217.9657 mm³ after Chamfer 3, main 52217.9533, by hand 52217.9529: 0.013 mm³ whose cause is inferred, not proven.
    - Open: motor-mount-jack face (0,0,-3) at 1 mm (refused once; a second refusal is a red for me), and every pick at 3 and 1 mm against main (runs core-pk-sec9-*, core-pk-secbase-*).
    - **Picks that go from working to refused: 32, each face with propagation off and on, mirrored and repeated counterparts tried on both builds. These 32 are allowed by name.**
@@ -58,11 +60,16 @@
      | ymini2: core-slit, core-slitd | INFENTO-EXTRUDE-51-SLIT-ARC (P1, lead 01-01), branch core-slit on main, in worktree core-cuts: an arc several holes lie on is cut out of the outline as a line already was, and regions that differ only by slivers unite. The sketch crate's tests pass (473). slitx: the three crates' tests, and the new tests against main's code; slitd: every saved document against main |
 
 **After core-second, in this order (lead 01-01):**
-   1. PATTERN-ADD-CHECKS-EVERY-FACE and PATTERN-HANGING-BOSS-COPIES-FILL-DOWN: 860bade5fa, queued to land (the user's pattern 23.6 to 6.0 s, its board 350 to 307 s, nothing changed). Once landed: tell bool, remove worktree core-cand.
-   2. core-step (worktree core-dip), three commits that land one by one: 4fdb44bbd7 STEP-IMPORT-REFUSED-FOR-A-TINY-FACE, 7af9cb8f03 LOFT-UNDER-A-MILLIMETRE-INSIDE-OUT, a424b78ff5 LOFT-SPACING-OF-THE-PROFILES (live's rule found, its seven answers in the test). Not built yet (off/loftrun.log, vibe2). Each needs bool's gate.
-   3. FILLET-FACE-BESIDE-CURVED-WALL: cure open, waits for live2's shape of the top round (REQUESTS.md, 10:32).
-   4. INFENTO-EXTRUDE-51-SLIT-ARC: core-slit, green with the cure and failing without it; the made-up cases' STL is closed. The saved documents' comparison (slitd) waits for ymini2.
-   5. core-plate 94622b03d1, rebased onto core-second e08312b82c, not built (FILLET-UNDER-PLATE-ONE-ROUNDED-CORNER, FILLET-CONE-WALL-ROUND, FILLET-LOW-BOSS-FOOT-CORNERS): tests and picks. FILLET-TOP-BETWEEN-DRAFTED-WALLS is parked on branch core-lug (e01c18ce9d).
+   1. Patterns: landed and green (7967f108f0, 11477a9baf). What is left of the time is SPEED-VALIDITY-CHECK-LARGE-FACES (P2).
+   2. core-step (worktree core-dip), three commits that land one by one, each with bool's gate: 4fdb44bbd7 STEP-IMPORT-REFUSED-FOR-A-TINY-FACE, 7af9cb8f03 LOFT-UNDER-A-MILLIMETRE-INSIDE-OUT, a424b78ff5 LOFT-SPACING-OF-THE-PROFILES. Kernel tests 830 green, 3 red, all in the third: a circle's seat (cured, not committed) and two volumes 4e-5 and 6e-5 off live's. Next run: off/loftrun2.log (vibe2).
+   3. INFENTO-EXTRUDE-51-SLIT-ARC (core-slit, worktree core-cuts, not committed): green with the cure, failing without it, 221 saved documents unchanged but infento, whose Extrude 51 builds (36,543.607 mm³, live 36,543.535). Open: Sketch 28 of it loses one reference's name (off/slitg.log).
+   4. **core-wall** (worktree core-plate; on core-plate 94622b03d1, which is on e08312b82c), not compiled yet, run off/wall2.log on vibe2. c1bd4167db must be split into three commits:
+      - FILLET-FACE-BESIDE-CURVED-WALL. Live's rule: the rim's ball rolls round the foot's cylinder at the bottom (-93.909 mm³ with a 10 mm post, by hand the same), and in the notch between the post and the rim's own round where the post goes on (-74.917). A single rim ends on the post (-34.2726). Ticket text: off/wall-ticket.md.
+      - FILLET-SHALLOW-EDGE-IGNORED. The first pass succeeded and left the edge sharp, so the cure never ran; it is now tried there.
+      - FILLET-BREAKS-INTO-A-HOLLOW, rounds and chamfers: refused where the blend's foot lies outside the body (new thin_wall.rs). Live refuses too, from R 10.2426 mm.
+      - 6fda8bee79, 871c939eeb, f6abe1ee9d: FILLET-VARIABLE-CLOSED-LOOP and FILLET-VARIABLE-END-RADIUS-RUNS-ON: one law all the way round.
+      - 64bcef2ab0: FILLET-PIN-FOOT-HANGS-OVER, the test only. Live refuses a round on a ring too narrow for two of them; the wider rule of e08312b82c gives live's answer in all nine cases. 0f5d4d349d narrowed it: widen it again when this is rebased. About 80 picks then go from Ok to refused, for the lead to rule.
+   5. core-plate's own three: FILLET-UNDER-PLATE-ONE-ROUNDED-CORNER, FILLET-CONE-WALL-ROUND, FILLET-LOW-BOSS-FOOT-CORNERS: tests in the same run, then picks. FILLET-TOP-BETWEEN-DRAFTED-WALLS is parked on branch core-lug (e01c18ce9d).
 
 ## The rest of the fillet stack, each on the one before
 3. **core-ledge** 084ce0f96a (worktree core-arcc): the lead's three P1s of 12-30, FILLET-LEDGE-CUT-OFF, -RUN-ON-CUT-BY-ANOTHER-FACE, -INTO-AN-EARLIER-ROUNDS-SEAM, -CORNER-BESIDE-THIN-WALL, BOOLEAN-INTERSECT-THREE-PARTS, BOOLEAN-SUBTRACT-OFFSET-DROPPED, five of Infento's failures. Three red tests in run led6, all three changed since and not committed: a crease that runs out at 1 mm (its loft is only approximated: run led7 on ymini2 tries a finer tolerance), a lost edge name, Subtract's offset at 9.9 mm.
@@ -77,7 +84,8 @@ Plan: one replay of all picks and saved documents on the tip instead of one per 
    - Second commit: a cut by many tools that leaves loose pieces of them or a body cut into itself is done right (crates/kernel/cpp/boolean.cpp `op_boolean`), with its test in crates/kernel/tests/boolean_groups.rs.
    - **crates/brep: not touched. Shared Boolean code: touched (`op_boolean`). So it needs bool's gate**; the sha goes to the lead when the times and the list of changed features are in.
    - Recorded cuts of the gear assembly: 79.5 to 43.2 s of processor time. Three of them change their body: 38cf0bf45f5aa690 112265.3923 to 114038.9960 mm³, fc71a2b95ef55405 22539.9284 to 22540.0431, cdefde6e6cfca9f2 22539.3164 to 22539.4057. All three were broken before; accepted by name. Checked with sample points against the plate and its tools: 38cf0bf45f5aa690 is right now (0 of 52,736 wrong; main's was up to 20.6 mm off), fc71a2b95ef55405 right in both, cdefde6e6cfca9f2 broken in both.
-   - Next: Fillet 31 of 2d82a0.
+   - Opening times in turns on a Mac: asm-scissor-lift 30.1 to 25.1 s, asm-infento-subs 10.0 s on both; no part is placed differently.
+   - Scissor lift's saved features differ in 12 places. Replace face 3 of studio 0139f2 builds now as in live (3258.29 mm³); two plates of 0da59a change by 50 mm³, which one is right is open (off/cutsw.log).
 
 ## The sketch line
 - **core-free2** 92062db34f (worktree core-ofsreach): Offset's click past a line's end, live's rule for a click between a line and a circle, a free sharp chain's new distance, dragging a line by its body. All its tests, 252 recordings and 220 saved documents were green before the last rebase; since then only the sketch tests and clippy have run. Lands only after qa's replay of the clicks.
@@ -88,7 +96,7 @@ Plan: one replay of all picks and saved documents on the tip instead of one per 
 - Two rounds over a square end wall: live refuses above the wall's width, ours builds them where the body is right.
 
 ## Waiting for live2
-- More lofts whose first step alone differs (REQUESTS.md, core 08:35 01-01).
+- Chamfer 5.9, 6.1, 8 mm and Fillet 10.2, 10.3 mm beside a shelled wall (REQUESTS.md, core 13:59 01-01).
 - Which pieces an Extrude keeps when a straight-sided copy splits (EXTRUDE-SPLIT-COPY-ONE-LOOP). For splines it's settled: ours stays as it is.
 
 ## After 0.4.124
