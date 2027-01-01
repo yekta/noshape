@@ -14423,7 +14423,8 @@ fn dim_segments(sk: &Sketch, k: &ConstraintKind, hints: Option<&noshape_sketch::
                 polyline(out, &pts);
             }
             // Extension lines where the lines don't reach the arc.
-            for (ray, l) in [(chosen.0, if chosen.0.dot(da).abs() > 0.5 { la } else { lb }), (chosen.1, if chosen.1.dot(da).abs() > 0.5 { la } else { lb })] {
+            for ray in [chosen.0, chosen.1] {
+                let l = if ray.perp_dot(da).abs() < ray.perp_dot(db).abs() { la } else { lb };
                 let tmax = ((l.0 - c).dot(ray)).max((l.1 - c).dot(ray));
                 if tmax < r - s * 2.0 {
                     out.push([c + ray * (tmax.max(0.0) + s * 4.0), c + ray * (r + s * 5.0)]);
@@ -32034,6 +32035,24 @@ mod tests {
 
     /// Live skdim18-matrix-angle: two lines from the origin, along x and at 45 deg; the angle placed inside them is 45,
     /// beside one (below the x line) 135, behind the vertex 315 (the reflex), which holds the lines and edits as one.
+    /// Live2 hm1230-dim-angle60, hm0101-sk-angle60short: the value placed past both lines, each extension line starts past
+    /// the end of its own line, at 30 and 60 degrees as at 70.
+    #[test]
+    fn an_angles_extension_lines_start_past_their_own_lines() {
+        for (degrees, second) in [(59.7_f64, 14.19), (29.8, 15.23), (69.7, 15.12), (29.84, 30.16)] {
+            let mut sk = Sketch::new();
+            let along = DVec2::from_angle(degrees.to_radians());
+            let (a, b) = (sk.add_line(v(0.0, 0.0), v(0.03001, 0.0)), sk.add_line(v(0.0, 0.0), along * second * 1e-3));
+            let (mut segs, px) = (Vec::new(), 1e-3 / 3.6);
+            let kind = ConstraintKind::Angle { a, b, value: degrees.to_radians() };
+            dim_segments(&sk, &kind, None, DVec2::from_angle(degrees.to_radians() * 0.5) * 0.06, DVec2::ZERO, px, &mut segs);
+            let starts = |u: DVec2| segs.iter().filter(|s| s.iter().all(|p| p.perp_dot(u).abs() < 1e-9 && p.dot(u) > 1e-4) && s[0].distance(s[1]) > 5e-3).map(|s| s[0].length().min(s[1].length()) * 1e3).collect::<Vec<_>>();
+            for (got, end) in [(starts(DVec2::X), 30.01), (starts(along), second)] {
+                assert!(got.len() == 1 && (0.5..2.5).contains(&(got[0] - end)), "{degrees}: starts at {got:?}, its line ends at {end}");
+            }
+        }
+    }
+
     #[test]
     fn an_angle_placed_behind_the_vertex_is_the_reflex() {
         let mm = |x: f64, y: f64| v(x * 1e-3, y * 1e-3);
