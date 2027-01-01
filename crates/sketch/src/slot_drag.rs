@@ -194,6 +194,21 @@ impl Sketch {
         slots.iter().flat_map(|s| s.sides.iter().map(|(_, m)| *m)).filter(|m| self.entity(*m).is_some_and(|e| e.point_refs().into_iter().any(moved))).collect()
     }
 
+    /// Whether a slot's straight side, right in `before`, came out across the line it runs along. Between two caps nothing but
+    /// its OFFSET's `side` tells (qa 12-31: a saved slot of 20 set to 6, its side at +3 for -3, the plate inside lost at 20).
+    pub(crate) fn slot_side_crossed(&self, before: &Sketch) -> bool {
+        let across = |sk: &Sketch, side: EntityId, along: EntityId| match (sk.curve(side)?, sk.curve(along)?) {
+            (Curve2::Line { a, b }, Curve2::Line { a: from, b: to }) => Some((a.midpoint(b) - from).dot((to - from).perp())),
+            _ => None,
+        };
+        self.constraints().any(|c| match c.kind {
+            ConstraintKind::Offset { curve, master, side, .. } if c.driving => {
+                across(before, curve, master).is_some_and(|x| x * side > 0.0) && across(self, curve, master).is_some_and(|x| x * side < 0.0)
+            }
+            _ => false,
+        })
+    }
+
     /// A closed path's slot whose width is `cid` (one distance between the two copies of a piece): the path's pieces, the outlines'.
     fn closed_slot(&self, cid: ConstraintId) -> Option<(Vec<EntityId>, Vec<EntityId>)> {
         let ConstraintKind::Distance { a, b, .. } = self.constraint(cid)?.kind else { return None };

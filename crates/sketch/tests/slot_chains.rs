@@ -1738,6 +1738,22 @@ fn a_saved_slot_wider_than_its_chains_gap_keeps_its_inner_wall() {
     }
 }
 
+/// The saved slot with the lengths of three of its lines given afterwards, and not where they were drawn: at 6 its left side
+/// stays left of the path, so the plate inside is whole at 20 again.
+#[test]
+fn a_saved_slots_side_stays_on_its_side_of_the_path() {
+    let mut sk: Sketch = serde_json::from_str(include_str!("fixtures/slot_gap_drawn_0124.json")).unwrap();
+    let ids: Vec<EntityId> = sk.entities().filter(|e| e.kind() == EntityKind::Line).map(|e| e.id).take(4).collect();
+    for (i, length) in [(0, 60.0), (1, 40.0), (3, 28.0)] {
+        let given = sk.add_constraint(ConstraintKind::Length { curve: ids[i], value: length * MM }).unwrap();
+        sk.scale_for_edit(given);
+        assert!(sk.solve_with(&sk.dimension_edit_options(given)).is_solved(), "line {i}");
+    }
+    let width = sk.constraints().find(|c| matches!(c.kind, ConstraintKind::Diameter { .. })).unwrap().id;
+    check_gap_loop(&sk, &ids, 20.0, "lengths given");
+    resize_gap_loop(&mut sk, &ids, width, "lengths given", check_gap_loop);
+}
+
 /// A U whose 12 wide middle the slot of 20 covers whole: a plate, with no hole left in it.
 #[test]
 fn a_slot_wider_than_its_us_middle_is_a_full_plate() {
