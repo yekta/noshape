@@ -709,16 +709,17 @@ impl DrawingEditor {
                         .when_some(picked, |h, studio| {
                             h.child(
                                 h_flex()
+                                    .map(|d| noshape_ui::library_value(d, 4.))
                                     .id("table-dlg-composite-source")
+                                    .debug_selector(|| "table-dlg-composite-source".into())
                                     .map(|d| if in_column { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(110.)) })
                                     .h(noshape_ui::md(26.))
-                                    .px(noshape_ui::spaced(4.))
                                     .border_b_1()
                                     .border_color(noshape_ui::role::border_divider())
                                     .map(noshape_ui::input_box)
                                     .cursor_pointer()
-                                    .text_size(noshape_ui::text_step(12.))
-                                    .child(div().flex_1().min_w_0().truncate().child(crate::ui::user_text(studio)))
+                                    .text_size(noshape_ui::typed_size(12.))
+                                    .child(div().debug_selector(|| "table-dlg-composite-source-name".into()).flex_1().min_w_0().truncate().child(crate::ui::user_text(studio)))
                                     .child(crate::ui::tool_arrow(cx))
                                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_composite_chooser(cx))),
                             )

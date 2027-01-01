@@ -5823,6 +5823,37 @@ fn a_bom_tables_long_source_ends_before_its_arrow(cx: &mut TestAppContext) {
     assert!(name.size.width >= field.size.width * 0.6, "{name:?} has little of {field:?}");
 }
 
+/// The composite part a cut list takes its rows from stands in a field like the other ones of its dialog.
+#[gpui::test]
+fn in_the_new_look_a_cut_lists_source_starts_where_the_other_fields_values_do(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_cut_lists_source_starts_where_the_other_fields_values_do", crate::theme::set_dark).is_some() {
+        return;
+    }
+    use noshape_scene::drawing_tools::{TableTool, Tool};
+    let (window, editor) = drawing(cx, "cut-list-source");
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            e.tool = Tool::Table { kind: TableTool::CutList, view: None, origin: None };
+            e.sync_table_dlg();
+            let source = noshape_model::drawing::CompositeSource { tab: e.tab, version: None, part: noshape_model::reference::BodyId { feature: noshape_model::reference::FeatureId(1), index: 0 }, label: "Frame".into() };
+            e.table_dlg.as_mut().expect("the dialog").cut_source = Some(source);
+            cx.notify();
+        })
+    });
+    draw(cx, window);
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (field, name) = (at("table-dlg-composite-source"), at("table-dlg-composite-source-name"));
+    if !noshape_ui::floating() {
+        assert_eq!(name.left() - field.left(), px(4.), "Classic's own");
+        return;
+    }
+    let (other, value) = (at("table-dlg-order"), at("table-dlg-order-name"));
+    let inset = name.left() - field.left();
+    assert!((inset - (value.left() - other.left())).abs() <= px(1.), "{name:?} in {field:?}, {value:?} in {other:?}");
+    assert!(inset >= px(noshape_ui::t().select.left), "{name:?} starts at the edge of {field:?}");
+    assert_eq!((field.size.height, name.size.height), (other.size.height, value.size.height), "as high, in letters as big");
+}
+
 /// A panel over the rounded Measure button would show the button's edge and shadow round its own corner.
 #[gpui::test]
 fn in_the_new_look_the_measure_button_stands_beside_an_open_right_panel(cx: &mut TestAppContext) {
