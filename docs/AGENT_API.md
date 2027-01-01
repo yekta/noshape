@@ -2766,6 +2766,7 @@ Examples:
 | `version` | string |  | With `document`: the name of one of its versions (the dialog lists named versions). |
 | `part_number` | string |  | With `document`: View released items: its released part or assembly with this part number, inserted at the version it was released at (no `source` / `part` / `version`). |
 | `revision` | string |  | With `part_number`: the revision (default the newest released one; obsoleted ones are not offered). |
+| `standard_content` | boolean |  | With `document`: true puts the part in as content of your own library (Insert › Standard content, see documents_standard_library), whose menu edits it as such; default: as a part of another document. |
 
 #### assembly_list
 
