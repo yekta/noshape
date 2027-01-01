@@ -331,6 +331,24 @@ pub fn assert_switch_ends_its_row(cx: &mut gpui::VisualTestContext, row: &'stati
     assert!(knob.is_some() && is_on(track, knob) != on, "{row}: a click before the switch turns it over");
 }
 
+/// The open list `list` covers the line that says `line`: it stands over it and is painted after it.
+pub fn assert_lies_over(cx: &mut gpui::VisualTestContext, list: &'static str, line: &str) {
+    let at = cx.debug_bounds(list).unwrap_or_else(|| panic!("{list} not drawn"));
+    let (scale, painted) = cx.update(|window, _| (window.scale_factor(), window.painted_in_order()));
+    let ground = painted.iter().rposition(|item| matches!(item, gpui::PaintedItem::Quad(quad) if quad.bounds == at.scale(scale))).unwrap_or_else(|| panic!("{list} has no ground"));
+    let (under, place) = painted
+        .iter()
+        .enumerate()
+        .filter_map(|(n, item)| match item {
+            gpui::PaintedItem::Text { text, bounds, .. } if text.contains(line) => Some((n, *bounds)),
+            _ => None,
+        })
+        .next_back()
+        .unwrap_or_else(|| panic!("{line} not drawn"));
+    assert!(at.intersects(&place), "{list} {at:?} is not over {line} {place:?}");
+    assert!(under < ground, "{line} is painted {under}th, {list} {ground}th");
+}
+
 /// Every spot across the left edge of `panel`, from 3 px outside its line to 4 px inside, takes the splitter: the edge
 /// follows the pointer from there.
 pub fn assert_edge_is_taken_everywhere(cx: &mut gpui::VisualTestContext, panel: &'static str, draw: impl Fn(&mut gpui::VisualTestContext)) {
