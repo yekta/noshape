@@ -629,7 +629,7 @@ impl DrawingEditor {
         let angles: Vec<String> = std::iter::once("Auto".to_string()).chain((0..=12).map(|k| format!("{}.0°", k * 15))).collect();
         // Color: the swatch (presets) and ☑ Drawing properties.
         let c = d.color.unwrap_or([0, 0, 0]);
-        let swatch_color = gpui_kit::rgb(crate::drawing_color::rgb_hex(c));
+        let swatch_color = gpui_kit::rgb_static(crate::drawing_color::rgb_hex(c));
         let swatch = {
             let ed = ed.clone();
             let current = d.color;

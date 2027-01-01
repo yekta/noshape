@@ -82,7 +82,7 @@ pub(crate) fn colour_number(sign: &'static str, input: &Entity<InputState>, widt
 }
 
 fn rgba(c: [u8; 3]) -> Hsla {
-    gpui_kit::rgb(rgb_hex(c)).into()
+    gpui_kit::rgb_static(rgb_hex(c)).into()
 }
 
 pub(crate) fn rgb_hex(c: [u8; 3]) -> u32 {

@@ -183,7 +183,7 @@ impl DrawingEditor {
         self.ruler.sheet_k = Some(self.zoom as f32);
         let ruler = self.note_ruler(&style, b.width / self.zoom, cx);
         let ink = match style.color {
-            Some([r, g, bl]) => gpui_kit::rgb(((r as u32) << 16) | ((g as u32) << 8) | bl as u32),
+            Some([r, g, bl]) => gpui_kit::rgb_static(((r as u32) << 16) | ((g as u32) << 8) | bl as u32),
             None => noshape_ui::role::drawing_text_ink(),
         };
         let mut text = Textarea::new(&input)
