@@ -389,6 +389,41 @@ fn a_click_on_a_documents_name_opens_it(cx: &mut TestAppContext) {
     assert_eq!(OPENED.load(Ordering::SeqCst) - before, 1, "a plain click opens it");
 }
 
+/// A row is filled while the pointer is on it, while it is selected, and fainter while it is dragged, each in its own colour.
+#[gpui::test]
+fn a_rows_fill_says_hovered_selected_or_dragged(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_rows_fill_says_hovered_selected_or_dragged", crate::theme::set_dark) {
+        return;
+    }
+    let (w, _) = page(cx, "row-fills");
+    let fill = |cx: &mut TestAppContext, name: &str| {
+        let row = bounds(cx, w, &format!("doc-row:{name}"));
+        let shapes = VisualTestContext::from_window(w, cx).filled_shapes();
+        shapes.into_iter().filter(|(b, _)| b.contains(&row.center()) && b.size.height <= row.size.height + px(2.) && b.size.width >= row.size.width * 0.8).next_back().map(|s| s.1)
+    };
+    let hover = gpui_kit::Background::from(noshape_ui::paint(noshape_ui::start_cell_hover()));
+    let on = gpui_kit::Background::from(noshape_ui::paint(noshape_ui::t().start.table.on));
+    let (b, c) = (row_at(cx, w, "B"), row_at(cx, w, "C"));
+    assert_eq!([fill(cx, "B"), fill(cx, "C")], [None, None], "at rest");
+    let to = |cx: &mut TestAppContext, at, held| {
+        VisualTestContext::from_window(w, cx).simulate_mouse_move(at, held, Modifiers::none());
+        draw(cx, w);
+    };
+    to(cx, b, None);
+    assert_eq!([fill(cx, "B"), fill(cx, "C")], [Some(hover), None], "B under the pointer");
+    click(cx, w, c, Modifiers::none());
+    to(cx, b, None);
+    assert_eq!([fill(cx, "B"), fill(cx, "C")], [Some(hover), Some(on)], "C selected, B under the pointer");
+    to(cx, c, None);
+    assert_eq!(fill(cx, "C"), Some(on), "a selected row keeps its fill under the pointer");
+    VisualTestContext::from_window(w, cx).simulate_mouse_down(c, MouseButton::Left, Modifiers::none());
+    let away = c + point(px(0.), px(30.));
+    to(cx, away, Some(MouseButton::Left));
+    assert_eq!(fill(cx, "C"), Some(on.opacity(super::DRAGGED_ROW_OPACITY)), "C dragged");
+    VisualTestContext::from_window(w, cx).simulate_mouse_up(away, MouseButton::Left, Modifiers::none());
+    draw(cx, w);
+}
+
 /// bm 20: a hovered row #def1fb, a selected one #b2ddf6.
 #[test]
 fn rows_light_and_select_in_lives_blues() {
