@@ -21304,3 +21304,22 @@ fn the_words_of_the_empty_panels_wrap_inside_a_narrow_panel(cx: &mut TestAppCont
     }
     assert!(wrapped > 0, "no link wrapped");
 }
+
+/// The menu of a pattern's sign at the window's lower right corner.
+#[gpui::test]
+fn a_sketch_patterns_menu_stays_whole_in_the_corner(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_sketch_patterns_menu_stays_whole_in_the_corner", crate::theme::set_dark) {
+        return;
+    }
+    let (window, view) = sketch_with(cx, "pattern-menu-corner", Tool::Select);
+    view.update(cx, |v, cx| {
+        let size = v.viewport.read(cx).size();
+        v.ui_mut().expect("the sketch").pattern_menu = Some((0, size.x as f32 - 20., size.y as f32 - 4.));
+        cx.notify();
+    });
+    draw(cx, window);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let whole = gpui_kit::Bounds { origin: Default::default(), size: cx.update(|window, _| window.viewport_size()) };
+    noshape_ui_test_support::assert_stands_inside(&mut cx, "sk-pattern-menu", whole);
+    noshape_ui_test_support::assert_keeps_the_pointer(&mut cx, "sk-pattern-menu");
+}

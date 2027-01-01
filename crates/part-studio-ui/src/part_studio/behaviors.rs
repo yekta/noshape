@@ -5566,8 +5566,7 @@ impl PartStudioView {
         let (cols, n_rows) = (buttons.len().min(5) as f32, buttons.len().div_ceil(5) as f32);
         let size = noshape_ui::quick_size(buttons.len(), (9. + cols * 34. - 4., 2. + n_rows * 30.));
         let view = self.viewport.read(cx).page_size();
-        let left = (at.x as f32 + 10.).min(view.x as f32 - size.0).max(0.);
-        let top = (at.y as f32 - 30.).min(view.y as f32 - size.1).max(0.);
+        let (left, top) = noshape_ui::quick_place((at.x as f32 + 10., at.y as f32 - 30.), size, (view.x as f32, view.y as f32));
         Some(
             div()
                 .id("mini-toolbar")
