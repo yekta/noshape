@@ -529,7 +529,7 @@ impl DrawingEditor {
                         .h(px(noshape_ui::line_row(30.)))
                         .px(px(noshape_ui::side_room(4.)))
                         .gap(px(noshape_ui::row_gap(3.)))
-                        .child(Button::new("div-insert").label("Insert").icon(gpui_kit::component::Icon::empty().path(crate::assets::icon_path("insert"))).map(noshape_ui::outlined).small().map(noshape_ui::line_height).w(noshape_ui::text_width(104.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_insert_chooser(cx))))
+                        .child(crate::ui_script::mark_first(Button::new("div-insert"), || "button:Insert".into()).label("Insert").icon(gpui_kit::component::Icon::empty().path(crate::assets::icon_path("insert"))).map(noshape_ui::outlined).small().map(noshape_ui::line_height).w(noshape_ui::text_width(104.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.open_insert_chooser(cx))))
                         .child(div().flex_1().min_w_0().child(select("div-source", source_label, src_items, 0))),
                 )
                 .child(row("View orientation", select("div-orient", orient_label, orient_items, ORIENTATIONS.len())))
