@@ -507,6 +507,7 @@ impl DrawingEditor {
                             h_flex()
                                 .h(noshape_ui::md(30.))
                                 .map(|d| noshape_ui::lined_strip(d, 3.))
+                                .when(noshape_ui::floating(), |d| d.pl(noshape_ui::text_inset() - px(noshape_ui::t().tool.icon_room)))
                                 .gap(noshape_ui::between(4.))
                                 .map(|d| noshape_ui::line_inside(d, noshape_ui::role::surface_band()))
                                 .child(crate::assets::icon("inserted-version-update", 20., cx))
@@ -540,7 +541,7 @@ impl DrawingEditor {
                 )
                 // Live drawing/294: a strip with the help "?" under the button.
                 .child(
-                    noshape_ui::help_foot(4., false)
+                    noshape_ui::padded_help(4., 3.)
                         .when(!noshape_ui::floating(), |d| d.border_t_1().border_color(noshape_ui::role::surface_band()).bg(noshape_ui::role::surface_panel()))
                         .child(crate::ui::help_sign("References", 15.6, noshape_ui::role::icon_help_strong())),
                 )
