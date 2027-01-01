@@ -9,7 +9,6 @@
 
 #include <BRepBndLib.hxx>
 #include <BRepBuilderAPI_Copy.hxx>
-#include <BRepLib_ToolTriangulatedShape.hxx>
 #include <BRepMesh_IncrementalMesh.hxx>
 #include <BRep_Tool.hxx>
 #include <Bnd_Box.hxx>
@@ -55,7 +54,7 @@ jt::Part jt_part(const TopoDS_Shape& shape, const std::string& name)
     if (T.IsNull())
       continue;
     if (!T->HasNormals())
-      BRepLib_ToolTriangulatedShape::ComputeNormals(F, T);
+      face_normals(F, T);
     const gp_Trsf tr  = loc.Transformation();
     const bool    rev = F.Orientation() == TopAbs_REVERSED;
     std::vector<int> ids(T->NbNodes() + 1);

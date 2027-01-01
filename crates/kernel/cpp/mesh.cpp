@@ -9,7 +9,6 @@
 #include "planar_cdt.hpp"
 
 #include <BRepAdaptor_Curve.hxx>
-#include <BRepLib_ToolTriangulatedShape.hxx>
 #include <BRepMesh_Context.hxx>
 #include <BRepMesh_FaceDiscret.hxx>
 #include <BRepMesh_IncrementalMesh.hxx>
@@ -38,6 +37,7 @@
 
 #include <BRep_Tool.hxx>
 #include <GCPnts_TangentialDeflection.hxx>
+#include <Poly.hxx>
 #include <Poly_Polygon3D.hxx>
 #include <Poly_PolygonOnTriangulation.hxx>
 #include <Poly_Triangle.hxx>
@@ -60,6 +60,8 @@
 #include <gp_Circ.hxx>
 #include <BRep_Builder.hxx>
 #include <Geom_BSplineSurface.hxx>
+#include <GeomLib.hxx>
+#include <Bnd_Box2d.hxx>
 #include <Geom_Line.hxx>
 #include <array>
 #include <deque>
@@ -1631,6 +1633,65 @@ struct OcMeshFaces
   std::vector<FaceTri> faces;
 };
 
+// A triangulated face's normals as OCCT's own (BRepLib_ToolTriangulatedShape) gives them, and where it finds none for the
+// size alone: it compares |du x dv| and the triangles with 1e-7 as they are, which a face under about 0.3 mm never
+// reaches, and every node then got +z (a solder joint shaded flat, its steep triangles turned inside out).
+void face_normals(const TopoDS_Face& f, const occ::handle<Poly_Triangulation>& tri)
+{
+  const occ::handle<Geom_Surface> s = BRep_Tool::Surface(TopoDS::Face(f.Located(TopLoc_Location())));
+  if (!tri->HasUVNodes() || s.IsNull())
+  {
+    Poly::ComputeNormals(tri);
+    return;
+  }
+  const int           nn = tri->NbNodes();
+  std::vector<gp_XYZ> sums; // each node's triangles' unit normals added up, made at the first node that needs them
+  gp_XY               span(0, 0);
+  const auto          around = [&]() {
+    sums.assign((size_t)nn + 1, gp_XYZ(0, 0, 0));
+    for (int t = 1; t <= tri->NbTriangles(); ++t)
+    {
+      int c[3];
+      tri->Triangle(t).Get(c[0], c[1], c[2]);
+      const gp_XYZ a = tri->Node(c[1]).XYZ() - tri->Node(c[0]).XYZ(), b = tri->Node(c[2]).XYZ() - tri->Node(c[1]).XYZ();
+      const gp_XYZ n = a ^ b;
+      const double l = n.Modulus();
+      if (l > 1e-9 * std::max(a.SquareModulus(), b.SquareModulus()))
+        for (const int k : c)
+          sums[(size_t)k] += n / l;
+    }
+    Bnd_Box2d box;
+    for (int k = 1; k <= nn; ++k)
+      box.Add(tri->UVNode(k));
+    double u0, v0, u1, v1;
+    box.Get(u0, v0, u1, v1);
+    span = gp_XY(u1 - u0, v1 - v0);
+  };
+  tri->AddNormals();
+  for (int k = 1; k <= nn; ++k)
+  {
+    const gp_Pnt2d uv = tri->UVNode(k);
+    gp_Dir         n;
+    if (GeomLib::NormEstim(s, uv, Precision::Confusion(), n) > 1)
+    {
+      if (sums.empty())
+        around();
+      gp_Pnt p;
+      gp_Vec du, dv;
+      s->D1(uv.X(), uv.Y(), p, du, dv);
+      const gp_Vec c  = du.Crossed(dv);
+      const double lu = du.Magnitude(), lv = dv.Magnitude(), across = lu * span.X(), along = lv * span.Y();
+      const gp_XYZ& sum = sums[(size_t)k];
+      // (Not at a pole, where one way has no length.)
+      if (std::min(across, along) > 1e-6 * std::max(across, along) && c.Magnitude() > 1e-6 * lu * lv)
+        n = gp_Dir(c);
+      else
+        n = sum.Modulus() > 1e-7 ? gp_Dir(sum) : gp::DZ();
+    }
+    tri->SetNormal(k, n);
+  }
+}
+
 // `exact`: BRepMesh alone (an export at Onshape's facet tolerances: its counts follow the settings as
 // Parasolid's do; noshape's display mesher doesn't take faces).
 std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, bool relative,
@@ -2081,7 +2142,7 @@ std::unique_ptr<OcMesh> mesh_prepare(const OcShape& s, double lin, double ang, b
         continue;
       }
       if (!tri->HasNormals())
-        BRepLib_ToolTriangulatedShape::ComputeNormals(f, tri);
+        face_normals(f, tri);
       ft.tri      = tri;
       ft.identity = loc.IsIdentity();
       if (!ft.identity)

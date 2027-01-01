@@ -384,6 +384,26 @@ fn a_lofts_bspline_sides_mesh_here_within_brepmeshs_area() {
     assert_normals(&s, &rust, &occt);
 }
 
+/// A tiny face BRepMesh meshes is shaded by its own normals, as the same face ten times as large is: OCCT finds none on a
+/// face under about 0.3 mm and gave +z all over (a solder joint shaded flat, its steep triangles turned inside out).
+#[test]
+fn a_tiny_lofts_sides_from_brepmesh_keep_their_normals() {
+    let square = |z: f64, h: f64| make_polyline(&[DVec3::new(-h, -h, z) * MM, DVec3::new(h, -h, z) * MM, DVec3::new(h, h, z) * MM, DVec3::new(-h, h, z) * MM], true).unwrap();
+    for size in [0.1, 0.01] {
+        let s = loft(&[square(0.0, 10.0 * size), square(15.0 * size, 6.0 * size), square(30.0 * size, 10.0 * size)], &LoftOptions { solid: true, ..Default::default() }).unwrap().shape;
+        let t = mesh(&s, false);
+        assert_eq!(t.rust_faces, 0, "BRepMesh's");
+        for c in t.indices.chunks(3) {
+            let [a, b, d] = [c[0], c[1], c[2]].map(|i| p(t.positions[i as usize]));
+            let n = (b - a).cross(d - a).normalize();
+            for &i in c {
+                let off = p(t.normals[i as usize]).angle_between(n).to_degrees();
+                assert!(off < 20.0, "size {size}: a normal {off:.0} degrees off its triangle");
+            }
+        }
+    }
+}
+
 /// A patch whose middle runs back over itself (as a loft's side does where its rounded corners pass each other): the normal
 /// turns over there in no length, which no step however short follows. It took 442,036 triangles.
 #[test]

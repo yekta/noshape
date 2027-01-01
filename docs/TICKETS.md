@@ -31,6 +31,12 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   states packs to 2 KB. Plan with the lead (the format of older states).
 - [ ] P1 **REOPEN-REGENERATES-AFTER-A-CLOSE (psui)** (side: ours; the user, 01-01) The regeneration is kept for the next opening only once all of it has ended: closed before that (minutes, with 383 features), the next opening starts at
   the first feature again. Estimate for the lead first (size, load time).
+## look 01-01: a tiny curved face shaded flat, some of its triangles inside out
+- [x] (look 01-01) P2 **MESH-TINY-FACE-NORMALS (look)** (side: ours, the view and the JT and PVZ exports; the user's ESP32 thread, 01-01) Small solder joints, lenses and chamfers were shaded flat, and on a steep side part of the triangles faced
+  inwards. Cause: the faces OCCT's BRepMesh meshes took their normals from OCCT's BRepLib_ToolTriangulatedShape, which compares |du x dv| and the triangles' cross products with 1e-7 as they are: a face under about 0.3 mm in metres never
+  reaches that, and every node of it got +z. Triangles are then turned towards their normals, so the steep ones turned over. Now (kernel/cpp/mesh.cpp `face_normals`) OCCT's answer stays where it has one; otherwise the surface's own normal, judged
+  by the face's size, and at a pole the triangles around the node. No triangle count changes. Test: kernel rust_mesh::a_tiny_lofts_sides_from_brepmesh_keep_their_normals (RED without the cure).
+
 ## look 01-01: a small loft whose side folds back over itself
 - [x] (look 01-01) P1 **MESH-FOLDED-LOFT (look)** (side: ours, the view only; the user's ESP32 thread, 01-01, /root/noshape-bug-reports-2027-01-01/7-display-size/loft-corners.noshape) A solder joint of 0.6 x 1 mm was drawn
   with 460,000 triangles. Cause: the loft's three rounded rectangles have almost no short side left at the last two (36 and 12 um at 45 % corners), so its smooth side runs 13 um back over itself. The normal turns over there
