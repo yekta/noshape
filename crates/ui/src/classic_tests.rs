@@ -128,6 +128,30 @@ fn a_tool_with_nothing_to_do_stays_dark(cx: &mut TestAppContext) {
     in_new(cx, || still_button(undo(), false).into_any_element(), |cx, dark| assert!(hand(cx), "dark: {dark}"));
 }
 
+/// A kit button with a fill of its own shows the pointer: a value's, an outlined one, a drawing dialog's tool. Classic's keep
+/// the kit's fills.
+#[gpui::test]
+fn a_button_with_a_fill_of_its_own_answers_the_pointer(cx: &mut TestAppContext) {
+    use gpui_kit::component::button::ButtonVariants as _;
+    fn own() -> Button {
+        Button::new("own-fill").w(px(80.)).h(px(28.)).child("1")
+    }
+    for element in [
+        (|| input_box(choice_value(own().ghost())).into_any_element()) as fn() -> AnyElement,
+        || outlined(own()).into_any_element(),
+        || pane_press(own().ghost()).into_any_element(),
+    ] {
+        in_new(cx, element, |cx, dark| assert_ne!(fills(cx, false), fills(cx, true), "dark: {dark}"));
+    }
+    let mut classic = |element: fn() -> AnyElement| {
+        let seen = std::cell::RefCell::new(Vec::new());
+        in_classic(cx, element, |cx, _| seen.borrow_mut().push([fills(cx, false), fills(cx, true)]));
+        seen.into_inner()
+    };
+    assert_eq!(classic(|| pane_press(own().ghost()).into_any_element()), classic(|| pane_button(own().ghost()).into_any_element()));
+    assert_eq!(classic(|| outlined(own()).into_any_element()), classic(|| own().outline().into_any_element()));
+}
+
 /// Of a split tool only the half that can be used lights up; with both off nothing does. In Classic all of them light up.
 #[gpui::test]
 fn only_the_half_that_can_be_used_lights_up(cx: &mut TestAppContext) {

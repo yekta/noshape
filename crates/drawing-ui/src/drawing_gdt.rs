@@ -561,7 +561,7 @@ impl DrawingEditor {
                         .border_b_1()
                         .border_color(noshape_ui::rule(noshape_ui::role::border_divider()))
                         // Up to 5 frames (help).
-                        .child(Button::new("gdt-add").child(div().text_size(noshape_ui::text_step(20.)).child("+")).ghost().small().w(noshape_ui::text_width(50.)).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(20.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::pane_button).tooltip("Add frame").disabled(frames >= 5).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                        .child(Button::new("gdt-add").child(div().text_size(noshape_ui::text_step(20.)).child("+")).ghost().small().w(noshape_ui::text_width(50.)).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(20.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::pane_press).tooltip("Add frame").disabled(frames >= 5).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             let row = this.gdt_row(None, &[], "", "", window, cx);
                             if let Some(d) = &mut this.gdt_dlg {
                                 d.rows.push(row);
@@ -569,7 +569,7 @@ impl DrawingEditor {
                             cx.notify();
                         })))
                         .child(leader_btn)
-                        .child(Button::new("gdt-symbols").child(div().text_size(noshape_ui::text_step(16.)).child("Ø")).ghost().small().w(noshape_ui::text_width(50.)).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(16.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::pane_button).tooltip("Show/hide symbols").when(show_symbols, |b| b.selected(true)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                        .child(Button::new("gdt-symbols").child(div().text_size(noshape_ui::text_step(16.)).child("Ø")).ghost().small().w(noshape_ui::text_width(50.)).h(noshape_ui::item_height(30.)).text_size(noshape_ui::text_step(16.)).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::pane_press).tooltip("Show/hide symbols").when(show_symbols, |b| b.selected(true)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             if let Some(d) = &mut this.gdt_dlg {
                                 d.symbols = !d.symbols;
                             }

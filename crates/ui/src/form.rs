@@ -932,11 +932,17 @@ pub fn outside_field(own: f32) -> Pixels {
     px(if floating() { 0. } else { own })
 }
 
+/// A button with a field's fill, under the pointer as a dropdown.
+fn field_answer(button: Button) -> Button {
+    let (t, own) = (t(), field_fill());
+    button.answer(paint(t.select.hover.over(own)), paint(t.state.pressed.over(own)))
+}
+
 /// A button that shows a chosen value, before its [`input_box`]: the value starts where a dropdown's does, and it is as high
 /// as every field unless it has a height of its own. One no wider than a sign keeps the box's own room.
 pub fn choice_value(button: Button) -> Button {
     let t = t();
-    let mut button = if floating() { button.label_size(typed_size(0.)) } else { button };
+    let mut button = if floating() { field_answer(button).label_size(typed_size(0.)) } else { button };
     if floating() && button.style().size.height.is_none() {
         button = button.h(px(t.size.control));
     }
@@ -1028,7 +1034,7 @@ pub fn line_height<E: Styled>(button: E) -> E {
 
 /// A button or dropdown that Classic outlines: an [`input_box`] where fields are filled.
 pub fn outlined(button: Button) -> Button {
-    if floating() { input_box(button.ghost()).label_size(typed_size(0.)) } else { button.outline() }
+    if floating() { input_box(field_answer(button.ghost())).label_size(typed_size(0.)) } else { button.outline() }
 }
 
 /// An [`outlined`] button that holds only a word, with a button's room beside it.

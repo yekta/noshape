@@ -1100,7 +1100,7 @@ pub fn panel_footer(doc: Entity<DocModel>, element: TabId, cx: &App) -> AnyEleme
                 .rounded_r(gpui_kit::px(0.))
                 .border_1()
                 .border_color(noshape_ui::role::border_control())
-                .map(noshape_ui::pane_button)
+                .map(noshape_ui::pane_press)
                 .child(h_flex().gap(px(noshape_ui::icon_gap(3.))).child(crate::assets::icon(icon, 20., cx)).child(div().text_size(noshape_ui::text_step(14.)).child(label)))
                 .on_click(move |_, window, cx| if any_studio { open(d1.clone(), InsertTarget::Element(element), window, cx) } else { create_studio(&d1, element, cx) }),
         )
@@ -1115,7 +1115,7 @@ pub fn panel_footer(doc: Entity<DocModel>, element: TabId, cx: &App) -> AnyEleme
                 .border_1()
                 .border_l_0()
                 .border_color(noshape_ui::role::border_control())
-                .map(noshape_ui::pane_button)
+                .map(noshape_ui::pane_press)
                 .map(noshape_ui::split_arrow)
                 .child(os::split_glyph(os::GLYPH_CARET_UP, 7., noshape_ui::role::text_primary()))
                 .on_click(move |e, window, cx| {

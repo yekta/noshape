@@ -226,7 +226,7 @@ impl Render for TemplateEditor {
                 .border_1()
                 .border_color(noshape_ui::role::border_control())
                 .bg(noshape_ui::role::surface_panel())
-                .map(noshape_ui::pane_button)
+                .map(noshape_ui::pane_press)
                 .os_dropdown_menu("rt-add-column-menu", false, move |mut m, _, _| {
                     if unused.is_empty() {
                         return m.item(crate::os_menu::OsMenuItem::new("No columns available").disabled(true));

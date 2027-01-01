@@ -1001,7 +1001,7 @@ impl VariableStudioView {
                     .bg(noshape_ui::role::surface_panel())
                     .border_1()
                     .border_color(noshape_ui::rule(noshape_ui::role::border_control()))
-                    .map(noshape_ui::pane_button)
+                    .map(noshape_ui::pane_press)
                     .child(h_flex().gap(noshape_ui::check_gap(4.)).child(check).child(div().text_size(noshape_ui::text_step(14.)).child("Insert into all Part Studios and Assemblies")))
                     // A configured studio can't be inserted everywhere (live vs-905: greyed).
                     .when(configured, |b| gpui_kit::component::Disableable::disabled(b, true).opacity(noshape_ui::greyed(0.5)))
@@ -1036,7 +1036,7 @@ impl VariableStudioView {
                     .when(!self.help_open, |b| b.border_l_0())
                     .bg(noshape_ui::role::surface_panel())
                     .border_color(if self.help_open { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_control() })
-                    .map(noshape_ui::pane_button)
+                    .map(noshape_ui::pane_press)
                     // ▴: the popover opens upward (live document/12, 42).
                     .child(h_flex().gap(noshape_ui::between(4.)).child(crate::assets::icon("help", 20., cx)).child(os::glyph(os::GLYPH_CARET_UP, 7., noshape_ui::role::text_primary())))
                     .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {

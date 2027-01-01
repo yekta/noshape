@@ -247,6 +247,8 @@ pub struct Button {
     dropdown_caret: bool,
     hover_group: Option<SharedString>,
     hover_group_held: bool,
+    // NOSHAPE PATCH: the fills under the pointer and pressed of a button with a fill of its own.
+    answer: Option<(Hsla, Hsla)>,
     size: Size,
     content_style: Box<StyleRefinement>,
     icon_size: Option<Size>,
@@ -316,6 +318,7 @@ impl Button {
             dropdown_caret: false,
             hover_group: None,
             hover_group_held: false,
+            answer: None,
             tab_index: 0,
             tab_stop: true,
         }
@@ -334,6 +337,12 @@ impl Button {
     #[cfg(test)]
     pub(crate) fn is_compact(&self) -> bool {
         self.compact
+    }
+
+    /// NOSHAPE PATCH: its fill under the pointer and while it is pressed, where its own fill isn't the variant's.
+    pub fn answer(mut self, pointed: Hsla, pressed: Hsla) -> Self {
+        self.answer = Some((pointed, pressed));
+        self
     }
 
     /// NOSHAPE PATCH: the size of the label's text, where the app's scale has another than the button's own size.
@@ -661,6 +670,7 @@ impl RenderOnce for Button {
         let tooltip_show_delay = self.tooltip_show_delay;
         let hover_group = self.hover_group;
         let hover_group_held = self.hover_group_held;
+        let answer = self.answer;
         let mut base = *self.base;
         let children = self.children;
         let instance_style = base.style().clone();
@@ -775,13 +785,13 @@ impl RenderOnce for Button {
                         this.hover(|this| {
                             let hover_style = style.hovered(self.outline, cx);
                             let this = if flat_hover { this.shadow(Vec::new()) } else { this };
-                            this.bg(hover_style.bg)
+                            this.bg(answer.map_or(hover_style.bg, |(pointed, _)| pointed.into()))
                                 .border_color(hover_style.border)
                                 .text_color(hover_style.fg)
                         })
                         .active(|this| {
                             let active_style = style.active(self.outline, cx);
-                            this.bg(active_style.bg)
+                            this.bg(answer.map_or(active_style.bg, |(_, pressed)| pressed.into()))
                                 .border_color(active_style.border)
                                 .text_color(active_style.fg)
                         })
