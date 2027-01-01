@@ -72,6 +72,8 @@ pub struct Workspace {
     pub(crate) switcher: Option<(Vec<TabId>, usize)>,
     /// Tab manager (Alt+T), docked left like Onshape's.
     tab_manager: Option<(Entity<crate::tab_manager::TabManager>, Subscription)>,
+    /// Where the left panel is drawn.
+    left_panel: std::rc::Rc<std::cell::Cell<Bounds<Pixels>>>,
     /// The "+" menu last opened.
     add_menu: Option<WeakEntity<crate::os_menu::OsMenu>>,
     /// Pictures for the tab hover card.
@@ -180,7 +182,7 @@ impl Workspace {
         let thumbnailer = cx.new(|cx| crate::start_thumbnail::Thumbnailer::new(doc.clone(), gpu.clone(), cx));
         let tab_thumbs = cx.new(|_| crate::tab_thumbs::TabThumbs::new(doc.clone()));
         noshape_render::perf::milestone("workspace: thumbnailers");
-        let mut this = Self { behind: Default::default(), behind_refs: Vec::new(), behind_task: None, fs_errors: None, fs_errors_task: None, tab_thumbs, tab_scroll: ScrollHandle::new(), reveal_active_tab: true, navbar_hovered: false, cursor_sync: Default::default(), doc, gpu, active, views: HashMap::new(), focus: cx.focus_handle(), slices: None, logo_focus: cx.focus_handle().tab_stop(true), notices_focus: cx.focus_handle().tab_stop(true), chrome_focus: [cx.focus_handle(), cx.focus_handle()], history: None, release_drafts: None, recent: Vec::new(), switcher: None, tab_manager: None, add_menu: None, doc_panel: None, renaming_tab: None, renaming_doc: None, tab_gap: None, shortcut_sheet: None, units_panel: None, reference_manager: None, open_folder: None, fs_notices: None, notifications_open: false, fs_search: None, create_drawing: None, _thumbnailer: thumbnailer, toast: None, tabs_workspace: None, toasts: Default::default(), _subs: subs };
+        let mut this = Self { left_panel: Default::default(), behind: Default::default(), behind_refs: Vec::new(), behind_task: None, fs_errors: None, fs_errors_task: None, tab_thumbs, tab_scroll: ScrollHandle::new(), reveal_active_tab: true, navbar_hovered: false, cursor_sync: Default::default(), doc, gpu, active, views: HashMap::new(), focus: cx.focus_handle(), slices: None, logo_focus: cx.focus_handle().tab_stop(true), notices_focus: cx.focus_handle().tab_stop(true), chrome_focus: [cx.focus_handle(), cx.focus_handle()], history: None, release_drafts: None, recent: Vec::new(), switcher: None, tab_manager: None, add_menu: None, doc_panel: None, renaming_tab: None, renaming_doc: None, tab_gap: None, shortcut_sheet: None, units_panel: None, reference_manager: None, open_folder: None, fs_notices: None, notifications_open: false, fs_search: None, create_drawing: None, _thumbnailer: thumbnailer, toast: None, tabs_workspace: None, toasts: Default::default(), _subs: subs };
         this._subs.push(focus_lost);
         this._subs.push(noshape_preferences_ui::theming::follow_system(window, cx));
         // Another document may have a new version when the window comes back.
@@ -2642,6 +2644,12 @@ impl Render for Workspace {
                     cx.notify();
                 }
             }))
+            // S over a left panel's head opens no tools: live's stands beside the toolbar, where S does nothing.
+            .capture_action(cx.listener(|this, _: &noshape_app_core::actions::ShortcutToolbar, window, cx| {
+                if this.left_panel_open() && noshape_ui::side_head(this.left_panel.get()).is_some_and(|head| head.contains(&window.mouse_position())) {
+                    cx.stop_propagation();
+                }
+            }))
             .capture_any_mouse_down(cx.listener(|this, _: &MouseDownEvent, _, cx| {
                 let now = cx.background_executor().now();
                 this.doc.update(cx, |d, _| d.note_input(now));
@@ -2736,7 +2744,10 @@ impl Render for Workspace {
                                 DocPanel::WhereUsed(w) => w.clone().into_any_element(),
                             })
                         }),
-                    }.map(|panel| noshape_ui::side_panel(panel, crate::history_panel::PANEL_W).when(!noshape_ui::floating(), |d| d.border_color(noshape_ui::role::border_subtle()))))
+                    }.map(|panel| noshape_ui::side_panel(panel, crate::history_panel::PANEL_W).when(!noshape_ui::floating(), |d| d.border_color(noshape_ui::role::border_subtle())).child({
+                        let place = self.left_panel.clone();
+                        canvas(move |b, _, _| place.set(b), |_, _, _, _| {}).absolute().inset_0()
+                    })))
                     // Onshape: the left panels run the window's full height;
                     // the tab bar sits under the content only.
                     .child(
