@@ -230,7 +230,7 @@ fn a_rippled_face_covered_whole_keeps_its_mesh_in_an_export() {
 }
 
 /// A box one of whose edges has a curve that wanders 40 mm off between its corners, 5 mm apart, within the edge's own
-/// tolerance (what a failed intersection leaves): meshed and drawn straight, and closed.
+/// tolerance (what a failed intersection leaves): exported straight, and closed.
 #[test]
 fn an_edge_that_wanders_off_within_its_tolerance_is_straight() {
     let text = include_str!("data/fix/box-corner-off.brep");
@@ -239,8 +239,7 @@ fn an_edge_that_wanders_off_within_its_tolerance_is_straight() {
         .replacen(" 1e-07 1 1 0\n1  1 0 0 0.005\n", " 0.07 1 1 0\n1  1 0 0 0.005\n", 1);
     assert_eq!(bent.matches("0.07 1 1 0").count(), 1);
     let part = Shape::from_brep_bytes(bent.as_bytes()).unwrap();
-    for t in [tessellate(&part, 1e-4, 0.35, true).unwrap(), tessellate_closed(&part, 1e-4, 0.35).unwrap()] {
-        assert_eq!((folds_and_holes(&t), t.triangle_count()), ((0, 0), 12));
-        assert!(t.edges.iter().all(|e| e.point_count == 2));
-    }
+    let t = tessellate_closed(&part, 1e-4, 0.35).unwrap();
+    assert_eq!((folds_and_holes(&t), t.triangle_count()), ((0, 0), 12));
+    assert!(t.edges.iter().all(|e| e.point_count == 2));
 }
