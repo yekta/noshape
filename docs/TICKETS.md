@@ -504,6 +504,15 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   | 8 | -7.298 | -6.511 | -68.34 |
   Two causes on main: the foot is made on the wall's tangent plane (0.811 instead of 0.691 mm² at dy -10), and it runs on up the post's seam above the wedge, a bar standing free
   on the post over the whole 10 mm. Main's body of cf-lighten face (74.1502,-16.51,-22.1588) has such a bar too (0.15 mm², out to y -39.02, 0.9 mm beyond the part).
+  Live (hm0101-facebypost, dy -10, propagation off = on): builds. 1 mm -8.16 mm³ (+-1.1), 13 faces, area 4589.980; 3 mm -74.79 mm³ (+-2.9), 13 faces, 29 edges, 18 vertices, area 4502.307: the foot meets the post
+  in a torus of R3 (48.161 mm²), the upright corner in a cylinder R3 (22.631), the top round in one free-form face along the post (53.128). Our core-second: -7.019 and -52.79, without the bar, still short of live.
+
+- [ ] P1 **FILLET-LOW-BOSS-FOOT-CORNERS (core)** (side: ours, not new: main and core-second alike; core 01-01, live2 01-01 hm0101-lowtop) The foot of a boss lower than the radius is rounded without its corners, with no message: Ok and a wrong body.
+  Made-up part: plate 24 x 20 x 5 mm, boss 5 x 5 mm standing 2 mm above its middle, 3 mm, propagation off.
+  - **The boss's four foot edges:** ours +37.498 mm³, 19 faces; live +47.826 mm³, 11 faces, 24 edges, 16 vertices: four cylinders R3 of 28.622 mm² with mitred corners out to +-5.5, the boss's side walls gone, its top 5.344 x 5.344.
+  - **The plate's whole top face:** main leaves the same corners open, core-second refuses from 6bd8097cfe on. Live builds: 2450 -> 2338.411 mm³ (2335.86 to 2340.97), 15 faces, 32 edges, 20 vertices, area 1303.660.
+  - Right to refuse, as live does: plate 20 x 10 at 3 mm and plate 20 x 8 at 1 mm, the top face picked (the foot and the rim's round have no room beside each other).
+  Aim: the mitred corners; then the plate's top face builds again.
   A bore's lip picked alone has the same fault: block 15..27.5 x -20..0 x 19 mm, bore R25 through, both end faces chamfered 0.5 mm, edge (25,0,9.5), 3 mm, propagation off: main
   cuts 35.66 mm³, by hand at most 30.86. Live is asked for dy -10 at 1 and 3 mm (hm0101-facebypost).
   Right when the rounds touch the cylinder itself, checked by section areas and volume.
