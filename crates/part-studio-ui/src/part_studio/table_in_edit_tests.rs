@@ -1806,3 +1806,60 @@ fn a_part_keeps_its_colour_when_a_pattern_goes_in_above_it(cx: &mut TestAppConte
     let saved = noshape_ops::session::Session::open(&path).unwrap();
     assert_eq!(noshape_ops::doc::studio(&saved.doc, tab).unwrap().part_colour(second), Some(1));
 }
+
+/// Live hm0101-rowredtip: a pattern or mirror whose field holds only a feature below it is red, in its title and its row,
+/// and says what to select; the field isn't marked and its item is grey, not red. An empty field is marked.
+#[gpui_kit::test]
+fn a_pattern_of_only_a_later_feature_is_red_but_not_its_field(cx: &mut TestAppContext) {
+    for (kind, field, name, label, says) in [
+        ("linearPattern", "directionOne", "Linear pattern 1", "Features to pattern", "Select features to pattern."),
+        ("mirror", "mirrorPlane", "Mirror 1", "Features to mirror", "Select features to mirror."),
+    ] {
+        let (window, view) = part_studio_from(cx, &format!("later-only-{kind}"), Some(serde_json::from_str(START).unwrap()));
+        settle(cx, window, &view);
+        let later = feature(cx, &view, "Extrude 2");
+        let id = cx.update(|cx| {
+            view.update(cx, |v, cx| {
+                let (tab, units) = (v.tab, v.doc.read(cx).session.doc.settings.units);
+                v.doc.update(cx, |d, cx| {
+                    d.edit_studio(tab, "Add feature", cx, |ps| {
+                        let mut f = ps.new_feature(kind, &units).unwrap();
+                        f.params.set("patternType", ParamValue::Enum("FEATURE".into()));
+                        f.params.set(field, ParamValue::Query(vec![Reference::Plane(DatumPlane::Right)]));
+                        let id = f.id;
+                        ps.features.insert(2, f);
+                        id
+                    })
+                })
+            })
+            .unwrap()
+        });
+        settle(cx, window, &view);
+        for (picks, state) in [(vec![], "error"), (vec![later], "ok")] {
+            let items: Vec<&str> = picks.iter().map(|_| "Extrude 2").collect();
+            cx.update(|cx| {
+                view.update(cx, |v, cx| {
+                    let tab = v.tab;
+                    let picks = picks.iter().map(|f| Reference::Feature(*f)).collect();
+                    v.doc.update(cx, |d, cx| d.edit_studio(tab, "Edit feature", cx, |ps| ps.feature_mut(id).unwrap().params.set("instanceFunction", ParamValue::Query(picks))))
+                })
+            });
+            settle(cx, window, &view);
+            edit(cx, window, &view, name);
+            let dialog = cx.update_window(window, |_, w, cx| view.read(cx).ui_state(w, cx)["dialog"].clone()).unwrap();
+            let shown = dialog["fields"].as_array().unwrap().iter().find(|f| f["label"] == label).unwrap_or_else(|| panic!("no {label}: {dialog}"));
+            assert_eq!(dialog["titleState"], "error", "{name}, {items:?}");
+            assert_eq!((shown["state"].as_str(), &shown["items"], &shown["redItems"]), (Some(state), &serde_json::json!(items), &serde_json::json!([])), "{name}, {items:?}");
+            let told = cx.update(|cx| {
+                let d = view.read(cx).edit.as_ref().unwrap().dialog.read(cx);
+                d.query_field_error("instanceFunction", d.feature.params.query("instanceFunction"))
+            });
+            assert_eq!(told.as_deref(), Some(says), "{name}: the field's tooltip");
+            let failed = format!("{name} did not regenerate properly: {says}");
+            let row = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).row_tip_text(id, cx)).map(|t| t.to_string());
+            assert_eq!(row(cx).as_ref(), Some(&failed), "the row beside the open dialog");
+            cancel(cx, window, &view);
+            assert_eq!(row(cx), Some(failed), "the row");
+        }
+    }
+}

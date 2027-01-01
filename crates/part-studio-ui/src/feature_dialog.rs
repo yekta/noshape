@@ -2064,7 +2064,7 @@ impl FeatureDialog {
     pub(crate) fn entry_failing(&self, path: &str, r: &Reference) -> bool {
         let error = matches!(self.status, Some((FeatureStatus::Error, _))) && !self.invalid_input && self.feature.type_id != "sketch";
         let blamed = self.blamed.contains(r) && !matches!(r, Reference::SketchRegion { .. });
-        let failing = error && (blamed || self.faulty.iter().any(|f| f == path));
+        let failing = error && (blamed || (self.faulty.iter().any(|f| f == path) && !(self.later)(r)));
         failing || (self.ref_missing(r) && !self.missing_entity(path, r))
     }
 
@@ -2083,6 +2083,13 @@ impl FeatureDialog {
             let blamed = !self.invalid_input && self.feature.type_id != "sketch" && refs.iter().any(|r| self.blamed.contains(r) && !matches!(r, Reference::SketchRegion { .. }));
             blamed.then(|| msg.clone())
         })
+    }
+
+    /// A field the error names that holds only what later features make isn't marked, its entries are grey; its tooltip
+    /// still says what to select (live hm0101-rowredtip: Extrude 2 alone in the Linear pattern above it).
+    pub(crate) fn query_field_marked(&self, id: &str, refs: &[Reference]) -> bool {
+        let only_later = !refs.is_empty() && refs.iter().all(|r| (self.later)(r));
+        !only_later && self.query_field_error(id, refs).is_some()
     }
 
     pub(crate) fn ref_missing(&self, r: &Reference) -> bool {
@@ -4469,7 +4476,8 @@ impl FeatureDialog {
                 let empty = refs.is_empty();
                 // Live (dialogs/*-error): a field the error points at is
                 // pink with a red border; hovering it shows the message.
-                let error = if active || cs_open { None } else { self.query_field_error(path, &refs) };
+                let marked = !cs_open && self.query_field_marked(path, &refs);
+                let error = !active && marked;
                 // The active box stays blue, but its hover still says what is wrong (live errors-1123 */empty: "Select
                 // face or sketch region to extrude.").
                 let tip_error = if cs_open { None } else { self.query_field_error(path, &refs) };
@@ -4483,7 +4491,7 @@ impl FeatureDialog {
                         .when(!empty, |d| d.pt(noshape_ui::spaced(7.)).text_size(noshape_ui::text_step(10.)).line_height(noshape_ui::text_line(9.)).text_color(noshape_ui::role::text_secondary()))
                     })
                     // Live empty-query-1211: an invalid field's label is red while it is active.
-                    .when(active && tip_error.is_some(), |d| d.text_color(noshape_ui::role::danger_text()))
+                    .when(active && marked, |d| d.text_color(noshape_ui::role::danger_text()))
                     .truncate()
                     .child(crate::ui::spec_text(s.label));
                 // Live (dom/dialog-fillet.txt): fields are 3 px in from the dialog
@@ -4530,8 +4538,8 @@ impl FeatureDialog {
                                     .overflow_y_scroll()
                                     .rounded(noshape_ui::corner(2.))
                                     .border_1()
-                                    .border_color(if error.is_some() { noshape_ui::role::form_error() } else if active || cs_open { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_subtle() })
-                                    .bg(if active { noshape_ui::role::surface_query() } else if error.is_some() { noshape_ui::role::danger_soft() } else { noshape_ui::role::surface_panel() })
+                                    .border_color(if error { noshape_ui::role::form_error() } else if active || cs_open { noshape_ui::role::accent_fill() } else { noshape_ui::role::border_subtle() })
+                                    .bg(if active { noshape_ui::role::surface_query() } else if error { noshape_ui::role::danger_soft() } else { noshape_ui::role::surface_panel() })
                             })
                             // A parameter with a description shows Onshape's
                             // expanding tooltip (live Derived › Locations: the
@@ -4555,7 +4563,7 @@ impl FeatureDialog {
                                 if !above {
                                     return d.children(chips);
                                 }
-                                let picking = if error.is_some() { noshape_ui::Picking::Error } else if active || cs_open { noshape_ui::Picking::Active } else { noshape_ui::Picking::No };
+                                let picking = if error { noshape_ui::Picking::Error } else if active || cs_open { noshape_ui::Picking::Active } else { noshape_ui::Picking::No };
                                 d.group(noshape_ui::PICKS).gap(px(noshape_ui::label_gap())).child(noshape_ui::picks_box(SharedString::from(format!("picks-{path}")), picking, chips))
                             })
                             .when(can_reorder, |d| d.child(self.reorder_button(path, cx)))

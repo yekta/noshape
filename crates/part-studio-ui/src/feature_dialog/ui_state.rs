@@ -345,7 +345,7 @@ impl FeatureDialog {
                     // Live (behaviours "psui (2144)"): a field the feature's error blames is invalid, empty or not (drawn
                     // red only while another field is active), and so is one whose picks are all missing (with one that
                     // resolves beside it, ok: live ce438-fillet-edge-repick s26); `redItems` are the entries drawn red.
-                    let missing = (!refs.is_empty() && refs.iter().all(|r| self.ref_missing(r) && !self.missing_entity(s.id, r))) || self.query_field_error(s.id, &refs).is_some();
+                    let missing = (!refs.is_empty() && refs.iter().all(|r| self.ref_missing(r) && !self.missing_entity(s.id, r))) || self.query_field_marked(s.id, &refs);
                     fields.push(json!({ "label": label, "kind": "query", "items": items, "redItems": red_items, "active": active, "state": if missing { "error" } else { "ok" } }));
                 }
                 // A table (the Hole's type and size): one select per level, each with its own label (live's recorder
@@ -541,7 +541,7 @@ impl FeatureDialog {
                     let items: Vec<String> = refs.iter().map(|r| self.chip_name(r)).collect();
                     let path = item_path(arr, k, s.id);
                     // The entry's own list the error names (live ahc68-bnd-u s22: a U profile of edges that don't join).
-                    let state = if self.query_field_error(&path, refs).is_some() { "error" } else { "ok" };
+                    let state = if self.query_field_marked(&path, refs) { "error" } else { "ok" };
                     out.push(json!({ "label": label, "kind": "query", "items": items, "active": self.active_query.as_deref() == Some(path.as_str()), "state": state }));
                 }
                 // Cut list's Column and Value (live cl100-clear s10).
