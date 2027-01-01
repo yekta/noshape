@@ -290,7 +290,7 @@ mod tests {
     #[test]
     fn the_check_stands_out_on_every_colour() {
         let own = paint(t().text.primary);
-        let steps = [0u32, 51, 102, 153, 204, 255];
+        let steps = &[0u32, 51, 102, 153, 204, 255];
         for (r, g, b) in steps.iter().flat_map(|r| steps.iter().flat_map(move |g| steps.iter().map(move |b| (r, g, b)))) {
             let hex = r << 16 | g << 8 | b;
             let check = swatch_check(hex, own);
