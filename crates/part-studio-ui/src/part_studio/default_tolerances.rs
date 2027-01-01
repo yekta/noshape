@@ -9,7 +9,7 @@
 use super::PartStudioView;
 use super::behaviors::{IsolateMode, Isolation};
 use super::tolerance_editor::ToleranceEditor;
-use crate::select_item::{LibraryRow, PanelMode, PanelSetup, SelectItemEvent, SelectItemPanel, library_keys, library_results};
+use crate::select_item::{ActiveRow, LibraryRow, PanelMode, PanelSetup, SelectItemEvent, SelectItemPanel, library_keys, library_results};
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -58,7 +58,7 @@ pub struct InspectionView {
     /// Its search, whether the list of what it finds was closed, and that list's active row.
     pub search: Option<(Entity<InputState>, Subscription)>,
     pub search_closed: bool,
-    pub hit: usize,
+    pub hit: ActiveRow,
     /// "Hide default tolerances" pressed.
     pub hide_default: bool,
     /// "Show derived tolerances" released (pressed by default).
@@ -261,20 +261,20 @@ impl PartStudioView {
         let search = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).revert_on_escape(false));
         let typed = cx.subscribe_in(&search, window, |this: &mut Self, _, ev: &InputEvent, window, cx| match ev {
             InputEvent::PressEnter { .. } => {
-                if let Some((name, _)) = this.found_tolerances(cx).get(this.ui.insp.hit) {
+                if let Some((name, _)) = this.found_tolerances(cx).get(this.ui.insp.hit.at()) {
                     this.take_found_tolerance(name, window, cx);
                 }
             }
             InputEvent::Change => {
                 this.ui.insp.search_closed = false;
-                this.ui.insp.hit = 0;
+                this.ui.insp.hit.go(0);
                 cx.notify();
             }
             _ => {}
         });
         self.ui.insp.search = Some((search, typed));
         self.ui.insp.search_closed = false;
-        self.ui.insp.hit = 0;
+        self.ui.insp.hit.go(0);
         self.ui.insp.picker = true;
         self.ui.insp.editor = None;
         let applied = self.applied_default_tolerances(cx);
@@ -655,7 +655,7 @@ impl PartStudioView {
         let typed = search.read(cx).value().to_string();
         let found = self.found_tolerances(cx);
         let rows = found.iter().map(|(name, kind)| LibraryRow { name: (*name).into(), root: LIBRARY.into(), crumbs: (*kind).into(), thumb: None, icon: None }).collect();
-        let list = library_results("dtol-results", &typed, rows, (self.ui.insp.hit, 38., 280.), cx, move |this: &mut Self, i, window, cx| this.take_found_tolerance(found[i].0, window, cx));
+        let list = library_results("dtol-results", &typed, rows, (&self.ui.insp.hit, 38., 280.), cx, move |this: &mut Self, i, window, cx| this.take_found_tolerance(found[i].0, window, cx));
         list.map(|list| list.left(px(side)).right(px(side)))
     }
 

@@ -993,6 +993,36 @@ fn rows() -> Vec<Row> {
             let after_two = cx.update(|cx| view.read(cx).ui.material_panel.is_some());
             expect((rows, active, after_one, after_two), (38, Some(0), Some(false), false), "rows for 'steel', the active row, the list after one Esc (panel open), the panel after two")
         } },
+        Row { id: "Material / the list follows its active row", live: "ui-select: the arrow keys scroll the list with the active row; the list opens on the picked material", gap: false, check: |cx| {
+            let (window, view) = block(cx, "dlg-material");
+            cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+                let b = v.display.bodies.first().map(|b| b.id.clone()).unwrap();
+                v.open_material_panel(vec![b], w, cx);
+            }))
+            .unwrap();
+            draw(cx, window);
+            let bounds = |cx: &mut TestAppContext, id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).ok_or(id);
+            let open = |cx: &mut TestAppContext| {
+                let at = bounds(cx, "mat-picker")?.center();
+                gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+                draw(cx, window);
+                Ok::<_, &str>(())
+            };
+            let shown = |cx: &mut TestAppContext| {
+                let (list, row) = (bounds(cx, "mat-list")?, bounds(cx, "mat-row-9")?);
+                Ok::<_, &str>(row.top() >= list.top() && row.bottom() <= list.bottom())
+            };
+            open(cx)?;
+            let before = shown(cx)?;
+            keys(cx, window, &["down"; 9]);
+            draw(cx, window);
+            let reached = shown(cx)?;
+            keys(cx, window, &["enter"]);
+            draw(cx, window);
+            open(cx)?;
+            draw(cx, window);
+            expect((before, reached, shown(cx)?), (false, true, true), "the tenth row shown: as the list opens, after nine Downs, as it opens on the picked tenth")
+        } },
         Row { id: "Material / Esc on a search that lists nothing", live: "ma127-nomatch, -density-text: 'zzz' lists nothing; Esc, and a second Esc, change nothing: the text, the keyboard and the dialog stay", gap: false, check: |cx| {
             let (window, view) = block(cx, "dlg-material-nomatch");
             cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
