@@ -935,3 +935,24 @@ fn in_the_new_look_new_documents_name_shows_the_keyboard(cx: &mut TestAppContext
     VisualTestContext::from_window(w, cx).simulate_input("Gear");
     assert_eq!(name(cx), "Gear");
 }
+
+/// New document: the list of labels lies over the lines under it.
+#[gpui::test]
+fn new_documents_labels_lie_over_the_dialog(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "new_documents_labels_lie_over_the_dialog", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (w, view) = page(cx, "new-document-labels");
+    cx.update_window(w, |_, window, cx| {
+        view.update(cx, |v, cx| {
+            v.labels.labels = ["Jigs", "Lamps"].map(String::from).to_vec();
+            v.new_document(window, cx)
+        })
+    })
+    .unwrap();
+    draw(cx, w);
+    let field = bounds(cx, w, "prompt-labels");
+    click(cx, w, field.center(), Modifiers::none());
+    draw(cx, w);
+    noshape_ui_test_support::assert_lies_over(&mut VisualTestContext::from_window(w, cx), "prompt-label-list", "Document location");
+}

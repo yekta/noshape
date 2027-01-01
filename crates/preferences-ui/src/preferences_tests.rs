@@ -176,6 +176,25 @@ fn nothing_beside_an_open_dialog_answers_the_pointer(cx: &mut TestAppContext) {
     assert_eq!(cx.windows().len(), 1, "no window opened");
 }
 
+/// Add export rule: the list of properties lies over the count under the field.
+#[gpui::test]
+fn the_list_of_properties_lies_over_the_dialog(cx: &mut TestAppContext) {
+    if run_in_each_theme(module_path!(), "the_list_of_properties_lies_over_the_dialog", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let window = open(Page::ExportRules, cx);
+    let rules = cx.update(|cx| cx.global::<PrefsWindow>().view.upgrade().expect("the page").read(cx).export_rules.clone());
+    cx.update_window(window, |_, w, cx| crate::prefs_export_rules::open_dialog(rules, None, w, cx)).unwrap();
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let field = vcx.debug_bounds("er-convention").expect("the convention");
+    vcx.simulate_click(field.center(), Modifiers::none());
+    vcx.simulate_keystrokes("end");
+    vcx.simulate_input("${");
+    draw(cx, window);
+    noshape_ui_test_support::assert_lies_over(&mut VisualTestContext::from_window(window, cx), "er-complete", "characters remaining");
+}
+
 /// So has every item of what Preferences opens: Edit shortcut and its dialogs.
 #[gpui::test]
 fn every_box_of_preferences_dialogs_stands_on_the_scale(cx: &mut TestAppContext) {

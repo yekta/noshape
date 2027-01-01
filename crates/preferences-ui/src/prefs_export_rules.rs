@@ -110,7 +110,7 @@ struct Edit {
 }
 
 /// "Add export rule" (`editing` None) or "Edit export rule" (live er-902, 911).
-fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, window: &mut Window, cx: &mut App) {
+pub(crate) fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, window: &mut Window, cx: &mut App) {
     let existing = editing.and_then(|i| saved_rules().get(i).cloned());
     let scope = existing.as_ref().map_or(ExportElement::Part, |r| r.element);
     let format = existing.as_ref().and_then(|r| scope.formats().iter().position(|f| *f == r.format)).unwrap_or(0);
@@ -189,7 +189,7 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
         let candidates = completions(&text, conv.read(cx).cursor(), scope);
         let list = complete.filter(|_| !candidates.is_empty()).map(|sel| {
             let sel = sel.min(candidates.len() - 1);
-            let mut col = noshape_ui::under(v_flex().id("er-complete").absolute(), 42.).left_0().w(noshape_ui::length::panel()).max_h(px(noshape_ui::t().prefs.complete)).overflow_y_scroll().bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::dialog_shadow(5., 10., 0.2)).map(noshape_ui::page_popup).text_size(noshape_ui::text_step(13.)).font_family(noshape_ui::mono("Roboto Mono"));
+            let mut col = noshape_ui::under(v_flex().id("er-complete").debug_selector(|| "er-complete".into()).absolute().occlude(), 42.).left_0().w(noshape_ui::length::panel()).max_h(px(noshape_ui::t().prefs.complete)).overflow_y_scroll().bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::dialog_shadow(5., 10., 0.2)).map(noshape_ui::page_popup).text_size(noshape_ui::text_step(13.)).font_family(noshape_ui::mono("Roboto Mono"));
             for (k, (name, meta)) in candidates.iter().enumerate() {
                 let (c2, n2) = (conv.clone(), name.to_string());
                 col = col.child(
@@ -204,11 +204,13 @@ fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<usize>, windo
                         .on_click(move |_, window, cx| accept(&c2, &n2, window, cx)),
                 );
             }
-            col.into_any_element()
+            // Deferred, or the count under the field is drawn across it.
+            deferred(col).into_any_element()
         });
         let (st_keys, conv_keys, cands) = (state.clone(), conv.clone(), candidates.clone());
         let field_box = div()
             .relative()
+            .debug_selector(|| "er-convention".into())
             // Up / Down / Enter / Esc drive the open list; Ctrl+Space opens it.
             .capture_key_down(move |e: &KeyDownEvent, window, cx| {
                 let k = e.keystroke.key.as_str();
