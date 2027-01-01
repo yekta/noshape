@@ -3,7 +3,7 @@
 ## State 01-01 07:51
 
 **On main:** the fold P1 (b4f47ced59; qa 30 of 30 groups, twice, none folded) and the offset stack (86005ab27f, 11 commits); their tickets are ticked.
-**Queued for 0.4.127:** ASM-TANGENT-HALF-ROUND, standing pins: 7610f827, in a batch since 07:30. Not played in the app: qa plays the tangent recordings in its next build. Half round pins and the end faces of Revolve and Sweep stay open.
+**Landed for 0.4.127:** ASM-TANGENT-HALF-ROUND, standing pins: 6db1f1e5, not played in the app; qa plays the tangent recordings in its next build. Half round pins and the end faces of Revolve and Sweep stay open. The tab move's part 1 test runs again at the start of part 2's run (tabr.txt): kernel build warnings had hidden its result.
 SKETCH-SLOT-END-TIED-TO-OWN-CORNER is on main (bbbf640953) and ticked (qa: 0 of 70 drags).
 
 **In checks:**
