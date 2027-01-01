@@ -5855,6 +5855,38 @@ fn in_the_new_look_move_to_sheets_field_has_room_under_it(cx: &mut TestAppContex
     assert!((name.center().y - field.center().y).abs() < px(1.), "{name:?} beside {field:?}");
 }
 
+/// "Stacked callouts": its title is whole, the anchor stands on the title's line, and its list's name is level in its box.
+#[gpui::test]
+fn in_the_new_look_the_stacked_callouts_texts_line_up(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_stacked_callouts_texts_line_up", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    use noshape_model::drawing::{Annotation, AnnotationKind};
+    let (window, editor) = drawing(cx, "stacked-callouts-room");
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            let view = e.built.as_ref().expect("built").placements.first().expect("a view").id;
+            e.edit_sheet("Callout", cx, |s| s.annotations.push(Annotation { id: 900, kind: AnnotationKind::balloon(view, [0., 0.], "1"), position: [80., 60.], ..Default::default() }));
+            e.open_stack_dlg(900, cx);
+        })
+    });
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let [card, title, anchor, list, hint] = ["dr-stack-dlg", "dr-title", "stack-anchor", "stack-list", "stack-hint"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+    let words: Vec<_> = cx
+        .update_window(window, |_, w, _| w.painted_in_order())
+        .unwrap()
+        .into_iter()
+        .filter_map(|item| match item {
+            gpui::PaintedItem::Text { text, bounds, .. } if title.contains(&bounds.center()) => Some(text),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(words, ["Stacked callouts"], "the title in {title:?} of {card:?}");
+    assert!((anchor.left() - title.left()).abs() < px(0.6), "{anchor:?} under {title:?}");
+    assert!((hint.center().y - list.center().y).abs() < px(0.6), "{hint:?} in {list:?}");
+}
+
 /// A BOM's long source ends before the arrow of its field, and most of the field is the name's.
 #[gpui::test]
 fn a_bom_tables_long_source_ends_before_its_arrow(cx: &mut TestAppContext) {
