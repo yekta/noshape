@@ -10,6 +10,7 @@ Tabs: delete only a tab my own void take created and named in its file. Kept in 
 After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: skip that one action, name it, carry on. Queue finished takes to land as they come.
 
 ## State 01-01 20:00 (second takes play; core's cut regions first on L4; gear sketch gearra alone at 20:45, lead's yes)
+- **LANES HELD since 20:06:** every take makes about 8 API calls from the page (run.mjs `api`), so takes broke the 18:03 API stop (25 ended since). c436/holdlanes.sh holds both queue locks; release only after the lead's yes: `touch c436/lanes.go`. qed.py blocks meanwhile. Lead asked 20:0x.
 - **core 19:49 (REQUESTS 13086):** which piece an Extrude keeps when a circle cuts its region. hm0101-sk-linepiece1, 2, 3, 4, 4r (Revolve), 5 t1 on L4 tonight, page only (parts + area readout of each side; c436/mk_linepiece.py, mk_linerev.py). hm0102-sk-linesplit1..5 t1 (volumes, stored query: API) come after the 00:20 chain by c436/after99d.sh. Then core, behaviours.md (circlesplit section ~57221), relay, tick 13086.
 - **Start variant-src** (uncommitted in live-handoff: starts.json, ui_parity.rs) for cfgclick and asm-cfgkeys2; test on ymini, rt/startstest.log; commit with the next batch. rowreapply t1 is re-recorded (t2's steps) at L4's back.
 - core: fillet/chamfer words, ring, slot: all closed.
@@ -74,8 +75,8 @@ After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: sk
 - **REST: open**; at most one script every ~4 minutes, 650 ms between calls, stop at the first 429/503 and leave it until tomorrow. Nothing queued but the few body.js reads in lowwall t2 and mfslab-deep t2 (they write to l24/keep; that folder must exist).
 - REST tabs left in the scratch document: "live2 rim t1/t2", "live2 wavy t1/t2" (and one failed "live2 wavy t1"), "live2 stepcorner t2" (8b40d278b7b9a98caf746de5). New scripts on ps-head.js delete their own tab.
 
-## On the lanes (19:59; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
-- **L2:** asm-mc-spline-sides--t2 (running), then hm1231-ps-varkeys1 t2, hm1231-ps-varkeys2 t2, hm1231-vs-varkeys t2, hm1231-ps-cfgkeys t2, hm1231-ps-cfgkeys4 t2, hm1231-ps-cfgkeys-check3 t2, hm1231-asm-cfgclick t2, hm1231-asm-cfgkeys2 t2, hm1231-cfg-besidebox-ps t2, hm1231-cfg-besidebox-ps2 t2
+## On the lanes (20:06; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
+- **L2:** asm-mc-spline-sides--t2 (running), then hm1231-ps-varkeys2 t2, hm1231-vs-varkeys t2, hm1231-ps-cfgkeys t2, hm1231-ps-cfgkeys4 t2, hm1231-ps-cfgkeys-check3 t2, hm1231-asm-cfgclick t2, hm1231-asm-cfgkeys2 t2, hm1231-cfg-besidebox-ps t2, hm1231-cfg-besidebox-ps2 t2
 - **L4:** cfg29-asm-change-configuration--t2 (running), then hm0101-sk-linepiece1 t1, hm0101-sk-linepiece2 t1, hm0101-sk-linepiece3 t1, hm0101-sk-linepiece4 t1, hm0101-sk-linepiece4r t1, hm0101-sk-linepiece5 t1, hm0101-asm-mateemenu t2, hm0101-sk1menu t2, hm0101-sk2hides t2, hm0101-parteye-ok t2, hm0101-ex2yb t2, hm0101-ysel t2, hm0101-yrows t2, hm0101-asm-hidebeside t2, hm0101-usedbelow t2, hm0101-yselisolate t2, hm0101-fillet-throughwall2 t1, hm0101-fillet-throughwall2 t2, hm0101-chamfer-throughwall t2, hm1231-var-renopened4 t1, hm0101-asm-hidebeside3 t2, hm0101-sk-tabredo-cancel t2, hm0101-rowreapply t1
 - A `burst` drag needs `to` = the press target plus `dpx`; it doesn't know `rel_px` ("drag target not found"; that voided slowplane t1 once).
 - New in the recorder (uip/run.mjs): burst drags take `glide: {from, n, step_ms, wait_ms}` (a timed way onto the press), `nopress`, `cast` (every frame kept in l24/cast).
