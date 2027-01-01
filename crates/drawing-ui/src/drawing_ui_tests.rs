@@ -5917,6 +5917,48 @@ fn in_the_new_look_table_properties_shows_its_whole_title(cx: &mut TestAppContex
     assert_eq!(words, ["Table properties"], "the title in {title:?} of {card:?}");
 }
 
+/// The colour's numbers in Note color and in Drawing properties' Color have Appearance's fields, which show all of
+/// "000000" and "255", and stand inside their dialog; a colour to pick is large enough to click.
+#[gpui::test]
+fn in_the_new_look_a_colours_numbers_have_room(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::Tool;
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_colours_numbers_have_room", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "colour-number-room");
+    let fields = |cx: &mut TestAppContext, dialog: &'static str| {
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let card = vcx.debug_bounds(dialog).unwrap_or_else(|| panic!("no {dialog}"));
+        let boxes = ["colour-#", "colour-R", "colour-G", "colour-B"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id} in {dialog}")));
+        let [code, channel] = [noshape_ui::appearance_code_width(0.), noshape_ui::appearance_channel_width(0.)].map(gpui_kit::px);
+        assert_eq!(boxes.map(|b| b.size.width), [code, channel, channel, channel], "{dialog}");
+        let side = gpui_kit::px(noshape_ui::t().form.pad);
+        assert!(boxes[0].left() >= card.left() + side && boxes[3].right() <= card.right() - side, "{dialog}: {boxes:?} in {card:?}");
+        for pair in boxes.windows(2) {
+            assert!(pair[1].left() - pair[0].right() >= gpui_kit::px(noshape_ui::t().space.xs), "{dialog}: {pair:?}");
+        }
+    };
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_color_dialog(None, std::rc::Rc::new(|_, _| ()), w, cx))).unwrap();
+    fields(cx, "dr-color");
+    let texts: Vec<String> = cx.update_window(window, |_, w, _| w.painted_inks()).unwrap().into_iter().map(|(text, ..)| text).collect();
+    assert!(texts.iter().any(|t| t == "000000") && !texts.iter().any(|t| t == "#000000"), "the sign stands before the code, not in it too");
+    cx.update(|cx| editor.update(cx, |e, cx| e.color_dlg = None));
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Note, cx)));
+    draw(cx, window);
+    cx.update_window(window, |_, w, cx| {
+        editor.update(cx, |e, cx| {
+            e.cursor = [60.0, 40.0];
+            e.tool_click(w, cx);
+            e.open_note_color(w, cx);
+        })
+    })
+    .unwrap();
+    fields(cx, "dr-note-color");
+    let add = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("nc-add").expect("the + of Custom colors");
+    assert!(add.size.width >= gpui_kit::px(noshape_ui::t().size.xs.height), "{add:?}");
+}
+
 /// The list at the top of Inspection table and of MBD status stands clear of its name, and of the line under it.
 #[gpui::test]
 fn in_the_new_look_a_panels_list_stands_clear_of_its_name(cx: &mut TestAppContext) {
