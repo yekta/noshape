@@ -1,0 +1,4918 @@
+{
+ "scenario": "hm1228-tolpicker-novs--t2",
+ "recorded": "2027-01-01T01:36:35.169Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "5c2845fc232a2644624f052d",
+  "workspace": "345098c6026dafb137097270",
+  "element": "aefe4fe80ee8ae591e9e3450",
+  "start": "mass-blocks",
+  "startElement": "139ad07c1e6565dc7e320ded",
+  "runner": "live2 tolst2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "Sketch 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 1",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Sketch 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 2",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Sketch 3",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": true,
+     "cls": "ns-list-item-hidden"
+    },
+    {
+     "name": "Extrude 3",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Gs Give steel",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    }
+   ],
+   "rollbackAfter": "Gs Give steel"
+  },
+  "parts": [
+   "Part 1",
+   "Part 2",
+   "Part 3"
+  ],
+  "partsHeading": "Parts (3)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    34.531,
+    13.802,
+    -9.202
+   ],
+   "eye_mm": [
+    124.751,
+    -142.462,
+    94.975
+   ],
+   "width_mm": 502.818,
+   "height_mm": 266.286,
+   "mmPerPixel": 0.300549,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "dblclick",
+    "on": {
+     "feature": "Extrude 1"
+    }
+   },
+   "ok": true,
+   "ti": 36631,
+   "tmove": 36984,
+   "moves": 3,
+   "mt": [
+    36984,
+    36992,
+    37000,
+    37017,
+    37034,
+    37051,
+    37067,
+    37092,
+    37106,
+    37133,
+    37164,
+    37196,
+    37227,
+    37261,
+    37285,
+    37310,
+    37344,
+    37364,
+    37402,
+    37431,
+    37463,
+    37480,
+    37498,
+    37510,
+    37522,
+    37536,
+    37552,
+    37568,
+    37585,
+    37601,
+    37618,
+    37634,
+    37650,
+    37667,
+    37685,
+    37701,
+    37717,
+    37735,
+    37750,
+    37768,
+    37784,
+    37801,
+    37818,
+    37834,
+    37851,
+    37868,
+    37884,
+    37901,
+    37919,
+    37935,
+    37955,
+    37968,
+    37985,
+    38001,
+    38017,
+    38035,
+    38051,
+    38068,
+    38084,
+    38101,
+    38118,
+    38135,
+    38152,
+    38168,
+    38184,
+    38202,
+    38219,
+    38236,
+    38251,
+    38267,
+    38284,
+    38302,
+    38318,
+    38334,
+    38351,
+    38367,
+    38385,
+    38403,
+    38421,
+    38435,
+    38463,
+    38480,
+    38508,
+    38532,
+    38552,
+    38576,
+    38602,
+    38643,
+    38676,
+    38704,
+    38926,
+    38942,
+    38976,
+    38991,
+    39005,
+    39028,
+    39061,
+    39073,
+    39362,
+    39423
+   ],
+   "tdown": 39362,
+   "at": [
+    70,
+    313
+   ],
+   "atExact": [
+    70,
+    313
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Faces and sketch regions to extrude",
+     "dialog": "Extrude 1"
+    },
+    "dialog": {
+     "title": "Extrude 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Solid",
+       "selected": true
+      },
+      {
+       "label": "Surface",
+       "selected": false
+      },
+      {
+       "label": "Thin",
+       "selected": false
+      },
+      {
+       "label": "New",
+       "selected": true
+      },
+      {
+       "label": "Add",
+       "selected": false
+      },
+      {
+       "label": "Remove",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Faces and sketch regions to extrude",
+       "kind": "query",
+       "items": [
+        "Faces of Sketch 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Depth",
+       "kind": "number",
+       "text": "20 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Starting offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Symmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Draft",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Second end position",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Extrude 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Solid",
+        "selected": true
+       },
+       {
+        "label": "Surface",
+        "selected": false
+       },
+       {
+        "label": "Thin",
+        "selected": false
+       },
+       {
+        "label": "New",
+        "selected": true
+       },
+       {
+        "label": "Add",
+        "selected": false
+       },
+       {
+        "label": "Remove",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Faces and sketch regions to extrude",
+        "kind": "query",
+        "items": [
+         "Faces of Sketch 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Depth",
+        "kind": "number",
+        "text": "20 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Starting offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Symmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Draft",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Second end position",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 1",
+       "id": "JGC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 3",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Gs Give steel",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      }
+     ],
+     "rollbackAfter": "Gs Give steel"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      34.531,
+      13.802,
+      -9.202
+     ],
+     "eye_mm": [
+      102.031,
+      -103.111,
+      68.741
+     ],
+     "width_mm": 502.818,
+     "height_mm": 266.286,
+     "mmPerPixel": 0.300549,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 42231,
+   "te": 42232,
+   "shot": "hm1228-tolpicker-novs--t2-s01.png"
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "dialog"
+   },
+   "ok": true,
+   "ti": 42556,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Faces and sketch regions to extrude",
+     "dialog": "Extrude 1"
+    },
+    "dialog": {
+     "title": "Extrude 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Solid",
+       "selected": true
+      },
+      {
+       "label": "Surface",
+       "selected": false
+      },
+      {
+       "label": "Thin",
+       "selected": false
+      },
+      {
+       "label": "New",
+       "selected": true
+      },
+      {
+       "label": "Add",
+       "selected": false
+      },
+      {
+       "label": "Remove",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Faces and sketch regions to extrude",
+       "kind": "query",
+       "items": [
+        "Faces of Sketch 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Depth",
+       "kind": "number",
+       "text": "20 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Starting offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Symmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Draft",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Second end position",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Extrude 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Solid",
+        "selected": true
+       },
+       {
+        "label": "Surface",
+        "selected": false
+       },
+       {
+        "label": "Thin",
+        "selected": false
+       },
+       {
+        "label": "New",
+        "selected": true
+       },
+       {
+        "label": "Add",
+        "selected": false
+       },
+       {
+        "label": "Remove",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Faces and sketch regions to extrude",
+        "kind": "query",
+        "items": [
+         "Faces of Sketch 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Depth",
+        "kind": "number",
+        "text": "20 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Starting offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Symmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Draft",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Second end position",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 1",
+       "id": "JGC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 3",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Gs Give steel",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      }
+     ],
+     "rollbackAfter": "Gs Give steel"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      34.531,
+      13.802,
+      -9.202
+     ],
+     "eye_mm": [
+      102.031,
+      -103.111,
+      68.741
+     ],
+     "width_mm": 502.818,
+     "height_mm": 266.286,
+     "mmPerPixel": 0.300549,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 46938,
+   "te": 46938
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 46938,
+   "state": null,
+   "quick": true,
+   "t": 47844,
+   "te": 47844
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/tol/tolopt.js",
+    "label": "tolopt",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 47844,
+   "tmove": 47875,
+   "moves": 2,
+   "mt": [
+    47875,
+    47891,
+    47906,
+    47917,
+    47935,
+    47953,
+    47969,
+    47997,
+    48019,
+    48056,
+    48101,
+    48128,
+    48174,
+    48214,
+    48263,
+    48410,
+    48435,
+    48458,
+    48508,
+    48540,
+    48575,
+    48605,
+    48640,
+    48717,
+    48727,
+    48747,
+    48757,
+    48781,
+    48812,
+    48866,
+    48885,
+    48906,
+    48920,
+    48934,
+    48951,
+    48990,
+    49424
+   ],
+   "tdown": 49424,
+   "js": [
+    425,
+    259.828125,
+    "parameter-state-toggle is-button pe-auto ng-star-inserted",
+    ""
+   ],
+   "state": null,
+   "quick": true,
+   "t": 50963,
+   "te": 50963
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "shot",
+    "name": "tolopt"
+   },
+   "ok": true,
+   "ti": 50964,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-tolpicker-novs--t2-tolopt.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Extrude 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Solid",
+       "selected": true
+      },
+      {
+       "label": "Surface",
+       "selected": false
+      },
+      {
+       "label": "Thin",
+       "selected": false
+      },
+      {
+       "label": "New",
+       "selected": true
+      },
+      {
+       "label": "Add",
+       "selected": false
+      },
+      {
+       "label": "Remove",
+       "selected": false
+      },
+      {
+       "label": "Intersect",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Faces and sketch regions to extrude",
+       "kind": "query",
+       "items": [
+        "Faces of Sketch 1"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Blind",
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Depth",
+       "kind": "number",
+       "text": "20 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Depth",
+       "kind": "number",
+       "text": "20 mm",
+       "focused": false,
+       "state": "ok"
+      },
+      {
+       "label": "Direction",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Starting offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Symmetric",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Draft",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Second end position",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Extrude 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [
+       {
+        "label": "Solid",
+        "selected": true
+       },
+       {
+        "label": "Surface",
+        "selected": false
+       },
+       {
+        "label": "Thin",
+        "selected": false
+       },
+       {
+        "label": "New",
+        "selected": true
+       },
+       {
+        "label": "Add",
+        "selected": false
+       },
+       {
+        "label": "Remove",
+        "selected": false
+       },
+       {
+        "label": "Intersect",
+        "selected": false
+       }
+      ],
+      "fields": [
+       {
+        "label": "Faces and sketch regions to extrude",
+        "kind": "query",
+        "items": [
+         "Faces of Sketch 1"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Blind",
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Depth",
+        "kind": "number",
+        "text": "20 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Depth",
+        "kind": "number",
+        "text": "20 mm",
+        "focused": false,
+        "state": "ok"
+       },
+       {
+        "label": "Direction",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Starting offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Symmetric",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Draft",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Second end position",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FACE",
+       "owner": "Sketch 1",
+       "id": "JGC"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      },
+      {
+       "name": "Sketch 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Sketch 3",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Extrude 3",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      },
+      {
+       "name": "Gs Give steel",
+       "state": "rolled-back",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "not-computed"
+      }
+     ],
+     "rollbackAfter": "Gs Give steel"
+    },
+    "parts": [
+     "Part 1"
+    ],
+    "partsHeading": "Parts (1)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      34.531,
+      13.802,
+      -9.202
+     ],
+     "eye_mm": [
+      102.031,
+      -103.111,
+      68.741
+     ],
+     "width_mm": 502.818,
+     "height_mm": 266.286,
+     "mmPerPixel": 0.300549,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 52993,
+   "te": 52993
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 52994,
+   "tmove": 53042,
+   "moves": 2,
+   "mt": [
+    53042,
+    53050,
+    53074,
+    53082,
+    53119,
+    53159,
+    53184,
+    53200,
+    53234,
+    53257,
+    53280,
+    53313,
+    53321,
+    53339,
+    53357,
+    53401,
+    53415,
+    53683
+   ],
+   "tdown": 53683,
+   "at": [
+    424,
+    93
+   ],
+   "atExact": [
+    424,
+    93
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Gs Give steel",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Gs Give steel"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      34.531,
+      13.802,
+      -9.202
+     ],
+     "eye_mm": [
+      124.751,
+      -142.462,
+      94.975
+     ],
+     "width_mm": 502.818,
+     "height_mm": 266.286,
+     "mmPerPixel": 0.300549,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 55653,
+   "te": 55653,
+   "shot": "hm1228-tolpicker-novs--t2-s06.png"
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 55997,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Gs Give steel",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Gs Give steel"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      34.531,
+      13.802,
+      -9.202
+     ],
+     "eye_mm": [
+      124.751,
+      -142.462,
+      94.975
+     ],
+     "width_mm": 502.818,
+     "height_mm": 266.286,
+     "mmPerPixel": 0.300549,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 60291,
+   "te": 60291
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 60291,
+   "state": null,
+   "quick": true,
+   "t": 61501,
+   "te": 61501
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "click",
+    "quick": true,
+    "on": {
+     "button": "Inspection table"
+    }
+   },
+   "ok": true,
+   "ti": 61501,
+   "tmove": 61556,
+   "moves": 2,
+   "mt": [
+    61556,
+    61569,
+    61578,
+    61587,
+    61601,
+    61620,
+    61640,
+    61653,
+    61668,
+    61683,
+    61709,
+    61719,
+    61734,
+    61753,
+    61773,
+    61785,
+    61801,
+    61832,
+    61848,
+    61858,
+    61867,
+    61886,
+    61907,
+    61917,
+    61934,
+    61962,
+    61975,
+    61984,
+    62000,
+    62025,
+    62036,
+    62051,
+    62067,
+    62094,
+    62111,
+    62120,
+    62144,
+    62161,
+    62187,
+    62203,
+    62221,
+    62238,
+    62247,
+    62258,
+    62278,
+    62290,
+    62300,
+    62324,
+    62340,
+    62351,
+    62370,
+    62384,
+    62400,
+    62429,
+    62438,
+    62450,
+    62472,
+    62493,
+    62502,
+    62517,
+    62539,
+    62550,
+    62566,
+    62584,
+    62613,
+    62623,
+    62634,
+    62662,
+    62672,
+    62684,
+    62712,
+    62721,
+    62734,
+    62762,
+    62774,
+    62784,
+    62800,
+    62826,
+    62835,
+    62851,
+    62867,
+    62891,
+    62901,
+    62917,
+    62944,
+    62961,
+    62970,
+    62984,
+    63008,
+    63023,
+    63034,
+    63056,
+    63073,
+    63084,
+    63102,
+    63124,
+    63137,
+    63150,
+    63167,
+    63193,
+    63206,
+    63219,
+    63235,
+    63261,
+    63272,
+    63284,
+    63305,
+    63318,
+    63333,
+    63351,
+    63378,
+    63395,
+    63405,
+    63423,
+    63446,
+    63459,
+    63468,
+    63484,
+    63509,
+    63523,
+    63534,
+    63560,
+    63579,
+    63597,
+    63606,
+    63617,
+    63643,
+    63652,
+    63669,
+    63693,
+    63708,
+    63723,
+    63734,
+    63760,
+    63775,
+    63784,
+    63816,
+    63830,
+    63842,
+    63853,
+    63867,
+    63887,
+    63904,
+    63918,
+    63943,
+    63958,
+    63968,
+    63987,
+    64012,
+    64021,
+    64034,
+    64052,
+    64073,
+    64086,
+    64108,
+    64382
+   ],
+   "tdown": 64382,
+   "at": [
+    1903,
+    543
+   ],
+   "atExact": [
+    1903,
+    543
+   ],
+   "state": null,
+   "quick": true,
+   "t": 64828,
+   "te": 64828
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 64829,
+   "state": null,
+   "quick": true,
+   "t": 67337,
+   "te": 67337
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "shot",
+    "name": "panel"
+   },
+   "ok": true,
+   "ti": 67337,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-tolpicker-novs--t2-panel.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Gs Give steel",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Gs Give steel"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      34.531,
+      13.802,
+      -9.202
+     ],
+     "eye_mm": [
+      124.751,
+      -142.462,
+      94.975
+     ],
+     "width_mm": 287.024,
+     "height_mm": 266.286,
+     "mmPerPixel": 0.300549,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 69398,
+   "te": 69398
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/tol/open.js",
+    "label": "open",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 69398,
+   "tmove": 69434,
+   "moves": 2,
+   "mt": [
+    69434,
+    69443,
+    69452,
+    69467,
+    69483,
+    69500,
+    69517,
+    69533,
+    69551,
+    69566,
+    69583,
+    69600,
+    69616,
+    69633,
+    69649,
+    69667,
+    69683,
+    69700,
+    69730,
+    69742,
+    69750,
+    69766,
+    69783,
+    69800,
+    69825,
+    69834,
+    69851,
+    69873,
+    69886,
+    69906,
+    69929,
+    69951,
+    69968,
+    69989,
+    70011,
+    70028,
+    70049,
+    70072,
+    70110,
+    70137,
+    70151,
+    70163,
+    70174,
+    70193,
+    70212,
+    70228,
+    70245,
+    70255,
+    70267,
+    70295,
+    70324,
+    70344,
+    70756
+   ],
+   "tdown": 70756,
+   "js": [
+    1584.25,
+    133.4765625,
+    "os-tolerance-schema-info",
+    "Select default tolerances\u2026"
+   ],
+   "state": null,
+   "quick": true,
+   "t": 72473,
+   "te": 72473
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 72473,
+   "state": null,
+   "quick": true,
+   "t": 73978,
+   "te": 73978
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/tol/search.js",
+    "label": "focus",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 73978,
+   "tmove": 74023,
+   "moves": 2,
+   "mt": [
+    74023,
+    74034,
+    74053,
+    74074,
+    74085,
+    74100,
+    74120,
+    74135,
+    74166,
+    74184,
+    74210,
+    74260,
+    74292,
+    74315,
+    74341,
+    74391,
+    74457,
+    74491,
+    74505,
+    74554,
+    74568,
+    74584,
+    74604,
+    74617,
+    74647,
+    74658,
+    74672,
+    74691,
+    74705,
+    74719,
+    74744,
+    74755,
+    74766,
+    74783,
+    74801,
+    74825,
+    74844,
+    74866,
+    75003,
+    75066,
+    75116,
+    75235,
+    75250,
+    75271,
+    75287,
+    75299,
+    75318,
+    75336,
+    75351,
+    75368,
+    75384,
+    75400,
+    75419,
+    75434,
+    75451,
+    75870
+   ],
+   "tdown": 75870,
+   "js": [
+    1042,
+    183,
+    "form-control os-select-search ng-pristine ng-untouched ng-va",
+    ""
+   ],
+   "state": null,
+   "quick": true,
+   "t": 77422,
+   "te": 77422
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 77422,
+   "state": null,
+   "quick": true,
+   "t": 77631,
+   "te": 77631
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "type",
+    "text": "iso",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 77631,
+   "tdown": 77631,
+   "state": null,
+   "quick": true,
+   "t": 78194,
+   "te": 78194
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 78194,
+   "state": null,
+   "quick": true,
+   "t": 80205,
+   "te": 80205
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/tol/read.js",
+    "label": "iso",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 80205,
+   "js": {
+    "open": 1,
+    "at": [
+     892,
+     79,
+     300,
+     559
+    ],
+    "field": [
+     "ISO 2768-c"
+    ],
+    "inp": [
+     [
+      "text",
+      "Search by name, folder, or configuration",
+      "iso",
+      true
+     ],
+     [
+      "text",
+      "",
+      "",
+      false
+     ],
+     [
+      "text",
+      "",
+      "",
+      false
+     ],
+     [
+      "text",
+      "",
+      "",
+      false
+     ],
+     [
+      "text",
+      "",
+      "",
+      false
+     ]
+    ],
+    "leaf": [
+     [
+      "Select default tolerances",
+      "SPAN.ns-dialog-title ",
+      0,
+      0,
+      28,
+      "500",
+      "rgb(51, 51, 51)",
+      "rgb(255, 255, 255)@ns-dialog-header/29"
+     ],
+     [
+      "Current document",
+      "DIV.os-dialog-tab document-version-picker-header-tab",
+      0,
+      29,
+      54,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Other documents",
+      "DIV.os-dialog-tab document-version-picker-header-tab",
+      100,
+      29,
+      54,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Default tolerances",
+      "DIV.os-dialog-tab document-version-picker-header-tab a",
+      200,
+      29,
+      54,
+      "500",
+      "rgb(22, 81, 176)",
+      ""
+     ],
+     [
+      "ISO 2768-c",
+      "SPAN.os-element-library-search-name text-truncate",
+      93,
+      126,
+      20,
+      "400",
+      "rgb(255, 255, 255)",
+      "rgb(22, 81, 176)@os-select-choices-row-inner/56"
+     ],
+     [
+      "ISO",
+      "B.",
+      93,
+      126,
+      19,
+      "700",
+      "rgb(255, 255, 255)",
+      ""
+     ],
+     [
+      "Onshape default tolerances",
+      "SPAN.os-element-library-search-tree-library",
+      93,
+      151,
+      20,
+      "400",
+      "rgb(255, 255, 255)",
+      ""
+     ],
+     [
+      "- ISO 2768-1",
+      "BDI.",
+      195,
+      151,
+      19,
+      "400",
+      "rgb(255, 255, 255)",
+      ""
+     ],
+     [
+      "ISO 2768-f",
+      "SPAN.os-element-library-search-name text-truncate",
+      93,
+      181,
+      20,
+      "400",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "ISO",
+      "B.",
+      93,
+      181,
+      19,
+      "700",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "Onshape default tolerances",
+      "SPAN.os-element-library-search-tree-library",
+      93,
+      206,
+      20,
+      "400",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "- ISO 2768-1",
+      "BDI.",
+      195,
+      206,
+      19,
+      "400",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "ISO 2768-m",
+      "SPAN.os-element-library-search-name text-truncate",
+      93,
+      236,
+      20,
+      "400",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "ISO",
+      "B.",
+      93,
+      236,
+      19,
+      "700",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "Onshape default tolerances",
+      "SPAN.os-element-library-search-tree-library",
+      93,
+      261,
+      20,
+      "400",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "- ISO 2768-1",
+      "BDI.",
+      195,
+      261,
+      19,
+      "400",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "ISO 2768-v",
+      "SPAN.os-element-library-search-name text-truncate",
+      93,
+      291,
+      20,
+      "400",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "ISO",
+      "B.",
+      93,
+      291,
+      19,
+      "700",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "Onshape default tolerances",
+      "SPAN.os-element-library-search-tree-library",
+      93,
+      316,
+      20,
+      "400",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "- ISO 2768-1",
+      "BDI.",
+      195,
+      316,
+      19,
+      "400",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "Library",
+      "LABEL.os-param-label",
+      5,
+      129,
+      26,
+      "400",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "Onshape default tolerances",
+      "SPAN.",
+      64,
+      135,
+      21,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Type",
+      "LABEL.os-param-label",
+      5,
+      161,
+      26,
+      "400",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "ISO 2768-1",
+      "SPAN.",
+      52,
+      167,
+      21,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Default tolerances",
+      "LABEL.os-param-label",
+      5,
+      193,
+      26,
+      "400",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "ISO 2768-c",
+      "SPAN.",
+      124,
+      199,
+      21,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Select",
+      "SPAN.",
+      120,
+      518,
+      20,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ]
+    ],
+    "n": 27,
+    "pics": [
+     [
+      "svg",
+      "os-svg-icon",
+      272,
+      94,
+      20,
+      20
+     ],
+     [
+      "svg",
+      "os-fallback-image os-svg-icon",
+      17,
+      131,
+      70,
+      40
+     ],
+     [
+      "svg",
+      "os-fallback-image os-svg-icon",
+      17,
+      186,
+      70,
+      40
+     ],
+     [
+      "svg",
+      "os-fallback-image os-svg-icon",
+      17,
+      241,
+      70,
+      40
+     ],
+     [
+      "svg",
+      "os-fallback-image os-svg-icon",
+      17,
+      296,
+      70,
+      40
+     ],
+     [
+      "svg",
+      "os-fallback-image os-svg-icon",
+      30,
+      242,
+      240,
+      136
+     ],
+     [
+      "IMG",
+      "/images/help-button.svg",
+      284,
+      543,
+      14,
+      14
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 80267,
+   "te": 80267
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "key",
+    "key": "Enter",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 80267,
+   "tdown": 80268,
+   "state": null,
+   "quick": true,
+   "t": 80342,
+   "te": 80342
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 80343,
+   "state": null,
+   "quick": true,
+   "t": 81853,
+   "te": 81853
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/tol/read.js",
+    "label": "iso-enter",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 81853,
+   "js": {
+    "open": 1,
+    "at": [
+     892,
+     79,
+     300,
+     559
+    ],
+    "field": [
+     "ISO 2768-c"
+    ],
+    "inp": [
+     [
+      "text",
+      "Search by name, folder, or configuration",
+      "iso",
+      false
+     ],
+     [
+      "text",
+      "",
+      "",
+      false
+     ],
+     [
+      "text",
+      "",
+      "",
+      false
+     ],
+     [
+      "text",
+      "",
+      "",
+      false
+     ],
+     [
+      "text",
+      "",
+      "",
+      false
+     ]
+    ],
+    "leaf": [
+     [
+      "Select default tolerances",
+      "SPAN.ns-dialog-title ",
+      0,
+      0,
+      28,
+      "500",
+      "rgb(51, 51, 51)",
+      "rgb(255, 255, 255)@ns-dialog-header/29"
+     ],
+     [
+      "Current document",
+      "DIV.os-dialog-tab document-version-picker-header-tab",
+      0,
+      29,
+      54,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Other documents",
+      "DIV.os-dialog-tab document-version-picker-header-tab",
+      100,
+      29,
+      54,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Default tolerances",
+      "DIV.os-dialog-tab document-version-picker-header-tab a",
+      200,
+      29,
+      54,
+      "500",
+      "rgb(22, 81, 176)",
+      ""
+     ],
+     [
+      "Library",
+      "LABEL.os-param-label",
+      5,
+      129,
+      26,
+      "400",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "Onshape default tolerances",
+      "SPAN.",
+      64,
+      135,
+      21,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Type",
+      "LABEL.os-param-label",
+      5,
+      161,
+      26,
+      "400",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "ISO 2768-1",
+      "SPAN.",
+      52,
+      167,
+      21,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Default tolerances",
+      "LABEL.os-param-label",
+      5,
+      193,
+      26,
+      "400",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "ISO 2768-c",
+      "SPAN.",
+      124,
+      199,
+      21,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Select",
+      "SPAN.",
+      120,
+      518,
+      20,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ]
+    ],
+    "n": 11,
+    "pics": [
+     [
+      "svg",
+      "os-svg-icon",
+      272,
+      94,
+      20,
+      20
+     ],
+     [
+      "svg",
+      "os-fallback-image os-svg-icon",
+      30,
+      242,
+      240,
+      136
+     ],
+     [
+      "IMG",
+      "/images/help-button.svg",
+      284,
+      543,
+      14,
+      14
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 81904,
+   "te": 81904
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "shot",
+    "name": "iso-enter"
+   },
+   "ok": true,
+   "ti": 81904,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-tolpicker-novs--t2-iso-enter.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Select default tolerances",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Current document",
+       "selected": false
+      },
+      {
+       "label": "Other documents",
+       "selected": false
+      },
+      {
+       "label": "Default tolerances",
+       "selected": true
+      }
+     ],
+     "fields": [
+      {
+       "label": "Search by name, folder, or configuration",
+       "kind": "string",
+       "text": "iso"
+      }
+     ],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "select-reference-dialog",
+      "title": "Select default tolerances",
+      "text": "Select default tolerances / Current document / Other documents / Default tolerances / Library / Onshape default tolerances / Type / ISO 2768-1 / Default tolerances / ISO 2768-c / Select",
+      "inputs": [
+       {
+        "placeholder": "Search by name, folder, or configuration",
+        "value": "iso"
+       },
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": ""
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Gs Give steel",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Gs Give steel"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      34.531,
+      13.802,
+      -9.202
+     ],
+     "eye_mm": [
+      124.751,
+      -142.462,
+      94.975
+     ],
+     "width_mm": 287.024,
+     "height_mm": 266.286,
+     "mmPerPixel": 0.300549,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 84050,
+   "te": 84050
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/tol/tabcur.js",
+    "label": "tabcur",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 84050,
+   "tmove": 84101,
+   "moves": 2,
+   "mt": [
+    84101,
+    84115,
+    84125,
+    84135,
+    84173,
+    84183,
+    84227,
+    84246,
+    84361,
+    84387,
+    84401,
+    84417,
+    84835
+   ],
+   "tdown": 84835,
+   "js": [
+    942,
+    135,
+    "os-dialog-tab document-version-picker-header-tab",
+    "Current document"
+   ],
+   "state": null,
+   "quick": true,
+   "t": 86410,
+   "te": 86410
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/tol/read.js",
+    "label": "cur",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 86410,
+   "js": {
+    "open": 1,
+    "at": [
+     892,
+     79,
+     300,
+     559
+    ],
+    "field": [
+     "ISO 2768-c"
+    ],
+    "inp": [
+     [
+      "text",
+      "Search Variable Studios",
+      "",
+      false
+     ]
+    ],
+    "leaf": [
+     [
+      "Select default tolerances",
+      "SPAN.ns-dialog-title ",
+      0,
+      0,
+      28,
+      "500",
+      "rgb(51, 51, 51)",
+      "rgb(255, 255, 255)@ns-dialog-header/29"
+     ],
+     [
+      "Current document",
+      "DIV.os-dialog-tab document-version-picker-header-tab a",
+      0,
+      29,
+      54,
+      "500",
+      "rgb(22, 81, 176)",
+      ""
+     ],
+     [
+      "Other documents",
+      "DIV.os-dialog-tab document-version-picker-header-tab",
+      100,
+      29,
+      54,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Default tolerances",
+      "DIV.os-dialog-tab document-version-picker-header-tab",
+      200,
+      29,
+      54,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "live2 mass doc2",
+      "SPAN.select-item-dialog-document-name document-version-",
+      6,
+      86,
+      19,
+      "500",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Main",
+      "SPAN.select-item-dialog-document-version-name ellipseOv",
+      6,
+      105,
+      16,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "No Variable Studios found.",
+      "SPAN.",
+      10,
+      180,
+      17,
+      "600",
+      "rgb(51, 51, 51)",
+      ""
+     ]
+    ],
+    "n": 7,
+    "pics": [
+     [
+      "IMG",
+      "select-item-dialog-document-version-image",
+      6,
+      109,
+      10,
+      10
+     ],
+     [
+      "svg",
+      "os-svg-icon",
+      234,
+      93,
+      20,
+      20
+     ],
+     [
+      "svg",
+      "os-svg-icon",
+      270,
+      93,
+      20,
+      20
+     ],
+     [
+      "svg",
+      "",
+      273,
+      134,
+      20,
+      20
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 86464,
+   "te": 86464
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "shot",
+    "name": "cur"
+   },
+   "ok": true,
+   "ti": 86464,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-tolpicker-novs--t2-cur.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": null,
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Current document",
+       "selected": true
+      },
+      {
+       "label": "Other documents",
+       "selected": false
+      },
+      {
+       "label": "Default tolerances",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Search Variable Studios",
+       "kind": "string",
+       "text": ""
+      }
+     ],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "select-reference-dialog",
+      "title": "Select default tolerances",
+      "text": "Select default tolerances / Current document / Other documents / Default tolerances / live2 mass doc2 / Main / No Variable Studios found.",
+      "inputs": [
+       {
+        "placeholder": "Search Variable Studios",
+        "value": ""
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Gs Give steel",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Gs Give steel"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      34.531,
+      13.802,
+      -9.202
+     ],
+     "eye_mm": [
+      124.751,
+      -142.462,
+      94.975
+     ],
+     "width_mm": 287.024,
+     "height_mm": 266.286,
+     "mmPerPixel": 0.300549,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 88699,
+   "te": 88699
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/tol/html.js",
+    "label": "html-cur",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 88699,
+   "js": "<div class=\"feature-dialog-wrapper\" role=\"dialog\" data-backdrop=\"false\"> <div class=\"ns-dialog-header\" role=\"dialog\" data-backdrop=\"false\"> <div class=\"ns-drag-area\"> <span class=\"ns-dialog-title \" data-bs-placement=\"right\">Select default tolerances</span> </div> <button type=\"button\" class=\"btn-close ns-dialog-button-close\"></button> </div> <div class=\"ns-dialog-fixed-content tab-reference-content\"><select-item-widget select-item-widget-id=\"1\" class=\"select-item-wrapper\"><div class=\"select-item-dialog-main-body os-col show-other-documents showing-insertables\" ng-controller=\"SelectItemWidgetController as Ctrl\" ng-class=\"{'fill-width': viewState.fillWidth, 'showing-insertables': viewState.getIsShowingInsertablesView(), 'showing-document-list': viewState.getDocumentSelector().getCanShowDocumentList(), 'show-other-documents': viewState.showOtherDocuments, 'insert-standard-content-dialog': Ctrl.isCustomStandardContentEnabled() &amp;&amp; viewState.shouldShowStandardContent() &amp;&amp; !viewState.getEditingStandardContentConfigurationId(), 'edit-standard-content-dialog': Ctrl.isCustomStandardContentEnabled() &amp;&amp; !!viewState.getEditingStandardContentConfigurationId() &amp;&amp; !viewState.getIsSelectByReference()}\"> <!-- Fetching error in the dialog --> <!----> <!-- Document source filters --> <!----><div class=\"os-row os-dialog-tab-group os-dialog-tab-group-source os-no-shrink\" ng-if=\"Ctrl.documentVersionPicker.shouldShowSourceFilters()\"> <!----><!----><div class=\"os-dialog-tab document-version-picker-header-tab active-tab\" ng-repeat=\"documentSelector in Ctrl.documentVersionPicker.getDocumentSelectors()\" ng-if=\"documentSelector.getCanShowSelector()\" ng-class=\"{'active-tab': (viewState.getDocumentSelector() === documentSelector)}\" ng-disabled=\"viewState.getIsReadOnly()\" ng-click=\"Ctrl.documentVersionPicker.changeTabAsUserEdit(documentSelector)\">Current document</div><!----><!----><!----><div class=\"os-dialog-tab document-version-picker-header-tab\" ng-repeat=\"documentSelector in Ctrl.documentVersionPicker.getDocumentSelectors()\" ng-if=\"documentSelector.getCanShowSelector()\" ng-class=\"{'active-tab': (viewState.getDocumentSelector() === documentSelector)}\" ng-disabled=\"viewState.getIsReadOnly()\" ng-click=\"Ctrl.documentVersionPicker.changeTabAsUserEdit(documentSelector)\">Other documents</div><!----><!----><!----><div class=\"os-dialog-tab document-version-picker-header-tab\" ng-repeat=\"documentSelector in Ctrl.documentVersionPicker.getDocumentSelectors()\" ng-if=\"documentSelector.getCanShowSelector()\" ng-class=\"{'active-tab': (viewState.getDocumentSelector() === documentSelector)}\" ng-disabled=\"viewState.getIsReadOnly()\" ng-click=\"Ctrl.documentVersionPicker.changeTabAsUserEdit(documentSelector)\">Default tolerances</div><!----><!----> </div><!----> <!-- Document title row --> <!----><div class=\"os-dialog-title-row os-no-shrink\" ng-if=\"viewState.shouldShowDocumentTitleRow()\"> <os-select-item-home-btn view-state=\"viewState\"> <button class=\"os-button os-clear return-to-root-button ng-hide\" ng-show=\"$ctrl.canShow()\" ng-click=\"$ctrl.goBackToRootSelectorMenu()\" type=\"button\" data-bs-original-title=\"Go to document filters\" data-bs-placement=\"left\"> <svg/></button> </os-select-item-home-btn> <!----> <div class=\"select-item-dialog-document-name-box os-col os-grow\"> <span class=\"select-item-dialog-document-name document-version-picker-current-document ellipseOverflowText\" ng-class=\"{'no-workspace-name': viewState.getDocumentSelector().getIsShowingReleasedItems()}\"> live2 mass doc2 </span> <span class=\"select-item-dialog-document-version-name ellipseOverflowText\" ng-show=\"!viewState.getDocumentSelector().getIsShowingReleasedItems() &amp;&amp; !!viewState.getDocumentSelector().getWorkspaceOrVersionName()\"> <img src=\"/images/version-graph-button.svg\" class=\"select-item-dialog-document-version-image\"> Main </span> </div> <!----> <button class=\"os-button document-version-picker-create-version-button\" ng-show=\"Ctrl.documentVersionPicker.getCanShowCreateVersionButton()\" ng-click=\"viewState.getDocumentSelector().promptForSavingVersion()\" type=\"button\" ng-disabled=\"!Ctrl.insertableSelector.getIsCreateVersionEnabled()\" data-bs-original-title=\"Create version\u2026\" data-bs-placement=\"left\"> <svg/> </button> <button class=\"os-button document-version-picker-version-button\" ng-class=\"{'os-active': viewState.showVersionGraph}\" ng-show=\"Ctrl.documentVersionPicker.getCanShowSwitchVersionOrReleaseButton()\" ng-disabled=\"!viewState.getDocumentSelector().getHasLinkAccessToSelectedDocument()\" ng-click=\"viewState.getDocumentSelector().toggleVersionGraph()\" type=\"button\" data-bs-original-title=\"Version graph\" data-bs-placement=\"left\"> <svg/> </button> </div><!----> <!-- Element type filters --> <!----> <!-- Document search box --> <div ng-show=\"viewState.shouldShowDocumentSearchBox()\" class=\"os-control-container document-version-picker-search-container ng-hide\"> <!----> <!----><osx-select-item-search ng-if=\"Ctrl.isSelectItemSearchAngular20Enabled\" class=\"os-row search-box select-item-document-search\" [placeholder]=\"viewState.documentSearchPlaceholder\" [search-query]=\"viewState.documentSearchText\" (search-query-change)=\"viewState.documentSearchText = $event\" [with-query]=\"viewState.documentSearchText\" [with-criteria]=\"true\" [is-active]=\"viewState.shouldShowDocumentSearchBox()\" [excluded-fields]=\"viewState.getDocumentSelector().getCriteriaToExcludeFromSearch()\" [active-filter]=\"viewState.getDocumentSelector().getCurrentLegacyFilterOption()\" [active-filter-value]=\"viewState.getDocumentSelector().getCurrentLegacyFilterValue()\" [searchable-types]=\"::(viewState.getDocumentSelector().getSearchableTypes())\" [initially-focused]=\"viewState.isSearchInitiallyFocused\" ng-version=\"20.3.10\" _nghost-ng-c36838181=\"\"><form _ngcontent-ng-c36838181=\"\" autocomplete=\"off\" novalidate=\"\" class=\"osx-select-item-search\"><div _ngcontent-ng-c36838181=\"\" class=\"osx-select-item-search-header os-row os-grow ng-star-inserted\"><button _ngcontent-ng-c36838181=\"\" type=\"button\" class=\"osx-toggle-filters os-btn os-clear ng-star-inserted\" aria-label=\"Show advanced search options\"><span _ngcontent-ng-c36838181=\"\" class=\"osx-button-content\"><!----><osc-svg-icon _ngcontent-ng-c36838181=\"\" icon=\"filter-results-button\" class=\"os-icon wide-icon ng-star-inserted\" style=\"display: inline-flex;\"> <svg/></osc-svg-icon><!----></span></button><!----><!----><osx-search-box _ngcontent-ng-c36838181=\"\" class=\"os-grow osx-search-box\" _nghost-ng-c4034131899=\"\"><input _ngcontent-ng-c4034131899=\"\" type=\"text\" data-automation=\"search-box-input\" class=\"osx-search-box-input os-grow ng-untouched ng-pristine ng-valid\" placeholder=\"\"><osx-extended-tooltip-content _nghost-ng-c2658780185=\"\" class=\"ng-star-inserted\"><!----></osx-extended-tooltip-content><!----><!----><!----></osx-search-box><button _ngcontent-ng-c36838181=\"\" type=\"submit\" data-automation=\"search-box-submit-button\" class=\"osx-submit-search os-btn os-clear\" disabled=\"\" aria-label=\"Search\"><span _ngcontent-ng-c36838181=\"\" class=\"osx-button-content\"><osc-svg-icon _ngcontent-ng-c36838181=\"\" icon=\"search\" style=\"display: inline-flex;\"> <svg/></osc-svg-icon></span></button></div><!----><!----></form></osx-select-item-search><!----> </div> <!-- Insertables search box --> <!----><div class=\"os-control-container document-version-picker-search-container\" ng-if=\"viewState.shouldShowInsertablesSearchBox(Ctrl.insertableSelector)\"> <div class=\"os-control-row\"> <os-search-box class=\"select-item-insertables-search os-search-box-container os-grow os-field\" trim=\"false\" search-text=\"viewState.insertablesSearchText\" placeholder=\"viewState.insertablesSearchPlaceholder\" initially-focused=\"viewState.isSearchInitiallyFocused\"> <input type=\"text\" class=\"os-search-box-input os-grow ng-pristine ng-untouched ng-valid ng-empty\" data-automation=\"search-box-input\" ng-disabled=\"$ctrl.searchDisabled\" ng-model=\"$ctrl.searchText\" ng-model-options=\"{debounce: 300}\" ng-trim=\"$ctrl.trim\" ng-keyup=\"$ctrl.onSearchBoxKeyUp($event)\" bt-focus=\"$ctrl.initiallyFocused\" data-bs-original-title=\"\" data-bs-expanded-content=\"\" data-expand-delay=\"500\" placeholder=\"Search Variable Studios\" ng-focus=\"$ctrl.focused()\" ng-blur=\"$ctrl.blured()\"> <a class=\"os-search-box-clear-button ng-hide\" data-automation=\"search-box-clear-button\" ng-show=\"$ctrl.showClearBtn()\" ng-click=\"$ctrl.clearSearch()\" data-bs-original-title=\"Clear search\"> <svg/> </a></os-search-box> <!-- Insertables sort selector (reuses the Angular 20 osx-sort-dropdown, downgraded for AngularJS) --> <!----><osx-sort-dropdown class=\"select-item-sort-dropdown\" ng-if=\"Ctrl.insertableSelector.getCanShowInsertablesSortControl()\" [options]=\"Ctrl.insertableSelector.getInsertablesSortOptions()\" [active-option]=\"Ctrl.insertableSelector.getActiveInsertablesSortOption()\" [sort-button-tooltip]=\"'Sort' | i18next\" (option-selected)=\"Ctrl.insertableSelector.setInsertablesSortOrder($event)\" ng-version=\"20.3.10\" _nghost-ng-c3102022549=\"\"><div _ngcontent-ng-c3102022549=\"\" ngbdropdown=\"\" container=\"body\" osxdropdownkeyisolation=\"\" class=\"sort-options-dropdown-container dropdown\"><button _ngcontent-ng-c3102022549=\"\" ngbdropdowntoggle=\"\" type=\"button\" data-automation=\"sort-dropdown-button\" osxoverflowtooltiptriggers=\"hover\" class=\"dropdown-toggle os-button os-clear sort-button default-sort-option-selected\" aria-expanded=\"false\"><osc-svg-icon _ngcontent-ng-c3102022549=\"\" icon=\"tab-sort-dropdown\" class=\"button-icon\" style=\"display: inline-flex;\"> <svg/></osc-svg-icon></button><!----><div _ngcontent-ng-c3102022549=\"\" ngbdropdownmenu=\"\" data-automation=\"sort-dropdown-menu\" class=\"dropdown-menu sort-options-dropdown-menu\"><button _ngcontent-ng-c3102022549=\"\" ngbdropdownitem=\"\" type=\"button\" data-automation=\"sort-dropdown-option\" class=\"dropdown-item sort-options-list active ng-star-inserted\" tabindex=\"0\"><osc-svg-icon _ngcontent-ng-c3102022549=\"\" icon=\"check_mark\" data-automation=\"sort-dropdown-option-check\" class=\"button-icon selected-sort-option ng-star-inserted\" style=\"display: inline-flex;\"> <svg/></osc-svg-icon><!----><span _ngcontent-ng-c3102022549=\"\" class=\"ms-2\">Name: A \u2192 Z</span></button><button _ngcontent-ng-c3102022549=\"\" ngbdropdownitem=\"\" type=\"button\" data-automation=\"sort-dropdown-option\" class=\"dropdown-item sort-options-list ng-star-inserted\" tabindex=\"0\"><!----><span _ngcontent-ng-c3102022549=\"\" class=\"ms-2\">Name: Z \u2192 A</span></button><!----></div></div></osx-sort-dropdown><!----> </div> </div><!----> <!-- Document list title row --> <!----> <!-- Standard content--> <!----><div ng-include=\"'/project/web/ts/standardContent/standardContent.html'\" ng-controller=\"StandardContentDialogController as ctrl\" class=\"standard-content-container ng-hide\" ng-show=\"viewState.shouldShowStandardContent()\"><!----><div ng-if=\"!ctrl.getIsCustomStandardContentSelected()\"> <div os-splitter-container=\"\" class=\"standard-content-splittercontainer os-row-splitter-container\"> <div ng-attr-os-default-length=\"{{ctrl.getShouldShowStandardContentSourceSelector() ? '130px' : '105px'}}\" class=\"standard-content-splittercontainer-row os-split-content\" os-default-length=\"105px\" style=\"top: 0px; height: 105px;\"> <!----> <div class=\"standard-content-parameternamevalue-display-two-column\"> <label class=\"standard-content-hierarchy-entry-column-left\">Standard</label> <select class=\"standard-content-hierarchy-value-entry ng-pristine ng-untouched ng-valid ng-empty\" ng-disabled=\"(ctrl.isEditing &amp;&amp; !ctrl.isInsertingComponentReference) || ctrl.isContentLoading || ctrl.standards.length === 0\" ng-model=\"ctrl.selectionData.selectedStandard\" ng-options=\"theStandard for theStandard in ctrl.standards\" ng-change=\"ctrl.onStandardChange()\" disabled=\"disabled\"><option value=\"?\" selected=\"selected\"></option></select> </div> <div class=\"standard-content-parameternamevalue-display-two-column\"> <label class=\"standard-content-hierarchy-entry-column-left\">Category</label> <select class=\"standard-content-hierarchy-value-entry ng-pristine ng-untouched ng-valid ng-empty\" ng-disabled=\"(ctrl.isEditing &amp;&amp; !ctrl.isInsertingComponentReference) || ctrl.isContentLoading || ctrl.categories.length === 0\" ng-model=\"ctrl.selectionData.selectedCategory\" ng-options=\"theCategory for theCategory in ctrl.categories\" ng-change=\"ctrl.onCategoryChange()\" disabled=\"disabled\"><option value=\"?\" selected=\"selected\"></option></select> </div> <div class=\"standard-content-parameternamevalue-display-two-column\"> <label class=\"standard-content-hierarchy-entry-column-left\">Class</label> <select class=\"standard-content-hierarchy-value-entry ng-pristine ng-untouched ng-valid ng-empty\" ng-disabled=\"(ctrl.isEditing &amp;&amp; !ctrl.isInsertingComponentReference) || ctrl.isContentLoading || ctrl.types.length === 0\" ng-model=\"ctrl.selectionData.selectedTypes\" ng-options=\"theTypes for theTypes in ctrl.types\" ng-change=\"ctrl.onTypesChange()\" disabled=\"disabled\"><option value=\"?\" selected=\"selected\"></option></select> </div> <div class=\"standard-content-parameternamevalue-display-two-column\"> <label class=\"standard-content-hierarchy-entry-column-left\">Component</label> <select class=\"standard-content-hierarchy-value-entry ng-pristine ng-untouched ng-valid ng-empty\" ng-disabled=\"(ctrl.isEditing &amp;&amp; !ctrl.isInsertingComponentReference) || ctrl.isContentLoading || ctrl.type.length === 0\" ng-model=\"ctrl.selectionData.selectedType\" ng-options=\"theType for theType in ctrl.componentType\" ng-change=\"ctrl.onComponentChange()\"><option value=\"?\" selected=\"selected\"></option></select> </div> </div><div class=\"os-splitter\" os-fix-length=\"true\" style=\"top: 105px;\"></div> <div class=\"standard-content-splittercontainer-row os-split-content\" style=\"top: 106px; height: 114px;\"> <div class=\"standard-content-properties-container\"> <!----> <div ng-show=\"ctrl.isComponentLoading\" class=\"ns-select-item-dialog-item-empty ng-hide\"> <span>Loading component\u2026</span> </div> <!----><div ng-if=\"!ctrl.componentError\"> <!----> </div><!----> </div> </div> </div> <!----> <div ng-form=\"parame",
+   "state": null,
+   "quick": true,
+   "t": 88751,
+   "te": 88751
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/tol/taboth.js",
+    "label": "taboth",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 88751,
+   "tmove": 88786,
+   "moves": 2,
+   "mt": [
+    88786,
+    88798,
+    88810,
+    88821,
+    88834,
+    88858,
+    88869,
+    88886,
+    88926,
+    88937,
+    89355
+   ],
+   "tdown": 89355,
+   "js": [
+    1042,
+    135,
+    "os-dialog-tab document-version-picker-header-tab",
+    "Other documents"
+   ],
+   "state": null,
+   "quick": true,
+   "t": 90919,
+   "te": 90919
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 90919,
+   "state": null,
+   "quick": true,
+   "t": 92426,
+   "te": 92426
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/tol/read.js",
+    "label": "oth",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 92426,
+   "js": {
+    "open": 1,
+    "at": [
+     892,
+     79,
+     300,
+     559
+    ],
+    "field": [
+     "ISO 2768-c"
+    ],
+    "inp": [
+     [
+      "text",
+      "Search or paste URL",
+      "",
+      false
+     ]
+    ],
+    "leaf": [
+     [
+      "Select default tolerances",
+      "SPAN.ns-dialog-title ",
+      0,
+      0,
+      28,
+      "500",
+      "rgb(51, 51, 51)",
+      "rgb(255, 255, 255)@ns-dialog-header/29"
+     ],
+     [
+      "Current document",
+      "DIV.os-dialog-tab document-version-picker-header-tab",
+      0,
+      29,
+      54,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Other documents",
+      "DIV.os-dialog-tab document-version-picker-header-tab a",
+      100,
+      29,
+      54,
+      "500",
+      "rgb(22, 81, 176)",
+      ""
+     ],
+     [
+      "Default tolerances",
+      "DIV.os-dialog-tab document-version-picker-header-tab",
+      200,
+      29,
+      54,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Loopelf",
+      "SPAN.",
+      42,
+      137,
+      20,
+      "300",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Recently opened",
+      "SPAN.",
+      42,
+      169,
+      20,
+      "300",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Created by me",
+      "SPAN.",
+      42,
+      201,
+      20,
+      "300",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Shared with me",
+      "SPAN.",
+      42,
+      233,
+      20,
+      "300",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Public",
+      "SPAN.",
+      42,
+      265,
+      20,
+      "300",
+      "rgb(51, 51, 51)",
+      ""
+     ]
+    ],
+    "n": 9,
+    "pics": [
+     [
+      "svg",
+      "",
+      12,
+      94,
+      20,
+      20
+     ],
+     [
+      "svg",
+      "",
+      267,
+      94,
+      20,
+      20
+     ],
+     [
+      "svg",
+      "osx-svg-icon",
+      16,
+      136,
+      20,
+      20
+     ],
+     [
+      "svg",
+      "osx-svg-icon",
+      16,
+      168,
+      20,
+      20
+     ],
+     [
+      "svg",
+      "osx-svg-icon",
+      16,
+      200,
+      20,
+      20
+     ],
+     [
+      "svg",
+      "osx-svg-icon",
+      16,
+      232,
+      20,
+      20
+     ],
+     [
+      "svg",
+      "osx-svg-icon",
+      16,
+      264,
+      20,
+      20
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 92475,
+   "te": 92475
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "shot",
+    "name": "oth"
+   },
+   "ok": true,
+   "ti": 92475,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-tolpicker-novs--t2-oth.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Select default tolerances",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Current document",
+       "selected": false
+      },
+      {
+       "label": "Other documents",
+       "selected": true
+      },
+      {
+       "label": "Default tolerances",
+       "selected": false
+      }
+     ],
+     "fields": [
+      {
+       "label": "Search or paste URL",
+       "kind": "string",
+       "text": ""
+      },
+      {
+       "label": "Loopelf",
+       "kind": "list_row"
+      },
+      {
+       "label": "Recently opened",
+       "kind": "list_row"
+      },
+      {
+       "label": "Created by me",
+       "kind": "list_row"
+      },
+      {
+       "label": "Shared with me",
+       "kind": "list_row"
+      },
+      {
+       "label": "Public",
+       "kind": "list_row"
+      }
+     ],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "select-reference-dialog",
+      "title": "Select default tolerances",
+      "text": "Select default tolerances / Current document / Other documents / Default tolerances / Loopelf / Recently opened / Created by me / Shared with me / Public",
+      "inputs": [
+       {
+        "placeholder": "Search or paste URL",
+        "value": ""
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Gs Give steel",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Gs Give steel"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      34.531,
+      13.802,
+      -9.202
+     ],
+     "eye_mm": [
+      124.751,
+      -142.462,
+      94.975
+     ],
+     "width_mm": 287.024,
+     "height_mm": 266.286,
+     "mmPerPixel": 0.300549,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 94794,
+   "te": 94794
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/tol/html.js",
+    "label": "html-oth",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 94794,
+   "js": "<div class=\"feature-dialog-wrapper\" role=\"dialog\" data-backdrop=\"false\"> <div class=\"ns-dialog-header\" role=\"dialog\" data-backdrop=\"false\"> <div class=\"ns-drag-area\"> <span class=\"ns-dialog-title \" data-bs-placement=\"right\">Select default tolerances</span> </div> <button type=\"button\" class=\"btn-close ns-dialog-button-close\"></button> </div> <div class=\"ns-dialog-fixed-content tab-reference-content\"><select-item-widget select-item-widget-id=\"1\" class=\"select-item-wrapper\"><div class=\"select-item-dialog-main-body os-col show-other-documents\" ng-controller=\"SelectItemWidgetController as Ctrl\" ng-class=\"{'fill-width': viewState.fillWidth, 'showing-insertables': viewState.getIsShowingInsertablesView(), 'showing-document-list': viewState.getDocumentSelector().getCanShowDocumentList(), 'show-other-documents': viewState.showOtherDocuments, 'insert-standard-content-dialog': Ctrl.isCustomStandardContentEnabled() &amp;&amp; viewState.shouldShowStandardContent() &amp;&amp; !viewState.getEditingStandardContentConfigurationId(), 'edit-standard-content-dialog': Ctrl.isCustomStandardContentEnabled() &amp;&amp; !!viewState.getEditingStandardContentConfigurationId() &amp;&amp; !viewState.getIsSelectByReference()}\"> <!-- Fetching error in the dialog --> <!----> <!-- Document source filters --> <!----><div class=\"os-row os-dialog-tab-group os-dialog-tab-group-source os-no-shrink\" ng-if=\"Ctrl.documentVersionPicker.shouldShowSourceFilters()\"> <!----><!----><div class=\"os-dialog-tab document-version-picker-header-tab\" ng-repeat=\"documentSelector in Ctrl.documentVersionPicker.getDocumentSelectors()\" ng-if=\"documentSelector.getCanShowSelector()\" ng-class=\"{'active-tab': (viewState.getDocumentSelector() === documentSelector)}\" ng-disabled=\"viewState.getIsReadOnly()\" ng-click=\"Ctrl.documentVersionPicker.changeTabAsUserEdit(documentSelector)\">Current document</div><!----><!----><!----><div class=\"os-dialog-tab document-version-picker-header-tab active-tab\" ng-repeat=\"documentSelector in Ctrl.documentVersionPicker.getDocumentSelectors()\" ng-if=\"documentSelector.getCanShowSelector()\" ng-class=\"{'active-tab': (viewState.getDocumentSelector() === documentSelector)}\" ng-disabled=\"viewState.getIsReadOnly()\" ng-click=\"Ctrl.documentVersionPicker.changeTabAsUserEdit(documentSelector)\">Other documents</div><!----><!----><!----><div class=\"os-dialog-tab document-version-picker-header-tab\" ng-repeat=\"documentSelector in Ctrl.documentVersionPicker.getDocumentSelectors()\" ng-if=\"documentSelector.getCanShowSelector()\" ng-class=\"{'active-tab': (viewState.getDocumentSelector() === documentSelector)}\" ng-disabled=\"viewState.getIsReadOnly()\" ng-click=\"Ctrl.documentVersionPicker.changeTabAsUserEdit(documentSelector)\">Default tolerances</div><!----><!----> </div><!----> <!-- Document title row --> <!----> <!-- Element type filters --> <!----> <!-- Document search box --> <div ng-show=\"viewState.shouldShowDocumentSearchBox()\" class=\"os-control-container document-version-picker-search-container\"> <!----> <!----><osx-select-item-search ng-if=\"Ctrl.isSelectItemSearchAngular20Enabled\" class=\"os-row search-box select-item-document-search\" [placeholder]=\"viewState.documentSearchPlaceholder\" [search-query]=\"viewState.documentSearchText\" (search-query-change)=\"viewState.documentSearchText = $event\" [with-query]=\"viewState.documentSearchText\" [with-criteria]=\"true\" [is-active]=\"viewState.shouldShowDocumentSearchBox()\" [excluded-fields]=\"viewState.getDocumentSelector().getCriteriaToExcludeFromSearch()\" [active-filter]=\"viewState.getDocumentSelector().getCurrentLegacyFilterOption()\" [active-filter-value]=\"viewState.getDocumentSelector().getCurrentLegacyFilterValue()\" [searchable-types]=\"::(viewState.getDocumentSelector().getSearchableTypes())\" [initially-focused]=\"viewState.isSearchInitiallyFocused\" ng-version=\"20.3.10\" _nghost-ng-c36838181=\"\"><form _ngcontent-ng-c36838181=\"\" autocomplete=\"off\" novalidate=\"\" class=\"osx-select-item-search\"><div _ngcontent-ng-c36838181=\"\" class=\"osx-select-item-search-header os-row os-grow ng-star-inserted\"><button _ngcontent-ng-c36838181=\"\" type=\"button\" class=\"osx-toggle-filters os-btn os-clear ng-star-inserted\" aria-label=\"Show advanced search options\"><span _ngcontent-ng-c36838181=\"\" class=\"osx-button-content\"><!----><osc-svg-icon _ngcontent-ng-c36838181=\"\" icon=\"filter-results-button\" class=\"os-icon wide-icon ng-star-inserted\" style=\"display: inline-flex;\"> <svg/></osc-svg-icon><!----></span></button><!----><!----><osx-search-box _ngcontent-ng-c36838181=\"\" class=\"os-grow osx-search-box\" _nghost-ng-c4034131899=\"\"><input _ngcontent-ng-c4034131899=\"\" type=\"text\" data-automation=\"search-box-input\" class=\"osx-search-box-input os-grow ng-untouched ng-pristine ng-valid\" placeholder=\"Search or paste URL\"><osx-extended-tooltip-content _nghost-ng-c2658780185=\"\" class=\"ng-star-inserted\"><!----></osx-extended-tooltip-content><!----><!----><!----></osx-search-box><button _ngcontent-ng-c36838181=\"\" type=\"submit\" data-automation=\"search-box-submit-button\" class=\"osx-submit-search os-btn os-clear\" disabled=\"\" aria-label=\"Search\"><span _ngcontent-ng-c36838181=\"\" class=\"osx-button-content\"><osc-svg-icon _ngcontent-ng-c36838181=\"\" icon=\"search\" style=\"display: inline-flex;\"> <svg/></osc-svg-icon></span></button></div><!----><!----></form></osx-select-item-search><!----> </div> <!-- Insertables search box --> <!----> <!-- Document list title row --> <!----> <!-- Standard content--> <!----><div ng-include=\"'/project/web/ts/standardContent/standardContent.html'\" ng-controller=\"StandardContentDialogController as ctrl\" class=\"standard-content-container ng-hide\" ng-show=\"viewState.shouldShowStandardContent()\"><!----><div ng-if=\"!ctrl.getIsCustomStandardContentSelected()\"> <div os-splitter-container=\"\" class=\"standard-content-splittercontainer os-row-splitter-container\"> <div ng-attr-os-default-length=\"{{ctrl.getShouldShowStandardContentSourceSelector() ? '130px' : '105px'}}\" class=\"standard-content-splittercontainer-row os-split-content\" os-default-length=\"105px\" style=\"top: 0px; height: 105px;\"> <!----> <div class=\"standard-content-parameternamevalue-display-two-column\"> <label class=\"standard-content-hierarchy-entry-column-left\">Standard</label> <select class=\"standard-content-hierarchy-value-entry ng-pristine ng-untouched ng-valid ng-empty\" ng-disabled=\"(ctrl.isEditing &amp;&amp; !ctrl.isInsertingComponentReference) || ctrl.isContentLoading || ctrl.standards.length === 0\" ng-model=\"ctrl.selectionData.selectedStandard\" ng-options=\"theStandard for theStandard in ctrl.standards\" ng-change=\"ctrl.onStandardChange()\" disabled=\"disabled\"><option value=\"?\" selected=\"selected\"></option></select> </div> <div class=\"standard-content-parameternamevalue-display-two-column\"> <label class=\"standard-content-hierarchy-entry-column-left\">Category</label> <select class=\"standard-content-hierarchy-value-entry ng-pristine ng-untouched ng-valid ng-empty\" ng-disabled=\"(ctrl.isEditing &amp;&amp; !ctrl.isInsertingComponentReference) || ctrl.isContentLoading || ctrl.categories.length === 0\" ng-model=\"ctrl.selectionData.selectedCategory\" ng-options=\"theCategory for theCategory in ctrl.categories\" ng-change=\"ctrl.onCategoryChange()\" disabled=\"disabled\"><option value=\"?\" selected=\"selected\"></option></select> </div> <div class=\"standard-content-parameternamevalue-display-two-column\"> <label class=\"standard-content-hierarchy-entry-column-left\">Class</label> <select class=\"standard-content-hierarchy-value-entry ng-pristine ng-untouched ng-valid ng-empty\" ng-disabled=\"(ctrl.isEditing &amp;&amp; !ctrl.isInsertingComponentReference) || ctrl.isContentLoading || ctrl.types.length === 0\" ng-model=\"ctrl.selectionData.selectedTypes\" ng-options=\"theTypes for theTypes in ctrl.types\" ng-change=\"ctrl.onTypesChange()\" disabled=\"disabled\"><option value=\"?\" selected=\"selected\"></option></select> </div> <div class=\"standard-content-parameternamevalue-display-two-column\"> <label class=\"standard-content-hierarchy-entry-column-left\">Component</label> <select class=\"standard-content-hierarchy-value-entry ng-pristine ng-untouched ng-valid ng-empty\" ng-disabled=\"(ctrl.isEditing &amp;&amp; !ctrl.isInsertingComponentReference) || ctrl.isContentLoading || ctrl.type.length === 0\" ng-model=\"ctrl.selectionData.selectedType\" ng-options=\"theType for theType in ctrl.componentType\" ng-change=\"ctrl.onComponentChange()\"><option value=\"?\" selected=\"selected\"></option></select> </div> </div><div class=\"os-splitter\" os-fix-length=\"true\" style=\"top: 105px;\"></div> <div class=\"standard-content-splittercontainer-row os-split-content\" style=\"top: 106px; height: 114px;\"> <div class=\"standard-content-properties-container\"> <!----> <div ng-show=\"ctrl.isComponentLoading\" class=\"ns-select-item-dialog-item-empty ng-hide\"> <span>Loading component\u2026</span> </div> <!----><div ng-if=\"!ctrl.componentError\"> <!----> </div><!----> </div> </div> </div> <!----> <div ng-form=\"parameterForm\" class=\"ng-pristine ng-valid\"> <!----> <!----> <!----> </div> <div ng-show=\"ctrl.componentData.parameters.length &gt; 0 &amp;&amp; !!ctrl.selectionData.selectedTypeId &amp;&amp; !ctrl.componentError\" class=\"ng-hide\"> <div class=\"standard-content-propertyborder\"></div> <div class=\"standard-content-imageblock\"> <!----> <!----><img class=\"standard-content-imageblock\" ng-if=\"!ctrl.componentImage &amp;&amp; !ctrl.isLoadingThumbnailUrl\" src=\"/images/noPartPreview.svg\" alt=\"Thumbnail\"><!----> </div> <!----><div ng-if=\"!ctrl.isEditingProperties\" class=\"standard-content-insertbutton_container\"> <!----> <!----><button ng-if=\"ctrl.isEditingStandardContentConfigurationId || ctrl.isInsertingComponentReference\" type=\"button\" class=\"btn btn-secondary\" data-bs-original-title=\"Update standard content instance\" data-bs-html=\"true\" ng-disabled=\"ctrl.isComponentLoading || ctrl.isContentLoading || ctrl.isAutoSizeOn\" ng-click=\"ctrl.doInsert($event)\">Select</button><!----> </div><!----> </div> </div><!----> <!----></div> <!-- Non-Geometric items--> <!----><div ng-include=\"'/project/web/ts/items/insertItemsTemplate.html'\" ng-controller=\"InsertItemsController as ctrl\" class=\"insert-items-container ng-hide\" ng-show=\"viewState.shouldShowNonGeometricItems()\"><!----> </div> <!-- Document filter list--> <div class=\"document-version-picker-section document-version-picker-document-filters select-item-dialog-subdialog-container\" tabindex=\"-1\" ng-show=\"viewState.shouldShowDocumentFilterList()\"> <osx-document-filters-component [is-flat]=\"true\" display-source=\"documentVersionPicker\" [view-state]=\"viewState\" [global-tree-nodes]=\"globalTreeNodes\" (change-tree-node)=\"changeTreeNode($event.treeNode, $event.$event)\" (change-filter)=\"changeFilter($event.filterType)\" (change-filter-to-recently-referenced)=\"changeFilterToRecentlyReferenced($event.fullParameterId)\" [user-teams]=\"userTeams\" (change-team)=\"changeTeam($event.team)\" [user-labels]=\"userLabels\" (change-label)=\"changeLabel($event.label)\" [show-public-filter]=\"showPublicDocumentFilter\" ng-version=\"20.3.10\" _nghost-ng-c34235577=\"\"><div _ngcontent-ng-c34235577=\"\" class=\"os-col os-no-shrink document-filters-container\"><ul _ngcontent-ng-c34235577=\"\" class=\"os-document-filter-list is-flat\"><!----><!----><!----><!----><!----><!----><li _ngcontent-ng-c34235577=\"\" class=\"ng-star-inserted\"><osx-document-filter-item _ngcontent-ng-c34235577=\"\" _nghost-ng-c1224462348=\"\"><div _ngcontent-ng-c1224462348=\"\" class=\"document-filter-item col indent-one-level\"><!----><div _ngcontent-ng-c1224462348=\"\" class=\"documents-filter-icon-section\"><osx-svg-icon _ngcontent-ng-c1224462348=\"\" class=\"documents-filter-icon\" _nghost-ng-c1116846312=\"\"><svg/></osx-svg-icon><!----></div><span _ngcontent-ng-c34235577=\"\">Loopelf</span></div></osx-document-filter-item></li><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><li _ngcontent-ng-c34235577=\"\" class=\"ng-star-inserted\"><osx-document-filter-item _ngcontent-ng-c34235577=\"\" _nghost-ng-c1224462348=\"\"><div _ngcontent-ng-c1224462348=\"\" class=\"document-filter-item col indent-one-level\"><!----><div _ngcontent-ng-c1224462348=\"\" class=\"documents-filter-icon-section\"><osx-svg-icon _ngcontent-ng-c1224462348=\"\" class=\"documents-filter-icon\" _nghost-ng-c1116846312=\"\"><svg/></osx-svg-icon><!----></div><span _ngcontent-ng-c34235577=\"\">Recently opened</span></div></osx-document-filter-item></li><!----><!----><!----><!----><li _ngcontent-ng-c34235577=\"\" class=\"ng-star-inserted\"><osx-document-filter-item _ngcontent-ng-c34235577=\"\" _nghost-ng-c1224462348=\"\"><div _ngcontent-ng-c1224462348=\"\" class=\"document-filter-item col indent-one-level\"><!----><div _ngcontent-ng-c1224462348=\"\" class=\"documents-filter-icon-section\"><osx-svg-icon _ngcontent-ng-c1224462348=\"\" class=\"documents-filter-icon\" _nghost-ng-c1116846312=\"\"><svg/></osx-svg-icon><!----></div><span _ngcontent-ng-c34235577=\"\">Created by me</span></div></osx-document-filter-item></li><!----><!----><!----><!----><li _ngcontent-ng-c34235577=\"\" class=\"ng-star-inserted\"><osx-document-filter-item _ngcontent-ng-c34235577=\"\" _nghost-ng-c1224462348=\"\"><div _ngcontent-ng-c1224462348=\"\" class=\"document-filter-item col indent-one-level\"><!----><div _ngcontent-ng-c1224462348=\"\" class=\"documents-filter-icon-section\"><osx-svg-icon _ngcontent-ng-c1224462348=\"\" class=\"documents-filter-icon\" _nghost-ng-c1116846312=\"\"><svg/></osx-svg-icon><!----></div><span _ngcontent-ng-c34235577=\"\">Shared with me</span></div></osx-document-filter-item></li><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!----><!---",
+   "state": null,
+   "quick": true,
+   "t": 94842,
+   "te": 94842
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/tol/close.js",
+    "label": "close",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 94843,
+   "tmove": 94887,
+   "moves": 2,
+   "mt": [
+    94887,
+    94902,
+    94916,
+    94933,
+    94952,
+    94968,
+    94995,
+    95010,
+    95021,
+    95150,
+    95169,
+    95193,
+    95232,
+    95245,
+    95265,
+    95684
+   ],
+   "tdown": 95684,
+   "js": [
+    1178,
+    93,
+    "btn-close ns-dialog-button-close",
+    ""
+   ],
+   "state": null,
+   "quick": true,
+   "t": 97252,
+   "te": 97252
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/tol/read.js",
+    "label": "oth-closed",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 97252,
+   "js": {
+    "open": 0,
+    "field": [
+     "ISO 2768-c \u00d7"
+    ],
+    "foc": "os-hover-enabled"
+   },
+   "state": null,
+   "quick": true,
+   "t": 97309,
+   "te": 97309
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "shot",
+    "name": "oth-closed"
+   },
+   "ok": true,
+   "ti": 97310,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-tolpicker-novs--t2-oth-closed.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Gs Give steel",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Gs Give steel"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      34.531,
+      13.802,
+      -9.202
+     ],
+     "eye_mm": [
+      124.751,
+      -142.462,
+      94.975
+     ],
+     "width_mm": 287.024,
+     "height_mm": 266.286,
+     "mmPerPixel": 0.300549,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 99670,
+   "te": 99670
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/tol/open.js",
+    "label": "open",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 99670,
+   "tmove": 99720,
+   "moves": 2,
+   "mt": [
+    99720,
+    99731,
+    99750,
+    99774,
+    99782,
+    99799,
+    99816,
+    99837,
+    99851,
+    99866,
+    99884,
+    99904,
+    99916,
+    99934,
+    99957,
+    99971,
+    99985,
+    100002,
+    100021,
+    100042,
+    100054,
+    100066,
+    100084,
+    100106,
+    100118,
+    100133,
+    100212,
+    100221,
+    100240,
+    100274,
+    100322,
+    100364,
+    100418,
+    100452,
+    100522,
+    100646,
+    100702,
+    100760,
+    100838,
+    101291
+   ],
+   "tdown": 101291,
+   "js": [
+    1562.2109375,
+    133.4765625,
+    "os-tolerance-schema-info",
+    "ISO 2768-c \u00d7"
+   ],
+   "state": null,
+   "quick": true,
+   "t": 102896,
+   "te": 102896
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 102896,
+   "state": null,
+   "quick": true,
+   "t": 104403,
+   "te": 104403
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/tol/read.js",
+    "label": "reopened-oth",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 104403,
+   "js": {
+    "open": 1,
+    "at": [
+     892,
+     79,
+     300,
+     559
+    ],
+    "field": [
+     "ISO 2768-c"
+    ],
+    "inp": [
+     [
+      "text",
+      "Search by name, folder, or configuration",
+      "",
+      false
+     ],
+     [
+      "text",
+      "",
+      "",
+      false
+     ],
+     [
+      "text",
+      "",
+      "",
+      false
+     ],
+     [
+      "text",
+      "",
+      "",
+      false
+     ],
+     [
+      "text",
+      "",
+      "",
+      false
+     ]
+    ],
+    "leaf": [
+     [
+      "Select default tolerances",
+      "SPAN.ns-dialog-title ",
+      0,
+      0,
+      28,
+      "500",
+      "rgb(51, 51, 51)",
+      "rgb(255, 255, 255)@ns-dialog-header/29"
+     ],
+     [
+      "Current document",
+      "DIV.os-dialog-tab document-version-picker-header-tab",
+      0,
+      29,
+      54,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Other documents",
+      "DIV.os-dialog-tab document-version-picker-header-tab",
+      100,
+      29,
+      54,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Default tolerances",
+      "DIV.os-dialog-tab document-version-picker-header-tab a",
+      200,
+      29,
+      54,
+      "500",
+      "rgb(22, 81, 176)",
+      ""
+     ],
+     [
+      "Library",
+      "LABEL.os-param-label",
+      5,
+      129,
+      26,
+      "400",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "Onshape default tolerances",
+      "SPAN.",
+      64,
+      135,
+      21,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Type",
+      "LABEL.os-param-label",
+      5,
+      161,
+      26,
+      "400",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "ISO 2768-1",
+      "SPAN.",
+      52,
+      167,
+      21,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Default tolerances",
+      "LABEL.os-param-label",
+      5,
+      193,
+      26,
+      "400",
+      "rgb(102, 102, 102)",
+      ""
+     ],
+     [
+      "ISO 2768-c",
+      "SPAN.",
+      124,
+      199,
+      21,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ],
+     [
+      "Select",
+      "SPAN.",
+      120,
+      518,
+      20,
+      "400",
+      "rgb(51, 51, 51)",
+      ""
+     ]
+    ],
+    "n": 11,
+    "pics": [
+     [
+      "svg",
+      "os-fallback-image os-svg-icon",
+      30,
+      242,
+      240,
+      136
+     ],
+     [
+      "IMG",
+      "/images/help-button.svg",
+      284,
+      543,
+      14,
+      14
+     ]
+    ]
+   },
+   "state": null,
+   "quick": true,
+   "t": 104455,
+   "te": 104455
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "shot",
+    "name": "reopened-oth"
+   },
+   "ok": true,
+   "ti": 104455,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-tolpicker-novs--t2-reopened-oth.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Select default tolerances",
+     "kind": "feature",
+     "tabs": [
+      {
+       "label": "Current document",
+       "selected": false
+      },
+      {
+       "label": "Other documents",
+       "selected": false
+      },
+      {
+       "label": "Default tolerances",
+       "selected": true
+      }
+     ],
+     "fields": [
+      {
+       "label": "Search by name, folder, or configuration",
+       "kind": "string",
+       "text": ""
+      }
+     ],
+     "error": null,
+     "ok": null,
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "select-reference-dialog",
+      "title": "Select default tolerances",
+      "text": "Select default tolerances / Current document / Other documents / Default tolerances / Library / Onshape default tolerances / Type / ISO 2768-1 / Default tolerances / ISO 2768-c / Select",
+      "inputs": [
+       {
+        "placeholder": "Search by name, folder, or configuration",
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": ""
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Gs Give steel",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Gs Give steel"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      34.531,
+      13.802,
+      -9.202
+     ],
+     "eye_mm": [
+      124.751,
+      -142.462,
+      94.975
+     ],
+     "width_mm": 287.024,
+     "height_mm": 266.286,
+     "mmPerPixel": 0.300549,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 106610,
+   "te": 106610
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/tol/close.js",
+    "label": "close-end",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 106610,
+   "tmove": 106649,
+   "moves": 2,
+   "mt": [
+    106649,
+    106661,
+    106670,
+    106684,
+    106699,
+    106723,
+    106740,
+    106756,
+    106774,
+    106791,
+    106821,
+    106846,
+    106871,
+    106903,
+    106926,
+    106961,
+    107018,
+    107081,
+    107111,
+    107166,
+    107177,
+    107193,
+    107208,
+    107217,
+    107235,
+    107250,
+    107273,
+    107281,
+    107299,
+    107315,
+    107332,
+    107349,
+    107365,
+    107382,
+    107398,
+    107423,
+    107436,
+    107456,
+    107472,
+    107884
+   ],
+   "tdown": 107884,
+   "js": [
+    1178,
+    93,
+    "btn-close ns-dialog-button-close",
+    ""
+   ],
+   "state": null,
+   "quick": true,
+   "t": 109436,
+   "te": 109436
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/tol/fieldx.js",
+    "label": "field-x-end",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 109436,
+   "tmove": 109479,
+   "moves": 2,
+   "mt": [
+    109479,
+    109501,
+    109519,
+    109535,
+    109543,
+    109553,
+    109574,
+    109592,
+    109600,
+    109619,
+    109637,
+    109653,
+    109671,
+    109683,
+    109698,
+    109716,
+    109739,
+    109754,
+    109767,
+    109781,
+    109799,
+    109816,
+    109833,
+    109850,
+    109864,
+    109883,
+    109917,
+    109929,
+    109941,
+    109955,
+    109967,
+    109986,
+    110001,
+    110016,
+    110033,
+    110055,
+    110067,
+    110083,
+    110098,
+    110115,
+    110133,
+    110149,
+    110173,
+    110184,
+    110199,
+    110616
+   ],
+   "tdown": 110616,
+   "js": [
+    1624.3046875,
+    118.96875,
+    "os-param-reference-delete-button ng-star-inserted",
+    "\u00d7"
+   ],
+   "state": null,
+   "quick": true,
+   "t": 112145,
+   "te": 112145
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c434/tol/read.js",
+    "label": "end",
+    "quick": true
+   },
+   "ok": true,
+   "ti": 112146,
+   "js": {
+    "open": 0,
+    "field": [
+     "ISO 2768-c \u00d7"
+    ],
+    "foc": "os-hover-enabled"
+   },
+   "state": null,
+   "quick": true,
+   "t": 112196,
+   "te": 112196
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "click",
+    "quick": true,
+    "on": {
+     "button": "Inspection table"
+    }
+   },
+   "ok": true,
+   "ti": 112196,
+   "tmove": 112240,
+   "moves": 2,
+   "mt": [
+    112240,
+    112262,
+    112318,
+    112345,
+    112366,
+    112408,
+    112441,
+    112565,
+    112607,
+    112706,
+    112774,
+    112786,
+    112826,
+    112880,
+    112892,
+    112902,
+    112918,
+    112933,
+    112950,
+    112972,
+    112991,
+    113027,
+    113059,
+    113130,
+    113202,
+    113263,
+    113352,
+    113430,
+    113495,
+    113550,
+    113620,
+    113638,
+    113717,
+    113826,
+    114198,
+    114303,
+    114359,
+    114495,
+    114591,
+    114615,
+    114639,
+    114651,
+    114666,
+    114694,
+    114706,
+    114760,
+    114779,
+    114787,
+    114797,
+    114823,
+    114832,
+    114848,
+    114891,
+    114902,
+    114916,
+    114937,
+    114948,
+    114970,
+    114994,
+    115043,
+    115067,
+    115091,
+    115454
+   ],
+   "tdown": 115453,
+   "at": [
+    1185,
+    543
+   ],
+   "atExact": [
+    1185,
+    543
+   ],
+   "state": null,
+   "quick": true,
+   "t": 115823,
+   "te": 115823
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 115823,
+   "state": null,
+   "quick": true,
+   "t": 116728,
+   "te": 116728
+  },
+  {
+   "step": 44,
+   "do": {
+    "do": "shot",
+    "name": "end"
+   },
+   "ok": true,
+   "ti": 116728,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1228-tolpicker-novs--t2-end.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 2",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Sketch 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden"
+      },
+      {
+       "name": "Extrude 3",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Gs Give steel",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      }
+     ],
+     "rollbackAfter": "Gs Give steel"
+    },
+    "parts": [
+     "Part 1",
+     "Part 2",
+     "Part 3"
+    ],
+    "partsHeading": "Parts (3)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      34.531,
+      13.802,
+      -9.202
+     ],
+     "eye_mm": [
+      124.751,
+      -142.462,
+      94.975
+     ],
+     "width_mm": 502.818,
+     "height_mm": 266.286,
+     "mmPerPixel": 0.300549,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 118918,
+   "te": 118918
+  }
+ ],
+ "t0_epoch_ms": 1798767358626,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

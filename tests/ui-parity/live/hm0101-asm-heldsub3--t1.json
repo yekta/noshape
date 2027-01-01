@@ -1,0 +1,4970 @@
+{
+ "scenario": "hm0101-asm-heldsub3--t1",
+ "recorded": "2027-01-01T03:49:57.745Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "707a8a110998cafcfea14278",
+  "workspace": "8f85f707b550c47106654224",
+  "element": "eafa0e882df3b2d571de5c42",
+  "start": "held-sub",
+  "startElement": "e17e23ec46f78b34ed9ae839",
+  "runner": "live2 heldst1.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "start held sub",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Origin",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Part 1 <1>",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Sub <1>",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Mate features (0)",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-folder"
+    }
+   ],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "assembly": {
+   "instances": [
+    {
+     "name": "Sub <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Part 1 <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "mates": []
+  },
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    132.706,
+    62.274,
+    -21.516
+   ],
+   "eye_mm": [
+    243.665,
+    -129.911,
+    106.607
+   ],
+   "width_mm": 306.735,
+   "height_mm": 162.443,
+   "mmPerPixel": 0.183344,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "instance": "Part 1 <1>"
+    }
+   },
+   "ok": true,
+   "ti": 43641,
+   "tmove": 44035,
+   "moves": 2,
+   "mt": [
+    44035,
+    44052,
+    44066,
+    44079,
+    44092,
+    44106,
+    44124,
+    44140,
+    44156,
+    44173,
+    44201,
+    44210,
+    44255,
+    44300,
+    44350,
+    44384,
+    44414,
+    44454,
+    44497,
+    44536,
+    44571,
+    44631,
+    44729,
+    44758,
+    44797,
+    44847,
+    44904,
+    44952,
+    45052,
+    45082,
+    45097,
+    45141,
+    45157,
+    45174,
+    45191,
+    45207,
+    45225,
+    45244,
+    45257,
+    45276,
+    45289,
+    45307,
+    45328,
+    45344,
+    45357,
+    45372,
+    45391,
+    45409,
+    45425,
+    45441,
+    45457,
+    45481,
+    45491,
+    45507,
+    45524,
+    45542,
+    45557,
+    45574,
+    45591,
+    45606,
+    45624,
+    45639,
+    45657,
+    45674,
+    45690,
+    45707,
+    45726,
+    45741,
+    45760,
+    45775,
+    45789,
+    45808,
+    45824,
+    45839,
+    45858,
+    45878,
+    45892,
+    45925,
+    45960,
+    45988,
+    46192,
+    46394,
+    47344,
+    47362,
+    47387,
+    47580,
+    47637,
+    47668,
+    47720,
+    47748,
+    47779,
+    47806,
+    47836,
+    48155
+   ],
+   "tdown": 48155,
+   "at": [
+    90,
+    209
+   ],
+   "atExact": [
+    90,
+    209
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Properties\u2026",
+      "Instance properties\u2026",
+      "Hide",
+      "Hide other instances",
+      "Hide all instances",
+      "Show center of mass",
+      "Isolate\u2026",
+      "Make transparent\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Fix",
+      "Use best available tessellation",
+      "Edit in context",
+      "Add mate connector to instance origin\u2026",
+      "Replace instances\u2026",
+      "Switch to Part Studio 1",
+      "Copy Part 1 <1>",
+      "Move to new subassembly",
+      "Change to version\u2026",
+      "Export\u2026",
+      "Where used\u2026",
+      "Create task\u2026",
+      "Add comment",
+      "Zoom to selection",
+      "Create Drawing of Part 1\u2026",
+      "Add selection to folder\u2026",
+      "Create empty subassembly",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start held sub",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance  fake-hover context-menu-active"
+      },
+      {
+       "name": "Sub <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Sub <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      132.706,
+      62.274,
+      -21.516
+     ],
+     "eye_mm": [
+      243.665,
+      -129.911,
+      106.607
+     ],
+     "width_mm": 306.735,
+     "height_mm": 162.443,
+     "mmPerPixel": 0.183344,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 50557,
+   "te": 50558,
+   "shot": "hm0101-asm-heldsub3--t1-s01.png"
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 51148,
+   "state": null,
+   "quick": true,
+   "t": 52371,
+   "te": 52371
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Fix"
+    }
+   },
+   "ok": true,
+   "ti": 52371,
+   "tmove": 52477,
+   "moves": 3,
+   "mt": [
+    52477,
+    52490,
+    52503,
+    52523,
+    52555,
+    52655,
+    52680,
+    52772,
+    52795,
+    52843,
+    52863,
+    52898,
+    52965,
+    52976,
+    53043,
+    53064,
+    53078,
+    53127,
+    53147,
+    53209,
+    53230,
+    53249,
+    53320,
+    53348,
+    53405,
+    53423,
+    53432,
+    53452,
+    53788,
+    53797,
+    53809,
+    53823,
+    54547
+   ],
+   "tdown": 54547,
+   "at": [
+    225,
+    454
+   ],
+   "atExact": [
+    225,
+    454
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start held sub Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Sub <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Sub <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      132.706,
+      62.274,
+      -21.516
+     ],
+     "eye_mm": [
+      243.665,
+      -129.911,
+      106.607
+     ],
+     "width_mm": 306.735,
+     "height_mm": 162.443,
+     "mmPerPixel": 0.183344,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 56638,
+   "te": 56638,
+   "shot": "hm0101-asm-heldsub3--t1-s03.png"
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 2000,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 56951,
+   "state": null,
+   "quick": true,
+   "t": 58970,
+   "te": 58971
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wheel",
+    "on": {
+     "px": [
+      1271,
+      526
+     ]
+    },
+    "dy": 120,
+    "times": 6
+   },
+   "ok": true,
+   "ti": 58971,
+   "tmove": 59009,
+   "moves": 7,
+   "mt": [
+    59009,
+    59026,
+    59050,
+    59067,
+    59080,
+    59095,
+    59107,
+    59123,
+    59146,
+    59158,
+    59179,
+    59193,
+    59207,
+    59222,
+    59243,
+    59258,
+    59274,
+    59291,
+    59313,
+    59323,
+    59339,
+    59355,
+    59377,
+    59391,
+    59410,
+    59429,
+    59443,
+    59457,
+    59473,
+    59491,
+    59506,
+    59530,
+    59543,
+    59559,
+    59574,
+    59591,
+    59607,
+    59629,
+    59648,
+    59660,
+    59676,
+    59691,
+    59708,
+    59727,
+    59740,
+    59758,
+    59775,
+    59792,
+    59808,
+    59825,
+    59843,
+    59858,
+    59877,
+    59911,
+    59925,
+    59936,
+    59951,
+    59967,
+    59981,
+    59994,
+    60009,
+    60028,
+    60044,
+    60060,
+    60076,
+    60100,
+    60110,
+    60124,
+    60142,
+    60167,
+    60177,
+    60189,
+    60205,
+    60223,
+    60243,
+    60256,
+    60273,
+    60298,
+    60314,
+    60326,
+    60340,
+    60360,
+    60377,
+    60391,
+    60407,
+    60424,
+    60444,
+    60459,
+    60476,
+    60489,
+    60505,
+    60530,
+    60540,
+    60560,
+    60574,
+    60589,
+    60605,
+    60626,
+    60639,
+    60661,
+    60674,
+    60689,
+    60706,
+    60722,
+    60742
+   ],
+   "wheelAt": [
+    1271,
+    526
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start held sub Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Sub <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Sub <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      120.153,
+      55.311,
+      -21.089
+     ],
+     "eye_mm": [
+      231.111,
+      -136.874,
+      107.035
+     ],
+     "width_mm": 433.788,
+     "height_mm": 229.729,
+     "mmPerPixel": 0.259288,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 65067,
+   "te": 65067,
+   "shot": "hm0101-asm-heldsub3--t1-s05.png"
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 65286,
+   "state": null,
+   "quick": true,
+   "t": 66191,
+   "te": 66191
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Revolute mate"
+    }
+   },
+   "ok": true,
+   "ti": 66191,
+   "tmove": 66222,
+   "moves": 2,
+   "mt": [
+    66222,
+    66237,
+    66254,
+    66271,
+    66298,
+    66317,
+    66342,
+    66362,
+    66455,
+    66464,
+    66473,
+    66488,
+    66505,
+    66522,
+    66538,
+    66556,
+    66581,
+    66590,
+    66606,
+    66630,
+    66642,
+    66662,
+    66674,
+    66688,
+    66706,
+    66724,
+    66743,
+    66756,
+    66773,
+    66792,
+    66805,
+    66822,
+    66838,
+    66855,
+    66891,
+    66980,
+    66989,
+    67004,
+    67024,
+    67046,
+    67055,
+    67078,
+    67091,
+    67106,
+    67140,
+    67149,
+    67159,
+    67176,
+    67191,
+    67209,
+    67224,
+    67239,
+    67256,
+    67279,
+    67289,
+    67305,
+    67322,
+    67342,
+    67362,
+    67375,
+    67393,
+    67405,
+    67424,
+    67439,
+    67478,
+    67491,
+    67512,
+    67523,
+    67543,
+    67560,
+    67576,
+    67588,
+    67605,
+    67622,
+    67639,
+    67655,
+    67671,
+    67688,
+    67704,
+    67722,
+    67738,
+    67757,
+    67774,
+    67792,
+    67805,
+    67825,
+    67839,
+    67855,
+    67872,
+    67889,
+    67912,
+    67921,
+    67945,
+    67958,
+    67975,
+    67989,
+    68006,
+    68023,
+    68043,
+    68056,
+    68072,
+    68091,
+    68114,
+    68133,
+    68153,
+    68225,
+    68514
+   ],
+   "tdown": 68514,
+   "at": [
+    321,
+    58
+   ],
+   "atExact": [
+    321,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "div",
+     "label": "Mate connectors",
+     "dialog": "Revolute 1"
+    },
+    "dialog": {
+     "title": "Revolute 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Revolute",
+       "state": "ok"
+      },
+      {
+       "label": "Mate connectors",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Limits",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Simulation connection",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "other",
+       "text": "",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Revolute 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Revolute",
+        "state": "ok"
+       },
+       {
+        "label": "Mate connectors",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Limits",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Simulation connection",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "other",
+        "text": "",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start held sub Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Sub <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      },
+      {
+       "name": "Revolute 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": true,
+       "cls": "selected edited ns-list-item-hidden ns-list-item-error is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Sub <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      120.153,
+      55.311,
+      -21.089
+     ],
+     "eye_mm": [
+      231.111,
+      -136.874,
+      107.035
+     ],
+     "width_mm": 433.788,
+     "height_mm": 229.729,
+     "mmPerPixel": 0.259288,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 71134,
+   "te": 71134,
+   "shot": "hm0101-asm-heldsub3--t1-s07.png"
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 71487,
+   "state": null,
+   "quick": true,
+   "t": 72200,
+   "te": 72200
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      200,
+      15,
+      20
+     ],
+     "instance": "Sub <1>"
+    }
+   },
+   "ok": true,
+   "ti": 72200,
+   "tmove": 72304,
+   "moves": 2,
+   "mt": [
+    72304,
+    72320,
+    72335,
+    72362,
+    72386,
+    72417,
+    72436,
+    72483,
+    72521,
+    72530,
+    72562,
+    72584,
+    72626,
+    72650,
+    72700,
+    72742,
+    72798,
+    72871,
+    73048,
+    73187,
+    73309,
+    73429,
+    73571,
+    73682,
+    73820,
+    73963,
+    74105,
+    74248,
+    74466,
+    74610,
+    74795,
+    75009,
+    75129,
+    75212,
+    75326,
+    75436,
+    75556,
+    75667,
+    75817,
+    75948,
+    76096,
+    76248,
+    76435,
+    76585,
+    76714,
+    76852,
+    77032,
+    77181,
+    77322,
+    77444,
+    77583,
+    77717,
+    78050,
+    78205,
+    78416,
+    78599,
+    78801,
+    78971,
+    79222,
+    79425,
+    79573,
+    79833,
+    80109,
+    80284,
+    80434,
+    80598,
+    80792,
+    81003,
+    81200,
+    81355,
+    81519,
+    81706,
+    81821,
+    81924,
+    82041,
+    82176,
+    82258,
+    82388,
+    82531,
+    82650,
+    82767,
+    82875,
+    82978,
+    83091,
+    83212,
+    83353,
+    83459,
+    83581,
+    83718,
+    83821,
+    83972,
+    84067,
+    84192,
+    84378,
+    84542,
+    84670,
+    84790,
+    84900,
+    85005,
+    85132,
+    85274,
+    85307,
+    85523,
+    85652,
+    85685,
+    85875,
+    89619
+   ],
+   "hover": [],
+   "tdown": 89619,
+   "at": [
+    1271,
+    526
+   ],
+   "atExact": [
+    1271,
+    526
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Revolute 1",
+     "titleState": "error",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Revolute",
+       "state": "ok"
+      },
+      {
+       "label": "Mate connectors",
+       "kind": "query",
+       "items": [
+        "Mate connector of Part 3 <1>"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Limits",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Simulation connection",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "other",
+       "text": "",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Revolute 1",
+      "titleState": "error",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Revolute",
+        "state": "ok"
+       },
+       {
+        "label": "Mate connectors",
+        "kind": "query",
+        "items": [
+         "Mate connector of Part 3 <1>"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Limits",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Simulation connection",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "other",
+        "text": "",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 1,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": null,
+       "id": "Mo2nyTEPBe0+GS3lr"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start held sub Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Sub <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight is-folder"
+      },
+      {
+       "name": "Revolute 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": true,
+       "hidden": true,
+       "cls": "related-highlight selected edited ns-list-item-hidden ns-list-item-error is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Sub <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      120.153,
+      55.311,
+      -21.089
+     ],
+     "eye_mm": [
+      231.675,
+      -137.852,
+      107.687
+     ],
+     "width_mm": 433.788,
+     "height_mm": 229.729,
+     "mmPerPixel": 0.259288,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 91811,
+   "te": 91811,
+   "shot": "hm0101-asm-heldsub3--t1-s09.png"
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 92128,
+   "state": null,
+   "quick": true,
+   "t": 92838,
+   "te": 92838
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "click",
+    "on": {
+     "face": [
+      20,
+      15,
+      20
+     ],
+     "instance": "Part 1 <1>"
+    }
+   },
+   "ok": true,
+   "ti": 92839,
+   "tmove": 92939,
+   "moves": 2,
+   "mt": [
+    92939,
+    93014,
+    93422,
+    93655,
+    94000,
+    94356,
+    94402,
+    94428,
+    94715,
+    94977,
+    95332,
+    95663,
+    95926,
+    96216,
+    96537,
+    96746,
+    96973,
+    97231,
+    97476,
+    97715,
+    97935,
+    98182,
+    98415,
+    98656,
+    98891,
+    99131,
+    99379,
+    99615,
+    99961,
+    100229,
+    100470,
+    100816,
+    100991,
+    101230,
+    101557,
+    101726,
+    102015,
+    102382,
+    102609,
+    102852,
+    103368,
+    103722,
+    104089,
+    104373,
+    104731,
+    105054,
+    105350,
+    105679,
+    105918,
+    106163,
+    106387,
+    106624,
+    106908,
+    107209,
+    107509,
+    107868,
+    108336,
+    108877,
+    109196,
+    109454,
+    109718,
+    110130,
+    110389,
+    114088
+   ],
+   "hover": [],
+   "tdown": 114088,
+   "at": [
+    670,
+    352
+   ],
+   "atExact": [
+    670,
+    352
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Revolute 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Revolute",
+       "state": "ok"
+      },
+      {
+       "label": "Mate connectors",
+       "kind": "query",
+       "items": [
+        "Mate connector of Part 3 <1>",
+        "Mate connector of Part 1 <1>"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Limits",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Simulation connection",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction-opposite",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "other",
+       "text": "",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Revolute 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Revolute",
+        "state": "ok"
+       },
+       {
+        "label": "Mate connectors",
+        "kind": "query",
+        "items": [
+         "Mate connector of Part 3 <1>",
+         "Mate connector of Part 1 <1>"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Limits",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Simulation connection",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction-opposite",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "other",
+        "text": "",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": null,
+       "id": "Mo2nyTEPBe0+GS3lr"
+      },
+      {
+       "kind": "FEATURE",
+       "owner": null,
+       "id": "MVjZqlchet/EKBE6f"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start held sub Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Sub <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight is-folder"
+      },
+      {
+       "name": "Revolute 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": true,
+       "hidden": true,
+       "cls": "related-highlight selected edited ns-list-item-hidden is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Sub <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      120.153,
+      55.311,
+      -21.089
+     ],
+     "eye_mm": [
+      232.791,
+      -139.784,
+      108.975
+     ],
+     "width_mm": 433.788,
+     "height_mm": 229.729,
+     "mmPerPixel": 0.259288,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 116700,
+   "te": 116700,
+   "shot": "hm0101-asm-heldsub3--t1-s11.png"
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 116952,
+   "state": null,
+   "quick": true,
+   "t": 117857,
+   "te": 117857
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Opposite direction"
+    }
+   },
+   "ok": true,
+   "ti": 117857,
+   "tmove": 117889,
+   "moves": 2,
+   "mt": [
+    117889,
+    117936,
+    118155,
+    118364,
+    118620,
+    118804,
+    119197,
+    119219,
+    119418,
+    119872,
+    120237,
+    120520,
+    120707,
+    120912,
+    121110,
+    121498,
+    121955,
+    122178,
+    122452,
+    122744,
+    123125,
+    123593,
+    123964,
+    124364,
+    124786,
+    125221,
+    125262,
+    125479,
+    125491,
+    125503,
+    125528,
+    125554,
+    125643,
+    125665,
+    125713,
+    125775,
+    125853,
+    125906,
+    125950,
+    126030,
+    126099,
+    126468,
+    126795
+   ],
+   "tdown": 126795,
+   "at": [
+    259,
+    309
+   ],
+   "atExact": [
+    259,
+    309
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "osc-svg-icon",
+     "label": null,
+     "dialog": "Revolute 1"
+    },
+    "dialog": {
+     "title": "Revolute 1",
+     "titleState": "ok",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": null,
+       "kind": "enum",
+       "text": "Revolute",
+       "state": "ok"
+      },
+      {
+       "label": "Mate connectors",
+       "kind": "query",
+       "items": [
+        "Mate connector of Part 3 <1>",
+        "Mate connector of Part 1 <1>"
+       ],
+       "active": true,
+       "state": "ok"
+      },
+      {
+       "label": "Offset",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Limits",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "Simulation connection",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": "icon:svg-icon-flip-direction",
+       "kind": "toggle",
+       "checked": false,
+       "state": "ok"
+      },
+      {
+       "label": null,
+       "kind": "other",
+       "text": "",
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Revolute 1",
+      "titleState": "ok",
+      "kind": "feature",
+      "tabs": [],
+      "fields": [
+       {
+        "label": null,
+        "kind": "enum",
+        "text": "Revolute",
+        "state": "ok"
+       },
+       {
+        "label": "Mate connectors",
+        "kind": "query",
+        "items": [
+         "Mate connector of Part 3 <1>",
+         "Mate connector of Part 1 <1>"
+        ],
+        "active": true,
+        "state": "ok"
+       },
+       {
+        "label": "Offset",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Limits",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "Simulation connection",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": "icon:svg-icon-flip-direction",
+        "kind": "toggle",
+        "checked": false,
+        "state": "ok"
+       },
+       {
+        "label": null,
+        "kind": "other",
+        "text": "",
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 2,
+     "items": [
+      {
+       "kind": "FEATURE",
+       "owner": null,
+       "id": "Mo2nyTEPBe0+GS3lr"
+      },
+      {
+       "kind": "FEATURE",
+       "owner": null,
+       "id": "MVjZqlchet/EKBE6f"
+      }
+     ]
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start held sub Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Sub <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": true,
+       "hidden": false,
+       "cls": "related-highlight is-folder"
+      },
+      {
+       "name": "Revolute 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": true,
+       "hidden": true,
+       "cls": "related-highlight selected edited ns-list-item-hidden is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Sub <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      120.153,
+      55.311,
+      -21.089
+     ],
+     "eye_mm": [
+      233.758,
+      -141.46,
+      110.092
+     ],
+     "width_mm": 433.788,
+     "height_mm": 229.729,
+     "mmPerPixel": 0.259288,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 128653,
+   "te": 128653,
+   "shot": "hm0101-asm-heldsub3--t1-s13.png"
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 128872,
+   "state": null,
+   "quick": true,
+   "t": 129777,
+   "te": 129777
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 129777,
+   "tmove": 129821,
+   "moves": 2,
+   "mt": [
+    129821,
+    129843,
+    129902,
+    129928,
+    129991,
+    130023,
+    130098,
+    130122,
+    130136,
+    130167,
+    130194,
+    130212,
+    130231,
+    130275,
+    130304,
+    130326,
+    130336,
+    130389,
+    130410,
+    130420,
+    130485,
+    130522,
+    130545,
+    130584,
+    130612,
+    130625,
+    130711,
+    130765,
+    131041
+   ],
+   "tdown": 131041,
+   "at": [
+    424,
+    93
+   ],
+   "atExact": [
+    424,
+    93
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start held sub Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Sub <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      },
+      {
+       "name": "Revolute 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Sub <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      120.153,
+      55.311,
+      -21.089
+     ],
+     "eye_mm": [
+      233.758,
+      -141.46,
+      110.092
+     ],
+     "width_mm": 433.788,
+     "height_mm": 229.729,
+     "mmPerPixel": 0.259288,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 133289,
+   "te": 133289,
+   "shot": "hm0101-asm-heldsub3--t1-s15.png"
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "wait",
+    "until": "regenerated"
+   },
+   "ok": true,
+   "ti": 133636,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start held sub Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Sub <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      },
+      {
+       "name": "Revolute 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Sub <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      120.153,
+      55.311,
+      -21.089
+     ],
+     "eye_mm": [
+      233.758,
+      -141.46,
+      110.092
+     ],
+     "width_mm": 433.788,
+     "height_mm": 229.729,
+     "mmPerPixel": 0.259288,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 138132,
+   "te": 138132
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 138132,
+   "state": null,
+   "quick": true,
+   "t": 139042,
+   "te": 139042
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "hover",
+    "on": {
+     "px": [
+      1500,
+      860
+     ]
+    },
+    "ms": 700
+   },
+   "ok": true,
+   "ti": 139042,
+   "tmove": 139094,
+   "moves": 1,
+   "mt": [
+    139094,
+    139114,
+    139125,
+    139139,
+    139159,
+    139178,
+    139192,
+    139204,
+    139220,
+    139236,
+    139252,
+    139269,
+    139285,
+    139306,
+    139319,
+    139349,
+    139364,
+    139379,
+    139397,
+    139408,
+    139424,
+    139438,
+    139454,
+    139476,
+    139487,
+    139511,
+    139528,
+    139543,
+    139554,
+    139574,
+    139590,
+    139603,
+    139620,
+    139637,
+    139654,
+    139671,
+    139686,
+    139709,
+    139720,
+    139741,
+    139762,
+    139775,
+    139789,
+    139807,
+    139825,
+    139870,
+    139887,
+    139902,
+    139921,
+    139937,
+    139952,
+    139971,
+    139985,
+    140005,
+    140019,
+    140036,
+    140058,
+    140071,
+    140089,
+    140105,
+    140121,
+    140139,
+    140157,
+    140173,
+    140186,
+    140208,
+    140221,
+    140238,
+    140257,
+    140274,
+    140287,
+    140305,
+    140319,
+    140336,
+    140354,
+    140372,
+    140387,
+    140405,
+    140420,
+    140441,
+    140455,
+    140473,
+    140488,
+    140502,
+    140522,
+    140536,
+    140553,
+    140570,
+    140586,
+    140602,
+    140621,
+    140639,
+    140653,
+    140671,
+    140686,
+    140705,
+    140725,
+    140737,
+    140752,
+    140769,
+    140786,
+    140802,
+    140830,
+    140839,
+    140855,
+    140868,
+    140895,
+    140905,
+    140920,
+    140936,
+    140952,
+    140969,
+    140985,
+    141002,
+    141020,
+    141036,
+    141053,
+    141070,
+    141088,
+    141102,
+    141120,
+    141135,
+    141153,
+    141170,
+    141187,
+    141203,
+    141220,
+    141236,
+    141258,
+    141270,
+    141286,
+    141302,
+    141319
+   ],
+   "at": [
+    1500,
+    860
+   ],
+   "atExact": [
+    1500,
+    860
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start held sub Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Sub <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      },
+      {
+       "name": "Revolute 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Sub <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      120.153,
+      55.311,
+      -21.089
+     ],
+     "eye_mm": [
+      233.758,
+      -141.46,
+      110.092
+     ],
+     "width_mm": 433.788,
+     "height_mm": 229.729,
+     "mmPerPixel": 0.259288,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 143694,
+   "te": 143694,
+   "shot": "hm0101-asm-heldsub3--t1-s18.png"
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "shot",
+    "name": "mated"
+   },
+   "ok": true,
+   "ti": 144109,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm0101-asm-heldsub3--t1-mated.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start held sub Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Sub <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      },
+      {
+       "name": "Revolute 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Sub <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      120.153,
+      55.311,
+      -21.089
+     ],
+     "eye_mm": [
+      233.758,
+      -141.46,
+      110.092
+     ],
+     "width_mm": 433.788,
+     "height_mm": 229.729,
+     "mmPerPixel": 0.259288,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 146290,
+   "te": 146290
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/occrd.js"
+   },
+   "ok": true,
+   "ti": 146291,
+   "js": [
+    {
+     "name": "Sub <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Part 1 <1>",
+     "fixed": true,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Sub <1> > Part 3 <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      -0.18,
+      0,
+      -1,
+      0,
+      0.03,
+      0,
+      0,
+      -1,
+      0.04,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Sub <1> > Part 4 <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start held sub Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Sub <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      },
+      {
+       "name": "Revolute 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Sub <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      120.153,
+      55.311,
+      -21.089
+     ],
+     "eye_mm": [
+      233.758,
+      -141.46,
+      110.092
+     ],
+     "width_mm": 433.788,
+     "height_mm": 229.729,
+     "mmPerPixel": 0.259288,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 148751,
+   "te": 148751,
+   "shot": "hm0101-asm-heldsub3--t1-s20.png"
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "drag",
+    "from": {
+     "face": [
+      30,
+      10,
+      40
+     ],
+     "instance": "Part 1 <1>"
+    },
+    "to": {
+     "rel_px": [
+      100,
+      -30
+     ]
+    },
+    "hold": true
+   },
+   "ok": true,
+   "ti": 149221,
+   "dragPx": [
+    [
+     694.0125900580575,
+     303.7098523863688,
+     "canvas"
+    ],
+    [
+     794.0125900580575,
+     273.7098523863688
+    ]
+   ],
+   "tmove": 149322,
+   "moves": 16,
+   "mt": [
+    149322,
+    149337,
+    149347,
+    149360,
+    149374,
+    149389,
+    149404,
+    149422,
+    149436,
+    149454,
+    149469,
+    149486,
+    149502,
+    149519,
+    149536,
+    149552,
+    149568,
+    149585,
+    149603,
+    149620,
+    149637,
+    149653,
+    149671,
+    149692,
+    149701,
+    149720,
+    149739,
+    149766,
+    149779,
+    149796,
+    149811,
+    149822,
+    149838,
+    149854,
+    149870,
+    149890,
+    149902,
+    149922,
+    149939,
+    149953,
+    149977,
+    149987,
+    150002,
+    150022,
+    150036,
+    150054,
+    150070,
+    150089,
+    150106,
+    150120,
+    150136,
+    150159,
+    150168,
+    150185,
+    150202,
+    150219,
+    150238,
+    150256,
+    150272,
+    150288,
+    150304,
+    150320,
+    150335,
+    150352,
+    150373,
+    150388,
+    150402,
+    150418,
+    150435,
+    150455,
+    150475,
+    150498,
+    150513,
+    150528,
+    150543,
+    150555,
+    150571,
+    150585,
+    150603,
+    150618,
+    150636,
+    150655,
+    150670,
+    150685,
+    150701,
+    150718,
+    150736,
+    150752,
+    150769,
+    150785,
+    150804,
+    150830,
+    150847,
+    150858,
+    150869,
+    150886,
+    150901,
+    150920,
+    151449,
+    151559,
+    151764,
+    151983,
+    152190,
+    152364,
+    152686,
+    153012,
+    153193,
+    153331,
+    153444,
+    153578,
+    153690,
+    153828,
+    154101
+   ],
+   "tdown": 151238,
+   "hold": true,
+   "at": [
+    [
+     694,
+     304
+    ],
+    [
+     794,
+     274
+    ]
+   ],
+   "atExact": [
+    [
+     694.0125900580575,
+     303.7098523863688
+    ],
+    [
+     794.0125900580575,
+     273.7098523863688
+    ]
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start held sub Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Sub <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      },
+      {
+       "name": "Revolute 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Sub <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      120.153,
+      55.311,
+      -21.089
+     ],
+     "eye_mm": [
+      234.29,
+      -142.381,
+      110.707
+     ],
+     "width_mm": 433.788,
+     "height_mm": 229.729,
+     "mmPerPixel": 0.259288,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 156556,
+   "te": 156556,
+   "shot": "hm0101-asm-heldsub3--t1-s21.png"
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 600,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 156841,
+   "state": null,
+   "quick": true,
+   "t": 157450,
+   "te": 157450
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "shot",
+    "name": "held"
+   },
+   "ok": true,
+   "ti": 157450,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm0101-asm-heldsub3--t1-held.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start held sub Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Sub <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      },
+      {
+       "name": "Revolute 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Sub <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      120.153,
+      55.311,
+      -21.089
+     ],
+     "eye_mm": [
+      234.29,
+      -142.381,
+      110.707
+     ],
+     "width_mm": 433.788,
+     "height_mm": 229.729,
+     "mmPerPixel": 0.259288,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 159550,
+   "te": 159550
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "release"
+   },
+   "ok": true,
+   "ti": 159550,
+   "tup": 159550,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start held sub Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Sub <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      },
+      {
+       "name": "Revolute 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Sub <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      120.153,
+      55.311,
+      -21.089
+     ],
+     "eye_mm": [
+      234.29,
+      -142.381,
+      110.707
+     ],
+     "width_mm": 433.788,
+     "height_mm": 229.729,
+     "mmPerPixel": 0.259288,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 161839,
+   "te": 161839,
+   "shot": "hm0101-asm-heldsub3--t1-s24.png"
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 162063,
+   "state": null,
+   "quick": true,
+   "t": 162974,
+   "te": 162974
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "shot",
+    "name": "let-go"
+   },
+   "ok": true,
+   "ti": 162974,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm0101-asm-heldsub3--t1-let-go.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start held sub Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Sub <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      },
+      {
+       "name": "Revolute 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Sub <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      120.153,
+      55.311,
+      -21.089
+     ],
+     "eye_mm": [
+      234.29,
+      -142.381,
+      110.707
+     ],
+     "width_mm": 433.788,
+     "height_mm": 229.729,
+     "mmPerPixel": 0.259288,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 165054,
+   "te": 165054
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 165054,
+   "state": null,
+   "quick": true,
+   "t": 166560,
+   "te": 166560
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/occrd.js"
+   },
+   "ok": true,
+   "ti": 166560,
+   "js": [
+    {
+     "name": "Sub <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Part 1 <1>",
+     "fixed": true,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Sub <1> > Part 3 <1>",
+     "fixed": false,
+     "transform": [
+      0.9856964730670958,
+      -0.16853030286298057,
+      0,
+      -0.17461134007047444,
+      -0.16853030286298057,
+      -0.9856964730670958,
+      0,
+      0.06349150766860255,
+      0,
+      0,
+      -1,
+      0.04,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Sub <1> > Part 4 <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start held sub Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Sub <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (1)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      },
+      {
+       "name": "Revolute 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": true,
+       "cls": "ns-list-item-hidden is-mate-item"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Sub <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": true,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": [
+      {
+       "name": "Revolute 1",
+       "type": "REVOLUTE",
+       "status": "OK"
+      }
+     ]
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      120.153,
+      55.311,
+      -21.089
+     ],
+     "eye_mm": [
+      234.29,
+      -142.381,
+      110.707
+     ],
+     "width_mm": 433.788,
+     "height_mm": 229.729,
+     "mmPerPixel": 0.259288,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 168801,
+   "te": 168801,
+   "shot": "hm0101-asm-heldsub3--t1-s28.png"
+  }
+ ],
+ "t0_epoch_ms": 1798775354501,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

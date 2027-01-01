@@ -1,0 +1,5510 @@
+{
+ "scenario": "hm1229-sk-noplane--t2",
+ "recorded": "2027-01-01T01:16:41.390Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "00f359f3eb5b9b57056c49a6",
+  "start": "empty",
+  "startElement": "2490137255f656eeab93562a",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [],
+   "rollbackAfter": "Default geometry"
+  },
+  "parts": [],
+  "partsHeading": "Parts (0)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Sketch"
+    }
+   },
+   "ok": true,
+   "ti": 50911,
+   "tmove": 51003,
+   "moves": 3,
+   "mt": [
+    51003,
+    51020,
+    51034,
+    51047,
+    51062,
+    51078,
+    51094,
+    51110,
+    51126,
+    51145,
+    51161,
+    51180,
+    51194,
+    51212,
+    51231,
+    51248,
+    51261,
+    51279,
+    51292,
+    51309,
+    51329,
+    51345,
+    51360,
+    51380,
+    51395,
+    51411,
+    51433,
+    51447,
+    51462,
+    51527,
+    51594,
+    51631,
+    51686,
+    51722,
+    51779,
+    51809,
+    51839,
+    51907,
+    51965,
+    52013,
+    52026,
+    52052,
+    52064,
+    52078,
+    52107,
+    52133,
+    52145,
+    52169,
+    52209,
+    52223,
+    52245,
+    52269,
+    52337,
+    52436,
+    52516,
+    52557,
+    52656,
+    52698,
+    52870,
+    52901,
+    52939,
+    53012,
+    53054,
+    53116,
+    53284,
+    53339,
+    53488,
+    53561,
+    53609,
+    53648,
+    53777,
+    54066,
+    54258,
+    54323,
+    54360,
+    54408,
+    54476,
+    54636,
+    54783,
+    54937,
+    55010,
+    55086,
+    55138,
+    55164,
+    55238,
+    55543,
+    59488,
+    59506,
+    59520,
+    59536,
+    59557,
+    59588,
+    59615,
+    59635,
+    59658,
+    59747,
+    59810,
+    59845,
+    59874,
+    60197,
+    60263,
+    60356,
+    60416,
+    60523,
+    60608,
+    60748,
+    60889,
+    61072,
+    61097,
+    61181,
+    61203,
+    61363,
+    61626,
+    61642,
+    61696,
+    61714,
+    61747,
+    61763,
+    61797,
+    61811,
+    61838,
+    61881,
+    61900,
+    61919,
+    61947,
+    61967,
+    61992,
+    62023,
+    62058,
+    62072,
+    62087,
+    62101,
+    62112,
+    62129,
+    62150,
+    62168,
+    62182,
+    62195,
+    62211,
+    62230,
+    62246,
+    62268,
+    62280,
+    62294,
+    62313,
+    62328,
+    62346,
+    62362,
+    62379,
+    62396,
+    62413,
+    62430,
+    62445,
+    62462,
+    62478,
+    62496,
+    62512,
+    62527,
+    62548,
+    62566,
+    62578,
+    62596,
+    62612,
+    62632,
+    62645,
+    62661,
+    62681,
+    62712,
+    62735,
+    62746,
+    62762,
+    62779,
+    62796,
+    62812,
+    62829,
+    62849,
+    62865,
+    62880,
+    62895,
+    62912,
+    62928,
+    62944,
+    62964,
+    62979,
+    62997,
+    63011,
+    63030,
+    63047,
+    63062,
+    63078,
+    63094,
+    63112,
+    63132,
+    63147,
+    63162,
+    63178,
+    63195,
+    63212,
+    63226,
+    63245,
+    63261,
+    63283,
+    63299,
+    63313,
+    63328,
+    63352,
+    63367,
+    63378,
+    63397,
+    63413,
+    63428,
+    63446,
+    63463,
+    63478,
+    63496,
+    63512,
+    63528,
+    63548,
+    63561,
+    63578,
+    63596,
+    63612,
+    63631,
+    63648,
+    63667,
+    63679,
+    63698,
+    63711,
+    63735,
+    63751,
+    63764,
+    63780,
+    63799,
+    63812,
+    63831,
+    63845,
+    63863,
+    63878,
+    63899,
+    63911,
+    63932,
+    63943,
+    63961,
+    63979,
+    63995,
+    64014,
+    64027,
+    64049,
+    64065,
+    64079,
+    64095,
+    64110,
+    64128,
+    64144,
+    64165,
+    64178,
+    64198,
+    64210,
+    64228,
+    64253,
+    64267,
+    64282,
+    64296,
+    64313,
+    64330,
+    64344,
+    64360,
+    64378,
+    64394,
+    64412,
+    64429,
+    64445,
+    64462,
+    64479,
+    64497,
+    64513,
+    64528,
+    64543,
+    64564,
+    64580,
+    64595
+   ],
+   "tdown": 55543,
+   "at": [
+    155,
+    58
+   ],
+   "atExact": [
+    155,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 65134,
+   "te": 65135,
+   "shot": "hm1229-sk-noplane--t2-s01.png"
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 65944,
+   "state": null,
+   "quick": true,
+   "t": 67451,
+   "te": 67451
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "shot",
+    "name": "no-plane"
+   },
+   "ok": true,
+   "ti": 67451,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1229-sk-noplane--t2-no-plane.png",
+   "tmove": 69569,
+   "moves": 1,
+   "mt": [
+    69569,
+    69581
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 70467,
+   "te": 70467
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Line"
+    }
+   },
+   "ok": true,
+   "ti": 70467,
+   "tmove": 70583,
+   "moves": 3,
+   "mt": [
+    70583,
+    70629,
+    70670,
+    70990,
+    71144,
+    71220,
+    71241,
+    71262,
+    71285,
+    71320,
+    71353,
+    71371,
+    71387,
+    71399,
+    71412,
+    71430,
+    71449,
+    71465,
+    71478,
+    71499,
+    71516,
+    71529,
+    71544,
+    71561,
+    71582,
+    71599,
+    71611,
+    71627,
+    71645,
+    71661,
+    71681,
+    71695,
+    71714,
+    71727,
+    71744,
+    71761,
+    71777,
+    71795,
+    71817,
+    71834,
+    71845,
+    71868,
+    71880,
+    71895,
+    71911,
+    71927,
+    71944,
+    71963,
+    71980,
+    71999,
+    72012,
+    72027,
+    72045,
+    72063,
+    72079,
+    72099,
+    72113,
+    72130,
+    72150,
+    72163,
+    72182,
+    72197,
+    72220,
+    72232,
+    72246,
+    72263,
+    72283,
+    72297,
+    72314,
+    72331,
+    72347,
+    72362,
+    72378,
+    72397,
+    72413,
+    72429,
+    72446,
+    72462,
+    72479,
+    72496,
+    72513,
+    72529,
+    72546,
+    72562,
+    72582,
+    72597,
+    72613,
+    72636,
+    72654,
+    72665,
+    72679,
+    72694,
+    72750,
+    72760,
+    72773,
+    72783,
+    72793,
+    72811,
+    72828,
+    72846,
+    72860,
+    72879,
+    72896,
+    72912,
+    72930,
+    72951,
+    72963,
+    72977,
+    72993,
+    73011,
+    73027,
+    73044,
+    73060,
+    73079,
+    73094,
+    73115,
+    73129,
+    73144,
+    73161,
+    73178,
+    73195,
+    73212,
+    73230,
+    73244,
+    73267,
+    73280,
+    73297,
+    73311,
+    73328,
+    73345,
+    73363,
+    73377,
+    73406,
+    73417,
+    73426,
+    73443,
+    73461,
+    73476,
+    73499,
+    73515,
+    73531,
+    73546,
+    73560,
+    73577,
+    73596,
+    73612,
+    73631,
+    73645,
+    73664,
+    73682,
+    73694,
+    73710,
+    73729,
+    73748,
+    73763,
+    73779,
+    73796,
+    73814,
+    73832,
+    73845,
+    73862,
+    73896,
+    73908,
+    73925,
+    73940,
+    73951,
+    73977,
+    73990,
+    74008,
+    74018,
+    74028,
+    74102,
+    74241,
+    74328,
+    74498,
+    74544,
+    74574,
+    74612,
+    74696,
+    74825,
+    74899,
+    75020,
+    75094,
+    75228,
+    75275,
+    75429,
+    75509,
+    75655,
+    75700,
+    75789,
+    76099,
+    77998,
+    78007,
+    78015,
+    78025,
+    78058,
+    78081,
+    78110,
+    78124,
+    78153,
+    78202,
+    78226,
+    78280,
+    78323,
+    78382,
+    78466,
+    78516,
+    78549,
+    78564,
+    78667,
+    78790,
+    78888,
+    78965,
+    79143,
+    79160,
+    79177,
+    79208,
+    79219,
+    79232,
+    79244,
+    79267,
+    79305,
+    79316,
+    79330,
+    79347,
+    79369,
+    79395,
+    79415,
+    79432,
+    79444,
+    79460,
+    79478,
+    79496,
+    79513,
+    79527,
+    79546,
+    79562,
+    79579,
+    79594,
+    79613,
+    79627,
+    79649,
+    79662,
+    79676,
+    79719,
+    79739,
+    79756,
+    79774,
+    79789,
+    79805,
+    79818,
+    79833,
+    79851,
+    79868,
+    79885,
+    79898,
+    79911,
+    79929,
+    79950,
+    79962,
+    79981,
+    79996,
+    80010,
+    80029,
+    80045,
+    80062,
+    80079,
+    80097,
+    80111,
+    80127,
+    80143,
+    80161,
+    80179,
+    80194,
+    80211,
+    80230,
+    80249,
+    80268,
+    80278,
+    80297,
+    80313,
+    80336,
+    80360,
+    80371,
+    80386,
+    80397,
+    80416,
+    80431,
+    80445,
+    80460,
+    80481,
+    80510,
+    80523,
+    80534,
+    80544,
+    80561,
+    80579,
+    80595,
+    80612,
+    80627,
+    80644,
+    80660,
+    80677,
+    80694,
+    80711,
+    80726,
+    80744,
+    80766,
+    80776,
+    80793,
+    80812,
+    80840,
+    80852,
+    80870,
+    80881,
+    80893,
+    80912,
+    80928,
+    80946,
+    80961,
+    80981,
+    81002,
+    81027,
+    81039,
+    81050,
+    81060,
+    81076,
+    81097,
+    81110,
+    81128,
+    81145,
+    81169,
+    81186,
+    81202,
+    81218,
+    81235,
+    81249,
+    81264,
+    81276,
+    81293,
+    81312,
+    81327,
+    81345,
+    81363,
+    81377,
+    81393,
+    81411,
+    81427,
+    81444,
+    81460,
+    81481,
+    81495,
+    81513,
+    81530,
+    81543,
+    81560,
+    81577,
+    81593,
+    81609,
+    81627,
+    81643,
+    81660,
+    81678,
+    81694,
+    81711,
+    81735,
+    81749,
+    81760,
+    81778,
+    81793,
+    81811,
+    81826,
+    81843,
+    81860,
+    81877,
+    81894,
+    81911,
+    81928,
+    81949,
+    81964,
+    81979
+   ],
+   "tdown": 76099,
+   "at": [
+    202,
+    58
+   ],
+   "atExact": [
+    202,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 82613,
+   "te": 82613,
+   "shot": "hm1229-sk-noplane--t2-s04.png"
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 83099,
+   "state": null,
+   "quick": true,
+   "t": 84013,
+   "te": 84013
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "shot",
+    "name": "line-pressed"
+   },
+   "ok": true,
+   "ti": 84013,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1229-sk-noplane--t2-line-pressed.png",
+   "tmove": 86531,
+   "moves": 1,
+   "mt": [
+    86531,
+    86558
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 87032,
+   "te": 87032
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 87033,
+   "pointer": {
+    "at": [
+     1889,
+     932
+    ],
+    "hover": [],
+    "element": "button.btn.btn-secondary"
+   },
+   "tdown": 87045,
+   "tmove": 90446,
+   "moves": 1,
+   "mt": [
+    90446,
+    90473
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 90976,
+   "te": 90976,
+   "shot": "hm1229-sk-noplane--t2-s07.png"
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 91310,
+   "state": null,
+   "quick": true,
+   "t": 92215,
+   "te": 92215
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "shot",
+    "name": "line-escape"
+   },
+   "ok": true,
+   "ti": 92215,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1229-sk-noplane--t2-line-escape.png",
+   "tmove": 94302,
+   "moves": 1,
+   "mt": [
+    94302,
+    94312
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 94825,
+   "te": 94825
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Corner rectangle"
+    }
+   },
+   "ok": true,
+   "ti": 94825,
+   "tmove": 94874,
+   "moves": 3,
+   "mt": [
+    94874,
+    94901,
+    94914,
+    94930,
+    95103,
+    95222,
+    95366,
+    95376,
+    95404,
+    95414,
+    95427,
+    95444,
+    95459,
+    95477,
+    95492,
+    95509,
+    95529,
+    95542,
+    95559,
+    95576,
+    95592,
+    95610,
+    95625,
+    95645,
+    95665,
+    95679,
+    95694,
+    95710,
+    95726,
+    95744,
+    95761,
+    95779,
+    95795,
+    95828,
+    95846,
+    95860,
+    95877,
+    95891,
+    95904,
+    95920,
+    95931,
+    95947,
+    95960,
+    95981,
+    95994,
+    96012,
+    96027,
+    96044,
+    96060,
+    96088,
+    96103,
+    96119,
+    96136,
+    96146,
+    96161,
+    96179,
+    96196,
+    96210,
+    96226,
+    96243,
+    96260,
+    96277,
+    96293,
+    96311,
+    96329,
+    96345,
+    96360,
+    96380,
+    96392,
+    96409,
+    96426,
+    96442,
+    96459,
+    96481,
+    96493,
+    96509,
+    96532,
+    96547,
+    96567,
+    96589,
+    96602,
+    96616,
+    96635,
+    96649,
+    96659,
+    96675,
+    96695,
+    96712,
+    96738,
+    96757,
+    96766,
+    96777,
+    96791,
+    96809,
+    96826,
+    96843,
+    96859,
+    96877,
+    96893,
+    96910,
+    96926,
+    96944,
+    96961,
+    96978,
+    96992,
+    97010,
+    97027,
+    97043,
+    97059,
+    97079,
+    97092,
+    97110,
+    97125,
+    97142,
+    97162,
+    97177,
+    97206,
+    97223,
+    97238,
+    97258,
+    97270,
+    97281,
+    97294,
+    97308,
+    97325,
+    97348,
+    97360,
+    97382,
+    97404,
+    97423,
+    97434,
+    97444,
+    97459,
+    97476,
+    97493,
+    97510,
+    97525,
+    97557,
+    97576,
+    97586,
+    97597,
+    97610,
+    97626,
+    97643,
+    97659,
+    97682,
+    97701,
+    97714,
+    97726,
+    97743,
+    97759,
+    97777,
+    97793,
+    97812,
+    97826,
+    97859,
+    97876,
+    97886,
+    97895,
+    97909,
+    97926,
+    97943,
+    97972,
+    97994,
+    98004,
+    98027,
+    98037,
+    98048,
+    98074,
+    98145,
+    98206,
+    98255,
+    98278,
+    98317,
+    98346,
+    98419,
+    98471,
+    98507,
+    98645,
+    98693,
+    98745,
+    98758,
+    98786,
+    98858,
+    98929,
+    98995,
+    99315,
+    101244,
+    101261,
+    101276,
+    101293,
+    101323,
+    101361,
+    101381,
+    101545,
+    101602,
+    101614,
+    101656,
+    101684,
+    101918,
+    101980,
+    102022,
+    102057,
+    102073,
+    102098,
+    102154,
+    102237,
+    102301,
+    102313,
+    102344,
+    102358,
+    102383,
+    102410,
+    102423,
+    102434,
+    102446,
+    102460,
+    102477,
+    102494,
+    102509,
+    102527,
+    102547,
+    102563,
+    102582,
+    102605,
+    102622,
+    102634,
+    102652,
+    102663,
+    102675,
+    102693,
+    102712,
+    102735,
+    102755,
+    102765,
+    102779,
+    102793,
+    102809,
+    102826,
+    102842,
+    102866,
+    102881,
+    102895,
+    102912,
+    102927,
+    102945,
+    102960,
+    103003,
+    103015,
+    103030,
+    103044,
+    103064,
+    103075,
+    103093,
+    103112,
+    103125,
+    103142,
+    103160,
+    103178,
+    103192,
+    103210,
+    103229,
+    103244,
+    103260,
+    103280,
+    103291,
+    103309,
+    103326,
+    103343,
+    103359,
+    103376,
+    103393,
+    103410,
+    103427,
+    103455,
+    103470,
+    103481,
+    103493,
+    103510,
+    103528,
+    103543,
+    103559,
+    103577,
+    103594,
+    103611,
+    103630,
+    103646,
+    103664,
+    103677,
+    103693,
+    103709,
+    103727,
+    103743,
+    103764,
+    103780,
+    103792,
+    103809,
+    103831,
+    103842,
+    103862,
+    103877,
+    103896,
+    103909,
+    103927,
+    103944,
+    103958,
+    103976,
+    103993,
+    104010,
+    104026,
+    104042,
+    104059,
+    104076,
+    104093,
+    104109,
+    104125,
+    104143,
+    104160,
+    104176,
+    104198,
+    104212,
+    104231,
+    104244,
+    104261,
+    104285,
+    104300,
+    104315,
+    104332,
+    104345,
+    104363,
+    104377,
+    104397,
+    104415,
+    104427,
+    104444,
+    104459,
+    104477,
+    104493,
+    104510,
+    104526,
+    104544,
+    104561,
+    104577,
+    104595,
+    104616,
+    104634,
+    104657,
+    104670,
+    104710,
+    104722,
+    104736,
+    104752,
+    104767,
+    104779,
+    104796,
+    104812,
+    104826,
+    104842,
+    104860,
+    104876,
+    104892,
+    104910,
+    104926,
+    104943,
+    104958,
+    104977,
+    104991,
+    105009,
+    105026,
+    105048,
+    105059,
+    105087,
+    105098
+   ],
+   "tdown": 99315,
+   "at": [
+    254,
+    58
+   ],
+   "atExact": [
+    254,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 105597,
+   "te": 105597,
+   "shot": "hm1229-sk-noplane--t2-s10.png"
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 106092,
+   "state": null,
+   "quick": true,
+   "t": 107007,
+   "te": 107007
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "shot",
+    "name": "corner-pressed"
+   },
+   "ok": true,
+   "ti": 107007,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1229-sk-noplane--t2-corner-pressed.png",
+   "tmove": 109208,
+   "moves": 1,
+   "mt": [
+    109208,
+    109234
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 109746,
+   "te": 109746
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 109746,
+   "pointer": {
+    "at": [
+     1889,
+     932
+    ],
+    "hover": [],
+    "element": "button.btn.btn-secondary"
+   },
+   "tdown": 109751,
+   "tmove": 113187,
+   "moves": 1,
+   "mt": [
+    113187,
+    113206
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 113713,
+   "te": 113713,
+   "shot": "hm1229-sk-noplane--t2-s13.png"
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 114061,
+   "state": null,
+   "quick": true,
+   "t": 114968,
+   "te": 114968
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "shot",
+    "name": "corner-escape"
+   },
+   "ok": true,
+   "ti": 114968,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1229-sk-noplane--t2-corner-escape.png",
+   "tmove": 117094,
+   "moves": 1,
+   "mt": [
+    117094,
+    117109
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 117614,
+   "te": 117614
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Dimension"
+    }
+   },
+   "ok": true,
+   "ti": 117614,
+   "tmove": 117680,
+   "moves": 3,
+   "mt": [
+    117680,
+    117709,
+    117731,
+    118017,
+    118295,
+    118470,
+    118485,
+    118495,
+    118518,
+    118531,
+    118545,
+    118561,
+    118580,
+    118599,
+    118613,
+    118626,
+    118644,
+    118661,
+    118679,
+    118695,
+    118710,
+    118730,
+    118743,
+    118761,
+    118775,
+    118795,
+    118811,
+    118828,
+    118845,
+    118861,
+    118878,
+    118895,
+    118912,
+    118926,
+    118942,
+    118960,
+    118979,
+    118993,
+    119010,
+    119026,
+    119046,
+    119062,
+    119078,
+    119095,
+    119108,
+    119125,
+    119144,
+    119161,
+    119177,
+    119193,
+    119208,
+    119227,
+    119241,
+    119259,
+    119278,
+    119291,
+    119309,
+    119325,
+    119343,
+    119359,
+    119375,
+    119391,
+    119408,
+    119424,
+    119441,
+    119458,
+    119474,
+    119491,
+    119508,
+    119524,
+    119541,
+    119558,
+    119574,
+    119594,
+    119608,
+    119624,
+    119641,
+    119658,
+    119673,
+    119702,
+    119711,
+    119724,
+    119741,
+    119758,
+    119775,
+    119791,
+    119808,
+    119825,
+    119842,
+    119858,
+    119874,
+    119891,
+    119909,
+    119925,
+    119941,
+    119958,
+    119974,
+    119991,
+    120008,
+    120024,
+    120041,
+    120058,
+    120074,
+    120091,
+    120109,
+    120128,
+    120142,
+    120159,
+    120175,
+    120196,
+    120211,
+    120225,
+    120242,
+    120258,
+    120277,
+    120291,
+    120308,
+    120325,
+    120342,
+    120368,
+    120387,
+    120406,
+    120425,
+    120446,
+    120484,
+    120533,
+    120550,
+    120815,
+    122725,
+    122743,
+    122757,
+    122794,
+    122817,
+    122845,
+    122872,
+    122902,
+    122930,
+    122956,
+    122970,
+    122981,
+    122999,
+    123010,
+    123030,
+    123048,
+    123062,
+    123076,
+    123095,
+    123111,
+    123126,
+    123141,
+    123159,
+    123180,
+    123196,
+    123212,
+    123232,
+    123247,
+    123263,
+    123284,
+    123298,
+    123311,
+    123328,
+    123342,
+    123364,
+    123378,
+    123391,
+    123412,
+    123430,
+    123447,
+    123459,
+    123478,
+    123492,
+    123510,
+    123527,
+    123541,
+    123558,
+    123575,
+    123593,
+    123609,
+    123630,
+    123642,
+    123658,
+    123676,
+    123693,
+    123708,
+    123730,
+    123748,
+    123763,
+    123777,
+    123791,
+    123816,
+    123831,
+    123842,
+    123863,
+    123879,
+    123896,
+    123913,
+    123930,
+    123943,
+    123962,
+    123975,
+    123998,
+    124012,
+    124024,
+    124049,
+    124064,
+    124077,
+    124096,
+    124112,
+    124126,
+    124144,
+    124158,
+    124183,
+    124201,
+    124214,
+    124226,
+    124247,
+    124258,
+    124284,
+    124298,
+    124315,
+    124334,
+    124353,
+    124370,
+    124386,
+    124396,
+    124411,
+    124426,
+    124442,
+    124468,
+    124479,
+    124492,
+    124508,
+    124528,
+    124542,
+    124559,
+    124575,
+    124591,
+    124607,
+    124624,
+    124645,
+    124659,
+    124676,
+    124700,
+    124710,
+    124725,
+    124741,
+    124757,
+    124775,
+    124791,
+    124808,
+    124825,
+    124841,
+    124858,
+    124875,
+    124892
+   ],
+   "tdown": 120815,
+   "at": [
+    970,
+    58
+   ],
+   "atExact": [
+    970,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 125388,
+   "te": 125388,
+   "shot": "hm1229-sk-noplane--t2-s16.png"
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 125708,
+   "state": null,
+   "quick": true,
+   "t": 126617,
+   "te": 126617
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "shot",
+    "name": "dimension-pressed"
+   },
+   "ok": true,
+   "ti": 126617,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1229-sk-noplane--t2-dimension-pressed.png",
+   "tmove": 128736,
+   "moves": 1,
+   "mt": [
+    128737,
+    128747
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 129267,
+   "te": 129267
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 129267,
+   "pointer": {
+    "at": [
+     1889,
+     932
+    ],
+    "hover": [],
+    "element": "button.btn.btn-secondary"
+   },
+   "tdown": 129276,
+   "tmove": 132768,
+   "moves": 1,
+   "mt": [
+    132768,
+    132783
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 133290,
+   "te": 133290,
+   "shot": "hm1229-sk-noplane--t2-s19.png"
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 133776,
+   "state": null,
+   "quick": true,
+   "t": 134736,
+   "te": 134736
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "shot",
+    "name": "dimension-escape"
+   },
+   "ok": true,
+   "ti": 134736,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1229-sk-noplane--t2-dimension-escape.png",
+   "tmove": 136845,
+   "moves": 1,
+   "mt": [
+    136845,
+    136859
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 137353,
+   "te": 137353
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "click",
+    "on": {
+     "tool": "Horizontal"
+    }
+   },
+   "ok": true,
+   "ti": 137353,
+   "tmove": 137398,
+   "moves": 3,
+   "mt": [
+    137398,
+    137421,
+    137432,
+    137549,
+    137635,
+    137728,
+    137750,
+    137790,
+    137826,
+    137858,
+    137871,
+    137884,
+    137906,
+    137935,
+    137979,
+    138011,
+    138041,
+    138060,
+    138073,
+    138086,
+    138104,
+    138121,
+    138135,
+    138147,
+    138174,
+    138200,
+    138214,
+    138230,
+    138241,
+    138259,
+    138284,
+    138298,
+    138308,
+    138326,
+    138347,
+    138360,
+    138375,
+    138397,
+    138420,
+    138433,
+    138446,
+    138464,
+    138477,
+    138503,
+    138514,
+    138533,
+    138551,
+    138568,
+    138581,
+    138603,
+    138613,
+    138634,
+    138653,
+    138667,
+    138685,
+    138698,
+    138719,
+    138743,
+    138764,
+    138788,
+    138810,
+    138822,
+    138837,
+    138857,
+    138872,
+    138886,
+    138901,
+    138911,
+    138927,
+    138946,
+    138961,
+    138975,
+    138997,
+    139010,
+    139028,
+    139043,
+    139060,
+    139076,
+    139094,
+    139109,
+    139127,
+    139145,
+    139159,
+    139178,
+    139193,
+    139214,
+    139230,
+    139243,
+    139262,
+    139275,
+    139295,
+    139314,
+    139327,
+    139342,
+    139359,
+    139377,
+    139403,
+    139423,
+    139455,
+    139470,
+    139482,
+    139503,
+    139524,
+    139542,
+    139563,
+    139575,
+    139593,
+    139612,
+    139633,
+    139676,
+    139685,
+    139712,
+    139768,
+    139793,
+    139802,
+    140064,
+    141986,
+    141993,
+    142005,
+    142034,
+    142054,
+    142074,
+    142082,
+    142104,
+    142114,
+    142123,
+    142141,
+    142158,
+    142174,
+    142191,
+    142207,
+    142223,
+    142251,
+    142267,
+    142277,
+    142290,
+    142308,
+    142324,
+    142343,
+    142358,
+    142378,
+    142405,
+    142420,
+    142430,
+    142442,
+    142460,
+    142476,
+    142490,
+    142506,
+    142533,
+    142553,
+    142574,
+    142587,
+    142603,
+    142617,
+    142632,
+    142645,
+    142662,
+    142678,
+    142690,
+    142709,
+    142737,
+    142762,
+    142784,
+    142812,
+    142847,
+    142872,
+    142902,
+    142926,
+    142945,
+    142959,
+    142974,
+    142998,
+    143014,
+    143031,
+    143041,
+    143058,
+    143075,
+    143091,
+    143110,
+    143130,
+    143142,
+    143158,
+    143175,
+    143196,
+    143216,
+    143229,
+    143245,
+    143261,
+    143279,
+    143292,
+    143308,
+    143327,
+    143342,
+    143357,
+    143376,
+    143394,
+    143409,
+    143433,
+    143447,
+    143458,
+    143479,
+    143491,
+    143508,
+    143524,
+    143541,
+    143557,
+    143576,
+    143592,
+    143611,
+    143624,
+    143642,
+    143658,
+    143675,
+    143702,
+    143716,
+    143728,
+    143743,
+    143758,
+    143775,
+    143792,
+    143808,
+    143825,
+    143841,
+    143858,
+    143875,
+    143893,
+    143908,
+    143925,
+    143943,
+    143957
+   ],
+   "tdown": 140064,
+   "at": [
+    1144,
+    58
+   ],
+   "atExact": [
+    1144,
+    58
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 144466,
+   "te": 144466,
+   "shot": "hm1229-sk-noplane--t2-s22.png"
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 145049,
+   "state": null,
+   "quick": true,
+   "t": 145959,
+   "te": 145959
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "shot",
+    "name": "horizontal-pressed"
+   },
+   "ok": true,
+   "ti": 145959,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1229-sk-noplane--t2-horizontal-pressed.png",
+   "tmove": 148131,
+   "moves": 1,
+   "mt": [
+    148131,
+    148144
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 148616,
+   "te": 148616
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 148616,
+   "pointer": {
+    "at": [
+     1889,
+     932
+    ],
+    "hover": [],
+    "element": "button.btn.btn-secondary"
+   },
+   "tdown": 148621,
+   "tmove": 151992,
+   "moves": 1,
+   "mt": [
+    151992,
+    152001
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 152481,
+   "te": 152481,
+   "shot": "hm1229-sk-noplane--t2-s25.png"
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 152842,
+   "state": null,
+   "quick": true,
+   "t": 153748,
+   "te": 153748
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "shot",
+    "name": "horizontal-escape"
+   },
+   "ok": true,
+   "ti": 153748,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1229-sk-noplane--t2-horizontal-escape.png",
+   "tmove": 155849,
+   "moves": 1,
+   "mt": [
+    155849,
+    155876
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 156384,
+   "te": 156384
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "key",
+    "key": "l"
+   },
+   "ok": true,
+   "ti": 156384,
+   "pointer": {
+    "at": [
+     1889,
+     932
+    ],
+    "hover": [],
+    "element": "button.btn.btn-secondary"
+   },
+   "tdown": 156389,
+   "tmove": 158252,
+   "moves": 1,
+   "mt": [
+    158252,
+    158261
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 158765,
+   "te": 158765,
+   "shot": "hm1229-sk-noplane--t2-s28.png"
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 159151,
+   "state": null,
+   "quick": true,
+   "t": 160063,
+   "te": 160063
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "shot",
+    "name": "l-pressed"
+   },
+   "ok": true,
+   "ti": 160063,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1229-sk-noplane--t2-l-pressed.png",
+   "tmove": 162087,
+   "moves": 1,
+   "mt": [
+    162087,
+    162106
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 162579,
+   "te": 162579
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 162579,
+   "pointer": {
+    "at": [
+     1889,
+     932
+    ],
+    "hover": [],
+    "element": "button.btn.btn-secondary"
+   },
+   "tdown": 162582,
+   "tmove": 165963,
+   "moves": 1,
+   "mt": [
+    165963,
+    165976
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 166456,
+   "te": 166456,
+   "shot": "hm1229-sk-noplane--t2-s31.png"
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 166728,
+   "state": null,
+   "quick": true,
+   "t": 167632,
+   "te": 167632
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "shot",
+    "name": "l-escape"
+   },
+   "ok": true,
+   "ti": 167632,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1229-sk-noplane--t2-l-escape.png",
+   "tmove": 169786,
+   "moves": 1,
+   "mt": [
+    169786,
+    169802
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "error",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [],
+       "active": true,
+       "state": "error"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "disabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "error",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [],
+        "active": true,
+        "state": "error"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "disabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "error",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected ns-list-item-error"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": "Select a sketch plane \u00d7 Close",
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": null,
+     "constraints": null,
+     "dimensions": null,
+     "error": "sketch model not reached"
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 170316,
+   "te": 170316
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "click",
+    "on": {
+     "plane": "Top"
+    }
+   },
+   "ok": true,
+   "ti": 170316,
+   "tmove": 170368,
+   "moves": 3,
+   "mt": [
+    170368,
+    170392,
+    170412,
+    170626,
+    170709,
+    170726,
+    170760,
+    170771,
+    170783,
+    170793,
+    170807,
+    170829,
+    170843,
+    170857,
+    170879,
+    170892,
+    170913,
+    170924,
+    170939,
+    170961,
+    170974,
+    170990,
+    171007,
+    171024,
+    171040,
+    171058,
+    171075,
+    171090,
+    171113,
+    171128,
+    171139,
+    171157,
+    171177,
+    171191,
+    171206,
+    171225,
+    171241,
+    171273,
+    171288,
+    171299,
+    171309,
+    171332,
+    171342,
+    171356,
+    171379,
+    171396,
+    171408,
+    171424,
+    171440,
+    171463,
+    171479,
+    171493,
+    171507,
+    171524,
+    171548,
+    171567,
+    171580,
+    171591,
+    171618,
+    171635,
+    171647,
+    171657,
+    171675,
+    171693,
+    171707,
+    171725,
+    171742,
+    171759,
+    171773,
+    171789,
+    171816,
+    171831,
+    171843,
+    171871,
+    171892,
+    171902,
+    171912,
+    171924,
+    171952,
+    171963,
+    171980,
+    171997,
+    172010,
+    172025,
+    172043,
+    172057,
+    172072,
+    172089,
+    172113,
+    172577,
+    172648,
+    172676,
+    172958
+   ],
+   "tdown": 172958,
+   "at": [
+    1082,
+    568
+   ],
+   "atExact": [
+    1082,
+    568
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": [],
+     "constraintRefs": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 175291,
+   "te": 175291,
+   "shot": "hm1229-sk-noplane--t2-s34.png"
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 175574,
+   "state": null,
+   "quick": true,
+   "t": 177380,
+   "te": 177380
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "shot",
+    "name": "top-picked"
+   },
+   "ok": true,
+   "ti": 177381,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1229-sk-noplane--t2-top-picked.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": [],
+     "constraintRefs": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 179589,
+   "te": 179589
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "hover",
+    "on": {
+     "sketch_point": [
+      20,
+      20
+     ]
+    },
+    "ms": 600
+   },
+   "ok": true,
+   "ti": 179589,
+   "tmove": 179643,
+   "moves": 1,
+   "mt": [
+    179643,
+    179693,
+    179839,
+    179896,
+    179927,
+    179975,
+    179997,
+    180017,
+    180039,
+    180065,
+    180104,
+    180137
+   ],
+   "hover": [
+    "JCC"
+   ],
+   "at": [
+    1182,
+    506
+   ],
+   "atExact": [
+    1182,
+    506
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": [],
+     "constraintRefs": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 183474,
+   "te": 183474,
+   "shot": "hm1229-sk-noplane--t2-s37.png"
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "shot",
+    "name": "end"
+   },
+   "ok": true,
+   "ti": 183778,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1229-sk-noplane--t2-end.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": {
+     "title": "Sketch 1",
+     "titleState": "ok",
+     "kind": "sketch",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Sketch plane",
+       "kind": "query",
+       "items": [
+        "Top plane"
+       ],
+       "active": false,
+       "state": "ok"
+      },
+      {
+       "label": "Disable imprinting",
+       "kind": "boolean",
+       "checked": false,
+       "state": "ok"
+      }
+     ],
+     "error": null,
+     "ok": "enabled"
+    },
+    "dialogs": [
+     {
+      "title": "Sketch 1",
+      "titleState": "ok",
+      "kind": "sketch",
+      "tabs": [],
+      "fields": [
+       {
+        "label": "Sketch plane",
+        "kind": "query",
+        "items": [
+         "Top plane"
+        ],
+        "active": false,
+        "state": "ok"
+       },
+       {
+        "label": "Disable imprinting",
+        "kind": "boolean",
+        "checked": false,
+        "state": "ok"
+       }
+      ],
+      "error": null,
+      "ok": "enabled"
+     }
+    ],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "Sketch 1",
+       "state": "ok",
+       "selected": true,
+       "editing": true,
+       "related": false,
+       "hidden": false,
+       "cls": "edited selected"
+      }
+     ],
+     "rollbackAfter": "Sketch 1"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": {
+     "tool": null,
+     "entities": [],
+     "constraints": [],
+     "dimensions": [],
+     "geometry": [],
+     "constraintRefs": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      98.537,
+      -170.671,
+      113.781
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 185968,
+   "te": 185968
+  }
+ ],
+ "t0_epoch_ms": 1798766150615,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

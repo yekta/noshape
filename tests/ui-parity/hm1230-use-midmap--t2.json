@@ -1,0 +1,171 @@
+{
+ "name": "hm1230-use-midmap--t2",
+ "about": "Block, open sketch on Top, Show constraints off, Use on: what is lit at every pixel within 12 of the middle of the front-top edge (20, 0, 10), left to right and back, and of (40, 15, 10); then from the top (n), and zoomed in (for psui's 12-30 02:50)",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "interaction",
+ "start": "block",
+ "steps": [
+  {
+   "do": "hover",
+   "on": {
+    "world": [
+     60,
+     60,
+     0
+    ]
+   },
+   "ms": 500,
+   "jump": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 800,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Use"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/js/usemap-front.js",
+   "label": "iso-front"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/js/usemap-frontrev.js",
+   "label": "iso-front-back"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/js/usemap-right.js",
+   "label": "iso-right"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "iso"
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "top"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/js/usemap-front.js",
+   "label": "top-front"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/js/usemap-right.js",
+   "label": "top-right"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "world": [
+     20,
+     0,
+     10
+    ]
+   },
+   "dy": -120,
+   "times": 2,
+   "after_ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "zoomed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/js/usemap-front.js",
+   "label": "zoomed-front"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  }
+ ]
+}

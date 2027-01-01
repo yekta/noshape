@@ -1,0 +1,349 @@
+{
+ "name": "hm1229-drw-toolhelp--t2",
+ "about": "A drawing's Datum: the help card shown by resting on the button, then the click; then the click at once after arriving; the same with Callout (qa, DRW-TOOL-HELP-AFTER-CLICK)",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "drawing",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Datum"
+   },
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "datum-rested"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/helpcard.js",
+   "label": "datum rested"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Datum"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "datum-half-second"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/helpcard.js",
+   "label": "datum 0.5 s"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "datum-three-seconds"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/helpcard.js",
+   "label": "datum 3 s"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      0
+     ]
+    }
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "datum-away"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/helpcard.js",
+   "label": "datum away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Datum"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "datum-atonce-half-second"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/helpcard.js",
+   "label": "datum at once 0.5 s"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "datum-atonce-three-seconds"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/helpcard.js",
+   "label": "datum at once 3 s"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      0
+     ]
+    }
+   },
+   "ms": 1500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "tool": "Callout"
+   },
+   "ms": 3000
+  },
+  {
+   "do": "shot",
+   "name": "callout-rested"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/helpcard.js",
+   "label": "callout rested"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Callout"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "callout-half-second"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/helpcard.js",
+   "label": "callout 0.5 s"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "callout-three-seconds"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/helpcard.js",
+   "label": "callout 3 s"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      0
+     ]
+    }
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "callout-away"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/helpcard.js",
+   "label": "callout away"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Callout"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "callout-atonce-half-second"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/helpcard.js",
+   "label": "callout at once 0.5 s"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "callout-atonce-three-seconds"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/helpcard.js",
+   "label": "callout at once 3 s"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "view_edge": {
+     "view": "Front",
+     "at": [
+      20,
+      0,
+      0
+     ]
+    }
+   },
+   "ms": 1500
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

@@ -1,0 +1,253 @@
+{
+ "name": "hm1228-tolpicker-novs--t2",
+ "about": "Model definitions \u203a Select default tolerances\u2026: the picker's search, its rows, the click, Down + Enter, Escape; tabs Current document (a document without a Variable Studio) and Other documents; does it remember its tab. Synthetic.",
+ "source": "live2 (look 12-28 13:54, DEFAULT-TOLERANCES-SEARCH-DEAD)",
+ "area": "part-studio",
+ "start": "mass-blocks",
+ "steps": [
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Extrude 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/tol/tolopt.js",
+   "label": "tolopt",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "tolopt"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "quick": true,
+   "on": {
+    "button": "Inspection table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "panel"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/tol/open.js",
+   "label": "open",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/tol/search.js",
+   "label": "focus",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "iso",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/tol/read.js",
+   "label": "iso",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Enter",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/tol/read.js",
+   "label": "iso-enter",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "iso-enter"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/tol/tabcur.js",
+   "label": "tabcur",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/tol/read.js",
+   "label": "cur",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "cur"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/tol/html.js",
+   "label": "html-cur",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/tol/taboth.js",
+   "label": "taboth",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/tol/read.js",
+   "label": "oth",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "oth"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/tol/html.js",
+   "label": "html-oth",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/tol/close.js",
+   "label": "close",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/tol/read.js",
+   "label": "oth-closed",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "oth-closed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/tol/open.js",
+   "label": "open",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/tol/read.js",
+   "label": "reopened-oth",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "reopened-oth"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/tol/close.js",
+   "label": "close-end",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/tol/fieldx.js",
+   "label": "field-x-end",
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/tol/read.js",
+   "label": "end",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "quick": true,
+   "on": {
+    "button": "Inspection table"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}
