@@ -983,6 +983,7 @@ fn open_with(doc: Entity<DocModel>, target: InsertTarget, state: DialogState, wi
                         ),
                     ),
             )
+            .map(noshape_ui::form_outline)
     });
 }
 

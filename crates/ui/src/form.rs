@@ -48,6 +48,16 @@ pub fn form_edge<E: Styled>(frame: E) -> E {
     if floating() { frame.rounded(px(t.form.radius)).border_color(gpui_kit::transparent_black()) } else { frame }
 }
 
+/// A modal's outline on a floating dialog that can stand over a page of its own colour, where dark themes' shadows
+/// don't show. Added last, so it lies over the dialog's rows; Classic has none.
+pub fn form_outline<E: ParentElement>(dialog: E) -> E {
+    if !floating() {
+        return dialog;
+    }
+    let t = t();
+    dialog.child(div().debug_selector(|| "form-outline".into()).absolute().inset_0().rounded(px(t.form.radius)).border(px(t.size.border)).border_color(paint(t.modal.line)))
+}
+
 /// What a floating dialog is filled with.
 pub fn form_fill() -> Hsla {
     paint(t().form.fill)

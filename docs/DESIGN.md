@@ -184,6 +184,8 @@ With no room for all of it under or over the button it stands beside it, 4 px aw
 the toolbar (`form.left`, `form.top`; `form_place_in_window` for one that hangs in the window). Whatever stands over the view ends with the lists,
 the window's margin above the strip of tabs (`page_end`), and scrolls inside when it is too tall. A panel that opens over a bar or a strip of buttons covers all of it or stands clear
 of it, never half (`cover`, `unless_covered`, `measure_hung`, `measure_low`). Behind a modal dialog the window is dimmed by `opacity.backdrop`.
+A dialog that can stand over a page of its own colour (a Variable Studio's) has a modal's outline (`form_outline`): in dark its
+shadow alone doesn't show there.
 
 **Items come in five sizes** (user, 12-25). The same steps set the height, rounding, side room, text and icon size together, in the theme's
 `[size]`. A component picks a step; it never has a height of its own, and there is no height between two steps.
