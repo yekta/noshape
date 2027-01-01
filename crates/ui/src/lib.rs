@@ -715,6 +715,21 @@ pub fn under<E: Styled>(popup: E, own: f32) -> E {
     if floating() { popup.top_full().mt(menu_gap(0.)) } else { popup.top(px(own)) }
 }
 
+/// `field` and its open `list` as wide under it, over what follows. A press elsewhere calls `close`; one on the field
+/// leaves that to the field's own click.
+pub fn with_list_under(field: impl IntoElement, list: Option<gpui_kit::AnyElement>, close: impl Fn(&mut gpui_kit::Window, &mut gpui_kit::App) + 'static) -> Div {
+    let at: std::rc::Rc<std::cell::Cell<gpui_kit::Bounds<Pixels>>> = Default::default();
+    let probe = at.clone();
+    let field = div().relative().child(field).child(gpui_kit::canvas(move |bounds, _, _| probe.set(bounds), |_, _, _, _| {}).absolute().top_0().left_0().size_full());
+    let Some(list) = list else { return field };
+    let list = under(div().absolute().left_0().right_0().occlude(), 0.).child(list).on_mouse_down_out(move |press, window, cx| {
+        if !at.get().contains(&press.position) {
+            close(window, cx);
+        }
+    });
+    field.child(gpui_kit::deferred(list).with_priority(1))
+}
+
 /// The same over the box; Classic puts it `own` px over its bottom.
 pub fn over<E: Styled>(popup: E, own: f32) -> E {
     if floating() { popup.bottom_full().mb(menu_gap(0.)) } else { popup.bottom(px(own)) }

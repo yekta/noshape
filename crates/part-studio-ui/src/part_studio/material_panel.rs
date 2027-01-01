@@ -174,6 +174,15 @@ enum Source {
 }
 
 impl PartStudioView {
+    fn pick_library(&mut self, library: usize, cx: &mut Context<Self>) {
+        if let Some(m) = &mut self.ui.material_panel {
+            m.library = library;
+            m.picked = None;
+            m.lib_open = false;
+        }
+        cx.notify();
+    }
+
     /// The libraries of the select, in order, with their names.
     fn material_sources(&self, cx: &App) -> Vec<(Source, String)> {
         // Removed in Preferences › Material libraries: not listed.
@@ -501,27 +510,6 @@ impl PartStudioView {
             }
         } else {
             // Library select and "+" (Add material library…).
-            let lib_items = libraries.iter().enumerate().map(|(i, n)| {
-                div()
-                    .id(SharedString::from(format!("matlib-{i}")))
-                    .px(noshape_ui::field_side(6.))
-                    .py(noshape_ui::spaced(2.))
-                    .text_size(noshape_ui::text_step(13.33))
-                    .cursor_pointer()
-                    .map(noshape_ui::list_item)
-                    .map(|d| noshape_ui::page_option(d, false, noshape_ui::role::part_studio_criterion(), noshape_ui::role::text_on_accent()))
-                    .child(n.clone())
-                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        if let Some(m) = &mut this.ui.material_panel {
-                            m.library = i;
-                            m.picked = None;
-                            m.lib_open = false;
-                        }
-                        cx.notify();
-                    }))
-                    .into_any_element()
-            });
-            let lib_items: Vec<AnyElement> = lib_items.collect();
             body = body.child(
                 h_flex()
                     .pl(px(noshape_ui::padded_side(3., 5.)))
@@ -530,27 +518,34 @@ impl PartStudioView {
                     .joined()
                     .gap(px(noshape_ui::row_gap(1.)))
                     .child(
-                        crate::ui_script::mark(div().id("matlib-select"), || "dropdown:Library".into())
-                            .flex_1()
-                            .h(noshape_ui::md(32.))
-                            .px(px(noshape_ui::padded_side(5., noshape_ui::t().space.md - noshape_ui::t().size.border)))
-                            .flex()
-                            .items_center()
-                            .border_1()
-                            .border_color(noshape_ui::role::border_subtle())
-                            .map(noshape_ui::input_box)
-                            .map(|d| noshape_ui::answering(d, lib_open))
-                            .text_size(noshape_ui::text_step(13.33))
-                            .child(div().flex_1().truncate().child(libraries.get(library).cloned().unwrap_or_default()))
-                            // Live (assign-material-01): a native select's 8 x 6 #777 arrow.
-                            .child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark()))
-                            .cursor_pointer()
-                            .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                                if let Some(m) = &mut this.ui.material_panel {
-                                    m.lib_open = !m.lib_open;
-                                }
-                                cx.notify();
-                            })),
+                        if noshape_ui::floating() {
+                            let view = cx.entity();
+                            let field = crate::os_ui::select_field_user_from("matlib-select", libraries.clone(), usize::from(crate::material_libraries::onshape_listed()), library, move |i, _, cx| view.update(cx, |this, cx| this.pick_library(i, cx)));
+                            crate::ui_script::mark(div().flex_1().min_w_0(), || "dropdown:Library".into()).child(field).into_any_element()
+                        } else {
+                            crate::ui_script::mark(div().id("matlib-select"), || "dropdown:Library".into())
+                                .flex_1()
+                                .h(noshape_ui::md(32.))
+                                .px(px(noshape_ui::padded_side(5., noshape_ui::t().space.md - noshape_ui::t().size.border)))
+                                .flex()
+                                .items_center()
+                                .border_1()
+                                .border_color(noshape_ui::role::border_subtle())
+                                .map(noshape_ui::input_box)
+                                .map(|d| noshape_ui::answering(d, lib_open))
+                                .text_size(noshape_ui::text_step(13.33))
+                                .child(div().flex_1().truncate().child(libraries.get(library).cloned().unwrap_or_default()))
+                                // Live (assign-material-01): a native select's 8 x 6 #777 arrow.
+                                .child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_mark()))
+                                .cursor_pointer()
+                                .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                    if let Some(m) = &mut this.ui.material_panel {
+                                        m.lib_open = !m.lib_open;
+                                    }
+                                    cx.notify();
+                                }))
+                                .into_any_element()
+                        },
                     )
                     .child(
                         div()
@@ -572,7 +567,18 @@ impl PartStudioView {
                     ),
             );
             if lib_open {
-                body = body.child(v_flex().mx(px(noshape_ui::padded_side(3., 5.))).border_1().border_color(noshape_ui::role::border_tick_off()).bg(noshape_ui::role::surface_panel()).map(noshape_ui::page_menu).children(lib_items));
+                let lib_items = libraries.iter().enumerate().map(|(i, n)| {
+                    div()
+                        .id(SharedString::from(format!("matlib-{i}")))
+                        .px(noshape_ui::field_side(6.))
+                        .py(noshape_ui::spaced(2.))
+                        .text_size(noshape_ui::text_step(13.33))
+                        .cursor_pointer()
+                        .map(|d| noshape_ui::page_option(d, false, noshape_ui::role::part_studio_criterion(), noshape_ui::role::text_on_accent()))
+                        .child(n.clone())
+                        .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.pick_library(i, cx)))
+                });
+                body = body.child(v_flex().mx(px(noshape_ui::padded_side(3., 5.))).border_1().border_color(noshape_ui::role::border_tick_off()).bg(noshape_ui::role::surface_panel()).children(lib_items));
             }
             // The picker: "- None -" or the material, a caret. Open, it becomes
             // the search field (live assign-material-03: 34 px, blue border).
