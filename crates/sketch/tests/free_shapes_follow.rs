@@ -235,6 +235,28 @@ fn back_at_the_drawn_values_is_the_drawn_shape() {
     }
 }
 
+/// live2 openold-0101 "narrow": with the body narrower than its ring the slanted line runs on through no length at all.
+#[test]
+fn a_bottles_slanted_line_runs_on_past_its_end() {
+    let mut c = bottle();
+    c.values.truncate(1);
+    c.values[0].1 = -1.0;
+    let at = |sk: &Sketch, x: f64, y: f64| sk.entities().filter(|e| sk.point(e.id).is_some_and(|p| p.distance(v(x, y)) < 1e-4 * MM)).count();
+    assert_eq!(at(&c.sk, -26.395613, 128.961207), 1);
+    for (t, upper, centre) in [
+        (5.0, (-21.395614, 131.305078), (-18.0, 124.061474)),
+        (7.0, (-19.395614, 132.242626), (-16.0, 124.999022)),
+        (8.0, (-18.395614, 132.711401), (-15.0, 125.467796)),
+        (10.0, (-16.395614, 133.648949), (-13.0, 126.405344)),
+    ] {
+        let (sk, r) = c.at(&c.sk, t);
+        assert!(r.is_solved(), "at {t}: {r:?}");
+        for (x, y) in [upper, centre, (-23.942554, 130.111139)] {
+            assert_eq!(at(&sk, x, y), 1, "at {t}: no point where live has ({x}, {y})");
+        }
+    }
+}
+
 /// live2 openold-0101 bottle-madeup: the slanted line keeps its direction and the neck its place, the shoulder arc follows.
 #[test]
 fn a_bottles_shoulder_follows_its_neck() {

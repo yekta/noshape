@@ -3,6 +3,7 @@
 
 mod bench;
 mod constraints_more;
+mod corners;
 mod dwg;
 mod free_arc;
 mod free_shapes_follow;
