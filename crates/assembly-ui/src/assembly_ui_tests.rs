@@ -5622,7 +5622,8 @@ fn what_is_hidden_beside_insert_a_relation_or_a_group_belongs_to_it(cx: &mut Tes
 
 /// The Insert dialog's ✓ does nothing while only something is hidden beside it. After an insertion the part put in is
 /// selected too, so a row's menu is that of several instances and Hide hides both; the first Undo shows them again, the
-/// second takes the part back, and Redo goes the same way (live hm0101-asm-hidebeside2 s50-s88).
+/// second takes the part back, and Redo goes the same way (live hm0101-asm-hidebeside2 s50-s88). After ✓ one Undo takes
+/// back both (live hm0101-asm-hidebeside3 s42-s47).
 #[gpui::test]
 fn a_hide_after_an_insertion_is_undone_before_it(cx: &mut TestAppContext) {
     let (window, view) = pattern_assembly(cx, "hide-after-insert");
@@ -5647,12 +5648,22 @@ fn a_hide_after_an_insertion_is_undone_before_it(cx: &mut TestAppContext) {
             (a.instances.iter().filter(|i| i.hidden).count(), a.instances.len(), v.history_state(cx))
         })
     };
+    // What the dialog lets through reaches the document, as in the app's window.
+    cx.update(|cx| {
+        let doc = view.read(cx).doc.clone();
+        let (undone, redone) = (doc.clone(), doc);
+        cx.on_action(move |_: &crate::actions::Undo, cx| { undone.update(cx, |d, cx| d.undo(cx)); });
+        cx.on_action(move |_: &crate::actions::Redo, cx| { redone.update(cx, |d, cx| d.redo(cx)); });
+    });
     let step = |cx: &mut TestAppContext, redo: bool| {
-        on(cx, &mut |v, _, cx| {
-            if !v.undo_insert_hide(redo, cx) {
-                v.doc.clone().update(cx, |d, cx| if redo { d.redo(cx) } else { d.undo(cx) });
-            }
+        draw(cx, window);
+        cx.update_window(window, |_, w, cx| {
+            let focus = view.read(cx).focus.clone();
+            w.focus(&focus, cx);
+            w.dispatch_action(if redo { Box::new(crate::actions::Redo) } else { Box::new(crate::actions::Undo) }, cx);
         })
+        .unwrap();
+        cx.run_until_parked();
     };
     let (_, parts, _) = now(cx);
     let steps = cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
@@ -5666,13 +5677,16 @@ fn a_hide_after_an_insertion_is_undone_before_it(cx: &mut TestAppContext) {
     assert_eq!(now(cx), (0, parts, (false, true)), "one Undo shows it again");
     on(cx, &mut |v, w, cx| v.cancel_insert(w, cx));
 
-    on(cx, &mut |v, w, cx| {
-        v.toggle_insert(w, cx);
-        let studio = v.doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Part Studio 1").unwrap().id;
-        let id = v.insert_part(studio, None, cx).unwrap();
-        v.drop_placing(cx);
-        v.selected = vec![id];
-    });
+    let put_in = |cx: &mut TestAppContext| {
+        on(cx, &mut |v, w, cx| {
+            v.toggle_insert(w, cx);
+            let studio = v.doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Part Studio 1").unwrap().id;
+            let id = v.insert_part(studio, None, cx).unwrap();
+            v.drop_placing(cx);
+            v.selected = vec![id];
+        })
+    };
+    put_in(cx);
     let put = now(cx).1;
     assert!(put > parts);
     let rows = cx.update(|cx| {
@@ -5697,7 +5711,16 @@ fn a_hide_after_an_insertion_is_undone_before_it(cx: &mut TestAppContext) {
     assert_eq!(now(cx), (0, parts, (false, true)), "the second Undo takes the part back");
     on(cx, &mut |v, w, cx| v.cancel_insert(w, cx));
     assert_eq!((now(cx).0, now(cx).1), (0, parts));
-    assert_eq!(cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len()), steps, "✗ leaves nothing");
+    let undo_len = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    assert_eq!(undo_len(cx), steps, "✗ leaves nothing");
+
+    put_in(cx);
+    choose(cx, "Hide");
+    on(cx, &mut |v, w, cx| v.accept_insert(w, cx));
+    assert!(cx.update(|cx| !view.read(cx).insert_open), "✓ closes it");
+    assert_eq!((now(cx).0, now(cx).1, undo_len(cx)), (2, put, steps + 1), "✓: the part and the hide are one step");
+    step(cx, false);
+    assert_eq!((now(cx).0, now(cx).1, undo_len(cx)), (0, parts, steps), "one Undo takes back both");
 }
 
 /// Live asm-group-hide-instances s14: an instance held only by a Group offers Show mates and Hide mates, as one held
