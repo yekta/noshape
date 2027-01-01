@@ -226,9 +226,8 @@ impl DrawingEditor {
         if self.shortcut_toolbar.is_some() || self.view_only(cx) {
             return;
         }
-        let s = self.page_px();
         let p = self.screen_of(self.cursor);
-        self.shortcut_toolbar = Some([(p[0] + 10.0).clamp(0.0, (s[0] - 179.0).max(0.0)), (p[1] + 10.0).clamp(0.0, (s[1] - 96.0).max(0.0))]);
+        self.shortcut_toolbar = Some([p[0] + 10.0, p[1] + 10.0]);
         cx.notify();
     }
 
@@ -262,6 +261,11 @@ impl DrawingEditor {
                     .into_any_element()
             })
             .collect();
+        // An emptied toolbar's words take a row of five at most.
+        let count = tools.len().max(5);
+        let size = noshape_ui::quick_size(count, (179., count.div_ceil(5) as f32 * 34. - 6.));
+        let view = self.page_px();
+        let (left, top) = noshape_ui::quick_place((at[0] as f32, at[1] as f32), size, (view[0] as f32, view[1] as f32));
         // Live drawing-shortcut-toolbar: an emptied toolbar says so.
         let inside = if tools.is_empty() {
             let words = div().p(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_quiet()).child("No tools added");
@@ -272,10 +276,11 @@ impl DrawingEditor {
         Some(
             div()
                 .id("dr-shortcut-toolbar")
+                .debug_selector(|| "dr-shortcut-toolbar".into())
                 .occlude()
                 .absolute()
-                .left(px(at[0] as f32))
-                .top(px(at[1] as f32))
+                .left(px(left))
+                .top(px(top))
                 .bg(noshape_ui::role::surface_panel())
                 .border_1()
                 .border_color(noshape_ui::role::border_field())

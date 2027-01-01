@@ -6499,3 +6499,23 @@ fn a_sheets_rename_box_keeps_the_pointer(cx: &mut TestAppContext) {
     draw(cx, window);
     noshape_ui_test_support::assert_keeps_the_pointer(&mut gpui_kit::VisualTestContext::from_window(window, cx), "dr-row-rename");
 }
+
+/// S pressed in the lower right corner of the sheet: all its tools are on the screen.
+#[gpui::test]
+fn the_s_toolbar_stays_whole_in_the_corner(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_s_toolbar_stays_whole_in_the_corner", crate::theme::set_dark) {
+        return;
+    }
+    let (window, editor) = drawing(cx, "s-toolbar-corner");
+    draw(cx, window);
+    let view = cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            let [width, height] = e.page_px();
+            e.cursor = e.to_sheet([width - 20., height - 20.]);
+            e.toggle_shortcut_toolbar(cx);
+            Bounds { origin: e.bounds.origin, size: gpui_kit::size(gpui_kit::px(width as f32), gpui_kit::px(height as f32)) }
+        })
+    });
+    draw(cx, window);
+    noshape_ui_test_support::assert_stands_inside(&mut gpui_kit::VisualTestContext::from_window(window, cx), "dr-shortcut-toolbar", view);
+}
