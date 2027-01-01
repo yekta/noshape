@@ -2817,7 +2817,7 @@ impl DrawingEditor {
         let me = cx.entity();
         // The slices render on their own: light too (qa DARK-DRAWING-TOOLBAR).
         let toolbar = Slice::new(&me, |this, window, cx| light_editor(|| this.render_toolbar(window, cx)), cx);
-        let panel = Slice::new(&me, |this, _, cx| light_editor(|| div().size_full().relative().children(this.render_panel(cx)).into_any_element()), cx);
+        let panel = Slice::new(&me, |this, window, cx| light_editor(|| div().size_full().relative().children(this.render_panel(window, cx)).into_any_element()), cx);
         // Undo state comes from the document.
         for s in [&toolbar, &panel] {
             Slice::observing(s, &self.doc, cx);
@@ -3117,7 +3117,7 @@ impl DrawingEditor {
             .children(self.render_insert_view_panel(cx))
             .children(self.render_insert_chooser(cx))
             .children(self.render_ref_manager(cx))
-            .children(self.render_color_dialog(cx))
+            .children(self.render_color_dialog(window, cx))
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
             .on_mouse_down(MouseButton::Right, cx.listener(Self::on_mouse_down))
             .on_mouse_down(MouseButton::Middle, cx.listener(Self::on_mouse_down))
