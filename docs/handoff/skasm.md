@@ -1,19 +1,20 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 01-01 09:14
+## State 01-01 11:05
 
-**On main:** the fold P1 (b4f47ced59; qa 30 of 30 groups, twice, none folded) and the offset stack (86005ab27f, 11 commits); their tickets are ticked.
-**Landed for 0.4.127:** ASM-TANGENT-HALF-ROUND, standing pins: 6db1f1e5, not played in the app; qa plays the tangent recordings in its next build. Half round pins and the end faces of Revolve and Sweep stay open.
-SKETCH-SLOT-END-TIED-TO-OWN-CORNER is on main (bbbf640953) and ticked (qa: 0 of 70 drags).
+**In the land queue:** P1 DOC-MOVE-TABS-BREAK-REFERENCES (part 1), 093f40c584 from worktree skasm-tabmove.
 
 **In checks:**
-4. P1 DOC-MOVE-TABS-BREAK-REFERENCES: worktree skasm-tabmove, not committed. Its run found one fault (in a copy of the same document a pinned drawing view looked for the tab's new id in the old version; cured in both trees), run again at the start of spm.txt (ymini, up to TABM2DONE). DOC-MOVE-TAB-ALONE-LOSES-REFERENCES: worktree skasm-tabref on top of it (what stays, what moves alone, the target document's version, paste with its op tab_paste); its first compile failed, the errors come in spm.txt ("==== tab moved alone", TABRC), checked once more at that ticket's end (TABAGAIN). Lands after the first.
-5. qa's slot tickets and two more: worktree skasm-slotpick, not committed; spm.txt (ymini): tests, 117 takes, each test without its fix. One commit per fix; lands after 2.
-6. The tile stack: worktree skasm-pair, 372551028d and the test fixes, all commits together; it replaces 968e6fb290 on main. pairs.txt (ymini2), then drops2.txt: the ARM ticket's drops on a Mac (misses there make it P1). 17 takes better than main, one worse: hm1223-feel-flange t1 s224 (live's own t2 and t3 go the other way and match now). Conflicts with main in part_studio/sketch.rs.
-7. P3 SKETCH-SLOT-SAVED-PLATE-LOST-6-TO-20: worktree skasm-plate, on top of 2; plate2.txt (ymini2). Once hm1229-sk-refusals is on main, the 11-08 take sketch-constraint-refusals goes.
-8. The take player: agent/skasm-rest 75c581653d. 38 of 49 takes compared, 11 better, none worse; the other 11 in more4.txt (vibe2). With its landing: tick SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK and SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX (not ASM-INSERT-TWO-CLICKS-ONE-INSTANCE), tell the lead that New is free, qa that runs from before and after don't compare in Dark and Light, psui that it is in. qa's cut list button lands on top of it.
-9. SKETCH-ARC-PROFILE-DRAG-LATER-STEPS s185: agent/skasm-rimarc 7a64e00216 on today's main, all sketch tests pass, its test fails without the rule; unit skasm-rimr plays 114 takes after the slot run (rimr.txt, compare with stackf + stackr).
-10. SPEED-ASM-OPEN after these, see below.
+1. P1 DOC-MOVE-TAB-ALONE-LOSES-REFERENCES (part 2): worktree skasm-tabref, three commits on part 1 (an external part's own sources; tabs moved alone and pasted; a studio's imports beside it). Check: unit skasm-tabr3, tabr3.txt (ymini). Due on main by 02:00 UTC 01-02, both parts go into the 04:57 release. Before it's reported done: the user's case on a main with both parts, `python3 -I /root/tmp/skasm/usercase/run.py <cli> both|studio|features` (private, this machine only), everything Ok on both sides after reopening. Then P2 DOC-MOVED-EARLIER-RELINK (not started, plan in the ticket).
+2. ASM-TANGENT-HALF-ROUND, pins tilted 150°: worktree skasm-tangent, agent/skasm-tangent-tilt on today's main; tests with 30, -30, 150, -150, 180° pass and fail without the cure; tg2.txt (ymini, after tabr3: clippy, assembly, the CLI's mate tests), then land. Two starts asked of live2 (REQUESTS.md 11:03).
+3. qa's slot tickets and two more: worktree skasm-slotpick, not committed. 117 takes: none worse, 4 better. Left: TOUCH's value in tools.rs (touch.txt), three scene tests corrected but not run, the player's pixel test. One commit per fix. SKETCH-SLOT-ARCS-NARROWED-MOVES-PATH stays open (within 0.8 mm of live).
+4. P3 SKETCH-SLOT-SAVED-PLATE-LOST-6-TO-20 and SKETCH-UNSOLVABLE-LINE-STRETCHED: worktree skasm-plate, plate2.txt (ymini2). Once hm1229-sk-refusals is on main, the 11-08 take sketch-constraint-refusals goes.
+5. The tile stack: worktree skasm-pair, 0d986459a3, five commits together; pairland.txt (ymini2, after plate2). It replaces 968e6fb290. 17 takes better than main, one worse: hm1223-feel-flange t1 s224 (live's own t2 and t3 go the other way and match now).
+6. The take player: agent/skasm-rest 75c581653d. 38 of 49 takes compared, 11 better, none worse; the other 11 in more4.txt (vibe2). With its landing: tick SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK and SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX (not ASM-INSERT-TWO-CLICKS-ONE-INSTANCE), tell the lead that New is free, qa that runs from before and after don't compare in Dark and Light, and the new sha (agent/qa-cutlist stacks on it), psui that it is in.
+7. SKETCH-ARC-PROFILE-DRAG-LATER-STEPS s185: agent/skasm-rimarc 7a64e00216, rimr.txt (ymini, after 2), 114 takes against stackf and stackr.
+8. SPEED-ASM-OPEN after these, see below.
+
+Each lands at once when green, no bundling.
 
 On main: the offset value's delete (e631b893b1), slotpx (9af7427027, 58a3a00284), skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f), 1f3a983553 (tools only), textbox (18f35d7c34), SKETCH-LINE-ON-FROM-ARC-LEVEL. Left of the line tickets: SKETCH-LINE-FROM-TANGENT-ARC-END (P3, no rule found).
 
