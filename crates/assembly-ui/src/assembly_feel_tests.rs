@@ -2674,7 +2674,8 @@ fn an_open_row_menu_keeps_what_its_row_lights(cx: &mut TestAppContext) {
 }
 
 /// Escape in an instance row's menu closes the dialog open beside it too: a mate opened again stays as it was, a new one
-/// isn't made, Insert leaves nothing (live hm0101-asm-mateesc). With no dialog open only the menu closes.
+/// isn't made, Insert leaves nothing (live hm0101-asm-mateesc), a pattern leaves nothing selected (hm0101-asm-patmenu).
+/// With no dialog open only the menu closes.
 #[gpui::test]
 fn escape_in_a_rows_menu_closes_the_dialog_beside_it(cx: &mut TestAppContext) {
     let path = document(cx, "menu-escape-dialog", |ctx| {
@@ -2687,13 +2688,24 @@ fn escape_in_a_rows_menu_closes_the_dialog_beside_it(cx: &mut TestAppContext) {
     let (window, view) = open_from_top(cx, &path, 2);
     let saved = |cx: &mut TestAppContext| cx.update(|cx| serde_json::to_value(view.read(cx).assembly(cx).unwrap()).unwrap());
     let before = saved(cx);
-    let dialogs = |cx: &mut TestAppContext| cx.update(|cx| (view.read(cx).mate.is_some(), view.read(cx).insert_open));
+    let dialogs = |cx: &mut TestAppContext| cx.update(|cx| {
+        let v = view.read(cx);
+        (v.mate.is_some(), v.insert_open, v.pattern.is_some() || v.mc.is_some() || v.relation.is_some() || v.ui.group.is_some())
+    });
+    use crate::assembly_view::PatternDialogKind;
     type Open = fn(&mut AssemblyView, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>);
-    let cases: [(&str, Open, (bool, bool)); 4] = [
-        ("no dialog", |_, _, _| {}, (false, false)),
-        ("a mate opened again", |v, w, cx| v.edit_mate(v.assembly(cx).unwrap().mates[0].id, w, cx), (true, false)),
-        ("a new mate", |v, w, cx| v.start_mate(noshape_model::assembly::MateType::Fastened, w, cx), (true, false)),
-        ("Insert", |v, w, cx| v.toggle_insert(w, cx), (false, true)),
+    let cases: [(&str, Open, (bool, bool, bool)); 11] = [
+        ("no dialog", |_, _, _| {}, (false, false, false)),
+        ("a mate opened again", |v, w, cx| v.edit_mate(v.assembly(cx).unwrap().mates[0].id, w, cx), (true, false, false)),
+        ("a new mate", |v, w, cx| v.start_mate(noshape_model::assembly::MateType::Fastened, w, cx), (true, false, false)),
+        ("Insert", |v, w, cx| v.toggle_insert(w, cx), (false, true, false)),
+        ("Linear pattern", |v, w, cx| v.open_pattern(PatternDialogKind::Linear, w, cx), (false, false, true)),
+        ("Circular pattern", |v, w, cx| v.open_pattern(PatternDialogKind::Circular, w, cx), (false, false, true)),
+        ("Mirror", |v, w, cx| v.open_pattern(PatternDialogKind::Mirror, w, cx), (false, false, true)),
+        ("Replicate", |v, w, cx| v.open_pattern(PatternDialogKind::Replicate, w, cx), (false, false, true)),
+        ("Mate connector", |v, w, cx| v.open_mc(None, w, cx), (false, false, true)),
+        ("Group", |v, _, cx| v.open_group(None, vec![], vec![], cx), (false, false, true)),
+        ("Gear", |v, w, cx| v.open_relation(noshape_model::assembly::RelationType::Gear, None, w, cx), (false, false, true)),
     ];
     for (name, open, shown) in cases {
         cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| open(v, w, cx))).unwrap();
@@ -2714,8 +2726,11 @@ fn escape_in_a_rows_menu_closes_the_dialog_beside_it(cx: &mut TestAppContext) {
         gpui_kit::VisualTestContext::from_window(window, cx).simulate_keystrokes("escape");
         settle(cx, window, &view);
         assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "{name}: the menu closed");
-        assert_eq!(dialogs(cx), (false, false), "{name}: the dialog after one Escape");
+        assert_eq!(dialogs(cx), (false, false, false), "{name}: the dialog after one Escape");
         assert_eq!(saved(cx), before, "{name}: the assembly");
+        if ["Linear pattern", "Circular pattern", "Mirror", "Replicate"].contains(&name) {
+            assert!(cx.update(|cx| view.read(cx).selected.is_empty()), "{name}: nothing stays selected");
+        }
     }
 }
 

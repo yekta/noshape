@@ -5237,7 +5237,7 @@ fn instances_with_a_mate_selected_have_lives_reduced_menu(cx: &mut TestAppContex
 
 /// An instance row's menu is shorter beside an open dialog: what would change the assembly's structure is gone beside a
 /// new mate, Insert and the other dialogs, and more beside a mate opened again (live hm0101-asm-mateemenu t1,
-/// -hidebeside2 t1). Closed, it is whole again.
+/// -hidebeside2 t1, -patmenu t1). Closed, it is whole again.
 #[gpui::test]
 fn an_instances_menu_is_shorter_beside_a_dialog(cx: &mut TestAppContext) {
     let (window, view) = pattern_assembly(cx, "menu-beside-dialog");
@@ -5271,11 +5271,14 @@ fn an_instances_menu_is_shorter_beside_a_dialog(cx: &mut TestAppContext) {
     ];
     type Act = fn(&mut AssemblyView, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>);
     let beside_pattern: Vec<&str> = beside_new.iter().copied().filter(|l| *l != "Add mate connector to instance origin…").collect();
-    let cases: [(&str, Act, Act, &[&str]); 7] = [
+    let cases: [(&str, Act, Act, &[&str]); 10] = [
         ("Gear", |v, w, cx| v.open_relation(noshape_model::assembly::RelationType::Gear, None, w, cx), |v, w, cx| v.on_cancel(&crate::actions::Cancel, w, cx), &beside_new),
         ("Group", |v, _, cx| v.open_group(None, vec![], vec![], cx), |v, _, cx| v.close_group(cx), &beside_new),
         ("Mate connector", |v, w, cx| v.open_mc(None, w, cx), |v, w, cx| v.close_mc(w, cx), &beside_new),
         ("Linear pattern", |v, w, cx| v.open_pattern(crate::assembly_view::PatternDialogKind::Linear, w, cx), |v, w, cx| v.on_cancel(&crate::actions::Cancel, w, cx), &beside_pattern),
+        ("Circular pattern", |v, w, cx| v.open_pattern(crate::assembly_view::PatternDialogKind::Circular, w, cx), |v, w, cx| v.on_cancel(&crate::actions::Cancel, w, cx), &beside_pattern),
+        ("Mirror", |v, w, cx| v.open_pattern(crate::assembly_view::PatternDialogKind::Mirror, w, cx), |v, w, cx| v.on_cancel(&crate::actions::Cancel, w, cx), &beside_pattern),
+        ("Replicate", |v, w, cx| v.open_pattern(crate::assembly_view::PatternDialogKind::Replicate, w, cx), |v, w, cx| v.on_cancel(&crate::actions::Cancel, w, cx), &beside_pattern),
         ("a new mate", |v, w, cx| v.start_mate(MateType::Fastened, w, cx), |v, w, cx| v.close_mate(w, cx), &beside_new),
         ("Insert", |v, w, cx| v.toggle_insert(w, cx), |v, w, cx| v.cancel_insert(w, cx), &beside_new),
         ("a mate opened again", |v, w, cx| v.edit_mate(noshape_model::assembly::MateId(901), w, cx), |v, w, cx| v.close_mate(w, cx), &beside_old),

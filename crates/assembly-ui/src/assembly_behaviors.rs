@@ -82,7 +82,8 @@ pub fn fill_menu(mut m: OsMenu, entries: Vec<MenuEntry>, view: Entity<AssemblyVi
             }
         }
     }
-    // Escape in a menu closes the dialog open beside it too (live hm1231-asm-stdupd2, hm0101-asm-mateesc).
+    // Escape in a menu closes the dialog open beside it too (live hm1231-asm-stdupd2, hm0101-asm-mateesc,
+    // hm0101-asm-patmenu).
     m.after_escape(move |window, cx| {
         view.update(cx, |this, cx| {
             if this.ui.std.editing.is_some() {
@@ -91,6 +92,8 @@ pub fn fill_menu(mut m: OsMenu, entries: Vec<MenuEntry>, view: Entity<AssemblyVi
                 this.cancel_insert(window, cx);
             } else if this.mate.is_some() {
                 this.close_mate(window, cx);
+            } else if this.mc.is_some() || this.pattern.is_some() || this.relation.is_some() || this.ui.group.is_some() {
+                this.on_cancel(&crate::actions::Cancel, window, cx);
             }
         })
     })
