@@ -1978,7 +1978,7 @@ impl Render for ReleaseDialog {
         // A header cell: grid line on its left.
         let head = |w: f32| div().w(px(w)).flex_none().h_full().flex().items_center().px(noshape_ui::room(10.)).border_l_1().border_color(noshape_ui::rule(noshape_ui::role::border_divider())).when(noshape_ui::floating(), |d| d.pl(noshape_ui::after_line(10.)));
         // Bordered 30 px icon buttons (row and header actions).
-        let boxed = |id: SharedString, icon: &'static str, tip: &'static str, cx: &mut Context<Self>| {
+        let boxed = |id: SharedString, icon: &'static str, tip: &'static str, can: bool, cx: &mut Context<Self>| {
             div()
                 .id(id)
                 .size(noshape_ui::item_height(30.))
@@ -1991,7 +1991,7 @@ impl Render for ReleaseDialog {
                 .border_color(noshape_ui::role::border_control())
                 .bg(noshape_ui::role::surface_panel())
                 .cursor_pointer()
-                .hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_band())))
+                .when(noshape_ui::answers(can), |d| d.hover(|d| d.bg(noshape_ui::button_pointed(noshape_ui::role::surface_band()))))
                 .map(noshape_ui::pane_button)
                 .child(crate::assets::icon(icon, 18., cx))
                 .when(!tip.is_empty(), |d| d.tooltip(crate::ui::tooltip(tip)))
@@ -2076,7 +2076,7 @@ impl Render for ReleaseDialog {
             .child(head(COL_STATE).justify_between().child("State").when(self.mode == Mode::Release, |d| {
                 // Help: the button on the State header reverts every unchanged item.
                 d.child(
-                    boxed("rel-revert-all".into(), "undo", "Revert unchanged items to last revision", cx)
+                    boxed("rel-revert-all".into(), "undo", "Revert unchanged items to last revision", unchanged, cx)
                         .when(!unchanged, |d| d.opacity(noshape_ui::greyed(0.4)).cursor_default())
                         .on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                             let ids: Vec<usize> = this.rows.iter().enumerate().filter(|(_, r)| r.since == Some(SinceRelease::Unchanged) && !r.item.reverted).map(|(i, _)| i).collect();
@@ -2091,7 +2091,7 @@ impl Render for ReleaseDialog {
                 // part numbers" (icon partnumber), disabled when none is missing.
                 let missing = self.rows.iter().any(|r| !r.item.reverted && r.part_number.read(cx).value().trim().is_empty());
                 d.child(
-                    boxed("rel-gen-all".into(), "part-number", "Generate missing part numbers", cx)
+                    boxed("rel-gen-all".into(), "part-number", "Generate missing part numbers", missing, cx)
                         .when(!missing, |d| d.opacity(noshape_ui::greyed(0.4)).cursor_default())
                         .when(missing, |d| d.on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.generate_missing_part_numbers(window, cx)))),
                 )
@@ -2104,14 +2104,14 @@ impl Render for ReleaseDialog {
             div().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_primary()).whitespace_nowrap().child(if attention == 1 { "1 item needs attention".to_string() } else { format!("{attention} items need attention") })
         });
         let attention_filter = (attention > 0 || self.problems_only).then(|| {
-            boxed("rel-attention".into(), "list-error-filter", "Show only items that need attention", cx).when(self.problems_only, |d| d.bg(noshape_ui::role::border_subtle())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            boxed("rel-attention".into(), "list-error-filter", "Show only items that need attention", true, cx).when(self.problems_only, |d| d.bg(noshape_ui::role::border_subtle())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.problems_only = !this.problems_only;
                 cx.notify();
             }))
         });
         let overflow = div()
             .relative()
-            .child(boxed("rel-overflow".into(), "more", "", cx).map(|d| crate::ui_script::mark(d, || "button:Release menu".into())).when(self.overflow_open, |d| d.bg(noshape_ui::role::border_subtle())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+            .child(boxed("rel-overflow".into(), "more", "", true, cx).map(|d| crate::ui_script::mark(d, || "button:Release menu".into())).when(self.overflow_open, |d| d.bg(noshape_ui::role::border_subtle())).on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.overflow_open = !this.overflow_open;
                 cx.notify();
             })))
@@ -2377,7 +2377,7 @@ impl Render for ReleaseDialog {
                 .child(div().w(px(COL_REVISION)).flex_none().flex().justify_end().when(noshape_ui::floating(), |d| d.justify_start()).px(noshape_ui::room(11.)).child(div().w(px(noshape_ui::t().release.revision)).map(|d| { let n = row.item.name.clone(); crate::ui_script::mark(d, move || format!("field:Revision:{n}")) }).child(field(&row.revision, row_issues.iter().any(|x| matches!(x, Issue::BlankRevision | Issue::InvalidRevision | Issue::RevisionTooLow { .. })), editing && !row.item.not_revision_managed, reverted))))
                 .child(h_flex().w(px(COL_STATE)).flex_none().px(noshape_ui::room(10.)).gap(noshape_ui::room(6.)).child(state).when(since.is_some_and(|s| !(s == SinceRelease::MetadataChanged && policy_new_revision)), |d| {
                     d.child(
-                        boxed(SharedString::from(format!("rel-revert-{i}")), "undo", if reverted { "Use the workspace item" } else { "Revert to last revision" }, cx)
+                        boxed(SharedString::from(format!("rel-revert-{i}")), "undo", if reverted { "Use the workspace item" } else { "Revert to last revision" }, true, cx)
                             .when(reverted, |d| d.bg(noshape_ui::role::surface_band()))
                             .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| this.set_reverted(i, !reverted, window, cx))),
                     )
@@ -2418,7 +2418,7 @@ impl Render for ReleaseDialog {
                             // A row from a version (another document's or this
                             // one's): that version, in a window of its own.
                             let doc_path = self.doc.read(cx).session.path.clone();
-                            d.child(boxed(SharedString::from(format!("rel-props-{i}")), "properties", "Edit properties", cx).on_click(move |_, window, cx| {
+                            d.child(boxed(SharedString::from(format!("rel-props-{i}")), "properties", "Edit properties", true, cx).on_click(move |_, window, cx| {
                                 if item.document.is_some() {
                                     add_source::run_linked(&item, &doc_path, add_source::LinkedAction::Properties, cx);
                                     return;
@@ -2431,12 +2431,12 @@ impl Render for ReleaseDialog {
                         .when(self.mode == Mode::Review && self.comparable.contains(&crate::release_thumbs::key(&row.item)), |d| {
                             let item = row.item.clone();
                             let open = self.compares.contains_key(&crate::release_thumbs::key(&item));
-                            d.child(boxed(SharedString::from(format!("rel-compare-{i}")), "compare", "Compare revisions", cx).debug_selector(move || format!("rel-compare-{i}")).when(open, |d| d.bg(noshape_ui::role::surface_band())).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle_compare(&item, cx))))
+                            d.child(boxed(SharedString::from(format!("rel-compare-{i}")), "compare", "Compare revisions", true, cx).debug_selector(move || format!("rel-compare-{i}")).when(open, |d| d.bg(noshape_ui::role::surface_band())).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.toggle_compare(&item, cx))))
                         })
                         .child({
                             let item = row.item.clone();
                             let doc_path = self.doc.read(cx).session.path.clone();
-                            boxed(SharedString::from(format!("rel-export-{i}")), "export", "Export…", cx).on_click(move |_, window, cx| {
+                            boxed(SharedString::from(format!("rel-export-{i}")), "export", "Export…", true, cx).on_click(move |_, window, cx| {
                                 if item.document.is_some() {
                                     add_source::run_linked(&item, &doc_path, add_source::LinkedAction::Export, cx);
                                 } else {
@@ -2584,7 +2584,7 @@ impl Render for ReleaseDialog {
                             // release name" (not for obsoletions).
                             .when(self.seq_names && self.mode == Mode::Release, |d| {
                                 d.child(
-                                    boxed("rel-gen-name".into(), "part-number", "Generate next release name", cx)
+                                    boxed("rel-gen-name".into(), "part-number", "Generate next release name", name_empty, cx)
                                         .rounded(noshape_ui::round())
                                         .when(!name_empty, |d| d.opacity(noshape_ui::greyed(0.4)).cursor_default())
                                         .when(name_empty, |d| {
@@ -2932,7 +2932,7 @@ impl Render for ReleaseDialog {
                     .pr(noshape_ui::modal_side(10.))
                     .child(noshape_ui::modal_word(div().text_size(noshape_ui::text_step(20.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).whitespace_nowrap(), false).child(title))
                     // Help: Refresh "to make sure you have the latest iteration of the objects".
-                    .when(self.mode == Mode::Release, |d| d.child(boxed("rel-refresh".into(), "refresh", "Refresh", cx).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.refresh(window, cx)))))
+                    .when(self.mode == Mode::Release, |d| d.child(boxed("rel-refresh".into(), "refresh", "Refresh", true, cx).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.refresh(window, cx)))))
                     // "Approved by …" / "Rejected by …" (Onshape's strings), or the candidate's state.
                     .children(decision.map(|t| div().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_secondary()).whitespace_nowrap().child(t)))
                     .child(div().flex_1())

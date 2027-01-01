@@ -493,8 +493,8 @@ impl DrawingEditor {
                     .child(
                         div()
                             .id("hole-table-ok")
-                            .map(|d| noshape_ui::drawing_apply(d, false))
-                            .when(!origin, |d| d.opacity(noshape_ui::faded(0.3)))
+                            .map(|d| noshape_ui::drawing_apply(d, !origin && noshape_ui::floating()))
+                            .when(!origin && !noshape_ui::floating(), |d| d.opacity(noshape_ui::faded(0.3)))
                             .child(crate::drawing_chrome::ok_check(16.))
                             .when(editing.is_some(), |d| d.cursor_pointer().on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_hole_table_props(true, cx))))
                             // Inserting (live 2131): ✓ closes the panel; the table follows the

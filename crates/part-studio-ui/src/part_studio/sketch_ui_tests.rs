@@ -452,6 +452,34 @@ fn sketch_undo_and_redo_follow_its_history(cx: &mut TestAppContext) {
     assert_eq!(state(cx), (true, false));
 }
 
+/// The sketch toolbar's Undo and Redo light up under the pointer while they have something to do. Without, they stay dark in
+/// the new look; in Classic they light up all the same.
+#[gpui::test]
+fn sketch_undo_lights_up_only_with_something_to_undo(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "sketch_undo_lights_up_only_with_something_to_undo", crate::theme::set_dark) {
+        return;
+    }
+    let (window, view) = sketch_with(cx, "sk-undo-dark", Tool::Line);
+    let lights = |cx: &mut TestAppContext| {
+        let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+        ["sk-undo", "sk-redo"].map(|id| {
+            let button = cx.debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn"));
+            let [rest, hovered] = [button.center() + gpui_kit::point(px(0.), px(300.)), button.center()].map(|at| {
+                cx.simulate_mouse_move(at, None, gpui_kit::Modifiers::default());
+                cx.run_until_parked();
+                cx.filled_shapes().into_iter().filter(|(shape, _)| shape.contains(&button.center())).collect::<Vec<_>>()
+            });
+            rest != hovered
+        })
+    };
+    let classic = !noshape_ui::floating();
+    assert_eq!(lights(cx), [classic; 2], "on entering the sketch");
+    click(cx, window, &view, (500., 400.));
+    click(cx, window, &view, (640., 360.));
+    keys(cx, window, &["escape"]);
+    assert_eq!(lights(cx), [true, classic], "after a line");
+}
+
 /// Live2 hm1226-ptvert2 s42 and s64: the planes hidden with P in a sketch are a step in its undo order: Redo goes off, the
 /// next Undo shows them again and leaves the drawing, the one after takes back the line.
 #[gpui::test]

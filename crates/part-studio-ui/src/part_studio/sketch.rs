@@ -9074,7 +9074,7 @@ impl PartStudioView {
         let (can_undo, can_redo) = self.draft_history_state();
         let can_undo = can_undo || self.doc_edited_in_dialog(cx);
         let history_btn = |id: &'static str, icon: &'static str, tip: &'static str, action: Box<dyn Action>, enabled: bool, cx: &mut Context<Self>| {
-            let button = crate::ui::tool_button(id, icon, false, cx).opacity(if enabled { 1.0 } else { noshape_ui::faded(0.4) }).when(!enabled, |b| b.cursor(CursorStyle::OperationNotAllowed));
+            let button = crate::ui::tool_button(id, icon, false, cx).debug_selector(move || id.into()).opacity(if enabled { 1.0 } else { noshape_ui::faded(0.4) }).when(!enabled, |b| b.cursor(CursorStyle::OperationNotAllowed)).map(|b| noshape_ui::still_button(b, !enabled));
             crate::ui::with_tool_tooltip(SharedString::from(format!("{id}-tt")), tip, button.on_click(move |_, window, cx| {
                 if enabled {
                     window.dispatch_action(action.boxed_clone(), cx);

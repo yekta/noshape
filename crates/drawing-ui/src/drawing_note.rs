@@ -196,7 +196,7 @@ impl DrawingEditor {
             }
         };
         // 30 × 30 toolbar buttons (28 px image, 4 px padding).
-        let button = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, cx: &App| {
+        let button = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, can: bool, cx: &App| {
             div()
                 .id(id)
                 .size(noshape_ui::md(30.))
@@ -212,7 +212,7 @@ impl DrawingEditor {
                 .border_color(if on { Hsla::from(noshape_ui::role::border_switched()) } else { gpui_kit::transparent_black() })
                 .when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched())))
                 .map(|d| noshape_ui::page_toggle(d, on))
-                .when(!on, |d| d.hover(|d| d.bg(noshape_ui::role::row_hover())))
+                .when(!on && noshape_ui::answers(can), |d| d.hover(|d| d.bg(noshape_ui::role::row_hover())))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(crate::assets::icon(icon, 20., cx))
         };
@@ -293,7 +293,7 @@ impl DrawingEditor {
 
         // Row 2: B I U S, Color, Line spacing, Horizontal alignment, List,
         // Vertical alignment, Note order.
-        let toggle = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, f: fn(&mut NoteStyle), cx: &mut Context<Self>| crate::ui_script::mark(button(id, icon, tip, on, cx), move || format!("toggle:{tip}")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.note_style(&f, cx)));
+        let toggle = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, f: fn(&mut NoteStyle), cx: &mut Context<Self>| crate::ui_script::mark(button(id, icon, tip, on, true, cx), move || format!("toggle:{tip}")).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.note_style(&f, cx)));
         let swatch = match st.color {
             Some(c) => crate::drawing_color::rgb_hex(c),
             None => 0,
@@ -327,7 +327,7 @@ impl DrawingEditor {
             .pl(noshape_ui::spaced(1.))
             .gap(noshape_ui::between(2.))
             .child(if shx {
-                button("note-b", "note-bold", "Bold", false, cx).opacity(noshape_ui::faded(0.4))
+                button("note-b", "note-bold", "Bold", false, false, cx).opacity(noshape_ui::faded(0.4))
             } else {
                 toggle("note-b", "note-bold", "Bold", bold, |s| {
                     let f = font_mut(s);
@@ -335,7 +335,7 @@ impl DrawingEditor {
                 }, cx)
             })
             .child(if shx {
-                button("note-i", "note-italic", "Italic", false, cx).opacity(noshape_ui::faded(0.4))
+                button("note-i", "note-italic", "Italic", false, false, cx).opacity(noshape_ui::faded(0.4))
             } else {
                 toggle("note-i", "note-italic", "Italic", italic, |s| {
                     let f = font_mut(s);

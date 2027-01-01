@@ -6186,13 +6186,13 @@ impl PartStudioView {
         // Onshape (live): a 30 px filter row (funnel, then the "Filter by
         // name or type" box), then the 30 px "Features (N)" row with the
         // new-folder, pause-regeneration and regeneration-timer buttons.
-        let header_btn = |id: &'static str, icon: &'static str, on: bool, cx: &App| {
+        let header_btn = |id: &'static str, icon: &'static str, on: bool, can: bool, cx: &App| {
             div()
                 .id(id)
                 .w(noshape_ui::text_width(30.))
                 .h(noshape_ui::md(26.))
                 .rounded(px(noshape_ui::t().radius.control))
-                .map(|d| noshape_ui::icon_tool(d, true, on, [noshape_ui::role::state_pressed(), noshape_ui::role::state_hover()]))
+                .map(|d| noshape_ui::icon_tool(d, noshape_ui::answers(can), on, [noshape_ui::role::state_pressed(), noshape_ui::role::state_hover()]))
                 .child(crate::assets::icon(icon, 20., cx))
         };
         let mut head: Vec<AnyElement> = config_box.into_iter().chain(contexts_section).collect();
@@ -6296,7 +6296,7 @@ impl PartStudioView {
                 .when(!viewing_version && !paused, |d| d.child(
                     // Live (570): new folder and pause are disabled while a
                     // feature dialog is open.
-                    header_btn("new-folder-btn", "new-folder", false, cx)
+                    header_btn("new-folder-btn", "new-folder", false, !dialog_open && folder_fits, cx)
                         .debug_selector(|| "button:New folder".into())
                         .when(dialog_open, |d| d.opacity(noshape_ui::faded(0.4)).cursor_default())
                         // Live2 (11-14): a fifth folder level is refused, the button at 0.5, no message.
@@ -6319,7 +6319,7 @@ impl PartStudioView {
                 // Paused, the banner's buttons leave the mode; the button
                 // stays at 0.5 (live 10-27).
                 .when(!viewing_version, |d| d.child(
-                    header_btn("pause-regen-btn", "pause-regen", false, cx)
+                    header_btn("pause-regen-btn", "pause-regen", false, !dialog_open && !paused, cx)
                         .when(dialog_open || paused, |d| d.opacity(noshape_ui::faded(if paused { 0.5 } else { 0.4 })).cursor_default())
                         .when(!paused, |d| d.tooltip(crate::ui::tooltip("Enter paused regeneration mode")))
                         .on_click(cx.listener(|this, _: &ClickEvent, w, cx| {
@@ -6329,7 +6329,7 @@ impl PartStudioView {
                         })),
                 ))
                 .child(
-                    header_btn("regen-times-btn", "regen-timer", self.ui.show_regen_times, cx)
+                    header_btn("regen-times-btn", "regen-timer", self.ui.show_regen_times, true, cx)
                         .tooltip(crate::ui::tooltip("Show regeneration times"))
                         .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                             this.ui.show_regen_times = !this.ui.show_regen_times;
