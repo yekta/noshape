@@ -137,6 +137,84 @@ impl Sketch {
         Some(out)
     }
 
+    /// A free four-sided outline with a Length on every side and a size on one diagonal, or a free line with a Length, as
+    /// live places them (DECISIONS SKETCH-DIAGONAL-LEADS): the diagonal keeps its direction and its left end (upright: the
+    /// lower one), and each other corner its side of it. A side held Horizontal leads instead, and the diagonal turns.
+    fn led_by_a_line(&mut self, comp: &[EntityId], cons: &[(crate::ids::ConstraintId, Vec<EntityId>)]) -> bool {
+        if !matches!(comp.len(), 1 | 4 | 5) || comp.iter().any(|u| self.kind(*u) != Some(EntityKind::Line)) {
+            return false;
+        }
+        let mut ends: BTreeSet<EntityId> = BTreeSet::new();
+        for (a, b) in comp.iter().filter_map(|u| self.endpoints(*u)) {
+            ends.extend([a, b]);
+        }
+        let corner = |p: EntityId| {
+            let mut same = BTreeSet::from([p]);
+            let mut next = vec![p];
+            while let Some(q) = next.pop() {
+                next.extend(self.coincident_with(q).into_iter().filter(|r| same.insert(*r)));
+            }
+            same.first().copied().unwrap_or(p)
+        };
+        let mut sized: Vec<(EntityId, EntityId, f64)> = Vec::new();
+        let mut level = None;
+        for c in cons.iter().filter_map(|(c, _)| self.constraint(*c)) {
+            match c.kind {
+                ConstraintKind::Coincident { a, b } if ends.contains(&a) && ends.contains(&b) => {}
+                ConstraintKind::Length { curve, value } => {
+                    let Some((a, b)) = self.endpoints(curve) else { return false };
+                    sized.push((corner(a), corner(b), value));
+                }
+                ConstraintKind::Distance { a, b, value, .. } if ends.contains(&a) && ends.contains(&b) => sized.push((corner(a), corner(b), value)),
+                ConstraintKind::Horizontal { a, b: None } if level.is_none() => level = self.endpoints(a).map(|(p, q)| (corner(p), corner(q))),
+                _ => return false,
+            }
+        }
+        let corners: BTreeSet<EntityId> = ends.iter().map(|p| corner(*p)).collect();
+        let size = |a: EntityId, b: EntityId| sized.iter().find(|(p, q, _)| (*p, *q) == (a, b) || (*p, *q) == (b, a)).map(|s| s.2);
+        let pairs: BTreeSet<(EntityId, EntityId)> = sized.iter().map(|(a, b, _)| (*a.min(b), *a.max(b))).collect();
+        let whole = if comp.len() == 1 { corners.len() == 2 && sized.len() == 1 } else { corners.len() == 4 && sized.len() == 5 };
+        if !whole || pairs.len() != sized.len() || pairs.iter().any(|(a, b)| a == b) {
+            return false;
+        }
+        // (Five of the six pairs of four corners: the diagonal's ends are on three of them each.)
+        let meets = |v: EntityId| pairs.iter().filter(|(a, b)| *a == v || *b == v).count();
+        let across: Vec<EntityId> = corners.iter().copied().filter(|v| meets(*v) == 3).collect();
+        let lead = match (comp.len(), level, across.as_slice()) {
+            (1, None, _) => pairs.first().copied(),
+            (_, Some(side), &[d, e]) if (side != (d, e)) && side != (e, d) => Some(side),
+            (_, None, &[d, e]) => Some((d, e)),
+            _ => None,
+        };
+        let Some((a, b)) = lead else { return false };
+        let was: HashMap<EntityId, DVec2> = corners.iter().filter_map(|v| Some((*v, self.point(*v)?))).collect();
+        let (pa, pb) = (was[&a], was[&b]);
+        let (stays, goes) = if (pa.x - pb.x).abs() <= 1e-9 { if pa.y < pb.y { (a, b) } else { (b, a) } } else if pa.x < pb.x { (a, b) } else { (b, a) };
+        let (Some(dir), Some(long)) = ((was[&goes] - was[&stays]).try_normalize(), size(a, b)) else { return false };
+        let dir = if level.is_some() { DVec2::new(dir.x.signum(), 0.0) } else { dir };
+        let mut now = BTreeMap::from([(stays, was[&stays]), (goes, was[&stays] + dir * long)]);
+        while now.len() < corners.len() {
+            let next = corners.iter().filter(|v| !now.contains_key(v)).find_map(|v| {
+                let tied: Vec<EntityId> = now.keys().copied().filter(|w| size(*v, *w).is_some()).collect();
+                let &[p, q] = tied.as_slice() else { return None };
+                let (rp, rq) = (size(*v, p)?, size(*v, q)?);
+                let (d, u) = ((now[&q] - now[&p]).length(), (now[&q] - now[&p]).try_normalize()?);
+                let x = (d * d + rp * rp - rq * rq) / (2.0 * d);
+                let high = rp * rp - x * x;
+                let side = (was[&q] - was[&p]).perp_dot(was[v] - was[&p]);
+                (high > 0.0 && side != 0.0).then(|| (*v, now[&p] + u * x + u.perp() * (high.sqrt() * side.signum())))
+            });
+            let Some((v, at)) = next else { return false };
+            now.insert(v, at);
+        }
+        let places: Vec<(EntityId, DVec2)> = ends.iter().map(|p| (*p, now[&corner(*p)])).collect();
+        for (p, at) in places {
+            let _ = self.set_point(p, at);
+        }
+        self.touch();
+        true
+    }
+
     /// [`Sketch::place_constructively`] on a sketch whose curves share no
     /// point entity.
     fn place_split(&mut self, unheld: &HashSet<crate::ids::ConstraintId>) -> Vec<EntityId> {
@@ -239,7 +317,7 @@ impl Sketch {
             if self.carry_the_corners(&comp, &comp_cons) {
                 continue;
             }
-            let mut settled = self.place_component(&comp, &comp_cons, &unit_of);
+            let mut settled = self.led_by_a_line(&comp, &comp_cons) || self.place_component(&comp, &comp_cons, &unit_of);
             if !settled {
                 self.put_back(was.clone());
                 settled = self.hold_the_base(&comp, &comp_cons);
