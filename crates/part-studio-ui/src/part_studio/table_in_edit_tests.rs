@@ -1692,3 +1692,47 @@ fn a_variable_studios_rename_reaches_an_open_dialog(cx: &mut TestAppContext) {
     accept(cx, window, &view);
     assert_eq!(failed(cx, &view), Vec::<String>::new());
 }
+
+/// Live hm0101-rowbelow: rows below an open Feature pattern or mirror go into its field, in the list's order, and aren't
+/// copied; alone they leave the field red and no copy.
+#[gpui::test]
+fn features_below_an_open_pattern_are_taken_but_not_copied(cx: &mut TestAppContext) {
+    let patterns = [
+        serde_json::json!({ "type": "linearPattern", "name": "Pattern", "params": { "patternType": "FEATURE", "instanceFunction": ["Extrude 1"], "directionOne": ["edge through [20, 0, 10]"], "distance": "100 mm", "instanceCount": "2" } }),
+        serde_json::json!({ "type": "mirror", "name": "Pattern", "params": { "patternType": "FEATURE", "instanceFunction": ["Extrude 1"], "mirrorPlane": ["face through [0, 10, 5]"] } }),
+    ];
+    for (i, pattern) in patterns.into_iter().enumerate() {
+        let mut start: serde_json::Value = serde_json::from_str(START).unwrap();
+        start["features"].as_array_mut().unwrap().insert(2, pattern);
+        let (window, view) = part_studio_from(cx, &format!("pattern-below-{i}"), Some(start));
+        cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+        settle(cx, window, &view);
+        let bodies = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).display.bodies.len());
+        wait_until(cx, window, |cx| view.read(cx).display.bodies.len() == 3);
+        assert_eq!((bodies(cx), failed(cx, &view)), (3, Vec::new()));
+        edit(cx, window, &view, "Pattern");
+        let dialog = cx.update(|cx| view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
+        cx.update(|cx| dialog.update(cx, |d, _| d.user_focus_query("instanceFunction")));
+        draw(cx, window);
+        let click = |cx: &mut TestAppContext, row: &str| {
+            press_row(cx, window, row, MouseButton::Left);
+            settle(cx, window, &view);
+            cx.update(|cx| {
+                let d = dialog.read(cx);
+                let list = &view.read(cx).studio(cx).expect("the studio").features;
+                let name = |r: &Reference| list.iter().find(|f| *r == Reference::Feature(f.id)).map_or_else(|| format!("{r:?}"), |f| f.name.clone());
+                (d.feature.params.query("instanceFunction").iter().map(name).collect::<Vec<_>>().join(", "), d.faulty.contains(&"instanceFunction".to_string()))
+            })
+        };
+        assert_eq!(click(cx, "Extrude 2"), ("Extrude 1, Extrude 2".to_string(), false));
+        assert_eq!(click(cx, "Sketch 2"), ("Extrude 1, Sketch 2, Extrude 2".to_string(), false));
+        assert_eq!(bodies(cx), 2, "Extrude 1 and its copy");
+        assert_eq!(click(cx, "Extrude 1"), ("Sketch 2, Extrude 2".to_string(), true));
+        assert_eq!(bodies(cx), 1, "no copy");
+        assert_eq!(click(cx, "Extrude 1"), ("Extrude 1, Sketch 2, Extrude 2".to_string(), false));
+        assert_eq!(bodies(cx), 2);
+        accept(cx, window, &view);
+        wait_until(cx, window, |cx| view.read(cx).display.bodies.len() == 3);
+        assert_eq!((bodies(cx), failed(cx, &view)), (3, Vec::new()), "accepted");
+    }
+}

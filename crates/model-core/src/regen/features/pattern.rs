@@ -398,7 +398,7 @@ fn seed_box(ev: &EvalCtx) -> Option<(DVec3, DVec3)> {
     match ev.enum_("patternType") {
         "FACE" => shapes.extend(ev.resolve_faces(ev.query("faces")).into_iter().filter_map(|(bi, fi)| ev.ctx.bodies[bi].shape.sub_shape(ShapeType::Face, fi).ok())),
         "FEATURE" => {
-            let feats: Vec<FeatureId> = ev.query("instanceFunction").iter().filter_map(|r| if let Reference::Feature(f) = r { Some(*f) } else { None }).collect();
+            let feats = seed_features(ev);
             for b in &ev.ctx.bodies {
                 if feats.contains(&b.id.feature) {
                     shapes.push(b.shape.clone());
@@ -599,13 +599,21 @@ pub fn mirror(ev: &mut EvalCtx) -> FResult<()> {
 /// an empty dialog says "Select parts to pattern." (or mirror).
 fn check_seeds(ev: &EvalCtx, verb: &str) -> FResult<()> {
     match ev.enum_("patternType") {
-        "FEATURE" if ev.query("instanceFunction").is_empty() => crate::regen::eval::err_at(&["instanceFunction"], format!("Select features to {verb}.")),
+        "FEATURE" if seed_features(ev).is_empty() => crate::regen::eval::err_at(&["instanceFunction"], format!("Select features to {verb}.")),
         "FEATURE" => Ok(()),
         "FACE" if ev.query("faces").is_empty() => crate::regen::eval::err_at(&["faces"], format!("Select faces to {verb}.")),
         "FACE" => Ok(()),
         _ if ev.query("entities").is_empty() => crate::regen::eval::err_at(&["entities"], format!("Select parts to {verb}.")),
         _ => Ok(()),
     }
+}
+
+/// The features to pattern or mirror. Those below it in the list count for nothing (live hm0101-rowbelow s134-149,
+/// s189-204: Extrude 2 and Sketch 2, below, beside Extrude 1 change nothing; alone the field is red).
+fn seed_features(ev: &EvalCtx) -> Vec<FeatureId> {
+    let me = ev.features.iter().position(|f| f.id == ev.feature);
+    let below = |id: FeatureId| me.is_some_and(|m| ev.features.iter().position(|f| f.id == id).is_some_and(|i| i >= m));
+    ev.query("instanceFunction").iter().filter_map(|r| if let Reference::Feature(f) = r { Some(*f) } else { None }).filter(|f| !below(*f)).collect()
 }
 
 /// "mirror" for Mirror, else "pattern" (Onshape's error texts).
@@ -1237,7 +1245,7 @@ fn boxes_meet(a: &k::BoundingBox, b: &k::BoundingBox, tol: f64) -> bool {
 }
 
 fn feature_pattern(ev: &mut EvalCtx, instances: &[Instance]) -> FResult<()> {
-    let mut feats: Vec<FeatureId> = ev.query("instanceFunction").iter().filter_map(|r| if let Reference::Feature(f) = r { Some(*f) } else { None }).collect();
+    let mut feats = seed_features(ev);
     if feats.is_empty() {
         let verb = verb(ev);
         return crate::regen::eval::err_at(&["instanceFunction"], format!("Select features to {verb}."));
@@ -2150,13 +2158,9 @@ fn reapply_features(ev: &mut EvalCtx, feats: &[FeatureId], instances: &[Instance
     if ev.features.is_empty() {
         return err("The feature list is not available");
     }
-    let me = ev.features.iter().position(|f| f.id == ev.feature);
     let mut seeds: Vec<&EffectiveFeature> = Vec::new();
     for f in feats {
         let Some(i) = ev.features.iter().position(|x| x.id == *f) else { return err_at(&["instanceFunction"], "Select features to pattern.") };
-        if me.is_some_and(|m| i >= m) {
-            return err("Only features before the pattern can be patterned");
-        }
         let fd = &ev.features.list()[i];
         if fd.suppressed || fd.type_id == "sketch" {
             continue;

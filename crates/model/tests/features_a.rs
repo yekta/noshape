@@ -2523,6 +2523,38 @@ fn feature_and_face_pattern_of_pocket() {
     assert!(near(removed, 2.0 * pocket, 1e-3), "{removed}");
 }
 
+/// Live hm0101-rowbelow s134-149 (Linear pattern), s189-204 (Mirror): features below the pattern in the list, picked into
+/// its field, change nothing beside one above it; alone they leave the field red.
+#[test]
+fn a_feature_below_the_pattern_is_not_patterned() {
+    let seeds = |ids: &[FeatureId]| q(ids.iter().map(|f| Reference::Feature(*f)).collect());
+    for (kind, field, of) in [("linearPattern", "directionOne", x_axis_dir()), ("mirror", "mirrorPlane", x_axis_dir())] {
+        let mut t = T::new();
+        let (_, above) = t.block(0.01, 0.0, 0.05, 0.04, "10 mm");
+        let pattern = t.add(kind, &[("patternType", en("FEATURE")), ("instanceFunction", seeds(&[above])), (field, q(vec![of]))]);
+        if kind == "linearPattern" {
+            t.set(pattern, "distance", e("60 mm"));
+        }
+        let (sketch, below) = t.block(0.01, 0.1, 0.02, 0.11, "10 mm");
+        let alone = total_volume(&t.ok().context);
+        for reapply in [false, true] {
+            t.set(pattern, "fullFeaturePattern", b(reapply));
+            t.set(pattern, "instanceFunction", seeds(&[above, sketch, below]));
+            let r = t.ok();
+            assert_eq!(r.context.bodies.len(), 3, "{kind}, reapply {reapply}");
+            assert!(near(total_volume(&r.context), alone, 1e-9), "{kind}, reapply {reapply}");
+            for only in [&[sketch, below][..], &[below], &[sketch]] {
+                t.set(pattern, "instanceFunction", seeds(only));
+                let r = t.regen();
+                let i = t.ps.features.iter().position(|f| f.id == pattern).unwrap();
+                let st = &r.display.features[i];
+                assert_eq!((st.status, st.faulty.clone()), (FeatureStatus::Error, vec!["instanceFunction".to_string()]), "{kind}, reapply {reapply}: {:?}", st.message);
+                assert_eq!(r.context.bodies.len(), 2, "{kind}, reapply {reapply}: no copy");
+            }
+        }
+    }
+}
+
 /// A face pattern whose copy would touch the part along a line with no edge there fails as live's (mistake-linear-
 /// pattern-face-boss: a boss of diameter 8 copied 8 along, the two cylinders touching: a non-manifold part); 10 along,
 /// the copy stands apart and the pattern works.
