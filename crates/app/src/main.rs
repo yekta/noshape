@@ -661,8 +661,12 @@ fn main() {
         // Quitting ends the process once the windows are gone (gpui awaits this after closing them), before the exit
         // handlers: a tab's or an assembly's evaluation still in the kernel would run on its state torn down under it
         // (qa's QUIT-ABORT-DOCK: heap corruption on the dock after tab switches).
-        cx.on_app_quit(|_| async {
-            noshape_kernel::exit_now(0);
+        cx.on_app_quit(|_| {
+            // Closed in the middle of a regeneration: not a crash, the next opening leaves the rollback bar alone.
+            noshape_model::regen::crash_guard::leave();
+            async {
+                noshape_kernel::exit_now(0);
+            }
         })
         .detach();
         #[cfg(unix)]

@@ -5,6 +5,7 @@
 
 pub mod core_tools;
 pub mod mcp;
+pub mod stop;
 
 use clap::{Arg, ArgAction, Command};
 use noshape_ops::Ctx;
