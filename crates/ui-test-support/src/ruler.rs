@@ -241,11 +241,21 @@ fn drawn_in(text: &str, face: &[u8]) -> f32 {
     text.chars().map(wide).sum::<f32>() / (0.6 * text.chars().count().max(1) as f32)
 }
 
+/// How wide each letter of a font of the app is, `size` px high.
+fn letters(font: &'static [u8], size: f32) -> impl Fn(char) -> f32 {
+    let face = ttf_parser::Face::parse(font, 0).expect("the app's font");
+    move |c| face.glyph_index(c).and_then(|g| face.glyph_hor_advance(g)).map_or(size, |w| f32::from(w) / f32::from(face.units_per_em()) * size)
+}
+
+/// How wide `text` is in the app's letters, `size` high; a test's own text has letters of one width.
+pub fn width_as_drawn(text: &str, size: Pixels) -> Pixels {
+    px(text.chars().map(letters(include_bytes!("../../app/assets/fonts/DMSans-Regular.ttf"), size.into())).sum())
+}
+
 /// How many lines `text` takes in the bold letters of a dialog's title, `size` px high, in a box `width` px wide, broken where GPUI
 /// breaks a text; None where a word alone is wider.
 pub(crate) fn lines_as_drawn(text: &str, size: f32, width: f32) -> Option<usize> {
-    let face = ttf_parser::Face::parse(include_bytes!("../../app/assets/fonts/DMSans-SemiBold.ttf"), 0).expect("the app's font");
-    let wide = |c| face.glyph_index(c).and_then(|g| face.glyph_hor_advance(g)).map_or(size, |w| f32::from(w) / f32::from(face.units_per_em()) * size);
+    let wide = letters(include_bytes!("../../app/assets/fonts/DMSans-SemiBold.ttf"), size);
     let stays = |c: char| c.is_ascii_alphanumeric() || ('\u{c0}'..='\u{24f}').contains(&c) || " -_.'’,:;!)…".contains(c);
     let (mut words, mut before) = (Vec::new(), ' ');
     for c in text.chars() {
