@@ -3855,7 +3855,7 @@ fn a_references_card_draws_a_checkbox_as_its_box(cx: &mut TestAppContext) {
     use noshape_scene::drawing_tools::view_edit::ShownValue;
     SUGGESTED.set(true);
     SETUP.set(Some(|ctx, _| {
-        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "checkbox", "name": "Flag" }));
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "checkbox", "name": "Flag", "default": false }));
         call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "checkbox", "name": "Lid", "default": true }));
     }));
     let (window, editor) = drawing(cx, "ref-card-tick");

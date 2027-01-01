@@ -7130,7 +7130,7 @@ fn the_reference_managers_row_marks_a_version_and_a_newer_one(cx: &mut TestAppCo
     assert_eq!(mark(cx), None, "Main ⇨ V1");
     cx.update(|cx| {
         editor.update(cx, |e, _| {
-            for v in e.drawing.sheets.iter_mut().flat_map(|s| s.views.iter_mut()) {
+            for v in e.drawing.sheets.iter_mut().flat_map(|s| s.views.iter_mut()).filter(|v| matches!(v.kind, noshape_model::drawing::ViewKind::Base { .. })) {
                 v.pinned = Some(noshape_model::drawing::PinnedVersion { id: v1.clone(), name: "V1".into(), locked: false });
             }
         })
