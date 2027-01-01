@@ -10476,3 +10476,24 @@ fn the_filters_help_keeps_the_pointer(cx: &mut TestAppContext) {
     draw(cx, window);
     noshape_ui_test_support::assert_keeps_the_pointer(&mut gpui_kit::VisualTestContext::from_window(window, cx), "asm-filter-help");
 }
+
+/// S pressed in the lower right corner of the view: all its tools are on the screen.
+#[gpui::test]
+fn the_s_toolbar_stays_whole_in_the_corner(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_s_toolbar_stays_whole_in_the_corner", crate::theme::set_dark) {
+        return;
+    }
+    let path = two_parts_document(cx, "s-toolbar-corner", |_| {});
+    let (window, view) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    let room = cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let (origin, size) = (v.viewport.read(cx).origin(), v.viewport.read(cx).page_size());
+            v.pointer = size - glam::DVec2::splat(20.);
+            v.toggle_mini_toolbar(cx);
+            gpui_kit::Bounds { origin, size: gpui_kit::size(gpui_kit::px(size.x as f32), gpui_kit::px(size.y as f32)) }
+        })
+    });
+    draw(cx, window);
+    noshape_ui_test_support::assert_stands_inside(&mut gpui_kit::VisualTestContext::from_window(window, cx), "asm-mini-toolbar", room);
+}

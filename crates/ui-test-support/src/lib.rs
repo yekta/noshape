@@ -360,6 +360,13 @@ pub fn assert_keeps_the_pointer(cx: &mut gpui::VisualTestContext, popup: &'stati
     }
 }
 
+/// The whole of the open `popup` stands inside `view`.
+pub fn assert_stands_inside(cx: &mut gpui::VisualTestContext, popup: &'static str, view: gpui::Bounds<gpui::Pixels>) {
+    let at = cx.debug_bounds(popup).unwrap_or_else(|| panic!("{popup} not drawn"));
+    let room = view.dilate(gpui::px(0.5));
+    assert!(at.size.width > gpui::px(0.) && room.contains(&at.origin) && room.contains(&at.bottom_right()), "{popup} {at:?} is cut by {view:?}");
+}
+
 /// The open list `list` covers the line that says `line`: it stands over it and is painted after it.
 pub fn assert_lies_over(cx: &mut gpui::VisualTestContext, list: &'static str, line: &str) {
     let at = cx.debug_bounds(list).unwrap_or_else(|| panic!("{list} not drawn"));
