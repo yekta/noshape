@@ -1,0 +1,592 @@
+{
+ "name": "hm1231-asm-cfgkeys5--t1",
+ "about": "psui 12-31 14:48: an assembly's Checkbox input with one configured suppression: its rows, whether the Value cell can be selected, arrows and Tab",
+ "source": "live2 (psui 12-31 11:43)",
+ "area": "assembly",
+ "start": "hole-sizes-apart",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "caret": "Configure Assembly"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Checkbox"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "Pin"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Configure suppression"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "table"
+  },
+  {
+   "do": "shot",
+   "name": "table"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/tblraw.js",
+   "label": "raw"
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_cell": "false:Part 1 <1>",
+    "input": "Pin"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "sel"
+  },
+  {
+   "do": "shot",
+   "name": "sel"
+  },
+  {
+   "do": "key",
+   "key": "ArrowLeft"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "left1"
+  },
+  {
+   "do": "shot",
+   "name": "left1"
+  },
+  {
+   "do": "key",
+   "key": "ArrowLeft"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "left2"
+  },
+  {
+   "do": "shot",
+   "name": "left2"
+  },
+  {
+   "do": "key",
+   "key": "ArrowLeft"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "left3"
+  },
+  {
+   "do": "shot",
+   "name": "left3"
+  },
+  {
+   "do": "key",
+   "key": "ArrowRight"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "right1"
+  },
+  {
+   "do": "shot",
+   "name": "right1"
+  },
+  {
+   "do": "key",
+   "key": "ArrowRight"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "right2"
+  },
+  {
+   "do": "shot",
+   "name": "right2"
+  },
+  {
+   "do": "key",
+   "key": "ArrowRight"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "right3"
+  },
+  {
+   "do": "shot",
+   "name": "right3"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "tab1"
+  },
+  {
+   "do": "shot",
+   "name": "tab1"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "tab2"
+  },
+  {
+   "do": "shot",
+   "name": "tab2"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "tab3"
+  },
+  {
+   "do": "shot",
+   "name": "tab3"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "tab4"
+  },
+  {
+   "do": "shot",
+   "name": "tab4"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "tab5"
+  },
+  {
+   "do": "shot",
+   "name": "tab5"
+  },
+  {
+   "do": "key",
+   "key": "shift+Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "back1"
+  },
+  {
+   "do": "shot",
+   "name": "back1"
+  },
+  {
+   "do": "key",
+   "key": "shift+Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "back2"
+  },
+  {
+   "do": "shot",
+   "name": "back2"
+  },
+  {
+   "do": "key",
+   "key": "shift+Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "back3"
+  },
+  {
+   "do": "shot",
+   "name": "back3"
+  },
+  {
+   "do": "key",
+   "key": "shift+Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "back4"
+  },
+  {
+   "do": "shot",
+   "name": "back4"
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_cell": "false:Part 1 <1>",
+    "input": "Pin"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "sel2"
+  },
+  {
+   "do": "shot",
+   "name": "sel2"
+  },
+  {
+   "do": "key",
+   "key": "ArrowLeft"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "value"
+  },
+  {
+   "do": "shot",
+   "name": "value"
+  },
+  {
+   "do": "key",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "space1"
+  },
+  {
+   "do": "shot",
+   "name": "space1"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "enter1"
+  },
+  {
+   "do": "shot",
+   "name": "enter1"
+  },
+  {
+   "do": "key",
+   "key": "ArrowDown"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "down1"
+  },
+  {
+   "do": "shot",
+   "name": "down1"
+  },
+  {
+   "do": "key",
+   "key": "ArrowDown"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "down2"
+  },
+  {
+   "do": "shot",
+   "name": "down2"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cellpick.js",
+   "row": "last",
+   "col": 0,
+   "label": "pick-click-value"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "click-value"
+  },
+  {
+   "do": "shot",
+   "name": "click-value"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "end"
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  }
+ ]
+}

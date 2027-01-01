@@ -1,0 +1,1313 @@
+{
+ "name": "hm1231-appred5--t1",
+ "about": "Appearances: two faces with an appearance each selected together, on two parts and on one part, both orders: which appearance each of the two Edit face appearance rows opens",
+ "source": "live2: psui's question 12-31 06:37",
+ "area": "part-studio",
+ "start": "doc-pin-block",
+ "steps": [
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Appearance panel"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     62,
+     1,
+     30
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "red"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/appmenu2.js",
+   "label": "red",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "dlg-C00000"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "dlg-C00000",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "#"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "C00000",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Tab",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "typed-C00000",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "red-done"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "red-rows",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     10,
+     10,
+     20
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "blue"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/appmenu2.js",
+   "label": "blue",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "dlg-0000C0"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "dlg-0000C0",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "#"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "0000C0",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Tab",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "typed-0000C0",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "blue-done"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "blue-rows",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     -5,
+     -20,
+     10
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "green"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/appmenu2.js",
+   "label": "green",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "dlg-00C000"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "dlg-00C000",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "#"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "00C000",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Tab",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "typed-00C000",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "green-done"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "green-rows",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     62,
+     1,
+     30
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     10,
+     20
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     10,
+     10,
+     20
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "red-blue-upper-menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/appedit3.js",
+   "label": "red-blue-upper-menu",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "red-blue-upper"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "red-blue-upper",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     62,
+     1,
+     30
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     10,
+     20
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     10,
+     10,
+     20
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "red-blue-lower-menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/appeditlast.js",
+   "label": "red-blue-lower-menu",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "red-blue-lower"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "red-blue-lower",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     10,
+     20
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     62,
+     1,
+     30
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     62,
+     1,
+     30
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "blue-red-upper-menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/appedit3.js",
+   "label": "blue-red-upper-menu",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "blue-red-upper"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "blue-red-upper",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     10,
+     20
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     62,
+     1,
+     30
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     62,
+     1,
+     30
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "blue-red-lower-menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/appeditlast.js",
+   "label": "blue-red-lower-menu",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "blue-red-lower"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "blue-red-lower",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -5,
+     -20,
+     10
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     10,
+     20
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     10,
+     10,
+     20
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "green-blue-upper-menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/appedit3.js",
+   "label": "green-blue-upper-menu",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "green-blue-upper"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "green-blue-upper",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -5,
+     -20,
+     10
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     10,
+     20
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     10,
+     10,
+     20
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "green-blue-lower-menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/appeditlast.js",
+   "label": "green-blue-lower-menu",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "green-blue-lower"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "green-blue-lower",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     10,
+     20
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -5,
+     -20,
+     10
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     -5,
+     -20,
+     10
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "blue-green-upper-menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/appedit3.js",
+   "label": "blue-green-upper-menu",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "blue-green-upper"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "blue-green-upper",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     10,
+     20
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -5,
+     -20,
+     10
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     -5,
+     -20,
+     10
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "blue-green-lower-menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/appeditlast.js",
+   "label": "blue-green-lower-menu",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "blue-green-lower"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "blue-green-lower",
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Space",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -5,
+     -20,
+     10
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     10,
+     10,
+     20
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     62,
+     1,
+     30
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "face": [
+     62,
+     1,
+     30
+    ]
+   },
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "three-menu"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "three-menu",
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape",
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "end"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/apprd.js",
+   "label": "end-rows",
+   "quick": true
+  }
+ ]
+}

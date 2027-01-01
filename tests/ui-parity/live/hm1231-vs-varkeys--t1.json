@@ -1,0 +1,6346 @@
+{
+ "scenario": "hm1231-vs-varkeys--t1",
+ "recorded": "2026-12-31T13:04:26.962Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "644517511b64134f38edd2ae",
+  "workspace": "b3f761018dee07404eee9fb0",
+  "element": "7c206a0d596ff4ed1bc7affd",
+  "start": "empty",
+  "startElement": "2490137255f656eeab93562a",
+  "runner": "live2 .nstate-uip-2.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [],
+   "rollbackAfter": "Default geometry"
+  },
+  "parts": [],
+  "partsHeading": "Parts (0)",
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    0,
+    0,
+    0
+   ],
+   "eye_mm": [
+    67.5,
+    -116.913,
+    77.942
+   ],
+   "width_mm": 460.686,
+   "height_mm": 243.974,
+   "mmPerPixel": 0.275365,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Insert new tab"
+    }
+   },
+   "ok": true,
+   "ti": 38056,
+   "tmove": 38131,
+   "moves": 2,
+   "mt": [
+    38131,
+    38140,
+    38148,
+    38174,
+    38195,
+    38227,
+    38260,
+    38289,
+    38326,
+    38357,
+    38371,
+    38385,
+    38394,
+    38411,
+    38431,
+    38444,
+    38460,
+    38480,
+    38494,
+    38511,
+    38528,
+    38546,
+    38561,
+    38577,
+    38595,
+    38610,
+    38628,
+    38645,
+    38661,
+    38677,
+    38700,
+    38712,
+    38733,
+    38745,
+    38761,
+    38777,
+    38795,
+    38811,
+    38832,
+    38846,
+    38863,
+    38880,
+    38897,
+    38913,
+    38933,
+    38950,
+    38974,
+    38991,
+    39016,
+    39028,
+    39047,
+    39062,
+    39080,
+    39097,
+    39115,
+    39130,
+    39144,
+    39161,
+    39180,
+    39198,
+    39211,
+    39229,
+    39246,
+    39262,
+    39278,
+    39295,
+    39313,
+    39329,
+    39354,
+    39364,
+    39383,
+    39398,
+    39411,
+    39427,
+    39444,
+    39460,
+    39480,
+    39503,
+    39518,
+    39535,
+    39546,
+    39563,
+    39580,
+    39597,
+    39611,
+    39627,
+    39645,
+    39672,
+    39687,
+    39698,
+    39712,
+    39728,
+    39744,
+    39763,
+    39779,
+    39798,
+    39813,
+    39831,
+    39844,
+    39866,
+    39878,
+    39903,
+    39913,
+    39929,
+    39944,
+    39961,
+    39983,
+    39994,
+    40036,
+    40074,
+    40093,
+    40111,
+    40125,
+    40137,
+    40150,
+    40163,
+    40182,
+    40195,
+    40215,
+    40232,
+    40247,
+    40274,
+    40286,
+    40302,
+    40320,
+    40344,
+    40358,
+    40373,
+    40384,
+    40399,
+    40414,
+    40430,
+    40445,
+    40489,
+    40511,
+    40891
+   ],
+   "tdown": 40891,
+   "at": [
+    57,
+    977
+   ],
+   "atExact": [
+    57,
+    977
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "menu",
+     "rows": [
+      "Applications",
+      "Create Material Library",
+      "Create Feature Studio",
+      "Create CAM Studio",
+      "Create PCB Studio",
+      "Create Render Studio",
+      "Create Part Studio",
+      "Create Assembly",
+      "Create Variable Studio",
+      "Create Drawing\u2026",
+      "Create folder",
+      "Import\u2026"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 53710,
+   "te": 53710,
+   "shot": "hm1231-vs-varkeys--t1-s01.png"
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900
+   },
+   "ok": true,
+   "ti": 54122,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "menu",
+     "rows": [
+      "Applications",
+      "Create Material Library",
+      "Create Feature Studio",
+      "Create CAM Studio",
+      "Create PCB Studio",
+      "Create Render Studio",
+      "Create Part Studio",
+      "Create Assembly",
+      "Create Variable Studio",
+      "Create Drawing\u2026",
+      "Create folder",
+      "Import\u2026"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": "Default geometry"
+    },
+    "parts": [],
+    "partsHeading": "Parts (0)",
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      67.5,
+      -116.913,
+      77.942
+     ],
+     "width_mm": 460.686,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 67663,
+   "te": 67663
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Create Variable Studio"
+    }
+   },
+   "ok": true,
+   "ti": 67663,
+   "tmove": 67737,
+   "moves": 3,
+   "mt": [
+    67737,
+    67759,
+    67784,
+    67815,
+    67966,
+    67988,
+    67997,
+    68019,
+    68027,
+    68042,
+    68073,
+    68100,
+    68110,
+    68125,
+    68153,
+    68433,
+    68443,
+    68458,
+    68474,
+    69192
+   ],
+   "tdown": 69192,
+   "at": [
+    143,
+    860
+   ],
+   "atExact": [
+    143,
+    860
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 92941,
+   "te": 92941,
+   "shot": "hm1231-vs-varkeys--t1-s03.png"
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 3000
+   },
+   "ok": true,
+   "ti": 93129,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 108622,
+   "te": 108622
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 108622,
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 122618,
+   "te": 122618
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "click",
+    "on": {
+     "var_cell": "Name"
+    }
+   },
+   "ok": true,
+   "ti": 122618,
+   "tmove": 122654,
+   "moves": 2,
+   "mt": [
+    122654,
+    122664,
+    122674,
+    122690,
+    122707,
+    122723,
+    122740,
+    122757,
+    122774,
+    122790,
+    122808,
+    122823,
+    122840,
+    122856,
+    122874,
+    122890,
+    122907,
+    122923,
+    122939,
+    122957,
+    122977,
+    122989,
+    123008,
+    123023,
+    123041,
+    123057,
+    123073,
+    123090,
+    123106,
+    123123,
+    123139,
+    123156,
+    123173,
+    123190,
+    123207,
+    123223,
+    123239,
+    123256,
+    123273,
+    123290,
+    123307,
+    123325,
+    123345,
+    123356,
+    123372,
+    123390,
+    123407,
+    123423,
+    123441,
+    123458,
+    123473,
+    123489,
+    123507,
+    123527,
+    123542,
+    123559,
+    123574,
+    123591,
+    123608,
+    123626,
+    123643,
+    123658,
+    123683,
+    123694,
+    123707,
+    123725,
+    123741,
+    123756,
+    123776,
+    123793,
+    123807,
+    123825,
+    123840,
+    123856,
+    123873,
+    123889,
+    123907,
+    123923,
+    123939,
+    123956,
+    123973,
+    124001,
+    124009,
+    124023,
+    124054,
+    124063,
+    124073,
+    124089,
+    124106,
+    124139,
+    124173,
+    124440
+   ],
+   "tdown": 124440,
+   "at": [
+    770,
+    203
+   ],
+   "atExact": [
+    770,
+    203
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 137108,
+   "te": 137108,
+   "shot": "hm1231-vs-varkeys--t1-s06.png"
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "type",
+    "text": "w"
+   },
+   "ok": true,
+   "ti": 137365,
+   "tdown": 137365,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "w",
+     "selection": [
+      1,
+      1
+     ],
+     "all": false
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 150045,
+   "te": 150045,
+   "shot": "hm1231-vs-varkeys--t1-s07.png"
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "key",
+    "key": "Enter"
+   },
+   "ok": true,
+   "ti": 150225,
+   "pointer": {
+    "at": [
+     770,
+     203
+    ],
+    "hover": [],
+    "element": "input.os-param-text.ng-star-inserted"
+   },
+   "tdown": 150233,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 162919,
+   "te": 162919,
+   "shot": "hm1231-vs-varkeys--t1-s08.png"
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200
+   },
+   "ok": true,
+   "ti": 163146,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 176886,
+   "te": 176886
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "click",
+    "on": {
+     "var_cell": "w:Value"
+    }
+   },
+   "ok": true,
+   "ti": 176887,
+   "tmove": 176949,
+   "moves": 2,
+   "mt": [
+    176949,
+    176960,
+    176973,
+    176993,
+    177010,
+    177027,
+    177039,
+    177054,
+    177116,
+    177142,
+    177154,
+    177173,
+    177194,
+    177205,
+    177222,
+    177247,
+    177260,
+    177277,
+    177289,
+    177305,
+    177353,
+    177385,
+    177419,
+    177470,
+    177506,
+    177530,
+    177563,
+    177598,
+    177651,
+    177940
+   ],
+   "tdown": 177940,
+   "at": [
+    1050,
+    204
+   ],
+   "atExact": [
+    1050,
+    204
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 190638,
+   "te": 190638,
+   "shot": "hm1231-vs-varkeys--t1-s10.png"
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "key",
+    "key": "mod+a"
+   },
+   "ok": true,
+   "ti": 190889,
+   "pointer": {
+    "at": [
+     1050,
+     204
+    ],
+    "hover": [],
+    "element": "div.os-td.os-padded-table-cell"
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 203469,
+   "te": 203469,
+   "shot": "hm1231-vs-varkeys--t1-s11.png"
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "type",
+    "text": "80 mm"
+   },
+   "ok": true,
+   "ti": 203687,
+   "tdown": 203687,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "80 mm",
+     "selection": [
+      5,
+      5
+     ],
+     "all": false
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "autocomplete",
+     "rows": [
+      "mm",
+      "max(",
+      "min("
+     ],
+     "detail": [
+      "mm",
+      "max( x , y )",
+      "min( x , y )"
+     ],
+     "highlighted": 0
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 217029,
+   "te": 217029,
+   "shot": "hm1231-vs-varkeys--t1-s12.png"
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "key",
+    "key": "Enter"
+   },
+   "ok": true,
+   "ti": 217309,
+   "pointer": {
+    "at": [
+     1050,
+     204
+    ],
+    "hover": [],
+    "element": "input.os-param-number.dropdown-source"
+   },
+   "tdown": 217318,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 229981,
+   "te": 229981,
+   "shot": "hm1231-vs-varkeys--t1-s13.png"
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500
+   },
+   "ok": true,
+   "ti": 230199,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 244128,
+   "te": 244128
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "click",
+    "on": {
+     "var_cell": "Name"
+    }
+   },
+   "ok": true,
+   "ti": 244128,
+   "tmove": 244161,
+   "moves": 2,
+   "mt": [
+    244161,
+    244171,
+    244185,
+    244205,
+    244218,
+    244236,
+    244254,
+    244268,
+    244298,
+    244350,
+    244369,
+    244404,
+    244439,
+    244455,
+    244491,
+    244516,
+    244540,
+    244551,
+    244568,
+    244585,
+    244601,
+    244618,
+    244650,
+    244674,
+    244685,
+    244703,
+    244718,
+    244735,
+    244752,
+    245019
+   ],
+   "tdown": 245019,
+   "at": [
+    770,
+    238
+   ],
+   "atExact": [
+    770,
+    238
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 257608,
+   "te": 257608,
+   "shot": "hm1231-vs-varkeys--t1-s15.png"
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "type",
+    "text": "height"
+   },
+   "ok": true,
+   "ti": 257806,
+   "tdown": 257806,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "height",
+     "selection": [
+      6,
+      6
+     ],
+     "all": false
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 271068,
+   "te": 271068,
+   "shot": "hm1231-vs-varkeys--t1-s16.png"
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "key",
+    "key": "Enter"
+   },
+   "ok": true,
+   "ti": 271301,
+   "pointer": {
+    "at": [
+     770,
+     238
+    ],
+    "hover": [],
+    "element": "input.os-param-text.ng-star-inserted"
+   },
+   "tdown": 271308,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 283971,
+   "te": 283971,
+   "shot": "hm1231-vs-varkeys--t1-s17.png"
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 284287,
+   "state": null,
+   "quick": true,
+   "t": 285492,
+   "te": 285492
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "click",
+    "on": {
+     "var_cell": "height:Value"
+    }
+   },
+   "ok": true,
+   "ti": 285492,
+   "tmove": 285524,
+   "moves": 2,
+   "mt": [
+    285524,
+    285534,
+    285550,
+    285566,
+    285584,
+    285600,
+    285617,
+    285633,
+    285670,
+    285703,
+    285717,
+    285733,
+    285750,
+    285766,
+    285783,
+    285801,
+    285818,
+    285834,
+    285851,
+    285867,
+    285906,
+    285936,
+    285962,
+    286008,
+    286022,
+    286034,
+    286051,
+    286067,
+    286084,
+    286401
+   ],
+   "tdown": 286401,
+   "at": [
+    1050,
+    239
+   ],
+   "atExact": [
+    1050,
+    239
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 299027,
+   "te": 299027,
+   "shot": "hm1231-vs-varkeys--t1-s19.png"
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "key",
+    "key": "mod+a"
+   },
+   "ok": true,
+   "ti": 299250,
+   "pointer": {
+    "at": [
+     1050,
+     239
+    ],
+    "hover": [],
+    "element": "div.os-td.os-padded-table-cell"
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 311868,
+   "te": 311868,
+   "shot": "hm1231-vs-varkeys--t1-s20.png"
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "type",
+    "text": "20 mm"
+   },
+   "ok": true,
+   "ti": 312162,
+   "tdown": 312162,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "input",
+     "text": "20 mm",
+     "selection": [
+      5,
+      5
+     ],
+     "all": false
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "autocomplete",
+     "rows": [
+      "mm",
+      "max(",
+      "min("
+     ],
+     "detail": [
+      "mm",
+      "max( x , y )",
+      "min( x , y )"
+     ],
+     "highlighted": 0
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 325361,
+   "te": 325362,
+   "shot": "hm1231-vs-varkeys--t1-s21.png"
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "key",
+    "key": "Enter"
+   },
+   "ok": true,
+   "ti": 325600,
+   "pointer": {
+    "at": [
+     1050,
+     239
+    ],
+    "hover": [],
+    "element": "input.os-param-number.dropdown-source"
+   },
+   "tdown": 325606,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 338402,
+   "te": 338402,
+   "shot": "hm1231-vs-varkeys--t1-s22.png"
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 338725,
+   "state": null,
+   "quick": true,
+   "t": 340235,
+   "te": 340235
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 340235,
+   "pointer": {
+    "at": [
+     1050,
+     239
+    ],
+    "hover": [],
+    "element": "div.os-td.os-padded-table-cell"
+   },
+   "tdown": 340241,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 354396,
+   "te": 354396,
+   "shot": "hm1231-vs-varkeys--t1-s24.png"
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 354625,
+   "state": null,
+   "quick": true,
+   "t": 355132,
+   "te": 355132
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 355132,
+   "state": null,
+   "quick": true,
+   "t": 355837,
+   "te": 355837
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "open"
+   },
+   "ok": true,
+   "ti": 355837,
+   "js": {
+    "at": [
+     1,
+     2,
+     "Value",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-padded-table-cell ns-left-aligned os-table-cell-selected os-table-cell-block-content",
+    "blue": [
+     [
+      "Value",
+      222,
+      "os-td os-padded-table-cell ns-left-aligned os-table-cell-selected os-table-cell-block-content"
+     ]
+    ],
+    "rows": [
+     [
+      "<w>",
+      "<>Length",
+      "<80 mm>",
+      "<>"
+     ],
+     [
+      "<height>",
+      "<>Length",
+      "<20 mm>",
+      "<>"
+     ],
+     [
+      "<>"
+     ]
+    ],
+    "scroll": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 368343,
+   "te": 368343,
+   "shot": "hm1231-vs-varkeys--t1-s27.png"
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "shot",
+    "name": "open"
+   },
+   "ok": true,
+   "ti": 368548,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-vs-varkeys--t1-open.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 381192,
+   "te": 381192
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "click",
+    "on": {
+     "var_cell": "height:Description"
+    }
+   },
+   "ok": true,
+   "ti": 381192,
+   "tmove": 381231,
+   "moves": 2,
+   "mt": [
+    381231,
+    381242,
+    381252,
+    381263,
+    381280,
+    381297,
+    381313,
+    381344,
+    381364,
+    381393,
+    381413,
+    381447,
+    381517,
+    381553,
+    381815
+   ],
+   "tdown": 381815,
+   "at": [
+    1190,
+    239
+   ],
+   "atExact": [
+    1190,
+    239
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 394397,
+   "te": 394397,
+   "shot": "hm1231-vs-varkeys--t1-s29.png"
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 394651,
+   "state": null,
+   "quick": true,
+   "t": 395356,
+   "te": 395356
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "desc"
+   },
+   "ok": true,
+   "ti": 395356,
+   "js": {
+    "at": [
+     1,
+     3,
+     "Description",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected",
+    "blue": [
+     [
+      "Description",
+      222,
+      "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "<w>",
+      "<>Length",
+      "<80 mm>",
+      "<>"
+     ],
+     [
+      "<height>",
+      "<>Length",
+      "<20 mm>",
+      "<>"
+     ],
+     [
+      "<>"
+     ]
+    ],
+    "scroll": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 407807,
+   "te": 407807,
+   "shot": "hm1231-vs-varkeys--t1-s31.png"
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "shot",
+    "name": "desc"
+   },
+   "ok": true,
+   "ti": 408013,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-vs-varkeys--t1-desc.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 420674,
+   "te": 420674
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "key",
+    "key": "ArrowRight"
+   },
+   "ok": true,
+   "ti": 420674,
+   "pointer": {
+    "at": [
+     1190,
+     239
+    ],
+    "hover": [],
+    "element": "div.os-td.os-padded-table-cell"
+   },
+   "tdown": 420680,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 433337,
+   "te": 433337,
+   "shot": "hm1231-vs-varkeys--t1-s33.png"
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 433566,
+   "state": null,
+   "quick": true,
+   "t": 434271,
+   "te": 434271
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "right1"
+   },
+   "ok": true,
+   "ti": 434271,
+   "js": {
+    "at": [
+     1,
+     0,
+     "Name",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected",
+    "blue": [
+     [
+      "Name",
+      222,
+      "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "<w>",
+      "<>Length",
+      "<80 mm>",
+      "<>"
+     ],
+     [
+      "<height>",
+      "<>Length",
+      "<20 mm>",
+      "<>"
+     ],
+     [
+      "<>"
+     ]
+    ],
+    "scroll": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 446821,
+   "te": 446821,
+   "shot": "hm1231-vs-varkeys--t1-s35.png"
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "shot",
+    "name": "right1"
+   },
+   "ok": true,
+   "ti": 447119,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-vs-varkeys--t1-right1.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 459885,
+   "te": 459885
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "key",
+    "key": "ArrowRight"
+   },
+   "ok": true,
+   "ti": 459885,
+   "pointer": {
+    "at": [
+     1190,
+     239
+    ],
+    "hover": [],
+    "element": "div.os-td.os-padded-table-cell"
+   },
+   "tdown": 459900,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 472550,
+   "te": 472550,
+   "shot": "hm1231-vs-varkeys--t1-s37.png"
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 472826,
+   "state": null,
+   "quick": true,
+   "t": 473539,
+   "te": 473539
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "right2"
+   },
+   "ok": true,
+   "ti": 473539,
+   "js": {
+    "at": [
+     1,
+     1,
+     "Variable type",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-table-cell-block-content ns-left-aligned os-table-cell-selected",
+    "blue": [
+     [
+      "Variable type",
+      222,
+      "os-td os-table-cell-block-content ns-left-aligned os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "<w>",
+      "<>Length",
+      "<80 mm>",
+      "<>"
+     ],
+     [
+      "<height>",
+      "<>Length",
+      "<20 mm>",
+      "<>"
+     ],
+     [
+      "<>"
+     ]
+    ],
+    "scroll": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 486094,
+   "te": 486094,
+   "shot": "hm1231-vs-varkeys--t1-s39.png"
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "shot",
+    "name": "right2"
+   },
+   "ok": true,
+   "ti": 486449,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-vs-varkeys--t1-right2.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 499170,
+   "te": 499170
+  },
+  {
+   "step": 41,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 499170,
+   "pointer": {
+    "at": [
+     1190,
+     239
+    ],
+    "hover": [],
+    "element": "div.os-td.os-padded-table-cell"
+   },
+   "tdown": 499175,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 513183,
+   "te": 513183,
+   "shot": "hm1231-vs-varkeys--t1-s41.png"
+  },
+  {
+   "step": 42,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 513418,
+   "state": null,
+   "quick": true,
+   "t": 513927,
+   "te": 513927
+  },
+  {
+   "step": 43,
+   "do": {
+    "do": "click",
+    "on": {
+     "var_cell": "height:Name"
+    }
+   },
+   "ok": true,
+   "ti": 513927,
+   "tmove": 513960,
+   "moves": 2,
+   "mt": [
+    513960,
+    513970,
+    513980,
+    513991,
+    514008,
+    514025,
+    514048,
+    514060,
+    514086,
+    514105,
+    514126,
+    514152,
+    514177,
+    514193,
+    514216,
+    514228,
+    514244,
+    514264,
+    514278,
+    514296,
+    514313,
+    514324,
+    514356,
+    514410,
+    514457,
+    514475,
+    514536,
+    514575,
+    514595,
+    514608,
+    514634,
+    514649,
+    514658,
+    514674,
+    514691,
+    514725,
+    514752,
+    514780,
+    514794,
+    514810,
+    514824,
+    514847,
+    515110
+   ],
+   "tdown": 515110,
+   "at": [
+    770,
+    239
+   ],
+   "atExact": [
+    770,
+    239
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 527747,
+   "te": 527747,
+   "shot": "hm1231-vs-varkeys--t1-s43.png"
+  },
+  {
+   "step": 44,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 527985,
+   "state": null,
+   "quick": true,
+   "t": 528689,
+   "te": 528689
+  },
+  {
+   "step": 45,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "name"
+   },
+   "ok": true,
+   "ti": 528689,
+   "js": {
+    "at": [
+     1,
+     0,
+     "Name",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected",
+    "blue": [
+     [
+      "Name",
+      222,
+      "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "<w>",
+      "<>Length",
+      "<80 mm>",
+      "<>"
+     ],
+     [
+      "<height>",
+      "<>Length",
+      "<20 mm>",
+      "<>"
+     ],
+     [
+      "<>"
+     ]
+    ],
+    "scroll": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 541207,
+   "te": 541207,
+   "shot": "hm1231-vs-varkeys--t1-s45.png"
+  },
+  {
+   "step": 46,
+   "do": {
+    "do": "shot",
+    "name": "name"
+   },
+   "ok": true,
+   "ti": 541431,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-vs-varkeys--t1-name.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 554108,
+   "te": 554108
+  },
+  {
+   "step": 47,
+   "do": {
+    "do": "key",
+    "key": "ArrowLeft"
+   },
+   "ok": true,
+   "ti": 554108,
+   "pointer": {
+    "at": [
+     770,
+     239
+    ],
+    "hover": [],
+    "element": "div.os-td.os-padded-table-cell"
+   },
+   "tdown": 554115,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 566708,
+   "te": 566708,
+   "shot": "hm1231-vs-varkeys--t1-s47.png"
+  },
+  {
+   "step": 48,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 566918,
+   "state": null,
+   "quick": true,
+   "t": 567623,
+   "te": 567623
+  },
+  {
+   "step": 49,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "left1"
+   },
+   "ok": true,
+   "ti": 567623,
+   "js": {
+    "at": [
+     1,
+     3,
+     "Description",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected",
+    "blue": [
+     [
+      "Description",
+      222,
+      "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "<w>",
+      "<>Length",
+      "<80 mm>",
+      "<>"
+     ],
+     [
+      "<height>",
+      "<>Length",
+      "<20 mm>",
+      "<>"
+     ],
+     [
+      "<>"
+     ]
+    ],
+    "scroll": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 580152,
+   "te": 580152,
+   "shot": "hm1231-vs-varkeys--t1-s49.png"
+  },
+  {
+   "step": 50,
+   "do": {
+    "do": "shot",
+    "name": "left1"
+   },
+   "ok": true,
+   "ti": 580425,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-vs-varkeys--t1-left1.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 593088,
+   "te": 593088
+  },
+  {
+   "step": 51,
+   "do": {
+    "do": "key",
+    "key": "ArrowLeft"
+   },
+   "ok": true,
+   "ti": 593089,
+   "pointer": {
+    "at": [
+     770,
+     239
+    ],
+    "hover": [],
+    "element": "div.os-td.os-padded-table-cell"
+   },
+   "tdown": 593093,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 605603,
+   "te": 605603,
+   "shot": "hm1231-vs-varkeys--t1-s51.png"
+  },
+  {
+   "step": 52,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 605794,
+   "state": null,
+   "quick": true,
+   "t": 606500,
+   "te": 606500
+  },
+  {
+   "step": 53,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "left2"
+   },
+   "ok": true,
+   "ti": 606500,
+   "js": {
+    "at": [
+     1,
+     2,
+     "Value",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-padded-table-cell ns-left-aligned os-table-cell-block-content os-table-cell-selected",
+    "blue": [
+     [
+      "Value",
+      222,
+      "os-td os-padded-table-cell ns-left-aligned os-table-cell-block-content os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "<w>",
+      "<>Length",
+      "<80 mm>",
+      "<>"
+     ],
+     [
+      "<height>",
+      "<>Length",
+      "<20 mm>",
+      "<>"
+     ],
+     [
+      "<>"
+     ]
+    ],
+    "scroll": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 618942,
+   "te": 618942,
+   "shot": "hm1231-vs-varkeys--t1-s53.png"
+  },
+  {
+   "step": 54,
+   "do": {
+    "do": "shot",
+    "name": "left2"
+   },
+   "ok": true,
+   "ti": 619133,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-vs-varkeys--t1-left2.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 631944,
+   "te": 631944
+  },
+  {
+   "step": 55,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 631944,
+   "pointer": {
+    "at": [
+     770,
+     239
+    ],
+    "hover": [],
+    "element": "div.os-td.os-padded-table-cell"
+   },
+   "tdown": 631954,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 646143,
+   "te": 646143,
+   "shot": "hm1231-vs-varkeys--t1-s55.png"
+  },
+  {
+   "step": 56,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 646382,
+   "state": null,
+   "quick": true,
+   "t": 646888,
+   "te": 646888
+  },
+  {
+   "step": 57,
+   "do": {
+    "do": "click",
+    "on": {
+     "var_cell": "height:Description"
+    }
+   },
+   "ok": true,
+   "ti": 646888,
+   "tmove": 646928,
+   "moves": 2,
+   "mt": [
+    646928,
+    646939,
+    646953,
+    646970,
+    646986,
+    647007,
+    647025,
+    647057,
+    647117,
+    647130,
+    647145,
+    647157,
+    647169,
+    647186,
+    647202,
+    647220,
+    647236,
+    647254,
+    647276,
+    647310,
+    647348,
+    647374,
+    647421,
+    647443,
+    647454,
+    647470,
+    647487,
+    647503,
+    647519,
+    647556,
+    647570,
+    647589,
+    647603,
+    647622,
+    647639,
+    647667,
+    647688,
+    647704,
+    647721,
+    647737,
+    647753,
+    647776,
+    648041
+   ],
+   "tdown": 648041,
+   "at": [
+    1190,
+    239
+   ],
+   "atExact": [
+    1190,
+    239
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 660670,
+   "te": 660670,
+   "shot": "hm1231-vs-varkeys--t1-s57.png"
+  },
+  {
+   "step": 58,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 660977,
+   "state": null,
+   "quick": true,
+   "t": 661684,
+   "te": 661684
+  },
+  {
+   "step": 59,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "desc2"
+   },
+   "ok": true,
+   "ti": 661684,
+   "js": {
+    "at": [
+     1,
+     3,
+     "Description",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected",
+    "blue": [
+     [
+      "Description",
+      222,
+      "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "<w>",
+      "<>Length",
+      "<80 mm>",
+      "<>"
+     ],
+     [
+      "<height>",
+      "<>Length",
+      "<20 mm>",
+      "<>"
+     ],
+     [
+      "<>"
+     ]
+    ],
+    "scroll": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 674404,
+   "te": 674404,
+   "shot": "hm1231-vs-varkeys--t1-s59.png"
+  },
+  {
+   "step": 60,
+   "do": {
+    "do": "shot",
+    "name": "desc2"
+   },
+   "ok": true,
+   "ti": 674801,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-vs-varkeys--t1-desc2.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 687890,
+   "te": 687890
+  },
+  {
+   "step": 61,
+   "do": {
+    "do": "key",
+    "key": "Tab"
+   },
+   "ok": true,
+   "ti": 687890,
+   "pointer": {
+    "at": [
+     1190,
+     239
+    ],
+    "hover": [],
+    "element": "div.os-td.os-padded-table-cell"
+   },
+   "tdown": 687896,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 700687,
+   "te": 700687,
+   "shot": "hm1231-vs-varkeys--t1-s61.png"
+  },
+  {
+   "step": 62,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 700983,
+   "state": null,
+   "quick": true,
+   "t": 701695,
+   "te": 701695
+  },
+  {
+   "step": 63,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "tab1"
+   },
+   "ok": true,
+   "ti": 701695,
+   "js": {
+    "at": [
+     2,
+     0,
+     "Name",
+     "sel",
+     null
+    ],
+    "active": "div.temporary-next-cell os-td os-table-cell-block-content os-table-cell-selected",
+    "blue": [
+     [
+      "Name",
+      257,
+      "temporary-next-cell os-td os-table-cell-block-content os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "<w>",
+      "<>Length",
+      "<80 mm>",
+      "<>"
+     ],
+     [
+      "<height>",
+      "<>Length",
+      "<20 mm>",
+      "<>"
+     ],
+     [
+      "<>"
+     ]
+    ],
+    "scroll": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 714312,
+   "te": 714312,
+   "shot": "hm1231-vs-varkeys--t1-s63.png"
+  },
+  {
+   "step": 64,
+   "do": {
+    "do": "shot",
+    "name": "tab1"
+   },
+   "ok": true,
+   "ti": 714558,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-vs-varkeys--t1-tab1.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 727237,
+   "te": 727237
+  },
+  {
+   "step": 65,
+   "do": {
+    "do": "key",
+    "key": "Tab"
+   },
+   "ok": true,
+   "ti": 727237,
+   "pointer": {
+    "at": [
+     1190,
+     239
+    ],
+    "hover": [],
+    "element": "div.os-td.os-padded-table-cell"
+   },
+   "tdown": 727242,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 739978,
+   "te": 739978,
+   "shot": "hm1231-vs-varkeys--t1-s65.png"
+  },
+  {
+   "step": 66,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 740270,
+   "state": null,
+   "quick": true,
+   "t": 740976,
+   "te": 740976
+  },
+  {
+   "step": 67,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "tab2"
+   },
+   "ok": true,
+   "ti": 740976,
+   "js": {
+    "at": [
+     0,
+     0,
+     "Name",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected",
+    "blue": [
+     [
+      "Name",
+      187,
+      "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "<w>",
+      "<>Length",
+      "<80 mm>",
+      "<>"
+     ],
+     [
+      "<height>",
+      "<>Length",
+      "<20 mm>",
+      "<>"
+     ],
+     [
+      "<>"
+     ]
+    ],
+    "scroll": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 753407,
+   "te": 753407,
+   "shot": "hm1231-vs-varkeys--t1-s67.png"
+  },
+  {
+   "step": 68,
+   "do": {
+    "do": "shot",
+    "name": "tab2"
+   },
+   "ok": true,
+   "ti": 753647,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-vs-varkeys--t1-tab2.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 766318,
+   "te": 766318
+  },
+  {
+   "step": 69,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 766318,
+   "pointer": {
+    "at": [
+     1190,
+     239
+    ],
+    "hover": [],
+    "element": "div.os-td.os-padded-table-cell"
+   },
+   "tdown": 766328,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 780512,
+   "te": 780512,
+   "shot": "hm1231-vs-varkeys--t1-s69.png"
+  },
+  {
+   "step": 70,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 780753,
+   "state": null,
+   "quick": true,
+   "t": 781261,
+   "te": 781261
+  },
+  {
+   "step": 71,
+   "do": {
+    "do": "click",
+    "on": {
+     "var_cell": "height:Name"
+    }
+   },
+   "ok": true,
+   "ti": 781261,
+   "tmove": 781294,
+   "moves": 2,
+   "mt": [
+    781294,
+    781304,
+    781314,
+    781330,
+    781347,
+    781363,
+    781380,
+    781397,
+    781427,
+    781447,
+    781467,
+    781483,
+    781501,
+    781518,
+    781535,
+    781553,
+    781569,
+    781587,
+    781599,
+    781624,
+    781640,
+    781648,
+    781678,
+    781730,
+    781769,
+    781784,
+    781799,
+    781817,
+    781831,
+    781848,
+    781863,
+    781883,
+    781897,
+    781913,
+    781930,
+    781967,
+    781990,
+    782015,
+    782031,
+    782047,
+    782063,
+    782080,
+    782348
+   ],
+   "tdown": 782348,
+   "at": [
+    770,
+    239
+   ],
+   "atExact": [
+    770,
+    239
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 795003,
+   "te": 795003,
+   "shot": "hm1231-vs-varkeys--t1-s71.png"
+  },
+  {
+   "step": 72,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 795252,
+   "state": null,
+   "quick": true,
+   "t": 795961,
+   "te": 795961
+  },
+  {
+   "step": 73,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "name2"
+   },
+   "ok": true,
+   "ti": 795961,
+   "js": {
+    "at": [
+     1,
+     0,
+     "Name",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected",
+    "blue": [
+     [
+      "Name",
+      222,
+      "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "<w>",
+      "<>Length",
+      "<80 mm>",
+      "<>"
+     ],
+     [
+      "<height>",
+      "<>Length",
+      "<20 mm>",
+      "<>"
+     ],
+     [
+      "<>"
+     ]
+    ],
+    "scroll": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 808305,
+   "te": 808305,
+   "shot": "hm1231-vs-varkeys--t1-s73.png"
+  },
+  {
+   "step": 74,
+   "do": {
+    "do": "shot",
+    "name": "name2"
+   },
+   "ok": true,
+   "ti": 808504,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-vs-varkeys--t1-name2.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 821074,
+   "te": 821075
+  },
+  {
+   "step": 75,
+   "do": {
+    "do": "key",
+    "key": "shift+Tab"
+   },
+   "ok": true,
+   "ti": 821075,
+   "pointer": {
+    "at": [
+     770,
+     239
+    ],
+    "hover": [],
+    "element": "div.os-td.os-padded-table-cell"
+   },
+   "tdown": 821080,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 833650,
+   "te": 833650,
+   "shot": "hm1231-vs-varkeys--t1-s75.png"
+  },
+  {
+   "step": 76,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 833861,
+   "state": null,
+   "quick": true,
+   "t": 834568,
+   "te": 834568
+  },
+  {
+   "step": 77,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "back1"
+   },
+   "ok": true,
+   "ti": 834568,
+   "js": {
+    "at": [
+     0,
+     3,
+     "Description",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected",
+    "blue": [
+     [
+      "Description",
+      187,
+      "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "<w>",
+      "<>Length",
+      "<80 mm>",
+      "<>"
+     ],
+     [
+      "<height>",
+      "<>Length",
+      "<20 mm>",
+      "<>"
+     ],
+     [
+      "<>"
+     ]
+    ],
+    "scroll": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 847123,
+   "te": 847123,
+   "shot": "hm1231-vs-varkeys--t1-s77.png"
+  },
+  {
+   "step": 78,
+   "do": {
+    "do": "shot",
+    "name": "back1"
+   },
+   "ok": true,
+   "ti": 847339,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-vs-varkeys--t1-back1.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 860090,
+   "te": 860090
+  },
+  {
+   "step": 79,
+   "do": {
+    "do": "key",
+    "key": "shift+Tab"
+   },
+   "ok": true,
+   "ti": 860091,
+   "pointer": {
+    "at": [
+     770,
+     239
+    ],
+    "hover": [],
+    "element": "div.os-td.os-padded-table-cell"
+   },
+   "tdown": 860098,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 872840,
+   "te": 872840,
+   "shot": "hm1231-vs-varkeys--t1-s79.png"
+  },
+  {
+   "step": 80,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 873070,
+   "state": null,
+   "quick": true,
+   "t": 873775,
+   "te": 873775
+  },
+  {
+   "step": 81,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "back2"
+   },
+   "ok": true,
+   "ti": 873775,
+   "js": {
+    "at": [
+     0,
+     2,
+     "Value",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-padded-table-cell ns-left-aligned os-table-cell-block-content os-table-cell-selected",
+    "blue": [
+     [
+      "Value",
+      187,
+      "os-td os-padded-table-cell ns-left-aligned os-table-cell-block-content os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "<w>",
+      "<>Length",
+      "<80 mm>",
+      "<>"
+     ],
+     [
+      "<height>",
+      "<>Length",
+      "<20 mm>",
+      "<>"
+     ],
+     [
+      "<>"
+     ]
+    ],
+    "scroll": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 886281,
+   "te": 886281,
+   "shot": "hm1231-vs-varkeys--t1-s81.png"
+  },
+  {
+   "step": 82,
+   "do": {
+    "do": "shot",
+    "name": "back2"
+   },
+   "ok": true,
+   "ti": 886514,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-vs-varkeys--t1-back2.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 899395,
+   "te": 899395
+  },
+  {
+   "step": 83,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 899395,
+   "pointer": {
+    "at": [
+     770,
+     239
+    ],
+    "hover": [],
+    "element": "div.os-td.os-padded-table-cell"
+   },
+   "tdown": 899401,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 913776,
+   "te": 913776,
+   "shot": "hm1231-vs-varkeys--t1-s83.png"
+  },
+  {
+   "step": 84,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 914153,
+   "state": null,
+   "quick": true,
+   "t": 914662,
+   "te": 914662
+  },
+  {
+   "step": 85,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 914662,
+   "state": null,
+   "quick": true,
+   "t": 915369,
+   "te": 915369
+  },
+  {
+   "step": 86,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "end"
+   },
+   "ok": true,
+   "ti": 915369,
+   "js": {
+    "at": [
+     0,
+     2,
+     "Value",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-padded-table-cell ns-left-aligned os-table-cell-block-content os-table-cell-selected",
+    "blue": [
+     [
+      "Value",
+      187,
+      "os-td os-padded-table-cell ns-left-aligned os-table-cell-block-content os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "<w>",
+      "<>Length",
+      "<80 mm>",
+      "<>"
+     ],
+     [
+      "<height>",
+      "<>Length",
+      "<20 mm>",
+      "<>"
+     ],
+     [
+      "<>"
+     ]
+    ],
+    "scroll": [
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ],
+     [
+      0,
+      2
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 928259,
+   "te": 928259,
+   "shot": "hm1231-vs-varkeys--t1-s86.png"
+  },
+  {
+   "step": 87,
+   "do": {
+    "do": "shot",
+    "name": "end"
+   },
+   "ok": true,
+   "ti": 928646,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-vs-varkeys--t1-end.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      0,
+      0,
+      0
+     ],
+     "eye_mm": [
+      900,
+      -1558.846,
+      1039.23
+     ],
+     "width_mm": 517.411,
+     "height_mm": 243.974,
+     "mmPerPixel": 0.275365,
+     "orthographic": true
+    },
+    "measure": null
+   },
+   "t": 941668,
+   "te": 941668
+  }
+ ],
+ "t0_epoch_ms": 1798722229006,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

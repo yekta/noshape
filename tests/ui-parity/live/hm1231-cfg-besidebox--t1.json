@@ -1,0 +1,6470 @@
+{
+ "scenario": "hm1231-cfg-besidebox--t1",
+ "recorded": "2026-12-31T18:26:56.231Z",
+ "app": {
+  "name": "live",
+  "version": "web runtime 4c2d0459d25659e861f8",
+  "platform": "linux (Chrome over CDP, software GL)",
+  "viewport": [
+   1919,
+   992
+  ],
+  "recorder": "2026-11-14.2 d795b07b + live2 2026-12-16.1"
+ },
+ "live": {
+  "document": "060c0461ca301a2c112f155e",
+  "workspace": "645c5cab46018552175b9aa6",
+  "element": "ffdc684beeb0b20db3632b87",
+  "start": "hole-sizes-apart",
+  "startElement": "f52cd6b745365172bebbde35",
+  "runner": "live2 .nstate-uip-4.json"
+ },
+ "start": {
+  "focus": {
+   "kind": "none"
+  },
+  "dialog": null,
+  "dialogs": [],
+  "panels": null,
+  "list": null,
+  "selection": {
+   "count": 0,
+   "items": []
+  },
+  "features": {
+   "rows": [
+    {
+     "name": "start hole-sizes-apart asm",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Origin",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": ""
+    },
+    {
+     "name": "Part 1 <1>",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Part 2 <1>",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-instance"
+    },
+    {
+     "name": "Mate features (0)",
+     "state": "ok",
+     "selected": false,
+     "editing": false,
+     "related": false,
+     "hidden": false,
+     "cls": "is-folder"
+    }
+   ],
+   "rollbackAfter": null
+  },
+  "parts": [],
+  "undo": {
+   "undo": false,
+   "redo": false
+  },
+  "message": null,
+  "tooltip": null,
+  "sketch": null,
+  "assembly": {
+   "instances": [
+    {
+     "name": "Part 2 <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "name": "Part 1 <1>",
+     "fixed": false,
+     "transform": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "mates": []
+  },
+  "drawing": null,
+  "camera": {
+   "direction": [
+    -0.433013,
+    0.75,
+    -0.5
+   ],
+   "up": [
+    -0.25,
+    0.433013,
+    0.866025
+   ],
+   "target_mm": [
+    6.909,
+    9.684,
+    8.544
+   ],
+   "eye_mm": [
+    52.349,
+    -69.02,
+    61.014
+   ],
+   "width_mm": 157.724,
+   "height_mm": 83.529,
+   "mmPerPixel": 0.094276,
+   "orthographic": true
+  },
+  "measure": null
+ },
+ "steps": [
+  {
+   "step": 1,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "Configuration panel"
+    }
+   },
+   "ok": true,
+   "ti": 37809,
+   "tmove": 37879,
+   "moves": 2,
+   "mt": [
+    37879,
+    37886,
+    37897,
+    37914,
+    37930,
+    37961,
+    37979,
+    37997,
+    38022,
+    38059,
+    38084,
+    38104,
+    38141,
+    38186,
+    38202,
+    38213,
+    38231,
+    38248,
+    38265,
+    38281,
+    38298,
+    38314,
+    38339,
+    38349,
+    38365,
+    38382,
+    38398,
+    38415,
+    38432,
+    38448,
+    38464,
+    38481,
+    38498,
+    38514,
+    38531,
+    38548,
+    38565,
+    38581,
+    38605,
+    38618,
+    38631,
+    38648,
+    38667,
+    38681,
+    38699,
+    38715,
+    38732,
+    38748,
+    38772,
+    38783,
+    38798,
+    38814,
+    38831,
+    38848,
+    38865,
+    38885,
+    38905,
+    38915,
+    38933,
+    38949,
+    38971,
+    38992,
+    39004,
+    39018,
+    39036,
+    39053,
+    39066,
+    39083,
+    39098,
+    39116,
+    39141,
+    39150,
+    39179,
+    39188,
+    39198,
+    39219,
+    39237,
+    39248,
+    39265,
+    39281,
+    39298,
+    39315,
+    39331,
+    39353,
+    39364,
+    39381,
+    39399,
+    39415,
+    39586,
+    39611,
+    39623,
+    39632,
+    39648,
+    39665,
+    39682,
+    39698,
+    39721,
+    39736,
+    39749,
+    39765,
+    39793,
+    40066
+   ],
+   "tdown": 40066,
+   "at": [
+    1903,
+    461
+   ],
+   "atExact": [
+    1903,
+    461
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [],
+     "banner": null
+    }
+   },
+   "t": 42376,
+   "te": 42376,
+   "shot": "hm1231-cfg-besidebox--t1-s01.png"
+  },
+  {
+   "step": 2,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 42764,
+   "state": null,
+   "quick": true,
+   "t": 44279,
+   "te": 44279
+  },
+  {
+   "step": 3,
+   "do": {
+    "do": "click",
+    "on": {
+     "caret": "Configure Assembly"
+    }
+   },
+   "ok": true,
+   "ti": 44279,
+   "tmove": 44345,
+   "moves": 2,
+   "mt": [
+    44345,
+    44357,
+    44366,
+    44381,
+    44418,
+    44428,
+    44440,
+    44460,
+    44486,
+    44500,
+    44512,
+    44521,
+    44534,
+    44556,
+    44591,
+    44630,
+    44643,
+    44654,
+    44671,
+    44695,
+    44708,
+    44722,
+    44734,
+    44749,
+    44767,
+    44782,
+    44799,
+    44836,
+    44845,
+    44854,
+    44865,
+    44893,
+    44903,
+    44914,
+    44951,
+    44968,
+    44978,
+    44989,
+    45000,
+    45014,
+    45045,
+    45065,
+    45370
+   ],
+   "tdown": 45370,
+   "at": [
+    1649,
+    129
+   ],
+   "atExact": [
+    1649,
+    129
+   ],
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "button"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "menu",
+     "rows": [
+      "List",
+      "Checkbox",
+      "Configuration variable"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [],
+     "banner": null
+    }
+   },
+   "t": 47355,
+   "te": 47355,
+   "shot": "hm1231-cfg-besidebox--t1-s03.png"
+  },
+  {
+   "step": 4,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 47645,
+   "state": null,
+   "quick": true,
+   "t": 48549,
+   "te": 48549
+  },
+  {
+   "step": 5,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Checkbox"
+    }
+   },
+   "ok": true,
+   "ti": 48550,
+   "tmove": 48604,
+   "moves": 3,
+   "mt": [
+    48604,
+    48626,
+    48648,
+    48670,
+    48702,
+    48766,
+    48822,
+    48842,
+    48856,
+    48866,
+    48897,
+    48915,
+    49192,
+    49199,
+    49213,
+    49236,
+    49950
+   ],
+   "tdown": 49950,
+   "at": [
+    1560,
+    196
+   ],
+   "atExact": [
+    1560,
+    196
+   ],
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Name",
+     "text": "",
+     "selection": [
+      0,
+      0
+     ],
+     "all": false
+    },
+    "dialog": {
+     "title": "Checkbox input",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Name",
+       "kind": "string",
+       "text": ""
+      },
+      {
+       "label": "Default",
+       "kind": "boolean",
+       "checked": true
+      }
+     ],
+     "error": null,
+     "ok": "disabled",
+     "titleState": "error"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "configuration-setup-dialog",
+      "title": "Checkbox input",
+      "text": "Checkbox input / Name / Default",
+      "inputs": [
+       {
+        "placeholder": "Name",
+        "value": ""
+       },
+       {
+        "placeholder": null,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [],
+     "banner": null
+    }
+   },
+   "t": 52135,
+   "te": 52135,
+   "shot": "hm1231-cfg-besidebox--t1-s05.png"
+  },
+  {
+   "step": 6,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1200,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 52397,
+   "state": null,
+   "quick": true,
+   "t": 53603,
+   "te": 53603
+  },
+  {
+   "step": 7,
+   "do": {
+    "do": "type",
+    "text": "Pin"
+   },
+   "ok": true,
+   "ti": 53603,
+   "tdown": 53603,
+   "state": {
+    "focus": {
+     "kind": "field",
+     "tag": "input",
+     "label": "Name",
+     "text": "Pin",
+     "selection": [
+      3,
+      3
+     ],
+     "all": false
+    },
+    "dialog": {
+     "title": "Checkbox input",
+     "kind": "feature",
+     "tabs": [],
+     "fields": [
+      {
+       "label": "Name",
+       "kind": "string",
+       "text": "Pin"
+      },
+      {
+       "label": "Default",
+       "kind": "boolean",
+       "checked": true
+      }
+     ],
+     "error": null,
+     "ok": "enabled",
+     "titleState": "ok"
+    },
+    "dialogs": [],
+    "panels": [
+     {
+      "id": "configuration-setup-dialog",
+      "title": "Checkbox input",
+      "text": "Checkbox input / Name / Default",
+      "inputs": [
+       {
+        "placeholder": "Name",
+        "value": "Pin"
+       },
+       {
+        "placeholder": null,
+        "value": true
+       }
+      ]
+     }
+    ],
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": false,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [],
+     "banner": null
+    }
+   },
+   "t": 55812,
+   "te": 55812,
+   "shot": "hm1231-cfg-besidebox--t1-s07.png"
+  },
+  {
+   "step": 8,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 300,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 56059,
+   "state": null,
+   "quick": true,
+   "t": 56364,
+   "te": 56364
+  },
+  {
+   "step": 9,
+   "do": {
+    "do": "click",
+    "on": {
+     "button": "ok"
+    }
+   },
+   "ok": true,
+   "ti": 56364,
+   "tmove": 56410,
+   "moves": 2,
+   "mt": [
+    56410,
+    56419,
+    56431,
+    56447,
+    56464,
+    56481,
+    56497,
+    56515,
+    56530,
+    56549,
+    56564,
+    56580,
+    56597,
+    56614,
+    56630,
+    56647,
+    56663,
+    56680,
+    56708,
+    56732,
+    56740,
+    56758,
+    56766,
+    56780,
+    56796,
+    56816,
+    56831,
+    56855,
+    56866,
+    56882,
+    56897,
+    56921,
+    56931,
+    56950,
+    56966,
+    56990,
+    57011,
+    57022,
+    57063,
+    57083,
+    57103,
+    57121,
+    57143,
+    57418
+   ],
+   "tdown": 57418,
+   "at": [
+    1150,
+    93
+   ],
+   "atExact": [
+    1150,
+    93
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": "No assembly features are configured",
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on",
+       "active": false
+      },
+      {
+       "name": "on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 60157,
+   "te": 60157,
+   "shot": "hm1231-cfg-besidebox--t1-s09.png"
+  },
+  {
+   "step": 10,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 60435,
+   "state": null,
+   "quick": true,
+   "t": 61945,
+   "te": 61945
+  },
+  {
+   "step": 11,
+   "do": {
+    "do": "rclick",
+    "on": {
+     "instance": "Part 1 <1>"
+    }
+   },
+   "ok": true,
+   "ti": 61945,
+   "tmove": 62301,
+   "moves": 2,
+   "mt": [
+    62301,
+    62312,
+    62321,
+    62342,
+    62355,
+    62364,
+    62380,
+    62396,
+    62414,
+    62430,
+    62447,
+    62465,
+    62480,
+    62512,
+    62523,
+    62532,
+    62547,
+    62564,
+    62580,
+    62598,
+    62613,
+    62631,
+    62649,
+    62664,
+    62680,
+    62697,
+    62713,
+    62731,
+    62748,
+    62764,
+    62781,
+    62798,
+    62814,
+    62830,
+    62847,
+    62864,
+    62880,
+    62900,
+    62915,
+    62931,
+    62948,
+    62964,
+    62982,
+    62997,
+    63016,
+    63037,
+    63048,
+    63064,
+    63081,
+    63097,
+    63114,
+    63130,
+    63147,
+    63164,
+    63192,
+    63203,
+    63214,
+    63231,
+    63247,
+    63264,
+    63281,
+    63299,
+    63327,
+    63341,
+    63351,
+    63364,
+    63393,
+    63406,
+    63416,
+    63431,
+    63459,
+    63470,
+    63481,
+    63502,
+    63520,
+    63531,
+    63553,
+    63564,
+    63581,
+    63599,
+    63627,
+    63665,
+    63681,
+    63697,
+    63713,
+    63731,
+    63747,
+    63764,
+    63781,
+    63798,
+    63814,
+    63831,
+    63859,
+    63882,
+    63930,
+    63948,
+    63984,
+    64008,
+    64042,
+    64079,
+    64124,
+    64314,
+    64344,
+    64368,
+    64391,
+    64446,
+    64470,
+    64489,
+    64756
+   ],
+   "tdown": 64756,
+   "at": [
+    90,
+    290
+   ],
+   "atExact": [
+    90,
+    290
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": {
+     "kind": "context-menu",
+     "rows": [
+      "Properties\u2026",
+      "Instance properties\u2026",
+      "Hide",
+      "Hide other instances",
+      "Hide all instances",
+      "Show center of mass",
+      "Isolate\u2026",
+      "Make transparent\u2026",
+      "Suppress",
+      "Dynamic suppression",
+      "Fix",
+      "Use best available tessellation",
+      "Edit in context",
+      "Add mate connector to instance origin\u2026",
+      "Replace instances\u2026",
+      "Switch to start hole-sizes-apart",
+      "Configure suppression with Pin",
+      "Copy Part 1 <1>",
+      "Move to new subassembly",
+      "Change to version\u2026",
+      "Export\u2026",
+      "Where used\u2026",
+      "Create task\u2026",
+      "Add comment",
+      "Zoom to selection",
+      "Create Drawing of Part 1\u2026",
+      "Add selection to folder\u2026",
+      "Create empty subassembly",
+      "Delete"
+     ],
+     "highlighted": null,
+     "disabled": []
+    },
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance  fake-hover context-menu-active"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": "No assembly features are configured",
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on",
+       "active": false
+      },
+      {
+       "name": "on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 66853,
+   "te": 66853,
+   "shot": "hm1231-cfg-besidebox--t1-s11.png"
+  },
+  {
+   "step": 12,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 900,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 67142,
+   "state": null,
+   "quick": true,
+   "t": 68055,
+   "te": 68055
+  },
+  {
+   "step": 13,
+   "do": {
+    "do": "click",
+    "on": {
+     "menu": "Configure suppression"
+    }
+   },
+   "ok": true,
+   "ti": 68055,
+   "tmove": 68149,
+   "moves": 3,
+   "mt": [
+    68149,
+    68158,
+    68165,
+    68187,
+    68205,
+    68212,
+    68238,
+    68256,
+    68288,
+    68327,
+    68352,
+    68380,
+    68403,
+    68412,
+    68442,
+    68507,
+    68530,
+    68540,
+    68568,
+    68592,
+    68628,
+    68652,
+    68670,
+    68705,
+    68713,
+    68747,
+    68801,
+    68830,
+    68854,
+    68874,
+    68901,
+    68921,
+    69000,
+    69024,
+    69056,
+    69066,
+    69096,
+    69146,
+    69168,
+    69190,
+    69213,
+    69244,
+    69528,
+    69535,
+    69545,
+    69562,
+    70281
+   ],
+   "tdown": 70281,
+   "at": [
+    225,
+    686
+   ],
+   "atExact": [
+    225,
+    686
+   ],
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": "Part 1 <1> suppression configured in Pin \u00d7 Close",
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": false
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 72365,
+   "te": 72365,
+   "shot": "hm1231-cfg-besidebox--t1-s13.png"
+  },
+  {
+   "step": 14,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 1800,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 72622,
+   "state": null,
+   "quick": true,
+   "t": 74431,
+   "te": 74431
+  },
+  {
+   "step": 15,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 74431,
+   "state": null,
+   "quick": true,
+   "t": 75146,
+   "te": 75146
+  },
+  {
+   "step": 16,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "table"
+   },
+   "ok": true,
+   "ti": 75146,
+   "js": {
+    "at": null,
+    "active": "body.os-hover-enabled",
+    "blue": [],
+    "rows": [
+     [
+      "[ ]",
+      "[x]"
+     ],
+     [
+      "[x]",
+      "[x]"
+     ]
+    ],
+    "scroll": []
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": false
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 77052,
+   "te": 77052,
+   "shot": "hm1231-cfg-besidebox--t1-s16.png"
+  },
+  {
+   "step": 17,
+   "do": {
+    "do": "shot",
+    "name": "table"
+   },
+   "ok": true,
+   "ti": 77398,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-cfg-besidebox--t1-table.png",
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": false
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 79473,
+   "te": 79473
+  },
+  {
+   "step": 18,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/tblraw.js",
+    "label": "raw"
+   },
+   "ok": true,
+   "ti": 79474,
+   "js": {
+    "heads": [
+     [
+      "",
+      1208,
+      186,
+      140,
+      34
+     ],
+     [
+      "Value",
+      1208,
+      220,
+      140,
+      34
+     ],
+     [
+      "Part 1 <1>",
+      1348,
+      186,
+      140,
+      34
+     ],
+     [
+      "Unsuppressed",
+      1348,
+      220,
+      140,
+      34
+     ]
+    ],
+    "rows": [
+     [
+      [
+       1207,
+       186,
+       141,
+       34
+      ],
+      []
+     ],
+     [
+      [
+       1207,
+       220,
+       141,
+       34
+      ],
+      []
+     ],
+     [
+      [
+       1207,
+       254,
+       140,
+       34
+      ],
+      [
+       [
+        "on",
+        1208,
+        "os-td os-readonly os-padded-table-cell os-table-cell-block-content ns-left-align",
+        true
+       ]
+      ]
+     ],
+     [
+      [
+       1207,
+       288,
+       140,
+       34
+      ],
+      [
+       [
+        "on",
+        1208,
+        "os-td os-readonly os-padded-table-cell os-table-cell-block-content ns-left-align",
+        true
+       ]
+      ]
+     ],
+     [
+      [
+       1347,
+       186,
+       141,
+       34
+      ],
+      []
+     ],
+     [
+      [
+       1347,
+       220,
+       141,
+       34
+      ],
+      []
+     ],
+     [
+      [
+       1347,
+       254,
+       141,
+       34
+      ],
+      [
+       [
+        "on",
+        1348,
+        "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        false
+       ]
+      ]
+     ],
+     [
+      [
+       1347,
+       288,
+       141,
+       34
+      ],
+      [
+       [
+        "on",
+        1348,
+        "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+        false
+       ]
+      ]
+     ]
+    ],
+    "menu": [],
+    "focus": [
+     "BODY",
+     "os-hover-enabled",
+     [
+      0,
+      0,
+      1919,
+      992
+     ]
+    ]
+   },
+   "state": {
+    "focus": {
+     "kind": "none"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": false
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 81420,
+   "te": 81421,
+   "shot": "hm1231-cfg-besidebox--t1-s18.png"
+  },
+  {
+   "step": 19,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/cellclick.js",
+    "label": "beside-click",
+    "cp": {
+     "row": 0,
+     "dx": 6
+    }
+   },
+   "ok": true,
+   "ti": 81697,
+   "tmove": 81722,
+   "moves": 2,
+   "mt": [
+    81722,
+    81733,
+    81758,
+    81778,
+    81788,
+    81797,
+    81826,
+    81836,
+    81858,
+    81870,
+    81879,
+    81896,
+    81913,
+    81930,
+    81947,
+    81963,
+    81980,
+    81996,
+    82013,
+    82029,
+    82046,
+    82063,
+    82090,
+    82104,
+    82113,
+    82129,
+    82146,
+    82164,
+    82180,
+    82197,
+    82213,
+    82230,
+    82261,
+    82276,
+    82285,
+    82296,
+    82313,
+    82329,
+    82346,
+    82363,
+    82379,
+    82396,
+    82413,
+    82429,
+    82446,
+    82463,
+    82482,
+    82496,
+    82513,
+    82529,
+    82546,
+    82563,
+    82580,
+    82596,
+    82613,
+    82630,
+    82647,
+    82663,
+    82680,
+    82697,
+    82713,
+    82730,
+    82747,
+    82763,
+    82780,
+    82796,
+    82813,
+    82836,
+    82849,
+    82862,
+    82880,
+    82895,
+    82913,
+    82930,
+    82947,
+    82963,
+    82989,
+    83002,
+    83013,
+    83030,
+    83046,
+    83063,
+    83080,
+    83096,
+    83113,
+    83129,
+    83146,
+    83162,
+    83180,
+    83196,
+    83213,
+    83230,
+    83246,
+    83263,
+    83279,
+    83296,
+    83315,
+    83330,
+    83347,
+    83363,
+    83379,
+    83396,
+    83413,
+    83429,
+    83455,
+    83474,
+    83497,
+    83512,
+    83534,
+    83546,
+    83562,
+    83579,
+    83595,
+    83636,
+    83649,
+    83681,
+    83712,
+    83766,
+    83784,
+    83797,
+    84092
+   ],
+   "tdown": 84465,
+   "tup": 84539,
+   "js": {
+    "n": 2,
+    "cell": [
+     1348,
+     254,
+     140,
+     34
+    ],
+    "x": 1354,
+    "y": 271,
+    "boxes": [
+     [
+      "DIV",
+      "os-table-cell-window",
+      [
+       1354,
+       262,
+       14,
+       14
+      ]
+     ],
+     [
+      "DIV",
+      "os-table-cell-parameter",
+      [
+       1351,
+       257,
+       133,
+       26
+      ]
+     ],
+     [
+      "OSX-BOOLEAN-PARAMETER",
+      "",
+      [
+       1351,
+       257,
+       133,
+       26
+      ]
+     ],
+     [
+      "DIV",
+      "os-param-wrapper os-param-container ng-star-inserted",
+      [
+       1351,
+       257,
+       133,
+       26
+      ]
+     ],
+     [
+      "LABEL",
+      "os-param-checkbox ng-star-inserted",
+      [
+       1351,
+       257,
+       20,
+       26
+      ]
+     ],
+     [
+      "INPUT",
+      "os-param-checkbox-input",
+      [
+       1351,
+       263.5,
+       0,
+       13
+      ]
+     ],
+     [
+      "SPAN",
+      "os-checkbox-indicator",
+      [
+       1355,
+       264,
+       12,
+       12
+      ]
+     ]
+    ],
+    "under": [
+     "DIV",
+     "os-table-cell-window",
+     [
+      1354,
+      262,
+      14,
+      14
+     ]
+    ],
+    "inCell": true,
+    "checked": [
+     true,
+     true
+    ],
+    "after": [
+     false,
+     true
+    ],
+    "cls": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected"
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": true
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 87979,
+   "te": 87979,
+   "shot": "hm1231-cfg-besidebox--t1-s19.png"
+  },
+  {
+   "step": 20,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "beside"
+   },
+   "ok": true,
+   "ti": 88222,
+   "js": {
+    "at": [
+     0,
+     1,
+     "Unsuppressed",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected",
+    "blue": [
+     [
+      "Unsuppressed",
+      254,
+      "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "[ ]",
+      "[ ]"
+     ],
+     [
+      "[x]",
+      "[x]"
+     ]
+    ],
+    "scroll": []
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": true
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 90083,
+   "te": 90083,
+   "shot": "hm1231-cfg-besidebox--t1-s20.png"
+  },
+  {
+   "step": 21,
+   "do": {
+    "do": "shot",
+    "name": "beside"
+   },
+   "ok": true,
+   "ti": 90327,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-cfg-besidebox--t1-beside.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": true
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 92450,
+   "te": 92450
+  },
+  {
+   "step": 22,
+   "do": {
+    "do": "key",
+    "key": "ArrowLeft"
+   },
+   "ok": true,
+   "ti": 92450,
+   "pointer": {
+    "at": [
+     1354,
+     271
+    ],
+    "hover": [
+     {
+      "_serializedByteLength": 0,
+      "path": [
+       "MlbmgbuGR6jjZwAu0"
+      ]
+     }
+    ],
+    "element": "div.os-table-cell-window"
+   },
+   "tdown": 92464,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": true
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 94553,
+   "te": 94553,
+   "shot": "hm1231-cfg-besidebox--t1-s22.png"
+  },
+  {
+   "step": 23,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 94891,
+   "state": null,
+   "quick": true,
+   "t": 95594,
+   "te": 95594
+  },
+  {
+   "step": 24,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "left"
+   },
+   "ok": true,
+   "ti": 95595,
+   "js": {
+    "at": [
+     0,
+     0,
+     "Value",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-readonly os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected",
+    "blue": [
+     [
+      "Value",
+      254,
+      "os-td os-readonly os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "[ ]",
+      "[ ]"
+     ],
+     [
+      "[x]",
+      "[x]"
+     ]
+    ],
+    "scroll": []
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": true
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 97494,
+   "te": 97494,
+   "shot": "hm1231-cfg-besidebox--t1-s24.png"
+  },
+  {
+   "step": 25,
+   "do": {
+    "do": "shot",
+    "name": "left"
+   },
+   "ok": true,
+   "ti": 97800,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-cfg-besidebox--t1-left.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": true
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 99831,
+   "te": 99831
+  },
+  {
+   "step": 26,
+   "do": {
+    "do": "key",
+    "key": "ArrowRight"
+   },
+   "ok": true,
+   "ti": 99832,
+   "pointer": {
+    "at": [
+     1354,
+     271
+    ],
+    "hover": [
+     {
+      "_serializedByteLength": 0,
+      "path": [
+       "MlbmgbuGR6jjZwAu0"
+      ]
+     }
+    ],
+    "element": "div.os-table-cell-window"
+   },
+   "tdown": 99837,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": true
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 101803,
+   "te": 101803,
+   "shot": "hm1231-cfg-besidebox--t1-s26.png"
+  },
+  {
+   "step": 27,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 102087,
+   "state": null,
+   "quick": true,
+   "t": 102795,
+   "te": 102795
+  },
+  {
+   "step": 28,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "right"
+   },
+   "ok": true,
+   "ti": 102795,
+   "js": {
+    "at": [
+     0,
+     1,
+     "Unsuppressed",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected",
+    "blue": [
+     [
+      "Unsuppressed",
+      254,
+      "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "[ ]",
+      "[ ]"
+     ],
+     [
+      "[x]",
+      "[x]"
+     ]
+    ],
+    "scroll": []
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": true
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 104702,
+   "te": 104702,
+   "shot": "hm1231-cfg-besidebox--t1-s28.png"
+  },
+  {
+   "step": 29,
+   "do": {
+    "do": "shot",
+    "name": "right"
+   },
+   "ok": true,
+   "ti": 104941,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-cfg-besidebox--t1-right.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      },
+      {
+       "name": "Part 1 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      52.349,
+      -69.02,
+      61.014
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": true
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 107008,
+   "te": 107008
+  },
+  {
+   "step": 30,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/cellclick.js",
+    "label": "beside2-click",
+    "cp": {
+     "row": 1,
+     "dx": 6
+    }
+   },
+   "ok": true,
+   "ti": 107008,
+   "tmove": 107016,
+   "moves": 2,
+   "mt": [
+    107016,
+    107045,
+    107075,
+    107149,
+    107426
+   ],
+   "tdown": 107799,
+   "tup": 107871,
+   "js": {
+    "n": 2,
+    "cell": [
+     1348,
+     288,
+     140,
+     34
+    ],
+    "x": 1354,
+    "y": 305,
+    "boxes": [
+     [
+      "DIV",
+      "os-table-cell-window",
+      [
+       1354,
+       296,
+       14,
+       14
+      ]
+     ],
+     [
+      "DIV",
+      "os-table-cell-parameter",
+      [
+       1351,
+       291,
+       133,
+       26
+      ]
+     ],
+     [
+      "OSX-BOOLEAN-PARAMETER",
+      "",
+      [
+       1351,
+       291,
+       133,
+       26
+      ]
+     ],
+     [
+      "DIV",
+      "os-param-wrapper os-param-container ng-star-inserted",
+      [
+       1351,
+       291,
+       133,
+       26
+      ]
+     ],
+     [
+      "LABEL",
+      "os-param-checkbox ng-star-inserted",
+      [
+       1351,
+       291,
+       20,
+       26
+      ]
+     ],
+     [
+      "INPUT",
+      "os-param-checkbox-input",
+      [
+       1351,
+       297.5,
+       0,
+       13
+      ]
+     ],
+     [
+      "SPAN",
+      "os-checkbox-indicator",
+      [
+       1355,
+       298,
+       12,
+       12
+      ]
+     ]
+    ],
+    "under": [
+     "DIV",
+     "os-table-cell-window",
+     [
+      1354,
+      296,
+      14,
+      14
+     ]
+    ],
+    "inCell": true,
+    "checked": [
+     false,
+     true
+    ],
+    "after": [
+     false,
+     false
+    ],
+    "cls": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected"
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "suppressed",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "suppressed is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      41.687,
+      -50.554,
+      48.703
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": false
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 111416,
+   "te": 111416,
+   "shot": "hm1231-cfg-besidebox--t1-s30.png"
+  },
+  {
+   "step": 31,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "beside2"
+   },
+   "ok": true,
+   "ti": 111657,
+   "js": {
+    "at": [
+     1,
+     1,
+     "Unsuppressed",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected",
+    "blue": [
+     [
+      "Unsuppressed",
+      288,
+      "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "[ ]",
+      "[ ]"
+     ],
+     [
+      "[x]",
+      "[ ]"
+     ]
+    ],
+    "scroll": []
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "suppressed",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "suppressed is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      41.687,
+      -50.554,
+      48.703
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": false
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 113607,
+   "te": 113607,
+   "shot": "hm1231-cfg-besidebox--t1-s31.png"
+  },
+  {
+   "step": 32,
+   "do": {
+    "do": "shot",
+    "name": "beside2"
+   },
+   "ok": true,
+   "ti": 113853,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-cfg-besidebox--t1-beside2.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "suppressed",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "suppressed is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      41.687,
+      -50.554,
+      48.703
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": false
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 115958,
+   "te": 115958
+  },
+  {
+   "step": 33,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/cellclick.js",
+    "label": "far-click",
+    "cp": {
+     "row": 0,
+     "dx": -8
+    }
+   },
+   "ok": true,
+   "ti": 115958,
+   "tmove": 115966,
+   "moves": 2,
+   "mt": [
+    115966,
+    115977,
+    116003,
+    116015,
+    116028,
+    116048,
+    116071,
+    116097,
+    116174,
+    116185,
+    116196,
+    116244,
+    116265,
+    116626
+   ],
+   "tdown": 116986,
+   "tup": 117059,
+   "js": {
+    "n": 2,
+    "cell": [
+     1348,
+     254,
+     140,
+     34
+    ],
+    "x": 1480,
+    "y": 271,
+    "boxes": [
+     [
+      "DIV",
+      "os-table-cell-window",
+      [
+       1354,
+       262,
+       14,
+       14
+      ]
+     ],
+     [
+      "DIV",
+      "os-table-cell-parameter",
+      [
+       1351,
+       257,
+       133,
+       26
+      ]
+     ],
+     [
+      "OSX-BOOLEAN-PARAMETER",
+      "",
+      [
+       1351,
+       257,
+       133,
+       26
+      ]
+     ],
+     [
+      "DIV",
+      "os-param-wrapper os-param-container ng-star-inserted",
+      [
+       1351,
+       257,
+       133,
+       26
+      ]
+     ],
+     [
+      "LABEL",
+      "os-param-checkbox ng-star-inserted",
+      [
+       1351,
+       257,
+       20,
+       26
+      ]
+     ],
+     [
+      "INPUT",
+      "os-param-checkbox-input",
+      [
+       1351,
+       263.5,
+       0,
+       13
+      ]
+     ],
+     [
+      "SPAN",
+      "os-checkbox-indicator",
+      [
+       1355,
+       264,
+       12,
+       12
+      ]
+     ]
+    ],
+    "under": [
+     "DIV",
+     "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned",
+     [
+      1348,
+      254,
+      140,
+      34
+     ]
+    ],
+    "inCell": true,
+    "checked": [
+     false,
+     false
+    ],
+    "after": [
+     false,
+     false
+    ],
+    "cls": "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected"
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "suppressed",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "suppressed is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      41.687,
+      -50.554,
+      48.703
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": true
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 120499,
+   "te": 120499,
+   "shot": "hm1231-cfg-besidebox--t1-s33.png"
+  },
+  {
+   "step": 34,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "far"
+   },
+   "ok": true,
+   "ti": 120724,
+   "js": {
+    "at": [
+     0,
+     1,
+     "Unsuppressed",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected",
+    "blue": [
+     [
+      "Unsuppressed",
+      254,
+      "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "[ ]",
+      "[ ]"
+     ],
+     [
+      "[x]",
+      "[ ]"
+     ]
+    ],
+    "scroll": []
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "suppressed",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "suppressed is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      41.687,
+      -50.554,
+      48.703
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": true
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 122598,
+   "te": 122598,
+   "shot": "hm1231-cfg-besidebox--t1-s34.png"
+  },
+  {
+   "step": 35,
+   "do": {
+    "do": "shot",
+    "name": "far"
+   },
+   "ok": true,
+   "ti": 122827,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-cfg-besidebox--t1-far.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "suppressed",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "suppressed is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      41.687,
+      -50.554,
+      48.703
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": true
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 124848,
+   "te": 124848
+  },
+  {
+   "step": 36,
+   "do": {
+    "do": "key",
+    "key": "Escape"
+   },
+   "ok": true,
+   "ti": 124848,
+   "pointer": {
+    "at": [
+     1480,
+     271
+    ],
+    "hover": [
+     {
+      "_serializedByteLength": 0,
+      "path": [
+       "MlbmgbuGR6jjZwAu0"
+      ]
+     }
+    ],
+    "element": "div.os-td.os-padded-table-cell"
+   },
+   "tdown": 124852,
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "suppressed",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "suppressed is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      41.687,
+      -50.554,
+      48.703
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": true
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 128216,
+   "te": 128216,
+   "shot": "hm1231-cfg-besidebox--t1-s36.png"
+  },
+  {
+   "step": 37,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 700,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 128473,
+   "state": null,
+   "quick": true,
+   "t": 129181,
+   "te": 129181
+  },
+  {
+   "step": 38,
+   "do": {
+    "do": "js",
+    "file": "/root/live2-scratch/l24/c435/keyrd.js",
+    "label": "esc"
+   },
+   "ok": true,
+   "ti": 129181,
+   "js": {
+    "at": [
+     0,
+     1,
+     "Unsuppressed",
+     "sel",
+     null
+    ],
+    "active": "div.os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected",
+    "blue": [
+     [
+      "Unsuppressed",
+      254,
+      "os-td os-padded-table-cell os-table-cell-block-content ns-left-aligned os-table-cell-selected"
+     ]
+    ],
+    "rows": [
+     [
+      "[ ]",
+      "[ ]"
+     ],
+     [
+      "[x]",
+      "[ ]"
+     ]
+    ],
+    "scroll": []
+   },
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "suppressed",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "suppressed is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      41.687,
+      -50.554,
+      48.703
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": true
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 131170,
+   "te": 131170,
+   "shot": "hm1231-cfg-besidebox--t1-s38.png"
+  },
+  {
+   "step": 39,
+   "do": {
+    "do": "shot",
+    "name": "esc"
+   },
+   "ok": true,
+   "ti": 131410,
+   "shot": "/root/live2-scratch/l24/ev/shots/hm1231-cfg-besidebox--t1-esc.png",
+   "state": {
+    "focus": {
+     "kind": "other",
+     "tag": "div"
+    },
+    "dialog": null,
+    "dialogs": [],
+    "panels": null,
+    "list": null,
+    "selection": {
+     "count": 0,
+     "items": []
+    },
+    "features": {
+     "rows": [
+      {
+       "name": "start hole-sizes-apart asm Copy 1",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Origin",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": ""
+      },
+      {
+       "name": "Part 1 <1>",
+       "state": "suppressed",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "suppressed is-instance"
+      },
+      {
+       "name": "Part 2 <1>",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-instance"
+      },
+      {
+       "name": "Mate features (0)",
+       "state": "ok",
+       "selected": false,
+       "editing": false,
+       "related": false,
+       "hidden": false,
+       "cls": "is-folder"
+      }
+     ],
+     "rollbackAfter": null
+    },
+    "parts": [],
+    "undo": {
+     "undo": true,
+     "redo": false
+    },
+    "message": null,
+    "tooltip": null,
+    "sketch": null,
+    "assembly": {
+     "instances": [
+      {
+       "name": "Part 2 <1>",
+       "fixed": false,
+       "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      }
+     ],
+     "mates": []
+    },
+    "drawing": null,
+    "camera": {
+     "direction": [
+      -0.433013,
+      0.75,
+      -0.5
+     ],
+     "up": [
+      -0.25,
+      0.433013,
+      0.866025
+     ],
+     "target_mm": [
+      6.909,
+      9.684,
+      8.544
+     ],
+     "eye_mm": [
+      41.687,
+      -50.554,
+      48.703
+     ],
+     "width_mm": 90.034,
+     "height_mm": 83.529,
+     "mmPerPixel": 0.094276,
+     "orthographic": true
+    },
+    "measure": null,
+    "panel": {
+     "title": "Configurations",
+     "rows": [
+      {
+       "name": "on | on",
+       "active": true
+      },
+      {
+       "name": "on | on",
+       "active": true
+      }
+     ],
+     "banner": null
+    }
+   },
+   "t": 133563,
+   "te": 133563
+  },
+  {
+   "step": 40,
+   "do": {
+    "do": "wait",
+    "until": "ms",
+    "ms": 500,
+    "quick": true
+   },
+   "ok": true,
+   "ti": 133563,
+   "state": null,
+   "quick": true,
+   "t": 134078,
+   "te": 134078
+  }
+ ],
+ "t0_epoch_ms": 1798741578794,
+ "account": {
+  "reset": [],
+  "now": {
+   "sketchShowConstraints": false,
+   "previousSketchFont": "OpenSans-Regular.ttf",
+   "sketchShowExpressions": false,
+   "sketchShowErrors": true,
+   "sketchAutoNormalView": false
+  }
+ }
+}

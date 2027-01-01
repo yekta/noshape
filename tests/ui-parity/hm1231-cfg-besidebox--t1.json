@@ -1,0 +1,228 @@
+{
+ "name": "hm1231-cfg-besidebox--t1",
+ "about": "psui 12-31 17:24, P3: one click in the Unsuppressed cell of a checkbox configuration table, 6 px from the cell's left edge, beside the box: is the cell selected, does the box stay; then Arrow left, Arrow right. Assembly. Synthetic.",
+ "source": "live2 (psui 12-31 11:43)",
+ "area": "assembly",
+ "start": "hole-sizes-apart",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "caret": "Configure Assembly"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Checkbox"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "Pin"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Configure suppression"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "table"
+  },
+  {
+   "do": "shot",
+   "name": "table"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/tblraw.js",
+   "label": "raw"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cellclick.js",
+   "label": "beside-click",
+   "cp": {
+    "row": 0,
+    "dx": 6
+   }
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "beside"
+  },
+  {
+   "do": "shot",
+   "name": "beside"
+  },
+  {
+   "do": "key",
+   "key": "ArrowLeft"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "left"
+  },
+  {
+   "do": "shot",
+   "name": "left"
+  },
+  {
+   "do": "key",
+   "key": "ArrowRight"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "right"
+  },
+  {
+   "do": "shot",
+   "name": "right"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cellclick.js",
+   "label": "beside2-click",
+   "cp": {
+    "row": 1,
+    "dx": 6
+   }
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "beside2"
+  },
+  {
+   "do": "shot",
+   "name": "beside2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cellclick.js",
+   "label": "far-click",
+   "cp": {
+    "row": 0,
+    "dx": -8
+   }
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "far"
+  },
+  {
+   "do": "shot",
+   "name": "far"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "esc"
+  },
+  {
+   "do": "shot",
+   "name": "esc"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  }
+ ]
+}

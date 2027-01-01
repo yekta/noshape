@@ -1,0 +1,263 @@
+{
+ "name": "hm1231-cfg-besidebox2--t2",
+ "about": "psui 12-31 17:24, P3: one click in the Unsuppressed cell of a checkbox configuration table, 3, 22 and 40 px from the cell's left edge, beside the box: is the cell selected, does the box stay; then Arrow left, Arrow right. Assembly. Synthetic.",
+ "source": "live2 (psui 12-31 11:43)",
+ "area": "assembly",
+ "start": "hole-sizes-apart",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "caret": "Configure Assembly"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Checkbox"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "Pin"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Configure suppression"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "table"
+  },
+  {
+   "do": "shot",
+   "name": "table"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/tblraw.js",
+   "label": "raw"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cellclick.js",
+   "label": "in3-click",
+   "cp": {
+    "row": 0,
+    "dx": 3
+   }
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "in3"
+  },
+  {
+   "do": "shot",
+   "name": "in3"
+  },
+  {
+   "do": "key",
+   "key": "ArrowLeft"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "left"
+  },
+  {
+   "do": "shot",
+   "name": "left"
+  },
+  {
+   "do": "key",
+   "key": "ArrowRight"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "right"
+  },
+  {
+   "do": "shot",
+   "name": "right"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cellclick.js",
+   "label": "in3-other-click",
+   "cp": {
+    "row": 1,
+    "dx": 3
+   }
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "in3-other"
+  },
+  {
+   "do": "shot",
+   "name": "in3-other"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cellclick.js",
+   "label": "in22-click",
+   "cp": {
+    "row": 0,
+    "dx": 22
+   }
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "in22"
+  },
+  {
+   "do": "shot",
+   "name": "in22"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cellclick.js",
+   "label": "in22-other-click",
+   "cp": {
+    "row": 1,
+    "dx": 22
+   }
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "in22-other"
+  },
+  {
+   "do": "shot",
+   "name": "in22-other"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cellclick.js",
+   "label": "in40-click",
+   "cp": {
+    "row": 0,
+    "dx": 40
+   }
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "in40"
+  },
+  {
+   "do": "shot",
+   "name": "in40"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cellclick.js",
+   "label": "in40-again-click",
+   "cp": {
+    "row": 0,
+    "dx": 40
+   }
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/keyrd.js",
+   "label": "in40-again"
+  },
+  {
+   "do": "shot",
+   "name": "in40-again"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  }
+ ]
+}

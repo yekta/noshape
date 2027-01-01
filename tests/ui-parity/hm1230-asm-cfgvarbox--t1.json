@@ -1,0 +1,1119 @@
+{
+ "name": "hm1230-asm-cfgvarbox--t1",
+ "about": "design 12-30 13:4x: an assembly with a list, a configuration variable Height (40 mm, 10 to 100) and a list added last: the box above the instance list, its order, a new value with Enter, Tab, a click elsewhere, Escape, no number, out of range",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "assembly",
+ "start": "variant-asm",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "start"
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Configuration panel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "panel"
+  },
+  {
+   "do": "shot",
+   "name": "panel"
+  },
+  {
+   "do": "click",
+   "on": {
+    "caret": "Add configuration input"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Configuration variable"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "Height"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Default"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 150,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "40 mm"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Minimum"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 150,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "10 mm"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Maximum"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 150,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "100 mm"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "height-dialog"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "height-added"
+  },
+  {
+   "do": "shot",
+   "name": "height-added"
+  },
+  {
+   "do": "click",
+   "on": {
+    "caret": "Add configuration input"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "List"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "list-added"
+  },
+  {
+   "do": "shot",
+   "name": "list-added"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "list-settled"
+  },
+  {
+   "do": "shot",
+   "name": "list-settled"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgheighthov.js",
+   "label": "a-hover"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-hovered"
+  },
+  {
+   "do": "shot",
+   "name": "a-hovered"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgheightclk.js",
+   "label": "a-click"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-clicked"
+  },
+  {
+   "do": "shot",
+   "name": "a-clicked"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgheight.js",
+   "label": "a-enter-click"
+  },
+  {
+   "do": "type",
+   "text": "55"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-enter-typed"
+  },
+  {
+   "do": "shot",
+   "name": "a-enter-typed"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-enter-after"
+  },
+  {
+   "do": "shot",
+   "name": "a-enter-after"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-enter-left"
+  },
+  {
+   "do": "shot",
+   "name": "a-enter-left"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-enter-undone"
+  },
+  {
+   "do": "shot",
+   "name": "a-enter-undone"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-enter-redone"
+  },
+  {
+   "do": "shot",
+   "name": "a-enter-redone"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgheight.js",
+   "label": "a-tab-click"
+  },
+  {
+   "do": "type",
+   "text": "65"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-tab-typed"
+  },
+  {
+   "do": "shot",
+   "name": "a-tab-typed"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-tab-after"
+  },
+  {
+   "do": "shot",
+   "name": "a-tab-after"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgheight.js",
+   "label": "a-away-click"
+  },
+  {
+   "do": "type",
+   "text": "75"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-away-typed"
+  },
+  {
+   "do": "shot",
+   "name": "a-away-typed"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-away-after"
+  },
+  {
+   "do": "shot",
+   "name": "a-away-after"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-away-undone"
+  },
+  {
+   "do": "shot",
+   "name": "a-away-undone"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-away-redone"
+  },
+  {
+   "do": "shot",
+   "name": "a-away-redone"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgheight.js",
+   "label": "a-esc-click"
+  },
+  {
+   "do": "type",
+   "text": "85"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-esc-typed"
+  },
+  {
+   "do": "shot",
+   "name": "a-esc-typed"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-esc-after"
+  },
+  {
+   "do": "shot",
+   "name": "a-esc-after"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgheight.js",
+   "label": "a-word-click"
+  },
+  {
+   "do": "type",
+   "text": "abc"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-word-typed"
+  },
+  {
+   "do": "shot",
+   "name": "a-word-typed"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-word-after"
+  },
+  {
+   "do": "shot",
+   "name": "a-word-after"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgheighthov.js",
+   "label": "a-word-hover"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-word-hovered"
+  },
+  {
+   "do": "shot",
+   "name": "a-word-hovered"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-word-escaped"
+  },
+  {
+   "do": "shot",
+   "name": "a-word-escaped"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgheight.js",
+   "label": "a-high-click"
+  },
+  {
+   "do": "type",
+   "text": "500"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-high-typed"
+  },
+  {
+   "do": "shot",
+   "name": "a-high-typed"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-high-after"
+  },
+  {
+   "do": "shot",
+   "name": "a-high-after"
+  },
+  {
+   "do": "click",
+   "on": {
+    "empty": true
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-high-left"
+  },
+  {
+   "do": "shot",
+   "name": "a-high-left"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-high-undone"
+  },
+  {
+   "do": "shot",
+   "name": "a-high-undone"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-high-redone"
+  },
+  {
+   "do": "shot",
+   "name": "a-high-redone"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgheighthov.js",
+   "label": "a-high-hover"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-high-hovered"
+  },
+  {
+   "do": "shot",
+   "name": "a-high-hovered"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-high-escaped"
+  },
+  {
+   "do": "shot",
+   "name": "a-high-escaped"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgheight.js",
+   "label": "a-low-click"
+  },
+  {
+   "do": "type",
+   "text": "2"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-low-typed"
+  },
+  {
+   "do": "shot",
+   "name": "a-low-typed"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-low-after"
+  },
+  {
+   "do": "shot",
+   "name": "a-low-after"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgheighthov.js",
+   "label": "a-low-hover"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-low-hovered"
+  },
+  {
+   "do": "shot",
+   "name": "a-low-hovered"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-low-escaped"
+  },
+  {
+   "do": "shot",
+   "name": "a-low-escaped"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgheight.js",
+   "label": "a-inch-click"
+  },
+  {
+   "do": "type",
+   "text": "2 in"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-inch-typed"
+  },
+  {
+   "do": "shot",
+   "name": "a-inch-typed"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-inch-after"
+  },
+  {
+   "do": "shot",
+   "name": "a-inch-after"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgheight.js",
+   "label": "a-expr-click"
+  },
+  {
+   "do": "type",
+   "text": "20+5"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-expr-typed"
+  },
+  {
+   "do": "shot",
+   "name": "a-expr-typed"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-expr-after"
+  },
+  {
+   "do": "shot",
+   "name": "a-expr-after"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgheight.js",
+   "label": "a-empty-click"
+  },
+  {
+   "do": "key",
+   "key": "Delete"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-empty-typed"
+  },
+  {
+   "do": "shot",
+   "name": "a-empty-typed"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-empty-after"
+  },
+  {
+   "do": "shot",
+   "name": "a-empty-after"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgheighthov.js",
+   "label": "a-empty-hover"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-empty-hovered"
+  },
+  {
+   "do": "shot",
+   "name": "a-empty-hovered"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-empty-escaped"
+  },
+  {
+   "do": "shot",
+   "name": "a-empty-escaped"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgheightdbl.js",
+   "label": "a-dbl"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-dbl-after"
+  },
+  {
+   "do": "shot",
+   "name": "a-dbl-after"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_param": "Variant",
+    "pick": "Lite"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-lite"
+  },
+  {
+   "do": "shot",
+   "name": "a-lite"
+  },
+  {
+   "do": "click",
+   "on": {
+    "config_param": "Variant",
+    "pick": "Default"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/cfgbox.js",
+   "label": "a-default"
+  },
+  {
+   "do": "shot",
+   "name": "a-default"
+  }
+ ],
+ "config_data": true
+}
