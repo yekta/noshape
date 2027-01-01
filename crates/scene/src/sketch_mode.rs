@@ -17380,6 +17380,30 @@ mod tests {
         assert_eq!(ed.apply_dimension(&mut d, dia, "0", &UnitPrefs::default(), &noshape_units::EmptyScope), Err(DIM_NOT_POSITIVE.into()));
     }
 
+    /// Live2 hm1229-sk-overd4 / -overd5: a line held by Fix with both its ends, ordinary or construction, can't take
+    /// another length: it stays where it was and its dimension reads the value typed.
+    #[test]
+    fn a_fixed_line_with_fixed_ends_stays_when_another_length_is_typed() {
+        for (construction, x, y) in [(false, 0.0395359, -0.02), (true, 0.0395359, -0.02), (false, 0.0398231, 0.0), (true, 0.0398231, 0.0)] {
+            let (mut ed, mut d) = editor(Tool::Dimension);
+            let (from, to) = (v(x, y), v(x + 0.0199804, y));
+            let (a, b) = (d.sketch.add_point(from), d.sketch.add_point(to));
+            let line = d.sketch.add_line_between(a, b).unwrap();
+            d.sketch.set_construction(line, construction).unwrap();
+            d.sketch.add_constraint(ConstraintKind::Horizontal { a: line, b: None }).unwrap();
+            for entity in [line, a, b] {
+                d.sketch.add_constraint(ConstraintKind::Fix { entity }).unwrap();
+            }
+            let len = d.sketch.add_constraint(ConstraintKind::Length { curve: line, value: 0.0199804 }).unwrap();
+            let r = ed.apply_dimension(&mut d, len, "30", &UnitPrefs::default(), &noshape_units::EmptyScope);
+            assert_eq!(r, Err(SKETCH_NOT_SOLVED.to_string()), "construction {construction}, y {y}");
+            let (p, q) = (d.sketch.point(a).unwrap(), d.sketch.point(b).unwrap());
+            assert!((p - from).length() < 1e-9 && (q - to).length() < 1e-9, "construction {construction}, y {y}: {p} {q}");
+            let value = d.sketch.constraint(len).and_then(|c| c.kind.value()).unwrap();
+            assert!((value - 0.03).abs() < 1e-12, "the dimension reads {value}");
+        }
+    }
+
     /// Live 1785: a corner rectangle's width typed in the editor (40 -> 50)
     /// scales the whole rectangle ×1.25 about its centre, the undimensioned
     /// height too.
