@@ -1,6 +1,6 @@
 # core: state
 
-(04:39 01-01 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
+(05:09 01-01 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
 
 ## Landed since 12-28
 - The fillet cures for 0.4.124, last the fins' mend (5b319c775d, the release commit). Every body they change: ticket FILLET-BODIES-CHANGED-0124.
@@ -11,7 +11,7 @@
 1. **P0 PREVIEW-REBUILD-CRASH-IMPELLER** landed at 14:35 on 12-31: 53886cfd2e (patch 0059, the library is on vibe2, here, both Macs and spark) and f473fd29b8. CI run 52983076614 on it at 15:21: Linux build, release build, Test 2 and 3 green; Linux Test 1, macOS and Windows still running, nothing failed. Red because of the library: `cd /root/core-scratch/off/occt59 && bash go.sh back`, then tell the lead. `go.sh`, the kit59 folders and the `.pre0059` libraries stay until the lead says 0.4.126 is published. qa's crash runs of app0059: 26 clean; five more on qa's own app are to come.
 
 ## For 0.4.127
-2. **core-second b7f27b501d** (19 commits on main 78a73135af, the dip test included; the old stack is branch core-second-pre): FILLET-IMPELLER-TWICE-AS-SLOW, FILLET-SECOND-BUILD-COSTS, FILLET-STUB-PAST-INNER-FACE, FILLET-TIP-PAST-A-NARROW-FLAT, and the four draft-pool Shells the first gate found refused. The same cures on the old base: model 954, model-core 181, kernel 805 tests pass on the Mac, 127 chosen ones on x86. The new sha's own build, tests and replays are queued: core-sec19 and core-pk-sec19-3 (ymini), core-pk-sec19-1 (ymini2). Don't change its sources before core-sec19 has synced. bool's gate starts only after the lead has the replays, the three cured volumes and the changed bodies by name.
+2. **core-second 122de76334** (20 commits on main 78a73135af; b7f27b501d refused six picks main builds, a face beside a curved wall in bushing2-0-joshua and cf-lighten, cured by the last commit, build and replays running, the dip test included; the old stack is branch core-second-pre): FILLET-IMPELLER-TWICE-AS-SLOW, FILLET-SECOND-BUILD-COSTS, FILLET-STUB-PAST-INNER-FACE, FILLET-TIP-PAST-A-NARROW-FLAT, and the four draft-pool Shells the first gate found refused. The same cures on the old base: model 954, model-core 181, kernel 805 tests pass on the Mac, 127 chosen ones on x86. The new sha's own build, tests and replays are queued: core-sec19 and core-pk-sec19-3 (ymini), core-pk-sec19-1 (ymini2). Don't change its sources before core-sec19 has synced. bool's gate starts only after the lead has the replays, the three cured volumes and the changed bodies by name.
    - cli-suppress-segv "Chamfer 4" now builds (accepted by name). Its Part 5 is 52217.9657 mm³ after Chamfer 3, main 52217.9533, by hand 52217.9529: 0.013 mm³ whose cause is inferred, not proven.
    - Open: motor-mount-jack face (0,0,-3) at 1 mm (refused once; a second refusal is a red for me), and every pick at 3 and 1 mm against main (runs core-pk-sec9-*, core-pk-secbase-*).
    - **Picks that go from working to refused: 32, each face with propagation off and on, mirrored and repeated counterparts tried on both builds. These 32 are allowed by name.**

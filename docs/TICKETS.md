@@ -491,6 +491,11 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   - Live (behaviours.md, 01-01 "Rounds beside a cone's wall"): long edge 1 mm +2.0951, 2 mm +9.9975, 2.4 mm +15.7036, 2.48 mm +17.0846; from 2.49 mm
     refused (the ball no longer fits beyond 6/(1+√2) = 2.4853 mm), so ours at 2.5 and 3 mm must be refused. Short edge, 3 mm long: 0.1 mm +0.0064,
     0.5 mm +0.1519, 0.8 mm +0.3715; refused at 0.9, 1 and 3 mm, also where the line goes on as the wall's sharp edge (1 and 3 mm).
+- [ ] P1 **FILLET-FACE-BESIDE-CURVED-WALL (core)** (side: ours, not new; core 01-01) a picked planar face that stands beside a cylinder's wall: its concave foot and convex rims are rounded on the wall's tangent plane, not on the wall itself: Ok with a body that is slightly wrong, no message.
+  Measured on main at 3 mm, section area against the exact one: bushing2-0-joshua face (28.503,-20.1513,-12.5) cuts 4.404 mm² instead of 5.370; cf-lighten face (74.1502,-16.51,-22.1588) fills 0.2569 instead of 0.2270, (73.8159,-16.51,13.3324) 0.2957 instead of 0.2672.
+  Made-up part: a post R15.4, 20 mm high, and a 10 mm high wedge (5,5), (15.4,0), (30,0), (30,20) on it, the side face y = 0 picked, 1 mm: main -3.9018 mm³, 18 faces. Single edges there are exact in core-second (+4.3685 and +3.7528 mm³ at 3 mm); the whole face still goes main's way, as the last resort.
+  Right when the rounds touch the cylinder itself, checked by section areas and volume.
+- [ ] P2 **FILLET-MESH-OPEN-AT-SEAM (core)** (side: ours, not new; core 01-01) compat-pattern edge (100,15,2.5), 3 mm: the round's display mesh is open along the cylinder's seam, on main (with propagation) and core-second. The cause isn't looked into.
 - [ ] P1 **FILLET-RUNS-ON-ALONG-SEAM (core)** (side: ours, not new: the same on main and core-second; core 01-01) A round or chamfer that
   meets a round face exactly on that face's seam (the line where the face closes, which nobody sees) runs on along the seam. Repro: cylinder
   radius 15.4 mm, 20 mm high, a block 2 mm high (z 9 to 11) and 4 mm wide (y 0 to 4) standing out of it along x, its side on y = 0; the
