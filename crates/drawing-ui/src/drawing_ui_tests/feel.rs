@@ -7088,6 +7088,51 @@ fn the_reference_managers_row_marks_a_version_and_a_newer_one(cx: &mut TestAppCo
     assert_eq!(mark(cx), Some("Versioned reference from current document with newer version"));
 }
 
+/// Live hm1228-drw-tworefs (two takes): with every view at a version, a part inserted again is the part as it is now,
+/// in a row of its own above the version's.
+#[gpui::test]
+fn a_view_inserted_beside_views_at_a_version_shows_the_part_as_it_is_now(cx: &mut TestAppContext) {
+    use noshape_model::drawing::ViewKind;
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "insert-beside-version");
+    real_sheet(cx, window, &editor);
+    let (source, orientation, part) = cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            let id = e.doc.update(cx, |d, _| {
+                d.session.create_version("VD", "").unwrap();
+                d.session.store.list_versions().unwrap().last().unwrap().id.to_string()
+            });
+            e.pin_drawing(Some(noshape_model::drawing::PinnedVersion { id, name: "VD".into(), locked: false }), cx);
+            let base = e.current_sheet().views.iter().find_map(|v| match &v.kind {
+                ViewKind::Base { source, orientation, part, .. } => Some((*source, *orientation, part.clone())),
+                _ => None,
+            });
+            base.expect("a base view")
+        })
+    });
+    geometry_in(cx, window, &editor);
+    let before = cx.update(|cx| editor.read(cx).drawing_sheet().views.len());
+    let at = empty_sheet_point(cx, window, &editor);
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| {
+        e.set_tool(Tool::InsertView { source, orientation, part }, cx);
+        e.cursor = at;
+        e.tool_click(w, cx);
+        e.set_tool(Tool::Select, cx);
+    }))
+    .unwrap();
+    geometry_in(cx, window, &editor);
+    cx.update(|cx| {
+        let e = editor.read(cx);
+        let s = e.drawing_sheet();
+        assert_eq!(s.views.len(), before + 1, "one view more");
+        let new = s.views.last().expect("the new view");
+        assert!(new.pinned.is_none(), "as it is now: {:?}", new.pinned);
+        let rows = e.sheet_references(s, cx);
+        assert_eq!(rows.iter().map(|(name, vs)| (name.contains("\u{1}VD"), vs.len())).collect::<Vec<_>>(), [(false, 1), (true, before)], "a row each, the new one on top");
+        assert_eq!(rows[0].1[0].id, new.id);
+    });
+}
+
 /// Live hm1228-drw-panelctl (two takes): a drawing opened in a version is view only. A view is selected but not moved or
 /// deleted, a note isn't even selected, no tool starts, the menus have only what reads, and a double click opens the
 /// view's or the sheet's properties.
