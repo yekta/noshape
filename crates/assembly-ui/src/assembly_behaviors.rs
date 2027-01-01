@@ -29,6 +29,20 @@ fn icon_item(label: impl Into<String>, icon: &'static str, act: impl Fn(&mut Ass
     MenuEntry::Item { label: label.into(), icon: Some(icon), disabled: false, act: Rc::new(act) }
 }
 
+/// The entries whose label is one of `labels` ("Switch to …" keeps every label with that start), and the separators.
+fn only(entries: Vec<MenuEntry>, labels: &[&str]) -> Vec<MenuEntry> {
+    let hide = |key: &str| crate::i18n::template(key, &[("label", "instances")]);
+    let (others, all) = (hide("Hide other __label__"), hide("Hide all __label__"));
+    let kept = |label: &str| {
+        labels.iter().any(|l| match *l {
+            "Hide other instances" => label == others,
+            "Hide all instances" => label == all,
+            l => l.strip_suffix(" …").map_or(label == l, |start| label.starts_with(start)),
+        })
+    };
+    entries.into_iter().filter(|e| matches!(e, MenuEntry::Sep) || matches!(e, MenuEntry::Item { label, .. } if kept(label))).collect()
+}
+
 /// Fill a popup menu with entries; separators at the ends or doubled are dropped.
 /// Onshape's right-click menu ([`OsMenu`]: 12 px, 22 px rows).
 pub fn fill_menu(mut m: OsMenu, entries: Vec<MenuEntry>, view: Entity<AssemblyView>, window: &mut Window, cx: &mut Context<OsMenu>) -> OsMenu {
@@ -1377,7 +1391,7 @@ impl AssemblyView {
                 "Create empty subassembly",
                 "Clear selection",
             ];
-            let mut out: Vec<MenuEntry> = m.into_iter().filter(|e| matches!(e, MenuEntry::Sep) || matches!(e, MenuEntry::Item { label, .. } if MIXED.contains(&label.as_str()))).collect();
+            let mut out = only(m, &MIXED);
             if !out.iter().any(|e| matches!(e, MenuEntry::Item { label, .. } if label == "Clear selection")) {
                 out.push(MenuEntry::Item {
                     label: "Clear selection".into(),
@@ -1414,7 +1428,60 @@ impl AssemblyView {
                 "Show mates",
                 "Hide mates",
             ];
-            return m.into_iter().filter(|e| matches!(e, MenuEntry::Sep) || matches!(e, MenuEntry::Item { label, .. } if EDITING.contains(&label.as_str()))).collect();
+            return only(m, &EDITING);
+        }
+        // Beside a new mate or Insert (live hm0101-asm-mateemenu).
+        let new_mate = self.mate.as_ref().is_some_and(|s| s.editing.is_none());
+        if !graphics && (new_mate || self.insert_open) {
+            const BESIDE_A_DIALOG: [&str; 23] = [
+                "Properties…",
+                "Instance properties…",
+                "Exit isolate",
+                "Show",
+                "Hide",
+                "Show all instances",
+                "Hide other instances",
+                "Hide all instances",
+                "Show center of mass",
+                "Hide center of mass",
+                "Isolate…",
+                "Make transparent…",
+                "Fix",
+                "Unfix",
+                "Use best available tessellation",
+                "Use automatic tessellation setting",
+                "Show mates",
+                "Hide mates",
+                "Add mate connector to instance origin…",
+                "Switch to …",
+                "Export…",
+                "Zoom to selection",
+                "Create Drawing of …",
+            ];
+            return only(m, &BESIDE_A_DIALOG);
+        }
+        // Beside a mate opened again, its connectors selected (same take).
+        if !graphics && self.mate.is_some() {
+            const BESIDE_AN_OLD_MATE: [&str; 13] = [
+                "Exit isolate",
+                "Show",
+                "Hide",
+                "Show all instances",
+                "Hide other instances",
+                "Hide all instances",
+                "Isolate…",
+                "Make transparent…",
+                "Use best available tessellation",
+                "Use automatic tessellation setting",
+                "Show mates",
+                "Hide mates",
+                "Add mate connector to instance origin…",
+            ];
+            let mut out = only(m, &BESIDE_AN_OLD_MATE);
+            let after = out.iter().rposition(|e| matches!(e, MenuEntry::Item { label, .. } if matches!(label.as_str(), "Hide" | "Make transparent…")));
+            out.insert(after.map_or(0, |i| i + 1), icon_item("Section view…", "section-view-3d", |t, w, cx| t.toggle_section(w, cx)));
+            out.push(item("Zoom to selection", move |t, _, cx| t.zoom_to_instances(vec![top], cx)));
+            return out;
         }
         // Live 1723: a pattern's copy row has a cut-down menu: no center of
         // mass, dynamic suppression, mates, in-context, replace, subassembly,

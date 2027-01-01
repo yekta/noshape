@@ -4887,6 +4887,73 @@ fn instances_with_a_mate_selected_have_lives_reduced_menu(cx: &mut TestAppContex
     .unwrap();
 }
 
+/// An instance row's menu is shorter beside an open dialog: what would change the assembly's structure is gone beside a
+/// new mate and Insert, and more beside a mate opened again (live hm0101-asm-mateemenu t1). Closed, it is whole again.
+#[gpui::test]
+fn an_instances_menu_is_shorter_beside_a_dialog(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "menu-beside-dialog");
+    cx.update_window(window, |_, _, cx| {
+        view.update(cx, |v, cx| {
+            let (a, b) = (face_connector(v, "Part 1 <1>", true, cx), face_connector(v, "Part 2 <1>", false, cx));
+            v.edit("Insert : mate", cx, |asm| {
+                asm.mates.push(noshape_model::assembly::Mate::new(noshape_model::assembly::MateId(901), "Fastened 1".into(), MateType::Fastened, a, b));
+            });
+        })
+    })
+    .unwrap();
+    let rows = |cx: &mut TestAppContext| -> Vec<String> {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            labels(&v.instance_menu(instance(v, "Part 2 <1>", cx), false, cx)).into_iter().filter(|l| l != "—").map(|l| if l.starts_with("Switch to ") { "Switch to".into() } else { l }).collect()
+        })
+    };
+    let whole = rows(cx);
+    for gone in ["Suppress", "Replace instances…", "Copy Part 2 <1>", "Move to new subassembly", "Create empty subassembly", "Delete"] {
+        assert!(whole.iter().any(|l| l == gone), "no dialog: {gone} in {whole:?}");
+    }
+    let beside_new = [
+        "Properties…", "Instance properties…", "Hide", "Hide other instances", "Hide all instances", "Show center of mass", "Isolate…", "Make transparent…", "Fix",
+        "Use best available tessellation", "Show mates", "Hide mates", "Add mate connector to instance origin…", "Switch to", "Export…", "Zoom to selection",
+        "Create Drawing of Part 2…",
+    ];
+    let beside_old = [
+        "Hide", "Hide other instances", "Hide all instances", "Isolate…", "Make transparent…", "Section view…", "Use best available tessellation", "Show mates", "Hide mates",
+        "Add mate connector to instance origin…", "Zoom to selection",
+    ];
+    type Act = fn(&mut AssemblyView, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>);
+    let cases: [(&str, Act, Act, &[&str]); 3] = [
+        ("a new mate", |v, w, cx| v.start_mate(MateType::Fastened, w, cx), |v, w, cx| v.close_mate(w, cx), &beside_new),
+        ("Insert", |v, w, cx| v.toggle_insert(w, cx), |v, w, cx| v.cancel_insert(w, cx), &beside_new),
+        ("a mate opened again", |v, w, cx| v.edit_mate(noshape_model::assembly::MateId(901), w, cx), |v, w, cx| v.close_mate(w, cx), &beside_old),
+    ];
+    for (name, open, close, want) in cases {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| open(v, w, cx))).unwrap();
+        cx.run_until_parked();
+        assert_eq!(rows(cx), want, "{name}");
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| close(v, w, cx))).unwrap();
+        cx.run_until_parked();
+        assert_eq!(rows(cx), whole, "{name}: closed");
+    }
+}
+
+/// The shortened menus keep their Hide rows in every language ("Andere „Instanzen“ ausblenden").
+#[gpui::test]
+fn a_shortened_instance_menu_keeps_its_hide_rows_in_german(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_alone(module_path!(), "a_shortened_instance_menu_keeps_its_hide_rows_in_german", None) {
+        return;
+    }
+    let (window, view) = pattern_assembly(cx, "menu-german");
+    crate::i18n::set_current("de");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_mate(MateType::Fastened, w, cx))).unwrap();
+    let menu = cx.update(|cx| {
+        let v = view.read(cx);
+        labels(&v.instance_menu(instance(v, "Part 2 <1>", cx), false, cx))
+    });
+    for l in ["Andere „Instanzen“ ausblenden", "Alle „Instanzen“ ausblenden"] {
+        assert!(menu.iter().any(|m| m == l), "{l} in {menu:?}");
+    }
+}
+
 /// Live asm-group-hide-instances s14: an instance held only by a Group offers Show mates and Hide mates, as one held
 /// by a mate does.
 #[gpui::test]
