@@ -93,10 +93,29 @@ jobs:
           key: occt-V8_0_1
           save-if: false
 
+      - name: More swap (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          df -h / && free -m
+          sudo fallocate -l 8G /swap-build && sudo chmod 600 /swap-build
+          sudo mkswap /swap-build && sudo swapon /swap-build
+          free -m
+
+      # The app (which is also the CLI and the MCP server: `noshape mcp`), the headless CLI for servers, and (Windows)
+      # noshape.com, the console launcher terminals run for `noshape`.
       - name: Build (release)
-        # The app (which is also the CLI and the MCP server: `noshape mcp`), the headless CLI for servers, and (Windows)
-        # noshape.com, the console launcher terminals run for `noshape`.
+        if: runner.os != 'Linux'
         run: cargo build --release --locked -p noshape -p noshape-cli -p noshape-launcher
+
+      # One program after the other: the whole build needed 4 GB of swap, the runner has 3 (v0.4.127 lost it three times).
+      - name: Build (release, Linux)
+        if: runner.os == 'Linux'
+        run: |
+          (while sleep 60; do echo "memory: $(free -m | awk '/Mem/{m=$7} /Swap/{s=$3} END{print m" MB free, "s" MB swapped"}')"; done) &
+          watch=$!
+          trap 'kill $watch' EXIT
+          cargo build --release --locked -p noshape
+          cargo build --release --locked -p noshape-cli -p noshape-launcher
 
       # setup-cxx's GCC is newer than 24.04's own: the binaries must not need a newer libstdc++ than a stock 24.04 has
       # (its libstdc++6 is GCC 14's: GLIBCXX_3.4.33, CXXABI_1.3.15). The smoke job runs them on a fresh runner too.
