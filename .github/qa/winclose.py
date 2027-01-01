@@ -23,7 +23,7 @@ def held(path):
     try: os.rename(path, path + ".moved"); os.rename(path + ".moved", path); return None
     except OSError as e: return f"os error {e.winerror}"
 def close(pid, name):
-    w = [x for x in windows(pid) if name in x[1]]
+    w = [x for x in windows(pid) if x[1].startswith(name + " ")]
     if not w: raise RuntimeError(f"no window named {name}: {windows(pid)}")
     u.PostMessageW(W.HWND(w[0][0]), 0x10, 0, 0); return time.time()
 def free(path, t, what, alive):
@@ -42,6 +42,11 @@ def start(p): return subprocess.Popen([exe, p], env=env, stdout=subprocess.DEVNU
 def depth(a, v):
     f = next(f for f in a.op("feature_list", tab=U.PART)["features"] if f["name"].startswith("Extrude"))
     a.op("feature_edit", tab=U.PART, feature=f["id"], params={"depth": v})
+def version(a):
+    import json, socket
+    with socket.create_connection(("127.0.0.1", a.server["port"]), timeout=180) as c:
+        c.sendall(json.dumps({"token": a.server["token"], "tool": "history_create_version", "args": {"doc": a.doc, "name": "V1"}}).encode() + b"\n"); r = json.loads(c.makefile("r", encoding="utf-8").readline())
+    if "error" in r: raise RuntimeError(str(r)[:300])
 def play(what, act, second=False):
     p = copy(what.replace(" ", "-")); app = start(p); other = None
     try:
@@ -53,10 +58,21 @@ def play(what, act, second=False):
     except Exception as e: bad.append(what); say(f"NOT MEASURED {what}: {type(e).__name__}: {str(e)[:500]}; windows {windows(app.pid)}; exit {app.poll()}")
     finally:
         app.kill(); app.wait(30); time.sleep(2)
-play("opened and closed", lambda a: None)
-play("edited then closed", lambda a: (depth(a, "18 mm"), time.sleep(3)))
-play("closed right after an edit", lambda a: depth(a, "21 mm"))
-play("drawing looked at", lambda a: (a.show(a.drawing()), time.sleep(4), a.show(U.PART), time.sleep(2)))
-play("version made", lambda a: (a.op("history_create_version", name="V1"), time.sleep(2)))
-play("another stays open", lambda a: None, second=True)
+play("version made", lambda a: (U.App.op(a, "feature_list", tab=U.PART), version(a), time.sleep(2)))
+def two(what, order, gap):
+    d = {n: copy(f"{what}-{n}") for n in "xyz"}; app = start(d["x"])
+    try:
+        U.App(d["x"], 120); time.sleep(3)
+        for n in "yz": start(d[n]); U.App(d[n], 90); time.sleep(3)
+        say(f"{what}: windows {[t for _, t in windows(app.pid)]}; held {[n for n in 'xyz' if held(d[n])]}")
+        for n in order:
+            t = close(app.pid, f"{what}-{n}")
+            while held(d[n]) and time.time() - t < gap: time.sleep(0.05)
+            took = time.time() - t; why = held(d[n]); time.sleep(1)
+            if why: bad.append(f"{what} {n}")
+            say(f"{'FAIL' if why else 'ok  '} {what}: {n} closed, {why or 'free'} after {took:.2f} s; held now {[m for m in 'xyz' if held(d[m])]}; windows {[t for _, t in windows(app.pid)]}; app {app.poll()}")
+    except Exception as e: bad.append(what); say(f"NOT MEASURED {what}: {type(e).__name__}: {str(e)[:400]}; windows {windows(app.pid)}; exit {app.poll()}")
+    finally: app.kill(); app.wait(30); time.sleep(2)
+two("first-to-last", "xyz", 40)
+two("last-to-first", "zyx", 40)
 say(f"WINCLOSE-END {len(bad)} bad {bad}"); sys.exit(bool(bad))
