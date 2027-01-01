@@ -3,7 +3,7 @@
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 0. Now (before anything below), 1 Jan 00:12
+## 0. Now (before anything below), 1 Jan 00:32
 The lead, 31 Dec: the switch stays off until the full run on spark is green (both parts), every line of 0b is closed or crossed out with a reason, and qa's run
 shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list is empty. Rebase agent/design-switch-new on main regularly.
 - **On main** (31 Dec): the dialogs' switches (e89a8b68), translated texts (3c28375b), default tolerances (cf6a2863), eight small New look fixes (f096b94c70), Feature Studio search tests (805e3e197c), 150 error messages (aedb2fd7), the charts' language test, the look constant NEW_BY_DEFAULT = false with the start screen's tests (0c5c5615f7: f914ad093b, 117bac9101 and two more), and the switch tests with Compare's, the previews' and the code sheet's fixes (dce96f44c1: 030bfecace, 9800aa7b4f, 4ece0dc1d2, 9f699cc304, 08eed7d9cd). Lines for users are in
@@ -12,9 +12,9 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 
 | Branch | Worktree | Head | Run | Log | Machine |
 |---|---|---|---|---|---|
-| agent/design-pins: Part Studio's tests and hover matrix in both looks | design-switch | 707c2b6338 + hover_matrix_tests.rs uncommitted | design-pinse: matrix in both looks, clippy, then its 15 faults x both looks (hmbreak.tmp.{py,list}; "STILL GREEN" names a test a fault did not redden) | one/pinse.log | ymini, waits. Green: commit by path, `git rebase --onto origin/main 55393ddcaf`, guards, land |
-| agent/design-longlists: taller lists; the scene's 23 sketch tests in both looks | design-rnext | 8e83cdaf09 + uncommitted (below) | design-longl: clippy, the scene's tests and faults | one/longl-mac.log | ymini2, waits. Green: the scene's files as one commit, land |
-| five more commits, uncommitted in design-rnext: pale part outlines in New; the hidden failing mate's name; start-ui's row test; the assembly tests; drawing, variable and part tests with the open sheet's tint | design-rnext | - | `asb.tmp.sh`, then `oth.tmp.sh`, **start each only when the run before has ended** (rb.sh copies the folder again) | one/asb-mac.log, one/oth-mac.log | ymini2 |
+| agent/design-pins: Part Studio's tests and hover matrix in both looks | design-switch | 707c2b6338 + hover_matrix_tests.rs uncommitted | design-hm2, the second run: matrix in both looks, clippy, the faults hover, select, nodot, dotover, stood (hmbreak2.tmp.{sh,list}) | one/hm2.log | ymini. The first run (one/pinse.log): Classic green, light 2 failed; every other fault reddened its tests in both looks. Green: commit by path, `git rebase --onto origin/main 55393ddcaf`, guards, land |
+| agent/design-longlists: taller lists, then 14 commits: the scene's sketch tests, pale part outlines, the hidden failing mate, the open sheet's row, running tool, dark hovered tab, greyed shapes, hidden edges, lit dialog buttons + guard, the theme's state check, drawing, variable, part and start tests | design-rnext | 7c021c2cd5 | design-longl: clippy, the scene's tests and faults; then `asb.tmp.sh`, then `oth.tmp.sh` (**each only when the run before has ended**: rb.sh copies the folder again) | one/longl-mac.log, asb-mac.log, oth-mac.log | ymini2, first in the queue. Green: land without the uncommitted files |
+| the assembly tests' commit, still uncommitted in design-rnext (crates/assembly-ui, 3 files) | design-rnext | - | `asb.tmp.sh` | one/asb-mac.log | lands after design-pins |
 | agent/design-prefswitch: the settings pages' tick boxes are switches in New | design-callout | 3a821d5552 | type check `prefsw.tmp.sh` after the above; pictures (pid 3634013, ~/tmp/design/swpics) | one/prefsw-mac.log | ymini2; spark. Each picture at 200 %, one light and one dark to the lead, **land only after the answer**, then look rebases |
 | agent/design-switch-new, New on by default | none (one/swnew.py makes it) | 873c747f9c | - | - | never before the lead's word |
 | base43, Part Studio with New on | ~/agents/design-rows/src-44 | 707c2b6338 | the 269 failures again, three ways | base43.out, one/base43/get.sh | spark, waits |
@@ -23,6 +23,11 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 - **Real faults only New had, cured and waiting for their run**: an instance's outline when its face, edge or corner is selected (1.9:1 on the light page) and a hovered
   mate connector's part (1.5:1); a hidden failing mate's name (1.6:1 light, 2.1:1 dark); the open sheet's row in a drawing's Sheets panel had a hovered row's grey.
 
+- **States that look alike** (lead, 1 Jan): crates/theme/src/apart.rs compares 44 places in light and dark (limits in docs/DESIGN.md, "States look different") and must report ten
+  old colours, the lead's three faults among them. Found and cured besides: four kinds in the theme, one in code. Run so far only by a script (one/apart/rs.py: no
+  faults, all ten reported); the Rust test runs in oth.tmp.sh. Closest pair: light, hovered and selected row, 1.9 (limit 1.8, Classic 7.9); left as it is unless the lead wants it.
+- **The hover run's three faults nobody noticed**: for sketch_lineend_hovered and mid_selected the fault missed the code that draws the mark (the fault was widened, the tests
+  are as they were); a_dragged_triad passed in Classic without its ghost, since the crossed planes have the ghost's colour: it now looks where the part stood.
 - **The 269 failures (the lead's rule)**: only a test that checks Classic's own colours or sizes stays in Classic; what a click takes or what lights up runs in New too.
   Done on design-pins: 15 colour tests, 26 size tests, the chrome, dialogs, fields, list, measure and sketch tools matrices; the hover matrix reads its colours from
   the theme (`the_matrix_in_the_other_look`). One real fault found and mended there: a feature's rename field stood 5 px out of its row in New.
@@ -53,7 +58,7 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
   feature list taller sets it off: the window, the parts list below it closed or dragged down. All are cured by the one change.
 - **Step list's other lines**: 12 (Classic's own numbers) waits until after the switch (lead, 31 Dec): Classic stays until the user or the lead says otherwise.
 
-## 0b. What still blocks New as the default (against main, 1 Jan 00:12)
+## 0b. What still blocks New as the default (against main, 1 Jan 00:32)
 **Left: 6, 11, and the switch itself.** Nine of twelve are closed. Every line has a ticket in docs/TICKETS.md (section "design 12-31").
 
 | # | What | State | What closes it |
