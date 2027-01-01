@@ -4,14 +4,17 @@
 //! (process id, feature id, feature name); it is removed when the
 //! evaluation returns. A marker left behind by a process that is gone names
 //! the feature that crashed it: opening the document then rolls its Part
-//! Studio back above that feature (`noshape_ops::session`). Off until a
-//! session enables it ([`enable`]), so tests and tools write nothing.
+//! Studio back above that feature (`noshape_ops::session`). Closing Noshape
+//! meanwhile isn't a crash: it takes its markers along ([`leave`]). Off until
+//! a session enables it ([`enable`]), so tests and tools write nothing.
 
 use crate::reference::FeatureId;
 use std::path::PathBuf;
 use std::sync::OnceLock;
 
 static DIR: OnceLock<PathBuf> = OnceLock::new();
+/// The process is being closed: no marker from now on.
+static LEFT: parking_lot::RwLock<bool> = parking_lot::RwLock::new(false);
 
 /// The default marker folder: `<temp>/noshape-regen`.
 pub fn default_dir() -> PathBuf {
@@ -44,11 +47,31 @@ impl Drop for Guard {
 /// Mark `feature` (named `name`) as evaluating on this thread.
 pub fn enter(feature: FeatureId, name: &str) -> Guard {
     let Some(dir) = DIR.get() else { return Guard(None) };
+    let left = LEFT.read();
+    if *left {
+        return Guard(None);
+    }
     let thread: String = format!("{:?}", std::thread::current().id()).chars().filter(char::is_ascii_digit).collect();
     let path = dir.join(format!("{}-{thread}.marker", std::process::id()));
     match std::fs::write(&path, format!("{}\n{feature}\n{name}\n", std::process::id())) {
         Ok(()) => Guard(Some(path)),
         Err(_) => Guard(None),
+    }
+}
+
+/// The process is closed by its user, maybe in the middle of a regeneration: its markers go, and none follows.
+pub fn leave() {
+    let mut left = LEFT.write();
+    *left = true;
+    if let Some(dir) = DIR.get() {
+        take_back(dir, std::process::id());
+    }
+}
+
+/// Removes the markers process `pid` wrote in `dir`.
+fn take_back(dir: &std::path::Path, pid: u32) {
+    for m in markers(dir).into_iter().filter(|m| m.pid == pid) {
+        let _ = std::fs::remove_file(m.path);
     }
 }
 
@@ -92,5 +115,17 @@ mod tests {
         assert!(super::markers(&dir).iter().any(|m| mine(m) && m.name == "Draft 1"));
         drop(g);
         assert!(!super::markers(&dir).iter().any(mine));
+    }
+
+    #[test]
+    fn a_closed_process_takes_back_only_its_own_markers() {
+        let dir = std::env::temp_dir().join(format!("noshape-regen-left-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for (pid, thread) in [(4_000_000_001u32, 1), (4_000_000_001, 2), (4_000_000_002, 1)] {
+            std::fs::write(dir.join(format!("{pid}-{thread}.marker")), format!("{pid}\nF1\nDraft 1\n")).unwrap();
+        }
+        super::take_back(&dir, 4_000_000_001);
+        assert_eq!(super::markers(&dir).iter().map(|m| m.pid).collect::<Vec<_>>(), [4_000_000_002]);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }
