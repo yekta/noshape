@@ -12,5 +12,6 @@
 //! failures print `{"error": ..., "message": ..., "param": ...}` and exit 2.
 
 fn main() {
+    noshape_cli::stop::install();
     std::process::exit(noshape_cli::run(std::env::args_os().collect()));
 }

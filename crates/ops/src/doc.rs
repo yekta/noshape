@@ -16,6 +16,11 @@ pub fn finish_keeping_results() {
     noshape_model::regen::persist::finish_keeping();
 }
 
+/// The process is told to end, maybe in the middle of a regeneration: the next opening doesn't take it for a crash.
+pub fn leave_regeneration() {
+    noshape_model::regen::crash_guard::leave();
+}
+
 /// The persistent regeneration cache for agents (`NOSHAPE_RESULT_STORE`: a directory; unset, none): a document a CLI
 /// reopens shows its parts without regenerating, as the app's.
 fn result_store() -> Option<std::sync::Arc<dyn noshape_model::regen::ResultStore>> {

@@ -92,3 +92,67 @@ fn custom_feature_edit_and_notices_in_fresh_processes() {
     assert!(m["output"].as_str().unwrap().contains("knurl width 150"), "{m}");
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// Told to end while a feature regenerates (Ctrl+C, a closed terminal), the next opening leaves the rollback bar where
+/// it is; a process that vanished in the middle still reads as a crash.
+#[cfg(unix)]
+#[test]
+fn ending_it_during_a_regeneration_is_no_crash() {
+    use std::os::unix::process::{CommandExt, ExitStatusExt};
+    unsafe extern "C" {
+        fn signal(sig: i32, handler: usize) -> usize;
+    }
+    let dir = std::env::temp_dir().join(format!("noshape-cli-stopped-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("slow.noshape");
+    let doc = path.to_str().unwrap();
+    // (Markers lie in the temporary folder: this test's own.)
+    let command = |tool: &str, args: Value| {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_noshape-cli"));
+        c.args(["call", tool, &args.to_string()]).env("TMPDIR", &dir);
+        c
+    };
+    let run = |tool: &str, args: Value| {
+        let out = command(tool, args).output().expect("run noshape-cli");
+        let text = String::from_utf8_lossy(&out.stdout).to_string();
+        assert!(out.status.success(), "{tool}: {text} {}", String::from_utf8_lossy(&out.stderr));
+        serde_json::from_str::<Value>(&text).unwrap()
+    };
+    let source = SOURCE.replace("checkWidth(definition.width);", "for (var i = 0; definition.width > 500 * millimeter && i < 1e12; i += 1) {}");
+    run("document_create", json!({ "path": doc }));
+    run("tab_create", json!({ "doc": doc, "kind": "featurestudio" }));
+    run("featurestudio_edit", json!({ "doc": doc, "source": source }));
+    let c = run("featurestudio_commit", json!({ "doc": doc }));
+    let ty = c["feature_types"].as_array().unwrap().iter().find(|t| t["name"] == "Knurl block").unwrap_or_else(|| panic!("{c}"))["type"].clone();
+    let f = run("feature_add", json!({ "doc": doc, "tab": "Part Studio 1", "type": ty, "params": { "width": "40 mm" } }));
+    assert_eq!(f["feature_status"]["status"], "Ok", "{f}");
+
+    let markers = || std::fs::read_dir(dir.join("noshape-regen")).map_or(0, |d| d.flatten().filter(|e| e.path().extension().is_some_and(|x| x == "marker")).count());
+    for (number, name, crashed) in [(2, "-INT", false), (15, "-TERM", false), (9, "-KILL", true)] {
+        let args = json!({ "doc": doc, "tab": "Part Studio 1", "feature": f["feature"], "params": { "width": "600 mm" } });
+        let mut edit = command("feature_edit", args);
+        // (A test run in the background passes its ignored signals on; 0 is the default again.)
+        unsafe {
+            edit.pre_exec(move || {
+                signal(number, 0);
+                Ok(())
+            })
+        };
+        let mut child = edit.stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn().unwrap();
+        let start = std::time::Instant::now();
+        // (A marker comes and goes with each quick regeneration: the slow one's stays.)
+        let mut seen = 0;
+        while seen < 20 {
+            assert!(start.elapsed() < std::time::Duration::from_secs(120) && child.try_wait().unwrap().is_none(), "the slow feature isn't being regenerated");
+            seen = if markers() > 0 { seen + 1 } else { 0 };
+            std::thread::sleep(std::time::Duration::from_millis(10));
+        }
+        assert!(Command::new("kill").args([name, &child.id().to_string()]).status().unwrap().success());
+        assert_eq!(child.wait().unwrap().signal(), Some(number), "after {name}");
+        assert_eq!(markers() > 0, crashed, "after {name}");
+        let history = run("history_list", json!({ "doc": doc })).to_string();
+        assert_eq!(history.contains("Noshape stopped while regenerating it"), crashed, "after {name}: {history}");
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}

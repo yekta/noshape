@@ -10,6 +10,9 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   Now it lies in the cache folder only (1 GB cap, as before), and the next save of a document takes old ones out and gives the room back: at once as it closes (up to 64 MB of content, about 0.3 s), else once it has been idle
   a moment; an edit stops that and goes first. Save as and Duplicate leave them behind too. The thumbnail stays. Price: on another machine, or after the cache was emptied, the first opening shows nothing until the regeneration
   ends. Tests: four in crates/store (a_save_takes_old_displays_out_and_gives_the_room_back and three more), two in app-core's display_cache.
+- [x] (lands with this fix) P1 **QUIT-IN-REGENERATION-ROLLS-BACK (psui)** (side: ours; the user, 01-01) Closing Noshape while a document regenerated, or Ctrl+C in the CLI, read as a crash at the next opening: the rollback bar went above the
+  feature that was being built, with "Noshape stopped while regenerating it" in the history. Now a process that ends on request takes its markers back; a real crash, a force quit or a power cut still rolls back (they can't be told
+  apart). Tests: a_closed_process_takes_back_only_its_own_markers, ending_it_during_a_regeneration_is_no_crash (CLI: Ctrl+C and kill leave the bar, kill -9 doesn't).
 - [ ] P1 **DOC-GROWS-PER-EDIT (psui)** (side: ours; the user, 01-01) Every commit stores each changed tab whole: with a Part Studio of 17.8 MB of JSON (1.3 MB packed) ten renames make 8 MB into 21 MB. The difference between two such
   states packs to 2 KB. Plan with the lead (the format of older states).
 - [ ] P1 **REOPEN-REGENERATES-AFTER-A-CLOSE (psui)** (side: ours; the user, 01-01) The regeneration is kept for the next opening only once all of it has ended: closed before that (minutes, with 383 features), the next opening starts at
