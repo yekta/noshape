@@ -108,7 +108,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   Studios, derived parts, assemblies, drawings and Feature Studios that import each other, in the app's "Move to document…" as in the op (they share the code). "Move all referenced tabs" also took only what the picked tabs
   use themselves, not what those use, and not for tabs in a picked folder.
   Done when tabs moved together refer to each other in the new document, also into a copy of the same document, and a drawing's view pinned to a version still shows that version.
-- [ ] (skasm 01-01: coded on agent/skasm-tabref, not compiled yet) P1 **DOC-MOVE-TAB-ALONE-LOSES-REFERENCES (skasm)** (side: ours; same thread) A tab moved without what it uses, a tab that stays while what it uses moves away, and a tab copied with Copy to
+- [ ] (skasm 01-01: coded on agent/skasm-tabref, in checks) P1 **DOC-MOVE-TAB-ALONE-LOSES-REFERENCES (skasm)** (side: ours; same thread) A tab moved without what it uses, a tab that stays while what it uses moves away, and a tab copied with Copy to
   clipboard and pasted in another document: every such reference is lost in ours. Live has a message "The original reference has moved to a new document.".
   Live (live2 01-01, end of behaviours.md, one look each): what stays refers to the moved tabs in the new document where it starts; into an existing document the move makes a version there (asked for in the dialog, "Target version
   name", the next number), and what stays refers to that. A tab moved without what it uses refers back to the old document, which gets the version "V1" for it. A pasted tab brings the tabs it uses into another document, with new

@@ -1,13 +1,13 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 01-01 07:51
+## State 01-01 09:14
 
 **On main:** the fold P1 (b4f47ced59; qa 30 of 30 groups, twice, none folded) and the offset stack (86005ab27f, 11 commits); their tickets are ticked.
-**Landed for 0.4.127:** ASM-TANGENT-HALF-ROUND, standing pins: 6db1f1e5, not played in the app; qa plays the tangent recordings in its next build. Half round pins and the end faces of Revolve and Sweep stay open. The tab move's part 1 test runs again at the start of part 2's run (tabr.txt): kernel build warnings had hidden its result.
+**Landed for 0.4.127:** ASM-TANGENT-HALF-ROUND, standing pins: 6db1f1e5, not played in the app; qa plays the tangent recordings in its next build. Half round pins and the end faces of Revolve and Sweep stay open.
 SKETCH-SLOT-END-TIED-TO-OWN-CORNER is on main (bbbf640953) and ticked (qa: 0 of 70 drags).
 
 **In checks:**
-4. P1 DOC-MOVE-TABS-BREAK-REFERENCES: worktree skasm-tabmove, not committed; tabm2.txt (ymini): its test with and without the cure, the rest is green. DOC-MOVE-TAB-ALONE-LOSES-REFERENCES: worktree skasm-tabref on top of it (what stays, what moves alone, the target document's version, paste with its op tab_paste), not compiled yet; first compile and tests in tabr.txt. Lands after the first.
+4. P1 DOC-MOVE-TABS-BREAK-REFERENCES: worktree skasm-tabmove, not committed. Its run found one fault (in a copy of the same document a pinned drawing view looked for the tab's new id in the old version; cured in both trees), run again at the start of spm.txt (ymini, up to TABM2DONE). DOC-MOVE-TAB-ALONE-LOSES-REFERENCES: worktree skasm-tabref on top of it (what stays, what moves alone, the target document's version, paste with its op tab_paste); its first compile failed, the errors come in spm.txt ("==== tab moved alone", TABRC), checked once more at that ticket's end (TABAGAIN). Lands after the first.
 5. qa's slot tickets and two more: worktree skasm-slotpick, not committed; spm.txt (ymini): tests, 117 takes, each test without its fix. One commit per fix; lands after 2.
 6. The tile stack: worktree skasm-pair, 372551028d and the test fixes, all commits together; it replaces 968e6fb290 on main. pairs.txt (ymini2), then drops2.txt: the ARM ticket's drops on a Mac (misses there make it P1). 17 takes better than main, one worse: hm1223-feel-flange t1 s224 (live's own t2 and t3 go the other way and match now). Conflicts with main in part_studio/sketch.rs.
 7. P3 SKETCH-SLOT-SAVED-PLATE-LOST-6-TO-20: worktree skasm-plate, on top of 2; plate2.txt (ymini2). Once hm1229-sk-refusals is on main, the 11-08 take sketch-constraint-refusals goes.
