@@ -78,6 +78,24 @@ fn every_box_of_preferences_stands_on_the_scale(cx: &mut TestAppContext) {
     ruler.assert_on_scale();
 }
 
+/// The note under Units starts where the names under it do.
+#[gpui::test]
+fn the_units_note_starts_where_the_names_do(cx: &mut TestAppContext) {
+    if run_in_each_theme(module_path!(), "the_units_note_starts_where_the_names_do", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let window = open(Page::Preferences, cx);
+    let items = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
+    let left = |start: &str| {
+        let found = items.iter().find_map(|item| match item {
+            PaintedItem::Text { text, bounds, .. } if text.starts_with(start) => Some(bounds.origin.x),
+            _ => None,
+        });
+        found.unwrap_or_else(|| panic!("{start} isn't on the page"))
+    };
+    assert_eq!(left("Change the default units"), left("Length default unit"));
+}
+
 /// The lines only one of two printed frames has, or where their order parts.
 fn difference(one: &str, other: &str) -> String {
     let only = |a: &str, b: &str| a.lines().filter(|l| !b.lines().any(|o| o == *l)).take(6).map(String::from).collect::<Vec<_>>().join("\n");
