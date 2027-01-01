@@ -287,7 +287,7 @@ fn extrude(ev: &mut EvalCtx, t: f64) -> FResult<()> {
             *slot = s.clone();
         }
     }
-    let profile = Profile { shape: tracked.shape, frame, edge_sources, key: Source::Index(9000), from_face: false };
+    let profile = Profile { shape: tracked.shape, frame, edge_sources, key: Source::Index(9000), from_face: false, was: Default::default() };
     // Extrude (Blind, symmetric, second direction Blind).
     let dir = if ev.bool("oppositeExtrudeDirection") { -frame.normal } else { frame.normal };
     if !ev.is("endBound", "BLIND") {
