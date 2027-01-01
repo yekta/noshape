@@ -1,0 +1,160 @@
+{
+ "name": "hm1231-asm-replfeat-x--t1",
+ "about": "Replicate, two features picked, the first taken out, OK: which copy gets which number (psui 12-31)",
+ "source": "live2: psui's request, synthetic",
+ "area": "assembly",
+ "start": "repl-axis",
+ "steps": [
+  {
+   "do": "key",
+   "key": "f"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Replicate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     60,
+     0,
+     30
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "pin"
+  },
+  {
+   "do": "click",
+   "on": {
+    "dropdown": "*",
+    "pick": "Match faces in features"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "mode"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Features to find match in"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -3.54,
+     23.54,
+     19
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "pick1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     -3.54,
+     63.54,
+     29
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "pick2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "x",
+    "field": "Features to find match in"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "x"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "done"
+  }
+ ]
+}

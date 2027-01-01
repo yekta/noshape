@@ -1,0 +1,783 @@
+{
+ "name": "hm0101-asm-hideothers2--t1",
+ "about": "psui 01-01 02:58: Hide other / Hide all instances and mate connectors in Part 2's row menu beside the reopened Fastened 1 (a mate connector on Part 1 and on Part 3): what is hidden, Undo, cancel, OK; Hide beside a new, empty Fastened, then cancel",
+ "source": "live2 (psui 01-01)",
+ "area": "assembly",
+ "start": "spline-fillet-asm",
+ "steps": [
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "start-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mate connector"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     0,
+     10
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Mate connector"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     80,
+     40,
+     25
+    ],
+    "instance": "Part 3 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     80,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "made-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "made"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Fastened 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "oth-a-open-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "oth-a-open"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide other instances and mate connectors"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "oth-a-done-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "oth-a-done"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "oth-a-undo-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "oth-a-undo"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide other instances and mate connectors"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "oth-a-again-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "oth-a-again"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "oth-a-cancelled-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "oth-a-cancelled"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/asmshowall.js",
+   "label": "oth-a-showall"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Fastened 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide other instances and mate connectors"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "oth-b-done-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "oth-b-done"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "oth-b-accepted-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "oth-b-accepted"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "oth-b-undo-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "oth-b-undo"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "oth-b-redo-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "oth-b-redo"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/asmshowall.js",
+   "label": "oth-b-showall"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Fastened 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "all-a-open-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "all-a-open"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide all instances and mate connectors"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "all-a-done-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "all-a-done"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "all-a-undo-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "all-a-undo"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide all instances and mate connectors"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "all-a-again-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "all-a-again"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "all-a-cancelled-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "all-a-cancelled"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/asmshowall.js",
+   "label": "all-a-showall"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Fastened 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide all instances and mate connectors"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "all-b-done-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "all-b-done"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "all-b-accepted-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "all-b-accepted"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "all-b-undo-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "all-b-undo"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "all-b-redo-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "all-b-redo"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/asmshowall.js",
+   "label": "all-b-showall"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "new-open-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "new-open"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "new-hidden-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "new-hidden"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "new-cancelled-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "new-cancelled"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "new-undo-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "new-undo"
+  }
+ ]
+}

@@ -1,0 +1,394 @@
+{
+ "name": "hm0101-asm-mateok--t2",
+ "about": "a new Revolute with its first pick, Show mates, second pick, OK: still shown? Then a new Fastened waiting for a pick and a click on the stored mate's symbol, with the mate shown and with it hidden (psui 01-01 05:50 a, b)",
+ "area": "assembly",
+ "source": "live2: psui's request",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Revolute mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Show mates"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1600,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "a-shown-rows"
+  },
+  {
+   "do": "shot",
+   "name": "a-shown"
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "a-second-rows"
+  },
+  {
+   "do": "shot",
+   "name": "a-second"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Opposite direction"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "a-ok-rows"
+  },
+  {
+   "do": "shot",
+   "name": "a-ok"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1650,
+     850
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "a-ok-off-rows"
+  },
+  {
+   "do": "shot",
+   "name": "a-ok-off"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Show mates"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1600,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1650,
+     850
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "b-shown-rows"
+  },
+  {
+   "do": "shot",
+   "name": "b-shown"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     815,
+     308
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "b-hover-rows"
+  },
+  {
+   "do": "shot",
+   "name": "b-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     815,
+     308
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "b-clicked-rows"
+  },
+  {
+   "do": "shot",
+   "name": "b-clicked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1400,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide mates"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1600,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1650,
+     850
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "c-hidden-rows"
+  },
+  {
+   "do": "shot",
+   "name": "c-hidden"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     815,
+     308
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "c-hover-rows"
+  },
+  {
+   "do": "shot",
+   "name": "c-hover"
+  },
+  {
+   "do": "click",
+   "on": {
+    "px": [
+     815,
+     308
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "c-clicked-rows"
+  },
+  {
+   "do": "shot",
+   "name": "c-clicked"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  }
+ ]
+}

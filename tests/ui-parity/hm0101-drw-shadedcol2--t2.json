@@ -1,0 +1,319 @@
+{
+ "about": "psui 01-01 02:35 (6): a shaded drawing view of a part, before and after the part gets its own red appearance",
+ "area": "drawing",
+ "source": "live2: psui's request",
+ "start": "block-drawing",
+ "steps": [
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "view": "Front"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "f-menu"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "menu": "Show/hide"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "f-sub"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "menu": "Show hidden lines"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "menu": "Show shaded view"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "f-row"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Show shaded view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "f-shaded"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "view": "Isometric"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "i-menu"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "menu": "Show/hide"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "i-sub"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "menu": "Show hidden lines"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "menu": "Show shaded view"
+   }
+  },
+  {
+   "do": "shot",
+   "name": "i-row"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Show shaded view"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "i-shaded"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "view": "Front"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "menu": "Show/hide"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "f-check"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Part Studio 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 4000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "ps"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "part": "Part 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Edit appearance\u2026"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "#"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "type",
+   "text": "FF0000"
+  },
+  {
+   "do": "key",
+   "key": "Tab"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "red-open"
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "#"
+   }
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "red"
+  },
+  {
+   "do": "click",
+   "on": {
+    "doc_tab": "Part 1 Drawing 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 5000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "back"
+  },
+  {
+   "do": "key",
+   "key": "ctrl+q"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 6000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "updated"
+  }
+ ],
+ "name": "hm0101-drw-shadedcol2--t2"
+}

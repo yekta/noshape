@@ -1,0 +1,639 @@
+{
+ "name": "hm0101-asm-matepicked--t1",
+ "about": "psui 01-01 02:5x: the rows of an instance's menu beside a new Fastened mate with one connector picked (a top face's centre; an edge's middle; on the fixed part) and with both picked, before OK",
+ "source": "live2 (psui 01-01)",
+ "area": "assembly",
+ "start": "two-blocks",
+ "steps": [
+  {
+   "do": "shot",
+   "name": "start"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "one-open1"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1400,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "one-menu1-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "one-menu1"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "one-esc1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidmenu.js",
+   "label": "one-left1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "one-open2"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1400,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "one-menu2-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "one-menu2"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "one-esc2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidmenu.js",
+   "label": "one-left2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "two-open1"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1400,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "two-menu1-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "two-menu1"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "two-esc1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidmenu.js",
+   "label": "two-left1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     70,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "two-open2"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1400,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "two-menu2-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "two-menu2"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "two-esc2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidmenu.js",
+   "label": "two-left2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     79.4,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "mid-open1"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1400,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "mid-menu1-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "mid-menu1"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "mid-esc1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidmenu.js",
+   "label": "mid-left1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     79.4,
+     10,
+     10
+    ],
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "mid-open2"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1400,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "mid-menu2-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "mid-menu2"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "mid-esc2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidmenu.js",
+   "label": "mid-left2"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p1-open1"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1400,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "p1-menu1-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p1-menu1"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p1-esc1"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidmenu.js",
+   "label": "p1-left1"
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Fastened mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     20,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p1-open2"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 2 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1400,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/eyerd.js",
+   "label": "p1-menu2-rows",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p1-menu2"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1600,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p1-esc2"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidmenu.js",
+   "label": "p1-left2"
+  }
+ ]
+}

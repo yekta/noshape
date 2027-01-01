@@ -1,0 +1,645 @@
+{
+ "name": "hm0101-asm-snaprel--t1",
+ "about": "Snap mode on: a pull of two moves of 15 px, released at once, after 1 s and after 3 s, from two places: does the part turn? (psui 01-01 10:14)",
+ "source": "live2: psui's request, synthetic",
+ "area": "assembly",
+ "start": "held-sub",
+ "steps": [
+  {
+   "do": "rclick",
+   "on": {
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Fix"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2000,
+   "quick": true
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "px": [
+     1271,
+     526
+    ]
+   },
+   "dy": 120,
+   "times": 6
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Revolute mate"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     200,
+     15,
+     20
+    ],
+    "instance": "Sub <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "face": [
+     20,
+     15,
+     20
+    ],
+    "instance": "Part 1 <1>"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "Opposite direction"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     860
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "shot",
+   "name": "mated"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js"
+  },
+  {
+   "do": "key",
+   "key": "shift+s"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/undoif.js",
+   "label": "base"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     36,
+     13,
+     40
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     36,
+     13,
+     40
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "to": {
+    "rel_px": [
+     -8,
+     -29
+    ]
+   },
+   "hold": true,
+   "moves": 2,
+   "interval_ms": 60
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "r0"
+  },
+  {
+   "do": "shot",
+   "name": "r0-after"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/undoif.js",
+   "label": "r0-undo"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "r0-back"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1650,
+     850
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     36,
+     13,
+     40
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     36,
+     13,
+     40
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "to": {
+    "rel_px": [
+     -8,
+     -29
+    ]
+   },
+   "hold": true,
+   "moves": 2,
+   "interval_ms": 60
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "r1"
+  },
+  {
+   "do": "shot",
+   "name": "r1-after"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/undoif.js",
+   "label": "r1-undo"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "r1-back"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1650,
+     850
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     36,
+     13,
+     40
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     36,
+     13,
+     40
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "to": {
+    "rel_px": [
+     -8,
+     -29
+    ]
+   },
+   "hold": true,
+   "moves": 2,
+   "interval_ms": 60
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "r2-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "r2"
+  },
+  {
+   "do": "shot",
+   "name": "r2-after"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/undoif.js",
+   "label": "r2-undo"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "r2-back"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1650,
+     850
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     26,
+     21,
+     40
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     26,
+     21,
+     40
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "to": {
+    "rel_px": [
+     21,
+     21
+    ]
+   },
+   "hold": true,
+   "moves": 2,
+   "interval_ms": 60
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "r3"
+  },
+  {
+   "do": "shot",
+   "name": "r3-after"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/undoif.js",
+   "label": "r3-undo"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "r3-back"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1650,
+     850
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     26,
+     21,
+     40
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     26,
+     21,
+     40
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "to": {
+    "rel_px": [
+     21,
+     21
+    ]
+   },
+   "hold": true,
+   "moves": 2,
+   "interval_ms": 60
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "r4"
+  },
+  {
+   "do": "shot",
+   "name": "r4-after"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/undoif.js",
+   "label": "r4-undo"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "r4-back"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1650,
+     850
+    ]
+   },
+   "ms": 500
+  },
+  {
+   "do": "hover",
+   "on": {
+    "face": [
+     26,
+     21,
+     40
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "ms": 1200
+  },
+  {
+   "do": "drag",
+   "from": {
+    "face": [
+     26,
+     21,
+     40
+    ],
+    "instance": "Part 1 <1>"
+   },
+   "to": {
+    "rel_px": [
+     21,
+     21
+    ]
+   },
+   "hold": true,
+   "moves": 2,
+   "interval_ms": 60
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 3000,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "r5-held"
+  },
+  {
+   "do": "release"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "r5"
+  },
+  {
+   "do": "shot",
+   "name": "r5-after"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/undoif.js",
+   "label": "r5-undo"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/occrd.js",
+   "label": "r5-back"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1650,
+     850
+    ]
+   },
+   "ms": 500
+  }
+ ]
+}

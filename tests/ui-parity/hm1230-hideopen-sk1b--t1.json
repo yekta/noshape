@@ -1,0 +1,1262 @@
+{
+ "name": "hm1230-hideopen-sk1b--t1",
+ "about": "Sketch 1 open for editing, one hide at a time (p; \"Hide other sketches\" on Sketch 2, below the open one): Undo and Redo with it still open; the hide, then cancel, then Undo; the hide, then OK, then Undo (psui, SKETCH-PLANES-HIDDEN-OWN-UNDO-STEP)",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "part studio",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "g"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     -20,
+     -20
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     -20,
+     -20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     20,
+     20
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Extrude"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "field": "Depth"
+   }
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "10"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1200,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Front"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "g"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     30,
+     20
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     30,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     40,
+     30
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     40,
+     30
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "shift+7"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "built",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "built"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidshow.js",
+   "label": "p-a-reset"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "p-a-start",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p-a-start"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "p-a-open",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p-a-open"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "p"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "p-a-hidden",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p-a-hidden"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "p-a-undo",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p-a-undo"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "p-a-redo",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p-a-redo"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "p-a-closed",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p-a-closed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidshow.js",
+   "label": "p-b-reset"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "p-b-start",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p-b-start"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "p-b-open",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p-b-open"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "p"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "p-b-hidden",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p-b-hidden"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "p-b-closed",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p-b-closed"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "p-b-undo",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p-b-undo"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "p-b-redo",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p-b-redo"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidshow.js",
+   "label": "p-c-reset"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "p-c-start",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p-c-start"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "p-c-open",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p-c-open"
+  },
+  {
+   "do": "hover",
+   "on": {
+    "px": [
+     1500,
+     820
+    ]
+   },
+   "ms": 700
+  },
+  {
+   "do": "key",
+   "key": "p"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "p-c-hidden",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p-c-hidden"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "p-c-closed",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p-c-closed"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "p-c-undo",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p-c-undo"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "p-c-redo",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "p-c-redo"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidshow.js",
+   "label": "sk2menu-a-reset"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-a-start",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-a-start"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-a-open",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-a-open"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Sketch 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-menu",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide other sketches"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidmenu.js",
+   "label": "sk2menu-menuclosed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-a-hidden",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-a-hidden"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-a-undo",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-a-undo"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-a-redo",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-a-redo"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-a-closed",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-a-closed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidshow.js",
+   "label": "sk2menu-b-reset"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-b-start",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-b-start"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-b-open",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-b-open"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Sketch 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-menu",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide other sketches"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidmenu.js",
+   "label": "sk2menu-menuclosed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-b-hidden",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-b-hidden"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "cancel"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-b-closed",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-b-closed"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-b-undo",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-b-undo"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-b-redo",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-b-redo"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidshow.js",
+   "label": "sk2menu-c-reset"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-c-start",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-c-start"
+  },
+  {
+   "do": "dblclick",
+   "on": {
+    "feature": "Sketch 1"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1500,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-c-open",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-c-open"
+  },
+  {
+   "do": "rclick",
+   "on": {
+    "feature": "Sketch 2"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-menu",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-menu"
+  },
+  {
+   "do": "click",
+   "on": {
+    "menu": "Hide other sketches"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidmenu.js",
+   "label": "sk2menu-menuclosed"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-c-hidden",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-c-hidden"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 2200,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-c-closed",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-c-closed"
+  },
+  {
+   "do": "key",
+   "key": "mod+z"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-c-undo",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-c-undo"
+  },
+  {
+   "do": "key",
+   "key": "mod+y"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1800,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/hidrd.js",
+   "label": "sk2menu-c-redo",
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "sk2menu-c-redo"
+  }
+ ]
+}
