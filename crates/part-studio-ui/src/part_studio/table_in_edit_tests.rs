@@ -1452,6 +1452,62 @@ fn y_in_a_new_extrude_hides_the_part_under_the_pointer_but_not_from_its_row(cx: 
     assert_eq!((hidden(cx).0, steps(cx)), (false, before), "cancelled");
 }
 
+/// Live hm0101-ysel: with a part selected Y and Shift+Y go by the selection, whatever is under the pointer; each is one
+/// step and clears the selection, which Undo doesn't bring back. What the pointer rests on stays lit.
+#[gpui::test]
+fn y_and_shift_y_go_by_the_selected_part_not_the_one_under_the_pointer(cx: &mut TestAppContext) {
+    let (window, view) = part_studio_from(cx, "y-selected", Some(serde_json::from_str(START).unwrap()));
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.len() == 2);
+    settle(cx, window, &view);
+    let parts: Vec<_> = cx.update(|cx| view.read(cx).display.bodies.iter().map(|b| b.id.clone()).collect());
+    let (one, two) = (Reference::Body(parts[0].clone()), Reference::Body(parts[1].clone()));
+    let steps = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let hidden = |cx: &mut TestAppContext| {
+        settle(cx, window, &view);
+        cx.update(|cx| parts.iter().map(|p| view.read(cx).display.bodies.iter().find(|b| b.id == *p).expect("the part").hidden).collect::<Vec<_>>())
+    };
+    let row = |cx: &mut TestAppContext, part: usize| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(format!("part-row-{}", parts[part]).leak()).expect("the part's row").center();
+    let point_at = |cx: &mut TestAppContext, at: gpui_kit::Point<gpui_kit::Pixels>| gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(at, None, Modifiers::default());
+    let nothing = gpui_kit::point(gpui_kit::px(1.0), gpui_kit::px(1.0));
+    let choose = |cx: &mut TestAppContext, part: usize| {
+        let at = row(cx, part);
+        gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(at, Modifiers::default());
+        cx.executor().advance_clock(std::time::Duration::from_secs(1));
+        settle(cx, window, &view);
+    };
+    let selected = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).selection.clone());
+    let hover = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).hover.clone());
+
+    for over in ["Part 2's row", "Part 2 in the view", "empty space"] {
+        let before = steps(cx);
+        choose(cx, 0);
+        assert_eq!(selected(cx).as_slice(), std::slice::from_ref(&one), "{over}: Part 1 chosen");
+        let at = if over == "Part 2's row" { row(cx, 1) } else { nothing };
+        point_at(cx, at);
+        if over == "Part 2 in the view" {
+            cx.update(|cx| view.update(cx, |v, _| v.hover = Some(two.clone())));
+        }
+        let pointed = (over != "empty space").then(|| two.clone());
+        assert_eq!(hover(cx), pointed, "{over}: under the pointer");
+        keys(cx, window, &["y"]);
+        assert_eq!((selected(cx), hover(cx)), (Vec::new(), pointed), "{over}: selected and lit after Y");
+        assert_eq!((hidden(cx), steps(cx)), (vec![true, false], before + 1), "{over}: Y");
+        doc_undo(cx, window, &view, false);
+        assert_eq!((hidden(cx), selected(cx)), (vec![false, false], Vec::new()), "{over}: Undo");
+    }
+
+    cx.update(|cx| view.update(cx, |v, cx| v.set_visibility(std::slice::from_ref(&two), true, cx)));
+    assert_eq!(hidden(cx), [false, true]);
+    let before = steps(cx);
+    choose(cx, 0);
+    let at = row(cx, 1);
+    point_at(cx, at);
+    keys(cx, window, &["shift-y"]);
+    assert_eq!((hidden(cx), selected(cx), steps(cx)), (vec![false, true], Vec::new(), before + 1), "Shift+Y: Part 2 stays hidden, a step all the same");
+    doc_undo(cx, window, &view, false);
+    assert_eq!(hidden(cx), [false, true], "its Undo changes nothing to see");
+}
+
 /// Live hm1230-hideopen-ex1: P with a feature's dialog open is a step of the dialog, as in an open sketch.
 #[gpui::test]
 fn planes_hidden_with_a_feature_open_go_with_its_dialog(cx: &mut TestAppContext) {

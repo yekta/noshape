@@ -19,6 +19,7 @@ use noshape_model::display::{FeatureStatus, StudioDisplay};
 use noshape_model::interaction;
 use noshape_model::params::{ParamValue, ParamValues, QueryFilter};
 use noshape_model::reference::{BodyId, FeatureId, Reference};
+use noshape_ops::session::Undo;
 
 /// Flange's and Hem's "Edges or side faces" box (model-data's sheet metal `SM_EDGES`).
 const SM_EDGES_FILTER: QueryFilter = QueryFilter(QueryFilter::EDGE.0 | QueryFilter::PLANAR_FACE.0);
@@ -3393,9 +3394,9 @@ impl PartStudioView {
 
     // ------------------------------------------------------------ hide / show
 
-    /// Y: hide what the open feature's active field holds (live hm0101-ex2y: an Extrude's sketch, whatever is under the
-    /// pointer), else what is under the cursor (or the selection if the cursor is over a selected entity or nothing). A
-    /// row under the pointer counts only without a dialog (live hm0101-sk1menu, hm0101-ex2yb).
+    /// Y: hide what is selected, whatever is under the pointer (live hm0101-ysel), else what is under it. With a feature
+    /// open, what its active field holds first (live hm0101-ex2y: an Extrude's sketch); a row under the pointer then
+    /// doesn't count (live hm0101-sk1menu, hm0101-ex2yb).
     pub(super) fn hide_hovered_or_selected(&mut self, cx: &mut Context<Self>) {
         let chosen = match (&self.edit, &self.sketch) {
             (Some(e), None) => e.dialog.read(cx).active_refs(),
@@ -3405,20 +3406,24 @@ impl PartStudioView {
             self.set_visibility(&chosen, true, cx);
             return;
         }
+        let selected: Vec<Reference> = self.selection.iter().cloned().chain(self.selected_features.iter().map(|f| Reference::Feature(*f))).collect();
         let row_beside_a_dialog = self.edit.is_some() && self.hover.is_some() && self.hover == self.ui.row_hover;
-        let targets: Vec<Reference> = match &self.hover {
-            Some(h) if !row_beside_a_dialog && !self.selection.contains(h) => vec![h.clone()],
-            _ => self.selection.clone(),
+        let pointed = self.hover.clone().filter(|h| !row_beside_a_dialog && !self.selection.contains(h));
+        let targets = match pointed {
+            Some(h) if self.edit.is_some() || selected.is_empty() => vec![h],
+            _ => selected,
         };
-        let mut targets = targets;
-        targets.extend(self.selected_features.iter().map(|f| Reference::Feature(*f)));
         if targets.is_empty() {
             return;
         }
         self.set_visibility(&targets, true, cx);
         self.selection.clear();
         self.selected_features.clear();
-        self.hover = None;
+        // What is under the pointer and still shown stays lit (live hm0101-ysel: Part 2's row).
+        let body = self.hover.as_ref().and_then(|h| self.body_of(h));
+        if targets.iter().any(|t| Some(t) == self.hover.as_ref() || (body.is_some() && self.body_of(t) == body)) {
+            self.hover = None;
+        }
         cx.notify();
     }
 
@@ -3426,6 +3431,10 @@ impl PartStudioView {
     /// dialog, stored or cancelled with it (live hm1229-var-insketch and hm1230-hideopen-ex1 for P, hm1230-hideopen-sk1 for
     /// Hide other sketches, -sk2 for a plane's Hide, hm0101-parteye-other for a part's eye, hm0101-sketch-y for Y).
     pub(super) fn set_visibility(&mut self, targets: &[Reference], hidden: bool, cx: &mut Context<Self>) {
+        self.set_visibility_as(targets, hidden, Undo::Yes, cx);
+    }
+
+    fn set_visibility_as(&mut self, targets: &[Reference], hidden: bool, undo: Undo, cx: &mut Context<Self>) {
         // A feature that made parts hides its parts; sketches, planes and
         // connectors hide themselves.
         let t = noshape_ops::studio::visibility_targets(targets, |f| self.display.bodies.iter().filter(|b| b.id.feature == f).map(|b| b.id.clone()).collect(), |r| self.body_of(r));
@@ -3459,7 +3468,7 @@ impl PartStudioView {
             return;
         }
         self.doc.update(cx, |doc, cx| {
-            doc.edit_studio(self.tab, noshape_ops::studio::visibility_description(hidden), cx, |ps| noshape_ops::studio::set_visibility(ps, &t, hidden));
+            doc.edit_studio_as(self.tab, noshape_ops::studio::visibility_description(hidden), undo, cx, |ps| noshape_ops::studio::set_visibility(ps, &t, hidden));
         });
         // Hidden parts leave the selection (live hide-two-parts-selected: none selected after Hide).
         if hidden {
@@ -3542,7 +3551,8 @@ impl PartStudioView {
                 self.set_visibility(&under, false, cx);
             }
         } else {
-            self.set_visibility(&targets, false, cx);
+            // A step for Undo also when they are all shown (live hm0101-ysel).
+            self.set_visibility_as(&targets, false, Undo::EvenUnchanged, cx);
             // Live shortcuts-ps-1118: Shift+Y on a selected visible part clears the selection.
             self.selection.clear();
         }
