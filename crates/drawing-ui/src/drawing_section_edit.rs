@@ -343,7 +343,7 @@ impl DrawingEditor {
         let ed = cx.entity();
         // (Marked by their tooltips: live's runner aims at them by pixel, ours by name: `ours_on`.)
         let square = |id: &'static str, on: bool, tip: &'static str| {
-            div().id(id).map(move |d| crate::ui_script::mark(d, move || format!("button:{tip}"))).size(noshape_ui::md(26.)).flex().items_center().justify_center().rounded(noshape_ui::corner(0.)).border_1().border_color(noshape_ui::role::border_frame()).map(|d| noshape_ui::pane_push(d, !on)).when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched()))).cursor_pointer().tooltip(crate::ui::tooltip(tip))
+            div().id(id).map(move |d| crate::ui_script::mark(d, move || format!("button:{tip}"))).size(noshape_ui::md(26.)).flex().items_center().justify_center().rounded(noshape_ui::corner(0.)).border_1().border_color(noshape_ui::role::border_frame()).map(|d| noshape_ui::pane_toggle(d, on)).when(on, |d| d.bg(noshape_ui::switched(noshape_ui::role::surface_switched()))).cursor_pointer().tooltip(crate::ui::tooltip(tip))
         };
         // The switches as far under the buttons as in the creating dialog.
         let under_buttons = if noshape_ui::floating() { noshape_ui::spaced(4.) } else { noshape_ui::spaced(12.) };

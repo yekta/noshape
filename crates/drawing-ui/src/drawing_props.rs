@@ -1198,7 +1198,7 @@ impl DrawingEditor {
                     .justify_center()
                     .border_1()
                     .border_color(noshape_ui::role::border_frame())
-                    .map(|d| noshape_ui::pane_push(d, can_rotate && !rev))
+                    .map(|d| if rev { noshape_ui::pane_switch(d, true) } else { noshape_ui::pane_push(d, can_rotate) })
                     .when(noshape_ui::floating(), |d| d.rounded(px(noshape_ui::t().radius.control)))
                     .when(rev, |d| d.bg(noshape_ui::role::drawing_turned()))
                     .when(!can_rotate, |d| d.opacity(noshape_ui::faded(0.5)))
