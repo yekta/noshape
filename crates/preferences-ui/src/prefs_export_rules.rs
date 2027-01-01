@@ -169,22 +169,22 @@ pub(crate) fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<us
         // The convention: a one-line monospace field whose placeholders are
         // blue when valid for the scope and red otherwise (an overlay over
         // the field's own, transparent, text).
-        let mono = SharedString::from("Roboto Mono");
+        let mono = noshape_ui::mono("Roboto Mono");
         let runs = colored_runs(&text, scope);
         let overlay = StyledText::new(text.clone()).with_highlights(runs);
         // Live er-902: an ACE line 40 high, #999 border, 12 px text 17 px in.
         let field = div()
             .relative()
-            .h(noshape_ui::lg(40.))
+            .h(noshape_ui::md(40.))
             .rounded(noshape_ui::corner(3.))
             .border_1()
             .border_color(if error.is_some() { noshape_ui::role::text_invalid() } else { noshape_ui::role::prefs_rule_line() })
             .bg(noshape_ui::role::surface_panel())
             .map(|d| noshape_ui::page_input(d, error.is_some()))
             .font_family(mono.clone())
-            .text_size(noshape_ui::text_step(12.))
-            .child(div().absolute().top_0().bottom_0().left(noshape_ui::spaced(17.)).right(noshape_ui::spaced(6.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_color(noshape_ui::role::text_primary()).child(overlay))
-            .child(Input::new(&conv).appearance(false).text_color(gpui_kit::transparent_black()).font_family(mono).text_size(noshape_ui::text_step(12.)).pl(noshape_ui::room(16.)).h(noshape_ui::md(38.)));
+            .text_size(noshape_ui::typed_size(12.))
+            .child(div().absolute().top_0().bottom_0().left(noshape_ui::field_side(17.)).right(noshape_ui::spaced(6.)).flex().items_center().overflow_hidden().whitespace_nowrap().text_color(noshape_ui::role::text_primary()).child(overlay))
+            .child(Input::new(&conv).appearance(false).text_color(gpui_kit::transparent_black()).font_family(mono).text_size(noshape_ui::typed_size(12.)).pl(noshape_ui::field_side(16.)).h_full());
         // The completion list under the field.
         let candidates = completions(&text, conv.read(cx).cursor(), scope);
         let list = complete.filter(|_| !candidates.is_empty()).map(|sel| {

@@ -188,6 +188,17 @@ fn the_list_of_properties_lies_over_the_dialog(cx: &mut TestAppContext) {
     draw(cx, window);
     let mut vcx = VisualTestContext::from_window(window, cx);
     let field = vcx.debug_bounds("er-convention").expect("the convention");
+    let (scale, painted) = vcx.update(|window, _| (window.scale_factor(), window.painted_in_order()));
+    let starts = |words: &str| -> Vec<f32> {
+        let start = |item: &PaintedItem| match item {
+            PaintedItem::Text { text, bounds, .. } if text == words => Some(bounds.left().0 / scale),
+            _ => None,
+        };
+        painted.iter().filter_map(start).collect()
+    };
+    let (value, convention) = (starts("Part"), starts("${name}"));
+    assert!(!value.is_empty() && !convention.is_empty(), "{value:?} {convention:?}");
+    assert!(convention.iter().all(|x| (x - value[0]).abs() < 0.6), "the convention starts at {convention:?}, the scope at {value:?}");
     vcx.simulate_click(field.center(), Modifiers::none());
     vcx.simulate_keystrokes("end");
     vcx.simulate_input("${");
@@ -217,7 +228,9 @@ fn every_box_of_preferences_dialogs_stands_on_the_scale(cx: &mut TestAppContext)
 
     let profiles = cx.update(|cx| cx.global::<PrefsWindow>().view.upgrade().expect("the page").read(cx).env_profile.clone());
     type Open = Box<dyn FnOnce(&mut Window, &mut App)>;
-    let dialogs: [(&str, Open); 2] = [
+    let rules = cx.update(|cx| cx.global::<PrefsWindow>().view.upgrade().expect("the page").read(cx).export_rules.clone());
+    let dialogs: [(&str, Open); 3] = [
+        ("Add export rule", Box::new(|window, cx| crate::prefs_export_rules::open_dialog(rules, None, window, cx))),
         ("Add material library", Box::new(|window, cx| crate::material_libraries::open(|_, _, _| {}, window, cx))),
         ("New environment profile", Box::new(|window, cx| EnvProfilePrefsView::create_dialog(profiles, window, cx))),
     ];
