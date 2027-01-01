@@ -66,6 +66,17 @@ fn window_with_the_card(cx: &mut TestAppContext) -> gpui_kit::AnyWindowHandle {
     cx.update(|cx| gpui_kit::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |_, cx| cx.new(|_| Slot)).unwrap().0)
 }
 
+#[gpui::test]
+fn a_failed_update_says_what_to_do_without_technical_text(cx: &mut TestAppContext) {
+    cx.update(gpui_kit::init);
+    let w = window_with_the_card(cx);
+    set(cx, Phase::Failed("noshape.zip: HTTP 503".into()));
+    cx.update_window(w, |_, window, cx| window.draw(cx).clear(cx)).unwrap();
+    place(w, "Update v0.4.21 wasn't installed. Restart Noshape to try again.", cx);
+    let inks = cx.update_window(w, |_, window, _| window.painted_inks()).unwrap();
+    assert!(inks.iter().all(|(text, ..)| !text.contains("HTTP")), "the reason belongs in the line's tooltip");
+}
+
 /// Where the window painted `text`.
 fn place(w: gpui_kit::AnyWindowHandle, text: &str, cx: &mut TestAppContext) -> Bounds<gpui_kit::Pixels> {
     let inks = cx.update_window(w, |_, window, _| window.painted_inks()).unwrap();
