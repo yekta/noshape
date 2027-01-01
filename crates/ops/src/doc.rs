@@ -27,8 +27,11 @@ fn result_store() -> Option<std::sync::Arc<dyn noshape_model::regen::ResultStore
     static STORE: std::sync::OnceLock<Option<std::sync::Arc<noshape_model::regen::persist::DirStore>>> = std::sync::OnceLock::new();
     let s = STORE.get_or_init(|| {
         let dir = std::env::var_os("NOSHAPE_RESULT_STORE")?;
-        let exe = std::env::current_exe().ok().and_then(|p| std::fs::metadata(p).ok()).map(|m| format!("{}:{:?}", m.len(), m.modified().ok())).unwrap_or_default();
-        let build = blake3::hash(format!("{}|{exe}|{}", crate::VERSION, crate::OCCT_PATCHES).as_bytes()).to_hex()[..16].to_string();
+        let of_this_build = || {
+            let exe = std::env::current_exe().ok().and_then(|p| std::fs::metadata(p).ok()).map(|m| format!("{}:{:?}", m.len(), m.modified().ok())).unwrap_or_default();
+            blake3::hash(format!("{}|{exe}|{}", crate::VERSION, crate::OCCT_PATCHES).as_bytes()).to_hex()[..16].to_string()
+        };
+        let build = crate::results_code().map_or_else(of_this_build, str::to_string);
         Some(std::sync::Arc::new(noshape_model::regen::persist::DirStore::new(dir, build, 2 << 30).keeping_every(noshape_model::regen::persist::STEP)))
     });
     s.clone().map(|s| s as std::sync::Arc<dyn noshape_model::regen::ResultStore>)

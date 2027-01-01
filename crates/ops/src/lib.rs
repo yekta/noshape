@@ -11,6 +11,12 @@ pub use noshape_kernel::{OCCT_PATCHES, VERSION};
 /// The documents folder the app lists ("Owned by me"): where `document_create` puts a document by default.
 pub use noshape_scene::documents_dir;
 
+/// The fingerprint of everything that computes a Part Studio's results (build/results_code.rs): two releases with the
+/// same one read each other's kept results. `None` outside a release, and where the build couldn't tell.
+pub fn results_code() -> Option<&'static str> {
+    Some(env!("NOSHAPE_RESULTS_CODE")).filter(|c| !c.is_empty())
+}
+
 pub mod about;
 pub mod analysis;
 pub mod analysis_tools;

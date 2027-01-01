@@ -28,6 +28,7 @@ mod planar_face_mesh;
 mod regen_determinism;
 mod regen_profile;
 mod result_keys;
+mod results_code;
 mod saved_references;
 mod shell_tickets;
 mod sketch_open_perf;
