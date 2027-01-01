@@ -306,7 +306,7 @@ impl DrawingEditor {
             let shown = noshape_ui::page_swatch(div().size(px(noshape_ui::t().size.md.icon)), swatch);
             color.size(noshape_ui::md(30.)).flex().items_center().justify_center().map(|d| noshape_ui::page_toggle(d, false)).hover(|d| d.bg(noshape_ui::role::row_hover())).child(shown)
         } else {
-            color.size(noshape_ui::item_height(23.)).mx(noshape_ui::spaced(1.)).bg(gpui_kit::rgb(swatch))
+            color.size(noshape_ui::item_height(23.)).mx(noshape_ui::spaced(1.)).bg(gpui_kit::rgb_static(swatch))
         };
         let color = crate::ui_script::mark(color.cursor_pointer().tooltip(crate::ui::tooltip("Color")), || "button:Color".into());
         let mut spacing: Vec<Entry> = SPACINGS.iter().map(|&v| entry(&format!("{v:.1}"), None, (st.line_spacing - v).abs() < 1e-9, std::rc::Rc::new(move |s: &mut NoteStyle| s.line_spacing = v))).collect();
