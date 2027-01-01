@@ -6355,6 +6355,23 @@ fn an_other_documents_studios_sort_by_name_as_the_current_documents(cx: &mut Tes
     assert_eq!(first(cx), "Part Studio 1", "Z → A");
 }
 
+#[gpui::test]
+fn a_second_click_on_inserts_sort_closes_its_menu(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_second_click_on_inserts_sort_closes_its_menu", crate::theme::set_dark) {
+        return;
+    }
+    let path = two_parts_document(cx, "ins-sort-twice", |_| {});
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.ui.insert_memory = Some(noshape_ops::prefs::InsertMemory::default());
+            v.toggle_insert(w, cx);
+        })
+    })
+    .unwrap();
+    noshape_ui_test_support::assert_field_toggles_its_list(&mut gpui_kit::VisualTestContext::from_window(window, cx), "ins-cur-sort", "ins-other-sort-menu", |cx| draw(cx, window));
+}
+
 /// Live hm1228-asm-insert-cfgvar: a configured Part Studio's number and text inputs are fields under its row. A value
 /// left changed takes the parts' rows away until Generate, which shows it in the workspace's unit and applies it to the
 /// next insert; one outside its limits can't be generated.

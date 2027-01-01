@@ -756,7 +756,7 @@ impl Render for TabManager {
                         div()
                             .relative()
                             .mr(noshape_ui::toggle_gap(6.))
-                            .child(os::icon_toggle("tm-sort", "tm-sort", false, cx).map(noshape_ui::header_switch).when(self.sort_open, |b| b.bg(noshape_ui::chosen(noshape_ui::role::accent_outline()))).tooltip(crate::ui::tooltip("Sort tabs")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Sort tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
+                            .child(os::icon_toggle("tm-sort", "tm-sort", false, cx).debug_selector(|| "tm-sort".into()).map(noshape_ui::header_switch).when(self.sort_open, |b| b.bg(noshape_ui::chosen(noshape_ui::role::accent_outline()))).tooltip(crate::ui::tooltip("Sort tabs")).map(|d| noshape_app_core::ui_script::mark(d, || "button:Sort tabs".into())).on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                                 this.set_sort_open(!this.sort_open, cx);
                                 if this.sort_open {
                                     window.focus(&this.sort_focus, cx);
@@ -862,7 +862,7 @@ impl TabManager {
     fn render_sort_menu(&self, cx: &mut Context<Self>) -> AnyElement {
         let b = self.sort_anchor.get();
         let mut list = v_flex()
-            .id("tm-sort-menu")
+            .id("tm-sort-menu").debug_selector(|| "tm-sort-menu".into())
             .occlude()
             .w(noshape_ui::text_width(120.))
             .py(noshape_ui::spaced(1.))
@@ -878,7 +878,7 @@ impl TabManager {
                     this.set_sort_open(false, cx);
                 }
             }))
-            .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| this.set_sort_open(false, cx)));
+            .on_mouse_down_out(noshape_ui::press_elsewhere(&self.sort_anchor, cx.listener(|this, _: &MouseDownEvent, _, cx| this.set_sort_open(false, cx))));
         if noshape_app_core::ui_script::active() {
             let rows: Vec<&str> = TabSort::ALL.iter().map(|s| s.label()).collect();
             let current = TabSort::ALL.iter().position(|s| *s == self.sort);
