@@ -1900,6 +1900,44 @@ fn a_right_panels_name_stands_over_its_texts(cx: &mut TestAppContext) {
     let [name, tabs, row, panel] = ["right-panel-name", "ap-tabs", "ap-row:Part 1", "right-panel"].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")));
     assert_eq!([tabs.left(), row.left(), row.right()], [name.left() - noshape_ui::text_inset(), tabs.left(), tabs.right()], "the tabs and the rows as wide as another panel's tables, their texts under its name");
     assert_eq!(panel.right() - tabs.right(), tabs.left() - panel.left(), "as far from both sides");
+    let tool = cx.debug_bounds("ap-add-face").expect("Add face appearance");
+    assert!((name.center().y - tool.center().y).abs() <= px(0.5), "the name level with the tool: {name:?} {tool:?}");
+    assert_eq!(tool.top() - panel.top(), panel.right() - tool.right(), "the tool in the corner");
+}
+
+/// "Folder name" and a part's "Rename" open beside the list they came from, clear of its card.
+#[gpui::test]
+fn a_rows_name_popup_opens_clear_of_its_panel(cx: &mut TestAppContext) {
+    if !in_theme("a_rows_name_popup_opens_clear_of_its_panel") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-name-popup");
+    let gap = px(noshape_ui::t().shell.gap);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let last = v.studio(cx).and_then(|s| s.features.last()).map(|f| f.id).expect("the block's feature");
+            v.open_folder_prompt(vec![last], w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let [list, popup] = ["feature-list", "folder-prompt"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")));
+    let cards = vcx.filled_shapes().into_iter().map(|(b, _)| b).filter(|b| b.contains(&list.center()) && b.size.height >= list.size.height);
+    let card = cards.min_by_key(|b| b.size.width).expect("the list's card");
+    assert_eq!(popup.left() - card.right(), gap, "Folder name");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.toggle_panel(crate::part_studio::config_panel::RightPanel::Appearance, w, cx);
+            let part = v.display.bodies.first().map(|b| b.id.clone()).expect("the block");
+            v.open_folder_prompt_for(super::FolderTarget::Part(part), w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let [panel, popup] = ["right-panel", "folder-prompt"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")));
+    assert_eq!(panel.left() - popup.right(), gap, "Rename");
 }
 
 /// The help mark in Print setup's corner is as far from the card's bottom as from its right side.
