@@ -2646,7 +2646,7 @@ What only a drawing's panels and dialogs have.
 | `drawing.sheet-selected` | A sheet's row that is selected. | `accent.soft` |  |
 | `drawing.sheet-selected-hover` | The same row under the pointer. | `accent.soft` |  |
 | `drawing.sheet-hover` | Any other row under the pointer. | `state.hover` |  |
-| `drawing.sheet-tinted` | The rows of the sheet that is open. | `surface.control` |  |
+| `drawing.sheet-tinted` | The row of the sheet that is open, the reference of the view that is selected. | `state.related` |  |
 | `drawing.sheet-line` | Under each of these rows. | `surface.control` |  |
 | `drawing.sheet-tip` | Behind a sheet's name beside the pointer. | `surface.control` |  |
 | `drawing.tree-strip` | Beside the tree of sheets and under its tabs. | `border.subtle` |  |
