@@ -224,6 +224,14 @@ impl CreateDrawingDialog {
         cx.emit(CreateDrawingEvent::Create { name, template, source: self.source.clone(), suggested, dwt });
     }
 
+    /// Recently opened with these templates alone: the first one's file.
+    #[cfg(test)]
+    pub(crate) fn show_recent(&mut self, recent: Vec<usize>, cx: &mut Context<Self>) -> Option<&'static str> {
+        (self.source_filter, self.show_builtin, self.recent) = (RECENT, false, recent);
+        cx.notify();
+        self.recent.first().map(|&i| self.rows[i].file)
+    }
+
     fn visible_rows(&self) -> Vec<usize> {
         let all: Vec<usize> = match self.source_filter {
             0 => (0..self.rows.len()).collect(),
@@ -268,7 +276,7 @@ impl CreateDrawingDialog {
             h_flex()
                 .flex_none()
                 .h(noshape_ui::md(30.))
-                .px(if noshape_ui::floating() { noshape_ui::spaced(12.) } else { noshape_ui::spaced(10.) })
+                .px(if noshape_ui::floating() { noshape_ui::text_inset() } else { noshape_ui::spaced(10.) })
                 .text_size(noshape_ui::text_step(14.))
                 .font_weight(noshape_ui::semibold())
                 // Live drawing/01: the list is too narrow for Owner, which shows as "…".
@@ -280,7 +288,7 @@ impl CreateDrawingDialog {
         // (text rows, live 1627).
         if self.source_filter == CREATED_BY_ME {
             if self.dwts.is_empty() {
-                list = list.child(noshape_ui::empty_list_line(div().px(noshape_ui::spaced(10.)).py(noshape_ui::room(7.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_secondary())).child("No templates. Export a drawing as DWT (Store file in a new tab) to make one."));
+                list = list.child(noshape_ui::empty_list_line(div().px(noshape_ui::spaced(10.)).py(noshape_ui::room(7.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_secondary())).when(noshape_ui::floating(), |d| d.px(noshape_ui::text_inset())).child("No templates. Export a drawing as DWT (Store file in a new tab) to make one."));
             }
             for (i, t) in self.dwts.iter().enumerate() {
                 let sel = self.selected_dwt == Some(i);
@@ -289,7 +297,7 @@ impl CreateDrawingDialog {
                         .id(SharedString::from(format!("cd-dwt-{i}")))
                         .flex_none()
                         .h(noshape_ui::md(30.))
-                        .px(if noshape_ui::floating() { noshape_ui::spaced(12.) } else { noshape_ui::spaced(10.) })
+                        .px(if noshape_ui::floating() { noshape_ui::text_inset() } else { noshape_ui::spaced(10.) })
                         .text_size(noshape_ui::text_step(14.))
                         .cursor_pointer()
                         .when(sel, |d| d.bg(noshape_ui::chosen(noshape_ui::role::accent_outline())).font_weight(noshape_ui::semibold()))
@@ -310,7 +318,7 @@ impl CreateDrawingDialog {
         }
         let visible = self.visible_rows();
         if visible.is_empty() && self.source_filter != CREATED_BY_ME {
-            list = list.child(noshape_ui::empty_list_line(div().px(noshape_ui::spaced(10.)).py(noshape_ui::room(7.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_secondary())).child("No templates for this standard."));
+            list = list.child(noshape_ui::empty_list_line(div().px(noshape_ui::spaced(10.)).py(noshape_ui::room(7.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_secondary())).when(noshape_ui::floating(), |d| d.px(noshape_ui::text_inset())).child("No templates for this standard."));
         }
         for i in visible {
             let r = self.rows[i];
@@ -320,7 +328,7 @@ impl CreateDrawingDialog {
                     .id(SharedString::from(format!("cd-row-{i}")))
                     .flex_none()
                     .h(noshape_ui::md(30.))
-                    .px(if noshape_ui::floating() { noshape_ui::spaced(12.) } else { noshape_ui::spaced(10.) })
+                    .px(if noshape_ui::floating() { noshape_ui::text_inset() } else { noshape_ui::spaced(10.) })
                     .text_size(noshape_ui::text_step(14.))
                     .cursor_pointer()
                     // Live (drawing/01): the chosen row is `#b2ddf6` and bold.
