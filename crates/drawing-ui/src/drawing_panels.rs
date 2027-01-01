@@ -50,6 +50,18 @@ pub(crate) fn panel_w() -> f32 {
     crate::ui::RightPane::Drawing.width()
 }
 
+/// A panel's list of what it shows, beside its name.
+fn panel_list(name: &'static str, list: Stateful<Div>) -> Div {
+    h_flex()
+        .h(noshape_ui::md(36.))
+        .mt(noshape_ui::spaced(5.))
+        .mb(px(noshape_ui::row_gap(0.)))
+        .px(noshape_ui::card_side_room(7.))
+        .gap(noshape_ui::after_name(5.))
+        .child(div().debug_selector(|| "panel-list-name".into()).text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(name))
+        .child(list.debug_selector(|| "panel-list".into()))
+}
+
 impl DrawingEditor {
     fn toggle_right_panel(&mut self, panel: Option<RightPanel>, cx: &mut Context<Self>) {
         match panel {
@@ -347,10 +359,11 @@ impl DrawingEditor {
         let chars_body = if chars.is_empty() { chars_info.into_any_element() } else { table(&chars, "it-c", cx) };
         v_flex()
             .size_full()
-            .child(h_flex().h(noshape_ui::md(36.)).mt(noshape_ui::spaced(5.)).px(noshape_ui::card_side_room(7.)).gap(noshape_ui::between(5.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("View:")).child(view).child(div().flex_1()).child(div().map(|d| crate::ui_script::mark(d, || "panel_more:Inspection table".into())).child(more)))
+            .child(panel_list("View:", view).child(div().flex_1()).child(div().map(|d| crate::ui_script::mark(d, || "panel_more:Inspection table".into())).child(more)))
             .child(
                 v_flex()
                     .id("it-scroll")
+                    .debug_selector(|| "it-scroll".into())
                     .flex_1()
                     .min_h_0()
                     .overflow_y_scroll()
@@ -485,7 +498,7 @@ impl DrawingEditor {
         });
         v_flex()
             .size_full()
-            .child(h_flex().h(noshape_ui::md(36.)).mt(noshape_ui::spaced(5.)).px(noshape_ui::card_side_room(7.)).gap(noshape_ui::between(5.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child("Model:")).child(model))
+            .child(panel_list("Model:", model))
             .child(section("Datums").mt(noshape_ui::spaced(5.)))
             .when(!rows.is_empty(), |d| d.child(datums))
             .child(section("Characteristics").mt(noshape_ui::spaced(5.)))
