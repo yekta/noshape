@@ -16,6 +16,12 @@ use noshape_model::drawing::{TableCorner, TableKind, ViewId};
 
 /// The room of the names in the properties of a table; the narrower dialogs that insert one have 20 px less.
 pub(crate) const NAMES: f32 = 92.;
+
+/// A dialog that inserts a table; the new look has room for the whole names of its choices.
+pub(crate) fn insert_width() -> f32 {
+    noshape_ui::padded_side(210., 252.)
+}
+
 const CORNERS: [TableCorner; 4] = [TableCorner::TopLeft, TableCorner::TopRight, TableCorner::BottomLeft, TableCorner::BottomRight];
 
 /// BOM / cut list table dialog state.
@@ -622,7 +628,7 @@ impl DrawingEditor {
                 .top(px(DIALOG_TOP))
                 .left(px(self.dialog_left()))
                 // Live: 295 px with the table's properties, 210 inserting.
-                .w(px(noshape_ui::roomy_width(if editing { 295. } else { 210. }, 4.)))
+                .w(px(if editing { noshape_ui::roomy_width(295., 4.) } else { insert_width() }))
                 .pb(px(noshape_ui::side_room(6.)))
                 .bg(noshape_ui::role::form_fill())
                 .map(noshape_ui::drawing_card)
