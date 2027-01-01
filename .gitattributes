@@ -1,6 +1,15 @@
 docs/AGENT_API.md text eol=lf
 docs/handoff/qa5-routing.md merge=union
 patches/occt/*.patch -text
+# Test data as it was committed: tests read it byte for byte, compare it and replace text in it (a Windows checkout's CRLF
+# made one of box-corner-off.brep's replacements find nothing).
+*.brep -text
+crates/*/tests/data/** -text
+crates/*/tests/fixtures/** -text
+crates/*/src/**/test-data/** -text
+crates/model/tests/fs/** -text
+crates/featurescript/src/*.fs.txt -text
+tests/ui-parity/files/** -text
 # Signed fixtures: hashed byte for byte (no CRLF on a Windows checkout).
 crates/update/tests/fixtures/** -text
 # Onshape's std sources: the older releases are zstd packs against these exact bytes (no CRLF on a Windows checkout).
