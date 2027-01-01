@@ -2211,7 +2211,7 @@ impl SelectItemPanel {
     fn render_document_browser(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let blue = noshape_ui::role::accent_fill();
         let (category, query, url) = (self.category, self.doc_query.clone(), self.url.clone());
-        let url_empty = url.read(cx).value().is_empty();
+        let (url_empty, searched) = (url.read(cx).value().is_empty(), query.is_some());
         let placeholder = match (category, &query) {
             (Some(c), None) => format!("Search in \"{}\"", self.filters()[c].0),
             _ => "Search or paste URL".to_string(),
@@ -2249,9 +2249,9 @@ impl SelectItemPanel {
                         .border_1()
                         .border_color(noshape_ui::role::border_control())
                         .rounded_r(px(noshape_ui::t().radius.control))
-                        .when(url_empty, |d| d.opacity(noshape_ui::faded(0.25)))
-                        .cursor_pointer()
-                        .map(|d| noshape_ui::pane_push(d, true))
+                        .when(url_empty && noshape_ui::answers(!searched), |d| d.opacity(noshape_ui::faded(0.25)))
+                        .when(noshape_ui::answers(!url_empty || searched), |d| d.cursor_pointer())
+                        .map(|d| noshape_ui::pane_push(d, !url_empty || searched))
                         .child(crate::ui::glyph("search", 20., noshape_ui::role::text_primary()))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             let text = this.url.read(cx).value().trim().to_string();
@@ -2817,8 +2817,8 @@ impl Render for SelectItemPanel {
                             d.child(
                                 div()
                                     .id("sel-ok")
-                                    .map(|d| noshape_ui::accept_box(d, false, false))
-                                    .when(!enabled, |d| d.opacity(noshape_ui::faded(0.4)))
+                                    .map(|d| noshape_ui::accept_box(d, !enabled && noshape_ui::floating(), false))
+                                    .when(!enabled && !noshape_ui::floating(), |d| d.opacity(noshape_ui::faded(0.4)))
                                     .when(enabled, |d| d.cursor_pointer().on_click(cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(SelectItemEvent::Confirm))))
                                     .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into())),
                             )

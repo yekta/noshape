@@ -4,7 +4,7 @@ pub use gpui_kit::component::button::Button;
 use gpui_kit::component::Disableable as _;
 use gpui_kit::component::button::{ButtonCustomVariant, ButtonVariants as _, pressed_inset_shadow};
 use gpui_kit::prelude::FluentBuilder as _;
-use gpui_kit::{Div, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, SharedString, Stateful, Styled, div, px};
+use gpui_kit::{CursorStyle, Div, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, SharedString, Stateful, Styled, div, px};
 use noshape_theme::{Color, ToolPressed};
 
 /// How much a button stands out.
@@ -104,6 +104,16 @@ pub fn quiet_button(button: Button) -> Button {
     let look = &t().button;
     let (fill, text) = (paint(look.off.over(t().surface.panel)), paint(look.off_text));
     button.custom(ButtonCustomVariant::solid(fill, text, fill, fill, (fill, text))).cursor_default()
+}
+
+/// A tool that has nothing to do while `off`, dimmed by the caller: in the new look it stays dark under the pointer,
+/// which shows no hand.
+pub fn still_button(button: Button, off: bool) -> Button {
+    if !off || !crate::floating() {
+        return button;
+    }
+    let (clear, text) = (gpui_kit::transparent_black(), paint(t().text.primary));
+    button.custom(ButtonCustomVariant::solid(clear, text, clear, clear, (clear, text))).cursor(CursorStyle::OperationNotAllowed)
 }
 
 /// The look of a button that is only its mark, `own` in Classic: in the new look a fill shows under the pointer.
@@ -266,6 +276,16 @@ pub fn split_toggle(button: Stateful<Div>, open: bool) -> Stateful<Div> {
 /// stay so while the arrow's menu is open.
 pub fn tool_group(name: impl Into<SharedString>, tool: impl IntoElement, caret: impl IntoElement) -> Div {
     split_halves(name.into(), tool, caret, px(t().tool.radius))
+}
+
+/// A [`tool_group`] whose halves are [`still_button`]s where `off`; the half that answers lights up alone.
+pub fn still_group(name: impl Into<SharedString>, tool: Button, caret: Button, off: [bool; 2]) -> Div {
+    if off == [false; 2] || !crate::floating() {
+        return tool_group(name, tool, caret);
+    }
+    let (hover, radius) = (paint(t().state.hover), px(t().tool.radius));
+    let half = |button: Button, off: bool| div().rounded(radius).when(!off, |d| d.hover(move |d| d.bg(hover))).child(still_button(button, off));
+    line(0.).flex_none().child(half(tool, off[0])).child(half(caret, off[1]))
 }
 
 /// A tool in a dialog's row, as round as the fields under it.
