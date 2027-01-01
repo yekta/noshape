@@ -873,7 +873,7 @@ impl TextLayout {
             let letters = Bounds::new(crate::point(bounds.left() + before, bounds.top()), Size { width, height: bounds.size.height });
             window.note_text(text, letters);
             if cut && !text.contains('…') {
-                window.note_cut(text, letters);
+                window.note_cut(text, bounds);
             }
         }
         self.paint_lines(TextPaintPass::All, window, cx)

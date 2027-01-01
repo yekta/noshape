@@ -3190,7 +3190,7 @@ impl Window {
     }
 
     /// NOSHAPE PATCH (agent design): the texts of the last frame that were cut short with "…", as their code says them
-    /// (before translation), and where they stand.
+    /// (before translation), and the box each was laid out in.
     #[cfg(any(test, feature = "test-support"))]
     pub fn cut_texts(&self) -> Vec<(String, Bounds<Pixels>)> {
         self.rendered_frame.cut.clone()

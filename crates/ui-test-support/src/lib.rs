@@ -237,6 +237,7 @@ pub fn assert_named_above(cx: &mut gpui::VisualTestContext, field: &'static str,
 /// the language and draws.
 pub fn assert_title_whole(cx: &mut gpui::VisualTestContext, title: &str, languages: &[(&'static str, &'static str)], mut say: impl FnMut(&mut gpui::VisualTestContext, &'static str)) {
     use gpui::{PaintedItem, px};
+    let size = noshape_theme::current().form.header.size;
     for (code, language) in languages {
         say(cx, code);
         let shown = gpui::translate_ui_text(title).unwrap_or(title);
@@ -247,7 +248,12 @@ pub fn assert_title_whole(cx: &mut gpui::VisualTestContext, title: &str, languag
         });
         let drawn = || items.iter().filter_map(|item| if let PaintedItem::Text { text, .. } = item { Some(text.as_str()) } else { None }).collect::<Vec<_>>();
         let (area, seen) = place.unwrap_or_else(|| panic!("{title} in {language}: not drawn among {:?}, cut: {cut:?}", drawn()));
-        assert!(cut.iter().all(|(text, _)| text != title && text != shown), "{title} in {language} is cut short");
+        // A test's letters are wider than the app's: what they cut may be whole in two lines of those.
+        for (_, room) in cut.iter().filter(|(text, _)| text == title || text == shown) {
+            let (line, width) = (size * 1.2, f32::from(room.size.width));
+            let lines = ruler::lines_as_drawn(shown, size, width);
+            assert!(room.size.height >= px(2. * line) && lines.is_some_and(|lines| lines <= 2), "{title} in {language} is cut short: {lines:?} lines in {room:?}");
+        }
         assert!(area.size.height <= px(40.) && area.bottom() <= seen.bottom() + px(0.5) && area.top() >= seen.top() - px(0.5), "{title} in {language} stands {area:?} in {seen:?}");
     }
 }

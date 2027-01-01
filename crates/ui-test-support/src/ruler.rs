@@ -241,6 +241,33 @@ fn drawn_in(text: &str, face: &[u8]) -> f32 {
     text.chars().map(wide).sum::<f32>() / (0.6 * text.chars().count().max(1) as f32)
 }
 
+/// How many lines `text` takes in the bold letters of a dialog's title, `size` px high, in a box `width` px wide, broken where GPUI
+/// breaks a text; None where a word alone is wider.
+pub(crate) fn lines_as_drawn(text: &str, size: f32, width: f32) -> Option<usize> {
+    let face = ttf_parser::Face::parse(include_bytes!("../../app/assets/fonts/DMSans-SemiBold.ttf"), 0).expect("the app's font");
+    let wide = |c| face.glyph_index(c).and_then(|g| face.glyph_hor_advance(g)).map_or(size, |w| f32::from(w) / f32::from(face.units_per_em()) * size);
+    let stays = |c: char| c.is_ascii_alphanumeric() || ('\u{c0}'..='\u{24f}').contains(&c) || " -_.'’,:;!)…".contains(c);
+    let (mut words, mut before) = (Vec::new(), ' ');
+    for c in text.chars() {
+        if words.is_empty() || !stays(c) || (before == ' ' && c != ' ') {
+            words.push(0.);
+        }
+        *words.last_mut()? += wide(c);
+        before = c;
+    }
+    let (mut lines, mut line) = (1, 0.);
+    for word in words {
+        if word > width {
+            return None;
+        }
+        if line + word > width {
+            (lines, line) = (lines + 1, 0.);
+        }
+        line += word;
+    }
+    Some(lines)
+}
+
 /// A tick or a sign with the main button's fill is narrower.
 const MAIN_WIDTH: f32 = 40.;
 
