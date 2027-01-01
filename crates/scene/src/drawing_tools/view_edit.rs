@@ -319,13 +319,21 @@ pub fn change_configuration(d: &mut Drawing, views: &[(usize, ViewId)], config: 
     }
 }
 
+/// A configuration input's value as a reference's card shows it: a checkbox draws its box (live hm1228-drw-cfgasm5).
+#[derive(Clone, Debug, PartialEq)]
+pub enum ShownValue {
+    Text(String),
+    Tick(bool),
+}
+
 /// A configured source's selection, input by input ("Size", "Small").
-pub fn config_selection(inputs: &noshape_model::configuration::Configuration, values: &noshape_model::configuration::ConfigValues) -> Vec<(String, String)> {
+pub fn config_selection(inputs: &noshape_model::configuration::Configuration, values: &noshape_model::configuration::ConfigValues) -> Vec<(String, ShownValue)> {
     use noshape_model::configuration::ConfigInputKind;
     let shown = |i: &noshape_model::configuration::ConfigInput| match (values.0.get(&i.id), &i.kind) {
-        (Some(v), ConfigInputKind::List { options, .. }) => options.iter().find(|o| &o.id == v).map_or_else(|| v.clone(), |o| o.name.clone()),
-        (Some(v), _) => v.clone(),
-        (None, _) => i.default_text(),
+        (v, ConfigInputKind::Checkbox { default }) => ShownValue::Tick(v.map_or(*default, |v| v == "true")),
+        (Some(v), ConfigInputKind::List { options, .. }) => ShownValue::Text(options.iter().find(|o| &o.id == v).map_or_else(|| v.clone(), |o| o.name.clone())),
+        (Some(v), _) => ShownValue::Text(v.clone()),
+        (None, _) => ShownValue::Text(i.default_text()),
     };
     inputs.inputs.iter().map(|i| (i.name.clone(), shown(i))).collect()
 }

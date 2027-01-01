@@ -3849,6 +3849,46 @@ fn custom_table_add_takes_a_configured_studios_configuration(cx: &mut TestAppCon
     assert_eq!(config, Some((Some(studio), Some(large))), "the studio at Size Large");
 }
 
+/// Live hm1228-drw-cfgasm5: a checkbox of the configuration is drawn in the card as its box, ticked or not, no word.
+#[gpui::test]
+fn a_references_card_draws_a_checkbox_as_its_box(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::view_edit::ShownValue;
+    SUGGESTED.set(true);
+    SETUP.set(Some(|ctx, _| {
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "checkbox", "name": "Flag" }));
+        call(ctx, "config_add_input", json!({ "tab": "Part Studio 1", "kind": "checkbox", "name": "Lid", "default": true }));
+    }));
+    let (window, editor) = drawing(cx, "ref-card-tick");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| editor.update(cx, |e, cx| e.toggle_sheets_panel(cx)));
+    draw(cx, window);
+    draw(cx, window);
+    let bounds = |cx: &mut TestAppContext, id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id);
+    let row = bounds(cx, "sheets-hover:dr-sheet-ref-0-0").expect("the reference's row");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(row.center(), None, Modifiers::default());
+    for _ in 0..20 {
+        cx.executor().advance_clock(std::time::Duration::from_millis(50));
+        draw(cx, window);
+    }
+    let card = bounds(cx, "ref-card").expect("the card");
+    for (value, name) in [("ref-card-value-0", "Flag"), ("ref-card-value-1", "Lid")] {
+        let value = bounds(cx, value).expect("its value");
+        assert!(value.size.height > px(0.) && card.contains(&value.center()), "{name}: {value:?} in {card:?}");
+    }
+    let mut texts = cx.update_window(window, |_, w, _| w.painted_inks()).unwrap();
+    texts.retain(|(_, at, _)| card.contains(&at.origin));
+    let texts: Vec<String> = texts.into_iter().map(|t| t.0).collect();
+    assert!(["Flag", "Lid"].iter().all(|n| texts.iter().any(|t| t == n)), "{texts:?}");
+    assert!(!texts.iter().any(|t| t == "true" || t == "false"), "no word: {texts:?}");
+    let shown = cx.update(|cx| {
+        let e = editor.read(cx);
+        let s = e.current_sheet();
+        let (k, _) = noshape_model::drawing::views::view_source(s, s.views[0].id).expect("its source");
+        e.config_selection(k.tab, k.version.as_deref(), &k.config, cx)
+    });
+    assert_eq!(shown, [("Flag".to_string(), ShownValue::Tick(false)), ("Lid".to_string(), ShownValue::Tick(true))]);
+}
+
 /// Live drw-sheet-ref-change-config s2: hovered, a reference's row has a card beside it, level with its top: its name and
 /// badge, then its configuration's lines; it stays while the row's menu is open (qa DRW-CONFIG-REFERENCE-TOOLTIP-NEWLINE:
 /// the hover panicked).
@@ -4149,7 +4189,7 @@ fn an_assemblys_and_another_documents_reference_change_their_configuration(cx: &
             assert_eq!(a.0.config != b.0.config, j == i, "only {input}'s view changes: {a:?} / {b:?}");
         }
         let row = cx.update(|cx| editor.read(cx).config_selection(after[i].0.tab, after[i].0.version.as_deref(), &after[i].0.config, cx));
-        assert_eq!(row, [(input.to_string(), "Large".to_string())]);
+        assert_eq!(row, [(input.to_string(), noshape_scene::drawing_tools::view_edit::ShownValue::Text("Large".into()))]);
     }
 }
 

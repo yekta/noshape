@@ -18,7 +18,7 @@ use noshape_model::drawing::build::{PickTarget, cut_end_in_reach};
 use noshape_model::drawing::format;
 use noshape_model::drawing::views;
 use noshape_model::drawing::*;
-use noshape_scene::drawing_tools::view_edit::Reference;
+use noshape_scene::drawing_tools::view_edit::{Reference, ShownValue};
 
 fn sub(a: [f64; 2], b: [f64; 2]) -> [f64; 2] {
     [a[0] - b[0], a[1] - b[1]]
@@ -139,7 +139,7 @@ fn sheets_row(id: impl Into<SharedString>, fill: SheetsFill) -> Stateful<Div> {
 
 /// The card beside a hovered reference row of the Sheets panel (live drw-sheet-ref-change-config s2): its name, badge and
 /// version, then a line per configuration input.
-fn reference_card(name: &str, version: Option<&str>, in_progress: bool, config: &[(String, String)], cx: &App) -> Div {
+fn reference_card(name: &str, version: Option<&str>, in_progress: bool, config: &[(String, ShownValue)], cx: &App) -> Div {
     let head = h_flex()
         .h(noshape_ui::md(25.))
         .pl(noshape_ui::spaced(4.))
@@ -154,7 +154,10 @@ fn reference_card(name: &str, version: Option<&str>, in_progress: bool, config: 
         });
     let labels = v_flex().children(config.iter().map(|(k, _)| h_flex().h(noshape_ui::md(26.)).child(crate::ui::user_text(k.clone()))));
     let values = v_flex().flex_1().min_w(noshape_ui::text_width(62.)).children(config.iter().enumerate().map(|(i, (_, v))| {
-        h_flex().h(noshape_ui::md(26.)).map(|d| noshape_ui::line_below(d, noshape_ui::role::border_field())).debug_selector(move || format!("ref-card-value-{i}")).child(crate::ui::user_text(v.clone()))
+        h_flex().h(noshape_ui::md(26.)).map(|d| noshape_ui::line_below(d, noshape_ui::role::border_field())).debug_selector(move || format!("ref-card-value-{i}")).child(match v {
+            ShownValue::Text(v) => crate::ui::user_text(v.clone()).into_any_element(),
+            ShownValue::Tick(on) => crate::os_ui::checkbox_box(*on).into_any_element(),
+        })
     }));
     v_flex()
         .debug_selector(|| "ref-card".into())
@@ -428,7 +431,7 @@ impl DrawingEditor {
     /// A sheet's reference rows with their views, the newest reference first: a source shown in two configurations has
     /// a row for each, and in a row the views changed last come last (live hm1228-drw-cfgasm5).
     pub(crate) fn sheet_references(&self, s: &Sheet, cx: &App) -> Vec<(String, Vec<DrawingView>)> {
-        type Row = ((String, Vec<(String, String)>), Vec<(Option<usize>, DrawingView)>);
+        type Row = ((String, Vec<(String, ShownValue)>), Vec<(Option<usize>, DrawingView)>);
         let mut rows: Vec<Row> = Vec::new();
         for v in s.real_views() {
             let config = views::view_source(s, v.id).map(|(k, _)| self.config_selection(k.tab, k.version.as_deref(), &k.config, cx)).unwrap_or_default();
@@ -893,7 +896,7 @@ impl DrawingEditor {
                     }),
                 )
         };
-        let ref_row = |this: &Self, key: String, name: &str, src: Option<(TabId, Option<noshape_model::BodyId>)>, pin: Option<noshape_model::drawing::PinnedVersion>, shown: Option<&ConfigValues>, config: &[(String, String)], (level, tinted): (usize, bool), cx: &mut Context<Self>| {
+        let ref_row = |this: &Self, key: String, name: &str, src: Option<(TabId, Option<noshape_model::BodyId>)>, pin: Option<noshape_model::drawing::PinnedVersion>, shown: Option<&ConfigValues>, config: &[(String, ShownValue)], (level, tinted): (usize, bool), cx: &mut Context<Self>| {
             let (name, version) = match name.split_once('\u{1}') {
                 Some((n, v)) => (n.to_string(), Some(v.to_string())),
                 None => (name.to_string(), None),
@@ -1005,9 +1008,10 @@ impl DrawingEditor {
             }
         };
         let mut text: Vec<String> = Vec::new();
+        let mut fields: Vec<serde_json::Value> = Vec::new();
         if by_ref {
             // The rows of "Sort by sheet", in its order (live hm1228-drw-roworder), with their sheets under them.
-            type Row = ((String, Vec<(String, String)>), Vec<(usize, DrawingView)>);
+            type Row = ((String, Vec<(String, ShownValue)>), Vec<(usize, DrawingView)>);
             let mut refs: Vec<Row> = Vec::new();
             for (sheet_i, s) in self.drawing.sheets.iter().enumerate() {
                 for (r, vs) in self.sheet_references(s, cx) {
@@ -1071,7 +1075,13 @@ impl DrawingEditor {
                             Some(p) => format!("{name} In progress {}", self.ext_info_of(&p).map_or(p.name.clone(), |i| i.0)),
                             None => format!("{name} {version}"),
                         });
-                        text.extend(config.iter().flat_map(|(k, v)| [k.clone(), v.clone()]));
+                        for (k, v) in &config {
+                            text.push(k.clone());
+                            match v {
+                                ShownValue::Text(v) => text.push(v.clone()),
+                                ShownValue::Tick(on) => fields.push(serde_json::json!({ "label": k, "kind": "checkbox", "value": on })),
+                            }
+                        }
                     }
                     let pin = vs.first().and_then(|v| self.reference_pin(s, v.id));
                     // Live (drawing/1033, drw-shiftN-view, q2313/07): the reference of a view clicked in the tree is tinted
@@ -1092,7 +1102,13 @@ impl DrawingEditor {
         }
         // (Not over an open Reference manager or Note editor: live reads that one then.)
         if self.ref_manager.is_none() && !matches!(self.panel, Some(Panel::Note { .. })) {
-            let read = || serde_json::json!({ "kind": "drawing-panel", "title": text.first(), "text": text });
+            let read = || {
+                let mut panel = serde_json::json!({ "kind": "drawing-panel", "title": text.first(), "text": text });
+                if !fields.is_empty() {
+                    panel["fields"] = fields.into();
+                }
+                panel
+            };
             // Replace…'s chooser is read over it (live hm1227-drw-replace-p2), as is Change configuration.
             match self.change_config.is_some() || self.insert.chooser.is_some() && self.insert.replace.is_some() {
                 true => crate::ui_script::note_dialog(read),

@@ -12,7 +12,7 @@ use gpui_kit::*;
 use noshape_model::configuration::{ConfigInputKind, ConfigValues, Configuration};
 use noshape_model::document::TabId;
 use noshape_model::drawing::views::SourceKey;
-use noshape_scene::drawing_tools::view_edit::Reference;
+use noshape_scene::drawing_tools::view_edit::{Reference, ShownValue, config_selection};
 
 /// The Change configuration panel's state.
 pub struct ChangeConfigDlg {
@@ -251,8 +251,8 @@ impl DrawingEditor {
 
     /// A configured reference's selection, input by input ("Size", "Small"), as its Sheets panel hover shows it (help
     /// Drawing sheets: "a tooltip of the configuration selection"; live2 drw-sheet-ref-change-config).
-    pub fn config_selection(&self, tab: TabId, version: Option<&str>, values: &ConfigValues, cx: &App) -> Vec<(String, String)> {
-        noshape_scene::drawing_tools::view_edit::config_selection(&self.reference_inputs(tab, version, cx), values)
+    pub fn config_selection(&self, tab: TabId, version: Option<&str>, values: &ConfigValues, cx: &App) -> Vec<(String, ShownValue)> {
+        config_selection(&self.reference_inputs(tab, version, cx), values)
     }
 
     pub fn render_change_config(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
