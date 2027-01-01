@@ -1841,9 +1841,10 @@ fn first_nonzero(v: DVec3) -> f64 {
 
 /// A free part whose only mate is a Tangent of its cylinder and a fixed plane is laid on the plane as live, to its
 /// digits (hm1228-asm-tangent-*): its axis falls the short way (from square, onto normal x [`HALF_TURN_W`], the other
-/// way on a turned face: hm0101-asm-tangent-*), its seam's end keeps its place over the plane, and it's turned half about its axis when its seam looks out of the face (flipped,
-/// when it doesn't). A pin that lies along the plane already is turned half about its axis when it has to change sides
-/// (hm1228-asm-tangent-walls*).
+/// way on a turned face: hm0101-asm-tangent-*), and its seam's end keeps its place over the plane. It's turned half about
+/// its axis when that end has to change sides (hm1228-asm-tangent-tilted*, -walls2); from square, when its seam looks out
+/// of the face (flipped, when it doesn't). A pin that lies along the plane already is turned half about its axis when it
+/// has to change sides (hm1228-asm-tangent-walls*).
 fn lay_tangent_pins(bodies: &mut [SolverBody], mates: &[SolverMate]) {
     for m in mates.iter().filter(|m| m.follow.is_none()) {
         let Some((g, seam)) = m.geom.as_ref().and_then(|g| Some((g, g.seam?))) else { continue };
@@ -1880,8 +1881,8 @@ fn lay_tangent_pins(bodies: &mut [SolverBody], mates: &[SolverMate]) {
         let laid = if lying > TANGENT_LIES { axis - normal * axis.dot(normal) } else { square };
         let (Some(laid), Some(out)) = (laid.try_normalize(), (seam - centre - axis * along).try_normalize()) else { continue };
         let turn = DQuat::from_rotation_arc(axis, laid);
-        let looks_out = (turn * out).dot(normal) > -1e-9;
-        let turn_half = if looks_out == m.flip_primary { DQuat::from_axis_angle(laid, std::f64::consts::PI) } else { DQuat::IDENTITY };
+        let turns_half = if lying > TANGENT_LIES { (seam - on).dot(normal) * height < 0.0 } else { ((turn * out).dot(normal) > -1e-9) == m.flip_primary };
+        let turn_half = if turns_half { DQuat::from_axis_angle(laid, std::f64::consts::PI) } else { DQuat::IDENTITY };
         let to = seam - laid * along - turn * out * radius;
         let to = to + normal * (height - (to - on).dot(normal));
         let turn = turn_half * turn;
@@ -3589,6 +3590,7 @@ mod tests {
             ("tilted 20", false, [60.0, -0.268, 16.239], [0.0, -0.342, 0.9397], [1.0, 0.0, 0.0], [60.0, 9.601, 15.0], [0.0, -1.0, 0.0], [-1.0, 0.0, 0.0]),
             ("tilted -25", false, [60.0, -0.282, 13.445], [0.0, 0.4226, 0.9063], [1.0, 0.0, 0.0], [60.0, -8.943, 15.0], [0.0, 1.0, 0.0], [-1.0, 0.0, 0.0]),
             ("tilted 2", false, [60.0, -0.007, 15.127], [0.0, -0.0349, 0.9994], [1.0, 0.0, 0.0], [60.0, 14.469, 15.0], [0.0, -1.0, 0.0], [-1.0, 0.0, 0.0]),
+            ("tilted 20, all of it under the top", false, [60.0, -0.3181, 1.243], [0.0, -0.342, 0.9397], [1.0, 0.0, 0.0], [60.0, 9.552, 15.0], [0.0, -1.0, 0.0], [1.0, 0.0, 0.0]),
             ("upside down", false, [60.0, -7.295, 14.717], [0.0, 0.0, -1.0], [1.0, 0.0, 0.0], [57.261, 6.459, 15.0], [0.1953, -0.9807, 0.0], [-0.9619, -0.1915, -0.1953]),
         ];
         for (name, flipped, centre, axis, seam, to_centre, to_axis, to_seam) in cases {
@@ -3638,6 +3640,52 @@ mod tests {
             assert!((pose.origin * 1e3 - DVec3::new(to_x, to_y, 0.0)).length() < 1e-6, "{name}: {:?}", pose.origin);
             let seam = if turned { DVec3::NEG_X } else { DVec3::X };
             assert!((pose.rotation * DVec3::X - seam).length() < 1e-9, "{name}: {:?}", pose.rotation * DVec3::X);
+        }
+    }
+
+    #[test]
+    fn a_tangent_rights_a_tilted_pin_beside_a_wall_as_live() {
+        // Live hm1228-asm-tangent-walls2: a pin 10 across and 30 tall in front of a block's +X wall, turned about Y at its
+        // middle first; then the pin stands along the wall the short way, without a half turn about its axis.
+        for (degrees, up) in [(30.0_f64, 1.0), (-30.0, 1.0), (150.0, -1.0), (-150.0, -1.0), (180.0, -1.0)] {
+            let rotation = DQuat::from_rotation_y(degrees.to_radians());
+            let middle = DVec3::new(0.06, 0.0, 0.015);
+            let mut bodies = vec![body(DVec3::ZERO, true), body(DVec3::ZERO, false)];
+            bodies[1].pose = Frame { origin: middle - rotation * DVec3::Z * 0.015, rotation };
+            let end = DVec3::new(0.005, 0.0, 0.03);
+            let height = bodies[1].pose.transform_point(end).z;
+            let mut m = mate(MateType::Tangent, 1, Frame::default(), 0, Frame::default());
+            let pin = TangentGeom::Cylinder { point: DVec3::Z * 0.015, axis: DVec3::Z, radius: 0.005 };
+            let mut geom = TangentPair::new(pin, TangentGeom::Plane { point: DVec3::X * 0.02, normal: DVec3::X }, false);
+            geom.seam = Some(end);
+            m.geom = Some(geom);
+            let r = solve(&mut bodies, &[m], &[], &[]);
+            assert!(r.converged, "{degrees}: {r:?}");
+            let pose = bodies[1].pose;
+            let centre = pose.transform_point(DVec3::Z * 0.015);
+            assert!((centre - DVec3::new(0.025, 0.0, centre.z)).length() < 1e-8, "{degrees}: {centre:?}");
+            assert!((pose.transform_point(end).z - height).abs() < 1e-8, "{degrees}: the end keeps its height");
+            assert!((pose.rotation * DVec3::Z - DVec3::Z * up).length() < 1e-8, "{degrees}: {:?}", pose.rotation * DVec3::Z);
+            assert!((pose.rotation * DVec3::X - DVec3::X * up).length() < 1e-8, "{degrees}: {:?}", pose.rotation * DVec3::X);
+        }
+    }
+
+    #[test]
+    fn a_tangent_rights_a_pin_tilted_either_way_before_the_far_wall_as_live() {
+        // Live hm0101-asm-tangent-tiltleft, -tiltleft2: the same pin in front of the block's -X wall, leaning to it and away.
+        for (degrees, from, to) in [(30.0_f64, [-118.886, 0.0, 33.633], [-85.0, 0.0, -2.886]), (-30.0, [-104.148, 0.0, -29.684], [-85.0, 0.0, -1.203])] {
+            let mut bodies = vec![body(DVec3::ZERO, true), body(DVec3::ZERO, false)];
+            bodies[1].pose = Frame { origin: DVec3::from(from) * 1e-3, rotation: DQuat::from_rotation_y(degrees.to_radians()) };
+            let mut m = mate(MateType::Tangent, 1, Frame::default(), 0, Frame::default());
+            let pin = TangentGeom::Cylinder { point: DVec3::new(0.06, 0.0, 0.015), axis: DVec3::Z, radius: 0.005 };
+            let mut geom = TangentPair::new(pin, TangentGeom::Plane { point: DVec3::X * -0.02, normal: -DVec3::X }, false);
+            geom.seam = Some(DVec3::new(0.065, 0.0, 0.03));
+            m.geom = Some(geom);
+            let r = solve(&mut bodies, &[m], &[], &[]);
+            assert!(r.converged, "{degrees}: {r:?}");
+            let pose = bodies[1].pose;
+            assert!((pose.origin * 1e3 - DVec3::from(to)).length() < 2e-3, "{degrees}: {:?}", pose.origin * 1e3);
+            assert!((pose.rotation * DVec3::Z - DVec3::Z).length() < 1e-8 && (pose.rotation * DVec3::X - DVec3::X).length() < 1e-8, "{degrees}: {:?}", pose.rotation);
         }
     }
 
