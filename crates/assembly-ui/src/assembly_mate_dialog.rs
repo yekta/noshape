@@ -13,6 +13,7 @@ use gpui_kit::*;
 use noshape_model::assembly::eval::{limit_keys, offset_axes};
 use noshape_model::assembly::{InstanceId, Limits, Mate, MateConnectorRef, MateId, MateType, Placement};
 use noshape_model::reference::Reference;
+use noshape_ops::assembly::Visibility;
 use noshape_units::ExprValue;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -202,6 +203,8 @@ struct PickState {
     values: Vec<String>,
     /// Where the instances stood, when the step is a drag of one with the dialog open.
     placed: Option<HashMap<InstanceId, Placement>>,
+    /// What was hidden before and after, when the step hides or shows something beside the dialog.
+    shown: Option<(Visibility, Visibility)>,
 }
 
 /// A mate's error with both connectors on one instance (live).
@@ -452,6 +455,7 @@ impl MateDialog {
             flip: (self.flip_primary, self.reorient),
             values: self.offset_applied.iter().cloned().chain(limits).collect(),
             placed: None,
+            shown: None,
         }
     }
 
@@ -482,6 +486,20 @@ impl MateDialog {
         }
     }
 
+    /// Something was hidden or shown beside the dialog: an Undo step (live hm0101-asm-hideothers).
+    pub fn note_visibility(&mut self, before: Visibility, after: Visibility) {
+        self.note_change();
+        if let Some(step) = self.picks_undo.last_mut() {
+            step.shown = Some((before, after));
+        }
+    }
+
+    /// What the next Undo (or Redo) leaves hidden, when that step hid or showed something.
+    pub fn visibility_step(&self, redo: bool) -> Option<Visibility> {
+        let step = if redo { self.picks_redo.last() } else { self.picks_undo.last() }?;
+        step.shown.clone().map(|(before, after)| if redo { after } else { before })
+    }
+
     /// The placements the next Undo (or Redo) goes back to, when that step is a drag; `now` takes their place for the way back.
     pub fn swap_drag(&mut self, redo: bool, now: HashMap<InstanceId, Placement>) -> Option<HashMap<InstanceId, Placement>> {
         let step = if redo { self.picks_redo.last_mut() } else { self.picks_undo.last_mut() }?;
@@ -494,7 +512,7 @@ impl MateDialog {
     /// stays). False when there is nothing to take back.
     pub fn undo_pick(&mut self, redo: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(state) = (if redo { self.picks_redo.pop() } else { self.picks_undo.pop() }) else { return false };
-        let now = PickState { placed: state.placed.clone(), ..self.pick_state() };
+        let now = PickState { placed: state.placed.clone(), shown: state.shown.clone(), ..self.pick_state() };
         if redo { self.picks_undo.push(now) } else { self.picks_redo.push(now) }
         let [a, b, c, d] = state.slots;
         (self.a, self.b, self.c, self.d) = (a, b, c, d);

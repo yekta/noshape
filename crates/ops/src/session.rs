@@ -3,8 +3,10 @@
 //! Save command, like Onshape); undo/redo, versions, branches and merges go
 //! through `noshape-store`.
 
+use crate::assembly::Visibility as AssemblyVisibility;
 use crate::studio::{Visibility, VisibilityTargets};
 use anyhow::{Context as _, Result};
+use noshape_model::assembly::Assembly;
 use noshape_model::document::{Document, DocumentSettings, META_BLOB, Tab, TabContent, TabId};
 use noshape_model::partstudio::PartStudio;
 use noshape_model::reference::FeatureId;
@@ -181,8 +183,8 @@ pub struct Session {
     seen: MicroversionId,
     /// [`Session::hold_commits`]: the tabs (and settings) edited since, and the first edit's description.
     held: Option<Held>,
-    /// [`Session::draft_visibility`]: what each such Part Studio has stored.
-    drafted: Vec<(TabId, Visibility)>,
+    /// [`Session::draft_visibility`], [`Session::draft_assembly_visibility`]: what each such tab has stored.
+    drafted: Vec<(TabId, Drafted)>,
     /// [`Session::note_part_colours`]: each Part Studio's colours as last regenerated.
     part_colours: HashMap<TabId, Vec<(FeatureId, usize)>>,
     /// The tabs this session changed (their blobs' names).
@@ -608,8 +610,26 @@ impl Session {
         if before == after {
             return None;
         }
-        self.drafted.push((tab, before.clone()));
+        self.drafted.push((tab, Drafted::Studio(before.clone())));
         Some((before, after))
+    }
+
+    /// As [`Self::draft_visibility`], for the open mate dialog of an assembly: what `f` hides and shows is stored with
+    /// the mate (live hm0101-asm-hideothers).
+    pub fn draft_assembly_visibility(&mut self, tab: TabId, f: impl FnOnce(&mut Assembly)) -> Option<(AssemblyVisibility, AssemblyVisibility)> {
+        if self.read_only() {
+            return None;
+        }
+        let (before, after) = AssemblyVisibility::change(assembly_mut(&mut self.doc, tab)?, f)?;
+        self.drafted.push((tab, Drafted::Assembly(before.clone())));
+        Some((before, after))
+    }
+
+    /// Undo or Redo in the mate dialog: hidden and shown as in `v`.
+    pub fn put_drafted_assembly_visibility(&mut self, tab: TabId, v: &AssemblyVisibility) {
+        if let Some(a) = assembly_mut(&mut self.doc, tab) {
+            v.put(a);
+        }
     }
 
     /// Undo or Redo in the sketch: hidden and shown as in `v`.
@@ -619,40 +639,32 @@ impl Session {
         }
     }
 
-    /// The next commit of `tab` stores what its sketch hid and showed.
+    /// The next commit of `tab` stores what its open sketch or mate hid and showed.
     pub fn keep_drafted_visibility(&mut self, tab: TabId) {
         self.drafted.retain(|(t, _)| *t != tab);
     }
 
-    /// What `tab`'s sketch hid and showed is as stored again.
-    pub fn drop_drafted_visibility(&mut self, tab: TabId) {
-        let Some(ps) = studio_mut(&mut self.doc, tab) else { return };
+    /// What `tab`'s open sketch or mate hid and showed is as stored again. False when it did neither.
+    pub fn drop_drafted_visibility(&mut self, tab: TabId) -> bool {
+        let before = self.drafted.len();
         for (_, v) in self.drafted.iter().rev().filter(|(t, _)| *t == tab) {
-            v.put(ps);
+            v.put(&mut self.doc, tab);
         }
         self.drafted.retain(|(t, _)| *t != tab);
+        self.drafted.len() != before
     }
 
-    /// `f` on the document as it is stored: what open sketches hid and showed is put back after it.
+    /// `f` on the document as it is stored: what open sketches and mates hid and showed is put back after it.
     fn without_drafted<R>(&mut self, f: impl FnOnce(&mut Self) -> R) -> R {
         let drafted = std::mem::take(&mut self.drafted);
-        let mut shown = Vec::new();
-        for (tab, v) in &drafted {
-            if let Some(ps) = studio_mut(&mut self.doc, *tab) {
-                shown.push((*tab, v.now(ps)));
-            }
-        }
+        let shown: Vec<(TabId, Drafted)> = drafted.iter().filter_map(|(tab, v)| Some((*tab, v.now(&self.doc, *tab)?))).collect();
         for (tab, v) in drafted.iter().rev() {
-            if let Some(ps) = studio_mut(&mut self.doc, *tab) {
-                v.put(ps);
-            }
+            v.put(&mut self.doc, *tab);
         }
         let r = f(self);
-        self.drafted = shown.iter().filter_map(|(tab, v)| Some((*tab, v.now(studio_mut(&mut self.doc, *tab)?)))).collect();
+        self.drafted = shown.iter().filter_map(|(tab, v)| Some((*tab, v.now(&self.doc, *tab)?))).collect();
         for (tab, v) in &shown {
-            if let Some(ps) = studio_mut(&mut self.doc, *tab) {
-                v.put(ps);
-            }
+            v.put(&mut self.doc, *tab);
         }
         r
     }
@@ -1106,6 +1118,38 @@ fn studio_mut(doc: &mut Document, tab: TabId) -> Option<&mut PartStudio> {
     match &mut doc.tab_mut(tab)?.content {
         TabContent::PartStudio(ps) => Some(ps),
         _ => None,
+    }
+}
+
+fn assembly_mut(doc: &mut Document, tab: TabId) -> Option<&mut Assembly> {
+    match &mut doc.tab_mut(tab)?.content {
+        TabContent::Assembly(a) => Some(a),
+        _ => None,
+    }
+}
+
+/// What a tab had hidden before its open sketch or mate dialog hid or showed it.
+enum Drafted {
+    Studio(Visibility),
+    Assembly(AssemblyVisibility),
+}
+
+impl Drafted {
+    /// The same things as they are in `doc`.
+    fn now(&self, doc: &Document, tab: TabId) -> Option<Self> {
+        match (self, &doc.tab(tab)?.content) {
+            (Self::Studio(v), TabContent::PartStudio(ps)) => Some(Self::Studio(v.now(ps))),
+            (Self::Assembly(v), TabContent::Assembly(a)) => Some(Self::Assembly(v.now(a))),
+            _ => None,
+        }
+    }
+
+    fn put(&self, doc: &mut Document, tab: TabId) {
+        match (self, doc.tab_mut(tab).map(|t| &mut t.content)) {
+            (Self::Studio(v), Some(TabContent::PartStudio(ps))) => v.put(ps),
+            (Self::Assembly(v), Some(TabContent::Assembly(a))) => v.put(a),
+            _ => {}
+        }
     }
 }
 
@@ -1649,6 +1693,54 @@ mod tests {
         s.keep_drafted_visibility(tab);
         s.commit_step(&[tab], "Edit").unwrap();
         assert_eq!((hidden(&s.doc), stored(&s)), (Some(true), Some(true)), "accepted");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// An instance and a mate connector hidden beside an open mate dialog: stored with the mate only, and another edit
+    /// (and its undo) leaves them as they are shown.
+    #[test]
+    fn what_an_open_mate_hides_is_stored_only_with_it() {
+        use noshape_model::assembly::{AsmMateConnector, Instance, InstanceId, InstanceSource, MateConnectorRef, MateId, Placement};
+        let dir = std::env::temp_dir().join(format!("noshape-session-drafted-mate-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let path = dir.join("m.noshape");
+        let _ = std::fs::remove_file(&path);
+        let mut doc = Document::new();
+        let of = |doc: &Document, assembly: bool| doc.tabs.iter().find(|t| matches!(t.content, TabContent::Assembly(_)) == assembly).expect("both tabs").id;
+        let (tab, studio) = (of(&doc, true), of(&doc, false));
+        let (id, connector) = (InstanceId(1), MateId(2));
+        let a = assembly_mut(&mut doc, tab).unwrap();
+        a.instances.push(Instance::new(id, "Part Studio 1 <1>".into(), InstanceSource::PartStudio { studio, config: Default::default() }, Placement::default()));
+        a.connectors.push(AsmMateConnector::new(connector, "Mate connector 1".into(), MateConnectorRef::on(id, Vec::new(), noshape_model::reference::Reference::Origin)));
+        let mut s = Session::create(&path, doc).unwrap();
+        let hidden = |d: &Document| match d.tab(tab).map(|t| &t.content) {
+            Some(TabContent::Assembly(a)) => (a.instances[0].hidden, a.connectors[0].hidden),
+            _ => unreachable!(),
+        };
+        let stored = |s: &Session| hidden(&Session::read_state(&s.store, s.head().unwrap()).unwrap());
+        let hide = |s: &mut Session| {
+            s.draft_assembly_visibility(tab, |a| {
+                crate::assembly::set_hidden(a, &[id], true);
+                a.set_mates_hidden(&[connector], true);
+            })
+        };
+        assert!(s.draft_assembly_visibility(tab, |a| crate::assembly::set_hidden(a, &[id], false)).is_none(), "shown already");
+        let (before, after) = hide(&mut s).expect("both hidden");
+        assert!(hide(&mut s).is_none(), "hidden already");
+        assert_eq!((hidden(&s.doc), stored(&s), s.undo_len()), ((true, true), (false, false), 0));
+        s.put_drafted_assembly_visibility(tab, &before);
+        assert_eq!(hidden(&s.doc), (false, false), "undone in the dialog");
+        s.put_drafted_assembly_visibility(tab, &after);
+        assert_eq!(hidden(&s.doc), (true, true), "redone");
+        assembly_mut(&mut s.doc, tab).unwrap().instances[0].fixed = true;
+        s.commit_step(&[tab], "Fix").unwrap();
+        assert_eq!((hidden(&s.doc), stored(&s), s.undo_len()), ((true, true), (false, false), 1), "another edit meanwhile");
+        assert!(s.drop_drafted_visibility(tab) && !s.drop_drafted_visibility(tab));
+        assert_eq!(hidden(&s.doc), (false, false), "cancelled");
+        hide(&mut s);
+        s.keep_drafted_visibility(tab);
+        s.commit_step(&[tab], "Edit").unwrap();
+        assert_eq!((hidden(&s.doc), stored(&s)), ((true, true), (true, true)), "accepted");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -11,6 +11,7 @@ use noshape_model::document::{Document, TabContent, TabId};
 use noshape_model::params::ParamValue;
 use noshape_model::reference::BodyId;
 use noshape_units::ExprValue;
+use std::collections::HashMap;
 
 /// Copy the solver's placements (and flexible subassemblies' nested
 /// positions) into the instances before an edit is committed.
@@ -212,6 +213,72 @@ pub fn set_hidden(a: &mut Assembly, ids: &[InstanceId], hidden: bool) {
         if let Some(i) = a.instance_mut(*id) {
             i.hidden = hidden;
         }
+    }
+}
+
+/// Which of some instances, occurrences in subassemblies and mate features were hidden at one time.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Visibility {
+    instances: HashMap<InstanceId, bool>,
+    occurrences: HashMap<Vec<InstanceId>, bool>,
+    features: HashMap<MateId, bool>,
+}
+
+impl Visibility {
+    /// What `f` changes of `a`, before and after it; `None` when it hides and shows nothing.
+    pub fn change(a: &mut Assembly, f: impl FnOnce(&mut Assembly)) -> Option<(Self, Self)> {
+        let mut before = Self::of(a);
+        f(a);
+        let mut after = Self::of(a);
+        // (An occurrence without an entry is shown.)
+        for path in before.occurrences.keys() {
+            after.occurrences.entry(path.clone()).or_default();
+        }
+        for path in after.occurrences.keys() {
+            before.occurrences.entry(path.clone()).or_default();
+        }
+        before.instances.retain(|id, hidden| after.instances.get(id) != Some(hidden));
+        before.occurrences.retain(|path, hidden| after.occurrences.get(path) != Some(hidden));
+        before.features.retain(|id, hidden| after.features.get(id) != Some(hidden));
+        let any = !before.instances.is_empty() || !before.occurrences.is_empty() || !before.features.is_empty();
+        any.then(|| {
+            let now = before.now(a);
+            (before, now)
+        })
+    }
+
+    fn of(a: &Assembly) -> Self {
+        let mates = a.mates.iter().map(|m| (m.id, m.hidden));
+        let connectors = a.connectors.iter().map(|c| (c.id, c.hidden));
+        let groups = a.groups.iter().map(|g| (g.id, g.hidden));
+        Self {
+            instances: a.instances.iter().map(|i| (i.id, i.hidden)).collect(),
+            occurrences: a.occurrences.iter().map(|(p, s)| (p.clone(), s.hidden)).collect(),
+            features: mates.chain(connectors).chain(groups).collect(),
+        }
+    }
+
+    /// The same ones as they are now.
+    pub fn now(&self, a: &Assembly) -> Self {
+        let mut now = Self::of(a);
+        now.instances.retain(|id, _| self.instances.contains_key(id));
+        now.features.retain(|id, _| self.features.contains_key(id));
+        let occurrences = self.occurrences.keys().map(|p| (p.clone(), now.occurrences.get(p).copied().unwrap_or_default())).collect();
+        Self { occurrences, ..now }
+    }
+
+    /// Hidden and shown as then; everything else stays.
+    pub fn put(&self, a: &mut Assembly) {
+        for i in &mut a.instances {
+            i.hidden = self.instances.get(&i.id).copied().unwrap_or(i.hidden);
+        }
+        for (path, hidden) in &self.occurrences {
+            a.set_occurrence(path, |s| s.hidden = *hidden);
+        }
+        let then = |id: MateId, now: bool| self.features.get(&id).copied().unwrap_or(now);
+        a.mates.iter_mut().for_each(|m| m.hidden = then(m.id, m.hidden));
+        a.connectors.iter_mut().for_each(|c| c.hidden = then(c.id, c.hidden));
+        a.groups.iter_mut().for_each(|g| g.hidden = then(g.id, g.hidden));
     }
 }
 

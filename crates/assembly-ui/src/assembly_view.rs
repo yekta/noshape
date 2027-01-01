@@ -2353,6 +2353,28 @@ impl AssemblyView {
         })
     }
 
+    /// [`Self::edit`] of what is hidden. Beside an open mate dialog it is a step of the dialog, stored only with its ✓
+    /// (live hm0101-asm-hideothers).
+    pub(super) fn change_visibility(&mut self, desc: &str, step: bool, cx: &mut Context<Self>, f: impl FnOnce(&mut Assembly)) {
+        let Some(dialog) = self.mate.as_ref().map(|m| m.dialog.clone()).filter(|_| !self.doc.read(cx).session.read_only()) else {
+            self.edit_as(desc, step, cx, f);
+            return;
+        };
+        let tab = self.tab;
+        let change = self.doc.update(cx, |doc, cx| {
+            let change = doc.session.draft_assembly_visibility(tab, f)?;
+            cx.emit(DocEvent::TabChanged(tab));
+            Some(change)
+        });
+        if let Some((before, after)) = change {
+            dialog.update(cx, |d, cx| {
+                d.note_visibility(before, after);
+                cx.notify();
+            });
+            cx.notify();
+        }
+    }
+
     /// [`Self::edit`] for an Insert session (and a paste): its instances and
     /// their placing are one undo step (live undoes a whole Insert session
     /// at once), committed by [`Self::end_insert_step`] or the next edit.
@@ -2816,7 +2838,7 @@ impl AssemblyView {
     }
 
     fn set_hidden(&mut self, ids: Vec<InstanceId>, hidden: bool, cx: &mut Context<Self>) {
-        self.edit(noshape_ops::assembly::hide_description(hidden), cx, |a| noshape_ops::assembly::set_hidden(a, &ids, hidden));
+        self.change_visibility(noshape_ops::assembly::hide_description(hidden), false, cx, |a| noshape_ops::assembly::set_hidden(a, &ids, hidden));
         // Hide and Fix leave the instances they took unselected (live asm418-hide-two-then-show-all s11, -two-rows-menu s13).
         self.selected.retain(|i| !ids.contains(i));
     }
@@ -3126,6 +3148,12 @@ impl AssemblyView {
         let Some(d) = self.mate.as_ref().map(|m| m.dialog.clone()) else { return false };
         let before = d.read(cx).slots();
         let stand: HashMap<InstanceId, Placement> = self.result.solved.placements.iter().cloned().collect();
+        if let Some(v) = d.read(cx).visibility_step(redo) {
+            self.doc.update(cx, |doc, cx| {
+                doc.session.put_drafted_assembly_visibility(self.tab, &v);
+                cx.emit(DocEvent::TabChanged(self.tab));
+            });
+        }
         let back = d.update(cx, |d, cx| {
             let back = d.swap_drag(redo, stand);
             d.undo_pick(redo, window, cx);
@@ -3241,9 +3269,12 @@ impl AssemblyView {
             let solved = self.result.prepared.solve(&opts);
             self.apply_solved(solved, cx);
         }
+        self.doc.update(cx, |doc, _| doc.session.keep_drafted_visibility(self.tab));
         // Solved placements of the preview (which includes this mate) are folded in.
         self.edit(&desc, cx, |a| {
-            noshape_ops::assembly::commit_mate(a, m, editing, &values);
+            // (Its own row may have been hidden or shown meanwhile.)
+            let hidden = editing.and_then(|id| a.mate(id)).map_or(m.hidden, |now| now.hidden);
+            noshape_ops::assembly::commit_mate(a, Mate { hidden, ..m }, editing, &values);
             for (g, p) in carry.into_iter().flatten() {
                 if let Some(i) = a.instance_mut(g) {
                     i.placement = p;
@@ -3271,6 +3302,11 @@ impl AssemblyView {
             self.anim = None;
         }
         if self.mate.take().is_some() {
+            self.doc.update(cx, |doc, cx| {
+                if doc.session.drop_drafted_visibility(self.tab) {
+                    cx.emit(DocEvent::TabChanged(self.tab));
+                }
+            });
             self.ui.checkbox_focus = None;
             window.focus(&self.focus, cx);
             self.infer = None;

@@ -828,7 +828,7 @@ impl AssemblyView {
             && self.selected.is_empty()
             && let Some(m) = self.selected_mate
         {
-            self.edit("Hide", cx, |a| a.set_mates_hidden(&[m], true));
+            self.change_visibility("Hide", false, cx, |a| a.set_mates_hidden(&[m], true));
             return;
         }
         let ids = if self.selected.is_empty() { self.hovered_top().into_iter().collect() } else { self.selected.clone() };
@@ -857,20 +857,28 @@ impl AssemblyView {
     pub(super) fn show_all_instances(&mut self, cx: &mut Context<Self>) {
         let any = self.assembly(cx).is_some_and(|a| a.instances.iter().any(|i| i.hidden));
         if any {
-            self.edit("Show all", cx, |a| a.set_all_hidden(false));
+            self.change_visibility("Show all", false, cx, |a| a.set_all_hidden(false));
         }
     }
 
     pub(super) fn hide_other_instances(&mut self, keep: Vec<InstanceId>, cx: &mut Context<Self>) {
-        self.edit("Hide other instances", cx, |a| a.hide_other_instances(&keep));
+        self.change_visibility("Hide other instances", false, cx, |a| a.hide_other_instances(&keep));
     }
 
     pub(super) fn hide_all_instances(&mut self, cx: &mut Context<Self>) {
-        self.edit("Hide all instances", cx, |a| a.set_all_hidden(true));
+        self.change_visibility("Hide all instances", false, cx, |a| a.set_all_hidden(true));
+    }
+
+    /// The rows beside a mate opened again: every instance but `keep`, and all explicit mate connectors.
+    fn hide_others_and_connectors(&mut self, desc: &str, keep: Vec<InstanceId>, cx: &mut Context<Self>) {
+        self.change_visibility(desc, false, cx, |a| {
+            a.hide_other_instances(&keep);
+            a.connectors.iter_mut().for_each(|c| c.hidden = true);
+        });
     }
 
     pub(super) fn set_mates_hidden(&mut self, ids: Vec<MateId>, hidden: bool, cx: &mut Context<Self>) {
-        self.edit_step(if hidden { "Hide" } else { "Show" }, cx, |a| a.set_mates_hidden(&ids, hidden));
+        self.change_visibility(if hidden { "Hide" } else { "Show" }, true, cx, |a| a.set_mates_hidden(&ids, hidden));
         if !hidden && !self.show_mates {
             // Showing a mate indicator turns mate display on.
             self.show_mates = true;
@@ -899,7 +907,7 @@ impl AssemblyView {
 
     pub(super) fn show_all_connectors(&mut self, cx: &mut Context<Self>) {
         let ids: Vec<MateId> = self.assembly(cx).map(|a| a.connectors.iter().map(|c| c.id).collect()).unwrap_or_default();
-        self.edit("Show all mate connectors", cx, |a| a.set_mates_hidden(&ids, false));
+        self.change_visibility("Show all mate connectors", false, cx, |a| a.set_mates_hidden(&ids, false));
     }
 
     // ------------------------------------------------------------ isolate / transparent
@@ -1492,6 +1500,17 @@ impl AssemblyView {
                 "Add mate connector to instance origin…",
             ];
             let mut out = only(m, &BESIDE_AN_OLD_MATE);
+            // Its two Hide rows take the mate connectors along (live hm0101-asm-hideothers).
+            let row = |key: &str, of: &str| crate::i18n::template(key, &[("label", of)]);
+            for (key, desc, keep) in [
+                ("Hide other __label__", "Hide other instances and mate connectors", self.targets(Some(top))),
+                ("Hide all __label__", "Hide all instances and mate connectors", Vec::new()),
+            ] {
+                let was = row(key, "instances");
+                if let Some(e) = out.iter_mut().find(|e| matches!(e, MenuEntry::Item { label, .. } if *label == was)) {
+                    *e = item(row(key, "instances and mate connectors"), move |t, _, cx| t.hide_others_and_connectors(desc, keep.clone(), cx));
+                }
+            }
             let after = out.iter().rposition(|e| matches!(e, MenuEntry::Item { label, .. } if matches!(label.as_str(), "Hide" | "Make transparent…")));
             out.insert(after.map_or(0, |i| i + 1), icon_item("Section view…", "section-view-3d", |t, w, cx| t.toggle_section(w, cx)));
             out.push(item("Zoom to selection", move |t, _, cx| t.zoom_to_instances(vec![top], cx)));
@@ -2341,10 +2360,10 @@ impl AssemblyView {
             let (f1, f3) = (feats.clone(), feats.clone());
             m.push(icon_item("Hide", "eye-off", move |t, _, cx| t.set_mates_hidden(f1.clone(), true, cx)));
             m.push(item("Hide other mates", move |t, _, cx| {
-                t.edit("Hide other mates", cx, |a| a.hide_other_mates(&f3));
+                t.change_visibility("Hide other mates", false, cx, |a| a.hide_other_mates(&f3));
             }));
             m.push(item("Hide all mates", |t, _, cx| {
-                t.edit("Hide all mates", cx, |a| a.hide_other_mates(&[]));
+                t.change_visibility("Hide all mates", false, cx, |a| a.hide_other_mates(&[]));
             }));
             let insts: Vec<InstanceId> = {
                 let mut v = Vec::new();
@@ -2754,7 +2773,7 @@ impl AssemblyView {
             } else {
                 m.push(icon_item("Hide", "eye-off", move |t, _, cx| t.set_mates_hidden(vec![id], true, cx)));
                 m.push(item("Hide other mates", move |t, _, cx| {
-                    t.edit("Hide other mates", cx, |a| a.hide_other_mates(&[id]));
+                    t.change_visibility("Hide other mates", false, cx, |a| a.hide_other_mates(&[id]));
                     t.refresh_scene(false, cx);
                 }));
                 m.push(item("Hide all mates", |t, _, cx| {
@@ -2775,7 +2794,7 @@ impl AssemblyView {
                 m.push(icon_item("Hide", "eye-off", move |t, _, cx| t.set_mates_hidden(vec![id], true, cx)));
                 m.push(hide_instances);
                 m.push(item("Hide other mates", move |t, _, cx| {
-                    t.edit("Hide other mates", cx, |a| a.hide_other_mates(&[id]));
+                    t.change_visibility("Hide other mates", false, cx, |a| a.hide_other_mates(&[id]));
                     t.refresh_scene(false, cx);
                 }));
                 m.push(item("Hide all mates", |t, _, cx| {
@@ -2894,7 +2913,7 @@ impl AssemblyView {
             m.push(icon_item("Hide", "eye-off", move |t, _, cx| t.set_mates_hidden(i1.clone(), true, cx)));
             let i2 = ids.clone();
             m.push(item("Hide other mates", move |t, _, cx| {
-                t.edit("Hide other mates", cx, |a| a.hide_other_mates(&i2));
+                t.change_visibility("Hide other mates", false, cx, |a| a.hide_other_mates(&i2));
                 t.refresh_scene(false, cx);
             }));
             m.push(item("Hide all mates", |t, _, cx| {
@@ -2987,7 +3006,7 @@ impl AssemblyView {
         }
         let p = path.clone();
         m.push(icon_item(if hidden { "Show" } else { "Hide" }, if hidden { "eye" } else { "eye-off" }, move |t, _, cx| {
-            t.edit(if hidden { "Show" } else { "Hide" }, cx, |a| a.set_occurrence(&p, |s| s.hidden = !hidden));
+            t.change_visibility(if hidden { "Show" } else { "Hide" }, false, cx, |a| a.set_occurrence(&p, |s| s.hidden = !hidden));
             t.refresh_scene(false, cx);
         }));
         let p = path.clone();
@@ -3068,7 +3087,7 @@ impl AssemblyView {
             }
         }
         let keep = path[0];
-        self.edit("Hide other instances", cx, |a| {
+        self.change_visibility("Hide other instances", false, cx, |a| {
             for i in a.instances.iter_mut().filter(|i| i.id != keep) {
                 i.hidden = true;
             }
@@ -3279,7 +3298,7 @@ impl AssemblyView {
         }
         m.push(icon_item("Hide", "eye-off", move |t, _, cx| t.set_mates_hidden(vec![id], true, cx)));
         m.push(item("Hide other mates", move |t, _, cx| {
-            t.edit("Hide other mates", cx, |a| a.hide_other_mates(&[id]));
+            t.change_visibility("Hide other mates", false, cx, |a| a.hide_other_mates(&[id]));
             t.refresh_scene(false, cx);
         }));
         m.push(item("Hide all mates", |t, _, cx| {
@@ -3346,21 +3365,21 @@ impl AssemblyView {
         }
         m.push(MenuEntry::Sep);
         m.push(icon_item(if hidden { "Show" } else { "Hide" }, if hidden { "eye" } else { "eye-off" }, move |t, _, cx| {
-            t.edit(if hidden { "Show mate connector" } else { "Hide mate connector" }, cx, |a| a.set_mates_hidden(&[id], !hidden));
+            t.change_visibility(if hidden { "Show mate connector" } else { "Hide mate connector" }, false, cx, |a| a.set_mates_hidden(&[id], !hidden));
         }));
         // Hidden, as a hidden mate: Show · Show all mate connectors.
         if hidden {
             m.push(item("Show all mate connectors", |t, _, cx| t.show_all_connectors(cx)));
         } else {
             m.push(item("Hide other mate connectors", move |t, _, cx| {
-                t.edit("Hide other mate connectors", cx, |a| {
+                t.change_visibility("Hide other mate connectors", false, cx, |a| {
                     for x in &mut a.connectors {
                         x.hidden = x.id != id;
                     }
                 });
             }));
             m.push(item("Hide all mate connectors", |t, _, cx| {
-                t.edit("Hide all mate connectors", cx, |a| {
+                t.change_visibility("Hide all mate connectors", false, cx, |a| {
                     for x in &mut a.connectors {
                         x.hidden = true;
                     }

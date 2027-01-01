@@ -5056,7 +5056,7 @@ fn an_instances_menu_is_shorter_beside_a_dialog(cx: &mut TestAppContext) {
         "Create Drawing of Part 2…",
     ];
     let beside_old = [
-        "Hide", "Hide other instances", "Hide all instances", "Isolate…", "Make transparent…", "Section view…", "Use best available tessellation", "Show mates", "Hide mates",
+        "Hide", "Hide other instances and mate connectors", "Hide all instances and mate connectors", "Isolate…", "Make transparent…", "Section view…", "Use best available tessellation", "Show mates", "Hide mates",
         "Add mate connector to instance origin…", "Zoom to selection",
     ];
     type Act = fn(&mut AssemblyView, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>);
@@ -5091,6 +5091,95 @@ fn a_shortened_instance_menu_keeps_its_hide_rows_in_german(cx: &mut TestAppConte
     for l in ["Andere „Instanzen“ ausblenden", "Alle „Instanzen“ ausblenden"] {
         assert!(menu.iter().any(|m| m == l), "{l} in {menu:?}");
     }
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.close_mate(w, cx);
+            let (a, b) = (face_connector(v, "Part 1 <1>", true, cx), face_connector(v, "Part 2 <1>", false, cx));
+            let id = noshape_model::assembly::MateId(901);
+            v.edit("Insert : mate", cx, |asm| asm.mates.push(noshape_model::assembly::Mate::new(id, "Fastened 1".into(), MateType::Fastened, a, b)));
+            v.edit_mate(id, w, cx);
+        })
+    })
+    .unwrap();
+    let menu = cx.update(|cx| {
+        let v = view.read(cx);
+        labels(&v.instance_menu(instance(v, "Part 2 <1>", cx), false, cx))
+    });
+    for l in ["Andere „Instanzen und Verknüpfungsverbindungen“ ausblenden", "Alle „Instanzen und Verknüpfungsverbindungen“ ausblenden"] {
+        assert!(menu.iter().any(|m| m == l), "a mate opened again: {l} in {menu:?}");
+    }
+}
+
+/// What is hidden beside an open mate dialog is the dialog's: its Undo and Redo take it back and do it again, ✗ restores
+/// it, ✓ stores it in the mate's one step, and the document's history has nothing of it meanwhile (live
+/// hm0101-asm-hideothers t1, -hideothers2 t1).
+#[gpui::test]
+fn what_is_hidden_beside_a_mate_dialog_belongs_to_it(cx: &mut TestAppContext) {
+    use noshape_model::assembly::{AsmMateConnector, Mate, MateId};
+    let (window, view) = pattern_assembly(cx, "hidden-beside-mate");
+    let on = |cx: &mut TestAppContext, f: &mut dyn FnMut(&mut AssemblyView, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>)| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| f(v, w, cx))).unwrap();
+        cx.run_until_parked();
+    };
+    on(cx, &mut |v, _, cx| {
+        let (a, b) = (face_connector(v, "Part 1 <1>", true, cx), face_connector(v, "Part 2 <1>", false, cx));
+        v.edit("Insert : mate connector", cx, |asm| asm.connectors.push(AsmMateConnector::new(MateId(900), "Mate connector 1".into(), a.clone())));
+        v.edit("Insert : mate", cx, |asm| asm.mates.push(Mate::new(MateId(901), "Fastened 1".into(), MateType::Fastened, a, b)));
+    });
+    // (Part 1, Part 2 and the connector hidden; the document's Undo steps; Undo and Redo as the toolbar has them.)
+    let now = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let a = v.assembly(cx).unwrap();
+            let hidden = |name: &str| a.instances.iter().find(|i| i.name == name).unwrap().hidden;
+            ([hidden("Part 1 <1>"), hidden("Part 2 <1>"), a.connectors[0].hidden], v.doc.read(cx).session.undo_len(), v.history_state(cx))
+        })
+    };
+    let choose = |cx: &mut TestAppContext, label: &str| {
+        on(cx, &mut |v, w, cx| {
+            let menu = v.instance_menu(instance(v, "Part 2 <1>", cx), false, cx);
+            let act = menu.iter().find_map(|e| match e {
+                super::behaviors::MenuEntry::Item { label: l, act, .. } if l == label => Some(act.clone()),
+                _ => None,
+            });
+            act.unwrap_or_else(|| panic!("no {label} in {:?}", labels(&menu)))(v, w, cx)
+        })
+    };
+    let steps = now(cx).1;
+    let (none, others, part) = ([false; 3], [true, false, true], [false, true, false]);
+
+    on(cx, &mut |v, w, cx| v.edit_mate(MateId(901), w, cx));
+    assert_eq!(now(cx), (none, steps, (false, false)), "opened again");
+    choose(cx, "Hide other instances and mate connectors");
+    assert_eq!(now(cx), (others, steps, (true, false)), "a step of the dialog");
+    on(cx, &mut |v, w, cx| assert!(v.mate_undo(false, w, cx)));
+    assert_eq!(now(cx), (none, steps, (false, true)), "undone in the dialog");
+    on(cx, &mut |v, w, cx| assert!(v.mate_undo(true, w, cx)));
+    assert_eq!(now(cx), (others, steps, (true, false)), "redone");
+    on(cx, &mut |v, w, cx| v.close_mate(w, cx));
+    assert_eq!((now(cx).0, now(cx).1), (none, steps), "✗ shows them again");
+
+    on(cx, &mut |v, w, cx| v.edit_mate(MateId(901), w, cx));
+    choose(cx, "Hide all instances and mate connectors");
+    assert_eq!(now(cx), ([true; 3], steps, (true, false)), "all of them");
+    on(cx, &mut |v, w, cx| v.accept_mate(w, cx));
+    assert_eq!((now(cx).0, now(cx).1), ([true; 3], steps + 1), "✓: one step");
+    cx.update(|cx| view.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx)));
+    cx.run_until_parked();
+    assert_eq!((now(cx).0, now(cx).1), (none, steps), "one Undo shows them again");
+    cx.update(|cx| view.read(cx).doc.clone().update(cx, |d, cx| d.redo(cx)));
+    cx.run_until_parked();
+    assert_eq!(now(cx).0, [true; 3], "and Redo hides them");
+    cx.update(|cx| view.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx)));
+    cx.run_until_parked();
+
+    on(cx, &mut |v, w, cx| v.start_mate(MateType::Fastened, w, cx));
+    choose(cx, "Hide");
+    assert_eq!(now(cx), (part, steps, (true, false)), "beside a new mate");
+    on(cx, &mut |v, w, cx| v.close_mate(w, cx));
+    assert_eq!((now(cx).0, now(cx).1), (none, steps), "a new mate's ✗ shows it again");
+    choose(cx, "Hide");
+    assert_eq!((now(cx).0, now(cx).1), (part, steps + 1), "no dialog: a step of the document");
 }
 
 /// Live asm-group-hide-instances s14: an instance held only by a Group offers Show mates and Hide mates, as one held
@@ -7288,7 +7377,7 @@ fn custom_standard_content_says_what_waits_and_what_scrolls(cx: &mut TestAppCont
     library.types[0].content.insert(0, configured);
     let path = two_parts_document(cx, "std-waits", |_| {});
     let (window, view) = open_assembly_with_front(cx, &path);
-    cx.update(|cx| gpui_kit::component::Theme::global_mut(cx).scrollbar_mode = gpui_kit::component::scroll::ScrollbarMode::Always);
+    cx.update(|cx| gpui_kit::component::Theme::set_scrollbar_mode(gpui_kit::component::scroll::ScrollbarMode::Always, cx));
     cx.update_window(window, |_, w, cx| {
         view.update(cx, |v, cx| {
             v.ui.insert_memory = Some(noshape_ops::prefs::InsertMemory::default());
