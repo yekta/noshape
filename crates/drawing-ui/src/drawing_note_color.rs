@@ -246,63 +246,59 @@ impl DrawingEditor {
         })));
         body = body.child(div().mt(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_mark()).child("Custom colors")).child(custom_row);
         body = body.child(h_flex().justify_end().pb(noshape_ui::spaced(4.)).child(crate::ui::help_mark_or("Notes", div().size(noshape_ui::length::glyph_lg()).rounded(noshape_ui::round()).flex().items_center().justify_center().child(crate::ui::glyph("help-dot", 17.8, noshape_ui::role::icon_help())))));
-        Some(
-            v_flex()
-                .id("dr-note-color")
-                .debug_selector(|| "dr-note-color".into())
-                .absolute()
-                // Over the colour button (B I U S: 4 × 32 px in; live drw-note-swatch-twice s14: 46 px under the
-                // Note panel's top, so a second click on the button lands in it).
-                .left(noshape_ui::spaced(132.))
-                .top(noshape_ui::spaced(46.))
-                .track_focus(&d.focus)
-                // (Before a field's own press: a press off the fields leaves the keyboard with the panel.)
-                .capture_any_mouse_down(cx.listener(|this, _: &MouseDownEvent, window, cx| {
-                    if let Some(d) = &this.note_color {
-                        window.focus(&d.focus, cx);
-                    }
-                }))
-                // Esc closes the colour panel only (live drw-note-swatch-twice s16-later), its field's Escape too.
-                .capture_action(cx.listener(|this, _: &Escape, window, cx| {
+        let card = v_flex()
+            .id("dr-note-color")
+            .debug_selector(|| "dr-note-color".into())
+            .track_focus(&d.focus)
+            // (Before a field's own press: a press off the fields leaves the keyboard with the panel.)
+            .capture_any_mouse_down(cx.listener(|this, _: &MouseDownEvent, window, cx| {
+                if let Some(d) = &this.note_color {
+                    window.focus(&d.focus, cx);
+                }
+            }))
+            // Esc closes the colour panel only (live drw-note-swatch-twice s16-later), its field's Escape too.
+            .capture_action(cx.listener(|this, _: &Escape, window, cx| {
+                this.close_note_color(false, cx);
+                window.focus(&this.focus, cx);
+                cx.stop_propagation();
+            }))
+            .capture_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| {
+                if e.keystroke.key == "escape" {
                     this.close_note_color(false, cx);
                     window.focus(&this.focus, cx);
                     cx.stop_propagation();
-                }))
-                .capture_key_down(cx.listener(|this, e: &KeyDownEvent, window, cx| {
-                    if e.keystroke.key == "escape" {
-                        this.close_note_color(false, cx);
-                        window.focus(&this.focus, cx);
-                        cx.stop_propagation();
-                    }
-                }))
-                .bg(noshape_ui::role::form_fill())
-                .map(|d| noshape_ui::drawing_room(d, if noshape_ui::floating() { 266. } else { 220. }, 6.))
-                .map(noshape_ui::drawing_card)
-                .text_color(noshape_ui::role::text_primary())
-                .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .map(|d| Self::over_sheet(d, cx))
-                .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .child(
-                    noshape_ui::padded_header(noshape_ui::drawing_bar(28., 7.), 6.)
-                        .border_b_1().border_color(noshape_ui::paint(noshape_ui::t().drawing_dialog.line))
-                        .child(noshape_ui::drawing_title("Note color"))
-                        .child(
-                            div()
-                                .id("nc-ok")
-                                .map(|d| noshape_ui::drawing_apply(d, !changed))
-                                .when(changed, |e| e.cursor_pointer())
-                                .child(crate::drawing_chrome::ok_check(18.))
-                                .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                                    if changed {
-                                        this.close_note_color(true, cx)
-                                    }
-                                })),
-                        )
-                        .child(div().id("nc-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_note_color(false, cx)))),
-                )
-                .child(h_flex().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::first_tabs(d, 6., px(0.))).child(tab("nc-tab-pal", "Palette", !mixer, false, cx)).child(tab("nc-tab-mix", "Mixer", mixer, true, cx)))
-                .child(body)
-                .into_any_element(),
-        )
+                }
+            }))
+            .bg(noshape_ui::role::form_fill())
+            .map(|d| noshape_ui::drawing_room(d, if noshape_ui::floating() { 266. } else { 220. }, 6.))
+            .map(noshape_ui::drawing_card)
+            .text_color(noshape_ui::role::text_primary())
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .map(|d| Self::over_sheet(d, cx))
+            .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(
+                noshape_ui::padded_header(noshape_ui::drawing_bar(28., 7.), 6.)
+                    .border_b_1().border_color(noshape_ui::paint(noshape_ui::t().drawing_dialog.line))
+                    .child(noshape_ui::drawing_title("Note color"))
+                    .child(
+                        div()
+                            .id("nc-ok")
+                            .map(|d| noshape_ui::drawing_apply(d, !changed))
+                            .when(changed, |e| e.cursor_pointer())
+                            .child(crate::drawing_chrome::ok_check(18.))
+                            .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                                if changed {
+                                    this.close_note_color(true, cx)
+                                }
+                            })),
+                    )
+                    .child(div().id("nc-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.close_note_color(false, cx)))),
+            )
+            .child(h_flex().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(|d| noshape_ui::first_tabs(d, 6., px(0.))).child(tab("nc-tab-pal", "Palette", !mixer, false, cx)).child(tab("nc-tab-mix", "Mixer", mixer, true, cx)))
+            .child(body);
+        // Over the colour button (B I U S: 4 × 32 px in; live drw-note-swatch-twice s14: 46 px under the Note panel's
+        // top, so a second click on the button lands in it), and inside the window.
+        let place = div().absolute().left(noshape_ui::spaced(132.)).top(noshape_ui::spaced(46.));
+        Some(place.child(anchored().snap_to_window_with_margin(noshape_ui::window_room()).child(card)).into_any_element())
     }
 }
