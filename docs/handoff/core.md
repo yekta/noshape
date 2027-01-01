@@ -28,7 +28,7 @@
      - Cured, with tests, not committed yet: clamp-guillem edges (0|-55,-13,40) with propagation (38.3645 mm³, by hand 38.3596, main 38.6283) and c2-rib-wrap edge (2.8393,-15.1623,45.5934) with propagation (main's 2.6264 mm³ again).
      - May refuse: cli-delete-crash edges (16.25,25.9825,±1.9393), (23.7853,25.9603,±1.9393) alone; c2-config-parts-linear-rail faces (-50|-30|-10,0,3), off and on; c2-rib-wrap face (-11.8831,-11.6993,35.0128), off and on; c2-config-parts-sprockets edge (-2.3275,19.5243,0) alone.
      - **v0.4.123 checked:** all thirteen give the same wrong or unchanged body there as on main (+16.7497, -1.0900, -1.6630, 0.0000 mm³), and the four edges at 1 mm the same hanging bar (+1.5800 mm³). None was ever right.
-     - Live is asked about the rail's hole and the rib's post with made-up shapes (REQUESTS.md, hm0101-borefloor, hm0101-lettertab). Live builds one: a P1 here. Live refuses: a note in the ruling.
+     - Live refuses the rail's hole and the rib's post at 3 mm too (local shapes rebuilt from numbers), noted in the ruling. At 0.5 mm the letter's foot corners differ: FILLET-FOOT-CORNER-ON-A-SHAFT (P2).
    - Two faults of the cures themselves, found by their tests on the Mac; the corrections are written but not built yet: a foot on a cylinder's seam with propagation on (0.4292, right 0.3898 mm³), and a wrapped letter's foot cut on its curved wall at one end only (now both ends alike, or both square).
    - Runs of the new code: core-lost9 (vibe2, spot checks), core-sec17 (ymini, all tests), core-pk-sec17-3 (ymini) and core-pk-sec17-1 (ymini2), every pick against main.
    - **86 picks change their body at 3 mm** (52 groups, off/body.py): being judged one by one against the rounds' own balls (off/judge.log).

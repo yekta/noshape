@@ -1007,7 +1007,8 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
   wrong or unchanged: cli-delete-crash edges (16.25, 25.9825, ±1.9393) and (23.7853, 25.9603, ±1.9393), propagation off (a bar left hanging in the air; live refuses them from 0.9 mm up), and the
   same four at 1 mm once a run shows the same fault; c2-config-parts-linear-rail faces (-50 | -30 | -10, 0, 3), propagation off and on (the through hole closed by a 0.04 mm skin);
   c2-rib-wrap face (-11.8831, -11.6993, 35.0128), propagation off and on (a 2 mm post left in the air); c2-config-parts-sprockets edge (-2.3275, 19.5243, 0), propagation off (Ok, nothing changed).
-  Not covered: a pick that v0.4.123 built right. If live builds the linear rail's or the rib's pick, building it is a P1 for core, not a hold.
+  Not covered: a pick that v0.4.123 built right. Live refuses the linear rail's and the rib's pick at 3 mm too, propagation off and on (asked 01-01 as local shapes rebuilt
+  from numbers; behaviours.md "Rounds that don't fit"), so neither needs a ticket.
 - **FILLET-RUNS-ON-UNPICKED-EDGE (lead, 2026-12-31; settled the same day).** With propagation off, a round also takes the unpicked edge straight across a dip as long as the dip
   is shallower than the radius, as live does (three made-up blocks, radius swept). core-second does the same and is right; 0.4.124, which stops at the picked piece, was wrong.
 - **FILLET-SECOND-BUILD-COSTS, 0.4.126 (lead, 2026-12-31).** 0.4.126 may ship with the crash cures (f8c3922617 and patch 0059) and without core-second. In that case the
