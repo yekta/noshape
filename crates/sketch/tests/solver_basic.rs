@@ -884,6 +884,46 @@ fn a_line_grows_at_the_end_nothing_is_dimensioned_from() {
     }
 }
 
+/// A free line through a point that moves, its far end in a circle, a short free line on from its other end: the line turns
+/// about the far end, and the short one goes along with it, never back over it (cf-spur-gear-1's shape).
+#[test]
+fn a_short_free_line_goes_along_with_the_end_it_runs_on_from() {
+    let mm = 1e-3;
+    let far = v(-12.0, -4.0);
+    let along = |deg: f64, r: f64| far + v(deg.to_radians().cos(), deg.to_radians().sin()) * r;
+    for (dx, dy) in [(-2.5, 5.0), (-4.0, 7.5), (-1.0, 2.5), (3.0, -5.0)] {
+        for t in [0.25, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0] {
+            let mut sk = Sketch::new();
+            let origin = sk.add_entity(Geometry::Point { pos: v(0.0, 0.0) }, false, true).unwrap();
+            let on = along(33.0, 37.0);
+            let [p, s, e, tip] = [on, along(33.0, 46.0), far, along(33.0, 47.5)].map(|q| sk.add_point(q * mm));
+            let line = sk.add_line_between(s, e).unwrap();
+            let short = sk.add_line_between(s, tip).unwrap();
+            let circle = sk.add_entity(Geometry::Circle { center: e, radius: 45.0 * mm }, false, false).unwrap();
+            let mut add = |kind| sk.add_constraint(kind).unwrap();
+            add(ConstraintKind::Fix { entity: origin });
+            let across = add(ConstraintKind::HorizontalDistance { a: origin, b: p, value: on.x * mm });
+            let up = add(ConstraintKind::VerticalDistance { a: origin, b: p, value: on.y * mm });
+            add(ConstraintKind::Coincident { a: p, b: line });
+            add(ConstraintKind::Parallel { a: line, b: short });
+            let length = add(ConstraintKind::Length { curve: line, value: 46.0 * mm });
+            add(ConstraintKind::Diameter { curve: circle, value: 90.0 * mm });
+            assert!(sk.solve().is_solved());
+            let to = on + v(dx, dy) * t;
+            let long = 46.0 + 2.5 * t;
+            for (c, value) in [(across, to.x), (up, to.y), (length, long)] {
+                sk.set_dimension_value(c, value * mm).unwrap();
+            }
+            assert!(sk.solve_with(&SolveOptions { analyze: false, constructive: true, ..Default::default() }).is_solved());
+            let u = (to - far).normalize();
+            for (q, want) in [(e, far), (s, far + u * long), (tip, far + u * (long + 1.5))] {
+                let at = sk.point(q).unwrap() / mm;
+                assert!(at.distance(want) < 1e-6, "({dx}, {dy}) at {t}: {at:.4}, not {want:.4}");
+            }
+        }
+    }
+}
+
 /// One distance of a sized rectangle changed, past its own height or to the other side of the Origin: the rectangle moves
 /// there as it is, as in live (live2 hm1230-sk-dimsignvar, -dimsigntyped; its left side turned round, and the whole with it).
 #[test]

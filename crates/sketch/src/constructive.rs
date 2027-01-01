@@ -1241,9 +1241,9 @@ impl Sketch {
                 }
                 let opts = SolveOptions { light, still: still.into_iter().collect(), analyze: false, constructive: false, ..Default::default() };
                 let mut solved = sub.solve_trial(&opts);
-                // A sized line whose moved end passed its other end comes along whole, it doesn't turn round (a
+                // A line of kept size whose moved end passed its other end comes along whole, it doesn't turn round (a
                 // rectangle's side, its bottom moved up by more than its height: live2 hm1230-sk-dimsignvar).
-                if shape < 3 && !slide && !pair && (chained.is_some() || self.own_length(u))
+                if shape < 3 && !slide && !pair && (chained.is_some() || self.own_length(u) || shape == 2 && self.kind(u) == Some(EntityKind::Line))
                     && let Some(whole) = self.moved_whole(&orig, &sub, u, solved, &opts)
                 {
                     (sub, solved) = (whole, true);
