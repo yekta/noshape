@@ -208,7 +208,7 @@ impl DrawingEditor {
                         .border_color(noshape_ui::role::drawing_list_line())
                         .map(|d| if noshape_ui::floating() { noshape_ui::pane_picks(d, true) } else { d })
                         .when(noshape_ui::floating() && empty, |d| d.min_h(noshape_ui::xl(30.)).items_center())
-                        .when(empty, |b| b.child(div().debug_selector(|| "ls-edges-hint".into()).when(noshape_ui::floating(), |d| d.flex_1().min_w_0()).text_size(noshape_ui::text_step(12.)).italic().text_color(noshape_ui::role::text_secondary()).child("Select edges in a view to change linestyle")))
+                        .when(empty, |b| b.child(noshape_ui::picks_words(div()).debug_selector(|| "ls-edges-hint".into()).when(noshape_ui::floating(), |d| d.flex_1().min_w_0()).text_size(noshape_ui::text_step(12.)).italic().text_color(noshape_ui::role::text_secondary()).child("Select edges in a view to change linestyle")))
                         .children(chips),
                         ),
                 )
