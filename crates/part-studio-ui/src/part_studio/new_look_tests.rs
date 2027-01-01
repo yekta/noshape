@@ -1487,6 +1487,9 @@ fn export_has_switches(cx: &mut TestAppContext) {
         assert_eq!((row.left(), row.right()), (file.left(), file.right()), "{row:?}");
     }
     assert_eq!((second.top(), third.top()), (first.bottom(), second.bottom()), "right under each other");
+    let [help, cross] = ["help-Import and export", "modal-close"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+    assert_eq!(help.center().y, cross.center().y, "the help beside the cross, as in every other dialog");
+    assert!(help.right() <= cross.left(), "{help:?} {cross:?}");
 }
 
 /// The same for a flat pattern's or a face's Export as DXF/DWG.
