@@ -2679,7 +2679,7 @@ What only a drawing's panels and dialogs have.
 | `drawing.caret` | The arrow of that dialog's list. | `border.control` |  |
 | `drawing.caret-on` | The same when the list has the keys. | `text.secondary` |  |
 | `drawing.tab-top` | Over the dialog's tab that is open. | `border.control` |  |
-| `drawing.shape-on` | Behind a detail's shape that can't be changed, the chosen one. | `surface.control` |  |
+| `drawing.shape-on` | Behind a detail's shape that can't be changed, the chosen one. | `state.pressed` |  |
 | `drawing.shape-on-line` | Around it. | `border.subtle` |  |
 | `drawing.shape-off` | Behind the others. | `surface.control` |  |
 | `drawing.shape-off-line` | Around the others. | `surface.control` |  |
