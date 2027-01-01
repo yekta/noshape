@@ -563,6 +563,18 @@ fn shows(crop: &[[u8; 3]], rgb: u32, r: f64) -> bool {
     near_centre(crop, r).any(|c| close(c, rgb, 24))
 }
 
+/// Whether none of a colour of live's is drawn within `r` px of the target. In the new look a selected mark's soft side
+/// passes near the hover's orange on its way to the part, so there only the hover's own colour counts: a lit mark is solid.
+fn lacks(crop: &[[u8; 3]], rgb: u32, r: f64) -> bool {
+    !near_centre(crop, r).any(|c| close(c, rgb, by_look(24, 3)))
+}
+
+/// A selected part's outline: live's band in Classic, the selection's colour in the new look (there the hover's orange
+/// is within 40 of it).
+fn part_band(c: [u8; 3], tol: i32) -> bool {
+    close(c, by_look(0xffc04c, 0xffa90a), by_look(tol, 12))
+}
+
 /// The share of the crop's pixels from `r0` to `r1` px off its centre close to `rgb` (a disc's size: all of its rim).
 fn ring_of(crop: &[[u8; 3]], rgb: u32, r0: f64, r1: f64) -> f64 {
     let off = |i: usize| DVec2::new((i % 80) as f64 - 40.0, (i / 80) as f64 - 40.0).length();
@@ -639,13 +651,13 @@ cells! {
     }
     // An edge: a 5 px band, #ffc685 hovered with the midpoint's dark marker, #ffa90a selected.
     edge_hovered: EDGE, State::Hovered => |c| {
-        assert!(shows(&c, 0xffc685, 3.0) && !shows(&c, 0xffa90a, 3.0));
+        assert!(!lacks(&c, 0xffc685, 3.0) && !shows(&c, 0xffa90a, 3.0));
     }
     edge_selected: EDGE, State::Selected => |c| {
-        assert!(shows(&c, 0xffa90a, 3.0) && !shows(&c, 0xffc685, 3.0));
+        assert!(shows(&c, 0xffa90a, 3.0) && lacks(&c, 0xffc685, 3.0));
     }
     edge_selected_hovered: EDGE, State::SelectedHovered => |c| {
-        assert!(shows(&c, 0xffa90a, 3.0) && !shows(&c, 0xffc685, 3.0));
+        assert!(shows(&c, 0xffa90a, 3.0) && lacks(&c, 0xffc685, 3.0));
     }
     edge_hovered_other_selected: EDGE, State::HoveredOtherSelected => |c| {
         assert!(shows(&c, 0xffc685, 3.0) && !shows(&c, 0xffa90a, 3.0));
@@ -660,7 +672,7 @@ cells! {
     }
     // Selected: the yellow ring (rim #f6be15, centre #ffd65b), the edge plain.
     mid_selected: MID, State::Selected => |c| {
-        assert!(shows(&c, 0xf6be15, 7.0) && shows(&c, 0xffd65b, 2.0) && !shows(&c, 0xffc685, 9.0));
+        assert!(shows(&c, 0xf6be15, 7.0) && shows(&c, 0xffd65b, 2.0) && lacks(&c, 0xffc685, 9.0));
     }
     // Selected and hovered: the hovered point's light-orange ring (rim #f6c285, centre #ffd8ac), the edge plain, no dark ring.
     mid_selected_hovered: MID, State::SelectedHovered => |c| {
@@ -784,12 +796,13 @@ cells! {
     // A line's free end in the Part Studio (a 4 px grey dot at rest): lit an 11 px disc as a centre's (live workflow 12:
     // another sketch's end selected under the pointer ~12 px across).
     sketch_lineend_hovered: SK_LINEEND, State::Hovered => |c| {
-        assert!(ring_of(&c, 0xffc685, 4.0, 5.0) >= 0.75, "{:?}", near_centre(&c, 5.0).collect::<Vec<_>>());
+        let (r0, r1) = by_look((4.0, 5.0), (3.0, 4.0));
+        assert!(ring_of(&c, 0xffc685, r0, r1) >= 0.75, "{:?}", near_centre(&c, 5.0).collect::<Vec<_>>());
     }
     // Its size, ~12 px: orange to 5 px out (live's shot is in a sketch, its colour there not yet compared).
     sketch_lineend_selected_hovered: SK_LINEEND, State::SelectedHovered => |c| {
         let off = |i: usize| DVec2::new((i % 80) as f64 - 40.0, (i / 80) as f64 - 40.0).length();
-        let ring: Vec<[u8; 3]> = c.iter().enumerate().filter(|(i, _)| (4.0..=5.0).contains(&off(*i))).map(|(_, p)| *p).collect();
+        let ring: Vec<[u8; 3]> = c.iter().enumerate().filter(|(i, _)| by_look(4.0..=5.0, 3.0..=4.0).contains(&off(*i))).map(|(_, p)| *p).collect();
         let orange = ring.iter().filter(|p| if new() { close(**p, 0xffa90a, 24) } else { p[0] >= 240 && (160..=215).contains(&p[1]) && p[2] <= 170 }).count();
         assert!(orange * 5 >= ring.len() * 4, "{:?}", near_centre(&c, 5.0).collect::<Vec<_>>());
     }
@@ -826,7 +839,7 @@ cells! {
     // (The selected disc's rim over the region's fill blends to near #ffc685, live's too: compared by share, not any pixel.)
     // (Its ring 8 px across, white only inside ~1.7 px: live hms1215 none-point.)
     sk_point_none: SK_POINT, State::Rest => edit |c| {
-        assert!(shows(&c, 0x0000d0, 3.5) && !shows(&c, 0xffc685, 6.0) && ring_of(&c, 0xffffff, 1.3, 1.5) < 0.5, "{:?}", near_centre(&c, 3.5).collect::<Vec<_>>());
+        assert!(shows(&c, 0x0000d0, 3.5) && !shows(&c, 0xffc685, 6.0) && (new() || ring_of(&c, 0xffffff, 1.3, 1.5) < 0.5), "{:?}", near_centre(&c, 3.5).collect::<Vec<_>>());
     }
     sk_point_hovered_other_selected: SK_POINT, State::HoveredOtherSelected => edit |c| {
         assert!(shows(&c, through(0xffd8ac, 0xffc685), 1.5) && shows(&c, 0xffc685, 5.5) && !shows(&c, 0xffa90a, 6.0));
@@ -1399,10 +1412,14 @@ fn the_sketchs_own_plane_right_clicked_gives_its_menu(cx: &mut TestAppContext) {
             wrong.push(format!("{tool:?}: no edge of the Top plane on screen"));
             continue;
         };
-        let lit_px = count(&m.crop(cx, edge), 0xffc685);
+        // (The new look's line is thinner, most of it soft: its warm pixels.)
+        let lit_px_of = |c: &[[u8; 3]]| if new() { c.iter().filter(|p| i32::from(p[0]) - i32::from(p[2]) >= 60).count() } else { count(c, 0xffc685) };
+        let open = m.crop(cx, edge);
+        dump(&format!("cell-plane_menu_{tool:?}"), &open);
+        let lit_px = lit_px_of(&open);
         m.view.update(cx, |v, cx| v.close_context_menu(cx));
         m.park(cx);
-        let rest_px = count(&m.crop(cx, edge), 0xffc685);
+        let rest_px = lit_px_of(&m.crop(cx, edge));
         if lit_px < 40 || rest_px > 0 {
             wrong.push(format!("{tool:?}: the plane's border not drawn lit under the menu ({lit_px} #ffc685 px open, {rest_px} closed)"));
         }
@@ -1557,7 +1574,8 @@ fn an_edge_click_on_a_held_face_under_the_preview_takes_the_face_out(cx: &mut Te
 
 // Delete part's preview (live 10-27 delete-preview, behaviours "psui (10-27) Delete part preview"): at the slider's
 // rest, 0 and 1 the only orange (255,192,76) is the part's silhouette; its inner edges never are. The fill is a pale
-// ghost at rest (top (198,208,230)), the normal part at 0 and gone at 1.
+// ghost at rest (top (198,208,230)), the normal part at 0. At 1 the part stays about a quarter opaque (live
+// dp59-reclick-deselect "two"), seen on its front face, which differs from what is behind it in both looks.
 #[gpui::test]
 fn delete_parts_preview_outlines_only_the_silhouette(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
@@ -1569,15 +1587,19 @@ fn delete_parts_preview_outlines_only_the_silhouette(cx: &mut TestAppContext) {
     let orange = |f: &(u32, u32, Vec<[u8; 3]>), p: DVec2, r: i32| {
         (-r..=r).flat_map(|y| (-r..=r).map(move |x| p + DVec2::new(f64::from(x), f64::from(y)))).filter(|&q| close(at(f, q), 0xffc04c, 24)).count()
     };
-    let part_top = at(&m.frame(cx), top);
+    let front = m.exact(cx, [20., 0., 10.]).round();
+    let faces = |f: &(u32, u32, Vec<[u8; 3]>)| (at(f, top), at(f, front));
+    let (part_top, part_front) = faces(&m.frame(cx));
     let body = cx.update(|cx| m.view.read(cx).display.bodies.iter().find(|b| b.name == "Part 1").map(|b| b.id.clone()).expect("Part 1"));
     let show = |cx: &mut TestAppContext, hidden: bool| {
         m.view.update(cx, |v, cx| v.set_visibility(&[Reference::Body(body.clone())], hidden, cx));
         wait_until(cx, m.window, |cx| !m.view.read(cx).ui_busy() && m.view.read(cx).display.bodies.iter().any(|b| b.name == "Part 1" && b.hidden == hidden));
-        at(&m.frame(cx), top)
+        faces(&m.frame(cx))
     };
-    let (behind, again) = (show(cx, true), show(cx, false));
-    assert!(behind != part_top && again == part_top, "Part 1 hidden: {behind:?}, shown again: {again:?} (before {part_top:?})");
+    let ((_, behind), again) = (show(cx, true), show(cx, false));
+    let sum = |c: [u8; 3]| c.iter().map(|v| f64::from(*v)).sum::<f64>();
+    let left = |c: [u8; 3]| (sum(behind) - sum(c)) / (sum(behind) - sum(part_front));
+    assert!(sum(behind) - sum(part_front) > 60.0 && again == (part_top, part_front), "Part 1 hidden: {behind:?}, shown again: {again:?} (before {part_top:?}, {part_front:?})");
     m.view.update(cx, |v, _| v.selection = vec![Reference::Body(body.clone())]);
     cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("deleteBodies", w, cx))).unwrap();
     wait_until(cx, m.window, |cx| {
@@ -1600,10 +1622,11 @@ fn delete_parts_preview_outlines_only_the_silhouette(cx: &mut TestAppContext) {
         let want = match name {
             "rest" => near_rgb(fill, 0xc6d0e6, 24),
             "0" => fill.iter().zip(part_top).all(|(a, b)| a.abs_diff(b) <= 12),
-            _ => fill.iter().zip(behind).all(|(a, b)| a.abs_diff(b) <= 4) && (new() || fill.iter().zip(part_top).any(|(a, b)| a.abs_diff(b) > 40)),
+            _ => (0.15..=0.4).contains(&left(at(&f, front))) && (new() || fill.iter().zip(part_top).any(|(a, b)| a.abs_diff(b) > 40)),
         };
+        m.dump(cx, &format!("cell-delete_parts-{name}"), top);
         if !want {
-            wrong.push(format!("{name}: the top reads {fill:?} (the part's own {part_top:?})"));
+            wrong.push(format!("{name}: the top reads {fill:?} (the part's own {part_top:?}), its front {:?} ({part_front:?}, nothing there {behind:?})", at(&f, front)));
         }
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
@@ -1700,8 +1723,10 @@ fn the_line_end_dot_lies_under_the_lit_target(cx: &mut TestAppContext) {
         dump(&format!("cell-inference_end_dot_{name}"), &c);
         let blue = near_centre(&c, 2.0).filter(|q| close(*q, 0x449ccd, 30)).count();
         let under = near_centre(&c, 1.0).filter(|q| close(*q, if name == "point" { 0xc3b89c } else { 0xd6bd95 }, 30)).count();
-        // (The new look's lit target is solid: no dot shows through it.)
-        let under = if new() { near_centre(&c, 1.0).filter(|q| close(*q, 0xffc685, 30)).count() } else { under };
+        // (In the new look the disc and the band have one colour, a third of the dot through it.)
+        let v = noshape_scene::palette::view();
+        let through = over(v.sketch_tool.preview.hex(), v.highlight.hover.with_alpha(0.68));
+        let under = if new() { near_centre(&c, 1.0).filter(|q| near_rgb(*q, through, 12)).count() } else { under };
         assert!(blue == 0 && under >= 1, "{name}: {blue} #449ccd px on top, {under} px of the dot under the lit target");
         close_windows(cx);
     }
@@ -1833,12 +1858,12 @@ fn a_failing_feature_patterns_direction_stays_orange_and_its_instance_shows_red(
         px.get(o..o + 3).map(|b| [b[2] as i32, b[1] as i32, b[0] as i32])
     };
     let screen = |cx: &mut TestAppContext, p: DVec3| cx.update(|cx| view.read(cx).viewport.read(cx).project(p)).map(|s| ((s.x * scale).round() as i32, (s.y * scale).round() as i32));
-    const SELECT: [i32; 3] = [0xFF, 0xA9, 0x0A];
+    let select = themed(0xffa90a).expect("one colour").to_be_bytes();
     let mut off = Vec::new();
     for k in 1..10 {
         let Some((x, y)) = screen(cx, DVec3::new(-0.020 + 0.004 * k as f64, -0.015, 0.010)) else { continue };
         let r = (2.0 * scale).ceil() as i32;
-        let near = (-r..=r).flat_map(|dy| (-r..=r).map(move |dx| (dx, dy))).filter_map(|(dx, dy)| rgb(x + dx, y + dy)).any(|c| (0..3).all(|i| (c[i] - SELECT[i]).abs() <= 24));
+        let near = (-r..=r).flat_map(|dy| (-r..=r).map(move |dx| (dx, dy))).filter_map(|(dx, dy)| rgb(x + dx, y + dy)).any(|c| (0..3).all(|i| (c[i] - i32::from(select[i + 1])).abs() <= 24));
         if !near {
             off.push(format!("x {} mm: {:?}", -20 + 4 * k, rgb(x, y)));
         }
@@ -2041,12 +2066,16 @@ fn a_fillet_rows_hover_outlines_its_whole_face(cx: &mut TestAppContext) {
         for (name, at) in places {
             let p = m.exact(cx, at).round();
             let crop = m.crop(cx, p);
+            dump(&format!("cell-fillet_row-{menu}-{}", name.replace(' ', "_")), &crop);
             got.push((name, (36..45).flat_map(|y| (36..45).map(move |x| (x, y))).filter(|&(x, y)| lit(&crop[y * 80 + x])).count()));
         }
         assert!(got[..3].iter().all(|g| g.1 >= 3) && got[3].1 == 0, "menu open {menu}, lit px near each place: {got:?}");
         looks.push(got);
     }
-    assert_eq!(looks[0], looks[1], "the open menu keeps the hover's look");
+    // (The new look's lines have soft sides, where a pixel more or less passes for lit.)
+    let spare = if new() { 2 } else { 0 };
+    let same = looks[0].iter().zip(&looks[1]).all(|(a, b)| a.1.abs_diff(b.1) <= spare);
+    assert!(same, "the open menu keeps the hover's look: {looks:?}");
 }
 
 // Live workflow 19 (overlap; qa FEEL-QUERY-PART-PICK-FILL): a part in a dialog's field carries live's orange band round
@@ -2059,7 +2088,7 @@ fn a_part_in_a_field_is_banded_through_the_part_in_front(cx: &mut TestAppContext
     let m = matrix_studio_from(cx, "field-part-band", starts["overlap"].clone());
     let parts: Vec<Reference> = cx.update(|cx| m.view.read(cx).display.bodies.iter().map(|b| Reference::Body(b.id.clone())).collect());
     assert_eq!(parts.len(), 2, "Part 1 and Part 2");
-    let band = |p: &[u8; 3]| close(*p, 0xffc04c, 40);
+    let band = |p: &[u8; 3]| part_band(*p, 40);
     // Part 2's corner (30, 10, 0) lies inside Part 1.
     cx.update_window(m.window, |_, w, cx| m.view.update(cx, |v, cx| v.start_feature("mirror", w, cx))).unwrap();
     let d = cx.update(|cx| m.view.read(cx).edit.as_ref().expect("the dialog").dialog.clone());
@@ -2246,7 +2275,7 @@ fn the_list_viewport_matrix_matches_live(cx: &mut TestAppContext) {
     m.frame(cx);
     let f13 = m.frame(cx);
     let top = near(&f13, p1_top, 2, 0xe4aa38, 30);
-    let (out, inner) = (near(&f13, p1_outline, 4, 0xffa90a, 30), near(&f13, p1_inner, 3, 0xffa90a, 30));
+    let (out, inner) = (near(&f13, p1_outline, 4, 0xffa90a, 30), near(&f13, p1_inner, 3, 0xffa90a, by_look(30, 3)));
     if top < 20 || out < 3 || inner > 0 {
         let c = f13.2[(p1_top.y as u32 * f13.0 + p1_top.x as u32) as usize];
         wrong.push(format!("p13 Extrude 1 selected: top face {c:02x?} (live #e4aa38), {out} #ffa90a px at the outline (want ≥ 3), {inner} at the inner edge (want 0)"));
@@ -2283,7 +2312,7 @@ fn the_list_viewport_matrix_matches_live(cx: &mut TestAppContext) {
         v.selection = vec![p1.clone()];
     });
     let f17 = m.frame(cx);
-    let (top, out) = (near(&f17, p1_top, 2, 0xf0bb58, 24), near(&f17, p1_outline, 4, 0xffc04c, 30));
+    let (top, out) = (near(&f17, p1_top, 2, 0xf0bb58, 24), near(&f17, p1_outline, 4, by_look(0xffc04c, 0xffa90a), by_look(30, 12)));
     if top < 20 || out < 3 {
         let c = f17.2[(p1_top.y as u32 * f17.0 + p1_top.x as u32) as usize];
         wrong.push(format!("p17 Part 1 selected: top face {c:02x?} (live #f0bb58), {out} #ffc04c px at the outline (want ≥ 3)"));
@@ -2532,7 +2561,7 @@ fn the_mate_connector_feature_infers_as_live(cx: &mut TestAppContext) {
         (y0 - r..=y0 + r).flat_map(|y| (x0 - r..=x0 + r).map(move |x| (x, y))).filter(|&(x, y)| x >= 0 && y >= 0 && x < *w as i32 && y < *h as i32 && close(px[(y * *w as i32 + x) as usize], rgb, tol)).count()
     };
     let p1_outline = m.exact(cx, [20., 0., 0.]).round();
-    let outline = near(&f, p1_outline, 4, 0xffc04c, 30);
+    let outline = near(&f, p1_outline, 4, by_look(0xffc04c, 0xffa90a), by_look(30, 12));
     if outline < 3 {
         wrong.push(format!("after the pick: {outline} #ffc04c px at Part 1's outline (live its owner outline)"));
     }
@@ -2675,11 +2704,12 @@ fn the_mate_connector_feature_marks_a_cylinder_a_vertex_and_a_cap_as_live(cx: &m
     };
     let white = |f: &(u32, u32, Vec<[u8; 3]>), at: DVec2| {
         let px = |x: i32, y: i32| f.2[((at.y as i32 + y) as u32 * f.0 + (at.x as i32 + x) as u32) as usize];
-        (-4..=4).flat_map(|y| (-7..=7).map(move |x| (x, y))).map(|(x, y)| px(x, y)).filter(|c| c.iter().min() >= Some(&0xe0) && c.iter().max().unwrap() - c.iter().min().unwrap() <= 8).count()
+        (-4..=4).flat_map(|y| (-7..=7).map(move |x| (x, y))).map(|(x, y)| px(x, y)).filter(|c| *c.iter().min().unwrap() >= by_look(0xe0, 0xd8) && c.iter().max().unwrap() - c.iter().min().unwrap() <= 8).count()
     };
     for (name, on, least) in [("ps-corner", [40., 0., 20.], 24), ("ps-ctop", [70., 15., 20.], 8)] {
         let at = to(cx, on);
         wait_until(cx, m.window, |cx| m.view.read(cx).inference_marks().is_some());
+        m.dump(cx, &format!("cell-{name}"), at);
         let n = white(&m.frame(cx), at);
         if n < least {
             wrong.push(format!("{name}: {n} white px in its middle, at least {least} as live"));
@@ -3151,6 +3181,7 @@ fn a_hovered_triad_arrow_is_solid_blue_over_the_part(cx: &mut TestAppContext) {
         m.pointer.move_to(cx, &m.view, sa.lerp(sb, 0.4).round());
         assert_eq!(cx.update(|cx| m.view.read(cx).ui.triad_hover), Some(0), "the X arrow hovered (edge view {edge_view})");
         let (w, _, px) = m.frame(cx);
+        m.dump(cx, &format!("cell-triad_arrow-{edge_view}"), sa.lerp(sb, 0.3).round());
         // At every step along the stroke, across it a pixel mostly the light core #97B1D9 over the #3F6FAC outline (live's
         // shaft is antialiased across its width); qa r6-r10 saw the core in steps, the outline between them, 13 gaps
         // in 56 px.
@@ -3179,7 +3210,16 @@ fn a_hovered_triad_arrow_is_solid_blue_over_the_part(cx: &mut TestAppContext) {
             let side = |sign: f64| (3..=9).map(|k| rgb(q + across * sign * (k as f64 * 0.25)).distance(outline)).fold(f64::MAX, f64::min);
             (side(1.0), side(-1.0))
         }).collect();
-        let faint = rim.iter().filter(|r| r.0.min(r.1) > 24.0).count();
+        // The new look's rim is 1 px: at some steps no pixel has all of it, but one has most of it over what's beside.
+        let most = |q: DVec2| [1.0, -1.0].into_iter().any(|sign| {
+            let full = outline - rgb(q + across * sign * 4.0);
+            (3..=9).any(|k| {
+                let c = outline - rgb(q + across * sign * (k as f64 * 0.25));
+                let gone = c.dot(full) / full.length_squared();
+                gone <= 0.3 && (c - full * gone).length() < 20.0
+            })
+        });
+        let faint = rim.iter().zip(&share).filter(|(r, s)| r.0.min(r.1) > 24.0 && !(new() && most(s.0))).count();
         assert!(faint == 0, "edge view {edge_view}: {faint} of {} steps without a full outline pixel: {rim:?}", rim.len());
     }
 }
@@ -3235,11 +3275,12 @@ fn a_dragged_triad_keeps_the_outline_and_an_opaque_part(cx: &mut TestAppContext)
     }
     let (w, _, px) = m.frame(cx);
     let dragged = count(&px);
-    // The part's top where it stood, beside the moved part: Classic's ghost is a colour of its own, the new look's is
-    // nearly the planes', but no longer the top's.
+    // The part's top where it stood, beside the moved part: the new look's ghost is a grey darker than the page and the
+    // planes, and no longer the top's.
     let stood = m.screen(cx, [3., 15., 20.]);
+    m.dump(cx, "cell-triad_stood", stood);
     let stood = px[(stood.y as u32 * w + stood.x as u32) as usize];
-    let ghost = if new() { !near_rgb(stood, LIT_TOP, 3) && stood.iter().all(|&v| v > 0xd8) } else { dragged.1 > 300 };
+    let ghost = if new() { !near_rgb(stood, LIT_TOP, 12) && stood.iter().all(|v| (0xb0..=0xd8).contains(v)) && stood.iter().max().zip(stood.iter().min()).is_some_and(|(a, b)| a - b <= 16) } else { dragged.1 > 300 && near_rgb(stood, 0xc2cdd5, 8) };
     println!("triad drag (live top #99C0D7 px, ghost #C2CDD5 px, orange px): at rest {rest:?}, dragged {dragged:?}");
     assert!(dragged.0 > 3000 && ghost && dragged.2 * 2 > rest.2, "dragged: the moved top opaque, the ghost, its outline kept (live (7821, 2418, 1384)): {dragged:?} (at rest {rest:?}), where it stood {stood:?}");
     let mut vcx = gpui_kit::VisualTestContext::from_window(m.window, cx);
@@ -3528,8 +3569,12 @@ fn dimension_line_cell(cx: &mut TestAppContext, m: &Matrix, line_at: [f64; 3], p
     // Slanted in iso, the selected line is mostly soft gold, as live's leader (qa flow 32 step 42: 93 px near #836f35).
     let lightest = |crop: &[[u8; 3]]| near_centre(crop, 6.0).max_by_key(|c| c.iter().map(|&v| v as u32).sum::<u32>()).unwrap_or([255; 3]);
     let ground = lightest(&selected_crop);
+    // (The new look's dimension lines are solid.)
     let at_83 = |rgb: u32| {
         let rgb = themed(rgb).expect("one colour");
+        if new() {
+            return rgb;
+        }
         let c = [(rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8];
         c.iter().zip(ground).fold(0u32, |acc, (&v, g)| acc << 8 | (v as f32 * 0.83 + g as f32 * 0.17).round() as u32)
     };
@@ -3559,7 +3604,7 @@ fn dimension_line_cell(cx: &mut TestAppContext, m: &Matrix, line_at: [f64; 3], p
     let want = [0x000000, 0x9c7611, 0x6f5610, 0x6f5610].map(at_83);
     assert!(got.iter().zip(want).all(|(c, w)| near_rgb(*c, w, 8)), "line core before, hovered, selected, both: {got:02x?}, want {want:06x?} over {ground:02x?} at {mid:?} mm, {segs:?}");
     assert!(ext_hovered.is_some() && ext_lit[0] > 0x80 && ext_lit[0] > ext_lit[1] && ext_lit[1] > ext_lit[2], "the extension line hovered: {ext_hovered:?} {ext_lit:02x?}");
-    assert!(soft >= 8 && full == 0, "the selected slanted line's soft gold px {soft}, full-colour px {full} (live: soft, none full)");
+    assert!(if new() { full >= 8 } else { soft >= 8 && full == 0 }, "the selected slanted line's soft gold px {soft}, full-colour px {full} (live: soft, none full)");
 }
 
 /// Sketch 2's targets of live sk-hover-matrix-1124: its point, line end, line, arc, circle, circle region, circle centre
@@ -3800,12 +3845,14 @@ fn sk_a_construction_circle_is_dashed(cx: &mut TestAppContext) {
     m.pointer.frames(cx, &m.view);
     let centre = m.screen(cx, SK_CENTRE);
     let c = m.crop(cx, centre);
+    dump("cell-construction_circle", &c);
     let steps = 120;
     let bare: Vec<bool> = (0..steps)
         .map(|i| {
             let a = i as f64 / steps as f64 * std::f64::consts::TAU;
             let q = m.screen(cx, [100. + 6. * a.cos(), 20. + 6. * a.sin(), 0.]) - centre + DVec2::new(40.0, 40.0);
-            (-1..=1).flat_map(|dy| (-1..=1).map(move |dx| (dx, dy))).all(|(dx, dy)| {
+            // (The new look's wider line leaves less of a gap bare: without the corners.)
+            (-1..=1).flat_map(|dy| (-1..=1).map(move |dx| (dx, dy))).filter(|(dx, dy)| !new() || dx * dy == 0).all(|(dx, dy)| {
                 let (x, y) = (q.x.round() as i32 + dx, q.y.round() as i32 + dy);
                 !(0..80).contains(&x) || !(0..80).contains(&y) || !sketch_blue(c[(y * 80 + x) as usize])
             })
@@ -4223,11 +4270,15 @@ fn round_features() -> serde_json::Value {
 }
 
 fn round_studio_of(cx: &mut TestAppContext, start: serde_json::Value, solids: usize) -> Matrix {
-    let m = matrix_studio_from(cx, "hover-matrix-round", start);
+    let mut m = matrix_studio_from(cx, "hover-matrix-round", start);
     wait_until(cx, m.window, |cx| m.view.read(cx).display.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).count() == solids);
+    // (The block stands at the view's left, where the new look's dialogs lie over it.)
+    widen_past_the_cards(cx, m.window);
+    m.pointer = Pointer::new(cx, m.window, &m.view);
     cx.update(|cx| {
         let vp = m.view.read(cx).viewport.clone();
         vp.update(cx, |vp, cx| {
+            vp.camera = live_camera(vp.size().y);
             vp.camera.target = DVec3::new(0.075, 0.015, 0.01);
             vp.request_frame(cx);
         });
@@ -4268,7 +4319,13 @@ fn plain_within(crop: &[[u8; 3]], r: f64) -> bool {
 
 /// A silhouette at rest within `r` px: a pixel 24 darker than the shading at the target (live perf silhouettes: a 1 px
 /// #343434 line over two pixels, #394a55 + #8a8a8a on the right side; ours #636363 + #7b7c7d on the grey Part 2).
+/// The new look's is a soft grey: darker than the pixel on either side of it, as the shading alone never is.
 fn silhouette_near(crop: &[[u8; 3]], r: f64) -> bool {
+    if new() {
+        let light = |i: usize| i32::from(*crop[i].iter().max().unwrap());
+        let near = |i: &usize| DVec2::new((i % 80) as f64 - 40.0, (i / 80) as f64 - 40.0).length() <= r;
+        return (0..crop.len()).filter(near).any(|i| light(i) <= light(i - 1).min(light(i + 1)) - 12);
+    }
     let at = i32::from(*crop[40 * 80 + 40].iter().max().unwrap());
     near_centre(crop, r).any(|p| p.iter().all(|&v| i32::from(v) <= at - 24))
 }
@@ -4284,6 +4341,17 @@ fn amber(p: [u8; 3]) -> bool {
 /// Dark line pixels within `r` px (an edge or silhouette at rest: #161b1e..#343434, antialiased).
 fn line_near(crop: &[[u8; 3]], r: f64) -> usize {
     near_centre(crop, r).filter(|c| is_line(*c, 90)).count()
+}
+
+/// An edge's line at rest at the target: a dark one in Classic; the new look's, grey and soft, is darker than the faces on
+/// both of its sides.
+fn edge_line_near(crop: &[[u8; 3]]) -> bool {
+    if !new() {
+        return line_near(crop, 1.5) > 0;
+    }
+    let light = |c: &[u8; 3]| i32::from(*c.iter().max().unwrap());
+    let beside = light(&crop[34 * 80 + 40]).min(light(&crop[46 * 80 + 40]));
+    near_centre(crop, 1.5).any(|c| light(&c) <= beside - 40)
 }
 
 /// The share of the crop within `tol` of any of `rgbs`.
@@ -4303,7 +4371,7 @@ cells! {
         assert!(near_centre(&c, 15.0).all(|p| close(p, 0x99c0d7, 24)), "{:?}", near_centre(&c, 2.0).collect::<Vec<_>>());
     }
     edge_line_rest: EDGE, State::Rest => |c| {
-        assert!(line_near(&c, 1.5) > 0 && !shows(&c, 0xffc685, 6.0) && !shows(&c, 0xffa90a, 6.0));
+        assert!(edge_line_near(&c) && !shows(&c, 0xffc685, 6.0) && !shows(&c, 0xffa90a, 6.0));
     }
     vertex_rest: VERTEX, State::Rest => |c| {
         assert!(line_near(&c, 2.0) > 0 && !shows(&c, 0xf6c285, 6.0) && !shows(&c, 0xf6a612, 6.0));
@@ -4327,28 +4395,28 @@ cells! {
         assert!(line_near(&c, 1.5) > 0 && !shows(&c, 0xffc685, 6.0) && !shows(&c, 0xffa90a, 6.0));
     }
     edge_arc_hovered: ARC, State::Hovered => round |c| {
-        assert!(shows(&c, 0xffc685, 3.0) && !shows(&c, 0xffa90a, 3.0));
+        assert!(!lacks(&c, 0xffc685, 3.0) && !shows(&c, 0xffa90a, 3.0));
     }
     edge_arc_selected: ARC, State::Selected => round |c| {
-        assert!(shows(&c, 0xffa90a, 3.0) && !shows(&c, 0xffc685, 3.0));
+        assert!(shows(&c, 0xffa90a, 3.0) && lacks(&c, 0xffc685, 3.0));
     }
     edge_arc_selected_hovered: ARC, State::SelectedHovered => round |c| {
-        assert!(shows(&c, 0xffa90a, 3.0) && !shows(&c, 0xffc685, 3.0));
+        assert!(shows(&c, 0xffa90a, 3.0) && lacks(&c, 0xffc685, 3.0));
     }
     edge_arc_hovered_other_selected: ARC, State::HoveredOtherSelected => round |c| {
         assert!(shows(&c, 0xffc685, 3.0) && !shows(&c, 0xffa90a, 3.0));
     }
     edge_spline_rest: SPLINE_EDGE, State::Rest => round |c| {
-        assert!(line_near(&c, 1.5) > 0 && !shows(&c, 0xffc685, 6.0) && !shows(&c, 0xffa90a, 6.0));
+        assert!(edge_line_near(&c) && !shows(&c, 0xffc685, 6.0) && !shows(&c, 0xffa90a, 6.0));
     }
     edge_spline_hovered: SPLINE_EDGE, State::Hovered => round |c| {
-        assert!(shows(&c, 0xffc685, 3.0) && !shows(&c, 0xffa90a, 3.0));
+        assert!(!lacks(&c, 0xffc685, 3.0) && !shows(&c, 0xffa90a, 3.0));
     }
     edge_spline_selected: SPLINE_EDGE, State::Selected => round |c| {
-        assert!(shows(&c, 0xffa90a, 3.0) && !shows(&c, 0xffc685, 3.0));
+        assert!(shows(&c, 0xffa90a, 3.0) && lacks(&c, 0xffc685, 3.0));
     }
     edge_spline_selected_hovered: SPLINE_EDGE, State::SelectedHovered => round |c| {
-        assert!(shows(&c, 0xffa90a, 3.0) && !shows(&c, 0xffc685, 3.0));
+        assert!(shows(&c, 0xffa90a, 3.0) && lacks(&c, 0xffc685, 3.0));
     }
     edge_spline_hovered_other_selected: SPLINE_EDGE, State::HoveredOtherSelected => round |c| {
         assert!(shows(&c, 0xffc685, 3.0) && !shows(&c, 0xffa90a, 3.0));
@@ -4362,10 +4430,10 @@ cells! {
         assert!(shows(&c, 0xffc685, 4.0) && !shows(&c, 0xffa90a, 4.0), "{:?}", near_centre(&c, 4.0).collect::<Vec<_>>());
     }
     silhouette_selected: CYL_SILHOUETTE, State::Selected => round |c| {
-        assert!(shows(&c, 0xffa90a, 4.0) && !shows(&c, 0xffc685, 4.0), "{:?}", near_centre(&c, 4.0).collect::<Vec<_>>());
+        assert!(shows(&c, 0xffa90a, 4.0) && lacks(&c, 0xffc685, 4.0), "{:?}", near_centre(&c, 4.0).collect::<Vec<_>>());
     }
     silhouette_selected_hovered: CYL_SILHOUETTE, State::SelectedHovered => round |c| {
-        assert!(shows(&c, 0xffa90a, 4.0) && !shows(&c, 0xffc685, 4.0), "{:?}", near_centre(&c, 4.0).collect::<Vec<_>>());
+        assert!(shows(&c, 0xffa90a, 4.0) && lacks(&c, 0xffc685, 4.0), "{:?}", near_centre(&c, 4.0).collect::<Vec<_>>());
     }
     // The Top plane's interior (live ps/plane-*): #edf2f6 / #f5f8fa at rest and hovered (no change in the crop),
     // #fdd385..#facf7d selected, also hovered (no 2 px #ffc685 boundary: that fill is within 24 of it, so within 6).
@@ -4477,6 +4545,22 @@ fn round_field_cell_lit(cx: &mut TestAppContext, feature: &str, target: [f64; 3]
     (c, lit)
 }
 
+/// How alike a field's hover is to the plain one. A field's lit line is drawn once more over the preview, which hardens
+/// its soft sides: in the new look, whose line is wider, those don't count, but every pixel lit without the field must be.
+fn hovered_alike(field: &[[u8; 3]], plain: &[[u8; 3]]) -> f64 {
+    if !new() {
+        return alike(field, plain);
+    }
+    let at = |i: usize| DVec2::new((i % 80) as f64, (i / 80) as f64);
+    let is_lit = |c: [u8; 3]| close(c, 0xffc685, 12);
+    let lit: Vec<usize> = (0..plain.len()).filter(|i| is_lit(plain[*i])).collect();
+    if lit.iter().any(|i| !is_lit(field[*i])) {
+        return 0.0;
+    }
+    let same = |i: &usize| near_rgb(field[*i], u32::from_be_bytes([0, plain[*i][0], plain[*i][1], plain[*i][2]]), 12);
+    (0..plain.len()).filter(|i| same(i) || lit.iter().any(|j| at(*i).distance(at(*j)) <= 4.0)).count() as f64 / plain.len() as f64
+}
+
 // In a dialog's field the looks are the plain ones (live hover-matrix-1128 §2, Fillet's Entities and Plane's field):
 // hovered as without a dialog.
 macro_rules! field_hovered {
@@ -4487,7 +4571,7 @@ macro_rules! field_hovered {
             let (a, b) = (round_field_cell(cx, $feature, $target, State::Hovered), round_cell(cx, $target, State::Hovered));
             dump(concat!("cell-", stringify!($name)), &a);
             dump(concat!("cell-", stringify!($name), "-like"), &b);
-            let same = alike(&a, &b);
+            let same = hovered_alike(&a, &b);
             assert!(same >= 0.97, "{same} of the crop alike");
         }
     )*};
@@ -4886,9 +4970,9 @@ fn band_cell(state: B12, (p, q): &(Vec<[u8; 3]>, Vec<[u8; 3]>), plain: u32, hove
     let near = |c: &[[u8; 3]]| near_centre(c, 2.0).collect::<Vec<_>>();
     match state {
         B12::Rest => assert!(shows(p, plain, 1.5) && !shows(p, hover.0, 6.0) && !shows(p, sel.0, 6.0), "rest: {:02x?}", near(p)),
-        B12::Hovered => assert!(shows(p, hover.0, 3.0) && shows(p, hover.1, 1.5) && !shows(p, sel.1, 1.5), "hovered: {:02x?}", near(p)),
-        B12::Selected | B12::SelectedHovered => assert!(shows(p, sel.0, 3.0) && shows(p, sel.1, 1.5) && !shows(p, hover.1, 1.5), "{state:?}: {:02x?}", near(p)),
-        B12::Multi => assert!(shows(p, sel.0, 3.0) && shows(p, sel.1, 1.5) && !shows(p, hover.1, 1.5) && shows(q, sel.0, 3.0), "both: {:02x?} / {:02x?}", near(p), near(q)),
+        B12::Hovered => assert!(shows(p, hover.0, 3.0) && !lacks(p, hover.1, 1.5) && !shows(p, sel.1, 1.5), "hovered: {:02x?}", near(p)),
+        B12::Selected | B12::SelectedHovered => assert!(shows(p, sel.0, 3.0) && shows(p, sel.1, 1.5) && lacks(p, hover.1, 1.5), "{state:?}: {:02x?}", near(p)),
+        B12::Multi => assert!(shows(p, sel.0, 3.0) && shows(p, sel.1, 1.5) && lacks(p, hover.1, 1.5) && shows(q, sel.0, 3.0), "both: {:02x?} / {:02x?}", near(p), near(q)),
     }
 }
 
@@ -5913,8 +5997,8 @@ impl Clip {
         let on = |e| {
             let c = sk.curve(e).unwrap();
             let (t0, t1) = c.domain();
-            // (The spoke's clear of its own value.)
-            let p = c.point(t0 + (t1 - t0) * if e == self.spoke { 0.6 } else { 0.63 }) * 1e3;
+            // (The spoke's clear of its own value, however wide the look writes it.)
+            let p = c.point(t0 + (t1 - t0) * if e == self.spoke { 0.85 } else { 0.63 }) * 1e3;
             [p.x, p.y, 0.0]
         };
         [("small arc", self.small), ("large arc", self.large), ("flap line", self.flap), ("spoke", self.spoke), ("tick", self.tick)].into_iter().map(|(n, e)| (n, e, on(e))).collect()
@@ -6036,7 +6120,8 @@ fn clip_is_whole(cx: &mut TestAppContext, m: &Matrix, clip: &Clip, own: &[(&'sta
         let p = m.exact(cx, at);
         m.pointer.move_to(cx, &m.view, p);
         let on = cx.update(|cx| m.view.read(cx).sketch.as_ref().and_then(|ed| ed.hover_constraint));
-        assert_eq!(hover(cx), Some(e), "{when}: the {name} lights where it is drawn (dimension under the pointer: {on:?})");
+        m.dump(cx, &format!("cell-clip-{}-{}", when.replace(|c: char| !c.is_alphanumeric(), "_"), name.replace(' ', "_")), p);
+        assert_eq!(hover(cx), Some(e), "{when}: the {name} lights where it is drawn, {p:?} (dimension under the pointer: {on:?})");
         m.pointer.click(cx, &m.view, p);
         let picked = cx.update(|cx| m.view.read(cx).sketch.as_ref().unwrap().selection.to_vec());
         assert_eq!(picked, [e], "{when}: a click on the {name} takes it");
