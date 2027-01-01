@@ -311,6 +311,14 @@ limit is NOT MEASURED, not the same.
   seeds 1–3 × 60 steps (1.6 s dev build); the wider default (1–5 × 80) stays T2 as
   `random_sketch_edits_never_panic_wide`.
 
+## The weekly knurl run
+The corpus `kall` (15 knurl cuts) takes OCCT 35-50 GB a cut, so no gate replays it. `tools/bool/knurl-week.sh` measures it
+on Sundays with noshape's own Boolean alone, the last release and main, in slot tickets of 40 minutes on vibe2
+(unit `bool-knurl-week` on the lead's machine). Green needs every case of `tools/bool/knurl-volumes.txt` in both, each body
+valid and closed, A - B and A's common with B adding up to A, every tool's two parts to the tool, and the cut's volume the
+proven one in that file. A fault with a ticket stands there as `known`. `knurl-week.sh --status` prints the last result and
+is red when no run ended green in 8 days.
+
 ## Timing on the perf server (vibex6, 10-30)
 This machine's load makes local timings meaningless. Time a perf test at your commit with
 `tools/tiers/perf.sh [-n RUNS] <cargo test args>` (e.g. `tools/tiers/perf.sh -p noshape-model --test all --
