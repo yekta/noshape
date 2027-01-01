@@ -2855,3 +2855,28 @@ fn a_lines_new_length_moves_the_end_nothing_is_sized_to() {
         assert!((at - v(-19.8621 - value, 40.1379)).length() < 1e-2, "{value} typed: the loose end {at:.3?}");
     }
 }
+
+/// live2 hm1228-sk-ofscusp2 s93: a second square's upright side keeps its lower end, whichever end the solve of the
+/// width left a rounding error further left.
+#[test]
+fn an_upright_side_typed_shorter_keeps_its_lower_end() {
+    for noise in [-1e-13, 0.0, 1e-13] {
+        let mut sk = Sketch::new();
+        let first = sk.corner_rectangle(v(0.0, 0.0), v(0.036, 0.036));
+        let origin = sk.add_point(v(0.0, 0.0));
+        sk.set_external(origin, true).unwrap();
+        sk.add_constraint(ConstraintKind::Coincident { a: first.points[0], b: origin }).unwrap();
+        sk.add_constraint(ConstraintKind::Length { curve: first.curves[0], value: 0.036 }).unwrap();
+        sk.add_constraint(ConstraintKind::Length { curve: first.curves[1], value: 0.036 }).unwrap();
+        let second = sk.corner_rectangle(v(0.010034, 0.008061), v(0.028034, 0.028025));
+        sk.add_constraint(ConstraintKind::Length { curve: second.curves[0], value: 0.018 }).unwrap();
+        let height = sk.add_constraint(ConstraintKind::Length { curve: second.curves[1], value: 0.019964 }).unwrap();
+        assert!(sk.solve().is_solved());
+        let top = sk.point(second.points[2]).unwrap();
+        sk.set_point(second.points[2], top + v(noise, 0.0)).unwrap();
+        sk.set_dimension_value(height, 0.018).unwrap();
+        assert!(sk.solve_with(&sk.dimension_edit_options(height)).is_solved());
+        let (low, high) = (sk.point(second.points[0]).unwrap(), sk.point(second.points[2]).unwrap());
+        assert!((low - v(0.010034, 0.008061)).length() < 1e-8 && (high - v(0.028034, 0.026061)).length() < 1e-8, "noise {noise}: {low} {high}");
+    }
+}
