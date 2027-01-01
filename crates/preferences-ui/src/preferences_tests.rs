@@ -6,6 +6,7 @@ use crate::prefs_general::EnvProfilePrefsView;
 use crate::shortcuts::{self, Tab};
 use gpui_kit::component::WindowExt as _;
 use gpui_kit::{AnyWindowHandle, App, AppContext as _, Context, CursorStyle, Modifiers, PaintedItem, TestAppContext, VisualTestContext, Window, point, px, size};
+use noshape_model::export_rules::{ExportElement, ExportRule, ExportRules};
 use noshape_ui_test_support::ruler::Ruler;
 use noshape_ui_test_support::run_in_each_theme;
 
@@ -94,6 +95,54 @@ fn the_units_note_starts_where_the_names_do(cx: &mut TestAppContext) {
         found.unwrap_or_else(|| panic!("{start} isn't on the page"))
     };
     assert_eq!(left("Change the default units"), left("Length default unit"));
+}
+
+/// The export rules start where the material libraries do, the note in their place too, and the buttons of both lists end
+/// with the lines between their rows.
+#[gpui::test]
+fn the_lists_of_preferences_share_their_edges(cx: &mut TestAppContext) {
+    if run_in_each_theme(module_path!(), "the_lists_of_preferences_share_their_edges", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let window = open(Page::Preferences, cx);
+    let items = |cx: &mut TestAppContext| cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_in_order())).unwrap();
+    let text = |items: &[PaintedItem], name: &str| {
+        let found = items.iter().find_map(|item| match item {
+            PaintedItem::Text { text, bounds, .. } if text == name => Some(*bounds),
+            _ => None,
+        });
+        found.unwrap_or_else(|| panic!("{name} isn't on the page"))
+    };
+    let none = items(cx).1;
+    let library = text(&none, "Noshape Material Library").left();
+    assert_eq!(text(&none, "You have not added any export rules.").left(), library, "the note");
+    let rule = ExportRule { element: ExportElement::Part, format: "STEP".into(), template: "${name}-made".into() };
+    crate::export_naming::set_rules(&ExportRules { rules: vec![rule] });
+    change(cx, window, |_, _, cx| cx.notify());
+    cx.update_window(window, |_, w, _| w.refresh()).unwrap();
+    draw(cx, window);
+    let (scale, ruled) = items(cx);
+    assert_eq!([text(&ruled, "Scope").left(), text(&ruled, "Part").left()], [library; 2], "the rules");
+    // The shape round `at`, and the line across the page under it.
+    let round = |at: gpui_kit::Point<gpui_kit::Pixels>| {
+        let quads = ruled.iter().filter_map(|item| match item {
+            PaintedItem::Quad(q) => Some(q),
+            _ => None,
+        });
+        let quads: Vec<_> = quads.map(|q| (q.bounds.map(|v| px(v.0 / scale)), q.border_widths.bottom.0 > 0.)).collect();
+        let button = quads.iter().filter(|(b, _)| b.contains(&at) && b.size.width < px(200.)).map(|(b, _)| b.right()).max().unwrap_or_else(|| panic!("no button at {at:?}"));
+        let line = quads.iter().find(|(b, lined)| *lined && b.contains(&at) && b.size.width > px(400.)).map(|(b, _)| b.right());
+        (button, line)
+    };
+    let (rule, rule_line) = round(text(&ruled, "Edit").center());
+    let removes: Vec<_> = ruled.iter().filter_map(|item| match item {
+        PaintedItem::Text { text, bounds, .. } if text == "Remove" => Some(round(bounds.center()).0),
+        _ => None,
+    }).collect();
+    assert_eq!(removes.len(), 2, "one Remove in each list: {removes:?}");
+    assert_eq!(removes[0], removes[1], "both lists' buttons end at the same place");
+    assert_eq!(Some(removes[0]), rule_line, "and with the line under a rule");
+    assert!(rule < removes[0], "Edit before Remove");
 }
 
 /// The lines only one of two printed frames has, or where their order parts.
