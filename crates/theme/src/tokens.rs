@@ -361,7 +361,7 @@ tokens! {
         add: Color,
         /// The + where no tab can be added.
         add_off: Color,
-        /// Behind the bar's buttons under the pointer.
+        /// Behind a tab and the bar's buttons under the pointer.
         cell_hover: Color,
         /// A tab that has nothing to compare.
         compare_off: Color,

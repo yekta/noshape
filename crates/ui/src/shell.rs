@@ -504,7 +504,7 @@ pub fn tab_bar_button(cell: Button, open: bool, cx: &App) -> Button {
     let (t, tab) = (t(), &t().shell.tab);
     let pressed = paint(t.state.pressed);
     let fill = if open { pressed } else { gpui_kit::transparent_black() };
-    let look = ButtonCustomVariant::new(cx).color(fill).hover(if open { pressed } else { paint(t.state.hover) }).active(pressed).shadow(false);
+    let look = ButtonCustomVariant::new(cx).color(fill).hover(if open { pressed } else { paint(tab.cell_hover) }).active(pressed).shadow(false);
     tab_cell(cell.custom(look).w(px(tab.height + 2. * f32::from(crate::apart(0.)))).h(px(t.shell.tabs)))
 }
 
@@ -526,7 +526,7 @@ pub fn document_tab(tab: Stateful<Div>, on: bool) -> Stateful<Div> {
     let look = &t.shell.tab;
     let tab = tab.bg(paint(if on { look.on } else { look.fill })).text_color(paint(if on { look.on_text } else { look.text })).text_size(px(t.font.size.body)).shadow(layers(if on { &look.on_shadow } else { &look.shadow }));
     if floating() {
-        let hover = paint(t.state.hover);
+        let hover = paint(look.cell_hover);
         return tab.h(px(look.height)).self_start().mt(px(look.top)).rounded(px(look.radius)).when(!on, |d| d.hover(move |d| d.bg(hover)));
     }
     let tab = tab.h(px(if on { look.height + t.size.border } else { look.height })).rounded_b(px(look.radius));
