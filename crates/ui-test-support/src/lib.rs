@@ -384,6 +384,30 @@ pub fn assert_field_toggles_its_list(cx: &mut gpui::VisualTestContext, field: &'
     }
 }
 
+/// Each of `places` has another colour while the pointer is on it. `off` is a spot where the pointer is on none of them.
+pub fn assert_answers_the_pointer(cx: &mut gpui::VisualTestContext, places: &[&'static str], off: gpui::Point<gpui::Pixels>, draw: impl Fn(&mut gpui::VisualTestContext)) {
+    for place in places {
+        cx.simulate_mouse_move(off, None, gpui::Modifiers::default());
+        draw(cx);
+        let at = cx.debug_bounds(place).unwrap_or_else(|| panic!("{place} not drawn")).center();
+        let plain = color_at(cx, at);
+        cx.simulate_mouse_move(at, None, gpui::Modifiers::default());
+        draw(cx);
+        let pointed = color_at(cx, at);
+        let apart = [pointed.r - plain.r, pointed.g - plain.g, pointed.b - plain.b].into_iter().fold(0f32, |most, by| most.max(by.abs()));
+        assert!(apart >= 6. / 255., "{place}: {plain:?} becomes {pointed:?} under the pointer");
+    }
+}
+
+/// The colour that the fills at `at` make together, without texts and pictures.
+fn color_at(cx: &mut gpui::VisualTestContext, at: gpui::Point<gpui::Pixels>) -> gpui::Rgba {
+    cx.update(|window, _| {
+        let at = at.scale(window.scale_factor());
+        let quads = window.painted_quads().into_iter().filter(|q| q.bounds.contains(&at) && q.content_mask.bounds.contains(&at));
+        quads.filter_map(|q| q.background.as_solid()).fold(gpui::white(), |under, over| under.blend(over)).into()
+    })
+}
+
 /// The open `popup` lets neither the pointer nor the wheel through to what lies under it.
 pub fn assert_keeps_the_pointer(cx: &mut gpui::VisualTestContext, popup: &'static str) {
     let at = cx.debug_bounds(popup).unwrap_or_else(|| panic!("{popup} not drawn"));
