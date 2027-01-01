@@ -31,6 +31,7 @@ mod error;
 mod ids;
 mod manifest;
 mod schema;
+mod tidy;
 mod undo;
 mod volume;
 

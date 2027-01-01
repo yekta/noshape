@@ -1,10 +1,10 @@
-//! The display cache (lead 11-06: "how Onshape opens instantly"): a tab's last displayed model kept with the
-//! document, so opening it shows that model at once while the real regeneration runs (view-only until that lands).
+//! The display cache (lead 11-06: "how Onshape opens instantly"): a tab's last displayed model kept in the user cache
+//! directory, so opening it shows that model at once while the real regeneration runs (view-only until that lands).
 //! Keyed by the whole document's content, what the tab adds (its id, configuration, …) and the build, so an edit never
 //! shows a stale model; another build's display of the same content stands in too (a new release opens at once), as
-//! every cached display does only until the regeneration replaces it. Kept in the .noshape itself (meta rows `display:<tag>`, one per tab and
-//! level, replaced on each save: lead 11-21, a copied document or a new release opens at once too) and in the user
-//! cache directory (`paths::cache_dir()/displays`, at most [`CAP_BYTES`], the least recently used evicted).
+//! every cached display does only until the regeneration replaces it. Never in the .noshape: it made an 8 MB document
+//! 82 MB (user 01-01; `noshape_store` takes out what older builds wrote there). In `paths::cache_dir()/displays`, at
+//! most [`CAP_BYTES`], the least recently used evicted.
 //! The studios keep their own snapshot types (Part Studio display, assembly occurrences, drawing sheets).
 
 use gpui_kit::*;
@@ -19,8 +19,6 @@ use std::time::Duration;
 const MAGIC: &[u8; 8] = b"NSDISP02";
 /// The cache directory's size bound.
 const CAP_BYTES: u64 = 1 << 30;
-/// A document's meta key prefix of its cached displays.
-const META: &str = "display:";
 
 /// The message while an action waits for the regeneration.
 pub const WAITING: &str = "Regenerating the model: this opens as soon as it is ready.";
@@ -41,12 +39,12 @@ pub fn enabled() -> bool {
     ENABLED.load(Ordering::Relaxed)
 }
 
-/// Where the app keeps the cache outside documents.
+/// Where the app keeps the cache.
 pub fn default_dir() -> PathBuf {
     crate::paths::cache_dir().join("displays")
 }
 
-/// Where a tab's displays are kept: the cache directory and its document's file.
+/// Where a tab's displays are kept: the cache directory, and the document whose last displays it notes.
 #[derive(Clone, Debug)]
 pub struct Shelf {
     pub dir: PathBuf,
@@ -85,8 +83,8 @@ pub(crate) fn build_id() -> &'static str {
     })
 }
 
-/// The cache key of a tab's display, "<tag>.<content>.<build>": the tag names its slot (`slot`: the studio and tab, one
-/// row each in the document), the content hash what it shows (the whole document, as other tabs feed it: Part Studios,
+/// The cache key of a tab's display, "<tag>.<content>.<build>": the tag names its slot (`slot`: the studio and tab),
+/// the content hash what it shows (the whole document, as other tabs feed it: Part Studios,
 /// Feature Studios, derived sources; the slot; what else the display depends on, `extra`: configuration, level), the
 /// build hash the build that made it.
 pub fn key(doc: &noshape_model::Document, slot: &impl Serialize, extra: &impl Serialize) -> Option<String> {
@@ -94,7 +92,7 @@ pub fn key(doc: &noshape_model::Document, slot: &impl Serialize, extra: &impl Se
 }
 
 /// The key of a Part Studio tab's display at configuration `config` (`fine`: meshed for View in high quality); the
-/// Part Studio's own rows, which an assembly inserting it reads too.
+/// Part Studio's own, which an assembly inserting it reads too.
 pub fn studio_key(doc: &noshape_model::Document, tab: noshape_model::document::TabId, config: &impl Serialize, fine: bool) -> Option<String> {
     key(doc, &("part studio", tab), &(config, fine))
 }
@@ -134,7 +132,7 @@ fn shows(stored: &str, key: &str) -> bool {
     stored == key || content(stored) == content(key)
 }
 
-/// The tag of `slot`'s keys (their row in the document).
+/// The tag of `slot`'s keys.
 fn slot_tag(slot: &impl Serialize) -> Option<String> {
     let mut t = blake3::Hasher::new();
     serde_json::to_writer(&mut t, slot).ok()?;
@@ -157,18 +155,45 @@ fn path(dir: &Path, key: &str) -> PathBuf {
     dir.join(format!("{key}.display"))
 }
 
-/// A document's display rows by meta key, read when it was opened.
-type Rows = std::collections::HashMap<String, Vec<u8>>;
-/// A row's snapshot decoded to its studio's type.
+/// A snapshot decoded to its studio's type.
 type Decoded = Box<dyn std::any::Any + Send>;
 type DecodeFn = fn(&[u8]) -> Option<Decoded>;
-/// A row's key and its snapshot decoded as the document opened (taken by the first lookup).
+/// A display's key and snapshot decoded as the document opened (taken by the first lookup).
 type EarlyCell = OnceLock<parking_lot::Mutex<Option<(String, Decoded)>>>;
 
-/// A document's early read: its rows, and the row of the tab it opens on decoded (`decode_early`), by tag.
+/// The displays of the tab a document opens on, decoded as it opens (`decode_early`), by tag.
 struct Prefetch {
-    rows: OnceLock<Rows>,
     early: Vec<(String, EarlyCell)>,
+}
+
+/// The file noting the key of the display last shown or kept for `doc`'s slot `tag`: what to decode before the
+/// document is read and its key known.
+fn last_path(dir: &Path, doc: &Path, tag: &str) -> PathBuf {
+    let mut h = blake3::Hasher::new();
+    h.update(doc.as_os_str().as_encoded_bytes()).update(b"\n").update(tag.as_bytes());
+    dir.join(format!("{}.last", &h.finalize().to_hex()[..32]))
+}
+
+fn last_key(shelf: &Shelf, tag: &str) -> Option<String> {
+    std::fs::read_to_string(last_path(&shelf.dir, shelf.doc.as_deref()?, tag)).ok()
+}
+
+fn note_last(shelf: &Shelf, key: &str) {
+    let Some(doc) = shelf.doc.as_deref() else { return };
+    if last_key(shelf, tag(key)).as_deref() == Some(key) {
+        return;
+    }
+    if let Err(e) = write_whole(&last_path(&shelf.dir, doc, tag(key)), key.as_bytes()) {
+        log::warn!("could not note the last display: {e}");
+    }
+}
+
+/// Written beside and renamed in, so a reader never sees half a file.
+fn write_whole(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let mut tmp = path.as_os_str().to_owned();
+    tmp.push(format!(".tmp{}", std::process::id()));
+    std::fs::write(&tmp, bytes)?;
+    std::fs::rename(&tmp, path)
 }
 
 fn prefetched() -> &'static parking_lot::Mutex<std::collections::HashMap<PathBuf, Arc<Prefetch>>> {
@@ -176,7 +201,7 @@ fn prefetched() -> &'static parking_lot::Mutex<std::collections::HashMap<PathBuf
     P.get_or_init(Default::default)
 }
 
-/// The studios' early decoders: a tab's slot tag, and its row's snapshot decoded.
+/// The studios' early decoders: a tab's slot tag, and its snapshot decoded.
 type Early = (Box<dyn Fn(noshape_model::document::TabId) -> Option<String> + Send + Sync>, DecodeFn);
 
 fn early_decoders() -> &'static parking_lot::Mutex<Vec<Early>> {
@@ -184,7 +209,7 @@ fn early_decoders() -> &'static parking_lot::Mutex<Vec<Early>> {
     E.get_or_init(Default::default)
 }
 
-/// A studio's row of the tab a document opens on (`slot(tab)`, as its `load_for`'s) is decoded as soon as it is read,
+/// A studio's display of the tab a document opens on (`slot(tab)`, as its `load_for`'s) is decoded as it opens,
 /// alongside the session and window (infento: its 0.15 s decode off the open's path). `T` is what `load_for` asks.
 pub fn decode_early<T: DeserializeOwned + Send + 'static, S: Serialize + 'static>(slot: fn(noshape_model::document::TabId) -> S) {
     early_decoders().lock().push((Box::new(move |tab| slot_tag(&slot(tab))), decode_boxed::<T>));
@@ -194,74 +219,44 @@ fn decode_boxed<T: DeserializeOwned + Send + 'static>(bytes: &[u8]) -> Option<De
     decode::<T>(bytes).map(|v| Box::new(v) as Decoded)
 }
 
-/// Reads `doc`'s display rows on a thread of their own as the document opens, alongside its session and window (the
-/// open's first lookup then waits on this read instead of starting its own), and decodes the row of `tab`, the tab it
-/// opens on, for the studio that keeps it.
+/// Decodes the display last kept for `tab`, the tab `doc` opens on, on a thread of its own, alongside the document's
+/// session and window (the open's first lookup then waits on this instead of starting its own).
 pub fn prefetch(doc: &Path, tab: Option<noshape_model::document::TabId>) {
     if !enabled() {
         return;
     }
     let early = tab.map(|t| early_decoders().lock().iter().filter_map(|(tag, decode)| Some((tag(t)?, *decode))).collect()).unwrap_or_default();
-    prefetch_rows(doc, early);
+    prefetch_tags(&Shelf::app(doc), early);
 }
 
-fn prefetch_rows(doc: &Path, early: Vec<(String, DecodeFn)>) {
-    if !doc.exists() {
+fn prefetch_tags(shelf: &Shelf, early: Vec<(String, DecodeFn)>) {
+    let Some(doc) = shelf.doc.clone() else { return };
+    let early: Vec<_> = early.into_iter().filter_map(|(tag, decode)| Some((last_key(shelf, &tag)?, tag, decode))).collect();
+    if early.is_empty() {
+        prefetched().lock().remove(&doc);
         return;
     }
-    let p = Arc::new(Prefetch { rows: OnceLock::new(), early: early.iter().map(|(tag, _)| (tag.clone(), OnceLock::new())).collect() });
-    prefetched().lock().insert(doc.to_path_buf(), p.clone());
-    let path = doc.to_path_buf();
+    let p = Arc::new(Prefetch { early: early.iter().map(|(_, tag, _)| (tag.clone(), OnceLock::new())).collect() });
+    prefetched().lock().insert(doc.clone(), p.clone());
+    let dir = shelf.dir.clone();
     let read = move || {
-        let rows = noshape_store::Document::open_read_only(&path).and_then(|d| d.meta_with_prefix(META)).unwrap_or_default();
-        let rows = p.rows.get_or_init(|| rows.into_iter().collect());
-        noshape_render::perf::milestone("open: display rows read");
-        for ((tag, decode), (_, cell)) in early.iter().zip(&p.early) {
-            let decoded = rows.get(&format!("{META}{tag}")).and_then(|row| split_row(row)).and_then(|(key, body)| Some((key, decode(body)?)));
-            let _ = cell.set(parking_lot::Mutex::new(decoded));
+        for ((key, _, decode), (_, cell)) in early.into_iter().zip(&p.early) {
+            let decoded = std::fs::read(path(&dir, &key)).ok().and_then(|body| decode(&body));
+            let _ = cell.set(parking_lot::Mutex::new(decoded.map(|v| (key, v))));
         }
+        noshape_render::perf::milestone("open: last display read");
     };
-    if std::thread::Builder::new().name("display-rows".into()).spawn(read).is_err() {
-        prefetched().lock().remove(doc);
+    if std::thread::Builder::new().name("display-early".into()).spawn(read).is_err() {
+        prefetched().lock().remove(&doc);
     }
 }
 
-/// A row's key and snapshot (split at the first newline).
-fn split_row(row: &[u8]) -> Option<(String, &[u8])> {
-    let at = row.iter().position(|b| *b == b'\n')?;
-    Some((String::from_utf8(row[..at].to_vec()).ok()?, &row[at + 1..]))
-}
-
-/// A document's row of `tag`: its key, a newline, then the snapshot.
-fn tag_row(doc: &Path, tag: &str) -> Option<(String, Vec<u8>)> {
-    let meta = format!("{META}{tag}");
-    let early = prefetched().lock().get(doc).cloned();
-    let row = match early {
-        Some(p) => p.rows.wait().get(&meta).cloned()?,
-        None => noshape_store::Document::open_read_only(doc).ok()?.get_meta(&meta).ok()??,
-    };
-    split_row(&row).map(|(key, body)| (key, body.to_vec()))
-}
-
-/// The row of `tag` and its key as decoded when the document opened, if it was (taken: the first lookup's).
+/// The display of `tag` and its key as decoded when the document opened, if it was (taken: the first lookup's).
 fn take_early<T: 'static>(doc: &Path, tag: &str) -> Option<(String, T)> {
     let p = prefetched().lock().get(doc).cloned()?;
     let (_, cell) = p.early.iter().find(|(t, _)| t == tag)?;
     let (key, v) = cell.wait().lock().take()?;
     Some((key, *v.downcast::<T>().ok()?))
-}
-
-/// A document's row of `key`, if its row holds that key.
-fn doc_row(doc: &Path, key: &str) -> Option<Vec<u8>> {
-    tag_row(doc, tag(key)).filter(|(k, _)| k == key).map(|(_, body)| body)
-}
-
-/// A document's row showing `key`'s content, made by this build or another (then only if it reads as this build's
-/// type, [`same_layout`]), decoded.
-fn doc_row_any_build<T: DeserializeOwned + Serialize>(doc: &Path, key: &str) -> Option<T> {
-    let (stored, body) = tag_row(doc, tag(key)).filter(|(k, _)| shows(k, key))?;
-    let v = decode(&body)?;
-    (stored == key || same_layout(&v, &body)).then_some(v)
 }
 
 /// Whether `v`, decoded from another build's `body`, encodes back to the same bytes: its type's layout unchanged
@@ -276,27 +271,41 @@ fn decode<T: DeserializeOwned>(bytes: &[u8]) -> Option<T> {
     bincode::deserialize(&zstd::decode_all(body).ok()?).ok()
 }
 
-/// What is cached under `key`, if anything: the document's own row first (this build's or another's of the same
-/// content), then the directory's (its use time refreshed for the eviction). A row of an older content is never used.
+/// What is cached under `key`, if anything: this build's, else another's of the same content that reads as this
+/// build's type ([`same_layout`]).
 pub fn load<T: DeserializeOwned + Serialize>(shelf: &Shelf, key: &str) -> Option<T> {
-    if let Some(v) = shelf.doc.as_deref().and_then(|d| doc_row_any_build(d, key)) {
+    let own = path(&shelf.dir, key);
+    if let Some(v) = std::fs::read(&own).ok().and_then(|body| decode(&body)) {
+        used(shelf, key);
         return Some(v);
     }
-    dir_load(shelf, key)
+    same_content(&shelf.dir, key).into_iter().filter(|p| *p != own).find_map(|p| {
+        let body = std::fs::read(p).ok()?;
+        decode(&body).filter(|v| same_layout(v, &body))
+    })
 }
 
-/// The directory's file of `key` (its use time refreshed for the eviction).
-fn dir_load<T: DeserializeOwned>(shelf: &Shelf, key: &str) -> Option<T> {
-    let p = path(&shelf.dir, key);
-    let value = decode(&std::fs::read(&p).ok()?)?;
-    if let Ok(f) = std::fs::File::options().write(true).open(&p) {
+/// The files of `key`'s content, whichever build made them.
+fn same_content(dir: &Path, key: &str) -> Vec<PathBuf> {
+    std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "display") && p.file_stem().and_then(|s| s.to_str()).is_some_and(|stored| shows(stored, key)))
+        .collect()
+}
+
+/// `key`'s file was shown: its use time refreshed for the eviction, and decoded early when its document next opens.
+fn used(shelf: &Shelf, key: &str) {
+    if let Ok(f) = std::fs::File::options().write(true).open(path(&shelf.dir, key)) {
         let _ = f.set_modified(std::time::SystemTime::now());
     }
-    Some(value)
+    note_last(shelf, key);
 }
 
-/// `load` of `key(doc, slot, extra)`, the document's row of the slot decoded as it opened (`decode_early`) or meanwhile
-/// on a thread of its own, used only if it shows that key's content. Returns the key too.
+/// `load` of `key(doc, slot, extra)`, the slot's last display decoded as the document opened (`decode_early`) or
+/// meanwhile on a thread of its own, used only if it is that key's. Returns the key too.
 pub fn load_for<T: DeserializeOwned + Serialize + Send + 'static>(shelf: &Shelf, doc: &noshape_model::Document, slot: &impl Serialize, extra: &impl Serialize) -> Option<(String, T)> {
     load_keyed(shelf, slot, || key(doc, slot, extra))
 }
@@ -305,25 +314,26 @@ fn load_keyed<T: DeserializeOwned + Serialize + Send + 'static>(shelf: &Shelf, s
     let early = shelf.doc.as_deref().zip(slot_tag(slot)).and_then(|(d, tag)| match take_early::<T>(d, &tag) {
         Some((stored, v)) => Some((stored, Decoding::Done(v))),
         None => {
-            let (stored, body) = tag_row(d, &tag)?;
-            let decoding = std::thread::Builder::new().name("display-decode".into()).spawn(move || decode::<T>(&body)).ok()?;
+            let stored = last_key(shelf, &tag)?;
+            let file = path(&shelf.dir, &stored);
+            let decoding = std::thread::Builder::new().name("display-decode".into()).spawn(move || decode::<T>(&std::fs::read(file).ok()?)).ok()?;
             Some((stored, Decoding::Running(decoding)))
         }
     });
     let key = key()?;
     noshape_render::perf::milestone("open: display key");
     if let Some((stored, decoding)) = early
-        && shows(&stored, &key)
+        && stored == key
         && let Some(v) = decoding.value()
-        && (stored == key || shelf.doc.as_deref().and_then(|d| tag_row(d, tag(&key))).is_some_and(|(k, body)| k == stored && same_layout(&v, &body)))
     {
+        used(shelf, &key);
         return Some((key, v));
     }
-    let value = dir_load(shelf, &key)?;
+    let value = load(shelf, &key)?;
     Some((key, value))
 }
 
-/// A row's snapshot: decoded, or being decoded.
+/// A snapshot: decoded, or being decoded.
 enum Decoding<T> {
     Done(T),
     Running(std::thread::JoinHandle<Option<T>>),
@@ -338,34 +348,24 @@ impl<T> Decoding<T> {
     }
 }
 
-/// Keep `value` under `key`: in the document (its slot's row replaced) and in the directory (written beside and
-/// renamed in, so a reader never sees half a file; then evicted to size).
+/// Keep `value` under `key` (then evicted to size).
 pub fn store<T: Serialize>(shelf: &Shelf, key: &str, value: &T) -> std::io::Result<()> {
     let raw = bincode::serialize(value).map_err(std::io::Error::other)?;
     let mut bytes = MAGIC.to_vec();
     bytes.extend(zstd::encode_all(raw.as_slice(), 1)?);
     if let Some(doc) = &shelf.doc {
         prefetched().lock().remove(doc);
-        let mut row = Vec::with_capacity(key.len() + 1 + bytes.len());
-        row.extend_from_slice(key.as_bytes());
-        row.push(b'\n');
-        row.extend_from_slice(&bytes);
-        let written = noshape_store::Document::open(doc).and_then(|mut d| d.set_meta(&format!("{META}{}", tag(key)), Some(&row)));
-        if let Err(e) = written {
-            log::warn!("could not keep the display in {}: {e}", doc.display());
-        }
     }
     std::fs::create_dir_all(&shelf.dir)?;
-    let tmp = shelf.dir.join(format!("{key}.tmp{}", std::process::id()));
-    std::fs::write(&tmp, &bytes)?;
-    std::fs::rename(&tmp, path(&shelf.dir, key))?;
+    write_whole(&path(&shelf.dir, key), &bytes)?;
+    note_last(shelf, key);
     evict(&shelf.dir, CAP_BYTES);
     Ok(())
 }
 
-/// Whether `key` is cached in both places (else a store fills the missing one).
+/// Whether `key` is cached.
 pub fn contains(shelf: &Shelf, key: &str) -> bool {
-    path(&shelf.dir, key).exists() && shelf.doc.as_deref().is_none_or(|d| doc_row(d, key).is_some())
+    path(&shelf.dir, key).exists()
 }
 
 /// Onshape's document-load state over a studio's graphics (live behaviours "speed: psui open a document",
@@ -518,79 +518,97 @@ mod tests {
         assert_eq!(key_for(&doc, &("part studio", tab), &"c", "b"), key_for(&doc.clone(), &("part studio", tab), &"c", "b"));
     }
 
-    /// Lead 11-21 (fast open): the display kept in the .noshape opens on another machine (an empty cache directory) and
-    /// with another release (until the regeneration replaces it); after an edit its key differs and the row isn't
-    /// used; a save replaces its tab's row.
+    /// User 01-01 (an 8 MB document became 82 MB by being opened): a display is kept in the cache directory only, the
+    /// .noshape stays as it was byte for byte; it shows its own content only, for another release too.
     #[test]
-    fn a_document_keeps_its_display_for_its_content() {
+    fn a_documents_display_is_kept_outside_its_file() {
         let d = std::env::temp_dir().join(format!("noshape-display-cache-doc-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         let file = d.join("doc.noshape");
-        noshape_store::Document::create(&file, &[("document/meta", b"{}".as_slice())]).unwrap();
-        let here = Shelf { dir: d.join("cache-here"), doc: Some(file.clone()) };
-        let elsewhere = Shelf { dir: d.join("cache-elsewhere"), doc: Some(file.clone()) };
+        drop(noshape_store::Document::create(&file, &[("document/meta", b"{}".as_slice())]).unwrap());
+        let before = std::fs::read(&file).unwrap();
+        let shelf = Shelf { dir: d.join("cache"), doc: Some(file.clone()) };
         let mut doc = noshape_model::Document::new();
-        let tab = doc.tabs[0].id;
+        let slot = ("part studio", doc.tabs[0].id);
         let build = build_id_of("0.5.0", true, Some("c8d74e607a47"), "1:2", "p1");
-        let k = key_for(&doc, &("part studio", tab), &"config", &build).unwrap();
-        let other = key_for(&doc, &("part studio", tab), &"config", &build_id_of("0.5.1", true, Some("c8d74e607a47"), "1:2", "p1")).unwrap();
-        store(&here, &k, &vec![7u32; 3]).unwrap();
-        // A hit from the file alone, its coarse level beside it.
-        assert_eq!(load::<Vec<u32>>(&elsewhere, &k), Some(vec![7; 3]));
-        store(&here, &variant(&k, "coarse"), &vec![1u32]).unwrap();
-        assert_eq!(load::<Vec<u32>>(&elsewhere, &variant(&k, "coarse")), Some(vec![1]));
-        assert_eq!(load::<Vec<u32>>(&elsewhere, &k), Some(vec![7; 3]), "the coarse level has its own row");
-        // Another configuration: the tab's one row, another key.
-        let config2 = key_for(&doc, &("part studio", tab), &"config 2", &build).unwrap();
-        assert_eq!(config2.split_once('.').unwrap().0, k.split_once('.').unwrap().0, "one row per tab");
-        assert_ne!(config2, k);
-        assert_eq!(load::<Vec<u32>>(&elsewhere, &config2), None);
-        // Read as the document opens: the same answers; a save drops the early read (its rows changed).
-        super::prefetch_rows(&file, Vec::new());
-        assert_eq!(load::<Vec<u32>>(&elsewhere, &k), Some(vec![7; 3]), "from the early read");
-        assert_eq!(load::<Vec<u32>>(&elsewhere, &config2), None);
-        store(&here, &config2, &vec![9u32]).unwrap();
-        assert!(!super::prefetched().lock().contains_key(&file), "a save drops the early read");
-        assert_eq!(load::<Vec<u32>>(&elsewhere, &config2), Some(vec![9]));
-        store(&here, &k, &vec![7u32; 3]).unwrap();
-        // A miss after an edit.
-        doc.tabs[0].name.push_str(" (renamed)");
-        let edited = key_for(&doc, &("part studio", tab), &"config", &build).unwrap();
-        assert_ne!(edited, k);
-        assert_eq!(load::<Vec<u32>>(&elsewhere, &edited), None);
-        // Decoded while the key is worked out: used only when the row holds that key, else the directory's file.
-        let slot = ("part studio", tab);
-        assert_eq!(super::load_keyed::<Vec<u32>>(&elsewhere, &slot, || Some(k.clone())), Some((k.clone(), vec![7; 3])));
-        assert_eq!(super::load_keyed::<Vec<u32>>(&elsewhere, &slot, || Some(edited.clone())), None, "the row holds the unedited key");
-        assert_eq!(super::load_keyed::<Vec<u32>>(&here, &slot, || Some(config2.clone())), Some((config2.clone(), vec![9])), "the directory's file");
-        // Decoded as the document opens (the tab it opens on): taken by the first lookup, the next decodes its own.
-        let tag = super::slot_tag(&slot).unwrap();
-        super::prefetch_rows(&file, vec![(tag.clone(), super::decode_boxed::<Vec<u32>>)]);
-        let decoded = |p: &super::Prefetch| p.early[0].1.wait().lock().as_ref().map(|(key, _)| key.clone());
-        let p = super::prefetched().lock()[&file].clone();
-        assert_eq!(decoded(&p), Some(k.clone()), "decoded as the rows are read");
-        assert_eq!(super::load_keyed::<Vec<u32>>(&elsewhere, &slot, || Some(k.clone())), Some((k.clone(), vec![7; 3])));
-        assert_eq!(decoded(&p), None, "taken");
-        assert_eq!(super::load_keyed::<Vec<u32>>(&elsewhere, &slot, || Some(k.clone())), Some((k.clone(), vec![7; 3])));
-        assert_eq!(super::take_early::<Vec<u32>>(&file, "another tab"), None, "only the tab it opens on");
-        super::prefetch_rows(&file, vec![(tag, super::decode_boxed::<Vec<u32>>)]);
-        assert_eq!(super::load_keyed::<Vec<u32>>(&elsewhere, &slot, || Some(edited.clone())), None, "decoded early, another key");
-        // Another release's key: the row of the same content stands in (the next save adds this build's); a release's
-        // commit or executable doesn't matter, a development build's does.
-        assert_ne!(other, edited);
+        let k = key_for(&doc, &slot, &"config", &build).unwrap();
+        store(&shelf, &k, &vec![7u32; 3]).unwrap();
+        store(&shelf, &variant(&k, "coarse"), &vec![1u32]).unwrap();
+        assert!(std::fs::read(&file).unwrap() == before, "the document's file is untouched");
+        assert_eq!(std::fs::read_dir(&d).unwrap().count(), 2, "nothing beside it but the cache");
+        assert_eq!(load::<Vec<u32>>(&shelf, &k), Some(vec![7; 3]));
+        assert_eq!(load::<Vec<u32>>(&shelf, &variant(&k, "coarse")), Some(vec![1]), "the coarse level has its own");
+        // A copy of the document (the same content at another path) opens on it too.
+        assert_eq!(load::<Vec<u32>>(&Shelf { doc: Some(d.join("copy.noshape")), ..shelf.clone() }, &k), Some(vec![7; 3]));
+        // Another configuration, or an edit: another key, nothing shown.
+        let config2 = key_for(&doc, &slot, &"config 2", &build).unwrap();
+        assert_eq!(load::<Vec<u32>>(&shelf, &config2), None);
+        let name = std::mem::replace(&mut doc.tabs[0].name, "Renamed".to_string());
+        let edited = key_for(&doc, &slot, &"config", &build).unwrap();
+        assert_eq!(load::<Vec<u32>>(&shelf, &edited), None);
+        doc.tabs[0].name = name;
+        // Another release's key: the display of the same content stands in until this build's is kept; one that reads
+        // as another type's bytes doesn't.
+        let other = key_for(&doc, &slot, &"config", &build_id_of("0.5.1", true, Some("c8d74e607a47"), "1:2", "p1")).unwrap();
         assert_ne!(other, k);
-        assert_eq!(load::<Vec<u32>>(&elsewhere, &other), Some(vec![7; 3]));
-        assert_eq!(super::load_keyed::<Vec<u32>>(&elsewhere, &slot, || Some(other.clone())), Some((other.clone(), vec![7; 3])));
-        assert!(!super::contains(&elsewhere, &other), "kept again for this build");
+        assert_eq!(load::<Vec<u32>>(&shelf, &other), Some(vec![7; 3]));
+        assert_eq!(super::load_keyed::<Vec<u32>>(&shelf, &slot, || Some(other.clone())), Some((other.clone(), vec![7; 3])));
+        assert_eq!(load::<u64>(&shelf, &other), None, "another layout");
+        assert!(!super::contains(&shelf, &other) && super::contains(&shelf, &k), "kept again for this build");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    /// What makes a build another: a release's version and OCCT patches, a development build's commit or executable.
+    #[test]
+    fn a_releases_commit_or_executable_doesnt_make_it_another_build() {
+        let build = build_id_of("0.5.0", true, Some("c8d74e607a47"), "1:2", "p1");
         assert_eq!(build_id_of("0.5.0", true, Some("aaa"), "3:4", "p1"), build);
         assert_ne!(build_id_of("0.0.0-dev", false, Some("aaa"), "1:2", "p1"), build_id_of("0.0.0-dev", false, Some("bbb"), "1:2", "p1"));
         assert_ne!(build_id_of("0.0.0-dev", false, None, "1:2", "p1"), build_id_of("0.0.0-dev", false, None, "1:3", "p1"));
         assert_ne!(build_id_of("0.5.0", true, None, "1:2", "p1"), build_id_of("0.5.0", true, None, "1:2", "p2"), "the OCCT patch set");
-        // A save of the edited document replaces the tab's row: the old key no longer reads from the file.
-        store(&here, &edited, &vec![8u32]).unwrap();
-        assert_eq!(load::<Vec<u32>>(&elsewhere, &edited), Some(vec![8]));
-        assert_eq!(load::<Vec<u32>>(&Shelf { dir: d.join("cache-third"), doc: Some(file.clone()) }, &k), None);
+    }
+
+    /// The display last kept or shown for the tab a document opens on is decoded before the document is read: taken by
+    /// the first lookup when its key is that display's, never for another key.
+    #[test]
+    fn a_documents_last_display_is_decoded_as_it_opens() {
+        let d = std::env::temp_dir().join(format!("noshape-display-cache-early-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        let file = d.join("doc.noshape");
+        let shelf = Shelf { dir: d.join("cache"), doc: Some(file.clone()) };
+        let doc = noshape_model::Document::new();
+        let slot = ("part studio", doc.tabs[0].id);
+        let tag = super::slot_tag(&slot).unwrap();
+        let [k, config2] = ["config", "config 2"].map(|c| key_for(&doc, &slot, &c, "b").unwrap());
+        let open = || super::prefetch_tags(&shelf, vec![(tag.clone(), super::decode_boxed::<Vec<u32>>)]);
+        let decoded = || super::prefetched().lock().get(&file).cloned().and_then(|p| p.early[0].1.wait().lock().as_ref().map(|(key, _)| key.clone()));
+        let lookup = |key: &str| super::load_keyed::<Vec<u32>>(&shelf, &slot, || Some(key.to_string())).map(|(_, v)| v);
+        open();
+        assert_eq!(decoded(), None, "nothing kept yet");
+        store(&shelf, &k, &vec![7u32; 3]).unwrap();
+        open();
+        assert_eq!(decoded(), Some(k.clone()));
+        assert_eq!(super::take_early::<Vec<u32>>(&file, "another tab"), None, "only the tab it opens on");
+        assert_eq!(lookup(&k), Some(vec![7; 3]));
+        assert_eq!(decoded(), None, "taken");
+        assert_eq!(lookup(&k), Some(vec![7; 3]), "the next lookup decodes its own");
+        open();
+        assert_eq!(lookup("edited"), None, "decoded early, another key");
+        // Another configuration kept: the early read is dropped, and that one is the last; showing the first makes it
+        // the last again.
+        open();
+        store(&shelf, &config2, &vec![9u32]).unwrap();
+        assert!(!super::prefetched().lock().contains_key(&file), "a save drops the early read");
+        open();
+        assert_eq!(decoded(), Some(config2.clone()));
+        assert_eq!(lookup(&k), Some(vec![7; 3]), "the other one's file");
+        open();
+        assert_eq!(decoded(), Some(k.clone()));
+        // The last display evicted: an ordinary miss.
+        std::fs::remove_file(path(&shelf.dir, &k)).unwrap();
+        open();
+        assert_eq!(lookup(&k), None);
         let _ = std::fs::remove_dir_all(&d);
     }
 }
