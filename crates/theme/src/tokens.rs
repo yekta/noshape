@@ -2204,6 +2204,10 @@ tokens! {
         hidden: Color,
         /// The edges of a part's ghost.
         ghost_edge: Color,
+        /// The outline of a part while one of its faces, edges or corners is selected.
+        part_of_selected: Color,
+        /// The outline of the part a lit mate connector is on.
+        part_of_connector: Color,
     }
 }
 

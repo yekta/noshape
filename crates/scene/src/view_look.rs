@@ -298,7 +298,7 @@ fn srgb(c: Color) -> [f32; 3] {
 
 fn marks() -> Marks {
     let lit = &view().highlight;
-    Marks { hover: rgb(lit.hover), selected: rgb(lit.selected), chip: rgb(lit.chip), hover_fill: rgb(lit.hover_fill), selected_fill: rgb(lit.selected_fill), chip_fill: rgb(lit.chip_fill) }
+    Marks { hover: rgb(lit.hover), selected: rgb(lit.selected), chip: rgb(lit.chip), hover_fill: rgb(lit.hover_fill), selected_fill: rgb(lit.selected_fill), chip_fill: rgb(lit.chip_fill), part_of_selected: rgb(lit.part_of_selected), part_of_connector: rgb(lit.part_of_connector) }
 }
 
 pub fn look() -> Look {
@@ -363,6 +363,8 @@ mod tests {
                 let fill = rgb(view.highlight.selected_fill);
                 assert_eq!((look.face_selected, look.body_selected, look.face_picked), (fill, fill, fill), "{name}");
                 assert_eq!(look.ring_core, rgb(view.handle.hovered.middle), "{name}");
+                let marks = look.marks.expect("the theme's marks");
+                assert_eq!((marks.part_of_selected, marks.part_of_connector), (rgb(view.highlight.part_of_selected), rgb(view.highlight.part_of_connector)), "{name}");
                 assert_eq!((look.compare[0], look.overlap), (srgb(view.compare.base), srgb(view.error.line)), "{name}");
             });
         }

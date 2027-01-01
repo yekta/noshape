@@ -75,6 +75,10 @@ pub struct Marks {
     pub hover_fill: Rgb,
     pub selected_fill: Rgb,
     pub chip_fill: Rgb,
+    /// The outline of a part one of whose entities is selected.
+    pub part_of_selected: Rgb,
+    /// The outline of the part a lit mate connector is on.
+    pub part_of_connector: Rgb,
 }
 
 /// A cut face in a section view: its outline's share of the part's colour (0: black) and ink, the strength of its hatch
