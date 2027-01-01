@@ -204,3 +204,33 @@ fn a_tab_left_behind_by_move_to_document_keeps_its_reference(cx: &mut TestAppCon
     call(&mut ctx, "document_close", json!({}));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// The arrow keys keep the chosen tab in sight, and go from the last to the first.
+#[gpui::test]
+fn the_keys_scroll_the_list_to_the_chosen_tab(cx: &mut TestAppContext) {
+    noshape_ui_test_support::run_in_each_theme(module_path!(), "the_keys_scroll_the_list_to_the_chosen_tab", crate::theme::set_dark);
+    let (_, tm, [first, .., last], _) = manager(cx, "keys-scroll");
+    let window = cx.windows()[0];
+    VisualTestContext::from_window(window, cx).simulate_resize(size(px(400.), px(430.)));
+    tm.update(cx, |t, _| t.selected = Some(first));
+    let shown = |cx: &mut TestAppContext, id: TabId| {
+        let areas = VisualTestContext::from_window(window, cx).named_areas();
+        let at = |name: &str| areas.iter().find(|(n, _)| n == name).unwrap_or_else(|| panic!("{name} not drawn")).1;
+        let (list, row) = (at("tm-rows"), at(&format!("tm-row-{id}")));
+        row.top() >= list.top() && row.bottom() <= list.bottom()
+    };
+    assert!(!shown(cx, last), "the window is too high to tell");
+    let mut steps = 0;
+    while tm.read_with(cx, |t, _| t.selected) != Some(last) {
+        tm.update(cx, |t, cx| t.step(1, cx));
+        cx.run_until_parked();
+        steps += 1;
+        assert!(steps < 10, "the last tab isn't reached");
+    }
+    assert!(shown(cx, last));
+    while tm.read_with(cx, |t, _| t.selected) != Some(first) {
+        tm.update(cx, |t, cx| t.step(1, cx));
+        cx.run_until_parked();
+    }
+    assert!(shown(cx, first));
+}
