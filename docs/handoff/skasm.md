@@ -1,16 +1,16 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 01-01 02:25
+## State 01-01 04:30
 
-**0.4.126:** the own-slot cure alone on it ships as it is: worktree skasm-126f (untouched until it is published), agent/skasm-ownslot-126, eaacedfc81. Known: SLOT-END-PLUMB-WITH-OTHER-END-0.4.126 (DECISIONS).
+**0.4.126** is tagged from eaacedfc81. Worktree skasm-126f stays untouched until the lead says it is published. Known: SLOT-END-PLUMB-WITH-OTHER-END-0.4.126 (DECISIONS).
 
 **Landing for 0.4.127** (each queued as soon as it's green, without waiting for the one before; only from worktrees on main):
-1. SKETCH-SLOT-END-TIED-TO-OWN-CORNER: agent/skasm-ownslot 7611d2ecf8, three commits with the narrower rule (level and plumb with the slot's other end stay, nothing merges with it), landing since 02:22 (land-own.txt). Tests green, 126 takes the same as without it. qa then plays the landed main; tick after that.
-2. P1 SKETCH-VARIABLE-CHANGE-FOLDS-FREE-PART: agent/skasm-freepart, one commit, rebased 01-01. Two causes. A step was judged by a plain sum of squares, a dimension's metres with a Tangent's unitless error, so every right step of a 0.2 mm rounding was refused ("over defined"): `SolveOptions::by_distance` takes each equation as the distance that mends it. And `least_change` solved only in one go, so `flung` had nothing to compare a part sent far away with: it walks in steps too. qa's 30 groups 0 folded, the same twice; 1106 takes, none worse. hm1228-sk-slotpin stops at s112 (the double-click opens another value): the same without the fix on newer main (stack1), after s94's other dimension. Type-check, sketch tests and clippy green after the rebase. Left: foldland.txt (ymini2: part-studio-ui tests, takes). qa replays the 30 groups after it lands and ticks.
-3. The stack with the offset fixes: worktree skasm-closedv, 06107f3d51, eleven commits. ymini: stackc.txt ("STACKC4DONE"); compare takes stackd with stackc, stackc with stack1 and round1.
-4. The tile stack: worktree skasm-pair (small), 372551028d and the test fixes, all commits together; it replaces 968e6fb290 on main. Takes: 17 better than main before these, one worse, hm1223-feel-flange t1 s224 (two tiles on one spot; live's own t2 and t3 go the other way and now match). Left: pairr.txt (ymini2, tests), then the test fixes into their commits.
-5. P3 SKETCH-SLOT-SAVED-PLATE-LOST-6-TO-20: agent/skasm-plate, on top of 2; cause in the ticket. vibe2: plate6.txt.
-6. agent/skasm-rest is psui's; unit skasm-rest2 stays running until psui has read it.
+1. SKETCH-SLOT-END-TIED-TO-OWN-CORNER: on main bbbf640953 (03:29). qa counts its drags on vibe2 on the green 673c1110b1 (hm1228-qa-slotv, up to 120 each against 0.4.125 and f0818dd1); tick once they show 0 extra constraints and 0 unsolved.
+2. P1 SKETCH-VARIABLE-CHANGE-FOLDS-FREE-PART: agent/skasm-freepart ad50c56644, one commit, on main of 04:25. Cause in the ticket and the commit. Tests and 1106 takes green on ymini2 04:24 on its old base. It is now the first commit of 3 and is tested again there; lands first. Then qa gets the sha for its 30 groups and ticks the ticket.
+3. The stack with the offset fixes: agent/skasm-closedv, the fold fix and eleven commits. The rounding commit's own order by length is gone: the fold fix's order by distance does the same. Left: cvre2.txt (ymini: tests, type check, 301 takes), then cvrest.txt (the other 880 takes, with hm1231-sk-roundsmall2).
+4. The tile stack: worktree skasm-pair (small), 372551028d and the test fixes, all commits together; it replaces 968e6fb290 on main. Takes: 17 better than main before these, one worse, hm1223-feel-flange t1 s224 (two tiles on one spot; live's own t2 and t3 go the other way and now match). Left: pairr.txt (ymini2), which also plays the ARM ticket's drops on a Mac.
+5. P3 SKETCH-SLOT-SAVED-PLATE-LOST-6-TO-20: agent/skasm-plate 3a8be93701, on top of 2, with the test of SKETCH-UNSOLVABLE-LINE-STRETCHED. All green on ymini 03:30 (1682 tests; 1106 takes the same as with 2 alone). Lands after 2, rebased and tested again. hm1229-sk-refusals t1 and t2 match in full: once live2 has them on main, the 11-08 take sketch-constraint-refusals goes.
+6. The take player, agent/skasm-rest, 75c581653d, two commits (psui's Insert test is out, it goes with psui's stack): rest pixels mapped to our view, and 400 ms before a release. Left: more3.txt (vibe2, old against new player in Dark: 34 takes of mine, psui's hs442 and sk552). With its landing: tick SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK and SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX (not ASM-INSERT-TWO-CLICKS-ONE-INSTANCE); tell the lead that the block on New is lifted, and qa the commit and that Dark and Light runs from before and after can't be compared.
 7. SPEED-ASM-OPEN after these, see below.
 
 On main: the offset value's delete (e631b893b1), slotpx (9af7427027, 58a3a00284), skasm-loop (1c804d1603) with all of kept2, line2 (9e568b7aba), the slot cure (855771c87f), 1f3a983553 (tools only), textbox (18f35d7c34).
@@ -19,7 +19,7 @@ On main: the offset value's delete (e631b893b1), slotpx (9af7427027, 58a3a00284)
 
 **SKETCH-FIRST-LINE-WAKES-EDGE-NEW-LOOK (P1):** the player's fault, the same as the checkbox P1: see the ticket. agent/skasm-rest fixes both; New as the default waits for it. Plays: /root/tmp/skasm/edge (six.sh, the six starts and the whole recording, with and without the mapping).
 
-**agent/skasm-rest (P1, SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX):** the player's fault, see the ticket: 44 of 44 right in Dark and Light with the mapped resting pixels. Left: 15 of 22 comparison takes on vibe2 (`~/bin/slot bash ~/agents/skasm-keep/showq/rest/more2.sh`), once bool's ~/tmp/bool/g1225/trim/hold-cs is gone and no gate waits; none may be worse. Then land, tick, tell the lead and qa (Dark and Light runs from before and after don't compare).
+**agent/skasm-rest (P1, SKETCH-LINE-PERPENDICULAR-AFTER-CHECKBOX):** the player's fault, see the ticket: 44 of 44 right in Dark and Light with the mapped resting pixels.
 
 **SPEED-ASM-OPEN, split with core (12-31):** core has the fillets and the inside-out check after each feature (agent core-ofil8 928560347e: regen/mod.rs near 721, rust_boolean.cpp, noshape_occt.hpp, ffi.rs, shape.rs; don't touch these). core's branches also change offset.cpp and features.cpp: whoever lands second runs the other's Move face and Offset tests after the rebase.
 - A, agent/skasm-mface: the moved faces' own offset before OCCT's (`NOSHAPE_OFFSET_OCCT` = OCCT's way). Before landing: `a_moved_faces_records_are_all_generated` must fail without the conversion, names equal, P0 IMPELLER-MOVE-FACE-2-REF, c2-impeller-loft, c2-sm-hem-plus Transform 1; kernel_robustness, sheetmetal_std, qa_regressions, oracle_p1; tell bool.
@@ -35,7 +35,7 @@ Takes with a held move and a release, and scripted double-clicks, don't compare 
 
 Logs: /root/tmp/skasm/NAME.txt, last line "RC n" (0 also when tests fail: read the results). Units skasm-NAME.
 
-**Asked of live2:** a second take of hm1231-sk-ofsstile2, second takes of arcscusp, closedstay, beadslot2 and tilerows. SKETCH-UNSOLVABLE-LINE-STRETCHED's four cases came on 01-01 (live stretches nothing): the same four are a scene test in worktree skasm-plate, its first run is fixedline.txt (vibe2).
+**Asked of live2:** a second take of hm1231-sk-ofsstile2, second takes of arcscusp, closedstay, beadslot2 and tilerows. SKETCH-UNSOLVABLE-LINE-STRETCHED's four cases came on 01-01 (live stretches nothing): the same four are a green scene test in agent/skasm-plate.
 
 **spark:** one ticket with a new app for qa's 44 recordings, br3, br4, br6 and the spline pair.
 
