@@ -102,7 +102,7 @@ impl DrawingEditor {
                 .into_any_element()
         };
         let ed2 = ed.clone();
-        let picker = Button::new("dr-sf-type").label(kind.name()).small().map(noshape_ui::outlined).dropdown_caret(true).os_dropdown_menu("dr-sf-type-dd", false, move |m, w, cx| fill_os_menu(m, &types, &ed, w, cx));
+        let picker = Button::new("dr-sf-type").debug_selector(|| "dr-sf-type".into()).label(kind.name()).small().map(noshape_ui::outlined_pick).dropdown_caret(true).os_dropdown_menu("dr-sf-type-dd", false, move |m, w, cx| fill_os_menu(m, &types, &ed, w, cx));
         let name = noshape_ui::setting_name(div().text_size(noshape_ui::text_step(10.5)).text_color(noshape_ui::role::text_secondary())).child("Type");
         // Live: no All around for the ISO types.
         let around = (!kind.iso()).then(|| check("dr-sf-around", "All around", all_around, |s, v| s.all_around = v, cx));
@@ -122,7 +122,7 @@ impl DrawingEditor {
             .child(v_flex().gap(noshape_ui::room(3.5)).child(cell(input)).children(right.iter().map(cell)));
         let bottom = h_flex()
             .gap(noshape_ui::room(7.))
-            .child(Button::new("dr-sf-lay").label(lay.map(|l| l.glyph()).unwrap_or(" ")).small().map(noshape_ui::outlined).dropdown_caret(true).tooltip("Direction lay").os_dropdown_menu("dr-sf-lay-dd", false, move |m, w, cx| fill_os_menu(m, &lays, &ed2, w, cx)))
+            .child(Button::new("dr-sf-lay").label(lay.map(|l| l.glyph()).unwrap_or(" ")).small().map(noshape_ui::outlined_pick).dropdown_caret(true).tooltip("Direction lay").os_dropdown_menu("dr-sf-lay-dd", false, move |m, w, cx| fill_os_menu(m, &lays, &ed2, w, cx)))
             .child(Button::new("dr-sf-add").label("+").small().when(noshape_ui::floating(), |b| b.w(noshape_ui::md(0.))).map(noshape_ui::outlined).tooltip("Add row").on_click(cx.listener(|this, _: &ClickEvent, window, cx| {
                 let e = this.input("", window, cx);
                 if let Some(Panel::SurfaceFinish { right, .. }) = &mut this.panel {

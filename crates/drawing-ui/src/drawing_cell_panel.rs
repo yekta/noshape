@@ -356,7 +356,7 @@ impl DrawingEditor {
             .items_center()
             .cursor_pointer()
             .text_size(noshape_ui::text_step(13.33))
-            .text_color(noshape_ui::role::text_label())
+            .text_color(noshape_ui::ink(noshape_ui::role::text_label()))
             .map(|d| noshape_ui::answering(d, false))
             .tooltip(crate::ui::tooltip("Font"))
             .child(div().flex_1().whitespace_nowrap().child(family.clone()))

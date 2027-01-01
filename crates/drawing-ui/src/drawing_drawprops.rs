@@ -723,7 +723,7 @@ impl DrawingEditor {
             // Focused (live 1731): a 2 px #1b5ea9 line instead.
             .when(self.drawing_props.focused == Some(i) || self.drawing_props.wt_list == Some(i), |d| d.border_b_2().border_color(noshape_ui::keyed(noshape_ui::role::drawing_focus_line())))
             .text_size(noshape_ui::text_step(13.33))
-            .text_color(noshape_ui::role::text_label())
+            .text_color(noshape_ui::ink(noshape_ui::role::text_label()))
             .map(noshape_ui::input_box)
             .when(f.invalid.get(), |i| i.bg(noshape_ui::wrong(noshape_ui::role::drawing_invalid())));
         let unitless = matches!(f.kind, FieldKind::Spin { unitless: true, .. });
