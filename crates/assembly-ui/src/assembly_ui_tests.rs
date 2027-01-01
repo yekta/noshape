@@ -5230,7 +5230,8 @@ fn instances_with_a_mate_selected_have_lives_reduced_menu(cx: &mut TestAppContex
 }
 
 /// An instance row's menu is shorter beside an open dialog: what would change the assembly's structure is gone beside a
-/// new mate and Insert, and more beside a mate opened again (live hm0101-asm-mateemenu t1). Closed, it is whole again.
+/// new mate, Insert and the other dialogs, and more beside a mate opened again (live hm0101-asm-mateemenu t1,
+/// -hidebeside2 t1). Closed, it is whole again.
 #[gpui::test]
 fn an_instances_menu_is_shorter_beside_a_dialog(cx: &mut TestAppContext) {
     let (window, view) = pattern_assembly(cx, "menu-beside-dialog");
@@ -5263,7 +5264,12 @@ fn an_instances_menu_is_shorter_beside_a_dialog(cx: &mut TestAppContext) {
         "Add mate connector to instance origin…", "Zoom to selection",
     ];
     type Act = fn(&mut AssemblyView, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>);
-    let cases: [(&str, Act, Act, &[&str]); 3] = [
+    let beside_pattern: Vec<&str> = beside_new.iter().copied().filter(|l| *l != "Add mate connector to instance origin…").collect();
+    let cases: [(&str, Act, Act, &[&str]); 7] = [
+        ("Gear", |v, w, cx| v.open_relation(noshape_model::assembly::RelationType::Gear, None, w, cx), |v, w, cx| v.on_cancel(&crate::actions::Cancel, w, cx), &beside_new),
+        ("Group", |v, _, cx| v.open_group(None, vec![], vec![], cx), |v, _, cx| v.close_group(cx), &beside_new),
+        ("Mate connector", |v, w, cx| v.open_mc(None, w, cx), |v, w, cx| v.close_mc(w, cx), &beside_new),
+        ("Linear pattern", |v, w, cx| v.open_pattern(crate::assembly_view::PatternDialogKind::Linear, w, cx), |v, w, cx| v.on_cancel(&crate::actions::Cancel, w, cx), &beside_pattern),
         ("a new mate", |v, w, cx| v.start_mate(MateType::Fastened, w, cx), |v, w, cx| v.close_mate(w, cx), &beside_new),
         ("Insert", |v, w, cx| v.toggle_insert(w, cx), |v, w, cx| v.cancel_insert(w, cx), &beside_new),
         ("a mate opened again", |v, w, cx| v.edit_mate(noshape_model::assembly::MateId(901), w, cx), |v, w, cx| v.close_mate(w, cx), &beside_old),
@@ -5515,9 +5521,9 @@ fn what_is_hidden_beside_a_mate_dialog_belongs_to_it(cx: &mut TestAppContext) {
     assert_eq!((now(cx).0, now(cx).1), (part, steps + 1), "no dialog: a step of the document");
 }
 
-/// Beside Insert, a gear relation and a Group as beside a mate: what is hidden is undone in the dialog, and its ✗ shows it
+/// Beside Insert, a pattern, a mate connector, a gear relation and a Group as beside a mate: what is hidden is undone in the dialog, and its ✗ shows it
 /// again and leaves no step; the relation's ✓ stays off. ✓ stores it in the dialog's one step (live
-/// hm0101-asm-hidebeside t1).
+/// hm0101-asm-hidebeside t1, -hidebeside2 t1).
 #[gpui::test]
 fn what_is_hidden_beside_insert_a_relation_or_a_group_belongs_to_it(cx: &mut TestAppContext) {
     use noshape_model::assembly::RelationType;
@@ -5544,7 +5550,11 @@ fn what_is_hidden_beside_insert_a_relation_or_a_group_belongs_to_it(cx: &mut Tes
     let history = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).history_state(cx));
     let (_, parts, steps) = now(cx);
 
-    let dialogs: [(&str, Act, Act, Act); 3] = [
+    let dialogs: [(&str, Act, Act, Act); 5] = [
+        ("Linear pattern", |v, w, cx| v.open_pattern(crate::assembly_view::PatternDialogKind::Linear, w, cx), |v, w, cx| v.on_cancel(&crate::actions::Cancel, w, cx), |v, w, cx| {
+            assert!(v.pattern_undo(false, w, cx))
+        }),
+        ("Mate connector", |v, w, cx| v.open_mc(None, w, cx), |v, w, cx| v.close_mc(w, cx), |v, w, cx| assert!(v.mc_undo(false, w, cx))),
         ("Insert", |v, w, cx| v.toggle_insert(w, cx), |v, w, cx| v.cancel_insert(w, cx), |v, _, cx| v.doc.clone().update(cx, |d, cx| d.undo(cx))),
         ("Gear", |v, w, cx| v.open_relation(RelationType::Gear, None, w, cx), |v, w, cx| v.on_cancel(&crate::actions::Cancel, w, cx), |v, w, cx| {
             assert!(v.relation_undo(false, w, cx))
@@ -5589,6 +5599,86 @@ fn what_is_hidden_beside_insert_a_relation_or_a_group_belongs_to_it(cx: &mut Tes
     cx.update(|cx| view.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx)));
     cx.run_until_parked();
     assert!(!now(cx).0 && cx.update(|cx| view.read(cx).assembly(cx).unwrap().groups.is_empty()), "one Undo takes both back");
+}
+
+/// The Insert dialog's ✓ does nothing while only something is hidden beside it. After an insertion the part put in is
+/// selected too, so a row's menu is that of several instances and Hide hides both; the first Undo shows them again, the
+/// second takes the part back, and Redo goes the same way (live hm0101-asm-hidebeside2 s50-s88).
+#[gpui::test]
+fn a_hide_after_an_insertion_is_undone_before_it(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "hide-after-insert");
+    let on = |cx: &mut TestAppContext, f: &mut dyn FnMut(&mut AssemblyView, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>)| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| f(v, w, cx))).unwrap();
+        cx.run_until_parked();
+    };
+    let choose = |cx: &mut TestAppContext, want: &str| {
+        on(cx, &mut |v, w, cx| {
+            let menu = v.instance_menu(instance(v, "Part 2 <1>", cx), false, cx);
+            let act = menu.into_iter().find_map(|e| match e {
+                super::MenuEntry::Item { label, act, .. } if label == want => Some(act),
+                _ => None,
+            });
+            act.unwrap()(v, w, cx)
+        })
+    };
+    let now = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let a = v.assembly(cx).unwrap();
+            (a.instances.iter().filter(|i| i.hidden).count(), a.instances.len(), v.history_state(cx))
+        })
+    };
+    let step = |cx: &mut TestAppContext, redo: bool| {
+        on(cx, &mut |v, _, cx| {
+            if !v.undo_insert_hide(redo, cx) {
+                v.doc.clone().update(cx, |d, cx| if redo { d.redo(cx) } else { d.undo(cx) });
+            }
+        })
+    };
+    let (_, parts, _) = now(cx);
+    let steps = cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+
+    on(cx, &mut |v, w, cx| v.toggle_insert(w, cx));
+    choose(cx, "Hide");
+    on(cx, &mut |v, w, cx| v.accept_insert(w, cx));
+    assert!(cx.update(|cx| view.read(cx).insert_open), "nothing inserted: ✓ does nothing");
+    assert_eq!(now(cx), (1, parts, (true, false)));
+    step(cx, false);
+    assert_eq!(now(cx), (0, parts, (false, true)), "one Undo shows it again");
+    on(cx, &mut |v, w, cx| v.cancel_insert(w, cx));
+
+    on(cx, &mut |v, w, cx| {
+        v.toggle_insert(w, cx);
+        let studio = v.doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Part Studio 1").unwrap().id;
+        let id = v.insert_part(studio, None, cx).unwrap();
+        v.drop_placing(cx);
+        v.selected = vec![id];
+    });
+    let put = now(cx).1;
+    assert!(put > parts);
+    let rows = cx.update(|cx| {
+        let v = view.read(cx);
+        labels(&v.instance_menu(instance(v, "Part 2 <1>", cx), false, cx)).into_iter().filter(|l| l != "—").collect::<Vec<_>>()
+    });
+    assert_eq!(
+        rows,
+        [
+            "Hide", "Hide other instances", "Hide all instances", "Show center of mass", "Isolate…", "Make transparent…", "Fix", "Use best available tessellation",
+            "Export…", "Zoom to selection",
+        ]
+    );
+    choose(cx, "Hide");
+    assert_eq!(now(cx), (2, put, (true, false)), "both are hidden");
+    step(cx, false);
+    assert_eq!(now(cx), (0, put, (true, true)), "the first Undo shows both, the part stays");
+    step(cx, true);
+    assert_eq!(now(cx), (2, put, (true, false)), "Redo hides them");
+    step(cx, false);
+    step(cx, false);
+    assert_eq!(now(cx), (0, parts, (false, true)), "the second Undo takes the part back");
+    on(cx, &mut |v, w, cx| v.cancel_insert(w, cx));
+    assert_eq!((now(cx).0, now(cx).1), (0, parts));
+    assert_eq!(cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len()), steps, "✗ leaves nothing");
 }
 
 /// Live asm-group-hide-instances s14: an instance held only by a Group offers Show mates and Hide mates, as one held
@@ -7842,10 +7932,20 @@ fn custom_standard_content_says_what_waits_and_what_scrolls(cx: &mut TestAppCont
     draw(&mut cx, window);
     draw(&mut cx, window);
     let list = cx.debug_bounds("std-custom-hits").expect("the hits show");
-    let bars = cx.update(|w, _| {
+    let thin_bars = |w: &mut gpui_kit::Window, _: &mut gpui_kit::App| {
         let (scale, list) = (w.scale_factor(), list.scale(w.scale_factor()));
         w.painted_quads().iter().filter(|q| q.bounds.size.width <= px(8.5).scale(scale) && q.bounds.size.height >= px(40.).scale(scale) && list.contains(&q.bounds.center())).count()
-    });
+    };
+    let mut bars = cx.update(thin_bars);
+    // The bar fades in, by the real clock.
+    for _ in 0..50 {
+        if bars > 0 {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        draw(&mut cx, window);
+        bars = cx.update(thin_bars);
+    }
     assert_eq!(bars > 0, new, "the thin bar of the other lists: {bars}");
     let hit: &'static str = Box::leak(format!("std-custom-hit {LONG}").into_boxed_str());
     let (row, name) = (cx.debug_bounds(hit).unwrap(), cx.debug_bounds("std-custom-hit-name").unwrap());

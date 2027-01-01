@@ -2387,16 +2387,21 @@ impl AssemblyView {
         })
     }
 
-    /// [`Self::edit`] of what is hidden. Beside an open mate, relation or Group dialog it is a step of the dialog, stored
-    /// only with its ✓ (live hm0101-asm-hideothers, -hidebeside); beside Insert it belongs to that session's step.
+    /// [`Self::edit`] of what is hidden. Beside an open mate, relation, Group, pattern or Mate connector dialog it is a step
+    /// of the dialog, stored only with its ✓ (live hm0101-asm-hideothers, -hidebeside, -hidebeside2); beside Insert it belongs to that session's step.
     pub(super) fn change_visibility(&mut self, desc: &str, step: bool, cx: &mut Context<Self>, f: impl FnOnce(&mut Assembly)) {
         if self.doc.read(cx).session.read_only() {
             self.edit_as(desc, step, cx, f);
             return;
         }
-        if self.mate.is_none() && self.ui.group.is_none() && self.relation.is_none() {
+        if self.mate.is_none() && self.ui.group.is_none() && self.relation.is_none() && self.mc.is_none() && self.pattern.is_none() {
             if self.insert_open && self.ui.std.editing.is_none() {
-                self.edit_insert(desc, cx, f);
+                let mut hides = std::mem::take(&mut self.ui.insert_hides);
+                if let Some(Some(change)) = self.edit_insert(desc, cx, |a| Visibility::change(a, f)) {
+                    hides.0.push(change);
+                    hides.1.clear();
+                }
+                self.ui.insert_hides = hides;
                 self.ui.hid_beside_insert = true;
             } else {
                 self.edit_as(desc, step, cx, f);
@@ -2424,8 +2429,12 @@ impl AssemblyView {
                 d.note_visibility(before, after);
                 cx.notify();
             });
+        } else if let Some(m) = &mut self.mc {
+            m.note_visibility(before, after);
         } else if self.ui.group.is_some() {
             self.note_group_visibility(before, after);
+        } else if let Some(p) = &mut self.pattern {
+            p.note_visibility(before, after);
         } else if let Some(r) = &mut self.relation {
             let step = RelationSnap { shown: Some((before, after)), ..r.snap() };
             r.note_step(step);
@@ -2442,7 +2451,7 @@ impl AssemblyView {
     }
 
     /// ✓: what was hidden beside the dialog is stored with its edit.
-    fn keep_visibility(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn keep_visibility(&mut self, cx: &mut Context<Self>) {
         self.doc.update(cx, |doc, _| doc.session.keep_drafted_visibility(self.tab));
     }
 
@@ -2460,6 +2469,7 @@ impl AssemblyView {
     /// at once), committed by [`Self::end_insert_step`] or the next edit.
     pub(super) fn edit_insert<R>(&mut self, desc: &str, cx: &mut Context<Self>, f: impl FnOnce(&mut Assembly) -> R) -> Option<R> {
         self.ui.insert_dropped = None;
+        self.ui.insert_hides = Default::default();
         self.ui.hid_beside_insert &= self.doc.read(cx).has_pending();
         let result = &self.result;
         let tab = self.tab;
@@ -3187,6 +3197,7 @@ impl AssemblyView {
     /// Undo / redo in an open pattern dialog: its toggles. False when no pattern dialog is open.
     fn pattern_undo(&mut self, redo: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(p) = &mut self.pattern else { return false };
+        let shown = p.visibility_step(redo);
         if p.undo_toggle(redo) {
             // The number fields show their restored values.
             let fields: Vec<_> = p.value_fields().into_iter().cloned().zip(p.values_seen.clone()).collect();
@@ -3199,6 +3210,9 @@ impl AssemblyView {
             self.selected = p.seeds.clone();
             self.update_pattern_preview(cx);
         }
+        if let Some(v) = shown {
+            self.put_visibility(&v, cx);
+        }
         cx.notify();
         true
     }
@@ -3207,8 +3221,12 @@ impl AssemblyView {
     fn mc_undo(&mut self, redo: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let stand: HashMap<InstanceId, Placement> = self.result.solved.placements.iter().cloned().collect();
         let Some(m) = &mut self.mc else { return false };
+        let shown = m.visibility_step(redo);
         let back = m.swap_drag(redo, stand);
         if m.undo_pick(redo) {
+            if let Some(v) = shown {
+                self.put_visibility(&v, cx);
+            }
             if let Some(back) = back {
                 self.put_back(&back, cx);
                 self.refresh_scene(false, cx);
@@ -3309,7 +3327,7 @@ impl AssemblyView {
             None if self.drag.as_ref().is_some_and(|d| d.started && d.handle != Some(ManipHandle::Center) && !d.explode) && self.ui.fixed_drag.is_none() => (false, false),
             None => {
                 let d = self.doc.read(cx);
-                (d.can_undo(), d.can_redo() || self.insert_open && self.ui.insert_dropped.is_some())
+                (d.can_undo(), d.can_redo() || self.insert_open && (self.ui.insert_dropped.is_some() || !self.ui.insert_hides.1.is_empty()))
             }
         }
     }
@@ -4754,7 +4772,7 @@ impl AssemblyView {
                 // selected or not, gets the instance menu; empty space the
                 // general menu. The selected instance's triad or face: its menu
                 // with Move to origin first (live ~14029, ~4632; ASM-TRIAD-MENU).
-                let under = if through { self.face_through_glyph(*position, cx) } else { self.pick(*pick) };
+                let under = if through { self.face_through_glyph(self.viewport.read(cx).pointer_position(), cx) } else { self.pick(*pick) };
                 self.ui.menu_face = under.clone().filter(|t| t.kind == PickKind::Face);
                 // The menu's face items (View normal to, Select other…) read what is under the pointer: the click's own
                 // pick, as a quick right-click can come before the hover caught up (asm-section-view-edit).
@@ -7589,7 +7607,7 @@ impl AssemblyView {
                             .map(|d| noshape_ui::accept_box(d, inserted == 0, false))
                             .cursor_pointer()
                             .child(crate::ui_script::wrap(noshape_ui::accept_sign(crate::assets::icon("dialog-ok", 24., cx)).into_any_element(), || "button:ok".into()))
-                            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.close_insert(window, cx))),
+                            .on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.accept_insert(window, cx))),
                     )
                     .child(noshape_ui::form_cancel("insert-close", || crate::assets::icon("dialog-cancel", 24., cx).into_any_element()).cursor(gpui_kit::CursorStyle::Arrow).map(|b| crate::ui_script::mark(b, || "button:cancel".into())).on_click(cx.listener(|this, _: &ClickEvent, window, cx| this.cancel_insert(window, cx))))
                     .into_any_element()
@@ -8807,6 +8825,7 @@ impl AssemblyView {
             // Live: cancelling leaves nothing selected (an edit's row, a new one's picks: asm-mirror-two-picks).
             self.select_only(Vec::new());
             self.selected_mate = None;
+            self.drop_visibility(cx);
             cx.notify();
         } else if self.ui.group.is_some() {
             self.close_group(cx);
@@ -8961,12 +8980,12 @@ impl AssemblyView {
             .on_action(cx.listener(Self::on_accept))
             // Live 1962: in an open mate dialog Undo / Redo take its connector picks back (the dialog stays).
             .on_action(cx.listener(|this, _: &Undo, window, cx| {
-                if !this.std_undo(false, cx) && !this.mate_undo(false, window, cx) && !this.mc_undo(false, window, cx) && !this.group_undo(false, cx) && !this.pattern_undo(false, window, cx) && !this.relation_undo(false, window, cx) && this.ui.np_driver.is_none() && this.anim.is_none() {
+                if !this.std_undo(false, cx) && !this.undo_insert_hide(false, cx) && !this.mate_undo(false, window, cx) && !this.mc_undo(false, window, cx) && !this.group_undo(false, cx) && !this.pattern_undo(false, window, cx) && !this.relation_undo(false, window, cx) && this.ui.np_driver.is_none() && this.anim.is_none() {
                     cx.propagate();
                 }
             }))
             .on_action(cx.listener(|this, _: &Redo, window, cx| {
-                if !this.std_undo(true, cx) && !this.mate_undo(true, window, cx) && !this.mc_undo(true, window, cx) && !this.group_undo(true, cx) && !this.pattern_undo(true, window, cx) && !this.relation_undo(true, window, cx) && !this.redo_dropped_insert(window, cx) && this.ui.np_driver.is_none() && this.anim.is_none() {
+                if !this.std_undo(true, cx) && !this.undo_insert_hide(true, cx) && !this.mate_undo(true, window, cx) && !this.mc_undo(true, window, cx) && !this.group_undo(true, cx) && !this.pattern_undo(true, window, cx) && !this.relation_undo(true, window, cx) && !this.redo_dropped_insert(window, cx) && this.ui.np_driver.is_none() && this.anim.is_none() {
                     cx.propagate();
                 }
             }))

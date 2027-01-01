@@ -340,6 +340,9 @@ pub enum MenuRow {
     ExplodeStep(usize, usize, Vec<InstanceId>),
 }
 
+/// What was hidden before and after a step.
+type HideStep = (Visibility, Visibility);
+
 /// View state of the behaviours in this module.
 #[derive(Default)]
 pub struct AsmUi {
@@ -519,6 +522,9 @@ pub struct AsmUi {
     pub insert_redo: Option<noshape_store::MicroversionId>,
     /// The Insert session's pending step also hides or shows something.
     pub hid_beside_insert: bool,
+    /// What was hidden or shown since the Insert session's last insertion, each step before and after it: Undo's and
+    /// Redo's first (live hm0101-asm-hidebeside2 s58).
+    pub insert_hides: (Vec<HideStep>, Vec<HideStep>),
     /// What the Insert dialog's Esc took back while other inserted parts stayed: Redo's in that dialog (live
     /// hm1228-asm-insert-redo).
     pub insert_dropped: Option<Box<DroppedInsert>>,
@@ -1464,9 +1470,17 @@ impl AssemblyView {
             ];
             return only(m, &EDITING);
         }
-        // Beside Insert or a new mate with nothing picked (live hm0101-asm-mateemenu; a pick: hm0101-asm-matepicked).
-        let new_mate = self.new_mate(cx).is_some_and(|d| d.slots().iter().all(Option::is_none));
-        if !graphics && (new_mate || self.insert_open) {
+        // Beside Insert or a dialog with nothing picked (live hm0101-asm-mateemenu, -hidebeside2; a pick:
+        // hm0101-asm-matepicked).
+        let nothing_picked = if self.mate.is_some() {
+            self.new_mate(cx).is_some_and(|d| d.slots().iter().all(Option::is_none))
+        } else {
+            self.mc.as_ref().is_some_and(|m| m.on.is_none())
+                || self.ui.group.as_ref().is_some_and(|(_, instances)| instances.is_empty())
+                || self.relation.as_ref().is_some_and(|r| r.a.is_none() && r.b.is_none())
+                || self.pattern.as_ref().is_some_and(|p| p.seeds.is_empty())
+        };
+        if !graphics && (nothing_picked || self.insert_open) {
             const BESIDE_A_DIALOG: [&str; 23] = [
                 "Properties…",
                 "Instance properties…",
@@ -1492,7 +1506,11 @@ impl AssemblyView {
                 "Zoom to selection",
                 "Create Drawing of …",
             ];
-            return only(m, &BESIDE_A_DIALOG);
+            let mut out = only(m, &BESIDE_A_DIALOG);
+            if self.pattern.is_some() {
+                out.retain(|e| !matches!(e, MenuEntry::Item { label, .. } if label == "Add mate connector to instance origin…"));
+            }
+            return out;
         }
         // Beside a mate opened again, its connectors selected (same take).
         if !graphics && self.mate.is_some() {
@@ -3836,6 +3854,34 @@ impl AssemblyView {
         true
     }
 
+    /// Undo or Redo in the Insert dialog of what was hidden or shown after an insertion, which stays. False when there is
+    /// none: then the session's step goes.
+    pub(super) fn undo_insert_hide(&mut self, redo: bool, cx: &mut Context<Self>) -> bool {
+        if !self.insert_open || self.inserted_count(cx) == 0 {
+            return false;
+        }
+        let mut hides = std::mem::take(&mut self.ui.insert_hides);
+        let (from, to) = if redo { (&mut hides.1, &mut hides.0) } else { (&mut hides.0, &mut hides.1) };
+        let Some(step) = from.pop() else {
+            self.ui.insert_hides = hides;
+            return false;
+        };
+        let put = if redo { step.1.clone() } else { step.0.clone() };
+        to.push(step);
+        self.edit_insert(if redo { "Hide" } else { "Show" }, cx, |a| put.put(a));
+        self.ui.insert_hides = hides;
+        true
+    }
+
+    /// The Insert dialog's ✓: nothing while nothing is inserted, also with something hidden beside it (live
+    /// hm0101-asm-hidebeside2).
+    pub(super) fn accept_insert(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.inserted_count(cx) == 0 && self.placing.as_ref().is_none_or(|p| p.is_empty()) {
+            return;
+        }
+        self.close_insert(window, cx);
+    }
+
     /// Close the Insert dialog (checkmark, the toolbar's Insert): an instance still following the cursor is committed
     /// where it was inserted, not at the pointer (live feel mates insert_dialog (3): its Part Studio position).
     pub(super) fn close_insert(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -3863,6 +3909,7 @@ impl AssemblyView {
         self.insert_open = false;
         self.ui.insert_dropped = None;
         self.ui.hid_beside_insert = false;
+        self.ui.insert_hides = Default::default();
         self.end_insert_step(cx);
         if let Some(step) = self.ui.insert_redo.take() {
             self.doc.update(cx, |d, cx| d.forget_redo_of(step, cx));

@@ -111,9 +111,23 @@ pub struct McPicks {
     between: bool,
     /// Where the parts stood before a drag made with the dialog open.
     placed: Option<HashMap<InstanceId, Placement>>,
+    /// What the step from here hid or showed beside the dialog, before and after.
+    shown: Option<(Visibility, Visibility)>,
 }
 
 impl McSession {
+    /// Something was hidden or shown beside the dialog: a step of it (live hm0101-asm-hidebeside2 s28).
+    pub fn note_visibility(&mut self, before: Visibility, after: Visibility) {
+        self.picks_undo.push(McPicks { shown: Some((before, after)), ..self.picks() });
+        self.picks_redo.clear();
+    }
+
+    /// What the next Undo (or Redo) leaves hidden, when that step hid or showed something.
+    pub fn visibility_step(&self, redo: bool) -> Option<Visibility> {
+        let step = if redo { self.picks_redo.last() } else { self.picks_undo.last() }?;
+        step.shown.clone().map(|(before, after)| if redo { after } else { before })
+    }
+
     /// A part was dragged from `from` with the dialog open: the dialog's own Undo step, part of its ✓ (live
     /// hm1225-asm-mcdrag s10-s23, s114-s117).
     pub fn note_drag(&mut self, from: HashMap<InstanceId, Placement>) {
@@ -136,13 +150,13 @@ impl McSession {
     }
 
     pub fn picks(&self) -> McPicks {
-        McPicks { on: self.on.clone(), extra: self.extra.clone(), slot: self.slot, between: self.between, placed: None }
+        McPicks { on: self.on.clone(), extra: self.extra.clone(), slot: self.slot, between: self.between, placed: None, shown: None }
     }
 
     /// Undo (`redo` false) or redo the newest pick. False when there is none.
     pub fn undo_pick(&mut self, redo: bool) -> bool {
         let Some(state) = (if redo { self.picks_redo.pop() } else { self.picks_undo.pop() }) else { return false };
-        let now = McPicks { placed: state.placed, ..self.picks() };
+        let now = McPicks { placed: state.placed, shown: state.shown, ..self.picks() };
         if redo { self.picks_undo.push(now) } else { self.picks_redo.push(now) }
         (self.on, self.extra, self.slot, self.between) = (state.on, state.extra, state.slot, state.between);
         true
@@ -206,9 +220,23 @@ pub struct PatternToggles {
     /// The number fields' texts as last committed (Distance / Angle, Instance count, the second's, the third's): a
     /// value edit is a step of the open dialog too (live asm-circular-pattern-angle-count).
     pub values: [String; 6],
+    /// What the step from here hid or showed beside the dialog, before and after.
+    shown: Option<(Visibility, Visibility)>,
 }
 
 impl PatternSession {
+    /// Something was hidden or shown beside the dialog: a step of it (live hm0101-asm-hidebeside2 s10).
+    pub fn note_visibility(&mut self, before: Visibility, after: Visibility) {
+        self.toggle_history.0.push(PatternToggles { shown: Some((before, after)), ..self.toggles() });
+        self.toggle_history.1.clear();
+    }
+
+    /// What the next Undo (or Redo) leaves hidden, when that step hid or showed something.
+    pub fn visibility_step(&self, redo: bool) -> Option<Visibility> {
+        let step = if redo { self.toggle_history.1.last() } else { self.toggle_history.0.last() }?;
+        step.shown.clone().map(|(before, after)| if redo { after } else { before })
+    }
+
     fn toggles(&self) -> PatternToggles {
         PatternToggles {
             second: self.second,
@@ -221,6 +249,7 @@ impl PatternSession {
             axes: [self.axis.clone(), self.axis2.clone(), self.axis3.clone()],
             scope: (self.scope, self.scope_refs.clone()),
             values: self.values_seen.clone(),
+            shown: None,
         }
     }
 
@@ -269,7 +298,7 @@ impl PatternSession {
         let now = self.toggles();
         let (from, to) = if redo { (&mut self.toggle_history.1, &mut self.toggle_history.0) } else { (&mut self.toggle_history.0, &mut self.toggle_history.1) };
         let Some(t) = from.pop() else { return false };
-        to.push(now);
+        to.push(PatternToggles { shown: t.shown.clone(), ..now });
         self.set_toggles(t);
         true
     }
@@ -612,7 +641,9 @@ impl AssemblyView {
     }
 
     fn open_mc_inner(&mut self, existing: Option<AsmMateConnector>, for_mate: Option<usize>, window: &mut Window, cx: &mut Context<Self>) {
-        self.mc = None;
+        if self.mc.take().is_some() && self.mate.is_none() {
+            self.drop_visibility(cx);
+        }
         let Some(asm) = self.assembly(cx) else { return };
         let (id, name, editing) = match &existing {
             Some(c) => (c.id, c.name.clone(), true),
@@ -744,6 +775,9 @@ impl AssemblyView {
     pub(super) fn close_mc(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.sync_implicit_mc(cx);
         if self.mc.take().is_some() {
+            if self.mate.is_none() {
+                self.drop_visibility(cx);
+            }
             self.infer = None;
             window.focus(&self.focus, cx);
             self.update_capture(cx);
@@ -774,6 +808,9 @@ impl AssemblyView {
             // The mate now uses the (edited) assembly mate connector.
             let r = MateConnectorRef::assembly_connector(c.id, c.owner());
             d.update(cx, |d, cx| d.replace_field(field, r, cx));
+        }
+        if for_mate.is_none() {
+            self.keep_visibility(cx);
         }
         self.edit(&desc, cx, |a| {
             // Mates that use the connector follow its owner.
@@ -1856,7 +1893,9 @@ impl AssemblyView {
         let children = s.mirror_children.clone();
         let numbers = s.matched.clone();
         let input = self.cfg_input(cx).map(|i| i.id);
-        self.pattern = None;
+        if self.pattern.take().is_some() {
+            self.drop_visibility(cx);
+        }
         // (Its picks are deselected with it: live asm-linear-pattern-commit.)
         self.clear_selection();
         let id = pat.id;
@@ -1864,6 +1903,7 @@ impl AssemblyView {
         // Live shows no message after accepting an assembly pattern (polled
         // 20 s; behaviours "qa5 (10-26 p6)" (1), qa5 P2-A8).
         let values = self.ui.config_values.clone();
+        self.keep_visibility(cx);
         let _created = self.edit(&desc, cx, move |a| {
             let mut pat = pat;
             if editing {
@@ -2443,6 +2483,7 @@ impl AssemblyView {
                 // Its Configure goes with it, and the toast that said so (live asm-pattern-field-configure).
                 this.ui.cfg_toast = None;
             }
+            this.drop_visibility(cx);
             // Drop the preview.
             this.ui.eval_requested = true;
             this.update_capture(cx);
