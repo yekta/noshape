@@ -645,6 +645,21 @@ for _rows, _title, _same in ((["A", "B"], "Insert parts and assemblies", True), 
     run.insert_pending_unsaved(a, b)
     assert (a["assembly"] == b["assembly"]) == _same, (_rows, _title, b)
 
+# A Part Studio's tab beside an open assembly: live's page lists no instances there, ours the assembly's. On the assembly's
+# tab, or where live did read some, they are compared.
+def _beside(kind, *names):
+    return {"document": {"tabs": [{"name": "A", "kind": "drawing"}, {"name": "B", "kind": kind, "active": True}]}, "assembly": {"instances": [{"name": n} for n in names], "mates": []}}
+
+
+for _a, _b, _same in (
+    (_beside("partstudio"), _beside("partstudio", "Part 1 <1>"), True),
+    (_beside("assembly"), _beside("assembly", "Part 1 <1>"), False),
+    (_beside("partstudio", "Part 2 <1>"), _beside("partstudio", "Part 1 <1>"), False),
+    (_beside("partstudio"), _beside("assembly", "Part 1 <1>"), False),
+):
+    run.page_without_assembly(_a, _b)
+    assert (_a["assembly"] == _b["assembly"]) == _same, (_a, _b)
+
 # A turn live's own takes disagree about: ours is turned to live's angle; another height, tilt or axis still differs.
 def _turned(deg, height=30.0, tilt=0.0, centre=(20.0, 20.0)):
     c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))

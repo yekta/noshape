@@ -1818,6 +1818,18 @@ def places_as_live(pairs):
         view = view_apart(a, b) if seen else view
 
 
+def page_without_assembly(a, b):
+    """On a Part Studio's tab live's recorder finds no instances on the page, edited in context or not; ours gives an
+    open assembly's there, as the recorders before it read over REST."""
+    def on_a_studio(s):
+        tabs = ((s or {}).get("document") or {}).get("tabs") or []
+        return any(t.get("active") and t.get("kind") == "partstudio" for t in tabs)
+
+    asm = (a or {}).get("assembly")
+    if isinstance(asm, dict) and not asm.get("instances") and (b or {}).get("assembly") and on_a_studio(a) and on_a_studio(b):
+        b["assembly"] = dict(asm)
+
+
 def placed_alike(a, b):
     """Live reads the instances over REST, in no order the list shows: compared by name (their places:
     [`places_as_live`])."""
@@ -3825,6 +3837,7 @@ def compare(live, ours, whole_document=True):
         hole_table_unread(a, b)
         view_frame_late(a, b, frame_late.get(name))
         section_cut_point_read(a, b)
+        page_without_assembly(a, b)
         placed_alike(a, b)
         click_placed_readouts(a, b, pixel)
         shown_digit_readouts(a, b)
