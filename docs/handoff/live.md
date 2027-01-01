@@ -11,7 +11,10 @@ After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: sk
 
 ## State 01-01 18:58 (second takes play; gear sketch gearra alone at 20:45, lead's yes)
 - **skasm 19:08 (REQUESTS 13077, no hurry):** hm0102-sk-region1..6 (c436/mk_region.py, reader in the take c436/wholerd.js) and botpick t1/t2 are put on L4 by c436/after99.sh once chain99 ends with "done six8b" (pids in rt/after99.out / ps). Not before: they GET through the API.
-- **psui Snap margin, in hand:** snapmargin t1 read (c436/marginrd.py; all older pulls too: c436/mrule.py, maniso.py). "Nearest at move 2" alone misses 5 of 7. Best so far: an edge's middle wins over a corner that is up to about 2.5 px nearer (limit 2.4 to 3.0), but b35 (10.7 px moves; held the next edge's middle, nearest only at move 3) doesn't fit. hm0101-asm-snapmargin2 t1, t2 (L2; c436/mdesign.py) tell move 2 from move 3, a shifted pointer and the middle's head start apart. Nothing sent yet.
+- **L2 from 19:3x:** second takes of 12-31 reads that had one take (ofsdelloop, slotloop14, varkeys1/2, vs-varkeys, cfgkeys/4/check3, cfgclick, cfgkeys2, cfgkeys5, besidebox/2); more candidates: python3 c436/cand2.py.
+- **core (reply 19:1x):** wants only (19:2x: nothing more on the pads) whether the rest of a STEP file comes in when one face fails: my files files/mix0-2-live2.step (c436/mk_mixstep.py), takes hm0102-imp-mix0..2; c436/after99c.sh queues the three on L2 after the chain (they use the API). Then tell core, behaviours.md.
+- (later, after the REST stop) hm1231-ps-varother2/3 t2 seeds exist but their start vs-vars is in no lane document any more: rebuild it first (c435/mk_pw.py); hm1231-drw-callbomcol2 t2 GETs through the API, so also after the stop.
+- **psui Snap margin: DONE 19:2x** (snapmargin, snapmargin2, two takes each; psui told; behaviours.md "Snap mode: which point of the part is held"). Not to land.
 - **Gear:** skasm 18:56 gave its numbers (REQUESTS 13063): only #t 0.8 and 1 decide; e stays at (-12,-4) = 0.4.126; t beyond s = their fix.
 - rowesc: two takes alike, listed.
 - 18:16: design's dialog question answered (hm0101-dialog-beside t1; t2 on L2): no dialog closes on a press beside it.
@@ -68,8 +71,8 @@ After a drag that may do nothing, never send Ctrl+Z blindly. A declined call: sk
 - **REST: open**; at most one script every ~4 minutes, 650 ms between calls, stop at the first 429/503 and leave it until tomorrow. Nothing queued but the few body.js reads in lowwall t2 and mfslab-deep t2 (they write to l24/keep; that folder must exist).
 - REST tabs left in the scratch document: "live2 rim t1/t2", "live2 wavy t1/t2" (and one failed "live2 wavy t1"), "live2 stepcorner t2" (8b40d278b7b9a98caf746de5). New scripts on ps-head.js delete their own tab.
 
-## On the lanes (19:11; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
-- **L2:** asm-mc-spline-sides--t2 (running), then hm0101-asm-snapmargin2 t2, hm0101-drw-reopenswap t2
+## On the lanes (19:25; l24 = /root/live2-scratch/l24, order in c420/L2.q and L4.q, running take in .q.now)
+- **L2:** asm-mc-spline-sides--t2 (running), then hm1231-asm-cfgkeys5 t2, hm1231-cfg-besidebox t2, hm1231-cfg-besidebox2 t2, hm1231-sk-ofsdelloop t2, hm1231-sk-slotloop14 t2, hm1231-ps-varkeys1 t2, hm1231-ps-varkeys2 t2, hm1231-vs-varkeys t2, hm1231-ps-cfgkeys t2, hm1231-ps-cfgkeys4 t2, hm1231-ps-cfgkeys-check3 t2, hm1231-asm-cfgclick t2, hm1231-asm-cfgkeys2 t2
 - **L4:** cfg29-asm-change-configuration--t2 (running), then hm0101-rowown t2, hm0101-rowredtip t2, hm0101-asm-mateemenu t2, hm0101-sk1menu t2, hm0101-sk2hides t2, hm0101-parteye-ok t2, hm0101-ex2yb t2, hm0101-ysel t2, hm0101-yrows t2, hm0101-asm-hidebeside t2, hm0101-usedbelow t2, hm0101-yselisolate t2, hm0101-fillet-throughwall2 t1, hm0101-fillet-throughwall2 t2, hm0101-chamfer-throughwall t2, hm1231-var-renopened4 t1, hm0101-asm-hidebeside3 t2, hm0101-sk-tabredo-cancel t2
 - A `burst` drag needs `to` = the press target plus `dpx`; it doesn't know `rel_px` ("drag target not found"; that voided slowplane t1 once).
 - New in the recorder (uip/run.mjs): burst drags take `glide: {from, n, step_ms, wait_ms}` (a timed way onto the press), `nopress`, `cast` (every frame kept in l24/cast).
