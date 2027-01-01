@@ -1,21 +1,67 @@
 //! Tab › Move to document…: tabs and tab folders copied into a new or an
-//! existing document, then deleted here (not undoable, as live's).
+//! existing document, then deleted here (not undoable, as live's). And
+//! Copy to clipboard, then Paste tab, in any document.
 
 use crate::derived::ExternalRef;
+use crate::docedit::{copy_name, place_after};
 use crate::session::Session;
+use crate::tab_refs::Arrived;
 use anyhow::{Context as _, Result, ensure};
 use noshape_model::document::{Document, DocumentSettings, META_BLOB, Tab, TabContent, TabId};
 use noshape_model::drawing::{Drawing, TableKind, ViewKind};
-use noshape_store::Document as Store;
+use noshape_store::{Document as Store, MicroversionId};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
+
+/// A tab copied with Copy to clipboard, in its document as it was then.
+pub struct CopiedTab {
+    doc: Document,
+    path: PathBuf,
+    tab: TabId,
+}
+
+impl CopiedTab {
+    pub fn of(session: &Session, tab: TabId) -> Option<Self> {
+        session.doc.tab(tab)?;
+        Some(Self { doc: session.doc.clone(), path: session.path.clone(), tab })
+    }
+
+    /// `doc`, the document at `path`, with the tab behind `after`, the tab's id there, and the edit's description. In its
+    /// own document it is a copy that uses the same tabs ("Part Studio 1 Copy 1"); in another one the tabs it uses come
+    /// along (live2 hm0101-ref-paste).
+    pub fn pasted(&self, doc: &Document, path: &Path, after: Option<TabId>) -> Result<(Document, TabId, String)> {
+        let mut doc = doc.clone();
+        let t = self.doc.tab(self.tab).context("the copied tab is gone")?;
+        let new: Vec<TabId> = if path.canonicalize().ok() == self.path.canonicalize().ok() {
+            let name = if doc.tabs.iter().any(|x| x.name == t.name) { copy_name(&doc, &t.name) } else { t.name.clone() };
+            vec![doc.add_tab(&name, t.content.clone())]
+        } else {
+            let tabs: Vec<TabId> = std::iter::once(self.tab).chain(referenced(&self.doc, &[self.tab])).collect();
+            copy_tabs(&self.doc, &self.path, &mut doc, &tabs, |_| TabId::new_random())?.into_iter().map(|(_, new)| new).collect()
+        };
+        new.iter().rev().for_each(|t| place_after(&mut doc, *t, after));
+        let names: Vec<&str> = new.iter().filter_map(|t| doc.tab(*t)).map(|t| t.name.as_str()).collect();
+        let what = format!("Insert tab(s) : {}", names.join(", "));
+        Ok((doc, new[0], what))
+    }
+}
 
 /// Where Move to document… puts the tabs.
 pub enum Destination<'a> {
     /// A new document of this name, next to the source document.
     New(&'a str),
-    /// An existing document (not open in another window).
-    Existing(&'a Path),
+    /// An existing document (not open in another window), which gets a version of this name with them ("Target version
+    /// name", live2 hm0101-ref-ps-into).
+    Existing { path: &'a Path, version: &'a str },
+}
+
+/// The name Move to document… offers for the version it makes in the document at `path`: the next "V<n>".
+pub fn offered_version(path: &Path) -> Result<String> {
+    Ok(next_version(&Store::open_read_only(path)?)?)
+}
+
+fn next_version(store: &Store) -> noshape_store::Result<String> {
+    Ok(format!("V{}", store.graph()?.versions.len() + 1))
 }
 
 /// The tabs `tabs` reference, those of these included (live 2323: the Variable Studio a moved Part Studio uses), the
@@ -58,83 +104,116 @@ pub fn new_document_file(dir: &Path, name: &str) -> PathBuf {
 
 /// Moves `tabs` (tabs or folders, with their contents) into `dest`; returns the document they went to.
 pub fn move_tabs(session: &mut Session, tabs: &[TabId], dest: Destination) -> Result<PathBuf> {
-    let path = copy_out(&session.doc, &session.path, tabs, dest)?;
-    let what = description(&session.doc, tabs);
-    session.edit_document_not_undoable(&what, |d| remove(d, tabs))?;
-    Ok(path)
+    let arrived = copy_out(session, tabs, dest)?;
+    let what = description(&session.doc, tabs, &arrived);
+    session.edit_document_not_undoable(&what, |d| leave(d, tabs, &arrived))?;
+    Ok(arrived.path)
 }
 
-/// The edit's description in this document's history.
-pub fn description(src: &Document, tabs: &[TabId]) -> String {
-    format!("Move tab to document : {}", labels(src, tabs).join(", "))
+/// The edit's description in this document's history (live2 hm0101-ref-fs-alone; several tabs: hm0101-ref-ps-alone).
+pub fn description(src: &Document, tabs: &[TabId], to: &Arrived) -> String {
+    let what = match labels(src, tabs).as_slice() {
+        [one] => one.clone(),
+        _ => format!("{} tabs", with_contents(src, tabs).len()),
+    };
+    format!("Part out: {what} moved to {}.", to.document)
 }
 
 fn labels(src: &Document, tabs: &[TabId]) -> Vec<String> {
     tabs.iter().filter_map(|t| src.tab(*t).map(|x| x.name.clone()).or_else(|| src.folder(*t).map(|f| f.name.clone()))).collect()
 }
 
-/// The first half of [`move_tabs`]: `tabs` of `src` (the document at `src_path`) written into `dest`; the caller then
-/// removes them with [`remove`] under [`description`].
-pub fn copy_out(src: &Document, src_path: &Path, tabs: &[TabId], dest: Destination) -> Result<PathBuf> {
+/// The first half of [`move_tabs`]: `tabs` written into `dest`; the caller then removes them with [`leave`] under
+/// [`description`]. Where they use tabs that stay, this document gets a version for them to refer to.
+pub fn copy_out(session: &mut Session, tabs: &[TabId], dest: Destination) -> Result<Arrived> {
+    let src = &session.doc.clone();
+    let src_path = &session.path.clone();
     let labels = labels(src, tabs);
     ensure!(!labels.is_empty() && labels.len() == tabs.len(), "Select a tab to move");
     let mut left = src.clone();
     remove(&mut left, tabs);
     ensure!(!left.tabs.is_empty(), "A document must have at least one tab");
-    let path = match dest {
+    let (path, ids, version) = match dest {
         Destination::New(name) => {
             let name = name.trim();
             ensure!(!name.is_empty(), "Enter a document name");
             let dir = src_path.parent().map(Path::to_path_buf).unwrap_or_default();
             let path = new_document_file(&dir, name);
             let mut other = Document { settings: DocumentSettings { units: src.settings.units, ..Default::default() }, tabs: Vec::new() };
-            copy_all(src, src_path, &mut other, tabs)?;
+            let ids = copy_all(session, &mut other, tabs)?;
             let initial: Vec<(String, Vec<u8>)> = other.to_blobs().into_iter().collect();
             let mut store = Store::create(&path, &initial).with_context(|| format!("creating {}", path.display()))?;
             store.set_name(name)?;
             let _ = store.checkpoint();
-            path
+            (path, ids, None)
         }
-        Destination::Existing(target) => {
+        Destination::Existing { path: target, version } => {
+            ensure!(!version.trim().is_empty(), "Enter a version name");
             let mut store = Store::open(target).with_context(|| format!("opening {}", target.display()))?;
             let branch = store.default_branch()?;
             let head = store.head(branch)?;
             let mut other = Document::from_blobs(&store.read_all(head)?)?;
             let before: Vec<TabId> = other.tabs.iter().map(|t| t.id).collect();
-            copy_all(src, src_path, &mut other, tabs)?;
+            let ids = copy_all(session, &mut other, tabs)?;
             let mut changes: Vec<(String, Option<Vec<u8>>)> = other.tabs.iter().filter(|t| !before.contains(&t.id)).map(|t| (Document::blob_name(t.id), other.tab_blob(t.id))).collect();
             changes.push((META_BLOB.to_string(), Some(other.settings_blob())));
-            store.commit(branch, &changes, &format!("Insert tab : {}", labels.join(", ")))?;
+            let arrived = |(label, old): (&String, &TabId)| ids.iter().find(|(o, _)| o == old).and_then(|(_, new)| other.tab(*new)).map_or(label.clone(), |t| t.name.clone());
+            let names: Vec<String> = labels.iter().zip(tabs).map(arrived).collect();
+            let inserted = store.commit(branch, &changes, &format!("Insert tab(s) : {}", names.join(", ")))?;
+            store.create_version(inserted, version.trim(), "")?;
             let _ = store.checkpoint();
-            target.to_path_buf()
+            (target.to_path_buf(), ids, Some((version.trim().to_string(), inserted)))
         }
     };
-    Ok(path)
+    Arrived::new(src, &path, ids, version)
 }
 
-/// Copies `tabs` into `other`. A tab keeps its id there, so that what refers to it still finds it; where `other` has the
-/// id already (a copy of this document), the tab gets a new one and the moved tabs' references follow.
-fn copy_all(src: &Document, src_path: &Path, other: &mut Document, tabs: &[TabId]) -> Result<()> {
-    let taken: Vec<TabId> = other.tabs.iter().map(|t| t.id).collect();
+/// Copies `tabs` into `other`, what they use here pinned to a version of this document. A tab keeps its id there, so that
+/// what refers to it still finds it, unless `other` has the id already (a copy of this document). Each tab's id here and
+/// there.
+fn copy_all(session: &mut Session, other: &mut Document, tabs: &[TabId]) -> Result<Vec<(TabId, TabId)>> {
+    let src = &session.doc.clone();
+    let has = other.clone();
+    let ids = copy_tabs(src, &session.path, other, tabs, |id| if has.tab(id).is_some() || has.is_folder(id) { TabId::new_random() } else { id })?;
+    if !referenced(src, tabs).is_empty() {
+        let (version, microversion) = version_to_refer_to(session)?;
+        let moved = with_contents(src, tabs);
+        let stay = src.tabs.iter().map(|t| t.id).filter(|t| !moved.contains(t)).collect();
+        Arrived::stayed(src, &session.path, stay, version, microversion)?.follow(other.tabs.iter_mut().filter(|t| has.tab(t.id).is_none()));
+    }
+    Ok(ids)
+}
+
+/// Copies `tabs` of `src`, the document at `path`, into `other`, each with the id `new_id` gives for its own; their
+/// references to each other follow. Each tab's id here and there.
+fn copy_tabs(src: &Document, path: &Path, other: &mut Document, tabs: &[TabId], new_id: impl Fn(TabId) -> TabId) -> Result<Vec<(TabId, TabId)>> {
     let mut ids = Vec::new();
     for t in tabs {
-        copy(src, other, *t, None, &mut ids);
+        copy(src, other, *t, None, &new_id, &mut ids);
     }
-    for t in other.tabs.iter_mut().filter(|t| !taken.contains(&t.id)) {
+    let copied = |t: &TabId| ids.iter().any(|(_, new)| new == t);
+    for t in other.tabs.iter_mut().filter(|t| copied(&t.id)) {
         if let TabContent::Drawing(d) = &mut t.content {
-            leave_history(d, src_path)?;
+            leave_history(d, path)?;
         }
     }
     let renumbered: Vec<(TabId, TabId)> = ids.iter().filter(|(old, new)| old != new).copied().collect();
     if renumbered.is_empty() {
-        return Ok(());
+        return Ok(ids);
     }
-    for t in other.tabs.iter_mut().filter(|t| !taken.contains(&t.id) && !matches!(t.content, TabContent::File(_))) {
+    for t in other.tabs.iter_mut().filter(|t| copied(&t.id) && !matches!(t.content, TabContent::File(_))) {
         let mut data = serde_json::to_value(&t.content)?;
         renumber(&mut data, &renumbered);
         t.content = serde_json::from_value(data)?;
     }
-    Ok(())
+    Ok(ids)
+}
+
+/// The version moved tabs refer to what they used at (live2 hm0101-mv-custom-alone: the move makes "V1" here).
+fn version_to_refer_to(session: &mut Session) -> Result<(String, MicroversionId)> {
+    let name = next_version(&session.store)?;
+    let v = session.create_version(&name, "")?;
+    Ok((name, session.store.version(v)?.microversion))
 }
 
 /// A moved drawing without the states and versions of the document at `path` it named by id: its views show the moved
@@ -171,12 +250,15 @@ fn leave_history(d: &mut Drawing, path: &Path) -> Result<()> {
 }
 
 /// Copies `id` (a tab, or a folder and what it holds) into `parent` of `other`, each tab's old and new id into `ids`.
-fn copy(src: &Document, other: &mut Document, id: TabId, parent: Option<TabId>, ids: &mut Vec<(TabId, TabId)>) {
+fn copy(src: &Document, other: &mut Document, id: TabId, parent: Option<TabId>, new_id: &impl Fn(TabId) -> TabId, ids: &mut Vec<(TabId, TabId)>) {
     if let Some(t) = src.tab(id) {
-        // A name the other document has: the next free one of its kind ("Assembly 1" → "Assembly 2").
-        let base = t.name.rsplit_once(' ').filter(|(_, n)| n.parse::<u32>().is_ok()).map_or(t.name.as_str(), |(b, _)| b);
-        let name = if other.tabs.iter().any(|x| x.name == t.name) { other.next_tab_name(base) } else { t.name.clone() };
-        let new = if other.tab(id).is_some() || other.is_folder(id) { TabId::new_random() } else { id };
+        // A name the other document has: "Part Studio 1 (1)" (live2 hm0101-ref-ps-into).
+        let (mut name, mut n) = (t.name.clone(), 0);
+        while other.tabs.iter().any(|x| x.name == name) {
+            n += 1;
+            name = format!("{} ({n})", t.name);
+        }
+        let new = new_id(id);
         other.tabs.push(Tab { id: new, name, content: t.content.clone() });
         other.settings.tab_order.push(new);
         other.set_parent(new, parent);
@@ -184,7 +266,7 @@ fn copy(src: &Document, other: &mut Document, id: TabId, parent: Option<TabId>, 
     } else if let Some(f) = src.folder(id) {
         let new = other.add_folder(&f.name, parent);
         for c in src.children(Some(id)) {
-            copy(src, other, c, Some(new), ids);
+            copy(src, other, c, Some(new), new_id, ids);
         }
     }
 }
@@ -237,8 +319,14 @@ fn renumber_text(text: &str, old: TabId, new: TabId) -> String {
     out
 }
 
+/// The second half of [`move_tabs`]: `tabs` go from `d`, and what refers to them refers to where they arrived.
+pub fn leave(d: &mut Document, tabs: &[TabId], to: &Arrived) {
+    remove(d, tabs);
+    to.follow(d.tabs.iter_mut());
+}
+
 /// Deletes `tabs` (folders with what they hold) from `d`.
-pub fn remove(d: &mut Document, tabs: &[TabId]) {
+fn remove(d: &mut Document, tabs: &[TabId]) {
     for t in tabs {
         if d.is_folder(*t) {
             d.delete_folder_tree(*t);

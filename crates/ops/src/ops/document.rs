@@ -164,6 +164,21 @@ pub fn ops() -> Vec<Op> {
         },
         Op {
             group: "tab",
+            verb: "paste",
+            summary: "Copy a tab into a document (Tab › Copy to clipboard, then + › Paste tab)",
+            description: "In its own document: a copy that uses the same tabs (\"Part Studio 1 Copy 1\"). From another document (`from`): the tabs it uses come along; a name already taken gets \" (1)\".",
+            fields: vec![
+                doc_field(),
+                req("tab", s(), "Name or id of the tab to copy."),
+                opt("from", s(), "The document the tab is in (as `doc`; default: the one it is pasted into)."),
+                opt("after", s(), "Tab to put it behind (name or id; default: at the end, in its own document behind the copied tab)."),
+            ],
+            mutates: true,
+            destructive: false,
+            run: tab_paste,
+        },
+        Op {
+            group: "tab",
             verb: "show_code",
             summary: "A Part Studio's FeatureScript representation (Tab › Show code)",
             description: "The view-only code the Part Studio tab's Show code panel shows: the FeatureScript version and geometry.fs import, the \"Default Units\" annotation, main / build / buildPrivate = definePartStudio(…), and one `features.<id> = function(id) { … }` block per feature in list order: every parameter of std's precondition (enums as `Type.VALUE`, quantities as `{ 'value' : try(…), 'expression' : \"…\" }.value`), selections as packed persistent queries (`qCompressed`) in Onshape's form with our feature and sketch entity ids, a sketch's entities, constraints and initial guess.",
@@ -212,12 +227,13 @@ pub fn ops() -> Vec<Op> {
             group: "tab",
             verb: "move_to_document",
             summary: "Move tabs to a new or another document (Tab › Move to document…)",
-            description: "The tabs (or tab folders, with what they hold), and the tabs they use unless `referenced` is false, go to a new document named `name` (\"Untitled document\" by default, its file next to this document's) or, with `document`, into that existing document; they are deleted here. Not undoable, as Onshape's. The other document must not be open in another window. A document keeps at least one tab.",
+            description: "The tabs (or tab folders, with what they hold), and the tabs they use unless `referenced` is false, go to a new document named `name` (\"Untitled document\" by default, its file next to this document's) or, with `document`, into that existing document, which gets a version named `version` with them; they are deleted here. What is left behind refers to them there; tabs moved without those they use refer back to this document, which gets a version for it. Not undoable, as Onshape's. The other document must not be open in another window. A document keeps at least one tab.",
             fields: vec![
                 doc_field(),
                 req("tabs", json!({ "type": "array", "items": { "type": "string" } }), "Tabs or folders (names or ids) to move."),
                 opt("name", s(), "The new document's name (default \"Untitled document\")."),
                 opt("document", s(), "An existing document's path to move them into instead (Other documents)."),
+                opt("version", s(), "With `document`: the Target version name (default the next one, \"V2\")."),
                 opt("referenced", json!({ "type": "boolean", "default": true }), "Move all referenced tabs: the tabs the moved ones use (a Part Studio's Variable Studio) go too."),
             ],
             mutates: true,
@@ -313,6 +329,13 @@ fn tab_move_to_document(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         }
     }
     let name = a.opt_str("name")?.unwrap_or("Untitled document").to_string();
+    let version = match (&target, a.opt_str("version")?) {
+        (None, Some(_)) => return Err(OpError::param("version", "only with `document`: a new document starts with the tabs")),
+        (Some(_), Some(v)) if v.trim().is_empty() => return Err(OpError::param("version", "enter a version name")),
+        (Some(_), Some(v)) => v.to_string(),
+        (Some(t), None) => crate::tab_move::offered_version(t).map_err(|e| OpError::invalid(format!("{e:#}")).with_param("document"))?,
+        (None, None) => String::new(),
+    };
     let od = ctx.doc(a.opt_str("doc")?)?;
     if target.as_deref().is_some_and(|t| t.canonicalize().ok() == od.session.path.canonicalize().ok()) {
         return Err(OpError::invalid("the tabs are already in this document").with_param("document"));
@@ -331,7 +354,7 @@ fn tab_move_to_document(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     }
     let names: Vec<String> = ids.iter().filter_map(|t| od.doc().tab(*t).map(|x| x.name.clone()).or_else(|| od.doc().folder(*t).map(|f| f.name.clone()))).collect();
     let dest = match &target {
-        Some(t) => crate::tab_move::Destination::Existing(t),
+        Some(t) => crate::tab_move::Destination::Existing { path: t, version: &version },
         None => crate::tab_move::Destination::New(&name),
     };
     let path = crate::tab_move::move_tabs(&mut od.session, &ids, dest).map_err(|e| OpError::invalid(format!("{e:#}")).with_param(if target.is_some() { "document" } else { "tabs" }))?;
@@ -605,6 +628,25 @@ fn tab_duplicate(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
     let id = od.session.edit_document(&docedit::duplicate_tab_description(&name), |d| docedit::duplicate_tab(d, tab))?.ok_or_else(|| OpError::not_found("tab vanished"))?;
     let t = od.doc().tab(id).expect("created");
     Ok(json!({ "tab": { "id": id.to_string(), "name": t.name, "kind": t.content.kind_name() } }).into())
+}
+
+fn tab_paste(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
+    let into = ctx.doc(a.opt_str("doc")?)?.session.path.to_string_lossy().to_string();
+    let from = match a.opt_str("from")? {
+        Some(from) => ctx.doc(Some(from)).map_err(|e| e.with_param("from"))?,
+        None => ctx.doc(Some(&into))?,
+    };
+    let tab = doc::find_tab(from.doc(), a.str("tab")?)?;
+    let copied = crate::tab_move::CopiedTab::of(&from.session, tab).ok_or_else(|| OpError::not_found("tab vanished"))?;
+    let od = ctx.doc(Some(&into))?;
+    let after = match a.opt_str("after")? {
+        Some(t) => Some(find_tab_or_folder(od.doc(), t, "after")?),
+        None => a.opt_str("from")?.is_none().then_some(tab),
+    };
+    let (pasted, id, what) = copied.pasted(od.doc(), &od.session.path, after).map_err(|e| OpError::invalid(format!("{e:#}")).with_param("tab"))?;
+    od.session.edit_document(&what, |d| *d = pasted)?;
+    let t = od.doc().tab(id).expect("pasted");
+    Ok(json!({ "tab": { "id": id.to_string(), "name": t.name, "kind": t.content.kind_name() }, "message": what, "tabs": describe(od)["tabs"] }).into())
 }
 
 fn tab_show_code(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {

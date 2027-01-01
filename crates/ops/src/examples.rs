@@ -42,6 +42,7 @@ pub const EXAMPLES: &[(&str, &[&str])] = &[
     ("tab_rename", &[r##"{"tab": "Part Studio 1", "name": "Housing"}"##]),
     ("tab_properties", &[r##"{"tab": "Sizes"}"##, r##"{"tab": "Sizes", "description": "Shared sizes", "part_number": "VS-100", "revision": "A", "not_revision_managed": true}"##]),
     ("tab_duplicate", &[r##"{"tab": "Housing"}"##]),
+    ("tab_paste", &[r##"{"tab": "Housing", "from": "/home/ann/noshape/Gearbox.noshape"}"##, r##"{"tab": "Housing", "after": "Assembly 1"}"##]),
     ("tab_show_code", &[r##"{"tab": "Housing"}"##]),
     ("tab_delete", &[r##"{"tab": "Part Studio 2"}"##]),
     ("tab_folder_create", &[r##"{}"##, r##"{"name": "Fixtures", "folder": "Folder 1"}"##]),
@@ -64,7 +65,7 @@ pub const EXAMPLES: &[(&str, &[&str])] = &[
     ("documents_forms_library", &[r##"{}"##]),
     ("documents_frames_library", &[r##"{}"##]),
     ("documents_images_library", &[r##"{}"##]),
-    ("tab_move_to_document", &[r##"{"tabs": ["Variable Studio 1"], "name": "Shared variables"}"##, r##"{"tabs": ["Part Studio 2"], "document": "/home/ann/noshape/bracket.noshape"}"##]),
+    ("tab_move_to_document", &[r##"{"tabs": ["Variable Studio 1"], "name": "Shared variables"}"##, r##"{"tabs": ["Part Studio 2"], "document": "/home/ann/noshape/bracket.noshape", "version": "With the lid"}"##]),
     // features
     ("feature_frame_profiles", &[r##"{}"##, r##"{"standard": "ISO", "profile": "Rectangular tube", "size": "30mm x 30mm x 2mm", "rounded": true}"##]),
     ("feature_types", &[r##"{"search": "move face"}"##, r##"{"category": "Detail"}"##, r##"{"document": "/home/me/Documents/noshape/Gears.noshape", "version": "V2"}"##]),
