@@ -850,15 +850,15 @@ impl PartStudioView {
         let swatch = |hex: u32, cx: &mut Context<Self>| {
             let c = [(hex >> 16) as u8, (hex >> 8) as u8, hex as u8];
             let on = c == rgb;
-            let check = on.then(|| crate::ui::glyph("check", 12., noshape_ui::role::text_on_accent()));
+            let check = on.then(|| crate::ui::glyph("check", 12., noshape_ui::swatch_check(hex, noshape_ui::role::text_on_accent())));
             noshape_ui::appearance_swatch(div().id(SharedString::from(format!("ap-sw-{hex:06x}"))), hex, check)
                 .cursor_pointer()
                 .on_click(cx.listener(move |this, _: &ClickEvent, w, cx| this.set_edit_color(c, w, cx)))
                 .into_any_element()
         };
         let own_swatches: Vec<AnyElement> = crate::custom_colors::current().into_iter().enumerate().map(|(i, c)| {
-            let check = (c == rgb).then(|| crate::ui::glyph("check", 12., noshape_ui::role::text_on_accent()));
             let hex = u32::from_be_bytes([0, c[0], c[1], c[2]]);
+            let check = (c == rgb).then(|| crate::ui::glyph("check", 12., noshape_ui::swatch_check(hex, noshape_ui::role::text_on_accent())));
             let view = cx.entity();
             noshape_ui::appearance_swatch(div().id(("ap-own", i)).debug_selector(move || format!("ap-own-{i}")), hex, check)
                 .cursor_pointer()
