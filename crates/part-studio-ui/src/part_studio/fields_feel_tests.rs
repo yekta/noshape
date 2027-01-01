@@ -356,6 +356,21 @@ fn feature_fields_reject_what_live_rejects(cx: &mut TestAppContext) {
     assert!(wrong.is_empty(), "fields unlike live field-errors-1124:\n{}", wrong.join("\n"));
 }
 
+/// Create variable reaches over the edge of a dialog of its own colour: a line around it parts the two.
+#[gpui::test]
+fn in_the_new_look_a_line_parts_create_variable_from_its_dialog(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_line_parts_create_variable_from_its_dialog", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, _view, dialog) = edit_extrude(cx, "fl-cv-outline");
+    type_in(cx, window, &dialog, "depth", "#", &["enter"]);
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let popup = vcx.debug_bounds("create-variable");
+    assert!(popup.is_some(), "Create variable open");
+    assert_eq!(vcx.debug_bounds("form-outline"), popup);
+}
+
 /// Live vs45-errors s47: Esc in the Create variable popup closes the popup only; the Extrude dialog stays, the Depth
 /// field focused with its text selected, pink with a red title (no variable #a).
 #[gpui::test]
