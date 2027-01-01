@@ -266,6 +266,11 @@ pub fn reopen_list(path: &std::path::Path) -> Vec<OpenDocument> {
     docs.into_iter().filter(|d| d.path.exists()).collect()
 }
 
+/// A release's notes with every heading at the size of the text: the dialog's own title is the largest.
+fn small_headings(notes: &str) -> String {
+    notes.lines().map(|l| if l.starts_with('#') { format!("#### {}", l.trim_start_matches('#').trim()) } else { l.to_string() }).collect::<Vec<_>>().join("\n")
+}
+
 fn whats_new(window: &mut Window, cx: &mut App) {
     let Some(release) = cx.global::<Updates>().release.clone() else { return };
     window.open_dialog(cx, move |dialog, _, cx| {
@@ -275,6 +280,7 @@ fn whats_new(window: &mut Window, cx: &mut App) {
             .child(
                 div()
                     .id("whats-new")
+                    .debug_selector(|| "whats-new".into())
                     .max_h(noshape_ui::text_line(420.))
                     .overflow_y_scroll()
                     .px(noshape_ui::modal_side(11.))
@@ -282,11 +288,12 @@ fn whats_new(window: &mut Window, cx: &mut App) {
                     .pb(noshape_ui::spaced(12.))
                     .text_size(noshape_ui::text_step(14.))
                     .text_color(noshape_ui::role::text_primary())
-                    .child(v_flex().map(noshape_ui::bare_text).gap(noshape_ui::between(4.)).children(notes.lines().map(|l| div().min_h(noshape_ui::spaced(8.)).child(l.to_string())))),
+                    .child(v_flex().map(noshape_ui::bare_text).child(crate::doc_panels::markdown(&small_headings(&notes)).p_0())),
             )
             .footer(
                 os::modal_footer()
-                    .when(!page.is_empty(), |d| d.child(div().id("whats-new-page").mr_auto().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::accent_fill()).map(noshape_ui::link_words).cursor_pointer().child("Release page").on_click(move |_, _, cx| cx.open_url(&page))))
+                    .when(!page.is_empty(), |d| d.child(div().id("whats-new-page").debug_selector(|| "whats-new-page".into()).map(noshape_ui::bare_text).text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::accent_fill()).map(noshape_ui::link_words).cursor_pointer().child("Release page").on_click(move |_, _, cx| cx.open_url(&page))))
+                    .child(div().flex_1())
                     .child(os::modal_cancel(os::cancel_button("whats-new-close", "Close", cx))),
             )
     });
@@ -302,7 +309,7 @@ fn card_button(id: &'static str, label: &'static str, primary: bool) -> Stateful
     if noshape_ui::floating() {
         let t = noshape_ui::t();
         let d = noshape_app_core::ui_script::mark(div().id(id), move || format!("button:{label}")).flex_none().cursor_pointer().child(label);
-        let d = if primary { noshape_ui::page_primary(d, true, None) } else { noshape_ui::page_row_button(d) };
+        let d = if primary { noshape_ui::page_primary(d, true, None) } else { noshape_ui::page_row_button(d).bg(noshape_ui::paint(t.state.hover)) };
         return d.h(noshape_ui::sm(0.)).px(px(t.space.md)).flex().items_center().text_size(px(t.font.size.label));
     }
     let d = div().id(id).flex_none().h(noshape_ui::sm(22.)).px(noshape_ui::spaced(9.)).flex().items_center().rounded(px(noshape_ui::t().radius.control)).text_size(noshape_ui::text_step(13.)).cursor_pointer().child(label);
