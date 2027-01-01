@@ -489,7 +489,7 @@ impl Render for WorkspaceUnits {
 // ------------------------------------------------------------------ element tabs
 
 /// An element copied with tab › Copy to clipboard (pasted from "+").
-pub struct CopiedTab(pub Option<noshape_model::document::Tab>);
+pub struct CopiedTab(pub Option<noshape_ops::tab_move::CopiedTab>);
 
 impl Global for CopiedTab {}
 
@@ -706,6 +706,8 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
     let docs = crate::doc_files::other_documents(&path);
     let state = Rc::new(std::cell::RefCell::new(State { other: false, picked: None, all_refs: true, details: false }));
     let name_st = cx.new(|cx| InputState::new(window, cx).default_value("Untitled document"));
+    // (Live2 hm0101-ref-ps-into: once a document is picked, filled in with its next version's name.)
+    let version_st = cx.new(|cx| InputState::new(window, cx));
     let focus = name_st.clone();
     // Live 2323: the tabs these use go along ("Move all referenced tabs"); moving a tab others use says so.
     let (names, refs, ref_names, used_elsewhere) = {
@@ -743,7 +745,7 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
                 .enumerate()
                 .map(|(k, target)| {
                     let name = crate::derived::external_doc_info(target).map(|i| i.name).unwrap_or_default();
-                    let (st, target) = (state.clone(), target.clone());
+                    let (st, target, version) = (state.clone(), target.clone(), version_st.clone());
                     let on = picked.as_ref() == Some(&target);
                     h_flex()
                         .id(("mtd", k))
@@ -758,7 +760,9 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
                         .child(os::page_icon(os::GLYPH_DOCUMENT, 18., noshape_ui::role::text_secondary(), cx))
                         .child(div().flex_1().truncate().child(crate::ui::user_text(name.clone())))
                         .map(|d| noshape_app_core::ui_script::mark(d, move || format!("list_row:{name}")))
-                        .on_click(move |_, window, _| {
+                        .on_click(move |_, window, cx| {
+                            let offered = noshape_ops::tab_move::offered_version(&target).unwrap_or_default();
+                            version.update(cx, |s, cx| s.set_value(offered, window, cx));
                             st.borrow_mut().picked = Some(target.clone());
                             window.refresh();
                         })
@@ -775,6 +779,8 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
             (s.all_refs, s.details)
         };
         let moved = v_flex().map(noshape_ui::bare_text).pt(noshape_ui::spaced(8.)).gap(noshape_ui::between(2.)).child(div().text_size(noshape_ui::text_step(13.)).text_color(noshape_ui::role::text_secondary()).child(count)).children(names.iter().map(|n| div().pl(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(14.)).child(crate::ui::user_text(n.clone()))));
+        // No switch where others use the moved tabs: what these use always goes along (live2 hm0101-ref-ps-alone).
+        let always = used_elsewhere.then(|| os::info_box("The tabs you are moving use other tabs of this workspace. Those tabs move with them.").mt(noshape_ui::spaced(8.)).into_any_element());
         let references: Option<AnyElement> = if !ref_names.is_empty() {
             let n = ref_names.len();
             let line = if n == 1 { "1 referenced tab will be moved".to_string() } else { format!("{n} referenced tabs will be moved") };
@@ -805,28 +811,33 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
                             ),
                     )
                     .when(details, |d| d.children(ref_names.iter().map(|n| div().pl(noshape_ui::spaced(8.)).text_size(noshape_ui::text_step(14.)).child(crate::ui::user_text(n.clone())))))
-                    .child(os::checkbox("mtd-all-refs", "Move all referenced tabs", all_refs).on_click(move |_, window, _| {
-                        let on = st_c.borrow().all_refs;
-                        st_c.borrow_mut().all_refs = !on;
-                        window.refresh();
+                    .child(always.unwrap_or_else(|| {
+                        os::checkbox("mtd-all-refs", "Move all referenced tabs", all_refs)
+                            .on_click(move |_, window, _| {
+                                let on = st_c.borrow().all_refs;
+                                st_c.borrow_mut().all_refs = !on;
+                                window.refresh();
+                            })
+                            .into_any_element()
                     }))
                     .into_any_element(),
             )
-        } else if used_elsewhere {
-            Some(os::info_box("The tabs you are moving use other tabs of this workspace. Those tabs move with them.").mt(noshape_ui::spaced(8.)).into_any_element())
         } else {
-            None
+            always
         };
-        let (doc, tabs, n, st, refs) = (doc.clone(), tabs.clone(), name_st.clone(), state.clone(), refs.clone());
+        let (doc, tabs, n, v, st, refs) = (doc.clone(), tabs.clone(), name_st.clone(), version_st.clone(), state.clone(), refs.clone());
         os::modal(dialog, "Move to document", 460.)
             .child(
                 os::modal_body()
                     .child(h_flex().border_b_1().border_color(noshape_ui::rule(noshape_ui::role::surface_well())).map(noshape_ui::modal_source_tabs).child(tab("mtd-new", "New document", !other, false)).child(tab("mtd-other", "Other documents", other, true)))
                     .when(!other, |d| d.child(os::field_label("Document name")).child(os::input_h(os::modal_input(Some("Document name"), &name_st, cx), 32.).text_size(noshape_ui::text_step(14.))))
                     .when(other, |d| d.child(v_flex().id("mtd-rows").max_h(noshape_ui::text_line(300.)).overflow_y_scroll().children(rows)))
+                    .when(other && picked.is_some(), |d| {
+                        d.child(os::field_label("Target version name")).child(os::input_h(os::modal_input(Some("Target version name"), &version_st, cx), 32.).text_size(noshape_ui::text_step(14.)))
+                    })
                     .child(moved)
                     // (Noted here: the block was built before the modal.)
-                    .when(!ref_names.is_empty(), |d| {
+                    .when(!ref_names.is_empty() && !used_elsewhere, |d| {
                         noshape_app_core::ui_script::note_modal_field(|| serde_json::json!({ "label": "Move all referenced tabs", "kind": "checkbox", "value": all_refs }));
                         d
                     })
@@ -843,10 +854,12 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
                     tabs.extend(refs.iter().copied());
                 }
                 let name = n.read(cx).value().trim().to_string();
+                let version = v.read(cx).value().trim().to_string();
                 let r = match (to_other, picked) {
                     (true, None) => return false,
+                    (true, Some(_)) if version.is_empty() => return false,
                     (true, Some(target)) if crate::files::is_document_open(&target, cx) => Err(anyhow::anyhow!("Close the other document's window first")),
-                    (true, Some(target)) => move_out(&doc, &tabs, noshape_ops::tab_move::Destination::Existing(&target), cx),
+                    (true, Some(target)) => move_out(&doc, &tabs, noshape_ops::tab_move::Destination::Existing { path: &target, version: &version }, cx),
                     (false, _) if name.is_empty() => return false,
                     (false, _) => move_out(&doc, &tabs, noshape_ops::tab_move::Destination::New(&name), cx),
                 };
@@ -862,16 +875,15 @@ pub fn move_to_document(doc: Entity<DocModel>, tabs: Vec<noshape_model::document
 }
 
 fn move_out(doc: &Entity<DocModel>, tabs: &[noshape_model::document::TabId], dest: noshape_ops::tab_move::Destination, cx: &mut App) -> anyhow::Result<()> {
-    let (src, path) = {
-        let s = &doc.read(cx).session;
-        (s.doc.clone(), s.path.clone())
-    };
-    let to = noshape_ops::tab_move::copy_out(&src, &path, tabs, dest)?;
-    let what = noshape_ops::tab_move::description(&src, tabs);
-    doc.update(cx, |d, cx| d.edit_document_not_undoable(&what, cx, |document| noshape_ops::tab_move::remove(document, tabs)));
+    let src = doc.read(cx).session.doc.clone();
+    let to = doc.update(cx, |d, cx| {
+        d.flush_pending(cx);
+        noshape_ops::tab_move::copy_out(&mut d.session, tabs, dest)
+    })?;
+    let what = noshape_ops::tab_move::description(&src, tabs, &to);
+    doc.update(cx, |d, cx| d.edit_document_not_undoable(&what, cx, |document| noshape_ops::tab_move::leave(document, tabs, &to)));
     // Live 2323: the document stays open, a bubble names what went where.
     let names: Vec<String> = tabs.iter().filter_map(|t| src.tab(*t).map(|x| x.name.clone()).or_else(|| src.folder(*t).map(|f| f.name.clone()))).collect();
-    let to_name = noshape_store::Document::open_read_only(&to).ok().and_then(|d| d.meta().ok()).map(|m| m.name).unwrap_or_default();
-    doc.update(cx, |_, cx| cx.emit(DocEvent::Info(noshape_ops::tab_move::moved_message(&names, &to_name))));
+    doc.update(cx, |_, cx| cx.emit(DocEvent::Info(noshape_ops::tab_move::moved_message(&names, &to.document))));
     Ok(())
 }

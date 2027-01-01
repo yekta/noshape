@@ -19,7 +19,7 @@ pub fn register(out: &mut Vec<FeatureType>) {
 /// configuration after a tab (`input=value` pairs joined by `;`). The tab and the sketch's feature.
 pub fn studio_sketch(value: &str) -> Option<(&str, crate::FeatureId, crate::configuration::ConfigValues)> {
     let (base, config) = value.split_once('\t').unwrap_or((value, ""));
-    let (tab, body) = base.trim().split_once('#')?;
+    let (tab, body) = base.trim().rsplit_once('#')?;
     let feature = body.split('.').next()?.strip_prefix('F')?;
     let feature = crate::FeatureId(u64::from_str_radix(feature, 16).ok()?);
     let mut values = crate::configuration::ConfigValues::default();

@@ -19,6 +19,7 @@ pub const NOT_UNDOABLE_PREFIXES: &[&str] = &[
     "Unpack folder",
     "Add selection to folder",
     "Move tab to document",
+    "Part out",
     "Create Drawing of",
     // Live (asm-menu-create-empty-subassembly): Undo stays off after it.
     "Create empty subassembly",

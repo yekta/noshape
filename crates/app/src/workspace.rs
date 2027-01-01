@@ -995,16 +995,14 @@ impl Workspace {
     }
 
     /// "+" › Paste <element>: the element copied with Copy to clipboard, after the open tab, which stays open (live
-    /// doc-tab-menu-copy-paste); a name already there gets " Copy <n>".
+    /// doc-tab-menu-copy-paste).
     fn paste_tab(&mut self, cx: &mut Context<Self>) {
-        let Some(t) = cx.try_global::<crate::doc_dialogs::CopiedTab>().and_then(|c| c.0.clone()) else { return };
-        let after = self.active;
-        self.doc.update(cx, |doc, cx| {
-            doc.edit_document(&format!("Paste tab : {}", t.name), cx, |d| {
-                let name = if d.tabs.iter().any(|x| x.name == t.name) { docedit::copy_name(d, &t.name) } else { t.name.clone() };
-                let id = d.add_tab(&name, t.content.clone());
-                place_after(d, id, after);
-            });
+        let session = &self.doc.read(cx).session;
+        let Some(copied) = cx.try_global::<crate::doc_dialogs::CopiedTab>().and_then(|c| c.0.as_ref()) else { return };
+        let pasted = copied.pasted(&session.doc, &session.path, self.active);
+        self.doc.update(cx, |doc, cx| match pasted {
+            Ok((pasted, _, what)) => doc.edit_document(&what, cx, |d| *d = pasted),
+            Err(e) => cx.emit(DocEvent::Error(format!("{e:#}"))),
         });
     }
 
@@ -2014,7 +2012,7 @@ impl Workspace {
                                 menu
                             };
                             let menu = menu.item(I::new("Copy to clipboard").on_click(move |_, _, cx| {
-                                let t = v8.read(cx).doc.read(cx).session.doc.tab(id).cloned();
+                                let t = noshape_ops::tab_move::CopiedTab::of(&v8.read(cx).doc.read(cx).session, id);
                                 cx.set_global(dd::CopiedTab(t));
                             }));
                             return if matches!(kind, "partstudio" | "assembly" | "drawing") && !no_export { menu.item(I::new("Export…").on_click(move |_, w, cx| v11.update(cx, |t, cx| t.open_export(id, w, cx)))) } else { menu };
@@ -2064,7 +2062,7 @@ impl Workspace {
                             menu.separator()
                                 .item(I::new("Duplicate").on_click(move |_, _, cx| v1.update(cx, |t, cx| t.duplicate_tab(id, cx))))
                                 .item(I::new("Copy to clipboard").on_click(move |_, _, cx| {
-                                    let t = v8.read(cx).doc.read(cx).session.doc.tab(id).cloned();
+                                    let t = noshape_ops::tab_move::CopiedTab::of(&v8.read(cx).doc.read(cx).session, id);
                                     cx.set_global(dd::CopiedTab(t));
                                 }))
                                 .separator()
@@ -3913,7 +3911,7 @@ pub(crate) fn panel_tab_menu(view: Entity<Workspace>, id: TabId, m: crate::os_me
         .item(add_to_folder)
         .item(I::new("Duplicate").on_click(move |_, _, cx| v4.update(cx, |t, cx| t.duplicate_tab(id, cx))))
         .item(I::new("Copy to clipboard").on_click(move |_, _, cx| {
-            let t = v5.read(cx).doc.read(cx).session.doc.tab(id).cloned();
+            let t = noshape_ops::tab_move::CopiedTab::of(&v5.read(cx).doc.read(cx).session, id);
             cx.set_global(crate::doc_dialogs::CopiedTab(t));
         }));
     let m = if matches!(kind, "partstudio" | "assembly" | "drawing") {

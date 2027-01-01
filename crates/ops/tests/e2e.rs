@@ -8470,7 +8470,7 @@ fn tab_move_to_document() {
     let new = std::path::PathBuf::from(r["document"].as_str().unwrap());
     assert_eq!(new.file_name().unwrap(), "move-new.noshape", "{r}");
     assert_eq!(new.parent(), path.parent());
-    // Into the existing document: Assembly 1 there becomes "Assembly 2".
+    // Into the existing document: Assembly 1 there becomes "Assembly 1 (1)", in a version of the next name.
     let r = call(&mut ctx, "tab_move_to_document", json!({ "tabs": ["Assembly 1"], "document": other.to_str().unwrap() }));
     assert_eq!(names(&r), ["Part Studio 1"], "{r}");
     let e = try_call(&mut ctx, "tab_move_to_document", json!({ "tabs": ["Part Studio 1"] })).unwrap_err();
@@ -8478,7 +8478,12 @@ fn tab_move_to_document() {
     let e = try_call(&mut ctx, "tab_move_to_document", json!({ "tabs": ["Nope"] })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("tabs"));
     let o = call(&mut ctx, "document_open", json!({ "path": other.to_str().unwrap() }));
-    assert_eq!(names(&o), ["Part Studio 1", "Assembly 1", "Assembly 2"], "{o}");
+    assert_eq!(names(&o), ["Part Studio 1", "Assembly 1", "Assembly 1 (1)"], "{o}");
+    let versions: Vec<String> = ctx.doc(None).unwrap().session.store.list_versions().unwrap().into_iter().map(|v| v.name).collect();
+    assert_eq!(versions, ["V1"]);
+    let store = &ctx.doc(None).unwrap().session.store;
+    let (graph, head) = (store.graph().unwrap(), store.head(store.default_branch().unwrap()).unwrap());
+    assert_eq!(graph.microversions.iter().find(|m| m.id == head).unwrap().description, "Insert tab(s) : Assembly 1 (1)");
     let n = call(&mut ctx, "document_open", json!({ "path": new.to_str().unwrap() }));
     assert_eq!(names(&n), ["Variable Studio 1"], "{n}");
     assert_eq!(n["name"], "move-new", "{n}");
@@ -8497,21 +8502,17 @@ fn tab_move_to_document() {
     let _ = std::fs::remove_file(r["document"].as_str().unwrap());
 }
 
-/// Tabs moved together keep what they refer to (the user's "cubeHere", its Part Studio and Feature Studio moved to
-/// another document: "The Feature Studio defining … no longer exists"): custom features and the studio theirs imports,
-/// Variable Studio values, Derived parts, an assembly's parts and a drawing's views, in a new document and in a copy of
-/// this one, which has the same tabs already.
-#[test]
-fn tabs_moved_together_keep_their_references() {
-    let mut ctx = Ctx::new();
-    let path = scratch("move-together.noshape");
-    call(&mut ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
+/// A document at `path` whose tabs refer to each other: "Sizes", imported by the Feature Studio "Blocks", whose Slab
+/// "Part Studio 1" has, as wide as Variable Studio 1's `w`; "From it" derives its part, "Assembly 1" holds it, and
+/// "Assembly 1 Drawing 1" shows the assembly. The Slab's name.
+fn document_of_references(ctx: &mut Ctx, path: &std::path::Path) -> Value {
+    call(ctx, "document_create", json!({ "path": path.to_str().unwrap() }));
     let std = "FeatureScript 3095;\nimport(path : \"onshape/std/geometry.fs\", version : \"3095.0\");\n";
-    call(&mut ctx, "tab_create", json!({ "kind": "featurestudio", "name": "Sizes" }));
-    call(&mut ctx, "featurestudio_edit", json!({ "tab": "Sizes", "source": format!("{std}\nexport const SLAB_HEIGHT = 10 * millimeter;\n") }));
-    call(&mut ctx, "featurestudio_commit", json!({ "tab": "Sizes" }));
-    call(&mut ctx, "tab_create", json!({ "kind": "featurestudio", "name": "Blocks" }));
-    call(&mut ctx, "featurestudio_edit", json!({ "tab": "Blocks", "source": format!("{std}{}", r#"
+    call(ctx, "tab_create", json!({ "kind": "featurestudio", "name": "Sizes" }));
+    call(ctx, "featurestudio_edit", json!({ "tab": "Sizes", "source": format!("{std}\nexport const SLAB_HEIGHT = 10 * millimeter;\n") }));
+    call(ctx, "featurestudio_commit", json!({ "tab": "Sizes" }));
+    call(ctx, "tab_create", json!({ "kind": "featurestudio", "name": "Blocks" }));
+    call(ctx, "featurestudio_edit", json!({ "tab": "Blocks", "source": format!("{std}{}", r#"
 annotation { "Feature Type Name" : "Slab" }
 export const slab = defineFeature(function(context is Context, id is Id, definition is map)
     precondition
@@ -8523,20 +8524,32 @@ export const slab = defineFeature(function(context is Context, id is Id, definit
         fCuboid(context, id + "box", { "corner1" : vector(0, 0, 0) * millimeter, "corner2" : vector(definition.width, 20 * millimeter, SLAB_HEIGHT) });
     });
 "#) }));
-    call(&mut ctx, "featurestudio_import", json!({ "tab": "Blocks", "import": "Sizes" }));
-    call(&mut ctx, "featurestudio_commit", json!({ "tab": "Blocks" }));
-    call(&mut ctx, "variable_create_studio", json!({}));
-    call(&mut ctx, "variable_create", json!({ "tab": "Variable Studio 1", "name": "w", "value": "40 mm" }));
-    let types = call(&mut ctx, "featurestudio_commit", json!({ "tab": "Blocks" }));
+    call(ctx, "featurestudio_import", json!({ "tab": "Blocks", "import": "Sizes" }));
+    call(ctx, "featurestudio_commit", json!({ "tab": "Blocks" }));
+    call(ctx, "variable_create_studio", json!({}));
+    call(ctx, "variable_create", json!({ "tab": "Variable Studio 1", "name": "w", "value": "40 mm" }));
+    let types = call(ctx, "featurestudio_commit", json!({ "tab": "Blocks" }));
     let ty = types["feature_types"][0]["type"].as_str().unwrap_or_else(|| panic!("{types}")).to_string();
-    let r = call(&mut ctx, "feature_add", json!({ "tab": "Part Studio 1", "type": ty, "params": { "width": "#w" } }));
+    let r = call(ctx, "feature_add", json!({ "tab": "Part Studio 1", "type": ty, "params": { "width": "#w" } }));
     assert_eq!(r["feature_status"]["status"], "Ok", "{r}");
-    let name = call(&mut ctx, "feature_list", json!({ "tab": "Part Studio 1" }))["features"][0]["name"].clone();
-    call(&mut ctx, "tab_create", json!({ "kind": "partstudio", "name": "From it" }));
-    let r = call(&mut ctx, "feature_add", json!({ "tab": "From it", "type": "importDerived", "params": { "partStudio": "Part Studio 1" } }));
+    let name = call(ctx, "feature_list", json!({ "tab": "Part Studio 1" }))["features"][0]["name"].clone();
+    call(ctx, "tab_create", json!({ "kind": "partstudio", "name": "From it" }));
+    let r = call(ctx, "feature_add", json!({ "tab": "From it", "type": "importDerived", "params": { "partStudio": "Part Studio 1" } }));
     assert_eq!(r["feature_status"]["status"], "Ok", "{r}");
-    call(&mut ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": "Part 1" }));
-    call(&mut ctx, "drawing_create", json!({ "source": "Assembly 1", "template": "ISO A3", "suggested_views": true }));
+    call(ctx, "assembly_insert", json!({ "tab": "Assembly 1", "source": "Part Studio 1", "part": "Part 1" }));
+    call(ctx, "drawing_create", json!({ "source": "Assembly 1", "template": "ISO A3", "suggested_views": true }));
+    name
+}
+
+/// Tabs moved together keep what they refer to (the user's "cubeHere", its Part Studio and Feature Studio moved to
+/// another document: "The Feature Studio defining … no longer exists"): custom features and the studio theirs imports,
+/// Variable Studio values, Derived parts, an assembly's parts and a drawing's views, in a new document and in a copy of
+/// this one, which has the same tabs already.
+#[test]
+fn tabs_moved_together_keep_their_references() {
+    let mut ctx = Ctx::new();
+    let path = scratch("move-together.noshape");
+    let name = document_of_references(&mut ctx, &path);
     call(&mut ctx, "tab_create", json!({ "kind": "partstudio", "name": "Left here" }));
     let version = call(&mut ctx, "history_create_version", json!({ "name": "V1" }));
     let od = ctx.doc(None).unwrap();
@@ -8586,7 +8599,168 @@ export const slab = defineFeature(function(context is Context, id is Id, definit
     call(&mut ctx, "document_close", json!({}));
     call(&mut ctx, "document_open", json!({ "path": source.to_str().unwrap() }));
     call(&mut ctx, "tab_move_to_document", json!({ "tabs": tabs, "document": copy.to_str().unwrap() }));
-    check(&mut ctx, &copy, ["Part Studio 2", "From it 1", "Assembly 2", "Assembly 1 Drawing 2"]);
+    check(&mut ctx, &copy, ["Part Studio 1 (1)", "From it (1)", "Assembly 1 (1)", "Assembly 1 Drawing 1 (1)"]);
+}
+
+/// Copy to clipboard, then Paste tab (live2 hm0101-ref-paste): in another document the tabs it uses come along with new
+/// ids; in its own the copy uses the same ones. Neither document gets a version.
+#[test]
+fn tabs_pasted_bring_what_they_use_into_another_document() {
+    let mut ctx = Ctx::new();
+    let path = scratch("paste-from.noshape");
+    document_of_references(&mut ctx, &path);
+    call(&mut ctx, "document_close", json!({}));
+    let other = scratch("paste-into.noshape");
+    call(&mut ctx, "document_create", json!({ "path": other.to_str().unwrap() }));
+    let fine = |ctx: &mut Ctx, tab: &str| {
+        let p = call(ctx, "query_parts", json!({ "tab": tab }));
+        assert!((num(&p["parts"][0]["volume"]) - 8000.0).abs() < 1e-6, "{tab} is 40 × 20 × 10: {p}");
+    };
+    let r = call(&mut ctx, "tab_paste", json!({ "doc": other.to_str().unwrap(), "tab": "Part Studio 1", "from": path.to_str().unwrap() }));
+    assert_eq!(r["tab"]["name"], "Part Studio 1 (1)", "{r}");
+    let what = r["message"].as_str().unwrap();
+    assert!(what.starts_with("Insert tab(s) : Part Studio 1 (1), ") && ["Blocks", "Sizes", "Variable Studio 1"].iter().all(|t| what.contains(t)) && !what.contains("From it"), "{what}");
+    call(&mut ctx, "document_open", json!({ "path": path.to_str().unwrap() }));
+    let used = ctx.doc(None).unwrap().doc().clone();
+    let r = call(&mut ctx, "tab_paste", json!({ "tab": "Part Studio 1" }));
+    assert_eq!((r["tab"]["name"].as_str(), r["message"].as_str()), (Some("Part Studio 1 Copy 1"), Some("Insert tab(s) : Part Studio 1 Copy 1")), "{r}");
+    assert_eq!(r["tabs"].as_array().unwrap().len(), used.tabs.len() + 1, "{r}");
+    fine(&mut ctx, "Part Studio 1 Copy 1");
+    assert!(ctx.doc(None).unwrap().session.store.list_versions().unwrap().is_empty());
+    call(&mut ctx, "document_close", json!({}));
+    // What it was copied from isn't needed.
+    std::fs::remove_file(&path).unwrap();
+    call(&mut ctx, "document_open", json!({ "path": other.to_str().unwrap() }));
+    fine(&mut ctx, "Part Studio 1 (1)");
+    let od = ctx.doc(None).unwrap();
+    assert!(od.doc().tabs.iter().all(|t| used.tab(t.id).is_none()), "new ids");
+    assert!(od.session.store.list_versions().unwrap().is_empty());
+}
+
+/// Tabs moved on their own (live2 hm0101-ref-fs-alone): what stays refers to them in the new document, where it starts;
+/// neither document gets a version. In an existing one it refers to the version the move makes there (hm0101-ref-ps-into).
+#[test]
+fn tabs_left_behind_follow_the_moved_ones() {
+    let mut ctx = Ctx::new();
+    let path = scratch("move-alone.noshape");
+    document_of_references(&mut ctx, &path);
+    call(&mut ctx, "document_close", json!({}));
+    for (case, moved, what, left) in [
+        ("sizes", json!(["Sizes"]), "Sizes", &["Part Studio 1", "From it"][..]),
+        ("studios", json!(["Blocks", "Sizes"]), "2 tabs", &["Part Studio 1", "From it"]),
+        ("variables", json!(["Variable Studio 1"]), "Variable Studio 1", &["Part Studio 1", "From it"]),
+        ("part", json!(["Part Studio 1"]), "4 tabs", &["From it"]),
+        ("into", json!(["Part Studio 1"]), "4 tabs", &["From it"]),
+    ] {
+        let source = scratch(&format!("move-alone-{case}.noshape"));
+        std::fs::copy(&path, &source).unwrap();
+        call(&mut ctx, "document_open", json!({ "path": source.to_str().unwrap() }));
+        let versions = ctx.doc(None).unwrap().session.store.list_versions().unwrap().len();
+        let into = scratch(&format!("move-alone-{case}-new.noshape"));
+        let args = if case == "into" {
+            std::fs::copy(&path, &into).unwrap();
+            json!({ "tabs": moved, "document": into.to_str().unwrap(), "version": "With them" })
+        } else {
+            json!({ "tabs": moved, "name": format!("move-alone-{case}-new") })
+        };
+        let r = call(&mut ctx, "tab_move_to_document", args);
+        let new = std::path::PathBuf::from(r["document"].as_str().unwrap());
+        call(&mut ctx, "document_close", json!({}));
+        call(&mut ctx, "document_open", json!({ "path": source.to_str().unwrap() }));
+        for tab in left {
+            let l = call(&mut ctx, "feature_list", json!({ "tab": tab }));
+            assert!(l["features"].as_array().unwrap().iter().all(|f| f["status"] == "Ok"), "{case}, {tab}: {l}");
+            let p = call(&mut ctx, "query_parts", json!({ "tab": tab }));
+            assert!((num(&p["parts"][0]["volume"]) - 8000.0).abs() < 1e-6, "{case}, {tab} is 40 × 20 × 10: {p}");
+        }
+        let g = call(&mut ctx, "drawing_get", json!({ "drawing": "Assembly 1 Drawing 1" }));
+        assert!(g["views"].as_array().unwrap().iter().all(|v| v["error"].is_null() && v["edges"].as_array().is_some_and(|e| !e.is_empty())), "{case}: {g}");
+        let store = &ctx.doc(None).unwrap().session.store;
+        assert_eq!(store.list_versions().unwrap().len(), versions, "{case}: the move makes no version");
+        let graph = store.graph().unwrap();
+        let head = store.head(store.default_branch().unwrap()).unwrap();
+        let last = graph.microversions.iter().find(|m| m.id == head).unwrap();
+        let to = noshape_store::Document::open_read_only(&new).unwrap();
+        assert_eq!(last.description, format!("Part out: {what} moved to {}.", to.meta().unwrap().name), "{case}");
+        let made: Vec<String> = to.list_versions().unwrap().into_iter().map(|v| v.name).collect();
+        assert_eq!(made, ["With them"][..usize::from(case == "into")], "{case}");
+        // What stayed goes on showing that version when the document changes.
+        if case == "into" {
+            drop(to);
+            call(&mut ctx, "document_close", json!({}));
+            call(&mut ctx, "document_open", json!({ "path": new.to_str().unwrap() }));
+            let f = call(&mut ctx, "feature_list", json!({ "tab": "Part Studio 1 (1)" }))["features"][0]["name"].clone();
+            call(&mut ctx, "feature_delete", json!({ "tab": "Part Studio 1 (1)", "features": [f] }));
+            call(&mut ctx, "document_close", json!({}));
+            call(&mut ctx, "document_open", json!({ "path": source.to_str().unwrap() }));
+            let p = call(&mut ctx, "query_parts", json!({ "tab": "From it" }));
+            assert!((num(&p["parts"][0]["volume"]) - 8000.0).abs() < 1e-6, "{p}");
+        }
+        call(&mut ctx, "document_close", json!({}));
+        for f in [&new, &source] {
+            let _ = std::fs::remove_file(f);
+        }
+    }
+}
+
+/// Tabs moved without those they use (live2 hm0101-mv-custom-alone): they refer to the document they came from, at a
+/// version the move makes there; the new one gets none. Also into a copy of that document, whose tabs have the same ids.
+#[test]
+fn tabs_moved_without_those_they_use_refer_back() {
+    let mut ctx = Ctx::new();
+    let path = scratch("move-back.noshape");
+    document_of_references(&mut ctx, &path);
+    call(&mut ctx, "document_close", json!({}));
+    for (case, moved, into_copy) in [
+        ("part", "Part Studio 1", false),
+        ("blocks", "Blocks", false),
+        ("derived", "From it", false),
+        ("assembly", "Assembly 1", false),
+        ("drawing", "Assembly 1 Drawing 1", false),
+        ("copy", "Part Studio 1", true),
+    ] {
+        let source = scratch(&format!("move-back-{case}.noshape"));
+        let copy = scratch(&format!("move-back-{case}-copy.noshape"));
+        for to in [&source, &copy] {
+            std::fs::copy(&path, to).unwrap();
+        }
+        call(&mut ctx, "document_open", json!({ "path": source.to_str().unwrap() }));
+        let mut args = json!({ "tabs": [moved], "referenced": false });
+        if into_copy {
+            args["document"] = json!(copy.to_str().unwrap());
+        } else {
+            args["name"] = json!(format!("move-back-{case}-new"));
+        }
+        let r = call(&mut ctx, "tab_move_to_document", args);
+        assert_eq!(r["moved"], json!([moved]), "{case}: {r}");
+        let new = std::path::PathBuf::from(r["document"].as_str().unwrap());
+        call(&mut ctx, "document_close", json!({}));
+        let at = |tab: &str| if into_copy && tab == moved { format!("{tab} (1)") } else { tab.to_string() };
+        for (doc, versions) in [(&source, 1), (&new, usize::from(into_copy))] {
+            let o = call(&mut ctx, "document_open", json!({ "path": doc.to_str().unwrap() }));
+            let made: Vec<String> = ctx.doc(None).unwrap().session.store.list_versions().unwrap().into_iter().map(|v| v.name).filter(|n| n != "Start").collect();
+            assert_eq!(made, ["V1"][..versions], "{case}, {}", doc.display());
+            let names: Vec<String> = ctx.doc(None).unwrap().doc().tabs.iter().map(|t| t.name.clone()).collect();
+            for tab in ["Part Studio 1", "From it"].map(at).into_iter().filter(|t| names.contains(t)) {
+                let l = call(&mut ctx, "feature_list", json!({ "tab": tab }));
+                assert!(l["features"].as_array().unwrap().iter().all(|f| f["status"] == "Ok"), "{case}, {tab}: {l}");
+                let p = call(&mut ctx, "query_parts", json!({ "tab": tab }));
+                assert!((num(&p["parts"][0]["volume"]) - 8000.0).abs() < 1e-6, "{case}, {tab} is 40 × 20 × 10: {p}\n{o}");
+            }
+            if names.iter().any(|n| n == "Blocks") {
+                let c = call(&mut ctx, "featurestudio_commit", json!({ "tab": "Blocks" }));
+                assert_eq!(c["feature_types"].as_array().map(Vec::len), Some(1), "{case}: {c}");
+            }
+            if names.iter().any(|n| n == "Assembly 1 Drawing 1") {
+                let g = call(&mut ctx, "drawing_get", json!({ "drawing": "Assembly 1 Drawing 1" }));
+                assert!(g["views"].as_array().unwrap().iter().all(|v| v["error"].is_null() && v["edges"].as_array().is_some_and(|e| !e.is_empty())), "{case}: {g}");
+            }
+            call(&mut ctx, "document_close", json!({}));
+        }
+        for f in [&new, &source, &copy] {
+            let _ = std::fs::remove_file(f);
+        }
+    }
 }
 
 /// The documents page through its ops: folders, labels, rename, move, copy, details and the trash, each as the page

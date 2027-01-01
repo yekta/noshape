@@ -92,8 +92,8 @@ pub fn duplicate_tab(d: &mut Document, tab: TabId) -> Option<TabId> {
     Some(id)
 }
 
-/// A copy's tab name: "<name> Copy <n>", the first free number (Duplicate; Paste tab where the name is taken, live
-/// doc-tab-menu-copy-paste).
+/// A copy's tab name: "<name> Copy <n>", the first free number (Duplicate; Paste tab in its own document where the
+/// name is taken, live doc-tab-menu-copy-paste).
 pub fn copy_name(d: &Document, name: &str) -> String {
     (1..).map(|n| format!("{name} Copy {n}")).find(|n| !d.tabs.iter().any(|t| t.name == *n)).expect("a free number")
 }

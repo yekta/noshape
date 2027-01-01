@@ -339,6 +339,7 @@ pub fn describe_external(r: &ExternalRef) -> String {
         .as_ref()
         .and_then(|i| i.versions.iter().find(|v| v.microversion == r.microversion && v.label != "Current state"))
         .map(|v| v.label.clone())
+        .or_else(|| info.as_ref().filter(|i| i.start == Some(r.microversion)).map(|i| i.start_name.clone()))
         .unwrap_or_else(|| format!("state {}", r.microversion.short()));
     let tab = external_snapshot(&r.path, r.microversion).ok().and_then(|d| d.tabs.iter().find(|t| t.id.to_string() == r.tab).map(|t| t.name.clone())).unwrap_or_else(|| "missing Part Studio".into());
     format!("{doc} · {version} · {tab}")
