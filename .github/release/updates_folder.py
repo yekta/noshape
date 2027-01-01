@@ -11,7 +11,7 @@ import sys
 import time
 
 OLD = ("0.4.99", "0.4.118", "0.4.120")
-TIDY_FROM = None  # the first release whose app removes old downloads; until it is set, what is left is only reported
+TIDY_FROM = "0.4.126"  # the first release whose app removes old downloads
 KEEP = {}
 
 
