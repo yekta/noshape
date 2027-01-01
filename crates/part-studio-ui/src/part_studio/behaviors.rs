@@ -2759,10 +2759,11 @@ impl PartStudioView {
         self.set_visibility(&all.into_iter().map(Reference::Feature).collect::<Vec<_>>(), false, cx);
     }
 
-    /// The hidden (or shown) sketches below the open dialog's feature: rolled back, they aren't in the display.
+    /// The hidden (or shown) sketches below the open dialog's feature: rolled back, they aren't in the display. One that
+    /// only its use hides is both: it reads shown, and Show all sketches keeps it so after the dialog.
     fn sketches_below_the_edit(&self, hidden: bool, cx: &App) -> Vec<FeatureId> {
         let (Some(e), Some(s)) = (&self.edit, self.studio(cx)) else { return Vec::new() };
-        s.features.iter().skip(e.index).filter(|f| f.type_id == "sketch" && !self.is_open_sketch(f.id) && self.feature_hidden(f, cx) == hidden).map(|f| f.id).collect()
+        s.features.iter().skip(e.index).filter(|f| f.type_id == "sketch" && !self.is_open_sketch(f.id) && (self.feature_hidden(f, cx) == hidden || hidden && f.hidden)).map(|f| f.id).collect()
     }
 
     fn is_open_sketch(&self, id: FeatureId) -> bool {
@@ -3557,7 +3558,7 @@ impl PartStudioView {
         if self.edit.is_some() {
             let hidden: Vec<Reference> = self.studio(cx).map_or_else(Vec::new, |s| {
                 let parts = s.part_properties.iter().filter(|(_, p)| p.hidden).map(|(b, _)| Reference::Body(b.clone()));
-                let features = s.features.iter().filter(|f| self.feature_hidden(f, cx)).map(|f| Reference::Feature(f.id));
+                let features = s.features.iter().filter(|f| f.hidden || self.feature_hidden(f, cx)).map(|f| Reference::Feature(f.id));
                 parts.chain(features).chain(s.hidden_defaults.iter().cloned()).collect()
             });
             self.opts.show_planes = true;

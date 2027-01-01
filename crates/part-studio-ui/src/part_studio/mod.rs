@@ -7938,17 +7938,27 @@ impl PartStudioView {
         if noshape_model::interaction::feature_dependencies(&ps.features, at).into_iter().any(suppressed) { 0 } else { missing }
     }
 
-    /// Whether a feature reads hidden: a sketch that follows its consumers as the shown configuration has them (live
-    /// cfg46-pin-switch s24), else its own state.
     /// The edited sketch was hidden in this edit (Hide all sketches): its row reads hidden, not black (live2
     /// sketch-used-edge-menu-hide-revolve s12).
     pub(super) fn sketch_hidden_here(&self) -> bool {
         self.sketch.as_ref().is_some_and(|e| e.hidden_here)
     }
 
+    /// Feature `id` is below the reopened one, rolled back with it.
+    fn below_the_edit(&self, id: FeatureId, cx: &App) -> bool {
+        let Some(e) = self.edit.as_ref().filter(|e| !e.is_new) else { return false };
+        self.studio(cx).is_some_and(|s| s.features.iter().skip(e.index + 1).any(|f| f.id == id))
+    }
+
+    /// Whether a feature reads hidden: a sketch that follows its consumers as the shown configuration has them (live
+    /// cfg46-pin-switch s24), else its own state.
     pub(super) fn feature_hidden(&self, f: &Feature, cx: &App) -> bool {
         // (Hidden or shown by hand since, it follows them no longer.)
         let follows = |id: FeatureId| self.studio(cx).is_some_and(|s| s.auto_hidden.contains(&id));
+        // Below the open feature its users are rolled back: shown (live hm0101-sk1menu).
+        if f.hidden && self.below_the_edit(f.id, cx) && follows(f.id) {
+            return false;
+        }
         self.display.configured_sketch_hidden.iter().find(|(s, _)| *s == f.id && follows(*s)).map_or(f.hidden, |(_, h)| *h)
     }
 

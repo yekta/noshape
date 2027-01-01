@@ -1162,6 +1162,9 @@ fn hiding_in_an_open_sketch_is_a_step_of_it(cx: &mut TestAppContext) {
     gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(row, Modifiers::default());
     settle(cx, window, &view);
     assert!(cx.update(|cx| view.read(cx).selection.is_empty()), "the row chooses nothing");
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(row, None, Modifiers::default());
+    keys(cx, window, &["y"]);
+    assert_eq!((hidden(cx), can(cx)), ((false, 0), (false, false)), "Y over the part's row (live hm0101-sk1menu)");
     cx.update(|cx| view.update(cx, |v, _| v.hover = None));
     keys(cx, window, &["y"]);
     assert_eq!((hidden(cx), can(cx)), ((false, 0), (false, false)), "Y over empty space");
@@ -1198,6 +1201,36 @@ fn the_rows_below_the_open_sketch_have_lives_menus(cx: &mut TestAppContext) {
     assert_eq!(row_menu(cx, window, &view, "Sketch 2"), ["Rename", "Show all sketches", "Section view…", "Suppress", "Dynamic suppression"], "hidden");
     choose_in_row_menu(cx, window, &view, "Sketch 2", "Suppress");
     assert_eq!(row_menu(cx, window, &view, "Sketch 2"), ["Rename", "Show all sketches", "Section view…", "Unsuppress", "Dynamic suppression"], "hidden and suppressed");
+}
+
+/// Live hm0101-sk1menu: a sketch that only its use hides reads shown while a feature above it is open, for its user is
+/// rolled back, and its menu hides sketches.
+#[gpui::test]
+fn a_used_sketch_below_the_open_feature_reads_shown(cx: &mut TestAppContext) {
+    let (window, view) = part_studio_from(cx, "used-below-open", Some(serde_json::from_str(START).unwrap()));
+    cx.update_window(window, |_, w, _| w.activate_window()).unwrap();
+    settle(cx, window, &view);
+    wait_until(cx, window, |cx| view.read(cx).display.bodies.len() == 2);
+    let rows = |cx: &mut TestAppContext| (row_hidden(cx, window, &view, "Sketch 1"), row_hidden(cx, window, &view, "Sketch 2"));
+    assert_eq!(rows(cx), (true, true), "by their use");
+    for open in ["Sketch 1", "Extrude 1"] {
+        edit(cx, window, &view, open);
+        assert!(!rows(cx).1, "{open} open");
+        let all = row_menu(cx, window, &view, "Sketch 2");
+        assert!(all.contains(&"Hide all sketches".to_string()) && !all.contains(&"Show all sketches".to_string()), "{open} open: {all:?}");
+        cancel(cx, window, &view);
+        assert_eq!(rows(cx), (true, true), "{open} cancelled");
+    }
+    edit(cx, window, &view, "Sketch 1");
+    choose_in_row_menu(cx, window, &view, "Sketch 2", "Hide all sketches");
+    assert_eq!(rows(cx), (true, true), "Hide all sketches");
+    draft_undo(cx, window, &view, false);
+    assert_eq!(rows(cx), (false, false), "Undo");
+    draft_undo(cx, window, &view, true);
+    assert_eq!(rows(cx), (true, true), "Redo");
+    cancel(cx, window, &view);
+    edit(cx, window, &view, "Sketch 1");
+    assert_eq!(rows(cx), (false, false), "nothing left of it after the cancel");
 }
 
 /// Live hm1231-hideopen-menus: Hide all sketches in the open sketch is one step of its dialog, the open sketch with it.
@@ -1422,11 +1455,11 @@ fn the_row_of_a_new_feature_or_an_open_sketch_has_no_menu(cx: &mut TestAppContex
         settle(cx, window, &view);
     };
     start(cx, "extrude");
-    assert_eq!(press_then_escape(cx, "Extrude 2"), ((false, true, false), (false, false, false)), "a new Extrude");
+    assert_eq!(press_then_escape(cx, "new"), ((false, true, false), (false, false, false)), "a new Extrude");
     cx.update(|cx| view.update(cx, |v, _| v.selection = vec![Reference::Plane(DatumPlane::Right)]));
     start(cx, "sketch");
     wait_until(cx, window, |cx| view.read(cx).sketch.is_some() && !view.read(cx).ui_busy());
-    assert_eq!(press_then_escape(cx, "Sketch 3"), stays, "a new sketch");
+    assert_eq!(press_then_escape(cx, "new"), stays, "a new sketch");
 }
 
 /// Live (behaviours "Right-click inside an open Extrude dialog"): the Escape that closes a field's menu cancels the
