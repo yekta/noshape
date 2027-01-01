@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2026-12-31 11:05)
+# QA handoff (agent qa; current state only, updated 2027-01-01 02:30)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,18 +7,21 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (12-31 11:05 UTC)
+## START HERE (2027-01-01 02:30 UTC)
 
-- **0.4.125 is out and closed** (GO 08:33, out 09:11, installs and in-app update checked on all systems and ymini2). Everything after the verdict:
-  /root/qa-scratch/compat/after-go-0.4.125.md (newest last, read first); verdict-0.4.125.md beside it has what wasn't measured.
-- **0.4.126 round:** when the lead sends the commit (a commit on main with the two crash cures; core-second not in it):
-  `systemd-run --unit qa-round126 -E HOME=/root -E PATH=$PATH bash /root/qa-scratch/bin/round126.sh <full sha>`; log cand126/r-<sha8>.log, last line ROUND-END.
-  Must be 0 wrong: 160 rectangles, my 24, 11 slots (0.4.125: 82, 1, 7). The 26 fillet picks must act exactly as in 0.4.125.
-- **vibe2, only after patch 0059's gate (bool tells; 16:30 at the latest), in this order.** A ticket set aside comes back by itself: never queue it twice.
-  1. 5 crash runs on core's green build: ~/keep/qa/crash59/run126.sh <app> <sha256, 16> 5 n1. A signal 6 or 11 stops the cut: lead at once, a signal
-     6's core file (logs/*.core) to core too. So far 26 runs without either; 0.4.124: 12 of 19 signal 11, 1 signal 6. The other 19 runs after the cut.
-  2. Tab-return timing on the dock document (private, vibe2 only): ~/keep/qa/tabret/tabret.py with v89, v125 and the candidate in turns, 5 rounds.
-     20 % and 0.1 s slower than 0.4.125 stops the cut; slower only than 0.4.89 = P1 ticket. NOT COMPLETE = not run.
+- **0.4.126: GO given 02:27 for eaacedfc81** (the lead cuts). Verdict /root/qa-scratch/compat/verdict-0.4.126.md (what ran on which build, what wasn't
+  measured), short form go-0.4.126.txt beside it, everything after 0.4.125 in after-go-0.4.125.md (newest last).
+- **Right after publishing:** installs and in-app update on 3 systems (bin/updfrom.sh, bin/macinst.sh), set `TIDY_FROM` in
+  .github/release/updates_folder.py to this release, land, bin/updfolder.sh; by hand a waiting download survives a restart (note line 43); then tick
+  UPDATE-DOWNLOADS-NEVER-REMOVED. CLI and `open` only on ymini2, never its documents folder.
+- **On spark, nothing of it holds the release:** New look 47 (1386062), last 12 double-click plays (1726412), the other 122 drag recordings
+  (1177581, list recut/drag-eaacedfc.txt). `dropturns-1.sh` there plays two versions in turns with the load written down.
+- **SKETCH-DROP-LEVEL-MISSED-ON-ARM (P2 skasm, new):** a drop plumb or level with the Origin misses its Vertical on ARM, 12 of 78 in 0.4.125 and 0.4.126.
+- **Waiting for skasm's commits on main:** the narrower slot rule (57439127a1 and a following one): 80 slot drags on that build
+  (vibe2 slotload/v3p2.sh); SKETCH-VARIABLE-CHANGE-FOLDS-FREE-PART: my 30 groups (two.py), tick after; skasm-rest: sk552 (New) and hs442;
+  skasm-pair: count over the 261 double-clicks and 8 plays at (-32, 48).
+- **design's part F:** New look whole-app check on the first green that holds dce96f44c1, light and dark; only what is wrong in New alone.
+- **The other 19 crash runs of 0.4.126** (vibe2 ~/keep/qa/crash59/run126e.sh), one turn at load 80 or higher; core wants some at high load.
 - **UPDATE-DOWNLOADS-NEVER-REMOVED (P1, psui):** measured on installed updates: Linux tar.gz 546 MB, .deb 156, macOS 163, Windows 143
   (both runs in compat/updfolder.log). When psui sends the cure's sha: set `TIDY_FROM` in
   .github/release/updates_folder.py to its release, land, run bin/updfolder.sh for it. By hand: a download still waiting survives a restart and isn't
