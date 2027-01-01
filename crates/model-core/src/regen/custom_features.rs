@@ -187,15 +187,19 @@ pub trait CustomFeatureProvider: Send + Sync + std::fmt::Debug {
     /// The tabs the studio's source, or that of a Feature Studio it imports, names and that aren't Feature Studios: the
     /// Part Studios its features may build are among them, and [`Self::version`] doesn't follow those.
     fn part_studios(&self, tab: &str) -> Vec<String> {
+        let external = crate::features::importing::is_external;
         let (mut scripts, mut others) = (vec![tab.to_string()], Vec::new());
         let mut next = 0;
+        if external(tab) {
+            return others;
+        }
         while let Some(script) = scripts.get(next).and_then(|t| self.studio(t)) {
             next += 1;
             for name in &script.names {
                 if scripts.contains(name) || others.contains(name) {
                     continue;
                 }
-                let list = if self.studio(name).is_some() { &mut scripts } else { &mut others };
+                let list = if !external(name) && self.studio(name).is_some() { &mut scripts } else { &mut others };
                 list.push(name.clone());
             }
         }

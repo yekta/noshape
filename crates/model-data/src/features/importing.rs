@@ -45,13 +45,8 @@ pub fn is_derived(type_id: &str) -> bool {
     type_id == "importDerived" || type_id == "derivedMirror"
 }
 
-/// The other Part Studio a feature takes from (its result depends on that studio's): a Derived's source, a Frame's
-/// profile sketch of another studio.
-pub fn source_studio(f: &crate::partstudio::Feature) -> Option<String> {
-    source_studio_of(&f.type_id, &f.params)
-}
-
-/// [`source_studio`] of a feature type with these (possibly configured) parameters.
+/// The other Part Studio a feature with these (possibly configured) parameters takes from (its result depends on that
+/// studio's): a Derived's source, a Frame's profile sketch of another studio.
 pub fn source_studio_of(type_id: &str, params: &ParamValues) -> Option<String> {
     if is_derived(type_id) {
         return Some(params.text("partStudio").trim().to_string()).filter(|t| !t.is_empty());
@@ -62,19 +57,22 @@ pub fn source_studio_of(type_id: &str, params: &ParamValues) -> Option<String> {
     None
 }
 
-/// The Part Studios of its document a feature may take from: [`source_studio_of`]'s, a Form's tools, and those a custom
-/// feature's parameters name (whatever it does with them).
+/// The tabs a feature may take from: [`source_studio_of`]'s, a Form's tools, a Decal's image in another document, those
+/// a custom feature's parameters name (whatever it does with them) and its Feature Studio in another document.
 pub fn source_studios_of(type_id: &str, params: &ParamValues) -> Vec<String> {
     let mut out: Vec<String> = source_studio_of(type_id, params).into_iter().collect();
     if type_id == "sheetMetalFormed" {
-        // (A library's form or another document's: pinned by the text itself.)
         let form = params.text("formPartStudio").trim();
-        out.extend(tabs_named(form).map(str::to_string));
+        out.extend(tabs_named(form));
         if out.is_empty() && !form.is_empty() {
             out.push(form.to_string());
         }
     }
-    if crate::custom::is_custom(type_id) {
+    if type_id == "decal" {
+        out.extend(Some(params.text("image")).filter(|i| is_external(i)).map(str::to_string));
+    }
+    if let Some((studio, _)) = crate::custom::parse_type_id(type_id) {
+        out.extend(Some(studio).filter(|s| is_external(s)).map(str::to_string));
         tabs_in(params, &mut out);
     }
     out
@@ -95,17 +93,35 @@ pub fn source_studios(studio: &crate::partstudio::PartStudio) -> Vec<String> {
 fn tabs_in(params: &ParamValues, out: &mut Vec<String>) {
     for v in params.0.values() {
         match v {
-            crate::params::ParamValue::Text(t) => out.extend(tabs_named(t).map(str::to_string)),
+            crate::params::ParamValue::Text(t) => out.extend(tabs_named(t)),
             crate::params::ParamValue::Array(items) => items.iter().for_each(|i| tabs_in(i, out)),
             _ => {}
         }
     }
 }
 
-/// The ids of tabs in `text` (a parameter's value, a Feature Studio's source): every word of 16 hex digits, whether the
-/// document has such a tab or not.
-pub fn tabs_named(text: &str) -> impl Iterator<Item = &str> {
-    text.split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| w.len() == 16 && w.bytes().all(|b| b.is_ascii_hexdigit()))
+/// Whether `tab` is in another document or version: an `ext:` key, or an import's `<document>/<version>/<tab>`.
+pub fn is_external(tab: &str) -> bool {
+    tab.starts_with("ext:") || tab.contains('/')
+}
+
+/// The tabs in `text` (a parameter's value, a Feature Studio's source): every word of 16 hex digits, whether the
+/// document has such a tab or not, and every string that stands for a tab of another document.
+pub fn tabs_named(text: &str) -> Vec<String> {
+    let id = |w: &str| w.len() == 16 && w.bytes().all(|b| b.is_ascii_hexdigit());
+    let external = |s: &str| s.starts_with("ext:") || s.rsplit_once('/').is_some_and(|(place, tab)| place.contains('/') && id(tab));
+    let source = text.contains('"');
+    let mut out = Vec::new();
+    for string in text.split('"').flat_map(|s| if external(s) { vec![s] } else { s.split('\'').collect() }) {
+        // (The configuration it is taken in follows a tab character.)
+        let other = || string.split('\t').next().unwrap_or(string);
+        match external(string) {
+            true if source => out.push(other().replace("\\\\", "\\")),
+            true => out.push(other().to_string()),
+            false => out.extend(string.split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| id(w)).map(str::to_string)),
+        }
+    }
+    out
 }
 
 /// Internal feature used by Assembly mirror.
@@ -157,4 +173,23 @@ pub struct ImportPartInfo {
     pub opacity: Option<f32>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub faces: Vec<(usize, [f32; 3])>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_text_names_tabs_of_its_document_and_of_others() {
+        let (a, b) = ("0123456789abcdef", "fedcba9876543210");
+        let sketch = format!("ext:v1|{b}#F12.3|C:\\docs\\it's.noshape");
+        let named = |text: &str| tabs_named(text);
+        assert_eq!(named(a), [a]);
+        assert_eq!(named(&format!("{a}#F12.3")), [a]);
+        assert_eq!(named(&sketch), [sketch.as_str()]);
+        assert_eq!(named(&format!("{sketch}\tSize=2 mm")), [sketch.as_str()]);
+        assert_eq!(named(&serde_json::to_string(&[a, &sketch]).unwrap()), [a, sketch.as_str()]);
+        let studio = format!("import(path : \"{a}\", version : \"0\");\nOther::import(path : \"d/v/{b}\", version : \"v\");\nimport(path : \"onshape/std/geometry.fs\", version : \"3095.0\");");
+        assert_eq!(named(&studio), [a.to_string(), format!("d/v/{b}")]);
+    }
 }

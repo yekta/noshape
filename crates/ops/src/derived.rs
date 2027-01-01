@@ -48,6 +48,96 @@ pub fn assembly_evaluator_with_store(cache: StudioCache, store: Option<Arc<dyn n
     ev
 }
 
+/// The tabs `tab` of `doc` takes from: those of the same document by their ids, others as they are referenced.
+fn sources_in(doc: &Document, tab: &str) -> Vec<String> {
+    use noshape_model::features::importing::{source_studios, tabs_named};
+    let studios = |refs: &[noshape_model::variables::StudioRef]| -> Vec<String> {
+        let key = |r: &noshape_model::variables::StudioRef| match &r.external {
+            Some(e) => format!("ext:{}|{}|{}", e.microversion, r.studio, e.path.display()),
+            None => r.studio.to_string(),
+        };
+        refs.iter().map(key).collect()
+    };
+    let Some(tab) = doc.tabs.iter().find(|t| t.id.to_string() == tab) else { return Vec::new() };
+    match &tab.content {
+        TabContent::FeatureStudio(f) => tabs_named(&f.source),
+        TabContent::VariableStudio(v) => studios(&v.inserted),
+        TabContent::PartStudio(ps) => {
+            let mut out = source_studios(ps);
+            out.extend(studios(&ps.variable_studios.inserted));
+            let custom = ps.features.iter().any(|f| noshape_model::custom::is_custom(&f.type_id));
+            for t in &doc.tabs {
+                match &t.content {
+                    TabContent::VariableStudio(v) => out.extend(studios(&v.inserted)),
+                    // A Feature Studio builds the Part Studios it imports.
+                    TabContent::FeatureStudio(f) if custom => out.extend(tabs_named(&f.source)),
+                    _ => {}
+                }
+            }
+            out
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// [`sources_in`] of a tab of another document or version; None when that can't be read.
+fn external_sources(key: &str) -> Option<Arc<Vec<String>>> {
+    static KNOWN: std::sync::LazyLock<Mutex<HashMap<String, Arc<Vec<String>>>>> = std::sync::LazyLock::new(Default::default);
+    let mut r = import_ref(key)?;
+    let doc = external_snapshot(&r.path, r.microversion).ok()?;
+    // (A part or sketch picked in it: `<tab>#<part>`.)
+    r.tab.truncate(r.tab.find('#').unwrap_or(r.tab.len()));
+    let own = r.key();
+    if let Some(known) = KNOWN.lock().get(&own) {
+        return Some(known.clone());
+    }
+    let pinned = |tab: String| match noshape_model::features::importing::is_external(&tab) {
+        true => Some(tab),
+        false => doc.tabs.iter().any(|t| t.id.to_string() == tab).then(|| ExternalRef { tab, ..r.clone() }.key()),
+    };
+    let sources = Arc::new(sources_in(&doc, &r.tab).into_iter().filter_map(pinned).collect::<Vec<_>>());
+    KNOWN.lock().insert(own, sources.clone());
+    Some(sources)
+}
+
+/// A hash of all `tab` is made from: its features, those of every Part Studio it takes from (and theirs), and `doc`'s
+/// variables, Feature Studios and files. What is in another document's version never changes, but may not be there.
+fn version_of(doc: Option<&Document>, tab: &str) -> u64 {
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    let mut reached = vec![tab.to_string()];
+    let (mut next, mut of_document) = (0, false);
+    while let Some(tab) = reached.get(next).cloned() {
+        next += 1;
+        let sources = if noshape_model::features::importing::is_external(&tab) {
+            let sources = external_sources(&tab);
+            (&tab, sources.is_some()).hash(&mut h);
+            sources.map(|s| s.to_vec()).unwrap_or_default()
+        } else {
+            let Some(doc) = doc else { continue };
+            if let Some(TabContent::PartStudio(ps)) = doc.tabs.iter().find(|t| t.id.to_string() == tab).map(|t| &t.content) {
+                of_document = true;
+                (&tab, serde_json::to_string(ps).unwrap_or_default()).hash(&mut h);
+            }
+            sources_in(doc, &tab)
+        };
+        for source in sources {
+            if !reached.contains(&source) {
+                reached.push(source);
+            }
+        }
+    }
+    for t in doc.filter(|_| of_document).iter().flat_map(|d| &d.tabs) {
+        match &t.content {
+            TabContent::VariableStudio(v) => serde_json::to_string(v).unwrap_or_default().hash(&mut h),
+            TabContent::FeatureStudio(f) => f.source.hash(&mut h),
+            // Decals' images and reference parameters' files: their bytes.
+            TabContent::File(f) => (t.id, noshape_model::custom::file_content_hash(f)).hash(&mut h),
+            _ => {}
+        }
+    }
+    h.finish()
+}
+
 pub struct DocStudios {
     doc: Arc<Document>,
     cache: Arc<Mutex<HashMap<String, Regenerator>>>,
@@ -79,52 +169,6 @@ impl DocStudios {
     fn within(&self, tab: &str) -> Option<Arc<Self>> {
         let mut active = self.active.clone();
         active.insert(tab.to_string()).then(|| Arc::new(Self { doc: self.doc.clone(), cache: self.cache.clone(), active, known: self.known.clone() }))
-    }
-
-    /// A hash of all `tab` is made from: its features, those of every Part Studio it takes from (and theirs), and the
-    /// document's variables, Feature Studios and files.
-    fn version_of(&self, tab: &str) -> u64 {
-        let mut h = std::collections::hash_map::DefaultHasher::new();
-        let mut reached = vec![tab.to_string()];
-        let mut next = 0;
-        let mut scripts_read = false;
-        while let Some(tab) = reached.get(next).cloned() {
-            next += 1;
-            if tab.starts_with("ext:") || tab.contains('/') {
-                // Pinned: the key fully identifies the content.
-                tab.hash(&mut h);
-                continue;
-            }
-            let Some(ps) = self.studio(&tab) else { continue };
-            (&tab, serde_json::to_string(ps).unwrap_or_default()).hash(&mut h);
-            let mut sources = noshape_model::features::importing::source_studios(ps);
-            // A Feature Studio builds the Part Studios it imports.
-            if !scripts_read && ps.features.iter().any(|f| noshape_model::custom::is_custom(&f.type_id)) {
-                scripts_read = true;
-                sources.extend(self.doc.tabs.iter().flat_map(|t| match &t.content {
-                    TabContent::FeatureStudio(f) => noshape_model::features::importing::tabs_named(&f.source).map(str::to_string).collect(),
-                    _ => Vec::new(),
-                }));
-            }
-            for source in sources {
-                if !reached.contains(&source) {
-                    reached.push(source);
-                }
-            }
-        }
-        if self.studio(tab).is_none() {
-            return h.finish();
-        }
-        for t in &self.doc.tabs {
-            match &t.content {
-                TabContent::VariableStudio(v) => serde_json::to_string(v).unwrap_or_default().hash(&mut h),
-                TabContent::FeatureStudio(f) => f.source.hash(&mut h),
-                // Decals' images and reference parameters' files: their bytes.
-                TabContent::File(f) => (t.id, noshape_model::custom::file_content_hash(f)).hash(&mut h),
-                _ => {}
-            }
-        }
-        h.finish()
     }
 
     fn studio(&self, tab: &str) -> Option<&noshape_model::PartStudio> {
@@ -250,8 +294,7 @@ pub fn external_assembly(r: &ExternalRef) -> anyhow::Result<Option<(String, nosh
     }))
 }
 
-/// Document files by document id ([`document_id`]), found by scanning the
-/// local documents once per unknown id.
+/// Document files by document id ([`document_id`]), noted or found by scanning the local documents.
 static DOCUMENT_IDS: std::sync::LazyLock<Mutex<HashMap<String, std::path::PathBuf>>> = std::sync::LazyLock::new(Default::default);
 
 /// Lists the local document files (the app registers its document library
@@ -276,6 +319,24 @@ pub fn note_document(path: &std::path::Path) {
     }
 }
 
+/// The local document with id `doc`. A file is opened once until it changes.
+fn scan_for(doc: &str) -> Option<std::path::PathBuf> {
+    type Seen = HashMap<std::path::PathBuf, (Option<std::time::SystemTime>, Option<String>)>;
+    static SEEN: std::sync::LazyLock<Mutex<Seen>> = std::sync::LazyLock::new(Default::default);
+    let id = |path: &std::path::Path| {
+        let changed = std::fs::metadata(path).and_then(|m| m.modified()).ok();
+        if let Some((_, id)) = SEEN.lock().get(path).filter(|(at, _)| *at == changed) {
+            return id.clone();
+        }
+        let id = document_id(path).map(|id| id.as_uuid().simple().to_string());
+        SEEN.lock().insert(path.to_path_buf(), (changed, id.clone()));
+        id
+    };
+    let found = DOCUMENT_SCANNER.get()?().into_iter().find(|p| id(p).as_deref() == Some(doc))?;
+    DOCUMENT_IDS.lock().insert(doc.to_string(), found.clone());
+    Some(found)
+}
+
 /// Another document's (or a version's) tab from a reference or import path:
 /// an `ext:` key, or a Feature Studio import path
 /// `<document id>/<version microversion>/<tab id>` (fs_import.rs).
@@ -288,17 +349,8 @@ pub fn import_ref(path: &str) -> Option<ExternalRef> {
     let microversion = mv.parse().ok()?;
     let known = DOCUMENT_IDS.lock().get(doc).cloned();
     let file = match known {
-        Some(f) => f,
-        None => {
-            let files = DOCUMENT_SCANNER.get().map(|f| f()).unwrap_or_default();
-            let mut ids = DOCUMENT_IDS.lock();
-            for path in files {
-                if let Some(id) = document_id(&path) {
-                    ids.insert(id.as_uuid().simple().to_string(), path);
-                }
-            }
-            ids.get(doc).cloned()?
-        }
+        Some(f) if f.exists() => f,
+        known => scan_for(doc).or(known)?,
     };
     Some(ExternalRef { path: file, microversion, tab: tab.to_string() })
 }
@@ -358,9 +410,15 @@ pub fn describe_external(r: &ExternalRef) -> String {
     format!("{doc} · {version} · {tab}")
 }
 
+/// What a regenerated pinned Part Studio is cached by: a document it takes from may be back.
+fn context_key(r: &ExternalRef) -> String {
+    let key = r.key();
+    format!("{key}#{:x}", version_of(None, &key))
+}
+
 /// Regenerated context of a pinned external Part Studio (cached).
 pub fn external_context(r: &ExternalRef) -> Option<Arc<Context>> {
-    let key = r.key();
+    let key = context_key(r);
     if let Some(c) = EXT_CONTEXTS.lock().get(&key) {
         return c.clone();
     }
@@ -380,7 +438,7 @@ pub fn external_context(r: &ExternalRef) -> Option<Arc<Context>> {
 /// Another document's Part Studio in a configuration (a library form at the sheet's thickness), cached as
 /// [`external_context`].
 pub fn external_context_configured(r: &ExternalRef, values: &noshape_model::configuration::ConfigValues) -> Option<Arc<Context>> {
-    let key = format!("{}#{}", r.key(), serde_json::to_string(&values.0).unwrap_or_default());
+    let key = format!("{}#{}", context_key(r), serde_json::to_string(&values.0).unwrap_or_default());
     if let Some(c) = EXT_CONTEXTS.lock().get(&key) {
         return c.clone();
     }
@@ -516,7 +574,7 @@ impl DerivedProvider for DocStudios {
         if let Some(v) = self.known.versions.lock().get(tab) {
             return *v;
         }
-        let v = self.version_of(tab);
+        let v = version_of(Some(&self.doc), tab);
         self.known.versions.lock().insert(tab.to_string(), v);
         v
     }

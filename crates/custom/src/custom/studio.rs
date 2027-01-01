@@ -76,10 +76,38 @@ pub(super) fn compile_external(tab: TabId, key: &str, source: &str, resolver: &d
     compile_uncached(tab, key, source, source_hash(source) ^ std::hash::Hasher::finish(&h), resolver)
 }
 
+/// Notes the imports that aren't there (another document's file may be back at the next opening): a hash of them, 0
+/// without any.
+struct NotingMissing<'a> {
+    resolver: &'a dyn Resolver,
+    missing: std::cell::Cell<u64>,
+}
+
+impl Resolver for NotingMissing<'_> {
+    fn resolve(&self, path: &str) -> Option<(Arc<str>, Arc<str>)> {
+        self.noting(path, self.resolver.resolve(path))
+    }
+    fn resolve_in(&self, importer: &str, path: &str) -> Option<(Arc<str>, Arc<str>)> {
+        self.noting(path, self.resolver.resolve_in(importer, path))
+    }
+    fn cached(&self, path: &str) -> Option<Arc<CompiledModule>> {
+        self.resolver.cached(path)
+    }
+}
+
+impl NotingMissing<'_> {
+    fn noting<T>(&self, path: &str, found: Option<T>) -> Option<T> {
+        if found.is_none() {
+            self.missing.set(self.missing.get().rotate_left(5) ^ source_hash(path));
+        }
+        found
+    }
+}
+
 /// `studio`: what the features' type ids name the studio by (its tab id, or an `ext:` key).
 fn compile_uncached(tab: TabId, studio: &str, source: &str, hash: u64, resolver: &dyn Resolver) -> CompiledStudio {
     let path = module_path(tab);
-    let names = noshape_model_data::features::importing::tabs_named(source).map(str::to_string).collect();
+    let names = noshape_model_data::features::importing::tabs_named(source);
     let mut out = CompiledStudio { tab, hash, features: Vec::new(), tables: Vec::new(), diagnostics: Vec::new(), module: None, names };
     let diagnostic = |e: &noshape_featurescript::CompileError| Diagnostic {
         severity: match e.level {
@@ -92,7 +120,11 @@ fn compile_uncached(tab: TabId, studio: &str, source: &str, hash: u64, resolver:
         message: e.message.clone(),
         parse: e.parse,
     };
-    let module = match noshape_featurescript::compile_module(&path, source, resolver) {
+    let resolver = NotingMissing { resolver, missing: Default::default() };
+    let compiled = noshape_featurescript::compile_module(&path, source, &resolver);
+    let hash = hash ^ resolver.missing.into_inner();
+    out.hash = hash;
+    let module = match compiled {
         Ok(m) => m,
         Err(errs) => {
             out.diagnostics.extend(errs.iter().map(diagnostic));
@@ -962,4 +994,27 @@ pub fn lookup(type_id: &str) -> Option<&'static FeatureType> {
     let (studio, _) = super::parse_type_id(type_id).filter(|(s, _)| s.starts_with("ext:"))?;
     super::provider::external_studio(studio)?;
     ACTIVE.read().get(type_id).copied()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct There;
+
+    impl Resolver for There {
+        fn resolve(&self, path: &str) -> Option<(Arc<str>, Arc<str>)> {
+            (path == "d/v/0123456789abcdef").then(|| (path.into(), "FeatureScript 3095;\nexport const size = 2;\n".into()))
+        }
+    }
+
+    #[test]
+    fn a_studio_whose_import_is_missing_has_another_hash() {
+        let source = "FeatureScript 3095;\nimport(path : \"d/v/0123456789abcdef\", version : \"v\");\nexport const twice = 4;\n";
+        let compiled = |resolver: &dyn Resolver| compile_external(TabId(1), "ext:v|1|a.noshape", source, resolver);
+        let (there, missing) = (compiled(&There), compiled(&noshape_featurescript::compile::NoImports));
+        assert!(!there.has_errors() && missing.has_errors());
+        assert_ne!(there.hash, missing.hash);
+        assert_eq!(there.hash, compiled(&There).hash);
+    }
 }
