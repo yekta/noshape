@@ -1379,6 +1379,39 @@ fn in_the_new_look_import_and_workspace_protection_have_switches(cx: &mut TestAp
     noshape_ui_test_support::assert_switch_ends_its_row(&mut VisualTestContext::from_window(d, cx), "ws-protect", redraw);
 }
 
+/// The "?" of an import setting stands as far from its name after two lines as after one.
+#[gpui::test]
+fn in_the_new_look_an_import_settings_help_keeps_its_distance(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_an_import_settings_help_keeps_its_distance", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (_, ws, [_, _, _, c]) = workspace(cx, "import-help");
+    let doc = cx.update(|cx| ws.read(cx).doc.clone());
+    let file = noshape_ui_test_support::test_dir("noshape-workspace-import-help").join("block.sldprt");
+    let d = dialog_window(cx);
+    cx.update_window(d, |_, window, cx| crate::import_dialog::open(doc, vec![file], Some(c), true, window, cx)).unwrap();
+    draw(cx, d);
+    let texts: Vec<_> = cx
+        .update_window(d, |_, window, _| window.painted_in_order())
+        .unwrap()
+        .into_iter()
+        .filter_map(|item| match item {
+            gpui::PaintedItem::Text { bounds, .. } => Some(bounds),
+            _ => None,
+        })
+        .collect();
+    let mut vcx = VisualTestContext::from_window(d, cx);
+    let mut marks = Vec::new();
+    for id in ["imp-app-tip", "imp-dens-tip", "imp-yup-tip", "imp-comp-tip", "imp-join-tip"] {
+        let mark = vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}"));
+        let sign = mark.center().x - px(noshape_ui::t().size.icon_small / 2.);
+        let name = texts.iter().filter(|b| b.top() < mark.center().y && b.bottom() > mark.center().y && b.right() <= mark.center().x).map(|b| b.right()).max().unwrap_or_else(|| panic!("no name before {id}"));
+        marks.push((id, mark.size.height, sign - name));
+    }
+    assert!(marks.iter().any(|m| m.1 != marks[0].1), "a name of two lines among them: {marks:?}");
+    assert!(marks.iter().all(|m| (m.2 - marks[0].2).abs() <= px(1.)), "{marks:?}");
+}
+
 /// The line under what is newer is as wide as the tabs above it, and the first document stands clear of it.
 #[gpui::test]
 fn in_the_new_look_the_reference_managers_documents_stand_clear_of_its_line(cx: &mut TestAppContext) {

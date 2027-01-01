@@ -261,6 +261,12 @@ pub fn check_mark_square<E: Styled>(mark: E, lines: usize) -> E {
     if floating() && lines > 1 { mark.size(px(step.height)).rounded(px(step.radius)) } else { mark }
 }
 
+/// The gap before that mark, `own` on a line of its own: the smaller square's sign stands as far from the words.
+pub fn check_mark_gap(own: Pixels, lines: usize) -> Pixels {
+    let size = &t().size;
+    if floating() && lines > 1 { own + px((size.md.height - size.xs.height) / 2.) } else { own }
+}
+
 /// [`check_frame`] of a box that can't be changed.
 pub fn check_locked<E: Styled>(cell: E, on: bool) -> E {
     if floating() { check_frame(cell, on).opacity(t().opacity.disabled) } else { cell }
