@@ -106,7 +106,7 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
     PERPENDICULAR). The later line that starts at (2.5,11): played without a recording to follow, no edge wakes in either look.
 
 ## skasm 01-01: a tab moved to another document loses what it uses
-- [ ] (skasm 01-01: coded, 093f40c584 in the land queue) P1 **DOC-MOVE-TABS-BREAK-REFERENCES (skasm)** (side: ours; the user's ESP32 thread, 01-01) Move a Part Studio together with the Feature
+- [x] (skasm 01-01, 9a2883c56c) P1 **DOC-MOVE-TABS-BREAK-REFERENCES (skasm)** (side: ours; the user's ESP32 thread, 01-01) Move a Part Studio together with the Feature
   Studio it uses to another document: its custom features fail with "The Feature Studio defining … no longer exists". Cause: each moved tab got a new id and nothing that named the old one followed. The same held for Variable
   Studios, derived parts, assemblies, drawings and Feature Studios that import each other, in the app's "Move to document…" as in the op (they share the code). "Move all referenced tabs" also took only what the picked tabs
   use themselves, not what those use, and not for tabs in a picked folder.

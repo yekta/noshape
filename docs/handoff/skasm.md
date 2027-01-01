@@ -2,7 +2,7 @@
 
 ## State 01-01 11:05
 
-**In the land queue:** P1 DOC-MOVE-TABS-BREAK-REFERENCES (part 1), 093f40c584 from worktree skasm-tabmove.
+**On main:** P1 DOC-MOVE-TABS-BREAK-REFERENCES (part 1), 9a2883c56c. Part 2 (agent/skasm-tabref) is in its check; the user's file is tried again once both are on main.
 
 **In checks:**
 1. P1 DOC-MOVE-TAB-ALONE-LOSES-REFERENCES (part 2): worktree skasm-tabref, three commits on part 1 (an external part's own sources; tabs moved alone and pasted; a studio's imports beside it). Check: unit skasm-tabr3, tabr3.txt (ymini). Due on main by 02:00 UTC 01-02, both parts go into the 04:57 release. Before it's reported done: the user's case on a main with both parts, `python3 -I /root/tmp/skasm/usercase/run.py <cli> both|studio|features` (private, this machine only), everything Ok on both sides after reopening. Then P2 DOC-MOVED-EARLIER-RELINK (not started, plan in the ticket).
