@@ -1154,6 +1154,36 @@ fn a_dropdowns_list_stands_4_px_from_its_field(cx: &mut TestAppContext) {
     }
 }
 
+/// Material: the open list of libraries lies over the panel; a second click on the field closes it.
+#[gpui::test]
+fn the_list_of_material_libraries_lies_over_the_panel(cx: &mut TestAppContext) {
+    if !in_theme("the_list_of_material_libraries_lies_over_the_panel") || !noshape_ui::floating() {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-material-libraries");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            let body = v.display.bodies.first().expect("the block").id.clone();
+            v.open_material_panel(vec![body], w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    let at = |cx: &mut TestAppContext, id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("no {id}"));
+    let press = |cx: &mut TestAppContext| {
+        let to = at(cx, "matlib-select").center();
+        VisualTestContext::from_window(window, cx).simulate_click(to, gpui_kit::Modifiers::default());
+        draw(cx, window);
+    };
+    let under = at(cx, "mat-picker");
+    press(cx);
+    let list = cx.update(|cx| crate::os_menu::open_bounds(cx)).expect("the list is open");
+    assert!(list.intersects(&under), "{list:?} over {under:?}");
+    assert_eq!(at(cx, "mat-picker"), under, "what follows stays");
+    press(cx);
+    assert!(!cx.update(|cx| crate::os_menu::is_open(cx)), "a second click closes it");
+}
+
 /// Section view's planes: the grip is a dialog's bar, and the list stands under its field with a menu's rows.
 #[gpui::test]
 fn section_views_plane_list_is_a_menu(cx: &mut TestAppContext) {
