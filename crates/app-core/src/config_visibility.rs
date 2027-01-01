@@ -320,8 +320,11 @@ impl VisibilityDialog {
         let SelectSpec { id, label, width, enabled, menu } = spec;
         let invalid = false;
         let open = self.menu == Some(menu);
+        let field_at = noshape_ui::Place::default();
         let button = h_flex()
+            .debug_selector(|| id.to_string())
             .id(id)
+            .child(noshape_ui::keep_place(&field_at))
             .w(px(width))
             .h(noshape_ui::item_height(34.))
             .m(noshape_ui::spaced(1.))
@@ -349,14 +352,14 @@ impl VisibilityDialog {
             });
         let mut wrap = div().relative().child(button);
         if open {
-            wrap = wrap.child(crate::ui::popup_under(36.).child(deferred(anchored().child(self.dropdown(width, items(), cx))).with_priority(POPOVER)));
+            wrap = wrap.child(crate::ui::popup_under(36.).child(deferred(anchored().child(self.dropdown(width, items(), &field_at, cx))).with_priority(POPOVER)));
         }
         wrap.into_any_element()
     }
 
     /// The Bootstrap dropdown-menu: white, 1 px #ccc, radius 4, a shadow,
     /// rows 14 px with #e9ecef hover, at most 175 px tall.
-    fn dropdown(&self, width: f32, items: Vec<Item>, cx: &mut Context<Self>) -> AnyElement {
+    fn dropdown(&self, width: f32, items: Vec<Item>, field_at: &noshape_ui::Place, cx: &mut Context<Self>) -> AnyElement {
         let rows: Vec<AnyElement> = items
             .into_iter()
             .enumerate()
@@ -397,7 +400,7 @@ impl VisibilityDialog {
             })
             .collect();
         v_flex()
-            .id("vis-dropdown")
+            .id("vis-dropdown").debug_selector(|| "vis-dropdown".into())
             .occlude()
             .min_w(px(width.max(85.)))
             .max_h(noshape_ui::text_line(175.))
@@ -410,10 +413,10 @@ impl VisibilityDialog {
             .shadow(noshape_ui::popup_shadow(4., 6., 0.18))
             .map(noshape_ui::page_menu)
             .children(rows)
-            .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
+            .on_mouse_down_out(noshape_ui::press_elsewhere(field_at, cx.listener(|this, _: &MouseDownEvent, _, cx| {
                 this.menu = None;
                 cx.notify();
-            }))
+            })))
             .into_any_element()
     }
 
@@ -897,10 +900,12 @@ impl VisibilityDialog {
                     let name = options.iter().find(|o| o.id == value).map(|o| o.name.clone()).unwrap_or_default();
                     let opts: Vec<(String, String, bool)> = options.iter().map(|o| (o.id.clone(), o.name.clone(), v.options.contains(&o.id))).filter(|(_, _, s)| *s || self.show_hidden).collect();
                     let open = self.menu == Some(Menu::Preview(k));
+                    let field_at = noshape_ui::Place::default();
                     let button = h_flex()
                         .id(SharedString::from(format!("vis-pv-{id}")))
                         .row_control()
                         .debug_selector(|| format!("vis-pv-{id}"))
+                        .child(noshape_ui::keep_place(&field_at))
                         .flex_1()
                         .min_w(noshape_ui::text_width(100.))
                         .h(noshape_ui::item_height(26.))
@@ -928,7 +933,7 @@ impl VisibilityDialog {
                                 }) }
                             })
                             .collect();
-                        wrap = wrap.child(crate::ui::popup_under(28.).child(deferred(anchored().child(self.dropdown(150., items, cx))).with_priority(POPOVER)));
+                        wrap = wrap.child(crate::ui::popup_under(28.).child(deferred(anchored().child(self.dropdown(150., items, &field_at, cx))).with_priority(POPOVER)));
                     }
                     row.child(div().ml(noshape_ui::text_inset()).w(noshape_ui::text_width(if noshape_ui::floating() { 100. } else { 70. })).truncate().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_secondary()).child(crate::ui::user_text(input.name.clone()))).child(wrap)
                 }
@@ -1023,9 +1028,11 @@ impl Render for VisibilityDialog {
             if any_expanded {
                 items.push(Item::Choice { label: "Collapse all inputs".into(), selected: false, disabled: false, act: Rc::new(move |this: &mut Self| this.collapsed.extend(ex.iter().cloned())) });
             }
+            let field_at = noshape_ui::Place::default();
             let mut wrap = div().relative().child(
                 div()
-                    .id("vis-more")
+                    .id("vis-more").debug_selector(|| "vis-more".into())
+                    .child(noshape_ui::keep_place(&field_at))
                     .size(noshape_ui::item_height(26.))
                     .flex()
                     .items_center()
@@ -1040,7 +1047,7 @@ impl Render for VisibilityDialog {
                     })),
             );
             if open {
-                wrap = wrap.child(crate::ui::popup_under(28.).child(deferred(anchored().child(self.dropdown(150., items, cx))).with_priority(POPOVER)));
+                wrap = wrap.child(crate::ui::popup_under(28.).child(deferred(anchored().child(self.dropdown(150., items, &field_at, cx))).with_priority(POPOVER)));
             }
             wrap
         });

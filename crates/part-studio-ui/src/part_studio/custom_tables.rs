@@ -174,8 +174,10 @@ impl PartStudioView {
         };
         let workspace_fs = shown.version.is_none();
         // The selector (live: 220 × 33, #aaa border, badge + name ▾) and ⋯.
+        let selector_at = noshape_ui::Place::default();
         let selector = h_flex()
-            .id("ct-selector")
+            .id("ct-selector").debug_selector(|| "ct-selector".into())
+            .child(noshape_ui::keep_place(&selector_at))
             .map(|d| crate::ui_script::mark(d, || "button:Table selector".into()))
             .w(noshape_ui::length::field_wide())
             .h(noshape_ui::item_height(33.))
@@ -237,11 +239,11 @@ impl PartStudioView {
             let size = &noshape_ui::t().size;
             let under = if noshape_ui::floating() { px((size.lg.height + size.md.height) / 2.) + noshape_ui::menu_gap(0.) } else { noshape_ui::spaced(37.) };
             toolbar = toolbar.child(
-                deferred(div().absolute().top(under).left(noshape_ui::nudge(1.)).child(list).on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                deferred(div().absolute().top(under).left(noshape_ui::nudge(1.)).child(list).on_mouse_down_out(noshape_ui::press_elsewhere(&selector_at, cx.listener(|this, _: &MouseDownEvent, _, cx| {
                     this.ui.ct.list_open = false;
                     crate::ui_script::note_list(None);
                     cx.notify();
-                })))
+                }))))
                 .with_priority(1),
             );
         }

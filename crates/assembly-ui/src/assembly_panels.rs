@@ -5565,7 +5565,7 @@ impl AssemblyView {
         };
         let w = if ix == 2 { noshape_ui::text_width(138.) } else { noshape_ui::text_width(183.) };
         let mut list = v_flex()
-            .id("ins-other-sort-menu")
+            .id("ins-other-sort-menu").debug_selector(|| "ins-other-sort-menu".into())
             .occlude()
             .w(w)
             .py(noshape_ui::spaced(4.))
@@ -5575,10 +5575,10 @@ impl AssemblyView {
             .rounded(px(noshape_ui::t().radius.control))
             .shadow(noshape_ui::popup_shadow(6., 12., 0.2))
             .map(noshape_ui::page_menu)
-            .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
+            .on_mouse_down_out(noshape_ui::press_elsewhere(&self.ui.insert_sort_anchor[ix], cx.listener(|this, _: &MouseDownEvent, _, cx| {
                 this.ui.insert_sort_menu = None;
                 cx.notify();
-            }));
+            })));
         for (k, (label, on)) in rows.into_iter().enumerate() {
             list = list.child(
                 h_flex()
