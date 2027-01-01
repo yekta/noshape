@@ -593,6 +593,8 @@ pub struct AsmUi {
     /// The section plane whose caps are under the pointer: every cap of it pre-highlighted, kept when the pointer
     /// leaves the graphics (the Part Studio's, live 2255).
     pub cap_hover: Option<usize>,
+    /// The shown mate under the pointer while a mate dialog picks: lit, the pick goes to the face under it.
+    pub mate_picked_through: Option<noshape_model::assembly::MateId>,
     /// A drag of the section arrow in progress.
     pub section_drag: Option<SectionDrag>,
     /// The section manipulator's value box (after a drag).

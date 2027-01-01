@@ -308,6 +308,69 @@ fn a_mate_glyph_wins_the_hover_within_its_reach_and_its_click_selects_the_mate(c
     });
 }
 
+/// Live hm0101-asm-mateunder: while a new mate waits for a pick, a shown mate's glyph under the pointer lights its mate (both
+/// parts outlined) and the pick goes to the face straight under it, also with an edge nearer than an edge's reach.
+#[gpui::test]
+fn a_shown_mates_glyph_lights_and_lets_a_new_mates_pick_through_to_the_face(cx: &mut TestAppContext) {
+    let Some(_gpu) = gpu_pointer() else { return };
+    let (window, view) = mated_blocks(cx, "glyph-under-pick");
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            // So small that the top face's edge is 10 px from its centre: within the glyph.
+            let vp = v.viewport.clone();
+            vp.update(cx, |vp, _| {
+                let px = |vp: &crate::viewport::Viewport| vp.project(DVec3::Y * 0.01).unwrap().distance(vp.project(DVec3::ZERO).unwrap());
+                let k = px(vp) / 10.0;
+                vp.camera.distance *= k;
+            });
+            v.start_mate(noshape_model::assembly::MateType::Fastened, w, cx);
+        })
+    })
+    .unwrap();
+    settle(cx, window, &view);
+    let (shown, centre, near_edge) = cx.update(|cx| {
+        let v = view.read(cx);
+        let (m, vp) = (&v.result.mates[0], v.viewport.read(cx));
+        let at = m.frame_b.unwrap().origin;
+        (m.id, vp.project(at).unwrap(), vp.project(at + DVec3::Y * 0.008).unwrap())
+    });
+    assert!((7.0..9.0).contains(&centre.distance(near_edge)), "2 px from the edge: {centre} {near_edge}");
+    let now = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let (scene, built) = (v.viewport.read(cx).scene(), v.built.as_ref().unwrap());
+            let lit = |i: InstanceId| built.picks.faces_of(i).iter().any(|f| scene.states[*f as usize] & noshape_render::state::OUTLINE != 0);
+            let parts: Vec<String> = v.assembly(cx).unwrap().instances.iter().filter(|i| lit(i.id)).map(|i| i.name.clone()).collect();
+            (v.ui.mate_picked_through, v.hover.as_ref().map(|t| (t.path.clone(), t.kind)), v.infer_choice.is_some(), parts)
+        })
+    };
+    let part_2 = cx.update(|cx| view.read(cx).assembly(cx).unwrap().instances.iter().find(|i| i.name == "Part 2 <1>").unwrap().id);
+    let both = vec!["Part 1 <1>".to_string(), "Part 2 <1>".to_string()];
+    for at in [centre, near_edge] {
+        move_to(cx, window, &view, at);
+        wait_until(cx, window, &view, |v, _| v.ui.mate_picked_through.is_some());
+        let face = Some((vec![part_2], crate::scene_builder::PickKind::Face));
+        assert_eq!(now(cx), (Some(shown), face, true, both.clone()), "the mate lit, the face under it offered");
+    }
+    let w = at_window(cx, &view, near_edge);
+    gpui_kit::VisualTestContext::from_window(window, cx).simulate_click(w, Modifiers::default());
+    wait_until(cx, window, &view, |v, cx| v.new_mate(cx).is_some_and(|d| d.slots()[0].is_some()));
+    cx.update(|cx| {
+        let v = view.read(cx);
+        let c = v.new_mate(cx).unwrap().slots()[0].clone().expect("the click picks");
+        assert_eq!(c.instance, part_2, "the part under the glyph");
+        let on = match &c.reference {
+            noshape_model::reference::Reference::Implicit { on, .. } => (**on).clone(),
+            r => r.clone(),
+        };
+        assert!(matches!(on, noshape_model::reference::Reference::Face(_)), "its face, not the edge 2 px away: {on:?}");
+        assert_eq!(v.selected_mate, None, "never the mate");
+    });
+    move_to(cx, window, &view, centre + DVec2::new(0.0, 200.0));
+    wait_until(cx, window, &view, |v, _| v.ui.mate_picked_through.is_none());
+    assert_eq!(now(cx).0, None, "off it: dark");
+}
+
 /// live2 asm-feel (5): a box takes whole instances, never faces: left to right (a window) over half a part takes
 /// nothing and around it the instance; right to left (crossing) over half a part takes the whole instance.
 #[gpui::test]

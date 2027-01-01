@@ -1776,6 +1776,9 @@ impl AssemblyView {
                 h.triads.push(Triad { frame: f, size: size * 1.2, strong: true });
             }
         }
+        if let Some(mid) = self.ui.mate_picked_through.filter(|_| self.pick_mode(cx).is_some()) {
+            h.hover_tops.extend(self.mate_instances(mid, cx));
+        }
         // Shown mates draw their glyphs alone at rest, no connector triads (live2 mate-glyphs 11-17: the triad only
         // once the mate is selected).
         // Instance row hovered in the list: outlined in the graphics area, not tinted (live asm/feel-1117).
@@ -1923,7 +1926,8 @@ impl AssemblyView {
                 let Some(f) = ms.frame_b.or(ms.frame_a) else { continue };
                 if visible {
                     let i = overlay_mates.len();
-                    let hl = match (hovered_overlay == Some(OverlayPick::Mate(i)), shown_mate == Some(ms.id)) {
+                    let under_pick = picking && self.ui.mate_picked_through == Some(ms.id);
+                    let hl = match (hovered_overlay == Some(OverlayPick::Mate(i)) || under_pick, shown_mate == Some(ms.id)) {
                         (false, false) => assembly_scene::MateGlyphLit::No,
                         (true, false) => assembly_scene::MateGlyphLit::Hovered,
                         (false, true) => assembly_scene::MateGlyphLit::Selected,
@@ -2190,7 +2194,7 @@ impl AssemblyView {
             crate::scene_builder::ConnectorGlyphs::picked(items) as std::sync::Arc<dyn noshape_render::camera_geometry::CameraGeometry>
         });
         let mate_glyphs: Option<std::sync::Arc<dyn noshape_render::camera_geometry::CameraGeometry>> = (!h.mate_glyphs.is_empty()).then(|| {
-            let takes_pointer = |i: usize| !picking || (mate_full && self.mate.as_ref().is_some_and(|s| s.dialog.read(cx).id == self.ui.overlay_mates[i]));
+            let takes_pointer = |i: usize| !picking || self.mate.as_ref().is_some_and(|s| (s.dialog.read(cx).id == self.ui.overlay_mates[i]) == mate_full);
             let glyph_pick = |i| if takes_pointer(i) { assembly_scene::overlay_id(built, OverlayPick::Mate(i)) } else { assembly_scene::NOT_PICKED };
             let items = h.mate_glyphs.iter().enumerate().map(|(i, (f, hl, st, ty))| (*f, glyph_pick(i), *hl, *st, *ty)).collect();
             std::sync::Arc::new(assembly_scene::MateGlyphs { items }) as std::sync::Arc<dyn noshape_render::camera_geometry::CameraGeometry>
@@ -3810,6 +3814,20 @@ impl AssemblyView {
         self.update_inference(cx);
     }
 
+    /// The shown mate whose glyph `pick` is while a mate dialog picks (the dialog's own takes its pick itself).
+    fn mate_picked_through(&self, pick: Option<u32>, cx: &App) -> Option<MateId> {
+        let Some(OverlayPick::Mate(i)) = self.overlay(pick) else { return None };
+        let mate = *self.ui.overlay_mates.get(i)?;
+        let own = self.mate.as_ref()?.dialog.read(cx).id == mate;
+        (!own && self.pick_mode(cx).is_some()).then_some(mate)
+    }
+
+    /// The face straight under `at`, no edge near it: what a mate's glyph lets a pick through to (live
+    /// hm0101-asm-mateunder: its symbol 2 px from an edge, the face taken).
+    fn face_through_glyph(&self, at: DVec2, cx: &App) -> Option<AsmPickTarget> {
+        self.raycast(at, &[], cx).map(|t| self.coplanar_tie(t, at, cx))
+    }
+
     fn update_inference(&mut self, cx: &mut Context<Self>) -> bool {
         let awaiting = self.pick_mode(cx) == Some(PickMode::Inference);
         let old = self.infer_choice;
@@ -3897,7 +3915,8 @@ impl AssemblyView {
 
     /// Connector chosen by a click in pick mode.
     fn chosen_connector(&mut self, pick: Option<u32>, cx: &mut Context<Self>) -> Option<MateConnectorRef> {
-        match self.overlay(pick) {
+        let through = self.mate_picked_through(pick, cx).is_some();
+        match self.overlay(pick).filter(|_| !through) {
             Some(OverlayPick::Origin) => return Some(MateConnectorRef::origin()),
             Some(OverlayPick::Connector(i)) => return self.overlay_connector_ref(i),
             Some(OverlayPick::Manip(_)) | Some(OverlayPick::Mate(_)) | Some(OverlayPick::Section(_)) => return None,
@@ -3908,7 +3927,7 @@ impl AssemblyView {
             self.update_inference(cx);
             return self.infer.as_ref().zip(self.infer_choice).and_then(|(((path, _), _, c), i)| c.get(i).map(|x| x.connector(path)));
         }
-        let target = self.pick(pick)?;
+        let target = if through { self.face_through_glyph(self.pointer, cx) } else { self.pick(pick) }?;
         if self.pick_mode(cx) == Some(PickMode::Entity) {
             return Some(MateConnectorRef::on(target.path[0], target.path[1..].to_vec(), target.reference.clone()));
         }
@@ -4176,7 +4195,9 @@ impl AssemblyView {
                 if id.is_none() && self.manip_click.take().is_some() {
                     self.refresh_scene(false, cx);
                 }
-                let overlay = self.overlay(*id);
+                let through = self.mate_picked_through(*id, cx);
+                let through_changed = std::mem::replace(&mut self.ui.mate_picked_through, through) != through;
+                let overlay = self.overlay(*id).filter(|_| through.is_none());
                 let manip = match overlay {
                     Some(OverlayPick::Manip(h)) => Some(h),
                     _ => None,
@@ -4186,7 +4207,7 @@ impl AssemblyView {
                 self.manip_hover = manip;
                 self.hover_overlay = ov;
                 let at = self.viewport.read(cx).pointer_position();
-                let t = if overlay.is_some() { None } else { self.pick(*id).map(|t| self.coplanar_tie(self.part_at_pixel(t, at, cx), at, cx)) };
+                let t = if through.is_some() { self.face_through_glyph(at, cx) } else if overlay.is_some() { None } else { self.pick(*id).map(|t| self.coplanar_tie(self.part_at_pixel(t, at, cx), at, cx)) };
                 // A section cap under the pointer lights every cap of its plane; leaving the graphics keeps it.
                 let cap = id.and_then(noshape_render::section_cap_of_pick).filter(|_| self.ui.section.as_ref().is_some_and(|s| !s.planes.is_empty()));
                 let left = id.is_none() && !self.viewport.read(cx).pointer_inside();
@@ -4194,7 +4215,7 @@ impl AssemblyView {
                 if cap_changed {
                     self.ui.cap_hover = cap;
                 }
-                let changed = cap_changed || changed_overlay || t.as_ref().map(|t| (&t.path, &t.reference)) != self.hover.as_ref().map(|h| (&h.path, &h.reference));
+                let changed = cap_changed || changed_overlay || through_changed || t.as_ref().map(|t| (&t.path, &t.reference)) != self.hover.as_ref().map(|h| (&h.path, &h.reference));
                 self.hover = t;
                 if self.hover.is_some() {
                     noshape_render::perf::arm_frame_milestone_once("open: first hover lit");
@@ -4242,6 +4263,15 @@ impl AssemblyView {
                 // (Within one glyph it can come over a part or leave it.)
                 if self.drag.is_none() && matches!(self.hover_overlay, Some(OverlayPick::Mate(_) | OverlayPick::Connector(_))) {
                     self.update_capture(cx);
+                }
+                // (And over another face.)
+                if self.drag.is_none() && self.ui.mate_picked_through.is_some() && self.pick_mode(cx).is_some() {
+                    let t = self.face_through_glyph(*position, cx);
+                    if t.as_ref().map(|t| (&t.path, &t.reference)) != self.hover.as_ref().map(|h| (&h.path, &h.reference)) {
+                        self.hover = t;
+                        self.update_capture(cx);
+                        self.refresh_scene(false, cx);
+                    }
                 }
                 // A context menu's face only lasts while its menu is open.
                 self.ui.menu_face = None;
@@ -4707,7 +4737,10 @@ impl AssemblyView {
                 }
             }
             ViewportEvent::ContextMenu { pick, position } => {
+                // (While a mate dialog picks, its glyph lets this through too.)
+                let through = self.mate_picked_through(*pick, cx).is_some();
                 if let Some(OverlayPick::Mate(i)) = self.overlay(*pick)
+                    && !through
                     && let Some(id) = self.ui.overlay_mates.get(i).copied()
                 {
                     // Mate indicator context menu (Edit, Animate...).
@@ -4721,11 +4754,13 @@ impl AssemblyView {
                 // selected or not, gets the instance menu; empty space the
                 // general menu. The selected instance's triad or face: its menu
                 // with Move to origin first (live ~14029, ~4632; ASM-TRIAD-MENU).
-                self.ui.menu_face = self.pick(*pick).filter(|t| t.kind == PickKind::Face);
+                let under = if through { self.face_through_glyph(*position, cx) } else { self.pick(*pick) };
+                self.ui.menu_face = under.clone().filter(|t| t.kind == PickKind::Face);
                 // The menu's face items (View normal to, Select other…) read what is under the pointer: the click's own
                 // pick, as a quick right-click can come before the hover caught up (asm-section-view-edit).
-                if let Some(t) = self.pick(*pick) {
-                    self.hover = Some(t);
+                let picked = under.as_ref().map(|t| t.path[0]);
+                if under.is_some() {
+                    self.hover = under;
                 }
                 let handle = match self.overlay(*pick) {
                     Some(OverlayPick::Manip(h)) => Some(h),
@@ -4735,7 +4770,7 @@ impl AssemblyView {
                 if handle.is_some() {
                     self.hover = self.raycast(self.pointer, &[], cx).filter(|t| t.kind == PickKind::Face);
                 }
-                let top = if handle.is_some() { self.selected.first().copied() } else { self.pick(*pick).map(|t| t.path[0]) };
+                let top = if handle.is_some() { self.selected.first().copied() } else { picked };
                 // The triad shows for a list selection too (at its bounds
                 // centre, ASM-TRIAD-MENU reopened), not only a placed one.
                 // Live (audit 1943 (5)): a handle's own items come first
