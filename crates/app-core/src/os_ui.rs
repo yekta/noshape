@@ -402,7 +402,7 @@ pub fn modal_words(width: f32, height: f32, words: impl IntoIterator<Item = AnyE
 /// The ✕ that closes a modal.
 pub fn modal_cross(id: &'static str) -> Div {
     div().flex_none().child(DialogClose::new().child(
-        noshape_ui::modal_close(div().id(id).map(|d| crate::ui_script::mark(d, || "button:close".into()))).child(Icon::empty().data(plain(GLYPH_MODAL_CLOSE, 16.)).size(noshape_ui::length::glyph_lg())),
+        noshape_ui::modal_close(div().id(id).debug_selector(move || id.into()).map(|d| crate::ui_script::mark(d, || "button:close".into()))).child(Icon::empty().data(plain(GLYPH_MODAL_CLOSE, 16.)).size(noshape_ui::length::glyph_lg())),
     ))
 }
 
@@ -425,10 +425,9 @@ pub fn field_label(text: impl Into<SharedString>) -> Div {
     noshape_ui::modal_name().pt(noshape_ui::spaced(4.)).child(text.into())
 }
 
-/// The "?" at the end of a [`field_label`]'s row: level with the label's text, `own` at the row's foot in Classic.
-pub fn label_help(topic: &'static str, own: Div) -> Div {
-    let mark = crate::ui::help_mark_or(topic, own);
-    if noshape_ui::floating() { div().self_stretch().flex().items_center().pt(noshape_ui::spaced(4.)).child(mark) } else { div().flex_none().child(mark) }
+/// Classic's "?" at the end of a [`field_label`]'s row; the new look's stands in the title's ([`modal_help`]).
+pub fn label_help(topic: &'static str, own: Div) -> Option<Div> {
+    (!noshape_ui::floating()).then(|| div().flex_none().child(crate::ui::help_link(topic, own)))
 }
 
 /// An info box ("No additional folders"): `#def1fb`, outline `#b2ddf6`,
