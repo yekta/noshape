@@ -5872,6 +5872,31 @@ fn in_the_new_look_table_properties_shows_its_whole_title(cx: &mut TestAppContex
     assert_eq!(words, ["Table properties"], "the title in {title:?} of {card:?}");
 }
 
+/// The list at the top of Inspection table and of MBD status stands clear of its name, and of the line under it.
+#[gpui::test]
+fn in_the_new_look_a_panels_list_stands_clear_of_its_name(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_panels_list_stands_clear_of_its_name", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "panel-list-room");
+    for panel in [crate::drawing_panels::RightPanel::InspectionTable, crate::drawing_panels::RightPanel::MbdStatus] {
+        cx.update(|cx| {
+            editor.update(cx, |e, cx| {
+                e.right_panel = Some(panel);
+                cx.notify();
+            })
+        });
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let [name, list] = ["panel-list-name", "panel-list"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id} in {panel:?}")));
+        assert_eq!(list.left() - name.right(), noshape_ui::name_gap(), "{panel:?}");
+        if panel == crate::drawing_panels::RightPanel::InspectionTable {
+            let under = vcx.debug_bounds("it-scroll").expect("the table");
+            assert_eq!(under.top() - list.bottom(), gpui_kit::px(noshape_ui::t().form.gap));
+        }
+    }
+}
+
 /// The small dialog that renames a row keeps a dialog's room around its field.
 #[gpui::test]
 fn in_the_new_look_a_rows_rename_field_has_room_around_it(cx: &mut TestAppContext) {
