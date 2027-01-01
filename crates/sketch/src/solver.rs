@@ -2093,6 +2093,11 @@ impl Sketch {
             })
             .filter(|l| self.kind(*l) == Some(EntityKind::Line))
             .collect();
+        if let Some(still) = self.sized_line_of_rounding(&tangent_lines, start, end) {
+            opts.light = self.entities().map(|e| e.id).filter(|e| !still.contains(e)).collect();
+            opts.still = still;
+            return opts;
+        }
         let at = |p: EntityId| tangent_lines.iter().copied().find(|l| self.endpoints(*l).is_some_and(|(s, e)| s == p || e == p));
         let (Some(on_start), Some(on_end)) = (at(start), at(end)) else { return opts };
         // The arc's end on the leftmost line stays, unless that line runs level and its trimmed length is dimensioned
@@ -2123,6 +2128,27 @@ impl Sketch {
         opts.still = if open.is_empty() { vec![kept] } else { open };
         opts.light = self.entities().map(|e| e.id).filter(|e| !opts.still.contains(e)).collect();
         opts
+    }
+
+    /// The end points of a rounding's line (and the rounding's end there) that stay when its radius changes: the line whose
+    /// end at the rounding is sized to the other line's fixed far end; the other line turns about that (live2
+    /// hm1231-sk-roundsmall2).
+    fn sized_line_of_rounding(&self, lines: &[EntityId], start: EntityId, end: EntityId) -> Option<Vec<EntityId>> {
+        let joined = |p: EntityId, q: EntityId| p == q || self.constraints().any(|k| matches!(k.kind, ConstraintKind::Coincident { a, b } if (a, b) == (p, q) || (a, b) == (q, p)));
+        let fixed = |p: EntityId| self.constraints().any(|k| matches!(k.kind, ConstraintKind::Fix { entity } if entity == p));
+        let sized = |p: EntityId, q: EntityId| {
+            self.constraints().any(|k| {
+                k.driving
+                    && matches!(k.kind, ConstraintKind::HorizontalDistance { a, b, .. } | ConstraintKind::VerticalDistance { a, b, .. } if (a, b) == (p, q) || (a, b) == (q, p))
+            })
+        };
+        // (Its end at the rounding, its far end.)
+        let ends = |l: EntityId, at: EntityId| self.endpoints(l).and_then(|(s, e)| if joined(s, at) { Some((s, e)) } else { joined(e, at).then_some((e, s)) });
+        [(start, end), (end, start)].into_iter().find_map(|(here, there)| {
+            let (near, far) = lines.iter().find_map(|l| ends(*l, here))?;
+            let (_, pivot) = lines.iter().find_map(|l| ends(*l, there))?;
+            (fixed(pivot) && sized(near, pivot)).then(|| vec![near, far, here])
+        })
     }
 
     /// A free line's length set anew (its typed box, or its dimension edited when the sketch isn't scaled): its start,
