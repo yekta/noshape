@@ -369,6 +369,7 @@ impl DrawingEditor {
             crate::ui_script::mark(
                 h_flex()
                     .id(id)
+                    .debug_selector(|| id.into())
                     .map(|d| if noshape_ui::floating() { d.w_full() } else { d.w(noshape_ui::text_width(164.)) })
                     .h(noshape_ui::md(24.))
                     .pl(noshape_ui::typed_side(5.))
@@ -452,11 +453,14 @@ impl DrawingEditor {
             let mut opts = h_flex().joined().px(noshape_ui::inset(1.)).gap(noshape_ui::card_gap(3.)).h(noshape_ui::md(28.));
             if let Some(h) = height.as_ref() {
                 let field = h_flex().map(|d| if noshape_ui::floating() { d.w_full().pr(noshape_ui::spaced(4.)) } else { d.w(noshape_ui::text_width(72.)).pl(noshape_ui::spaced(1.)).pr(noshape_ui::spaced(4.)) }).child(div().flex_1().child(Input::new(h).appearance(false).text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_primary()).xsmall().px(noshape_ui::typed_side(4.)))).child(crate::ui::menu_arrow("ui-select-caret", 8., noshape_ui::role::text_label()));
-                opts = opts.child(cell(if noshape_ui::floating() { 88. } else { 74. }, crate::ui_script::wrap(field.into_any_element(), || "dropdown:Text height".into())));
+                opts = opts.child(cell(if noshape_ui::floating() { 88. } else { 74. }, crate::ui_script::mark(field, || "dropdown:Text height".into()).into_any_element()));
             }
             // The new look's two selects share what the height leaves: the last ends where the panel's other fields do.
-            let select = |child: AnyElement| cell(166., child).when(noshape_ui::floating(), |d| d.flex_1().min_w_0());
-            body = body.child(opts.child(select(shapes.into_any_element())).child(select(widths.into_any_element())));
+            let select = |name: &'static str, list: Stateful<Div>| {
+                let list = list.when(noshape_ui::floating(), |d| d.w_full());
+                cell(166., list.into_any_element()).debug_selector(|| name.into()).when(noshape_ui::floating(), |d| d.flex_1().min_w_0())
+            };
+            body = body.child(opts.child(select("insp-shape-box", shapes)).child(select("insp-chars-box", widths)));
             // (The selects' options: left out of the text for later recorders, live drw-inspection-diameter s6.)
             let start = text.len();
             text.extend(shape_items.iter().map(|i| i.0.clone()));
