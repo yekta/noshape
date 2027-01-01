@@ -1003,6 +1003,11 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
   other three corners may change its body if the new volume is nearer the exact one than 0.4.124's; a corner where it isn't keeps 0.4.124's result.
   (c) The twelve picks of FILLET-SOCKET-WALL-MAY-REFUSE may take up to 2.5 s longer than 0.4.124 to refuse in 0.4.127; the release after brings that
   down to the usual 0.3 s (a quicker refusal is enough, no cure needed). core-second doesn't wait for either cure; FILLET-TOP-BETWEEN-DRAFTED-WALLS stays a P1.
+- **FILLET-WRONG-BODY-MAY-REFUSE (lead, 2027-01-01).** From the release that brings core-second (0.4.127), these 3 mm picks may go from Ok to Error, because the body they gave before is
+  wrong or unchanged: cli-delete-crash edges (16.25, 25.9825, ±1.9393) and (23.7853, 25.9603, ±1.9393), propagation off (a bar left hanging in the air; live refuses them from 0.9 mm up), and the
+  same four at 1 mm once a run shows the same fault; c2-config-parts-linear-rail faces (-50 | -30 | -10, 0, 3), propagation off and on (the through hole closed by a 0.04 mm skin);
+  c2-rib-wrap face (-11.8831, -11.6993, 35.0128), propagation off and on (a 2 mm post left in the air); c2-config-parts-sprockets edge (-2.3275, 19.5243, 0), propagation off (Ok, nothing changed).
+  Not covered: a pick that v0.4.123 built right. If live builds the linear rail's or the rib's pick, building it is a P1 for core, not a hold.
 - **FILLET-RUNS-ON-UNPICKED-EDGE (lead, 2026-12-31; settled the same day).** With propagation off, a round also takes the unpicked edge straight across a dip as long as the dip
   is shallower than the radius, as live does (three made-up blocks, radius swept). core-second does the same and is right; 0.4.124, which stops at the picked piece, was wrong.
 - **FILLET-SECOND-BUILD-COSTS, 0.4.126 (lead, 2026-12-31).** 0.4.126 may ship with the crash cures (f8c3922617 and patch 0059) and without core-second. In that case the
