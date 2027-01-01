@@ -5943,7 +5943,7 @@ fn in_the_new_look_a_colours_numbers_have_room(cx: &mut TestAppContext) {
     fields(cx, "dr-color");
     let texts: Vec<String> = cx.update_window(window, |_, w, _| w.painted_inks()).unwrap().into_iter().map(|(text, ..)| text).collect();
     assert!(texts.iter().any(|t| t == "000000") && !texts.iter().any(|t| t == "#000000"), "the sign stands before the code, not in it too");
-    cx.update(|cx| editor.update(cx, |e, cx| e.color_dlg = None));
+    cx.update(|cx| editor.update(cx, |e, _| e.color_dlg = None));
     cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Note, cx)));
     draw(cx, window);
     cx.update_window(window, |_, w, cx| {
