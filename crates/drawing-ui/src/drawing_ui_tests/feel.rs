@@ -1856,10 +1856,15 @@ fn a_list_open_in_another_window_doesnt_keep_a_fields_list_from_opening(cx: &mut
         draw(cx, window);
         window
     });
-    for window in windows {
-        for open in [true, false, true] {
-            press(cx, window, "hd-pattern-field");
-            assert_eq!(cx.update_window(window, |_, w, cx| crate::os_menu::open_in(w, cx)).unwrap(), open);
+    for field in ["hd-pattern-field", "hd-scale"] {
+        for window in windows {
+            for open in [true, false, true] {
+                press(cx, window, field);
+                assert_eq!(cx.update_window(window, |_, w, cx| crate::os_menu::open_in(w, cx)).unwrap(), open, "{field}");
+            }
+        }
+        for window in windows {
+            press(cx, window, field);
         }
     }
 }
