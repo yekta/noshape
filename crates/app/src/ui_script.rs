@@ -1170,7 +1170,8 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                     (Some(from), Some(d)) => {
                         let to = rel_target(from, held.as_ref().map(|h| h.2), d, live_at());
                         let pressed_button = held.as_ref().map(|h| h.0);
-                        let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent { position: to, pressed_button, modifiers: mods }), cx));
+                        let position = if ps.is_some() { chrome_px(to) } else { to };
+                        let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseMove(MouseMoveEvent { position, pressed_button, modifiers: mods }), cx));
                         pointer = Some(to);
                         if let Some(h) = held.as_mut() {
                             h.1 = to;
@@ -1574,6 +1575,7 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                 // The modifiers a held "key" step left down (Ctrl+Space's switcher) let go.
                 "release" => {
                     if let Some((button, at, _, modifiers)) = held.take() {
+                        let at = if ps.is_some() { chrome_px(at) } else { at };
                         let _ = cx.update(|window, cx| window.dispatch_event(PlatformInput::MouseUp(MouseUpEvent { button, position: at, modifiers, click_count: 1 }), cx));
                     }
                     let ev = PlatformInput::ModifiersChanged(ModifiersChangedEvent { modifiers: Modifiers::default(), capslock: Default::default() });
@@ -2350,8 +2352,13 @@ struct DragPlan {
 /// fractional moves (live pref434-onshape-constrained-alt: 100 px right turns 94 px, its first 6 px levelling the view;
 /// 100 px up turns 93).
 fn drag_move(a: Point<Pixels>, b: Point<Pixels>, k: usize, moves: usize) -> Point<Pixels> {
-    let p = a + (b - a) * (k as f32 / moves as f32);
-    point(px(f32::from(p.x).floor()), px(f32::from(p.y).floor()))
+    chrome_px(a + (b - a) * (k as f32 / moves as f32))
+}
+
+/// The whole pixel Chrome gives a page for the runner's fractional one (live2 hm1228-sk-dropcircle s44 to s92: a point held
+/// at (1217.47, 420.85) lands on a rim where (1217, 420) puts it, 0.25 mm further round).
+fn chrome_px(p: Point<Pixels>) -> Point<Pixels> {
+    point(p.x.floor(), p.y.floor())
 }
 
 /// A `"burst": true` drag's events with their times in ms after the press, as live2's runner sends them (hm1225-boxhold2):
@@ -2547,6 +2554,7 @@ mod tests {
         assert_eq!(super::drag_move(a, right, 1, 15), point(px(966.), px(560.)));
         assert_eq!(super::drag_move(a, up, 1, 15), point(px(960.), px(553.)));
         assert_eq!((super::drag_move(a, right, 15, 15), super::drag_move(a, up, 15, 15)), (right, up));
+        assert_eq!(super::chrome_px(point(px(1217.47), px(420.85))), point(px(1217.), px(420.)));
     }
 
     /// ver-compare-*: comparing, the compare panel's picked row is the selection (a row clicked in the panel); a face
