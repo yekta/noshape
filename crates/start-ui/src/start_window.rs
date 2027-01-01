@@ -5409,8 +5409,8 @@ impl LabelPick {
                         }),
                 );
             }
-            // Deferred, or the dialog's next lines are drawn across it.
-            col = col.child(deferred(list));
+            // Over the dialog, or its next lines are drawn across it.
+            col = col.child(deferred(list).with_priority(gpui_kit::base::POPUP_PRIORITY));
         }
         col.into_any_element()
     }
