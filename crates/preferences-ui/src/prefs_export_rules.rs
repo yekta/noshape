@@ -107,6 +107,7 @@ struct Edit {
     format: usize,
     /// The autocomplete list: open, and the highlighted entry.
     complete: Option<usize>,
+    list: ScrollHandle,
 }
 
 /// "Add export rule" (`editing` None) or "Edit export rule" (live er-902, 911).
@@ -114,7 +115,7 @@ pub(crate) fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<us
     let existing = editing.and_then(|i| saved_rules().get(i).cloned());
     let scope = existing.as_ref().map_or(ExportElement::Part, |r| r.element);
     let format = existing.as_ref().and_then(|r| scope.formats().iter().position(|f| *f == r.format)).unwrap_or(0);
-    let state = Rc::new(RefCell::new(Edit { scope, format, complete: None }));
+    let state = Rc::new(RefCell::new(Edit { scope, format, complete: None, list: ScrollHandle::new() }));
     let conv = cx.new(|cx| InputState::new(window, cx).select_on_focus(false).default_value(existing.as_ref().map_or("${name}".to_string(), |r| r.template.clone())));
     {
         let st = state.clone();
@@ -189,16 +190,18 @@ pub(crate) fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<us
         let candidates = completions(&text, conv.read(cx).cursor(), scope);
         let list = complete.filter(|_| !candidates.is_empty()).map(|sel| {
             let sel = sel.min(candidates.len() - 1);
-            let mut col = noshape_ui::under(v_flex().id("er-complete").debug_selector(|| "er-complete".into()).absolute().occlude(), 42.).left_0().w(noshape_ui::length::panel()).max_h(px(noshape_ui::t().prefs.complete)).overflow_y_scroll().bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::dialog_shadow(5., 10., 0.2)).map(noshape_ui::page_popup).text_size(noshape_ui::text_step(13.)).font_family(noshape_ui::mono("Roboto Mono"));
+            let mut col = noshape_ui::under(v_flex().id("er-complete").debug_selector(|| "er-complete".into()).absolute().occlude(), 42.).left_0().w(noshape_ui::length::panel()).max_h(px(noshape_ui::t().prefs.complete)).overflow_y_scroll().track_scroll(&state.borrow().list).bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_field()).shadow(noshape_ui::dialog_shadow(5., 10., 0.2)).map(noshape_ui::page_menu).text_size(noshape_ui::text_step(13.)).font_family(noshape_ui::mono("Roboto Mono"));
             for (k, (name, meta)) in candidates.iter().enumerate() {
                 let (c2, n2) = (conv.clone(), name.to_string());
                 col = col.child(
                     h_flex()
                         .id(("er-c", k))
                         .h(noshape_ui::md(22.))
-                        .px(noshape_ui::room(6.))
+                        .px(noshape_ui::menu_text_side(6.))
                         .cursor_pointer()
+                        .map(noshape_ui::menu_row)
                         .when(k == sel, |d| d.bg(noshape_ui::role::prefs_complete_on()))
+                        .map(|d| noshape_ui::answering(d, k == sel))
                         .child(div().flex_1().child(name.to_string()))
                         .child(div().text_color(noshape_ui::role::text_hint()).child(tr(meta)))
                         .on_click(move |_, window, cx| accept(&c2, &n2, window, cx)),
@@ -222,9 +225,13 @@ pub(crate) fn open_dialog(view: Entity<ExportRulesPrefsView>, editing: Option<us
                     return;
                 }
                 let Some(sel) = s.complete.filter(|_| !cands.is_empty()) else { return };
+                let mut go = |to: usize| {
+                    s.complete = Some(to);
+                    s.list.scroll_to_item(to);
+                };
                 match k {
-                    "down" => s.complete = Some((sel + 1).min(cands.len() - 1)),
-                    "up" => s.complete = Some(sel.saturating_sub(1)),
+                    "down" => go((sel + 1).min(cands.len() - 1)),
+                    "up" => go(sel.saturating_sub(1)),
                     "escape" => s.complete = None,
                     "enter" | "tab" => {
                         drop(s);

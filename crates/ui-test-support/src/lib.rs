@@ -336,6 +336,9 @@ pub fn assert_lies_over(cx: &mut gpui::VisualTestContext, list: &'static str, li
     let at = cx.debug_bounds(list).unwrap_or_else(|| panic!("{list} not drawn"));
     let (scale, painted) = cx.update(|window, _| (window.scale_factor(), window.painted_in_order()));
     let ground = painted.iter().rposition(|item| matches!(item, gpui::PaintedItem::Quad(quad) if quad.bounds == at.scale(scale))).unwrap_or_else(|| panic!("{list} has no ground"));
+    if let gpui::PaintedItem::Quad(quad) = &painted[ground] {
+        assert_eq!(quad.bounds.intersect(&quad.content_mask.bounds), quad.bounds, "{list} is cut");
+    }
     let (under, place) = painted
         .iter()
         .enumerate()
