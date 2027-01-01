@@ -592,6 +592,51 @@ export const warns = defineFeature(function(context is Context, id is Id, defini
     assert!(covered <= letters.size.width / 4., "the sign {mark:?} covers {covered:?} of the letters {letters:?}");
 }
 
+/// Curve/surface analysis: its switches and counts stand in one list, every row as far from the next, and its slider ends
+/// where its switches do.
+#[gpui::test]
+fn curve_analysis_settings_are_one_list(cx: &mut TestAppContext) {
+    use crate::part_studio::analysis_tools::ToolKind;
+    if !in_theme("curve_analysis_settings_are_one_list") {
+        return;
+    }
+    let (window, view, ..) = block_part(cx, "new-look-curve-settings");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.toggle_analysis_tool(ToolKind::CurveSurface, w, cx))).unwrap();
+    wait_until(cx, window, |cx| !view.read(cx).ui_busy());
+    draw(cx, window);
+    let (scale, quads, texts) = cx.update_window(window, |_, w, _| (w.scale_factor(), w.painted_quads(), w.painted_inks())).unwrap();
+    let middle = |what: &str| texts.iter().find(|(t, ..)| t == what).unwrap_or_else(|| panic!("{what} in {texts:?}")).1.center().y;
+    let rows = ["Curvature combs", "Show U curves", "U curves", "Show V curves", "V curves", "Sketch inflection points"].map(middle);
+    for (above, below) in rows.iter().zip(&rows[1..]) {
+        assert!((*below - *above - noshape_ui::switch_row_height()).abs() < px(1.), "the rows' middles: {rows:?}");
+    }
+    let height = px(noshape_ui::t().size.xs.height);
+    let switch = quads.iter().map(|q| q.bounds.map(|v| px(v.0 / scale))).find(|b| (b.size.height - height).abs() < px(0.5) && (b.center().y - rows[0]).abs() < px(1.)).expect("Curvature combs' switch");
+    let slider = VisualTestContext::from_window(window, cx).debug_bounds("analysis-slider").expect("Comb size's slider");
+    assert!((slider.right() - switch.right()).abs() < px(0.5), "the slider {slider:?} ends where the switch {switch:?} does");
+}
+
+/// The words of a colour bar's settings stand level: a checkbox's with the menus' beside it.
+#[gpui::test]
+fn a_colour_bars_settings_stand_level(cx: &mut TestAppContext) {
+    use crate::part_studio::analysis_tools::ToolKind;
+    if !in_theme("a_colour_bars_settings_stand_level") {
+        return;
+    }
+    let (window, view, ..) = block_part(cx, "new-look-bar-level");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| {
+        v.selection = vec![Reference::Body(v.display.bodies[0].id.clone())];
+        v.toggle_analysis_tool(ToolKind::Thickness, w, cx);
+    }))
+    .unwrap();
+    wait_until(cx, window, |cx| view.read(cx).ui.thickness.as_ref().is_some_and(|t| !t.results.is_empty() && t.progress.is_none()));
+    draw(cx, window);
+    let texts = cx.update_window(window, |_, w, _| w.painted_inks()).unwrap();
+    let middle = |what: &str| texts.iter().find(|(t, ..)| t == what).unwrap_or_else(|| panic!("{what} in {texts:?}")).1.center().y;
+    let (check, colors, method) = (middle("Dim color scale"), middle("Colors"), middle("Method"));
+    assert!((check - colors).abs() < px(1.) && (check - method).abs() < px(1.), "Dim color scale {check:?}, Colors {colors:?}, Method {method:?}");
+}
+
 /// The field each name of the lists and of a dialog turns into while it is typed.
 #[gpui::test]
 fn every_name_field_stands_on_the_scale(cx: &mut TestAppContext) {
