@@ -478,7 +478,7 @@ fn tolerance_card(cid: noshape_sketch::ConstraintId, tol: DimTolerance, fields: 
 /// The dialogs' ? in the bottom right corner.
 fn diag_help(topic: &'static str) -> Div {
     let sign = crate::ui::help_sign(topic, 15.6, noshape_ui::role::icon_help());
-    if noshape_ui::floating() { noshape_ui::help_foot(4., false).child(sign) } else { h_flex().justify_end().px(noshape_ui::spaced(4.)).pb(noshape_ui::spaced(4.)).child(sign) }
+    if noshape_ui::floating() { noshape_ui::padded_help(4., 0.).child(sign) } else { h_flex().justify_end().px(noshape_ui::spaced(4.)).pb(noshape_ui::spaced(4.)).child(sign) }
 }
 
 /// Display name of a sketch entity in the constraint manager ("Line 4").

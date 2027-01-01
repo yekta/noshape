@@ -157,11 +157,12 @@ impl ReferencePanel {
                         h_flex()
                             .h(noshape_ui::item_height(30.))
                             .map(|d| noshape_ui::lined_strip(d, 3.))
+                            .when(noshape_ui::floating(), |d| d.pl(noshape_ui::text_inset() - px(noshape_ui::t().tool.icon_room)))
                             .gap(px(noshape_ui::icon_gap(0.)))
                             .map(|d| noshape_ui::line_inside(d, noshape_ui::role::surface_band()))
                             .debug_selector(|| "rm-newer".into())
                             // Live dialog-reference-manager: the two-tone 20 px icon, text right after it.
-                            .child(crate::assets::icon("inserted-version-update", 20., cx))
+                            .child(div().debug_selector(|| "rm-newer-icon".into()).child(crate::assets::icon("inserted-version-update", 20., cx)))
                             .child(div().text_size(noshape_ui::text_step(12.)).text_color(noshape_ui::role::text_primary()).child(info)),
                     )
                     .child(v_flex().id("rm-rows").flex_1().min_h_0().when(noshape_ui::floating(), |d| d.pt(noshape_ui::room(6.))).overflow_y_scroll().children(rows))
@@ -177,7 +178,7 @@ impl ReferencePanel {
             .map(noshape_ui::form_edge)
             .child(
                 noshape_ui::padded_header(noshape_ui::form_header(), 3.)
-                    .child(noshape_ui::form_title(div()).child("Reference manager"))
+                    .child(noshape_ui::form_title(div()).child(div().debug_selector(|| "rm-title".into()).child("Reference manager")))
                     .child(
                         div()
                             .id("rm-close")
@@ -222,7 +223,7 @@ impl ReferencePanel {
                         .when(enabled, |d| d.cursor_pointer().on_click(on(ReferenceAct::Update))),
                 ),
             )
-            .child(noshape_ui::help_foot(4., false).child(crate::ui::help_sign("References", 15.6, noshape_ui::role::icon_help_strong())))
+            .child(noshape_ui::padded_help(4., 3.).child(crate::ui::help_sign("References", 15.6, noshape_ui::role::icon_help_strong())))
             .into_any_element()
     }
 }
