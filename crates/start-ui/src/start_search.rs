@@ -531,7 +531,7 @@ impl Render for AdvancedSearch {
             .into_any_element();
         let v3 = view.clone();
         let a2 = anchors[2].clone();
-        let add_field = select("adv-add", "Select...".into(), false, &anchors[2])
+        let add_field = select("adv-add", "Select...".into(), noshape_ui::floating(), &anchors[2])
             .on_click(move |_: &ClickEvent, window, cx| {
                 let have: Vec<&str> = v3.read(cx).extra.iter().map(|e| e.0).collect();
                 let items: Vec<String> = CRITERIA.iter().filter(|c| !have.contains(c)).map(|c| c.to_string()).collect();
