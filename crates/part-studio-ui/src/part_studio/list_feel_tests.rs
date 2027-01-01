@@ -3895,6 +3895,20 @@ fn a_panels_question_mark_opens_the_guide_at_its_section(cx: &mut TestAppContext
         l.press(cx, sign.center(), MouseButton::Left, NONE, 1);
         assert_eq!(std::mem::take(&mut *OPENED.lock()), [section]);
     }
+    // "Learn more" in Configured properties, while an input is excluded.
+    l.view.update(cx, |v, cx| {
+        v.edit_config("Configure", cx, |ps| {
+            noshape_ops::config::add_checkbox_input(ps, "Lid", false);
+            ps.configuration.inputs[0].excluded = true;
+        });
+        v.right_panel = Some(RightPanel::Configurations);
+        v.ui.cfg_properties_tab = true;
+        cx.notify();
+    });
+    draw(cx, l.window);
+    let link = l.bounds(cx, "cfg-excluded-learn").expect("the note's link");
+    l.press(cx, link.center(), MouseButton::Left, NONE, 1);
+    assert_eq!(std::mem::take(&mut *OPENED.lock()), ["Configurations"]);
     // Input propagation's, in its dialog.
     cx.update_window(l.window, |_, w, cx| {
         l.view.update(cx, |v, cx| {
