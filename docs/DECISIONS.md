@@ -1009,6 +1009,9 @@ so "beta" would be untrue. Classic keeps the live wording. Not a fault in New-ag
   c2-rib-wrap face (-11.8831, -11.6993, 35.0128), propagation off and on (a 2 mm post left in the air); c2-config-parts-sprockets edge (-2.3275, 19.5243, 0), propagation off (Ok, nothing changed).
   Not covered: a pick that v0.4.123 built right. Live refuses the linear rail's and the rib's pick at 3 mm too, propagation off and on (asked 01-01 as local shapes rebuilt
   from numbers; behaviours.md "Rounds that don't fit"), so neither needs a ticket.
+  Added the same day: cf-parameter-pattern faces (20.8816 | 25.8816, 15, 6) and (23.3816, 12.5 | 17.5, 6), the sides of a 5 x 5 x 2 mm boss, 3 mm, propagation off and on (main cuts a
+  groove 1 mm deep into the plate beside the boss; main on the Macs refuses all four), on condition that v0.4.123 and 0.4.125 build none of the four right. If live builds the
+  made-up shape (hm0101-lowboss), it gets a P1 ticket (core); the change doesn't wait for it.
 - **FILLET-RUNS-ON-UNPICKED-EDGE (lead, 2026-12-31; settled the same day).** With propagation off, a round also takes the unpicked edge straight across a dip as long as the dip
   is shallower than the radius, as live does (three made-up blocks, radius swept). core-second does the same and is right; 0.4.124, which stops at the picked piece, was wrong.
 - **FILLET-SECOND-BUILD-COSTS, 0.4.126 (lead, 2026-12-31).** 0.4.126 may ship with the crash cures (f8c3922617 and patch 0059) and without core-second. In that case the
