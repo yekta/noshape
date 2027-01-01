@@ -751,7 +751,7 @@ impl DrawingEditor {
                 let caret = {
                     let ed = ed.clone();
                     div()
-                        .id(SharedString::from(format!("dp-wt-dd-{i}"))).debug_selector(|| format!("dp-wt-dd-{i}"))
+                        .id(SharedString::from(format!("dp-wt-dd-{i}")))
                         .child(noshape_ui::keep_place(&caret_at))
                         .w(noshape_ui::length::slot_sm())
                         .h(noshape_ui::md(23.))
@@ -760,6 +760,7 @@ impl DrawingEditor {
                         .justify_end()
                         .cursor_pointer()
                         .map(|d| noshape_ui::field_end(d, 6., crate::os_ui::glyph(select_caret(false), 8., noshape_ui::role::drawing_list_caret())))
+                        .debug_selector(|| format!("dp-wt-dd-{i}"))
                         .on_click(move |_, _, cx| {
                             ed.update(cx, |this, cx| {
                                 this.drawing_props.wt_list = if open { None } else { Some(i) };
