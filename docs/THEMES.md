@@ -2740,7 +2740,7 @@ What only an assembly's panels have.
 | `assembly.auto-size` | Behind the button that finds a fastener's size, when on. | `accent.soft` |  |
 | `assembly.scroll-arrow` | The arrows of the fasteners' scrollbar. | `text.faint` |  |
 | `assembly.scroll-thumb` | Its thumb. | `border.control` |  |
-| `assembly.failed-hidden` | The name of a hidden mate that failed. | `danger.outline` |  |
+| `assembly.failed-hidden` | The name of a hidden mate that failed. | `#a8524e` | `#c98a86` |
 | `assembly.related` | Behind a row that belongs to what is hovered. | `surface.control` |  |
 | `assembly.axis-x` | X beside a centre of mass. | `view3d.axis.x` |  |
 | `assembly.axis-y` | Y beside it. | `view3d.axis.y` |  |
