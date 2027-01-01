@@ -399,3 +399,52 @@ fn a_pattern_of_pads_on_a_plate_with_many_sides() {
     let got = solids[0].shape.volume().unwrap() * 1e9;
     assert!((got - want).abs() < 1e-4, "{got} against {want} mm³");
 }
+
+/// A pad that hangs 0.5 mm over a plate's side, copied three times along it: the copies hang as the pad does (live "adds a
+/// thin pad": 960.2100 mm³, 1364.7000 mm², 30 faces, 76 edges, reapplied or not). Ours went down to the plate's underside.
+#[test]
+fn copies_of_a_pad_hanging_over_the_side_hang_as_it_does() {
+    for (height, reapply) in [(0.035, false), (0.035, true), (5.0, false)] {
+        let mut s = Studio { ps: PartStudio::new(), units: UnitPrefs::default() };
+        let plate = s.region(rect(0.0, 0.0, 0.02, 0.03));
+        s.add("extrude", &[("entities", q(vec![plate])), ("depth", e("1.6 mm")), ("operationType", en("NEW"))]);
+        let pad = s.region(rect(-0.0005, 0.005, 0.001, 0.006));
+        let pad = s.add(
+            "extrude",
+            &[
+                ("entities", q(vec![pad])),
+                ("operationType", en("ADD")),
+                ("defaultScope", ParamValue::Bool(true)),
+                ("startOffset", ParamValue::Bool(true)),
+                ("startOffsetBound", en("BLIND")),
+                ("startOffsetDistance", e("1.6 mm")),
+                ("depth", e(&format!("{height} mm"))),
+            ],
+        );
+        s.add(
+            "linearPattern",
+            &[
+                ("patternType", en("FEATURE")),
+                ("instanceFunction", q(vec![Reference::Feature(pad)])),
+                ("directionOne", q(vec![Reference::Plane(DatumPlane::Front)])),
+                ("oppositeDirection", ParamValue::Bool(true)),
+                ("distance", e("2.54 mm")),
+                ("instanceCount", e("4")),
+                ("operationType", en("ADD")),
+                ("defaultScope", ParamValue::Bool(true)),
+                ("fullFeaturePattern", ParamValue::Bool(reapply)),
+            ],
+        );
+        let r = s.regen();
+        let case = format!("{height} mm high, reapplied {reapply}");
+        assert!(matches!(status(&r).0, FeatureStatus::Ok), "{case}: {:?}", status(&r));
+        let solids: Vec<_> = r.context.bodies.iter().filter(|b| b.kind == noshape_model::display::BodyKind::Solid).collect();
+        assert_eq!(solids.len(), 1, "{case}");
+        let shape = &solids[0].shape;
+        // Each pad 1.5 × 1 mm; its sides and its 0.5 × 1 mm underside are new surface, its foot hides as much as its top shows.
+        let (volume, area) = (960.0 + 4.0 * 1.5 * height, 1360.0 + 4.0 * (5.0 * height + 1.0));
+        let (v, a) = (shape.volume().unwrap() * 1e9, shape.area().unwrap() * 1e6);
+        assert!((v - volume).abs() < 1e-6 && (a - area).abs() < 1e-6, "{case}: {v} mm³, {a} mm², not {volume} and {area}");
+        assert_eq!((shape.count(noshape_kernel::ShapeType::Face), shape.count(noshape_kernel::ShapeType::Edge)), (30, 76), "{case}");
+    }
+}

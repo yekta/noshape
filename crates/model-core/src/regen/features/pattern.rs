@@ -901,6 +901,8 @@ struct FaceTool {
     names: Vec<Name>,
     add: bool,
     caps: usize,
+    /// The faces (indices into `shape`'s) that close it where the body's own faces stop.
+    cap_faces: Vec<usize>,
 }
 
 fn faces_tool(ev: &EvalCtx, body: &Body, faces: &[usize], face_pattern: bool) -> FResult<FaceTool> {
@@ -977,13 +979,17 @@ fn faces_tool(ev: &EvalCtx, body: &Body, faces: &[usize], face_pattern: bool) ->
     }
     // Names: selected faces keep their names, caps are new.
     let mut names: Vec<Option<Name>> = vec![None; solid.count(ShapeType::Face)];
+    let mut cap_faces = Vec::new();
     for r in &sewn.history.records {
         if r.input_kind == ShapeType::Face && r.output_kind == ShapeType::Face && matches!(r.relation, k::Relation::Modified | k::Relation::Kept) {
             let Some(out_face) = sewn.shape.sub_shape(ShapeType::Face, r.output_index as usize).ok() else { continue };
             let Some(j) = solid.index_of(&out_face, ShapeType::Face) else { continue };
             let n = match faces.get(r.arg as usize) {
                 Some(fi) => body.faces[*fi].clone(),
-                None => Arc::new(TopoName::face(ev.feature, Role::New(r.arg - faces.len() as u32))),
+                None => {
+                    cap_faces.push(j);
+                    Arc::new(TopoName::face(ev.feature, Role::New(r.arg - faces.len() as u32)))
+                }
             };
             names[j].get_or_insert(n);
         }
@@ -1017,7 +1023,7 @@ fn faces_tool(ev: &EvalCtx, body: &Body, faces: &[usize], face_pattern: bool) ->
         k::PointClass::Outside => true,
         _ => return err("Failed to create pattern, check input."),
     };
-    Ok(FaceTool { shape: solid, names, add, caps: caps.len() })
+    Ok(FaceTool { shape: solid, names, add, caps: caps.len(), cap_faces })
 }
 
 /// `strict` (Face pattern / mirror): an instance off the part fails (live
@@ -1059,7 +1065,7 @@ pub fn pattern_faces(ev: &mut EvalCtx, body_id: &BodyId, faces: &[usize], instan
         trace(ev, format!("face tool of {} faces of {body_id:?}: {:.6} mm³, {} faces, {}", faces.len(), tool.shape.volume().unwrap_or(f64::NAN) * 1e9, tool.shape.faces().len(), if tool.add { "added" } else { "removed" }));
         trace_tools(ev, &body.shape, &tools.iter().map(|t| t.shape.clone()).collect::<Vec<_>>(), tool.add);
     }
-    let r = apply_tools(ev, body_id, tools, tool.add, strict);
+    let r = apply_tools(ev, body_id, tools, tool.add.then_some(&tool.cap_faces), strict);
     if crate::regen::display::perf_enabled() {
         log::info!(target: "perf", "pattern_faces × {}: tool {:.1} ms, copies + names {:.1} ms, apply {:.1} ms", instances.len(), t_tool.as_secs_f64() * 1e3, (t_copies - t_tool).as_secs_f64() * 1e3, (t0.elapsed() - t_copies).as_secs_f64() * 1e3);
     }
@@ -1097,8 +1103,8 @@ fn stitch_copies(ev: &mut EvalCtx, bi: usize, body: &Body, faces: &[usize], inst
     true
 }
 
-/// Fuse (boss) or cut (pocket) instance tools into the parts they touch.
-fn apply_tools(ev: &mut EvalCtx, seed: &BodyId, tools: Vec<NamedShape>, add: bool, strict: bool) -> FResult<()> {
+/// Fuse (bosses, `feet` the faces of each tool they stand on) or cut (pockets) instance tools into the parts they touch.
+fn apply_tools(ev: &mut EvalCtx, seed: &BodyId, tools: Vec<NamedShape>, feet: Option<&[usize]>, strict: bool) -> FResult<()> {
     if let Some(bi) = index_of_body(ev, seed) {
         let seed_box = ev.ctx.bodies[bi].shape.bounding_box(false).ok();
         let off = |t: &NamedShape| match (&seed_box, t.shape.bounding_box(false)) {
@@ -1119,7 +1125,7 @@ fn apply_tools(ev: &mut EvalCtx, seed: &BodyId, tools: Vec<NamedShape>, add: boo
             return crate::regen::eval::err_at(&["fullFeaturePattern"], SWITCH_TO_PER_INSTANCE);
         }
     }
-    if add {
+    if let Some(feet) = feet {
         let Some(bi) = index_of_body(ev, seed) else { return Ok(()) };
         let seed_shape = ev.ctx.bodies[bi].shape.clone();
         // Instances whose boxes meet the part go into one fuse (one that
@@ -1136,7 +1142,7 @@ fn apply_tools(ev: &mut EvalCtx, seed: &BodyId, tools: Vec<NamedShape>, add: boo
         let mut touch: Vec<NamedShape> = tools.into_iter().filter(near).collect();
         // Parasolid's face pattern grows a copy whose footprint hangs over
         // the part's edge down to the part (live oracle_p1 LP2, CP2).
-        let grown: Vec<NamedShape> = touch.iter().filter_map(|t| overhang_growth(&seed_shape, t)).collect();
+        let grown: Vec<NamedShape> = touch.iter().filter_map(|t| overhang_growth(&seed_shape, t, feet)).collect();
         touch.extend(grown);
         if !touch.is_empty() {
             ev.boolean_into_with(&[bi], touch, k::BooleanOp::Fuse, &EvalCtx::many_tools_options())?;
@@ -1158,8 +1164,9 @@ fn apply_tools(ev: &mut EvalCtx, seed: &BodyId, tools: Vec<NamedShape>, add: boo
 /// of a 60 × 40 × 20 block grow their outer halves down to its bottom, +3 ×
 /// 14.14 mm² × 20; CP2). The footprint swept down to the part's far side,
 /// less the part, the pieces touching the footprint (none when it rests on
-/// the part); faces named after the copy's nearest.
-fn overhang_growth(body: &Shape, tool: &NamedShape) -> Option<NamedShape> {
+/// the part); faces named after the copy's nearest. Only the faces the boss stands on (`feet`): where it hangs over the
+/// edge itself, its own underside is copied as it is (live "adds a thin pad").
+fn overhang_growth(body: &Shape, tool: &NamedShape, feet: &[usize]) -> Option<NamedShape> {
     // The exact box: one padded by the tolerance put the column's bottom
     // 0.05 µm under the part's, too far to merge with it (LP2 24 faces).
     let bb = body.bounding_box(true).ok()?;
@@ -1179,8 +1186,9 @@ fn overhang_growth(body: &Shape, tool: &NamedShape) -> Option<NamedShape> {
     // projection per face of the part were most of a feature mirror's time, clamp-hms).
     let supports: Vec<(Shape, k::Plane, OnceCell<Option<DVec3>>)> = body.faces().into_iter().filter_map(|f| Some((f.clone(), f.face_plane().ok().flatten()?, OnceCell::new()))).collect();
     let mut grown: Vec<Shape> = Vec::new();
-    for f in tool.shape.faces() {
-        let Some((tp, d)) = outward(&f) else { continue };
+    let faces = tool.shape.faces();
+    for f in feet.iter().filter_map(|&i| faces.get(i)) {
+        let Some((tp, d)) = outward(f) else { continue };
         // A footprint: lying on a planar face of the part, facing it.
         let on: Vec<&Shape> = supports
             .iter()
@@ -1206,7 +1214,7 @@ fn overhang_growth(body: &Shape, tool: &NamedShape) -> Option<NamedShape> {
         }
         // Swept up from the far side, as the boss is, so its side lies on the
         // boss's surface with the same axis and merges with it (unify).
-        let Ok(prism) = k::extrude_between(&f, d * depth, DVec3::ZERO, 0.0) else { continue };
+        let Ok(prism) = k::extrude_between(f, d * depth, DVec3::ZERO, 0.0) else { continue };
         let Ok(column) = k::cut(&prism.shape, body) else { continue };
         let column = column.shape;
         for piece in column.solids() {
@@ -1220,7 +1228,6 @@ fn overhang_growth(body: &Shape, tool: &NamedShape) -> Option<NamedShape> {
         return None;
     }
     let shape = if grown.len() == 1 { grown.remove(0) } else { Shape::compound(&grown) };
-    let faces = tool.shape.faces();
     let names = shape
         .faces()
         .iter()
