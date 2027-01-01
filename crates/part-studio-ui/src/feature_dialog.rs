@@ -3583,7 +3583,16 @@ impl FeatureDialog {
                     div()
                         .relative()
                         .pl(noshape_ui::spaced(20.))
-                        .child(div().absolute().left(noshape_ui::spaced(8.)).top_0().bottom_0().w(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle()))
+                        .child(
+                            div()
+                                .debug_selector(move || format!("group-line-{k}-{level}"))
+                                .absolute()
+                                .left(noshape_ui::spaced(8.))
+                                .top_0()
+                                .bottom(px(if level < next { -gap } else { 0. }))
+                                .w(noshape_ui::hairline())
+                                .bg(noshape_ui::role::border_subtle()),
+                        )
                         .when(level >= next, |d| d.child(noshape_ui::group_tick(div().absolute().left(noshape_ui::spaced(3.)).bottom_0().w(noshape_ui::spaced(10.)).h(noshape_ui::hairline()).bg(noshape_ui::role::border_subtle()))))
                         .child(r)
                         .into_any_element()
