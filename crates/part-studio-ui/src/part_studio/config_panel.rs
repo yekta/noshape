@@ -3115,6 +3115,7 @@ impl PartStudioView {
         if !letters.is_empty() || !chars.is_empty() || standard {
             return self.render_inspection_filled(letters, chars, cx);
         }
+        let more_at = noshape_ui::Place::default();
         v_flex()
             .child(
                 h_flex()
@@ -3130,6 +3131,7 @@ impl PartStudioView {
                     .child(
                         div()
                             .id("insp-more")
+                            .child(noshape_ui::keep_place(&more_at))
                             .debug_selector(|| "insp-more".into())
                             .relative()
                             .w(noshape_ui::text_width(43.))
@@ -3149,7 +3151,7 @@ impl PartStudioView {
                                 d.child(
                                     deferred(anchored().child(
                                         div()
-                                            .id("insp-more-menu")
+                                            .id("insp-more-menu").debug_selector(|| "insp-more-menu".into())
                                             .occlude()
                                             .mt(noshape_ui::spaced(30.))
                                             .w(noshape_ui::text_width(160.))
@@ -3159,10 +3161,10 @@ impl PartStudioView {
                                             .border_color(noshape_ui::role::menu_edge())
                                             .shadow(noshape_ui::menu_shadow())
                                             .map(noshape_ui::page_menu)
-                                            .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                                            .on_mouse_down_out(noshape_ui::press_elsewhere(&more_at, cx.listener(|this, _: &MouseDownEvent, _, cx| {
                                                 this.ui.inspection_more = false;
                                                 cx.notify();
-                                            })),
+                                            }))),
                                     ))
                                     .with_priority(3),
                                 )

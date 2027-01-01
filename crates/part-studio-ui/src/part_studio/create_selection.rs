@@ -574,11 +574,13 @@ impl PartStudioView {
                     this.cs_update(cx);
                 }))
         });
+        let field_at = noshape_ui::Place::default();
         v_flex()
             .w(noshape_ui::row_width(194.))
             .child(
                 h_flex()
                     .id("cs-kind")
+                    .child(noshape_ui::keep_place(&field_at))
                     .debug_selector(|| "cs-kind".into())
                     .map(|d| match noshape_ui::floating() {
                         true => noshape_ui::select_box(d.mt(px(noshape_ui::row_gap(0.))), false),
@@ -600,7 +602,7 @@ impl PartStudioView {
                     deferred(
                         anchored().snap_to_window_with_margin(noshape_ui::menu_gap(4.)).child(
                             v_flex()
-                                .id("cs-kind-list")
+                                .id("cs-kind-list").debug_selector(|| "cs-kind-list".into())
                                 .occlude()
                                 .w(px(if noshape_ui::floating() { 220. } else { 194. }))
                                 .py(noshape_ui::spaced(1.))
@@ -610,12 +612,12 @@ impl PartStudioView {
                                 .shadow(noshape_ui::control_shadow(2., 4., 0.2))
                                 .map(noshape_ui::page_menu)
                                 .children(rows)
-                                .on_mouse_down_out(cx.listener(|this, _: &MouseDownEvent, _, cx| {
+                                .on_mouse_down_out(noshape_ui::press_elsewhere(&field_at, cx.listener(|this, _: &MouseDownEvent, _, cx| {
                                     if let Some(cs) = &mut this.ui.create_selection {
                                         cs.list_open = false;
                                     }
                                     cx.notify();
-                                })),
+                                }))),
                         ),
                     )
                     .with_priority(3),
