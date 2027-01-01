@@ -6481,3 +6481,21 @@ fn the_dimension_palette_is_moved_by_its_handle(cx: &mut TestAppContext) {
         draw(cx, window);
     }
 }
+
+/// The Sheets panel's Rename box lies over the rows under its own.
+#[gpui::test]
+fn a_sheets_rename_box_keeps_the_pointer(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_sheets_rename_box_keeps_the_pointer", crate::theme::set_dark) {
+        return;
+    }
+    let (window, editor) = drawing(cx, "rename-over-rows");
+    cx.update_window(window, |_, w, cx| {
+        editor.update(cx, |e, cx| {
+            e.toggle_sheets_panel(cx);
+            e.open_row_rename(crate::drawing_extra::RowRename::Sheet(0), w, cx);
+        })
+    })
+    .unwrap();
+    draw(cx, window);
+    noshape_ui_test_support::assert_keeps_the_pointer(&mut gpui_kit::VisualTestContext::from_window(window, cx), "dr-row-rename");
+}

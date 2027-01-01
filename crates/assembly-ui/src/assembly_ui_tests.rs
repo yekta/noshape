@@ -10493,3 +10493,17 @@ fn arrows_and_tab_go_through_the_named_positions_cells(cx: &mut TestAppContext) 
     draw(&mut cx, window);
     assert!(cx.debug_bounds("np-selected").is_none(), "Escape leaves the cell");
 }
+
+/// The instance filter's help lies over the list's first rows.
+#[gpui::test]
+fn the_filters_help_keeps_the_pointer(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_filters_help_keeps_the_pointer", crate::theme::set_dark) {
+        return;
+    }
+    let path = two_parts_document(cx, "filter-help", |_| {});
+    let (window, view) = open_assembly_with_front(cx, &path);
+    draw(cx, window);
+    cx.update(|cx| view.update(cx, |v, cx| (v.ui.filter_focused = true, cx.notify())));
+    draw(cx, window);
+    noshape_ui_test_support::assert_keeps_the_pointer(&mut gpui_kit::VisualTestContext::from_window(window, cx), "asm-filter-help");
+}
