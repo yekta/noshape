@@ -5984,6 +5984,23 @@ fn in_the_new_look_a_panels_list_stands_clear_of_its_name(cx: &mut TestAppContex
     }
 }
 
+/// The lists of Inspection item fill their fields, so that their arrows stand at the fields' ends.
+#[gpui::test]
+fn in_the_new_look_inspection_items_lists_fill_their_fields(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_inspection_items_lists_fill_their_fields", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "inspection-lists");
+    cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_inspection(w, cx))).unwrap();
+    draw(cx, window);
+    let mut cx = gpui_kit::VisualTestContext::from_window(window, cx);
+    for [list, field] in [["insp-shape", "insp-shape-box"], ["insp-chars", "insp-chars-box"]] {
+        let [list, field] = [list, field].map(|id| cx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+        let sides = [list.left() - field.left(), field.right() - list.right()];
+        assert!((sides[0] - sides[1]).abs() < px(0.6), "{sides:?} beside {list:?} in {field:?}");
+    }
+}
+
 /// The small dialog that renames a row keeps a dialog's room around its field.
 #[gpui::test]
 fn in_the_new_look_a_rows_rename_field_has_room_around_it(cx: &mut TestAppContext) {
