@@ -1137,8 +1137,10 @@ const TINY_LOOP: f64 = 1e-5;
 
 /// Two curves this near each other touch: their nodes fall together in the triangulation however many they are.
 const CURVES_TOUCH: f64 = 1e-9;
-/// How many pairs of parts of two steps `curves_cross` follows at most (two curves side by side all along).
+/// How many pairs of parts of two steps `curves_cross` follows at most, and one in how many of more (two curves side by
+/// side all along).
 const PARTS_MOST: usize = 512;
+const PARTS_EVERY: usize = 16;
 
 /// Whether two steps cross because their curves do, or touch: their halves' halves, on the curves, still meet
 /// after `split_steps`' last round.
@@ -1175,8 +1177,11 @@ fn curves_cross(edges: &[MeshEdge], nodes: &[Option<EdgeNodes>], nurbs: MeshNurb
             let far = if round == CROSSED_ROUNDS { CURVES_TOUCH } else { CURVES_TOUCH + 1.5 * sag };
             crate::blend::segment_distance(a, b, c, d) <= far
         });
-        if pairs.is_empty() || pairs.len() > PARTS_MOST {
+        if pairs.is_empty() {
             return false;
+        }
+        if pairs.len() > PARTS_MOST {
+            pairs = pairs.into_iter().step_by(PARTS_EVERY).collect();
         }
     }
     true

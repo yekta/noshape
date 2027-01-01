@@ -1692,6 +1692,22 @@ fn an_edge_that_crosses_another_is_not_split_for_ever() {
     assert!(crossed <= alone, "{crossed} nodes on the arc that crosses the hole, {alone} without it");
 }
 
+#[test]
+fn an_outline_that_runs_back_along_its_own_arc_is_not_split_for_ever() {
+    // A band under an arc of 100 degrees, a notch in it from below up to the arc: 40 degrees of the arc are there twice.
+    let (r, low) = (45e-3f64, 40e-3f64);
+    let at = |r: f64, turn: f64| DVec3::new(turn.to_radians().cos(), turn.to_radians().sin(), 0.0) * r;
+    let v = [at(r, 40.0), at(r, 140.0), at(low, 140.0), at(low, 110.0), at(r, 110.0), at(r, 70.0), at(low, 70.0), at(low, 40.0)];
+    let line = |a: u32, b: u32| MeshEdge { curve: Some(Curve::Line), v: [a, b], t0: 0.0, t1: 1.0 };
+    let arc = |a: u32, b: u32, t0: f64, t1: f64| MeshEdge { curve: Some(Curve::Circle { center: DVec3::ZERO, normal: DVec3::Z, xdir: DVec3::X, radius: r }), v: [a, b], t0: t0.to_radians(), t1: t1.to_radians() };
+    let e = [arc(0, 1, 40.0, 140.0), line(1, 2), line(2, 3), line(3, 4), arc(5, 4, 70.0, 110.0), line(5, 6), line(6, 7), line(7, 0), line(1, 0)];
+    let plane = MeshSurface::Plane { origin: DVec3::ZERO, normal: DVec3::Z, xdir: DVec3::X };
+    let steps = |outline: Vec<Use>| mesh_body(&v, &e, &[MeshFace { surface: plane, loops: vec![outline] }], Deflection { linear: 0.05e-3, angular: 0.17 }).edges[0].as_ref().unwrap().points.len();
+    let alone = steps(vec![Use { edge: 0, reversed: false }, Use { edge: 8, reversed: false }]);
+    let twice = steps((0..8).map(|edge| Use { edge, reversed: edge == 4 }).collect());
+    assert!(twice <= 4 * alone, "{twice} nodes on the arc the outline runs back along, {alone} without the notch");
+}
+
 /// A plate's far edge on an arc that stops 2 mm on, its corner 38 mm off: the step from there to the corner runs across
 /// the hole, and its halves only bring its other end nearer to where the arc stops.
 #[test]

@@ -14910,9 +14910,13 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
   Extrude 3 then adds nothing to x86's open solid and leaves a second part of 3 faces, 2 edges, no vertices; on ARM it joins (22 faces, 51 edges, 116,138.86 mm3).
   Live: not measured for the changed document; the unedited one (2026-12-11) has no error in live.
   Replay: /root/qa-scratch/cure/imp3.py <program> (every status) and imp4.py <program> (the bodies after each of the first 26 features; imp4-x86.txt and imp4-spark.txt).
-- [ ] P1 **STL-EXPORT-SLOW-PART-NO-GAIN (qa 01-01, for look)** a part that stays open at a few edges now takes seconds to export, for the same file as before: infento-1dc32b, Part 17, STL at Coarse, Medium or Fine:
-  0.1-0.2 s in 0.4.126, 3.0-3.2 s in 0.4.127 (spark, release builds); on a loaded machine 0.3-0.6 s and 13-23 s, in both turns. Part 16 beside it is unchanged (under 0.13 s). Probably the new work that
-  closes a part's mesh runs here and finds nothing it can close (the body itself is faulty: INFENTO-EXTRUDE-51-SLIT-ARC); not profiled.
+- [x] P1 **STL-EXPORT-SLOW-PART-NO-GAIN (qa 01-01, for look; P1 by the lead 01-01)** (cured by look 01-01) a part that stays open at a few edges took seconds to export, for the same file as before:
+  infento-1dc32b, Part 17, STL at Coarse, Medium or Fine: 0.1-0.2 s in 0.4.126, 3.0-3.2 s in 0.4.127 (spark, release builds). Cause: one of its faces has an outline that runs back along its own
+  arc (two stretches of one circle, 12 degrees of it there twice; from INFENTO-EXTRUDE-51-SLIT-ARC). The two touch however fine their steps are, but `curves_cross` followed at most 512 pairs of
+  their parts and answered "no" past that, so the export mesher split the edges in all of its twelve rounds before it gave the part up. Past 512 pairs it now follows every sixteenth. Proven: the
+  cause in the part's own outline, the cure with the made-up `an_outline_that_runs_back_along_its_own_arc_is_not_split_for_ever` (15,036 steps on the arc without it, 28 without the notch).
+  On main the named part itself is quick without this change as well (0.11-0.14 s, release builds): core's a574662aba builds it without the fault. 0.4.128 went out without that commit. This cure is for
+  every other part with such an outline, saved bodies and imports included; on the faulty body 9.3-9.6 s became 0.4-0.6 s, files identical (debug builds, vibe2).
 - [ ] P1 **PIECE-NUMBERS-FOLLOW-THE-LIST (core)** (qa and core 1-1) A part that a cut or a join comes apart into is numbered by its place among the parts the feature works on. One part more or less before it, and every saved pick of such a
   piece means the next one, or nothing, without a word. Seen in infento-1dc32b at its saved size and at eight changed sizes, once Extrude 51 built: Mirror 5, Transform 41, Linear pattern 3 and Composite part 12 lose picks, three parts of
   14,369.8 mm³ are gone or a part of 17,411.5 mm³ stands elsewhere. First landing: a saved number is moved by the one shift that fits all of the feature's picks, else the pick is shown as missing. Second landing: a piece is also named by the part
