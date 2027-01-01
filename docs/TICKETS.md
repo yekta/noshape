@@ -798,7 +798,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   evDistance of two big spline faces (390 x 256 poles) minutes. Profile it: the five slowest features and evDistance first; a commit may only recompute features
   whose source changed.
 - [ ] P1 **MESH-BLACK-BIG-FACE (look 12-27: our mesher gave these faces up and BRepMesh drew them black; it now meshes all 10 faces of each at every quality, closed, each face's area within the quality's error)** Large trimmed B-spline faces drawn black or partly
-  REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back for 0.4.126.
+  REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back for 0.4.127.
   The fix: 2c33d6aef5 (all taken out by dabfb5b99c).
   missing at some tessellation qualities (reported near-black pixels: plt_notongue, 10 faces, medium 335743, very_fine 52739, others 22-66;
   plt_base very_fine, plt_full coarse). Not yet seen by us on main (fine is right there). First: own mesher or BRepMesh (NOSHAPE_MESH_RUST=0).
@@ -808,6 +808,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   export without an open side at Coarse, Medium and Fine (their first four parts each).
   look 01-01: nothing new to write. The cure and its made-up face (a flat B-spline face of 100 x 50 mm with a curved slit 0.1 mm wide) are in both branches of 0.4.127:
   exports with 26617e0f06, the 3D view with the smooth surfaces. The two speed cures don't touch it. Its test hadn't been seen to fail without the cure: that run is queued on spark.
+  look 01-01: exports have the fix again; the 3D view gets it back with VIEW-SMOOTH-SURFACES.
 - [x] (fixed skasm, landed cd934f02 12-27) P1 **FS-SPLIT-ATTRIBUTE-ONE-PIECE (skasm; live2 captures first)** setAttribute by name on a body, then opSplitPart: the attribute is on
   one of the 2 pieces (main). Live unknown. Case attribute_after_split.fs.
   **Live (live2 12-27, two runs):** on both pieces, by name and legacy unnamed; split faces and edges too, and the pieces a Boolean makes.
@@ -834,7 +835,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
 - [x] P2 **OP-APPEARANCE-NEEDS-COLOR (psui)** part_set_appearance refuses `tessellation` or `transparency` without `color`, and leaving out
   transparency or tessellation sets it back to its default: what isn't given stays as it is. (fixed psui, landed 2322460b78, with an e2e test)
 - [x] P3 **CLI-UNKNOWN-COMMAND-OPENS-APP (psui)** (reported) `noshape update --help` opens the app instead of naming the unknown command. (fixed psui, landed 691c027e: an unknown command is named and the program ends; a file by its path still opens; cli and launcher tests)
-- [ ] P1 **STL-OPEN-BIG-FACE (look 12-31: the gaps are v0.4.124's again: the cure that made them smaller went out with the smooth surfaces; back for 0.4.126, then the fixes for Part 1 and Part 2). The fix: 2c33d6aef5, 3d8eaa2c48 (all taken out by dabfb5b99c)** b6v1.noshape (goggles-1227/bug7), Part 1: 146 faces, 129119.66 mm³, its STL
+- [ ] P1 **STL-OPEN-BIG-FACE (look 12-31: the gaps are v0.4.124's again: the cure that made them smaller went out with the smooth surfaces; back for 0.4.127, then the fixes for Part 1 and Part 2). The fix: 2c33d6aef5, 3d8eaa2c48 (all taken out by dabfb5b99c)** b6v1.noshape (goggles-1227/bug7), Part 1: 146 faces, 129119.66 mm³, its STL
   at Fine has 857 open edges and nothing says so; Coarse 66. Part 2 (59 faces, not in the join) 6 at Fine, 0 at Coarse. The same with
   NOSHAPE_MESH_RUST=0 and 1 (lead, ef43fad10b), so it is most likely a face our mesher leaves to BRepMesh. jn.py counts them (70 s a file).
   qa 12-27 09:45, main 3a34ae01 (has 1deefa29ef): the export now says so and names the part (Part 1 at Fine 857 and Coarse 66 open edges, Part 2 at Fine 6), and
@@ -854,7 +855,7 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   is right. Cause: turning revolved faces into plain ones, OCCT asks about the edge at the pole with an empty face, and our reader
   read that face; the Parasolid writer had the same guard already. Test a_step_part_turned_from_a_spline_to_the_axis_reads_back.
 - [ ] P1 **MESH-THIN-TORUS-COARSE (look 12-30: an export of a thin round keeps to the tolerance asked at every quality)** (core 12-28 20:50, v0.4.120's build; side: ours) A thin round's quarter torus stays flat in the STL at every
-  REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back with the export fixes, for 0.4.126.
+  REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back with the export fixes, for 0.4.127.
   The fix: 54726c826c, ec533d7f46, f28b9b4219 (all taken out by dabfb5b99c).
   look 01-01: written again with the export fixes (26617e0f06), with a made-up round: `a_thin_rounds_export_keeps_to_its_tolerance` (kernel,
   rust_mesh). Its run without the fix is queued; still to do: the landing, then this part's STL once on vibe2.
@@ -874,8 +875,9 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   2. For that face `grid_face` (mesh.cpp), printed for the run only: it returned true (else BRepMesh made the face), its grid has more than one row (`nv` > 1), rows of
      inner nodes went in (else they were dropped by the quarter cell's clearance), and triangles still go from rim to rim across them. Any of the first three failing is another cause.
   3. With only the triangulation's coordinates changed to the grid's indices for this face, same nodes, the test passes. The export fixes passing it is no proof: they replace the whole mesher.
+  look 01-01: the fix is on main with the export fixes. Open until its test was seen to fail without it.
 - [ ] P1 **MESH-FILLET-PINCH (look 12-27, with STL-OPEN-BIG-FACE: the narrow end's edges take finer steps and triangles are laid along the bend; the face there within 1.2 % at medium)** goggles-1227/native/mesh_pinch_fillet.noshape: the mesh collapses where two
-  REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back for 0.4.126.
+  REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back for 0.4.127.
   The fix: 2c33d6aef5, 89b527ec06, 479e24f510 (all taken out by dabfb5b99c).
   look 01-01: written again with the smooth surfaces (a5db2a233f), with made-up fillets: `a_side_that_spans_a_bend_is_cut_in_its_middle`,
   `triangles_that_stand_up_from_a_bend_are_laid_along_it`, `a_face_whose_sides_meet_at_a_pinch_starts_on_the_right_one` (brep, mesh). Their
@@ -884,14 +886,16 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   leaves a dark streak. display_mesh_fillet.noshape: bright and dark diamonds along a variable fillet (9.5 to 4 mm), high quality too.
   look 12-30: the sharpest fold between two triangles in the display mesh 65 to 11 degrees on the first (high quality 4), 178 to
   12 on the second (high quality 7), its turned triangles 2 to 0.
-- [ ] P1 **MESH-EDGE-PAST-END (look: the edge is cut at the end of its curve)** An imported edge that ends
-  REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back with the export fixes, for 0.4.126.
+  look 01-01: exports have the fix again; the 3D view gets it back with VIEW-SMOOTH-SURFACES.
+- [x] P1 **MESH-EDGE-PAST-END (look: the edge is cut at the end of its curve)** An imported edge that ends
+  REOPENED look 12-31: its fix went out with the smooth surfaces, whose mesher made some fillets seconds slower. It comes back with the export fixes, for 0.4.127.
   The fix: 22bb14764f (all taken out by dabfb5b99c).
   1.5e-7 past its B-spline curve's end is refused by our mesher, and every face on such edges goes to BRepMesh: 73 of 207 faces of one part, up to 59 open
   sides in its export at Coarse. With the edge cut at the curve's end all 207 are ours and it is closed at every quality.
   look 01-01: nothing new to write. The cure is in both branches of 0.4.127 (exports 26617e0f06, 3D view the smooth surfaces), with the test
   an_edge_that_ends_a_hair_past_its_curve_is_split. Its runs with and without the cure are queued on vibe2.
-- [ ] P1 **STL-OPEN-UNTICKETED (look 12-31)** (side: ours; the fixes had no ticket of their own; taken out by dabfb5b99c, back for 0.4.126) Exports with open sides or
+  DONE look 01-01: exports have the fix again, in a mesher of their own; the 3D view's mesh is as it was.
+- [x] P1 **STL-OPEN-UNTICKETED (look 12-31)** (side: ours; the fixes had no ticket of their own; taken out by dabfb5b99c, back for 0.4.127) Exports with open sides or
   missing area as in v0.4.124: sides that are hyperbolas or parabolas, a chamfered hex nut (fa4d6846f5); a chamfer's corner that ends in an arc of next to no
   radius, 9 open sides (9fdbd3ec30); a revolved Shell's inner wall and a Bezier edge (ba7f3b2c93); walls beside a freeform face, a Shell's inner sides
   (3d8eaa2c48); a thin fillet with a spline for an edge or an end, up to 7.5 % of its area missing at Fine (afc4b35c9b); a round's end that doesn't meet its
@@ -902,7 +906,8 @@ copy; the small `.fs` cases are synthetic and may be typed into live). "main" = 
   c2-gamma-imported and c2-wire-clip-imported, which is one body, and cli-fillet-segv Part 1) are closed by the export fixes (26617e0f06), 0 open sides in each. The other 6 are two faulty bodies, not
   the mesher: cli-draft-hang Part 3 (BLEND-THROUGH-THIN-WALL) and infento 1dc32b Part 17 (INFENTO-EXTRUDE-51-SLIT-ARC).
   The mesher has nothing left to cure in those 6: both bodies are wrong before they are meshed. Their made-up bodies and right volumes stand in the two tickets named, which are core's.
-- [ ] P1 **VIEW-SMOOTH-SURFACES (look 12-31)** (side: ours; taken out by dabfb5b99c, back for 0.4.126 once every named pick takes 0.4.124's time) Free-form faces and edges
+  DONE look 01-01: exports have the fix again, in a mesher of their own; the 3D view's mesh is as it was.
+- [ ] P1 **VIEW-SMOOTH-SURFACES (look 12-31)** (side: ours; taken out by dabfb5b99c, back for 0.4.127 once every named pick takes 0.4.124's time) Free-form faces and edges
   are drawn with flat patches again: within half a pixel of the true shape with 51fcaf4c3c; a narrow round's rims with their nodes across from each other
   d561290a7e, 349ae8a2f9; long rounded bands without a crease 479e24f510; the grid's limits 07264421c4. The cure on top is on branch agent/look-ringfix.
 - [ ] P3 **SHELL-CONE-PICK-OPENED (live2: a capture; bool)** (qa 12-28 12:15; for v0.4.122, where the Shell stack goes; not a regression, the stack looks right) tickets/cli-delete-gpf, Shell 5
@@ -14410,3 +14415,6 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
 - [x] P2 **ASM-CONFIG-BOX-NO-SPLITTER, ASM-CONFIG-BOX-GROWS (psui)** (live2 12-30, two takes alike; side: ours) An assembly's Configurations box grows with every input; live's stays 80 px high
   (title 35, one row, room), scrolls, and has the Part Studio box's row-resize splitter. Both boxes are `config_box.rs` now, one height at rest for both; tests
   `the_configurations_box_keeps_its_height_and_scrolls`, `the_configurations_box_stays_one_input_tall_with_two`.
+- [ ] P3 **CHAMFER-CORNER-STRAYED-EDGE (look 12-31, for bool or blend)** a chamfer's corner is built with an edge 1.7 mm long whose curve goes 110 mm out and back, let through by a tolerance of 166 mm on it and
+  its two corners. The body: /root/look-scratch/bodies/slow/proj.brep, edge 371 between a cylinder and a B-spline face (this machine and vibe2 only: the document isn't traced). The mesher takes such an
+  edge as the straight line between its corners now, so the part exports closed (drawn closed too once VIEW-SMOOTH-SURFACES is back); the body itself is still wrong.
