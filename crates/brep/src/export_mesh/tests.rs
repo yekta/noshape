@@ -1685,7 +1685,7 @@ fn an_edge_that_crosses_another_is_not_split_for_ever() {
     let plane = MeshSurface::Plane { origin: DVec3::ZERO, normal: DVec3::Z, xdir: DVec3::X };
     let steps = |loops: Vec<Vec<Use>>| {
         let defl = Deflection { linear: 0.05e-3, angular: 0.17 };
-        mesh_body(&v, &e, &[MeshFace { surface: plane.clone(), loops }], defl).edges[2].as_ref().unwrap().points.len()
+        mesh_body(&v, &e, &[MeshFace { surface: plane, loops }], defl).edges[2].as_ref().unwrap().points.len()
     };
     let alone = steps(vec![outer.clone()]);
     let crossed = steps(vec![outer, hole]);
@@ -1727,7 +1727,7 @@ fn an_edge_whose_curve_stops_short_of_its_corner_is_not_split_for_ever() {
     let plane = MeshSurface::Plane { origin: DVec3::ZERO, normal: DVec3::Z, xdir: DVec3::X };
     let steps = |loops: Vec<Vec<Use>>| {
         let defl = Deflection { linear: 0.05e-3, angular: 0.17 };
-        mesh_body(&v, &e, &[MeshFace { surface: plane.clone(), loops }], defl).edges[2].as_ref().unwrap().points.len()
+        mesh_body(&v, &e, &[MeshFace { surface: plane, loops }], defl).edges[2].as_ref().unwrap().points.len()
     };
     let alone = steps(vec![outer.clone()]);
     let crossed = steps(vec![outer, hole]);
