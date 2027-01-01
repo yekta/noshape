@@ -783,7 +783,7 @@ impl DrawingEditor {
                                             .when(has_origin, |e| e.cursor_pointer().on_click(cx.listener(move |this, _: &ClickEvent, window, cx| f(this, window, cx)))),
                                     )
                                 };
-                                e.when(invalid, |e| e.child(div().text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::drawing_invalid_text()).child("Invalid origin selected. Angle datum target origin must be an arc or circle center.")))
+                                e.when(invalid, |e| e.child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(11.)).text_color(noshape_ui::role::drawing_invalid_text()).child("Invalid origin selected. Angle datum target origin must be an arc or circle center.")))
                                     .child(h_flex().mt(noshape_ui::spaced(5.)).h(noshape_ui::md(26.)).gap(noshape_ui::after_name(6.)).child(div().ml(noshape_ui::text_inset()).text_size(noshape_ui::text_step(12.)).child("Diameter distance:")).child(self.target_distance(&r.x, k, 0, opts.precisions[0], cx)))
                                     .child(h_flex().mt(noshape_ui::spaced(2.)).map(|d| noshape_ui::switch_row(d, 26.)).child(crate::drawing_chrome::DrCheckbox::new(("dt-radial", k)).label("Radial lines").checked(opts.radial_lines).on_click(cx.listener(move |this, v: &bool, _, cx| {
                                         let v = *v;
