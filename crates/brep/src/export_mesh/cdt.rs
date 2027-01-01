@@ -397,11 +397,27 @@ pub fn triangulate(pts: &[Pt], rings: &[Vec<usize>]) -> Option<Vec<[u32; 3]>> {
 /// [`triangulate`] with `interior` points inside the polygon as vertices too (a curved face's nodes inside its
 /// boundary); each must be clearly inside (one outside, or on a ring, fails the whole).
 pub fn triangulate_with(pts: &[Pt], rings: &[Vec<usize>], interior: &[usize]) -> Option<Vec<[u32; 3]>> {
-    triangulate_rings(pts, rings, interior, false).or_else(|| triangulate_rings(pts, rings, interior, true))
+    triangulate_rings(pts, rings, interior, Join::None).or_else(|| triangulate_rings(pts, rings, interior, Join::All))
 }
 
-/// `touching`: an outline that touches itself (a sliver at a vertex), its nodes on one grid point joined; none without.
-fn triangulate_rings(pts: &[Pt], rings: &[Vec<usize>], interior: &[usize], touching: bool) -> Option<Vec<[u32; 3]>> {
+/// [`triangulate`] of rings that touch in a point, only: none when they don't, or have a side shorter than the grid's
+/// step (the neighbour along it has both its nodes).
+pub fn triangulate_touching(pts: &[Pt], rings: &[Vec<usize>]) -> Option<Vec<[u32; 3]>> {
+    triangulate_rings(pts, rings, &[], Join::Touching)
+}
+
+/// The nodes on one grid point that are joined.
+#[derive(Clone, Copy, PartialEq)]
+enum Join {
+    None,
+    /// Where an outline touches itself or another.
+    Touching,
+    /// Those and the ends of a side shorter than the grid's step (a sliver at a vertex).
+    All,
+}
+
+/// None when nothing is there to `join`.
+fn triangulate_rings(pts: &[Pt], rings: &[Vec<usize>], interior: &[usize], join: Join) -> Option<Vec<[u32; 3]>> {
     if rings.is_empty() {
         return None;
     }
@@ -463,12 +479,12 @@ fn triangulate_rings(pts: &[Pt], rings: &[Vec<usize>], interior: &[usize], touch
     }
     // Worked on a grid of 2^22 steps across the points, the enclosing triangle within a few widths of them:
     // every coordinate an integer under 2^24, so `orient`'s products stay under 2^52 and it is exact in
-    // doubles. Distinct points that land on one grid point fail the insertion (joined when `touching`).
+    // doubles. Distinct points that land on one grid point fail the insertion (see [`Join`]).
     let np = pts.len();
     let grid = GRID / size;
     let mut p: Vec<Pt> = pts.iter().map(|q| Pt { x: ((q.x - min_x) * grid).round(), y: ((q.y - min_y) * grid).round() }).collect();
     let (cx, cy, big) = (((max_x - min_x) * grid / 2.0).round(), ((max_y - min_y) * grid / 2.0).round(), GRID);
-    let twins = if touching { join_twins(&mut rr, &p)? } else { 0 };
+    let twins = if join == Join::None { 0 } else { join_twins(&mut rr, &p, join)? };
     let nv: usize = rr.iter().map(|r| r.len()).sum();
     p.push(Pt { x: cx - 2.0 * big, y: cy - big });
     p.push(Pt { x: cx + 2.0 * big, y: cy - big });
@@ -579,17 +595,17 @@ fn triangulate_rings(pts: &[Pt], rings: &[Vec<usize>], interior: &[usize], touch
 
 /// The rings' nodes on one grid point as the first of them, once where they follow each other; how many are met again
 /// further on. `None` when there are none, or a ring comes to nothing.
-fn join_twins(rings: &mut [Vec<usize>], p: &[Pt]) -> Option<usize> {
+fn join_twins(rings: &mut [Vec<usize>], p: &[Pt], join: Join) -> Option<usize> {
     let mut first = HashMap::default();
     let mut twins = 0;
     let before: usize = rings.iter().map(|r| r.len()).sum();
     for r in rings.iter_mut() {
-        let at = |i: usize| (p[i].x as i64, p[i].y as i64);
+        let (at, all) = (|i: usize| (p[i].x as i64, p[i].y as i64), r.len());
         r.dedup_by_key(|i| at(*i));
         while r.len() > 1 && at(r[0]) == at(r[r.len() - 1]) {
             r.pop();
         }
-        if r.len() < 3 {
+        if r.len() < 3 || (join == Join::Touching && r.len() < all) {
             return None;
         }
         for i in r.iter_mut() {

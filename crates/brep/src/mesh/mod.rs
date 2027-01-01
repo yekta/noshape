@@ -1079,8 +1079,14 @@ fn mesh_plane(vertices: &[DVec3], edges: &[MeshEdge], face: &MeshFace, origin: D
             cdt::Pt { x: q.x, y: q.y }
         })
         .collect();
-    let triangles = cdt::triangulate(&uv, &rings)?;
+    let triangles = cdt::triangulate(&uv, &rings).or_else(|| touching(&uv, &rings))?;
     Some(FaceMesh { normals: vec![normal; points.len()], points, triangles, edge_nodes })
+}
+
+/// Outlines that touch in a point (a groove narrowed to nothing where a round pad meets its side): their nodes there joined.
+fn touching(uv: &[cdt::Pt], rings: &[Vec<usize>]) -> Option<Vec<[u32; 3]>> {
+    let uv: Vec<_> = uv.iter().map(|p| crate::export_mesh::cdt::Pt { x: p.x, y: p.y }).collect();
+    crate::export_mesh::cdt::triangulate_touching(&uv, rings)
 }
 
 /// A B-spline face: its boundary nodes (its edges', shared with its neighbours) put on the surface's parameter

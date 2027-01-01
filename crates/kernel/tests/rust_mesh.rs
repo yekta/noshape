@@ -874,3 +874,60 @@ fn an_exports_faces_dont_reach_the_view() {
     assert!(alone.rust_faces < export.rust_faces, "the chamfer's hyperbolas are the export's alone");
     assert_eq!((after.rust_faces, after.positions == alone.positions, after.indices == alone.indices), (alone.rust_faces, true, true));
 }
+
+/// A board's top face with a groove that a round pad narrows to nothing: its two parts meet in a point. Our mesher draws
+/// it, and whole; on a large face OCCT's gave no triangles at all, and one looked into the board.
+#[test]
+fn a_plates_face_is_whole_where_a_groove_narrows_to_a_point() {
+    let q = |x: f64, y: f64| DVec2::new(x, y) * MM;
+    let top = Plane { origin: DVec3::Z * 1.6 * MM, normal: DVec3::Z, x_dir: DVec3::X };
+    let line = |a: DVec2, b: DVec2| Segment2d::Line { a, b };
+    let corners = [q(-12.0, -12.0), q(12.0, -12.0), q(12.0, 12.0), q(-12.0, 12.0)];
+    let square: Vec<_> = (0..4).map(|k| line(corners[k], corners[(k + 1) % 4])).collect();
+    let mut plate = extrude(&make_face_2d(&Plane::xy(), &square, &[]).unwrap(), DVec3::Z * 1.6 * MM).unwrap().shape;
+    let from = 21f64.sqrt().atan2(-2.0);
+    for s in [1.0, -1.0] {
+        let p = [q(0.0, 0.0), q(0.0, 8.0 * s), q(1.5, 8.0 * s), q(1.5, 5.25f64.sqrt() * s)];
+        let (t0, t1) = if s > 0.0 { (from, std::f64::consts::PI) } else { (std::f64::consts::PI, std::f64::consts::TAU - from) };
+        let mut edges: Vec<_> = (0..3).map(|k| make_edge_2d(&top, &line(p[k], p[k + 1])).unwrap()).collect();
+        edges.push(make_arc(DVec3::new(2.5, 0.0, 1.6) * MM, DVec3::Z, DVec3::X, 2.5 * MM, t0, t1).unwrap());
+        let part = extrude(&make_face(&top, &make_wire(&edges).unwrap(), &[]).unwrap(), -DVec3::Z * 0.5 * MM).unwrap().shape;
+        plate = cut(&plate, &part).unwrap().shape;
+    }
+    let t = mesh(&plate, true);
+    assert_eq!(t.rust_faces, plate.faces().len(), "faces left to OCCT");
+    for (f, (area, ..)) in plate.faces().iter().zip(&faces(&t)) {
+        let true_area = f.area().unwrap();
+        assert!((area - true_area).abs() < 0.01 * true_area + 0.02 * MM * MM, "{area} of {true_area}");
+    }
+}
+
+/// Plates whose outlines touch in points: each face is drawn as large as the body's, and the body stays as it was.
+#[test]
+fn a_plates_faces_are_whole_wherever_their_outlines_touch() {
+    type Ring = Vec<(f64, f64)>;
+    let square = |x: f64, y: f64, a: f64| -> Ring { vec![(x, y), (x + a, y), (x + a, y + a), (x, y + a)] };
+    let plate = square(-10.0, -10.0, 20.0);
+    let pad = |y: f64| -> Ring { vec![(0.0, y), (1.0, y - 1.0), (2.0, y), (1.0, y + 1.0)] };
+    let cases: Vec<(&str, Ring, Vec<Ring>)> = vec![
+        ("three pads at a groove", plate.clone(), vec![vec![(0.0, -7.0), (0.0, -4.0), (0.0, 0.0), (0.0, 4.0), (0.0, 7.0), (-2.0, 7.0), (-2.0, -7.0)], pad(-4.0), pad(0.0), pad(4.0)]),
+        ("two holes at a corner", plate, vec![square(-3.0, -3.0, 3.0), square(0.0, 0.0, 4.0)]),
+        ("a hole at the outer side", vec![(-10.0, -10.0), (10.0, -10.0), (10.0, 0.0), (10.0, 10.0), (-10.0, 10.0)], vec![vec![(10.0, 0.0), (7.0, 2.0), (4.0, 0.0), (7.0, -2.0)]]),
+    ];
+    for (what, outer, holes) in cases {
+        let sides = |r: &Ring| -> Vec<Segment2d> { (0..r.len()).map(|k| { let (a, b) = (r[k], r[(k + 1) % r.len()]); Segment2d::Line { a: DVec2::new(a.0, a.1) * MM, b: DVec2::new(b.0, b.1) * MM } }).collect() };
+        let twice = |r: &Ring| (0..r.len()).map(|i| r[i].0 * r[(i + 1) % r.len()].1 - r[i].1 * r[(i + 1) % r.len()].0).sum::<f64>().abs();
+        let want = (twice(&outer) - holes.iter().map(twice).sum::<f64>()) / 2.0 * MM * MM;
+        let face = make_face_2d(&Plane::xy(), &sides(&outer), &holes.iter().map(sides).collect::<Vec<_>>()).unwrap();
+        let body = extrude(&face, DVec3::Z * 2.0 * MM).unwrap().shape;
+        let before = (body.volume().unwrap(), body.faces().len(), body.edges().len());
+        let t = mesh(&body, true);
+        assert_eq!(t.rust_faces, body.faces().len(), "{what}: faces left to OCCT");
+        for (f, (area, ..)) in body.faces().iter().zip(&faces(&t)) {
+            let true_area = f.area().unwrap();
+            assert!((area - true_area).abs() < 1e-3 * true_area, "{what}: {area} of {true_area}");
+        }
+        assert_eq!(faces(&t).iter().filter(|(a, ..)| (a - want).abs() < 1e-3 * want).count(), 2, "{what}: the top and the bottom are {want} each");
+        assert_eq!((body.volume().unwrap(), body.faces().len(), body.edges().len()), before, "{what}");
+    }
+}

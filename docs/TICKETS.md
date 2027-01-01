@@ -192,6 +192,17 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
   states packs to 2 KB. Plan with the lead (the format of older states).
 - [ ] P1 **REOPEN-REGENERATES-AFTER-A-CLOSE (psui)** (side: ours; the user, 01-01) The regeneration is kept for the next opening only once all of it has ended: closed before that (minutes, with 383 features), the next opening starts at
   the first feature again. Estimate for the lead first (size, load time).
+## look 01-01: a large face with many grooves isn't drawn
+- [x] (look 01-01) P1 **MESH-TOUCHING-OUTLINES (look)** (side: ours, the view; the user's ESP32 thread, 01-01) The top and the bottom of a board with some 220 grooves cut into each weren't drawn: one looked into the part (black). Both are
+  proven: the fault with the user's own tracks (0.4.122, 0.4.125 and 0.4.126 leave both faces out, this build draws both whole), and the cure with made-up shapes. Cause: where a round pad meets the side of a groove, the groove narrows to
+  nothing and the face's outline meets itself in one point, with a vertex from each side. Our mesher for the view declines a face with two nodes on one spot, and OCCT's BRepMesh, which gets such a face, gave it no triangles, in 2 seconds
+  a face. The exports' mesher joins these nodes; now the view's does too (brep mesh `touching`), for plane faces it declined before only (26 ms for a face of the board). Only the view's triangles change: the body, and with it picking,
+  measuring, volume and exports, stays as it was. Tests (made-up sizes; each face's area against the body's): brep mesh::tests::a_face_whose_outlines_touch_in_a_point_is_whole, a_face_is_whole_wherever_its_outlines_touch (an outline
+  that touches itself twice, three pads at one groove, two holes at a corner, a hole at the outer side, at its corner, from side to side), kernel rust_mesh::a_plates_face_is_whole_where_a_groove_narrows_to_a_point,
+  a_plates_faces_are_whole_wherever_their_outlines_touch (all four RED without the cure). A plane face with a side shorter than the triangulation's grid (a tiny edge) still goes to BRepMesh: joined, its neighbour's
+  two nodes there would meet only one (mesh::tests::a_face_with_a_tiny_side_isn_t_joined_there). Curved faces don't have the fault: the same groove and pad cut into a cylinder, a spline's side and a loft is drawn whole by
+  our mesher and by OCCT's, each face within 1 % of its area.
+
 ## look 01-01: a tiny curved face shaded flat, some of its triangles inside out
 - [x] (look 01-01) P2 **MESH-TINY-FACE-NORMALS (look)** (side: ours, the view and the JT and PVZ exports; the user's ESP32 thread, 01-01) Small solder joints, lenses and chamfers were shaded flat, and on a steep side part of the triangles faced
   inwards. Cause: the faces OCCT's BRepMesh meshes took their normals from OCCT's BRepLib_ToolTriangulatedShape, which compares |du x dv| and the triangles' cross products with 1e-7 as they are: a face under about 0.3 mm in metres never

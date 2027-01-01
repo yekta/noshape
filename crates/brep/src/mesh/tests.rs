@@ -583,3 +583,88 @@ fn a_tight_bend_is_still_followed() {
     let upright = m.normals.iter().filter(|n| n.x.abs() > 0.9).count();
     assert!(upright >= 2, "{upright} nodes on the bend, {} triangles", m.triangles.len());
 }
+
+/// A groove 1.5 wide beside a round pad that touches its far side: two outlines that meet in one point.
+#[test]
+fn a_face_whose_outlines_touch_in_a_point_is_whole() {
+    let (mut v, mut e) = (Vec::new(), Vec::new());
+    let mut loops = vec![square(&mut v, &mut e, DVec3::Z, 24.0)];
+    let from = 21f64.sqrt().atan2(-2.0);
+    for s in [1.0, -1.0] {
+        let (p, first) = (v.len() as u32, e.len() as u32);
+        v.extend([(0.0, 0.0), (0.0, 8.0), (1.5, 8.0), (1.5, 5.25f64.sqrt())].map(|(x, y)| DVec3::new(x, s * y, 1.0)));
+        let line = |a: u32, b: u32, long: f64| MeshEdge { curve: Some(Curve::Line), v: [p + a, p + b], t0: 0.0, t1: long };
+        e.extend([line(0, 1, 8.0), line(1, 2, 1.5), line(2, 3, 8.0 - 5.25f64.sqrt())]);
+        let pad = Some(Curve::Circle { center: DVec3::new(2.5, 0.0, 1.0), normal: DVec3::Z, xdir: DVec3::X, radius: 2.5 });
+        let (t0, t1, v) = if s > 0.0 { (from, std::f64::consts::PI, [p + 3, p]) } else { (std::f64::consts::PI, std::f64::consts::TAU - from, [p, p + 3]) };
+        e.push(MeshEdge { curve: pad, v, t0, t1 });
+        loops.push((0..4).map(|k| Use { edge: first + k, reversed: k == 3 && s < 0.0 }).collect());
+    }
+    let face = MeshFace { surface: MeshSurface::Plane { origin: DVec3::Z, normal: DVec3::Z, xdir: DVec3::X }, loops };
+    let out = mesh_body(&v, &e, &[face], DEFL);
+    let top = out.faces[0].as_ref().expect("declined");
+    let half = 0.4f64.acos();
+    let want = 576.0 - 2.0 * (12.0 - 3.125 * (half - half.sin() * 0.4));
+    assert!((area(top, DVec3::Z) - want).abs() < 0.05, "{} of {want}", area(top, DVec3::Z));
+}
+
+/// Outlines of straight sides that touch each other, or themselves, in points: each in the face's area, none filled in.
+#[test]
+fn a_face_is_whole_wherever_its_outlines_touch() {
+    let twice = |r: &[(f64, f64)]| (0..r.len()).map(|i| r[i].0 * r[(i + 1) % r.len()].1 - r[i].1 * r[(i + 1) % r.len()].0).sum::<f64>();
+    for (what, rings) in touching_outlines() {
+        let want = (twice(&rings[0]).abs() - rings[1..].iter().map(|r| twice(r).abs()).sum::<f64>()) / 2.0;
+        let out = plane_of(&rings);
+        let m = out.faces[0].as_ref().unwrap_or_else(|| panic!("{what}: declined"));
+        assert!((area(m, DVec3::Z) - want).abs() < 1e-4, "{what}: {} of {want}", area(m, DVec3::Z));
+        for t in &m.triangles {
+            let c = t.iter().map(|&i| m.points[i as usize]).sum::<DVec3>() / 3.0;
+            let inside = |r: &[(f64, f64)]| (0..r.len()).filter(|&i| { let (a, b) = (r[i], r[(i + 1) % r.len()]); (a.1 > c.y) != (b.1 > c.y) && c.x < a.0 + (c.y - a.1) / (b.1 - a.1) * (b.0 - a.0) }).count() % 2 == 1;
+            assert!(inside(&rings[0]) && !rings[1..].iter().any(|r| inside(r)), "{what}: a triangle about {c} off the face");
+        }
+    }
+}
+
+/// A side far shorter than the triangulation's grid: its two nodes aren't joined, the neighbour along it has both.
+#[test]
+fn a_face_with_a_tiny_side_isn_t_joined_there() {
+    for touching in [false, true] {
+        let mut rings = vec![vec![(-10.0, -10.0), (10.0, -10.0), (10.0, 0.0), (10.0, 10.0), (1e-7, 10.0), (-1e-7, 10.0), (-10.0, 10.0)]];
+        if touching {
+            rings.push(vec![(10.0, 0.0), (7.0, 2.0), (4.0, 0.0), (7.0, -2.0)]);
+        }
+        let out = plane_of(&rings);
+        assert!(out.faces[0].is_none(), "its tiny side is left out (touching: {touching})");
+    }
+}
+
+type Ring = Vec<(f64, f64)>;
+
+fn plane_of(rings: &[Ring]) -> BodyMesh {
+    let (mut v, mut e, mut loops) = (Vec::new(), Vec::new(), Vec::new());
+    for r in rings {
+        let (first, n) = (v.len() as u32, r.len() as u32);
+        v.extend(r.iter().map(|&(x, y)| DVec3::new(x, y, 1.0)));
+        loops.push((0..n).map(|k| Use { edge: first + k, reversed: false }).collect());
+        e.extend((0..n).map(|k| {
+            let ends = [first + k, first + (k + 1) % n];
+            MeshEdge { curve: Some(Curve::Line), v: ends, t0: 0.0, t1: v[ends[0] as usize].distance(v[ends[1] as usize]) }
+        }));
+    }
+    let face = MeshFace { surface: MeshSurface::Plane { origin: DVec3::Z, normal: DVec3::Z, xdir: DVec3::X }, loops };
+    mesh_body(&v, &e, &[face], DEFL)
+}
+
+/// The outer outline first, every corner a vertex of its own.
+fn touching_outlines() -> Vec<(&'static str, Vec<Ring>)> {
+    let square = |x: f64, y: f64, a: f64| vec![(x, y), (x + a, y), (x + a, y + a), (x, y + a)];
+    let plate = square(-10.0, -10.0, 20.0);
+    vec![
+        ("one hole that touches itself twice", vec![plate.clone(), vec![(-3.0, -3.0), (-1.0, -3.0), (-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (3.0, 1.0), (3.0, 3.0), (1.0, 3.0), (1.0, 1.0), (-1.0, 1.0), (-1.0, -1.0), (-3.0, -1.0)]]),
+        ("a groove's side with three pads at it", vec![plate.clone(), vec![(0.0, -7.0), (0.0, -4.0), (0.0, 0.0), (0.0, 4.0), (0.0, 7.0), (-2.0, 7.0), (-2.0, -7.0)], vec![(0.0, -4.0), (1.0, -5.0), (2.0, -4.0), (1.0, -3.0)], vec![(0.0, 0.0), (1.0, -1.0), (2.0, 0.0), (1.0, 1.0)], vec![(0.0, 4.0), (1.0, 3.0), (2.0, 4.0), (1.0, 5.0)]]),
+        ("two holes at a corner", vec![plate, square(-3.0, -3.0, 3.0), square(0.0, 0.0, 4.0)]),
+        ("a hole at the outer side", vec![vec![(-10.0, -10.0), (10.0, -10.0), (10.0, 0.0), (10.0, 10.0), (-10.0, 10.0)], vec![(10.0, 0.0), (7.0, 2.0), (4.0, 0.0), (7.0, -2.0)]]),
+        ("a hole at the outer outline's corner", vec![square(-10.0, -10.0, 20.0), vec![(10.0, 10.0), (6.0, 8.0), (8.0, 6.0)]]),
+        ("a hole from side to side", vec![vec![(-10.0, -10.0), (10.0, -10.0), (10.0, 0.0), (10.0, 10.0), (-10.0, 10.0), (-10.0, 0.0)], vec![(-10.0, 0.0), (0.0, -3.0), (10.0, 0.0), (0.0, 3.0)]]),
+    ]
+}
