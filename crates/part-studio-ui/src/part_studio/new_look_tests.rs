@@ -1690,6 +1690,18 @@ fn measures_lists_end_together_with_their_arrows(cx: &mut TestAppContext) {
     }
 }
 
+/// Measure's lists light up under the pointer, like every other field.
+#[gpui::test]
+fn measures_lists_answer_the_pointer(cx: &mut TestAppContext) {
+    if !in_theme("measures_lists_answer_the_pointer") {
+        return;
+    }
+    let (m, _) = super::hover_matrix::measure_open_at_mid(cx, "new-look-measure-pointed");
+    let mut vcx = VisualTestContext::from_window(m.window, cx);
+    let lists = ["measure-type-value", "measure-length-unit-value", "measure-angle-unit-value"];
+    noshape_ui_test_support::assert_answers_the_pointer(&mut vcx, &lists, gpui_kit::point(px(300.), px(400.)), |cx| draw(cx, m.window));
+}
+
 /// The names of the Configurations box begin under its title, its split button ends where the fields do. A switch
 /// there ends its row, all of them in one line at the fields' end, and its whole row
 /// takes the click (user 12-30: each stood right after its name).

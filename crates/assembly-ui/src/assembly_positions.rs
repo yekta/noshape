@@ -586,6 +586,7 @@ impl AssemblyView {
         let at = self.ui.np_cell.as_ref().map(|c| (c.row, c.col)).or(selected.as_ref().map(|(row, col, _)| (*row, *col)));
         wide.show(at.map(|(row, col)| (row.to_string(), col)), &widths, noshape_ui::CellInView::Edge);
         let framed = move |cell: Stateful<Div>, row: usize, col: usize| {
+            let cell = noshape_ui::answering(cell, false).debug_selector(move || format!("np-cell-{row}-{col}"));
             let Some((.., focus)) = selected.as_ref().filter(|(r, c, _)| (*r, *c) == (row, col)) else { return cell };
             // An "Input" context: the assembly's single-key shortcuts stay quiet on a table's cell.
             let cell = cell.relative().key_context("Input").track_focus(focus).debug_selector(|| "np-selected".into());
