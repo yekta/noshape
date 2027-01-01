@@ -5386,6 +5386,27 @@ fn in_the_new_look_create_drawings_words_start_in_line(cx: &mut TestAppContext) 
     assert_eq!(left(cx, first), heading);
 }
 
+/// Inserting a table: the whole name of its order is read, in both dialogs.
+#[gpui::test]
+fn in_the_new_look_an_inserted_tables_order_is_not_cut(cx: &mut TestAppContext) {
+    use noshape_scene::drawing_tools::{TableTool, Tool};
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_an_inserted_tables_order_is_not_cut", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "insert-table-order");
+    real_sheet(cx, window, &editor);
+    for kind in [TableTool::CutList, TableTool::Custom] {
+        cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::Table { kind, view: None, origin: None }, cx)));
+        draw(cx, window);
+        draw(cx, window);
+        let text = "Top to bottom";
+        let room = inks_now(cx, window).into_iter().find(|i| i.0 == text).unwrap_or_else(|| panic!("{kind:?}: {text} not drawn whole")).1.size.width;
+        let needed = cx.update_window(window, |_, w, _| w.text_system().shape_line(text.into(), noshape_ui::text_step(13.33), &[w.text_style().to_run(text.len())], None).width()).unwrap();
+        assert!(needed > px(0.) && needed <= room, "{kind:?}: {text} takes {needed:?} and has {room:?}");
+    }
+}
+
 /// Callout: "2 Characters" leaves room before its list's arrow.
 #[gpui::test]
 fn in_the_new_look_a_callouts_size_keeps_off_its_arrow(cx: &mut TestAppContext) {
