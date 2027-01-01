@@ -188,10 +188,10 @@ fn the_list_of_properties_lies_over_the_dialog(cx: &mut TestAppContext) {
     draw(cx, window);
     let mut vcx = VisualTestContext::from_window(window, cx);
     let field = vcx.debug_bounds("er-convention").expect("the convention");
-    let (scale, painted) = vcx.update(|window, _| (window.scale_factor(), window.painted_in_order()));
+    let painted = vcx.update(|window, _| window.painted_in_order());
     let starts = |words: &str| -> Vec<f32> {
         let start = |item: &PaintedItem| match item {
-            PaintedItem::Text { text, bounds, .. } if text == words => Some(bounds.left().0 / scale),
+            PaintedItem::Text { text, bounds, .. } if text == words => Some(f32::from(bounds.left())),
             _ => None,
         };
         painted.iter().filter_map(start).collect()
@@ -204,6 +204,19 @@ fn the_list_of_properties_lies_over_the_dialog(cx: &mut TestAppContext) {
     vcx.simulate_input("${");
     draw(cx, window);
     noshape_ui_test_support::assert_lies_over(&mut VisualTestContext::from_window(window, cx), "er-complete", "characters remaining");
+
+    // The keys go on below what shows at first, and the list follows them.
+    let last = noshape_model::export_rules::ExportElement::Part.variables().last().expect("a property").0;
+    let whole = |cx: &mut TestAppContext| {
+        let painted = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
+        painted.iter().any(|item| matches!(item, PaintedItem::Text { text, bounds, seen } if text == last && bounds.intersect(seen) == *bounds))
+    };
+    assert!(!whole(cx), "{last} shows before the keys go there");
+    for _ in 0..noshape_model::export_rules::ExportElement::Part.variables().len() {
+        cx.simulate_keystrokes(window, "down");
+    }
+    draw(cx, window);
+    assert!(whole(cx), "the keys went to {last}, the list didn't");
 }
 
 /// So has every item of what Preferences opens: Edit shortcut and its dialogs.
