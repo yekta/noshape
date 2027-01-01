@@ -417,6 +417,7 @@ impl VarCompletion {
             anchored().anchor(corner).snap_to_window().child(
                 v_flex()
                     .id("var-complete")
+                    .occlude()
                     .debug_selector(|| "var-complete".into())
                     .min_w(noshape_ui::text_width(154.))
                     .max_w(noshape_ui::text_width(320.))
