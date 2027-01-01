@@ -979,7 +979,7 @@ fn select_field_inner(id: impl Into<ElementId>, options: Vec<String>, disabled: 
         // A click whose press closed an open list (another select's) only closes it: Chrome swallows it (live2
         // fields-exp377-face-dxf-3 s11, Options clicked with Format's list open).
         .on_click(move |e, window, cx| {
-            if !crate::os_menu::click_closed_menu(e, cx) {
+            if !crate::os_menu::click_closed_menu(e, window, cx) {
                 open(window, cx);
             }
         });
@@ -1059,10 +1059,10 @@ pub fn tool_menu(arrow: Button, group: bool, f: impl Fn(OsMenu, &mut Window, &mu
 }
 
 impl RenderOnce for ChoiceButton {
-    fn render(mut self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let button = self.button.interactivity().element_id.clone().unwrap_or("choices".into());
         let id = ElementId::from((button, "list"));
-        let open = dropdown_open(&id.to_string(), cx);
+        let open = dropdown_open(&id.to_string(), window, cx);
         let list = self.list;
         // A split tool lights up whole by itself (`noshape_ui::tool_group`).
         let whole = noshape_ui::floating() && matches!(self.look, ListLook::Tools);
@@ -1111,8 +1111,7 @@ fn open_by(button: impl IntoElement, id: ElementId, look: ListLook, before: f32,
         .child(button)
         .child(canvas(move |b, _, _| probe.set(b), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
         .capture_any_mouse_down(move |_, window, cx| {
-            // (The same field of another window may have its list open.)
-            let open = dropdown_open(&own, cx) && crate::os_menu::open_in(window, cx);
+            let open = dropdown_open(&own, window, cx);
             PRESSED_OPEN.with_borrow_mut(|pressed| {
                 if open {
                     *pressed = Some(own.clone());
@@ -1140,16 +1139,17 @@ thread_local! {
     static PRESSED_OPEN: std::cell::RefCell<Option<String>> = Default::default();
 }
 
-/// Whether the dropdown `id` ([`OsDropdownExt::os_dropdown_menu`]) has its menu open: its button keeps the open look
-/// while the pointer is in the menu (live dk-913b: the documents page's Create stays #769fcc).
 /// Remembers `menu` as dropdown `id`'s (a list a caller opens itself, e.g. under a whole combo field), so that
 /// `dropdown_open` sees it: a second click on its button then only closes it.
 pub fn remember_dropdown(id: &str, menu: &Entity<crate::os_menu::OsMenu>) {
     OPEN_DROPDOWNS.with(|o| o.borrow_mut().insert(id.to_string(), menu.downgrade()));
 }
 
-pub fn dropdown_open(id: &str, cx: &App) -> bool {
-    OPEN_DROPDOWNS.with(|o| o.borrow().get(id).is_some_and(|m| crate::os_menu::is_open_menu(m, cx)))
+/// Whether the dropdown `id` ([`OsDropdownExt::os_dropdown_menu`]) has its menu open in this window: its button keeps the
+/// open look while the pointer is in the menu (live dk-913b: the documents page's Create stays #769fcc). The same
+/// dropdown of another window may have its own open.
+pub fn dropdown_open(id: &str, window: &Window, cx: &App) -> bool {
+    crate::os_menu::open_in(window, cx) && OPEN_DROPDOWNS.with(|o| o.borrow().get(id).is_some_and(|m| crate::os_menu::is_open_menu(m, cx)))
 }
 
 /// The rows of dropdown `id`'s open menu, if it is open (tests).

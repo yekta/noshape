@@ -2840,6 +2840,7 @@ fn a_drawing_prints_the_same_in_every_theme(cx: &mut TestAppContext) {
 
 /// Interaction feel (pointer reach, click, drag): its own file.
 mod feel;
+mod two_windows;
 
 /// Live drw-hcallout-fit 12: a hole callout lights every hole it counts (3X: the three like holes light blue), not
 /// only the one it points at.

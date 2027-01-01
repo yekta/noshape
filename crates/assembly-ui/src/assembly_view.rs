@@ -5679,7 +5679,7 @@ impl AssemblyView {
                 })
                 .into_any_element();
         }
-        let row = if crate::os_menu::is_open(cx) {
+        let row = if self.ui.menu_here {
             row
         } else if is_top && error.as_ref().is_none_or(|e| e.is_empty()) {
             let v = cx.entity();
@@ -5936,7 +5936,7 @@ impl AssemblyView {
             // No row tooltip while a context menu is open (it would cover the menu).
             // A mate's, in error too: its flyout under its tooltip's first line (live2 asm-feel (1), errors-1118 tips);
             // another row's: its tip in the flyout's bar.
-            .map(|d| match (tip.filter(|_| !crate::os_menu::is_open(cx)), flyout) {
+            .map(|d| match (tip.filter(|_| !self.ui.menu_here), flyout) {
                 (Some(m), Some((head, rows))) => crate::assembly_flyout::with_mate_flyout(d, head, rows, m),
                 // (A group's or relation's: the same grey-blue bar right of the list, live2 asm-dialogs-1119 gok.)
                 (Some(m), None) => crate::assembly_flyout::with_row_tip(d, m),
@@ -8822,7 +8822,8 @@ impl Render for AssemblyView {
         if self.panel == Some(SidePanel::Variables) {
             self.sync_var_tables(window, cx);
         }
-        if self.ui.menu_row.is_some() && !crate::os_menu::is_open(cx) {
+        self.ui.menu_here = crate::os_menu::open_in(window, cx);
+        if self.ui.menu_row.is_some() && !self.ui.menu_here {
             self.ui.menu_row = None;
             self.refresh_scene(false, cx);
         }

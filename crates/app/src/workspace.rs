@@ -2633,8 +2633,8 @@ impl Render for Workspace {
             .key_context("Workspace")
             .track_focus(&self.focus)
             // Escape closes the Reference manager (live hm1222-framemenu2), a menu over it first.
-            .capture_action(cx.listener(|this, _: &noshape_app_core::actions::Cancel, _, cx| {
-                if this.reference_manager.is_some() && !crate::os_menu::is_open(cx) {
+            .capture_action(cx.listener(|this, _: &noshape_app_core::actions::Cancel, window, cx| {
+                if this.reference_manager.is_some() && !crate::os_menu::open_in(window, cx) {
                     this.reference_manager = None;
                     cx.stop_propagation();
                     cx.notify();

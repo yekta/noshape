@@ -174,7 +174,7 @@ pub struct CheckLook {
 #[derive(Debug, Clone)]
 pub struct TipLook {
     pub style: Box<gpui::StyleRefinement>,
-    pub covered: fn(&App) -> bool,
+    pub covered: fn(&Window, &App) -> bool,
 }
 
 /// The global theme configuration.

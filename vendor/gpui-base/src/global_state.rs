@@ -7,7 +7,7 @@ use std::{
 #[cfg(target_family = "wasm")]
 use web_time::Instant;
 
-use gpui::{App, Entity, Global, OwnedMenu};
+use gpui::{App, Entity, Global, OwnedMenu, Window, WindowId};
 
 use crate::text::TextViewState;
 
@@ -35,7 +35,7 @@ pub struct GlobalState {
     last_touch: Option<Instant>,
     /// NOSHAPE PATCH: an app menu has the keyboard and gives it back when it closes (a browser's menu leaves the
     /// keyboard where it was): a field it took the keyboard from keeps its selection.
-    menu_holds_keyboard: bool,
+    menu_holds_keyboard: Option<WindowId>,
 }
 
 impl Global for GlobalState {}
@@ -49,7 +49,7 @@ impl GlobalState {
             text_view_state_stack: RefCell::new(Vec::new()),
             selection_document_order: Cell::new(1),
             last_touch: None,
-            menu_holds_keyboard: false,
+            menu_holds_keyboard: None,
         }
     }
 
@@ -69,15 +69,15 @@ impl GlobalState {
             .is_some_and(|at| at.elapsed() < std::time::Duration::from_secs(1))
     }
 
-    /// NOSHAPE PATCH: an app menu took the keyboard (`true`) or gave it back (`false`).
-    pub fn set_menu_holds_keyboard(cx: &mut App, holds: bool) {
+    /// NOSHAPE PATCH: an app menu took the keyboard of this window, or gave it back (`None`).
+    pub fn set_menu_holds_keyboard(cx: &mut App, holds: Option<WindowId>) {
         Self::init(cx);
         Self::global_mut(cx).menu_holds_keyboard = holds;
     }
 
-    /// NOSHAPE PATCH: whether an app menu has the keyboard for now.
-    pub fn menu_holds_keyboard(cx: &App) -> bool {
-        cx.try_global::<Self>().is_some_and(|state| state.menu_holds_keyboard)
+    /// NOSHAPE PATCH: whether an app menu has this window's keyboard for now.
+    pub fn menu_holds_keyboard(window: &Window, cx: &App) -> bool {
+        cx.try_global::<Self>().is_some_and(|state| state.menu_holds_keyboard == Some(window.window_handle().window_id()))
     }
 
     /// Ensures that the Base global exists.

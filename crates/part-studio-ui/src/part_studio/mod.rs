@@ -8309,7 +8309,7 @@ impl PartStudioView {
             .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| {
                 // A click that closed a right-click menu does nothing else (live ui-parity feature-row-mod-click-toggle),
                 // a Ctrl+click neither (live ms416-ctrl-toggle s12: Extrude 1 stays selected, no menu).
-                if crate::os_menu::click_closed_menu(ev, cx) || matches!(ev, ClickEvent::Mouse(m) if crate::os_menu::ctrl_press_closed_menu(m.down.position, cx)) {
+                if crate::os_menu::click_closed_menu(ev, window, cx) || matches!(ev, ClickEvent::Mouse(m) if crate::os_menu::ctrl_press_closed_menu(m.down.position, window, cx)) {
                     return;
                 }
                 // Configure features: the clicked feature opens with its
@@ -9892,14 +9892,14 @@ impl Render for PartStudioView {
         self.sync_cfg_fields(window, cx);
         // A feature row's context menu closed: drop its highlight.
         if let Some(id) = self.ui.list_menu
-            && !crate::os_menu::is_open(cx)
+            && !crate::os_menu::open_in(window, cx)
         {
             // Any sketch row, also one rolled back (live rollback-menus 11-21: Extrude 2's Section view… after Sketch 2's).
             self.ui.menu_left = self.studio(cx).and_then(|s| s.features.iter().find(|f| f.id == id)).filter(|f| f.type_id == "sketch").map(|f| f.id);
             self.ui.list_menu = None;
             self.refresh_scene(false, cx);
         }
-        if !crate::os_menu::is_open(cx) {
+        if !crate::os_menu::open_in(window, cx) {
             self.ui.menu_folder = None;
             if self.ui.menu_ref.take().is_some() | std::mem::take(&mut self.ui.menu_dark) {
                 self.refresh_scene(false, cx);

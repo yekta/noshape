@@ -332,6 +332,8 @@ pub struct AsmUi {
     /// Instance row under the cursor in the list (highlighted in the viewport).
     pub list_hover: Option<InstanceId>,
     pub menu_row: Option<MenuRow>,
+    /// A menu is open in this view's window, as of the frame being drawn.
+    pub menu_here: bool,
     /// The view stays dark for `menu_row`: its menu was opened beside another open one.
     pub menu_row_dark: bool,
     /// The instance or mate row under the pointer, and the row light still to come with its timer.

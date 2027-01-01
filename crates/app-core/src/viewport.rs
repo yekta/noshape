@@ -3416,7 +3416,7 @@ impl Viewport {
         self.camera_changed(cx);
     }
 
-    fn on_mouse_down(&mut self, e: &MouseDownEvent, _window: &mut Window, cx: &mut Context<Self>) {
+    fn on_mouse_down(&mut self, e: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         if crate::nav_trace::enabled() {
             let local = self.local(e.position);
             crate::nav_trace::input("mouse_down", serde_json::json!({ "at": [local.x, local.y], "debug": format!("{e:?}") }));
@@ -3426,13 +3426,13 @@ impl Viewport {
         self.buttons.set(e.button, true);
         cx.stop_propagation();
         // A left press beside an open menu only closes it (live: nothing selected, no box).
-        if e.button == MouseButton::Left && crate::os_menu::press_closed_menu(e.position, cx) {
+        if e.button == MouseButton::Left && crate::os_menu::press_closed_menu(e.position, window, cx) {
             self.drag = Drag::None;
             return;
         }
         // A Ctrl+click beside it too, on the model (live sv382-ctrl-toggle s15: the menu closes, the selection stays); a
         // tool's (the sketch's) opens its menu there.
-        if e.button == MouseButton::Left && crate::os_menu::ctrl_press_closed_menu(e.position, cx) && !self.tool_captures_left {
+        if e.button == MouseButton::Left && crate::os_menu::ctrl_press_closed_menu(e.position, window, cx) && !self.tool_captures_left {
             self.drag = Drag::None;
             return;
         }
@@ -4567,7 +4567,7 @@ impl Viewport {
         };
         let want = self.overlay_cursor.or_else(|| self.pointer_inside.then(|| stack.or_else(|| (self.selection_count > 0).then(|| AppCursor::count(self.selection_count)))).flatten());
         // Live (cursors.md row 54, CURSOR-COUNT-UNDER-MENU): with a context menu open the canvas is the arrow.
-        let want = want.filter(|_| !self.menu_open && !crate::os_menu::is_open(cx));
+        let want = want.filter(|_| !self.menu_open && !crate::os_menu::open_in(window, cx));
         let epoch = crate::cursor::RESET_EPOCH.load(std::sync::atomic::Ordering::Relaxed);
         if epoch != self.cursor_epoch {
             // Someone put the arrow back meanwhile: what we applied is gone.
