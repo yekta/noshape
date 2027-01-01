@@ -1808,6 +1808,41 @@ fn where_useds_results_start_under_the_parts_row(cx: &mut TestAppContext) {
     draw(cx, window);
     let at = |id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).left();
     assert_eq!(at("wu-results-name"), at("wu-part"));
+    assert_eq!(at("wu-version-words") - at("wu-version"), px(noshape_ui::t().select.left + 1.), "the version starts as other fields' values do");
+}
+
+#[gpui::test]
+fn the_assembly_context_stands_in_its_field_as_other_values_do(cx: &mut TestAppContext) {
+    if !in_theme("the_assembly_context_stands_in_its_field_as_other_values_do") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-context-field");
+    view.update(cx, |v, cx| {
+        let assembly = v.tab;
+        v.edit_config("Add context", cx, |ps| {
+            ps.contexts.push(noshape_model::in_context::AssemblyContext {
+                id: 1,
+                name: "Context 1".into(),
+                assembly,
+                primary: vec![],
+                primary_body: None,
+                bodies: vec![],
+                revision: 0,
+                hidden: vec![],
+                state: 0,
+                origin: None,
+            });
+            ps.active_context = Some(1);
+        });
+    });
+    draw(cx, window);
+    view.update(cx, |v, cx| {
+        v.list_cache.borrow_mut().contexts = Some(std::rc::Rc::new(vec![1]));
+        cx.notify();
+    });
+    draw(cx, window);
+    let at = |id: &'static str| VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} drawn")).left();
+    assert_eq!(at("ctx-select-words") - at("ctx-select"), px(noshape_ui::t().select.left + 1.));
 }
 
 /// The configuration and variable tables are wider than a narrow panel: as far from its right side as from its left, there
