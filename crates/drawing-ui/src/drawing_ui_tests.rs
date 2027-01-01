@@ -6072,6 +6072,8 @@ fn in_the_new_look_inspection_items_lists_fill_their_fields(cx: &mut TestAppCont
         let sides = [list.left() - field.left(), field.right() - list.right()];
         assert!((sides[0] - sides[1]).abs() < px(0.6), "{sides:?} beside {list:?} in {field:?}");
     }
+    let off = gpui_kit::point(px(1.), px(1.));
+    noshape_ui_test_support::assert_answers_the_pointer(&mut cx, &["insp-shape-box", "insp-chars-box"], off, |cx| draw(cx, window));
 }
 
 /// The small dialog that renames a row keeps a dialog's room around its field.

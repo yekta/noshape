@@ -1,7 +1,7 @@
 //! Pieces of a studio's side panes that a screen lays out itself: laid over its own look, they leave Classic as it is.
 
 use crate::split::{Whole, held, whole};
-use crate::{apart_across, apart_down, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, spaced, t, text_line};
+use crate::{Button, apart_across, apart_down, button_scale, floating, form_edge, group_box, side_button, key_fill, medium, menu_frame, modal, paint, shadow, spaced, t, text_line};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{BoxShadow, Div, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Stateful, Styled, div, hsla, point, px, relative, rgb};
 use noshape_theme::{FieldStyle, TabStyle};
@@ -309,6 +309,16 @@ pub fn pane_push(button: Stateful<Div>, answers: bool) -> Stateful<Div> {
     let look = &t().button;
     let hover = paint(look.secondary_hover.over(look.secondary));
     button.hover(move |d| d.bg(hover))
+}
+
+/// [`pane_push`] of a kit button, which keeps its colours under the pointer itself.
+pub fn pane_press(button: Button) -> Button {
+    let button = pane_button(button);
+    if !floating() {
+        return button;
+    }
+    let look = &t().button;
+    button.answer(paint(look.secondary_hover.over(look.secondary)), paint(t().state.pressed.over(look.secondary)))
 }
 
 /// A screen's own main button, whose colour under the pointer is `hover` in Classic, where it has one.

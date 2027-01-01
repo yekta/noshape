@@ -625,7 +625,7 @@ impl DrawingEditor {
         let tol_items: Vec<(String, bool, Act)> = tol_list.iter().map(|&l| (l.to_string(), tol == l, std::rc::Rc::new(move |d: &mut PaletteDlg| d.tol = l) as Act)).collect();
         let symbols = {
             let ed = ed.clone();
-            Button::new("dp-sym").ghost().w(noshape_ui::text_width(45.)).h(px(tall(30.))).p_0().border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::input_box).child(h_flex().gap(noshape_ui::between(5.)).child(div().text_size(noshape_ui::text_step(20.)).text_color(ink).child("Ø")).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_strong()))).os_dropdown_menu("dp-sym-dd", true, move |mut m, _, _| {
+            Button::new("dp-sym").ghost().w(noshape_ui::text_width(45.)).h(px(tall(30.))).p_0().border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(4.)).map(noshape_ui::choice_value).map(noshape_ui::input_box).child(h_flex().gap(noshape_ui::between(5.)).child(div().text_size(noshape_ui::text_step(20.)).text_color(ink).child("Ø")).child(crate::os_ui::glyph(crate::os_ui::GLYPH_CARET, 8., noshape_ui::role::text_strong()))).os_dropdown_menu("dp-sym-dd", true, move |mut m, _, _| {
                 for s in SYMBOLS {
                     let e = ed.clone();
                     m = m.item(crate::os_menu::OsMenuItem::new(s).on_click(move |_, window, cx| {
@@ -667,7 +667,7 @@ impl DrawingEditor {
                 .p_0()
                 .border_1()
                 .border_color(noshape_ui::role::border_field())
-                .map(noshape_ui::pane_button)
+                .map(noshape_ui::pane_press)
                 .when(right, |b| b.rounded_r(noshape_ui::corner(4.)).rounded_l(gpui_kit::px(0.)))
                 .when(!right, |b| b.rounded(noshape_ui::corner(4.)))
                 // Live: the content and an 8 x 4 black caret.
