@@ -2,8 +2,9 @@
 //! (wide and narrow windows), hidden for the session by its ✕; and a list of documents to reopen read once.
 
 use super::{Phase, Updates, card, reopen_list};
+use crate::workspace_tests::draw;
 use crate::window_place::{OpenDocument, WindowPlace, open_documents, write_documents};
-use gpui_kit::{AppContext as _, Bounds, IntoElement, ParentElement as _, Point, Render, Styled as _, TestAppContext, Window, WindowBounds, WindowOptions, div, px, size};
+use gpui_kit::{AppContext as _, Bounds, IntoElement, ParentElement as _, Point, Render, Styled as _, TestAppContext, VisualTestContext, Window, WindowBounds, WindowOptions, div, px, size};
 use noshape_update::Release;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -57,6 +58,57 @@ fn the_card_shows_each_phase_until_closed(cx: &mut TestAppContext) {
     assert!(!shows(cx, wide));
     cx.update(|cx| cx.global_mut::<Updates>().phase = Phase::Ready);
     assert!(!shows(cx, narrow));
+}
+
+/// A window of its own whose root carries the dialogs, with the card in it.
+fn window_with_the_card(cx: &mut TestAppContext) -> gpui_kit::AnyWindowHandle {
+    let bounds = Bounds { origin: Point::default(), size: size(px(1000.), px(700.)) };
+    cx.update(|cx| gpui_kit::open_window(WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() }, cx, |_, cx| cx.new(|_| Slot)).unwrap().0)
+}
+
+/// Where the window painted `text`.
+fn place(w: gpui_kit::AnyWindowHandle, text: &str, cx: &mut TestAppContext) -> Bounds<gpui_kit::Pixels> {
+    let inks = cx.update_window(w, |_, window, _| window.painted_inks()).unwrap();
+    let found = inks.iter().find(|(t, ..)| t == text);
+    found.unwrap_or_else(|| panic!("no {text:?} in {:?}", inks.iter().map(|(t, ..)| t).collect::<Vec<_>>())).1
+}
+
+#[gpui::test]
+fn whats_new_reads_as_text_and_its_buttons_stand_in_it(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "whats_new_reads_as_text_and_its_buttons_stand_in_it", crate::theme::set_dark) {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    let w = window_with_the_card(cx);
+    set(cx, Phase::Manual);
+    cx.update(|cx| cx.global_mut::<Updates>().release.as_mut().unwrap().notes = "## Sketches\n- A slot is one outline.\n\n## Drawings\n- They open faster.".into());
+    cx.update_window(w, |_, window, cx| super::whats_new(window, cx)).unwrap();
+    draw(cx, w);
+    let mut vcx = VisualTestContext::from_window(w, cx);
+    let [body, close, page] = ["whats-new", "modal-cancel", "whats-new-page"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn")));
+    assert!(close.left() > page.right() && close.right() <= body.right(), "Close at {close:?}, the dialog's text in {body:?}");
+    let [heading, line] = ["Sketches", "They open faster."].map(|t| place(w, t, cx));
+    assert!(heading.left() < line.left(), "a list's words stand behind its heading's: {heading:?}, {line:?}");
+    if noshape_ui::floating() {
+        assert_eq!(place(w, "Release page", cx).left(), heading.left(), "the link starts where the text does");
+    }
+}
+
+#[gpui::test]
+fn in_the_new_look_the_cards_second_button_has_a_ground(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_cards_second_button_has_a_ground", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    cx.update(gpui_kit::init);
+    let w = window_with_the_card(cx);
+    set(cx, Phase::Manual);
+    draw(cx, w);
+    let words = place(w, "What's new", cx).center();
+    let (quads, scale) = cx.update_window(w, |_, window, _| (window.painted_quads(), window.scale_factor())).unwrap();
+    let mut under: Vec<_> = quads.iter().filter(|q| q.bounds.contains(&words.scale(scale)) && q.background != gpui_kit::transparent_black().into()).collect();
+    under.sort_by(|a, b| a.bounds.size.width.0.total_cmp(&b.bounds.size.width.0));
+    assert!(under.len() >= 2, "the button and the card: {under:?}");
+    assert_ne!(under[0].background, under[1].background, "the button looks like the card it is on");
 }
 
 #[test]
