@@ -1,6 +1,6 @@
 # core: state
 
-(00:25 01-01 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
+(03:01 01-01 UTC. Older notes: docs/handoff/archive/core.md, newest on top. Every run and log: STATE.md in /root/core-scratch/off and /root/core-scratch/p47, newest at the end.)
 
 ## Landed since 12-28
 - The fillet cures for 0.4.124, last the fins' mend (5b319c775d, the release commit). Every body they change: ticket FILLET-BODIES-CHANGED-0124.
@@ -14,7 +14,7 @@
 2. **core-second** (its gate on b40ca628d4 was stopped on 12-31: 16 more 3 mm picks go from working to refused; a new sha follows) b40ca628d4 (14 commits on 2e61f20312) plus the test 9c20b09943 (branch core-dip): FILLET-IMPELLER-TWICE-AS-SLOW, FILLET-SECOND-BUILD-COSTS, FILLET-STUB-PAST-INNER-FACE, FILLET-TIP-PAST-A-NARROW-FLAT, and the four draft-pool Shells the first gate found refused. bool gates b40ca628d4: don't change it.
    - cli-suppress-segv "Chamfer 4" now builds (accepted by name). Its Part 5 is 52217.9657 mm³ after Chamfer 3, main 52217.9533, by hand 52217.9529: 0.013 mm³ whose cause is inferred, not proven.
    - Open: motor-mount-jack face (0,0,-3) at 1 mm (refused once; a second refusal is a red for me), and every pick at 3 and 1 mm against main (runs core-pk-sec9-*, core-pk-secbase-*).
-   - **Picks that go from working to refused: 32, each face with propagation off and on, mirrored and repeated counterparts tried on both builds. These 32 are allowed by name; the 16 below are not.**
+   - **Picks that go from working to refused: 32, each face with propagation off and on, mirrored and repeated counterparts tried on both builds. These 32 are allowed by name.**
      | radius | document | faces | picks | before (0.4.124) | ruling |
      |---|---|---|---|---|---|
      | 1 mm | c2-config-parts-screws, last tab | (1.299,-0.75,2.912), (-1.299,0.75,2.912), (-1.299,-0.75,2.912), (1.299,0.75,2.912), (0,-1.5,2.912), (0,1.5,2.912) | 12 | four flat stubs; live refuses it | FILLET-SOCKET-WALL-MAY-REFUSE |
@@ -24,13 +24,13 @@
 
      Counterparts that aren't lost: c2-housing-draft's other three corners (12.36,13.2115), (12.36,-13.2115), (-12.36,-13.2115) build before and after, with a wrong body in both; cf-transform-pattern's copy (5.548,-40.8414,27.5) fails in 0.4.124 too.
      The rulings are extended to 0.4.127 (3372a5a3fc). In 0.4.128 the socket picks must refuse within 0.3 s of 0.4.124's time.
-   - **16 more, found by the whole 3 mm replay (not allowed; each goes to the lead with the new sha):**
-     - clamp-guillem edges (0,-13,40), (-55,-13,40), propagation on: main builds them. Cured, not committed: 38.3645 mm³ (by hand 38.3596, main 38.6283 with 0.27 in the air).
-     - c2-rib-wrap edge (2.8393,-15.1623,45.5934), propagation on: main is right (2.6264 mm³). Cured, not committed: the round is tried again with square ends.
-     - c2-config-parts-sprockets edge (-2.3275,19.5243,0) alone: main says Ok and changes nothing (3302.3583 mm³). With the cures ours does the same again.
-     - cli-delete-crash edges (16.25,25.9825,±1.9393), (23.7853,25.9603,±1.9393) alone: main's round runs on into the air (16.7497 mm³). The right volume isn't known: an earlier figure of about 2.5 was compared between two of my own builds only and is withdrawn. Ticket FILLET-CONE-WALL-ROUND, live asked. Ours refuses.
-     - c2-config-parts-linear-rail faces (-50|-30|-10,0,3), 6 picks: main closes the hole with a 0.04 mm skin and cuts up to 1.7 mm deep under it (4882.533 to 4881.443 mm³). Ours refuses.
-     - c2-rib-wrap face (-11.8831,-11.6993,35.0128), 2 picks: main hangs a 2 mm post in the air under the rib (191987.29 to 191985.627 mm³). Ours refuses.
+   - **16 more, found by the whole 3 mm replay. Three are cured, thirteen may refuse (FILLET-WRONG-BODY-MAY-REFUSE, 71254433f1).**
+     - Cured, with tests, not committed yet: clamp-guillem edges (0|-55,-13,40) with propagation (38.3645 mm³, by hand 38.3596, main 38.6283) and c2-rib-wrap edge (2.8393,-15.1623,45.5934) with propagation (main's 2.6264 mm³ again).
+     - May refuse: cli-delete-crash edges (16.25,25.9825,±1.9393), (23.7853,25.9603,±1.9393) alone; c2-config-parts-linear-rail faces (-50|-30|-10,0,3), off and on; c2-rib-wrap face (-11.8831,-11.6993,35.0128), off and on; c2-config-parts-sprockets edge (-2.3275,19.5243,0) alone.
+     - **v0.4.123 checked:** all thirteen give the same wrong or unchanged body there as on main (+16.7497, -1.0900, -1.6630, 0.0000 mm³), and the four edges at 1 mm the same hanging bar (+1.5800 mm³). None was ever right.
+     - Live is asked about the rail's hole and the rib's post with made-up shapes (REQUESTS.md, hm0101-borefloor, hm0101-lettertab). Live builds one: a P1 here. Live refuses: a note in the ruling.
+   - Two faults of the cures themselves, found by their tests on the Mac; the corrections are written but not built yet: a foot on a cylinder's seam with propagation on (0.4292, right 0.3898 mm³), and a wrapped letter's foot cut on its curved wall at one end only (now both ends alike, or both square).
+   - Runs of the new code: core-lost9 (vibe2, spot checks), core-sec17 (ymini, all tests), core-pk-sec17-3 (ymini) and core-pk-sec17-1 (ymini2), every pick against main.
    - **86 picks change their body at 3 mm** (52 groups, off/body.py): being judged one by one against the rounds' own balls (off/judge.log).
    - **Before the new sha's gate:** every pick at 1 and 3 mm, propagation off and on, against main (lead 12-31 23:30).
    - **Newly building, 3 mm:** cf-transform-pattern (35.8476,-26.7266,12.3495); draft-pool-hang-2133 (20,19.9466,10.5572) and, with propagation, (31.8388,33.444,13.5554); c2-extension-spring edges (-0.728,0.5,3) and (10.8019,0.5,1.8298) with propagation, with slivers (FILLET-SPRING-END-SLIVERS).
