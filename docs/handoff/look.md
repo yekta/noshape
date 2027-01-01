@@ -1,28 +1,27 @@
-# look: handoff (2027-01-01, 07:20 UTC)
+# look: handoff (2027-01-01, 23:52 UTC)
 
 Older text: docs/handoff/archive/look.md and this file's history. Scratch `/root/look-scratch` (S). Thread 79032dce. The new look shows only with
 `NOSHAPE_THEME=light|dark`. My worktrees: S/next, S/stackland, S/thinland, S/thinland-gate.
 
 ## In flight, in order
-1. **Solder joint's side folded back over itself** (BRIEF esp32-0101 section D, P1 for 0.4.127; `loft-corners.noshape` isn't private). The loft's side
-   folds by 13 um at 45 % corners; the display mesher took the normal's turn there for a bend without end: 463,188 triangles, its STL at Fine 45,862.
-   Cure in `S/thinland`, branch `agent/look-fold` (on 1bd67635a5): `folds_back` in `brep/src/mesh/mod.rs`, two brep tests (without it 34,924
-   triangles against 42), a kernel test with the same loft. On ymini: `zz_f/run.sh` -> `S/loft/mac.log` (kernel test both ways, the joints before and
-   after in turns). On vibe2, after the board's program is built: `S/loft/all-go.sh` -> `S/loft/all.log` (870 bodies, must keep their triangles).
-   Then pictures at 200-300 % beside 0.4.126, ticket MESH-FOLDED-LOFT, gate, land once 1bd67635 is on main, one message to the lead; then the same
-   cure into the smooth branch (its mesher is rewritten). Exports of that file (16 parts, Fine): STL 202,496, 3MF and glTF 209,670: fine as they are.
-   glTF takes 13 s there, before and after: placing the texture's points on the folded faces.
-2. **1bd67635** (STL, OBJ, 3MF, glTF fixes, 7 commits) waits in the land queue; red = fix first. Its kernel red run comes again by `S/bodies/retry-go.sh`.
-3. **ESP32 board, a face not drawn** (PRIVATE: here and vibe2 `~/agents/look-keep/esp32`, 700). Bodies are out; `all-board` (zz_board: `board_store`,
-   `board_plates`) is built by retry-go.sh. Every face's triangles against its area, then made-up plates with many grooves. Ticket, cure and test, or a line here.
-4. **Look stack** `agent/look-stack` (S/stackland), 15 commits on 7dbf0398ce's main. Checks `S/stk15go.sh` on spark -> `S/stk15.log` (S15-END). Then changed
-   pictures again, the icon reviewer, me at 200 %, `S/cost.sh`, `S/whole.sh`, land. Design's `agent/design-lookfaults2-ps` comes before or after it:
-   take design's side in Section view's popup, the merge dialog and the documents' search. 176bfd3608 (joint colour) after design-selected-next.
-5. **Smooth surfaces** `agent/look-smooth-land` (S/thinland-gate): type-check on spark (`S/chk-thinland-gate.log`), nine red runs after it (`S/brt.log`),
-   thin torus's (`S/thintorus/red.log`). Lands only when no named pick is over 20 % and 0.1 s, no body has more open edges, in turns with the final build:
-   `S/cured-go.sh` and `S/fillet/speed/picks-go.sh` on vibe2 -> `S/bodies/log` (MATRIX, BODIES-DONE). A pick over it goes to the lead with both times.
-   Two rings-loft edge fillets give Error and Ok in turn in 0.4.124 as well: to look into.
-6. Refine run, loose edge (spark), foam's first picture and orbiting after qa's checks, slow frame proofs when a Mac is free.
+1. **Solder joints (fold cure)**: gate passed, accepted by the lead. Queued for main as 6cc6a081e4 + 6048458bdc, waits behind the running batch; the release candidate
+   f34d81c675 carries the same two (04:57 UTC). After landing: P2 MESH-FOLDED-LOFT-CORNER (`S/corner-ticket.md`), picture check of one joint and one board on the release.
+2. **Grooved board face** (MESH-TOUCHING-OUTLINES): `agent/look-near` e065cd1a1f (S/thinland). Views of the 893 bodies: 2,679 meshes, none differs from the solder build, 0 gaps.
+   User's tracks: 1,693 of 1,693 and 3,380 of 3,380 faces. Waits for `S/grv5.log` (ymini: clippy, red run, brep, kernel; "GRV5-END"). Then rebase on main, gate on vibe2 behind
+   bool's Shell gate (`S/near-start3.sh`, tool copy `S/gate-tool2`), the board's opening time, land without asking.
+3. **P1 STL-EXPORT-SLOW-PART-NO-GAIN**: `agent/look-stl-slow` 4180c230b0 (on 2). Infento Part 17 in the same debug build: 9.3-9.6 s without, 0.4-0.6 s with, files byte-identical.
+   Bodies: 2,209 of 2,541 meshes compared, none differs; the last 111 bodies run one by one (vibe2 `look-keep/bodies/slowrest.log`). Then the public documents' STL gaps, ticket
+   `S/slow-ticket.md`, own gate, land after 2 and before 5. Not in the 04:57 release.
+4. **Look stack** `agent/look-stack` 4bed242d46 (S/stackland): lead approved faults 2-4, the light arrows with a dark outline, the title's hover fill and the "Where used…" icon.
+   Queue it when its tests are green (`S/stk20.log`, spark), without asking. Of the six hover tests that failed in Light three were the app (the ink under a dialog's preview, the
+   small marks' rings), two the test, one (`a_flanges_picked_edge...`) is open. Uncommitted in the tree: a picture dump in sm_feel_tests.rs (revert it); docs/THEMES.md comes
+   back from spark. The list goes to the lead, one line per test. Then 176bfd3608's checks (`cargo test -p noshape-theme`, joint pictures), tell design.
+   Hover tests in Light run with `NOSHAPE_TEST_OTHER_LOOK=1 NOSHAPE_THEME=light`.
+5. **Smooth surfaces on the fold cure**: `agent/look-smooth-fold` 6c31cd16ba (S/next, the last commit not compiled). No new gaps or open edges over the 893 bodies. Left: turned
+   sides in sliver strips (two 36-52 mm sides 3.6 um apart; swapping sides is refuted, suspect `triangulate_lobes`' winding), two zero-area cylinder faces, 4 meshes timed in
+   turns, the real joints' counts, slow picks, red runs (`S/S-brt.log`), the pick matrix, gate. No pick over 20 % and 0.1 s. MANY_CELLS 4000 brings cli-draft-segv to 0.19 s.
+6. P2 ASM-HANDLE-FIELD-OFF-VIEW (new). Thin torus: red run seen; its ticket closes when 5 lands. Loose edge (spark); foam's first picture and orbiting; slow frame proofs when a
+   Mac is free.
 
 ## Orders that stay
 - Nothing goes to the user before a separate check of rounding, line widths, parallels and spacing: icon reviewer (5e628222), then me at 200 %.
@@ -34,4 +33,5 @@ Older text: docs/handoff/archive/look.md and this file's history. Scratch `/root
 
 ## To delete when its work is landed
 S/loft and vibe2 `look-keep/{loft,esp32,seam}`, `look-keep/bodies/{board*,run-fold}`, spark `~/agents/look-loose`, vibe2 `~/agents/thinland-gate`,
-branches `agent/look-stack-pre`, `-pre2`, `-pre3`, `-pre4`.
+branches `agent/look-stack-pre`, `-pre2`, ... `-pre6`.
+- 19:08 1 Jan: core has a cure for the loft's fold on branch core-step (not built); the triangle limit lands anyway. MESH-FOLDED-LOFT-CORNER (P2, text in /root/look-scratch/corner-ticket.md): look again after core's cure is on main.
