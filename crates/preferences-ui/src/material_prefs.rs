@@ -47,7 +47,7 @@ impl Render for MaterialLibrariesView {
             div()
                 .id(id)
                 .map(|d| crate::ui_script::mark(d, || format!("button:{name}")))
-                .mr(noshape_ui::room(15.))
+                .when(!noshape_ui::floating(), |d| d.mr(noshape_ui::room(15.)))
                 .flex_none()
                 .map(|d| match noshape_ui::floating() {
                     true => noshape_ui::page_row_button(d),
