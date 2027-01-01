@@ -1,9 +1,9 @@
-# design: current state (1 Jan 2027, 03:04 UTC)
+# design: current state (1 Jan 2027, 03:36 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 0. Now (before anything below), 1 Jan 03:04
+## 0. Now (before anything below), 1 Jan 03:36
 The lead, 31 Dec: the switch stays off until the full run on spark is green (both parts), every line of 0b is closed or crossed out with a reason, and qa's run
 shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list is empty. Rebase agent/design-switch-new on main regularly.
 - **On main** (31 Dec): the dialogs' switches (e89a8b68), translated texts (3c28375b), default tolerances (cf6a2863), eight small New look fixes (f096b94c70), Feature Studio search tests (805e3e197c), 150 error messages (aedb2fd7), the charts' language test, the look constant NEW_BY_DEFAULT = false with the start screen's tests (0c5c5615f7: f914ad093b, 117bac9101 and two more), and the switch tests with Compare's, the previews' and the code sheet's fixes (dce96f44c1: 030bfecace, 9800aa7b4f, 4ece0dc1d2, 9f699cc304, 08eed7d9cd). Lines for users are in
@@ -12,17 +12,18 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 
 | Branch | Worktree | Head | Run | Log | Machine |
 |---|---|---|---|---|---|
-| agent/design-pins: Part Studio's tests and hover matrix in both looks, 13 commits | design-switch | 8ce327b7 (a5469054 failed: two tests measured a fixed size, mended) | in the land queue (vibe2), the lead says leave it | one/land-pins.log | when landed: look takes 176bfd3608, user lines for its New cures, the five cures at 200 %, rebase longlists and newtoo, assembly commit, then a fresh full New run on spark |
+| **agent/design-states**: taller lists, the theme's state check (apart.rs), pale outlines, hidden failing mate, open sheet, lit dialog buttons, drawing, variable, part, start, app and scene tests in both looks: 20 commits on main of 03:30 | design-states | d3c207d5df | its commits are tested by the Mac chain (asa, asc, asb) from design-rnext on the older base | one/newtoo-chain.log, one/{asa,asc,asb}-mac.log | chain green and the dialog buttons + hidden edges read at 200 %: land; then look takes 176bfd3608 (not before: it edits apart.rs, which only this branch brings), tick NEW-LOOK-PART-OUTLINES-PALE, -HIDDEN-FAILING-MATE-PALE, -OPEN-SHEET-LOOKS-HOVERED |
+| agent/design-asmlooks = design-states + the assembly's hover matrix and feel tests in both looks | design-states | 1eba05e741 | asa and asb of the same chain | as above | lands with design-states |
 | agent/design-stilldark: a greyed button stays dark under the pointer in New (tools, Undo, Accept, Update, split halves; the section's plane popup) | design-callout | 5065481471 | ymini, still.tmp.sh: clippy, ui, the two button tests and sketch Undo in both looks, faults tool/half/both | one/still-mac.log | pictures of the section's plane popup, land, tell look (section panel) |
-| agent/design-longlists: taller lists, then 14 commits: the scene's sketch tests, pale part outlines, the hidden failing mate, the open sheet's row, running tool, dark hovered tab, greyed shapes, hidden edges, lit dialog buttons + guard, the theme's state check, drawing, variable, part and start tests | design-rnext (now on the next branch) | 0e920edc9f | design-oth: clippy, scene, theme, ui and the feel tests with their faults, up to "OTH-DONE" | one/oth-mac.log | ymini2, waits its turn. Green: look at the dialog buttons and hidden edges at 200 % (light, dark), then land without asking, without the uncommitted files |
-| agent/design-selected = design-longlists + one commit: stronger selected rows, tabs, tiles and cells | design-rnext | f622e65fb8 | the second half of design-oth, up to "SEL-DONE"; it writes docs/THEMES.md (copy it back, amend) | one/oth-mac.log | never compiled yet. Pictures: part of ticket 3634013 on spark, after the settings pictures (~/tmp/design/selpics/selpics.out). **Don't queue for landing before the lead's answer** |
-| the assembly tests' commit, still uncommitted in design-rnext (crates/assembly-ui, 3 files), and agent/design-newtoo 30b27afd90 (longlists + the app's and the scene's tests) | design-rnext, now on agent/design-newtoo | - | compiled by design-oth's clippy (its files went in before it reached our crates); then unit design-chain, one ticket per crate, each after the one before: asa (scene, 5 faults), asc (app's list button), asb (assembly and start, 18 + 3 faults) | one/newtoo-chain.log, one/{asa,asc,asb}-mac.log | assembly lands after design-pins; don't switch design-rnext while the chain runs |
-| agent/design-prefswitch: the settings pages' tick boxes are switches in New | none (pushed) | 3a821d5552 | green on ymini 1 Jan 02:35: clippy clean, ui 86, preferences 23, release 23; pictures (pid 3634013, ~/tmp/design/swpics) | one/prefsw-mac.log | each picture at 200 %, then one light and one dark to the lead; land only after the answer |
+| agent/design-longlists, agent/design-newtoo: the same commits on the old base, only for the running chain | design-rnext | c22b69c1d6 | unit design-chain, ymini2 | one/newtoo-chain.log | don't edit there while it runs; remove both branches and the worktree once design-states has landed |
+| agent/design-selected = design-longlists + one commit: stronger selected rows, tabs, tiles and cells | none (pushed) | 6b6c863a76 | the last part of asc ("SEL-DONE"); it writes docs/THEMES.md: copy it back before asb resyncs, amend | one/asc-mac.log | once it type-checks: selpics on spark (~/tmp/design/selpics/selpics.sh; pid to the lead), sheets before and after to the lead; **land only after the answer** |
+| 8ce327b7 (Part Studio's tests in both looks, five New cures) **landed** 03:29 as 673c1110b1 | - | - | - | - | the five cures at 200 % with the first green app that holds 673c1110b1: Properties item, Create selection's line, edited mark, Export notes, rename field |
+| agent/design-prefswitch: the settings pages' tick boxes are switches in New | none (pushed) | 3a821d5552 | green on ymini 1 Jan 02:35: clippy clean, ui 86, preferences 23, release 23; pictures (pid 2349881 on spark, swpics/swshots.out) | one/prefsw-mac.log | each picture at 200 %, then one light and one dark to the lead; land only after the answer |
 | agent/design-switch-new, New on by default | none (one/swnew.py makes it) | 873c747f9c | - | - | never before the lead's word |
-| base43, Part Studio with New on | ~/agents/design-rows/src-44 | 707c2b6338 | the 269 failures again, three ways | base43.out, one/base43/get.sh | spark, waits |
+| base43, the full Part Studio run with New on, and ops | ~/agents/design-rows/src-44 | 1eba05e741 since 03:34 (was the old pins commit) | pid 1942463 | ~/tmp/design/base43/base43.out | spark, waits; what fails is a ticket or a fix |
 
 - design-oth ended 02:24. agent/design-longlists: scene 791 + 13, ui 85 and the six feel tests pass in both looks, each of the six faults turns its own test red; theme 28 with the page regenerated. Clippy found four errors in test code, mended and folded in. Still to run before it lands: clippy and tests of assembly and start (asb). agent/design-selected missed an import: mended, its check is now the last part of asc's ticket.
-- `crates/ui-test-support/src/lib.rs` in design-rnext is a copy of design-pins' for the compile: never commit it there. The assembly commit lands after design-pins.
+- design-rnext's uncommitted files (the assembly tests, `crates/ui-test-support/src/lib.rs`) are on main or in agent/design-asmlooks: drop them after the chain.
 - **Real faults only New had, cured and waiting for their run**: an instance's outline when its face, edge or corner is selected (1.9:1 on the light page) and a hovered
   mate connector's part (1.5:1); a hidden failing mate's name (1.6:1 light, 2.1:1 dark); the open sheet's row in a drawing's Sheets panel had a hovered row's grey.
 
@@ -65,7 +66,7 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
   name in New; now the shared switch at the row's end, a dash when the parts differ. Classic keeps its boxes. Every picture read at 200 % in light and dark; four small
   faults mended on design-pins: the Properties item touched the line above, the edited corner touched a switch's name, Create selection's line was short, the Export
   notes stood 8 px left of the names. Look at those four again with the next green app that holds them.
-- **Landing order**: design-pins; design-prefswitch after the lead's answer.
+- **Landing order**: design-states with design-asmlooks; design-stilldark; design-prefswitch and design-selected after the lead's answers.
   After a rebase with conflicts: one/takebase.py, then one/br/swap.py.
 - **Lists that build only the rows in view** (lead, 31 Dec): only the feature list kept the last frame's height without drawing again. Versions and history, the variable
   table, the start screen's documents and its selection panel measure as they are painted and draw again; assembly instances and Compare's code are GPUI's own lists, which measure
