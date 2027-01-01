@@ -2785,6 +2785,11 @@ impl DrawingEditor {
         }
     }
 
+    /// A card over the sheet: the pointer, the wheel and a pinch on it leave the sheet alone.
+    pub(crate) fn over_sheet<E: InteractiveElement>(card: E, cx: &Context<Self>) -> E {
+        card.on_mouse_move(cx.listener(Self::pointer_off_sheet)).on_scroll_wheel(|_, _, cx| cx.stop_propagation()).on_pinch(|_, _, cx| cx.stop_propagation())
+    }
+
     pub fn placement(&self, view: ViewId) -> Option<noshape_model::drawing::build::ViewPlacement> {
         self.pk().placement(view)
     }
