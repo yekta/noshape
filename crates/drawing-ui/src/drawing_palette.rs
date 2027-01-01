@@ -1078,8 +1078,8 @@ impl DrawingEditor {
                 }))
                 // Opened from the launcher: leaving it closes it (live), but
                 // not into its own open list (qa DIM-PALETTE-DROPDOWN-COLLAPSE).
-                .on_hover(cx.listener(|this, hovered: &bool, _, cx| {
-                    if !*hovered && !crate::os_menu::is_open(cx) {
+                .on_hover(cx.listener(|this, hovered: &bool, window, cx| {
+                    if !*hovered && !crate::os_menu::open_in(window, cx) {
                         this.launcher_palette_left(cx);
                     }
                 }))

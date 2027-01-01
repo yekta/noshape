@@ -422,7 +422,7 @@ impl AssemblyView {
 
     /// True when the selected cell took the key: ← → Tab Shift+Tab go to another one, Enter and typing edit it.
     pub(super) fn np_cell_key(&mut self, key: &gpui_kit::Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if self.panel != Some(SidePanel::Positions) || crate::os_menu::is_open(cx) {
+        if self.panel != Some(SidePanel::Positions) || crate::os_menu::open_in(window, cx) {
             return false;
         }
         let Some((row, col)) = self.np_selected(window).map(|c| (c.row, c.col)) else { return false };

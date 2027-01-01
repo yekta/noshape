@@ -28,7 +28,7 @@ pub(super) fn config_columns<'a>(studio: &'a PartStudio, input: &str) -> Vec<(us
 impl PartStudioView {
     /// True when the key took the selected cell to another one.
     pub(super) fn table_cell_key(&mut self, ks: &gpui_kit::Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        let Some(key) = CellKey::of(ks).filter(|_| !crate::os_menu::is_open(cx)) else { return false };
+        let Some(key) = CellKey::of(ks).filter(|_| !crate::os_menu::open_in(window, cx)) else { return false };
         match self.right_panel {
             Some(RightPanel::Variables) => self.variable_cell_step(key, window, cx),
             Some(RightPanel::Configurations) => self.option_cell_step(key, window, cx),

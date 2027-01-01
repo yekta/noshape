@@ -1176,7 +1176,7 @@ impl AssemblyView {
                     fill_menu(menu, entries, view.clone(), window, cx)
                 }
             });
-        if crate::os_menu::is_open(cx) {
+        if self.ui.menu_here {
             return row.into_any_element();
         }
         crate::assembly_flyout::with_row_tip(row, "Origin".into()).into_any_element()
@@ -1211,7 +1211,7 @@ impl AssemblyView {
             .child(noshape_ui::tree_sign(div()).child(svg().path(icon_path("mate-connector-assembly")).size(noshape_ui::glyph_step(12.25)).text_color(if failed { super::failing_ink() } else { noshape_ui::role::text_secondary() })))
             .child(div().flex_1().truncate().child(crate::ui::user_text(c.name.clone())))
             .when(failed, |d| d.child(div().size(noshape_ui::dot(6.)).rounded(noshape_ui::round()).bg(super::failing_ink())))
-            .when(!crate::os_menu::is_open(cx), |d| {
+            .when(!self.ui.menu_here, |d| {
                 let (head, rows, note) = connector_flyout(c, message);
                 crate::assembly_flyout::with_mate_flyout(d, head, rows, note)
             })

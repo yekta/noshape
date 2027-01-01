@@ -116,7 +116,7 @@ impl Render for Tooltip {
 
         // NOSHAPE PATCH (agent design): the app's own look.
         let look = cx.theme().tip.clone();
-        if look.as_ref().is_some_and(|look| (look.covered)(cx)) {
+        if look.as_ref().is_some_and(|look| (look.covered)(window, cx)) {
             return div();
         }
 

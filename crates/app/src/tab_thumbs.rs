@@ -230,7 +230,7 @@ const CARD_W: f32 = 314.;
 const CARD_H: f32 = 184.;
 
 impl Render for TabCard {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let picture: AnyElement = match self.thumbs.read(cx).picture(self.tab) {
             Some(Some(img)) => img_element(img),
             // (What an empty Part Studio shows is not captured yet:
@@ -258,7 +258,7 @@ impl Render for TabCard {
         let a = self.anchor;
         let at = point(a.center().x - px(CARD_W * 0.5), a.top() - px(CARD_H) - noshape_ui::length::glyph_xs());
         // Not while a tab is dragged (live qa5 TABS1).
-        div().when(!crate::os_menu::is_open(cx) && !cx.has_active_drag(), |d| d.child(anchored().position(at).snap_to_window().child(card)))
+        div().when(!crate::os_menu::open_in(window, cx) && !cx.has_active_drag(), |d| d.child(anchored().position(at).snap_to_window().child(card)))
     }
 }
 

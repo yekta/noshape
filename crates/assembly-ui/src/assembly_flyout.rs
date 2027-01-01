@@ -53,7 +53,7 @@ impl MateFlyout {
 impl Render for MateFlyout {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // (Never over an open menu, as the app's other tooltips.)
-        if crate::os_menu::is_open(cx) {
+        if crate::os_menu::open_in(window, cx) {
             return div();
         }
         crate::ui_script::note_tooltip(&self.note);

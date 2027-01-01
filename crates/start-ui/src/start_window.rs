@@ -2993,7 +2993,7 @@ impl StartView {
         // 2 px #3e94ff ring, while its menu is open and after Esc closes it
         // (the focus comes back) until Tab or a press elsewhere moves the
         // focus; hover #769fcc too. Not themed.
-        let (open, focused) = (crate::os_ui::dropdown_open("create-dd", cx), self.create_focus.is_focused(window));
+        let (open, focused) = (crate::os_ui::dropdown_open("create-dd", window, cx), self.create_focus.is_focused(window));
         let create = div()
             .id("create")
             .map(|d| crate::ui_script::mark(d, || "button:Create".into()))
@@ -4654,11 +4654,11 @@ impl Render for StartView {
             .when(self.adv_open, |d| {
                 let b = self.adv_anchor.get();
                 d.child(
-                    deferred(anchored().position(point(b.left(), b.bottom() + noshape_ui::menu_gap(1.))).child(div().on_mouse_down_out(cx.listener(|this, e: &MouseDownEvent, _, cx| {
+                    deferred(anchored().position(point(b.left(), b.bottom() + noshape_ui::menu_gap(1.))).child(div().on_mouse_down_out(cx.listener(|this, e: &MouseDownEvent, window, cx| {
                         // A press on the ▾ leaves it to the caret's toggle (live docs-adv-open: it closes).
                         let caret = this.adv_anchor.get();
                         let on_caret = caret.contains(&e.position) && e.position.x >= caret.right() - noshape_ui::xs(20.);
-                        if !crate::os_menu::is_open(cx) && !on_caret {
+                        if !crate::os_menu::open_in(window, cx) && !on_caret {
                             this.adv_open = false;
                             cx.notify();
                         }
