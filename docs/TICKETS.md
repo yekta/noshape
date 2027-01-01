@@ -91,6 +91,16 @@ fixed, mark it `[x]` with the commit, and move the test back to T1 if it is now 
     With all of them at the same place of New's picture (what agent/skasm-rest does) sk552-extend-tool-diag matches in all 44 states (before: up to s15), and the six starts are HORIZONTAL (before: 5 of 6
     PERPENDICULAR). The later line that starts at (2.5,11): played without a recording to follow, no edge wakes in either look.
 
+## skasm 01-01: a tab moved to another document loses what it uses
+- [ ] (skasm 01-01: coded on agent/skasm-tabmove, its test runs on the Mac) P1 **DOC-MOVE-TABS-BREAK-REFERENCES (skasm)** (side: ours; the user's ESP32 thread, 01-01) Move a Part Studio together with the Feature
+  Studio it uses to another document: its custom features fail with "The Feature Studio defining … no longer exists". Cause: each moved tab got a new id and nothing that named the old one followed. The same held for Variable
+  Studios, derived parts, assemblies, drawings and Feature Studios that import each other, in the app's "Move to document…" as in the op (they share the code). "Move all referenced tabs" also took only what the picked tabs
+  use themselves, not what those use, and not for tabs in a picked folder.
+  Done when tabs moved together refer to each other in the new document, also into a copy of the same document, and a drawing's view pinned to a version still shows that version.
+- [ ] (needs live, asked 01-01 06:50) P1 **DOC-MOVE-TAB-ALONE-LOSES-REFERENCES (skasm)** (side: ours; same thread) A tab moved without what it uses, a tab that stays while what it uses moves away, and a tab copied with Copy to
+  clipboard and pasted in another document: every such reference is lost in ours. Live has a message "The original reference has moved to a new document."; what its features refer to afterwards isn't recorded yet.
+  Done when each refers to the other document as live's do.
+
 ## qa 12-30: parts that stand elsewhere than in live (190 public documents, main 670ac926ad; none of it new since v0.4.122)
 - [ ] P2 **SURF-WORKSHOP-PIPE-PATH (core)** (side: ours) c2-surf-workshop-pipe: the pipe's path bends elsewhere. Pipe: live 26,863.944 mm3,
   box [-99.408, -19.137, -7.536] to [19.137, 19.137, 41.465]; ours 28,354.916, [-99.251, -18.506, -10.018] to [18.506, 18.506, 41.437]. Curves 1
