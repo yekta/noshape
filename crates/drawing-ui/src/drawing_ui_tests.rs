@@ -5809,6 +5809,61 @@ fn in_the_new_look_a_cut_lists_source_starts_where_the_other_fields_values_do(cx
     assert_eq!((field.size.height, name.size.height), (other.size.height, value.size.height), "as high, in letters as big");
 }
 
+/// In the new look a field that shows a pick starts its words where the other fields start theirs.
+fn assert_words_start_in_field(window: AnyWindowHandle, cx: &TestAppContext, field: &'static str, words: &'static str, classic: f32) {
+    let at = |id: &'static str| gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(id).unwrap_or_else(|| panic!("{id} not drawn"));
+    let (field, words) = (at(field), at(words));
+    let inset = words.left() - field.left() - px(1.);
+    let wanted = if noshape_ui::floating() { px(noshape_ui::t().select.left) } else { px(classic) };
+    assert!((inset - wanted).abs() < px(0.5), "{words:?} in {field:?}: {inset:?}, not {wanted:?}");
+}
+
+#[gpui::test]
+fn in_the_new_look_replicate_regions_field_starts_its_words_as_other_fields_do(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_replicate_regions_field_starts_its_words_as_other_fields_do", crate::theme::set_dark).is_some() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "replicate-field");
+    real_sheet(cx, window, &editor);
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            let view = e.current_sheet().views.first().expect("a view").id;
+            e.replicate_dlg = Some(crate::drawing_replicate::ReplicateDlg::Create { view, center: None, rect: None, select: false });
+            cx.notify();
+        })
+    });
+    draw(cx, window);
+    assert_words_start_in_field(window, cx, "rr-field", "rr-field-words", 6.);
+}
+
+#[gpui::test]
+fn in_the_new_look_a_datum_targets_fields_start_their_words_as_other_fields_do(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_datum_targets_fields_start_their_words_as_other_fields_do", crate::theme::set_dark).is_some() {
+        return;
+    }
+    use noshape_model::drawing::build::PickTarget;
+    use noshape_scene::drawing_tools::Tool;
+    SUGGESTED.set(true);
+    let (window, editor) = drawing(cx, "datum-fields");
+    real_sheet(cx, window, &editor);
+    let edge = cx.update(|cx| {
+        let built = editor.read(cx).built.as_ref().expect("built");
+        built.geometry.lines.iter().find(|l| l.points.len() >= 2 && matches!(built.picks.get(l.pick as usize), Some(PickTarget::Edge { .. }))).expect("a view edge").points[0]
+    });
+    cx.update(|cx| editor.update(cx, |e, cx| e.set_tool(Tool::DatumTarget { anchor: None }, cx)));
+    draw(cx, window);
+    for at in [edge, [edge[0] + 15.0, edge[1] + 15.0]] {
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| {
+            e.cursor = at;
+            e.extra_tool_click(w, cx);
+        }))
+        .unwrap();
+        draw(cx, window);
+    }
+    assert_words_start_in_field(window, cx, "dt-origin-0", "dt-origin-0-words", 6.);
+    assert_words_start_in_field(window, cx, "dt-loc-0", "dt-loc-0-words", 6.);
+}
+
 /// A panel over the rounded Measure button would show the button's edge and shadow round its own corner.
 #[gpui::test]
 fn in_the_new_look_the_measure_button_stands_beside_an_open_right_panel(cx: &mut TestAppContext) {
