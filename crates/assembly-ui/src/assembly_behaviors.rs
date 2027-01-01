@@ -3840,13 +3840,18 @@ impl AssemblyView {
                 .into_any_element()
         });
         let tools: Vec<AnyElement> = tools.collect();
+        let (cols, rows) = (tools.len().min(5) as f32, tools.len().div_ceil(5) as f32);
+        let size = noshape_ui::quick_size(tools.len(), (5. + cols * 34., rows * 31. - 1.));
+        let view = self.viewport.read(cx).page_size();
+        let (left, top) = noshape_ui::quick_place((at.x as f32 + 10., at.y as f32 - 30.), size, (view.x as f32, view.y as f32));
         Some(
             div()
                 .id("asm-mini-toolbar")
+                .debug_selector(|| "asm-mini-toolbar".into())
                 .occlude()
                 .absolute()
-                .left(px(at.x as f32 + 10.))
-                .top(px((at.y as f32 - 30.).max(0.)))
+                .left(px(left))
+                .top(px(top))
                 .px(noshape_ui::spaced(4.5))
                 .bg(noshape_ui::role::assembly_value_tag())
                 .map(noshape_ui::form_edge)
