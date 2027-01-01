@@ -5887,6 +5887,36 @@ fn in_the_new_look_the_stacked_callouts_texts_line_up(cx: &mut TestAppContext) {
     assert!((hint.center().y - list.center().y).abs() < px(0.6), "{hint:?} in {list:?}");
 }
 
+/// "Table properties" shows its whole title.
+#[gpui::test]
+fn in_the_new_look_table_properties_shows_its_whole_title(cx: &mut TestAppContext) {
+    use noshape_model::drawing::{Table, TableKind};
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_table_properties_shows_its_whole_title", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "table-properties-title");
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            let id = e.current_sheet().next_table_id();
+            e.edit_sheet("Table", cx, |s| s.tables.push(Table::new(id, TableKind::General { cells: vec![vec!["a".into()]], title: None, header: false }, [200.0, 200.0])));
+            e.open_table_props_corner(id, cx);
+        })
+    });
+    draw(cx, window);
+    let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+    let [card, title] = ["dr-table-props", "dr-title"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+    let words: Vec<_> = cx
+        .update_window(window, |_, w, _| w.painted_in_order())
+        .unwrap()
+        .into_iter()
+        .filter_map(|item| match item {
+            gpui::PaintedItem::Text { text, bounds, .. } if title.contains(&bounds.center()) => Some(text),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(words, ["Table properties"], "the title in {title:?} of {card:?}");
+}
+
 /// A BOM's long source ends before the arrow of its field, and most of the field is the name's.
 #[gpui::test]
 fn a_bom_tables_long_source_ends_before_its_arrow(cx: &mut TestAppContext) {
