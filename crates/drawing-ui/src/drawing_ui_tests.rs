@@ -5752,6 +5752,35 @@ fn in_the_new_look_adjust_linestyles_hint_stays_in_its_field(cx: &mut TestAppCon
     assert!(hint.top() >= field.top() && hint.bottom() <= field.bottom(), "{hint:?} is higher than {field:?}");
 }
 
+/// The Format painter's prompt takes several lines and is as far from its box as the words of a field of one line.
+#[gpui::test]
+fn in_the_new_look_the_format_painters_prompt_has_room_in_its_box(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_format_painters_prompt_has_room_in_its_box", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "painter-prompt");
+    cx.update(|cx| editor.update(cx, |e, cx| e.toggle_format_painter(cx)));
+    draw(cx, window);
+    let field = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("fp-box").expect("the prompt's box");
+    let lines: Vec<_> = cx
+        .update_window(window, |_, w, _| w.painted_in_order())
+        .unwrap()
+        .into_iter()
+        .filter_map(|item| match item {
+            gpui::PaintedItem::Text { bounds, .. } if field.contains(&bounds.center()) => Some(bounds),
+            _ => None,
+        })
+        .collect();
+    let top = lines.iter().map(|b| f32::from(b.top())).fold(f32::MAX, f32::min);
+    let bottom = lines.iter().map(|b| f32::from(b.bottom())).fold(f32::MIN, f32::max);
+    let line = f32::from(noshape_ui::text_line(16.));
+    assert!(bottom - top > 1.5 * line, "takes several lines: {lines:?}");
+    let room = (noshape_ui::t().size.control - line) / 2.;
+    for side in [top - f32::from(field.top()), f32::from(field.bottom()) - bottom] {
+        assert!((side - room).abs() < 0.6, "{side} px between the words and the box, not {room}");
+    }
+}
+
 /// A BOM's long source ends before the arrow of its field, and most of the field is the name's.
 #[gpui::test]
 fn a_bom_tables_long_source_ends_before_its_arrow(cx: &mut TestAppContext) {
