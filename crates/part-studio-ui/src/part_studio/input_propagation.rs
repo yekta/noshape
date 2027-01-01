@@ -424,7 +424,7 @@ impl PropagationDialog {
             .map(noshape_ui::modal_foot)
             .border_t_1()
             .border_color(os::modal_rule())
-            .child(crate::assets::icon("help", 20., cx))
+            .child(crate::ui::help_link("Configurations", div()).child(crate::assets::icon(if noshape_ui::floating() { "help-gray" } else { "help" }, 20., cx)))
             .child(div().flex_1())
             .when(!self.rows.is_empty(), |d| d.child(noshape_ui::name_beside(div(), px(noshape_ui::t().modal.foot_gap)).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(format!("{n} new input{} to propagate", if n == 1 { "" } else { "s" }))))
             .child(os::primary_button("prop-confirm", "Confirm").disabled(n == 0).on_click(move |_, window, cx| {

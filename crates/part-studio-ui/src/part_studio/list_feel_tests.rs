@@ -3895,4 +3895,17 @@ fn a_panels_question_mark_opens_the_guide_at_its_section(cx: &mut TestAppContext
         l.press(cx, sign.center(), MouseButton::Left, NONE, 1);
         assert_eq!(std::mem::take(&mut *OPENED.lock()), [section]);
     }
+    // Input propagation's, in its dialog.
+    cx.update_window(l.window, |_, w, cx| {
+        l.view.update(cx, |v, cx| {
+            v.right_panel = None;
+            cx.notify();
+        });
+        crate::part_studio::input_propagation::open_propagation_dialog("Part Studio 1".into(), Vec::new(), Vec::new(), Vec::new(), std::rc::Rc::new(|_, _, _| {}), w, cx);
+    })
+    .unwrap();
+    draw(cx, l.window);
+    let sign = l.bounds(cx, "help-Configurations").expect("the dialog's ?");
+    l.press(cx, sign.center(), MouseButton::Left, NONE, 1);
+    assert_eq!(*OPENED.lock(), ["Configurations"]);
 }
