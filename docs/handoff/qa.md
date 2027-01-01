@@ -1,4 +1,4 @@
-# QA handoff (agent qa; current state only, updated 2027-01-01 04:30)
+# QA handoff (agent qa; current state only, updated 2027-01-01 05:40)
 
 qa tests releases and greens against the last release and live, times speed, reruns ui-parity takes, files tickets in
 docs/TICKETS.md by owner and tells the owners, and never edits code. Brief: /root/lead-scratch/prompt-qa-1126.txt. Rulings:
@@ -7,7 +7,7 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 `git -c user.name=yekta -c user.email=ngyekta@gmail.com commit`, `git pull -q --rebase origin main`,
 `NOSHAPE_LAND_QUEUE_HOST=vibe2 tools/tiers/land.sh` -> "LANDED (docs only) <sha>". Handoff edits land alone; TICKETS commits separate.
 
-## START HERE (2027-01-01 04:30 UTC)
+## START HERE (2027-01-01 05:40 UTC)
 
 - **0.4.126: GO given 02:27 for eaacedfc81; tagged v0.4.126, release run 53076865795.** Verdict /root/qa-scratch/compat/verdict-0.4.126.md (what ran on which build, what wasn't
   measured), short form go-0.4.126.txt beside it, everything after 0.4.125 in after-go-0.4.125.md (newest last).
@@ -35,9 +35,18 @@ results under /root/qa-scratch. Docs commits from /root/projects/noshape-wt/qa (
 - **On spark, nothing of it holds the release:** New look 47 (1386062), the other 122 drag recordings
   (1177581, list recut/drag-eaacedfc.txt). `dropturns-1.sh` there plays two versions in turns with the load written down.
 - **SKETCH-DROP-LEVEL-MISSED-ON-ARM (P2 skasm, new):** a drop plumb or level with the Origin misses its Vertical on ARM, 12 of 78 in 0.4.125 and 0.4.126.
-- **Waiting for skasm's commits on main:** the narrower slot rule (57439127a1 and a following one): 80 slot drags on that build
-  (vibe2 slotload/v3p2.sh); SKETCH-VARIABLE-CHANGE-FOLDS-FREE-PART: my 30 groups (two.py), tick after; skasm-rest: sk552 (New) and hs442;
-  skasm-pair: count over the 261 double-clicks and 8 plays at (-32, 48).
+- **The lead's order of 01-01 04:5x, in this order:**
+  1. The test player's Cut list button in New: branch agent/qa-cutlist (worktree noshape-wt/qa-cutlist, crates/app/src/ui_script.rs, one unit test), on skasm's
+     agent/skasm-rest. `/root/qa-scratch/cutlist/t.sh` runs the test without and with the fix, then clippy. skasm sends its new sha before it lands: rebase on that,
+     land after it. Then `bin/afterplayer.sh <sha8> 46x cut` (the 46 recordings in New, about an hour), and tick the ticket.
+  2. Ready, each tried on one group or recording: `bin/foldrun.sh <sha8 of rel/cli-*>` once agent/skasm-freepart is on main (0.4.125: 14 of 30 groups folded);
+     `bin/afterplayer.sh <sha8> 46x perp` once skasm-rest is on main (sk552 and hs442, three times each, New and Classic; f0818dd1 shows sk552's and
+     cl100-qty's fault in New only, as known). skasm ticks both tickets from my results.
+  3. Slot-end drags for SKETCH-SLOT-END-TIED-TO-OWN-CORNER: first part 0 faults in 20 drags on 673c1110, 30 on 0.4.125 and 30 on f0818dd1; the second part waits on
+     vibe2 (ticket 431771; compat/slotgreen-bbbf6409.log). Without a fault on f0818dd1 the count proves nothing: then skasm gets the recordings where
+     it was first seen (hm1228-qa-slotv s134, s146).
+  4. Done: the "same miss in both" list is sorted, 11 new tickets for skasm and a note at SKETCH-POINT-PLUMB-WITH-CORNER (aab0ec8416).
+- **After skasm-pair is on main:** count over the 261 double-clicks and 8 plays at (-32, 48).
 - **design's part F:** New look whole-app check on the first green that holds dce96f44c1, light and dark; only what is wrong in New alone.
 - **The other 19 crash runs of 0.4.126** (vibe2 ~/keep/qa/crash59/run126e.sh), one turn at load 80 or higher; core wants some at high load.
 - **UPDATE-DOWNLOADS-NEVER-REMOVED (P1, psui):** measured on installed updates: Linux tar.gz 546 MB, .deb 156, macOS 163, Windows 143
