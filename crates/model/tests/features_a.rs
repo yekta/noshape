@@ -6691,6 +6691,23 @@ fn copies_of_a_reapplied_feature_take_the_next_colour_together() {
     assert_eq!(studio(&[("linearPattern", "20 mm", false)]), [1, 1, 1, 2, 3]);
 }
 
+/// Two regions in one new Extrude take two colours, and the features after it go on from there (live's studios of 01-01).
+#[test]
+fn two_regions_of_one_extrude_take_two_colours() {
+    let mut t = T::new();
+    extrude_in_row(&mut t, 0);
+    let mut two = rect(0.03, 0.0, 0.05, 0.01);
+    two.corner_rectangle(DVec2::new(0.06, 0.0), DVec2::new(0.07, 0.01));
+    let sketch = t.sketch(Reference::Plane(DatumPlane::Top), two);
+    let regions = t.regions(sketch);
+    assert_eq!(regions.len(), 2);
+    t.add("extrude", &[("entities", q(regions)), ("depth", e("10 mm")), ("operationType", en("NEW")), ("defaultScope", b(false))]);
+    keep_part_colours(&mut t);
+    extrude_in_row(&mut t, 1);
+    extrude_in_row(&mut t, 2);
+    assert_eq!(part_colours(&mut t), [1, 2, 3, 4, 5]);
+}
+
 #[test]
 fn a_reapplied_mirrors_copy_takes_the_next_colour() {
     for (reapply, colours) in [(true, [1, 2, 3, 4]), (false, [1, 1, 2, 3])] {
