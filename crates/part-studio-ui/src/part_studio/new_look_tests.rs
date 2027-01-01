@@ -171,7 +171,7 @@ fn a_datum_reads_on_a_light_part_and_on_a_dark_one(cx: &mut TestAppContext) {
     cx.update_window(m.window, |_, _, cx| {
         m.view.update(cx, |v, cx| {
             let kind = noshape_model::annotations::AnnotationKind::Datum { letter: "A".into() };
-            let face = Reference::FeaturePlane(FeatureId(1));
+            let face = Reference::FeaturePlane(noshape_model::reference::FeatureId(1));
             let a = noshape_model::annotations::Annotation { id: 1, kind, face, at: [0.02, 0.02, 0.], normal: [0., 0., 1.], up: [0., 1., 0.], offset: None };
             v.edit_config("Datum", cx, |ps| ps.annotations.push(a));
         })
