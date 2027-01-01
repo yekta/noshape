@@ -289,18 +289,22 @@ mod tests {
 
     #[test]
     fn the_check_stands_out_on_every_colour() {
-        let own = paint(t().text.primary);
-        let steps = &[0u32, 51, 102, 153, 204, 255];
-        for (r, g, b) in steps.iter().flat_map(|r| steps.iter().flat_map(move |g| steps.iter().map(move |b| (r, g, b)))) {
-            let hex = r << 16 | g << 8 | b;
-            let check = swatch_check(hex, own);
-            if !floating() {
-                assert_eq!(check, own);
-                continue;
-            }
-            let ink = [0xffffff, 0].into_iter().map(Color::rgb).find(|c| paint(*c) == check).expect("white or black");
-            let apart = ink.contrast(Color::rgb(hex));
-            assert!(apart >= 4.5, "{apart:.1} on #{hex:06x}");
+        for theme in ["light", "dark", "classic-light", "classic-dark"] {
+            noshape_theme::scoped(noshape_theme::shipped(theme).expect("a shipped theme"), || {
+                let own = paint(t().text.primary);
+                let steps = &[0u32, 51, 102, 153, 204, 255];
+                for (r, g, b) in steps.iter().flat_map(|r| steps.iter().flat_map(move |g| steps.iter().map(move |b| (r, g, b)))) {
+                    let hex = r << 16 | g << 8 | b;
+                    let check = swatch_check(hex, own);
+                    if !floating() {
+                        assert_eq!(check, own, "{theme}");
+                        continue;
+                    }
+                    let ink = [0xffffff, 0].into_iter().map(Color::rgb).find(|c| paint(*c) == check).expect("white or black");
+                    let apart = ink.contrast(Color::rgb(hex));
+                    assert!(apart >= 4.5, "{theme}: {apart:.1} on #{hex:06x}");
+                }
+            });
         }
     }
 }
