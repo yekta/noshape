@@ -1452,8 +1452,12 @@ impl AssemblyView {
             ];
             return only(m, &EDITING);
         }
-        // Beside a new mate or Insert (live hm0101-asm-mateemenu).
-        let new_mate = self.mate.as_ref().is_some_and(|s| s.editing.is_none());
+        // Beside Insert or a new mate with nothing picked (live hm0101-asm-mateemenu; a pick: hm0101-asm-matepicked).
+        let picks: Vec<InstanceId> = match &self.mate {
+            Some(s) if s.editing.is_none() => s.dialog.read(cx).slots().into_iter().flatten().map(|c| c.instance).collect(),
+            _ => Vec::new(),
+        };
+        let new_mate = picks.is_empty() && self.mate.as_ref().is_some_and(|s| s.editing.is_none());
         if !graphics && (new_mate || self.insert_open) {
             const BESIDE_A_DIALOG: [&str; 23] = [
                 "Properties…",
@@ -1484,7 +1488,7 @@ impl AssemblyView {
         }
         // Beside a mate opened again, its connectors selected (same take).
         if !graphics && self.mate.is_some() {
-            const BESIDE_AN_OLD_MATE: [&str; 13] = [
+            const BESIDE_A_PICKED_MATE: [&str; 13] = [
                 "Exit isolate",
                 "Show",
                 "Hide",
@@ -1499,7 +1503,15 @@ impl AssemblyView {
                 "Hide mates",
                 "Add mate connector to instance origin…",
             ];
-            let mut out = only(m, &BESIDE_AN_OLD_MATE);
+            let mut out = only(m, &BESIDE_A_PICKED_MATE);
+            // A new mate counts as a mate of the instances picked for it.
+            let of_the_new = self.targets(Some(top)).iter().any(|i| picks.contains(i));
+            if of_the_new && !out.iter().any(|e| matches!(e, MenuEntry::Item { label, .. } if label == "Show mates")) {
+                let after = out.iter().position(|e| matches!(e, MenuEntry::Item { label, .. } if label == "Use best available tessellation" || label == "Use automatic tessellation setting"));
+                let at = after.map_or(out.len(), |i| i + 1);
+                out.insert(at, item("Hide mates", |t, _, cx| t.set_mates_hidden(Vec::new(), true, cx)));
+                out.insert(at, item("Show mates", |t, _, cx| t.set_mates_hidden(Vec::new(), false, cx)));
+            }
             // Its two Hide rows take the mate connectors along (live hm0101-asm-hideothers).
             let row = |key: &str, of: &str| crate::i18n::template(key, &[("label", of)]);
             for (key, desc, keep) in [

@@ -5075,6 +5075,45 @@ fn an_instances_menu_is_shorter_beside_a_dialog(cx: &mut TestAppContext) {
     }
 }
 
+/// Once a new mate has a connector the menu is that of a mate opened again, for every instance; "Show mates" and "Hide
+/// mates" are in it only for an instance picked for the mate (live hm0101-asm-matepicked).
+#[gpui::test]
+fn an_instances_menu_is_shorter_beside_a_new_mate_with_a_pick(cx: &mut TestAppContext) {
+    let (window, view) = pattern_assembly(cx, "menu-beside-pick");
+    let rows = |part: &str, cx: &mut TestAppContext| -> Vec<String> {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            labels(&v.instance_menu(instance(v, part, cx), false, cx)).into_iter().filter(|l| l != "—").collect()
+        })
+    };
+    let others = [
+        "Hide", "Hide other instances and mate connectors", "Hide all instances and mate connectors", "Isolate…", "Make transparent…", "Section view…", "Use best available tessellation",
+        "Add mate connector to instance origin…", "Zoom to selection",
+    ];
+    let mut picked = others.to_vec();
+    picked.splice(7..7, ["Show mates", "Hide mates"]);
+    let (one, two) = ("Part 1 <1>", "Part 2 <1>");
+    for (picks, of_one, of_two) in [(vec![two], &others[..], &picked[..]), (vec![one], &picked[..], &others[..]), (vec![two, one], &picked[..], &picked[..])] {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_mate(MateType::Fastened, w, cx))).unwrap();
+        cx.run_until_parked();
+        assert!(rows(one, cx).iter().any(|l| l == "Properties…"), "nothing picked: the long menu");
+        for p in &picks {
+            cx.update_window(window, |_, w, cx| {
+                view.update(cx, |v, cx| {
+                    let c = face_connector(v, p, *p == one, cx);
+                    v.deliver_connector(c, w, cx);
+                })
+            })
+            .unwrap();
+            cx.run_until_parked();
+        }
+        assert_eq!(rows(one, cx), of_one, "{picks:?} picked: {one}");
+        assert_eq!(rows(two, cx), of_two, "{picks:?} picked: {two}");
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.close_mate(w, cx))).unwrap();
+        cx.run_until_parked();
+    }
+}
+
 /// The shortened menus keep their Hide rows in every language ("Andere „Instanzen“ ausblenden").
 #[gpui::test]
 fn a_shortened_instance_menu_keeps_its_hide_rows_in_german(cx: &mut TestAppContext) {
