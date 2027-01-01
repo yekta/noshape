@@ -516,3 +516,97 @@ fn a_tangent_lays_an_extruded_pin_where_live_does() {
         assert!(near(at, to, 2e-3) && near(axis, z_to, 2e-4), "flipped {flip}: at {at:?}, Z {axis:?}, live {to:?}, {z_to:?}");
     }
 }
+
+/// Live hm0101-asm-tangent-fixed, -walls2, -ends, -ends2: pins Ø10 × 30 drawn on Front, Right and Top, extruded either
+/// way, each Tangent to a flat face it stands square to. The axis falls to normal × v, the pin in front of the face;
+/// on an Extrude's end face that looks the way its sketch plane does, the other way and behind it. The far end's rim
+/// point on the sketch's +x side keeps its place. Opposite direction: the other side, turned half about the same axis.
+#[test]
+fn a_tangent_lays_a_standing_pin_on_any_face_where_live_does() {
+    use glam::{DMat3, DQuat, DVec3};
+    let features = |plane: Value, name: &str, shape: Value, params: Value| {
+        let mut p = json!({ "entities": [format!("{name} region 0")], "endBound": "BLIND", "operationType": "NEW" });
+        p.as_object_mut().unwrap().extend(params.as_object().unwrap().clone());
+        [json!({ "type": "newSketch", "name": name, "plane": plane, "shapes": [shape] }), json!({ "type": "extrude", "params": p })]
+    };
+    let offset = |name: &str, of: &str, by: f64| json!({ "type": "cPlane", "name": name, "params": { "entities": [of], "cplaneType": "OFFSET", "offset": format!("{} mm", by.abs()), "oppositeDirection": by < 0.0 } });
+    let square = |x: f64| json!({ "corner_rectangle": [[x - 20.0, -20], [x + 20.0, 20]] });
+    let blocks = [
+        ("Top", 0.0, json!({ "depth": "20 mm" })),
+        ("Front", 0.0, json!({ "depth": "20 mm" })),
+        ("Top", 120.0, json!({ "depth": "20 mm", "oppositeDirection": true })),
+        ("x 20", 0.0, json!({ "depth": "20 mm" })),
+        ("Top", 0.0, json!({ "depth": "20 mm", "symmetric": true })),
+    ];
+    // The pin's plane, its centre there, whether it's extruded the other way; the block, its face's normal, whether that
+    // face is taken the other way round; live's transform (rows, mm).
+    type Pin = (&'static str, [f64; 2], bool, usize, [f64; 3], bool, [[f64; 4]; 3]);
+    let pins: [Pin; 16] = [
+        ("Front", [60.0, 40.0], false, 0, [0.0, -1.0, 0.0], false, [[0.918585, 0.285334, 0.273472, 2.913139], [-0.285334, 0.0, 0.958428, -46.217091], [0.273472, -0.958428, 0.081415, -9.785147]]),
+        ("x 60", [0.0, 40.0], false, 0, [1.0, 0.0, 0.0], false, [[0.0, 0.831219, -0.555945, 47.237818], [-0.831219, 0.309075, 0.462112, 59.779822], [0.555945, 0.462112, 0.690925, -39.982638]]),
+        ("Top", [60.0, 0.0], true, 0, [0.0, 0.0, 1.0], true, [[-0.961864, -0.191525, -0.195284, 112.043989], [-0.191525, -0.038136, 0.980747, 39.956248], [-0.195284, 0.980747, 0.0, 26.717063]]),
+        ("x -60", [0.0, 40.0], true, 0, [-1.0, 0.0, 0.0], false, [[0.0, -0.831219, 0.555945, -47.2378], [-0.831219, -0.309075, -0.462112, -52.8706], [0.555945, -0.462112, -0.690925, 115.362]]),
+        ("Front", [60.0, 80.0], true, 0, [0.0, 1.0, 0.0], false, [[-0.918585, 0.285334, -0.273472, 128.84], [0.285334, 0.0, -0.958428, 84.5542], [-0.273472, -0.958428, -0.081415, 130.307]]),
+        ("Top", [60.0, 0.0], true, 0, [0.0, 0.0, -1.0], false, [[-0.961864, -0.191525, -0.195284, 112.044], [-0.191525, -0.038136, 0.980747, 39.9562], [-0.195284, 0.980747, 0.0, 6.71706]]),
+        ("x -10", [0.0, 40.0], true, 0, [1.0, 0.0, 0.0], false, [[0.0, 0.831219, -0.555945, 47.2378], [0.831219, -0.309075, -0.462112, 55.1879], [-0.555945, -0.462112, -0.690925, 43.0886]]),
+        ("x 90", [0.0, 40.0], true, 0, [1.0, 0.0, 0.0], false, [[0.0, 0.831219, -0.555945, 47.2378], [0.831219, -0.309075, -0.462112, -27.934], [-0.555945, -0.462112, -0.690925, 98.6832]]),
+        ("Front", [-60.0, 40.0], false, 1, [0.0, -1.0, 0.0], true, [[0.918585, -0.285334, 0.273472, -23.9767], [0.285334, 0.0, -0.958428, 40.4572], [0.273472, 0.958428, 0.081415, 80.5372]]),
+        ("Front", [60.0, 50.0], true, 1, [0.0, 1.0, 0.0], false, [[-0.918585, 0.285334, -0.273472, 120.636], [0.285334, 0.0, -0.958428, 35.8014], [-0.273472, -0.958428, -0.081415, 97.8646]]),
+        ("Top", [70.0, -60.0], false, 2, [0.0, 0.0, 1.0], true, [[0.961864, 0.191525, 0.195284, 8.49314], [0.191525, 0.038136, -0.980747, -42.6538], [-0.195284, 0.980747, 0.0, 67.5147]]),
+        ("Top", [180.0, 0.0], true, 2, [0.0, 0.0, -1.0], false, [[-0.961864, -0.191525, -0.195284, 347.468], [-0.191525, -0.038136, 0.980747, 62.9392], [-0.195284, 0.980747, 0.0, 10.1512]]),
+        ("Right", [60.0, 0.0], false, 3, [1.0, 0.0, 0.0], true, [[0.0, -0.831219, 0.555945, 84.8731], [0.831219, 0.309075, 0.462112, 19.9735], [-0.555945, 0.462112, 0.690925, -13.3589]]),
+        ("Right", [-60.0, 0.0], true, 3, [-1.0, 0.0, 0.0], false, [[0.0, -0.831219, 0.555945, -34.8731], [-0.831219, -0.309075, -0.462112, -100.026], [0.555945, -0.462112, -0.690925, -13.3589]]),
+        ("Top", [120.0, 60.0], false, 4, [0.0, 0.0, 1.0], true, [[0.961864, 0.191525, 0.195284, -12.583], [0.191525, 0.038136, -0.980747, 63.1937], [-0.195284, 0.980747, 0.0, -30.4107]]),
+        ("Top", [120.0, -60.0], true, 4, [0.0, 0.0, -1.0], false, [[-0.961864, -0.191525, -0.195284, 218.264], [-0.191525, -0.038136, 0.980747, -10.8404], [-0.195284, 0.980747, 0.0, 67.2789]]),
+    ];
+    let mut list = vec![offset("x 20", "plane:right", 20.0), offset("x 60", "plane:right", 60.0), offset("x -60", "plane:right", -60.0), offset("x -10", "plane:right", -10.0), offset("x 90", "plane:right", 90.0)];
+    for (i, (plane, x, params)) in blocks.iter().enumerate() {
+        list.extend(features(json!(plane), &format!("Block {i}"), square(*x), params.clone()));
+    }
+    for (i, (plane, [x, y], opposite, ..)) in pins.iter().enumerate() {
+        list.extend(features(json!(plane), &format!("Pin {i}"), json!({ "circle": [[x, y], [x + 5.0, *y]] }), json!({ "depth": "30 mm", "oppositeDirection": opposite })));
+    }
+    let instances: Vec<Value> = (0..blocks.len() + pins.len()).map(|i| json!({ "part": format!("Part {}", i + 1), "fixed": i < blocks.len() })).collect();
+    let start = json!({ "units": "mm", "features": list, "assembly": { "instances": instances, "mates": [] } });
+    for flip in [false, true] {
+        let path = std::env::temp_dir().join(format!("noshape-tangent-standing-{flip}-{}.noshape", std::process::id()));
+        let mut ctx = Ctx::new();
+        noshape_ops::ui_parity::build_start(&mut ctx, &path, &start).unwrap();
+        for (i, &(_, _, _, block, normal, ..)) in pins.iter().enumerate() {
+            let (pin, block) = (format!("Part {} <1>", blocks.len() + i + 1), format!("Part {} <1>", block + 1));
+            let faces = call(&mut ctx, "assembly_entities", json!({ "instance": pin, "kind": "faces", "surface": "cylinder" }));
+            let side = faces["faces"][0]["id"].as_str().unwrap().to_string();
+            let flat = face(&mut ctx, &block, normal);
+            call(&mut ctx, "assembly_mate", json!({ "type": "tangent", "flip_primary": flip, "a": { "instance": pin, "entity": side }, "b": { "instance": block, "entity": flat } }));
+        }
+        let list = call(&mut ctx, "assembly_list", json!({}));
+        let _ = std::fs::remove_file(&path);
+        for (i, &(plane, at, opposite, _, normal, turned, live)) in pins.iter().enumerate() {
+            let name = format!("Part {} <1>", blocks.len() + i + 1);
+            let pin = list["instances"].as_array().unwrap().iter().find(|p| p["name"] == name.as_str()).unwrap();
+            let n = |k: &str, j: usize| pin[k][j].as_f64().unwrap();
+            let got = DMat3::from_quat(DQuat::from_xyzw(n("rotation", 0), n("rotation", 1), n("rotation", 2), n("rotation", 3)).normalize());
+            let got_at = DVec3::new(n("translation", 0), n("translation", 1), n("translation", 2));
+            let row = |j: usize| DVec3::new(live[j][0], live[j][1], live[j][2]);
+            let (mut to, mut to_at) = (DMat3::from_cols(row(0), row(1), row(2)).transpose(), DVec3::new(live[0][3], live[1][3], live[2][3]));
+            if flip {
+                let along = match plane {
+                    "Top" => DVec3::Z,
+                    "Front" => DVec3::NEG_Y,
+                    _ => DVec3::X,
+                };
+                let origin = match plane {
+                    "Top" => DVec3::new(at[0], at[1], 0.0),
+                    "Front" => DVec3::new(at[0], 0.0, at[1]),
+                    p => DVec3::new(p.strip_prefix("x ").map_or(0.0, |x| x.parse().unwrap()), at[0], at[1]),
+                };
+                let centre = origin + along * if opposite { -15.0 } else { 15.0 };
+                let over = to * centre + to_at + DVec3::from(normal) * if turned { 10.0 } else { -10.0 };
+                to = DMat3::from_axis_angle((to * along).normalize(), std::f64::consts::PI) * to;
+                to_at = over - to * centre;
+            }
+            let off = (0..3).map(|j| (got.col(j) - to.col(j)).length()).fold(0.0, f64::max);
+            assert!(off < 1e-4 && (got_at - to_at).length() < 2e-3, "pin {i} on {plane}, flipped {flip}: turn off by {off}, at {got_at:?}, live {to_at:?}");
+        }
+    }
+}

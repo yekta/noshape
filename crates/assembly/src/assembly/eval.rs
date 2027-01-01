@@ -15,10 +15,10 @@ use super::limited_drag::LimitedDrag;
 use super::solver::{self, DragTarget, Follow, FollowXform, Frame, RelationKind, SolverBody, SolverMate, SolverRelation, TangentFace, TangentGeom, TangentPair};
 use super::{AsmMateConnector, Assembly, ExplodedView, InstanceId, InstanceSource, MateConnectorRef, MateId, MateType, MirrorPlacement, NamedPosition, PatternKind, Placement, Relation, RelationType};
 use crate::configuration::ConfigValues;
-use crate::display::{BodyKind, MeshBuffers};
+use crate::display::{BodyKind, MeshBuffers, PlaneFrame};
 use crate::document::{Document, TabContent, TabId};
 use crate::params::ParamValues;
-use crate::reference::{BodyId, FeatureId, Inference, Reference};
+use crate::reference::{BodyId, FeatureId, Inference, Reference, Role, Source, TopoName};
 use crate::regen::context::Context;
 use crate::regen::eval::EvalCtx;
 use crate::regen::{RegenOptions, RegenResult, Regenerator};
@@ -1256,8 +1256,9 @@ impl AssemblyResult {
         Some(f.mul(&implicit_move(c, units)))
     }
 
-    /// Whether live lays a new Tangent's part behind the flat face: always for a pin that doesn't lie along the face yet,
-    /// held by nothing else, on a fixed part's face (hm1228-asm-tangent-*: whatever its height, place or tilt).
+    /// Whether live lays a new Tangent's part behind the flat face: a pin that doesn't lie along the face yet, held by
+    /// nothing else, on a fixed part's end face taken the other way round ([`end_face_turned`]; hm1228-asm-tangent-*:
+    /// whatever its height, place or tilt).
     pub fn tangent_lies_inside(&self, asm: &Assembly, mate: MateId, a: &MateConnectorRef, b: &MateConnectorRef, units: &UnitPrefs) -> bool {
         // (The part's own place, not where the mate's preview has it.)
         let geom = |c: &MateConnectorRef| {
@@ -1269,12 +1270,13 @@ impl AssemblyResult {
                 r => r,
             };
             let own = asm.instance(c.instance)?.placement.to_dmat4() * self.solved.placement(c.instance)?.to_dmat4().inverse() * o.transform;
-            Some((tangent_geometry(&o.context, Some(&o.body), on, units)?.transformed(&matrix_frame(&own)), cylinder_seam(&o.context, &o.body, on, units)))
+            let g = tangent_geometry(&o.context, Some(&o.body), on, units)?.transformed(&matrix_frame(&own));
+            Some((g, cylinder_seam(&o.context, &o.body, on, units), end_face_turned(&o.context, &o.body, on, units)))
         };
         let (Some(ga), Some(gb)) = (geom(a), geom(b)) else { return false };
         let (pin, face, axis, normal) = match (ga, gb) {
-            ((TangentGeom::Cylinder { axis, .. }, Some(_)), (TangentGeom::Plane { normal, .. }, _)) => (a.instance, b.instance, axis, normal),
-            ((TangentGeom::Plane { normal, .. }, _), (TangentGeom::Cylinder { axis, .. }, Some(_))) => (b.instance, a.instance, axis, normal),
+            ((TangentGeom::Cylinder { axis, .. }, Some(_), _), (TangentGeom::Plane { normal, .. }, _, true)) => (a.instance, b.instance, axis, normal),
+            ((TangentGeom::Plane { normal, .. }, _, true), (TangentGeom::Cylinder { axis, .. }, Some(_), _)) => (b.instance, a.instance, axis, normal),
             _ => return false,
         };
         let fixed = |i: InstanceId| asm.instance(i).is_some_and(|x| x.fixed) || asm.fixed_inside(i);
@@ -4165,7 +4167,7 @@ impl AssemblyEvaluator {
         if m.lacks_second_entity() {
             return Err("Tangent mate needs two entities.".into());
         }
-        let geom = |c: &MateConnectorRef| -> Result<(usize, TangentGeom, Vec<TangentFace>, Option<DVec3>), String> {
+        let geom = |c: &MateConnectorRef| -> Result<(usize, TangentGeom, Vec<TangentFace>, Option<DVec3>, bool), String> {
             if c.connector.is_some() || c.instance == InstanceId::ORIGIN {
                 return Err("Geometry is not supported for tangent mate.".into());
             }
@@ -4195,10 +4197,11 @@ impl AssemblyEvaluator {
             // A single face needs no propagation.
             let chain: Vec<TangentFace> = if chain.len() > 1 { chain.iter().map(|f| face_transformed(f, &to_body)).collect() } else { Vec::new() };
             let seam = leaf.body.as_ref().filter(|_| matches!(g, TangentGeom::Cylinder { .. })).and_then(|b| cylinder_seam(&leaf.regen.context, b, &entity, units));
-            Ok((bi, g.transformed(&to_body), chain, seam.map(|p| to_body.transform_point(p))))
+            let turned = matches!(g, TangentGeom::Plane { .. }) && leaf.body.as_ref().is_some_and(|b| end_face_turned(&leaf.regen.context, b, &entity, units));
+            Ok((bi, g.transformed(&to_body), chain, seam.map(|p| to_body.transform_point(p)), turned))
         };
-        let (a, ga, chain_a, seam_a) = geom(&m.a)?;
-        let (b, gb, chain_b, seam_b) = geom(&m.b)?;
+        let (a, ga, chain_a, seam_a, turned_a) = geom(&m.a)?;
+        let (b, gb, chain_b, seam_b, turned_b) = geom(&m.b)?;
         // Live errors-1123 mates: both entities on one instance.
         if a == b {
             return Err("Mate is invalid.".into());
@@ -4224,7 +4227,7 @@ impl AssemblyEvaluator {
             (TangentGeom::Plane { .. }, _) => seam_b,
             _ => None,
         };
-        Ok((a, b, TangentPair { a: ga, b: gb, internal, chain_a, chain_b, seam }))
+        Ok((a, b, TangentPair { a: ga, b: gb, internal, chain_a, chain_b, seam, turned: turned_a || turned_b }))
     }
 }
 
@@ -4381,8 +4384,33 @@ pub fn tangent_geometry(ctx: &Arc<Context>, body: Option<&BodyId>, entity: &Refe
     }
 }
 
+/// The plane of the sketch a swept face (`side`) or its end faces come from.
+fn swept_sketch<'a>(ev: &'a EvalCtx, face: (usize, usize), side: bool) -> Option<&'a PlaneFrame> {
+    let TopoName::Face { role, .. } = ev.ctx.bodies.get(face.0)?.faces.get(face.1)?.root() else { return None };
+    let source = match role {
+        Role::Side(s) if side => s,
+        Role::CapStart(Some(s)) | Role::CapEnd(Some(s)) if !side => s,
+        _ => return None,
+    };
+    let (Source::Sketch { sketch, .. } | Source::Region { sketch, .. }) = source else { return None };
+    ev.ctx.sketches.iter().find(|s| s.feature == *sketch).map(|s| &s.frame)
+}
+
+/// Whether a Tangent takes a flat face the other way round, as live: an Extrude's end face that looks the way its
+/// sketch plane does (hm0101-asm-tangent-ends, -ends2).
+fn end_face_turned(ctx: &Arc<Context>, body: &BodyId, entity: &Reference, units: &UnitPrefs) -> bool {
+    let params = ParamValues::default();
+    let vars = BTreeMap::new();
+    let ev = studio_eval_ctx(ctx, Some(body), units, &params, &vars);
+    let Some(&face) = ev.resolve_faces(std::slice::from_ref(entity)).first() else { return false };
+    let Some(sketch) = swept_sketch(&ev, face, false) else { return false };
+    let Some(TangentGeom::Plane { normal, .. }) = ev.face_shape(face.0, face.1).ok().and_then(|f| face_tangent_geometry(&f)) else { return false };
+    normal.dot(sketch.normal) > 1.0 - 1e-9
+}
+
 /// The point of a whole outer cylindrical face a Tangent keeps in place, as live (studio coordinates): on the end its
-/// surface's axis points away from (the far one of an extruded pin), opposite the surface's x (asm41-tangent).
+/// surface's axis points away from (the far one of an extruded pin), on its sketch's +x side (hm0101-asm-tangent-*);
+/// opposite the surface's x on a face no sketch was extruded to.
 fn cylinder_seam(ctx: &Arc<Context>, body: &BodyId, entity: &Reference, units: &UnitPrefs) -> Option<DVec3> {
     let Reference::Face(_) = entity else { return None };
     let params = ParamValues::default();
@@ -4395,7 +4423,10 @@ fn cylinder_seam(ctx: &Arc<Context>, body: &BodyId, entity: &Reference, units: &
     if u1 - u0 < std::f64::consts::TAU - 1e-6 {
         return None;
     }
-    let out = -x_dir.normalize();
+    let out = match swept_sketch(&ev, (bi, fi), true) {
+        Some(sketch) if axis.normalize().dot(sketch.normal).abs() > 1.0 - 1e-9 => sketch.x,
+        _ => -x_dir.normalize(),
+    };
     let end = origin + axis.normalize() * v0 + out * radius;
     (face.normal_at_point(end).ok()?.dot(out) > 0.0).then_some(end)
 }
