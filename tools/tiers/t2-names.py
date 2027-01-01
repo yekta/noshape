@@ -1,8 +1,22 @@
 #!/usr/bin/env python3
 # Prints the names of the T2 tests (`#[ignore = "T2..."]`, docs/TESTS.md), one per line, as libtest names them:
 # integration tests by their path inside the test file (top-level fns: just the name), unit tests in src by module path.
+# Usage: t2-names.py [root] [part]     the names, of one part alone (t2-night.sh runs them part by part)
+#        t2-names.py --parts           the parts
+#        t2-names.py --packages <root> <part>   the packages a part tests
 import os, re, sys
-root = sys.argv[1] if len(sys.argv) > 1 else '.'
+args = sys.argv[1:]
+PARTS = ['kernel-shell', 'kernel', 'model', 'ops', 'rest']
+if args[:1] == ['--parts']: print('\n'.join(PARTS)); sys.exit()
+packages = args[:1] == ['--packages']
+if packages: args = args[1:]
+root = args[0] if args else '.'
+only = args[1] if len(args) > 1 else None
+if only and only not in PARTS: sys.exit(f't2-names.py: no part {only} (one of {", ".join(PARTS)})')
+def part_of(crate, name):
+    if crate == 'kernel': return 'kernel-shell' if name.startswith('shell::') else 'kernel'
+    return crate if crate in PARTS else 'rest'
+found = set()
 attr = re.compile(r'#\[ignore\s*=\s*"T2')
 fn = re.compile(r'^\s*(?:pub\s+)?(?:async\s+)?fn\s+([A-Za-z0-9_]+)')
 mod = re.compile(r'^(\s*)(?:pub(?:\([a-z]+\))?\s+)?mod\s+([A-Za-z0-9_]+)\s*\{')
@@ -37,4 +51,9 @@ for crate in sorted(os.listdir(os.path.join(root, 'crates'))):
                     if m:
                         ind = len(l) - len(l.lstrip())
                         mods = [n for i, n in stack if i < ind]
-                        print('::'.join(prefix + mods + [m.group(1)])); pending = False
+                        name = '::'.join(prefix + mods + [m.group(1)]); pending = False
+                        if only and part_of(crate, name) != only: continue
+                        if packages: found.add(crate)
+                        else: print(name)
+for crate in sorted(found):
+    print(re.search(r'^name\s*=\s*"([^"]+)"', open(os.path.join(root, 'crates', crate, 'Cargo.toml'), encoding='utf8').read(), re.M).group(1))

@@ -230,6 +230,11 @@ Marked `#[ignore = "T2: <reason>"]`; `tools/tiers/t2-names.py` lists them and `t
 in T2). To move a test: `tools/tiers/mark-t2.py <file> "<reason>" <test names>` (no names = the whole file), or
 delete the line to bring it back to T1. Record the move below.
 
+Nightly it runs in parts (`t2-names.py --parts`: kernel-shell, kernel, model, ops, rest = every other crate):
+`tools/tiers/t2-night.sh <folder for the logs> [part...]`, each part with its own slot ticket and at most 90 minutes.
+`<folder>/status` says for each part GREEN or RED with the names that failed or have no result (`t2-judge.py`); a part
+that was ended midway, ran out of time or never began is red. One part by hand: `tools/tiers/t2.sh --part ops`.
+
 ## Measurements
 
 Every gate script says "not measured" when a check couldn't run (timed out, no output, no documents), and that never counts as a GO (lead, 12-22).
