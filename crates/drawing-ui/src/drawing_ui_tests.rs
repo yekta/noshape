@@ -5530,7 +5530,8 @@ fn in_the_new_look_a_callouts_size_keeps_off_its_arrow(cx: &mut TestAppContext) 
     let name = inks_now(cx, window).into_iter().find(|i| i.0 == "2 Characters").expect("the size's name").1;
     let field = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("callout-size").expect("the size's list");
     let arrow = px(8. + noshape_ui::t().space.sm);
-    assert!(name.right() + px(4.) <= field.right() - arrow, "{name:?} in {field:?}");
+    let whole = noshape_ui_test_support::ruler::width_as_drawn("2 Characters", noshape_ui::typed_size(0.));
+    assert!(name.left() + whole + px(4.) <= field.right() - arrow, "{whole:?} wide from {name:?} in {field:?}");
 }
 
 /// Note and Cell: the text height stands in its field whole, before the list's arrow.
@@ -5983,7 +5984,7 @@ fn in_the_new_look_a_panel_tables_texts_stand_in_their_columns(cx: &mut TestAppC
         call(ctx, "drawing_note", json!({ "drawing": dw, "text": "NOTE", "position": [30, 40] }));
     }));
     let (window, editor) = drawing(cx, "panel-table-columns");
-    let mut texts_of = |panel: crate::drawing_panels::RightPanel, scope: &'static str| {
+    let mut texts_of = |panel: crate::drawing_panels::RightPanel, scope: &'static str, scrolled: bool| {
         cx.update(|cx| {
             editor.update(cx, |e, cx| {
                 e.right_panel = Some(panel);
@@ -5992,6 +5993,11 @@ fn in_the_new_look_a_panel_tables_texts_stand_in_their_columns(cx: &mut TestAppC
         });
         draw(cx, window);
         let scope = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds(scope).unwrap_or_else(|| panic!("no {scope} in {panel:?}"));
+        if scrolled {
+            let delta = gpui_kit::ScrollDelta::Pixels(gpui_kit::point(gpui_kit::px(-2000.), gpui_kit::px(0.)));
+            gpui_kit::VisualTestContext::from_window(window, cx).simulate_event(gpui_kit::ScrollWheelEvent { position: scope.center(), delta, ..Default::default() });
+            draw(cx, window);
+        }
         let items = cx.update_window(window, |_, w, _| w.painted_in_order()).unwrap();
         let texts = items.into_iter().filter_map(|item| match item {
             gpui::PaintedItem::Text { text, bounds, .. } if scope.contains(&bounds.origin) => Some((text, bounds)),
@@ -6000,16 +6006,20 @@ fn in_the_new_look_a_panel_tables_texts_stand_in_their_columns(cx: &mut TestAppC
         (scope, texts.collect::<Vec<_>>())
     };
     let side = noshape_ui::field_side(3.);
-    let (table, texts) = texts_of(crate::drawing_panels::RightPanel::InspectionTable, "it-scroll");
+    let (table, texts) = texts_of(crate::drawing_panels::RightPanel::InspectionTable, "it-scroll", false);
     let item = texts.iter().find(|t| t.0 == "Item").unwrap_or_else(|| panic!("no Item: {texts:?}")).1;
     assert!(item.left() - table.left() >= side, "{item:?} in {table:?}");
-    let (_, texts) = texts_of(crate::drawing_panels::RightPanel::MbdStatus, "mbd-chars");
-    let names: Vec<_> = texts.iter().filter(|t| ["Type", "Nominal Value", "Tolerance", "Upper Limit", "Lower Limit"].contains(&t.0.as_str())).collect();
-    let rows: Vec<_> = texts.iter().filter(|t| t.1.top() > names[0].1.bottom()).collect();
-    assert!(names.len() == 5 && rows.len() >= 2, "the columns' names and a dimension's row: {texts:?}");
-    for (text, at) in rows {
-        assert!(names.iter().any(|n| (n.1.left() - at.left()).abs() <= gpui_kit::px(0.5)), "{text} stands under no column's name: {texts:?}");
+    let mut left = vec!["Type", "Nominal Value", "Tolerance", "Upper Limit", "Lower Limit"];
+    for scrolled in [false, true] {
+        let (table, texts) = texts_of(crate::drawing_panels::RightPanel::MbdStatus, "mbd-chars", scrolled);
+        let (names, rows): (Vec<_>, Vec<_>) = texts.iter().partition(|t| t.1.top() < table.top() + gpui_kit::px(20.));
+        assert!(!rows.is_empty(), "a dimension's row: {texts:?}");
+        for (text, at) in rows {
+            assert!(names.iter().any(|n| (n.1.left() - at.left()).abs() <= gpui_kit::px(0.5)), "{text} stands under no column's name: {texts:?}");
+        }
+        left.retain(|name| !names.iter().any(|n| n.0 == *name && n.1.right() < table.right()));
     }
+    assert!(left.is_empty(), "{left:?} can't be scrolled into the panel");
 }
 
 /// The lists of Inspection item fill their fields, so that their arrows stand at the fields' ends.
