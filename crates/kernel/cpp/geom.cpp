@@ -76,6 +76,7 @@
 #include <TopLoc_Location.hxx>
 #include <TopoDS_Compound.hxx>
 #include <atomic>
+#include <ElCLib.hxx>
 #include <ElSLib.hxx>
 #include <optional>
 #include <tuple>
@@ -1217,6 +1218,19 @@ static void walk_to_foot(const BRepAdaptor_Surface& s, const gp_Pnt& p, double& 
   }
 }
 
+// A foot `q` at `d` from its point, its parameters in the surface's own turn (a walk round a closed one may end turns
+// past it: a face's classifier and an export's texture coordinates know the one).
+static ProjPoint foot_at(const BRepAdaptor_Surface& s, const gp_Pnt& q, double d, double u, double v)
+{
+  const auto own_turn = [](double t, double first, double last) { return t < first || t > last ? ElCLib::InPeriod(t, first, last) : t; };
+  ProjPoint  r{};
+  r.point    = from_pnt(q);
+  r.distance = d;
+  r.u        = goes_round(s, false) ? own_turn(u, s.FirstUParameter(), s.LastUParameter()) : u;
+  r.v        = goes_round(s, true) ? own_turn(v, s.FirstVParameter(), s.LastVParameter()) : v;
+  return r;
+}
+
 // The foot of `p` on `s` a few Newton steps from (u, v) (where the locator stopped short of one): its parameters and
 // point, or none where they stop on no foot.
 static std::optional<ProjPoint> foot_from(const BRepAdaptor_Surface& s, const gp_Pnt& p, double u, double v)
@@ -1253,12 +1267,7 @@ static std::optional<ProjPoint> foot_from(const BRepAdaptor_Surface& s, const gp
   const double side = 1e-9 + 1e-6 * d;
   if (std::abs(off.Dot(du)) > side * du.Magnitude() || std::abs(off.Dot(dv)) > side * dv.Magnitude())
     return std::nullopt;
-  ProjPoint r{};
-  r.point    = from_pnt(q);
-  r.distance = d;
-  r.u        = u;
-  r.v        = v;
-  return r;
+  return foot_at(s, q, d, u, v);
 }
 
 // The foot of `p` on `s` by Newton's method from (u0, v0), or none (`walk`: by [`walk_to_foot`] too, where OCCT's
@@ -1291,12 +1300,7 @@ static std::optional<ProjPoint> foot_near(const BRepAdaptor_Surface& s, const gp
   const bool   end_u = past_end(s, u, v, fu, fv, false), end_v = past_end(s, u, v, fu, fv, true);
   if (!(end_u || end_v) || (!end_u && std::abs(fu) > side * du.Magnitude()) || (!end_v && std::abs(fv) > side * dv.Magnitude()))
     return std::nullopt;
-  ProjPoint r{};
-  r.point    = from_pnt(q);
-  r.distance = d;
-  r.u        = u;
-  r.v        = v;
-  return r;
+  return foot_at(s, q, d, u, v);
 }
 
 // The foot of `p` on a face by Newton's method from (u0, v0), a foot nearby (a chamfer's chords station by station):
@@ -1351,12 +1355,7 @@ static std::optional<ProjPoint> foot_by_tangents(const BRepAdaptor_Surface& s, c
     {
       if (d > first)
         return std::nullopt;
-      ProjPoint r{};
-      r.point    = from_pnt(q);
-      r.distance = d;
-      r.u        = u;
-      r.v        = v;
-      return r;
+      return foot_at(s, q, d, u, v);
     }
     const double a = du.Dot(du), b = du.Dot(dv), c = dv.Dot(dv), det = a * c - b * b;
     if (!(det > 1e-12 * a * c))

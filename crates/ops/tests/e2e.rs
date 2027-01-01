@@ -14323,7 +14323,7 @@ fn gltf_compress_writes_draco_meshes_that_import_back() {
             assert_eq!(String::from_utf8_lossy(&bytes).contains("KHR_draco_mesh_compression"), compress, "{format} compress {compress}");
             sizes.push(bytes.len());
             if format == "GLB" && !compress {
-                gltf_primitive_per_face(&mut ctx, &bytes);
+                gltf_primitive_per_face(&mut ctx, &bytes, 1);
             }
             let r = call(&mut ctx, "import_files", json!({ "files": [file.to_str().unwrap()], "mesh_unit": "Meter" }));
             let studio = r["tabs"].as_array().unwrap().iter().find(|t| t["kind"] == "Part Studio").unwrap_or_else(|| panic!("{r}"))["name"].as_str().unwrap().to_string();
@@ -14337,8 +14337,8 @@ fn gltf_compress_writes_draco_meshes_that_import_back() {
 }
 
 /// A GLB as live's: a primitive per face, each with its face's (u, v) scaled to 0..1 as TEXCOORD_0, no triangle across
-/// the hole's seam (its u at both ends of the period).
-fn gltf_primitive_per_face(ctx: &mut Ctx, glb: &[u8]) {
+/// a seam of its round faces, closed in their first `closed` coordinates (a seam's has both ends of the period).
+fn gltf_primitive_per_face(ctx: &mut Ctx, glb: &[u8], closed: usize) {
     let n = u32::from_le_bytes(glb[12..16].try_into().unwrap()) as usize;
     let doc: Value = serde_json::from_slice(&glb[20..20 + n]).unwrap();
     let bin = &glb[20 + n + 8..];
@@ -14362,8 +14362,36 @@ fn gltf_primitive_per_face(ctx: &mut Ctx, glb: &[u8]) {
             continue;
         }
         for t in tris.as_chunks::<3>().0 {
-            let u = t.map(|v| uv[2 * v]);
-            assert!(u.iter().fold(0f32, |m, a| m.max(u.iter().map(|b| (a - b).abs()).fold(0.0, f32::max))) < 0.5, "a triangle across the seam: {u:?}");
+            for k in 0..closed {
+                let u = t.map(|v| uv[2 * v + k]);
+                assert!(u.iter().fold(0f32, |m, a| m.max(u.iter().map(|b| (a - b).abs()).fold(0.0, f32::max))) < 0.5, "a triangle across the seam: {u:?}");
+            }
+        }
+    }
+}
+
+/// A cone's and a ring's texture coordinates go round once too, at every resolution (the ring's both ways).
+#[test]
+fn a_cones_and_a_rings_texture_coordinates_cross_no_seam() {
+    for (name, closed) in [("cone", 1), ("ring", 2)] {
+        let mut ctx = Ctx::new();
+        let sk = new_sketch(&mut ctx, &format!("gltf_{name}.noshape"), "plane:front");
+        if name == "cone" {
+            for side in [[[5, 0], [12, 0]], [[12, 0], [8, 20]], [[8, 20], [5, 20]], [[5, 20], [5, 0]]] {
+                call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "line", "points": side }));
+            }
+        } else {
+            call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "circle", "points": [[20, 0], [26, 0]] }));
+        }
+        call(&mut ctx, "sketch_draw", json!({ "sketch": sk, "tool": "line", "points": [[0, 0], [0, 40]] }));
+        let g = call(&mut ctx, "sketch_get", json!({ "sketch": sk }));
+        let axis = g["entities"].as_array().unwrap().iter().rfind(|e| e["type"] == "line").unwrap()["id"].clone();
+        let f = call(&mut ctx, "feature_add", json!({ "type": "revolve", "params": { "entities": [g["regions"][0]["id"]], "axis": [axis] } }));
+        assert_eq!(f["feature_status"]["status"], "Ok", "{f}");
+        for resolution in ["Coarse", "Medium", "Fine"] {
+            let file = scratch(&format!("gltf_{name}_{resolution}.glb"));
+            call(&mut ctx, "export_parts", json!({ "tab": "Part Studio 1", "format": "GLB", "file": file.to_str().unwrap(), "resolution": resolution }));
+            gltf_primitive_per_face(&mut ctx, &std::fs::read(&file).unwrap(), closed);
         }
     }
 }

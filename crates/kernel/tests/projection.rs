@@ -316,3 +316,37 @@ fn a_walk_round_a_closed_face_goes_on_past_its_seam() {
         }
     }
 }
+
+/// A foot's parameters lie within the face's own turn, however far round a closed one the walk to it went: on a hole's
+/// wall, a cone and a torus (round both ways), from starts all the way round.
+#[test]
+fn a_foot_found_round_a_closed_face_keeps_to_its_own_turn() {
+    let base = k::Plane::from_normal(DVec3::ZERO, DVec3::Z);
+    let closed = [
+        k::make_cylinder(&base, 5.0, 20.0, 2.0 * PI).unwrap(),
+        k::make_cone(&base, 8.0, 3.0, 20.0, 2.0 * PI).unwrap(),
+        k::make_torus(&base, 20.0, 6.0, 2.0 * PI).unwrap(),
+    ];
+    for shape in closed {
+        let face = shape.faces().into_iter().find(|f| !matches!(f.face_surface(), Ok(k::Surface::Plane(_)))).unwrap();
+        let b = face.uv_bounds().unwrap();
+        let round = [b[1] - b[0], b[3] - b[2]].map(|turn| (turn - 2.0 * PI).abs() < 1e-9);
+        let across = |k: usize, i: usize| b[2 * k] + (b[2 * k + 1] - b[2 * k]) * if round[k] { i as f64 / 12.0 } else { 0.3 + 0.4 * i as f64 / 12.0 };
+        let all: Vec<glam::DVec2> = (0..=12).flat_map(|i| (0..=12).map(move |j| (i, j))).map(|(i, j)| glam::DVec2::new(across(0, i), across(1, j))).collect();
+        let points: Vec<DVec3> = face.frames_at_uvs(&all).unwrap().iter().map(|frame| frame[0]).collect();
+        let mut feet = Vec::new();
+        for &p in &points {
+            for &seed in &all {
+                let walked = [face.foot_walked(p, seed, true), face.foot_walked(p, seed, false), face.foot_stepped(p, seed), face.surface_foot_near(p, seed)];
+                for foot in walked.into_iter().filter_map(|foot| foot.unwrap()).chain([face.project_point_near(p, seed).unwrap()]) {
+                    let within = [(foot.u, b[0], b[1]), (foot.v, b[2], b[3])].iter().all(|&(t, first, last)| first - 1e-9 < t && t < last + 1e-9);
+                    assert!(within, "{:?}: the foot of {p} from {seed} at ({}, {}), its face at {b:?}", face.face_surface(), foot.u, foot.v);
+                    feet.push(foot);
+                }
+            }
+        }
+        let at = face.frames_at_uvs(&feet.iter().map(|foot| glam::DVec2::new(foot.u, foot.v)).collect::<Vec<_>>()).unwrap();
+        let most = at.iter().zip(&feet).map(|(frame, foot)| frame[0].distance(foot.point)).fold(0.0, f64::max);
+        assert!(most < 1e-9, "{:?}: a foot is {most} from where its parameters are", face.face_surface());
+    }
+}
