@@ -1625,3 +1625,131 @@ fn network_drive_errors_name_the_drive() {
 fn side_files_of(path: &Path) -> [PathBuf; 2] {
     ["-wal", "-shm"].map(|s| PathBuf::from(format!("{}{s}", path.display())))
 }
+
+/// 3 MB that don't compress, as an older build's display row.
+fn old_display() -> Vec<u8> {
+    let mut x = 0x9E37_79B9u32;
+    std::iter::repeat_with(|| {
+        x ^= x << 13;
+        x ^= x >> 17;
+        x ^= x << 5;
+        x.to_le_bytes()
+    })
+    .take(3 << 18)
+    .flatten()
+    .collect()
+}
+
+/// A document as an older build left it: an edit, a version, a thumbnail and two displays (user 01-01: 8 MB of
+/// document, 82 MB of file); closed, and its size.
+fn document_with_old_displays(path: &Path) -> (BranchId, u64) {
+    let mut d = Document::create(path, &[("tab/a", b"one".as_slice())]).unwrap();
+    let main = d.default_branch().unwrap();
+    d.create_version(d.head(main).unwrap(), "V1", "").unwrap();
+    d.commit(main, &[set("tab/a", b"two")], "edit").unwrap();
+    d.set_thumbnail(Some(b"png")).unwrap();
+    drop(d);
+    let conn = rusqlite::Connection::open(path).unwrap();
+    for tag in ["ab12", "ab12-coarse"] {
+        conn.execute("INSERT INTO meta (key, value) VALUES (?1, ?2)", rusqlite::params![format!("display:{tag}"), old_display()]).unwrap();
+    }
+    drop(conn);
+    let size = std::fs::metadata(path).unwrap().len();
+    assert!(size > 6 << 20, "{size}");
+    (main, size)
+}
+
+/// Nothing but the displays is gone: every edit, the version, the thumbnail.
+fn is_whole_without_displays(d: &Document, main: BranchId, edits: usize) {
+    assert!(d.meta_with_prefix("display:").unwrap().is_empty());
+    assert_eq!(d.meta().unwrap().thumbnail.as_deref(), Some(b"png".as_slice()));
+    let v = d.list_versions().unwrap().into_iter().find(|v| v.name == "V1").unwrap();
+    assert_eq!(read(d, v.microversion, "tab/a").as_deref(), Some("one"));
+    let history = d.history(main).unwrap();
+    assert_eq!(history.len(), 1 + edits);
+    for m in &history {
+        d.read_all(m.id).unwrap();
+    }
+    let ok: String = rusqlite::Connection::open(d.path()).unwrap().query_row("PRAGMA integrity_check", [], |r| r.get(0)).unwrap();
+    assert_eq!(ok, "ok");
+}
+
+/// The displays older builds kept in a document go at its next save and the file shrinks; opening and reading it
+/// alone leaves the file as it is.
+#[test]
+fn a_save_takes_old_displays_out_and_gives_the_room_back() {
+    let dir = TempDir::new();
+    let path = dir.file("doc.noshape");
+    let (main, size) = document_with_old_displays(&path);
+    let before = std::fs::read(&path).unwrap();
+    let d = Document::open(&path).unwrap();
+    d.read_all(d.head(main).unwrap()).unwrap();
+    drop(d);
+    assert!(std::fs::read(&path).unwrap() == before, "only opened: untouched");
+    let mut d = Document::open(&path).unwrap();
+    d.keep_log();
+    d.commit(main, &[set("tab/a", b"three")], "edit").unwrap();
+    drop(d);
+    let after = std::fs::metadata(&path).unwrap().len();
+    assert!(after < size / 20, "{size} -> {after}");
+    assert!(side_files_of(&path).iter().all(|f| !f.exists()));
+    is_whole_without_displays(&Document::open(&path).unwrap(), main, 2);
+}
+
+/// The same while the document stays open, once it has been idle a moment.
+#[test]
+fn an_idle_open_document_gives_the_room_back() {
+    let dir = TempDir::new();
+    let path = dir.file("doc.noshape");
+    let (main, size) = document_with_old_displays(&path);
+    let mut d = Document::open(&path).unwrap();
+    d.commit(main, &[set("tab/a", b"three")], "edit").unwrap();
+    let deadline = Instant::now() + Duration::from_secs(20);
+    while std::fs::metadata(&path).unwrap().len() > size / 20 {
+        assert!(Instant::now() < deadline, "still {} of {size}", std::fs::metadata(&path).unwrap().len());
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    is_whole_without_displays(&d, main, 2);
+    d.commit(main, &[set("tab/a", b"four")], "edit").unwrap();
+    is_whole_without_displays(&d, main, 3);
+}
+
+/// A copy (Save as, Duplicate) has no displays, and the original keeps its file.
+#[test]
+fn a_copy_leaves_old_displays_behind() {
+    let dir = TempDir::new();
+    let (path, copy) = (dir.file("doc.noshape"), dir.file("copy.noshape"));
+    let (main, size) = document_with_old_displays(&path);
+    Document::open_read_only(&path).unwrap().backup_to(&copy).unwrap();
+    assert_eq!(std::fs::metadata(&path).unwrap().len(), size);
+    assert!(std::fs::metadata(&copy).unwrap().len() < size / 20);
+    assert!(side_files_of(&copy).iter().all(|f| !f.exists()));
+    is_whole_without_displays(&Document::open(&copy).unwrap(), main, 1);
+}
+
+/// An edit never waits for the file to be rewritten: it stops that, and the next save does it.
+#[test]
+fn a_write_stops_the_rewrite() {
+    let dir = TempDir::new();
+    let path = dir.file("doc.noshape");
+    let (main, size) = document_with_old_displays(&path);
+    let tidying = crate::tidy::Tidying::default();
+    let conn = connect(&path, rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE).unwrap();
+    conn.execute("DELETE FROM meta WHERE key LIKE 'display:%'", []).unwrap();
+    let stopped = tidying.announce(&conn);
+    std::thread::scope(|s| {
+        let write = s.spawn(|| tidying.stop());
+        while !stopped.load(std::sync::atomic::Ordering::Acquire) {
+            std::thread::yield_now();
+        }
+        assert!(!write.is_finished(), "the write waits until the file is free");
+        tidying.rewrite(&conn, &stopped).unwrap();
+    });
+    let free: i64 = conn.pragma_query_value(None, "freelist_count", |r| r.get(0)).unwrap();
+    assert!(free > 0, "not rewritten");
+    drop(conn);
+    tidying.stop();
+    tidying.run(&path).unwrap();
+    assert!(std::fs::metadata(&path).unwrap().len() < size / 20);
+    is_whole_without_displays(&Document::open(&path).unwrap(), main, 1);
+}

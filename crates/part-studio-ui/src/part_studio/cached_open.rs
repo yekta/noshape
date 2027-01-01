@@ -27,7 +27,7 @@ impl PartStudioView {
         (self.doc.read(cx).session.doc.clone(), self.tab, self.config_values.clone(), self.ui.high_quality_seen)
     }
 
-    /// Where its displays are kept: the cache directory and the document's file.
+    /// Where its displays are kept.
     fn cache_shelf(&self, cx: &App) -> display_cache::Shelf {
         display_cache::Shelf::app(&self.doc.read(cx).session.path)
     }
@@ -127,7 +127,6 @@ impl PartStudioView {
             let saved = cx
                 .background_spawn(async move {
                     let key = display_cache::key(&doc, tab, &config, fine)?;
-                    // (Shown from the cache directory alone: the document gets its row now.)
                     if known.as_ref() == Some(&key) && crate::display_cache::contains(&shelf, &key) {
                         return Some(key);
                     }
