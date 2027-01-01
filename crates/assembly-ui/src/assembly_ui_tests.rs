@@ -4059,6 +4059,7 @@ fn snap_drag_turns_by_the_connector_it_starts_at(cx: &mut TestAppContext, held: 
     std::thread::sleep(std::time::Duration::from_millis(60));
     send(ViewportEvent::ToolDrag { position: at + (start_at - at).normalize() * 4.0 }, cx);
     send(ViewportEvent::ToolDrag { position: start_at }, cx);
+    assert!(turned(cx).distance(grabbed) < 1e-9, "{case}: it turns from the third move on, however long the second is held");
     send(ViewportEvent::ToolDrag { position: over }, cx);
     cx.update(|cx| {
         let v = view.read(cx);

@@ -4538,10 +4538,12 @@ impl AssemblyView {
                 if self.drag_section(*position, window.modifiers().shift, cx) {
                     return;
                 }
-                if self.snap_drag.is_some() {
+                if let Some(s) = &self.snap_drag {
+                    let choosing = s.started && s.face.is_some();
                     self.update_snap_drag(*position, cx);
-                    // (With nothing to snap to, what its mates hold goes on as a plain drag.)
-                    if self.drag.is_none() || self.snap_drag.as_ref().is_some_and(|s| !s.started || s.target.is_some()) {
+                    // (With nothing to snap to, what its mates hold goes on as a plain drag, from the move after the one
+                    // that chose the connector: live hm0101-asm-snaprel.)
+                    if self.drag.is_none() || choosing || self.snap_drag.as_ref().is_some_and(|s| !s.started || s.target.is_some()) {
                         return;
                     }
                 }
