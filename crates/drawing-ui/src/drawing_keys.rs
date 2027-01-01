@@ -263,7 +263,7 @@ impl DrawingEditor {
             .collect();
         // An emptied toolbar's words take a row of five at most.
         let count = tools.len().max(5);
-        let size = noshape_ui::quick_size(count, (179., count.div_ceil(5) as f32 * 34. - 6.));
+        let size = noshape_ui::quick_size(count, (179., count.div_ceil(5) as f32 * 34. + 2.));
         let view = self.page_px();
         let (left, top) = noshape_ui::quick_place((at[0] as f32, at[1] as f32), size, (view[0] as f32, view[1] as f32));
         // Live drawing-shortcut-toolbar: an emptied toolbar says so.
