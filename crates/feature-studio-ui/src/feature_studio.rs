@@ -2098,10 +2098,10 @@ impl FeatureStudioView {
             // Undo ▾ (Redo folded in; the ▾ is inert without history).
             let (anchor, d) = (BoundsCell::default(), self.doc.clone());
             let a2 = anchor.clone();
-            crate::ui::tool_group(
+            noshape_ui::still_group(
                 "fs-undo-group",
                 crate::ui::split_tool_button("fs-undo", "undo", false, cx)
-                    .opacity(if can_undo { 1. } else { 0.4 })
+                    .opacity(if can_undo { 1. } else { noshape_ui::faded(0.4) })
                     .when(!can_undo, |b| b.cursor(CursorStyle::OperationNotAllowed))
                     .tooltip("Undo (cmd+z/ctrl+z)").map(|d| crate::ui_script::mark(d, || "button:Undo".into()))
                     .on_click(move |_, _, cx| {
@@ -2109,10 +2109,11 @@ impl FeatureStudioView {
                             d.update(cx, |d, cx| d.undo(cx));
                         }
                     }),
-                crate::ui::tool_caret("fs-undo-caret", cx).opacity(if can_undo || can_redo { 1. } else { 0.4 }).map(|d| crate::ui_script::mark(d, || "caret:Undo".into())).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                crate::ui::tool_caret("fs-undo-caret", cx).opacity(if can_undo || can_redo { 1. } else { noshape_ui::faded(0.4) }).map(|d| crate::ui_script::mark(d, || "caret:Undo".into())).on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
                     let b = a2.get();
                     this.open_undo_menu(point(b.left(), b.bottom() + noshape_ui::menu_gap(2.)), window, cx);
                 })),
+                [!can_undo, !can_undo && !can_redo],
             )
             .relative()
             .child(probe(&anchor))
