@@ -14483,3 +14483,6 @@ features' alignment applied twice), FACEBLEND-MESSAGES, FACEBLEND-ISOCURVES-TEST
 - [ ] P3 **CHAMFER-CORNER-STRAYED-EDGE (look 12-31, for bool or blend)** a chamfer's corner is built with an edge 1.7 mm long whose curve goes 110 mm out and back, let through by a tolerance of 166 mm on it and
   its two corners. The body: /root/look-scratch/bodies/slow/proj.brep, edge 371 between a cylinder and a B-spline face (this machine and vibe2 only: the document isn't traced). The mesher takes such an
   edge as the straight line between its corners now, so the part exports closed (drawn closed too once VIEW-SMOOTH-SURFACES is back); the body itself is still wrong.
+- [ ] P3 **STL-EXPORT-SLOW-PART-NO-GAIN (qa 01-01, for look)** a part that stays open at a few edges now takes seconds to export, for the same file as before: infento-1dc32b, Part 17, STL at Coarse, Medium or Fine:
+  0.1-0.2 s in 0.4.126, 3.0-3.2 s in 0.4.127 (spark, release builds); on a loaded machine 0.3-0.6 s and 13-23 s, in both turns. Part 16 beside it is unchanged (under 0.13 s). Probably the new work that
+  closes a part's mesh runs here and finds nothing it can close (the body itself is faulty: INFENTO-EXTRUDE-51-SLIT-ARC); not profiled.
