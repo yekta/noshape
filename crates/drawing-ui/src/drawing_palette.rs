@@ -99,6 +99,8 @@ pub struct PaletteDlg {
     /// The value box's text at a new precision, set on the next render (live2 drw-dimension-dblclick-precision: an
     /// untyped value follows the precision picked, 1.575 -> 1.6).
     retext: Option<String>,
+    /// Reset text position was clicked.
+    text_reset: bool,
     pub orig: Annotation,
     /// The edited annotation; on a hole callout its format's precision /
     /// tolerance are the selected value's (`hole_sel`), the hole Ø's kept in
@@ -150,10 +152,11 @@ impl PaletteDlg {
     /// with the fields changed in the palette (the rest keep their own).
     pub fn targets(&self) -> Vec<Annotation> {
         let cur = self.annotation();
-        if self.others.is_empty() {
-            return vec![cur];
+        let mut out: Vec<Annotation> = if self.others.is_empty() { vec![cur] } else { std::iter::once(&self.orig).chain(&self.others).map(|a| a.with_changes(&self.base, &cur)).collect() };
+        if self.text_reset {
+            out.iter_mut().filter(|a| a.text_can_be_reset()).for_each(Annotation::reset_text_position);
         }
-        std::iter::once(&self.orig).chain(&self.others).map(|a| a.with_changes(&self.base, &cur)).collect()
+        out
     }
 
     /// The precision / tolerance lists read «Varies» while untouched.
@@ -244,7 +247,7 @@ impl DrawingEditor {
         let diam = (a.format.precision, a.format.tolerance.clone());
         let multi = !others.is_empty();
         let committed = if crate::ui_script::active() { self.ui_annotations().into_iter().map(|(id, _, t)| (id, t)).collect() } else { Vec::new() };
-        self.palette = Some(PaletteDlg { id, committed, hole, above, prefix, value, suffix, below, tol_a, tol_b, target: 1, tol, at: None, touched: false, retext: None, orig: a.clone(), base: a.clone(), cur: a, hole_sel: HoleValue::Diameter, diam, others, varies, _subs: subs });
+        self.palette = Some(PaletteDlg { id, committed, hole, above, prefix, value, suffix, below, tol_a, tol_b, target: 1, tol, at: None, touched: false, retext: None, text_reset: false, orig: a.clone(), base: a.clone(), cur: a, hole_sel: HoleValue::Diameter, diam, others, varies, _subs: subs });
         // Several: what the palette shows as opened is the base the edits are
         // measured from.
         if multi {
@@ -690,6 +693,7 @@ impl DrawingEditor {
         let icon_toggle = |id: &'static str, content: AnyElement, tip: &'static str, on: bool, f: fn(&mut PaletteDlg), cx: &mut Context<Self>| -> AnyElement {
             crate::ui_script::mark(div(), move || format!("button:{tip}"))
                 .id(id)
+                .debug_selector(move || id.into())
                 .size(px(tall(30.)))
                 .flex()
                 .items_center()
@@ -916,11 +920,11 @@ impl DrawingEditor {
             let oval = div().px(noshape_ui::spaced(3.)).rounded(noshape_ui::round()).border_1().border_color(rule).text_size(noshape_ui::text_step(11.)).text_color(word).child("XX").into_any_element();
             let dual = v_flex().items_center().line_height(noshape_ui::text_line(11.)).child(div().text_size(noshape_ui::text_step(12.)).text_color(blue).child("[XX]")).child(div().text_size(noshape_ui::picture_text(8.)).text_color(ink).child("x.xx")).into_any_element();
             toggles = toggles
-                .child(icon_toggle("dp-reset", reset, "Reset text position", false, |d| {
-                    if let AnnotationKind::RadialDimension { angle, .. } = &mut d.cur.kind {
-                        *angle = std::f64::consts::FRAC_PI_4;
-                    }
-                }, cx))
+                .child(if d.orig.text_can_be_reset() || d.others.iter().any(Annotation::text_can_be_reset) {
+                    icon_toggle("dp-reset", reset, "Reset text position", false, |d| d.text_reset = true, cx)
+                } else {
+                    div().id("dp-reset").debug_selector(|| "dp-reset".into()).size(px(tall(30.))).flex().items_center().justify_center().opacity(noshape_ui::faded(0.4)).child(reset).tooltip(crate::ui::tooltip("Reset text position")).into_any_element()
+                })
                 .child(icon_toggle("dp-paren", parens, "Parentheses", fmt.reference, |d| d.cur.format.reference = !d.cur.format.reference, cx))
                 .child(icon_toggle("dp-insp", oval, "Inspection dimension", fmt.inspection_frame, |d| d.cur.format.inspection_frame = !d.cur.format.inspection_frame, cx))
                 .child(crate::ui_script::wrap(pbutton("dp-dual", dual, noshape_ui::padded_side(45., 52.), dual_items, false), || "dropdown:Dual dimension".into()))

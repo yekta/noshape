@@ -2616,6 +2616,19 @@ impl AnnStyle {
 }
 
 impl Annotation {
+    /// Whether Reset text position can be used: live greys it on a radius or diameter.
+    pub fn text_can_be_reset(&self) -> bool {
+        self.kind.is_dimension() && !matches!(self.kind, AnnotationKind::RadialDimension { .. })
+    }
+
+    /// Reset text position: a dragged value back in the middle (live "asb dimension text position" (3)).
+    pub fn reset_text_position(&mut self) {
+        self.text_along = None;
+        if let AnnotationKind::AngularDimension { text_angle, .. } = &mut self.kind {
+            *text_angle = None;
+        }
+    }
+
     /// A multi-selection edit (live request 1744: one palette for several
     /// dimensions or callouts): this annotation with the format and hole
     /// callout fields changed between `base` and `cur` (the palette as opened

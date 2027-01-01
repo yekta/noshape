@@ -571,6 +571,10 @@ fn sheet_json(m: &SheetModel, edges: bool) -> Value {
             if let Some(n) = a.inspection {
                 j["inspection"] = json!(n);
             }
+            // A dimension's value dragged along its line: how far from the middle (reset_text_position puts it back).
+            if let Some(s) = a.text_along {
+                j["text_along"] = json!(r3(s));
+            }
             if let Some(shape) = a.inspection_shape {
                 j["inspection_shape"] = json!(shape.name());
             }

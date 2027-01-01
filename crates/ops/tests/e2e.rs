@@ -3478,9 +3478,11 @@ fn drawing_views_and_dimensions() {
     let text = ed["annotations"].as_array().unwrap().iter().find(|x| x["id"] == dia_id).unwrap()["text"].as_str().unwrap().to_string();
     assert!(text.contains("[0,39]"), "{text}");
     // The palette's fit lists (a fit tolerance only), Reset text position, Count type (hole callouts only).
+    let e = try_call(&mut ctx, "drawing_edit_dimension", json!({ "drawing": tab, "annotation": dia_id, "reset_text_position": true })).unwrap_err();
+    assert_eq!(e.param.as_deref(), Some("reset_text_position"), "greyed on a diameter: {e:?}");
     let e = try_call(&mut ctx, "drawing_edit_dimension", json!({ "drawing": tab, "annotation": dia_id, "fit_type": "clearance" })).unwrap_err();
     assert_eq!(e.param.as_deref(), Some("fit_type"), "{e:?}");
-    let ed = call(&mut ctx, "drawing_edit_dimension", json!({ "drawing": tab, "annotation": dia_id, "dual": "single", "tolerance": "Fit", "hole_class": "H7", "shaft_class": "g6", "fit_type": "clearance", "fit_standard": "iso", "fit_stacking": "stacked_with_line", "show_shaft_class": false, "reset_text_position": true }));
+    let ed = call(&mut ctx, "drawing_edit_dimension", json!({ "drawing": tab, "annotation": dia_id, "dual": "single", "tolerance": "Fit", "hole_class": "H7", "shaft_class": "g6", "fit_type": "clearance", "fit_standard": "iso", "fit_stacking": "stacked_with_line", "show_shaft_class": false }));
     let text = ed["annotations"].as_array().unwrap().iter().find(|x| x["id"] == dia_id).unwrap()["text"].as_str().unwrap().to_string();
     assert!(text.contains("H7"), "{text}");
     let e = try_call(&mut ctx, "drawing_edit_dimension", json!({ "drawing": tab, "annotation": dia_id, "fit_precision": 2 })).unwrap_err();
@@ -12699,6 +12701,14 @@ fn drawing_orientation_flip_and_cutting_line_angle() {
     let mid = |e: &Value| json!([num(&e["a"][0]), (num(&e["a"][1]) + num(&e["b"][1])) / 2.0]);
     let out = call(&mut ctx, "drawing_dimension", json!({ "drawing": dw, "picks": [mid(l), mid(r)], "place": [(num(&l["a"][0]) + num(&r["a"][0])) / 2.0, num(&l["a"][1]).max(num(&l["b"][1])) + 15.0] }));
     let dim = out["annotations"].as_array().unwrap().last().unwrap()["id"].as_u64().unwrap();
+    // Its value dragged along the line, then Reset text position; a diameter's can't be reset.
+    let along = |r: &Value| r["annotations"].as_array().unwrap().iter().find(|x| x["id"] == dim).unwrap()["text_along"].as_f64();
+    assert_eq!(along(&out), None, "centred as placed");
+    call(&mut ctx, "drawing_move", json!({ "drawing": dw, "annotation": dim, "by": [8, 0] }));
+    let g2 = call(&mut ctx, "drawing_get", json!({ "drawing": dw, "edges": false }));
+    assert!((along(&g2).expect("dragged along") - 8.0).abs() < 0.01, "{:?}", along(&g2));
+    let out = call(&mut ctx, "drawing_edit_dimension", json!({ "drawing": dw, "annotation": dim, "reset_text_position": true }));
+    assert_eq!(along(&out), None, "back in the middle");
     call(&mut ctx, "drawing_annotation_edit", json!({ "drawing": dw, "annotation": dim, "action": "orientation", "value": "aligned" }));
     assert!(last(&mut ctx).ends_with(":: Dimension orientation"));
     call(&mut ctx, "drawing_annotation_edit", json!({ "drawing": dw, "annotation": dim, "action": "flip_arrows" }));

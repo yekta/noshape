@@ -506,7 +506,7 @@ pub fn ops() -> Vec<Op> {
                     opt("show_hole_class", json!({ "type": "boolean" }), "Fits: Toggle hole class visibility."),
                     opt("show_shaft_class", json!({ "type": "boolean" }), "Fits: Toggle stacked visibility (the shaft class)."),
                     opt("count_type", json!({ "type": "string", "enum": ["none", "count_by_view", "count_by_face", "count_by_pattern", "count_by_part", "count_by_face_excluding_patterns"] }), "Hole callouts: Count type."),
-                    opt("reset_text_position", json!({ "type": "boolean" }), "Radial dimensions: Reset text position (the value back at 45°)."),
+                    opt("reset_text_position", json!({ "type": "boolean" }), "Reset text position: a value dragged along its line (or arc) back in the middle (not on a radius or diameter)."),
                 ],
             ),
             mutates: true,
@@ -3319,8 +3319,10 @@ fn edit_dimension(ctx: &mut Ctx, a: &Args) -> Result<OpOutput, OpError> {
         }
     }
     if a.bool_or("reset_text_position", false)? {
-        let AnnotationKind::RadialDimension { angle, .. } = &mut ann.kind else { return Err(OpError::param("reset_text_position", "only radial dimensions")) };
-        *angle = std::f64::consts::FRAC_PI_4;
+        if !ann.text_can_be_reset() {
+            return Err(OpError::param("reset_text_position", "not on a radius or diameter dimension"));
+        }
+        ann.reset_text_position();
     }
     done(od, t, if hole { "Edit hole callout" } else { "Edit dimension" }, "annotation", id)
 }

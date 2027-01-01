@@ -5630,6 +5630,58 @@ fn a_leader_dragged_by_its_landing_moves_the_bend_sideways(cx: &mut TestAppConte
     assert_eq!(cx.update(|cx| { let e = editor.read(cx); (e.selection.clone(), e.leader_sel) }), (Vec::new(), None), "nothing selected");
 }
 
+/// Live "asb dimension text position" (3): the palette's Reset text position puts a dragged value back in the middle;
+/// on a radius or diameter it is greyed and moves nothing.
+#[gpui::test]
+fn reset_text_position_centres_a_dragged_value(cx: &mut TestAppContext) {
+    SUGGESTED.set(true);
+    SETUP.set(Some(|ctx, dw| {
+        let g = call(ctx, "drawing_get", json!({ "drawing": dw }));
+        let num = |v: &Value| v.as_f64().expect("a number");
+        let edge = |i: usize, kind: &str| g["views"][i]["edges"].as_array().and_then(|e| e.iter().find(|e| e["type"] == kind)).cloned();
+        let line = edge(0, "line").expect("a line on the first view");
+        let mid = [(num(&line["a"][0]) + num(&line["b"][0])) / 2.0, (num(&line["a"][1]) + num(&line["b"][1])) / 2.0];
+        let along = (num(&line["a"][0]) - num(&line["b"][0])).abs() > (num(&line["a"][1]) - num(&line["b"][1])).abs();
+        let place = if along { [mid[0], mid[1] + 20.0] } else { [mid[0] + 20.0, mid[1]] };
+        call(ctx, "drawing_dimension", json!({ "drawing": dw, "picks": [mid], "place": place }));
+        let circle = (0..3).find_map(|i| edge(i, "circle")).expect("the hole in a view");
+        let (c, r) = ([num(&circle["center"][0]), num(&circle["center"][1])], num(&circle["radius"]));
+        call(ctx, "drawing_dimension", json!({ "drawing": dw, "picks": [[c[0] + r, c[1]]], "kind": "diameter", "place": [c[0] + r + 20.0, c[1] + 5.0] }));
+    }));
+    HOLED.set(true);
+    let (window, editor) = drawing(cx, "feel-reset-text");
+    HOLED.set(false);
+    real_sheet(cx, window, &editor);
+    let dims = cx.update(|cx| editor.read(cx).current_sheet().annotations.clone());
+    let linear = dims.iter().find(|a| matches!(a.kind, noshape_model::drawing::AnnotationKind::LinearDimension { .. })).expect("the linear dimension").id;
+    let diameter = dims.iter().find(|a| matches!(a.kind, noshape_model::drawing::AnnotationKind::RadialDimension { .. })).expect("the diameter").clone();
+    let of = |cx: &mut TestAppContext, id: u64| cx.update(|cx| editor.read(cx).current_sheet().annotations.iter().find(|a| a.id == id).cloned()).expect("the dimension");
+    let reset = |cx: &mut TestAppContext, id: u64| {
+        cx.update_window(window, |_, w, cx| editor.update(cx, |e, cx| e.open_dim_palette(id, w, cx))).unwrap();
+        draw(cx, window);
+        let mut v = VisualTestContext::from_window(window, cx);
+        let b = v.debug_bounds("dp-reset").expect("Reset text position");
+        v.simulate_click(b.center(), Modifiers::default());
+        draw(cx, window);
+        cx.update(|cx| editor.update(cx, |e, cx| e.close_palette(cx)));
+        draw(cx, window);
+    };
+    cx.update(|cx| {
+        editor.update(cx, |e, cx| {
+            e.edit_sheet("Move annotation", cx, |s| {
+                if let Some(a) = s.annotations.iter_mut().find(|a| a.id == linear) {
+                    a.text_along = Some(7.0);
+                }
+            })
+        })
+    });
+    draw(cx, window);
+    reset(cx, linear);
+    assert_eq!(of(cx, linear).text_along, None, "the value back in the middle");
+    reset(cx, diameter.id);
+    assert_eq!(of(cx, diameter.id), diameter, "a diameter: greyed, nothing moved");
+}
+
 /// Live hm1226-drw-notesel, -notesel3, -balloonsel: a note, with a leader or without, a balloon or a geometric tolerance
 /// pulled by its text while unselected isn't selected afterwards; selected before, it stays so.
 #[gpui::test]
