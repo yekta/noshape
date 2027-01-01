@@ -5949,36 +5949,34 @@ fn in_the_new_look_a_colours_numbers_have_room(cx: &mut TestAppContext) {
 /// A note low on the sheet: its colours would run out of the window under it.
 #[gpui::test]
 fn a_notes_colours_stay_inside_the_window(cx: &mut TestAppContext) {
-    use noshape_scene::drawing_tools::Tool;
     if noshape_ui_test_support::run_in_each_theme(module_path!(), "a_notes_colours_stay_inside_the_window", crate::theme::set_dark).is_some() {
         return;
     }
     let (window, editor) = drawing(cx, "note-colour-room");
     let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
-    let mut open_at = |height: f32, down: f64| {
+    let mut open_at = |height: f32, at: [f64; 2]| {
         vcx.simulate_resize(gpui_kit::size(gpui_kit::px(1600.), gpui_kit::px(height)));
-        vcx.update(|w, cx| editor.update(cx, |e, cx| {
-            e.note_color = None;
-            e.set_tool(Tool::Note, cx);
-            w.refresh();
-        }));
+        vcx.update(|w, _| w.refresh());
         draw(&mut vcx, window);
         vcx.update(|w, cx| editor.update(cx, |e, cx| {
-            e.cursor = e.to_sheet([500., down]);
-            e.tool_click(w, cx);
+            (e.note_color, e.panel) = (None, None);
+            e.open_note_panel(None, e.to_sheet(at), w, cx);
             e.open_note_color(w, cx);
         }));
         draw(&mut vcx, window);
         ["dr-note-panel", "dr-note-color"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")))
     };
     let (high, low) = (1000., 620.);
-    let [panel, colours] = open_at(high, 300.);
+    let [panel, colours] = open_at(high, [500., 300.]);
     let under = colours.top() - panel.top();
     assert!(colours.bottom() <= gpui_kit::px(high) - noshape_ui::window_room(), "there is room: {colours:?}");
-    let [panel, colours] = open_at(low, 560.);
+    let [panel, colours] = open_at(low, [500., 560.]);
     assert!(panel.top() + under + colours.size.height > gpui_kit::px(low), "else this checks nothing: {panel:?} {colours:?}");
     assert_eq!(colours.bottom(), gpui_kit::px(low) - noshape_ui::window_room());
     assert!(colours.left() >= panel.right(), "over the Note panel's buttons: {panel:?} {colours:?}");
+    let [panel, colours] = open_at(low, [1500., 560.]);
+    assert!(panel.right() + colours.size.width > gpui_kit::px(1600.), "there is room to the right: {panel:?} {colours:?}");
+    assert!(colours.right() <= panel.left(), "over the Note panel's buttons: {panel:?} {colours:?}");
 }
 
 /// The list at the top of Inspection table and of MBD status stands clear of its name, and of the line under it.
