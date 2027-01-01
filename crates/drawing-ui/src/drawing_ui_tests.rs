@@ -6023,6 +6023,7 @@ fn a_notes_colours_stay_inside_the_window(cx: &mut TestAppContext) {
     let [panel, colours] = open_at(low, 560.);
     assert!(panel.top() + under + colours.size.height > gpui_kit::px(low), "else this checks nothing: {panel:?} {colours:?}");
     assert_eq!(colours.bottom(), gpui_kit::px(low) - noshape_ui::window_room());
+    assert!(colours.left() >= panel.right(), "over the Note panel's buttons: {panel:?} {colours:?}");
 }
 
 /// The list at the top of Inspection table and of MBD status stands clear of its name, and of the line under it.
