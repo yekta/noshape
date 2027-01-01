@@ -511,6 +511,7 @@ impl PartStudioView {
                         .child(
                             div()
                                 .id("cs-close")
+                                .debug_selector(|| "cs-close".into())
                                 .map(|d| noshape_ui::cancel_box(d, true))
                                 .cursor_pointer()
                                 .cursor(gpui_kit::CursorStyle::Arrow).child(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)))
@@ -529,15 +530,14 @@ impl PartStudioView {
                 .child(field)
                 .child(checkbox)
                 .child(div().mx(noshape_ui::text_inset()).h(noshape_ui::xs(21.)).px(noshape_ui::inset(3.)).text_size(noshape_ui::text_step(12.)).line_height(noshape_ui::text_line(21.)).child(result))
-                .child(h_flex().h(noshape_ui::md(27.)).px(noshape_ui::inset(3.)).justify_center().child(add))
+                .child(h_flex().h(noshape_ui::md(27.)).mt(px(noshape_ui::row_gap(0.) / 2.)).px(noshape_ui::inset(3.)).justify_center().child(add))
                 .child(
                     // ? help row (live 54b: 27 px, the ? centred 15.5 px down).
-                    h_flex()
-                        .h(noshape_ui::md(27.))
-                        .pt(noshape_ui::spaced(4.))
-                        .pr(noshape_ui::spaced(4.))
-                        .justify_end()
-                        .child(crate::ui::help_mark_or("Create selection", div().size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).bg(with_alpha(noshape_ui::role::text_primary(), 0.55)).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).text_color(noshape_ui::role::form_fill()).child("?"))),
+                    match noshape_ui::floating() {
+                        true => noshape_ui::help_foot(4., true),
+                        false => h_flex().h(noshape_ui::md(27.)).pt(noshape_ui::spaced(4.)).pr(noshape_ui::spaced(4.)).justify_end(),
+                    }
+                    .child(crate::ui::help_mark_or("Create selection", div().size(noshape_ui::length::glyph_md()).rounded(noshape_ui::round()).bg(with_alpha(noshape_ui::role::text_primary(), 0.55)).flex().items_center().justify_center().text_size(noshape_ui::text_step(10.)).text_color(noshape_ui::role::form_fill()).child("?"))),
                 ),
             at,
             held,
@@ -579,12 +579,11 @@ impl PartStudioView {
             .child(
                 h_flex()
                     .id("cs-kind")
-                    .h(noshape_ui::md(26.))
-                    .pl(if noshape_ui::floating() { noshape_ui::text_inset() } else { noshape_ui::spaced(6.) })
-                    .bg(noshape_ui::role::surface_panel())
-                    .map(|d| noshape_ui::line_inside(d, noshape_ui::role::border_subtle()))
-                    .map(|d| noshape_ui::answering(d, false))
-                    .cursor_pointer()
+                    .debug_selector(|| "cs-kind".into())
+                    .map(|d| match noshape_ui::floating() {
+                        true => noshape_ui::select_box(d.mt(px(noshape_ui::row_gap(0.))), false),
+                        false => d.h(noshape_ui::md(26.)).pl(noshape_ui::spaced(6.)).bg(noshape_ui::role::surface_panel()).map(|d| noshape_ui::line_inside(d, noshape_ui::role::border_subtle())).cursor_pointer(),
+                    })
                     .child(div().flex_1().text_size(noshape_ui::text_step(13.33)).text_color(noshape_ui::role::text_strong()).child(kind_label(current)))
                     // Live 54b: an 8 x 5 px #777 caret, its right end 6 px in from the select's.
                     .child(crate::ui::menu_arrow("ui-caret-down", 20., noshape_ui::role::text_mark()))

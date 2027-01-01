@@ -1526,6 +1526,22 @@ fn create_selection_has_a_switch(cx: &mut TestAppContext) {
     assert!(view.read_with(cx, |v, _| v.ui.create_selection.as_ref().unwrap().patterns));
 }
 
+/// Its list of criteria is a box like the Selection field under it; the help stands under the cross.
+#[gpui::test]
+fn create_selection_has_a_box_for_its_list(cx: &mut TestAppContext) {
+    if !in_theme("create_selection_has_a_box_for_its_list") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-create-selection-list");
+    cx.update(|cx| view.update(cx, |v, cx| v.open_create_selection(point(px(300.), px(200.)), crate::part_studio::create_selection::CsTarget::Selection, cx)));
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let [list, row, help, cross] = ["cs-kind", "cs-patterns", "help-Create selection", "cs-close"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+    assert_eq!(list.size.height, px(noshape_ui::t().select.height));
+    assert_eq!((list.left(), list.right()), (row.left(), row.right()));
+    assert_eq!(help.center().x, cross.center().x);
+}
+
 /// A name in the Configurations box keeps the names' room to its field, a long one by being cut (user 12-30: "Case size"
 /// stood 5 px from its dropdown); the field gives way no further than its smallest width, and still ends in line.
 #[gpui::test]
