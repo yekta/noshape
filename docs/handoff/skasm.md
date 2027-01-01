@@ -1,15 +1,13 @@
 # Handoff: skasm (sketch solver, sheet metal, frames, the parity translator's sketches): current state
 
-## State 01-01 07:12
+## State 01-01 07:40
 
-**Queued for 0.4.127** (each as soon as it's green, without waiting for the one before; only from worktrees on main):
-1. P1 SKETCH-VARIABLE-CHANGE-FOLDS-FREE-PART: agent/skasm-freepart 8ca9b2063b, in the land queue since 06:32. Then qa gets the sha for its 30 groups and ticks the ticket.
-2. The offset stack on top of it: agent/skasm-closedv 4b81f7e19d, 11 commits (follow's two and skasm-ops' one among them), in the queue since 06:40. Its tickets are ticked when it is on main. hm1231-sk-roundsmall2 s97: 0.0145 mm between its takes, main can't solve it at all.
-3. ASM-TANGENT-HALF-ROUND, standing pins: agent/skasm-tangent 2931cb001a, landing (its clippy run). Not played in the app: qa plays the tangent recordings in its next build. Half round pins and the end faces of Revolve and Sweep stay open.
+**On main:** the fold P1 (b4f47ced59; qa 30 of 30 groups, twice, none folded) and the offset stack (86005ab27f, 11 commits); their tickets are ticked.
+**Queued for 0.4.127:** ASM-TANGENT-HALF-ROUND, standing pins: 7610f827, in a batch since 07:30. Not played in the app: qa plays the tangent recordings in its next build. Half round pins and the end faces of Revolve and Sweep stay open.
 SKETCH-SLOT-END-TIED-TO-OWN-CORNER is on main (bbbf640953): tick after qa's counts (0 and 0 so far).
 
 **In checks:**
-4. P1 DOC-MOVE-TABS-BREAK-REFERENCES: worktree skasm-tabmove, not committed; tabm.txt (ymini): with and without the cure. DOC-MOVE-TAB-ALONE-LOSES-REFERENCES waits for live2's three recordings.
+4. P1 DOC-MOVE-TABS-BREAK-REFERENCES: worktree skasm-tabmove, not committed; tabm2.txt (ymini): its test with and without the cure, the rest is green. DOC-MOVE-TAB-ALONE-LOSES-REFERENCES: worktree skasm-tabref on top of it, first compile and tests in tabr.txt (ymini), before spm.txt; what the moved tab itself refers to waits for live2's recordings.
 5. qa's slot tickets and two more: worktree skasm-slotpick, not committed; spm.txt (ymini): tests, 117 takes, each test without its fix. One commit per fix; lands after 2.
 6. The tile stack: worktree skasm-pair, 372551028d and the test fixes, all commits together; it replaces 968e6fb290 on main. pairs.txt (ymini2), then drops2.txt: the ARM ticket's drops on a Mac (misses there make it P1). 17 takes better than main, one worse: hm1223-feel-flange t1 s224 (live's own t2 and t3 go the other way and match now). Conflicts with main in part_studio/sketch.rs.
 7. P3 SKETCH-SLOT-SAVED-PLATE-LOST-6-TO-20: worktree skasm-plate, on top of 2; plate2.txt (ymini2). Once hm1229-sk-refusals is on main, the 11-08 take sketch-constraint-refusals goes.
