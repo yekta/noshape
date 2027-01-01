@@ -1252,6 +1252,14 @@ impl Shape {
     pub fn from_bin_bytes(bytes: &[u8]) -> Result<Shape> {
         Shape::from_res(ffi::bin_from_bytes(bytes))
     }
+    /// Several shapes as [`Shape::to_bin_bytes`], what they have in common written once and common again when read.
+    pub fn all_to_bin_bytes(shapes: &[Shape]) -> Result<Vec<u8>> {
+        ck(ffi::bins_to_bytes(&vec_to_list(shapes)))
+    }
+    /// What [`Shape::all_to_bin_bytes`] wrote.
+    pub fn all_from_bin_bytes(bytes: &[u8]) -> Result<Vec<Shape>> {
+        ck(ffi::bins_from_bytes(bytes)).map(|list| list_to_vec(&list))
+    }
 }
 
 /// STL output format.
@@ -1404,72 +1412,6 @@ pub fn with_shape_codec<R>(codec: Box<dyn ShapeCodec>, f: impl FnOnce() -> R) ->
     let r = f();
     let codec = CODEC.with(|c| std::mem::replace(&mut *c.borrow_mut(), before)).expect("the codec put in above");
     (r, codec)
-}
-
-/// What starts the bytes of a moved shape: then its unplaced shape's number (or hash), then its place. Pattern
-/// instances read back so share one TShape again, hence one mesh (OCCT's own bytes start otherwise).
-pub const MOVED: &[u8; 8] = b"NSMOVED2";
-
-/// A table of the shapes' bytes: filled while serializing, read while deserializing. A shape is in it once.
-#[derive(Default)]
-struct BlobTable {
-    blobs: Vec<Vec<u8>>,
-    /// Shapes written, by [`Shape::hash_code`]; shapes read, by number.
-    written: std::collections::HashMap<u64, Vec<(Shape, u64)>>,
-    read: std::collections::HashMap<u64, Shape>,
-}
-
-impl ShapeCodec for BlobTable {
-    fn put(&mut self, shape: &Shape) -> std::result::Result<u64, String> {
-        let id = shape.hash_code();
-        if let Some((_, at)) = self.written.get(&id).and_then(|v| v.iter().find(|(s, _)| s.is_equal(shape))) {
-            return Ok(*at);
-        }
-        let text = |e: KernelError| e.to_string();
-        let bytes = if shape.is_null() {
-            Vec::new()
-        } else if let Some((base, place)) = shape.split_place().map_err(text)? {
-            let base = self.put(&base)?;
-            [MOVED.as_slice(), &base.to_le_bytes(), &place].concat()
-        } else {
-            shape.to_bin_bytes(false).map_err(text)?
-        };
-        self.blobs.push(bytes);
-        let at = self.blobs.len() as u64 - 1;
-        self.written.entry(id).or_default().push((shape.clone(), at));
-        Ok(at)
-    }
-    fn get(&mut self, at: u64) -> std::result::Result<Shape, String> {
-        if let Some(s) = self.read.get(&at) {
-            return Ok(s.clone());
-        }
-        let bytes = self.blobs.get(at as usize).ok_or("no such shape")?;
-        let text = |e: KernelError| e.to_string();
-        let shape = if bytes.is_empty() {
-            Shape::null()
-        } else if let Some((base, place)) = bytes.strip_prefix(MOVED).and_then(|b| b.split_first_chunk::<8>()) {
-            let (base, place) = (u64::from_le_bytes(*base), place.to_vec());
-            // (Written before it: never itself.)
-            if base >= at {
-                return Err("no such shape".into());
-            }
-            self.get(base)?.at_place(&place).map_err(text)?
-        } else {
-            Shape::from_bin_bytes(bytes).map_err(text)?
-        };
-        self.read.insert(at, shape.clone());
-        Ok(shape)
-    }
-}
-
-/// Runs `f` with shapes (de)serialized as numbers into `blobs`: filled while serializing, read while deserializing.
-/// Returns `f`'s result and the table.
-pub fn with_shape_blobs<R>(blobs: Vec<Vec<u8>>, f: impl FnOnce() -> R) -> (R, Vec<Vec<u8>>) {
-    let (r, codec) = with_shape_codec(Box::new(BlobTable { blobs, ..Default::default() }), f);
-    // (Ours: the table back.)
-    let any: Box<dyn std::any::Any> = codec;
-    let table = any.downcast::<BlobTable>().map(|t| t.blobs).unwrap_or_default();
-    (r, table)
 }
 
 /// Bytes as `serialize_bytes` wrote them, for formats that keep them as bytes (bincode) or as a sequence (JSON).

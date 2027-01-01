@@ -3,13 +3,14 @@
 
 use noshape_kernel::{Shape, ShapeCodec, ShapeType};
 use noshape_model::document::TabContent;
+use noshape_model::partstudio::Feature;
 use noshape_model::regen::context::Context;
 use noshape_model::regen::{Fresh, RegenOptions, RegenResult, Regenerator, ResultStore, persist};
 use noshape_ops::doc::OpenDoc;
 use noshape_ops::session::Session;
-use noshape_ops::{Ctx, registry};
+use noshape_ops::{Ctx, OpError, registry};
 use serde_json::{Value, json};
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -27,10 +28,20 @@ impl ShapeCodec for Shapes {
     }
 }
 
-fn written(ctx: &Context) -> (Value, Vec<Shape>) {
-    let (json, codec) = noshape_kernel::with_shape_codec(Box::new(Shapes::default()), || serde_json::to_value(ctx));
+fn written(value: &impl serde::Serialize) -> Result<(Value, Vec<Shape>), String> {
+    let (json, codec) = noshape_kernel::with_shape_codec(Box::new(Shapes::default()), || serde_json::to_value(value));
     let any: Box<dyn std::any::Any> = codec;
-    (json.unwrap(), any.downcast::<Shapes>().unwrap().0)
+    Ok((json.map_err(|e| e.to_string())?, any.downcast::<Shapes>().unwrap().0))
+}
+
+/// What the shapes are made of, each thing by where it comes up first: the same for two lists that have the same in common.
+fn in_common(shapes: &[Shape]) -> Vec<Vec<usize>> {
+    let mut seen = HashMap::new();
+    let mut number = |part| {
+        let next = seen.len();
+        *seen.entry(part).or_insert(next)
+    };
+    shapes.iter().map(|s| s.parts().unwrap().into_iter().map(&mut number).collect()).collect()
 }
 
 /// Where two values differ first.
@@ -97,8 +108,10 @@ struct Compared {
     contexts: usize,
     shapes: HashSet<(u64, u64)>,
     problems: Vec<String>,
-    /// What an edit there and back in one session changes just so.
-    as_an_edit: Vec<String>,
+    /// What was done to the studios, and whether it worked.
+    steps: Vec<String>,
+    /// Contexts that hold something of their run, which are never kept (their bodies and sketches are compared).
+    of_their_run: usize,
     /// Compares to the last digit: what was only kept and read.
     exactly: bool,
 }
@@ -106,13 +119,24 @@ struct Compared {
 impl Compared {
     fn contexts(&mut self, at: &str, fresh: &Context, kept: &Context) {
         self.contexts += 1;
-        let ((a, x), (b, y)) = (written(fresh), written(kept));
+        let ((a, x), (b, y)) = match (written(fresh), written(kept)) {
+            (Ok(a), Ok(b)) => (a, b),
+            (Err(a), Err(b)) if a == b => {
+                self.of_their_run += 1;
+                let rest = |ctx: &Context| written(&(&ctx.bodies, &ctx.sketches)).unwrap();
+                (rest(fresh), rest(kept))
+            }
+            (a, b) => return self.problems.push(format!("{at}: context: {:?} became {:?}", a.err(), b.err())),
+        };
         self.problems.extend(differs(&format!("{at}: context"), &a, &b));
         if self.exactly && a != b {
             self.problems.push(format!("{at}: context: last digits"));
         }
         if x.len() != y.len() {
             self.problems.push(format!("{at}: {} shapes became {}", x.len(), y.len()));
+        }
+        if let Some(i) = in_common(&x).iter().zip(&in_common(&y)).position(|(a, b)| a != b) {
+            self.problems.push(format!("{at}: shape {i} has other parts in common with those before it"));
         }
         for (i, (a, b)) in x.iter().zip(&y).enumerate() {
             self.shapes(&format!("{at}: shape {i}"), a, b);
@@ -230,21 +254,6 @@ fn compare(path: &Path, scratch: &Path) -> Compared {
             }
             let (before, going) = (c.problems.len(), run(&half));
             c.results(&format!("{at}: from the middle on"), &fresh, &going);
-            // (A later feature loosens the shapes it shares with those before it: what goes on from them again, as after
-            // an edit in one session, may come out some digits apart.)
-            if c.problems.len() > before {
-                let opts = RegenOptions { store: None, ..open.regen_options(tab.id) };
-                let mut session = Regenerator::new();
-                let mut edited = ps.clone();
-                edited.features.iter_mut().filter(|f| f.id == going.evaluated[0]).for_each(|f| f.suppressed = true);
-                let [_, _, back] = [ps, &edited, ps].map(|ps| session.regenerate(ps, &config, &units, &opts));
-                let mut edit = Compared::default();
-                edit.results(&format!("{at}: from the middle on, against an edit there and back"), &back, &going);
-                if edit.problems.is_empty() {
-                    c.as_an_edit.extend(c.problems.drain(before..));
-                }
-                c.problems.extend(edit.problems);
-            }
             if c.problems.len() > before {
                 let mut each = Compared::default();
                 for f in &going.fresh {
@@ -306,15 +315,107 @@ fn ten_openings(path: &Path, scratch: &Path) -> Compared {
             c.not_kept.push(tab.name.clone());
         }
         c.results(&format!("{}: after ten openings", tab.name), &run(&mut Regenerator::new(), &edited[10], None), &kept);
-        if !c.problems.is_empty() {
-            let (mut session, mut edit) = (Regenerator::new(), Compared::default());
-            let last = edited.iter().map(|ps| run(&mut session, ps, None)).last().unwrap();
-            edit.results(&format!("{}: after ten openings, against ten edits in one session", tab.name), &last, &kept);
-            if edit.problems.is_empty() {
-                c.as_an_edit.append(&mut c.problems);
+    }
+    c
+}
+
+/// A feature's length to change, and what to.
+fn longer(f: &Feature) -> Option<(&'static str, String)> {
+    let of = ["depth", "radius", "width", "thickness", "offset", "distance", "offsetDistance", "cplaneDepth", "holeDiameter"];
+    of.into_iter().find_map(|id| f.params.expr(id).filter(|e| !e.text.trim().is_empty()).map(|e| (id, format!("({}) * 1.01", e.text))))
+}
+
+/// Each studio opened from its kept result and regenerated from nothing, then the same steps on both, compared after each:
+/// an early, a middle and the last feature edited, a Fillet, a copy united with its part, and a Shell.
+fn edits_after(path: &Path, scratch: &Path) -> Compared {
+    let mut c = Compared::default();
+    if let Err(e) = open_copy(path, scratch) {
+        return Compared { unreadable: Some(e), ..c };
+    }
+    let mut ctx = Ctx::new();
+    call(&mut ctx, "document_open", json!({ "path": scratch.join("document.noshape") }));
+    let tabs: Vec<_> = ctx.doc(None).unwrap().doc().ordered_tabs().into_iter().map(|t| (t.id, t.name.clone())).collect();
+    for (tab, name) in tabs {
+        let studio = |ctx: &mut Ctx| match &ctx.doc(None).unwrap().doc().tab(tab)?.content {
+            TabContent::PartStudio(ps) if !ps.features.is_empty() => Some(ps.clone()),
+            _ => None,
+        };
+        let Some(ps) = studio(&mut ctx) else { continue };
+        c.studios += 1;
+        let dir = scratch.join("results");
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Arc::new(persist::DirStore::new(dir, "a", 8 << 30)) as Arc<dyn ResultStore>;
+        let run = |ctx: &mut Ctx, session: &mut Regenerator, store: Option<&Arc<dyn ResultStore>>| {
+            let ps = studio(ctx).unwrap();
+            let open = ctx.doc(None).unwrap();
+            let opts = RegenOptions { store: store.cloned(), ..open.regen_options(tab) };
+            let r = session.regenerate(&ps, &open.current_config(tab).unwrap(), &open.doc().settings.units, &opts);
+            if let Some(store) = store {
+                persist::keep_now(store.clone(), &r);
             }
-            c.problems.extend(edit.problems);
+            r
+        };
+        run(&mut ctx, &mut Regenerator::new(), Some(&store));
+        let (mut kept, mut fresh) = (Regenerator::new(), Regenerator::new());
+        let opened = run(&mut ctx, &mut kept, Some(&store));
+        if !opened.from_store {
+            c.not_kept.push(name.clone());
         }
+        c.results(&format!("{name}: opened"), &run(&mut ctx, &mut fresh, None), &opened);
+        let mut compared = |ctx: &mut Ctx, c: &mut Compared, step: &str| {
+            let (fresh, kept) = (run(ctx, &mut fresh, None), run(ctx, &mut kept, Some(&store)));
+            c.results(&format!("{name}: {step}"), &fresh, &kept);
+        };
+
+        let tab = tab.to_string();
+        let last = ps.features.len() - 1;
+        for (step, at) in [("early", last / 10), ("middle", last / 2), ("last", last)] {
+            let near = (at..=last).chain((0..at).rev()).find_map(|i| longer(&ps.features[i]).map(|l| (i, l)));
+            let edit = near.filter(|(i, _)| step != "last" || *i == last);
+            let done = match &edit {
+                Some((i, (id, text))) => try_call(&mut ctx, "feature_edit", json!({ "tab": tab, "feature": ps.features[*i].id.to_string(), "params": { *id: text } })),
+                None => try_call(&mut ctx, "feature_suppress", json!({ "tab": tab, "features": [ps.features[at].id.to_string()], "suppressed": !ps.features[at].suppressed })),
+            };
+            c.steps.push(format!("{step} {}", if done.is_ok() { "changed" } else { "refused" }));
+            compared(&mut ctx, &mut c, step);
+        }
+        let parts = try_call(&mut ctx, "query_parts", json!({ "tab": tab })).unwrap_or_default();
+        let Some(part) = parts["parts"].as_array().and_then(|p| p.iter().find(|p| p["kind"] == "Solid")).map(|p| p["id"].clone()) else {
+            c.steps.push("no solid".into());
+            continue;
+        };
+        let some = |ctx: &mut Ctx, kind: &str| -> Vec<Value> {
+            let found = try_call(ctx, "query_entities", json!({ "tab": tab, "kind": kind, "part": part, "limit": 4 })).unwrap_or_default();
+            found[kind].as_array().into_iter().flatten().map(|e| e["id"].clone()).collect()
+        };
+        // (The first of them that the part takes; those it doesn't are compared as they fail, then deleted.)
+        let mut added = |ctx: &mut Ctx, c: &mut Compared, step: &str, tries: Vec<(&str, Value)>| {
+            for (ty, params) in tries {
+                let Ok(made) = try_call(ctx, "feature_add", json!({ "tab": tab, "type": ty, "params": params })) else { continue };
+                compared(ctx, c, step);
+                if made["feature_status"]["status"] == "Ok" {
+                    c.steps.push(format!("{step} added"));
+                    return Some(made["feature"].clone());
+                }
+                let _ = try_call(ctx, "feature_delete", json!({ "tab": tab, "features": [made["feature"]] }));
+            }
+            c.steps.push(format!("{step} failed"));
+            None
+        };
+        let edges = some(&mut ctx, "edges").into_iter().map(|e| ("fillet", json!({ "entities": [e], "radius": "0.1 mm" }))).collect();
+        added(&mut ctx, &mut c, "fillet", edges);
+        let ids = |v: &Value| -> HashSet<String> { v["parts"].as_array().into_iter().flatten().map(|p| p["id"].to_string()).collect() };
+        let before = ids(&try_call(&mut ctx, "query_parts", json!({ "tab": tab })).unwrap_or_default());
+        let copy = json!({ "entities": [part], "transformType": "TRANSLATION_3D", "dx": "0.3 mm", "dy": "0.2 mm", "dz": "0.1 mm", "makeCopy": true });
+        if added(&mut ctx, &mut c, "copy", vec![("transform", copy)]).is_some() {
+            let after = try_call(&mut ctx, "query_parts", json!({ "tab": tab })).unwrap_or_default();
+            if let Some(copy) = ids(&after).difference(&before).next() {
+                let copy: Value = serde_json::from_str(copy).unwrap();
+                added(&mut ctx, &mut c, "boolean", vec![("booleanBodies", json!({ "operationType": "UNION", "tools": [part, copy] }))]);
+            }
+        }
+        let faces = some(&mut ctx, "faces").into_iter().map(|f| ("shell", json!({ "entities": [f], "thickness": "0.2 mm" }))).collect();
+        added(&mut ctx, &mut c, "shell", faces);
     }
     c
 }
@@ -329,6 +430,12 @@ fn kept_results_are_what_a_regeneration_makes() {
 #[ignore = "T2: saved documents from outside the repo (other people's work)"]
 fn ten_openings_in_a_row_end_where_a_regeneration_does() {
     over_the_documents("ten", ten_openings);
+}
+
+#[test]
+#[ignore = "T2: saved documents from outside the repo (other people's work)"]
+fn edits_after_an_opening_end_where_they_do_after_a_regeneration() {
+    over_the_documents("edits", edits_after);
 }
 
 /// NOSHAPE_KEPT_DOCS: a folder of documents (or one); NOSHAPE_KEPT_PART=i/n: every n-th of them from the i-th on.
@@ -353,8 +460,15 @@ fn over_the_documents(name: &str, compare: fn(&Path, &Path) -> Compared) {
         documents += 1;
         let name = path.file_stem().unwrap().to_string_lossy();
         eprintln!("{name}: {} studios, {} contexts, {} shapes, {} differences, {:.0} s{}", c.studios, c.contexts, c.shapes.len(), c.problems.len(), t.elapsed().as_secs_f64(), if c.not_kept.is_empty() { "" } else { ", not kept:" });
+        let mut steps = BTreeMap::new();
+        c.steps.iter().for_each(|s| *steps.entry(s).or_insert(0) += 1);
+        if !steps.is_empty() {
+            eprintln!("  steps: {steps:?}");
+        }
         c.not_kept.iter().take(5).for_each(|m| eprintln!("  {m}"));
-        c.as_an_edit.iter().take(2).for_each(|p| eprintln!("  as after an edit: {}", p.chars().take(300).collect::<String>()));
+        if c.of_their_run > 0 {
+            eprintln!("  {} contexts hold something of their run", c.of_their_run);
+        }
         unreadable.extend(c.unreadable.iter().map(|e| format!("{name}: {e}")));
         c.problems.iter().take(5).for_each(|p| eprintln!("  DIFFERS {}", p.chars().take(600).collect::<String>()));
         problems.extend(c.problems.iter().map(|p| format!("{name}: {p}")));
@@ -363,6 +477,10 @@ fn over_the_documents(name: &str, compare: fn(&Path, &Path) -> Compared) {
     assert!(documents > 0, "no documents in {}", docs.display());
     assert!(unreadable.is_empty(), "{} documents don't open:\n{}", unreadable.len(), unreadable.join("\n"));
     assert!(problems.is_empty(), "{} differences:\n{}", problems.len(), problems.join("\n"));
+}
+
+fn try_call(ctx: &mut Ctx, tool: &str, args: Value) -> Result<Value, OpError> {
+    registry::run(ctx, registry::by_tool_name(tool).unwrap(), &args).map(|o| o.value)
 }
 
 fn call(ctx: &mut Ctx, tool: &str, args: Value) -> Value {

@@ -471,7 +471,32 @@ fn contexts_share_the_bodies_and_sketches_they_have_in_common() {
         needed += missing.is_none() as usize;
         assert!(missing.is_none_or(|c| told(&c) == told(&ctx)));
     }
+    // (Each body's and sketch's own entry, and the shapes of both.)
     assert!(needed >= bodies + sketches, "{needed}");
+}
+
+/// Two bodies with a face in common (a later feature that loosens it changes both) still have it in common when their
+/// context or the whole result is read back.
+#[test]
+fn kept_bodies_still_share_a_face_they_had_in_common() {
+    use noshape_model::regen::{context::Body, persist};
+    let (ps, units) = studio_with_block();
+    let first = Regenerator::new().regenerate(&ps, &ConfigValues::default(), &units, &RegenOptions::default());
+    let mut ctx = (*first.context).clone();
+    let seed = ctx.bodies.untracked()[0].clone();
+    let sheet = noshape_kernel::Shape::compound(&seed.shape.faces()[..2]);
+    let id = noshape_model::reference::BodyId { index: 1, ..seed.id.clone() };
+    let feature = id.feature;
+    ctx.bodies.push(std::sync::Arc::new(Body::new(id, "Sheet".into(), seed.kind, sheet, Vec::new(), 0, feature)));
+    let store = std::sync::Arc::new(MemStore::default());
+    let entry = persist::encode_context(store.clone(), &mut Default::default(), &ctx).expect("kept");
+    let whole = persist::encode_result(&ctx, &first.display.features).expect("kept");
+    for back in [persist::decode_context(store, &entry).expect("read"), persist::decode_result(&whole).expect("read").0] {
+        let [body, sheet] = back.bodies.untracked() else { panic!("two bodies") };
+        for face in sheet.shape.faces() {
+            assert!(body.shape.faces().iter().any(|f| f.is_same(&face)));
+        }
+    }
 }
 
 /// The directory store: kept, read back, another build's entry not read, a missing key nothing, past its cap the

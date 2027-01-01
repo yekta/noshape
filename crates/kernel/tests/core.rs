@@ -496,25 +496,37 @@ fn a_shape_read_from_its_bytes_has_its_very_numbers() {
     }
 }
 
-/// A body changed where it stands holds its parts at that place's inverse, which cancels only as the very same step:
-/// stored apart from its place and put back, it is the same text again.
+/// Shapes written together have in common again what they had: a body at two places, one whose parts stand at their
+/// place's inverse, two bodies with a face in common. Each is the same text again; cut short, they are an error.
 #[test]
-fn a_moved_body_is_put_back_over_its_own_place() {
+fn shapes_written_together_still_share_their_parts() {
     let text = |s: &Shape| String::from_utf8(s.to_brep_bytes().unwrap()).unwrap();
     let f = Plane::new(DVec3::new(0.3, -1.7, 2.9), DVec3::new(0.2, 0.5, 0.9).normalize(), DVec3::new(0.5, -0.2, 0.0).normalize());
-    let moved = transform(&Shape::compound(&[make_box(&Plane::xy(), 1.1, 2.3, 3.7).unwrap()]), &Transform::frame_to_frame(&Plane::xy(), &f), false).unwrap().shape;
+    let body = Shape::compound(&[make_box(&Plane::xy(), 1.1, 2.3, 3.7).unwrap()]);
+    let moved = transform(&body, &Transform::frame_to_frame(&Plane::xy(), &f), false).unwrap().shape;
     let plain = text(&moved);
     let (table, shapes) = plain.split_once("Curve2ds").unwrap();
     let (before, after) = shapes.rsplit_once(" 0 *").unwrap();
     let held = format!("{}2 1 -1 0\nCurve2ds{before} 2 *{after}", table.replacen("Locations 1", "Locations 2", 1));
     let held = Shape::from_brep_bytes(held.as_bytes()).unwrap();
     assert!(text(&held).contains("Locations 2"));
-    for s in [moved, held] {
-        let (body, place) = s.split_place().unwrap().unwrap();
-        let body = Shape::from_bin_bytes(&body.to_bin_bytes(false).unwrap()).unwrap();
-        assert_eq!(text(&body.at_place(&place).unwrap()), text(&s));
-        assert!(body.at_place(&place[..place.len() / 2]).is_err());
-    }
+    let faces = body.faces();
+    let sheets = [&faces[..3], &faces[2..]].map(Shape::compound);
+
+    let shared = |shapes: &[Shape]| {
+        let mut seen = std::collections::HashMap::new();
+        shapes.iter().map(|s| s.parts().unwrap().into_iter().map(|p| { let n = seen.len(); *seen.entry(p).or_insert(n) }).collect::<Vec<_>>()).collect::<Vec<_>>()
+    };
+    let all = [vec![body, moved, held], sheets.into()].concat();
+    let bytes = Shape::all_to_bin_bytes(&all).unwrap();
+    let read = Shape::all_from_bin_bytes(&bytes).unwrap();
+    assert_eq!(read.iter().map(text).collect::<Vec<_>>(), all.iter().map(text).collect::<Vec<_>>());
+    assert!(read[0].is_partner(&read[1]));
+    assert_eq!(shared(&read), shared(&all));
+    let apart: Vec<Shape> = all.iter().map(|s| Shape::from_bin_bytes(&s.to_bin_bytes(false).unwrap()).unwrap()).collect();
+    assert_ne!(shared(&apart), shared(&all), "the check sees shapes that came apart");
+    assert!(bytes == Shape::all_to_bin_bytes(&read).unwrap(), "other bytes the second time");
+    assert!(Shape::all_from_bin_bytes(&bytes[..bytes.len() / 2]).is_err());
 }
 
 /// Results are written in the background while the same shapes are meshed, which puts polygons on their edges: each

@@ -810,11 +810,6 @@ std::unique_ptr<OcShape> shape_unlocated(const OcShape& s)
   return wrap(s.shape.Located(TopLoc_Location()));
 }
 
-std::unique_ptr<OcShape> shape_unplaced(const OcShape& s)
-{
-  return wrap(s.shape.Located(TopLoc_Location()).Oriented(TopAbs_FORWARD));
-}
-
 bool shape_is_same(const OcShape& a, const OcShape& b) { return a.shape.IsSame(b.shape); }
 bool shape_is_equal(const OcShape& a, const OcShape& b) { return a.shape.IsEqual(b.shape); }
 bool shape_is_partner(const OcShape& a, const OcShape& b) { return a.shape.IsPartner(b.shape); }

@@ -528,9 +528,6 @@ pub(crate) mod ffi {
         fn shape_partner_hash(s: &OcShape) -> Result<u64>;
         fn shape_location(s: &OcShape) -> Result<Vec<f64>>;
         fn shape_unlocated(s: &OcShape) -> Result<UniquePtr<OcShape>>;
-        fn shape_place(s: &OcShape) -> Result<Vec<u8>>;
-        fn shape_at_place(s: &OcShape, place: &[u8]) -> Result<UniquePtr<OcShape>>;
-        fn shape_unplaced(s: &OcShape) -> Result<UniquePtr<OcShape>>;
         fn op_frame_cylinders_at(s: &OcShape, origin: P3, axis: P3) -> Result<UniquePtr<OcShape>>;
         fn op_divide_closed(s: &OcShape) -> Result<OpOut>;
         fn sub_count(s: &OcShape, kind: u8) -> Result<u32>;
@@ -969,6 +966,9 @@ pub(crate) mod ffi {
         fn brep_from_bytes(bytes: &[u8]) -> Result<UniquePtr<OcShape>>;
         fn bin_to_bytes(s: &OcShape, with_triangles: bool) -> Result<Vec<u8>>;
         fn bin_from_bytes(bytes: &[u8]) -> Result<UniquePtr<OcShape>>;
+        fn bins_to_bytes(shapes: &OcShapeList) -> Result<Vec<u8>>;
+        fn bins_from_bytes(bytes: &[u8]) -> Result<UniquePtr<OcShapeList>>;
+        fn shape_parts(s: &OcShape) -> Result<Vec<u64>>;
         fn read_step(path: &str) -> Result<StepImport>;
         /// A part's faces whose loops touch split into the areas they bound (the part as it was when none does).
         fn op_split_touching_loops(s: &OcShape) -> Result<OpOut>;
