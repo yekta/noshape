@@ -1500,9 +1500,10 @@ fn y_in_an_extrude_emptied_of_its_region_hides_the_sketch_under_the_pointer(cx: 
     let refs = cx.update(|cx| view.read(cx).edit.as_ref().unwrap().dialog.read(cx).active_refs());
     let region = refs.iter().find(|r| matches!(r, Reference::SketchRegion { .. })).expect("the sketch's region").clone();
     let Reference::SketchRegion { sketch, .. } = region else { unreachable!() };
+    let name = cx.update(|cx| view.read(cx).studio(cx).unwrap().feature(sketch).expect("the sketch").name.clone());
     let hidden = |cx: &mut TestAppContext| {
         settle(cx, window, &view);
-        cx.update(|cx| view.read(cx).display.sketches.iter().find(|s| s.feature == sketch).expect("the sketch").hidden)
+        row_hidden(cx, window, &view, &name)
     };
     cx.update(|cx| {
         let dialog = view.read(cx).edit.as_ref().unwrap().dialog.clone();

@@ -520,9 +520,9 @@ pub struct AsmUi {
     /// What a dialog's ✕ / Esc took back, while its "… has been cancelled. Restore" bubble shows (live
     /// session-asm-1119 2b: it goes by itself after a few seconds).
     pub cancelled: Option<CancelledEdit>,
-    /// The Redo the Insert dialog's Esc left (its dropped instance's step): closing the dialog drops it (live
-    /// asm-insert-esc-pending).
-    pub insert_redo: Option<noshape_store::MicroversionId>,
+    /// The document's Undo steps and Redo as the Insert dialog opened: a Redo left by something undone in the dialog goes
+    /// as it closes (live asm-insert-esc-pending, hm0101-asm-hidebeside2 s66).
+    pub insert_opened: (usize, Option<noshape_store::MicroversionId>),
     /// The Insert session's pending step also hides or shows something.
     pub hid_beside_insert: bool,
     /// What was hidden or shown since the Insert session's last insertion, each step before and after it: Undo's and
@@ -3750,7 +3750,8 @@ impl AssemblyView {
             self.ui.insert_inserted.clear();
             self.ui.insert_picked.clear();
             self.ui.insert_clicked = false;
-            self.ui.insert_redo = None;
+            let session = &self.doc.read(cx).session;
+            self.ui.insert_opened = (session.undo_len(), session.undo_tops().1);
             self.ui.insert_dropped = None;
             // Standard content opens on the user's last picks (another tab may have changed them).
             if self.ui.std.editing.is_none() {
@@ -3832,7 +3833,6 @@ impl AssemblyView {
         if self.inserted_count(cx) == 0 && self.doc.read(cx).has_pending() && !self.ui.hid_beside_insert {
             // Nothing else in the session: the pending step goes whole (no empty step left behind).
             self.doc.update(cx, |d, cx| d.undo(cx));
-            self.ui.insert_redo = self.doc.read(cx).session.undo_tops().1;
         } else {
             let states = self.edit_insert(noshape_ops::assembly::DELETE_INSTANCES, cx, |a| {
                 let before = a.clone();
@@ -3917,9 +3917,11 @@ impl AssemblyView {
         self.ui.hid_beside_insert = false;
         self.ui.insert_hides = Default::default();
         self.end_insert_step(cx);
-        if let Some(step) = self.ui.insert_redo.take() {
-            self.doc.update(cx, |d, cx| d.forget_redo_of(step, cx));
-        }
+        let (steps, redo) = self.ui.insert_opened;
+        self.doc.update(cx, |d, cx| match d.session.undo_tops().1 {
+            Some(step) if Some(step) != redo && d.session.undo_len() == steps => d.forget_redo_of(step, cx),
+            _ => {}
+        });
         // Rescanned next time; the opened document and category stay.
         self.ui.insert_other_docs = None;
         self.ui.std.auto_size = false;

@@ -3931,6 +3931,7 @@ fn held_at_the_parts_own_depth(cx: &mut TestAppContext, locked: bool) {
                 let centre = (lo + hi) * 0.5;
                 let at = v.viewport.read(cx).project(centre + (hi - lo) * glam::DVec3::new(0.25, 0.0, 0.5)).unwrap();
                 let vp = v.viewport.clone();
+                v.hover = None;
                 v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
                 let d = v.drag.as_ref().expect("a drag");
                 assert_eq!(d.nested.as_ref(), (!locked).then_some(&path), "locked {locked}: the part itself is dragged, or the whole");
@@ -4613,6 +4614,10 @@ fn press_the_block_in_snap_mode(v: &mut AssemblyView, w: &mut gpui_kit::Window, 
     v.toggle_snap(w, cx);
     let at = v.viewport.read(cx).project(on_top(0.46, 0.44)).unwrap();
     v.hover = v.raycast_hit(at, &[], cx).map(|(t, _)| t);
+    // The pointer comes in over the face's middle: where it enters, the face's centre is offered.
+    v.pointer = v.viewport.read(cx).project(on_top(0.1, 0.1)).unwrap();
+    v.connector_from_hover(cx);
+    std::thread::sleep(std::time::Duration::from_millis(60));
     v.pointer = at;
     v.start_snap_drag(at, cx);
     assert!(v.drag.is_none(), "nothing holds the block");
@@ -4800,6 +4805,9 @@ fn a_snap_mode_drag_of_a_mated_part_opens_a_fastened_with_a_red_title(cx: &mut T
     assert!(error(cx).is_some(), "a red title beside the Revolute");
     cx.update(|cx| {
         let v = view.read(cx);
+        assert!(v.result.mates.iter().any(|m| m.id == noshape_model::assembly::MateId(901) && !m.ok), "the Revolute red too");
+        let at = |c: &MateConnectorRef| v.result.connector_world(c, &v.units(cx)).unwrap().origin;
+        assert!(at(&picks.0).distance(at(&picks.1)) < 1e-6, "the pin stays where it snapped");
         let d = v.mate.as_ref().expect("the Fastened dialog").dialog.read(cx);
         assert_eq!(d.mate_type(), MateType::Fastened);
         assert_eq!(d.slots()[..2], [Some(picks.0), Some(picks.1)]);
@@ -5586,6 +5594,7 @@ fn what_is_hidden_beside_insert_a_relation_or_a_group_belongs_to_it(cx: &mut Tes
         assert_eq!((now(cx).0, history(cx)), (false, (false, true)), "{name}: undone in the dialog");
         on(cx, &mut |v, w, cx| cancel(v, w, cx));
         assert_eq!(now(cx), (false, parts, steps), "{name}: closed after it");
+        assert!(!history(cx).1, "{name}: what was undone in it isn't redone after ✗");
     }
 
     on(cx, &mut |v, w, cx| {

@@ -4540,6 +4540,7 @@ fn combined_hover_through_faded_and_hidden_instances(cx: &mut TestAppContext) {
 fn y_and_shift_y_take_the_selected_instance_else_the_pointed_one(cx: &mut TestAppContext) {
     let Some(_gpu) = gpu_pointer() else { return };
     let (window, view) = stacked_blocks(cx, "y-selected");
+    cx.update(|cx| cx.bind_keys(crate::actions::default_key_bindings()));
     let (one, two) = (instance(cx, &view, "Part 1 <1>"), instance(cx, &view, "Part 2 <1>"));
     let (on_two, empty) = (screen(cx, &view, [70., 10., 20.]), screen(cx, &view, [70., -25., 0.]));
     let hidden = |cx: &mut TestAppContext| {

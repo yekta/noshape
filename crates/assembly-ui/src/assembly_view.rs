@@ -97,6 +97,9 @@ struct MateSession {
     editing: Option<MateId>,
     /// Solve pressed: previews solve every mate (no stationary side held).
     solve_all: bool,
+    /// Opened by letting go over a snap target: checked against the other mates from the start, unlike a mate picked in
+    /// its dialog (live hm0101-asm-snapsub2 s28: it and the Revolute it fights red).
+    snapped: bool,
     /// Heads-up checkmark position (viewport-local) once both connectors are picked.
     hud: Option<DVec2>,
     /// The placements solved when the dialog opened: what live's REST still reads while the dialog hides its preview.
@@ -1135,7 +1138,7 @@ impl AssemblyView {
             // mated to the moving one stay where they are.
             if !s.solve_all {
                 opts.only_mate = Some(m.id);
-                opts.new_mate = s.editing.is_none();
+                opts.new_mate = s.editing.is_none() && !s.snapped;
             }
             // A new mate brings its connectors together (free values zero;
             // live qa5 A4: Slider flip turns the block over onto the plate).
@@ -3148,7 +3151,7 @@ impl AssemblyView {
         }
         let opened_at = self.result.solved.placements.iter().cloned().collect();
         let opened_values = editing.and_then(|id| self.result.solved.mate_values.get(&id)).copied();
-        self.mate = Some(MateSession { dialog, editing, solve_all: false, hud: None, opened_at, opened_values, _sub: sub });
+        self.mate = Some(MateSession { dialog, editing, solve_all: false, snapped: false, hud: None, opened_at, opened_values, _sub: sub });
         self.ui.mate_field_focus = true;
         self.viewport.update(cx, |vp, _| vp.tool_captures_left = false);
         self.schedule_eval(window, cx);

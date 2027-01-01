@@ -5050,7 +5050,8 @@ impl AssemblyView {
             self.start_mate_inner(MateType::Fastened, window, cx);
             self.deliver_connector(src, window, cx);
             self.deliver_connector(dst, window, cx);
-            if let Some(m) = &self.mate {
+            if let Some(m) = &mut self.mate {
+                m.snapped = true;
                 m.dialog.update(cx, |d, _| d.forget_picks());
             }
         }
