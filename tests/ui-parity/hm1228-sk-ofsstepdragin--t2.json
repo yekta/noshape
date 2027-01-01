@@ -1,0 +1,647 @@
+{
+ "name": "hm1228-sk-ofsstepdragin--t2",
+ "about": "core / lead 12-28 21:10, P0: sketch Offset. The 3 mm step, arrow to 12.8 on the inside before Enter; then 4.8 there. (core 12-29 13:1x) Synthetic.",
+ "source": "live2 (lead 12-23 14:4x): natural sketch sessions, synthetic",
+ "area": "sketch",
+ "start": "empty",
+ "steps": [
+  {
+   "do": "click",
+   "on": {
+    "tool": "Sketch"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "plane": "Top"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "dialog"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "n"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "click",
+   "on": {
+    "checkbox": "Show constraints",
+    "set": false
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 700,
+   "quick": true
+  },
+  {
+   "do": "wheel",
+   "on": {
+    "sketch_point": [
+     50,
+     36
+    ]
+   },
+   "dy": -120,
+   "times": 10,
+   "after_ms": 700
+  },
+  {
+   "do": "key",
+   "key": "l"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     20,
+     20
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     80,
+     20
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     80,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     80,
+     40
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     80,
+     40
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     60,
+     40
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     60,
+     40
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     60,
+     43
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     60,
+     43
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     20,
+     43
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     43
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     20,
+     20
+    ]
+   },
+   "ms": 450
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20,
+     20
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/skofs.js",
+   "label": "drawn-refs"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "drawn"
+  },
+  {
+   "do": "key",
+   "key": "o"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 600,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     45.2,
+     20.0
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     45.2,
+     20.0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     80.0,
+     28.4
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     80.0,
+     28.4
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     71.6,
+     40.0
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     71.6,
+     40.0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     60.0,
+     41.26
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     60.0,
+     41.26
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     43.2,
+     43.0
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     43.2,
+     43.0
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "hover",
+   "on": {
+    "sketch_point": [
+     20.0,
+     33.34
+    ]
+   },
+   "ms": 600
+  },
+  {
+   "do": "click",
+   "on": {
+    "sketch_point": [
+     20.0,
+     33.34
+    ]
+   }
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/skofs.js",
+   "label": "picked-refs"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "shot",
+   "name": "picked"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c435/ofsarrow_m12p8.js",
+   "label": "arrow"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 400,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "dragged"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "box"
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1100,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "entered"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/skofs.js",
+   "label": "made-refs"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "made"
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/ofsdbl.js",
+   "label": "e--4.8-dbl"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "mod+a"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "type",
+   "text": "-4.8"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 300,
+   "quick": true
+  },
+  {
+   "do": "key",
+   "key": "Enter"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 1000,
+   "quick": true
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 500,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "e--4.8-typed"
+  },
+  {
+   "do": "key",
+   "key": "Escape"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 350,
+   "quick": true
+  },
+  {
+   "do": "js",
+   "file": "/root/live2-scratch/l24/c434/skofs.js",
+   "label": "e--4.8-refs"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 200,
+   "quick": true
+  },
+  {
+   "do": "shot",
+   "name": "e--4.8"
+  },
+  {
+   "do": "click",
+   "on": {
+    "button": "ok"
+   }
+  },
+  {
+   "do": "wait",
+   "until": "regenerated"
+  },
+  {
+   "do": "wait",
+   "until": "ms",
+   "ms": 900,
+   "quick": true
+  }
+ ]
+}
