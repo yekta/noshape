@@ -451,15 +451,16 @@ fn control_name(t: &Value) -> Option<String> {
 type Studio = Option<Entity<PartStudioView>>;
 
 /// Where target `t` shows now, in window coordinates.
-/// Whether the menu row `row` is the one a script names `name` (both lowercase): a part of its text, but never the start
-/// of a longer row ("Open" is not "Open in new browser tab": qa session-studio-1119 opened a second window that way, the
-/// merge dialog then hidden in the first); a row's shortcut after it is still that row ("Coincident (i)"), as is a
-/// quoted name after it ("Switch to" for Switch to "Large", as live's runner: qa UIS-CONFIG-ROW-MENU).
+/// Whether the menu row `row` is the one a script names `name` (both lowercase): whole words of its text ("Fix" is not
+/// "Unfix"), but never the start of a longer row ("Open" is not "Open in new browser tab": qa session-studio-1119 opened
+/// a second window that way, the merge dialog then hidden in the first); a row's shortcut after it is still that row
+/// ("Coincident (i)"), as is a quoted name after it ("Switch to" for Switch to "Large", as live's runner: qa
+/// UIS-CONFIG-ROW-MENU).
 fn menu_row_matches(name: &str, row: &str) -> bool {
     if row.strip_prefix(&format!("{name} ")).is_some_and(|rest| !rest.starts_with(['(', '"'])) {
         return false;
     }
-    row.contains(name)
+    row.match_indices(name).any(|(at, _)| !row[..at].ends_with(char::is_alphanumeric))
 }
 
 /// Where target `t` shows now, `"dpx": [dx, dy]` pixels off it as live's runner takes it (live2
@@ -2411,6 +2412,7 @@ mod tests {
         let m = super::menu_row_matches;
         assert!(m("switch to", "switch to \"large\"") && m("coincident", "coincident (i)") && m("company settings", "loopelf company settings"));
         assert!(!m("open", "open in new browser tab") && !m("delete", "rename"));
+        assert!(!m("fix", "unfix") && !m("suppress", "unsuppress") && m("unfix", "unfix"));
     }
 
     /// A held drag's `move`s go from its start where live's pointer did (hm1218-hovcomb-sk S4), else from the pointer.
