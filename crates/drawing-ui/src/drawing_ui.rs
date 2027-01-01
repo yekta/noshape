@@ -85,7 +85,7 @@ impl DrawingEditor {
                 "Title block (fields like {part.name}, {sheet.scale} allowed)",
                 inputs
                     .iter()
-                    .map(|(k, st)| h_flex().gap(noshape_ui::room(7.)).child(div().w(noshape_ui::text_width(90.)).text_size(noshape_ui::text_step(10.5)).text_color(noshape_ui::role::text_secondary()).child(k.clone())).child(Input::new(st).xsmall().w(noshape_ui::length::field_wide()).map(noshape_ui::kit_field)).into_any_element())
+                    .map(|(k, st)| h_flex().gap(noshape_ui::room(7.)).child(div().w(noshape_ui::text_width(90.)).text_size(noshape_ui::text_step(10.5)).text_color(noshape_ui::role::text_secondary()).map(noshape_ui::panel_setting_name).child(k.clone())).child(Input::new(st).xsmall().w(noshape_ui::length::field_wide()).map(noshape_ui::kit_field)).into_any_element())
                     .collect(),
             ),
         };
@@ -170,14 +170,15 @@ impl DrawingEditor {
             Some(Panel::Note { .. }) => noshape_ui::md(28.),
             _ => px(0.),
         };
-        let panel_h = 28.0 + f64::from(noshape_ui::drawing_bar_more(28.)) + f64::from(noshape_ui::md(30.) * 3. + flag_rows + noshape_ui::spaced(8.));
+        let (apart, below) = (px(noshape_ui::row_gap(0.)), px(noshape_ui::side_room(4.)));
+        let panel_h = 28.0 + f64::from(noshape_ui::drawing_bar_more(28.)) + f64::from(noshape_ui::md(30.) * 3. + flag_rows + apart * rows.len().saturating_sub(1) as f32 + noshape_ui::spaced(4.) + below);
         let over = b.text_top.min(b.top) - above - 6.0;
         // (Live hm1228-drw-massnone: above while all of it fits, its top on the window's edge.)
         let (top, bottom) = if over - panel_h < -1.0 { (Some((self.cell_table_bottom().unwrap_or(0.0).max(b.top + b.height) + 6.0) as f32), None) } else { (None, Some((self.page_px()[1] - over) as f32)) };
         // Inside the graphics area: clear of Drawing properties / the right
         // panels and their icon strip (qa NOTE-PANEL-UNDER-PROPS).
         let right = self.size_px()[0] - if self.drawing_props.open || self.right_panel.is_some() { f64::from(crate::drawing_panels::panel_w()) + 35.0 } else { 0.0 };
-        let width = noshape_ui::roomy_width(394., 4.);
+        let width = noshape_ui::roomy_width(noshape_ui::padded_side(394., 396.), 4.);
         let left = (b.left - 3.0).min(right - f64::from(width) - 4.0).max(4.0) as f32;
         Some(
             v_flex()
@@ -202,7 +203,7 @@ impl DrawingEditor {
                         .child(div().id("note-ok").map(|d| noshape_ui::drawing_accept(d, false)).cursor_pointer().child(crate::drawing_chrome::ok_check(18.)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.apply_panel(cx))))
                         .child(div().id("note-cancel").map(noshape_ui::drawing_cancel).cursor_pointer().child(crate::drawing_chrome::cancel_x(cx)).on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.discard_inplace(cx)))),
                 )
-                .child(v_flex().py(noshape_ui::spaced(4.)).px(px(noshape_ui::side_room(4.))).text_size(noshape_ui::text_step(12.)).children(rows))
+                .child(v_flex().gap(apart).pt(noshape_ui::spaced(4.)).pb(below).px(px(noshape_ui::side_room(4.))).text_size(noshape_ui::text_step(12.)).children(rows))
                 .children(color_dlg)
                 .into_any_element(),
         )
