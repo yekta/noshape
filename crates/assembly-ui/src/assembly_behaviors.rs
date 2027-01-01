@@ -6657,6 +6657,8 @@ fn filter_help() -> AnyElement {
         (":shown", "Filter by shown contents"),
     ];
     v_flex()
+        .occlude()
+        .debug_selector(|| "asm-filter-help".into())
         .w(noshape_ui::text_width(330.))
         .p(noshape_ui::spaced(10.))
         .gap(noshape_ui::between(4.))

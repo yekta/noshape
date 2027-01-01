@@ -1129,3 +1129,15 @@ fn a_committed_tapped_hole_opens_the_next_hole_as_it_was(cx: &mut TestAppContext
     assert!(made.iter().any(|r| r.contains("\"M5\"")) && made.iter().any(|r| r.contains("\"4.2 mm\"")), "the M5 tapped Hole's rows: {made:?}");
     assert_eq!(reopened, made, "the next new Hole opens as the committed one");
 }
+
+/// The names a number field offers lie over the dialog's next rows.
+#[gpui::test]
+fn a_fields_list_of_names_keeps_the_pointer(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_fields_list_of_names_keeps_the_pointer", crate::theme::set_dark) {
+        return;
+    }
+    let (window, _view, dialog) = edit_extrude(cx, "fl-names-over-rows");
+    type_in(cx, window, &dialog, "depth", "#", &[]);
+    draw(cx, window);
+    noshape_ui_test_support::assert_keeps_the_pointer(&mut gpui_kit::VisualTestContext::from_window(window, cx), "var-complete");
+}
