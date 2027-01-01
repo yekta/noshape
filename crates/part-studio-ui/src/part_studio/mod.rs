@@ -9159,13 +9159,31 @@ impl PartStudioView {
         if let Some(toasts) = crate::toasts::column_with_prompt(top, prompt) {
             let w = window.viewport_size().width;
             out.push(
-                deferred(anchored().position_mode(gpui_kit::AnchoredPositionMode::Window).position(point(px(0.), px(noshape_ui::t().shell.notice))).child(div().w(w).flex().justify_center().child(toasts)))
+                deferred(anchored().position_mode(gpui_kit::AnchoredPositionMode::Window).position(point(px(0.), px(noshape_ui::t().shell.notice))).child(crate::os_ui::message_line(div().w(w), px(0.), self.dialog_end(), toasts)))
                     // Over modal dialogs (drawn at 10 + their layer; live workflows-1123 19 s8: the Merge toast over them), under menus (100).
                     .with_priority(50)
                     .into_any_element(),
             );
         }
         out
+    }
+
+    /// How far into the window the dialog at the view's top left reaches, unless it was dragged elsewhere.
+    fn dialog_end(&self) -> Option<Pixels> {
+        let look = noshape_ui::t();
+        let feature = self.edit.is_some() && behaviors::feature_dialog_pos() == noshape_ui::form_place();
+        let tool = self.ui.section_dialog.is_some() || self.ui.datum_edit.is_some() || self.ui.isolate.is_some() || self.ui.graphics_dialog.is_some();
+        let width = if self.show_mass {
+            noshape_ui::length::panel_wide()
+        } else if feature && self.ui.sub_dialog.is_some() {
+            px(look.form.width * 2. + look.size.border)
+        } else if feature || tool || self.named_views.is_some() || self.print.is_some() {
+            px(look.form.width)
+        } else {
+            return None;
+        };
+        let list = if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) };
+        Some(px(crate::ui::rail_w() + list) + noshape_ui::form_place().x + width + px(look.shell.gap))
     }
 
     /// The open Interference detection's bubble when not every pair could be computed (whether none could, the text).

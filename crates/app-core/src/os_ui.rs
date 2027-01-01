@@ -759,12 +759,18 @@ pub fn high_quality_bar(on_disable: impl Fn(&ClickEvent, &mut Window, &mut App) 
 /// The row at the top that holds a message: centred over the view and the `right` that the column beside it takes up
 /// (live centres on the window). In New the message moves aside for a dialog that reaches to `dialog`.
 pub fn message_row(right: Pixels, dialog: Option<Pixels>, message: impl IntoElement) -> Div {
-    let row = div().absolute().top(noshape_ui::spaced(9.)).left_0().right_0().flex();
+    message_line(div().absolute().top(noshape_ui::spaced(9.)).left_0().right_0(), right, dialog, message)
+}
+
+/// The same in a `row` of the caller's.
+pub fn message_line(row: Div, right: Pixels, dialog: Option<Pixels>, message: impl IntoElement) -> Div {
     let Some(dialog) = dialog.filter(|_| noshape_ui::floating()) else {
-        return row.pr(right).justify_center().child(message);
+        return row.flex().pr(right).justify_center().child(message);
     };
     let side = || div().flex_grow_1().flex_basis(px(0.));
-    row.child(side().min_w(dialog)).child(message).child(side().flex_basis(right).flex_shrink(1000.))
+    // A column of messages is as wide as its place: here no wider than its longest message, which keeps it in the middle.
+    let place = div().flex().min_w_0().child(message);
+    row.flex().child(side().min_w(dialog)).child(place).child(side().flex_basis(right).flex_shrink(1000.))
 }
 
 /// Onshape's message bubble (`.osx-message-bubble`, live dom/toast-*.txt,
