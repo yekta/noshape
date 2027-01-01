@@ -2897,8 +2897,8 @@ impl Sketch {
         rep
     }
 
-    /// Whether the line at `j` runs backwards on its slope of `before`, nothing giving it that direction, and the arc kept a
-    /// radius nothing gives it: live takes that (live2 01-01, a free S at #t 1).
+    /// Whether the line at `j` runs backwards on its slope of `before`, nothing giving it that direction, and the arc kept its
+    /// radius: live takes that (live2 01-01, a free S at #t 1; narrow, a bottle thinner than its ring).
     fn ran_back(&self, j: &ArcJoint, before: &Sketch) -> bool {
         let along = |sk: &Sketch| sk.end_places(j.line).and_then(|(p, q)| (q - p).try_normalize());
         let radius = |sk: &Sketch| match sk.curve(j.arc) {
@@ -2908,7 +2908,6 @@ impl Sketch {
         along(before).zip(along(self)).is_some_and(|(was, now)| was.perp_dot(now).abs() < 1e-7)
             && radius(before).zip(radius(self)).is_some_and(|(was, now)| (was - now).abs() < 1e-9)
             && before.lines_turning_with(j.line).is_some()
-            && !before.size_is_given(j.arc)
     }
 
     /// `self` solved with the lines at the arcs `solved` folded a line over held in their directions.
@@ -3168,12 +3167,23 @@ impl Sketch {
                     break;
                 }
             }
-            if ok {
+            // (By distance the walk never stands still: what it folds or throws away is no answer.)
+            if ok && !(by_distance && (self.folded_over(&snapshot) || self.far_beyond(&snapshot))) {
                 return run(self, opts, &[]);
             }
         }
         *self = snapshot;
         run(self, opts, &[])
+    }
+
+    /// Whether a line of `before` is turned end for end or shrunk to next to nothing here, or an arc gone past a half turn.
+    pub(crate) fn folded_over(&self, before: &Sketch) -> bool {
+        use std::f64::consts::PI;
+        before.entities().filter(|e| !e.external).any(|e| match (before.curve(e.id), self.curve(e.id)) {
+            (Some(Curve2::Line { a, b }), Some(Curve2::Line { a: from, b: to })) => (b - a).dot(to - from) < 1e-6 * (b - a).length_squared(),
+            (Some(Curve2::Arc { start_angle: a, end_angle: b, .. }), Some(Curve2::Arc { start_angle: from, end_angle: to, .. })) => (b - a < PI) != (to - from < PI) && (b - a - to + from).abs() > 0.3,
+            _ => false,
+        })
     }
 
     /// Makes the DOF analysis and the drag's relation graph current, so a
@@ -3409,7 +3419,7 @@ impl Sketch {
         last.map(|r| (s, r))
     }
 
-    fn end_places(&self, id: EntityId) -> Option<(DVec2, DVec2)> {
+    pub(crate) fn end_places(&self, id: EntityId) -> Option<(DVec2, DVec2)> {
         let (a, b) = self.endpoints(id)?;
         Some((self.point(a)?, self.point(b)?))
     }

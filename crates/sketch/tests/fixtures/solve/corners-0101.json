@@ -1,0 +1,337 @@
+[
+ {"name": "ringa",
+  "points": [
+   ["tr", 76.5, 15.5],
+   ["tl", 63.5, 15.5],
+   ["br", 76.5, -15.5],
+   ["bl", 63.5, -15.5],
+   ["m", 70.0, 0],
+   ["u", 70.0, 25.0],
+   ["c1", 67.1, 15.5],
+   ["p1", 63.921388666, 17.190097626],
+   ["c2", 66.658526204, 15.734735781],
+   ["q1", 68.888479585, 17.88817673],
+   ["d2", 73.341473796, 15.734735781],
+   ["p2", 76.078611334, 17.190097626],
+   ["q2", 71.111520415, 17.88817673],
+   ["d1", 72.9, 15.5],
+   ["c3", 70.0, 18.961559518]
+  ],
+  "curves": [
+   ["top", "line", ["tr", "tl"], null, false],
+   ["bottom", "line", ["br", "bl"], null, false],
+   ["right", "line", ["tr", "br"], null, false],
+   ["left", "line", ["tl", "bl"], null, false],
+   ["axis", "line", ["m", "u"], null, true],
+   ["A1", "arc", ["c1", "p1", "tl"], null, false],
+   ["A2", "arc", ["c2", "q1", "p1"], null, false],
+   ["B2", "arc", ["d2", "p2", "q2"], null, false],
+   ["B1", "arc", ["d1", "tr", "p2"], null, false],
+   ["T", "arc", ["c3", "q1", "q2"], null, false],
+   ["g1", "line", ["br", "tl"], null, true],
+   ["g2", "line", ["bl", "tr"], null, true]
+  ],
+  "constraints": [
+   ["Horizontal", ["top"]],
+   ["Horizontal", ["bottom"]],
+   ["Horizontal", ["m", "origin"]],
+   ["Vertical", ["axis"]],
+   ["Midpoint", ["m", "g1"]],
+   ["Midpoint", ["m", "g2"]],
+   ["Perpendicular", ["bottom", "right"]],
+   ["Parallel", ["top", "bottom"]],
+   ["Parallel", ["right", "left"]],
+   ["Tangent", ["A1", "left"]],
+   ["Symmetric", ["A2", "B2", "axis"]],
+   ["Symmetric", ["q1", "q2", "axis"]],
+   ["Symmetric", ["p1", "p2", "axis"]],
+   ["Symmetric", ["A1", "B1", "axis"]],
+   ["Symmetric", ["tl", "tr", "axis"]],
+   ["Tangent", ["T", "A2"]],
+   ["Tangent", ["A2", "A1"]],
+   ["Length", ["right"], 31.0, 33.5],
+   ["Length", ["bottom"], 13.0, 14.2]
+  ],
+  "live": [
+   {"t": 0.5, "points": {"m": [70, 0], "u": [70, 25], "c3": [70, 18.961559518], "tl": [63.2, 16.125], "c1": [66.8, 16.125], "q1": [68.8808, 18.1619]}, "radii": {"T": 1.3755, "A1": 3.6, "A2": 3.1}},
+   {"t": 1, "points": {"m": [70, 0], "u": [70, 25], "c3": [70, 18.961559518], "tl": [62.9, 16.75], "c1": [66.5, 16.75], "p1": [63.3214, 18.4401], "c2": [66.0585, 16.9847], "q1": [68.8295, 18.3745]}, "radii": {"T": 1.3094, "A1": 3.6, "A2": 3.1}}
+  ]
+ },
+ {"name": "ringb",
+  "points": [
+   ["tr", 76.5, 15.5],
+   ["tl", 63.5, 15.5],
+   ["br", 76.5, -15.5],
+   ["bl", 63.5, -15.5],
+   ["m", 70.0, 0],
+   ["u", 70.0, 25.0],
+   ["c1", 67.1, 15.5],
+   ["p1", 63.921388666, 17.190097626],
+   ["c2", 66.658526204, 15.734735781],
+   ["q1", 68.888479585, 17.88817673],
+   ["d2", 73.341473796, 15.734735781],
+   ["p2", 76.078611334, 17.190097626],
+   ["q2", 71.111520415, 17.88817673],
+   ["d1", 72.9, 15.5],
+   ["c3", 70.0, 18.961559518]
+  ],
+  "curves": [
+   ["top", "line", ["tr", "tl"], null, false],
+   ["bottom", "line", ["br", "bl"], null, false],
+   ["right", "line", ["tr", "br"], null, false],
+   ["left", "line", ["tl", "bl"], null, false],
+   ["axis", "line", ["m", "u"], null, true],
+   ["A1", "arc", ["c1", "p1", "tl"], null, false],
+   ["A2", "arc", ["c2", "q1", "p1"], null, false],
+   ["B2", "arc", ["d2", "p2", "q2"], null, false],
+   ["B1", "arc", ["d1", "tr", "p2"], null, false],
+   ["T", "arc", ["c3", "q1", "q2"], null, false],
+   ["g1", "line", ["br", "tl"], null, true],
+   ["g2", "line", ["bl", "tr"], null, true]
+  ],
+  "constraints": [
+   ["Horizontal", ["top"]],
+   ["Horizontal", ["bottom"]],
+   ["Horizontal", ["m", "origin"]],
+   ["Vertical", ["axis"]],
+   ["Midpoint", ["m", "g1"]],
+   ["Midpoint", ["m", "g2"]],
+   ["Perpendicular", ["bottom", "right"]],
+   ["Parallel", ["top", "bottom"]],
+   ["Parallel", ["right", "left"]],
+   ["Tangent", ["A1", "left"]],
+   ["Symmetric", ["A2", "B2", "axis"]],
+   ["Symmetric", ["q1", "q2", "axis"]],
+   ["Symmetric", ["p1", "p2", "axis"]],
+   ["Symmetric", ["A1", "B1", "axis"]],
+   ["Symmetric", ["tl", "tr", "axis"]],
+   ["Tangent", ["T", "A2"]],
+   ["Tangent", ["A2", "A1"]],
+   ["Length", ["right"], 31.0, 42.0],
+   ["Length", ["bottom"], 13.0, 7.5]
+  ],
+  "live": [
+   {"t": 0.5, "points": {"m": [70, 0], "u": [70, 25], "c3": [70, 18.961559518], "tl": [64.875, 18.25], "c1": [68.475, 18.25], "p1": [65.2964, 19.9401], "c2": [68.0335, 18.4847], "q1": [71.0462, 19.2152]}, "radii": {"T": 1.0765, "A1": 3.6, "A2": 3.1}},
+   {"t": 1, "points": {"m": [70, 0], "u": [70, 25], "c3": [70, 18.961559518], "tl": [66.25, 21], "tr": [73.75, 21], "c1": [69.85, 21], "p1": [66.6714, 22.6901], "c2": [69.4085, 21.2347], "q1": [70.1891, 18.2346], "d1": [70.15, 21], "p2": [73.3286, 22.6901], "d2": [70.5915, 21.2347], "q2": [69.8109, 18.2346]}, "radii": {"T": 0.7511, "A1": 3.6, "A2": 3.1}}
+  ]
+ },
+ {"name": "ringc",
+  "points": [
+   ["tr", 76.5, 15.5],
+   ["tl", 63.5, 15.5],
+   ["br", 76.5, -15.5],
+   ["bl", 63.5, -15.5],
+   ["m", 70.0, 0],
+   ["u", 70.0, 25.0],
+   ["c1", 67.1, 15.5],
+   ["p1", 63.921388666, 17.190097626],
+   ["c2", 66.658526204, 15.734735781],
+   ["q1", 68.888479585, 17.88817673],
+   ["d2", 73.341473796, 15.734735781],
+   ["p2", 76.078611334, 17.190097626],
+   ["q2", 71.111520415, 17.88817673],
+   ["d1", 72.9, 15.5],
+   ["c3", 70.0, 18.961559518]
+  ],
+  "curves": [
+   ["top", "line", ["tr", "tl"], null, false],
+   ["bottom", "line", ["br", "bl"], null, false],
+   ["right", "line", ["tr", "br"], null, false],
+   ["left", "line", ["tl", "bl"], null, false],
+   ["axis", "line", ["m", "u"], null, true],
+   ["A1", "arc", ["c1", "p1", "tl"], null, false],
+   ["A2", "arc", ["c2", "q1", "p1"], null, false],
+   ["B2", "arc", ["d2", "p2", "q2"], null, false],
+   ["B1", "arc", ["d1", "tr", "p2"], null, false],
+   ["T", "arc", ["c3", "q1", "q2"], null, false],
+   ["g1", "line", ["br", "tl"], null, true],
+   ["g2", "line", ["bl", "tr"], null, true]
+  ],
+  "constraints": [
+   ["Horizontal", ["top"]],
+   ["Horizontal", ["bottom"]],
+   ["Horizontal", ["m", "origin"]],
+   ["Vertical", ["axis"]],
+   ["Midpoint", ["m", "g1"]],
+   ["Midpoint", ["m", "g2"]],
+   ["Perpendicular", ["bottom", "right"]],
+   ["Parallel", ["top", "bottom"]],
+   ["Parallel", ["right", "left"]],
+   ["Tangent", ["A1", "left"]],
+   ["Symmetric", ["A2", "B2", "axis"]],
+   ["Symmetric", ["q1", "q2", "axis"]],
+   ["Symmetric", ["p1", "p2", "axis"]],
+   ["Symmetric", ["A1", "B1", "axis"]],
+   ["Symmetric", ["tl", "tr", "axis"]],
+   ["Tangent", ["T", "A2"]],
+   ["Tangent", ["A2", "A1"]],
+   ["Length", ["right"], 31.0, 80.0],
+   ["Length", ["bottom"], 13.0, 29.0]
+  ],
+  "live": [
+   {"t": 0.5, "points": {"m": [70, 0], "u": [70, 25], "c3": [70, 18.961559518], "tl": [59.5, 27.75], "c1": [63.1, 27.75], "q1": [64.615, 25.5801]}, "radii": {"T": 8.5325, "A1": 3.6, "A2": 3.1}},
+   {"t": 1, "points": {"m": [70, 0], "u": [70, 25], "c3": [70, 18.961559518], "tl": [55.5, 40], "tr": [84.5, 40], "c1": [59.1, 40], "p1": [55.9214, 41.6901], "c2": [58.6585, 40.2347], "q1": [60.1169, 37.4992]}, "radii": {"T": 21.0076, "A1": 3.6, "A2": 3.1}}
+  ]
+ },
+ {"name": "quarta",
+  "points": [
+   ["P", 0, -17.0],
+   ["b", 0, -27.347463457],
+   ["c", 14.6, -17.0],
+   ["e", 4.3, -27.347463457]
+  ],
+  "curves": [
+   ["wall", "line", ["P", "b"], null, false],
+   ["A", "arc", ["c", "P", "e"], null, false],
+   ["floor", "line", ["b", "e"], null, false]
+  ],
+  "constraints": [
+   ["Vertical", ["P", "origin"]],
+   ["Vertical", ["wall"]],
+   ["VerticalDistance", ["origin", "P"], 17.0, 17.0],
+   ["Tangent", ["A", "wall"]],
+   ["Horizontal", ["floor"]],
+   ["Radius", ["A"], 14.6, null],
+   ["Length", ["floor"], 4.3, 5.7]
+  ],
+  "live": [
+   {"t": 0.5, "points": {"b": [0, -27.3475], "e": [5, -27.3475], "c": [13.207, -17]}, "radii": {"A": 13.207}},
+   {"t": 1, "points": {"b": [0, -27.3475], "e": [5.7, -27.3475], "c": [12.2421, -17]}, "radii": {"A": 12.2421}}
+  ]
+ },
+ {"name": "quartd",
+  "points": [
+   ["P", 0, -17.0],
+   ["b", 0, -27.347463457],
+   ["c", 14.6, -17.0],
+   ["e", 4.3, -27.347463457]
+  ],
+  "curves": [
+   ["wall", "line", ["P", "b"], null, false],
+   ["A", "arc", ["c", "P", "e"], null, false],
+   ["floor", "line", ["b", "e"], null, false]
+  ],
+  "constraints": [
+   ["Vertical", ["P", "origin"]],
+   ["Vertical", ["wall"]],
+   ["VerticalDistance", ["origin", "P"], 17.0, 17.0],
+   ["Tangent", ["A", "wall"]],
+   ["Horizontal", ["floor"]],
+   ["Length", ["floor"], 4.3, 5.7]
+  ],
+  "live": [
+   {"t": 0.5, "points": {"b": [0, -27.3475], "e": [5, -27.3475], "c": [13.207, -17]}, "radii": {"A": 13.207}},
+   {"t": 1, "points": {"b": [0, -27.3475], "e": [5.7, -27.3475], "c": [12.2421, -17]}, "radii": {"A": 12.2421}}
+  ]
+ },
+ {"name": "gearr1",
+  "points": [
+   ["P", 19.030811014, 16.151644296],
+   ["s", 26.578846125489505, 21.053395610691247],
+   ["e", -12.0, -4.0],
+   ["f", -12.0, -4.0],
+   ["t", 28.50778843176398, 22.306065391225808]
+  ],
+  "curves": [
+   ["l", "line", ["s", "e"], null, false],
+   ["c", "circle", ["e"], 45.0, false],
+   ["k", "circle", ["f"], 48.5, false],
+   ["x", "line", ["s", "t"], null, true]
+  ],
+  "constraints": [
+   ["HorizontalDistance", ["origin", "P"], 19.030811014, 16.530811014],
+   ["VerticalDistance", ["origin", "P"], 16.151644296, 21.151644296],
+   ["Coincident", ["f", "e"]],
+   ["Coincident", ["P", "l"]],
+   ["Parallel", ["l", "x"]],
+   ["Length", ["l"], 46.0, 48.5],
+   ["Diameter", ["c"], 90.0, 98.0],
+   ["Diameter", ["k"], 97.0, 94.0]
+  ],
+  "live": [
+   {"t": 1, "points": {"s": [26.1755, 27.415], "e": [-14.5, 1], "t": [26.0078, 27.3061]}, "radii": {}}
+  ]
+ },
+ {"name": "gears2",
+  "points": [
+   ["P", -7.087797908, -7.528869907],
+   ["s", -34.2, -19.6],
+   ["e", 3.986200129, -2.598408319],
+   ["f", 3.986200129, -2.598408319],
+   ["t", -37.945536376, -21.267620237]
+  ],
+  "curves": [
+   ["l", "line", ["s", "e"], null, false],
+   ["c", "circle", ["e"], 33.5, false],
+   ["k", "circle", ["f"], 36.2, false],
+   ["x", "line", ["s", "t"], null, true]
+  ],
+  "constraints": [
+   ["HorizontalDistance", ["origin", "P"], 7.087797908, 3.387797908],
+   ["VerticalDistance", ["origin", "P"], 7.528869907, 11.928869907],
+   ["Coincident", ["f", "e"]],
+   ["Coincident", ["P", "l"]],
+   ["Parallel", ["l", "x"]],
+   ["Length", ["l"], 41.8, 45.2],
+   ["Diameter", ["c"], 67.0, 71.4],
+   ["Diameter", ["k"], 72.4, 69.8]
+  ],
+  "live": []
+ },
+ {"name": "gearr2",
+  "points": [
+   ["P", 19.030811014, 16.151644296],
+   ["s", 26.578846125489505, 21.053395610691247],
+   ["e", -12.0, -4.0],
+   ["f", -12.0, -4.0],
+   ["t", 28.50778843176398, 22.306065391225808]
+  ],
+  "curves": [
+   ["l", "line", ["s", "e"], null, false],
+   ["c", "circle", ["e"], 45.0, false],
+   ["k", "circle", ["f"], 48.5, false],
+   ["x", "line", ["s", "t"], null, true]
+  ],
+  "constraints": [
+   ["HorizontalDistance", ["origin", "P"], 19.030811014, 15.030811014],
+   ["VerticalDistance", ["origin", "P"], 16.151644296, 23.651644296],
+   ["Coincident", ["f", "e"]],
+   ["Coincident", ["P", "l"]],
+   ["Parallel", ["l", "x"]],
+   ["Length", ["l"], 46.0, 48.5],
+   ["Diameter", ["c"], 90.0, 98.0],
+   ["Diameter", ["k"], 97.0, 94.0]
+  ],
+  "live": [
+   {"t": 1, "points": {"s": [24.6755, 29.915], "e": [-16, 3.5], "t": [24.5078, 29.8061]}, "radii": {}}
+  ]
+ },
+ {"name": "gearr4",
+  "points": [
+   ["P", 19.030811014, 16.151644296],
+   ["s", 26.578846125489505, 21.053395610691247],
+   ["e", -12.0, -4.0],
+   ["f", -12.0, -4.0],
+   ["t", 28.50778843176398, 22.306065391225808]
+  ],
+  "curves": [
+   ["l", "line", ["s", "e"], null, false],
+   ["c", "circle", ["e"], 45.0, false],
+   ["k", "circle", ["f"], 48.5, false],
+   ["x", "line", ["s", "t"], null, true]
+  ],
+  "constraints": [
+   ["HorizontalDistance", ["origin", "P"], 19.030811014, 22.030811014],
+   ["VerticalDistance", ["origin", "P"], 16.151644296, 11.151644296],
+   ["Coincident", ["f", "e"]],
+   ["Coincident", ["P", "l"]],
+   ["Parallel", ["l", "x"]],
+   ["Length", ["l"], 46.0, 48.5],
+   ["Diameter", ["c"], 90.0, 98.0],
+   ["Diameter", ["k"], 97.0, 94.0]
+  ],
+  "live": [
+   {"t": 1, "points": {"s": [31.6755, 17.415], "e": [-9, -9], "t": [31.5078, 17.3061]}, "radii": {}}
+  ]
+ }
+]
