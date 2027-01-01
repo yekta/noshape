@@ -5215,6 +5215,7 @@ fn in_the_new_look_the_dialogs_long_titles_are_whole_in_every_language(cx: &mut 
     if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_dialogs_long_titles_are_whole_in_every_language", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
         return;
     }
+    SUGGESTED.set(true);
     let (window, editor) = drawing(cx, "long-titles");
     real_sheet(cx, window, &editor);
     let view = cx.update(|cx| editor.read(cx).current_sheet().views[0].id);

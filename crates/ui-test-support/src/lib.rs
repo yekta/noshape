@@ -253,13 +253,15 @@ pub fn assert_title_whole(cx: &mut gpui::VisualTestContext, title: &str, languag
     use gpui::{PaintedItem, px};
     for (code, language) in languages {
         say(cx, code);
+        let shown = gpui::translate_ui_text(title).unwrap_or(title);
         let (items, cut) = cx.update(|window, _| (window.painted_in_order(), window.cut_texts()));
         let place = items.iter().find_map(|item| match item {
-            PaintedItem::Text { text, bounds, seen } if text == title => Some((*bounds, *seen)),
+            PaintedItem::Text { text, bounds, seen } if text == shown => Some((*bounds, *seen)),
             _ => None,
         });
-        let (area, seen) = place.unwrap_or_else(|| panic!("{title} in {language}: not drawn"));
-        assert!(cut.iter().all(|(text, _)| text != title), "{title} in {language} is cut short");
+        let drawn = || items.iter().filter_map(|item| if let PaintedItem::Text { text, .. } = item { Some(text.as_str()) } else { None }).collect::<Vec<_>>();
+        let (area, seen) = place.unwrap_or_else(|| panic!("{title} in {language}: not drawn among {:?}, cut: {cut:?}", drawn()));
+        assert!(cut.iter().all(|(text, _)| text != title && text != shown), "{title} in {language} is cut short");
         assert!(area.size.height <= px(40.) && area.bottom() <= seen.bottom() + px(0.5) && area.top() >= seen.top() - px(0.5), "{title} in {language} stands {area:?} in {seen:?}");
     }
 }
