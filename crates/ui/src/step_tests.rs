@@ -110,7 +110,7 @@ impl Render for PlainTip {
 fn a_plain_tooltip_of_the_library_is_our_tooltip(cx: &mut TestAppContext) {
     noshape_theme::scoped(noshape_theme::shipped("light").unwrap(), || {
         cx.update(gpui_kit::init);
-        let shown = |cx: &mut TestAppContext, covered: fn(&gpui_kit::App) -> bool| {
+        let shown = |cx: &mut TestAppContext, covered: fn(&Window, &gpui_kit::App) -> bool| {
             cx.update(|cx| {
                 let look = gpui_kit::component::theme::TipLook { style: Box::new(plain_tip_look()), covered };
                 gpui_kit::component::Theme::global_mut(cx).tip = Some(look);
@@ -120,8 +120,8 @@ fn a_plain_tooltip_of_the_library_is_our_tooltip(cx: &mut TestAppContext) {
             cx.run_until_parked();
             cx.filled_shapes().into_iter().map(|(b, _)| b.size.height).collect::<Vec<_>>()
         };
-        assert_eq!(shown(cx, |_| false), [px(t().tooltip.height)]);
-        assert!(shown(cx, |_| true).is_empty(), "nothing over a menu");
+        assert_eq!(shown(cx, |_, _| false), [px(t().tooltip.height)]);
+        assert!(shown(cx, |_, _| true).is_empty(), "nothing over a menu");
     });
 }
 
