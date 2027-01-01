@@ -123,8 +123,16 @@ impl NumberingPrefsView {
     }
 }
 
-/// A Bootstrap-style select (34 px, caret at the right) with its open list.
-fn select(id: &'static str, value: &str, open: bool, width: f32, options: Vec<Stateful<Div>>, toggle: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Div {
+/// A Bootstrap-style select (34 px, caret at the right) with its open list; the new look's is every page's.
+fn select(id: &'static str, names: &[&'static str], current: usize, open: bool, width: f32, toggle: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static, pick: impl Fn(usize, &mut Window, &mut App) + 'static) -> Div {
+    if noshape_ui::floating() {
+        return div().w(px(width)).child(crate::os_ui::select_field(id, names.iter().map(|n| n.to_string()).collect(), current, pick));
+    }
+    let pick = std::rc::Rc::new(pick);
+    let options = names.iter().enumerate().map(|(i, name)| {
+        let pick = pick.clone();
+        option(SharedString::from(format!("{id}-{i}")), name).on_click(move |_, window, cx| pick(i, window, cx))
+    });
     v_flex()
         .w(px(width))
         .relative()
@@ -137,16 +145,27 @@ fn select(id: &'static str, value: &str, open: bool, width: f32, options: Vec<St
                 .rounded(noshape_ui::corner(4.))
                 .border_color(noshape_ui::role::border_field())
                 .cursor_pointer()
-                .map(|d| noshape_ui::page_select(d, width, open))
-                .child(div().flex_1().when(!noshape_ui::floating(), |d| d.text_size(noshape_ui::text_step(14.))).text_color(noshape_ui::role::text_primary()).child(value.to_string()))
-                .child(if noshape_ui::floating() { crate::os_ui::select_arrow().into_any_element() } else { crate::ui::glyph("ui-caret-down", 10., noshape_ui::role::text_primary()).into_any_element() })
+                .child(div().flex_1().text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(names[current]))
+                .child(crate::ui::glyph("ui-caret-down", 10., noshape_ui::role::text_primary()))
                 .on_click(toggle),
         )
-        .when(open, |d| d.child(v_flex().border_1().border_color(noshape_ui::role::border_tick_off()).bg(noshape_ui::role::surface_panel()).map(noshape_ui::page_menu).children(options)))
+        .when(open, |d| d.child(v_flex().border_1().border_color(noshape_ui::role::border_tick_off()).bg(noshape_ui::role::surface_panel()).children(options)))
+}
+
+/// What a select of the page does with the option picked: `set`, then its list closes.
+fn picks(cx: &Context<NumberingPrefsView>, set: impl Fn(&mut NumberingPrefsView, usize) + 'static) -> impl Fn(usize, &mut Window, &mut App) + 'static {
+    let view = cx.entity();
+    move |i, _, cx| {
+        view.update(cx, |this, cx| {
+            set(this, i);
+            this.select_open = None;
+            cx.notify();
+        })
+    }
 }
 
 fn option(id: SharedString, text: &'static str) -> Stateful<Div> {
-    div().id(id).px(noshape_ui::room(10.)).py(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).cursor_pointer().map(noshape_ui::menu_row).map(|d| noshape_ui::page_option(d, false, noshape_ui::role::release_option_on(), noshape_ui::role::text_on_accent())).child(text)
+    div().id(id).px(noshape_ui::room(10.)).py(noshape_ui::room(4.)).text_size(noshape_ui::text_step(14.)).cursor_pointer().map(|d| noshape_ui::page_option(d, false, noshape_ui::role::release_option_on(), noshape_ui::role::text_on_accent())).child(text)
 }
 
 /// A 34 px bordered box of the flow chart (inputs and previews).
@@ -184,26 +203,19 @@ impl Render for NumberingPrefsView {
                     cx.notify();
                 }))
         }));
-        let gen_options = GENERATION
-            .iter()
-            .enumerate()
-            .map(|(i, g)| {
-                option(SharedString::from(format!("numbering-gen-{i}")), g).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                    scheme_mut(&mut this.edited, this.tab).sequential = i == 1;
-                    this.select_open = None;
-                    cx.notify();
-                }))
-            })
-            .collect();
         let gen_select = select(
             "numbering-gen",
-            GENERATION[s.sequential as usize],
+            &GENERATION,
+            s.sequential as usize,
             self.select_open == Some(0),
             600.,
-            gen_options,
             cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.select_open = if this.select_open == Some(0) { None } else { Some(0) };
                 cx.notify();
+            }),
+            picks(cx, |this, i| {
+                let tab = this.tab;
+                scheme_mut(&mut this.edited, tab).sequential = i == 1;
             }),
         );
         // The flow chart (help image): Prefix boxes per type joined by a
@@ -256,17 +268,6 @@ impl Render for NumberingPrefsView {
                 .child(text)
         };
         let prop = self.edited.propagation;
-        let prop_options = Propagation::ALL
-            .iter()
-            .map(|p| {
-                let p = *p;
-                option(SharedString::from(format!("numbering-prop-{}", p.label())), p.label()).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                    this.edited.propagation = p;
-                    this.select_open = None;
-                    cx.notify();
-                }))
-            })
-            .collect();
         // Help Plans/numbering_schemes (Part number propagation).
         let prop_note = match prop {
             Propagation::Never => "Part numbers go only into the version being released.",
@@ -306,14 +307,15 @@ impl Render for NumberingPrefsView {
                             .child(h_flex().id("numbering-propagation").debug_selector(|| "numbering-propagation".into()).pt(noshape_ui::room(8.)).gap(noshape_ui::after_page_name(6.)).child(bold("Part number propagation")).child(crate::ui::help_link("Release management", div()).child(crate::assets::icon(if noshape_ui::floating() { "help-gray" } else { "help" }, 18., cx))))
                             .child(select(
                                 "numbering-prop",
-                                prop.label(),
+                                &Propagation::ALL.map(Propagation::label),
+                                Propagation::ALL.iter().position(|p| *p == prop).unwrap_or(0),
                                 self.select_open == Some(1),
                                 600.,
-                                prop_options,
                                 cx.listener(|this, _: &ClickEvent, _, cx| {
                                     this.select_open = if this.select_open == Some(1) { None } else { Some(1) };
                                     cx.notify();
                                 }),
+                                picks(cx, |this, i| this.edited.propagation = Propagation::ALL[i]),
                             ))
                             .child(noshape_ui::bare_text(div()).text_size(noshape_ui::text_step(14.)).text_color(noshape_ui::role::text_primary()).child(prop_note))
                     })

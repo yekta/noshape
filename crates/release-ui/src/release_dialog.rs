@@ -214,6 +214,13 @@ impl AddItemsDialog {
 }
 
 impl AddItemsDialog {
+    fn set_config(&mut self, tab: TabId, values: noshape_model::configuration::ConfigValues, cx: &mut Context<Self>) {
+        self.pending.insert(tab, values);
+        self.text_inputs.retain(|(t, _), _| *t != tab);
+        self.config_menu = None;
+        cx.notify();
+    }
+
     /// A configured Part Studio's inputs, the "Set to last viewed
     /// configuration ▾" menu (with Reset to default) and [Generate].
     fn render_config_inputs(&mut self, tab: TabId, cfg: &noshape_model::configuration::Configuration, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
@@ -221,47 +228,59 @@ impl AddItemsDialog {
         let values = self.pending.entry(tab).or_insert_with(|| cfg.defaults()).clone();
         let mut col = v_flex().pl(noshape_ui::spaced(48.)).pr(noshape_ui::room(8.)).py(noshape_ui::room(4.)).gap(noshape_ui::room(4.));
         let menu_open = self.config_menu == Some(tab);
+        let button = div()
+            .id(SharedString::from(format!("cfg-menu-{}", tab.0)))
+            .debug_selector(|| "cfg-menu".into())
+            .px(noshape_ui::room(4.))
+            .cursor_pointer()
+            .map(noshape_ui::quiet_icon)
+            .child(crate::assets::icon("configuration", 16., cx))
+            .tooltip(crate::ui::tooltip("Set to last viewed configuration"));
         col = col.child(
             h_flex()
                 .gap(noshape_ui::between(7.))
                 .child(noshape_ui::name_beside(div(), noshape_ui::between(7.)).text_size(noshape_ui::text_step(13.)).font_weight(noshape_ui::semibold()).text_color(noshape_ui::role::text_primary()).child("Configuration"))
-                .child(
-                    div()
-                        .id(SharedString::from(format!("cfg-menu-{}", tab.0)))
-                        .px(noshape_ui::room(4.))
-                        .cursor_pointer()
-                        .map(noshape_ui::quiet_icon)
-                        .child(crate::assets::icon("configuration", 16., cx))
-                        .tooltip(crate::ui::tooltip("Set to last viewed configuration"))
+                .child(if noshape_ui::floating() {
+                    use os::OsDropdownExt as _;
+                    let list = format!("cfg-menu-{}-list", tab.0);
+                    let (view, defaults) = (cx.entity(), cfg.defaults());
+                    button
+                        .when(os::dropdown_open(&list, cx), |d| d.bg(noshape_ui::role::surface_well()))
+                        .os_dropdown_menu(SharedString::from(list), false, move |menu, _, _| {
+                            let (last, reset, defaults) = (view.clone(), view.clone(), defaults.clone());
+                            menu.item(crate::os_menu::OsMenuItem::new("Set to last viewed configuration").on_click(move |_, _, cx| {
+                                if let Some(values) = last_viewed_config(tab) {
+                                    last.update(cx, |this, cx| this.set_config(tab, values, cx));
+                                }
+                            }))
+                            .item(crate::os_menu::OsMenuItem::new("Reset to default").on_click(move |_, _, cx| reset.update(cx, |this, cx| this.set_config(tab, defaults.clone(), cx))))
+                        })
+                        .into_any_element()
+                } else {
+                    button
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             this.config_menu = if this.config_menu == Some(tab) { None } else { Some(tab) };
                             cx.notify();
-                        })),
-                ),
+                        }))
+                        .into_any_element()
+                }),
         );
         if menu_open {
-            let item = |id: &'static str, label: &'static str| div().id(id).px(noshape_ui::room(10.)).py(noshape_ui::room(4.)).text_size(noshape_ui::text_step(13.)).cursor_pointer().map(noshape_ui::menu_row).hover(|d| d.bg(noshape_ui::role::row_hover())).child(label);
+            let item = |id: &'static str, label: &'static str| div().id(id).px(noshape_ui::room(10.)).py(noshape_ui::room(4.)).text_size(noshape_ui::text_step(13.)).cursor_pointer().hover(|d| d.bg(noshape_ui::role::row_hover())).child(label);
             let defaults = cfg.defaults();
             col = col.child(
                 v_flex()
                     .border_1()
                     .border_color(noshape_ui::role::border_field())
                     .bg(noshape_ui::role::surface_panel())
-                    .map(noshape_ui::page_menu)
                     .child(item("cfg-last", "Set to last viewed configuration").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        if let Some(v) = last_viewed_config(tab) {
-                            this.pending.insert(tab, v);
-                            this.text_inputs.retain(|(t, _), _| *t != tab);
+                        if let Some(values) = last_viewed_config(tab) {
+                            return this.set_config(tab, values, cx);
                         }
                         this.config_menu = None;
                         cx.notify();
                     })))
-                    .child(item("cfg-reset", "Reset to default").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        this.pending.insert(tab, defaults.clone());
-                        this.text_inputs.retain(|(t, _), _| *t != tab);
-                        this.config_menu = None;
-                        cx.notify();
-                    }))),
+                    .child(item("cfg-reset", "Reset to default").on_click(cx.listener(move |this, _: &ClickEvent, _, cx| this.set_config(tab, defaults.clone(), cx)))),
             );
         }
         // Hidden inputs (visibility conditions) aren't offered.
@@ -282,6 +301,7 @@ impl AddItemsDialog {
                         let iid = id.clone();
                         div()
                             .id(SharedString::from(format!("cfg-{}-{}-{}", tab.0, id, o.id)))
+                            .debug_selector(|| format!("cfg-option-{}", o.name))
                             .px(noshape_ui::room(6.))
                             .py(noshape_ui::room(2.))
                             .rounded(px(noshape_ui::t().radius.control))
