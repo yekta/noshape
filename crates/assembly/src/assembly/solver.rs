@@ -267,13 +267,16 @@ pub struct TangentPair {
     /// pair whose contact point lies on both faces.
     pub chain_a: Vec<TangentFace>,
     pub chain_b: Vec<TangentFace>,
-    /// A whole outer cylinder's against a plane: the end of its seam its axis points away from, in its body.
+    /// A whole outer cylinder's against a plane: the point of its rim that keeps its place as the pin is laid, in its
+    /// body.
     pub seam: Option<DVec3>,
+    /// The plane counts as looking the other way when a standing pin is laid on it.
+    pub turned: bool,
 }
 
 impl TangentPair {
     pub fn new(a: TangentGeom, b: TangentGeom, internal: bool) -> Self {
-        Self { a, b, internal, chain_a: vec![], chain_b: vec![], seam: None }
+        Self { a, b, internal, chain_a: vec![], chain_b: vec![], seam: None, turned: false }
     }
 }
 
@@ -1837,8 +1840,8 @@ fn first_nonzero(v: DVec3) -> f64 {
 }
 
 /// A free part whose only mate is a Tangent of its cylinder and a fixed plane is laid on the plane as live, to its
-/// digits (hm1228-asm-tangent-*): its axis falls the short way (from square, onto [`HALF_TURN_W`] x normal), its seam's
-/// end keeps its place over the plane, and it's turned half about its axis when its seam looks out of the face (flipped,
+/// digits (hm1228-asm-tangent-*): its axis falls the short way (from square, onto normal x [`HALF_TURN_W`], the other
+/// way on a turned face: hm0101-asm-tangent-*), its seam's end keeps its place over the plane, and it's turned half about its axis when its seam looks out of the face (flipped,
 /// when it doesn't). A pin that lies along the plane already is turned half about its axis when it has to change sides
 /// (hm1228-asm-tangent-walls*).
 fn lay_tangent_pins(bodies: &mut [SolverBody], mates: &[SolverMate]) {
@@ -1873,7 +1876,8 @@ fn lay_tangent_pins(bodies: &mut [SolverBody], mates: &[SolverMate]) {
         let axis = if (seam - centre).dot(axis) < 0.0 { -axis } else { axis };
         let along = (seam - centre).dot(axis);
         let lying = (axis - normal * axis.dot(normal)).length();
-        let laid = if lying > TANGENT_LIES { axis - normal * axis.dot(normal) } else { HALF_TURN_W.cross(normal) };
+        let square = if g.turned { HALF_TURN_W.cross(normal) } else { normal.cross(HALF_TURN_W) };
+        let laid = if lying > TANGENT_LIES { axis - normal * axis.dot(normal) } else { square };
         let (Some(laid), Some(out)) = (laid.try_normalize(), (seam - centre - axis * along).try_normalize()) else { continue };
         let turn = DQuat::from_rotation_arc(axis, laid);
         let looks_out = (turn * out).dot(normal) > -1e-9;
@@ -3597,6 +3601,7 @@ mod tests {
             let pin = TangentGeom::Cylinder { point: DVec3::Z * 0.015, axis: DVec3::Z, radius: 0.005 };
             let mut geom = TangentPair::new(pin, TangentGeom::Plane { point: DVec3::Z * 0.02, normal: DVec3::Z }, false);
             geom.seam = Some(DVec3::new(0.005, 0.0, 0.03));
+            geom.turned = true;
             m.geom = Some(geom);
             let r = solve(&mut bodies, &[m], &[], &[]);
             assert!(r.converged, "{name}: {r:?}");
