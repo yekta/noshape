@@ -308,6 +308,8 @@ pub struct DraftHistory {
     redo: Vec<Feature>,
     /// The draft as the dialog opened, its sketch solved with today's values.
     opened: Feature,
+    /// The feature as the document has it, before a solve or an upgrade on entry changed the draft.
+    stored: Feature,
     /// Reopened with Restore: its changes are still unsaved.
     restored: bool,
     /// The draft as of the last checkpoint.
@@ -330,7 +332,7 @@ impl DraftHistory {
     const LIMIT: usize = 200;
 
     pub fn new(f: &Feature) -> Self {
-        Self { undo: Vec::new(), redo: Vec::new(), opened: f.clone(), restored: false, last: f.clone(), dragging: false, absorb: false, doc_steps: Vec::new(), doc_undone: Vec::new(), doc_edited: false, reloading: false }
+        Self { undo: Vec::new(), redo: Vec::new(), opened: f.clone(), stored: f.clone(), restored: false, last: f.clone(), dragging: false, absorb: false, doc_steps: Vec::new(), doc_undone: Vec::new(), doc_edited: false, reloading: false }
     }
 
     /// `f` as the state the history starts from (not a step: a spline from before handle arms given them on entry).
@@ -339,6 +341,14 @@ impl DraftHistory {
             self.opened = f.clone();
             self.last = f.clone();
         }
+    }
+
+    /// The sketch as the document has it, when the user changed nothing in `f`, the draft.
+    fn sketch_left_alone(&self, f: &Feature) -> Option<&ParamValue> {
+        if self.restored || self.opened != *f {
+            return None;
+        }
+        self.stored.params.get("sketch")
     }
 
     /// The draft's sketch went from `was` to `now` by no step of the user's: `take` (what changed it) on the recorded
@@ -4567,6 +4577,11 @@ impl PartStudioView {
         }
         self.sync_manipulator(cx);
         let mut feature = e.dialog.read(cx).feature.clone();
+        // Ticked with nothing changed, a sketch a variable moved keeps the shape it was drawn with (live2
+        // hm0101-sk-slotedit3); any change stores the whole shape shown.
+        if was_sketch && !e.is_new && let Some(stored) = e.history.sketch_left_alone(&feature).cloned() {
+            feature.params.set("sketch", stored);
+        }
         // A sketch hidden by its own Hide all sketches stays hidden (live2 sketch-used-edge-menu-hide-revolve s19).
         feature.hidden |= hidden_here;
         // An edited Variable renamed with "Update all references" ticked: `#old` becomes `#new` everywhere (live skasm
