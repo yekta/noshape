@@ -3895,6 +3895,45 @@ fn held_at_its_centres_depth(kind: MateType, name: &'static str, dof: usize, cx:
     }
 }
 
+/// Live hm0101-asm-heldsub3: a subassembly's part is held at the depth of its own box's centre, not the subassembly's and
+/// not where it was pressed (9.70°; the subassembly's centre would give 68.9°, the pressed point 60.3°).
+#[gpui::test]
+fn a_subassemblys_part_is_held_at_its_own_centres_depth(cx: &mut TestAppContext) {
+    use crate::viewport::ViewportEvent;
+    use gpui_kit::Modifiers;
+    let (window, view) = sub_assembly_with(cx, "sub-held-depth", |_| {});
+    for _ in 0..600 {
+        if cx.update(|cx| view.read(cx).ui.real_result_in) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+        cx.executor().advance_clock(std::time::Duration::from_millis(50));
+        cx.run_until_parked();
+    }
+    draw(cx, window);
+    for part in 0..2 {
+        cx.update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let parts: Vec<_> = v.result.occurrences.iter().filter(|o| o.path.len() == 2).map(|o| (o.path.clone(), o.world_bounds().unwrap())).collect();
+                assert_eq!(parts.len(), 2, "the subassembly's two parts");
+                let (path, (lo, hi)) = parts[part].clone();
+                let centre = (lo + hi) * 0.5;
+                let at = v.viewport.read(cx).project(centre + (hi - lo) * glam::DVec3::new(0.25, 0.0, 0.5)).unwrap();
+                let vp = v.viewport.clone();
+                v.on_viewport_event(&vp, &ViewportEvent::ToolDown { position: at, modifiers: Modifiers::default(), click_count: 1 }, w, cx);
+                let d = v.drag.as_ref().expect("a drag");
+                assert_eq!(d.nested.as_ref(), Some(&path), "the part itself is dragged");
+                let depth = (d.plane_point - centre).dot(d.plane_normal);
+                assert!(depth.abs() < 1e-9, "part {part}: held {depth} m from its centre's depth");
+                v.on_viewport_event(&vp, &ViewportEvent::ToolUp { position: at, modifiers: Modifiers::default() }, w, cx);
+            })
+        })
+        .unwrap();
+        cx.executor().advance_clock(std::time::Duration::from_secs(1));
+        cx.run_until_parked();
+    }
+}
+
 /// Live mate-keys-1118: Q in an edited Revolute turns the free part a quarter turn about the mate's axis, +90° about the
 /// connectors' Z (pin-block: −90° about world Z, the connectors' Z pointing down); its free rotation doesn't absorb it.
 #[gpui::test]

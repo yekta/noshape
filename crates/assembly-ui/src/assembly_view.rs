@@ -4348,11 +4348,9 @@ impl AssemblyView {
                 .unwrap_or(DVec3::ZERO);
                 // Held where the pointer's ray crosses the screen-parallel plane through the part's centre, whatever was
                 // pressed, and brought nearest the pointer on screen (live hinge-drag-anchor-1130: 18 drags on a Revolute
-                // within 1.4°; Cylindrical: hm1226-cylhold, hm1226-drag16-asm-cyl80 within 0.8°; Pin slot: hm1227-asm-limturn).
-                let at_centre = origin + dir * (center - origin).dot(dir);
-                // A flexible subassembly's part: where the pointer meets it.
-                let hit = nested.as_ref().and_then(|k| self.ray_hit(*position, |path| path.starts_with(k), cx));
-                let grab = hit.unwrap_or(at_centre);
+                // within 1.4°; Cylindrical: hm1226-cylhold, hm1226-drag16-asm-cyl80 within 0.8°; Pin slot: hm1227-asm-limturn):
+                // its box's centre, not its mass's (hm1229-asm-held-ell), its own in a subassembly too (hm0101-asm-heldsub3).
+                let grab = origin + dir * (center - origin).dot(dir);
                 let pose = match &nested {
                     Some(k) => self.result.solved.nested_world(k).unwrap_or_default(),
                     None => self.result.solved.placement(top).map(|p| placement_to_frame(&p)).unwrap_or_default(),
