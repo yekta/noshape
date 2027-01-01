@@ -185,7 +185,6 @@ fn the_keys_scroll_the_list_to_the_chosen_tab(cx: &mut TestAppContext) {
     noshape_ui_test_support::run_in_each_theme(module_path!(), "the_keys_scroll_the_list_to_the_chosen_tab", crate::theme::set_dark);
     let (_, tm, [first, .., last], _) = manager(cx, "keys-scroll");
     let window = cx.windows()[0];
-    VisualTestContext::from_window(window, cx).simulate_resize(size(px(400.), px(430.)));
     tm.update(cx, |t, _| t.selected = Some(first));
     let shown = |cx: &mut TestAppContext, id: TabId| {
         let areas = VisualTestContext::from_window(window, cx).named_areas();
@@ -193,7 +192,14 @@ fn the_keys_scroll_the_list_to_the_chosen_tab(cx: &mut TestAppContext) {
         let (list, row) = (at("tm-rows"), at(&format!("tm-row-{id}")));
         row.top() >= list.top() && row.bottom() <= list.bottom()
     };
-    assert!(!shown(cx, last), "the window is too high to tell");
+    // A window too low for the last row, in either look.
+    let mut height = 430.;
+    VisualTestContext::from_window(window, cx).simulate_resize(size(px(400.), px(height)));
+    while shown(cx, last) {
+        height -= 20.;
+        assert!(height > 200., "the last tab shows in every window");
+        VisualTestContext::from_window(window, cx).simulate_resize(size(px(400.), px(height)));
+    }
     let mut steps = 0;
     while tm.read_with(cx, |t, _| t.selected) != Some(last) {
         tm.update(cx, |t, cx| t.step(1, cx));

@@ -314,6 +314,8 @@ fn the_mate_toolbars_buttons_are_never_squeezed(cx: &mut TestAppContext) {
             let (a, b) = (face_connector(v, "Part 1 <1>", true, cx), face_connector(v, "Part 2 <1>", false, cx));
             v.deliver_connector(a, w, cx);
             v.deliver_connector(b, w, cx);
+            // Beside the dialog, which lies over it.
+            v.mate.as_mut().expect("the mate's dialog is open").hud = Some(glam::dvec2(300., 200.));
         });
     })
     .unwrap();
