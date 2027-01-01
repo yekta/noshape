@@ -242,7 +242,7 @@ pub(super) struct SketchUi {
     /// Its text doesn't evaluate to a distance: drawn red (live).
     offset_invalid: bool,
     /// Open pattern glyph menu: pattern id and viewport position.
-    pattern_menu: Option<(u32, f32, f32)>,
+    pub(super) pattern_menu: Option<(u32, f32, f32)>,
     /// Dimension whose tolerance panel is open.
     tol_open: Option<noshape_sketch::ConstraintId>,
     /// Hover reference the Use preview was computed for.
@@ -766,7 +766,7 @@ impl PartStudioView {
         }
     }
 
-    fn ui_mut(&mut self) -> Option<&mut SketchUi> {
+    pub(super) fn ui_mut(&mut self) -> Option<&mut SketchUi> {
         let ed = self.sketch.as_mut()?;
         if !ed.ui.as_ref().is_some_and(|u| u.is::<SketchUi>()) {
             ed.ui = Some(Box::new(SketchUi::default()));
@@ -8939,33 +8939,30 @@ impl PartStudioView {
             out.push(panel);
         }
         if let Some((pid, x, y)) = self.ui_ref().and_then(|u| u.pattern_menu) {
-            out.push(
-                v_flex()
-                    .absolute()
-                    .left(px(x))
-                    .top(px(y))
-                    .occlude()
-                    .w(noshape_ui::text_width(150.))
-                    .p(noshape_ui::room(3.5))
-                    .rounded(noshape_ui::corner(5.25))
-                    .bg(noshape_ui::role::surface_raised())
-                    .border_1()
-                    .border_color(noshape_ui::role::border_control())
-                    .shadow(noshape_ui::large_shadow())
-                    .map(noshape_ui::page_menu)
-                    .child(Button::new("sk-pattern-edit").label("Edit pattern").ghost().xsmall().w_full().justify_start().map(noshape_ui::menu_button).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        if let Some(ui) = this.ui_mut() {
-                            ui.pattern_menu = None;
-                        }
-                        let data = this.sketch_data(cx);
-                        if let (Some(ed), Some(data)) = (&mut this.sketch, data) {
-                            ed.edit_pattern(&data, pid);
-                        }
-                        this.refresh_scene(false, cx);
-                        cx.notify();
-                    })))
-                    .into_any_element(),
-            );
+            let menu = v_flex()
+                .debug_selector(|| "sk-pattern-menu".into())
+                .occlude()
+                .w(noshape_ui::text_width(150.))
+                .p(noshape_ui::room(3.5))
+                .rounded(noshape_ui::corner(5.25))
+                .bg(noshape_ui::role::surface_raised())
+                .border_1()
+                .border_color(noshape_ui::role::border_control())
+                .shadow(noshape_ui::large_shadow())
+                .map(noshape_ui::page_menu)
+                .child(Button::new("sk-pattern-edit").label("Edit pattern").ghost().xsmall().w_full().justify_start().map(noshape_ui::menu_button).on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                    if let Some(ui) = this.ui_mut() {
+                        ui.pattern_menu = None;
+                    }
+                    let data = this.sketch_data(cx);
+                    if let (Some(ed), Some(data)) = (&mut this.sketch, data) {
+                        ed.edit_pattern(&data, pid);
+                    }
+                    this.refresh_scene(false, cx);
+                    cx.notify();
+                })));
+            let menu = anchored().snap_to_window_with_margin(noshape_ui::window_room()).child(menu);
+            out.push(div().absolute().left(px(x)).top(px(y)).child(deferred(menu)).into_any_element());
         }
         if let Some(menu) = self.render_dim_menu(cx) {
             out.push(menu);

@@ -51,3 +51,8 @@ pub fn quick_size(tools: usize, own: (f32, f32)) -> (f32, f32) {
     let edge = 2. * (t().menu.inset - f32::from(apart(0.)));
     (edge + tools.min(PER_ROW) as f32 * place(), edge + tools.div_ceil(PER_ROW) as f32 * place())
 }
+
+/// The toolbar's corner: `at`, or as near to it as the whole toolbar stays inside a view of `view`.
+pub fn quick_place(at: (f32, f32), size: (f32, f32), view: (f32, f32)) -> (f32, f32) {
+    (at.0.min(view.0 - size.0).max(0.), at.1.min(view.1 - size.1).max(0.))
+}
