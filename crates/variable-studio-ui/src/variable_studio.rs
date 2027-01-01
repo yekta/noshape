@@ -538,7 +538,7 @@ impl VariableStudioView {
         let fh = self.cell_focus_handle(&key, cx);
         let selected = self.cell_selected.as_deref() == Some(key.as_str()) && fh.is_focused(window);
         let (k1, k2, k3) = (key.clone(), key.clone(), key);
-        cell_div(col)
+        noshape_ui::answering(cell_div(col), selected)
             .id(id)
             .px(noshape_ui::field_side(7.))
             .track_focus(&fh)
@@ -1391,6 +1391,7 @@ impl VariableStudioView {
                         })
                         // Live2 vs-drag.png: a value that fails sits on live's invalid-field pink, its text unchanged.
                         .when(error.is_some(), |d| d.bg(noshape_ui::role::field_wrong_cell()))
+                        .map(|d| noshape_ui::answering(d, selected))
                         // (Its tooltip centred over the cell, on the column header: live vs-fs-feel-1117 v2-06, qa
                         // VSFEEL; not at the pointer), kept on a click (live vsm-1 v10).
                         .map(|d| crate::ui::with_tip_kept_on_click(d, tip, crate::ui::TipSide::Above))
