@@ -7,6 +7,7 @@ mod dwg;
 mod free_arc;
 mod free_shapes_follow;
 mod fuzz;
+mod led_by_a_line;
 mod live_fuzz;
 mod misc;
 mod offset_chains;
