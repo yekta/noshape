@@ -1587,6 +1587,20 @@ fn create_selection_has_a_switch(cx: &mut TestAppContext) {
     assert!(view.read_with(cx, |v, _| v.ui.create_selection.as_ref().unwrap().patterns));
 }
 
+/// A direction button beside a selection field stands level with its box, not between the name and the box.
+#[gpui::test]
+fn a_direction_button_stands_level_with_its_selection_box(cx: &mut TestAppContext) {
+    if !in_theme("a_direction_button_stands_level_with_its_selection_box") {
+        return;
+    }
+    let (window, view, _, _) = block_part(cx, "new-look-level-flip");
+    cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| v.start_feature("sheetMetalBend", w, cx))).unwrap();
+    draw(cx, window);
+    let mut vcx = VisualTestContext::from_window(window, cx);
+    let [field, flip] = ["q-bendReference", "flip-holdOtherSide"].map(|id| vcx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}")));
+    assert_eq!(flip.center().y, field.center().y);
+}
+
 /// Its list of criteria is a box like the Selection field under it; the help stands under the cross.
 #[gpui::test]
 fn create_selection_has_a_box_for_its_list(cx: &mut TestAppContext) {
