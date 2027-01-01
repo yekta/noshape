@@ -1359,6 +1359,12 @@ fn in_the_new_look_the_reference_managers_documents_stand_clear_of_its_line(cx: 
     let (newer, row, first, last) = (at("rm-newer"), at("rm-row-0"), at("rm-tab-latest"), at("rm-tab-selective"));
     assert!(row.top() - newer.bottom() >= px(8.), "{newer:?} {row:?}");
     assert!((newer.left() - first.left()).abs() <= px(4.) && (newer.right() - last.right()).abs() <= px(4.), "{newer:?} {first:?} {last:?}");
+    if noshape_ui::floating() {
+        let (close, help) = (at("rm-close"), at("help-References"));
+        assert!((close.center().x - help.center().x).abs() <= px(1.), "the ? stands under the ✕: {close:?} {help:?}");
+        let (icon, title) = (at("rm-newer-icon"), at("rm-title"));
+        assert!((icon.left() + px(noshape_ui::t().tool.icon_room) - title.left()).abs() <= px(1.), "the line starts with the title: {icon:?} {title:?}");
+    }
 }
 
 /// The line under Workspace units' title is as wide as the settings under it, and a setting's name starts with the text
