@@ -56,6 +56,7 @@ type CatalogPart = (BodyId, String, Option<(DVec3, DVec3)>, bool);
 type InferCache = ((Vec<InstanceId>, Reference), usize, Vec<InferencePoint>);
 
 /// Resolves parts inserted from other documents (version-pinned snapshots).
+use noshape_ops::assembly::Visibility;
 use noshape_ops::derived::ExternalDocs as AppExternal;
 
 /// A Part Studio or Assembly offered by the Insert panel.
@@ -138,23 +139,29 @@ struct RelationSnap {
     b: Option<MateId>,
     reverse: bool,
     ratio: String,
+    /// What the step from here hid or showed beside the dialog, before and after.
+    shown: Option<(Visibility, Visibility)>,
 }
 
 impl RelationSession {
     fn snap(&self) -> RelationSnap {
-        RelationSnap { kind: self.kind, a: self.a, b: self.b, reverse: self.reverse, ratio: self.ratio_applied.clone() }
+        RelationSnap { kind: self.kind, a: self.a, b: self.b, reverse: self.reverse, ratio: self.ratio_applied.clone(), shown: None }
     }
 
     /// ✓ is on once the dialog was changed, the title still red (live asm-relation-type-switch,
-    /// asm-linear-relation-reverse; a first mate picked: asm43-gear-ratio1 s42).
+    /// asm-linear-relation-reverse; a first mate picked: asm43-gear-ratio1 s42), not by a part hidden beside it
+    /// (hm0101-asm-hidebeside s31).
     fn changed(&self) -> bool {
-        self.a.is_some() || self.b.is_some() || !self.history.0.is_empty() || !self.history.1.is_empty()
+        self.a.is_some() || self.b.is_some() || self.history.0.iter().chain(&self.history.1).any(|s| s.shown.is_none())
     }
 
     /// Before a change: remember the state for Undo.
     fn note(&mut self) {
-        let snap = self.snap();
-        self.history.0.push(snap);
+        self.note_step(self.snap());
+    }
+
+    fn note_step(&mut self, step: RelationSnap) {
+        self.history.0.push(step);
         self.history.1.clear();
     }
 
@@ -2368,26 +2375,63 @@ impl AssemblyView {
         })
     }
 
-    /// [`Self::edit`] of what is hidden. Beside an open mate dialog it is a step of the dialog, stored only with its ✓
-    /// (live hm0101-asm-hideothers).
+    /// [`Self::edit`] of what is hidden. Beside an open mate, relation or Group dialog it is a step of the dialog, stored
+    /// only with its ✓ (live hm0101-asm-hideothers, -hidebeside); beside Insert it belongs to that session's step.
     pub(super) fn change_visibility(&mut self, desc: &str, step: bool, cx: &mut Context<Self>, f: impl FnOnce(&mut Assembly)) {
-        let Some(dialog) = self.mate.as_ref().map(|m| m.dialog.clone()).filter(|_| !self.doc.read(cx).session.read_only()) else {
+        if self.doc.read(cx).session.read_only() {
             self.edit_as(desc, step, cx, f);
             return;
-        };
+        }
+        if self.mate.is_none() && self.ui.group.is_none() && self.relation.is_none() {
+            if self.insert_open && self.ui.std.editing.is_none() {
+                self.edit_insert(desc, cx, f);
+                self.ui.hid_beside_insert = true;
+            } else {
+                self.edit_as(desc, step, cx, f);
+            }
+            return;
+        }
         let tab = self.tab;
         let change = self.doc.update(cx, |doc, cx| {
             let change = doc.session.draft_assembly_visibility(tab, f)?;
             cx.emit(DocEvent::TabChanged(tab));
             Some(change)
         });
-        if let Some((before, after)) = change {
+        let Some((before, after)) = change else { return };
+        if let Some(dialog) = self.mate.as_ref().map(|m| m.dialog.clone()) {
             dialog.update(cx, |d, cx| {
                 d.note_visibility(before, after);
                 cx.notify();
             });
-            cx.notify();
+        } else if self.ui.group.is_some() {
+            self.note_group_visibility(before, after);
+        } else if let Some(r) = &mut self.relation {
+            let step = RelationSnap { shown: Some((before, after)), ..r.snap() };
+            r.note_step(step);
         }
+        cx.notify();
+    }
+
+    /// Undo or Redo of a dialog's step that hid or showed something.
+    pub(super) fn put_visibility(&mut self, v: &Visibility, cx: &mut Context<Self>) {
+        self.doc.update(cx, |doc, cx| {
+            doc.session.put_drafted_assembly_visibility(self.tab, v);
+            cx.emit(DocEvent::TabChanged(self.tab));
+        });
+    }
+
+    /// ✓: what was hidden beside the dialog is stored with its edit.
+    fn keep_visibility(&mut self, cx: &mut Context<Self>) {
+        self.doc.update(cx, |doc, _| doc.session.keep_drafted_visibility(self.tab));
+    }
+
+    /// ✗: it is as before the dialog.
+    pub(super) fn drop_visibility(&mut self, cx: &mut Context<Self>) {
+        self.doc.update(cx, |doc, cx| {
+            if doc.session.drop_drafted_visibility(self.tab) {
+                cx.emit(DocEvent::TabChanged(self.tab));
+            }
+        });
     }
 
     /// [`Self::edit`] for an Insert session (and a paste): its instances and
@@ -2395,6 +2439,7 @@ impl AssemblyView {
     /// at once), committed by [`Self::end_insert_step`] or the next edit.
     pub(super) fn edit_insert<R>(&mut self, desc: &str, cx: &mut Context<Self>, f: impl FnOnce(&mut Assembly) -> R) -> Option<R> {
         self.ui.insert_dropped = None;
+        self.ui.hid_beside_insert &= self.doc.read(cx).has_pending();
         let result = &self.result;
         let tab = self.tab;
         self.doc.update(cx, |doc, cx| {
@@ -2917,6 +2962,7 @@ impl AssemblyView {
             return;
         }
         self.ui.group_patterns.clear();
+        self.keep_visibility(cx);
         self.edit(noshape_ops::assembly::group_description(editing.is_some()), cx, |a| noshape_ops::assembly::commit_group(a, editing, ids, patterns));
         // ✓ clears the selection (live2 asm-dialogs-1119 gok).
         self.clear_selection();
@@ -3096,12 +3142,17 @@ impl AssemblyView {
     fn relation_undo(&mut self, redo: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(r) = &mut self.relation else { return false };
         let now = r.snap();
+        let mut shown = None;
         let (from, to) = if redo { (&mut r.history.1, &mut r.history.0) } else { (&mut r.history.0, &mut r.history.1) };
         if let Some(s) = from.pop() {
-            to.push(now);
+            to.push(RelationSnap { shown: s.shown.clone(), ..now });
+            shown = s.shown.map(|(before, after)| if redo { after } else { before });
             (r.kind, r.a, r.b, r.reverse) = (s.kind, s.a, s.b, s.reverse);
             r.ratio_applied = s.ratio.clone();
             r.ratio.update(cx, |st, cx| st.set_value(s.ratio, window, cx));
+        }
+        if let Some(v) = shown {
+            self.put_visibility(&v, cx);
         }
         cx.notify();
         true
@@ -3164,10 +3215,7 @@ impl AssemblyView {
         let before = d.read(cx).slots();
         let stand: HashMap<InstanceId, Placement> = self.result.solved.placements.iter().cloned().collect();
         if let Some(v) = d.read(cx).visibility_step(redo) {
-            self.doc.update(cx, |doc, cx| {
-                doc.session.put_drafted_assembly_visibility(self.tab, &v);
-                cx.emit(DocEvent::TabChanged(self.tab));
-            });
+            self.put_visibility(&v, cx);
         }
         let back = d.update(cx, |d, cx| {
             let back = d.swap_drag(redo, stand);
@@ -3228,7 +3276,10 @@ impl AssemblyView {
             // Nor Animate mate, until it is closed (live asm433-rev-animate-play s13-s25, -slider-animate-limits).
             None if self.anim.is_some() => (false, false),
             // The Insert dialog opens with Undo off, on again from its first pick (live asm26-flow-insert-parts s12).
-            None if self.insert_open && self.inserted_count(cx) == 0 && self.placing.as_ref().is_none_or(|p| p.is_empty()) => (false, self.doc.read(cx).can_redo()),
+            None if self.insert_open && self.inserted_count(cx) == 0 && self.placing.as_ref().is_none_or(|p| p.is_empty()) => {
+                let d = self.doc.read(cx);
+                (d.has_pending() && self.ui.hid_beside_insert, d.can_redo())
+            }
             // Nor a dragged step's dialog until a value is committed in it (live ex135-negative s11-s18: "Explode step").
             None if self.step_edit.as_ref().is_some_and(|s| s.created && !s.named) => (false, self.doc.read(cx).can_redo()),
             // Undo and Redo grey out while an instance is dragged, by itself or by the triad, until the release (live
@@ -3284,7 +3335,7 @@ impl AssemblyView {
             let solved = self.result.prepared.solve(&opts);
             self.apply_solved(solved, cx);
         }
-        self.doc.update(cx, |doc, _| doc.session.keep_drafted_visibility(self.tab));
+        self.keep_visibility(cx);
         // Solved placements of the preview (which includes this mate) are folded in.
         self.edit(&desc, cx, |a| {
             // (Its own row may have been hidden or shown meanwhile.)
@@ -3317,11 +3368,7 @@ impl AssemblyView {
             self.anim = None;
         }
         if self.mate.take().is_some() {
-            self.doc.update(cx, |doc, cx| {
-                if doc.session.drop_drafted_visibility(self.tab) {
-                    cx.emit(DocEvent::TabChanged(self.tab));
-                }
-            });
+            self.drop_visibility(cx);
             self.ui.checkbox_focus = None;
             window.focus(&self.focus, cx);
             self.infer = None;
@@ -3414,6 +3461,7 @@ impl AssemblyView {
         let (kind, reverse, editing) = (r.kind, r.reverse, r.editing);
         // The coupling is measured from the mates' current values.
         let base = self.assembly(cx).and_then(|asm| self.result.relation_base(asm, kind, mates));
+        self.keep_visibility(cx);
         self.edit(&noshape_ops::assembly::relation_description(kind), cx, |asm| {
             noshape_ops::assembly::commit_relation(asm, editing, kind, mates, ratio, reverse, base);
         });
@@ -7620,6 +7668,7 @@ impl AssemblyView {
                             .child(crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)).into_any_element(), || "button:cancel".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                                 this.relation = None;
+                                this.drop_visibility(cx);
                                 this.ui.checkbox_focus = None;
                                 this.ui.number_focus = None;
                                 cx.notify();
@@ -8705,11 +8754,7 @@ impl AssemblyView {
             self.selected_mate = None;
             cx.notify();
         } else if self.ui.group.is_some() {
-            self.ui.group = None;
-            self.ui.group_patterns.clear();
-            self.ui.eval_requested = true;
-            self.update_capture(cx);
-            cx.notify();
+            self.close_group(cx);
         } else if self.ui.np_driver.is_some() {
             self.close_np_driver(cx);
         } else if self.ui.ps_in_context.is_some() || self.ui.ref_manager.is_some() {
@@ -8752,6 +8797,7 @@ impl AssemblyView {
             // Esc keeps the selection (live 312; Space clears it).
             self.insert_open = false;
             self.relation = None;
+            self.drop_visibility(cx);
             self.ui.checkbox_focus = None;
             self.ui.number_focus = None;
             self.refresh_scene(false, cx);

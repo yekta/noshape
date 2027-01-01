@@ -5396,6 +5396,82 @@ fn what_is_hidden_beside_a_mate_dialog_belongs_to_it(cx: &mut TestAppContext) {
     assert_eq!((now(cx).0, now(cx).1), (part, steps + 1), "no dialog: a step of the document");
 }
 
+/// Beside Insert, a gear relation and a Group as beside a mate: what is hidden is undone in the dialog, and its ✗ shows it
+/// again and leaves no step; the relation's ✓ stays off. ✓ stores it in the dialog's one step (live
+/// hm0101-asm-hidebeside t1).
+#[gpui::test]
+fn what_is_hidden_beside_insert_a_relation_or_a_group_belongs_to_it(cx: &mut TestAppContext) {
+    use noshape_model::assembly::RelationType;
+    type Act = fn(&mut AssemblyView, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>);
+    let (window, view) = pattern_assembly(cx, "hidden-beside-others");
+    let on = |cx: &mut TestAppContext, f: &mut dyn FnMut(&mut AssemblyView, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>)| {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| f(v, w, cx))).unwrap();
+        cx.run_until_parked();
+    };
+    let now = |cx: &mut TestAppContext| {
+        cx.update(|cx| {
+            let v = view.read(cx);
+            let a = v.assembly(cx).unwrap();
+            let hidden = a.instances.iter().find(|i| i.name == "Part 2 <1>").unwrap().hidden;
+            (hidden, a.instances.len(), v.doc.read(cx).session.undo_len())
+        })
+    };
+    let hide = |cx: &mut TestAppContext| {
+        on(cx, &mut |v, _, cx| {
+            let id = instance(v, "Part 2 <1>", cx);
+            v.change_visibility("Hide", false, cx, |a| noshape_ops::assembly::set_hidden(a, &[id], true));
+        })
+    };
+    let history = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).history_state(cx));
+    let (_, parts, steps) = now(cx);
+
+    let dialogs: [(&str, Act, Act, Act); 3] = [
+        ("Insert", |v, w, cx| v.toggle_insert(w, cx), |v, w, cx| v.cancel_insert(w, cx), |v, _, cx| v.doc.clone().update(cx, |d, cx| d.undo(cx))),
+        ("Gear", |v, w, cx| v.open_relation(RelationType::Gear, None, w, cx), |v, w, cx| v.on_cancel(&crate::actions::Cancel, w, cx), |v, w, cx| {
+            assert!(v.relation_undo(false, w, cx))
+        }),
+        ("Group", |v, _, cx| v.open_group(None, vec![], vec![], cx), |v, _, cx| v.close_group(cx), |v, _, cx| assert!(v.group_undo(false, cx))),
+    ];
+    for (name, open, cancel, undo) in dialogs {
+        on(cx, &mut |v, w, cx| open(v, w, cx));
+        assert_eq!(history(cx), (false, false), "{name} opened");
+        hide(cx);
+        assert_eq!((now(cx).0, now(cx).2, history(cx)), (true, steps, (true, false)), "{name}: a step of the dialog");
+        assert!(cx.update(|cx| view.read(cx).relation.as_ref().is_none_or(|r| !r.changed())), "{name}: ✓ stays off");
+        on(cx, &mut |v, w, cx| cancel(v, w, cx));
+        assert_eq!(now(cx), (false, parts, steps), "{name}: ✗ shows it again");
+        assert!(!history(cx).1, "{name}: no Redo");
+
+        on(cx, &mut |v, w, cx| open(v, w, cx));
+        hide(cx);
+        on(cx, &mut |v, w, cx| undo(v, w, cx));
+        assert_eq!((now(cx).0, history(cx)), (false, (false, true)), "{name}: undone in the dialog");
+        on(cx, &mut |v, w, cx| cancel(v, w, cx));
+        assert_eq!(now(cx), (false, parts, steps), "{name}: closed after it");
+    }
+
+    on(cx, &mut |v, w, cx| {
+        v.toggle_insert(w, cx);
+        let studio = v.doc.read(cx).session.doc.tabs.iter().find(|t| t.name == "Part Studio 1").unwrap().id;
+        v.insert_part(studio, None, cx).unwrap();
+    });
+    hide(cx);
+    assert!(now(cx).0 && now(cx).1 > parts, "inserted, and one hidden");
+    on(cx, &mut |v, w, cx| v.cancel_insert(w, cx));
+    assert_eq!(now(cx), (false, parts, steps), "✗ takes back both");
+
+    on(cx, &mut |v, _, cx| {
+        let ids = vec![instance(v, "Part 1 <1>", cx), instance(v, "Part 2 <1>", cx)];
+        v.open_group(None, ids, vec![], cx);
+    });
+    hide(cx);
+    on(cx, &mut |v, _, cx| v.accept_group(cx));
+    assert_eq!(now(cx), (true, parts, steps + 1), "✓: one step");
+    cx.update(|cx| view.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx)));
+    cx.run_until_parked();
+    assert!(!now(cx).0 && cx.update(|cx| view.read(cx).assembly(cx).unwrap().groups.is_empty()), "one Undo takes both back");
+}
+
 /// Live asm-group-hide-instances s14: an instance held only by a Group offers Show mates and Hide mates, as one held
 /// by a mate does.
 #[gpui::test]

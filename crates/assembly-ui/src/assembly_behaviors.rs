@@ -517,6 +517,8 @@ pub struct AsmUi {
     /// The Redo the Insert dialog's Esc left (its dropped instance's step): closing the dialog drops it (live
     /// asm-insert-esc-pending).
     pub insert_redo: Option<noshape_store::MicroversionId>,
+    /// The Insert session's pending step also hides or shows something.
+    pub hid_beside_insert: bool,
     /// What the Insert dialog's Esc took back while other inserted parts stayed: Redo's in that dialog (live
     /// hm1228-asm-insert-redo).
     pub insert_dropped: Option<Box<DroppedInsert>>,
@@ -3752,6 +3754,10 @@ impl AssemblyView {
         let inserted = self.placing.take().is_some_and(|ids| !ids.is_empty()) || self.inserted_count(cx) > 0;
         self.placing_point = None;
         self.message = None;
+        if !inserted && self.ui.hid_beside_insert {
+            // What was hidden beside the dialog shows again (live hm0101-asm-hidebeside s14).
+            self.doc.update(cx, |d, cx| d.discard_pending(cx));
+        }
         if inserted && self.doc.read(cx).has_pending() {
             let before = self.assembly(cx).cloned();
             self.doc.update(cx, |d, cx| d.discard_pending(cx));
@@ -3799,7 +3805,7 @@ impl AssemblyView {
         self.selected.retain(|s| !on_pointer.contains(s));
         self.ui.insert_inserted.retain(|i| !ids.contains(i));
         self.ui.insert_picked.clear();
-        if self.inserted_count(cx) == 0 && self.doc.read(cx).has_pending() {
+        if self.inserted_count(cx) == 0 && self.doc.read(cx).has_pending() && !self.ui.hid_beside_insert {
             // Nothing else in the session: the pending step goes whole (no empty step left behind).
             self.doc.update(cx, |d, cx| d.undo(cx));
             self.ui.insert_redo = self.doc.read(cx).session.undo_tops().1;
@@ -3856,6 +3862,7 @@ impl AssemblyView {
         }
         self.insert_open = false;
         self.ui.insert_dropped = None;
+        self.ui.hid_beside_insert = false;
         self.end_insert_step(cx);
         if let Some(step) = self.ui.insert_redo.take() {
             self.doc.update(cx, |d, cx| d.forget_redo_of(step, cx));
@@ -4801,8 +4808,13 @@ impl AssemblyView {
 
 // ---------------------------------------------------------------- Group dialog
 
-/// The Group dialog's members and patterns at one point of its pick history.
-pub type GroupPicks = (Vec<InstanceId>, Vec<MateId>);
+/// The Group dialog's members and patterns at one point of its pick history, and what the step from there hid or showed
+/// (before, after).
+pub struct GroupPicks {
+    members: Vec<InstanceId>,
+    patterns: Vec<MateId>,
+    shown: Option<(Visibility, Visibility)>,
+}
 
 impl AssemblyView {
     pub(super) fn open_group(&mut self, editing: Option<MateId>, ids: Vec<InstanceId>, patterns: Vec<MateId>, cx: &mut Context<Self>) {
@@ -4839,17 +4851,38 @@ impl AssemblyView {
 
     fn note_group_pick(&mut self) {
         if let Some((_, ids)) = &self.ui.group {
-            self.ui.group_picks.0.push((ids.clone(), self.ui.group_patterns.clone()));
+            self.ui.group_picks.0.push(GroupPicks { members: ids.clone(), patterns: self.ui.group_patterns.clone(), shown: None });
             self.ui.group_picks.1.clear();
         }
+    }
+
+    pub(super) fn note_group_visibility(&mut self, before: Visibility, after: Visibility) {
+        self.note_group_pick();
+        if let Some(step) = self.ui.group_picks.0.last_mut() {
+            step.shown = Some((before, after));
+        }
+    }
+
+    /// ✗ or Esc in the Group dialog.
+    pub(super) fn close_group(&mut self, cx: &mut Context<Self>) {
+        self.ui.group = None;
+        self.ui.group_patterns.clear();
+        self.drop_visibility(cx);
+        self.ui.eval_requested = true;
+        self.update_capture(cx);
+        cx.notify();
     }
 
     /// Undo / redo in an open Group dialog: its picks. False when it isn't open (the document's undo then).
     pub(super) fn group_undo(&mut self, redo: bool, cx: &mut Context<Self>) -> bool {
         let Some((_, ids)) = &mut self.ui.group else { return false };
         let (from, to) = if redo { (&mut self.ui.group_picks.1, &mut self.ui.group_picks.0) } else { (&mut self.ui.group_picks.0, &mut self.ui.group_picks.1) };
-        if let Some((members, patterns)) = from.pop() {
-            to.push((std::mem::replace(ids, members), std::mem::replace(&mut self.ui.group_patterns, patterns)));
+        if let Some(GroupPicks { members, patterns, shown }) = from.pop() {
+            let (members, patterns) = (std::mem::replace(ids, members), std::mem::replace(&mut self.ui.group_patterns, patterns));
+            to.push(GroupPicks { members, patterns, shown: shown.clone() });
+            if let Some((before, after)) = shown {
+                self.put_visibility(if redo { &after } else { &before }, cx);
+            }
         }
         self.refresh_scene(false, cx);
         self.ui.eval_requested = true;
@@ -4958,11 +4991,7 @@ impl AssemblyView {
                             .cursor_pointer()
                             .child(crate::ui_script::wrap(noshape_ui::cancel_sign(crate::assets::icon("dialog-cancel", 24., cx)).into_any_element(), || "button:cancel".into()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
-                                this.ui.group = None;
-                                this.ui.group_patterns.clear();
-                                this.ui.eval_requested = true;
-                                this.update_capture(cx);
-                                cx.notify();
+                                this.close_group(cx);
                             })),
                     ),
             )
