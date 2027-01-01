@@ -165,6 +165,24 @@ impl Overlay {
 mod vivid_tests {
     use super::*;
 
+    /// The point tools' vertex is a disc in a wider rim; other tools' is a plain disc, and a picked one has a colour of its own.
+    #[test]
+    fn only_a_vivid_disc_has_a_rim_in_both_looks() {
+        if !crate::in_classic::in_both_looks(module_path!(), "only_a_vivid_disc_has_a_rim_in_both_looks") {
+            return;
+        }
+        let sheet = &crate::palette::view().sheet;
+        let discs = |mark| {
+            let o = Overlay { marks: vec![([1.0, 2.0], mark, 0.0)], ..Default::default() };
+            o.to_render([0, 0, 0, 255]).1.points.iter().map(|q| (q.color, q.size)).collect::<Vec<_>>()
+        };
+        let (vivid, plain, picked) = (discs(SnapMark::VividDisc), discs(SnapMark::Disc), discs(SnapMark::PickedDisc));
+        assert_eq!(vivid.iter().map(|d| d.0).collect::<Vec<_>>(), [sheet.point_rim.rgb8(), sheet.point.rgb8()], "the rim under the disc");
+        assert!(vivid[0].1 > vivid[1].1, "the rim shows round the disc: {vivid:?}");
+        assert_eq!((&plain[..], &picked[..]), (&[(sheet.snap.rgb8(), SNAP_DISC_PX)][..], &[(sheet.selected.rgb8(), SNAP_DISC_PX)][..]));
+        assert_ne!(sheet.snap.rgb8(), sheet.selected.rgb8(), "a picked disc beside a plain one");
+    }
+
     /// Live drw-dims-1123 INDEX: the point tools' vertex is a saturated disc in a light rim, other tools' the D21 disc.
     #[test]
     fn a_vivid_disc_is_saturated_in_a_light_rim() {

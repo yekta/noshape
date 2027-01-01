@@ -3214,6 +3214,31 @@ mod sketch_look_tests {
     use crate::graphics_prefs::GraphicsPrefs;
     use noshape_model::display::SketchCurveDisplay;
 
+    /// A line's colour says its state, construction only changes its dashes, and a line that isn't edited has one of its own.
+    #[test]
+    fn a_sketch_line_says_its_state_in_both_looks() {
+        if !crate::in_classic::in_both_looks(module_path!(), "a_sketch_line_says_its_state_in_both_looks") {
+            return;
+        }
+        let g = GraphicsPrefs::default();
+        let sketch = &crate::palette::view().sketch;
+        let rgb = |st, construction, editing, external| {
+            let [r, g, b, _] = sketch_color(&g, st, construction, editing, external);
+            u32::from(r) << 16 | u32::from(g) << 8 | u32::from(b)
+        };
+        let (under, full, over, inactive) = (sketch.under_defined.hex(), sketch.defined.hex(), sketch.conflict.hex(), sketch.inactive.hex());
+        use SketchEntityState::{Full, Over, Under};
+        assert_eq!([Under, Full, Over].map(|st| rgb(st, false, true, false)), [under, full, over], "(under, full, over) while edited");
+        assert_eq!([Under, Full, Over].map(|st| rgb(st, false, false, false)), [inactive; 3], "not edited");
+        assert_eq!([Under, Full, Over].map(|st| rgb(st, false, true, true)), [full; 3], "used geometry");
+        assert_eq!([Under, Full, Over].map(|st| rgb(st, true, true, false)), [under, full, full], "construction");
+        let different: std::collections::HashSet<u32> = [under, full, over, inactive].into();
+        assert_eq!(different.len(), 4, "{different:06x?}");
+        let style = |construction| sketch_curve_style(&SketchCurveDisplay { entity: 1, points: vec![], construction, external: false, state: Under, handle: false, curve: None }, true);
+        assert_ne!(style(true) & LineSegment::CONSTRUCTION, 0, "construction dash-dot");
+        assert_eq!(style(false) & LineSegment::CONSTRUCTION, 0, "a plain line solid");
+    }
+
     /// Live (interaction-feel "sketch look"): an edited sketch's lines under-defined #0000d0, fully defined #000,
     /// over-defined #cd0000, 2 px; an inactive sketch's #999, 1 px; construction the entity's colour, dash-dot.
     #[test]

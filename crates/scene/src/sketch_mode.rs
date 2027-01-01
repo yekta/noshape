@@ -27823,6 +27823,23 @@ mod tests {
         }
     }
 
+    /// What is being drawn follows the pointer in the theme's preview colour, which nothing has before the first click.
+    #[test]
+    fn geometry_being_drawn_has_the_preview_colour_in_both_looks() {
+        if !crate::in_classic::in_both_looks(module_path!(), "geometry_being_drawn_has_the_preview_colour_in_both_looks") {
+            return;
+        }
+        let preview = crate::palette::view().sketch_tool.preview.rgb8();
+        for tool in [Tool::Line, Tool::Circle, Tool::CornerRect] {
+            let (mut ed, mut d) = editor(tool);
+            let drawn = |ed: &SketchEditor, d: &SketchData| ed.overlay(d, &UnitPrefs::default()).0.segments.iter().filter(|s| s.color == preview).count();
+            assert_eq!(drawn(&ed, &d), 0, "{tool:?}: before the first click");
+            click(&mut ed, &mut d, v(0.0, 0.0));
+            let _ = ed.pointer_move(&mut d, v(0.03, 0.017), true, false);
+            assert!(drawn(&ed, &d) > 0, "{tool:?}: nothing in the preview's colour");
+        }
+    }
+
     /// Feel row "Drawing preview": the geometry being drawn is rgb(68,156,205), 2 px (live SKETCH_PREVIEW_COLOR).
     #[test]
     fn geometry_being_drawn_is_lives_preview_blue() {
