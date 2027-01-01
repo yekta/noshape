@@ -1120,9 +1120,13 @@ fn hiding_in_an_open_sketch_is_a_step_of_it(cx: &mut TestAppContext) {
     let can = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).draft_history_state());
 
     type Press<'a> = &'a dyn Fn(&mut TestAppContext);
-    let ways: [(&str, Press, (bool, usize)); 2] = [("Y", &y, (true, 0)), ("Hide all planes", &planes, (false, 3))];
+    let ways: [(&str, Press, (bool, usize)); 2] = [("Hide all planes", &planes, (false, 3)), ("Y", &y, (true, 0))];
+    let document = |cx: &mut TestAppContext| cx.update(|cx| { let d = view.read(cx).doc.read(cx); (d.can_undo(), d.can_redo()) });
     for (name, press, after) in ways {
         let before = steps(cx);
+        // The first way's Undo leaves a Redo waiting for the second.
+        let waiting = document(cx);
+        assert_eq!(waiting.1, name == "Y", "{name}: a Redo waiting");
         edit(cx, window, &view, "Sketch 2");
         assert_eq!((hidden(cx), can(cx)), ((false, 0), (false, false)), "{name}: as opened");
         press(cx);
@@ -1133,6 +1137,7 @@ fn hiding_in_an_open_sketch_is_a_step_of_it(cx: &mut TestAppContext) {
         assert_eq!(hidden(cx), after, "{name}: Redo");
         cancel(cx, window, &view);
         assert_eq!((hidden(cx), steps(cx)), ((false, 0), before), "{name}: the sketch cancelled");
+        assert_eq!(document(cx), waiting, "{name}: Undo and Redo as before the sketch");
 
         edit(cx, window, &view, "Sketch 2");
         press(cx);
