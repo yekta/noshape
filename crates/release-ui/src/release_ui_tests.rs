@@ -759,3 +759,44 @@ fn a_custom_propertys_targets_take_the_click_over_their_rows(cx: &mut TestAppCon
         }
     }
 }
+
+/// Approvers' and Observers' people: the list keeps the pointer from the fields under it, and its row's click adds the
+/// person and closes it.
+#[gpui::test]
+fn a_list_of_people_keeps_the_pointer_and_closes_with_a_pick(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "a_list_of_people_keeps_the_pointer_and_closes_with_a_pick", crate::theme::set_dark) {
+        return;
+    }
+    let (window, view, _) = dialog(cx, "people-list", Mode::Release, "R1");
+    for (approvers, list) in [(true, "rel-people-list-Approvers"), (false, "rel-people-list-Observers")] {
+        cx.update(|cx| view.update(cx, |v, cx| (v.people_menu = Some(approvers), cx.notify())));
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        noshape_ui_test_support::assert_keeps_the_pointer(&mut vcx, list);
+        let at = vcx.debug_bounds(list).expect("the list").center();
+        vcx.simulate_click(at, gpui_kit::Modifiers::default());
+        draw(cx, window);
+        let (open, people) = cx.update(|cx| view.read_with(cx, |v, _| (v.people_menu, if approvers { v.approvers.len() } else { v.observers.len() })));
+        assert_eq!((open, people), (None, 1), "{list} after a click on its person");
+    }
+}
+
+/// The saved draft's menu and a pending candidate's Reject menu, in the dialogs' lower bar.
+#[gpui::test]
+fn the_menus_of_the_lower_bar_keep_the_pointer(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_menus_of_the_lower_bar_keep_the_pointer", crate::theme::set_dark) {
+        return;
+    }
+    for (name, mode, list) in [("draft-menu", Mode::Release, "rel-draft-list"), ("reject-menu", Mode::Review, "rel-reject-list")] {
+        let (window, view, _) = dialog(cx, name, mode, "R1");
+        cx.update(|cx| {
+            view.update(cx, |v, cx| {
+                (v.draft, v.draft_menu) = ((mode == Mode::Release).then(|| "R1".to_string()), true);
+                v.candidate = (mode == Mode::Review).then_some(noshape_model::release::CandidateState::Pending);
+                cx.notify();
+            })
+        });
+        draw(cx, window);
+        noshape_ui_test_support::assert_keeps_the_pointer(&mut gpui_kit::VisualTestContext::from_window(window, cx), list);
+    }
+}

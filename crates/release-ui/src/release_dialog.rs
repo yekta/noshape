@@ -1774,7 +1774,7 @@ impl ReleaseDialog {
                         cx.notify();
                     }))
                 });
-            let menu = v_flex().when(!noshape_ui::floating(), |d| d.mt(noshape_ui::spaced(32.))).w(noshape_ui::length::form()).bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(3.)).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu).child(row);
+            let menu = v_flex().occlude().debug_selector(move || format!("rel-people-list-{label}")).when(!noshape_ui::floating(), |d| d.mt(noshape_ui::spaced(32.))).w(noshape_ui::length::form()).bg(noshape_ui::role::surface_panel()).border_1().border_color(noshape_ui::role::border_field()).rounded(noshape_ui::corner(3.)).shadow(noshape_ui::menu_shadow()).map(noshape_ui::page_menu).child(row);
             let menu = deferred(anchored().child(menu)).with_priority(2);
             if noshape_ui::floating() { crate::ui::popup_anchor().child(menu).into_any_element() } else { menu.into_any_element() }
         });
@@ -2716,6 +2716,8 @@ impl Render for ReleaseDialog {
                             d.child(
                                 v_flex()
                                     .absolute()
+                                    .occlude()
+                                    .debug_selector(|| "rel-draft-list".into())
                                     .map(|d| noshape_ui::over(d, 34.))
                                     .left_0()
                                     .w(noshape_ui::length::setting())
@@ -2802,6 +2804,8 @@ impl Render for ReleaseDialog {
                                 d.child(
                                     v_flex()
                                         .absolute()
+                                        .occlude()
+                                        .debug_selector(|| "rel-reject-list".into())
                                         .map(|d| noshape_ui::over(d, 34.))
                                         .right_0()
                                         .w(px(noshape_ui::t().release.reject_menu))

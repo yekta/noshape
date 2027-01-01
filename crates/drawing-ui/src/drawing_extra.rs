@@ -2312,6 +2312,8 @@ impl DrawingEditor {
         let Some((_, st)) = &self.row_rename else { return div().into_any_element() };
         let body = gpui_kit::component::v_flex()
             .id("dr-row-rename")
+            .occlude()
+            .debug_selector(|| "dr-row-rename".into())
             .w(noshape_ui::text_width(205.))
             .bg(noshape_ui::role::form_fill())
             .map(noshape_ui::drawing_card)
