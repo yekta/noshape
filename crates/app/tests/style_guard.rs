@@ -355,6 +355,29 @@ fn today() -> BTreeMap<String, Counts> {
     all
 }
 
+/// The lines that grey a button out while it is switched on: `pane_push`'s second argument is whether it can be used.
+fn switched_by_greying(source: &str) -> Vec<&str> {
+    source.lines().filter(|line| line.split("pane_push(").skip(1).any(|call| call.split(')').next().is_some_and(|args| args.contains(", !")))).collect()
+}
+
+#[test]
+fn a_switched_on_button_is_lit_and_not_greyed() {
+    let crates = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+    let mut wrong = Vec::new();
+    for entry in std::fs::read_dir(crates).unwrap().flatten() {
+        let mut files = Vec::new();
+        if entry.file_name().to_string_lossy().ends_with("-ui") {
+            sources(&entry.path().join("src"), &mut files);
+        }
+        for file in files {
+            let source = std::fs::read_to_string(&file).unwrap();
+            wrong.extend(switched_by_greying(&source).into_iter().map(|line| format!("{}: {}", file.display(), line.trim())));
+        }
+    }
+    assert!(wrong.is_empty(), "a button that is on or off is `pane_toggle(button, on)`; `pane_push` takes whether it can be used:\n{}", wrong.join("\n"));
+    assert_eq!(switched_by_greying("a(pane_push(d, !on));\nb(pane_push(d, usable));").len(), 1);
+}
+
 #[test]
 fn typed_in_looks_only_become_fewer() {
     let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/style_guard.txt");
