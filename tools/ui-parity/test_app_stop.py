@@ -78,3 +78,13 @@ with tempfile.TemporaryDirectory() as d:
     Path(d, "take.json").write_text('{"name": "take", "start": "no-such-start", "steps": []}')
     ran = subprocess.run([sys.executable, str(RUN), "--app", "/bin/true", "--scenarios", d, "--out", str(Path(d, "out")), "--all", "take"], capture_output=True, text=True)
     assert "take: its start document `no-such-start` isn't in" in ran.stdout, ran.stdout + ran.stderr
+
+# A take with a step that can't be played ends as not played (exit 3), and its old recording is gone.
+with tempfile.TemporaryDirectory() as d:
+    Path(d, "starts.json").write_text('{"empty": {}}')
+    Path(d, "take.json").write_text('{"name": "take", "start": "empty", "steps": [{"do": "js", "file": "/x/new-script.js"}]}')
+    old = Path(d, "out", "take.json")
+    old.parent.mkdir()
+    old.write_text('{"steps": []}')
+    ran = subprocess.run([sys.executable, str(RUN), "--app", "/bin/true", "--scenarios", d, "--out", str(old.parent), "--all", "take"], capture_output=True, text=True)
+    assert "NOT PLAYED, step 1 of 1" in ran.stdout and ran.returncode == 3 and not old.exists(), (ran.returncode, ran.stdout + ran.stderr)

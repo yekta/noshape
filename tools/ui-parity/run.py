@@ -427,6 +427,76 @@ def opened_values_as_live(steps, live):
     return out if out != steps else None
 
 
+def script_steps(steps, live):
+    """The `js` steps without an `ours`: (number, step, its step in the take)."""
+    try:
+        taken = {s.get("step"): s for s in json.loads(Path(live).read_text()).get("steps") or []} if live else {}
+    except (OSError, ValueError):
+        taken = {}
+    return [(i, s, taken.get(i) or {}) for i, s in enumerate(steps, 1) if isinstance(s, dict) and s.get("do") == "js" and not isinstance(s.get("ours"), dict)]
+
+
+def small_scripts_as_live(steps, live):
+    """What four more scripts of live's did, as ours: a double-click or click on a value where it stood (`dimopen.js`),
+    Escape on a menu still open (`hidmenu.js`), one Undo (`undoif.js`, `slotundo.js`). None when none of them acted."""
+    out = list(steps)
+    for i, step, take in script_steps(steps, live):
+        js = take["js"] if isinstance(take.get("js"), dict) else {}
+        name, ours = Path(step.get("file") or "").name, None
+        if name == "dimopen.js" and js.get("px"):
+            ours = {"do": "click" if step.get("act") == "click" else "dblclick", "on": {"px": js["px"][:2]}}
+        elif name == "hidmenu.js" and js.get("wasOpen"):
+            ours = {"do": "key", "key": "Escape"}
+        elif name == "undoif.js" and js.get("moved") or name == "slotundo.js" and js.get("undos") == 1:
+            ours = {"do": "key", "key": "mod+z"}
+        if ours:
+            out[i - 1] = dict(step, ours=ours)
+    return out if out != steps else None
+
+
+SCRIPTS = json.loads(Path(__file__).with_name("scripts.json").read_text())
+# Raised with every new rewrite in `steps_as_live`, here and in the app (crates/app/src/ui_script.rs `PLAYER`): an app
+# refuses a run.py older than its own.
+PLAYER = 1
+
+
+def scripts_played(steps, live):
+    """(the steps, each script that ours may pass over marked `reads`; why the take can't be played, or None). Ours may
+    pass over a script that only read live's page, or that had nothing to do there (scripts.json names the field of its
+    answer that says so; a value script opened no field). Any other one did something in live that ours would leave out,
+    and a script the list doesn't name needs a newer run.py."""
+    out = list(steps)
+    for i, step, take in script_steps(steps, live):
+        name = Path(step.get("file") or "").name
+        js = take["js"] if isinstance(take.get("js"), dict) else {}
+        if name in SCRIPTS["acts"]:
+            said = SCRIPTS["acts"][name]
+            opened_none = VALUE_SCRIPTS.fullmatch(name) and take and ((take.get("state") or {}).get("focus") or {}).get("tag") != "input"
+            if not opened_none and not (said and take and not js.get(said)):
+                return out, f"step {i} of {len(steps)}: {name} did something in live that this player can't do"
+        elif name not in SCRIPTS["reads"]:
+            return out, f"step {i} of {len(steps)}: this player doesn't know {name} (an old run.py, or tools/ui-parity/scripts.py wasn't run)"
+        out[i - 1] = dict(step, reads=True)
+    return out, None
+
+
+def steps_played(asked, live):
+    """(what ours plays of a scenario's steps `asked` beside the take `live`, why it can't or None)."""
+    asked = json.loads(json.dumps(asked or []))  # (a rewrite may change them in place)
+    return scripts_played((steps_as_live(asked, live) if live else None) or asked, live)
+
+
+def not_played(asked, ours, live):
+    """Why our recording `ours` of the steps `asked` says nothing: a script in them can't be played, or the run.py that
+    made it was an older player and passed over a script that this one plays. None when it counts."""
+    steps, why = steps_played(asked, live)
+    if why or ours.get("player", 0) >= PLAYER:
+        return why
+    then = [s for s in asked or [] if isinstance(s, dict)]
+    lost = next((i for i, (a, b) in enumerate(zip(then, steps), 1) if a.get("do") == "js" and not a.get("ours") and b.get("ours")), None)
+    return lost and f"step {lost} of {len(steps)}: recorded by an old run.py that passed over {Path(then[lost - 1].get('file') or '').name}; play it again"
+
+
 def hover_rests_as_live(steps, live):
     """A toolbar tool's hover whose description live read (2.5 s or more after the pointer reached the tool: its `t` less
     its `tmove`, 39 takes; it unfolds at 2.2 s) rests that long in ours, at most 3 s. Counted from the pointer's last
@@ -643,7 +713,7 @@ def held_pixels_as_live(steps, live):
 def steps_as_live(steps, live):
     """A scenario's steps as its take (`live`, a file) recorded them, each rewrite over the last. None when none changes."""
     out = None
-    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, insert_view_as_live, opened_values_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live, triad_as_live, held_pixels_as_live):
+    for rewrite in (select_other_rows_as_live, popup_buttons_as_live, insert_view_as_live, opened_values_as_live, small_scripts_as_live, hover_rests_as_live, tab_drops_as_live, assembly_points_as_live, triad_as_live, held_pixels_as_live):
         out = rewrite(out or steps, live) or out
     return out
 
@@ -670,7 +740,12 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
     global PLAYING
     # `--all` plays takes without a recording too, at the runner's own pace and places.
     live = live if live and Path(live).exists() else None
-    env = dict(os.environ)
+    data = json.loads(Path(scenario).read_text())
+    steps, unplayed = steps_played(data.get("steps"), live)
+    if unplayed:
+        out.unlink(missing_ok=True)
+        return f"NOT PLAYED, {unplayed}"
+    env = dict(os.environ, NOSHAPE_UI_PLAYER=str(PLAYER))
     if height:
         env["NOSHAPE_UI_WINDOW_HEIGHT"] = str(height)
     env.update(take_layout(recorded_canvas_width(live) if live else None, height))
@@ -709,12 +784,10 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
         Path(config, "feature_settings.json").write_text(json.dumps(remembered_settings(seed)))
         env["NOSHAPE_UI_REMEMBERED"] = "1"
     # Other choices live's account remembers, as the app's own config files (README "config_files").
-    data = json.loads(Path(scenario).read_text())
     for name, content in start_config(data, live).items():
         Path(config, name).write_text(json.dumps(content))
     script = scenario
-    steps = steps_as_live(data.get("steps") or [], live) if live else None
-    if steps:
+    if steps != data.get("steps"):
         script = Path(config, Path(scenario).name)
         script.write_text(json.dumps(dict(data, steps=steps)))
         env.setdefault("NOSHAPE_UI_STARTS", str(Path(scenario).with_name("starts.json")))
@@ -775,6 +848,10 @@ def run_one(app, scenario, out, display, timeout, height=None, live=None):
         # A panic first, with its message (the line after "panicked at"), then why the script failed, then the steps that ran.
         why = [" ".join(lines[i:i + 2]) for i, l in enumerate(lines) if "panicked" in l][:1] + [l for l in lines if "UI-SCRIPT FAIL" in l]
         return "no recording: " + " | ".join(why + [l for l in lines if "UI-SCRIPT" in l and "UI-SCRIPT FAIL" not in l])[:600]
+    try:
+        out.write_text(json.dumps(dict(json.loads(out.read_text()), player=PLAYER)))
+    except (OSError, ValueError) as e:
+        return f"no recording: {e}"
     return None
 
 
@@ -3745,7 +3822,7 @@ def main():
     if not names:
         print(f"no scenarios with a live recording in {live_dir} (--all runs them anyway)")
         return 1
-    score, steps_ok, steps_all = 0, 0, 0
+    score, steps_ok, steps_all, unplayed = 0, 0, 0, 0
     heights = WindowHeights(live_dir)
     for name in names:
         out = out_dir / f"{name}.json"
@@ -3765,6 +3842,7 @@ def main():
                 problem = run_one(args.app, scen_dir / f"{name}.json", out, args.display, args.timeout, height, live_dir / f"{name}.json")
             if problem:
                 print(f"{name}: {problem}")
+                unplayed += problem.startswith("NOT PLAYED")
                 continue
         live = live_dir / f"{name}.json"
         if not out.exists():
@@ -3783,6 +3861,11 @@ def main():
             print(f"{name}: {e}")
             continue
         scenario = json.loads((scen_dir / f"{name}.json").read_text())
+        why = not_played(scenario.get("steps"), ours, live)
+        if why:
+            print(f"{name}: NOT PLAYED, {why}")
+            unplayed += 1
+            continue
         start = scenario.get("start")
         whole = isinstance(start, str) and any(k in STARTS.get(start, {}) for k in ("tabs", "page"))
         live_rec = forget_old_query_states(json.loads(live.read_text()))
@@ -3826,11 +3909,13 @@ def main():
             where, path, a, b = first
             print(f"{name}: {where} differs at {path}: live {json.dumps(a, ensure_ascii=False)} / ours {json.dumps(b, ensure_ascii=False)} ({m}/{n} states{note})")
     print(f"score: {score}/{len(names)} scenarios, {steps_ok}/{steps_all} states")
+    if unplayed:
+        print(f"{unplayed} not played: they say nothing about the app")
     if CAUSES:
         print("differences by key (states, live / ours example):")
         for key, (n, ex) in sorted(CAUSES.items(), key=lambda kv: -kv[1][0])[:15]:
             print(f"  {n:4d}  {key}: {ex[:140]}")
-    return 0
+    return 3 if unplayed else 0
 
 
 if __name__ == "__main__":

@@ -612,3 +612,40 @@ run.normalize_live(copied)
 assert copied["drawing"]["tab"] == "start three cfg Drawing 1", copied
 assert copied["panels"][0]["text"] == "live2 doc / Main / start three cfg / Kind", copied
 assert copied["message"] == "start block Copy 1", copied
+
+# A script of live's that did something there and that ours can't do stops the take, and so does one that scripts.json
+# doesn't name; one that only read the page, or had nothing to do, is passed over and marked so for the app.
+def _plays(steps, *took):
+    with tempfile.TemporaryDirectory() as d:
+        take = Path(d, "take.json")
+        take.write_text(json.dumps({"steps": [dict(t, step=i) for i, t in enumerate(took, 1)]}))
+        return run.steps_played(steps, take)
+def _js(name, **more):
+    return dict({"do": "js", "file": "/x/" + name}, **more)
+_acting = next(n for n, said in run.SCRIPTS["acts"].items() if said is None and not run.VALUE_SCRIPTS.fullmatch(n))
+_wait = {"do": "wait"}
+assert _plays([_wait, _js(_acting)], {}, {"js": {}})[1].startswith(f"step 2 of 2: {_acting} did something"), _acting
+assert "doesn't know new-script.js" in _plays([_js("new-script.js")], {})[1]
+assert _plays([_js(run.SCRIPTS["reads"][0])], {}) == ([_js(run.SCRIPTS["reads"][0], reads=True)], None)
+_steps, _why = _plays([_js(_acting, ours={"do": "key", "key": "Escape"})], {"js": {}})
+assert _why is None and "reads" not in _steps[0], (_steps, _why)
+_said, _field = next((n, f) for n, f in run.SCRIPTS["acts"].items() if f and n not in ("dimopen.js", "hidmenu.js", "undoif.js", "slotundo.js"))
+assert _plays([_js(_said)], {"js": {_field: 0}})[1] is None, _said
+assert _plays([_js(_said)], {"js": {_field: 2}})[1], _said
+assert _plays([_js(_said)])[1], "without a take nothing says that the script had nothing to do"
+# The small scripts are played as what they did.
+for _name, _take, _ours in (("dimopen.js", {"px": [10, 20, 3]}, {"do": "dblclick", "on": {"px": [10, 20]}}), ("hidmenu.js", {"wasOpen": True}, {"do": "key", "key": "Escape"}), ("slotundo.js", {"undos": 1}, {"do": "key", "key": "mod+z"})):
+    _steps, _why = _plays([_js(_name)], {"js": _take})
+    assert _why is None and _steps[0]["ours"] == _ours, (_name, _steps, _why)
+# A recording of ours made before its script was played says so; one of this player counts.
+with tempfile.TemporaryDirectory() as d:
+    take = Path(d, "take.json")
+    take.write_text(json.dumps({"steps": [{"step": 1, "js": {"px": [10, 20]}}]}))
+    assert "passed over dimopen.js" in run.not_played([_js("dimopen.js")], {}, take)
+    assert run.not_played([_js("dimopen.js")], {"player": run.PLAYER}, take) is None
+    assert run.not_played([_wait], {}, take) is None
+# Every script of the recorded takes is in scripts.json, and the app asks for this run.py.
+_scripts = {Path(s["file"]).name for p in _dir.glob("*.json") for s in (json.loads(p.read_text()).get("steps") or [] if p.name != "starts.json" else []) if isinstance(s, dict) and s.get("do") == "js" and s.get("file") and not s.get("ours")}
+assert _scripts <= set(run.SCRIPTS["reads"]) | set(run.SCRIPTS["acts"]), ("run tools/ui-parity/scripts.py", _scripts - set(run.SCRIPTS["reads"]) - set(run.SCRIPTS["acts"]))
+_app = (Path(run.__file__).resolve().parents[2] / "crates" / "app" / "src" / "ui_script.rs").read_text()
+assert f"const PLAYER: u32 = {run.PLAYER};" in _app, "PLAYER differs between run.py and the app"

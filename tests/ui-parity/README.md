@@ -165,7 +165,11 @@ A drag aimed at window pixels of live's graphics area takes `ours_from` / `ours_
 `{"world": [x, y, z]}` model point on live's view, from the take's camera (psui 11-29, drag16 box selects and Transform
 arrows: live's graphics area starts at x 627, ours at 246, so the same window pixel is another spot of the model).
 
-A step live's runner did by script (`{"do": "js", "file": ...}`, which ours skips) carries the same action for ours as a
+A script of live's runner (`{"do": "js", "file": ...}`) stops our run with `NOT PLAYED, step N` (exit code 3), unless it
+only read live's page, had nothing to do there, or run.py does the same by itself (a value double-clicked, a tab dragged).
+`tools/ui-parity/scripts.json` says which scripts read and which act: run `python3 tools/ui-parity/scripts.py` after
+recording with a new one. A new rewrite in run.py raises `PLAYER`, there and in the app, which refuses an older run.py;
+`--compare-only` refuses what an older one recorded. Such a step carries the same action for ours as a
 whole step in `ours`, run in its place (psui 12-14: live2's c147 box drags as ours' drag steps, the moves and interval
 the script's):
 

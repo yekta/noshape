@@ -141,10 +141,29 @@ fn fail(msg: &str) -> ! {
     noshape_kernel::exit_now(2);
 }
 
+/// The run.py this app's recordings need (its own `PLAYER`).
+const PLAYER: u32 = 1;
+
+/// Why the scenario can't be played as live did it: an older run.py (`player`, its number) started this app, or a script
+/// of live's (`js`) came with neither our own step for it nor run.py's word that it only read the page (`reads`).
+fn unplayed(scenario: &Value, player: Option<&str>) -> Option<String> {
+    if let Some(n) = player.and_then(|p| p.parse::<u32>().ok()).filter(|n| *n < PLAYER) {
+        return Some(format!("NOT PLAYED: run.py is player {n}, this app's recordings need {PLAYER}"));
+    }
+    let silent = |s: &Value| s["do"] == "js" && !s["ours"].is_object() && s["reads"] != true;
+    let i = scenario["steps"].as_array()?.iter().position(silent)?;
+    let file = scenario["steps"][i]["file"].as_str().unwrap_or_default();
+    let name = file.rsplit('/').next().unwrap_or_default();
+    Some(format!("NOT PLAYED: step {}, {name}, is a script of live's that an old run.py passed over", i + 1))
+}
+
 /// The start document of the scenario, built in a scratch file (before the window opens).
 pub fn prepare() -> Option<PathBuf> {
     let path = scenario_path();
     let scenario = read_json(&path).unwrap_or_else(|e| fail(&e));
+    if let Some(why) = unplayed(&scenario, std::env::var("NOSHAPE_UI_PLAYER").ok().as_deref()) {
+        fail(&why);
+    }
     // A speed scenario's document (`"start_file"`: a copy of it is opened).
     if let Some(file) = scenario["start_file"].as_str() {
         let dir = std::env::temp_dir().join(format!("noshape-uip-{}", std::process::id()));
@@ -1614,8 +1633,8 @@ pub fn start(window: &mut Window, cx: &mut Context<Workspace>) {
                         }
                     }
                 }
-                // A screenshot of live's runner or a script reading live's page (live2's takes, hd569-depth s5): nothing to
-                // do here.
+                // A screenshot of live's runner or a script that only read live's page (`unplayed` let it through): nothing
+                // to do here.
                 "shot" | "js" => Ok(()),
                 other => Err(format!("unknown step {other}")),
             };
@@ -2373,6 +2392,22 @@ fn drag_plan(step: &Value) -> DragPlan {
 #[cfg(test)]
 mod tests {
     use serde_json::json;
+
+    #[test]
+    fn a_script_of_lives_that_nothing_plays_stops_the_run() {
+        use super::unplayed;
+        let script = |extra: serde_json::Value| {
+            let mut step = json!({ "do": "js", "file": "/x/slotdbl.js" });
+            step.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+            json!({ "steps": [{ "do": "wait" }, step] })
+        };
+        let why = unplayed(&script(json!({})), None).expect("an old run.py passed it over");
+        assert!(why.contains("step 2, slotdbl.js"), "{why}");
+        assert_eq!(unplayed(&script(json!({ "reads": true })), Some("1")), None);
+        assert_eq!(unplayed(&script(json!({ "ours": { "do": "dblclick" } })), None), None);
+        assert_eq!(unplayed(&json!({ "steps": [{ "do": "wait" }] }), None), None);
+        assert!(unplayed(&json!({ "steps": [] }), Some("0")).is_some_and(|w| w.contains("player 0")));
+    }
 
     /// A take's keys on each OS: `mod` is Ctrl / ⌘, and its redo (Ctrl+Y) ⇧⌘Z on a Mac, where ⌘Y redoes nothing
     /// outside a drawing (psui platform sample: sketch-undo-redo-line on the Mac). Playwright's Control and Meta are Ctrl
