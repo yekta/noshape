@@ -48,13 +48,6 @@ const GL8: [(f64, f64); 8] = [
 ];
 
 impl ProfileSegment {
-    /// Whether `b` is this line or arc run the other way.
-    pub fn runs_back(&self, b: &ProfileSegment) -> bool {
-        use ProfileSegment::{Arc, Line};
-        let near = |p: DVec2, q: DVec2| (p - q).length() < 1e-12;
-        matches!((self, b), (Line { .. }, Line { .. }) | (Arc { .. }, Arc { .. })) && near(self.start(), b.end()) && near(self.end(), b.start()) && near(self.point_at(0.5), b.point_at(0.5))
-    }
-
     fn nurbs(&self) -> Option<Nurbs> {
         match self {
             ProfileSegment::Spline { control_points, knots, degree, weights } => {
@@ -270,42 +263,6 @@ pub struct ProfileLoop {
 }
 
 impl ProfileLoop {
-    /// The pairs of segments where the loop runs along a piece of a line or an arc and back (a slit).
-    pub fn slits(&self) -> Vec<(usize, usize)> {
-        let mut open: std::collections::HashMap<EntityId, Vec<usize>> = std::collections::HashMap::new();
-        let mut pairs = Vec::new();
-        for (j, source) in self.sources.iter().enumerate() {
-            let earlier = open.entry(source.entity).or_default();
-            match earlier.iter().rposition(|&i| self.segments[i].runs_back(&self.segments[j])) {
-                Some(at) => pairs.push((earlier.remove(at), j)),
-                None => earlier.push(j),
-            }
-        }
-        pairs
-    }
-
-    /// The loops left where the loop is cut along its slits.
-    fn without_slits(&self) -> Vec<ProfileLoop> {
-        let slits = self.slits();
-        if slits.is_empty() {
-            return vec![self.clone()];
-        }
-        let back: std::collections::HashMap<usize, usize> = slits.into_iter().map(|(i, j)| (j, i)).collect();
-        let loop_of = |of: &[usize]| ProfileLoop { segments: of.iter().map(|&k| self.segments[k].clone()).collect(), sources: of.iter().map(|&k| self.sources[k]).collect() };
-        let (mut left, mut loops): (Vec<usize>, Vec<Vec<usize>>) = (Vec::new(), Vec::new());
-        for j in 0..self.segments.len() {
-            match back.get(&j).and_then(|i| left.iter().position(|k| k == i)) {
-                Some(at) => {
-                    loops.push(left.split_off(at + 1));
-                    left.pop();
-                }
-                None => left.push(j),
-            }
-        }
-        loops.push(left);
-        loops.iter().filter(|l| !l.is_empty()).map(|l| loop_of(l)).collect()
-    }
-
     /// Signed area (positive for CCW loops).
     pub fn signed_area(&self) -> f64 {
         self.segments.iter().map(|s| s.area_term()).sum()
@@ -1384,7 +1341,7 @@ pub fn find_region_in(regions: &[Region], id: &RegionId) -> Option<Region> {
 /// don't chain into one outer loop plainly stays as it was.
 pub fn union_touching(regions: &[Region]) -> Vec<Option<Region>> {
     let close = |a: DVec2, b: DVec2| (a - b).length() < 1e-9;
-    let loops = |r: &Region| -> Vec<ProfileLoop> { std::iter::once(&r.outer).chain(&r.holes).flat_map(ProfileLoop::without_slits).collect() };
+    let loops = |r: &Region| -> Vec<ProfileLoop> { std::iter::once(r.outer.clone()).chain(r.holes.iter().cloned()).collect() };
     let all: Vec<Vec<ProfileLoop>> = regions.iter().map(loops).collect();
     // (Ordered: the pairs, and so the loops joined and where they start, the same every run.)
     let mut by_entity: std::collections::BTreeMap<EntityId, Vec<(usize, usize, usize)>> = std::collections::BTreeMap::new();
@@ -1430,20 +1387,21 @@ pub fn union_touching(regions: &[Region]) -> Vec<Option<Region>> {
     // unless a shared piece ends where its loop turns straight back (curves crossing at a tangent, a04711's Sketch 1):
     // prisms meeting there along tangent faces don't fuse.
     let shared = |ra: usize, la: usize, rb: usize, lb: usize| pairs.iter().filter(|(x, y, _)| (x.0, x.1, y.0, y.1) == (ra, la, rb, lb)).count();
-    // (Or all but slivers of it: the lenses between a toothed rim and the web inside it, live 1dc32b's Extrude 51.)
-    let areas: Vec<Vec<f64>> = all.iter().map(|ls| ls.iter().map(ProfileLoop::signed_area).collect()).collect();
     let whole = |ra: usize, la: usize, rb: usize, lb: usize| {
         let n = shared(ra, la, rb, lb) + shared(rb, lb, ra, la);
-        let (a, b) = (areas[ra][la], areas[rb][lb]);
-        n == all[ra][la].segments.len() && n == all[rb][lb].segments.len() || a * b < 0.0 && (a + b).abs() < 1e-4 * a.abs()
+        n == all[ra][la].segments.len() && n == all[rb][lb].segments.len()
     };
     let mut dropped = std::collections::HashSet::new();
     for &((ra, la, sa), (rb, lb, sb), line) in &pairs {
         if !line && !cusp && !whole(ra, la, rb, lb) {
             continue;
         }
+        // (A slit, along and back in one region, goes too where its region is united.)
         dropped.insert((ra, la, sa));
         dropped.insert((rb, lb, sb));
+        if ra == rb {
+            continue;
+        }
         let (x, y) = (root(&mut parent, ra), root(&mut parent, rb));
         parent[x.max(y)] = x.min(y);
     }
@@ -1457,10 +1415,6 @@ pub fn union_touching(regions: &[Region]) -> Vec<Option<Region>> {
         let mut joined: Vec<EntityId> = Vec::new();
         for &ri in &members {
             joined.extend(regions[ri].joined.iter().copied());
-            for lp in std::iter::once(&regions[ri].outer).chain(&regions[ri].holes) {
-                let slits = lp.slits();
-                joined.extend(slits.iter().map(|&(i, _)| lp.sources[i].entity));
-            }
             for (li, lp) in all[ri].iter().enumerate() {
                 for (si, (seg, src)) in lp.segments.iter().zip(&lp.sources).enumerate() {
                     if !dropped.contains(&(ri, li, si)) {
