@@ -3139,7 +3139,7 @@ impl SketchEditor {
             origin: true,
             origin_woken: self.origin_woke,
             woken: self.woken.iter().copied().filter(|w| Some(*w) != own_start).chain(self.near_last_line_end(sk, p)).chain(self.tool_points.iter().copied()).collect(),
-            woken_at: self.woken_edge.as_ref().map_or(Vec::new(), |(_, a, z)| vec![(WOKEN_EDGE_ENDS[0], *a), (WOKEN_EDGE_ENDS[1], *z)]).into_iter().chain(self.woken_points.iter().zip(0..).map(|((_, q), k)| (EntityId(WOKEN_POINT - k), *q))).chain(self.woken_mid_points(sk)).chain(self.woken_edge_mid.as_ref().filter(|w| self.cursor.is_none_or(|c| (c - w.1).length() > self.world_per_px * INFERENCE_PX)).map(|w| (WOKEN_EDGE_MID, w.1))).collect(),
+            woken_at: self.woken_edge.as_ref().filter(|w| !self.passes_edge_ends(&w.0)).map_or(Vec::new(), |(_, a, z)| vec![(WOKEN_EDGE_ENDS[0], *a), (WOKEN_EDGE_ENDS[1], *z)]).into_iter().chain(self.woken_points.iter().zip(0..).map(|((_, q), k)| (EntityId(WOKEN_POINT - k), *q))).chain(self.woken_mid_points(sk)).chain(self.woken_edge_mid.as_ref().filter(|w| self.cursor.is_none_or(|c| (c - w.1).length() > self.world_per_px * INFERENCE_PX)).map(|w| (WOKEN_EDGE_MID, w.1))).collect(),
             passed: self.passed_to_start.clone(),
             constraints_shown: self.show_constraints,
             screen: self.screen_metric(),
@@ -3955,6 +3955,13 @@ impl SketchEditor {
         self.woken.retain(|x| *x != e);
         self.woken.insert(0, e);
         self.woken.truncate(WOKEN_KEPT);
+    }
+
+    /// The Point tool lines up with the block's corners the pointer lit, never with the ends of an edge it only crossed
+    /// (live2 hm1228-sk-plumbcorner s49: 3.7 px beside the corner's vertical, its edge crossed for 360 ms; -plumbcorner2
+    /// s113: for 897 ms).
+    fn passes_edge_ends(&self, edge: &noshape_model::reference::Reference) -> bool {
+        self.tool == Tool::Point && !matches!(edge, noshape_model::reference::Reference::SketchEntity { .. })
     }
 
     /// A line rested on wakes; another sketch's level or plumb one leaves a slanted one woken before it, as when passed
@@ -36108,6 +36115,29 @@ mod tests {
             let got = ed.inference.as_ref().is_some_and(|i| i.kind == InferenceKind::Parallel);
             assert_eq!(got, parallel, "{:?}", ed.inference);
         }
+    }
+
+    /// Live2 hm1228-sk-plumbcorner s49, -plumbcorner2 s102 and s113: a Point 3.7 px right, 2 px right and 4 px left of a
+    /// block corner's vertical stays where it is clicked when the pointer only crossed the corner's edge; a Line's start
+    /// there takes it.
+    #[test]
+    fn a_point_takes_nothing_from_the_ends_of_an_edge_it_crossed() {
+        let edge = noshape_model::reference::Reference::SketchEntity { sketch: FeatureId(9), entity: 3 };
+        let side = || std::sync::Arc::new(noshape_model::reference::TopoName::face(FeatureId(1), noshape_model::reference::Role::CapEnd(None)));
+        let model = noshape_model::reference::Reference::Edge(noshape_model::reference::TopoName::Edge { faces: [side(), side()], ordinal: 0 });
+        let corners = (v(-0.02, -0.015), v(0.02, -0.015));
+        let at = |tool: Tool, edge: &noshape_model::reference::Reference, px: f64| {
+            let (mut ed, mut d) = editor(tool);
+            ed.pointer_move(&mut d, v(0.03, -0.06), false, false);
+            ed.woken_edge = Some((edge.clone(), corners.0, corners.1));
+            ed.pointer_move(&mut d, corners.1 + v(px * PX, -0.013), false, false);
+            ed.inference.as_ref().map(|i| i.kind)
+        };
+        for px in [3.7, 2.0, -4.0] {
+            assert_eq!(at(Tool::Point, &model, px), None, "{px} px off");
+            assert_eq!(at(Tool::Line, &model, px), Some(InferenceKind::AlignVertical), "a Line {px} px off");
+        }
+        assert_eq!(at(Tool::Point, &edge, 2.0), Some(InferenceKind::AlignVertical), "another sketch's line");
     }
 
     /// A line the hover lights only after the pointer's last move (a loaded machine) wakes once the pointer has rested
