@@ -532,7 +532,8 @@ impl Render for Bare {
 }
 
 /// The revision table's template: the columns' name is level with its button, the columns stand as far apart as items
-/// do from the dialog's text edge on, and a column's cross is in its middle, clear of the name.
+/// do from the dialog's text edge on, a column's cross is in its middle, clear of the name, and the switch's row is as
+/// wide as the name's field.
 #[gpui::test]
 fn in_the_new_look_a_revision_tables_columns_stand_as_items(cx: &mut TestAppContext) {
     if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_a_revision_tables_columns_stand_as_items", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
@@ -556,6 +557,8 @@ fn in_the_new_look_a_revision_tables_columns_stand_as_items(cx: &mut TestAppCont
     assert_eq!(second.left() - first.right(), px(noshape_ui::t().size.item_gap));
     assert_eq!(cross.center().y, second.center().y);
     assert!(cross.right() <= second.right(), "{cross:?} in {second:?}");
+    let [field, caps] = ["rt-name", "rt-all-caps"].map(&mut at);
+    assert_eq!((caps.left(), caps.right()), (field.left(), field.right()), "the switch's row is as wide as the field");
 }
 
 /// A pending release's review with no comment yet: the row over the field ends with it.

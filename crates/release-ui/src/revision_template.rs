@@ -292,6 +292,9 @@ impl Render for TemplateEditor {
                 let own = crate::preferences_window::PreferencesView::checkbox_box(self.all_caps);
                 noshape_ui::page_setting(line, noshape_ui::page_switch(own, self.all_caps), "All uppercase in Drawings")
             })
+            // As wide as the dialog's fields, not as a page's.
+            .when(noshape_ui::switches(), |row| row.max_w_full())
+            .debug_selector(|| "rt-all-caps".into())
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
                 this.all_caps = !this.all_caps;
                 cx.notify();
@@ -306,7 +309,7 @@ impl Render for TemplateEditor {
                         v_flex()
                             .gap(noshape_ui::room(5.))
                             .child(os::field_label("Name"))
-                            .child(gpui_kit::base::input::input_frame(div().h(noshape_ui::item_height(34.)).border_1().rounded(noshape_ui::corner(4.)).border_color(noshape_ui::role::border_control()).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).px(noshape_ui::typed_side(10.)).text_size(noshape_ui::text_step(14.)))))
+                            .child(gpui_kit::base::input::input_frame(div().debug_selector(|| "rt-name".into()).h(noshape_ui::item_height(34.)).border_1().rounded(noshape_ui::corner(4.)).border_color(noshape_ui::role::border_control()).flex().items_center().map(noshape_ui::input_box).child(Input::new(&self.name).appearance(false).px(noshape_ui::typed_side(10.)).text_size(noshape_ui::text_step(14.)))))
                             .child(status),
                     )
                     .child(
