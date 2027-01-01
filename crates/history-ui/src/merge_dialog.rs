@@ -249,9 +249,11 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
         });
         let can_merge = updates && !plan.protected_with_changes && (!plan.up_to_date || plan.changed.iter().any(|r| effective(r) == Strategy::Replace));
         let floating = noshape_ui::floating();
-        // The new look: one margin all round, and the table's rows are a list's, without lines.
+        // The new look: the cards and the rows' fills keep one margin all round, every text starts where the title does,
+        // and the table's rows are a list's, without lines.
         let pad = px(if floating { noshape_ui::t().modal.pad } else { 10. });
-        let table_row = |row: Div, own: f32| if floating { noshape_ui::side_line(noshape_ui::list_item(row).pl(pad)) } else { row.pl(px(own)) };
+        let words_at = pad + if floating { noshape_ui::text_inset() } else { px(0.) };
+        let table_row = |row: Div, own: f32| if floating { noshape_ui::list_item(row).pl(words_at).shape_inset(pad, noshape_ui::apart(0.)) } else { row.pl(px(own)) };
         let name_size = if floating { noshape_ui::t().font.size.title } else { 18. };
         let words = [
             (if plan.restore { "Restoring changes into" } else { "Merging changes into" }).into_any_element(),
@@ -334,7 +336,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
         let overall = h_flex()
             .items_start()
             .pt(noshape_ui::room(9.))
-            .child(div().w(noshape_ui::text_width(171.)).flex_none().pt(noshape_ui::room(2.)).text_size(noshape_ui::name_size(18.)).line_height(noshape_ui::text_line(27.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(if plan.restore { "Overall restore strategy" } else { "Overall merge strategy" }))
+            .child(div().w(noshape_ui::text_width(171.)).flex_none().pl(words_at - pad).pt(noshape_ui::room(2.)).text_size(noshape_ui::name_size(18.)).line_height(noshape_ui::text_line(27.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child(if plan.restore { "Overall restore strategy" } else { "Overall merge strategy" }))
             .child(h_flex().map(|d| if floating { d.flex_1().min_w_0() } else { d.w(noshape_ui::text_width(656.)) }).h(noshape_ui::text_line(80.)).border_1().border_color(noshape_ui::role::border_field()).map(noshape_ui::page_tiles).children(cards.iter().map(|s| card(*s))));
         // The table.
         let change_cell = |c: Change, kept: Option<bool>, id: String, last: &Option<(String, i64)>| {
@@ -433,7 +435,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
                 });
             table_row(h_flex(), 18.)
                 .h(noshape_ui::md(ROW_H))
-                .pr(noshape_ui::room(4.))
+                .pr(noshape_ui::room(4.) + if floating { pad } else { px(0.) })
                 .when(i % 2 == 0, |d| d.bg(noshape_ui::role::surface_quiet()))
                 .child(
                     h_flex()
@@ -480,7 +482,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .font_weight(noshape_ui::semibold())
             .text_color(noshape_ui::role::text_primary())
             .when(n_same > 0, |d| {
-                noshape_ui::fold_title(d, px(0.))
+                noshape_ui::fold_title(d, words_at)
                     .cursor_pointer()
                     .child(crate::ui::fold_arrow(unchanged_open, crate::ui::glyph(if unchanged_open { "ui-caret-down" } else { "ui-caret-right" }, 10., noshape_ui::role::text_primary())))
                     .on_click(move |_, window, _| {
@@ -511,7 +513,7 @@ fn open_mode(doc: Entity<DocModel>, source: Side, source_name: String, restore: 
             .w_full()
             .min_h(noshape_ui::text_line(432.))
             .child(div().px(pad).child(overall))
-            .child(div().px(pad).pt(noshape_ui::room(14.)).pb(noshape_ui::room(6.)).text_size(noshape_ui::name_size(18.)).line_height(noshape_ui::text_line(27.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child("Tabs"))
+            .child(div().px(words_at).pt(noshape_ui::room(14.)).pb(noshape_ui::room(6.)).text_size(noshape_ui::name_size(18.)).line_height(noshape_ui::text_line(27.)).font_weight(noshape_ui::medium()).text_color(noshape_ui::role::text_primary()).child("Tabs"))
             .child(header)
             .children(rows)
             .child(same_header)
