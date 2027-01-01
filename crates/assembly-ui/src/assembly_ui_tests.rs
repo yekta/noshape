@@ -3255,6 +3255,49 @@ fn in_the_new_look_a_mates_limits_dont_touch(cx: &mut TestAppContext) {
     assert_eq!(low.top() - switch.bottom(), px(noshape_ui::row_gap(0.)));
 }
 
+/// The small dialogs that take one pick or a few are as wide as every other and name their box over it.
+#[gpui::test]
+fn in_the_new_look_the_small_pick_dialogs_name_their_box(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_small_pick_dialogs_name_their_box", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let path = pattern_document(cx, "small-picks");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Revolute, w, cx);
+            let (a, b) = (face_connector(v, "Part 2 <1>", false, cx), face_connector(v, "Part 1 <1>", true, cx));
+            v.deliver_connector(a, w, cx);
+            v.deliver_connector(b, w, cx);
+            v.accept_mate(w, cx);
+        });
+    })
+    .unwrap();
+    cx.executor().advance_clock(std::time::Duration::from_millis(100));
+    cx.run_until_parked();
+    let check = |cx: &mut TestAppContext, dialog: &'static str, field: &'static str| {
+        draw(cx, window);
+        let mut vcx = gpui_kit::VisualTestContext::from_window(window, cx);
+        let area = vcx.debug_bounds(dialog).unwrap_or_else(|| panic!("no {dialog}"));
+        assert_eq!(area.size.width, px(noshape_ui::t().form.width), "{dialog}");
+        noshape_ui_test_support::assert_named_above(&mut vcx, field, noshape_ui::label_gap());
+    };
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            let mate = v.assembly(cx).unwrap().mates.iter().find(|m| m.name == "Revolute 1").expect("Revolute 1").id;
+            v.open_np_driver(mate, cx);
+        })
+    });
+    check(cx, "npd", "npd-mates");
+    cx.update(|cx| {
+        view.update(cx, |v, cx| {
+            v.close_np_driver(cx);
+            v.open_ps_in_context(false, cx);
+        })
+    });
+    check(cx, "psic", "picks");
+}
+
 /// qa P1 (ASM-LIMIT-TYPED-NO-PREVIEW), live mate limits r1-r4 (11-18): in an edited Revolute a typed limit turns the
 /// preview into its range at once (min 30 / max 35 → 30°, then min 0 / max 5 → 5°), before Solve or ✓ (ours held the
 /// edited mate's angle where it was).
