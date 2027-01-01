@@ -1,49 +1,41 @@
-# look: handoff (2026-12-31, 22:19 UTC)
+# look: handoff (2027-01-01, 04:42 UTC)
 
 Older text: docs/handoff/archive/look.md. Scratch `/root/look-scratch` (S below); its `look-handoff.md` has the details, newest at the end.
 Thread 79032dce. The new look shows only with `NOSHAPE_THEME=light|dark`. B = `S/bodies`, F = `B/fix`. Every result line goes to `B/log`.
 
 ## Where things stand
-- **0.4.124's mesher is on main** (take-out `dabfb5b99c`). Its fixes come back in two changes: exports first (in its gate now), the 3D view second.
-- **Shading (`ao.wgsl`): closed.** 48 cases in turns against 0.4.124: -0.09 to +0.05 ms a frame, looks the same.
-- **Preferences switches:** design has them (my commit `10c682416a`) and lands them.
+- **0.4.124's mesher draws the 3D view on main** (take-out `dabfb5b99c`). Its fixes come back in two changes: exports first (landing), the view second.
+- **Preferences switches:** design has them (my `10c682416a`) and lands them.
 
-## 1. Export fixes: `agent/look-export-more` = `26617e0f06` (S/thinland, on main `6a08e8b3c9`, 3 commits)
-STL, OBJ and 3MF only, with a mesher of their own (`crates/brep/src/export_mesh`, `cpp/mesh_rust_closed.cpp`).
-- Measured: the view's mesh is unchanged (2,679 rows, 0 differ); exports' gaps fell (coarse 1153 > 80, medium 1497 > 123, fine 3769 > 254; all three with section 2's build), no body more open.
-- **Gate running on vibe2** (`S/gate13.sh`, logs `S/gate13.log`, `gate13-say.log`): parts "bool" and "parity" are through, "heavy" runs since 22:13. Its line: `BODIES-DONE gov gate13 VERDICT …`.
-- By themselves after it: timings in turns (`B/w3x/turns.txt`, `BODIES-DONE whole-ex turns …`), then the mesh cache's test green and red (`BODIES-DONE gov cachered …`).
-- All good -> `python3 S/split/close.py <tree> 1`, `land.sh`, tell the lead. What lands must be the gate's commit, or differ from it in docs only.
-  Closes MESH-THIN-TORUS-COARSE, MESH-EDGE-PAST-END, STL-OPEN-UNTICKETED. STL-OPEN-BIG-FACE only once the whisk has 0 open sides (`close.py … 1 also`).
+## 1. Export fixes: `agent/look-export-land` (S/thinland), queued 01-01 04:40 as `aae11511`, log `S/land1.log`
+STL, OBJ and 3MF only, with a mesher of their own (`crates/brep/src/export_mesh`, `cpp/mesh_rust_closed.cpp`). The view's mesh is unchanged.
+- **Gate13** (`26617e0f06` against main `6a08e8b3c9`, vibe2): PASS. 4,079 replay cases, taken 3,722 on both sides, 68 differ on both, 0 changed; speed 1.03 and 1.04 times. The tests mended since (`ef4ab142d0`) are in a test file only.
+- **Gaps** in exports of the 893 bodies: coarse 1153 > 80, medium 1497 > 123, fine 3769 > 254 open sides; no body more open.
+- **Times in turns**, 45 bodies: preview 1.03, view 1.03, very fine 1.02 (same meshes); exports coarse 2,330 > 3,075 ms, medium 3,880 > 4,613, fine 13,280 > 12,420. No body over 20 % and 0.1 s.
+- **Seen green with and red without their fix:** the exports' own cache, the strayed edge, the edge past its curve's end.
+- MESH-THIN-TORUS-COARSE stays open until its test was seen red: waits in spark's queue (`S/thintorus/red.log`, line `STK thin-torus`).
+- Then clean up (`S/split/land1.md`, `S/look-handoff.md`).
 
-### MESH-THIN-TORUS-COARSE
-- **Cause (from a model of the code, not yet from a run of it):** main's `grid_face` (`cpp/mesh.cpp`) asks for enough rows, then triangulates in true lengths. A thin round's cells are long and flat
-  (3 mm by 0.03), so an outline node between two columns is joined straight across to the other rim. With the ticket's sizes the model is 0.1157 mm off, one chord, at Fine, 0.03 and 0.006;
-  with the outline's nodes on the columns, or in the grid's own indices (as B-splines are done), it keeps to the tolerance. `python3 S/thintorus/strip.py`.
-- **Test alone on main:** `agent/look-thin-torus-test` = `4caa8554d1` (S/next's clone), `rust_mesh::a_thin_rounds_export_keeps_to_its_tolerance`. Not compiled or run yet; it should fail on main.
-  It isn't for landing by itself: branch 1 has the test and the fix.
+## 2. Smooth surfaces in the view: `agent/look-smooth-cured` (on `agent/look-smooth-speed` `e65be84594`)
+Bar (lead): no pick 20 % and 0.1 s slower than 0.4.124, the named picks at its time, the draft plate, motor mount and wave washer included; no body with more open or folded edges; as smooth as in the pictures
+the user saw. A pick over it goes to the lead with both times and where the time goes.
+- The build before the cures: every named pick within the bar; slower were the draft plate (0.10-0.21 > 0.42-0.48 s), the motor mount (0.32-0.36 > 0.46-0.52) and the wave washer (0.24-0.26 > 0.41-0.44).
+- **Two cures** (an edge that runs back over its vertex; a wall with a seam up its second parameter): 93 mesh tests green on ymini 01-01 04:16, each cure's test red without it.
+- **Running by itself:** `S/cured-go.sh`: builds on vibe2, then named picks (`MATRIX speed`), the 93 slow ones (`MATRIX speed93`), the 893 bodies (`BODIES-DONE whole4`), timings in turns. Public bodies: `B/pickd/after.sh`.
+- Queued on spark: refine run (`S/refine-all.log`, `RFT-END`), the loose edge's cuts green and red (`S/loose/test.log`, `LOOSE-END`).
+- Then on the final commit: the whole pick matrix in turns, fill3, STL of 16 public documents (0 open), the impeller at Coarse (at most 904 mm³ off), Part 2 of the whisk at Fine (0 open, closes STL-OPEN-BIG-FACE),
+  the gate, qa gets the commit, land. `close.py <tree> 2` closes VIEW-SMOOTH-SURFACES, MESH-BLACK-BIG-FACE, MESH-FILLET-PINCH.
 
-## 2. Smooth surfaces in the view: `agent/look-smooth` = `a5db2a233f` (on 1)
-Worked on in `noshape-wt/look-thinround`, `agent/look-ringfix` = `2dadb3e76d` (the same brep). Remaking it after a change: the scratch handoff.
-Bar (lead): every named pick at 0.4.124's time, no body with more open edges, the whole fillet pick matrix in turns; nothing 20 % and 0.1 s slower; as smooth as in the pictures the user saw.
-- Last full measurement (`0643cf5acb`, 893 bodies): view 2142 > 1921 ms, preview 1539 > 1207, very fine 19339 > 6173; gaps preview 177 > 52, view 278 > 119, very fine 939 > 340. No body more open.
-- The tip mends one body whose preview got far too many triangles. Its test `a_node_past_a_new_one_is_searched_for_from_there` **hasn't been seen green or red**.
-- By itself on vibe2 after section 1's runs (or a red gate): that test, the 893 bodies (`B/w4/cmp.txt`, `BODIES-DONE whole4 …`), timings in turns (`B/w4/turns4.txt`). On spark: `S/cure-spark.sh`, public bodies.
-- Then on the final commit: turned-over triangles on four bodies; the 93 slow picks (`S/fillet/matrix-list.sh d fil1`, qa's five first); fill3; both onepicks lists; STL of 16 public documents (0 open); impeller at Coarse
-  (at most 904 mm³ off); brep gate. Then qa gets the commit; land; app and pictures. Closes VIEW-SMOOTH-SURFACES, MESH-BLACK-BIG-FACE, MESH-FILLET-PINCH.
-
-## 3. Look stack: S/stackland, `agent/look-stack` = `6343969d0b`, 12 commits on main `d804ee443f`
-- **Not compiled on this base.** On the one before: clippy of 14 crates clean, tests of app-core, history-ui, scene, ui and part-studio-ui green but for two tests, mended since.
-- Queued on ymini (`S/stk5.sh` -> `S/stk4-all.log`): those two tests green, the slider test red without its fix, clippy, library tests. Lines `STK 5-…`, `STK-DONE 5`. It runs the tree before the rebase, `fa7de80c8e`.
-- Queued on spark (`S/stkpics.sh` -> `S/stkpics.log`): the app and 36 pictures -> `S/win/stk15/`. New in it: a feature with a warning (`mk-warn`), the Section view's plane popup (`sec-popup`, `sec-popup-list`).
-- **A second rebase** when design's `724e0042` (old colour table out, 198 files) is on main, a third with the Preferences switches (`custom_props.rs`: design's version, then my 4 lines). Clippy and tests again after them.
-- Then: icon reviewer (5e628222), me at 200 %; `S/cost.sh`, `S/whole.sh`; land. In a rebase design's lines win.
+## 3. Look stack: S/stackland, `agent/look-stack`, 15 commits on main `9708408a1a`
+- Tested before its last rebase (`7ce69a7d85`: clippy and all tests green). The tip has six small drawing faults mended from the reviewer's list, type-checked with their tests, **tests not run yet**.
+- Next: when design's `agent/design-longlists` (apart.rs) is on main: rebase, take design's `176bfd3608`, `python3 -I S/keys.py`, tests and clippy once on ymini, retake the changed pictures, reviewer, me at 200 %, land, tell design.
+- Later onto design's Preferences switches (`custom_props.rs`: design's version, then my 4 lines); `S/cost.sh`, `S/whole.sh`.
 
 ## Next, in this order
-1. Sections 1, 3, 2 as their results come.
-2. Thin rounds in the view (`c24a498bb6`): not ready, 4 bodies with more open edges, 13 slower. Whisk (STL-OPEN-BIG-FACE part 2, `S/whisk4.sh`, spark; Part 2 at Fine on vibe2 must have 0 open).
-3. Foam: first picture and orbiting, after qa's checks; not needed for the release; a ticket only if orbiting is noticeably slower.
-4. FIRST-TURN-SLOW-FRAME (P3), last: `S/nopersist.py`, `S/sampmac.sh`, ymini2.
+1. Sections 1, 2, 3 as their results come.
+2. Foam: first picture and orbiting, after qa's checks; a ticket only if orbiting is noticeably slower.
+3. FIRST-TURN-SLOW-FRAME (P3): `S/nopersist.py`, `S/sampmac.sh`, only when a Mac slot is free anyway.
+4. Thin rounds in the view (`c24a498bb6`): not ready, 4 bodies with more open edges, 13 slower.
 5. `80165a1fe3` (`agent/look-tolerances`, default tolerances' search) waits for live2's recording (REQUESTS.md, 28 Dec 13:54).
 
 ## Orders that stay
@@ -51,8 +43,8 @@ Bar (lead): every named pick at 0.4.124's time, no body with more open edges, th
 - Nothing goes to the user before a separate check of rounding, line widths, parallels and spacing: icon reviewer, then me at 200 %, light and dark, whole windows.
 - No test or limit is loosened; never loosen the "boundary node off the surface" check. A new test must be seen red without its fix. Smoothness isn't given up for time without showing the lead the picture.
 - No typed-in colours, sizes, radii or opacities. Faults in Classic are fixed too. New must not get slower than New in the release before.
-- Builds and tests never on this machine; small checks here one at a time under 4 GB. spark: public bodies only, through its queue, one ticket of at most 90 minutes; no Boolean gate, no T2. Macs only below `~/noshape-host`, one ticket each.
-- vibe2: `free -g` first (10 GB for a build, 12 for a heavy part); nothing starts while `~/tmp/bool/g1225/trim/hold-cs` exists; gate tickets at most 40 minutes; the nightly has it from 05:30 UTC.
+- Builds, tests and type checks never on this machine (lead 01-01): `S/chk.sh <tree> <crate>...` checks on vibe2 through rb.sh. spark: public bodies only, through its queue, one ticket of at most 90 minutes, its pid appended to spark `~/lead/order1231g.txt`; no Boolean gate, no T2. Macs only below `~/noshape-host`, one ticket each.
+- vibe2: `free -g` first (10 GB for a build, 12 for a heavy part); build first without the run slot, then `~/bin/slot` for the run only; gate tickets at most 40 minutes; the nightly has it from 05:30 UTC.
 - Timings and gates on vibe2, in turns, four or more rounds. My own CLI builds have no link-time optimisation, the watcher's have: never compare across the two.
 - Private (goggles, patchy-surface, the dock, the 893 bodies, untraced cases): mode-700 copies on vibe2 or here only, deleted when done.
 
