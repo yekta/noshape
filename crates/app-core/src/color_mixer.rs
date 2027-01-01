@@ -84,7 +84,7 @@ pub type Field<V> = fn(&mut V) -> Option<&mut MixerState>;
 pub type OnColor<V> = fn(&mut V, [u8; 3], &mut Window, &mut Context<V>);
 
 fn rgba(c: [u8; 3]) -> Rgba {
-    gpui_kit::rgb(((c[0] as u32) << 16) | ((c[1] as u32) << 8) | c[2] as u32)
+    gpui_kit::rgb_static(((c[0] as u32) << 16) | ((c[1] as u32) << 8) | c[2] as u32)
 }
 
 /// The square and the strip.

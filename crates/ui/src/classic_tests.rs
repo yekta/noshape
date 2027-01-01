@@ -242,11 +242,17 @@ fn a_branchs_name_is_dark_on_its_light_chip() {
     });
 }
 
-#[test]
-fn an_appearances_yellow_is_darker_in_dark() {
+#[gpui::test]
+fn a_colour_to_choose_is_the_one_you_get_in_dark_too(cx: &mut TestAppContext) {
+    const YELLOW: u32 = 0xfab601;
+    let darker = || paint(Color::rgb(0xdba517));
+    assert_eq!(noshape_theme::shipped("classic-dark").unwrap().bridge_hex.0.iter().find(|m| m.0 == YELLOW).map(|m| m.1), Some(0xdba517), "the interface's own yellow is another one in dark");
+    in_classic(cx, || appearance_swatch(div().id("it"), YELLOW, None::<gpui_kit::Div>).into_any_element(), |cx, dark| {
+        assert!(fills(cx, false).contains(&hex(YELLOW)), "dark: {dark}: {:?}", fills(cx, false));
+    });
     themes(|dark| {
-        assert_eq!(appearance::swatch_colour(0xfab601), Color::rgb(if dark { 0xdba517 } else { 0xfab601 }), "dark: {dark}");
-        assert_eq!(appearance::swatch_colour(0x123456), Color::rgb(0x123456), "dark: {dark}");
+        let shown = |mut cell: gpui_kit::Div| cell.style().background.clone();
+        assert!(shown(page_swatch(div().bg(darker()), YELLOW)) == shown(div().bg(paint(Color::rgb(YELLOW)))), "dark: {dark}");
     });
 }
 

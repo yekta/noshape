@@ -582,7 +582,8 @@ pub fn row_in_use(own: f32, color: impl Into<Hsla>) -> Div {
 
 /// A colour to choose or to change, `hex` as the drawing or the part gets it: Classic dark shows some in a colour of
 /// its own. An outline stays only where it means something (the chosen colour's).
-pub fn page_swatch<E: Styled>(mut swatch: E, hex: u32) -> E {
+pub fn page_swatch<E: Styled>(swatch: E, hex: u32) -> E {
+    let mut swatch = swatch.bg(paint(noshape_theme::Color::rgb(hex)));
     if !floating() {
         return swatch;
     }
@@ -590,7 +591,7 @@ pub fn page_swatch<E: Styled>(mut swatch: E, hex: u32) -> E {
     let line = swatch.style().border_color.filter(|line| line.s > 0.25);
     let edge = line.unwrap_or_else(|| paint(t.border.control));
     let corner = if crate::own_height(&mut swatch).is_some_and(|h| h >= t.size.control) { t.radius.control } else { t.radius.small };
-    swatch.bg(paint(noshape_theme::Color::rgb(hex))).rounded(px(corner)).border(px(t.size.border)).border_color(edge)
+    swatch.rounded(px(corner)).border(px(t.size.border)).border_color(edge)
 }
 
 /// A [`page_swatch`] that is a button: its line is stronger under the pointer.
