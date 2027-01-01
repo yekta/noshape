@@ -497,6 +497,182 @@ fn an_edit_after_reopening_runs_from_the_edit_on() {
     assert_eq!(parts(&r), parts(&fresh));
 }
 
+/// Everything a run made, but for how long it took.
+fn made(r: &noshape_model::regen::RegenResult) -> String {
+    let bodies = r.context.bodies.untracked().iter().map(|b| format!("{:?} {:?} {:?} {:.3}", b.id, b.kind, b.faces, b.shape.volume().unwrap_or(0.0) * 1e12));
+    let sketches = r.context.sketches.iter().map(|s| format!("{:?}", s.feature));
+    let variables = r.context.variables.iter().map(|v| format!("{v:?}"));
+    let states = r.display.features.iter().map(|s| format!("{:?} {:?} {:?} {:?} {:?}", s.id, s.status, s.message, s.faulty, s.variable));
+    bodies.chain(sketches).chain(variables).chain(states).collect::<Vec<_>>().join("\n")
+}
+
+/// A feature's kept state is used only where the feature would come out the same: not in a document whose features
+/// evaluate as an older one's, not for a variable of another unit type, not after a feature that only looks the same.
+#[test]
+fn a_kept_feature_is_not_used_for_one_that_comes_out_otherwise() {
+    use noshape_model::regen::persist;
+    use noshape_units::{Dim, Quantity};
+    let (mut ps, units) = studio_with_block();
+    ps.features[1].params.set("depth", ParamValue::Expr(ExprValue::new("#deep")));
+    let mut plane = ps.new_feature("cPlane", &units).unwrap();
+    plane.params.set("entities", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+    ps.features.push(plane);
+    let store = std::sync::Arc::new(MemStore::default());
+    let deep = |dim| std::collections::BTreeMap::from([("deep".to_string(), Quantity::new(0.025, dim))]);
+    let opts = RegenOptions { store: Some(store.clone()), custom_features: Some(std::sync::Arc::new(NoStudios)), document_variables: deep(Dim::LENGTH), ..Default::default() };
+    let open = |ps: &PartStudio, opts: &RegenOptions| Regenerator::new().regenerate(ps, &ConfigValues::default(), &units, opts);
+    let without = |opts: &RegenOptions| RegenOptions { store: None, ..opts.clone() };
+    let first = open(&ps, &opts);
+    assert_eq!(first.fresh.len(), 3);
+    persist::keep_now(store.clone(), &first);
+    // (Its last feature edited in each: the whole result kept is another studio's anyway.)
+    let mut edited = ps.clone();
+    edited.features[2].name = "Other plane".into();
+    assert_eq!(open(&edited, &opts).evaluated, vec![edited.features[2].id], "the same features before the edit come from the store");
+
+    let mut older = edited.clone();
+    older.legacy_face_frames = true;
+    let r = open(&older, &opts);
+    assert_eq!(r.evaluated.len(), 3, "an older document's features are evaluated as an older document's");
+    assert!(r.context.legacy_face_frames);
+
+    let number = RegenOptions { document_variables: deep(Dim::UNITLESS), ..opts.clone() };
+    for ps in [&ps, &edited] {
+        let (kept, fresh) = (open(ps, &number), open(ps, &without(&number)));
+        assert!(!kept.from_store);
+        assert_eq!(made(&kept), made(&fresh), "#deep is a Number now");
+    }
+
+    // The sketch made anew just like the one before it; the plane after it doesn't ask for it.
+    let mut anew = ps.clone();
+    anew.features.remove(1);
+    let kept = open(&anew, &opts);
+    persist::keep_now(store.clone(), &kept);
+    let mut copy = ps.new_feature("sketch", &units).unwrap();
+    std::mem::swap(&mut copy.id, &mut anew.features[0].id);
+    let (kept, fresh) = (open(&anew, &opts), open(&anew, &without(&opts)));
+    assert!(!kept.from_store);
+    assert_eq!(made(&kept), made(&fresh), "the sketch is the new one");
+    let mut reg = Regenerator::new();
+    let mut old = anew.clone();
+    old.features[0].id = copy.id;
+    reg.regenerate(&old, &ConfigValues::default(), &units, &without(&opts));
+    assert_eq!(made(&reg.regenerate(&anew, &ConfigValues::default(), &units, &without(&opts))), made(&fresh), "within a session too");
+}
+
+/// An early feature changed: nothing kept after it is used, whatever it changes (a variable alone, here), and the
+/// studio comes out as one that was never kept.
+#[test]
+fn an_early_change_throws_out_every_kept_result_after_it() {
+    use noshape_model::regen::persist;
+    let (block, units) = studio_with_block();
+    let mut ps = block.clone();
+    let mut var = ps.new_feature("assignVariable", &units).unwrap();
+    var.params.set("name", ParamValue::Text("deep".into()));
+    var.params.set("lengthValue", ParamValue::Expr(ExprValue::new("25 mm")));
+    ps.features.insert(0, var);
+    ps.features[2].params.set("depth", ParamValue::Expr(ExprValue::new("#deep")));
+    let mut plane = ps.new_feature("cPlane", &units).unwrap();
+    plane.params.set("entities", ParamValue::Query(vec![Reference::Plane(DatumPlane::Top)]));
+    ps.features.push(plane);
+    let store = std::sync::Arc::new(MemStore::default());
+    let opts = RegenOptions { store: Some(store.clone()), custom_features: Some(std::sync::Arc::new(NoStudios)), ..Default::default() };
+    let open = |ps: &PartStudio, opts: &RegenOptions| Regenerator::new().regenerate(ps, &ConfigValues::default(), &units, opts);
+    persist::keep_now(store.clone(), &open(&ps, &opts));
+    assert!(open(&ps, &opts).from_store);
+    let ids: Vec<_> = ps.features.iter().map(|f| f.id).collect();
+    let without = RegenOptions { store: None, ..opts.clone() };
+    let before = made(&open(&ps, &without));
+    ps.features[0].params.set("lengthValue", ParamValue::Expr(ExprValue::new("30 mm")));
+    let (kept, fresh) = (open(&ps, &opts), open(&ps, &without));
+    assert_eq!(kept.evaluated, ids, "the variable and everything after it");
+    assert_eq!(made(&kept), made(&fresh));
+    assert_ne!(made(&kept), before);
+    for i in 0..ids.len() {
+        let mut ps = ps.clone();
+        ps.features[i].suppressed = true;
+        let (kept, fresh) = (open(&ps, &opts), open(&ps, &without));
+        assert_eq!(made(&kept), made(&fresh), "{} suppressed", ps.features[i].name);
+    }
+}
+
+/// Crashes the first time it is asked for a Feature Studio.
+#[derive(Debug, Default)]
+struct CrashesOnce(std::sync::atomic::AtomicBool);
+
+impl noshape_model::custom::CustomFeatureProvider for CrashesOnce {
+    fn studio(&self, _tab: &str) -> Option<std::sync::Arc<noshape_model::custom::CompiledStudio>> {
+        assert!(self.0.swap(true, std::sync::atomic::Ordering::SeqCst), "crashed (on purpose)");
+        None
+    }
+    fn version(&self, _tab: &str) -> u64 {
+        1
+    }
+}
+
+/// A feature a crash or a time budget cut short may come out next time: neither it nor anything after it is kept.
+#[test]
+fn a_feature_cut_short_is_not_kept() {
+    use noshape_model::regen::persist;
+    noshape_model::custom::register();
+    let (mut ps, units) = studio_with_block();
+    let mut custom = ps.new_feature("cube", &units).unwrap();
+    custom.type_id = noshape_model::custom::type_id(noshape_model::document::TabId::new_random(), "gone");
+    ps.features.insert(1, custom);
+    let store = std::sync::Arc::new(MemStore::default());
+    let opts = RegenOptions { store: Some(store.clone()), custom_features: Some(std::sync::Arc::new(CrashesOnce::default())), ..Default::default() };
+    let open = |ps: &PartStudio| Regenerator::new().regenerate(ps, &ConfigValues::default(), &units, &opts);
+    let first = open(&ps);
+    assert_eq!(first.display.features[1].message.as_deref(), Some("Internal error while regenerating this feature"));
+    assert_eq!(first.fresh.len(), 1, "the sketch before it is kept");
+    persist::keep_now(store.clone(), &first);
+    let again = open(&ps);
+    assert!(!again.from_store);
+    assert_eq!(again.evaluated, vec![ps.features[1].id, ps.features[2].id]);
+    assert_ne!(again.display.features[1].message, first.display.features[1].message);
+    persist::keep_now(store.clone(), &again);
+    assert!(open(&ps).from_store);
+}
+
+/// A store that can't be written (its folder's name taken by a file, or a full disk: every write fails) or read costs
+/// the time it would have saved and nothing else.
+#[test]
+fn a_store_that_cannot_be_written_only_costs_time() {
+    use noshape_model::regen::{ResultStore, persist};
+    let (ps, units) = studio_with_block();
+    let dir = std::env::temp_dir().join(format!("noshape-unwritable-results-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let taken = dir.join("taken");
+    std::fs::write(&taken, b"a file").unwrap();
+    // (Every name a write would use is a folder: creating the file fails, as on a full disk.)
+    let full = dir.join("full");
+    let open = |store: Option<std::sync::Arc<dyn ResultStore>>| {
+        let opts = RegenOptions { store, custom_features: Some(std::sync::Arc::new(NoStudios)), ..Default::default() };
+        Regenerator::new().regenerate(&ps, &ConfigValues::default(), &units, &opts)
+    };
+    let fresh = made(&open(None));
+    for at in [taken.clone(), taken.join("below"), full.clone()] {
+        let store: std::sync::Arc<dyn ResultStore> = std::sync::Arc::new(persist::DirStore::new(at.clone(), "a", 1 << 30));
+        if at == full {
+            persist::keep_now(store.clone(), &open(Some(store.clone())));
+            for entry in std::fs::read_dir(&full).unwrap().flatten() {
+                std::fs::remove_file(entry.path()).unwrap();
+                std::fs::create_dir(entry.path()).unwrap();
+            }
+        }
+        for _ in 0..2 {
+            let r = open(Some(store.clone()));
+            assert!(!r.from_store && r.evaluated.len() == 2);
+            assert_eq!(made(&r), fresh);
+            persist::keep(store.clone(), &r);
+            persist::finish_keeping();
+        }
+    }
+    assert_eq!(std::fs::read(&taken).unwrap(), b"a file");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// Live q-extrude-part-order-1119 (A, B, D, E): a New extrude numbers its parts in the sketch's drawing order, either
 /// pick order: circles drawn left then right, right then left, middle / left / right; rectangles bottom then top. Their ids
 /// stay the pick order's.

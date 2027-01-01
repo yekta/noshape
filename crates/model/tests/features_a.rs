@@ -4942,7 +4942,14 @@ fn blends_saved_with_occt_stay_occt() {
     noshape_kernel::reset_blend_decline();
     let old_res = t.ok();
     assert_eq!(noshape_kernel::last_blend_decline(), "not tried", "a studio saved before: OCCT's fillet");
-    assert!(near(total_volume(&new_res.context), total_volume(&old_res.context), 1e-9));
+    let (new, old) = (&new_res.context.bodies[0].shape, &old_res.context.bodies[0].shape);
+    assert_ne!(new.partner_hash(), old.partner_hash(), "the older document's fillet is regenerated, not the new one reused");
+    // The block less a 2 mm round along four edges that meet in mitres.
+    let pi = std::f64::consts::PI;
+    let expected = (24000.0 - 140.0 * (4.0 - pi) + 4.0 * (8.0 - 4.0 * pi + 16.0 / 3.0)) * 1e-9;
+    let volume = |s: &noshape_kernel::Shape| noshape_kernel::mass_properties(s).unwrap().mass;
+    assert!(near(volume(new), expected, 1e-10), "noshape's fillet: {} for {expected}", volume(new));
+    assert!(near(volume(old), expected, 1e-7), "OCCT's fillet: {} for {expected}", volume(old));
     let mut fresh = PartStudio::new();
     fresh.upgrade_saved_params();
     assert!(!fresh.legacy_blends, "nothing to keep");

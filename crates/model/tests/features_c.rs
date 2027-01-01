@@ -5308,6 +5308,58 @@ fn decal_places_its_image_as_std() {
     assert_eq!((st, msg.as_str()), (FeatureStatus::Error, "Decal is not on target face."));
 }
 
+/// A Decal whose image file is replaced (same tab, same name) shows the new one, also where the features before an
+/// edit come from the kept results.
+#[test]
+fn a_decals_kept_result_goes_with_its_image_file() {
+    use noshape_model::regen::persist;
+    use noshape_model::{Document, TabContent};
+    let png = |w: u8, h: u8| {
+        let mut b = b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDR".to_vec();
+        b.extend_from_slice(&[0, 0, 0, w, 0, 0, 0, h, 8, 2, 0, 0, 0]);
+        TabContent::File(noshape_model::file_tab::FileTab::new("logo.png", &b, 0))
+    };
+    let mut doc = Document::new();
+    let img = doc.add_tab("logo.png", png(200, 100));
+    let mut s = Studio::new();
+    s.opts.custom_features = Some(noshape_model::custom::DocumentScripts::from_document(&doc));
+    let mut sk = noshape_sketch::Sketch::new();
+    polyline(&mut sk, &[(0.0, 0.0), (40.0, 0.0), (40.0, 20.0), (0.0, 20.0)], true);
+    let sid = s.sketch(Reference::Plane(DatumPlane::Top), sk);
+    let region = s.region(sid);
+    s.add("extrude", move |p| {
+        p.set("entities", q(region));
+        p.set("depth", expr("10 mm"));
+    });
+    let face = face_at(&s.ok(), 0, DVec3::new(mm(20.0), mm(10.0), mm(10.0)));
+    s.add("decal", move |p| {
+        p.set("image", ParamValue::Text(img.to_string()));
+        p.set("face", q(face));
+    });
+    s.add("cPlane", |p| p.set("entities", q(Reference::Plane(DatumPlane::Top))));
+    let dir = std::env::temp_dir().join(format!("noshape-kept-decal-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let store: std::sync::Arc<dyn noshape_model::regen::ResultStore> = std::sync::Arc::new(persist::DirStore::new(dir.clone(), "a", 1 << 30));
+    s.opts.store = Some(store.clone());
+    s.reg = Regenerator::new();
+    let first = s.ok();
+    persist::keep_now(store, &first);
+    doc.tabs.iter_mut().find(|t| t.id == img).unwrap().content = png(100, 200);
+    s.opts.custom_features = Some(noshape_model::custom::DocumentScripts::from_document(&doc));
+    s.ps.features[3].name = "Other plane".into();
+    // In the session that showed the old image, and in a new one.
+    let in_session = s.ok();
+    s.reg = Regenerator::new();
+    let reopened = s.ok();
+    s.reg = Regenerator::new();
+    s.opts.store = None;
+    let fresh = s.ok();
+    assert_ne!(fresh.context.decals, first.context.decals);
+    assert_eq!(in_session.context.decals, fresh.context.decals);
+    assert_eq!(reopened.context.decals, fresh.context.decals);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// Decal's manipulators as std's addDecalManipulators (audit-part-studio M15): the 25 x 12.5 image on the block's
 /// top shifted 5 mm along U: the U arrow ending at the decal's origin, the V arrow, the scale arrow a fifth of the
 /// way to the top right corner and the angle arc a quarter width out; dragging the scale arrow its own distance on

@@ -16,6 +16,7 @@ mod e2e;
 mod frame_gpu_perf;
 mod hidden_edges;
 mod install;
+mod kept_documents;
 mod live;
 mod many_parts;
 mod mate_flip;

@@ -188,12 +188,16 @@ pub struct RegenResult {
     /// Each feature's key up to the rollback bar ([`RegenKey`]); none for a studio with Assembly contexts or a
     /// touch-probe run.
     pub keys: Vec<(FeatureId, RegenKey)>,
-    /// The whole result's key where a [`ResultStore`] may keep it (a full run, not one read from the store).
+    /// The whole result's key where a [`ResultStore`] may keep it (a full run, not one read from the store; none once a
+    /// time budget or a crash cut a feature short: another run may finish it).
     pub result_key: Option<RegenKey>,
     /// Read from the [`ResultStore`]: no feature was evaluated.
     pub from_store: bool,
-    /// The features this run evaluated (or reused): their keys, contexts and states, for a [`ResultStore`].
+    /// The features this run evaluated (or reused), up to the first one cut short: their keys, contexts and states, for
+    /// a [`ResultStore`].
     pub fresh: Vec<(RegenKey, Arc<Context>, FeatureState)>,
+    /// What the custom features up to the rollback bar said in the runs these results are of.
+    pub said: Vec<(FeatureId, Arc<str>)>,
 }
 
 #[derive(Clone)]
@@ -208,6 +212,10 @@ struct CacheEntry {
     local: RegenKey,
     input: Option<Arc<Context>>,
     reads: Option<Arc<ReadSet>>,
+    /// Nothing up to it was cut short ([`RegenResult::fresh`]).
+    whole: bool,
+    /// What the custom feature said as it ran ([`RegenResult::said`]).
+    said: Option<Arc<str>>,
 }
 
 /// What an evaluation read of its input's bodies: bodies by address (the entry's input keeps them alive) and the
@@ -373,7 +381,7 @@ fn result_key(studio: &PartStudio, config: &ConfigValues, units: &UnitPrefs, opt
     let settings = (config, units, opts.upto, opts.editing_sketch, opts.touch_probe, opts.relative_deflection.to_bits(), opts.angular_deflection.to_bits(), display::angle_display_mesh(), opts.coarser_levels);
     let mut key = hash_bytes(hash_bytes(1, &serde_json::to_vec(studio).ok()?), &serde_json::to_vec(&settings).ok()?);
     for (name, v) in &opts.document_variables {
-        key = hash_bytes(hash_bytes(key, name.as_bytes()), &v.value.to_le_bytes());
+        key = hash_quantity(hash_bytes(key, name.as_bytes()), v);
     }
     for f in effective {
         if let (Some(tab), Some(p)) = (crate::features::importing::source_studio_of(&f.type_id, &f.params), &opts.derived) {
@@ -406,6 +414,89 @@ pub(crate) fn hash_bytes(prev: RegenKey, data: &[u8]) -> RegenKey {
     let mut out = [0u8; 16];
     out.copy_from_slice(&h.finalize().as_bytes()[..16]);
     RegenKey::from_le_bytes(out)
+}
+
+/// A value and its unit type (a Number variable made a Length of the same SI value is another input).
+fn hash_quantity(prev: RegenKey, v: &Quantity) -> RegenKey {
+    hash_bytes(hash_bytes(prev, &v.value.to_le_bytes()), &[v.dim.length.to_le_bytes(), v.dim.angle.to_le_bytes()].concat())
+}
+
+/// How the features of an older document evaluate. (Every field of the studio is named: a new one that changes what a
+/// feature makes belongs in the features' keys, or a kept result of another document is taken for this one's.)
+fn legacy_flags(studio: &PartStudio) -> [bool; 21] {
+    let PartStudio {
+        legacy_sheet_metal,
+        legacy_blends,
+        legacy_topology,
+        legacy_face_frames,
+        legacy_plane_sketch_frames,
+        legacy_edge_directions,
+        legacy_blend_finish,
+        legacy_rim_seams,
+        legacy_blend_pairs,
+        legacy_stub_joints,
+        legacy_tilted_face_frames,
+        legacy_pattern_seeds,
+        legacy_remove_seeds,
+        legacy_moved_face_frames,
+        legacy_revolve_axes,
+        legacy_cut_face_names,
+        legacy_revolve_edge_directions,
+        legacy_imprint_arcs,
+        legacy_smooth_picks,
+        legacy_import_analytic,
+        legacy_loft_path_seams,
+        // In the keys on their own.
+        features: _,
+        configuration: _,
+        contexts: _,
+        rollback: _,
+        // Read by the display, the lists and the tables, which are built anew each time.
+        made_order: _,
+        standard_content: _,
+        scope_rule: _,
+        folders: _,
+        variable_studios: _,
+        part_properties: _,
+        property_tables: _,
+        annotations: _,
+        default_tolerances: _,
+        next_folder_id: _,
+        named_views: _,
+        bend_order: _,
+        appearances: _,
+        hidden_defaults: _,
+        parts_list_properties: _,
+        auto_hidden: _,
+        default_names: _,
+        plane_sizes: _,
+        plane_centers: _,
+        active_context: _,
+    } = studio;
+    [
+        legacy_sheet_metal,
+        legacy_blends,
+        legacy_topology,
+        legacy_face_frames,
+        legacy_plane_sketch_frames,
+        legacy_edge_directions,
+        legacy_blend_finish,
+        legacy_rim_seams,
+        legacy_blend_pairs,
+        legacy_stub_joints,
+        legacy_tilted_face_frames,
+        legacy_pattern_seeds,
+        legacy_remove_seeds,
+        legacy_moved_face_frames,
+        legacy_revolve_axes,
+        legacy_cut_face_names,
+        legacy_revolve_edge_directions,
+        legacy_imprint_arcs,
+        legacy_smooth_picks,
+        legacy_import_analytic,
+        legacy_loft_path_seams,
+    ]
+    .map(|f| *f)
 }
 
 impl Regenerator {
@@ -446,8 +537,9 @@ impl Regenerator {
         let mut outer_vars: BTreeMap<String, Quantity> = opts.document_variables.clone();
         outer_vars.extend(studio.configuration.variable_values(config, units));
         let mut key = hash_bytes(0, serde_json::to_vec(&(config, units, &outer_vars.keys().collect::<Vec<_>>())).unwrap_or_default().as_slice());
+        key = hash_bytes(key, &legacy_flags(studio).map(u8::from));
         for v in outer_vars.values() {
-            key = hash_bytes(key, &v.value.to_le_bytes());
+            key = hash_quantity(key, v);
         }
         // Assembly contexts: features referencing them regenerate when one is updated.
         for c in &studio.contexts {
@@ -471,6 +563,8 @@ impl Regenerator {
         let mut fresh: Vec<(RegenKey, Arc<Context>, FeatureState)> = Vec::new();
         // A stored feature's context not read yet: its key, variables and whether sheet metal is active.
         let mut pending: Option<Pending> = None;
+        let mut whole = true;
+        let mut said: Vec<(FeatureId, Arc<str>)> = Vec::new();
         self.run += 1;
         let run = self.run;
         // Effective features (configuration applied), visible to evaluators
@@ -485,6 +579,7 @@ impl Regenerator {
             let entry = self.results.remove(i);
             let mut r = entry.1.clone();
             self.results.insert(0, entry);
+            persist::say_again(&r.said);
             r.evaluated = Vec::new();
             r.display.regen_ms = t0.elapsed().as_secs_f32() * 1000.0;
             return r;
@@ -498,7 +593,8 @@ impl Regenerator {
         {
             self.kept = Some((k, ctx.clone(), states.clone()));
             if studio.features.iter().any(|f| crate::custom::is_custom(&f.type_id)) {
-                persist::say_again(&**store, k);
+                said = persist::kept_said(&**store, k);
+                persist::say_again(&said);
             }
             let (mut display, needs_refine) = display::build(&ctx, studio, opts, &mut self.meshes, &mut self.mesh_owners, &mut self.sketch_displays, run);
             apply_configured_names(&mut display, studio, config);
@@ -506,7 +602,7 @@ impl Regenerator {
             display.features = states;
             display.variables = ctx.variables.clone();
             display.regen_ms = t0.elapsed().as_secs_f32() * 1000.0;
-            let result = RegenResult { display, needs_refine, context: ctx, from_store: true, ..Default::default() };
+            let result = RegenResult { display, needs_refine, context: ctx, from_store: true, said, ..Default::default() };
             if !needs_refine {
                 self.results.retain(|(x, _)| *x != k);
                 self.results.insert(0, (k, result.clone()));
@@ -533,7 +629,11 @@ impl Regenerator {
             }
             let converted = f.feature_type().and_then(|t| resolve_bool_exprs(params, &t.params, &scope, &mut expr_error));
             let params = converted.as_ref().unwrap_or(params);
-            let mut blob = serde_json::to_vec(&(&f.type_id, &f.name, params, suppressed)).unwrap_or_default();
+            let mut blob = serde_json::to_vec(&(f.id, &f.type_id, &f.name, params, suppressed)).unwrap_or_default();
+            // A Decal reads a File tab: its bytes are part of it (custom features have them in their studio's version).
+            if f.type_id == "decal" {
+                blob.extend(opts.custom_features.clone().unwrap_or_else(custom_features::fallback_provider).files_version().to_le_bytes());
+            }
             // Its in-feature mate connectors are part of it.
             if !f.sub_features.is_empty() {
                 blob.extend(serde_json::to_vec(&f.sub_features).unwrap_or_default());
@@ -577,6 +677,11 @@ impl Regenerator {
                 let mut e = versions.remove(i);
                 e.last_run = run;
                 ctx = e.ctx.clone();
+                whole &= e.whole;
+                if let Some(text) = &e.said {
+                    said.push((f.id, text.clone()));
+                    persist::say_again(&said[said.len() - 1..]);
+                }
                 pending = None;
                 states.push(e.state.clone());
                 versions.insert(0, e);
@@ -592,7 +697,9 @@ impl Regenerator {
                 && light.state.id == f.id
             {
                 if crate::custom::is_custom(&f.type_id) {
-                    persist::say_again(&**store, ekey);
+                    let kept = persist::kept_said(&**store, ekey);
+                    persist::say_again(&kept);
+                    said.extend(kept);
                 }
                 states.push(light.state);
                 pending = Some(Pending { key: ekey, variables: light.variables, sheet_metal: light.sheet_metal });
@@ -626,13 +733,18 @@ impl Regenerator {
                 })
             {
                 let t = Instant::now();
-                let (reads, mut state) = (e.reads.clone(), e.state.clone());
+                let (reads, mut state, words) = (e.reads.clone(), e.state.clone(), e.said.clone());
+                whole &= e.whole;
+                if let Some(text) = &words {
+                    said.push((f.id, text.clone()));
+                    persist::say_again(&said[said.len() - 1..]);
+                }
                 state.time_ms = t.elapsed().as_secs_f32() * 1000.0;
                 let input = ctx.clone();
                 ctx = Arc::new(out);
-                versions.insert(0, CacheEntry { key: ekey, ctx: ctx.clone(), state: state.clone(), last_run: run, local: elocal, input: Some(input), reads });
+                versions.insert(0, CacheEntry { key: ekey, ctx: ctx.clone(), state: state.clone(), last_run: run, local: elocal, input: Some(input), reads, whole, said: words });
                 versions.truncate(VERSIONS);
-                if storable {
+                if storable && whole {
                     fresh.push((ekey, ctx.clone(), state.clone()));
                 }
                 states.push(state);
@@ -723,6 +835,7 @@ impl Regenerator {
                                 }
                             }))
                         });
+                        whole &= !spent && result.is_ok();
                         if spent && matches!(result, Ok(Ok(()))) {
                             result = Ok(Err(eval::FeatureError::new("Error regenerating.")));
                         }
@@ -856,10 +969,12 @@ impl Regenerator {
                 }
             }
             let reads = body_reads.filter(|r| !r.all.load(std::sync::atomic::Ordering::Relaxed)).map(|r| Arc::new(ReadSet { bodies: r.bodies.lock().clone(), lookups: r.lookups.lock().clone(), bounds: *r.bounds.lock(), scopes: r.scopes.lock().clone() }));
+            let words = persist::said(f);
+            said.extend(words.iter().map(|text| (f.id, text.clone())));
             let versions = self.entries.entry(f.id).or_default();
-            versions.insert(0, CacheEntry { key: ekey, ctx: ctx.clone(), state: state.clone(), last_run: run, local: elocal, input: Some(input), reads });
+            versions.insert(0, CacheEntry { key: ekey, ctx: ctx.clone(), state: state.clone(), last_run: run, local: elocal, input: Some(input), reads, whole, said: words });
             versions.truncate(VERSIONS);
-            if storable {
+            if storable && whole {
                 fresh.push((ekey, ctx.clone(), state.clone()));
             }
             states.push(state);
@@ -881,7 +996,7 @@ impl Regenerator {
         }
         if opts.context_only {
             let display = crate::display::StudioDisplay { features: states, variables: ctx.variables.clone(), regen_ms: t0.elapsed().as_secs_f32() * 1000.0, ..Default::default() };
-            return RegenResult { display, needs_refine: false, context: ctx, cancelled: false, evaluated, keys, result_key: None, from_store: false, fresh };
+            return RegenResult { display, needs_refine: false, context: ctx, cancelled: false, evaluated, keys, result_key: None, from_store: false, fresh, said };
         }
         if display::perf_enabled() {
             log::info!(target: "perf", "regen: {} features evaluated, {cached} cached, {:.0} ms (preview meshes {})", evaluated.len(), t0.elapsed().as_secs_f64() * 1e3, opts.preview_meshes);
@@ -903,7 +1018,7 @@ impl Regenerator {
         display.features = states;
         display.variables = ctx.variables.clone();
         display.regen_ms = t0.elapsed().as_secs_f32() * 1000.0;
-        let result = RegenResult { display, needs_refine, context: ctx, cancelled: false, evaluated, keys, result_key: result_key.filter(|_| !opts.context_only), from_store: false, fresh };
+        let result = RegenResult { display, needs_refine, context: ctx, cancelled: false, evaluated, keys, result_key: result_key.filter(|_| whole), from_store: false, fresh, said };
         // (Full results only: a preview can't serve a full run, and the dialog's previews as values are typed would
         // push out the states undo goes back to.)
         if let Some(k) = result_key.filter(|_| !result.needs_refine) {

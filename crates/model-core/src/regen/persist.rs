@@ -396,18 +396,25 @@ fn said_key(key: super::RegenKey) -> super::RegenKey {
     super::hash_bytes(key, b"feature said")
 }
 
-/// What the custom features of `result` said in their last runs (taken before another run can change it).
-fn said(result: &super::RegenResult) -> Vec<(FeatureId, String)> {
-    let Some(host) = super::custom_features::host() else { return Vec::new() };
-    result.display.features.iter().filter_map(|f| Some((f.id, (host.said)(f.id)?))).collect()
+/// What a custom feature said in the run that just ended.
+pub fn said(f: &crate::partstudio::Feature) -> Option<std::sync::Arc<str>> {
+    let host = super::custom_features::host().filter(|_| crate::custom::is_custom(&f.type_id))?;
+    Some((host.said)(f.id)?.into())
 }
 
-/// Shows again what the custom features kept under `key` said.
-pub fn say_again(store: &dyn super::ResultStore, key: super::RegenKey) {
+/// What the custom features kept under `key` said.
+pub fn kept_said(store: &dyn super::ResultStore, key: super::RegenKey) -> Vec<(FeatureId, std::sync::Arc<str>)> {
+    let said = store.get(said_key(key)).and_then(|b| unframe::<Vec<(FeatureId, String)>>(&b)).unwrap_or_default();
+    said.into_iter().map(|(id, text)| (id, text.into())).collect()
+}
+
+/// Shows again what custom features said whose results come from an earlier run, where another run's words stand.
+pub fn say_again(said: &[(FeatureId, std::sync::Arc<str>)]) {
     let Some(host) = super::custom_features::host() else { return };
-    let Some(said) = store.get(said_key(key)).and_then(|b| unframe::<Vec<(FeatureId, String)>>(&b)) else { return };
-    for (id, text) in &said {
-        (host.say_again)(*id, text);
+    for (id, text) in said {
+        if (host.said)(*id).as_deref() != Some(text) {
+            (host.say_again)(*id, text);
+        }
     }
 }
 
@@ -417,8 +424,8 @@ pub fn keep(store: std::sync::Arc<dyn super::ResultStore>, result: &super::Regen
     if result.cancelled || (result.fresh.is_empty() && (result.result_key.is_none() || result.from_store)) {
         return;
     }
-    let (result, said) = (result.clone(), said(result));
-    let Ok(thread) = std::thread::Builder::new().name("noshape-keep-result".into()).spawn(move || write(store, &result, &said)) else { return };
+    let result = result.clone();
+    let Ok(thread) = std::thread::Builder::new().name("noshape-keep-result".into()).spawn(move || write(store, &result)) else { return };
     let mut keeping = KEEPING.lock();
     keeping.retain(|t| !t.is_finished());
     keeping.push(thread);
@@ -438,13 +445,13 @@ pub fn finish_keeping() {
 /// [`keep`] on this thread.
 pub fn keep_now(store: std::sync::Arc<dyn super::ResultStore>, result: &super::RegenResult) {
     if !result.cancelled {
-        write(store, result, &said(result));
+        write(store, result);
     }
 }
 
-fn write(store: std::sync::Arc<dyn super::ResultStore>, result: &super::RegenResult, said: &[(FeatureId, String)]) {
+fn write(store: std::sync::Arc<dyn super::ResultStore>, result: &super::RegenResult) {
     // (What was said before the result it belongs to: a result is only read with it there.)
-    let keep_said = |key, said: &[&(FeatureId, String)]| {
+    let keep_said = |key, said: Vec<(FeatureId, &str)>| {
         if !said.is_empty()
             && let Some(bytes) = frame(&said)
         {
@@ -455,7 +462,7 @@ fn write(store: std::sync::Arc<dyn super::ResultStore>, result: &super::RegenRes
     if let Some(key) = result.result_key.filter(|_| !result.from_store)
         && let Some(bytes) = encode_result(&result.context, &result.display.features)
     {
-        keep_said(key, &said.iter().collect::<Vec<_>>());
+        keep_said(key, result.said.iter().map(|(id, text)| (*id, &**text)).collect());
         store.put(key, bytes);
     }
     let mut memo = ShapeMemo::default();
@@ -464,7 +471,7 @@ fn write(store: std::sync::Arc<dyn super::ResultStore>, result: &super::RegenRes
         if let Some(bytes) = encode_context(store.clone(), &mut memo, ctx)
             && let Some(light) = encode_feature_state(state, ctx)
         {
-            keep_said(*key, &said.iter().filter(|(id, _)| *id == state.id).collect::<Vec<_>>());
+            keep_said(*key, result.said.iter().filter(|(id, _)| *id == state.id).map(|(id, text)| (*id, &**text)).collect());
             store.put(context_key(*key), bytes);
             store.put(feature_key(*key), light);
         }

@@ -6210,6 +6210,36 @@ fn attributes_and_variables_are_kept_with_the_results() {
     assert_eq!(custom::run::output_of(tell).unwrap().output, said.replacen("one", "two", 1));
     ps.features.pop();
 
+    // Within a session too: back to what ran before, its words are shown again.
+    let mut reg = Regenerator::new();
+    for (word, ran) in [("three", 1), ("four", 1), ("three", 0)] {
+        ps.features[1].params.set("word", ParamValue::Text(word.into()));
+        let r = reg.regenerate(&ps, &ConfigValues::default(), &units, &opts);
+        assert_eq!(r.evaluated.len(), ran, "{word}");
+        assert_eq!(custom::run::output_of(tell).unwrap().output, said.replacen("one", word, 1));
+    }
+    ps.features[1].params.set("word", ParamValue::Text("four".into()));
+    ps.features.push(ps.new_feature("extrude", &units).unwrap());
+    let r = reg.regenerate(&ps, &ConfigValues::default(), &units, &opts);
+    assert_eq!(r.evaluated, vec![ps.features[2].id]);
+    assert_eq!(custom::run::output_of(tell).unwrap().output, said.replacen("one", "four", 1));
+    ps.features.pop();
+    ps.features[1].params.set("word", ParamValue::Text("two".into()));
+
+    // The feature that sets them changed: what was kept of the one that reads them isn't used.
+    let mut without_mark = ps.clone();
+    without_mark.features[0].suppressed = true;
+    let kept = open(&without_mark);
+    let told = custom::run::output_of(tell).unwrap().output;
+    assert!(!kept.from_store);
+    assert!(kept.evaluated.contains(&tell), "it reads what the suppressed one set");
+    let fresh = Regenerator::new().regenerate(&without_mark, &ConfigValues::default(), &units, &RegenOptions { store: None, ..opts.clone() });
+    assert_eq!(told, custom::run::output_of(tell).unwrap().output);
+    assert_ne!(told, said.replacen("one", "two", 1));
+    assert_eq!(kept.display.features[1].message, fresh.display.features[1].message);
+    assert_eq!(kept.context.fs_attributes, fresh.context.fs_attributes);
+    assert_eq!(kept.context.fs_variables, fresh.context.fs_variables);
+
     // A function belongs to the run that made it: that studio isn't kept, and regenerates as before.
     let f = ps.new_feature(&custom::type_id(fs, "keepAFunction"), &units).unwrap();
     ps.features.push(f);
