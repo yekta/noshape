@@ -1064,7 +1064,7 @@ fn a_tab_delete_warning_stays_through_a_click_outside(cx: &mut TestAppContext) {
     draw(cx, d);
     let open = |cx: &mut TestAppContext| cx.update_window(d, |_, window, cx| gpui_kit::component::WindowExt::has_active_dialog(window, cx)).unwrap();
     assert!(open(cx), "the warning");
-    VisualTestContext::from_window(d, cx).simulate_click(Point { x: px(20.), y: px(20.) }, Modifiers::default());
+    VisualTestContext::from_window(d, cx).simulate_click(Point { x: px(20.), y: px(400.) }, Modifiers::default());
     draw(cx, d);
     let kept = doc.read_with(cx, |d, _| d.session.doc.tab(vs).is_some());
     assert_eq!((open(cx), kept), (true, true), "(the warning, the studio) after a click outside");
