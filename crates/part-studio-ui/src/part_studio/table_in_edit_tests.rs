@@ -370,6 +370,9 @@ fn a_click_in_the_empty_row_takes_the_selected_variables_light_away(cx: &mut Tes
 /// keyboard; back over the table it stays away until the next value.
 #[gpui::test]
 fn the_pointer_over_the_view_takes_the_selected_variables_light_away(cx: &mut TestAppContext) {
+    if !noshape_ui_test_support::run_in_both_looks(module_path!(), "the_pointer_over_the_view_takes_the_selected_variables_light_away", crate::theme::set_dark) {
+        return;
+    }
     for open in [None, Some("Sketch 1"), Some("Extrude 1")] {
         let (window, view) = table_open(cx, "vte-unlit-view");
         if let Some(open) = open {
@@ -382,7 +385,8 @@ fn the_pointer_over_the_view_takes_the_selected_variables_light_away(cx: &mut Te
         let cell = |cx: &mut TestAppContext| cx.update(|cx| view.read(cx).ui.pvar_cell.clone());
         let selected = cell(cx);
         assert!(lit(cx) && selected.is_some(), "{open:?}: lit after Enter in its Value");
-        let bounds = cx.update(|cx| view.read(cx).viewport.read(cx).view_bounds());
+        // Beside the open dialog, which covers the middle in the new look's narrower view.
+        let free = cx.update(|cx| view.read(cx).viewport.read(cx).view_bounds()).bottom_right() - gpui_kit::point(px(60.), px(190.));
         let table = gpui_kit::VisualTestContext::from_window(window, cx).debug_bounds("pvar-new").expect("the empty row").center();
         let go = |cx: &mut TestAppContext, to| {
             gpui_kit::VisualTestContext::from_window(window, cx).simulate_mouse_move(to, None, Modifiers::default());
@@ -390,7 +394,7 @@ fn the_pointer_over_the_view_takes_the_selected_variables_light_away(cx: &mut Te
         };
         go(cx, table);
         assert!(lit(cx), "{open:?}: still lit with the pointer over the table");
-        go(cx, bounds.center());
+        go(cx, free);
         assert!(!lit(cx), "{open:?}: unlit by the pointer over the view");
         assert_eq!(cell(cx), selected, "{open:?}: the cell stays selected");
         go(cx, table);
