@@ -1,9 +1,9 @@
-# design: current state (1 Jan 2027, 02:15 UTC)
+# design: current state (1 Jan 2027, 03:04 UTC)
 
 Orders and rules: /root/lead-scratch/design/prompt-common.txt, prompt-design.txt, step5-list.md; docs/DESIGN.md, docs/DECISIONS.md.
 Scripts, logs and notes: /root/design-scratch. Older states: `git log -p -- docs/handoff/design.md`.
 
-## 0. Now (before anything below), 1 Jan 02:15
+## 0. Now (before anything below), 1 Jan 03:04
 The lead, 31 Dec: the switch stays off until the full run on spark is green (both parts), every line of 0b is closed or crossed out with a reason, and qa's run
 shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list is empty. Rebase agent/design-switch-new on main regularly.
 - **On main** (31 Dec): the dialogs' switches (e89a8b68), translated texts (3c28375b), default tolerances (cf6a2863), eight small New look fixes (f096b94c70), Feature Studio search tests (805e3e197c), 150 error messages (aedb2fd7), the charts' language test, the look constant NEW_BY_DEFAULT = false with the start screen's tests (0c5c5615f7: f914ad093b, 117bac9101 and two more), and the switch tests with Compare's, the previews' and the code sheet's fixes (dce96f44c1: 030bfecace, 9800aa7b4f, 4ece0dc1d2, 9f699cc304, 08eed7d9cd). Lines for users are in
@@ -12,11 +12,12 @@ shows no fault that only New has. Not in 0.4.126; wanted in 0.4.127 if the list 
 
 | Branch | Worktree | Head | Run | Log | Machine |
 |---|---|---|---|---|---|
-| agent/design-pins: Part Studio's tests and hover matrix in both looks, 13 commits | design-switch | a5469054dd, queued 1 Jan 02:13 | in the land queue (vibe2). Mac run green: matrix 290 passed in both looks, clippy clean, each of the five faults red in both looks | one/land-pins.log | when landed: user lines for its New cures, rebase longlists and newtoo, assembly commit |
+| agent/design-pins: Part Studio's tests and hover matrix in both looks, 13 commits | design-switch | 8ce327b7 (a5469054 failed: two tests measured a fixed size, mended) | in the land queue (vibe2), the lead says leave it | one/land-pins.log | when landed: look takes 176bfd3608, user lines for its New cures, the five cures at 200 %, rebase longlists and newtoo, assembly commit, then a fresh full New run on spark |
+| agent/design-stilldark: a greyed button stays dark under the pointer in New (tools, Undo, Accept, Update, split halves; the section's plane popup) | design-callout | 5065481471 | ymini, still.tmp.sh: clippy, ui, the two button tests and sketch Undo in both looks, faults tool/half/both | one/still-mac.log | pictures of the section's plane popup, land, tell look (section panel) |
 | agent/design-longlists: taller lists, then 14 commits: the scene's sketch tests, pale part outlines, the hidden failing mate, the open sheet's row, running tool, dark hovered tab, greyed shapes, hidden edges, lit dialog buttons + guard, the theme's state check, drawing, variable, part and start tests | design-rnext (now on the next branch) | 0e920edc9f | design-oth: clippy, scene, theme, ui and the feel tests with their faults, up to "OTH-DONE" | one/oth-mac.log | ymini2, waits its turn. Green: look at the dialog buttons and hidden edges at 200 % (light, dark), then land without asking, without the uncommitted files |
 | agent/design-selected = design-longlists + one commit: stronger selected rows, tabs, tiles and cells | design-rnext | f622e65fb8 | the second half of design-oth, up to "SEL-DONE"; it writes docs/THEMES.md (copy it back, amend) | one/oth-mac.log | never compiled yet. Pictures: part of ticket 3634013 on spark, after the settings pictures (~/tmp/design/selpics/selpics.out). **Don't queue for landing before the lead's answer** |
 | the assembly tests' commit, still uncommitted in design-rnext (crates/assembly-ui, 3 files), and agent/design-newtoo 30b27afd90 (longlists + the app's and the scene's tests) | design-rnext, now on agent/design-newtoo | - | compiled by design-oth's clippy (its files went in before it reached our crates); then unit design-chain, one ticket per crate, each after the one before: asa (scene, 5 faults), asc (app's list button), asb (assembly and start, 18 + 3 faults) | one/newtoo-chain.log, one/{asa,asc,asb}-mac.log | assembly lands after design-pins; don't switch design-rnext while the chain runs |
-| agent/design-prefswitch: the settings pages' tick boxes are switches in New | design-callout | 3a821d5552 | green on ymini 1 Jan 02:35: clippy clean, ui 86, preferences 23, release 23; pictures (pid 3634013, ~/tmp/design/swpics) | one/prefsw-mac.log | each picture at 200 %, then one light and one dark to the lead; land only after the answer |
+| agent/design-prefswitch: the settings pages' tick boxes are switches in New | none (pushed) | 3a821d5552 | green on ymini 1 Jan 02:35: clippy clean, ui 86, preferences 23, release 23; pictures (pid 3634013, ~/tmp/design/swpics) | one/prefsw-mac.log | each picture at 200 %, then one light and one dark to the lead; land only after the answer |
 | agent/design-switch-new, New on by default | none (one/swnew.py makes it) | 873c747f9c | - | - | never before the lead's word |
 | base43, Part Studio with New on | ~/agents/design-rows/src-44 | 707c2b6338 | the 269 failures again, three ways | base43.out, one/base43/get.sh | spark, waits |
 
@@ -113,6 +114,25 @@ none needed in Feature Studio, history, release and preferences. Lines 11 and 12
 
 Doesn't block: the panels' widths by hand (VARIABLE-STUDIO-PANEL-RESIZE and its neighbours, psui) are in both looks.
 The step list (/root/lead-scratch/design/step5-list.md) was read line by line against main on 31 Dec: 1 to 9, 8a to 8d and 15 are done, with commits.
+
+## 0d. New-look screens read against the rulings of 12-28 to 12-30 (1 Jan; done once, every screen on main)
+Read for: text inset 8, label to control 12 or more, switches at the row's end, nothing rounder than 8, no divider touching a card, whole-row hover where the text takes the click,
+icon buttons with room, a drawn 2 px gap without a dead one, no typed-in colours or sizes. Each file was read by scans judged by hand; those marked * also in pictures at 200 %, light and dark.
+One finding across all: **a greyed control still lit up under the pointer** (cure: agent/design-stilldark). "greyed" below marks the screens that had it; everything else is "checked".
+- **app**: checked: about, agent_setup, doc_dialogs, doc_panels, files, help_menu, import_dialog*, material_library_view, ref_manager, shortcuts_page, system_check, tab_manager*, tab_thumbs, updates, workspace, workspace_protection.
+- **app-core**: checked: color_mixer, config_box, config_visibility, custom_tables*, date_time_field, file_tab_view, graphics_prefs_dialog, history_filter_panel, input_dialog, isolate_ui, named_views_dialog, notifications,
+  os_menu, os_select, os_ui, print_setup*, properties_dialog, quit, reference_panel, repair_mode, shortcut_sheet, toolbar_customize, var_complete, version_bar, version_picker, view_cube.
+  ui: greyed (toolbar Undo, Redo). section_dialog: greyed, and its plane popup's box and signs were Classic's.
+- **start-ui**: start_search checked; start_window: greyed (Properties' Undo, Redo).
+- **preferences-ui**: checked: drawing_prefs, material_libraries, material_prefs, mouse_prefs, preferences_window, prefs_export_rules, prefs_general, theming, units_prefs. Their tick boxes become switches with agent/design-prefswitch.
+- **history-ui**: checked: compare_mode*, history_panel, merge_dialog, version_properties. **variable-studio-ui**: checked: variable_config*, variable_import, variable_insert, variable_studio.
+- **release-ui**: checked: company_settings, custom_props*, numbering_prefs, release_add_source, release_prefs, release_workflow, revision_template, revision_tools; release_dialog: greyed (Generate buttons).
+- **feature-studio-ui**: checked: fs_import, fs_notices, fs_search; feature_studio: greyed (Undo in a narrow bar).
+- **assembly-ui**: checked: behaviors, bom, flyout, interference, mass, mate_dialog, measure_panel, panels, positions, props, reflection, search, standard, view; config: greyed (Configure assembly features).
+- **drawing-ui**: checked: every drawing_*.rs, among them View properties*, Where used*, the dimension's field*, cell panel, note popups; greyed: toolbar (single tools, groups, Update), callout's properties, hole table's* and broken-out section's Accept, a note's B and I with a SHX font.
+- **part-studio-ui**: checked: feature_dialog, analysis_tools, appearance*, behaviors, config_panel, create_selection, custom_tables*, default_tolerances*, draft_tool, export, flat_export, flatten_tool, in_context, input_propagation,
+  material_panel, menus, reflection, sheet_metal_panel, thickness, tolerance_editor, view_tools, where_used; greyed: sketch (Undo, Redo), mod (new folder, pause), select_item (Accept).
+- Whole windows also at 100 and 125 %, 1280x720. psui's ten unlanded branches: read, four findings in Custom standard content, told psui 1 Jan 02:47.
 
 ## 0c. Tests whose expectation changed in New (Classic's is as before unless it says so)
 Not proven until its run is green and its faults are red; "fault" names the BRK switch that must redden it.
