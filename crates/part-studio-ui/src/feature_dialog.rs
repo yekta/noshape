@@ -3940,7 +3940,7 @@ impl FeatureDialog {
                         .flex()
                         .justify_center()
                         .cursor_pointer()
-                        .map(|d| noshape_ui::row_fold(d, crate::ui::glyph(if on && !collapsed { "expander-down" } else { "expander-right" }, 14., if error { noshape_ui::role::form_error().into() } else if on { crate::ui::fold_ink(noshape_ui::role::text_secondary()) } else { noshape_ui::role::border_subtle().into() })))
+                        .map(|d| noshape_ui::row_fold(d, crate::ui::glyph(if on && !collapsed { "expander-down" } else { "expander-right" }, 14., if error { noshape_ui::role::form_error().into() } else if on { crate::ui::fold_ink(noshape_ui::role::text_secondary()) } else { crate::ui::fold_off_ink() })))
                         .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
                             cx.stop_propagation();
                             if !this.collapsed_groups.remove(&path_c) {
@@ -4211,7 +4211,7 @@ impl FeatureDialog {
                 let expander = tolerant.then(|| {
                     let enabled = tol.is_some();
                     let key = tol_key.clone();
-                    let sign = crate::ui::glyph(if tol_shown { "expander-down" } else { "expander-right" }, 14., if enabled { crate::ui::fold_ink(noshape_ui::role::text_secondary()) } else { noshape_ui::role::border_subtle().into() });
+                    let sign = crate::ui::glyph(if tol_shown { "expander-down" } else { "expander-right" }, 14., if enabled { crate::ui::fold_ink(noshape_ui::role::text_secondary()) } else { crate::ui::fold_off_ink() });
                     div()
                         .id(SharedString::from(format!("tolexp-{path}")))
                         .w(noshape_ui::length::slot_sm())

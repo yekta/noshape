@@ -1354,6 +1354,11 @@ pub fn fold_ink(own: impl Into<Hsla>) -> Hsla {
     if noshape_ui::floating() { noshape_ui::role::icon_faint().into() } else { own.into() }
 }
 
+/// The grey of one that has nothing to unfold now.
+pub fn fold_off_ink() -> Hsla {
+    if noshape_ui::floating() { noshape_ui::role::icon_quiet().into() } else { noshape_ui::role::border_subtle().into() }
+}
+
 /// A dialog's disabled green ✓ button (after `.bg(accept)`). Live: the button at
 /// 20% opacity: #cce9cc with a white ✓ in light, (41,70,41) with a grey ✓ in dark
 /// (dialogs/*-01-open, dark/dk-978). GPUI applies opacity per primitive, which
