@@ -4761,7 +4761,7 @@ impl AssemblyView {
         if self.assembly(cx).and_then(|a| a.instance(top)).is_some_and(|i| i.fixed) {
             // Fixed instances do not move; a click still picks their connector.
             if let Some(c) = self.connector_from_hover(cx) {
-                self.snap_drag = Some(SnapDrag { top, nested: None, press: position, started: false, sources: vec![c], source_ix: 0, face: None, target: None, start: Placement::default(), grab: DVec3::ZERO, normal: DVec3::Z, met_a_part: false, off_parts: false });
+                self.snap_drag = Some(SnapDrag { top, nested: None, press: position, started: false, sources: vec![c], source_ix: 0, face: None, target: None, start: Placement::default(), held: Default::default(), normal: DVec3::Z });
                 self.snap_fixed = true;
             }
             return;
@@ -4793,18 +4793,18 @@ impl AssemblyView {
         }
         let Some(start) = self.dragged_placement(top, nested.as_deref()) else { return };
         let (o, d) = self.viewport.read(cx).ray(position);
-        let center = self.result.instance_bounds(top).map(|(a, b)| (a + b) * 0.5).unwrap_or(DVec3::ZERO);
-        let grab = o + d * (center - o).dot(d);
+        let Some(at) = self.result.connector_world(&uniq[0], &units) else { return };
+        let grab = o + d * (at.origin - o).dot(d);
         let normal = self.viewport.read(cx).camera.forward();
         // With nothing to snap to, what its mates hold turns on them as without Snap mode, a locked subassembly as a
         // whole, but held at the connector's depth (live hm0101-asm-snapell4, -snapsub3, -snaplock).
         let mated = nested.is_some() || !self.result.prepared.moves_alone(&top);
-        self.drag = mated.then(|| self.result.connector_world(&uniq[0], &units)).flatten().map(|c| {
+        self.drag = mated.then(|| {
             let ids = if nested.is_some() { vec![top] } else { self.dragged_with(top, cx) };
-            self.free_drag(position, top, o + d * (c.origin - o).dot(d), ids, nested.clone(), cx)
+            self.free_drag(position, top, grab, ids, nested.clone(), cx)
         });
         let face = self.pressed_face(&uniq[0], &start);
-        self.snap_drag = Some(SnapDrag { top, nested, press: position, started: false, sources: uniq, source_ix: 0, face, target: None, start, grab, normal, met_a_part: false, off_parts: false });
+        self.snap_drag = Some(SnapDrag { top, nested, press: position, started: false, sources: uniq, source_ix: 0, face, target: None, start, held: (start, grab), normal });
     }
 
     /// The world placement of what a drag moves: the instance `top`, or its part `nested`.
@@ -4835,9 +4835,10 @@ impl AssemblyView {
         let (_, connector, at) = &face.points[i];
         s.sources.retain(|c| c != connector);
         s.sources.insert(0, connector.clone());
-        let Some(drag) = &mut self.drag else { return };
         let (o, d) = vp.ray(s.press);
         let grab = o + d * (*at - o).dot(d);
+        s.held.1 = grab;
+        let Some(drag) = &mut self.drag else { return };
         (drag.local, drag.plane_point, drag.grab0) = (face.into_part.transform_point(grab), grab, grab);
     }
 
@@ -4893,9 +4894,9 @@ impl AssemblyView {
             return Some(noshape_model::assembly::eval::snap_placement(&s.start, &src_start, &dst));
         }
         // No target: the instance follows the cursor in the camera plane.
-        let hit = self.ray_plane(position, s.grab, s.normal, cx)?;
-        let mut p = s.start;
-        p.translation = (DVec3::from(p.translation) + (hit - s.grab)).into();
+        let (mut p, held) = s.held;
+        let hit = self.ray_plane(position, held, s.normal, cx)?;
+        p.translation = (DVec3::from(p.translation) + (hit - held)).into();
         Some(p)
     }
 
@@ -4920,18 +4921,7 @@ impl AssemblyView {
         }
         self.pointer = position;
         let Some(top) = self.snap_drag.as_ref().map(|s| s.top) else { return };
-        // Until it has been over another part it follows the pointer (live hm0101-asm-snapfree); then, off every part,
-        // the connector stays where it last was (live snap-diag-1118).
-        let off = self.raycast(position, &[top], cx).is_none();
-        let left = self.snap_drag.as_mut().is_some_and(|s| {
-            s.met_a_part |= !off;
-            s.off_parts = off && s.met_a_part;
-            s.off_parts
-        });
-        if left && self.drag.is_none() {
-            return;
-        }
-        let target = if off { None } else { self.snap_target(position, top, cx) };
+        let target = self.raycast(position, &[top], cx).and_then(|_| self.snap_target(position, top, cx));
         let snapped = self.snap_drag.as_mut().is_some_and(|s| std::mem::replace(&mut s.target, target).is_some());
         if let Some(d) = &mut self.drag {
             if self.snap_drag.as_ref().is_some_and(|s| s.target.is_some()) {
@@ -4948,8 +4938,22 @@ impl AssemblyView {
                 }
                 return;
             }
+        } else if snapped && self.snap_drag.as_ref().is_some_and(|s| s.target.is_none()) {
+            self.hold_as_snapped(cx);
         }
         self.refresh_snap_preview(cx);
+    }
+
+    /// Off its target again a part without mates keeps the turn and the depth it snapped with, its connector at the pointer
+    /// (live hm0101-asm-snapoff).
+    fn hold_as_snapped(&mut self, cx: &App) {
+        let units = self.units(cx);
+        let Some(s) = &self.snap_drag else { return };
+        let at = s.sources.get(s.source_ix).and_then(|c| self.result.connector_world(c, &units));
+        let (Some(placement), Some(at)) = (self.dragged_placement(s.top, s.nested.as_deref()), at) else { return };
+        if let Some(s) = &mut self.snap_drag {
+            s.held = (placement, at.origin);
+        }
     }
 
     pub(super) fn refresh_snap_preview(&mut self, cx: &mut Context<Self>) {
@@ -4996,14 +5000,9 @@ impl AssemblyView {
         }
         // Live (snapmode-1118): the instance stays where it snapped (or, with no snap, where it followed the pointer)
         // and snap mode stays on. A snap opens an uncommitted "Fastened 1" between the two connectors; Esc closes it
-        // with no mate, the instance staying put. A release off every part moves nothing (snap-diag-1118).
+        // with no mate, the instance staying put.
         self.snap = Some(None);
         self.message = None;
-        if s.off_parts {
-            self.schedule_eval(window, cx);
-            cx.notify();
-            return;
-        }
         let name = self.assembly(cx).and_then(|a| a.instance(s.top).map(|i| i.name.clone())).unwrap_or_default();
         self.edit(&format!("Move : {name}"), cx, |_| {});
         if let (Some(src), Some(dst)) = (s.sources.get(s.source_ix).cloned(), s.target) {

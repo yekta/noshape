@@ -380,14 +380,11 @@ struct SnapDrag {
     target: Option<MateConnectorRef>,
     /// Placement of the dragged instance (or part) when the drag started.
     start: Placement,
-    /// Grab point (world) and camera plane normal for the free follow.
-    grab: DVec3,
+    /// What a part without mates follows the pointer from: its placement and held point (world), as pressed and then as
+    /// it last snapped (live hm0101-asm-snapoff).
+    held: (Placement, DVec3),
+    /// Camera plane normal for the free follow.
     normal: DVec3,
-    /// The pointer has been over another part since the drag started.
-    met_a_part: bool,
-    /// The pointer left the other parts again (live snap-diag-1118: the connector stays at its last spot; a release
-    /// there moves nothing).
-    off_parts: bool,
 }
 
 /// Text colour of a Mate features row: suppressed / inactive and hidden

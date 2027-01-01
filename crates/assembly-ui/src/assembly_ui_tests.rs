@@ -4648,7 +4648,8 @@ fn a_snap_mode_drag_of_a_part_without_mates_follows_the_pointer_over_nothing(cx:
                 assert!(v.snap_drag.as_ref().unwrap().target.is_none());
                 let (moved, vp) = (middle(v, cx) - before, v.viewport.read(cx));
                 assert!(moved.dot(vp.camera.forward()).abs() < 1e-9, "parallel to the screen");
-                let gone = vp.project(before + moved).unwrap() - vp.project(before).unwrap();
+                let held = source(v);
+                let gone = vp.project(held).unwrap() - vp.project(held - moved).unwrap();
                 assert!(gone.distance(to - at) < 0.1, "with the pointer: {gone} for {}", to - at);
                 v.finish_snap_drag(w, cx);
                 assert!(v.mate.is_none() && v.snap.is_some(), "no mate, Snap mode stays on");
@@ -4670,33 +4671,60 @@ fn a_snap_mode_drag_of_a_part_without_mates_follows_the_pointer_over_nothing(cx:
     assert!(cx.update(|cx| middle(view.read(cx), cx)).distance(before) < 1e-9, "one Undo takes it back");
 }
 
-/// Live snapmode-1118 / snap-diag-1118: Esc during a snap-mode drag doesn't cancel it; off the part it has been over the
-/// connector stays put and a release there moves nothing (no message); snap mode stays on.
+/// Live hm0101-asm-snapoff, snapmode-1118: pulled off its target again a part without mates keeps the turn it snapped
+/// with, its connector at the pointer at that target's depth; Esc doesn't cancel the drag, and letting go there keeps it,
+/// without a mate, in one step to undo.
 #[gpui::test]
-fn a_snap_mode_drag_keeps_its_move_through_esc_and_stays_in_snap_mode(cx: &mut TestAppContext) {
+fn a_snap_mode_drag_off_its_target_keeps_the_turn_and_the_depth(cx: &mut TestAppContext) {
     let (window, view) = pattern_assembly(cx, "snap-drag");
-    cx.update_window(window, |_, w, cx| {
-        view.update(cx, |v, cx| {
-            let (at, _) = press_the_block_in_snap_mode(v, w, cx);
-            let pin = v.result.connector_world(&face_connector(v, "Part 2 <1>", true, cx), &v.units(cx)).unwrap().origin;
-            let over = v.viewport.read(cx).project(pin).unwrap();
-            v.update_snap_drag(over, cx);
-            assert!(v.snap_drag.as_ref().is_some_and(|s| s.target.is_some() && !s.off_parts));
-            let block = instance(v, "Part 1 <1>", cx);
-            let snapped = v.result.instance_bounds(block).unwrap();
-            v.update_snap_drag(at + glam::DVec2::new(0.0, -300.0), cx);
-            assert!(v.snap_drag.as_ref().is_some_and(|s| s.off_parts));
-            assert!(v.result.instance_bounds(block).unwrap().0.distance(snapped.0) < 1e-9, "doesn't follow off the parts");
-            v.on_cancel(&crate::actions::Cancel, w, cx);
-            assert!(v.snap_drag.is_some(), "Esc doesn't cancel the drag");
-            let steps = v.doc.read(cx).session.undo_len();
-            v.finish_snap_drag(w, cx);
-            assert_eq!(v.doc.read(cx).session.undo_len(), steps, "moves nothing");
-            assert!(v.message.is_none(), "{:?}", v.message);
-            assert!(v.snap.is_some(), "snap mode stays on");
-        });
-    })
-    .unwrap();
+    let pose = |v: &AssemblyView, cx: &gpui_kit::App| v.result.solved.placement(instance(v, "Part 1 <1>", cx)).unwrap();
+    let apart = |a: noshape_model::assembly::Placement, b: noshape_model::assembly::Placement| {
+        let [a, b] = [a, b].map(|p| noshape_model::assembly::eval::placement_to_frame(&p));
+        (a.origin - b.origin).length() + (a.x() - b.x()).length() + (a.z() - b.z()).length()
+    };
+    let before = cx.update(|cx| pose(view.read(cx), cx));
+    let steps = cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len());
+    let left = cx
+        .update_window(window, |_, w, cx| {
+            view.update(cx, |v, cx| {
+                let (at, _) = press_the_block_in_snap_mode(v, w, cx);
+                let units = v.units(cx);
+                let pin = v.result.connector_world(&face_connector(v, "Part 2 <1>", true, cx), &units).unwrap().origin;
+                let over = v.viewport.read(cx).project(pin).unwrap();
+                v.update_snap_drag(over, cx);
+                assert!(v.snap_drag.as_ref().unwrap().target.is_some());
+                let source = |v: &AssemblyView| {
+                    let s = v.snap_drag.as_ref().unwrap();
+                    v.result.connector_world(&s.sources[s.source_ix], &units).unwrap()
+                };
+                let snapped = source(v);
+                for off in [at + glam::DVec2::new(0.0, -300.0), at + glam::DVec2::new(-40.0, -260.0)] {
+                    v.update_snap_drag(off, cx);
+                    assert!(v.snap_drag.as_ref().unwrap().target.is_none());
+                    let now = source(v);
+                    let vp = v.viewport.read(cx);
+                    assert!(now.x().distance(snapped.x()) < 1e-9 && now.z().distance(snapped.z()) < 1e-9, "the turn it snapped with");
+                    assert!((now.origin - pin).dot(vp.camera.forward()).abs() < 1e-9, "at the target's depth");
+                    assert!(vp.project(now.origin).unwrap().distance(off) < 0.1, "its connector at the pointer");
+                }
+                v.on_cancel(&crate::actions::Cancel, w, cx);
+                assert!(v.snap_drag.is_some(), "Esc doesn't cancel the drag");
+                let left = pose(v, cx);
+                v.finish_snap_drag(w, cx);
+                assert!(v.mate.is_none() && v.message.is_none(), "no mate, {:?}", v.message);
+                assert!(v.snap.is_some(), "snap mode stays on");
+                left
+            })
+        })
+        .unwrap();
+    let at = |goal, cx: &mut TestAppContext| {
+        super::feel_tests::wait_until(cx, window, &view, |v, cx| v.ui.real_result_in && apart(pose(v, cx), goal) < 1e-9);
+        assert!(cx.update(|cx| apart(pose(view.read(cx), cx), goal)) < 1e-9);
+    };
+    at(left, cx);
+    assert_eq!(cx.update(|cx| view.read(cx).doc.read(cx).session.undo_len()), steps + 1);
+    cx.update(|cx| view.read(cx).doc.clone().update(cx, |d, cx| d.undo(cx)));
+    at(before, cx);
 }
 
 /// Drags the pin by its top face's connector onto the block's top-face centre in Snap mode: the two connectors.
@@ -9367,7 +9395,7 @@ fn a_snap_mode_drag_draws_its_part_as_a_03_ghost(cx: &mut TestAppContext) {
         view.update(cx, |v, cx| {
             let pin = instance(v, "Part 2 <1>", cx);
             let source = face_connector(v, "Part 2 <1>", true, cx);
-            v.snap_drag = Some(super::SnapDrag { top: pin, nested: None, press: glam::DVec2::ZERO, started: true, sources: vec![source], source_ix: 0, face: None, target: None, start: Default::default(), grab: glam::DVec3::ZERO, normal: glam::DVec3::Z, met_a_part: false, off_parts: false });
+            v.snap_drag = Some(super::SnapDrag { top: pin, nested: None, press: glam::DVec2::ZERO, started: true, sources: vec![source], source_ix: 0, face: None, target: None, start: Default::default(), held: Default::default(), normal: glam::DVec3::Z });
             let opts = v.scene_options(cx);
             let built = crate::assembly_scene::build(&v.result, &opts, &mut v.cache.lock(), v.gpu.uploader());
             let alphas = |top: bool| -> Vec<f32> {
@@ -9398,7 +9426,7 @@ fn a_snap_mode_drag_draws_no_line_or_box_to_its_target(cx: &mut TestAppContext) 
             let before = marks(v, cx);
             let source = face_connector(v, "Part 2 <1>", true, cx);
             let target = face_connector(v, "Part 1 <1>", true, cx);
-            v.snap_drag = Some(super::SnapDrag { top: pin, nested: None, press: glam::DVec2::ZERO, started: true, sources: vec![source], source_ix: 0, face: None, target: Some(target), start: Default::default(), grab: glam::DVec3::ZERO, normal: glam::DVec3::Z, met_a_part: false, off_parts: false });
+            v.snap_drag = Some(super::SnapDrag { top: pin, nested: None, press: glam::DVec2::ZERO, started: true, sources: vec![source], source_ix: 0, face: None, target: Some(target), start: Default::default(), held: Default::default(), normal: glam::DVec3::Z });
             v.refresh_scene(false, cx);
             assert_eq!(marks(v, cx), before, "(lines, points) as before the drag");
         })
