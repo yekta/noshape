@@ -5207,6 +5207,29 @@ fn in_the_new_look_drawing_properties_help_is_under_the_middle_of_the_button(cx:
     assert_eq!(at("dp-help"), at("dp-dwt-box"));
 }
 
+/// A dialog's title too long for one line beside its buttons goes on in a second one, in every language.
+#[gpui::test]
+fn in_the_new_look_the_dialogs_long_titles_are_whole_in_every_language(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_dialogs_long_titles_are_whole_in_every_language", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let (window, editor) = drawing(cx, "long-titles");
+    real_sheet(cx, window, &editor);
+    let view = cx.update(|cx| editor.read(cx).current_sheet().views[0].id);
+    type Open = fn(&mut DrawingEditor, noshape_model::drawing::ViewId, &mut gpui_kit::Context<DrawingEditor>);
+    let dialogs: [(&str, Open); 2] = [("Show/hide parts", |e, view, cx| e.open_hide_parts(view, cx)), ("Show/hide sketches", |e, view, cx| e.open_view_sketches(view, cx))];
+    for (title, open) in dialogs {
+        cx.update(|cx| editor.update(cx, |e, cx| ((e.hide_parts, e.view_sketches) = (None, None), open(e, view, cx))));
+        draw(cx, window);
+        noshape_ui_test_support::assert_title_whole(&mut gpui_kit::VisualTestContext::from_window(window, cx), title, &crate::i18n::LANGUAGES, |vcx, code| {
+            crate::i18n::set_current(code);
+            vcx.update(|w, cx| (w.refresh(), w.draw(cx).clear(cx)));
+            vcx.run_until_parked();
+        });
+        crate::i18n::set_current("en");
+    }
+}
+
 /// Drawing properties' longest switch name goes on in a second line, and the switches below it move down.
 #[gpui::test]
 fn in_the_new_look_a_long_switch_name_takes_a_second_line(cx: &mut TestAppContext) {

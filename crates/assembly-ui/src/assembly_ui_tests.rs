@@ -3300,6 +3300,53 @@ fn in_the_new_look_the_small_pick_dialogs_name_their_box(cx: &mut TestAppContext
     check(cx, "psic", "picks");
 }
 
+/// A dialog's title too long for one line beside its buttons goes on in a second one, in every language.
+#[gpui::test]
+fn in_the_new_look_the_dialogs_long_titles_are_whole_in_every_language(cx: &mut TestAppContext) {
+    if noshape_ui_test_support::run_in_each_theme(module_path!(), "in_the_new_look_the_dialogs_long_titles_are_whole_in_every_language", crate::theme::set_dark).is_some() || !noshape_ui::floating() {
+        return;
+    }
+    let path = pattern_document(cx, "long-titles");
+    let (window, view) = open_assembly_with_front(cx, &path);
+    cx.update_window(window, |_, w, cx| {
+        view.update(cx, |v, cx| {
+            v.start_mate(MateType::Revolute, w, cx);
+            let (a, b) = (face_connector(v, "Part 2 <1>", false, cx), face_connector(v, "Part 1 <1>", true, cx));
+            v.deliver_connector(a, w, cx);
+            v.deliver_connector(b, w, cx);
+            v.accept_mate(w, cx);
+        });
+    })
+    .unwrap();
+    cx.executor().advance_clock(std::time::Duration::from_millis(100));
+    cx.run_until_parked();
+    type Act = fn(&mut AssemblyView, &mut gpui_kit::Window, &mut gpui_kit::Context<AssemblyView>);
+    let dialogs: [(&str, Act, Act); 4] = [
+        ("Insert parts and assemblies", |v, w, cx| v.toggle_insert(w, cx), |v, w, cx| v.close_insert(w, cx)),
+        (
+            "Driving mate selector",
+            |v, _, cx| {
+                let mate = v.assembly(cx).unwrap().mates.iter().find(|m| m.name == "Revolute 1").expect("Revolute 1").id;
+                v.open_np_driver(mate, cx);
+            },
+            |v, _, cx| v.close_np_driver(cx),
+        ),
+        ("Mass and section properties", |v, w, cx| v.toggle_mass(w, cx), |v, w, cx| v.toggle_mass(w, cx)),
+        ("Origin of new Part Studio", |v, _, cx| v.open_ps_in_context(false, cx), |_, _, _| {}),
+    ];
+    for (title, open, close) in dialogs {
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| (open(v, w, cx), cx.notify()))).unwrap();
+        draw(cx, window);
+        noshape_ui_test_support::assert_title_whole(&mut gpui_kit::VisualTestContext::from_window(window, cx), title, &crate::i18n::LANGUAGES, |vcx, code| {
+            crate::i18n::set_current(code);
+            vcx.update(|w, cx| (w.refresh(), w.draw(cx).clear(cx)));
+            vcx.run_until_parked();
+        });
+        crate::i18n::set_current("en");
+        cx.update_window(window, |_, w, cx| view.update(cx, |v, cx| close(v, w, cx))).unwrap();
+    }
+}
+
 /// qa P1 (ASM-LIMIT-TYPED-NO-PREVIEW), live mate limits r1-r4 (11-18): in an edited Revolute a typed limit turns the
 /// preview into its range at once (min 30 / max 35 → 30°, then min 0 / max 5 → 5°), before Solve or ✓ (ours held the
 /// edited mate's angle where it was).

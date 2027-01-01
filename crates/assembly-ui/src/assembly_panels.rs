@@ -2812,7 +2812,7 @@ impl AssemblyView {
                 .text_color(noshape_ui::role::text_primary())
                 .child(
                     noshape_ui::narrow_header()
-                        .child(noshape_ui::form_title(div()).truncate().child(crate::ui::user_text(name)))
+                        .child(noshape_ui::cut_title(div()).child(crate::ui::user_text(name)))
                         .child(
                             div()
                                 .id("dm-ok")
@@ -4199,7 +4199,7 @@ impl AssemblyView {
             .text_color(noshape_ui::role::text_primary())
             .child(
                 noshape_ui::form_header()
-                    .child(noshape_ui::form_title(div()).truncate().child(title))
+                    .child(noshape_ui::cut_title(div()).child(title))
                     .child(
                         div()
                             .id("cfg-ok")

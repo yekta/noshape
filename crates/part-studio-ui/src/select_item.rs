@@ -2830,7 +2830,7 @@ impl Render for SelectItemPanel {
             .text_color(noshape_ui::role::text_primary())
             .child(
                     noshape_ui::padded_header(noshape_ui::form_header(), 6.)
-                        .child(noshape_ui::form_title(div()).line_height(noshape_ui::text_line(28.)).child(title))
+                        .child(noshape_ui::form_title(div()).when(!noshape_ui::floating(), |d| d.line_height(noshape_ui::text_line(28.))).child(title))
                         .when_some(ok, |d, enabled| {
                             d.child(
                                 div()
