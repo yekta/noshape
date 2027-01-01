@@ -7831,6 +7831,21 @@ impl AssemblyView {
         cx.notify();
     }
 
+    /// How far into the view the open dialog reaches. Insert leaves no room beside itself.
+    pub(super) fn dialog_end(&self) -> Option<Pixels> {
+        if !self.ui.left_open || self.insert_open {
+            return None;
+        }
+        let end = noshape_ui::beside_form(244.);
+        Some(if self.ui.mass.is_some() { end + noshape_ui::length::panel_wide() - px(noshape_ui::t().form.width) } else { end })
+    }
+
+    /// A message at the top, centred on the window (live), not the graphics area.
+    pub(super) fn message_row(&self, message: impl IntoElement) -> Div {
+        let column = if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) };
+        crate::os_ui::message_row(px(crate::ui::rail_w() + column), self.dialog_end(), message)
+    }
+
     fn render_overlay(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let mut out = Vec::new();
         if let Some(m) = self.loading_message() {
@@ -7910,34 +7925,14 @@ impl AssemblyView {
         }
         let prompt = self.interference_bubble(cx);
         if let Some(toasts) = crate::toasts::column_with_prompt(top, prompt) {
-            out.push(
-                div()
-                    .absolute()
-                    .top(noshape_ui::spaced(9.))
-                    .left_0()
-                    .right_0()
-                    // Centered on the window (live), not the graphics area.
-                    .pr(px(crate::ui::rail_w() + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
-                    .flex()
-                    .justify_center()
-                    .child(toasts)
-                    .into_any_element(),
-            );
+            out.push(self.message_row(toasts).into_any_element());
         }
         // The Insert dialog's or Edit Part Studio instance's ✕ / Esc (live session-asm-1119 2b, hm1227-asm-rigid-edit3): blue, top centre, with Restore.
         if let Some(message) = self.ui.cancelled.as_ref().map(|c| c.message) {
             let view = cx.entity();
             let close = cx.entity();
             out.push(
-                div()
-                    .absolute()
-                    .top(noshape_ui::spaced(9.))
-                    .left_0()
-                    .right_0()
-                    .pr(px(crate::ui::rail_w() + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
-                    .flex()
-                    .justify_center()
-                    .child(crate::os_ui::message_bubble_with_link(
+                self.message_row(crate::os_ui::message_bubble_with_link(
                         "asm-insert-cancelled",
                         crate::ui::AlertKind::Info,
                         message,
@@ -7971,18 +7966,7 @@ impl AssemblyView {
                     cx,
                 ));
             }
-            out.push(
-                div()
-                    .absolute()
-                    .top(noshape_ui::spaced(9.))
-                    .left_0()
-                    .right_0()
-                    .pr(px(crate::ui::rail_w() + if self.ui.list_collapsed { 0. } else { crate::ui::left_panel_w(self.tab) }))
-                    .flex()
-                    .justify_center()
-                    .child(col)
-                    .into_any_element(),
-            );
+            out.push(self.message_row(col).into_any_element());
         }
         if let Some(el) = self.render_mini_toolbar(cx) {
             out.push(el);
