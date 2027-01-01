@@ -317,7 +317,7 @@ impl DrawingEditor {
         // on the first line).
         let boxed = |i: usize, w: f32, h: f32, cx: &mut Context<Self>| {
             let text = match (i == CENTRE, &shown) {
-                (true, Some(t)) => h_flex().h(noshape_ui::xs(20.)).justify_center().child(div().bg(noshape_ui::role::border_divider()).text_color(noshape_ui::role::text_strong()).child(t.clone())).into_any_element(),
+                (true, Some(t)) => h_flex().h(noshape_ui::xs(20.)).justify_center().child(div().bg(noshape_ui::role::border_divider()).text_color(noshape_ui::role::drawing_field_ink()).child(t.clone())).into_any_element(),
                 _ => Input::new(&inputs[i]).token(|t, _, _| InputToken::new(t).when(noshape_ui::floating(), |d| d.rounded(px(noshape_ui::t().size.xs.radius)))).appearance(false).text_align(TextAlign::Center).h(noshape_ui::xs(20.)).xsmall().into_any_element(),
             };
             div()

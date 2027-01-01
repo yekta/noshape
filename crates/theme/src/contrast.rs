@@ -63,6 +63,26 @@ pub fn shortfalls(t: &Theme) -> Vec<Shortfall> {
     for (on, lane) in [("lane-1", graph.lane_1), ("lane-2", graph.lane_2), ("lane-3", graph.lane_3), ("lane-4", graph.lane_4), ("lane-5", graph.lane_5), ("lane-6", graph.lane_6)] {
         check("text.primary", t.text.primary, &format!("version-graph.{on}"), lane.with_alpha(t.opacity.soft).over(panel), TEXT);
     }
+    for (name, ink, on, below) in [
+        ("text.strong", t.text.strong, "surface.panel", panel),
+        ("text.sample", t.text.sample, "surface.well", t.surface.well.over(panel)),
+        ("modal.about-text", t.modal.about_text, "surface.panel", panel),
+        ("modal.about-link", t.modal.about_link, "surface.panel", panel),
+        ("measure.select.ink", t.measure.select.ink, "measure.select.fill", t.measure.select.fill.over(panel)),
+        ("appearance.ink", t.appearance.ink, "appearance.ground", t.appearance.ground.over(panel)),
+        ("select.flat.text", t.select.flat.text, "select.flat.fill", t.select.flat.fill.over(panel)),
+        ("text.primary", t.text.primary, "shell.tab.compare-off", t.shell.tab.compare_off.over(t.surface.tab)),
+        ("compare.name", t.compare.name, "surface.panel", panel),
+        ("compare.units", t.compare.units, "surface.panel", panel),
+        ("compare.value", t.compare.value, "surface.panel", panel),
+        ("text.primary", t.text.primary, "compare.base-row", t.compare.base_row.over(panel)),
+        ("text.primary", t.text.primary, "compare.target-row", t.compare.target_row.over(panel)),
+        ("text.primary", t.text.primary, "compare.code-gutter", t.compare.code_gutter.over(panel)),
+        ("text.primary", t.text.primary, "compare.gone-mark", t.compare.gone_mark.over(t.compare.gone.over(panel))),
+        ("text.primary", t.text.primary, "compare.new-mark", t.compare.new_mark.over(t.compare.new.over(panel))),
+    ] {
+        check(name, ink, on, below, TEXT);
+    }
     let code = &t.typing;
     for (name, ink) in [("comment", code.comment), ("operator", code.operator), ("string", code.string), ("digits", code.digits), ("keyword", code.keyword), ("variable", code.variable)] {
         check(&format!("typing.{name}"), ink, "surface.panel", panel, TEXT);

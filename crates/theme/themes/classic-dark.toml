@@ -1,4 +1,4 @@
-# Classic dark: today's dark mode, exactly. Deleted together with Classic light.
+# Classic dark: today's dark mode, exactly, save for texts that couldn't be read on their ground. Deleted together with Classic light.
 name = "Classic dark"
 mode = "dark"
 extends = "classic-light"
@@ -31,6 +31,8 @@ selected = "#134e96"
 related = "#092046"
 
 [text]
+sample = "text.primary"
+strong = "text.primary"
 primary = "#ffffff"
 secondary = "#cccccc"
 label = "#f5f5f5"
@@ -124,6 +126,7 @@ hover = "#fcda7f"
 selected = "#dba517"
 
 [shell.tab]
+compare-off = "#3d3d3d"
 add = "#cccccc"
 drop = "#134e96"
 
@@ -279,6 +282,7 @@ line = "#888888"
 focus-ring = "#90cef1"
 
 [select.flat]
+text = "text.primary"
 fill = "#333333"
 line = "#666666"
 
@@ -317,6 +321,7 @@ line = "#555555"
 title-line = "#4b5761"
 
 [appearance]
+ink = "text.primary"
 ground = "#333333 / 95%"
 frame = "#333333"
 taken = "#3e94ff"
@@ -357,6 +362,7 @@ foot = "#666666"
 ink = "#f5f5f5"
 
 [measure.select]
+ink = "text.primary"
 arrow = "#999999"
 
 [dimension]
@@ -369,6 +375,8 @@ line = "#cccccc"
 ring = "accent.text"
 
 [modal]
+about-text = "text.primary"
+about-link = "text.link"
 line = "#3c3c3c"
 form-line = "#495057"
 rule = "#495057"
@@ -481,6 +489,16 @@ disabled-text = "#858585"
 scroll-thumb = "#9f9f9f"
 
 [compare]
+name = "accent.text"
+target-row = "#6b2428"
+units = "text.secondary"
+value = "text.primary"
+code-gutter = "#3d3d3d"
+code-gap = "#4d4d4d"
+gone = "#4a2326"
+gone-mark = "#fb4a4a / 35%"
+new = "#1e4024"
+new-mark = "#4afb4a / 30%"
 base-row = "#134e96"
 
 [version-graph]

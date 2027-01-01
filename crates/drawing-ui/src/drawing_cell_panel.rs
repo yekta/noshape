@@ -152,7 +152,7 @@ impl DrawingEditor {
                 .when(enabled, |d| d.cursor_pointer().hover(|d| d.bg(noshape_ui::role::row_hover())))
                 .tooltip(crate::ui::tooltip(tip))
                 .child(div().size(noshape_ui::sm(28.)).flex().items_center().justify_center().child(crate::assets::icon(icon, 20., cx)))
-                .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::text_strong()))
+                .child(crate::ui::menu_arrow("drawing-tool-caret", 12., noshape_ui::role::drawing_field_ink()))
         };
         let table_op = |label: &'static str, f: TableEdit, shift: Option<(usize, usize)>| {
             let ed = ed.clone();
