@@ -30,22 +30,21 @@ docs/DECISIONS.md (read first; it wins over anything here).
 - Runner env: NOSHAPE_UIP_LOGS=1 (app stderr), NOSHAPE_UI_SHOTS=<dir> (a screenshot per step), NOSHAPE_PERF=1,
   NOSHAPE_CACHE_DIR (fresh: cold runs).
 
-## NOW (01-01 12:50 UTC; older history: git log of this file)
-- **Release 0.4.127 is cut at 16:57 UTC today** (release/v0.4.127, CI run 53138660524). It holds the P0 DEEP-NAME-DOCUMENT-DOESNT-OPEN (main 848ec301) and its Windows test fix (c615ad77c6; for main queued as 0277ccf5). qa writes at once if the 261
-  documents or the private ones show something. vibe2's run with the open-files probe (/tmp/psui-dnfix.out): a file still open after the close is told to the lead AT ONCE.
-- **The lead's order of 01-01 11:50 (verbatim in psui-scratch/next-1145.md), each landing alone:**
-  1. **psui-keep** 4b7699cffb (kept results, alone on main 8805f5c33c; worktree psui-handoff, parked): documents with custom features reopen from the store (383 features: 96.4 -> 13.4 s; store 194 -> 545 MB); every key covers what the
-     result was made from. Made-up board of 123 features on ymini: 0.4.126 1.15 s at every opening; now the first 4.03 s with the writing at the CLI's exit, then 0.09 s. Waits for esp7 (ymini: must-fails, 261 public documents from the
-     store against fresh) and the same over the private documents (vibe2 only). Before landing: psui-scratch/tk-keep.py on TICKETS.md, suites of custom, featurescript, model-core, model, ops, assembly.
-  2. **psui-oldpic** (the earlier version's picture after an update; worktree psui-oldpic, not committed yet): found by the saved state of the document, not by our types. Before, it stood in after about 4 of 13 updates and never for a
-     studio with a pattern; now after 10 or 11. Works from the second update on. Lint runs; then pu1.sh on ymini, and one real old-build / new-build check.
-  3. **psui-older** 112d4d0bcf (an edit adds only what it changed, no new version number), then **psui-copyfresh** 601d9a3914 (Copy workspace starts a fresh history, as live; docs/AGENT_API.md to be regenerated). cp1.sh on ymini.
-  4. **psui-rounds** 26c7b8f9e8 (results kept about every 10 s of a rebuild): esp8.sh on ymini, then the 2 % measurement. Lands in this place.
-  5. **psui-picture** 675aa322fc (equal meshes once, a size bound): its format must become NSDISP04, with readers for the older ones, since psui-oldpic takes NSDISP03.
-  6. The fingerprint (P2): findings in psui-scratch/next-1100.md.
-  Private copies: vibe2 ~/tmp/psui/esp, local psui-scratch/esp32 (mode 700); delete when done. Ticket rows psui-scratch/rows-*.md, release lines release-lines.md. Delete before landing: ck*.sh, crates/store/examples/convert.rs (vibe2's copy).
-- **After these:** the stack. Its tip is now psui-asmmenu 53b0666474 (cw57a was all red for the right reason; its six product and test faults are mended, cw58.sh proves them on ymini). spark builds its app (/tmp/psui-sparkb.out), then drw7/dr7.sh a b c d.
-- **New, P2, after the ordered work:** WIN-CLOSED-DOCUMENT-FILE-STAYS-IN-USE (qa, Windows only).
+## NOW (01-01 18:00 UTC; older history: git log of this file)
+- **The lead's order of 01-01 11:50 (verbatim in psui-scratch/next-1145.md), each landing alone; all branches parked as parked/<name>:**
+  1. **psui-keep** 05c3eeac90 (kept results; worktree psui-handoff). First opening +9.4 % (1157 -> 1266 ms, 60 bosses), second 95 ms. A kept shape read back differed in the last digit (OCCT's reader rescales directions and
+     placements): its exact numbers are now stored with it (`ExactNumbers`, kernel/cpp/io.cpp; kernel test green on vibe2). Waits for esp17 (ymini: seven public documents, ten openings in a row, first opening again, old and new version).
+     Then without asking: esp11 (261 public documents), esp12 (suites; a Mac or spark, never vibe2), lint, the private documents ON THIS MACHINE one at a time below 4 GB each after qa is through (~19:30), tk-keep.py, land alone.
+     Once the release is out: an app build for the picture / turning check (spark akgo.sh).
+  2. **psui-oldpic** a43a66e830 (the earlier version's picture after an update; worktree psui-oldpic): green but pu3 (ymini, short rerun) and a real old-build / new-build check on spark (two.sh, go.sh) after the release.
+  3. **psui-older** dbe832df38 (an edit adds only what it changed), then **psui-copyfresh** 192a1f2640 (Copy workspace starts a fresh history; regenerate AGENT_API.md; worktree psui-older). cp1 green on ymini; the must-fail lostnote
+     had no test that could see it (an older release going back to a LOST difference): the test now covers it, cp2.sh proves it.
+  4. **psui-rounds** f60c14e42f (results kept during a rebuild): rebase on psui-keep's tip, lint, esp8.sh, esp9.sh (the 2 % measurement).
+  5. **psui-picture** c388c58f39 (equal meshes once, a size bound): lint clean; pic2.sh on ymini, sizes on the private copy.
+  6. **psui-resultcode** 17b878e06d (the fingerprint, P2): rebase, lint, a release-like build; lands last.
+  Small: **psui-appstop** 9ccecd81b9 (P3), ap1.sh. Ticket rows psui-scratch/rows-*.md, ticknotes.md, release lines release-lines.md. Private copies: vibe2 ~/tmp/psui/esp, local psui-scratch/esp32; delete when done.
+- **After these:** the stack. Its tip is now psui-asmmenu b3aadced8c (cw58a, b, c prove it on ymini). spark builds its app (/tmp/psui-sparkb.out), then drw7/dr7.sh a b c d.
+- **New, P2, after the ordered work:** WIN-CLOSED-DOCUMENT-FILE-STAYS-IN-USE (qa, Windows only): the probe is parked/psui-winprobe (never to land), run after the release.
 - **Snap mode rule settled 01-01** (behaviours.md 58286): adbfd94ab3 and bc357461f8 may land with the stack.
 - **On main today:** psui-dragundo 4a4f9b6b19 (then qa replays hm1228-sk-ofsdragsrc), psui-var4 bdfe7eda4e (replay hm1220-edgepick-use13-tilt), psui-edgerow 861cb4700f, psui-var3 0ef9b5fe7a (qa: hm1229-var-insketch,
   -cancel; replay hm1229-var-infield). All after 0.4.124's commit 88d3d1de71, so in 0.4.125.
