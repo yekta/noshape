@@ -481,7 +481,7 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
                     .child(crate::os_ui::field_label("File name"))
                     .child(crate::part_studio_hooks::export_rules_link("ex-rules"))
                     .child(div().flex_1())
-                    .child(crate::os_ui::label_help("Import and export", div().debug_selector(|| "ex-help".into()).size(noshape_ui::length::glyph_lg()).rounded(noshape_ui::round()).bg(noshape_ui::role::text_label()).flex().items_center().justify_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_on_accent()).child("?"))),
+                    .children(crate::os_ui::label_help("Import and export", div().debug_selector(|| "ex-help".into()).size(noshape_ui::length::glyph_lg()).rounded(noshape_ui::round()).bg(noshape_ui::role::text_label()).flex().items_center().justify_center().text_size(noshape_ui::text_step(12.)).font_weight(noshape_ui::bold()).text_color(noshape_ui::role::text_on_accent()).child("?"))),
             )
             .child(crate::ui_script::mark(
                 div()
@@ -564,7 +564,12 @@ fn open_modal((base, title): (String, SharedString), assembly: bool, parts_only:
             };
         }
         let (st2, file2, run2, invalid2, mbd_bad2) = (st.clone(), file.clone(), run.clone(), invalid.clone(), mbd_bad.clone());
-        crate::os_ui::modal(dialog, title.clone(), 600.)
+        let dialog = if noshape_ui::floating() {
+            crate::os_ui::modal_help("Import and export", dialog, title.clone(), 600.)
+        } else {
+            crate::os_ui::modal(dialog, title.clone(), 600.)
+        };
+        dialog
             .child(body)
             .footer(crate::os_ui::modal_footer().child(crate::os_ui::modal_ok(crate::os_ui::primary_button("ok", "Export").disabled(invalid.get() || (mbd_height_shown(&s, assembly) && mbd_bad.get())))).child(crate::os_ui::modal_cancel(crate::os_ui::cancel_button("cancel", "Cancel", cx))))
             .on_ok(move |_, window, cx| {
