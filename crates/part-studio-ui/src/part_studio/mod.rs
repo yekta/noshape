@@ -8008,15 +8008,17 @@ impl PartStudioView {
         let failing = matches!(status, FeatureStatus::Error | FeatureStatus::Warning);
         // Live 1714: a failed (red) feature's menu has no Zoom to selection.
         let errored = status == FeatureStatus::Error;
+        // Live L27: a warning's row is red like an error's, unless it only lost selections.
+        let reads_red = row_reads_red(status, state.and_then(|s| s.message.as_deref()));
         let color = if rolled_back {
             noshape_ui::role::text_rolled_back()
         // Live (ui-parity 11-03): while a feature is edited, the hidden sketch its active field picked reads black.
         } else if suppressed || (self.feature_hidden(f) && !failing && !((editing && !self.sketch_hidden_here()) || self.edit_uses(f.id, cx) || self.rolled_to(f.id, cx))) {
             noshape_ui::role::text_faint()
         } else {
-            // Live L27: a warning's row is red like an error's, unless it only lost selections.
-            if row_reads_red(status, state.and_then(|s| s.message.as_deref())) { noshape_ui::role::danger_text() } else { crate::ui::row_ink(selected || editing) }
+            if reads_red { noshape_ui::role::danger_text() } else { crate::ui::row_ink(selected || editing) }
         };
+        let red_initials = !rolled_back && if noshape_ui::floating() { reads_red } else { errored };
         let underdefined = !rolled_back && state.is_some_and(|s| s.underdefined);
         let id = f.id;
         let (name_tip, name_anchor): (SharedString, _) = (typed_name(f).into(), self.row_anchor(slot));
@@ -8116,7 +8118,7 @@ impl PartStudioView {
                     })
                     // A custom feature's row shows its initials box (live qa5 FS4, custom-feature-row-icon-1123).
                     .child(match features::get(&f.type_id).filter(|_| noshape_model::custom::is_custom(&f.type_id)) {
-                        Some(t) => crate::ui::initials_row_icon(t.name, status == FeatureStatus::Error && !rolled_back, selected || editing).when(rolled_back || suppressed || hidden, |d| d.opacity(noshape_ui::faded(0.5))),
+                        Some(t) => crate::ui::initials_row_icon(t.name, red_initials, selected || editing).when(rolled_back || suppressed || hidden, |d| d.opacity(noshape_ui::faded(0.5))),
                         None => crate::ui::marked_tree_icon(&feature_icon(&f.type_id), rolled_back || suppressed || hidden, underdefined.then_some(crate::ui::IconMark::Open), cx),
                     })
                     // Onshape list badges: under-defined sketch (12 px blue circle,
@@ -8125,7 +8127,10 @@ impl PartStudioView {
                     // Missing selections / warnings: Onshape's 12 px yellow triangle
                     // badge on the icon's bottom right (live 2071, 2458 Refold),
                     // also on a failed feature that lost a selection (qa5 P1-18).
-                    .when(warning_badge(status, self.missing_selections(f, state, cx), rolled_back), |d| d.child(crate::ui::warning_mark(cx)))
+                    .when(warning_badge(status, self.missing_selections(f, state, cx), rolled_back), |d| {
+                        let mark = if noshape_model::custom::is_custom(&f.type_id) { crate::ui::initials_warning_mark(cx) } else { crate::ui::warning_mark(cx) };
+                        d.child(mark.debug_selector(|| "warning-badge".into()))
+                    })
                     .when(underdefined, |d| d.child(underdefined_badge(cx))),
             )
             .child(match self.renaming.as_ref().filter(|(rid, _, _)| *rid == f.id) {
